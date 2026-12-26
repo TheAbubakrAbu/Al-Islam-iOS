@@ -257,13 +257,14 @@ struct TongueTwistersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Tongue Twisters")
         .onDisappear { ArabicSpeech.shared.stop() }
         // The Arabic follows the alphabet's size slider, like every page of the Arabic Alphabet.
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "tongueTwisters")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -432,7 +433,7 @@ private struct TongueTwisterRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 if !hideReading {
-                    Text(reading)
+                    Text(marked: reading)
                         .font(.footnote.italic())
                         .foregroundColor(.secondary)
                         .leftToRightContent(true)

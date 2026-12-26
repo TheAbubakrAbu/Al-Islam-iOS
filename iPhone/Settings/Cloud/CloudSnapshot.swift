@@ -202,6 +202,15 @@ struct CloudSnapshot {
         Settings.flushAllPendingWrites()
         let store = UserDefaults.standard
 
+        // Bookmarks from before each said whose count its number is in: the backup's are in the count of the
+        // backup's riwayah, and the ones here in this device's.
+        var defaults = defaults
+        if let bookmarks = defaults["bookmarkedAyahsData"] as? Data,
+           let settled = Settings.settledBookmarks(bookmarks, riwayah: defaults["displayQiraah"] as? String ?? "") {
+            defaults["bookmarkedAyahsData"] = settled
+        }
+        Settings.shared.settleBookmarkCounts(Settings.shared.displayQiraah)
+
         switch mode {
         case .replace:
             for key in CloudManifest.contentKeys + CloudManifest.preferenceKeys {
@@ -230,6 +239,10 @@ struct CloudSnapshot {
             }
 
         case .merge:
+            #if HAS_QURAN
+            defaults = Self.readingPlacesRenumbered(defaults, from: Settings.numberingTag(for: defaults["displayQiraah"] as? String ?? ""),
+                                                    to: Settings.shared.numberingTag)
+            #endif
             let domain = Bundle.main.bundleIdentifier.flatMap { store.persistentDomain(forName: $0) } ?? [:]
             for (key, value) in CloudMergeRules.merged(local: domain, incoming: defaults) {
                 store.set(value, forKey: key)
@@ -245,6 +258,38 @@ struct CloudSnapshot {
 
         Settings.shared.storedContentWasReplaced(includingPreferences: mode == .replace)
     }
+
+    #if HAS_QURAN
+    /// A backup's reading places (where the reader left off, the page reader's place, the reading history) in
+    /// this device's count. Each is a surah and an ayah NUMBER in the count of the riwayah the backup was made
+    /// in, and a Merge keeps this device's riwayah: Last Read 2:255 from a device on Hafs opened Warsh two ayahs
+    /// further on, and the history gained rows that pointed at other ayahs (2026-12-25). A Replace needs none
+    /// of it: the riwayah comes along with the places. The bookmarks say their own count (`settledBookmarks`).
+    private static func readingPlacesRenumbered(_ defaults: [String: Any], from: String, to: String) -> [String: Any] {
+        guard Settings.Riwayah.canonicalTag(from) != Settings.Riwayah.canonicalTag(to) else { return defaults }
+        var defaults = defaults
+        func number(_ surah: Int, _ ayah: Int) -> Int {
+            guard surah > 0, ayah > 0 else { return ayah }
+            return QiraahComparison.number(ayah, surahID: surah, from: from, to: to)
+        }
+        for (surahKey, ayahKey) in [("lastReadSurah", "lastReadAyah"), ("mushafResumeSurah", "mushafResumeAyah")] {
+            if let surah = (defaults[surahKey] as? NSNumber)?.intValue, let ayah = (defaults[ayahKey] as? NSNumber)?.intValue {
+                defaults[ayahKey] = number(surah, ayah)
+            }
+        }
+        if let data = defaults["quranReadingHistoryData"] as? Data,
+           var rows = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] {
+            for index in rows.indices {
+                if let surah = (rows[index]["surahNumber"] as? NSNumber)?.intValue,
+                   let ayah = (rows[index]["ayahNumber"] as? NSNumber)?.intValue {
+                    rows[index]["ayahNumber"] = number(surah, ayah)
+                }
+            }
+            if let renumbered = try? JSONSerialization.data(withJSONObject: rows) { defaults["quranReadingHistoryData"] = renumbered }
+        }
+        return defaults
+    }
+    #endif
 }
 
 /// What the backup says about the device that wrote it. Not the marketing name ("iPhone 17 Pro"):

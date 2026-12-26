@@ -183,7 +183,7 @@ struct TabAboutView: View {
                             IslamArticles.destination(for: article.id) ?? AnyView(EmptyView())
                         }) {
                             SettingsRowLabel(title: article.title, systemImage: article.systemImage,
-                                             tint: tab.tint, secondaryTint: tab.secondaryTint, titleLineLimit: 2)
+                                             tint: tab.tint, titleLineLimit: 2)
                         }
                         .tint(settings.accentColor.color)
                     }
@@ -202,7 +202,7 @@ struct TabAboutView: View {
                     if EnglishOnly.isShown {
                         Label("These pages are available in English only.", systemImage: "globe")
                     }
-                    Text("Learn more under Al-Islam → Pillars and Beliefs.")
+                    Text("“Pillars & Beliefs” holds the Five Pillars of Islam and the Six Pillars of Iman. “How-To Guides” walks you through wudu, salah, Jumuah and more.")
                 }
             }
         }
@@ -246,7 +246,7 @@ struct TabAboutView: View {
         Section {
             NavigationLink(destination: LazyDestination { destination() }) {
                 SettingsRowLabel(title: title, systemImage: "chart.bar.xaxis", subtitle: subtitle,
-                                 tint: tab.tint, secondaryTint: tab.secondaryTint, titleLineLimit: 2)
+                                 tint: tab.tint, titleLineLimit: 2)
             }
             .tint(settings.accentColor.color)
         } header: {
@@ -271,6 +271,8 @@ struct TabAboutView: View {
 /// (2026-12-12), by turning off its settings page's switch, which brings it back; Simple Mode leaves it
 /// out, as it left the section out. The ⋯ menu always has it.
 struct TabCapsuleRow: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     /// The slice that publishes `tutorialNudgesSeen`, `helpDoorsHidden` and `simpleMode`, so the
     /// Tutorial capsule leaves as the tutorial opens over it and Need a Hand? follows its switch.
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -328,12 +330,15 @@ enum TabResource: Hashable, Identifiable {
     case afterSalahAdhkar
     /// The tab's Resources page itself, every resource above it lists (2026-12-08).
     case page(TutorialTab)
+    /// Every AR view on one page (ARHubPage.swift), behind a tab's AR capsule (2026-12-26).
+    case arViews
 
     var id: String {
         switch self {
         case .islam(let raw): return raw
         case .afterSalahAdhkar: return "afterSalahAdhkar"
         case .page(let tab): return "resources.\(tab.rawValue)"
+        case .arViews: return "arViews"
         }
     }
 
@@ -341,6 +346,7 @@ enum TabResource: Hashable, Identifiable {
     var capsuleTitle: String {
         switch self {
         case .page(let tab): return tab.resourcesTitle
+        case .arViews: return ARAvailability.doorTitle
         case .afterSalahAdhkar: return String(localized: "Dhikr After Prayer")
         case .islam(let raw): return IslamView.resourceInfo(raw)?.title ?? raw
         }
@@ -352,6 +358,7 @@ enum TabResource: Hashable, Identifiable {
         case .islam(let raw): return IslamView.resourceSymbol(raw)
         case .afterSalahAdhkar: return HisnDuasStore.isBundled ? "hands.sparkles.fill" : nil
         case .page: return "square.grid.2x2"
+        case .arViews: return ARAvailability.doorSymbol
         }
     }
 }
@@ -415,7 +422,7 @@ extension TutorialTab {
         #endif
         #if HAS_QURAN
         case .quran:
-            return [.islam("arabicAlphabet"), .islam("arabicPractice"), .islam("arabicGrammar"), .islam("quranWords"),
+            return [.islam("arabicAlphabet"), .islam("quranWords"), .islam("grammarFoundations"), .islam("arabicGrammar"),
                     .islam("tajweedFoundations"), .islam("tajweedCourse"), .islam("quranPreservation"),
                     .islam("miraclesOfQuran")]
         #endif
@@ -447,7 +454,7 @@ extension TutorialTab {
                                       subtitle: String(localized: "The adhkar said after each prayer"),
                                       systemImage: symbol, section: home.section, sectionSymbol: home.sectionSymbol,
                                       sectionOrder: home.sectionOrder, readsEnglishOnly: false)
-            case .page:
+            case .page, .arViews:
                 return nil
             }
         }
@@ -492,7 +499,7 @@ struct TabResourcesView: View {
                         // One link per row (`one-link-per-list-row`).
                         NavigationLink(destination: LazyDestination { TabResourceScreen(resource: row.resource) }) {
                             SettingsRowLabel(title: row.title, systemImage: row.systemImage, subtitle: row.subtitle,
-                                             tint: tab.tint, secondaryTint: tab.secondaryTint,
+                                             tint: tab.tint,
                                              accessory: row.readsEnglishOnly && EnglishOnly.isShown ? AnyView(EnglishOnlyTag()) : nil)
                         }
                         .tint(settings.accentColor.color)
@@ -518,6 +525,8 @@ struct TabResourceScreen: View {
             AfterSalahAdhkarScreen()
         case .page(let tab):
             TabResourcesView(tab: tab)
+        case .arViews:
+            ARHubPage()
         }
     }
 }

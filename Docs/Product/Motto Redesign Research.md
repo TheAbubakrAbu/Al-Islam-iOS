@@ -1,6 +1,8 @@
 # Motto Redesign Research
 
-Started as research, 2026-12-22. Four things are now real in the app: Multicolor (the default accent), the calm Adhan tab, the calm Quran tab and the calm Quran readers (see What is built). This file also records the brainstorm in two rounds, so that any later session can pick the redesign up where it stopped. The element-by-element inventory of each screen is in [Motto Redesign Screen Inventories](Motto%20Redesign%20Screen%20Inventories.md).
+**Taking the redesign over? Start with the [Motto Redesign Handoff](Motto%20Redesign%20Handoff.md): what is done, what is next and what is still open.**
+
+Started as research, 2026-12-22. Now real in the app: Multicolor (the default accent), the calm Adhan, Quran and Hadith tabs, both Quran readers, the hadith card and the summary (see What is built). This file also records the brainstorm in two rounds, so that any later session can pick the redesign up where it stopped. The element-by-element inventory of each screen is in [Motto Redesign Screen Inventories](Motto%20Redesign%20Screen%20Inventories.md).
 
 ## The brief
 
@@ -26,7 +28,10 @@ The motto: simple, straightforward, easy, clear, beautiful and pretty; following
 - Simple Mode still exists in the app. Do not extend it or add trims to it.
 - He left the Quran tab's A or B to Claude ("I don't know A or B?? Up to u"), with two notes: the sort's Ascending and Descending have to be seen, and Last Listened Surah and Ayah have to stay. B is the tab, with both (see The calm Quran tab).
 - The two Quran readers are built (2026-12-23), after a trial of two versions and then his own mix of three more options (see The calm readers).
-- Next: the hadith card and the Hadith tab. Propose before starting.
+- The calm Hadith tab is built (2026-12-24): the Quran tab's form, which he had already approved, so it was not proposed again.
+- The hadith card is built (2026-12-24): B, with A as a setting (see The hadith card). The summary on both tabs was started over the same day.
+- The Islam tab and every page in it are built (2026-12-26), in red: see The Islam tab.
+- Next: the Settings home and Appearance.
 
 ## What is built
 
@@ -34,7 +39,7 @@ All uncommitted on 2026-12-22.
 
 **Multicolor** is an accent like the others (`AccentColor.multicolor`), the default for anyone who never chose one, and the first row over the swatches in Settings › Appearance. It is one dynamic color that answers with the tab it is drawn in: `AccentPlace`, carried by the environment and by a UIKit trait, both set once per tab root in iPhone/Al-IslamApp.swift. So nothing that reads the accent had to change.
 
-- Adhan gold, Quran green, Hadith blue, Islam green with a gold and green icon and glow, Settings the app's green.
+- Adhan gold, Quran green, Hadith blue, Islam red, Settings the app's green. (Islam was green with a gold and green icon and glow until 2026-12-26.)
 - A sheet, an alert or a picture drawn off screen sits outside every tab's traits. It wears the tab the reader is on (`AccentPlace.current`).
 - Below iOS 17 it is not offered. The widgets and the watch wear the app's green under it, and CarPlay too.
 - Colors inside a tab: `adhanInk` for the Adhan tab and for the kinds of door, `quietInk` for help and resources on every tab.
@@ -50,22 +55,80 @@ Built 2026-12-22, for everyone, after a trial of two versions beside the old tab
 - **Fewer marks**: a star only on a favorite surah (the hold menu adds one), no count and no shuffle beside SURAHS, no + at the end of a summary line. What the + unfolded is the History door's page. Random Surah and Today are in the ⋯ menu.
 - **Color**: the ⋯, the gear and the juz numbers are neutral. The doors wear the Adhan tab's colors by kind: Stats gold, History night blue, Topics green, Planner coral.
 
-**A tap on a summary line gives it the focus** (2026-12-23), in the Quran and the Hadith tab: its text opens under it with Open, Play and ⋯, and a second tap opens it ("have that take focus not open it then have an open button and a play and ellipses button"). The first build had them as wide buttons ("wayyy too big"); they are the small pills of the section headers. The Hadith tab's + and Today pill went with it (Today is in its ⋯ menu); its outline stars and count wait for that tab's turn.
+**A tap on a summary line gives it the focus** (2026-12-23), in the Quran and the Hadith tab: its text opens under it, with ▶ and ⋯ at the end of the line, and a second tap opens it ("have that take focus not open it then have an open button and a play and ellipses button"). The first build had them as wide buttons ("wayyy too big"); the second had them as the small pills of the section headers, which still took a row ("take up so much space maybe we should get rid of it", 2026-12-24). Now they are the two circles of an ayah's card, on the line itself, and Open leads the ⋯ menu. The Hadith tab's + and Today pill went with it (Today is in its ⋯ menu); its outline stars and counts followed on 2026-12-24 (see The calm Hadith tab).
+
+## The calm Hadith tab
+
+Built 2026-12-24 ("Okay when done let's move on to Hadith"). It is the calm Quran tab with books in it, so nothing here is a new idea:
+
+- **The books**: a star only on a favorite, and a tile says how many chapters, how many hadiths, and when. The chapters left the tile for a day and he wanted them back. A group's header is its name alone.
+- **Random Hadith** joined Today in the ⋯ menu, as Random Surah did. It replaces the shuffle on each group's header, which opened a random book.
+- **The book's page**: CHAPTERS carries its counts. They went for a day and he asked for them back ("I don't like u getting rid of chapters and Hadiths numbers").
+- **A chapter** opens on its first hadith. The Previous and Next pair is over the first one and under the last one ("as well as previous and next chapter"), as in the surah reader.
+- **Color**: the ⋯, the gear and the list button are neutral, as on the Quran tab, and so is the ⋯ of a hadith and of an ayah a search found.
+- **The chapter's title** makes room as the surah's does: a long book's name (the Forty of Imam an-Nawawi) ran under the gear.
+
+- **Choose Chapter** shows tiles when the book's page does, with the open chapter ringed.
+
+## The hadith card
+
+Built 2026-12-24. Two layouts were shown; he said "Maybe do B but have a setting for A".
+
+Before, up to seven chips stood in two or three rows, then each chain in full, before the hadith's own words. Now:
+
+- **One line of facts**: the grade in its color, Agreed upon (or Qudsi) where it is true, and at the end "24 chains · 7 books ›".
+- **That door opens a sheet** (`HadithFactsSheet`) with every fact the chips said, each with what it means in plain words, and each opening the explanation the chip opened. The Tree of Narrators is in it.
+- **The chains stay whole.** That is B, and the default.
+- **A is a setting**: One-Line Chains, in Hadith Settings (`hadithChainOneLine`). Each chain is then one line and a tap opens it.
+
+## Your Summary, started over
+
+2026-12-24, "Your summary for Quran and Hadith needs to be reworked the play and open buttons it's just all horrible. Start from scratch." Three builds of buttons had failed the same way: a row that needed a first tap to show its buttons, and buttons that took more room than the text. The new one has a single rule: tap opens, ▶ plays, hold has the rest. The rules are in the Design Grammar, 3b.
+
+## The Islam tab
+
+Built 2026-12-26, for everyone. What it holds is in the [Handoff](Motto%20Redesign%20Handoff.md) and its rules are in Design Grammar 3b, 5, 9d and 9j. Why red, and which red:
+
+- Until then the Quran and the Islam tab had the same green, so only the icon told them apart.
+- Red also means "delete" and "wrong". The system red (255, 59, 48) would be the same color as both, and to the worst-off color-blind reader it sits 6.8 from the Quran's green. The crimson (215, 38, 61) sits 14.5 away, and white on it reads at 4.96 to 1 (system red: 3.55). A deeper red (193, 18, 31) scores higher on both, but is dimmer on a black page (3.4 to 1, against 4.2).
+- Quiz answers were pale tiles in the accent. On red they looked wrong before they were tapped, so an answer is gray until it is settled.
+
+**One glass for the reader's three buttons costs room** unless they are one toolbar item: three items in a shared glass measured 165 pt across, three separate glasses 157 pt.
+
+## The tab bar's colors
+
+2026-12-24, "Glitch where when switching tabs the accent color bleeds half green half blue going from Hadith to Quran". With Multicolor each tab has its own color, but the glass that slides along iOS 26's tab bar draws a second copy of the icons in the one color the bar had, the old tab's, until the page changed. `TabBarPlaces` (Al-IslamApp.swift) tells each button which tab it is, so it answers with its own color in both copies.
 
 ## The calm readers
 
 Version B of the trial below went to everyone on 2026-12-23, and Abu changed it twice the same day. What the readers are now:
 
-- **The two readers look the same.** Top: back, the surah, search, the gear, and nothing under them. Bottom: Legend, the page and the juz (with the qiraah when another one is being read or comparison is on), play. Search opens over the keyboard and takes the bottom row until its ✕.
-- **The second change.** He asked for "the old model we had that i liked where search is top right next to settings", the place at the bottom and no banner, with a Reddit screen as the picture, and "a button to switch between the two and I'll test". The switch is in the surah's menu: Reading Options, Search Button, At the Top or At the Bottom (`readerSearchOnTop`). At the Bottom is the first build: the field always in the bottom row, the place a strip under the title. When he has chosen, the other one goes. A book button came back for an hour and left again ("maybe no book and make the buttons separate instead of one").
+- **The two readers look the same.** Top: back, the surah, the Legend, the gear, and nothing under them. Bottom: search, the page and the juz (with the qiraah when another one is being read or comparison is on), play. Search opens over the keyboard and takes the bottom row until its ✕.
+- **The second change.** He asked for "the old model we had that i liked where search is top right next to settings", the place at the bottom and no banner, with a Reddit screen as the picture, and "a button to switch between the two and I'll test". The switch (`readerSearchOnTop`) lasted a day: on 2026-12-24 he asked for the search button "at the bottom like qiraah", so it changed places with the Legend for good, and the switch went. A book button came back for an hour and left again ("maybe no book and make the buttons separate instead of one").
 - **▶ is back on every ayah of the list**, beside its ⋯; a hold on it opens Custom Range.
-- **Each place has a small ring** and a pair of small arrows, so it is clear it can be tapped; the surah's name has an arrow for the same reason. They wear the tab's color.
+- **Each place has a small ring** and a pair of small arrows, so it is clear it can be tapped. They wear the tab's color.
 - **The play menu** is one flat list. "Other Options" is gone.
-- **Folding the page's controls away** (the small arrow over the tab bar) makes the text about 7% larger and hides search, the Legend and play. Claude suggests removing it; Abu has not answered yet.
+- **Folding the page's controls away is gone** (2026-12-24: "Yes remove collapsed mode"). The small arrow over the tab bar made the text about 7% larger and hid search, the Legend and play.
+- **The title is always whole** (2026-12-24: "it must always have English transliteration Arabic revelation and #ayahs"). A long name used to lose its meaning, then its Arabic, and the small arrow at its end took room from both ("Get rid of the collapse button at the top"). The arrow is gone, and a long title gets narrower letters, then smaller ones.
+- **The list's search is the pages' search** (2026-12-24): the same card over the field, with the filters and Page, Surah, Quran, each with its count. The pages start on Page, the list on Surah. The filter chips and Search the Whole Quran went.
+- **The order of revelation** is a number after the city's sign ("#87"), off by default: Show Revelation Number, at the end of the sort menu beside Surahs and in Quran Settings. The reader's title shows it when there is room.
 - **How it came about.** He found the round buttons "chopped" (a word under the symbol ran into the circle), page mode "uneven one button on right two in left", and missed the name's meaning, the length and the place. Claude built three options (A, B, C). He asked for "a mix of a and c": C's list with the revelation sign, the book button gone into the title's menu, and the qiraah somewhere better than over the search. Of search at the top he said "it's annoying to go all the way up", so the first build kept it at the bottom.
-- **The strip costs the page about 37 pt** where the search is kept at the bottom. A phone held sideways has the place in the bottom row either way.
-- **An ayah's menu** has Play This, Range and By Word in one row ("we need play this and custom range at least").
+- **The opening divider is back** (2026-12-24): the colored page and juz line over a surah's first ayah, and the previous and next surah above it. A tap on any divider opens a card with where you are and the page before and after.
+- **Both comparison sheets step** to the previous and next ayah at the bottom (2026-12-24).
+- **An ayah's menu** had Play This, Range and By Word in one row ("we need play this and custom range at least"). Since 2026-12-25 they are in its ▶ alone, with Play From Ayah open beside them, and the ⋯ has the highlight colors, the note and Study Ayah back: the short ⋯ was "worse than what it was before can we find a good in between".
 - **Test Mode** has a line of its own in the surah's menu, in both readers. The first build had it inside Reading Options: "Test mode shouldn't be hidden". Simple Mode no longer hides it either.
+
+**Search, titles and rows, tried on real screens** (2026-12-25. Search is settled: it stays where it is, in Abu's words "lowkey list and page today look good". The rest has not landed)
+
+Abu, the same day: "search at the bottom for list and at the top for page", "Don't do it yet let's think about this", "Hadith has the top floating thing and I want it to match", "I always have qiraah on". The pictures are in `~/Downloads/claude-screenshots/Al-Islam-iOS/reader-and-rows/`.
+
+- **Search.** The list with a search field at the bottom, as every other list has, and a slim strip with the page, juz and qiraah on top, as the hadith chapter's header is. It takes about one line of text. The pages keep the page, juz and qiraah at the bottom and get search on top. Nothing moves when it opens, since the field sits over the keyboard. With three buttons on top the longest names (Al-Mumtahanah) shrink, and the page's own counts get room for "41 of 48 in surah". Moving the Legend to the bottom in its place was tried too, and only makes the Legend the thing that moves between the two readers.
+- **Title.** With two buttons on the right, a centered title has about 162 points and most names would shrink. On the left it has about 210. In Hadith the title already fills its bar, so left and middle look the same.
+- **Pages in the title.** "48 Pages" fits beside Al-Baqarah. With the first page added, or on a long name, both lines shrink, and three buttons leave no room at all. The page button already says "41 of 48".
+- **Qiraah picker.** One card: ten readers with their city, two buttons each, one tap instead of two menus. `ArabicTextRiwayahPicker` is used in seven places, so all seven change together. The page and juz already have a picker of their own (`ReaderJumpWheel`).
+- **Collapsed mode** gave the text about 7% more room, hid search, the Legend and play, and caused three bugs where the tab bar stayed hidden.
+- **Rows.** Today the number is there twice (a pill, and a small Arabic ring), a surah's row does not say how long it is, and book rows are two or three lines for no reason. Version A puts the number once, in the eight-pointed star, makes the Arabic name larger and gives the facts one line. Version B is a plain number with no shape. A's surah rows are about a fifth taller, so tighten them before landing.
+- **Settings that still have no picture:** One-Line Chains, Footnotes, and Tap a Word for Its Meaning.
 
 The rest of this section is the trial Version B came from. "Today" in it means the readers before it, and its room figures are from before the strip.
 
@@ -175,12 +238,12 @@ These touch the redesign. Ask before undoing any of them. His reasons are often 
 ## Open decisions
 
 1. Settled 2026-12-22: Multicolor, and the calm layout is the Adhan tab. Settled later the same day: the Quran tab is version B.
-2. The Islam tab's color details. Its two-color tab icon is built. Abu, 2026-12-22: "Maybe we shouldn't do light/green unless we can make use of both colors better but we can worry about that later". So nothing changes now; when the Islam tab has its turn, either gold and green each get a real job on the page, or the tab is one color.
+2. Settled 2026-12-26: red ("Make Islam tab red?"), one color, and gold and green stay with what belongs to the whole app. Before that: its two-color tab icon was built. Abu, 2026-12-22: "Maybe we shouldn't do light/green unless we can make use of both colors better but we can worry about that later". So nothing changes now; when the Islam tab has its turn, either gold and green each get a real job on the page, or the tab is one color.
 3. Settled by how it is stored: anyone who never picked an accent moves to Multicolor, and a picked color stays.
 4. Five judgment calls on what stays on the first layer: the play button on each ayah, the juz rail, At a Glance, the page reader's meters, the Prophet quote card.
 5. One release for everything, or screen by screen with Simple Mode still working on untouched screens meanwhile.
 6. Settled 2026-12-22: both. Tutorial, About and Need a Hand? lead the capsule row.
-7. How much of the hadith card's chip row stays on top.
+7. Settled 2026-12-24: one line of facts, and the rest behind its door.
 8. Whether Proofs takes teal, which is already the Hasan grade's color, or indigo. Found in the last check: see Corrections to round two.
 
 ## Corrections to round one

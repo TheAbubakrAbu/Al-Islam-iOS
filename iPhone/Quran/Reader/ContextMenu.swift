@@ -40,7 +40,7 @@ func ayahSheetCounterpartTitle(surahNumber: Int, ayahNumber: Int, endAyah: Int? 
         guard let digit = ch.wholeNumberValue, let scalar = UnicodeScalar(0x0660 + digit) else { return ch }
         return Character(scalar)
     })
-    return "\(surah.nameArabic) \(arabicIndic)"
+    return "\(Surah.arabicLabel(surah.nameArabic)) \(arabicIndic)"
 }
 
 #if os(iOS)
@@ -235,9 +235,10 @@ func highlightPaletteMenuItems(
 /// Al-Fatihah.
 ///
 /// `onPick` fires after the player is told, so a sheet can dismiss itself (the actions sheet does; the
-/// menus pass nothing).
+/// menus pass nothing). `title` is the caption over them where they stand open in a longer menu.
 @ViewBuilder
 func ayahPlayFromMenuItems(
+    title: String? = nil,
     surah: Int,
     ayah: Int,
     settings: Settings,
@@ -245,7 +246,7 @@ func ayahPlayFromMenuItems(
     onPick: (() -> Void)? = nil
 ) -> some View {
     #if os(iOS)
-    MenuRow {
+    MenuRow(title) {
         MenuRowButton(String(localized: "Until End of Page"), systemImage: "doc.plaintext") {
             quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah,
                                  continueRecitation: true, continueScope: .page)
@@ -305,7 +306,7 @@ func ayahPlayFromMenuItems(
 
 #if os(iOS)
 /// Play This, Range and By Word side by side, each in a word or two that keep to one line: every ayah menu that plays an ayah has this
-/// row. The ayah's sheet has the same three with their longer names, where there is room for them (Abu, 2026-12-23: "for context menu/menu we need play this and custom
+/// row (in the reader that is the ▶ alone, not the ⋯ beside it). The ayah's sheet has the same three with their longer names, where there is room for them (Abu, 2026-12-23: "for context menu/menu we need play this and custom
 /// range at least").
 struct AyahPlayMenuRow: View {
     let surah: Int
@@ -332,8 +333,9 @@ struct AyahPlayMenuRow: View {
     }
 }
 
-/// An ayah's own play menu, under the ▶ on its row: the row every ayah menu has, then who recites, how often, and
-/// how far on from here.
+/// An ayah's own play menu, under the ▶ on its row, and the only one in the reader since the ⋯ beside it stopped playing
+/// (Abu, 2026-12-25: "that's all for the play button and in the play button I want play from here"): the row every ayah
+/// menu has, then how far on from here, open in the menu where it was the last line's submenu, then who recites and how often.
 struct AyahPlaybackMenuItems: View {
     private let settings = Settings.shared
     private var quranPlayer: QuranPlayer { .shared }
@@ -345,6 +347,11 @@ struct AyahPlaybackMenuItems: View {
 
     var body: some View {
         AyahPlayMenuRow(surah: surah, ayah: ayah, onCustomRange: onCustomRange)
+
+        ayahPlayFromMenuItems(title: String(localized: "Play From Ayah"), surah: surah, ayah: ayah,
+                              settings: settings, quranPlayer: quranPlayer)
+
+        Divider()
 
         Button {
             settings.hapticFeedback()
@@ -360,11 +367,97 @@ struct AyahPlaybackMenuItems: View {
         } label: {
             Label("Repeat Ayah", systemImage: "repeat")
         }
+    }
+}
 
+/// The deeper study of an ayah as one submenu, in the reader's ⋯ and the Quran tab's hold menu: similar ayahs, the
+/// repeated phrases, the two comparisons and the AI summary. See Tafsir stays outside it, the study action a reader
+/// reaches for most. Nothing when none of them applies. `open` raises the sheet, each host in its own way.
+///
+/// Similar Ayahs and Mutashabihat read against the Hafs text (the pack's targets and phrases are Hafs wording), as
+/// the tafsir does: `readsHafs`. They show whenever the pack is bundled: probing "does THIS ayah have matches"
+/// would parse 4.5 MB of JSON on menu open, so the sheet handles the no-matches case instead.
+@ViewBuilder
+func ayahStudyMenu(
+    surah: Int,
+    ayah: Int,
+    readsHafs: Bool,
+    settings: Settings,
+    open: @escaping (AyahSecondarySheet) -> Void
+) -> some View {
+    let similar = readsHafs && SimilarAyahsStore.isBundled
+    let mutashabihat = readsHafs && MutashabihatStore.isBundled
+    let qiraah = settings.showQiraahDetails
+    let translation = settings.isHafsDisplay
+    // Hidden without Apple Intelligence rather than present and dead (the OnDeviceAsk pattern).
+    let summarize = readsHafs && AyahSummarizeSheet.isOffered
+
+    if similar || mutashabihat || qiraah || translation || summarize {
         Menu {
-            ayahPlayFromMenuItems(surah: surah, ayah: ayah, settings: settings, quranPlayer: quranPlayer)
+            if similar {
+                // How many, and in how many surahs, under the title (Abu, 2026-11-28: "mention it
+                // all when I hold down an ayah"): from the index, not the sheet's pack.
+                let similarCount = SimilarAyahIndex.shared.count(surah: surah, ayah: ayah)
+                Button {
+                    settings.hapticFeedback()
+                    open(.similarAyahs)
+                } label: {
+                    Label {
+                        Text("Similar Ayahs")
+                        if similarCount.ayahs > 0 {
+                            Text(verbatim: SimilarAyahCountText.full(similarCount))
+                        }
+                    } icon: {
+                        Image(systemName: "doc.text.magnifyingglass")
+                    }
+                }
+            }
+
+            // The repeated phrases (mutashabihat): the same sheet, opened on its phrases tab.
+            if mutashabihat {
+                Button {
+                    settings.hapticFeedback()
+                    open(.mutashabihat)
+                } label: {
+                    Label("Mutashabihat", systemImage: "text.quote")
+                }
+            }
+
+            if (similar || mutashabihat) && (qiraah || translation) {
+                Divider()
+            }
+
+            if qiraah {
+                Button {
+                    settings.hapticFeedback()
+                    open(.qiraah)
+                } label: {
+                    Label("Qiraah Comparison", systemImage: "character.book.closed.fill.ar")
+                }
+            }
+
+            if translation {
+                Button {
+                    settings.hapticFeedback()
+                    open(.translations)
+                } label: {
+                    Label("Translation Comparison", systemImage: "character.book.closed")
+                }
+            }
+
+            // The on-device summary of the ayah's tafsirs and translations.
+            if summarize {
+                Divider()
+
+                Button {
+                    settings.hapticFeedback()
+                    open(.summarize)
+                } label: {
+                    Label("Summarize with AI", systemImage: "text.append")
+                }
+            }
         } label: {
-            Label("Play From Ayah", systemImage: "play.circle.fill")
+            Label("Study Ayah", systemImage: "books.vertical")
         }
     }
 }
@@ -779,7 +872,7 @@ enum TafsirAuthor: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     /// The bundled pack for this edition (Resources/Data/Tafsir/{slug}.tpk, built by
-    /// Tafsir-Corpus/build_tpk.py).
+    /// Tafsir-Corpus/build_tpk.py, then Scripts/tafsir_quran_words.py for the ayahs it quotes).
     var packSlug: String {
         switch self {
         case .ibnKathir:       return "en-tafsir-ibn-kathir"
@@ -865,6 +958,8 @@ struct OnlineNoticeCard: View {
 struct AyahTafsirEntry: Identifiable {
     let author: String
     let groupVerse: String?
+    /// The ayahs of this surah the passage covers (the pack's own run), the asked ayah always among them.
+    let passageAyahs: ClosedRange<Int>
     let content: String
 
     var id: String { author }
@@ -920,7 +1015,8 @@ final class TafsirStore {
     /// One edition's tafsir for one ayah - synchronous, instant, always offline.
     func entry(author: TafsirAuthor, surah: Int, ayah: Int) -> AyahTafsirEntry? {
         guard let entry = pack(author)?.entry(surah: surah, ayah: ayah) else { return nil }
-        return AyahTafsirEntry(author: author.rawValue, groupVerse: entry.groupVerse, content: entry.content)
+        return AyahTafsirEntry(author: author.rawValue, groupVerse: entry.groupVerse,
+                               passageAyahs: min(entry.groupStart, ayah)...max(entry.groupEnd, ayah), content: entry.content)
     }
 
     /// One edition's tafsir for a WHOLE surah, in the edition's own groups, every ayah accounted for
@@ -1016,7 +1112,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
 
     @State private var showingNoteSheet = false
     @State private var draftNote: String = ""
-    @State private var showRespectAlert = false
     @State private var showCustomRangeSheet = false
     /// The per-ayah Play/Repeat submenus offer the reciter too, so a recitation can be started with
     /// the right voice without leaving the ayah (Abu, 2026-09-19).
@@ -1056,92 +1151,17 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
         settings.bookmarkNoteText(surah: surah, ayah: ayah)
     }
 
-    private var canCompareEnglishText: Bool {
-        settings.isHafsDisplay
-    }
-
     #if os(iOS)
-    /// The deeper study of the ayah as one submenu, the reader rows' `studyMenu` item for item: the
-    /// repeated phrases, the two comparisons and the AI summary. See Tafsir stays outside it, the study
-    /// action a reader reaches for most. Nothing when none of them applies.
-    @ViewBuilder
+    /// `ayahStudyMenu`, each of its sheets presented from here.
     private var studyMenu: some View {
-        // Similar Ayahs and Mutashabihat read against the Hafs text (the pack's targets and phrases
-        // are Hafs wording), mirroring the tafsir gate. They show whenever the pack is bundled: probing
-        // "does THIS ayah have matches" would parse 4.5 MB of JSON on menu open, so the sheet handles
-        // the no-matches case instead.
-        let similar = settings.isHafsDisplay && SimilarAyahsStore.isBundled
-        let mutashabihat = settings.isHafsDisplay && MutashabihatStore.isBundled
-        let qiraah = settings.showQiraahDetails
-        let translation = canCompareEnglishText
-        let summarize = settings.isHafsDisplay && AyahSummarizeSheet.isOffered
-
-        if similar || mutashabihat || qiraah || translation || summarize {
-            Menu {
-                if similar {
-                    // How many, and in how many surahs, under the title (Abu, 2026-11-28: "mention it
-                    // all when I hold down an ayah"): from the index, not the sheet's pack.
-                    let similarCount = SimilarAyahIndex.shared.count(surah: surah, ayah: ayah)
-                    Button {
-                        settings.hapticFeedback()
-                        showSimilarAyahsSheet = true
-                    } label: {
-                        Label {
-                            Text("Similar Ayahs")
-                            if similarCount.ayahs > 0 {
-                                Text(verbatim: SimilarAyahCountText.full(similarCount))
-                            }
-                        } icon: {
-                            Image(systemName: "doc.text.magnifyingglass")
-                        }
-                    }
-                }
-
-                // The repeated phrases (mutashabihat): the same sheet, opened on its phrases tab.
-                if mutashabihat {
-                    Button {
-                        settings.hapticFeedback()
-                        showMutashabihatSheet = true
-                    } label: {
-                        Label("Mutashabihat", systemImage: "text.quote")
-                    }
-                }
-
-                if (similar || mutashabihat) && (qiraah || translation) {
-                    Divider()
-                }
-
-                if qiraah {
-                    Button {
-                        settings.hapticFeedback()
-                        showQiraahComparisonSheet = true
-                    } label: {
-                        Label("Qiraah Comparison", systemImage: "character.book.closed.fill.ar")
-                    }
-                }
-
-                if translation {
-                    Button {
-                        settings.hapticFeedback()
-                        showEnglishComparisonSheet = true
-                    } label: {
-                        Label("Translation Comparison", systemImage: "character.book.closed")
-                    }
-                }
-
-                // The on-device summary of the ayah's tafsirs and translations.
-                if summarize {
-                    Divider()
-
-                    Button {
-                        settings.hapticFeedback()
-                        showSummarizeSheet = true
-                    } label: {
-                        Label("Summarize with AI", systemImage: "text.append")
-                    }
-                }
-            } label: {
-                Label("Study Ayah", systemImage: "books.vertical")
+        ayahStudyMenu(surah: surah, ayah: ayah, readsHafs: settings.isHafsDisplay, settings: settings) { sheet in
+            switch sheet {
+            case .similarAyahs: showSimilarAyahsSheet = true
+            case .mutashabihat: showMutashabihatSheet = true
+            case .qiraah: showQiraahComparisonSheet = true
+            case .translations: showEnglishComparisonSheet = true
+            case .summarize: showSummarizeSheet = true
+            default: break
             }
         }
     }
@@ -1152,10 +1172,8 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
     private var noteMenuItems: some View {
         if currentNote.isEmpty {
             Button {
+                // Saving the note bookmarks the ayah: doing it here left a bookmark behind a cancelled note.
                 settings.hapticFeedback()
-                if !isBookmarked {
-                    settings.ensureBookmarkExists(surah: surah, ayah: ayah)
-                }
                 draftNote = currentNote
                 showingNoteSheet = true
             } label: {
@@ -1369,7 +1387,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                             .resizable()
                             .aspectRatio(contentMode: .fit)
                             .frame(width: 19, height: 19)
-                            .foregroundColor(settings.accentColor.color)
+                            .foregroundColor(settings.readerControlInk)
                             // The glass fills the 28pt slot, the reference pill's height (2026-11-16:
                             // hugging the 19pt glyph, the button sat 9pt shorter than the pill beside
                             // it). The glyph keeps the size Abu picked on 2026-11-01.
@@ -1464,7 +1482,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                                 setNote(text)
                                 return true
                             } else {
-                                showRespectAlert = true
                                 return false
                             }
                         },
@@ -1473,11 +1490,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                     )
                     .smallMediumSheetPresentation()
                 }
-            }
-            .confirmationDialog("Note not saved", isPresented: $showRespectAlert, titleVisibility: .visible) {
-                Button("OK") { }
-            } message: {
-                Text("Please keep notes Islamic and respectful.")
             }
             .confirmationDialog("Are you sure?", isPresented: $confirmDeleteForever, titleVisibility: .visible) {
                 Button("Remove Permanently", role: .destructive) {
@@ -1623,7 +1635,9 @@ struct LeftSwipeActions: ViewModifier {
                         settings.toggleSurahFavoriteOrConfirm(surah: surah)
                     }
                 } label: {
-                    Image(systemName: isFavorite ? "star.fill" : "star")
+                    // Named, here and below (2026-12-26): VoiceOver offers a swipe by its label, and read these by
+                    // the names of their symbols.
+                    Label(isFavorite ? "Unfavorite Surah" : "Favorite Surah", systemImage: isFavorite ? "star.fill" : "star")
                 }
                 .tint(settings.accentColor.color)
 
@@ -1632,7 +1646,7 @@ struct LeftSwipeActions: ViewModifier {
                         settings.hapticFeedback()
                         toggleBookmarkOrConfirm(s, a)
                     } label: {
-                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
+                        Label(isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah", systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
                     }
                     .tint(settings.accentColor.color)
                 }
@@ -1665,6 +1679,9 @@ struct RightSwipeActions: ViewModifier {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    /// The swipe's play button is offered under Hafs only (`isHafsDisplay`), so the riwayah is watched:
+    /// it publishes when a display setting changes, when the rows are drawn again anyway.
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     /// NOT @ObservedObject - action-closure use only; see AyahContextMenuModifier's note. This
     /// modifier also sits on every row, so player publishes fanned out across the whole list.
     private var quranPlayer: QuranPlayer { .shared }
@@ -1695,16 +1712,19 @@ struct RightSwipeActions: ViewModifier {
                         certainReciter: certainReciter
                     )
                 } label: {
-                    Image(systemName: "play.fill")
+                    Label("Play Surah", systemImage: "play.fill")
                 }
                 .tint(settings.accentColor.color)
 
-                if let ayah = ayahID {
+                // Only where the row's number is the recitation's (2026-12-25): the row counts as the reader
+                // does and the player by Hafs, so under Warsh this recited the ayah before the one swiped.
+                // The menus and the row buttons already keep a single ayah's play to Hafs.
+                if let ayah = ayahID, settings.isHafsDisplay {
                     Button {
                         settings.hapticFeedback()
                         quranPlayer.playAyah(surahNumber: surahID, ayahNumber: ayah)
                     } label: {
-                        Image(systemName: "play.circle")
+                        Label("Play Ayah", systemImage: "play.circle")
                     }
                 }
 
@@ -1716,7 +1736,7 @@ struct RightSwipeActions: ViewModifier {
                         endEditing()
                     }
                 } label: {
-                    Image(systemName: "arrow.down.circle")
+                    Label("Scroll To Surah", systemImage: "arrow.down.circle")
                 }
                 .tint(.secondary)
             }
@@ -1753,12 +1773,23 @@ struct NoteEditorSheet: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     let title: String
     @Binding var text: String
+    /// How many of the ayahs or hadiths this note is for already carry one of their own: saving asks first.
+    var replacing: Int = 0
+    /// Saves the note, or answers false when it may not be kept (the editor then says so).
     var onAttemptSave: (String) -> Bool
     var onCancel: () -> Void
     var onSave: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+
+    // Both questions are asked from in here: hung on the view under the sheet, "Note not saved" could not
+    // show over it, and the checkmark seemed to do nothing.
+    @State private var showNotSaved = false
+    @State private var confirmReplace = false
+    /// The text the editor opened with, taken a moment after it appears: the presenters fill their draft in
+    /// their own `onAppear`, which may run after this view's.
+    @State private var original: String?
 
     private let maxChars: Int = 300
 
@@ -1768,17 +1799,20 @@ struct NoteEditorSheet: View {
 
     var body: some View {
         SheetNavigationContainer {
-            VStack(spacing: 12) {
+            // It scrolls: at half height the box and the reminder are taller than the sheet, and centred in it
+            // the box's first line lay under the title and its buttons.
+            ScrollView { VStack(spacing: 12) {
                 let cardFill   = Color(UIColor.secondarySystemBackground)
                 let cardStroke = Color.primary.opacity(0.12)
 
                 TextEditor(text: $text)
                     .padding(12)
                     .background(Color.clear)
-                    .frame(minHeight: 220)
+                    .frame(height: 220)
                     .modifier(HideEditorScrollBackground())
                     .textInputAutocapitalization(.sentences)
                     .disableAutocorrection(false)
+                    .accessibilityLabel("Note")
                     .onChange(of: text) { newValue in
                         if newValue.count > maxChars {
                             text = String(newValue.prefix(maxChars))
@@ -1839,9 +1873,8 @@ struct NoteEditorSheet: View {
                 )
             }
             .padding(.horizontal)
-            // Full-size BEFORE the wash: this VStack hugs its content, and a background on a hugging
-            // view would paint a floating rectangle instead of covering the sheet.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity) }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .accentWashedBackground()
@@ -1861,12 +1894,7 @@ struct NoteEditorSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         settings.hapticFeedback()
-                        if onAttemptSave(text) {
-                            // A note worth writing down is a small win for the review prompt
-                            // (AppReview.swift). Only remembered: the reading resumes as this closes.
-                            AppReviewManager.shared.bank(.small)
-                            dismiss()
-                        }
+                        if replacing > 0 { confirmReplace = true } else { save() }
                     } label: {
                         Image(systemName: "checkmark")
                             .font(.body.weight(.semibold))
@@ -1876,6 +1904,35 @@ struct NoteEditorSheet: View {
                 }
             }
         }
+        // A note being written is not thrown away by a pull on the sheet (2026-12-25): the draft lives only in
+        // the presenter, which starts again from the saved note, so reaching down to read the ayah behind
+        // lost everything typed. The X still cancels, and an untouched note still pulls down.
+        .interactiveDismissDisabled(original != nil && text != original)
+        .onAppear {
+            DispatchQueue.main.async { if original == nil { original = text } }
+        }
+        .confirmationDialog("Note not saved", isPresented: $showNotSaved, titleVisibility: .visible) {
+            Button("OK") {}
+        } message: {
+            Text("Please keep notes Islamic and respectful.")
+        }
+        .confirmationDialog("Replace Notes?", isPresented: $confirmReplace, titleVisibility: .visible) {
+            Button("Replace", role: .destructive) { save() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Notes already written here: \(replacing). Saving puts this one in their place.")
+        }
+    }
+
+    private func save() {
+        guard onAttemptSave(text) else {
+            showNotSaved = true
+            return
+        }
+        // A note worth writing down is a small win for the review prompt
+        // (AppReview.swift). Only remembered: the reading resumes as this closes.
+        AppReviewManager.shared.bank(.small)
+        dismiss()
     }
 }
 
@@ -2286,7 +2343,7 @@ struct SelectAyahTextSheet: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = text
+                    UIPasteboard.general.string = text.sentText
                     withAnimation(.easeInOut) { copiedLabel = title }
                     // Long enough to read, short enough that it doesn't linger into the next copy.
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {

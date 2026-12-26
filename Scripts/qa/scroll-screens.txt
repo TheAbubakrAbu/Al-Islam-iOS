@@ -26,12 +26,12 @@ quran-reciters|-launchTabQuran -launchQuranSettings -launchQuranSettingsReciters
 quran-surah-info|-launchTabQuran -quranListMode -lastRead 2:1 -openSurahInfo
 
 # Hadith tab
-hadith-root-grid|-launchTabHadith -seedBool hadithGridMode=1,hadithChapterGridMode=0
-hadith-root-list|-launchTabHadith -seedBool hadithGridMode=0,hadithChapterGridMode=0
-hadith-book-bukhari-list|-launchTabHadith -launchHadithBook bukhari -seedBool hadithGridMode=1,hadithChapterGridMode=0
-hadith-book-bukhari-grid|-launchTabHadith -launchHadithBook bukhari -seedBool hadithGridMode=1,hadithChapterGridMode=1
-hadith-book-ahmed-list|-launchTabHadith -launchHadithBook ahmed -seedBool hadithGridMode=1,hadithChapterGridMode=0
-hadith-chapter-7|-launchTabHadith -launchHadithOpen bukhari:1 -seedBool hadithGridMode=1,hadithChapterGridMode=0
+hadith-root-grid|-launchTabHadith -seedBool hadithGridMode=1
+hadith-root-list|-launchTabHadith -seedBool hadithGridMode=0
+hadith-book-bukhari-list|-launchTabHadith -launchHadithBook bukhari -seedBool hadithGridMode=0
+hadith-book-bukhari-grid|-launchTabHadith -launchHadithBook bukhari -seedBool hadithGridMode=1
+hadith-book-ahmed-list|-launchTabHadith -launchHadithBook ahmed -seedBool hadithGridMode=0
+hadith-chapter-7|-launchTabHadith -launchHadithOpen bukhari:1 -seedBool hadithGridMode=0
 hadith-chapter-499|-launchTabHadith -launchHadithOpen bukhari:4273
 hadith-chapter-921|-launchTabHadith -launchHadithOpen mishkat_almasabih:522
 hadith-chapter-part|-launchTabHadith -launchHadithOpen ahmed:3479
@@ -46,17 +46,17 @@ hadith-enc|-launchTabHadith -launchHadithEncyclopedia
 hadith-history|-launchTabHadith -launchHadithHistory
 
 # Islam tab
-islam-root-grid|-launchTabIslam -seedInt gridModeIslamRaw=1,gridModeNamesRaw=1,gridModeArabicRaw=1
-islam-root-list|-launchTabIslam -seedInt gridModeIslamRaw=0,gridModeNamesRaw=0,gridModeArabicRaw=0
-islam-names-list|-launchTabIslam -islamDestination namesOfAllah -seedInt gridModeIslamRaw=0,gridModeNamesRaw=0,gridModeArabicRaw=0
-islam-names-grid|-launchTabIslam -islamDestination namesOfAllah -seedInt gridModeIslamRaw=1,gridModeNamesRaw=1,gridModeArabicRaw=1
-islam-arabic-grid|-launchTabIslam -islamDestination arabicAlphabet -seedInt gridModeIslamRaw=1,gridModeNamesRaw=1,gridModeArabicRaw=1
-islam-arabic-list|-launchTabIslam -islamDestination arabicAlphabet -seedInt gridModeIslamRaw=0,gridModeNamesRaw=0,gridModeArabicRaw=0
+islam-root-grid|-launchTabIslam -seedInt gridModeIslamRaw=1
+islam-root-list|-launchTabIslam -seedInt gridModeIslamRaw=0
+islam-names-list|-launchTabIslam -islamDestination namesOfAllah -seedInt gridModeIslamRaw=0
+islam-names-grid|-launchTabIslam -islamDestination namesOfAllah -seedInt gridModeIslamRaw=1
+islam-arabic-grid|-launchTabIslam -islamDestination arabicAlphabet -seedInt gridModeIslamRaw=1
+islam-arabic-list|-launchTabIslam -islamDestination arabicAlphabet -seedInt gridModeIslamRaw=0
 islam-adhkar|-launchTabIslam -islamDestination commonAdhkar
-islam-duas|-launchTabIslam -islamDestination commonDuas -seedBool duaGridMode=1,hisnGridMode=1
-islam-duas-list|-launchTabIslam -islamDestination commonDuas -seedBool duaGridMode=0,hisnGridMode=0
-islam-hisn|-launchTabIslam -islamDestination commonDuas -openHisnLibrary -seedBool duaGridMode=1,hisnGridMode=1
-islam-hisn-list|-launchTabIslam -islamDestination commonDuas -openHisnLibrary -seedBool duaGridMode=0,hisnGridMode=0
+islam-duas|-launchTabIslam -islamDestination commonDuas -seedInt gridModeIslamRaw=1
+islam-duas-list|-launchTabIslam -islamDestination commonDuas -seedInt gridModeIslamRaw=0
+islam-hisn|-launchTabIslam -islamDestination commonDuas -openHisnLibrary -seedInt gridModeIslamRaw=1
+islam-hisn-list|-launchTabIslam -islamDestination commonDuas -openHisnLibrary -seedInt gridModeIslamRaw=0
 islam-tajweed-course|-launchTabIslam -islamDestination tajweedCourse
 islam-tajweed-foundations|-launchTabIslam -islamDestination tajweedFoundations
 islam-pillars|-launchTabIslam -islamDestination pillarsAndBasics
@@ -95,6 +95,7 @@ hadith-chain-sheet|-launchTabHadith -launchHadithOpen bukhari:1 -openHadithChain
 hadith-isnad-tree|-launchTabHadith -launchHadithOpen bukhari:1 -openHadithChain -openIsnadTree
 hadith-similar|-launchTabHadith -launchHadithOpen bukhari:1 -openSimilarHadiths
 islam-grammar|-launchTabIslam -islamDestination arabicGrammar
+islam-grammar-foundations|-launchTabIslam -islamDestination grammarFoundations
 islam-practice|-launchTabIslam -islamDestination arabicPractice
 islam-quran-words|-launchTabIslam -islamDestination quranWords
 islam-stories|-launchTabIslam -islamDestination prophetStories
@@ -116,4 +117,4 @@ settings-widget-gallery|-launchTabSettings -widgetGallery
 
 # Back to the shipped defaults, whatever they are: the choices are unset, not seeded
 # (today: grid everywhere, the Quran tab and the chapter list lists)
-reset-defaults|-launchTabAdhan -quranSortMode surah -seedClear quranGridMode,hadithGridMode,hadithChapterGridMode,duaGridMode,hisnGridMode -seedInt gridModeIslamRaw=-1,gridModeNamesRaw=-1,gridModeArabicRaw=-1,gridModeSettingsRaw=-1
+reset-defaults|-launchTabAdhan -quranSortMode surah -seedClear quranGridMode,hadithGridMode -seedInt gridModeIslamRaw=-1,gridModeSettingsRaw=-1

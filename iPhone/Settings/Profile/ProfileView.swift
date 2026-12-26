@@ -185,11 +185,13 @@ struct ProfileStats: Equatable {
         #if HAS_ADHAN
         // Prayer
         stats.prayer = settings.trackerStats
-        let slots = settings.trackableSlots(for: Date())
+        // The tracker's own day: last night's until Fajr.
+        let day = settings.currentTrackerDay()
+        let slots = settings.trackableSlots(for: day)
         stats.todayTrackable = slots.isEmpty
             ? Settings.canonicalObligatoryPrayers.count
             : Set(slots.flatMap { Settings.canonicalCoverage(of: $0.nameTransliteration) }).count
-        stats.todayCovered = settings.coveredCanonicalPrayers(on: Date()).count
+        stats.todayCovered = settings.coveredCanonicalPrayers(on: day).count
 
         #endif
 
@@ -207,7 +209,10 @@ struct ProfileStats: Equatable {
         // Dhikr
         let tasbih = TasbihCounters.shared
         stats.dhikrTotal = tasbih.lifetimeCount
-        stats.dhikrToday = tasbih.todayCount
+        // The day the Activity card's Dhikr ring counts (it turns at Fajr, and the Watch's counts are
+        // in it), not the tasbih's own calendar day: after midnight the ring said 100 of 100 beside a
+        // card on the same page that said "Counted today 0" (2026-12-26).
+        stats.dhikrToday = ActivityLog.shared.count(.dhikr, on: ActivityLog.shared.todayKey)
         stats.dhikrStreak = tasbih.currentStreak
         stats.dhikrBestStreak = tasbih.bestStreak
         stats.dhikrActiveDays = tasbih.activeDayCount
@@ -241,10 +246,11 @@ struct ProfileStats: Equatable {
             let todayKey = QuranPlan.dayKey(for: Date())
             if plan.dayKey != todayKey {
                 var history = plan.history ?? [:]
-                history[plan.dayKey] = max(0, stats.khatmCompleted - plan.dayStartCompleted)
+                history[plan.dayKey, default: 0] += max(0, stats.khatmCompleted - plan.dayStartCompleted)
+                let alreadyToday = history.removeValue(forKey: todayKey) ?? 0
                 plan.history = history
                 plan.dayKey = todayKey
-                plan.dayStartCompleted = stats.khatmCompleted
+                plan.dayStartCompleted = max(0, stats.khatmCompleted - alreadyToday)
             }
 
             let doneToday = max(0, stats.khatmCompleted - plan.dayStartCompleted)
@@ -343,7 +349,7 @@ struct ProfileSettingsRow: View {
         #endif
         #if HAS_QURAN
         if stats.khatmCompleted > 0 {
-            parts.append(String(localized: "\(Int((stats.khatmFraction * 100).rounded()))% of the Quran"))
+            parts.append(String(localized: "\(QuranData.wholePercent(stats.khatmCompleted, of: stats.khatmTotal))% of the Quran"))
         }
         #elseif HAS_ADHAN
         if stats.prayer.totalPrayed > 0 {
@@ -523,10 +529,10 @@ struct ProfileView: View {
             if stats.prayer.totalPrayed > 0 {
                 // The share of marked prayers recorded as on time (a late prayer is still prayed, so
                 // it stays in "marked" and only moves this percentage).
-                statRow(String(localized: "Prayed on time"), value: Int((stats.prayer.onTimeFraction * 100).rounded()).formatted(.percent))
+                statRow(String(localized: "Prayed on time"), value: PrayerTrackerInsights.percent(stats.prayer.onTimeFraction).formatted(.percent))
             }
             statRow(String(localized: "Days tracked"), value: formatted(stats.prayer.trackedDays))
-            statRow(String(localized: "Coverage"), value: Int((stats.prayerCoverageFraction * 100).rounded()).formatted(.percent))
+            statRow(String(localized: "Coverage"), value: PrayerTrackerInsights.percent(stats.prayerCoverageFraction).formatted(.percent))
             if stats.prayer.exemptDayCount > 0 {
                 // Named, not hidden: an exempt day is a deliberate pause, and the screen should show
                 // that those days were excluded rather than leaving the user to wonder why the
@@ -786,7 +792,7 @@ private struct RingHero: View {
         #if HAS_QURAN
         // The outermost ring is the full accent: the khatm takes it where there is no prayer ring (Al-Quran).
         list.append((stats.khatmFraction, list.isEmpty ? accent : settings.accentColor.accent2.opacity(0.75),
-                     String(localized: "Quran"), Int((stats.khatmFraction * 100).rounded()).formatted(.percent)))
+                     String(localized: "Quran"), QuranData.wholePercent(stats.khatmCompleted, of: stats.khatmTotal).formatted(.percent)))
         if stats.planTarget > 0 {
             list.append((stats.planFraction, accent.opacity(0.5), String(localized: "Plan"),
                          "\(count(stats.planDoneToday))/\(count(stats.planTarget))"))
@@ -794,7 +800,7 @@ private struct RingHero: View {
         #elseif HAS_ADHAN
         // No Quran (Al-Adhan): lifetime prayer coverage takes the khatm's ring.
         list.append((stats.prayerCoverageFraction, settings.accentColor.accent2.opacity(0.75), String(localized: "Coverage"),
-                     Int((stats.prayerCoverageFraction * 100).rounded()).formatted(.percent)))
+                     PrayerTrackerInsights.percent(stats.prayerCoverageFraction).formatted(.percent)))
         #endif
         return list.map { (fraction: $0.0, color: $0.1, label: $0.2, value: $0.3) }
     }

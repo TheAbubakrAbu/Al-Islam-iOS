@@ -17,7 +17,7 @@ struct SimpleEntryView: View {
                     Image(systemName: currentPrayer.image)
                         .font(.subheadline)
 
-                    Text(currentPrayer.displayName.localizedDisplay)
+                    Text(currentPrayer.shortDisplayName.localizedDisplay)
                         .font(.headline)
                 }
                 .foregroundColor(skyStyle ? .white : (currentPrayer.nameTransliteration == "Shurooq" ? .primary : entry.accentColor.color))
@@ -34,7 +34,7 @@ struct SimpleEntryView: View {
                     tint: skyStyle ? .white : entry.accentColor.color
                 )
 
-                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(Text(ClockFormat.string(nextPrayer.time)))")
+                Text("Next: \(nextPrayer.shortDisplayName.localizedDisplay) at \(Text(ClockFormat.string(nextPrayer.time)))")
                     .font(.caption2)
                     .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
             }

@@ -65,6 +65,7 @@ struct HadithOfTheDayAppIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        AppLinkRouter.closeWhatIsOpen()
         let store = HadithStore.shared
         if !store.isDailyResolved { await store.prepareDailyHadith()?.value }
         if let daily = store.daily {
@@ -93,7 +94,7 @@ struct OpenHadithAppIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         // The shared link's road: a number the book does not have opens the book itself.
-        AppLinkRouter.open(.hadith(slug: book.id, reference: number.trimmingCharacters(in: .whitespacesAndNewlines)))
+        AppLinkRouter.open(.hadith(slug: book.id, reference: number.normalizingArabicIndicDigitsToWestern.trimmingCharacters(in: .whitespacesAndNewlines)))
         return .result()
     }
 }
@@ -107,6 +108,7 @@ struct RandomHadithAppIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        AppLinkRouter.closeWhatIsOpen()
         if let pick = await HadithStore.shared.randomHadith() {
             AppNavigation.shared.openHadith(slug: pick.book.slug, idInBook: pick.hadith.idInBook)
         } else {
@@ -125,6 +127,7 @@ struct ContinueReadingHadithAppIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        AppLinkRouter.closeWhatIsOpen()
         let store = HadithStore.shared
         store.loadLastRead()
         if let last = store.lastRead {

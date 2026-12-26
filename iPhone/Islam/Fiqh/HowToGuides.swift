@@ -79,6 +79,7 @@ struct GuidesView: View {
             .islamArticleIndexSearch(.guides, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
+        .islamPageBar()
         .navigationTitle("How-To Guides")
         .onAppear {
             IslamArticleSearchModel.prewarm()
@@ -102,6 +103,7 @@ struct GuidesView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("How-To Guides")
         #endif
     }
@@ -163,6 +165,8 @@ struct GuideSourcesSection: View {
 /// a copy typed into the article; until the shelf answers (one off-main read the first time) the row
 /// shows the transliteration alone, as the Dua screen's own rows do on a cold launch.
 struct GuideDuaRow: View {
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+
     let dua: DuaItem
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
@@ -298,7 +302,7 @@ struct HowToPrayView: View {
                         ScriptureQuote(hadith: "bukhari:645", cite: "Ṣaḥīḥ al-Bukhārī 645, Ṣaḥīḥ Muslim 650", arabic: 25...32, english: 4...19)
 
                         ArticleParagraph(verbatim: "And its calm is a mercy. The Prophet (peace and blessings be upon him) would say to Bilāl:")
-                        ScriptureQuote(hadith: "abudawud:4985", cite: "Sunan Abī Dāwūd 4985; graded Ṣaḥīḥ by al-Albānī", arabic: 47...52, english: 45...55)
+                        ScriptureQuote(hadith: "abudawud:4985", cite: "Sunan Abī Dāwūd 4985; graded Ṣaḥīḥ by al-Albānī", arabic: 47...52, english: 46...56)
                         ArticleChecklist([
                             "The **first thing** a person will be asked about",
                             "The **line between belief and disbelief**",
@@ -1024,7 +1028,7 @@ struct RawatibView: View {
                         ArticleStep(verbatim: "3. Pray them at home when you can, as the Prophet (peace and blessings be upon him) did for the Maghrib and Isha rawātib: he said that the best of a man's prayer is in his house, except the obligatory prayer (Ṣaḥīḥ Muslim 781).")
                         ScriptureQuote(hadith: "muslim:781a", cite: "Ṣaḥīḥ Muslim 781", arabic: 113...125, english: 112...136)
                         ArticleStep(verbatim: "4. If you miss one, it may be made up: the Prophet made up the two after Dhuhr when he was kept busy (Ṣaḥīḥ al-Bukhārī 1233), and when he slept through Fajr on a journey he prayed its two sunnah rakʿah and then the obligatory prayer (Ṣaḥīḥ Muslim 681); a man who had missed them before Fajr he allowed to pray them right after it (Jāmiʿ at-Tirmidhī 422; Sunan Abī Dāwūd 1267; graded Ṣaḥīḥ by al-Albānī).")
-                        ScriptureQuote(hadith: "bukhari:1233", cite: "Ṣaḥīḥ al-Bukhārī 1233", arabic: 177...199, english: 261...316)
+                        ScriptureQuote(hadith: "bukhari:1233", cite: "Ṣaḥīḥ al-Bukhārī 1233", arabic: 177...199, english: 262...318)
                         ScriptureQuote(hadith: "muslim:681", cite: "Ṣaḥīḥ Muslim 681", arabic: 233...322, english: [300...321, 416...442])
                         ScriptureQuote(hadith: "tirmidhi:422", cite: "Jāmiʿ at-Tirmidhī 422, Sunan Abī Dāwūd 1267; graded Ṣaḥīḥ by al-Albānī", arabic: 24...68, english: 0...61)
                     }
@@ -1059,7 +1063,7 @@ struct RawatibView: View {
                         ArticleStep(verbatim: "3. Pray them at home when you can, as the Prophet (peace and blessings be upon him) did for the Maghrib and Isha rawātib: he said that the best of a man's prayer is in his house, except the obligatory prayer (Ṣaḥīḥ Muslim 781).")
                         ScriptureQuote(hadith: "muslim:781a", cite: "Ṣaḥīḥ Muslim 781", arabic: 113...125, english: 112...136)
                         ArticleStep(verbatim: "4. If you miss one, it may be made up: the Prophet made up the two after Dhuhr when he was kept busy (Ṣaḥīḥ al-Bukhārī 1233).")
-                        ScriptureQuote(hadith: "bukhari:1233", cite: "Ṣaḥīḥ al-Bukhārī 1233", arabic: 177...199, english: 261...316)
+                        ScriptureQuote(hadith: "bukhari:1233", cite: "Ṣaḥīḥ al-Bukhārī 1233", arabic: 177...199, english: 262...318)
                     }
                 }
 
@@ -1105,7 +1109,7 @@ struct WitrView: View {
                     Section(header: ArticleHeader("ITS TIME")) {
                         ArticleParagraph(verbatim: "From after the Isha prayer until the break of dawn. The best time is the last part of the night for whoever trusts himself to wake; whoever fears he will not should pray it before sleeping.")
                         ScriptureQuote(hadith: "bukhari:998", cite: "Ṣaḥīḥ al-Bukhārī 998", arabic: 24...28, english: 4...11)
-                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 16...61)
+                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 15...60)
                         ArticleVersus(ArticleVersus.Side("If you trust yourself to wake", caption: "Pray Witr in the last part of the night, its best time."),
                                       ArticleVersus.Side("If you fear you will not", caption: "Pray it before sleeping."), quranic: false)
                     }
@@ -1244,7 +1248,7 @@ struct TahajjudView: View {
                 }
 
                 Section(header: ArticleHeader("THE HOUR OF ANSWER")) {
-                    ScriptureQuote(hadith: "bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 5...68)
+                    ScriptureQuote(hadith: "bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 4...67)
                 }
 
                 ArticleOnly(.long) {
@@ -1260,7 +1264,7 @@ struct TahajjudView: View {
                         ArticleParagraph(verbatim: "There is no fixed number; two rakʿah are night prayer. The Prophet's own habit was eleven, and at times thirteen:")
                         ScriptureQuote(hadith: "bukhari:1147", cite: "Ṣaḥīḥ al-Bukhārī 1147", arabic: 42...77, english: 3...61)
                         ArticleParagraph(verbatim: "Long rakʿah with few in number was his way, and he said of the night prayer that it is offered two by two, ending in one (Ṣaḥīḥ al-Bukhārī 990).")
-                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 16...61)
+                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 15...60)
                         ArticleStatGrid([
                             ArticleStat("2", "rakʿah are night prayer"),
                             ArticleStat("11", "rakʿah: the habit of the Prophet ﷺ"),
@@ -1307,7 +1311,7 @@ struct TahajjudView: View {
 
                     Section(header: ArticleHeader("HOW MANY RAKʿAH")) {
                         ArticleParagraph(verbatim: "There is no fixed number; two rakʿah are night prayer. The Prophet's own habit was eleven, and at times thirteen, long rakʿah with few in number, and he said of the night prayer that it is offered two by two, ending in one (Ṣaḥīḥ al-Bukhārī 990).")
-                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 16...61)
+                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 15...60)
                         ArticleStatGrid([
                             ArticleStat("2", "rakʿah are night prayer"),
                             ArticleStat("11", "rakʿah: the habit of the Prophet ﷺ"),
@@ -1487,7 +1491,7 @@ struct TaraweehView: View {
                         ArticleParagraph(verbatim: "The Prophet's own night prayer, in Ramaḍān and outside it, was eleven rakʿah:")
                         ScriptureQuote(hadith: "bukhari:1147", cite: "Ṣaḥīḥ al-Bukhārī 1147", arabic: 42...77, english: 18...30)
                         ArticleParagraph(verbatim: "The Companions in ʿUmar's time prayed eleven, and later twenty and more with shorter recitation. Twenty, beside the Witr, is the best-known number in all four schools, and Mālik also held thirty-six. There is no fixed limit; night prayer is two by two (Ṣaḥīḥ al-Bukhārī 990). Eleven or thirteen with long, unhurried recitation follows the Prophet most closely; more with shorter recitation is also good. The majority of the scholars, including Ibn Bāz and Ibn al-ʿUthaymīn, hold that there is no fixed limit, while some, such as al-Albānī, held to eleven; it is a matter of legitimate difference, not of creed.")
-                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 16...61)
+                        ScriptureQuote(hadith: "bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 15...60)
                         ArticleTableCard("How many rakʿah", columns: ["Number", "What is said of it"], rows: [
                             ["11", "The night prayer of the Prophet ﷺ himself, in Ramaḍān and outside it"],
                             ["11 or 13", "With long, unhurried recitation, follows the Prophet ﷺ most closely"],
@@ -1863,7 +1867,7 @@ struct KhutbahView: View {
 
                     Section(header: ArticleHeader("SHORT KHUṬBAH, LONG PRAYER")) {
                         ArticleParagraph(verbatim: "ʿAmmār ibn Yāsir gave a short, eloquent khuṭbah. Asked why he had not gone on longer, he said:")
-                        ScriptureQuote(hadith: "muslim:869", cite: "Ṣaḥīḥ Muslim 869", arabic: 51...67, english: 53...88)
+                        ScriptureQuote(hadith: "muslim:869", cite: "Ṣaḥīḥ Muslim 869", arabic: 51...67, english: 52...87)
                         ScriptureQuote(hadith: "muslim:866a", cite: "Ṣaḥīḥ Muslim 866", arabic: 20...33, english: 0...19)
                         ArticleParagraph(verbatim: "Short is measured against the prayer. A khuṭbah that runs past what the people can hold, followed by a prayer rushed to make up the time, turns the Sunnah around.")
                     }
@@ -1919,7 +1923,7 @@ struct KhutbahView: View {
 
                     Section(header: ArticleHeader("SHORT KHUṬBAH, LONG PRAYER")) {
                         ArticleParagraph(verbatim: "ʿAmmār ibn Yāsir gave a short, eloquent khuṭbah. Asked why he had not gone on longer, he said:")
-                        ScriptureQuote(hadith: "muslim:869", cite: "Ṣaḥīḥ Muslim 869", arabic: 51...67, english: 53...88)
+                        ScriptureQuote(hadith: "muslim:869", cite: "Ṣaḥīḥ Muslim 869", arabic: 51...67, english: 52...87)
                         ArticleParagraph(verbatim: "Short is measured against the prayer. A khuṭbah that runs past what the people can hold, followed by a prayer rushed to make up the time, turns the Sunnah around.")
                     }
 
@@ -2141,7 +2145,7 @@ struct CombinePrayersView: View {
                     Section(header: ArticleHeader("STEP BY STEP")) {
                         ArticleStep("1. **Know which form you are praying.** Joining early, the time of the first prayer must have come in. Joining late, decide to delay before the time of the first prayer runs out, so that it is delayed by intention and not by neglect.")
                         ArticleStep("2. **One adhān, and an iqāmah for each prayer.** That is how the Prophet (peace and blessings be upon him) joined Dhuhr and Asr at ʿArafah, as Jābir (may Allah be pleased with him) described:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1567...1607)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1569...1609)
                         ArticleStep("3. **Pray the first prayer and give the salām.** Dhuhr is two rakʿah when you are shortening. Maghrib is always three.")
                         ArticleStep("4. **Stand again without a long gap**, give the iqāmah, and pray the second: Asr as two rakʿah, Isha as two.")
                         ArticleStep("5. **Keep the order** in both forms: Dhuhr before Asr, Maghrib before Isha, even when you are praying them in the time of the second. The Standing Committee ruled the order obligatory whichever time is used.")
@@ -2175,7 +2179,7 @@ struct CombinePrayersView: View {
                     Section(header: ArticleHeader("STEP BY STEP")) {
                         ArticleStep("1. **Know which form you are praying.** Early: the time of the first prayer has come in. Late: you decided to delay before the first prayer's time ran out.")
                         ArticleStep("2. **One adhān, and an iqāmah for each prayer**, as the Prophet (peace and blessings be upon him) joined Dhuhr and Asr at ʿArafah:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1567...1607)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1569...1609)
                         ArticleStep("3. **Pray the first prayer and give the salām.** Dhuhr is two rakʿah when you are shortening. Maghrib is always three.")
                         ArticleStep("4. **Stand again without a long gap**, give the iqāmah, and pray the second: Asr as two rakʿah, Isha as two.")
                         ArticleStep("5. **Keep the order** in both forms: Dhuhr before Asr, Maghrib before Isha.")
@@ -2682,7 +2686,7 @@ struct SujudSahwView: View {
 
                     Section(header: ArticleHeader("AN EARLY TASLĪM")) {
                         ArticleParagraph(verbatim: "Whoever gives the taslīm before the prayer is complete, then realizes, completes what remains and prostrates after the taslīm, as the Prophet did on the day of Dhul-Yadayn:")
-                        ScriptureQuote(hadith: "bukhari:482", cite: "Ṣaḥīḥ al-Bukhārī 482", arabic: 16...159, english: [3...14, 27...37, 183...256])
+                        ScriptureQuote(hadith: "bukhari:482", cite: "Ṣaḥīḥ al-Bukhārī 482", arabic: 16...159, english: [3...14, 27...37, 181...254])
                     }
                 }
 
@@ -2806,7 +2810,7 @@ struct VoluntaryFastsView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("ʿARAFAH AND ʿĀSHŪRĀʾ")) {
                         ArticleParagraph(verbatim: "Asked about the fast of the day of ʿArafah (9 Dhul-Ḥijjah), the Prophet (peace and blessings be upon him) said it expiates the year before and the year after; and of ʿĀshūrāʾ (10 Muḥarram), that it expiates the year before (Ṣaḥīḥ Muslim 1162). The pilgrim at ʿArafah does not fast; everyone else is urged to. The first ten days of Dhul-Ḥijjah are the best days for good deeds:")
-                        ScriptureQuote(hadith: "bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", english: 4...67, arabicText: "مَا العَمَلُ فِي أَيَّامِ العَشرِ أَفضَلَ مِنَ العَمَلِ فِي هَذِهِ. قَالُوا: وَلاَ الجِهَادُ؟ قَالَ: وَلاَ الجِهَادُ، إِلاَّ رَجُلٌ خَرَجَ يُخَاطِرُ بِنَفسِهِ وَمَالِهِ فَلَم يَرجِع بِشَىءٍ")
+                        ScriptureQuote(hadith: "bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", english: 4...66, arabicText: "مَا العَمَلُ فِي أَيَّامِ العَشرِ أَفضَلَ مِنَ العَمَلِ فِي هَذِهِ. قَالُوا: وَلاَ الجِهَادُ؟ قَالَ: وَلاَ الجِهَادُ، إِلاَّ رَجُلٌ خَرَجَ يُخَاطِرُ بِنَفسِهِ وَمَالِهِ فَلَم يَرجِع بِشَىءٍ")
                         ArticleTableCard("What each fast expiates", columns: ["Day", "Date", "Expiates"], rows: [
                             ["ʿArafah", "9 Dhul-Ḥijjah", "The year before and the year after"],
                             ["ʿĀshūrāʾ", "10 Muḥarram", "The year before"],
@@ -3027,7 +3031,7 @@ struct ZakatFitrView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("THE OBLIGATION")) {
-                        ScriptureQuote(hadith: "bukhari:1503", cite: "Ṣaḥīḥ al-Bukhārī 1503", arabic: 29...62, english: 0...46)
+                        ScriptureQuote(hadith: "bukhari:1503", cite: "Ṣaḥīḥ al-Bukhārī 1503", arabic: 29...62, english: 0...47)
                         ScriptureQuote(hadith: "abudawud:1609", cite: "Sunan Abī Dāwūd 1609; graded ḥasan by al-Albānī", arabic: 47...77, english: 0...63)
                     }
 
@@ -3040,7 +3044,7 @@ struct ZakatFitrView: View {
 
                     Section(header: ArticleHeader("WHAT AND HOW MUCH")) {
                         ArticleParagraph(articleMarkdown: "One **ṣāʿ (صَاع)**, the Prophet's measure of about four double handfuls, of the staple food of the land: dates, barley, wheat, raisins, rice, or the like. Abū Saʿīd (may Allah be pleased with him) said:")
-                        ScriptureQuote(hadith: "bukhari:1506", cite: "Ṣaḥīḥ al-Bukhārī 1506", arabic: 33...55, english: 0...32)
+                        ScriptureQuote(hadith: "bukhari:1506", cite: "Ṣaḥīḥ al-Bukhārī 1506", arabic: 33...55, english: 0...33)
                         ArticleParagraph(verbatim: "A ṣāʿ is a measure of volume, so its weight depends on the food: Ibn ʿUthaymīn weighed it at about 2.04 kg of good wheat, and Ibn Bāz put it at about 3 kg; giving 3 kg is safe. The Sunnah is to give food itself. Some scholars allow its value in money when that benefits the poor more; the majority hold to food, as the Prophet legislated it.")
                         ArticleTableCard("How much is a ṣāʿ", columns: ["Measured by", "Amount"], rows: [
                             ["The hands", "About four double handfuls"],
@@ -3051,9 +3055,9 @@ struct ZakatFitrView: View {
 
                     Section(header: ArticleHeader("WHEN")) {
                         ArticleParagraph(verbatim: "Its time is from sunset on the last day of Ramaḍān until the ʿĪd prayer; the best is the morning of ʿĪd before the prayer. It may be given a day or two earlier, as the Companions did (Ṣaḥīḥ al-Bukhārī 1511).")
-                        ScriptureQuote(hadith: "bukhari:1511", cite: "Ṣaḥīḥ al-Bukhārī 1511", arabic: 93...99, english: 102...114)
+                        ScriptureQuote(hadith: "bukhari:1511", cite: "Ṣaḥīḥ al-Bukhārī 1511", arabic: 93...99, english: 105...118)
                         ArticleParagraph(verbatim: "The Prophet commanded that it be given before the ʿĪd prayer:")
-                        ScriptureQuote(hadith: "bukhari:1509", cite: "Ṣaḥīḥ al-Bukhārī 1509", arabic: 20...33, english: 0...14)
+                        ScriptureQuote(hadith: "bukhari:1509", cite: "Ṣaḥīḥ al-Bukhārī 1509", arabic: 20...33, english: 0...15)
                         ArticleParagraph(verbatim: "Delaying it past the prayer without excuse is a sin; it must still be given.")
                         ArticleTimelineCard([
                             ArticleMoment("A day or two earlier", "It may already be given", "As the Companions did."),
@@ -3071,7 +3075,7 @@ struct ZakatFitrView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("THE OBLIGATION")) {
-                        ScriptureQuote(hadith: "bukhari:1503", cite: "Ṣaḥīḥ al-Bukhārī 1503", arabic: 29...62, english: 0...46)
+                        ScriptureQuote(hadith: "bukhari:1503", cite: "Ṣaḥīḥ al-Bukhārī 1503", arabic: 29...62, english: 0...47)
                     }
 
                     Section(header: ArticleHeader("WHO GIVES AND FOR WHOM")) {
@@ -3197,7 +3201,7 @@ struct UdhiyahView: View {
                         ArticleStep("3. **Say “Bismi llāh, Allāhu akbar”**, and if you wish: “O Allah, this is from You and for You, from me (and my family).”")
                         ArticleStep("4. **Cut swiftly** across the throat, severing the windpipe, gullet and the two jugulars, without severing the head, and let the animal go still before skinning.")
                         ArticleStep(verbatim: "5. It is best to slaughter with your own hand; otherwise appoint someone and be present. A woman may slaughter.")
-                        ScriptureQuote(hadith: "muslim:1967", cite: "Ṣaḥīḥ Muslim 1967", english: [0...4, 8...12, 48...71], arabicText: "يَا عَائِشَةُ هَلُمِّي المُديَةَ اشحَذِيهَا بِحَجَرٍ بِاسمِ اللَّهِ اللَّهُمَّ تَقَبَّل مِن مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَمِن أُمَّةِ مُحَمَّدٍ")
+                        ScriptureQuote(hadith: "muslim:1967", cite: "Ṣaḥīḥ Muslim 1967", english: [0...4, 8...12, 49...72], arabicText: "يَا عَائِشَةُ هَلُمِّي المُديَةَ اشحَذِيهَا بِحَجَرٍ بِاسمِ اللَّهِ اللَّهُمَّ تَقَبَّل مِن مُحَمَّدٍ وَآلِ مُحَمَّدٍ وَمِن أُمَّةِ مُحَمَّدٍ")
                     }
 
                     Section(header: ArticleHeader("THE MEAT")) {
@@ -3421,7 +3425,7 @@ struct TawbahView: View {
 
                     Section(header: ArticleHeader("HOW TO REPENT")) {
                         ArticleBullet("• **Make wuḍūʾ and pray two rakʿah**, then ask forgiveness with the tongue and the heart (Sunan Abī Dāwūd 1521; graded Ṣaḥīḥ by al-Albānī). Any time is its time.")
-                        ScriptureQuote(hadith: "abudawud:1521", cite: "Sunan Abī Dāwūd 1521; graded Ṣaḥīḥ by al-Albānī", arabic: 81...98, english: 76...103)
+                        ScriptureQuote(hadith: "abudawud:1521", cite: "Sunan Abī Dāwūd 1521; graded Ṣaḥīḥ by al-Albānī", arabic: 81...98, english: 78...105)
                         ArticleBullet("• **Say “Astaghfiru llāh”** (I seek Allah's forgiveness), and the best of it, the master supplication of forgiveness:")
                         ScriptureQuote(hadith: "bukhari:6306", cite: "Ṣaḥīḥ al-Bukhārī 6306", arabic: 35...75, english: 0...84)
                         ArticleBullet("• **Follow the sin with a good deed**:")
@@ -3478,7 +3482,7 @@ struct TawbahView: View {
 
                     Section(header: ArticleHeader("HOW TO REPENT")) {
                         ArticleBullet("• **Make wuḍūʾ and pray two rakʿah**, then ask forgiveness with the tongue and the heart (Sunan Abī Dāwūd 1521; graded Ṣaḥīḥ by al-Albānī). Any time is its time.")
-                        ScriptureQuote(hadith: "abudawud:1521", cite: "Sunan Abī Dāwūd 1521; graded Ṣaḥīḥ by al-Albānī", arabic: 81...98, english: 76...103)
+                        ScriptureQuote(hadith: "abudawud:1521", cite: "Sunan Abī Dāwūd 1521; graded Ṣaḥīḥ by al-Albānī", arabic: 81...98, english: 78...105)
                         ArticleBullet("• **Say “Astaghfiru llāh”** (I seek Allah's forgiveness), and the best of it, the master supplication of forgiveness:")
                         ScriptureQuote(hadith: "bukhari:6306", cite: "Ṣaḥīḥ al-Bukhārī 6306", arabic: 35...75, english: 0...84)
                         ArticleBullet("• **Follow the sin with a good deed.**")
@@ -3547,14 +3551,14 @@ struct MakeDuaView: View {
 
                     Section(header: ArticleHeader("THE TIMES OF ANSWER")) {
                         ArticleBullet("• **The last third of the night**, when Allah descends and asks who is calling on Him (Ṣaḥīḥ al-Bukhārī 1145).")
-                        ScriptureQuote(hadith: "bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 5...68)
+                        ScriptureQuote(hadith: "bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 4...67)
                         ArticleBullet("• **In prostration**:")
                         ScriptureQuote(hadith: "muslim:482", cite: "Ṣaḥīḥ Muslim 482", arabic: 45...54, english: 6...25)
                         ArticleBullet("• **Between the adhān and the iqāmah**:")
                         ScriptureQuote(hadith: "abudawud:521", cite: "Sunan Abī Dāwūd 521; graded Ṣaḥīḥ by al-Albānī", arabic: 26...31, english: 0...11)
                         ArticleBullet("• **After the tashahhud before the taslīm**, and after the obligatory prayers.")
                         ArticleBullet("• **An hour on Friday**, which the scholars place at the end of the day before Maghrib or between the khuṭbah and the prayer (Ṣaḥīḥ al-Bukhārī 935).")
-                        ScriptureQuote(hadith: "bukhari:935", cite: "Ṣaḥīḥ al-Bukhārī 935", arabic: 28...43, english: 9...36)
+                        ScriptureQuote(hadith: "bukhari:935", cite: "Ṣaḥīḥ al-Bukhārī 935", arabic: 28...43, english: 8...35)
                         ArticleBullet("• **When traveling, when oppressed, and a father for his child**:")
                         ScriptureQuote(hadith: "tirmidhi:1905", cite: "Jāmiʿ at-Tirmidhī 1905; graded ḥasan by al-Albānī", arabic: 32...45, english: 0...32)
                         ArticleBullet("• **On the day of ʿArafah, in Ramaḍān, and in Laylat al-Qadr**, and at Zamzam for the pilgrim.")
@@ -3712,14 +3716,14 @@ struct RuqyahView: View {
                         ArticleStep("2. **Put your hand on the place of pain**, say “Bismi llāh” three times, and then seven times “Aʿūdhu bi-llāhi wa-qudratihi min sharri mā ajidu wa-uḥādhir”:")
                         ScriptureQuote(hadith: "muslim:2202", cite: "Ṣaḥīḥ Muslim 2202", arabic: 53...76, english: 0...54)
                         ArticleStep("3. **Recite al-Fātiḥah**, then blow lightly: a breath with a trace of moisture. A Companion recited it over a chief stung by a scorpion:")
-                        ScriptureQuote(hadith: "bukhari:5749", cite: "Ṣaḥīḥ al-Bukhārī 5749", arabic: 112...129, english: 191...224)
-                        ScriptureQuote(hadith: "bukhari:5749", cite: "Ṣaḥīḥ al-Bukhārī 5749", arabic: 159...175, english: 280...310)
+                        ScriptureQuote(hadith: "bukhari:5749", cite: "Ṣaḥīḥ al-Bukhārī 5749", arabic: 112...129, english: 191...225)
+                        ScriptureQuote(hadith: "bukhari:5749", cite: "Ṣaḥīḥ al-Bukhārī 5749", arabic: 159...175, english: 281...312)
                         ArticleStep("4. **Recite Āyat al-Kursī** (2:255) and **the last two āyāt of al-Baqarah** (2:285-286), and any other āyāt you wish; all of the Quran is healing.")
                         ScriptureQuote(quran: "2:255")
                         ScriptureQuote(quran: "2:285-286")
                         ArticleStep("5. **Recite al-Ikhlāṣ, al-Falaq and an-Nās**, blow into your cupped hands, and wipe them over as much of your body as you can reach, beginning with the head and face. Do it three times. The Prophet did this every night (Ṣaḥīḥ al-Bukhārī 5017), and in his last illness:")
                         ScriptureQuote(hadith: "bukhari:5017", cite: "Ṣaḥīḥ al-Bukhārī 5017", arabic: 21...66, english: 0...61)
-                        ScriptureQuote(hadith: "bukhari:5735", cite: "Ṣaḥīḥ al-Bukhārī 5735", arabic: 25...44, english: 0...55)
+                        ScriptureQuote(hadith: "bukhari:5735", cite: "Ṣaḥīḥ al-Bukhārī 5735", arabic: 25...44, english: 0...54)
                         ArticleStep("6. **Say the Prophet's supplications for healing**, below, with your right hand on the place of pain.")
                         ArticleStep("7. **Repeat it** as long as the need lasts, morning and evening or whenever the pain returns, without counts or schedules the Sunnah did not set. Take your medicine too, and leave the outcome with Allah.")
                         ArticleParagraph(verbatim: "Over someone else it is the same: your hand on the place of pain, the recitation, and a light breath. A man recites over a woman only if she is his maḥram, or with her maḥram present and without touching her.")
@@ -3819,7 +3823,7 @@ struct RuqyahView: View {
                             note: "When stopping at a place; nothing will harm you until you move on"
                         ))
                         ArticleParagraph(verbatim: "Recite Āyat al-Kursī when you lie down to sleep: a guardian from Allah stays with you until morning (Ṣaḥīḥ al-Bukhārī 2311).")
-                        ScriptureQuote(hadith: "bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 271...321, english: [419...471, 489...503])
+                        ScriptureQuote(hadith: "bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 271...321, english: [420...473, 491...505])
                         ArticleParagraph(verbatim: "And the last two āyāt of al-Baqarah at night:")
                         ScriptureQuote(hadith: "bukhari:5009", cite: "Ṣaḥīḥ al-Bukhārī 5009", arabic: 31...40, english: 4...21)
                         ArticleTableCard("Protection, and when to say it", columns: ["When", "What to say"], rows: [
@@ -3852,18 +3856,18 @@ struct RuqyahView: View {
                         ArticleParagraph(articleMarkdown: "**And during her period?** The supplications are always open to her. Reciting the āyāt from memory during her period is permitted in the view of Ibn Taymiyyah and Ibn al-ʿUthaymīn, above all for a need like this.")
                         ArticleParagraph(articleMarkdown: "**Can I recite over a non-Muslim?** Yes. The chief the Companions recited al-Fātiḥah over was not a Muslim.")
                         ArticleParagraph(articleMarkdown: "**May the one who recites take payment?** Yes, the Prophet allowed it, though the scholars warned against making it a trade with fixed prices and promises of cure:")
-                        ScriptureQuote(hadith: "bukhari:5737", cite: "Ṣaḥīḥ al-Bukhārī 5737", arabic: 111...118, english: 142...155)
+                        ScriptureQuote(hadith: "bukhari:5737", cite: "Ṣaḥīḥ al-Bukhārī 5737", arabic: 111...118, english: 143...156)
                         ArticleParagraph(articleMarkdown: "**Does playing a recording count?** Listening to the Quran brings calm and reward, but a recording is not ruqyah, which is recited with intention and breath by someone present. Ibn al-ʿUthaymīn said the same of a recording of al-Baqarah played in a home.")
                         ArticleParagraph(articleMarkdown: "**How do I know whether it is the eye, magic or the jinn?** You do not need to. The treatment is the same: ruqyah, the morning and evening remembrances, the prayer, medicine and patience. Chasing a diagnosis is how people end up at the fortune-teller's door.")
                     }
 
                     Section(header: ArticleHeader("KEY TERMS")) {
-                        ArticleTermCard("Ruqyah", arabic: "رُقْيَة", meaning: "Recitation over the sick or afflicted, seeking cure from Allah. With the Quran and the authentic supplications it is Sunnah; with shirk or unknown words it is forbidden.")
-                        ArticleTermCard("Nafth", arabic: "نَفْث", meaning: "Light blowing with a trace of moisture after reciting, over the person or into the hands: more than a breath, less than spitting.")
-                        ArticleTermCard("Al-ʿayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah.")
-                        ArticleTermCard("Siḥr", arabic: "السِّحْر", meaning: "Magic: real, learned from the devils, and kufr to practise. It harms no one except by Allah's permission.")
+                        ArticleTermCard("Ruqyah", arabic: "رُقيَة", meaning: "Recitation over the sick or afflicted, seeking cure from Allah. With the Quran and the authentic supplications it is Sunnah; with shirk or unknown words it is forbidden.")
+                        ArticleTermCard("Nafth", arabic: "نَفث", meaning: "Light blowing with a trace of moisture after reciting, over the person or into the hands: more than a breath, less than spitting.")
+                        ArticleTermCard("Al-ʿayn", arabic: "العَين", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah.")
+                        ArticleTermCard("Siḥr", arabic: "السِّحر", meaning: "Magic: real, learned from the devils, and kufr to practise. It harms no one except by Allah's permission.")
                         ArticleTermCard("Tamīmah", arabic: "تَمِيمَة", meaning: "An amulet or charm hung or worn for protection. Shirk when it is relied on. The Salaf differed over one made only of Quran; the sounder view is that it is not hung either.")
-                        ArticleTermCard("Nushrah", arabic: "نُشْرَة", meaning: "Undoing magic. With ruqyah and lawful medicine it is allowed; with magic it is the work of the devil.")
+                        ArticleTermCard("Nushrah", arabic: "نُشرَة", meaning: "Undoing magic. With ruqyah and lawful medicine it is allowed; with magic it is the work of the devil.")
                     }
                 }
 
@@ -3877,7 +3881,7 @@ struct RuqyahView: View {
                         ArticleStep("2. **Put your hand on the place of pain**, say “Bismi llāh” three times, and then seven times “Aʿūdhu bi-llāhi wa-qudratihi min sharri mā ajidu wa-uḥādhir”:")
                         ScriptureQuote(hadith: "muslim:2202", cite: "Ṣaḥīḥ Muslim 2202", arabic: 53...76, english: 0...54)
                         ArticleStep("3. **Recite al-Fātiḥah**, then blow lightly: a breath with a trace of moisture. A Companion recited it over a chief stung by a scorpion:")
-                        ScriptureQuote(hadith: "bukhari:5749", cite: "Ṣaḥīḥ al-Bukhārī 5749", arabic: 112...129, english: 191...224)
+                        ScriptureQuote(hadith: "bukhari:5749", cite: "Ṣaḥīḥ al-Bukhārī 5749", arabic: 112...129, english: 191...225)
                         ArticleStep("4. **Recite Āyat al-Kursī** and **the last two āyāt of al-Baqarah**, and any other āyāt you wish; all of the Quran is healing.")
                         ArticleStep("5. **Recite al-Ikhlāṣ, al-Falaq and an-Nās**, blow into your cupped hands, and wipe them over as much of your body as you can reach, beginning with the head and face. Do it three times. The Prophet did this every night (Ṣaḥīḥ al-Bukhārī 5017):")
                         ScriptureQuote(hadith: "bukhari:5017", cite: "Ṣaḥīḥ al-Bukhārī 5017", arabic: 21...66, english: 0...61)
@@ -4037,7 +4041,7 @@ struct EvilEyeGuideView: View {
                         ArticleStep("2. **Recite the three again when you lie down**, blow into your cupped hands, and wipe them over as much of your body as you can reach, three times (Ṣaḥīḥ al-Bukhārī 5017).")
                         ScriptureQuote(hadith: "bukhari:5017", cite: "Ṣaḥīḥ al-Bukhārī 5017", arabic: 21...66, english: 0...61)
                         ArticleStep("3. **Recite Āyat al-Kursī when you lie down** (Ṣaḥīḥ al-Bukhārī 2311), and the last two āyāt of al-Baqarah at night (Ṣaḥīḥ al-Bukhārī 5009).")
-                        ScriptureQuote(hadith: "bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 271...321, english: [419...471, 489...503])
+                        ScriptureQuote(hadith: "bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 271...321, english: [420...473, 491...505])
                         ScriptureQuote(hadith: "bukhari:5009", cite: "Ṣaḥīḥ al-Bukhārī 5009", arabic: 31...40, english: 4...21)
                         ArticleStep("4. **Say these two refuges**, the first three times each morning and evening, the second whenever you stop somewhere:")
                         GuideDuaRow(DuaItem(
@@ -4168,12 +4172,12 @@ struct EvilEyeGuideView: View {
                     }
 
                     Section(header: ArticleHeader("KEY TERMS")) {
-                        ArticleTermCard("Al-ʿayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah.")
+                        ArticleTermCard("Al-ʿayn", arabic: "العَين", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah.")
                         ArticleTermCard("ʿĀʾin", arabic: "العَائِن", meaning: "The one the eye comes from, whether he meant it or not.")
                         ArticleTermCard("Maʿīn", arabic: "المَعِين", meaning: "The one struck by the eye.")
-                        ArticleTermCard("Tabrīk", arabic: "التَّبْرِيك", meaning: "Asking Allah to bless: “Allāhumma bārik ʿalayh”, “Bārakallāhu fīk”. What the one who admires says.")
-                        ArticleTermCard("Istiʿādhah", arabic: "الِاسْتِعَاذَة", meaning: "Seeking refuge in Allah: the sūrahs and words of refuge said morning, evening and over children.")
-                        ArticleTermCard("Ruqyah", arabic: "الرُّقْيَة", meaning: "Reciting the Quran and the Prophet's supplications over the one afflicted, asking Allah alone for the cure.")
+                        ArticleTermCard("Tabrīk", arabic: "التَّبرِيك", meaning: "Asking Allah to bless: “Allāhumma bārik ʿalayh”, “Bārakallāhu fīk”. What the one who admires says.")
+                        ArticleTermCard("Istiʿādhah", arabic: "الِاستِعَاذَة", meaning: "Seeking refuge in Allah: the sūrahs and words of refuge said morning, evening and over children.")
+                        ArticleTermCard("Ruqyah", arabic: "الرُّقيَة", meaning: "Reciting the Quran and the Prophet's supplications over the one afflicted, asking Allah alone for the cure.")
                         ArticleTermCard("Tamīmah", arabic: "التَّمِيمَة", meaning: "An amulet or charm hung or worn for protection. Forbidden, and shirk when the heart relies on it. One made only of Quran is not hung either, on the sounder view.")
                     }
                 }
@@ -4500,7 +4504,7 @@ struct GuidesPathHero: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Step \(index + 1): how to \(step.name)")
+        .accessibilityLabel("Step \(index + 1): how to \(step.name.shownMarks)")
     }
 
     private func stepCircle(_ systemImage: String) -> some View {
@@ -4517,7 +4521,7 @@ struct GuidesPathHero: View {
     }
 
     private func stepName(index: Int, step: (id: String, name: String, systemImage: String)) -> some View {
-        Text("\(index + 1). \(step.name)")
+        Text("\(index + 1). \(step.name.shownMarks)")
             .font(.caption2.weight(.bold))
             .foregroundColor(.primary)
     }

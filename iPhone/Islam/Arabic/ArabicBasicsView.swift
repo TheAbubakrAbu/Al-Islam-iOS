@@ -221,7 +221,7 @@ struct DefaultTashkeelView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "defaultTashkeel")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -296,7 +296,7 @@ struct DefaultTashkeelView: View {
                         // The three tiles' words are equals: they wrap, never shrink one by one
                         // (Abu, 2026-12-10: "it's chopped").
                         if !settings.hideEnglishInArabicLetters {
-                            Text(pair.reading)
+                            Text(marked: pair.reading)
                                 .font(WatchMetric.pick(Font.caption, watch: .caption2).weight(.semibold))
                                 .multilineTextAlignment(.center)
                                 .wrapOnPhone(watchScale: 0.4)
@@ -511,7 +511,7 @@ struct BaaHaaShapesView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "baaHaa")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -862,7 +862,7 @@ struct LaamAlifShapesView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "laamAlif")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -1080,7 +1080,7 @@ struct LaamAlifShapesView: View {
                 }
                 .environment(\.layoutDirection, .rightToLeft)
                 if !settings.hideEnglishInArabicLetters {
-                    Text(example.reading)
+                    Text(marked: example.reading)
                         .font(.caption.weight(.semibold))
                         .foregroundColor(accent)
                 }
@@ -1127,7 +1127,7 @@ struct LaamAlifShapesView: View {
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !settings.hideEnglishInArabicLetters {
-                    Text(item.reading)
+                    Text(marked: item.reading)
                         .font(.caption.weight(.semibold))
                         .foregroundColor(item.tint)
                 }
@@ -1213,8 +1213,11 @@ struct LaamAlifShapesView: View {
 /// a plate wide enough to hold it whole, and the caption a line of its own. The ladder the Reading Test
 /// climbs is the card's drawing (`ReadingLadderArt`).
 struct ArabicPracticeView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     /// The ladder and the Reading Test's row show how far the reader has climbed.
     @ObservedObject private var readingProgress = ReadingTestProgress.shared
+    @ObservedObject private var tracingProgress = LetterTracingProgress.shared
 
     var body: some View {
         List {
@@ -1238,6 +1241,12 @@ struct ArabicPracticeView: View {
                 }
 
                 Section {
+                    row(ArabicTopicCatalog.tracing, caption: tracingCaption, nextStep: tracingNextStep)
+                } header: {
+                    ResourceSectionHeader(String(localized: "WRITE IT"), icon: "hand.draw")
+                }
+
+                Section {
                     ForEach(ArabicTopicCatalog.drills) { topic in
                         // The vowel drill's own badge is a lone waaw; here it is a word, like its neighbours:
                         // "noor", whose waaw is a vowel.
@@ -1257,8 +1266,19 @@ struct ArabicPracticeView: View {
             }
             .themedListRowBackground()
         }
-        .applyConditionalListStyle()
+        .pageFindBar(String(localized: "Search tests and drills"),
+                     share: PageShare(link: .resource("arabicPractice"), title: String(localized: "Arabic Practice"))) { query in
+            PracticeResults(query: query, parts: Self.parts)
+        }
+        .islamPageBar()
         .navigationTitle("Arabic Practice")
+    }
+
+    /// What the search finds: the page's rows, then every tier of the Reading Test.
+    private static var parts: [PracticePart] {
+        ([ArabicTopicCatalog.readingTest, ArabicTopicCatalog.tracing] + ArabicTopicCatalog.drills
+            + ArabicTopicCatalog.tongueTwisterTopics + ArabicTopicCatalog.insideTongueTwisters
+            + ArabicTopicCatalog.readingTiers).map { PracticePart($0) }
     }
 
     private func row(_ topic: ArabicTopic, specimen: String? = nil, caption: String? = nil, nextStep: String? = nil) -> some View {
@@ -1273,6 +1293,21 @@ struct ArabicPracticeView: View {
         let total = ReadingTier.all.count
         let passed = readingProgress.passedCount
         return passed > 0 ? String(localized: "\(passed) of \(total) tiers passed") : String(localized: "\(total) tiers \u{00B7} letter quiz")
+    }
+
+    /// The letters written once there are some, the catalogue's own line until then.
+    private var tracingCaption: String? {
+        let total = LetterStrokes.alphabet.count
+        let done = tracingProgress.lettersDone
+        return done > 0 ? String(localized: "\(done) of \(total) letters written") : nil
+    }
+
+    /// The letter the page opens on. Nothing once all 28 are written.
+    private var tracingNextStep: String? {
+        guard tracingProgress.lettersDone < LetterStrokes.alphabet.count,
+              let letter = LetterStrokes.data(tracingProgress.nextLetter) else { return nil }
+        return tracingProgress.done.isEmpty
+            ? String(localized: "Start: \(letter.transliteration)") : String(localized: "Continue: \(letter.transliteration)")
     }
 
     /// The tier the test opens on, in the words of its own button. Nothing once the ladder is climbed.

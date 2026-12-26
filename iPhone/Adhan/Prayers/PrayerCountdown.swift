@@ -11,11 +11,31 @@ struct PrayerCountdown: View {
         case skyFooter
         /// The time left and whose time it runs to, inside `SkyDial`, whose ring draws the bar.
         case skyDial
+        /// The standalone card on a plane, as a row of a section the flight's board makes (`FlightCountdown`):
+        /// what it counts to is handed in, since the two prayers on record are for a place on the ground.
+        case flight
+    }
+
+    /// The prayer that is in and the one it runs to, for `.flight`.
+    struct Pair: Equatable {
+        let current: Prayer
+        let next: Prayer
+
+        /// By name and minute: `Prayer` compares by its id, which is new each time one is made.
+        static func == (lhs: Pair, rhs: Pair) -> Bool {
+            lhs.current.nameTransliteration == rhs.current.nameTransliteration && lhs.current.time == rhs.current.time &&
+            lhs.next.nameTransliteration == rhs.next.nameTransliteration && lhs.next.time == rhs.next.time
+        }
     }
 
     var presentation: Presentation = .section
+    var flight: Pair? = nil
     /// The digits' size at the default text size (`CountdownDigits`).
     var digitsSize: CGFloat = 26
+    /// A full-screen picture is over the card (the full sky, the moon, the globe, the compass). The digits
+    /// do NOT rest on it (they did for an hour of 2026-12-26): a cover dragged down shows the card while this
+    /// is still true, and rested digits held the moment the cover came up. Kept for the callers that pass it.
+    var isCovered = false
     /// Snapshotted so `==` sees the info-disclosure toggle: the body branches on `showPrayerInfo`
     /// (the extra prayer rows), and the tap that flips it must not be swallowed by the equality gate.
     var showPrayerInfoKey: Bool = Settings.shared.showPrayerInfo
@@ -46,8 +66,8 @@ struct PrayerCountdown: View {
     /// (Abu, 2026-09-07: "the padding between the line and time left is too big").
     private static let digitsToBarSpacing: CGFloat = 3
 
-    private var currentPrayer: Prayer? { live.currentPrayer }
-    private var nextPrayer: Prayer? { live.nextPrayer }
+    private var currentPrayer: Prayer? { flight?.current ?? live.currentPrayer }
+    private var nextPrayer: Prayer? { flight?.next ?? live.nextPrayer }
 
     var body: some View {
         let _ = RenderCounter.hit("PrayerCountdown")
@@ -81,6 +101,10 @@ struct PrayerCountdown: View {
                 updateProgress()
                 startTimer()
             }
+            .onChange(of: flight) { _ in
+                updateProgress()
+                startTimer()
+            }
     }
 
     @ViewBuilder
@@ -93,10 +117,12 @@ struct PrayerCountdown: View {
                 watchBody(next: next)
             }
             #else
-            Section(header: sectionHeader) {
+            Section(header: Self.header) {
                 tappableBody(current: current, next: next)
             }
             #endif
+        case .flight:
+            tappableBody(current: current, next: next)
         case .skyFooter:
             // No `Section` - the sky card already is one, and a nested section inside a list row breaks it.
             // The big centred countdown over the bar; the card draws the moon and "until X" footer itself.
@@ -134,6 +160,8 @@ struct PrayerCountdown: View {
         }
     }
 
+    private var isPlainCard: Bool { presentation == .section || presentation == .flight }
+
     private func tappableBody(current: Prayer, next: Prayer) -> some View {
         countdownBody(current: current, next: next)
             .contentShape(Rectangle())
@@ -164,7 +192,8 @@ struct PrayerCountdown: View {
         .padding(.vertical, 4)
     }
 
-    private var sectionHeader: some View {
+    /// Over the plain card, on the ground and on a flight's board.
+    static var header: some View {
         HStack {
             SectionIconHeader(String(localized: "CURRENT"), icon: "timer")
 
@@ -259,11 +288,11 @@ struct PrayerCountdown: View {
             .font(.system(size: max(Self.captionSize, scaledCaption), weight: .semibold))
             // On the sky card the caption stands on the open sky, where the system's secondary white
             // measured 1.73:1 against a midday blue; there it is white and haloed (`skyLegibility`).
-            .foregroundStyle(presentation == .section ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.white))
+            .foregroundStyle(isPlainCard ? AnyShapeStyle(.secondary) : AnyShapeStyle(Color.white))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Time left until \(countdownDisplayName(for: next))")
 
-            CountdownDigits(target: next.time, size: digitsSize)
+            CountdownDigits(target: next.time, size: digitsSize, isCovered: isCovered)
                 // The skyline's GROUND (the horizon line, the pyramids and the mosque, the ground
                 // band) runs between the caption and these digits: "TIME LEFT" sits in the sky
                 // between the two structures, and the digits and the bar stand under the ground.
@@ -335,7 +364,8 @@ struct PrayerCountdown: View {
             .font(.caption)
             .foregroundStyle(.secondary)
 
-            SkyCountdownSwitch(style: .plain)
+            // The looks it switches between are the ground's: on a plane there is this card alone.
+            if presentation != .flight { SkyCountdownSwitch(style: .plain) }
         }
         #else
         // The watch draws `watchBody`, never this card; kept so the card still compiles there.
@@ -448,6 +478,8 @@ extension PrayerCountdown: Equatable {
     static func == (lhs: PrayerCountdown, rhs: PrayerCountdown) -> Bool {
         lhs.presentation == rhs.presentation &&
         lhs.digitsSize == rhs.digitsSize &&
+        lhs.isCovered == rhs.isCovered &&
+        lhs.flight == rhs.flight &&
         lhs.showPrayerInfoKey == rhs.showPrayerInfoKey
     }
 }
@@ -544,6 +576,9 @@ private func countdownDisplayName(for prayer: Prayer) -> String {
 /// The symbol in its prayer's own color under Multicolor. Left alone otherwise: `foregroundColor(nil)` is not
 /// "inherit", it draws the symbol black beside a green name.
 private struct CountdownSymbolInk: ViewModifier {
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let prayer: Prayer
 
     @ViewBuilder
@@ -592,9 +627,9 @@ private struct PrayerSubtitleView: View {
             return prayer.nameEnglish.localizedDisplay
         }
         if isCombinedTravelPrayer {
-            return prayer.nameArabic
+            return appearance.tashkeel(prayer.nameArabic)
         }
-        return "\(prayer.nameEnglish.localizedDisplay) / \(prayer.nameArabic)"
+        return "\(prayer.nameEnglish.localizedDisplay) / \(appearance.tashkeel(prayer.nameArabic))"
     }
 
     private var subtitleColor: Color {
@@ -767,6 +802,8 @@ private struct CountdownDigits: View {
     /// around them. The sky card caps its text at the default size, so there this is always 26, and
     /// the skyline's ground line (`groundLineOffset`, worked out from 26 pt metrics) stays put.
     var size: CGFloat = 26
+    /// See `PrayerCountdown.isCovered`.
+    var isCovered = false
     @ScaledMetric(relativeTo: .title) private var scale: CGFloat = 1
     private var digitsSize: CGFloat { size * max(1, scale) }
     @State private var isOnScreen = true
@@ -798,7 +835,14 @@ private struct CountdownDigits: View {
             // Off screen (another tab, a pushed screen, a sheet) the schedule stretches to an hour, the
             // SkyView pattern (Phase 10.8): the 1 Hz tick used to run for as long as the app was open,
             // re-evaluating this stack and formatting the spoken label every second on any tab.
-            TimelineView(.periodic(from: clockAnchor, by: isOnScreen ? 1 : 3600)) { context in
+            // Resting, the schedule starts from this second: an hour's step counted from the old anchor has
+            // that anchor as its newest moment, so the digits would show the time left as it stood when the
+            // tab was opened, in sight while a cover comes up over them (2026-12-26).
+            // Under a cover the clock keeps its second: a cover dragged down shows this card before
+            // `isCovered` turns false, and a rested clock would still hold the moment the cover came up,
+            // minutes old. Only a hidden tab or a pushed page rests it.
+            let rests = !isOnScreen
+            TimelineView(.periodic(from: rests ? Self.thisSecond() : clockAnchor, by: rests ? 3600 : 1)) { context in
                 let parts = Self.parts(remaining: target.timeIntervalSince(context.date))
                 HStack(alignment: .lastTextBaseline, spacing: 1) {
                     Text(parts.main.localizedDigits)

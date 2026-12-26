@@ -210,7 +210,7 @@ private struct PrayerReader: View {
                     Text("Rakah \(step.rakah)").font(.subheadline).foregroundStyle(.secondary)
                 }
                 if let arabic = words.arabic {
-                    QuotedArabicText(arabic, .title3, weight: .semibold).foregroundStyle(appearance.accent)
+                    QuotedArabicText(arabic.shownTashkeel, .title3, weight: .semibold).foregroundStyle(appearance.accent)
                 }
                 // The words in Latin letters are for a reader who needs them; a sentence about the step is for everyone.
                 if !AppLanguage.isArabicScript || words.arabic == nil || step.posture == .middleTashahhud || step.posture == .finalTashahhud {
@@ -423,6 +423,7 @@ struct PrayerPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "The Prayer in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
     }

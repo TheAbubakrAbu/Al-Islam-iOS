@@ -97,6 +97,18 @@ final class CarPlayTests: XCTestCase {
         XCTAssertTrue(CarPlayContent.upNextSections(queue: [], surahs: Self.surahs).isEmpty)
     }
 
+    /// A car shows a fixed number of rows. A long Up Next used to fill them all, and Clear Up Next,
+    /// the last row, fell off the end (2026-12-25).
+    func testALongUpNextKeepsItsClearRow() {
+        let queue = (1...30).map { SurahQueueItem(surahNumber: $0, surahName: "Surah \($0)") }
+        let sections = CarPlayContent.upNextSections(queue: queue, surahs: Self.surahs, maxItems: 12)
+        XCTAssertEqual(sections.count, 2)
+        XCTAssertEqual(sections[0].rows.count, 11)
+        XCTAssertEqual(sections[0].rows.first?.action, .playQueued(queue[0].id))
+        XCTAssertEqual(sections[1].rows.map(\.action), [.clearQueue])
+        XCTAssertLessThanOrEqual(sections.reduce(0) { $0 + $1.rows.count }, 12)
+    }
+
     func testLongReciterGroupsSplitIntoNamedSlices() throws {
         let group = try XCTUnwrap(CarPlayContent.reciterGroups(includeRiwayat: false).first { $0.id == "murattal" })
         XCTAssertGreaterThan(group.reciters.count, 12)
@@ -536,5 +548,15 @@ private final class RecordingCarInterface: CarPlayInterfacing {
     func dismissTemplate(animated: Bool, completion: ((Bool, Error?) -> Void)?) {
         presented = nil
         completion?(true, nil)
+    }
+
+    /// A car that shows twelve rows gets the nineteen riwayat on pages, none of them lost.
+    func testRiwayatArePagedWhereTheCarShowsFewer() {
+        let groups = CarPlayContent.reciterGroups(includeRiwayat: true)
+        let doors = CarPlayContent.riwayatSections(groups: groups, maxItems: 12).flatMap(\.rows)
+        XCTAssertEqual(doors.count, 2)
+        let shown = doors.indices.flatMap { CarPlayContent.riwayatSections(groups: groups, page: $0, maxItems: 12).flatMap(\.rows) }
+        XCTAssertEqual(shown.map(\.text), groups.filter(\.isRiwayah).map(\.title))
+        XCTAssertEqual(CarPlayContent.riwayatSections(groups: groups, maxItems: 100).flatMap(\.rows).count, 19)
     }
 }

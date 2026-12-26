@@ -54,11 +54,14 @@ struct PrayerTrackerStats: Equatable {
         return formatter
     }()
 
-    static func compute(for settings: Settings) -> PrayerTrackerStats {
+    /// The day still open is the tracker's own (`currentTrackerDay`): last night's until Fajr. On the civil day
+    /// a streak read 0 from midnight on while Isha could still be marked, under a page that said so.
+    static func compute(for settings: Settings, now: Date = Date()) -> PrayerTrackerStats {
         let snapshot = settings.trackerSnapshot()
         return compute(marks: snapshot.marks, exemptDays: snapshot.exemptDays,
                        activePauseStartKey: snapshot.activePauseStartKey, resumeDays: snapshot.resumeDays,
-                       earliestKey: settings.trackerEarliestDayKey(), today: Date(), calendar: .current)
+                       earliestKey: settings.trackerEarliestDayKey(), today: settings.currentTrackerDay(now: now),
+                       calendar: .current)
     }
 
     /// The walk itself, on plain values so it is tested without the stores
@@ -114,7 +117,7 @@ struct PrayerTrackerStats: Equatable {
                     run = 0
                 }
                 // An incomplete TODAY falls through without resetting: the streak survives until
-                // midnight actually passes without the day being completed. So does the day a
+                // the open day closes (at Fajr) without being completed. So does the day a
                 // pause ended on, for good: its earlier prayers fell inside the period.
             }
 
@@ -164,8 +167,8 @@ extension Settings {
         // The write counter the four tracker fields bump (see `bumpTrackerGeneration`), instead of
         // hashing years of marks on every render that asks.
         hasher.combine(trackerGeneration)
-        // The day rolling over changes today-dependent numbers even with identical data.
-        hasher.combine(Calendar.current.startOfDay(for: Date()))
+        // The day rolling over (at Fajr) changes today-dependent numbers even with identical data.
+        hasher.combine(Calendar.current.startOfDay(for: currentTrackerDay()))
         let stamp = hasher.finalize()
 
         if let cached = Self.trackerStatsCache, cached.stamp == stamp { return cached.stats }
@@ -217,7 +220,12 @@ struct PrayerTrackerView: View {
 
     @State private var scope: Scope = Self.launchScope
     /// The date the shown period is anchored on - navigation moves it by one day/week/month/year.
-    @State private var anchor = Date()
+    ///
+    /// "Today" here is the day still open for marking (`currentTrackerDay`: until Fajr it is yesterday),
+    /// as on the Adhan tab's card and in the statistics. Opened at 00:40 to mark Isha, the page said
+    /// "YESTERDAY, UNTIL FAJR" over a Day view of the new date, five rows of "Can be marked once ..."
+    /// (2026-12-26).
+    @State private var anchor = Settings.shared.currentTrackerDay()
     /// The span the Insights section reports on, kept between visits. The history's scope is not: it opens
     /// on Day, where today's prayers are marked.
     @State private var range: TrackerRange = Self.launchRange
@@ -541,7 +549,7 @@ struct PrayerTrackerView: View {
                 if !isCurrentPeriod {
                     Button {
                         settings.hapticFeedback()
-                        anchor = Date()
+                        anchor = settings.currentTrackerDay()
                     } label: {
                         Text("Back to today")
                             .font(.caption2)
@@ -592,7 +600,8 @@ struct PrayerTrackerView: View {
     }
 
     private var canGoForward: Bool {
-        !calendar.isDate(anchor, equalTo: Date(), toGranularity: scopeComponent) && anchor < Date()
+        let today = settings.currentTrackerDay()
+        return !calendar.isDate(anchor, equalTo: today, toGranularity: scopeComponent) && anchor < today
     }
 
     private var canGoBack: Bool {
@@ -605,7 +614,7 @@ struct PrayerTrackerView: View {
     }
 
     private var isCurrentPeriod: Bool {
-        calendar.isDate(anchor, equalTo: Date(), toGranularity: scopeComponent)
+        calendar.isDate(anchor, equalTo: settings.currentTrackerDay(), toGranularity: scopeComponent)
     }
 
     private var periodTitle: String {
@@ -1269,7 +1278,7 @@ struct PrayerTrackerView: View {
         let totals = summary.totals
         let fraction = totals.possible > 0 ? Double(totals.prayed) / Double(totals.possible) : 0
         let hasData = totals.possible > 0 || totals.exempt > 0
-        let percent = totals.possible > 0 ? trackerPercentText(Int((fraction * 100).rounded())) : ""
+        let percent = totals.possible > 0 ? trackerPercentText(PrayerTrackerInsights.percent(fraction)) : ""
 
         return Button {
             settings.hapticFeedback()
@@ -1414,7 +1423,7 @@ struct PrayerTrackerView: View {
     // MARK: Shared summary line + formatters
 
     private func summaryLine(_ totals: PeriodTotals) -> some View {
-        let percent = totals.possible > 0 ? Int((Double(totals.prayed) / Double(totals.possible) * 100).rounded()) : 0
+        let percent = totals.possible > 0 ? PrayerTrackerInsights.percent(Double(totals.prayed) / Double(totals.possible)) : 0
 
         // Glyph and text by hand, not `Label`: in a List row a Label takes the row's own label style,
         // which gives the glyph a title-sized column and left "86/..." of the text.

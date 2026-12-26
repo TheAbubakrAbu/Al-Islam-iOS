@@ -215,3 +215,52 @@ final class TravelingGapTests: XCTestCase {
         XCTAssertFalse(settings.travelTurnOffAutomatic)
     }
 }
+
+/// The traveling card on the Adhan tab asks far from home while the mode and its automatic switch are both
+/// off (Abu, 2026-12-24: "whether automatic is on or off always put the section there"); on, the switch
+/// turns the mode on and the card says so instead.
+@MainActor
+final class TravelingCardTests: XCTestCase {
+    private let irvine = Location(city: "Irvine, CA", latitude: 33.6846, longitude: -117.8265)
+    private let newYork = Location(city: "New York, NY", latitude: 40.7128, longitude: -74.006)
+    /// About 40 miles from Irvine: outside the city, and not far enough to be a traveler.
+    private let losAngeles = Location(city: "Los Angeles, CA", latitude: 34.0522, longitude: -118.2437)
+
+    private func asks(home: Location?, here: Location?, traveling: Bool = false, automatic: Bool = false) -> Bool {
+        TravelingModeBanner.asks(home: home, here: here, traveling: traveling, automatic: automatic)
+    }
+
+    func testItAsksOnlyFarFromHomeWithTheModeOff() {
+        XCTAssertTrue(asks(home: irvine, here: newYork))
+        XCTAssertFalse(asks(home: irvine, here: newYork, traveling: true), "on already: the card says so")
+        XCTAssertFalse(asks(home: irvine, here: newYork, automatic: true), "it turns itself on")
+        XCTAssertFalse(asks(home: irvine, here: losAngeles), "short of the traveling distance")
+        XCTAssertFalse(asks(home: irvine, here: irvine))
+        XCTAssertFalse(asks(home: nil, here: newYork), "no home to measure from")
+        XCTAssertFalse(asks(home: irvine, here: nil))
+        XCTAssertFalse(asks(home: irvine, here: Location(city: "", latitude: 1000, longitude: 1000)), "no place yet")
+    }
+
+    /// "Show on the Adhan Tab" puts each card away by itself, and changes neither mode.
+    func testEachCardIsPutAwayOnItsOwn() {
+        let settings = Settings.shared
+        let saved = (settings.tabSectionChoicesRaw, settings.tabSectionsCollapsedRaw)
+        defer { (settings.tabSectionChoicesRaw, settings.tabSectionsCollapsedRaw) = saved }
+        settings.tabSectionChoicesRaw = ""
+        let before = (settings.travelingMode, settings.travelAutomatic, settings.flightAutomatic)
+
+        XCTAssertTrue(settings.showsTabSection(.adhanTraveling))
+        XCTAssertTrue(settings.showsTabSection(.adhanFlight))
+        settings.tabSectionShown(.adhanTraveling).wrappedValue = false
+        XCTAssertFalse(settings.showsTabSection(.adhanTraveling))
+        XCTAssertTrue(settings.showsTabSection(.adhanFlight))
+        settings.tabSectionShown(.adhanTraveling).wrappedValue = true
+        settings.tabSectionShown(.adhanFlight).wrappedValue = false
+        XCTAssertTrue(settings.showsTabSection(.adhanTraveling))
+        XCTAssertFalse(settings.showsTabSection(.adhanFlight))
+
+        XCTAssertEqual(settings.travelingMode, before.0)
+        XCTAssertEqual(settings.travelAutomatic, before.1)
+        XCTAssertEqual(settings.flightAutomatic, before.2)
+    }
+}

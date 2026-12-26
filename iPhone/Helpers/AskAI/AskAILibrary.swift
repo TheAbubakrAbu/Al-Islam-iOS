@@ -38,7 +38,7 @@ enum AskAILibrary {
             case .prophetMiracle: return String(localized: "askai.miracle", defaultValue: "Miracle")
             case .miracle: return String(localized: "Miracles of the Quran")
             case .lesson: return String(localized: "Tajweed Course")
-            case .grammar: return String(localized: "Arabic Grammar")
+            case .grammar: return String(localized: "Grammar Course")
             case .letter: return String(localized: "Letter")
             case .alphabet: return String(localized: "Arabic Alphabet")
             case .encyclopedia: return String(localized: "Hadith Encyclopedia")
@@ -67,7 +67,7 @@ enum AskAILibrary {
             case .prophetMiracle: return "the Miracles of the Prophets library"
             case .miracle: return "the Miracles of the Quran library"
             case .lesson: return "the Tajweed Course"
-            case .grammar: return "the Arabic Grammar course"
+            case .grammar: return "the Grammar Course"
             case .letter: return "the Arabic Alphabet, a letter's page"
             case .alphabet: return "the Arabic Alphabet"
             case .encyclopedia: return "the Hadith Encyclopedia (hadeethenc.com)"
@@ -237,7 +237,7 @@ enum AskAILibrary {
     private static func grammarOutline(_ topic: ArabicGrammarTopic) -> IslamArticle {
         var caption = topic.caption
         if let last = caption.last, !".?!".contains(last) { caption += "." }
-        let text = "\(topic.title) (\(topic.reading), \(topic.arabic)) is a page of the Arabic Grammar course. It teaches: \(caption)"
+        let text = "\(topic.title) (\(topic.reading), \(topic.arabic)) is a page of the Grammar Course. It teaches: \(caption)"
         return IslamArticle.built(id: topic.pageID, title: "\(topic.title) (\(topic.reading))", passages: [("", text)])
     }
 
@@ -441,6 +441,9 @@ extension AskAILibrary {
 /// Dhikr & Remembrances page draws it, with its Share and its counter.
 @available(iOS 16.0, *)
 struct AskAIDhikrPage: View {
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+
     let number: Int
     @ObservedObject private var quranDisplay = QuranDisplay.shared
 

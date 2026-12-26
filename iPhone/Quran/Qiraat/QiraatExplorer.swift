@@ -1045,7 +1045,7 @@ struct QiraatPlacePickerSheet: View {
                             // transliteration sits (no meaning line, no trailing Arabic name).
                             HStack(spacing: 6) {
                                 if AppLanguage.isArabicScript {
-                                    Text(surah.nameArabic)
+                                    Text(Surah.arabicLabel(surah.nameArabic))
                                         .font(.custom(appearance.quranDisplayFace, size: 18))
                                         .arabicFontDesign(custom: true)
                                         .foregroundColor(isCurrent ? accent : .primary)
@@ -1075,7 +1075,7 @@ struct QiraatPlacePickerSheet: View {
                                 .foregroundColor(count == 0 ? .secondary : accent)
                         }
                         if !AppLanguage.isArabicScript {
-                            Text(surah.nameArabic)
+                            Text(Surah.arabicLabel(surah.nameArabic))
                                 .font(.custom(appearance.quranDisplayFace, size: 18))
                                 .arabicFontDesign(custom: true)
                                 .foregroundColor(.primary)

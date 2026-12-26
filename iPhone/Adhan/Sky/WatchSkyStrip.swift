@@ -27,6 +27,11 @@ struct WatchSkyCard: View {
     /// The shared scrub model (the phone's sky uses it too). The watch is its own process, so the two
     /// never meet.
     @ObservedObject private var scrubber = DayScrubber.shared
+    /// True while a finger holds the sun. A `@GestureState`, so it falls back by itself however the hold
+    /// ends: `onEnded` is not called for a touch the system takes away (a palm over the screen, a
+    /// notification, the wrist going down), and the card then stayed on a frozen clock time, its tiles
+    /// lit for that time, until the next hold and release (2026-12-25).
+    @GestureState private var holdsTheSun = false
 
     /// Tall enough that the digits stand under the curve with air on both sides (Abu, 2026-12-22: "not
     /// much horizontal padding between countdown and the solar graph").
@@ -159,6 +164,9 @@ struct WatchSkyCard: View {
                 .gesture(
                     LongPressGesture(minimumDuration: 0.2)
                         .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+                        .updating($holdsTheSun) { value, held, _ in
+                            if case .second(true, _) = value { held = true }
+                        }
                         .onChanged { value in
                             guard case .second(true, let drag?) = value else { return }
                             if !scrubber.isScrubbing {
@@ -170,6 +178,12 @@ struct WatchSkyCard: View {
                         }
                         .onEnded { _ in scrubber.end() }
                 )
+                .onChange(of: holdsTheSun) { held in
+                    if !held, scrubber.isScrubbing { scrubber.end() }
+                }
+                .onDisappear {
+                    if scrubber.isScrubbing { scrubber.end() }
+                }
         }
         .accessibilityHidden(true)
     }

@@ -80,7 +80,7 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
 #if HAS_ADHAN
 /// The prayer settings' sub-screens.
 enum SettingsAdhanPage: String, CaseIterable, Hashable {
-    case prayerCalculation, travelingMode, flightMode, optionalPrayers, manualOffsets, customPrayerNames, timeFormat, sky, skyColors
+    case prayerCalculation, travelingMode, flightMode, optionalPrayers, manualOffsets, customPrayerNames, timeFormat, sky, skyColors, layout
 
     var title: String {
         switch self {
@@ -93,6 +93,7 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
         case .timeFormat: return String(localized: "Time Format")
         case .sky: return String(localized: "Sky")
         case .skyColors: return String(localized: "Sky Colors")
+        case .layout: return String(localized: "Layout")
         }
     }
 
@@ -107,6 +108,7 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
         case .timeFormat: return "clock"
         case .sky: return NewerSymbol.named("sun.horizon.fill")
         case .skyColors: return "paintpalette"
+        case .layout: return "square.grid.2x2.fill"
         }
     }
 
@@ -121,6 +123,7 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
         case .timeFormat: return String(localized: "12 or 24 hours, with or without AM and PM")
         case .sky: return String(localized: "Sun arc, moon and stars, skyline, colors")
         case .skyColors: return String(localized: "Two colors per prayer for the sky")
+        case .layout: return String(localized: "Prayer Times Layout")
         }
     }
 }
@@ -312,18 +315,18 @@ enum SettingsAppearancePage: String, CaseIterable, Hashable {
 
 /// The Settings hub's colours, one per area, so a glance finds the row before a word is read (the
 /// iOS Settings app's grammar). The three content areas are FIXED whatever accent the user picked
-/// (Abu, 2026-09-16): prayer yellow, Quran green, hadith blue.
+/// (Abu, 2026-09-16): prayer yellow, Quran green, hadith blue, and Islam red since its tab is (2026-12-26).
 enum SettingsTint {
     static let notifications = Color(red: 0.93, green: 0.36, blue: 0.32)
     static let prayer = Color(red: 0.98, green: 0.75, blue: 0.18)
     static let hadith = Color(red: 0.24, green: 0.56, blue: 0.96)
     static let quran = Color.green
-    /// Islam Settings wears BOTH of Al-Islam's colours rather than one of its own: the section is
-    /// app-wide (the Arabic face, the libraries, the daily reminders) instead of belonging to a single
-    /// tab, so it gets the brand pair, yellow at the top-leading corner into green at the bottom-trailing
-    /// (Abu, 2026-09-19). Same two colours as the Top Accent Glow option in Appearance.
-    static let islam = Color(red: 0.98, green: 0.75, blue: 0.18)
-    static let islamSecondary = Color.green
+    /// The Islam tab's own red (`AccentColor.placeSwatches`). It wore the pair below until 2026-12-26.
+    static let islam = Color(red: 215 / 255, green: 38 / 255, blue: 61 / 255)
+    /// Both of Al-Islam's colours, yellow at the top-leading corner into green at the bottom-trailing, for what
+    /// belongs to the whole app and no tab (About You). Same two as Al-Islam Glow in Appearance.
+    static let brand = Color(red: 0.98, green: 0.75, blue: 0.18)
+    static let brandSecondary = Color.green
     static var appearance: Color { Settings.shared.accentColor.color }
     static let credits = Color(white: 0.55)
     static let sky = Color(red: 0.98, green: 0.58, blue: 0.24)
@@ -646,7 +649,7 @@ extension SettingsSearchEntry.Destination {
             #endif
             case .islam: return .islam
             }
-        case .tutorials, .widgets, .storage, .reset: return .general
+        case .tutorials, .widgets, .storage, .tashkeelAndMarks, .reset: return .general
         case .credits, .credit, .whatsNew: return .credits
         }
     }
@@ -822,6 +825,7 @@ enum SettingsSearchDestinationView {
         case .tutorials: TutorialsSettingsView()
         case .widgets: WidgetsSettingsView()
         case .storage: StorageView()
+        case .tashkeelAndMarks: TashkeelAndMarksView()
         case .reset: ResetSettingsView()
         case .credits: CreditsView(presentedAsSheet: false)
         case .whatsNew: WhatsNewView(releases: WhatsNewCatalog.releases, isSheet: false)

@@ -73,7 +73,7 @@ enum HadithGrader: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    /// The name as the packs write it, and so as the grade line prints it.
+    /// The name as the packs write it. `HadithGradeSpelling.grader` is how it is shown.
     private var packName: String {
         switch self {
         case .albani: return "Al-Albani"
@@ -134,6 +134,151 @@ enum HadithGrader: String, CaseIterable, Identifiable, Sendable {
     func ordered(_ verdicts: [(name: String, grade: String)]) -> (verdicts: [(name: String, grade: String)], marked: Bool) {
         guard verdicts.count > 1, let first = pick(verdicts) else { return (verdicts, false) }
         return ([verdicts[first]] + verdicts.indices.filter { $0 != first }.map { verdicts[$0] }, true)
+    }
+}
+
+/// A verdict and its grader as the app spells Arabic in English ("Ḥasan Ṣaḥīḥ", "Al-Albānī"), wherever one is
+/// drawn, shared or read out (Abu, 2026-12-24: "Could we? Yeah let's do it"). The packs keep sunnah.com's own
+/// letters ("Hasan Sahih", "Isnaad", "Lahee'ah"), and everything that reads a verdict or finds a grader by name
+/// (`HadithVerdictTier`, `HadithGrader`, the search's grade filter, the counts) reads those.
+///
+/// Only the spelling of a word changes, never the verdict: a word this does not know stays as it came. The same
+/// in every interface language, as the verdicts are sunnah.com's English in all of them, and without its marks
+/// when the reader has them off.
+enum HadithGradeSpelling {
+    /// "Al-Albānī" for "Al-Albani": the name Hadith Settings lists him under, from the same table.
+    static func grader(_ name: String) -> String {
+        cached(name, in: \.graders) {
+            let listed = name.englishDisplay
+            return listed == name ? marked(name).shownMarks : listed
+        }
+    }
+
+    /// "Ṣaḥīḥ li-ghayrihi" for "Sahih Lighairihi".
+    static func verdict(_ text: String) -> String {
+        cached(text, in: \.verdicts) { marked(text).shownMarks }
+    }
+
+    /// `text` with every word the list knows in its marked spelling, whatever the switch says.
+    static func marked(_ text: String) -> String {
+        var text = text
+        for (written, spelled) in phrases where text.contains(written) {
+            text = text.replacingOccurrences(of: written, with: spelled)
+        }
+        var out = "", word = ""
+        let letters = Array(text)
+        func close() {
+            if !word.isEmpty { out += spelled(word) ?? word }
+            word = ""
+        }
+        for (index, letter) in letters.enumerated() {
+            let joins = letter == "-" && !word.isEmpty && index + 1 < letters.count
+                && (letters[index + 1].isLetter || quotes.contains(letters[index + 1]))
+            if letter.isLetter || quotes.contains(letter) || joins {
+                word.append(letter)
+            } else {
+                close()
+                out.append(letter)
+            }
+        }
+        close()
+        return out
+    }
+
+    /// A word of a verdict in its marked spelling, nil for one the list does not have. The quotes at its ends are
+    /// its ʿ and ʾ ("Maqtu'", "'Abdullah") and go with the old spelling; the article and an English 's stay.
+    private static func spelled(_ word: String) -> String? {
+        let plain = String(word.map { quotes.contains($0) ? "'" : $0 })
+        let bare = plain.trimmingCharacters(in: CharacterSet(charactersIn: "'"))
+        if let known = words[bare] { return known }
+        if bare.hasSuffix("'s"), let known = words[String(bare.dropLast(2))] { return known + "'s" }
+        guard let hyphen = bare.firstIndex(of: "-"), articles.contains(bare[..<hyphen].lowercased()),
+              let known = words[bare[bare.index(after: hyphen)...].trimmingCharacters(in: CharacterSet(charactersIn: "'"))]
+        else { return nil }
+        return bare[...hyphen] + known
+    }
+
+    /// Every way the packs write a ʿ or a ʾ, and an apostrophe.
+    private static let quotes: Set<Character> = ["'", "\u{2018}", "\u{2019}", "`", "\u{02BB}", "\u{02BC}"]
+    private static let articles: Set<String> = ["al", "ad", "an", "ar", "as", "ash", "at", "ath", "az"]
+
+    /// What takes more than a word to read, the longer first.
+    private static let phrases = [
+        ("li ghairihi", "li-ghayrihi"), ("li ghairih", "li-ghayrihi"),
+        ("'Abdur- Rahman", "ʿAbd ar-Raḥmān"), ("Al- Koofi", "al-Kūfī"),
+    ]
+
+    /// As the packs write a word (a quote inside it as '), then as the app does. The narrators are the men of the
+    /// hadith's own chain, whose Arabic settles the letters: "Najiz" is ناجذ, "Husain al-Mazani" حصين المزني. A word
+    /// that is only a slip of the pen ("inuuqati'", "Saheel") is not here and stays as it is.
+    /// `HadithGradeSpellingTests` reads every verdict on the shelf through this.
+    private static let words: [String: String] = {
+        let list = """
+        Sahih Ṣaḥīḥ, sahih ṣaḥīḥ, Sahihs Ṣaḥīḥs, Hasan Ḥasan, Da'if Ḍaʿīf, da'if ḍaʿīf, daeef ḍaʿīf, D'eef Ḍaʿīf, \
+        Da'ifah Ḍaʿīfah, Ad-Da'ifah Aḍ-Ḍaʿīfah, Isnaad Isnād, isnad isnād, isnads isnāds, Mauquf Mawqūf, \
+        mauquf mawqūf, mawqoof mawqūf, Maqtu Maqṭūʿ, Marfu Marfūʿ, marfu marfūʿ, Marfoo Marfūʿ, marfoo marfūʿ, \
+        Shadh Shādh, shadh shādh, Mawdu Mawḍūʿ, mawdoo mawḍūʿ, Mawdū Mawḍūʿ, Batil Bāṭil, Malool Maʿlūl, \
+        munqati munqaṭiʿ, mu'allaq muʿallaq, Mutawatir Mutawātir, Qawi Qawī, qawi qawī, Mukhtasar Mukhtaṣar, \
+        Lighairihi li-ghayrihi, lighairihi li-ghayrihi, alayh ʿalayh, alay ʿalay, Hadeeth Hadith, hadeeth hadith, \
+        wal-Hadith wa-l-Hadith, thiqat thiqāt, la lā, asla aṣla, bituruqihi bi-ṭuruqihi, \
+        bishawahidihi bi-shawāhidihi, lishawahidihi li-shawāhidihi, shawahidihi shawāhidihi, \
+        Bukhari Bukhārī, Bukhaari Bukhārī, bukhari Bukhārī, alBukhari al-Bukhārī, Tirmidhi Tirmidhī, \
+        Albani Albānī, Al-Bani Al-Albānī, Shaikh Shaykh, Shakir Shākir, Hilali Hilālī, Hanbal Ḥanbal, \
+        ihram iḥrām, iqamah iqāmah, takbir takbīr, qiran qirān, rak'ahs rakʿahs, sa ṣāʿ, ratls raṭls, makkuk makkūk, \
+        Hajj Ḥajj, Umrah ʿUmrah, Zuhr Dhuhr, \
+        Abbas ʿAbbās, Abd ʿAbd, Abdul ʿAbd, Abdur ʿAbd, Rahman ar-Raḥmān, al-Rahman ar-Raḥmān, Raheem ar-Raḥīm, \
+        Kareem al-Karīm, Abdullah ʿAbdullāh, Abdur-Rahman ʿAbd ar-Raḥmān, Abdul-A'la ʿAbd al-Aʿlā, \
+        abdul-A'la ʿAbd al-Aʿlā, Abdul-Kareem ʿAbd al-Karīm, Abdul-Malik ʿAbd al-Malik, Abi Abī, Abu Abū, Abul Abū, \
+        Abul-'Ala Abū al-ʿAlāʾ, Abul-Hasna Abū al-Ḥasnāʾ, Abul-Ja'd Abū al-Jaʿd, Abul-Muwarri Abū al-Muwarriʿ, \
+        A'bud Aʿbud, Ahmad Aḥmad, Aishah ʿĀʾishah, Ali ʿAlī, Alqamah ʿAlqamah, Amir ʿĀmir, Amr ʿAmr, Ansar Anṣār, \
+        Ansari Anṣārī, al-As al-ʿĀṣ, Asim ʿĀṣim, Assim ʿĀṣim, Asma Asmāʾ, Asram Aṣram, Ata ʿAṭāʾ, A'war Aʿwar, Ayyash ʿAyyāsh, \
+        Banu Banū, Basri Baṣrī, bin ibn, Buraid Burayd, Dhakwan Dhakwān, Dujain Dujayn, Eesa ʿĪsā, Eisa ʿĪsā, \
+        Fadalah Faḍālah, Fakhitah Fākhitah, Farrookh Farrūkh, Fatimah Fāṭimah, Firas Firās, Fudail Fuḍayl, \
+        Fulaih Fulayḥ, Ghadban Ghaḍbān, Ghurab Ghurāb, Hafs Ḥafṣ, Hajjaj Ḥajjāj, Hakam Ḥakam, Hakeem Ḥakīm, \
+        Hamnah Ḥamnah, Hanash Ḥanash, Hani Hāniʾ, Hanzalah Ḥanẓalah, Harith Ḥārith, Al-Harithul-A'war Al-Ḥārith al-Aʿwar, \
+        Haroon Hārūn, Hashmi Hāshimī, Hibban Ḥibbān, Hubaish Ḥubaysh, Hudaij Ḥudayj, Hudhali Hudhalī, Humrah Ḥumrah, \
+        Husain Ḥuṣayn, Ibraheem Ibrāhīm, Ikrimah ʿIkrimah, Ilba ʿIlbāʾ, Imran ʿImrān, Ishaq Isḥāq, Isma'eel Ismāʿīl, \
+        Iyas Iyās, Jabeerah Jabīrah, Jabir Jābir, Ja'far Jaʿfar, Jahsh Jaḥsh, Jud'an Judʿān, Judan Judʿān, Ju'fi Juʿfī, \
+        Juhani Juhanī, Katheer Kathīr, Khabbab Khabbāb, Khath'ami Khathʿamī, Khawlani Khawlānī, Khuthaim Khuthaym, \
+        Kindi Kindī, Koofi Kūfī, Kuhail Kuhayl, Kulal Kulāl, Labeebah Labībah, Lahee'ah Lahīʿah, Laila Laylā, laila Laylā, \
+        Ma'bad Maʿbad, Madani Madanī, Mahboob Maḥbūb, Makhul Makḥūl, Makki Makkī, Malik Mālik, al-Malik al-Malik, Ma'qil Maʿqil, \
+        Marzooq Marzūq, Ma'shar Maʿshar, Matar Maṭar, Mazani Muzanī, Miqdam al-Miqdām, Moosa Mūsā, Mubarak Mubārak, \
+        Muhammad Muḥammad, Muhriz Muḥriz, Mujalid Mujālid, Mukhtar Mukhtār, Mulail Mulayl, Mus'ab Muṣʿab, Musli Muslī, \
+        Mu'tamir Muʿtamir, Muwarri Muwarriʿ, Muzani Muzanī, Nabighah Nābighah, Nafi Nāfiʿ, Najiz Nājidh, Nakha'i Nakhaʿī, \
+        Nawwa Nawwāʾ, Nu'aim Nuʿaym, Nuh Nūḥ, Nu'man Nuʿmān, Nusair Nuṣayr, Qais Qays, Qari Qāriʾ, Qatadah Qatādah, \
+        Qumair Qumayr, Quraish Quraysh, Qurashi Qurashī, Rabah Rabāḥ, Rabee Rabīʿ, Rabee'ah Rabīʿah, Rafi Rāfiʿ, \
+        Sabakhi Sabakhī, Sabu Sabuʿ, Sadaqah Ṣadaqah, Sa'd Saʿd, Sa'eed Saʿīd, Sa'id Saʿīd, Salam Sallām, Salih Ṣāliḥ, \
+        Salim Sālim, Shami Shāmī, Shareek Sharīk, Sinan Sinān, Sufyan Sufyān, Sulaim Sulaym, Sulaiman Sulaymān, \
+        Talhah Ṭalḥah, Talib Ṭālib, Tamim Tamīm, Tariq Ṭāriq, Tha'labi Thaʿlabī, Thabit Thābit, thabit Thābit, \
+        Thaqafi Thaqafī, Thuwair Thuwayr, Ubaid ʿUbayd, Ubaidullah ʿUbaydullāh, Umar ʿUmar, al'Umari al-ʿUmarī, \
+        Utaibah ʿUtaybah, Uthman ʿUthmān, Wakee Wakīʿ, Wasiti Wāsiṭī, Yahya Yaḥyā, Yamami Yamāmī, Yasar Yasār, \
+        Yashkuri Yashkurī, Yazeed Yazīd, Yoonus Yūnus, Zabyan Ẓabyān, Zadhan Zādhān, Zaid Zayd, Za'idah Zāʾidah, \
+        Ziyad Ziyād, Zubair Zubayr
+        """
+        return Dictionary(list.components(separatedBy: ", ").compactMap { entry in
+            guard let space = entry.firstIndex(of: " ") else { return nil }
+            return (String(entry[..<space]), String(entry[entry.index(after: space)...]))
+        }, uniquingKeysWith: { first, _ in first })
+    }()
+
+    /// A row draws its line on every pass over it, and the shelf has 2,458 verdicts and 14 graders in all.
+    private struct Cache {
+        var graders: [String: String] = [:]
+        var verdicts: [String: String] = [:]
+    }
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var cache = Cache()
+
+    private static func cached(_ text: String, in names: WritableKeyPath<Cache, [String: String]>, _ make: () -> String) -> String {
+        lock.lock()
+        let ready = cache[keyPath: names][text]
+        lock.unlock()
+        if let ready { return ready }
+        let made = make()
+        lock.lock()
+        cache[keyPath: names][text] = made
+        lock.unlock()
+        return made
     }
 }
 
@@ -236,10 +381,15 @@ final class HadithGraderTable: @unchecked Sendable {
     }
 
     /// Every book read into Caches, once a shelf, so the first page to count grades finds them there: a
-    /// narrator's page counts his on its first frame. Off the main thread.
+    /// narrator's page counts his on its first frame. Off the main thread. A mark says it was finished: the
+    /// folder alone, made with the first book, stopped a run the app was closed in from ever going on.
     func prewarm() {
-        guard let folder = Self.fileURL(slug: "")?.deletingLastPathComponent(),
-              !FileManager.default.fileExists(atPath: folder.path) else { return }
+        guard let mark = Self.fileURL(slug: "")?.deletingLastPathComponent().appendingPathComponent("complete"),
+              !FileManager.default.fileExists(atPath: mark.path) else { return }
+        defer {
+            try? FileManager.default.createDirectory(at: mark.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? Data().write(to: mark)
+        }
         for book in HadithCatalogBook.all {
             guard let rows = HadithPictureData.shared.rowCount(book.slug) else { continue }
             _ = HadithPictureData.shared.book(book.slug, rows: rows)

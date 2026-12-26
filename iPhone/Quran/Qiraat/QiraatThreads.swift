@@ -93,7 +93,10 @@ struct QiraatThreadsModel: Equatable {
 
     static func bare(_ text: String) -> String {
         var scalars = String.UnicodeScalarView()
+        var previous: Unicode.Scalar?
         for scalar in text.unicodeScalars {
+            defer { previous = scalar }
+            if ArabicRasm.isSmallZaa(scalar, after: previous) { continue }
             if scalar.properties.isWhitespace {
                 if scalars.last.map({ $0 != " " }) ?? false { scalars.append(" ") }
             } else if ((0x0622...0x064A).contains(scalar.value) && scalar.value != 0x0640) || scalar.value == 0x0671 {

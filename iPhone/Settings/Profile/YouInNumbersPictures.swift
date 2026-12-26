@@ -441,7 +441,7 @@ struct YearSquares: View {
             guard let start = calendar.date(byAdding: .month, value: -back, to: month),
                   let length = calendar.range(of: .day, in: .month, for: start)?.count else { return nil }
             let prefix = Settings.dayKey(start).prefix(8)
-            return Month(name: start.formatted(.dateTime.month(.abbreviated)), days: (1 ... length).compactMap { number in
+            return Month(name: start.formatted(.civilMonths.month(.abbreviated)), days: (1 ... length).compactMap { number in
                 let key = String(prefix + (number < 10 ? "0\(number)" : "\(number)"))
                 return key > today ? nil : (key, days[key] ?? 0)
             })
@@ -451,7 +451,7 @@ struct YearSquares: View {
     /// Room for the month at a row's start, measured: Arabic and Tamil write some of theirs out whole.
     private static let label: CGFloat = {
         let calendar = Calendar(identifier: .gregorian)
-        let names = (1 ... 12).compactMap { calendar.date(from: DateComponents(year: 2026, month: $0, day: 1))?.formatted(.dateTime.month(.abbreviated)) }
+        let names = (1 ... 12).compactMap { calendar.date(from: DateComponents(year: 2026, month: $0, day: 1))?.formatted(.civilMonths.month(.abbreviated)) }
         return max(30, DataTextWidth.widest(names, size: 9, weight: .medium) + 6)
     }()
     private static let gap: CGFloat = 2
@@ -743,7 +743,13 @@ struct DayRose: View {
         }
 
         private static var twelveHours: Bool {
-            DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? true
+            // The app's own Time Format first, as every other hour in these charts: with it on 24 hours over a
+            // 12-hour phone, the rim read 12, 3, 6, 9 while the petal under a finger said 21:00 (2026-12-25).
+            switch ClockFormat.style.hours {
+            case .twelve: return true
+            case .twentyFour: return false
+            case .automatic: return DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? true
+            }
         }
     }
 }
@@ -970,7 +976,7 @@ struct StreakArcs: View {
                         tick.addLine(to: CGPoint(x: at, y: base + 4))
                         context.stroke(tick, with: .color(.primary.opacity(0.25)), lineWidth: 0.5)
                         if at > 10, at < size.width - 10 {
-                            context.inkLabel(month.formatted(.dateTime.month(.abbreviated)), at: CGPoint(x: at, y: base + 11), anchor: .center, size: 9)
+                            context.inkLabel(month.formatted(.civilMonths.month(.abbreviated)), at: CGPoint(x: at, y: base + 11), anchor: .center, size: 9)
                         }
                     }
                     count += 1

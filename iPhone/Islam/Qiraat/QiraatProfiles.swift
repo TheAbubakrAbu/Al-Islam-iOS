@@ -232,7 +232,7 @@ enum QiraatProfiles {
             hallmarks: [
                 String(localized: "Every resting hamzah becomes a long vowel: يُؤۡمِنُونَ is read يُومِنُونَ and بِئۡسَ as بِيسَ. The mushaf writes it so, which is why it carries about 1,500 fewer hamzah signs than Hafs's."),
                 String(localized: "The plural mim is joined with a waw before a vowel, قُلُوبِهِمُۥ, رَزَقۡنَٰهُمُۥ, as Ibn Kathir reads it."),
-                String(localized: "Two hamzahs in one word: the second is softened and an alef slipped between them, ءَٰا۬نذَرۡتَهُمُۥ. The hamzah of إِسۡرَٰٓءِيلَ is softened too, and his mushaf writes it without the hamzah sign, إِسۡرَآٰيلَ."),
+                String(localized: "Two hamzahs in one word: the second is softened and an alef slipped between them, ءَٰا۬نذَرۡتَهُمُۥ. The hamzah of إِسۡرَٰٓءِيلَ is softened too, and his mushaf writes it without the hamzah sign, إِسۡرَآ۟يلَ."),
                 String(localized: "The resting nun is hidden before خ and غ, مِن غَيۡرِ, where every other reading sounds it clearly."),
                 String(localized: "The letters that open a surah are read with a breath-less pause after each one, and the separated madd is kept short, two counts."),
                 String(localized: "No imalah: the reading stays level (fath) throughout."),
@@ -253,7 +253,7 @@ enum QiraatProfiles {
             ],
             hallmarks: [
                 String(localized: "The large idgham: a word's last letter merges into the same or a near letter at the start of the next word, قَال رَّبُّكَ, رَبِحَت تِّجَٰرَتُهُمۡ, لَذَهَب بِّسَمۡعِهِمۡ. As-Susi's mushaf writes it at about a thousand places; ad-Duri does not read it by the Shatibiyyah route."),
-                String(localized: "Imalah of the alef before a ra with a kasra, ٱلنَّٜاسِ, ٱلنَّٜارِ, ٱلۡكَٰٜفِرِينَ, and of words ending in ى after a ra, أُخۡرٜىٰ, تَرٜىٰ; a half tilt (taqlil) on ٱلدُّنۡيَا and مُوسَىٰ."),
+                String(localized: "Imalah of the alef before a ra with a kasra, ٱلنّٜاسِ, ٱلنّٜارِ, ٱلۡكٰٜفِرِينَ, and of words ending in ى after a ra, أُخۡرٜىٰ, تَرٜىٰ; a half tilt (taqlil) on ٱلدُّنۡيَا and مُوسَىٰ."),
                 String(localized: "The vowel of a few verbs is dropped or slurred before كُمۡ: يَأۡمُرۡكُمۡ, بَارِئۡكُمۡ."),
                 String(localized: "Two hamzahs meeting between words: the first is dropped, هَٰٓؤُلَآ إِن. As-Susi also turns every resting hamzah into a long vowel, يُومِنُونَ, تُومَرُونَ; ad-Duri keeps it."),
                 String(localized: "The separated madd is short or medium: ad-Duri's mushaf prints it stretched, as-Susi's short."),
@@ -429,7 +429,7 @@ enum QiraatProfiles {
                 String(localized: "The ha of عَلَيۡهُمۡ, إِلَيۡهُمۡ and لَدَيۡهُمۡ read with a damma, as Hamzah."),
                 String(localized: "At a pause a soft ha is added to هُوَ and هِيَ, هُوَهۡ, هِيَهۡ, so the vowel is heard."),
                 String(localized: "The separated madd kept short, two counts, and every hamzah in full; Ruways softens the second of two that meet between words, ٱلسُّفَهَآءُ اَلَآ."),
-                String(localized: "Almost no imalah: Ruways tilts ٱلۡكَٰٜفِرِينَ wherever it comes, and Rawh's mushaf only a few words. Ruways also reads الصراط with a seen, صِۜرَٰطَ."),
+                String(localized: "Almost no imalah: Ruways tilts ٱلۡكٰٜفِرِينَ wherever it comes, and Rawh's mushaf only a few words. Ruways also reads الصراط with a seen, صِۜرَٰطَ."),
                 String(localized: "Between two surahs three ways are transmitted: the basmalah, a breath-less pause, or running straight on."),
             ],
             companions: String(localized: "Transmitted from Umar ibn al-Khattab, Uthman ibn Affan, Ali ibn Abi Talib, Ubayy ibn Ka‘b, Zayd ibn Thabit, Abdullah ibn Mas‘ud, Abu Musa al-Ash'ari, Abdullah ibn Abbas, and Abu Hurayrah (may Allah be pleased with them)."),
@@ -555,7 +555,7 @@ enum QiraatProfiles {
             ],
             hallmarks: [
                 String(localized: "Appears twice in the twenty riwayat, once under Abu Amr and once under al-Kisa’i."),
-                String(localized: "Abu Amr's imalah, ٱلنَّٜاسِ, ٱلنَّٜارِ, ٱلۡكَٰٜفِرِينَ, أُخۡرٜىٰ, with the half tilt on ٱلدُّنۡيَا and مُوسَىٰ, and the slurred vowels of يَأۡمُرۡكُمۡ, بَارِئۡكُمۡ."),
+                String(localized: "Abu Amr's imalah, ٱلنّٜاسِ, ٱلنّٜارِ, ٱلۡكٰٜفِرِينَ, أُخۡرٜىٰ, with the half tilt on ٱلدُّنۡيَا and مُوسَىٰ, and the slurred vowels of يَأۡمُرۡكُمۡ, بَارِئۡكُمۡ."),
                 String(localized: "Keeps the resting hamzah, يُؤۡمِنُونَ, where as-Susi turns it into a long vowel, and does not read the large idgham by the Shatibiyyah route."),
                 String(localized: "His mushaf prints the separated madd stretched."),
             ]
@@ -681,7 +681,7 @@ enum QiraatProfiles {
                 String(localized: "He died a generation before most of the other narrators of the twenty, which is consistent with Abu Ja‘far being among the earliest of the ten imams."),
             ],
             hallmarks: [
-                String(localized: "Every resting hamzah a long vowel, يُومِنُونَ, and the hamzah of إِسۡرَٰٓءِيلَ softened, written without its sign, إِسۡرَآٰيلَ."),
+                String(localized: "Every resting hamzah a long vowel, يُومِنُونَ, and the hamzah of إِسۡرَٰٓءِيلَ softened, written without its sign, إِسۡرَآ۟يلَ."),
                 String(localized: "The joined plural mim, قُلُوبِهِمُۥ, and the softened second hamzah with an alef between, ءَٰا۬نذَرۡتَهُمُۥ."),
                 String(localized: "The resting nun hidden before خ and غ, مِن غَيۡرِ, and a breath-less pause after each opening letter of a surah."),
                 String(localized: "Level reading (fath) throughout, with the separated madd kept short."),
@@ -714,7 +714,7 @@ enum QiraatProfiles {
             hallmarks: [
                 String(localized: "Carries Ya‘qub's damma in عَلَيۡهُمۡ and his soft ha at a pause on هُوَ and هِيَ."),
                 String(localized: "Softens the second of two hamzahs meeting between words, ٱلسُّفَهَآءُ اَلَآ, and reads الصراط with a seen, صِۜرَٰطَ."),
-                String(localized: "Imalah in ٱلۡكَٰٜفِرِينَ only, about ninety places; otherwise level."),
+                String(localized: "Imalah in ٱلۡكٰٜفِرِينَ only, about ninety places; otherwise level."),
             ]
         ),
         RiwayahNarratorProfile(
@@ -804,7 +804,7 @@ struct QiraahMasterDetailView: View {
                 // word as this app's own text of the riwayah writes it (Abu, 2026-10-26).
                 Section {
                     ForEach(profile.hallmarks, id: \.self) { item in
-                        Text("• \(item)").font(.prose)
+                        Text("• \(item.shownMarks)").font(.prose)
                     }
                 } header: {
                     Text("WHAT STANDS OUT IN THIS READING")
@@ -931,7 +931,7 @@ struct RiwayahNarratorDetailView: View {
 
                 Section {
                     ForEach(profile.hallmarks, id: \.self) { item in
-                        Text("• \(item)").font(.prose)
+                        Text("• \(item.shownMarks)").font(.prose)
                     }
                 } header: {
                     Text("WHAT STANDS OUT IN THIS RIWAYAH")
@@ -1029,7 +1029,7 @@ struct QiraatProfileRow: View {
 
             Spacer(minLength: 8)
 
-            Text(arabic)
+            Text(arabic.shownTashkeel)
                 .font(appearance.islamArabicFont(base: 18, relativeTo: .body))
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                 .foregroundColor(appearance.accent)
@@ -1126,10 +1126,11 @@ struct LeadingChipFlow: Layout {
     /// Width left free at the end of the first row, for a button laid over it (a hadith row's actions
     /// button beside its citation, 2026-11-30).
     var firstRowTrailing: CGFloat = 0
-    /// The gap under the first row; nil keeps `spacing`.
-    var firstRowSpacing: CGFloat? = nil
     /// Each item centred on its row's height, for rows of mixed heights (a 28 pt pill among 26 pt chips).
     var centersRows: Bool = false
+    /// The last item stands at the trailing end of its row: a line's door, apart from what it follows
+    /// (the hadith card's chains and books, 2026-12-24).
+    var trailsLast: Bool = false
 
     private func rows(_ subviews: Subviews, width: CGFloat) -> [[(index: Int, size: CGSize)]] {
         var rows: [[(index: Int, size: CGSize)]] = [[]]
@@ -1150,10 +1151,6 @@ struct LeadingChipFlow: Layout {
         return rows
     }
 
-    private func gap(after row: Int) -> CGFloat {
-        row == 0 ? firstRowSpacing ?? spacing : spacing
-    }
-
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         // Plain loops: the chained map/reduce form timed out the Watch target's type checker.
@@ -1168,22 +1165,23 @@ struct LeadingChipFlow: Layout {
             }
             rowWidth += spacing * CGFloat(max(0, row.count - 1))
             widest = max(widest, rowWidth)
-            height += rowHeight + (index > 0 ? gap(after: index - 1) : 0)
+            height += rowHeight + (index > 0 ? spacing : 0)
         }
         return CGSize(width: width == .infinity ? widest : width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
-        for (index, row) in rows(subviews, width: bounds.width).enumerated() {
+        for row in rows(subviews, width: bounds.width) {
             let rowHeight = row.map(\.size.height).max() ?? 0
             var x = bounds.minX
             for item in row {
                 let drop = centersRows ? (rowHeight - item.size.height) / 2 : 0
+                if trailsLast, item.index == subviews.count - 1 { x = max(x, bounds.maxX - item.size.width) }
                 subviews[item.index].place(at: CGPoint(x: x, y: y + drop), proposal: ProposedViewSize(item.size))
                 x += item.size.width + spacing
             }
-            y += rowHeight + gap(after: index)
+            y += rowHeight + spacing
         }
     }
 }
@@ -1214,7 +1212,7 @@ struct QiraatProfileHero: View {
                         .foregroundColor(.secondary)
                 }
                 Spacer(minLength: 8)
-                Text(arabic)
+                Text(arabic.shownTashkeel)
                     .font(appearance.islamArabicFont(base: 30, relativeTo: .largeTitle))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(appearance.accent)

@@ -34,7 +34,7 @@ the view draws, and is not counted. A deliberate one-time read goes in `ALLOW` b
     python3 Scripts/qa/settings_observers.py --backlog  # files still observing Settings, with counts
     python3 Scripts/qa/settings_observers.py --stale    # exit 1 on a STALE or HOST line
 """
-import json, os, re, sys, collections
+import json, os, re, sys, collections, functools
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def model_files():
@@ -205,6 +205,10 @@ ALLOW = {
     'MapView.swift:MapView': 'the map opens on the home city once: a seed for its own region state',
     'WidgetGalleryView.swift:WidgetGalleryView': 'DEBUG gallery, opened fresh for each look',
     'PreviewSupport.swift:AlIslamPreviewContainer': 'Xcode previews only',
+    'GlanceCard.swift:GlanceTile': 'Equatable: the accent is an input, and the wash changes only with it',
+    'PrayerList.swift:PrayerCellWell': 'one per cell: the accent is an input, and the wash changes only with it',
+    'PrayerList.swift:RakahCounts': 'the accent is an input, and the wash changes only with it',
+    'ProfileDashboard.swift:HeatmapScrub': 'the day is counted under the finger, when it moves',
 }
 
 VIEW_CONF = re.compile(r'\b(View|ViewModifier|DynamicProperty)\b')
@@ -327,6 +331,7 @@ def view_structs(path, text):
     return out
 
 
+@functools.lru_cache(maxsize=None)
 def preview_extents(text):
     """The `#Preview { ... }` blocks of a file: Xcode canvases, which host nothing in the app."""
     out = []
@@ -344,6 +349,8 @@ def preview_extents(text):
 
 def call_sites(name, text):
     """(offset, the call's argument text) for every `Name(` in `text` that is not the declaration."""
+    # The plain search first: nearly every file says nothing of nearly every view.
+    if name + '(' not in text: return
     previews = preview_extents(text)
     for m in re.finditer(r'(?<![\w.])' + re.escape(name) + r'\(', text):
         line_start = text.rfind('\n', 0, m.start()) + 1

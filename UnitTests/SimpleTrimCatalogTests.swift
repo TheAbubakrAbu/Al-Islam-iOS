@@ -89,7 +89,12 @@ final class SimpleTrimCatalogTests: XCTestCase {
     /// sight for everyone.
     /// 34 later that day: `.historyExpanders` and `.hadithTodayPill` went, when the Hadith tab's summary took the Quran
     /// tab's form for everyone.
+    /// 33 since 2026-12-24: `.globalSearch` went, when the list reader's search took the pages' Page, Surah, Quran
+    /// switch for everyone.
+    /// 32 later that day: `.topChapterPair` went, when the hadith reader's top Previous and Next went for everyone.
+    /// 31 later that day: `.mushafMeters` went with the page reader's progress bar, which only the layout with the
+    /// search field at the bottom drew.
     func testCatalogCount() {
-        XCTAssertEqual(SimpleTrim.allCases.count, 34)
+        XCTAssertEqual(SimpleTrim.allCases.count, 31)
     }
 }

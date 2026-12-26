@@ -16,6 +16,49 @@ final class HadithNumberingTests: XCTestCase {
         return HadithBookData(pack: try XCTUnwrap(HadithPack(slug: slug, url: url), slug))
     }
 
+    /// The Continue Reading bar measures a book in the order it is shown. The pack's own number puts an
+    /// introduction that opens the book at its end, so the first page read as the last (2026-12-25).
+    func testTheReadingPlaceFollowsTheBookAsShown() throws {
+        for slug in Self.slugs {
+            let data = try book(slug)
+            let first = try XCTUnwrap(data.hadiths(in: data.chapters[0]).first, slug)
+            XCTAssertEqual(data.readingPlace(of: first), 1, slug)
+            let lastChapter = try XCTUnwrap(data.chapters.last { $0.rowCount > 0 }, slug)
+            let last = try XCTUnwrap(data.hadiths(in: lastChapter).last, slug)
+            XCTAssertEqual(data.readingPlace(of: last), data.chapters.reduce(0) { $0 + $1.rowCount }, slug)
+            // Every hadith has a place of its own, and the places run on without a gap.
+            var seen = Set<Int>()
+            for chapter in data.chapters {
+                for hadith in data.hadiths(in: chapter) {
+                    seen.insert(try XCTUnwrap(data.readingPlace(of: hadith), "\(slug) \(hadith.idInBook)"))
+                }
+            }
+            XCTAssertEqual(seen.count, data.hadiths.count, slug)
+            XCTAssertEqual(seen.max(), data.hadiths.count, slug)
+        }
+        // Where the introduction is stored last, its first hadith is far from first by the pack's number.
+        let riyad = try book("riyad_assalihin")
+        let opening = try XCTUnwrap(riyad.hadiths(in: riyad.chapters[0]).first)
+        XCTAssertGreaterThan(opening.idInBook, 1)
+    }
+
+    /// The place last read is filed a second after it is reached. Leaving the app inside that second
+    /// files it at once, and only once (2026-12-25).
+    @MainActor
+    func testTheWaitingLastReadIsFiledOnLeaving() async throws {
+        var filed = 0
+        HadithLastReadDebounce.schedule { filed += 1 }
+        HadithLastReadDebounce.flush()
+        XCTAssertEqual(filed, 1)
+        HadithLastReadDebounce.flush()
+        try await Task.sleep(nanoseconds: 1_300_000_000)
+        XCTAssertEqual(filed, 1, "the timer does not file it again")
+        // And one left to its timer files itself.
+        HadithLastReadDebounce.schedule { filed += 1 }
+        try await Task.sleep(nanoseconds: 1_400_000_000)
+        XCTAssertEqual(filed, 2)
+    }
+
     /// H7: five books store their introduction (chapter id 0) last, though it opens the book. It
     /// leads, at position 0, and every numbered chapter keeps its position.
     func testIntroductionLeadsTheBook() throws {

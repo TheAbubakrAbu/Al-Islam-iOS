@@ -264,6 +264,14 @@ of the 10-13 port never ran), so the real port also needs everything else since 
   a sibling. Add the `#available` check in Al-Islam, not a sibling-only patch.
 - **iCloud Backup, Hadith and weather are Al-Islam only.** Their files are excluded and their flags are
   `FLAG_SKIP`; a LEAK naming `CloudBackupManager`, a hadith model or `SkyWeather` means a missing gate.
+- **Al-Quran's Clear Quran text was patched by hand on 2026-12-25** (the 49 ayahs of an older online wording, with
+  Abu's go-ahead): `quran.qpk`, `manifest.json`, `quran-search.qsp`, `CrossLanguageLexicon.bin` and
+  `quran-en.svec`. At the next port take Al-Islam's own copies of all five together; they
+  carry the same words, and the footnotes too once their code is ported. Al-Adhan never had the old wording.
+  On 2026-12-26 three small things followed by hand, all of which Al-Islam already has: `QuranSemanticCorpus` counts
+  Hafs's 6,236 ayahs only and `quran-en.svec` holds those (it held 6,286, so every phone showing Hafs alone refused it and
+  built its own); the hizb, ruku and manzil search skips ayahs the shown reading does not have ("hizb 60" ended on a
+  blank 114:7); and `-exportSemanticPacks` / `-auditSemanticPacks` are connected in `Al-QuranApp.swift`.
 - **Exit 1 is normal** until the last LEAK is gone; read the report, not the exit code.
 
 ## 8. Done means
@@ -289,7 +297,12 @@ the same day, after Arabic Alphabet (the alphabet's practice shelf, moved out as
 Al-Islam's section is then two rows of three: Arabic Alphabet, Arabic Practice, Arabic Grammar, then
 Quran Words, Tajweed Foundations, Tajweed Course. Al-Adhan's (Learn until 2026-11-25) is a row of
 three, Arabic Alphabet, Arabic Practice and Arabic Grammar, then Tajweed Foundations as a full row
-(Al-Adhan ships neither the Tajweed Course nor Quran Words). Until 2026-12-01 the journal was Quran &
+(Al-Adhan ships neither the Tajweed Course nor Quran Words). Since 2026-12-24 the section is three rows
+of three, one a subject: Arabic Alphabet, Quran Words, Arabic Practice; Grammar Foundations, Grammar
+Course (`arabicGrammar`, renamed), Grammar Practice; Tajweed Foundations, Tajweed Course, Tajweed
+Practice. Tajweed Practice needs the lesson pack, so it is listed only where the Tajweed Course is.
+New files: GrammarFoundations, GrammarFoundationPages (phone and watch), GrammarFoundationFigures,
+GrammarTest, GrammarTestViews, GrammarPracticeView, TajweedPracticeView and LessonSlides (phone). Until 2026-12-01 the journal was Quran &
 Arabic's full row in Al-Islam and its third tile in Al-Adhan. Keep this
 synchronized if the companion Islam resource catalog is copied or regenerated. A count that is
 not a multiple of three closes its grid with a row of two, or one full row (`resourceRows`);

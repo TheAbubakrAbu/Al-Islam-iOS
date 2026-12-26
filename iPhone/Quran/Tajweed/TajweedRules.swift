@@ -1385,7 +1385,7 @@ extension TajweedLegendCategory {
         case .idghamBilaGhunnah:
             return [
                 TajweedRuleKind(id: "bilaGhunnah", name: "Idghām Bilā Ghunnah", arabic: "إِدغَامٌ بِلَا غُنَّة",
-                                detail: String(localized: "A noon sakin or a tanween before ل or ر merges completely into it, with no ghunnah at all. These two and the four of يَنۡمُو make the six idghaam letters, يَرۡمَلُونَ."),
+                                detail: String(localized: "A noon sakin or a tanween before ل or ر merges completely into it, with no ghunnah at all. These two and the four of يَنۡمُو make the six idghaam letters, يَرۡمُلُونَ."),
                                 examples: [TajweedPhraseExample(2, 157, 3, 4, paints: [.idghamBilaGhunnah], String(localized: "Noon into a raa")),
                                            TajweedPhraseExample(18, 2, 4, 5, paints: [.idghamBilaGhunnah], String(localized: "Noon into a laam")),
                                            TajweedPhraseExample(2, 173, 23, 24, paints: [.idghamBilaGhunnah], String(localized: "Tanween into a raa")),

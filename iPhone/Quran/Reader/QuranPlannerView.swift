@@ -90,17 +90,26 @@ extension Settings {
             // Bank the outgoing day into history before rolling. (Reading done after midnight but before
             // this settle runs lands on the old day - the toolbar button's onAppear and the midnight
             // notification both call settle, so the skew is at most one uninterrupted overnight session.)
+            // Added to what the day already holds, and the day arrived at keeps what it holds: the date
+            // can go back as well as forward (a flight west across midnight, the clock set back). Written
+            // over, the day returned to lost what was read in it the first time, and the day left again
+            // was banked as a day with nothing read (2026-12-25).
             var history = plan.history ?? [:]
-            history[plan.dayKey] = max(0, totalCompleted - plan.dayStartCompleted)
-            if history.count > 30 {
-                for key in history.keys.sorted().dropLast(30) { history[key] = nil }
-            }
+            history[plan.dayKey, default: 0] += max(0, totalCompleted - plan.dayStartCompleted)
+            let alreadyToday = history.removeValue(forKey: todayKey) ?? 0
+            history = QuranPlannerMath.trimmed(history)
             plan.history = history
 
             plan.dayKey = todayKey
-            plan.dayStartCompleted = totalCompleted
+            plan.dayStartCompleted = max(0, totalCompleted - alreadyToday)
             changed = true
         }
+
+        // Marks taken away with the plan running (Reset Progress, a surah's own reset): the day and the plan
+        // count from what is left. Above it, "read today" sat at zero until the old total was passed again,
+        // and the day was banked as a day with nothing read (2026-12-25).
+        if plan.dayStartCompleted > totalCompleted { plan.dayStartCompleted = totalCompleted; changed = true }
+        if plan.startCompleted > totalCompleted { plan.startCompleted = totalCompleted; changed = true }
 
         if totalAyahs > 0, totalCompleted >= totalAyahs {
             if plan.completedDate == nil {
@@ -190,14 +199,24 @@ enum QuranPlannerMath {
 
         let span = max(0, totalAyahs - plan.startCompleted)
         let expected = plan.startCompleted + Int((Double(span) * Double(elapsed) / Double(totalDays)).rounded())
-        return totalCompleted - expected
+        // Today's own portion is today's until the day is over, as the picture on the same page draws it
+        // (`PlannerPictures`): reading part of it is being on the plan, not ahead of it. Counted from the
+        // start of the day alone, ten ayahs of today's hundred read "+10, Ahead" beside a picture that
+        // said "You are on your plan" (2026-12-25). Ahead is what is read past today's portion.
+        let behind = totalCompleted - expected
+        guard behind > 0, elapsed < totalDays else { return behind }
+        let throughToday = plan.startCompleted + Int((Double(span) * Double(elapsed + 1) / Double(totalDays)).rounded())
+        return max(0, totalCompleted - throughToday)
     }
 
-    /// Fixed-pace mode: the day the khatm lands if the pace holds.
-    static func projectedFinish(plan: QuranPlan, remaining: Int) -> Date? {
+    /// Fixed-pace mode: the day the khatm lands if the pace holds. `remaining` leaves out what was read
+    /// today, so only the rest of today's amount is still to come out of it today: counted as a whole day
+    /// again, the date jumped a day nearer each time the day's reading was done, and back the next morning.
+    static func projectedFinish(plan: QuranPlan, remaining: Int, doneToday: Int = 0) -> Date? {
         guard let perDay = plan.ayahsPerDay, perDay > 0, remaining > 0 else { return nil }
-        let days = Int((Double(remaining) / Double(perDay)).rounded(.up))
-        return Calendar.current.date(byAdding: .day, value: max(0, days - 1), to: Calendar.current.startOfDay(for: Date()))
+        let after = max(0, remaining - max(0, perDay - doneToday))
+        let days = Int((Double(after) / Double(perDay)).rounded(.up))
+        return Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: Date()))
     }
 
     /// Consecutive days with any reading, counting back from today (or yesterday, so an unread morning
@@ -206,12 +225,21 @@ enum QuranPlannerMath {
         streak(history: plan.history, doneToday: doneToday)
     }
 
+    /// How many days a plan's history keeps: past A Hundred Days on Plan. At 30 a streak stopped at 31.
+    static let keptDays = 400
+
+    static func trimmed(_ history: [String: Int]) -> [String: Int] {
+        guard history.count > keptDays else { return history }
+        let kept = Set(history.keys.sorted().suffix(keptDays))
+        return history.filter { kept.contains($0.key) }
+    }
+
     /// The same count over any plan's per-day history (the revision plan keeps one too).
     static func streak(history: [String: Int]?, doneToday: Int) -> Int {
         let history = history ?? [:]
         var streak = doneToday > 0 ? 1 : 0
         var daysAgo = 1
-        while daysAgo <= 30, (history[QuranPlan.dayKey(daysAgo: daysAgo)] ?? 0) > 0 {
+        while daysAgo <= keptDays, (history[QuranPlan.dayKey(daysAgo: daysAgo)] ?? 0) > 0 {
             streak += 1
             daysAgo += 1
         }
@@ -401,12 +429,40 @@ enum QuranPlannerReminder {
     /// restore can turn the switch off without cancelling, and an OFF switch must mean no reminder.
     static func rearmIfKept() {
         guard UserDefaults.standard.bool(forKey: enabledKey) else {
-            cancel()
+            // Off the main thread: a removal waits for the notification service to answer, this runs at
+            // every launch, and the switch is off for most people. A slow answer froze the app until iOS
+            // closed it (2026-12-25, a crash report). The switch is asked again for one just turned on.
+            if UserDefaults.standard.object(forKey: lastScheduledKey) != nil {
+                UserDefaults.standard.removeObject(forKey: lastScheduledKey)
+            }
+            DispatchQueue.global(qos: .utility).async {
+                guard !UserDefaults.standard.bool(forKey: enabledKey) else { return }
+                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
+            }
             return
         }
-        guard let last = UserDefaults.standard.dictionary(forKey: lastScheduledKey),
-              let minutes = last["minutes"] as? Int, let body = last["body"] as? String else { return }
-        add(minutes: minutes, body: body)
+        let chosen = UserDefaults.standard.object(forKey: "quranPlannerReminderMinutes") as? Int
+        if let last = UserDefaults.standard.dictionary(forKey: lastScheduledKey),
+           let minutes = last["minutes"] as? Int, let body = last["body"] as? String {
+            // The kept words name the day to finish by; once it has passed they no longer hold.
+            // And once the khatm is finished they ask for an amount nobody owes: with a revision
+            // plan sharing the reminder, it went on saying how much to read to finish (2026-12-25).
+            let plan = Settings.shared.quranPlan
+            let isOver = plan?.completedDate != nil
+                || (plan?.endDate.map { Calendar.current.startOfDay(for: Date()) > $0 } ?? false)
+            add(minutes: chosen ?? minutes, body: isOver ? String(localized: "Time for today's Quran reading.") : body)
+            return
+        }
+        // Switched on with no copy: a backup restored on another phone, since the copy never leaves the
+        // phone that scheduled it. A plain line until the planner is next opened.
+        let settings = Settings.shared
+        let khatm = settings.quranPlan.flatMap { $0.completedDate == nil ? $0 : nil }
+        guard khatm != nil || settings.quranRevisionPlan != nil else { return }
+        add(
+            minutes: chosen ?? defaultMinutes,
+            body: khatm.map { body(plan: $0, todayTarget: nil, pagesEquivalent: nil) }
+                ?? String(localized: "Time for today's Quran reading.")
+        )
     }
 
     static func cancel() {
@@ -416,12 +472,6 @@ enum QuranPlannerReminder {
             UserDefaults.standard.removeObject(forKey: lastScheduledKey)
         }
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
-    }
-
-    /// At launch: a reminder still pending (or kept) under a switch that reads off goes (see `rearmIfKept`).
-    static func dropIfSwitchedOff() {
-        guard !UserDefaults.standard.bool(forKey: enabledKey) else { return }
-        cancel()
     }
 
     private static func body(plan: QuranPlan, todayTarget: Int?, pagesEquivalent: Int?) -> String {
@@ -576,7 +626,8 @@ struct PlannerRing: View {
                     .font(.headline.weight(.bold))
                     .foregroundColor(accent1)
             } else {
-                Text("\(Int((progress * 100).rounded()))%")
+                // Short of the whole (the checkmark above) it never says 100%.
+                Text("\(min(99, Int((progress * 100).rounded())))%")
                     .font(.footnote.weight(.bold).monospacedDigit())
                     .foregroundColor(accent1)
                     .minimumScaleFactor(0.6)
@@ -610,6 +661,7 @@ struct QuranPlannerView: View {
 
     @State private var showingEndPlanConfirmation = false
     @State private var showingRestartConfirmation = false
+    @State private var showingFreshStartConfirmation = false
 
     /// Which plan the sheet shows; the two run side by side. Chosen once on appear: the revision plan
     /// when it is the only one running, else the khatm.
@@ -678,7 +730,7 @@ struct QuranPlannerView: View {
                             revisionSetupSections
                         }
                     } else if let plan = settings.quranPlan, !editingGoal {
-                        if plan.completedDate != nil || totalCompleted >= totalAyahs {
+                        if plan.completedDate != nil || (totalAyahs > 0 && totalCompleted >= totalAyahs) {
                             completedSections(plan: plan)
                         } else {
                             dashboardSections(plan: plan)
@@ -745,7 +797,9 @@ struct QuranPlannerView: View {
             ayahsPerDay = perDay
         } else if let end = plan.endDate {
             goalMode = .byDate
-            targetDate = end
+            // A date already past is no goal to save again: the picker cannot show it, so it showed today
+            // while Save Goal stored last week once more (2026-12-26). The picker keeps its own date then.
+            if Calendar.current.startOfDay(for: end) >= Calendar.current.startOfDay(for: Date()) { targetDate = end }
         }
     }
 
@@ -838,7 +892,14 @@ struct QuranPlannerView: View {
         Section {
             Button {
                 settings.hapticFeedback()
-                startPlan()
+                // Every ayah already marked (a khatm finished before any plan was made): a plan started on
+                // top of it had nothing left to read, so it opened as "Khatm Complete, over 1 day" the moment
+                // it began. Ask to start the marks over first, the way a finished plan does (2026-12-25).
+                if !editingGoal, totalAyahs > 0, totalCompleted >= totalAyahs {
+                    showingFreshStartConfirmation = true
+                } else {
+                    startPlan()
+                }
             } label: {
                 Text(editingGoal ? "Save Goal" : "Start Plan")
                     .font(.headline)
@@ -849,6 +910,18 @@ struct QuranPlannerView: View {
             .buttonStyle(.plain)
             .conditionalGlassEffect(useColor: 0.25)
             .listRowSeparator(.hidden)
+            .confirmationDialog(
+                "Start a new khatm?",
+                isPresented: $showingFreshStartConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Reset Progress and Start Again", role: .destructive) {
+                    settings.resetAllKhatmProgress()
+                    startPlan()
+                }
+            } message: {
+                Text("This resets khatm progress to zero so a fresh plan can begin.")
+            }
 
             if editingGoal {
                 Button {
@@ -1174,6 +1247,10 @@ struct QuranPlannerView: View {
                 plan.scope = scope
             }
             plan.cycleDays = revisionCycleDays
+            // Still past its length with the days just chosen: they are counted from today, the marks kept.
+            // "Adjust the cycle to give it more days" left a cycle 20 days old as overdue as it was, and past
+            // 90 days no number helped (2026-12-26).
+            if plan.daysOverdue() > 0 { plan.cycleStartDate = today }
             settings.quranRevisionPlan = plan
             withAnimation { editingRevision = false }
             rescheduleReminder()
@@ -1356,7 +1433,7 @@ struct QuranPlannerView: View {
                 .listRowSeparator(.hidden)
 
             VStack(spacing: 6) {
-                let percent = progress.scopeCount > 0 ? Int((Double(progress.revised) / Double(progress.scopeCount) * 100).rounded()) : 0
+                let percent = QuranData.wholePercent(progress.revised, of: progress.scopeCount)
                 // The count drops under the line when the two miss one line, never the line shrunk
                 // (Abu, 2026-12-10: "it's chopped").
                 BesideOrBelow(spacing: 24) {
@@ -1591,7 +1668,7 @@ struct QuranPlannerView: View {
 
             VStack(spacing: 6) {
                 HStack(alignment: .firstTextBaseline) {
-                    let percent = totalAyahs > 0 ? Int((Double(totalCompleted) / Double(totalAyahs) * 100).rounded()) : 0
+                    let percent = QuranData.wholePercent(totalCompleted, of: totalAyahs)
                     Text("\(percent)% of the Quran")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(accent)
@@ -1723,7 +1800,11 @@ struct QuranPlannerView: View {
         Binding(
             get: {
                 let startOfDay = Calendar.current.startOfDay(for: Date())
-                return Calendar.current.date(byAdding: .minute, value: reminderMinutes, to: startOfDay) ?? startOfDay
+                // By the hour and minute on the clock, not as minutes added to midnight: on the day the
+                // clocks change the picker showed the reminder an hour off its real time (2026-12-25).
+                let minutes = min(max(reminderMinutes, 0), 1439)
+                return Calendar.current.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: startOfDay)
+                    ?? Calendar.current.date(byAdding: .minute, value: minutes, to: startOfDay) ?? startOfDay
             },
             set: { date in
                 let components = Calendar.current.dateComponents([.hour, .minute], from: date)
@@ -1791,7 +1872,7 @@ struct QuranPlannerView: View {
                 statTile(value: "\(perDay)", unit: String(localized: "ayahs"),
                          label: String(localized: "Daily Amount"), symbol: "book")
                 statTile(
-                    value: QuranPlannerMath.projectedFinish(plan: plan, remaining: max(0, totalAyahs - totalCompleted))
+                    value: QuranPlannerMath.projectedFinish(plan: plan, remaining: max(0, totalAyahs - totalCompleted), doneToday: doneToday)
                         .map { Self.shortDate.string(from: $0) } ?? "-",
                     unit: "",
                     label: String(localized: "Projected"), symbol: "flag.checkered"
@@ -1954,7 +2035,9 @@ struct QuranPlannerView: View {
                 Text("Khatm Complete")
                     .font(.title2.weight(.bold))
 
-                let days = QuranPlannerMath.daysElapsed(since: plan.startDate) + 1
+                // To the day it was finished, not to today: the count went on growing after the finish, a
+                // 30-day khatm read "over 51 days" three weeks later (2026-12-25).
+                let days = QuranPlannerMath.daysElapsed(since: plan.startDate, to: plan.completedDate ?? Date()) + 1
                 Text(days == 1
                     ? String(localized: "Alhamdulillah, you finished the Quran over \(days) day. May Allah accept it and make it a witness for you.")
                     : String(localized: "Alhamdulillah, you finished the Quran over \(days) days. May Allah accept it and make it a witness for you."))

@@ -58,7 +58,7 @@ private enum GrammarCh6 {
                                     parts: [.job("ٱللَّهُ", .subject, ending: "هُ"), .job("ٱلصَّمَدُ", .predicate, ending: "دُ")],
                                     translation: String(localized: "{subject|Allah}, {predicate|the Eternal Refuge}."),
                                     reading: "allāhu ṣ-ṣamad",
-                                    why: String(localized: "Allah is the subject, aS-Samad what is said about Him. Both end in a damma: allaah-u, aS-Samad-u."))),
+                                    why: String(localized: "Allah is the subject, aS-Samad what is said about Him. Both end in a damma: Allah-u, aS-Samad-u."))),
                     .example(.quran(arabic: "مُّحَمَّدٞ رَّسُولُ ٱللَّهِ", reference: "48:29",
                                     parts: [.job("مُّحَمَّدٞ", .subject, ending: "دٞ"), .job("رَّسُولُ", .predicate, ending: "لُ"), .plain("ٱللَّهِ")],
                                     translation: String(localized: "{subject|Muhammad} is {predicate|the Messenger} of Allah."),

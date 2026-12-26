@@ -11,6 +11,9 @@ checkout and writes one xz JSON pack:
    "entries": [{id, number, category, title, arabic, transliteration, translation, notes, benefits,
                 repeat, reference, audio}]}
 
+`transliteration_marks.py --packs` then adds the marks, vowels the Arabic, and spells the ayahs it quotes as the
+mushaf does (hisn_quran_words.py, which leaves the ordinary spelling in `typed`).
+
 Usage: python3 Scripts/build_hisn_duas.py [/path/to/Tilawa]
 """
 import json, lzma, os, re, sys

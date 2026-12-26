@@ -18,8 +18,6 @@ struct OtherTranslationLine<Footer: View>: View {
     /// The caption line: whose translation it is, and the ayah's place while the reader is searched.
     @ViewBuilder let footer: () -> Footer
 
-    @State private var showsNotes = false
-
     private var text: String {
         guard let number, !meaning.carriesNumber else { return meaning.text }
         return "\(number). " + meaning.text
@@ -37,48 +35,15 @@ struct OtherTranslationLine<Footer: View>: View {
                 guaranteeMatch: guaranteeMatch
             )
 
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                footer()
-                if offersNotes, meaning.notes != nil { notesButton }
-            }
-
-            if showsNotes, let notes = meaning.notes {
-                Text(verbatim: notes)
-                    .font(.system(size: AyahRow.footerFontSize(englishSize: size)))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+            FootnotesDisclosure(hasNotes: offersNotes && meaning.notes != nil,
+                                size: AyahRow.footerFontSize(englishSize: size), accent: accent, caption: footer) {
+                FootnoteList(notes: [Footnote(number: nil, text: meaning.notes ?? "")],
+                             size: AyahRow.footerFontSize(englishSize: size), accent: accent)
             }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .lineLimit(nil)
         .environment(\.layoutDirection, meaning.isRightToLeft ? .rightToLeft : .leftToRight)
-    }
-
-    private var notesButton: some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            showsNotes.toggle()
-        } label: {
-            HStack(spacing: 3) {
-                Text("Footnotes")
-                Image(systemName: "chevron.down")
-                    .font(.system(size: AyahRow.footerFontSize(englishSize: size) * 0.7, weight: .semibold))
-                    .rotationEffect(.degrees(showsNotes ? 180 : 0))
-                    .accessibilityHidden(true)
-            }
-            .font(.system(size: AyahRow.footerFontSize(englishSize: size)))
-            .foregroundColor(accent)
-            .lineLimit(1)
-            .fixedSize()
-            // A caption-sized word with a finger-sized target.
-            .padding(.vertical, 10)
-            .padding(.horizontal, 8)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .padding(.vertical, -10)
-        .padding(.horizontal, -8)
     }
 }

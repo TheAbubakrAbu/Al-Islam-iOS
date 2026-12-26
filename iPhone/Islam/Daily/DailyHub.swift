@@ -45,6 +45,9 @@ struct DailyHubView: View {
     #endif
     @ObservedObject private var names = NamesViewModel.shared
     @ObservedObject private var reflections = SavedReflectionsStore.shared
+    /// The day's picks are worked out in the body: observed, so the page turns with the day while it is
+    /// open (`IslamTodaySection` and the Quran tab already did) (2026-12-25).
+    @ObservedObject private var day = DailyTurn.shared
 
     #if HAS_QURAN
     /// Opens an ayah in the reader; nil where there is no reader in the stack, in which case the hub
@@ -104,7 +107,9 @@ struct DailyHubView: View {
         #if HAS_QURAN
         .listedAyahSheets($rowSheet)
         #endif
+        .islamPageBar()
         .navigationTitle("Today")
+        .onDisappear { HisnDuaPlayer.shared.stop() }
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if hisnLibrary == nil, HisnDuasStore.isBundled {
@@ -116,9 +121,13 @@ struct DailyHubView: View {
                 wordReady = true
             }
             #endif
-            if nameLiving == nil, let number = todaysName?.number {
-                nameLiving = await Task.detached(priority: .utility) { NamesDetailsStore.shared.detail(number)?.living ?? "" }.value
-            }
+        }
+        // By the name, not once: left open across Fajr, the page moved on to the new day's name and kept
+        // yesterday's name's "living by it" paragraph under it (2026-12-25).
+        .task(id: todaysName?.number) {
+            guard let number = todaysName?.number else { return }
+            let living = await Task.detached(priority: .utility) { NamesDetailsStore.shared.detail(number)?.living ?? "" }.value
+            if !Task.isCancelled { nameLiving = living }
         }
     }
 
@@ -210,7 +219,7 @@ struct DailyHubView: View {
                     capsuleRow {
                         doorCapsule(OpenInTab.quranTitle, symbol: OpenInTab.quranSymbol) {
                             settings.hapticFeedback()
-                            openAyah(surah.id, ayah.id)
+                            openAyah(surah.id, QiraahComparison.readerNumber(forHafs: ayah.id, surahID: surah.id))
                         }
                     }
                 }
@@ -371,7 +380,7 @@ struct DailyHubView: View {
         if let name = todaysName {
             Section(header: SectionIconHeader(String(localized: "NAME OF ALLAH · \(name.number) OF 99").localizedDigits, icon: "signature")) {
                 VStack(spacing: 6) {
-                    Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
+                    Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " ").shownTashkeel)
                         .font(.custom(settings.nonQuranArabicFontName, size: settings.islamArabicSize(40)))
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                         .foregroundColor(accent)
@@ -595,6 +604,8 @@ enum IslamTodayDoor {
     case about
     /// Islam Stats (IslamStatsView.swift), from the section's Stats capsule, as on the other tabs.
     case stats
+    /// Every AR view on one page (ARHubPage.swift), from the section's AR capsule.
+    case ar
     case dua(DuaCollection)
     #if HAS_QURAN
     case word(WordOfDayEntry)
@@ -629,6 +640,7 @@ struct IslamTodaySection: View {
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var names = NamesViewModel.shared
+    @ObservedObject private var day = DailyTurn.shared
     /// The accessibility sizes give the dua a third line and stack the header's door under its title.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -690,7 +702,7 @@ struct IslamTodaySection: View {
             // Quran and Hadith summaries.
             // The last one or two of them move up beside Show All (`capsulesRideInHeader`).
             ForEach(capsulesRideInHeader ? [] : ["doors"], id: \.self) { _ in
-                TabCapsuleRow(tab: .islam, doors: [statsDoor], underTiles: hasContent) { open(.about, haptic: false) }
+                TabCapsuleRow(tab: .islam, doors: [arDoor, statsDoor], underTiles: hasContent) { open(.about, haptic: false) }
             }
         }
         .task {
@@ -709,6 +721,11 @@ struct IslamTodaySection: View {
             if args.contains("-islamOpenToday") {
                 try? await Task.sleep(nanoseconds: 600_000_000)
                 openDoor = .today
+            }
+            // `-openARHub`: the page of every AR view, through the AR capsule.
+            if args.contains("-openARHub") {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                openDoor = .ar
             }
             // `-openIslamNumbers`: Islam Stats through the Stats capsule.
             if args.contains("-openIslamNumbers") {
@@ -772,9 +789,15 @@ struct IslamTodaySection: View {
         }
     }
 
-    /// The tab's Tutorial, About, Need a Hand? and Stats, whichever are still offered.
+    /// The tab's Tutorial, About, Need a Hand?, AR and Stats, whichever are still offered.
     private var capsuleDoors: [TabDoorCapsule] {
-        TabHelpCapsules.doors(for: .islam) { open(.about, haptic: false) } + [statsDoor]
+        TabHelpCapsules.doors(for: .islam) { open(.about, haptic: false) } + [arDoor, statsDoor]
+    }
+
+    /// Every AR view on one page (Abu, 2026-12-26: "have all 3 be in AR mode for where about and tutorial
+    /// are"): the three mosques in 3D are this tab's, and the Qiblah and the sky are listed with them.
+    private var arDoor: TabDoorCapsule {
+        TabDoorCapsule(ARAvailability.doorTitle, systemImage: ARAvailability.doorSymbol) { open(.ar, haptic: false) }
     }
 
     private var statsDoor: TabDoorCapsule {
@@ -837,7 +860,7 @@ struct IslamTodaySection: View {
             DailyPickTile(
                 label: String(localized: "NAME OF ALLAH"),
                 systemImage: "signature",
-                arabic: Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
+                arabic: Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " ").shownTashkeel)
                     .font(.custom(settings.nonQuranArabicFontName, size: DailyPickTile.arabicSize)),
                 arabicUsesCustomFace: settings.islamUsesCustomArabicFace,
                 meaning: name.meaning,
@@ -1040,6 +1063,7 @@ struct IslamTodayPage: View {
         case .today: DailyHubView()
         case .about: TabAboutView(tab: .islam)
         case .stats: LazyDestination { StatsHost(.islam) }
+        case .ar: ARHubPage()
         case .dua(let collection): DuaCollectionView(collection: collection)
         #if HAS_QURAN
         case .word(let word):

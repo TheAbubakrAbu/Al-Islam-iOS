@@ -97,6 +97,9 @@ struct SurahRow: View, Equatable {
     /// snapshotted so flipping either re-renders visible rows. (`removeArabicDots` also feeds the
     /// compared `fontArabic` default, but only on Hafs - on other riwayat only this snapshot moves.)
     let cleanArabicKey: String
+    /// "#87" after the Makkah or Madinah sign (`Settings.showRevelationNumber`). Not in the Revelation sort, whose rows
+    /// lead with it.
+    let showsRevelationNumber: Bool
 
     init(
         surah: Surah,
@@ -130,12 +133,22 @@ struct SurahRow: View, Equatable {
         self.isLastListened = Settings.shared.lastListenedSurah?.surahNumber == surah.id
         self.customAccentHex = Settings.shared.customAccentColorHex
         self.cleanArabicKey = "\(Settings.shared.cleanArabicText ? 1 : 0)\(Settings.shared.removeArabicDots ? 1 : 0)" + Settings.shared.waslSignRaw
+        #if os(iOS)
+        self.showsRevelationNumber = Settings.shared.showRevelationNumber && Settings.shared.quranSortMode != .revelation
+        #else
+        self.showsRevelationNumber = false
+        #endif
     }
 
     /// The Makkan or Madinan symbol after a name or a meaning, a step over the words it follows: at a
     /// caption's own size the Green Dome was a smudge.
     private var revelationMark: Text {
-        surah.revelationSymbolText.font(.footnote).foregroundColor(.secondaryOnGlass)
+        let sign = surah.revelationSymbolText.font(.footnote).foregroundColor(.secondaryOnGlass)
+        return revelationNumber.map { sign + Text(verbatim: "\u{00A0}" + $0).foregroundColor(.secondaryOnGlass) } ?? sign
+    }
+
+    private var revelationNumber: String? {
+        showsRevelationNumber ? surah.revelationNumber : nil
     }
 
     private var revelationName: String {
@@ -147,6 +160,7 @@ struct SurahRow: View, Equatable {
     private var spokenLabel: String {
         var parts = [String(localized: "Surah \(surah.id)"), surah.displayName, surah.displayMeaning, revelationName,
                      String(localized: "\(surah.numberOfAyahs) ayahs")].compactMap { $0 }
+        if showsRevelationNumber, let order = surah.revelationOrder { parts.append(String(localized: "Revelation order \(order)")) }
         if let context = positionContextLine { parts.append(context) }
         if let khatmCompletedAyahs, let khatmTotalAyahs {
             parts.append(String(localized: "\(khatmCompletedAyahs) of \(khatmTotalAyahs) ayahs read"))
@@ -165,7 +179,8 @@ struct SurahRow: View, Equatable {
     }
 
     private var ayahAndRevelationLine: Text {
-        Text("\(surah.numberOfAyahs) Ayahs \(surah.revelationSymbolText)")
+        let line = Text("\(surah.numberOfAyahs) Ayahs \(surah.revelationSymbolText)")
+        return revelationNumber.map { line + Text(verbatim: "\u{00A0}" + $0) } ?? line
     }
 
     private var sortedMetricLine: String? {
@@ -662,7 +677,15 @@ struct SurahRow: View, Equatable {
         lhs.isLastRead == rhs.isLastRead &&
         lhs.isLastListened == rhs.isLastListened &&
         lhs.customAccentHex == rhs.customAccentHex &&
-        lhs.cleanArabicKey == rhs.cleanArabicKey
+        lhs.cleanArabicKey == rhs.cleanArabicKey &&
+        lhs.showsRevelationNumber == rhs.showsRevelationNumber
+    }
+}
+
+extension Surah {
+    /// "#87": where the surah came in the order of revelation.
+    var revelationNumber: String? {
+        revelationOrder.map { "#\($0)".localizedDigits }
     }
 }
 
@@ -878,7 +901,9 @@ struct SurahAyahRow: View, Equatable {
                 .lineLimit(1)
         } else {
             VStack(spacing: lineSpacing) {
-                if settings.showArabicText {
+                // Under another riwayah the Arabic stands in whatever its switch says, as in the reader: the
+                // transliteration and the English are Hafs's, and with Show Arabic off the row had no ayah (2026-12-26).
+                if settings.showArabicText || !settings.isHafsDisplay {
                     HighlightedSnippet(
                         source: arabicDisplayText(),
                         term: "",
@@ -1074,16 +1099,23 @@ struct AyahArabicSnippet: View, Equatable {
         if let tag = riwayahTajweedTag {
             // With "Hide Tashkeel and Signs" on, the store colors the FULL text and projects the runs
             // onto the stripped rendering (the reader's rule).
+            let reading = settings.riwayahReadingRules
             let fullText: String? = {
-                guard settings.cleanArabicText else { return nil }
-                let full = ayah.rawArabicText(surahId: surah.id)
-                return settings.beginnerMode ? full.beginnerSpaced : full
+                if settings.cleanArabicText {
+                    let full = ayah.rawArabicText(surahId: surah.id)
+                    return settings.beginnerMode ? full.beginnerSpaced : full
+                }
+                // Hide Dots alone: the reading rules read the letters with their dots.
+                guard reading != nil, settings.removeArabicDots else { return nil }
+                let dotted = ayah.displayArabicText(surahId: surah.id, clean: false, removeDots: false)
+                return settings.beginnerMode ? dotted.beginnerSpaced : dotted
             }()
             return QiraahTajweedStore.shared.attributedText(
                 tag: tag, surah: surah.id, ayah: ayah.id, displayText: arabicDisplayText(),
                 beginnerSpacing: settings.beginnerMode,
                 hiddenRules: settings.riwayahTajweedHiddenRuleSet,
-                fullText: fullText
+                fullText: fullText,
+                reading: reading
             )
         }
         #endif
@@ -1127,7 +1159,8 @@ struct AyahArabicSnippet: View, Equatable {
     }
 
     var body: some View {
-        if settings.showArabicText {
+        // The Arabic stands in under another riwayah, whatever its switch says (see the row above).
+        if settings.showArabicText || !settings.isHafsDisplay {
             HighlightedSnippet(
                 source: arabicDisplayText(),
                 term: "",

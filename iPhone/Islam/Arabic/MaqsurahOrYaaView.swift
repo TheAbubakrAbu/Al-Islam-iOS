@@ -51,6 +51,7 @@ struct MaqsurahOrYaaView: View {
                 yaaSection
                 rulesSection
                 sideBySideSection
+                spellingRuleSection
                 #if os(iOS)
                 practiceSection
                 #endif
@@ -61,6 +62,7 @@ struct MaqsurahOrYaaView: View {
         .navigationTitle("MaqSoorah or Yaa")
         .onDisappear {
             ArabicSpeech.shared.stop()
+            RecitedWord.stop()
             ArabicPracticeSelection.shared.clear()
         }
         #if os(iOS)
@@ -68,7 +70,7 @@ struct MaqsurahOrYaaView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "maqsurahYaa")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -253,14 +255,14 @@ struct MaqsurahOrYaaView: View {
         Section {
             quranRow("\u{0647}\u{064F}\u{062F}\u{0657}\u{0649} \u{0644}\u{0651}\u{0650}\u{0644}\u{06E1}\u{0645}\u{064F}\u{062A}\u{0651}\u{064E}\u{0642}\u{0650}\u{064A}\u{0646}\u{064E}",
                      reading: "hudan li-l-muttaqīn",
-                     note: String(localized: "Guidance for the righteous (2:2): a tanween before it, so the tanween is what you say"))
+                     note: String(localized: "Guidance for the righteous (2:2): a tanween before it, so the tanween is what you say"), at: (2, 2))
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0645}\u{064E}\u{0644}\u{064E}\u{0670}\u{0653}\u{0626}\u{0650}\u{0643}\u{064E}\u{0629}\u{0650}",
                      reading: "ʿala l-malāʾikati",
-                     note: String(localized: "To the angels (2:31): hamzatul waSl next, so you read straight into the laam"))
+                     note: String(localized: "To the angels (2:31): hamzatul waSl next, so you read straight into the laam"), at: (2, 31))
             // Not Musa (2:53): WHY THE SMALL ALIF GOES sets that one beside 2:54.
             quranRow("\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649} \u{0671}\u{0628}\u{06E1}\u{0646}\u{064E} \u{0645}\u{064E}\u{0631}\u{06E1}\u{064A}\u{064E}\u{0645}\u{064E}",
                      reading: "ʿīsa bna maryama",
-                     note: String(localized: "'Isa son of Maryam (2:87): the same rule on a name, before a noun that opens with hamzatul waSl"))
+                     note: String(localized: "'Isa son of Maryam (2:87): the same rule on a name, before a noun that opens with hamzatul waSl"), at: (2, 87))
         } header: {
             Text("ON ITS OWN: \u{0649}")
         } footer: {
@@ -272,13 +274,13 @@ struct MaqsurahOrYaaView: View {
         Section {
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{0647}\u{064F}\u{062F}\u{0657}\u{0649}",
                      reading: "ʿalā hudan",
-                     note: String(localized: "On guidance (2:5)"))
+                     note: String(localized: "On guidance (2:5)"), at: (2, 5))
             quranRow("\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670} \u{0634}\u{064E}\u{064A}\u{064E}\u{0670}\u{0637}\u{0650}\u{064A}\u{0646}\u{0650}\u{0647}\u{0650}\u{0645}\u{06E1}",
                      reading: "ilā shayāṭīnihim",
-                     note: String(localized: "With their devils (2:14)"))
+                     note: String(localized: "With their devils (2:14)"), at: (2, 14))
             quranRow("\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670} \u{0644}\u{0650}\u{0642}\u{064E}\u{0648}\u{06E1}\u{0645}\u{0650}\u{0647}\u{0650}\u{06E6}",
                      reading: "mūsā li-qawmihī",
-                     note: String(localized: "Musa to his people (2:54)"))
+                     note: String(localized: "Musa to his people (2:54)"), at: (2, 54))
         } header: {
             Text("WITH ALIF SAGHEERAH: \u{0649}\u{0670}")
         } footer: {
@@ -290,13 +292,13 @@ struct MaqsurahOrYaaView: View {
         Section {
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}\u{0653} \u{0625}\u{0650}\u{0628}\u{06E1}\u{0631}\u{064E}\u{0670}\u{0647}\u{0650}\u{064A}\u{0645}\u{064E}",
                      reading: "ʿalā ibrāhīma",
-                     note: String(localized: "To Ibrahim (3:84)"))
+                     note: String(localized: "To Ibrahim (3:84)"), at: (3, 84))
             quranRow("\u{062D}\u{064E}\u{062A}\u{0651}\u{064E}\u{0649}\u{0670}\u{0653} \u{0625}\u{0650}\u{0630}\u{064E}\u{0627}",
                      reading: "ḥattā idhā",
-                     note: String(localized: "Until, when (3:152)"))
+                     note: String(localized: "Until, when (3:152)"), at: (3, 152))
             quranRow("\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649}\u{0670}\u{0653} \u{0623}\u{064E}\u{0631}\u{06E1}\u{0628}\u{064E}\u{0639}\u{0650}\u{064A}\u{0646}\u{064E}",
                      reading: "mūsā arbaʿīna",
-                     note: String(localized: "Musa, forty (2:51)"))
+                     note: String(localized: "Musa, forty (2:51)"), at: (2, 51))
 
             TajweedLessonLink(lessonID: "mudood-chart") {
                 Label("Learn the Madd Rules", systemImage: "book")
@@ -337,15 +339,15 @@ struct MaqsurahOrYaaView: View {
     private var yaaSection: some View {
         Section {
             quranRow("\u{0641}\u{0650}\u{064A}", reading: "fī",
-                     note: String(localized: "In (2:10): a kasra before it, the long \u{201C}ee\u{201D}"), letter: "\u{064A}")
+                     note: String(localized: "In (2:10): a kasra before it, the long \u{201C}ee\u{201D}"), letter: "\u{064A}", at: (2, 10))
             quranRow("\u{0671}\u{0644}\u{0651}\u{064E}\u{0630}\u{0650}\u{064A}", reading: "alladhī",
-                     note: String(localized: "The one who (2:17): a kasra before it again"), letter: "\u{064A}")
+                     note: String(localized: "The one who (2:17): a kasra before it again"), letter: "\u{064A}", at: (2, 17))
             quranRow("\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}\u{064A}", reading: "rabbī",
-                     note: String(localized: "My Lord (3:51): the kasra rides on the shaddah before it"), letter: "\u{064A}")
+                     note: String(localized: "My Lord (3:51): the kasra rides on the shaddah before it"), letter: "\u{064A}", at: (3, 51))
             quranRow("\u{0647}\u{0650}\u{064A}\u{064E}", reading: "hiya",
-                     note: String(localized: "It is (2:68): a fatha on the yaa itself, so it is the consonant \u{201C}y\u{201D}"), letter: "\u{064A}")
+                     note: String(localized: "It is (2:68): a fatha on the yaa itself, so it is the consonant \u{201C}y\u{201D}"), letter: "\u{064A}", at: (2, 68))
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ʿalayya",
-                     note: String(localized: "On me (4:72): a shaddah and a fatha on it; only a yaa carries those"), letter: "\u{064A}")
+                     note: String(localized: "On me (4:72): a shaddah and a fatha on it; only a yaa carries those"), letter: "\u{064A}", at: (4, 72))
         } header: {
             Text("YAA AT THE END OF A WORD")
         } footer: {
@@ -375,9 +377,9 @@ struct MaqsurahOrYaaView: View {
     private var sideBySideSection: some View {
         Section {
             quranRow("\u{0639}\u{0650}\u{064A}\u{0633}\u{064E}\u{0649}\u{0670}", reading: "ʿĪsā",
-                     note: String(localized: "'Isa (3:52): a yaa as the long \u{201C}ee\u{201D} in the middle, alif maqSoorah at the end"))
+                     note: String(localized: "'Isa (3:52): a yaa as the long \u{201C}ee\u{201D} in the middle, alif maqSoorah at the end"), at: (3, 52))
             quranRow("\u{064A}\u{064E}\u{062D}\u{06E1}\u{064A}\u{064E}\u{0649}\u{0670}", reading: "Yaḥyā",
-                     note: String(localized: "Yahya (19:7): two yaas with fathas of their own, then alif maqSoorah"))
+                     note: String(localized: "Yahya (19:7): two yaas with fathas of their own, then alif maqSoorah"), at: (19, 7))
             quranRow("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670} \u{00B7} \u{0639}\u{064E}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ʿalā \u{00B7} ʿalayya",
                      note: String(localized: "On \u{00B7} on me (2:5, 4:72): the same three letters, alif maqSoorah then yaa"))
             quranRow("\u{0625}\u{0650}\u{0644}\u{064E}\u{0649}\u{0670} \u{00B7} \u{0625}\u{0650}\u{0644}\u{064E}\u{064A}\u{0651}\u{064E}", reading: "ilā \u{00B7} ilayya",
@@ -386,6 +388,42 @@ struct MaqsurahOrYaaView: View {
             Text("SIDE BY SIDE")
         } footer: {
             Text("Drawn in the mushaf's own Uthmaani hand, the way the Quran reader prints them, whatever your Arabic face is: in other faces a final yaa keeps its dots and the two never look alike.")
+        }
+    }
+
+    // MARK: Why ى and not ا
+
+    /// Why a word's last alif is written ى at all (Abu, 2026-12-25: "explain somewhere why sometimes its an alif
+    /// maqsuurah"). These are the spelling rules every Arabic schoolbook gives for the final alif (الألف
+    /// اللينة): the root for three letters, ى for longer words unless a yaa comes before it, and the few
+    /// particles. The mushaf is older than the rules, so the last row shows it going its own way: طَغَا (69:11)
+    /// and طَغَىٰ (20:24) are one verb. Every Quran word here is the Hafs text's own bytes.
+    private var spellingRuleSection: some View {
+        Section {
+            quranRow("\u{0647}\u{064E}\u{062F}\u{064E}\u{0649}\u{0670} \u{00B7} \u{062F}\u{064E}\u{0639}\u{064E}\u{0627}", reading: "hadā \u{00B7} daʿā",
+                     note: String(localized: "He guided \u{00B7} he called (20:50, 39:8): a yāʾ root, then a wāw root"))
+            quranRow("\u{062F}\u{064E}\u{0646}\u{064E}\u{0627} \u{0641}\u{064E}\u{062A}\u{064E}\u{062F}\u{064E}\u{0644}\u{0651}\u{064E}\u{0649}\u{0670}", reading: "danā fa-tadallā",
+                     note: String(localized: "He drew near and came down (53:8): three letters on a wāw root, then a longer word"), at: (53, 8))
+            quranRow("\u{0671}\u{0644}\u{062F}\u{0651}\u{064F}\u{0646}\u{06E1}\u{064A}\u{064E}\u{0627} \u{00B7} \u{0641}\u{064E}\u{0623}\u{064E}\u{062D}\u{06E1}\u{064A}\u{064E}\u{0627}", reading: "ad-dunyā \u{00B7} fa-aḥyā",
+                     note: String(localized: "The world \u{00B7} so He gave life (2:85, 2:164): a yāʾ comes right before it, so a plain alif"),
+                     letter: "\u{0627}")
+            quranRow("\u{0637}\u{064E}\u{063A}\u{064E}\u{0627} \u{0671}\u{0644}\u{06E1}\u{0645}\u{064E}\u{0627}\u{0653}\u{0621}\u{064F} \u{00B7} \u{0637}\u{064E}\u{063A}\u{064E}\u{0649}\u{0670}", reading: "ṭagha l-māʾu \u{00B7} ṭaghā",
+                     note: String(localized: "The water rose high \u{00B7} he has gone too far (69:11, 20:24): one verb, written both ways"))
+
+            Text("A plain alif (ا) and alif maqṣūrah (ى) at the end of a word are one sound, the long \u{201C}ā\u{201D}. Which one is written follows the word, not the ear:")
+                .font(.prose)
+
+            VStack(alignment: .leading, spacing: 6) {
+                ArticleBullet(String(localized: "- **Three letters: the root decides.** When the last root letter is a yāʾ, the alif is written ى: هَدَى, because \u{201C}I guided\u{201D} is هَدَيۡتُ. When it is a wāw, it is written ا: دَعَا, because \u{201C}I called\u{201D} is دَعَوۡتُ."))
+                ArticleBullet(String(localized: "- **Four letters or more: ى**, whatever the root: مُوسَى, أَعۡطَى, and أَدۡنَى, though its short verb is دَنَا."))
+                ArticleBullet(String(localized: "- **Unless a yāʾ comes right before it**: then a plain alif, so that two yāʾ shapes do not meet, as in ٱلدُّنۡيَا and أَحۡيَا. The name يَحۡيَى keeps its ى."))
+                ArticleBullet(String(localized: "- **A few small words are simply written with it**: إِلَى, عَلَى, بَلَى, حَتَّى, مَتَى, لَدَى."))
+            }
+            .font(.prose)
+        } header: {
+            Text("WHY ى AND NOT ا")
+        } footer: {
+            Text("So the ى often tells you something: the word’s last root letter is a yāʾ, and it comes back when the word changes. The muṣḥaf keeps the spelling of the first copies, which is older than these rules, so now and then it goes its own way, as in the last row.")
         }
     }
 
@@ -410,14 +448,16 @@ struct MaqsurahOrYaaView: View {
     #endif
 
     /// A Quran word or phrase in the Uthmani hand, with the alif maqSoorah (or `letter`) tinted where
-    /// it first occurs.
-    private func quranRow(_ arabic: String, reading: String, note: String, letter: String = "\u{0649}") -> some View {
+    /// it first occurs. `at` is the ayah its note names, so the reciter can say it.
+    private func quranRow(_ arabic: String, reading: String, note: String, letter: String = "\u{0649}",
+                          at place: (surah: Int, ayah: Int)? = nil) -> some View {
         ArabicExampleRow(
             arabic: arabic,
             transliteration: reading,
             note: note,
             fontName: Settings.hafsUthmaniFontName,
-            highlightLetter: letter
+            highlightLetter: letter,
+            recited: place.map { RecitedPlace(surah: $0.surah, ayah: $0.ayah, words: arabic) }
         )
     }
 }
@@ -552,6 +592,7 @@ struct MaqsurahPracticeView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(current.title)
         .onAppear { if questions.isEmpty { start(current) } }
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -678,7 +719,7 @@ struct MaqsurahPracticeView: View {
                     PracticeListenButton(text: item.arabic)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.reading)
+                        Text(marked: item.reading)
                             .font(.subheadline.weight(.semibold))
 
                         Text("\u{201C}\(item.gloss)\u{201D} (Quran \(item.reference.localizedDigits))")

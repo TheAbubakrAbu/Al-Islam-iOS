@@ -711,7 +711,7 @@ struct AyahInsightsCard: View {
                     Circle()
                         .fill(color.color)
                         .frame(width: 8, height: 8)
-                    Text("\(holder.rangeLabel.localizedDigits): \(holder.title)")
+                    Text("\(holder.rangeLabel.localizedDigits): \(holder.title.shownMarks)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

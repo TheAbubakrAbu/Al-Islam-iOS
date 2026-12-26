@@ -190,7 +190,7 @@ struct RiwayahDifferencesSection: View {
     var body: some View {
         Section {
             if !unlocked {
-                Text("\(name)'s text is beta: machine-read from the printed mushaf and not yet proofread. Turn on beta qiraat text in the Quran settings to compare it with Hafs here; the printed mushaf itself is always in the reader.")
+                Text("\(name.shownMarks)'s text is beta: machine-read from the printed mushaf and not yet proofread. Turn on beta qiraat text in the Quran settings to compare it with Hafs here; the printed mushaf itself is always in the reader.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {
@@ -235,7 +235,7 @@ struct RiwayahDifferencesSection: View {
                 OpenScreenLink(screen: .qiraatExplorer) {
                     QiraatExplorerView(surahWalk: tag)
                 } label: {
-                    Label("Step through every place \(name) differs from Hafs", systemImage: "arrow.left.and.right.text.vertical")
+                    Label("Step through every place \(name.shownMarks) differs from Hafs", systemImage: "arrow.left.and.right.text.vertical")
                         .font(.body)
                         .foregroundColor(appearance.accent)
                 }

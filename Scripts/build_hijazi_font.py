@@ -25,6 +25,7 @@ from another font, which keeps the whole file under the one upstream licence):
 
 Always rebuilds from the upstream file (idempotent by construction).
 Run:  python3 Scripts/build_hijazi_font.py [--variant N] [out.ttf]
+Then: python3 Scripts/patch_crowded_marks.py Hijazi Hijazi3 Hijazi4   (sets touching marks apart)
 
 MARK STYLES (--variant; all three ship as one typeface, "Hijazi", to the app's pickers, the
 style being chosen on the row beneath the Quran font picker; the letters are identical in all
@@ -51,6 +52,9 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables import ttProgram
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent, GlyphCoordinates
+
+from patch_quran_signs import SMALL_TAH, small_zaa
+from joined_letters import at, contours as outlines_of, cut_pair, points, segments, split_pairs
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "Scripts" / "fonts" / "hijazi-upstream.ttf"
@@ -296,8 +300,17 @@ class Build:
         h = y_max - y_min
         top = [x for x, y in pts if y >= y_max - 0.30 * h] or list(xs)
         ax = (min(top) + max(top)) / 2
-        band = [y for x, y in pts if abs(x - ax) <= 170] or list(ys)
-        return (ax, y_max + GAP_ABOVE), (ax, min(band) - GAP_BELOW)
+        # All the ink there, not only the outline's corners: a flat foot like the daal's has none under its head,
+        # and the kasra was drawn through it.
+        ink = [at(line, step / 24) for c in self.outline(name) for line in segments([((x, y), on) for x, y, on in c])
+               for step in range(24)]
+        bx = ax
+        if name.startswith(("lam", "alef")) and not name.startswith("lamalef"):
+            # The stems lean, so what is under one is under its foot and not under its head.
+            foot = [x for x, y in ink if 150 <= y <= 200]
+            bx = (min(foot) + max(foot)) / 2 - 40
+        band = [y for x, y in ink if abs(x - bx) <= 170] or list(ys)
+        return (ax, y_max + GAP_ABOVE), (bx, min(band) - GAP_BELOW)
 
     def alef_stem_x(self, lig):
         """x-centre of the alef (the LEFT stem) in a lam-alef ligature."""
@@ -325,6 +338,37 @@ def hamza_shape():
                    (30, 52), (92, 58), (128, 18)])
 
 
+def cut_joined_letters(font):
+    """One glyph per letter of لا and في, so each takes its own tajweed colour (joined_letters.py, 2026-12-24). They join
+    only where no mark stands between them: with Hide Tashkeel on, which drew al-Akhirah's whole لأ in the alif's gold."""
+    glyf = font["glyf"]
+
+    def outlines(name):
+        if name == "feeligature":
+            return cut_pair(glyf, name, [(470, 60)])
+        if not name.startswith("lamalef"):
+            return None
+        lines = outlines_of(glyf, name)
+        plain = outlines_of(glyf, name.split(".")[0])
+        both, hole = sorted(plain, key=len, reverse=True)
+        at = {p for p, _ in both + hole}
+        foot = (419, 107) if (419, 107) in at else (417, 112)
+        crossing = [(320, 417), (268, 554), (186, 384), (245, 275)]          # right, top, left, bottom
+        assert at >= {foot, *crossing, (15, 891), (112, 1002), (277, 161), (284, 132)}, f"{name} is drawn another way"
+        right, top, left, bottom = crossing
+        # The alif is the left arm, down to the laam's foot; its hamza, madd or wasl sign goes with it.
+        alif = [((15, 891), 1), ((112, 1002), 1), (top, 1), (right, 1), (foot, 1), ((284, 126), 1), ((284, 132), 1),
+                ((284, 142), 0), ((277, 161), 1), (bottom, 1), (left, 1)]
+        # The laam is the right arm and the foot, which runs on a little way up under the alif.
+        i = both.index((foot, 1))
+        ring = both[i:] + both[:i]
+        inner = hole[hole.index((bottom, 1)):] + hole[:hole.index((bottom, 1))]
+        laam = [p for p in ring if p[0] not in ((15, 891), (112, 1002))] + inner + [((402, 161), 1)]
+        return [[laam], [alif] + [line for line in lines if line not in plain]]
+
+    split_pairs(font, outlines, over_marks=False)
+
+
 def main():
     b = Build()
     f = b.font
@@ -336,6 +380,7 @@ def main():
     damma = translate(damma, -(x0 + x1) / 2, 15 - y0)
     seq = int(FATHA_LEN * 0.68)
     stack_dy = 130 if HEAVY else 110
+    apart = 135 if HEAVY else 100   # the two strokes of an open tanween
     if DOTS:
         # Abu al-Aswad's dots: above = fatha, below = kasra, before (left of) the head = damma,
         # doubled side by side for tanween. The KFGQPC sequential forms are the same signs.
@@ -350,9 +395,9 @@ def main():
         b.put("uni064B", pair(above, r + 20), cp=0x064B, kind="above")
         b.put("uni064D", pair(below, r + 20), cp=0x064D, kind="below")
         b.put("uni064C", front + translate(front, -(2 * r + 40), 0), cp=0x064C, kind="above")
-        b.put("uni065E", pair(above, r + 20), cp=0x065E, kind="above")
+        b.put("uni0657", pair(above, r + 20), cp=0x0657, kind="above")
         b.put("uni0656", pair(below, r + 20), cp=0x0656, kind="below")
-        b.put("uni0657", front + translate(front, -(2 * r + 40), 0), cp=0x0657, kind="above")
+        b.put("uni065E", front + translate(front, -(2 * r + 40), 0), cp=0x065E, kind="above")
     else:
         b.put("uni064E", fatha(), cp=0x064E, kind="above")
         b.put("uni0650", kasra(), cp=0x0650, kind="below")
@@ -360,10 +405,11 @@ def main():
         b.put("uni064B", fatha() + fatha(dy=stack_dy), cp=0x064B, kind="above")
         b.put("uni064D", kasra() + kasra(dy=-stack_dy), cp=0x064D, kind="below")
         b.put("uni064C", damma + translate(damma, -60, stack_dy), cp=0x064C, kind="above")
-        # KFGQPC sequential tanween: two signs side by side (0657 = damma with its twin)
-        b.put("uni065E", fatha(dx=100, length=seq) + fatha(dx=-100, length=seq), cp=0x065E, kind="above")
-        b.put("uni0656", kasra(dx=100, length=seq) + kasra(dx=-100, length=seq), cp=0x0656, kind="below")
-        b.put("uni0657", translate(damma, 80, 0) + translate(damma, -80, 0), cp=0x0657, kind="above")
+        # The open tanween as the KFGQPC texts type it, two signs side by side: U+0657 is fath and U+065E is damm.
+        # The two were drawn the wrong way round until 2026-12-24, so غَفُورٞ ended in -an.
+        b.put("uni0657", fatha(dx=apart, length=seq) + fatha(dx=-apart, length=seq), cp=0x0657, kind="above")
+        b.put("uni0656", kasra(dx=apart, length=seq) + kasra(dx=-apart, length=seq), cp=0x0656, kind="below")
+        b.put("uni065E", translate(damma, 80, 0) + translate(damma, -80, 0), cp=0x065E, kind="above")
     # shadda: three teeth on a base stroke (the head of sheen)
     zig = [(-126, 36), (-84, 140), (-42, 36), (0, 140), (42, 36), (84, 140), (126, 36)]
     if HEAVY:
@@ -395,7 +441,8 @@ def main():
     b.put("uni06DB", circle(-66 * SMALL, 52 * SMALL, 32 * SMALL) + circle(66 * SMALL, 52 * SMALL, 32 * SMALL)
           + circle(0, 156 * SMALL, 32 * SMALL), cp=0x06DB, kind="above")
     b.put("uni06DC", b.small_above("seenisol", 0.28 * SMALL), cp=0x06DC, kind="above")
-    b.put("uni06DF", ring(0, 82, 54 * SMALL, 20 * SMALL), cp=0x06DF, kind="above")
+    # The dot beside an alif that starts with a damma, in a place of its own: over the alif it would say fatha.
+    b.put("uni06DF", circle(DOT_R + 24, 340, DOT_R), advance=int(2 * DOT_R + 48), gdef=1, cp=0x06DF)
     b.put("uni06E0", rect_ring(-48 * SMALL, 20, 48 * SMALL, 190 * SMALL, 36 * SMALL), cp=0x06E0, kind="above")
     b.put("uni06E2", b.small_above("meemisol", 0.38 * SMALL), cp=0x06E2, kind="above")
     b.put("uni06E4", rect(-230, 40, 230, 100 if HEAVY else 88), cp=0x06E4, kind="above")
@@ -441,6 +488,9 @@ def main():
     for cp, base in ((0x066E, "uni0628"), (0x066F, "uni0642"), (0x06A1, "uni0641"), (0x06BA, "uni0646")):
         b.set_cmap(cp, base)
     b.set_cmap(0x00A0, "space")
+    # Unicode's own characters for the open tanweens, which is how text comes back from another app.
+    for cp, typed in ((0x08F0, "uni0657"), (0x08F1, "uni065E"), (0x08F2, "uni0656")):
+        b.set_cmap(cp, typed)
 
     # --- hamza / madda / wasl carriers as composites ----------------------------
     def attach_above(base, mark):
@@ -524,17 +574,26 @@ def main():
         bases[name] = {0: otl.buildAnchor(int(ax), int(ay)), 1: otl.buildAnchor(int(bx), int(by))}
     gpos = f["GPOS"].table
     mark_lookup = otl.buildLookup([otl.buildMarkBasePosSubtable(marks, bases, glyph_map)], flags=0)
-    mkmk_lookup = otl.buildLookup([mark_mark_subtable(marks, stack, glyph_map, len(classes))], flags=0)
+    # A mark climbs on the last one of its own side, whatever stands on the other side between them: over رَبِّۚ the
+    # stopping sign follows the kasra, and used to fall on the shaddah.
+    sides = ot.MarkAttachClassDef()
+    sides.classDefs = {name: side + 1 for name, (side, _) in marks.items()}
+    f["GDEF"].table.MarkAttachClassDef = sides
+    mkmk_lookups = []
+    for side in classes.values():
+        own = {name: (0, at_mark) for name, (its, at_mark) in marks.items() if its == side}
+        mkmk_lookups.append(otl.buildLookup([mark_mark_subtable(own, {name: {0: stack[name][side]} for name in own},
+                                                                glyph_map, 1)], flags=(side + 1) << 8))
     lookups = gpos.LookupList.Lookup
-    lookups.extend([mark_lookup, mkmk_lookup])
+    lookups.extend([mark_lookup] + mkmk_lookups)
     gpos.LookupList.LookupCount = len(lookups)
-    for tag, index in (("mark", len(lookups) - 2), ("mkmk", len(lookups) - 1)):
+    for tag, indices in (("mark", [len(lookups) - 3]), ("mkmk", [len(lookups) - 2, len(lookups) - 1])):
         fr = ot.FeatureRecord()
         fr.FeatureTag = tag
         fr.Feature = ot.Feature()
         fr.Feature.FeatureParams = None
-        fr.Feature.LookupListIndex = [index]
-        fr.Feature.LookupCount = 1
+        fr.Feature.LookupListIndex = indices
+        fr.Feature.LookupCount = len(indices)
         gpos.FeatureList.FeatureRecord.append(fr)
         gpos.FeatureList.FeatureCount = len(gpos.FeatureList.FeatureRecord)
         fi = gpos.FeatureList.FeatureCount - 1
@@ -543,6 +602,10 @@ def main():
                 if ls is not None:
                     ls.FeatureIndex.append(fi)
                     ls.FeatureCount = len(ls.FeatureIndex)
+
+    cut_joined_letters(f)
+    small_zaa(f, "dhadmedi", "dhaamedi", "uni064E", "liga")   # 81:24, as in the other faces
+    small_zaa(f, "sadmedi", "dhaamedi", "uni064E", "liga", name=SMALL_TAH, letter=0x0637)   # and with Hide Dots on
 
     # --- names, metrics, housekeeping ---------------------------------------------
     name = f["name"]

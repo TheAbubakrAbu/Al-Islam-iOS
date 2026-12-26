@@ -200,6 +200,9 @@ BLOCK_EDITS = [
 # an Oxford Academic paper, "Work by gravity" under "Work (physics)") - those are kept and folded
 # into the label as "<label> - <heading>", so nothing is lost and nothing reads as a typo.
 GLUED_HEADING = re.compile(r"^((?:[A-Z][a-z'\u2019]+)(?:[ \-][A-Z]?[a-z'\u2019]+){0,3})(?=[A-Z])")
+# A heading too long for that rule, or with a figure or a colon in it, is known by the label, which repeats it: "How to decode
+# the secret language of birdsFor centuries" (Abu, 2026-12-25).
+LONG_HEADING = re.compile(r"^[\"\u201C]?(?=(.{10,140}?[a-z])[A-Z])\1")
 
 
 def unglue_quote_headings(articles):
@@ -209,11 +212,16 @@ def unglue_quote_headings(articles):
         for block in article.get("blocks", []):
             if block.get("kind") != "quote":
                 continue
+            label = block.get("sourceLabel", "")
+            for match in LONG_HEADING.finditer(block.get("text", "")):
+                if match.group(1).lower() in label.lower():
+                    block["text"] = block["text"][match.end():].lstrip()
+                    repaired += 1
+                    break
             match = GLUED_HEADING.match(block.get("text", ""))
             if not match:
                 continue
             heading = match.group(1)
-            label = block.get("sourceLabel", "")
             block["text"] = block["text"][len(heading):].lstrip()
             if heading.lower() not in label.lower():
                 block["sourceLabel"] = f"{label} - {heading}" if label else heading

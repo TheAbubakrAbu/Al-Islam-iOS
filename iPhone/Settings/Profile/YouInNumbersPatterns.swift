@@ -672,7 +672,7 @@ struct PrayerMoons: View {
     var body: some View {
         ScrubPicture(
             ink: { size in
-                MoonsInk(names: names, heads: months.map { $0.formatted(.dateTime.month(months.count > 7 ? .narrow : .abbreviated)) }, moons: moons,
+                MoonsInk(names: names, heads: months.map { $0.formatted(.civilMonths.month(months.count > 7 ? .narrow : .abbreviated)) }, moons: moons,
                          cells: names.indices.map { prayer in months.indices.map { cell(prayer, $0, size) } }, size: size).equatable()
             },
             find: { point, size -> Spot? in
@@ -698,7 +698,7 @@ struct PrayerMoons: View {
             },
             callout: { spot in
                 let moon = moons[spot.prayer][spot.month]
-                return DataCallout("\(names[spot.prayer]), \(months[spot.month].formatted(.dateTime.month(.wide).year()).localizedDigits)", lines: [
+                return DataCallout("\(names[spot.prayer]), \(months[spot.month].formatted(.civilMonths.month(.wide).year()).localizedDigits)", lines: [
                     DataCallout.Line(label: PrayerMark.onTime.shortTitle, value: "\(moon.onTime.formatted()) / \(moon.due.formatted())", color: PrayerMark.onTime.tint),
                     DataCallout.Line(label: PrayerMark.late.shortTitle, value: (moon.prayed - moon.onTime).formatted(), color: PrayerMark.late.tint),
                 ])
@@ -708,7 +708,7 @@ struct PrayerMoons: View {
         .accessibilityElement(children: .ignore)
         .accessibilityValue(names.indices.map { prayer in
             "\(names[prayer]): " + months.indices.map { month in
-                "\(months[month].formatted(.dateTime.month(.wide))) \(moons[prayer][month].share.formatted(.percent.precision(.fractionLength(0))))"
+                "\(months[month].formatted(.civilMonths.month(.wide))) \(moons[prayer][month].share.formatted(.percent.precision(.fractionLength(0))))"
             }.joined(separator: ", ")
         }.joined(separator: "; "))
     }

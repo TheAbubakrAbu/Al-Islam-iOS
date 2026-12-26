@@ -137,7 +137,7 @@ struct StorageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await measure() }
         #if HAS_QURAN
-        .onAppear { reciters.forEach { downloads.ensureStateLoaded(for: $0) } }
+        .onAppear { downloads.ensureStatesLoaded(for: reciters) }
         #endif
     }
 

@@ -576,10 +576,32 @@ final class HadithNarratorsIndexModel: ObservableObject {
 
     /// What a typed name is looked for in, by the profile's place in `profiles`: the folded key and
     /// every other written form folded the same way, and the English without its apostrophes. Built
-    /// on the first search, once.
-    private lazy var haystacks: [(arabic: String, latin: String)] = profiles.map { profile in
-        (([profile.key] + profile.forms.map { HadithIsnadEnglish.fold($0.name) }).joined(separator: "\n"),
-         Self.latinFold(profile.english))
+    /// once: off the main thread when the field is tapped (`warmSearch`), or by the first search when
+    /// a letter arrives before that is done.
+    private var haystacks: [(arabic: String, latin: String)] {
+        if let madeHaystacks { return madeHaystacks }
+        let made = Self.haystacks(of: profiles)
+        madeHaystacks = made
+        return made
+    }
+    private var madeHaystacks: [(arabic: String, latin: String)]?
+
+    nonisolated private static func haystacks(of profiles: [HadithNarratorProfile]) -> [(arabic: String, latin: String)] {
+        profiles.map { profile in
+            (([profile.key] + profile.forms.map { HadithIsnadEnglish.fold($0.name) }).joined(separator: "\n"),
+             latinFold(profile.english))
+        }
+    }
+
+    /// The field was tapped: every name is folded off the main thread while the keyboard comes up
+    /// (2026-12-26). The first letter typed used to fold all of them, several thousand, under the finger.
+    func warmSearch() {
+        guard madeHaystacks == nil else { return }
+        let profiles = profiles
+        Task { [weak self] in
+            let made = await Task.detached(priority: .userInitiated) { Self.haystacks(of: profiles) }.value
+            if let self, self.madeHaystacks == nil { self.madeHaystacks = made }
+        }
     }
 
     init(place: Place = .all, scope: HadithNarratorScope? = nil) {
@@ -625,7 +647,7 @@ final class HadithNarratorsIndexModel: ObservableObject {
     }
 
     /// Lower-case, the apostrophes of the hamza and 'ayn out, so "aishah" finds "A'ishah".
-    static func latinFold(_ text: String) -> String {
+    nonisolated static func latinFold(_ text: String) -> String {
         text.foldedForLatinSearch.filter { $0 != "-" }
     }
 
@@ -726,7 +748,8 @@ struct HadithNarratorsIndexView: View {
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
                 HStack(spacing: 8) {
-                    SearchBar(text: $model.query, placeholder: String(localized: "Search narrators"))
+                    SearchBar(text: $model.query, placeholder: String(localized: "Search narrators"),
+                              onFocusChanged: { if $0 { model.warmSearch() } })
 
                     optionsMenu
                 }

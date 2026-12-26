@@ -31,6 +31,16 @@ struct IslamIndexHero {
         message: "Purify, pray, fast, give and make the pilgrimage: tap a step for its guide, each with the Quran and the Sunnah behind it."
     )
 
+    /// In the interface language, as the Grammar Foundations pages are.
+    static var grammar: IslamIndexHero {
+        IslamIndexHero(
+            eyebrow: String(localized: "EVERY IDEA, ONE PAGE EACH"),
+            headline: String(localized: "Indeed, We have sent it down as an Arabic Quran that you might understand."),
+            source: String(localized: "Quran 12:2"),
+            message: String(localized: "The grammar of the Quran\u{2019}s Arabic, one idea to a page: the idea in a sentence, one picture, and a few ayahs. Read one before a lesson, or show it as slides to someone you are teaching. Tap a color to open the page on the job it marks.")
+        )
+    }
+
     /// In the interface language, as the Tajweed Foundations pages are.
     static var tajweed: IslamIndexHero {
         IslamIndexHero(
@@ -44,6 +54,7 @@ struct IslamIndexHero {
 
 struct IslamView: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -148,19 +159,27 @@ struct IslamView: View {
         // resources in its own sections and make them look nice and make sense change it however u want
         // just make it consistent"): five subjects, each a grid of whole rows of three, and Ask AI.
 
-        // ARABIC & TAJWEED (QURAN & ARABIC until 2026-12-16): learning to read the Quran. The Arabic first (the letters, the practice that
-        // puts them to work and the grammar, a row), then the Quran (its most common words, the tajweed
-        // rules as a reference, a rule to a page, and the course that teaches them in order, a row).
+        // ARABIC & TAJWEED (QURAN & ARABIC until 2026-12-16): learning to read the Quran. Three rows of
+        // three since 2026-12-24, one subject a row (letters, grammar, tajweed), and each row the same
+        // three doors: the page that explains it, the one that teaches it in order, the one that tests it
+        // (Abu: "now we have Arabic grammar should we do Arabic foundations too and then Arabic course? And
+        // then ... a separate Arabic practice/test and separate tajweed practice/test?";
+        // Docs/Product/Foundations Course Practice Design.md).
         // The grammar and Quran Words were sections of the Arabic Alphabet until 2026-11-30 (Abu: "some
         // stuff should be taken out and be its own islamic resource like arabic grammar, learn common
         // words of the quran"), the practice its last shelf until 2026-12-01 (Abu: "Arabic alphabet
         // practice should be its own Islamic resource"), beside the alphabet it practises.
         case arabicAlphabet
-        case arabicPractice
-        case arabicGrammar
         case quranWords
+        case arabicPractice
+        case grammarFoundations
+        /// The Grammar Course ("Arabic Grammar" until 2026-12-24). The raw value stays: favorites, links and
+        /// synced data carry it.
+        case arabicGrammar
+        case grammarPractice
         case tajweedFoundations
         case tajweedCourse
+        case tajweedPractice
         // Abu, 2026-11-30: "if show qiraat is true we should have a qiraat tab full row": the Qiraat Explorer,
         // where every qiraat page and tool has a door (`QiraatToolDoors`), as ARABIC & TAJWEED's last full
         // row, listed only while Show Riwayah / Qiraah is on and the Quran ships (`available`).
@@ -190,6 +209,12 @@ struct IslamView: View {
         case halalFoodLocator
         #endif
         case islamicWallpapers
+        /// The Kaaba, the Prophet's Mosque and al-Masjid al-Aqsa as models to turn over, and to stand in the
+        /// room through the camera (iPhone/AR; the Kaaba 2026-12-25, the other two the day after). Three of
+        /// them, so they are TOOLS' third whole row of tiles.
+        case kaaba3D
+        case nabawi3D
+        case aqsa3D
 
         // FAITH & KNOWLEDGE, the section of articles: what a Muslim believes and does, and how it
         // reached us. The pillars and beliefs with the two practice libraries beside them (Abu,
@@ -223,18 +248,6 @@ struct IslamView: View {
         /// never list it.
         case moreResources
 
-        /// Screens the door leaves alone. The alphabet, the 99 Names, the duas, the inheritance calculator
-        /// and the journal have a trailing button of their own and place the gear themselves, after it
-        /// (`islamSettingsToolbar(own:)`): a gear added from outside lands on the wrong side of that
-        /// button. Ask AI gets none: it is an assistant with its own toolbar, and nothing in Islam
-        /// Settings changes how it reads.
-        var placesOwnSettingsGear: Bool {
-            switch self {
-            case .arabicAlphabet, .namesOfAllah, .commonDuas, .inheritanceCalculator, .journal, .askAI: return true
-            default: return false
-            }
-        }
-
         /// The resource's name, in plain spelling (Abu, 2026-12-01: "For Islamic resources don't make them
         /// weird names TasbeeH and SaHaaba u can do this inside but don't make the resource this"): Tasbih,
         /// Zakah, Halal, Sahabah here and in `displayTitle`, `gridTitle` and the subtitles. The screens behind
@@ -245,10 +258,13 @@ struct IslamView: View {
             case .moreResources: return "More Resources"
             case .arabicAlphabet: return "Arabic Alphabet"
             case .arabicPractice: return "Arabic Practice"
-            case .arabicGrammar: return "Arabic Grammar"
+            case .grammarFoundations: return "Grammar Foundations"
+            case .arabicGrammar: return "Grammar Course"
+            case .grammarPractice: return "Grammar Practice"
             case .quranWords: return "Quran Words"
             case .tajweedFoundations: return "Tajweed Foundations"
             case .tajweedCourse: return "Tajweed Course"
+            case .tajweedPractice: return "Tajweed Practice"
             case .commonAdhkar: return "Dhikr & Remembrances"
             case .commonDuas: return "Dua & Supplications"
             case .tasbihCounter: return "Tasbih Counter"
@@ -261,6 +277,9 @@ struct IslamView: View {
             case .halalFoodLocator: return "Halal Food Locator"
             #endif
             case .islamicWallpapers: return "Islamic Wallpapers"
+            case .kaaba3D: return "Kaaba in 3D"
+            case .nabawi3D: return "Prophet's Mosque in 3D"
+            case .aqsa3D: return "Al-Aqsa in 3D"
             case .pillarsAndBasics: return "Pillars & Beliefs"
             case .howToGuides: return "How-To Guides"
             case .miraclesOfQuran: return "Miracles of the Quran"
@@ -287,10 +306,13 @@ struct IslamView: View {
             case .moreResources: return String(localized: "More Resources")
             case .arabicAlphabet: return String(localized: "Arabic Alphabet")
             case .arabicPractice: return String(localized: "Arabic Practice")
-            case .arabicGrammar: return String(localized: "Arabic Grammar")
+            case .grammarFoundations: return String(localized: "Grammar Foundations")
+            case .arabicGrammar: return String(localized: "Grammar Course")
+            case .grammarPractice: return String(localized: "Grammar Practice")
             case .quranWords: return String(localized: "Quran Words")
             case .tajweedFoundations: return String(localized: "Tajweed Foundations")
             case .tajweedCourse: return String(localized: "Tajweed Course")
+            case .tajweedPractice: return String(localized: "Tajweed Practice")
             case .commonAdhkar: return String(localized: "Dhikr & Remembrances")
             case .commonDuas: return String(localized: "Dua & Supplications")
             case .tasbihCounter: return String(localized: "Tasbih Counter")
@@ -303,6 +325,9 @@ struct IslamView: View {
             case .halalFoodLocator: return String(localized: "Halal Food Locator")
             #endif
             case .islamicWallpapers: return String(localized: "Islamic Wallpapers")
+            case .kaaba3D: return String(localized: "Kaaba in 3D")
+            case .nabawi3D: return String(localized: "Prophet's Mosque in 3D")
+            case .aqsa3D: return String(localized: "Al-Aqsa in 3D")
             case .pillarsAndBasics: return String(localized: "Pillars & Beliefs")
             case .howToGuides: return String(localized: "How-To Guides")
             case .miraclesOfQuran: return String(localized: "Miracles of the Quran")
@@ -328,10 +353,13 @@ struct IslamView: View {
             case .moreResources: return "square.grid.2x2"
             case .arabicAlphabet: return "textformat.size.ar"
             case .arabicPractice: return "checklist"
+            case .grammarFoundations: return "lightbulb"
             case .arabicGrammar: return "character.textbox.ar"
+            case .grammarPractice: return "text.badge.checkmark"
             case .quranWords: return "character.book.closed"
             case .tajweedFoundations: return "waveform"
             case .tajweedCourse: return "graduationcap"
+            case .tajweedPractice: return "checkmark.seal"
             case .commonAdhkar: return "book.closed"
             case .commonDuas: return "text.book.closed"
             case .tasbihCounter: return "circles.hexagonpath.fill"
@@ -344,6 +372,9 @@ struct IslamView: View {
             case .halalFoodLocator: return "fork.knife"
             #endif
             case .islamicWallpapers: return "photo.on.rectangle"
+            case .kaaba3D: return "cube"
+            case .nabawi3D: return "building.columns"
+            case .aqsa3D: return "octagon"
             case .pillarsAndBasics: return "moon.stars"
             case .howToGuides: return "list.bullet.rectangle"
             case .miraclesOfQuran: return "sparkle.magnifyingglass"
@@ -370,10 +401,13 @@ struct IslamView: View {
                 return OnDeviceAsk.isAvailable ? "Tools and Ask AI" : "Tools"
             case .arabicAlphabet: return "Letters, forms, diacritics, and signs"
             case .arabicPractice: return "Reading test, drills, tongue twisters"
+            case .grammarFoundations: return "The big ideas, one page each"
             case .arabicGrammar: return "Nouns, verbs, and their endings"
+            case .grammarPractice: return "A test and drills for the course"
             case .quranWords: return "The 500 most common words"
             case .tajweedFoundations: return "Every rule of tajweed, one page each"
             case .tajweedCourse: return "Lesson by lesson, with quizzes"
+            case .tajweedPractice: return "The test, drills, tongue twisters"
             case .commonAdhkar: return "Morning, evening, and daily dhikr"
             case .commonDuas: return "Authentic duas with sources"
             case .tasbihCounter: return "Count dhikr with a tap"
@@ -386,6 +420,7 @@ struct IslamView: View {
             case .halalFoodLocator: return "Find halal food near you"
             #endif
             case .islamicWallpapers: return "Beautiful wallpapers to save"
+            case .kaaba3D, .nabawi3D, .aqsa3D: return "Turn it over, or stand it in your room"
             case .pillarsAndBasics: return "The Five Pillars and Six Beliefs"
             case .howToGuides: return "Wudu, Salah, Jumuah, and more"
             case .miraclesOfQuran: return "Signs in creation, science, and history"
@@ -413,10 +448,13 @@ struct IslamView: View {
                 return OnDeviceAsk.isAvailable ? String(localized: "Tools and Ask AI") : String(localized: "Tools")
             case .arabicAlphabet: return String(localized: "Letters, forms, diacritics, and signs")
             case .arabicPractice: return String(localized: "Reading test, drills, tongue twisters")
+            case .grammarFoundations: return String(localized: "The big ideas, one page each")
             case .arabicGrammar: return String(localized: "Nouns, verbs, and their endings")
+            case .grammarPractice: return String(localized: "A test and drills for the course")
             case .quranWords: return String(localized: "The 500 most common words")
             case .tajweedFoundations: return String(localized: "Every rule of tajweed, one page each")
             case .tajweedCourse: return String(localized: "Lesson by lesson, with quizzes")
+            case .tajweedPractice: return String(localized: "The test, drills, tongue twisters")
             case .commonAdhkar: return String(localized: "Morning, evening, and daily dhikr")
             case .commonDuas: return String(localized: "Authentic duas with sources")
             case .tasbihCounter: return String(localized: "Count dhikr with a tap")
@@ -429,6 +467,7 @@ struct IslamView: View {
             case .halalFoodLocator: return String(localized: "Find halal food near you")
             #endif
             case .islamicWallpapers: return String(localized: "Beautiful wallpapers to save")
+            case .kaaba3D, .nabawi3D, .aqsa3D: return String(localized: "Turn it over, or stand it in your room")
             case .pillarsAndBasics: return String(localized: "The Five Pillars and Six Beliefs")
             case .howToGuides: return String(localized: "Wudu, Salah, Jumuah, and more")
             case .miraclesOfQuran: return String(localized: "Signs in creation, science, and history")
@@ -463,10 +502,13 @@ struct IslamView: View {
             case .moreResources: return String(localized: "More\nResources")
             case .arabicAlphabet: return String(localized: "Arabic\nAlphabet")
             case .arabicPractice: return String(localized: "Arabic\nPractice")
-            case .arabicGrammar: return String(localized: "Arabic\nGrammar")
+            case .grammarFoundations: return String(localized: "Grammar\nFoundations")
+            case .arabicGrammar: return String(localized: "Grammar\nCourse")
+            case .grammarPractice: return String(localized: "Grammar\nPractice")
             case .quranWords: return String(localized: "Quran\nWords")
             case .tajweedFoundations: return String(localized: "Tajweed\nFoundations")
             case .tajweedCourse: return String(localized: "Tajweed\nCourse")
+            case .tajweedPractice: return String(localized: "Tajweed\nPractice")
             case .commonAdhkar: return String(localized: "Dhikr &\nRemembrances")
             case .commonDuas: return String(localized: "Dua &\nSupplications")
             case .tasbihCounter: return String(localized: "Tasbih\nCounter")
@@ -479,6 +521,9 @@ struct IslamView: View {
             case .halalFoodLocator: return String(localized: "Halal Food\nLocator")
             #endif
             case .islamicWallpapers: return String(localized: "Islamic\nWallpapers")
+            case .kaaba3D: return String(localized: "Kaaba\nin 3D")
+            case .nabawi3D: return String(localized: "Prophet's Mosque\nin 3D")
+            case .aqsa3D: return String(localized: "Al-Aqsa\nin 3D")
             case .pillarsAndBasics: return String(localized: "Pillars &\nBeliefs")
             case .howToGuides: return String(localized: "How-To\nGuides")
             case .miraclesOfQuran: return String(localized: "Miracles of\nthe Quran")
@@ -518,7 +563,14 @@ struct IslamView: View {
                                           "qaidah", "noorani", "placement", "find my level", "speed round", "drills",
                                           "drill", "exercise", "vowel or consonant", "start on it", "tanween then wasl",
                                           "read it on", "tongue twisters", "say it fast"]
-            case .arabicGrammar: return ["grammar", "nahw", "sarf", "i'raab", "iraab", "irab", "case endings",
+            case .grammarFoundations: return ["arabic grammar", "arabic foundations", "grammar", "nahw", "sarf", "basics", "beginner",
+                                              "explained", "teach", "teacher", "students", "slides", "reference", "ism", "fi'l", "harf",
+                                              "noun", "verb", "roots", "patterns", "cases", "endings", "i'raab", "gender", "plural",
+                                              "pronouns", "idaafah", "adjectives", "verb forms", "inna", "kaana"] + IslamIndexHero.grammar.words
+            case .grammarPractice: return ["arabic grammar", "grammar", "practice", "test", "quiz", "drills", "drill", "exercise",
+                                           "find my level", "placement", "nahw", "sarf", "terms", "i'raab"]
+            // "Arabic Grammar" was this screen's name until 2026-12-24.
+            case .arabicGrammar: return ["arabic grammar", "arabic course", "lessons", "course", "learn", "grammar", "nahw", "sarf", "i'raab", "iraab", "irab", "case endings",
                                          "pronouns", "endings", "noun", "ism", "verb", "fi'l", "harf", "particles",
                                          "plurals", "dual", "gender", "masculine", "feminine", "past", "present", "command",
                                          // The full reference's pages (2026-12-06).
@@ -537,6 +589,8 @@ struct IslamView: View {
                 + IslamIndexHero.tajweed.words
             case .tajweedCourse: return ["lessons", "course", "learn", "practice", "beginner", "step by step", "quiz",
                                          "recitation", "tajwid", "tilawa", "ayahs"]
+            case .tajweedPractice: return ["tajweed test", "practice", "test", "quiz", "drills", "drill", "exercise", "find my level",
+                                           "placement", "tongue twisters", "say it fast", "tajwid", "recitation"]
             case .commonAdhkar: return ["dhikr", "adhkar", "azkar", "remembrance", "tasbih", "subhanallah", "after prayer", "bedtime", "reward"]
             case .commonDuas: return ["dua", "duas", "supplication", "supplications", "authenticated", "prayer", "invocation",
                                         "answered", "when to make dua", "last third", "rabbana", "hisn"]
@@ -552,6 +606,15 @@ struct IslamView: View {
             case .halalFoodLocator: return ["restaurant", "halal", "halaal", "food", "eat", "map", "walk", "direction"]
             #endif
             case .islamicWallpapers: return ["wallpaper", "background", "lock screen", "calligraphy", "pattern", "geometric", "make", "create", "maker"]
+            case .kaaba3D: return ["kabah", "ka'bah", "kaba", "cube", "ar", "augmented reality", "camera", "room", "model", "three dimensions",
+                                   "black stone", "hajar al-aswad", "hijr", "hateem", "hatim", "maqam ibrahim", "station of ibrahim", "kiswah",
+                                   "multazam", "mizab", "yemeni corner", "rukn", "tawaf", "door", "makkah", "mecca", "house of allah", "haram"]
+            case .nabawi3D: return ["nabawi", "nabawee", "masjid an-nabawi", "prophets mosque", "mosque of the prophet", "madinah", "medina",
+                                    "green dome", "rawdah", "rawda", "riyad al-jannah", "minaret", "umbrella", "bab as-salam", "sliding dome",
+                                    "ar", "augmented reality", "camera", "room", "model", "three dimensions", "haram"]
+            case .aqsa3D: return ["aqsa", "al-aqsa", "masjid al-aqsa", "jerusalem", "al-quds", "quds", "bayt al-maqdis", "dome of the rock",
+                                  "qubbat as-sakhrah", "qibli", "first qiblah", "isra", "miraj", "night journey", "buraq", "palestine",
+                                  "ar", "augmented reality", "camera", "room", "model", "three dimensions", "haram"]
             case .pillarsAndBasics: return ["beliefs", "aqeedah", "articles", "basics", "iman", "faith"] + IslamIndexHero.pillars.words
             case .howToGuides: return ["how to", "guide", "steps", "wudu", "salah", "ghusl"] + IslamIndexHero.guides.words
             case .miraclesOfQuran: return ["miracles", "miracle", "science", "scientific", "signs", "creation", "embryology", "astronomy", "cosmology", "universe", "ijaz"]
@@ -647,15 +710,16 @@ struct IslamView: View {
         /// The section the resource is listed under (`ResourceGroup`).
         var group: ResourceGroup {
             switch self {
-            case .arabicAlphabet, .arabicPractice, .arabicGrammar, .quranWords, .tajweedFoundations, .tajweedCourse,
-                 .qiraatExplorer:
+            case .arabicAlphabet, .quranWords, .arabicPractice, .grammarFoundations, .arabicGrammar, .grammarPractice,
+                 .tajweedFoundations, .tajweedCourse, .tajweedPractice, .qiraatExplorer:
                 return .quran
             // The journal is in WORSHIP & REMEMBRANCE in every app (Abu, 2026-12-01). With
-            // Arabic Practice (2026-12-01) Al-Islam's ARABIC & TAJWEED is two whole rows of three; Al-Adhan's
-            // is the alphabet, the practice and the grammar, then the tajweed as a full row
+            // the two practices of 2026-12-24 Al-Islam's ARABIC & TAJWEED is three whole rows of three. Al-Adhan
+            // has neither Quran Words nor the tajweed course and its practice, so its six are two whole rows
             // (`resourceRows`; Docs/Engineering/Sibling Sync Guide.md).
             case .commonAdhkar, .commonDuas, .tasbihCounter, .namesOfAllah, .journal, .rakahCounter: return .worship
             case .zakahCalculator, .inheritanceCalculator, .hijriCalendarConverter, .islamicWallpapers: return .tools
+            case .kaaba3D, .nabawi3D, .aqsa3D: return .tools
             // The two location tools come with the prayer times' location (not in Al-Quran).
             #if HAS_ADHAN
             case .masjidLocator, .halalFoodLocator: return .tools
@@ -704,6 +768,15 @@ struct IslamView: View {
             #endif
         }
 
+        /// The three mosques in 3D (iPhone/AR): everywhere but the Watch, which has no SceneKit page for them.
+        static var showsKaaba3D: Bool {
+            #if os(iOS)
+            return true
+            #else
+            return false
+            #endif
+        }
+
         /// Quran Words: a phone screen, and only where the Quran ships (its rows open the Word Study card).
         static var showsQuranWords: Bool {
             #if HAS_QURAN && os(iOS)
@@ -720,9 +793,11 @@ struct IslamView: View {
             allCases.filter {
                 if $0 == .moreResources { return false }
                 if $0 == .askAI { return OnDeviceAsk.isAvailable }
-                if $0 == .tajweedCourse { return TajweedLessonsStore.isBundled }
+                if $0 == .tajweedCourse || $0 == .tajweedPractice { return TajweedLessonsStore.isBundled }
                 if $0 == .qiraatExplorer { return showsQiraatExplorer }
                 if $0 == .quranWords { return showsQuranWords }
+                // A model drawn with SceneKit: a phone, a tablet or a Mac, not the Watch.
+                if $0 == .kaaba3D || $0 == .nabawi3D || $0 == .aqsa3D { return showsKaaba3D }
                 // A phone on the prayer mat; a Mac running the iPad app has neither the floor nor the camera.
                 if $0 == .rakahCounter { return !ProcessInfo.processInfo.isiOSAppOnMac }
                 // Phone screens, every one of them (`ArabicTopicCatalog.practiceTopics`).
@@ -952,6 +1027,7 @@ struct IslamView: View {
                 guard let destination else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + LinkLanding.settle) {
                     if columnLayoutActive {
+                        if linkedPage != nil { linkedPage = nil }
                         selectedResource = destination
                         islamDetailRefreshToken += 1
                     } else if #available(iOS 16.0, *) {
@@ -1175,7 +1251,8 @@ struct IslamView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     if #available(iOS 16.0, *), query.isEmpty {
-                        TabMoreMenu(hold: MenuShortcut(settings.islamGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
+                        TabMoreMenu(tint: settings.adhanInk(.words),
+                                    hold: MenuShortcut(settings.islamGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
                             settings.hapticFeedback()
                             withAnimation { settings.islamGridMode.toggle() }
                         }) { islamMoreMenuItems }
@@ -1250,11 +1327,21 @@ struct IslamView: View {
             #endif
         }
         .onChange(of: searchText) { text in
-            articleSearch.update(query: text, homes: searchFilters.searchedHomes(Set(Self.searchedHomes)), filters: searchFilters)
+            articleSearch.update(query: text, homes: searchFilters.searchedHomes(Set(Self.searchedHomes)), filters: searchFilters,
+                                 findsDuas: true)
             if !text.isEmpty { scrollTarget = nil }
         }
         .onChange(of: searchFilters) { filters in
-            articleSearch.update(query: searchText, homes: filters.searchedHomes(Set(Self.searchedHomes)), filters: filters)
+            articleSearch.update(query: searchText, homes: filters.searchedHomes(Set(Self.searchedHomes)), filters: filters,
+                                 findsDuas: true)
+        }
+        // A reset or a restore replaced the remembered order and shown kinds while this tab held
+        // its own copy from launch: take the new ones, or the next filter changed here saved the
+        // old ones back over them (2026-12-25).
+        .onReceive(NotificationCenter.default.publisher(for: Settings.storedContentReplacedNotification)) { _ in
+            let stored = IslamSearchFilters.remembered()
+            if searchFilters.sort != stored.sort { searchFilters.sort = stored.sort }
+            if searchFilters.hiddenKinds != stored.hiddenKinds { searchFilters.hiddenKinds = stored.hiddenKinds }
         }
     }
     #endif
@@ -1325,7 +1412,9 @@ struct IslamView: View {
                 },
                 filters: searchFilters,
                 exactLetters: $searchFilters.exactLetters,
-                reference: articleSearch.reference
+                reference: articleSearch.reference,
+                duas: DuaSearchSection(query: query, hits: articleSearch.duaHits, wordRule: searchFilters.wordRule(for: query),
+                                       onScrollTo: { scrollToResource(.commonDuas) })
             )
         }
         .themedListRowBackground()
@@ -1337,7 +1426,14 @@ struct IslamView: View {
         // the row that holds it is More Resources.
         let folded = settings.hides(.foldedGroups) && item.group.foldsInSimpleMode
             && !settings.isIslamResourceFavorite(item.rawValue)
-        scrollTarget = Self.rowID(folded ? .moreResources : item)
+        // In the grid a whole section is ONE row of the list, and a tile's own id is unknown to the list until
+        // that row is built: land on the section's row, or Scroll To did nothing below the first screen
+        // (2026-12-26).
+        if settings.islamGridMode, !(settings.hides(.foldedGroups) && item.group.foldsInSimpleMode) {
+            scrollTarget = Self.sectionRowID(settings.islamGroupResources ? item.group.title : "ISLAMIC RESOURCES")
+        } else {
+            scrollTarget = Self.rowID(folded ? .moreResources : item)
+        }
     }
 
     private static func rowID(_ item: IslamDestination) -> String { "resource_\(item.rawValue)" }
@@ -1432,7 +1528,7 @@ struct IslamView: View {
         }
 
         ForEach(resourceSections(foldsSimple: true)) { section in
-            Section(header: resourceSectionHeader(title: section.title, items: section.items, icon: section.systemImage,
+            Section(header: resourceSectionHeader(title: section.title, icon: section.systemImage,
                                                   englishOnly: section.englishOnly)) {
                 if settings.islamGridMode {
                     resourceItems(section.items, fullRows: section.fullRows)
@@ -1488,14 +1584,14 @@ struct IslamView: View {
         }
     }
 
-    /// A section's header on the tab: its symbol, title and count, except ASK AI, whose one banner a count
-    /// of "1" says nothing about (Design Grammar section 9).
+    /// A section's header on the tab: its symbol and title. No count since 2026-12-26: it only ever said how
+    /// many tiles stand under it, and the Quran and Hadith tabs' catalogs count nothing either.
     @ViewBuilder
-    private func resourceSectionHeader(title: String, items: [IslamDestination], icon: String, englishOnly: Bool) -> some View {
-        if items == [.askAI] {
-            SectionIconHeader(title, icon: icon)
+    private func resourceSectionHeader(title: String, icon: String, englishOnly: Bool) -> some View {
+        if englishOnly && EnglishOnly.isShown {
+            SectionHeaderLine(title, icon: icon) { EnglishOnlyTag() }
         } else {
-            SectionPillHeader(title: title, count: items.count, icon: icon, englishOnly: englishOnly)
+            SectionIconHeader(title, icon: icon)
         }
     }
 
@@ -1507,7 +1603,7 @@ struct IslamView: View {
             ForEach(ResourceGroup.allCases.filter(\.foldsInSimpleMode), id: \.self) { group in
                 let items = group.resources
                 if !items.isEmpty {
-                    Section(header: resourceSectionHeader(title: group.displayTitle, items: items, icon: group.systemImage,
+                    Section(header: resourceSectionHeader(title: group.displayTitle, icon: group.systemImage,
                                                           englishOnly: group.readsEnglishOnly)) {
                         resourceItems(items)
                     }
@@ -1519,6 +1615,7 @@ struct IslamView: View {
         }
         .applyConditionalListStyle()
         .compactListSectionSpacing()
+        .islamPageBar()
         .navigationTitle("More Resources")
     }
 
@@ -1612,8 +1709,8 @@ struct IslamView: View {
         }
     }
 
-    /// One tile of the grid: a tap opens the resource, a hold offers its menu, the corner star
-    /// favorites it.
+    /// One tile of the grid: a tap opens the resource, a hold offers its menu, Favorite in it. A star
+    /// marks the favorites alone, as on the Quran and Hadith tabs.
     @available(iOS 16.0, *)
     private func resourceTileButton(_ item: IslamDestination) -> some View {
         resourceGridStar(item, on: GridTileMenu {
@@ -1634,7 +1731,8 @@ struct IslamView: View {
                 settings.toggleIslamResourceFavorite(item.rawValue)
             }
         } label: {
-            Image(systemName: settings.isIslamResourceFavorite(item.rawValue) ? "star.fill" : "star")
+            Label(settings.isIslamResourceFavorite(item.rawValue) ? "Unfavorite" : "Favorite",
+                  systemImage: settings.isIslamResourceFavorite(item.rawValue) ? "star.fill" : "star")
         }
         .tint(settings.accentColor.color)
     }
@@ -1733,7 +1831,8 @@ struct IslamView: View {
         view.gridFavoriteStar(
             isFavorite: settings.isIslamResourceFavorite(item.rawValue),
             accent: settings.accentColor.color,
-            accessibilityName: item.displayTitle
+            accessibilityName: item.displayTitle,
+            showsOutline: false
         ) {
             settings.toggleIslamResourceFavorite(item.rawValue)
         }
@@ -2028,8 +2127,12 @@ struct IslamView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + LinkLanding.settle) {
             AppNavigation.shared.pendingIslam = nil
             guard #available(iOS 16.0, *) else { return }
+            // A linked page already open has to leave before the next one is pushed. Cleared and set
+            // again in the same breath, the push kept the page it had: a second link into the same
+            // library (another article, another lesson) showed the first link's page (2026-12-25).
+            let hadPage = linkedPage != nil
             linkedPage = nil
-            var settles = false
+            var settles = hadPage
             if columnLayoutActive {
                 selectedResource = Self.resource(owning: page)
                 islamDetailRefreshToken += 1
@@ -2065,6 +2168,7 @@ struct IslamView: View {
         case .tajweed: return .tajweedFoundations
         case .lesson: return .tajweedCourse
         case .grammar: return .arabicGrammar
+        case .foundation: return .grammarFoundations
         case .letter: return .arabicAlphabet
         case .arabicTopic(let id):
             switch ArabicTopicCatalog.topic(id: id)?.section {
@@ -2096,41 +2200,40 @@ struct IslamView: View {
                     IslamArticleCatalog.destination(entry)
                 } else {
                     IslamArticleCatalog.homeDestination(entry.home, opening: IslamArticleOpenRequest(id: entry.id))
-                        .islamSettingsToolbar()
                 }
             } else {
-                PillarsView().islamSettingsToolbar()
+                PillarsView()
             }
         case .sunnah(let id):
             if let entry = SunnahView.entries.first(where: { $0.id == id }) {
                 SunnahArticleView(entry: entry)
             } else {
-                SunnahView().openScreen(.sunnahLibrary).islamSettingsToolbar()
+                SunnahView().openScreen(.sunnahLibrary)
             }
         case .prophecy(let id):
             if let entry = PropheciesView.entries.first(where: { $0.id == id }) {
                 ProphecyArticleView(entry: entry)
             } else {
-                PropheciesView().openScreen(.propheciesLibrary).islamSettingsToolbar()
+                PropheciesView().openScreen(.propheciesLibrary)
             }
         case .prophetMiracle(let id):
             if let entry = ProphetMiraclesView.entries.first(where: { $0.id == id }) {
                 ProphetMiracleArticleView(entry: entry)
             } else {
-                ProphetMiraclesView().openScreen(.prophetMiraclesLibrary).islamSettingsToolbar()
+                ProphetMiraclesView().openScreen(.prophetMiraclesLibrary)
             }
         case .miracle(let slug):
             // Parsed before the push (`openLinkedPage`), so this lookup is a dictionary read.
             if let article = MiraclesStore.shared.article(slug: slug) {
                 MiracleArticleView(article: article)
             } else {
-                MiraclesView().openScreen(.miraclesLibrary).islamSettingsToolbar()
+                MiraclesView().openScreen(.miraclesLibrary)
             }
         case .tajweed(let raw):
             if let topic = TajweedTopic(rawValue: raw) {
                 topic.destination
             } else {
-                TajweedFoundationsView().islamSettingsToolbar()
+                TajweedFoundationsView()
             }
         case .lesson(let id):
             // A lesson this build does not carry says so over the course (`TajweedLessonScreen`).
@@ -2140,36 +2243,35 @@ struct IslamView: View {
             if let topic = ArabicGrammarTopic.named(raw) {
                 topic.pagedDestination
             } else {
-                ArabicGrammarView().islamSettingsToolbar()
+                ArabicGrammarView()
+            }
+        case .foundation(let raw):
+            if let topic = GrammarFoundation(rawValue: raw) {
+                GrammarFoundationPageView(topic: topic)
+            } else {
+                GrammarFoundationsView()
             }
         case .letter(let id):
             // Stepped through its run with the bar's arrows, as the alphabet opens it.
             if let letter = LetterData.linked(id) {
                 ArabicLetterView(letterData: letter)
             } else {
-                ArabicView().islamSettingsToolbar()
+                ArabicView()
             }
         case .arabicTopic(let id):
             if ArabicTopicCatalog.topic(id: id) != nil {
                 ArabicTopicDestination(id: id)
             } else {
-                ArabicView().islamSettingsToolbar()
+                ArabicView()
             }
         }
     }
 
-    /// Every resource carries the Islam Settings gear at its top right (Abu, 2026-09-20). Applied HERE,
-    /// the one door all of them are opened through (the stack, the search rows, the iPad detail), so a
-    /// new resource gets it without being told to.
+    /// The one door every resource is opened through (the stack, the search rows, the iPad detail). The Islam
+    /// Settings gear is each page's own (`IslamSettingsToolbar`).
     @ViewBuilder
     private func destinationView(for destination: IslamDestination) -> some View {
-        Group {
-            if destination.placesOwnSettingsGear {
-                resourceRoot(for: destination)
-            } else {
-                resourceRoot(for: destination).islamSettingsToolbar()
-            }
-        }
+        resourceRoot(for: destination)
         // Start Here ticks a step off when its resource is opened, by whichever route.
         .onAppear { StartHere.markVisited(resource: destination.rawValue) }
         .countsOpening(.resource(destination.rawValue))
@@ -2202,8 +2304,12 @@ struct IslamView: View {
             ArabicView()
         case .arabicPractice:
             ArabicPracticeView()
+        case .grammarFoundations:
+            GrammarFoundationsView()
         case .arabicGrammar:
             ArabicGrammarView()
+        case .grammarPractice:
+            GrammarPracticeView()
         case .quranWords:
             // Listed only with the Quran on the phone (`available`).
             #if HAS_QURAN && os(iOS)
@@ -2227,6 +2333,11 @@ struct IslamView: View {
             #if HAS_QURAN
             TajweedCourseView()
             #endif
+        case .tajweedPractice:
+            // With the course it tests.
+            #if HAS_QURAN
+            TajweedPracticeView()
+            #endif
         case .commonAdhkar:
             AdhkarView()
         case .commonDuas:
@@ -2249,6 +2360,24 @@ struct IslamView: View {
         #endif
         case .islamicWallpapers:
             WallpaperView()
+        case .kaaba3D:
+            #if os(iOS)
+            HolySitePage(site: .kaaba)
+            #else
+            EmptyView()
+            #endif
+        case .nabawi3D:
+            #if os(iOS)
+            HolySitePage(site: .nabawi)
+            #else
+            EmptyView()
+            #endif
+        case .aqsa3D:
+            #if os(iOS)
+            HolySitePage(site: .aqsa)
+            #else
+            EmptyView()
+            #endif
         case .pillarsAndBasics:
             PillarsView()
         case .howToGuides:
@@ -2310,18 +2439,12 @@ struct IslamView: View {
     }
 
     /// A resource pushed on ANOTHER tab's stack, dressed as this tab dresses it (`destinationView`):
-    /// the Islam Settings gear, Start Here's tick, and the tab's text size, which this tab sets once
+    /// Start Here's tick, and the tab's text size, which this tab sets once
     /// on its own container and a pushed copy elsewhere would not inherit.
     @ViewBuilder
     static func openedElsewhere(_ raw: String) -> some View {
         if let destination = IslamDestination(rawValue: raw) {
-            Group {
-                if destination.placesOwnSettingsGear {
-                    resourceScreen(for: destination)
-                } else {
-                    resourceScreen(for: destination).islamSettingsToolbar()
-                }
-            }
+            resourceScreen(for: destination)
             .onAppear { StartHere.markVisited(resource: raw) }
             .countsOpening(.resource(raw))
         }
@@ -2330,7 +2453,7 @@ struct IslamView: View {
 
     private var resourcesSection: some View {
         Section(header: SectionIconHeader(String(localized: "ISLAMIC RESOURCES"), icon: "square.grid.2x2.fill")) {
-            resourceLink(title: String(localized: "Arabic Alphabet"), systemImage: "textformat.size.ar", placesOwnSettingsGear: true) {
+            resourceLink(title: String(localized: "Arabic Alphabet"), systemImage: "textformat.size.ar") {
                 ArabicView()
             }
 
@@ -2340,9 +2463,19 @@ struct IslamView: View {
             }
             #endif
 
-            resourceLink(title: String(localized: "Arabic Grammar"), systemImage: "character.textbox.ar") {
+            resourceLink(title: String(localized: "Grammar Foundations"), systemImage: "lightbulb") {
+                GrammarFoundationsView()
+            }
+
+            resourceLink(title: String(localized: "Grammar Course"), systemImage: "character.textbox.ar") {
                 ArabicGrammarView()
             }
+
+            #if os(iOS)
+            resourceLink(title: String(localized: "Grammar Practice"), systemImage: "text.badge.checkmark") {
+                GrammarPracticeView()
+            }
+            #endif
 
             resourceLink(title: String(localized: "Tajweed Foundations"), systemImage: "waveform") {
                 TajweedFoundationsView()
@@ -2353,6 +2486,12 @@ struct IslamView: View {
                 resourceLink(title: String(localized: "Tajweed Course"), systemImage: "graduationcap") {
                     TajweedCourseView()
                 }
+
+                #if os(iOS)
+                resourceLink(title: String(localized: "Tajweed Practice"), systemImage: "checkmark.seal") {
+                    TajweedPracticeView()
+                }
+                #endif
             }
             #endif
 
@@ -2360,7 +2499,7 @@ struct IslamView: View {
                 AdhkarView()
             }
 
-            resourceLink(title: String(localized: "Dua & Supplications"), systemImage: "text.book.closed", placesOwnSettingsGear: true) {
+            resourceLink(title: String(localized: "Dua & Supplications"), systemImage: "text.book.closed") {
                 DuaView()
             }
 
@@ -2382,12 +2521,12 @@ struct IslamView: View {
                 ZakahCalculatorView()
             }
 
-            resourceLink(title: String(localized: "Inheritance Calculator"), systemImage: "divide.circle", placesOwnSettingsGear: true) {
+            resourceLink(title: String(localized: "Inheritance Calculator"), systemImage: "divide.circle") {
                 InheritanceCalculatorView()
             }
             #endif
 
-            resourceLink(title: String(localized: "99 Names of Allah"), systemImage: "signature", placesOwnSettingsGear: true) {
+            resourceLink(title: String(localized: "99 Names of Allah"), systemImage: "signature") {
                 NamesView()
             }
 
@@ -2461,7 +2600,14 @@ struct IslamView: View {
                     EnglishOnlyTag()
                 }
             }) {
-                splitResourceItems(section.items, fullRows: section.fullRows)
+                if settings.islamGridMode {
+                    // The section's one grid row carries the section's id, as the iPhone's does, so Scroll To
+                    // can land on a section the lazy list has not built yet (2026-12-26).
+                    splitResourceItems(section.items, fullRows: section.fullRows)
+                        .id(Self.sectionRowID(section.id))
+                } else {
+                    splitResourceItems(section.items, fullRows: section.fullRows)
+                }
             }
         }
     }
@@ -2516,6 +2662,10 @@ struct IslamView: View {
     private func selectSplitResource(_ value: IslamDestination) {
         settings.hapticFeedback()
         endEditing()
+        // A page a shared link opened belongs to the tab, not to the detail stack: left set, the stack
+        // built for the resource chosen here pushed that page over it again, and again over the next one,
+        // until Back was tapped (2026-12-26).
+        if linkedPage != nil { linkedPage = nil }
         withAnimation(.easeInOut) {
             if selectedResource == value {
                 islamDetailRefreshToken &+= 1
@@ -2551,29 +2701,15 @@ struct IslamView: View {
     private func resourceLink<Destination: View>(
         title: String,
         systemImage: String,
-        placesOwnSettingsGear: Bool = false,
         @ViewBuilder destination: @escaping () -> Destination
     ) -> some View {
         // The destination is wrapped so it is built only when the row is actually pushed. The plain
         // `NavigationLink(destination:)` initializer evaluates its destination immediately, which meant every
         // body pass of this list constructed all nine destination views - the watch's swipe-into-this-tab
         // hitch (iOS 16+ uses the lazy `navigationDestination(for:)` path instead and never hit this).
-        #if os(iOS)
-        // The pre-iOS 16 list pushes through here instead of `destinationView(for:)`: same gear,
-        // and the same exception for the screens that place it themselves.
-        NavigationLink(destination: LazyDestination {
-            // A Group, because `LazyDestination`'s closure is a plain one and not a view builder.
-            Group {
-                if placesOwnSettingsGear { destination() } else { destination().islamSettingsToolbar() }
-            }
-        }) {
-            toolLabel(title, systemImage: systemImage)
-        }
-        #else
         NavigationLink(destination: LazyDestination(build: destination)) {
             toolLabel(title, systemImage: systemImage)
         }
-        #endif
     }
 
     private func toolLabel(_ title: String, systemImage: String, subtitle: String? = nil, englishOnly: Bool = false) -> some View {
@@ -2817,9 +2953,8 @@ struct ProphetQuote: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.appearance) private var appearance
-    /// The sweep runs leading to trailing: right to left in Arabic, where `offset(x:)` does not mirror.
-    @Environment(\.layoutDirection) private var layoutDirection
-    /// Where the sweep is: -1 parked just off the leading edge, 1 just past the trailing edge. A fraction
+    /// The sweep runs leading to trailing: right to left in Arabic, where `offset(x:)` mirrors by itself.
+    /// Where it is: -1 parked just off the leading edge, 1 just past the trailing edge. A fraction
     /// of the card's own width, so the whole pass is spent crossing it (`lightSweep`).
     @State private var sweepProgress: CGFloat = -1
     @State private var rotateRing = false
@@ -2908,7 +3043,7 @@ struct ProphetQuote: View {
             )
             .frame(width: band, height: geo.size.height * 2)
             .rotationEffect(.degrees(18))
-            .offset(x: layoutDirection == .rightToLeft ? -x : x)
+            .offset(x: x)
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .blendMode(.plusLighter)

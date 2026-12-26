@@ -150,10 +150,11 @@ final class MulticolorTests: XCTestCase {
     func testEachTabAnswersWithItsOwnColor() {
         for dark in [true, false] {
             let adhan = color(.adhan, dark: dark), quran = color(.quran, dark: dark), hadith = color(.hadith, dark: dark)
+            let islam = color(.islam, dark: dark)
             XCTAssertGreaterThan(adhan.r, adhan.b + 0.2, "Adhan is gold")
             XCTAssertGreaterThan(quran.g, max(quran.r, quran.b) + 0.15, "Quran is green")
             XCTAssertGreaterThan(hadith.b, max(hadith.r, hadith.g) + 0.15, "Hadith is blue")
-            XCTAssertTrue(color(.islam, dark: dark) == quran, "Islam is green too, its gold comes from the glow and the icon")
+            XCTAssertGreaterThan(islam.r, max(islam.g, islam.b) + 0.15, "Islam is red")
             XCTAssertTrue(color(.app, dark: dark) == quran, "Settings and the launch screen wear the app's green")
         }
     }
@@ -174,6 +175,24 @@ final class MulticolorTests: XCTestCase {
         XCTAssertTrue(color(.here, dark: true) == color(.hadith, dark: true))
         AccentPlace.current = .adhan
         XCTAssertTrue(color(.here, dark: true) == color(.adhan, dark: true))
+    }
+
+    /// A `Text` asks for its color through the SwiftUI environment, and has to be told the tab it stands in, not the
+    /// tab that happens to be on screen. Until 2026-12-25 it never was: `accentPlace` was read and written through
+    /// the plain subscript, which leaves the UIKit trait alone. A hadith opened as the app launched was drawn again
+    /// while the launch walked the other tabs, and stayed green on the blue tab.
+    func testATextWearsItsOwnTabWhateverTabIsOnScreen() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("Multicolor needs iOS 17") }
+        let stored = AccentPlace.current
+        defer { AccentPlace.current = stored }
+        AccentPlace.current = .quran
+        var values = EnvironmentValues()
+        values.accentPlace = .hadith
+        let hadith = AccentColor.multicolor.color.resolve(in: values)
+        XCTAssertGreaterThan(hadith.blue, max(hadith.red, hadith.green) + 0.15, "a hadith's text took the Quran's green")
+        values.accentPlace = .adhan
+        let adhan = AccentColor.multicolor.color.resolve(in: values)
+        XCTAssertGreaterThan(adhan.red, adhan.blue + 0.2, "an Adhan text took the Quran's green")
     }
 
     func testOneAccentIsTheSameOnEveryTab() {

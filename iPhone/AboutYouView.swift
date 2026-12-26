@@ -157,7 +157,6 @@ struct AboutYouView: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.layoutDirection) private var layoutDirection
 
     /// True when Settings replays it as a sheet over the running app: finishing dismisses the sheet
     /// and never moves the reader to another tab.
@@ -178,6 +177,8 @@ struct AboutYouView: View {
     @State private var transliteration = false
     @State private var englishMeanings = false
     @State private var prayerNotifications = true
+    /// The switch as the page opened on it: turned on from off, it turns the five prayers on.
+    @State private var prayerNotificationsWereOn = true
     @State private var didSeedSuggestions = false
 
     private var isDarkMode: Bool { (settings.colorScheme ?? systemColorScheme) == .dark }
@@ -194,12 +195,10 @@ struct AboutYouView: View {
                         // comes back on the leading side, the tailored page on the trailing side.
                         if page == 0 {
                             questionPage
-                                .transition(.welcomePage(enteringFrom: .leading, leavingTo: .leading,
-                                                         layoutDirection: layoutDirection))
+                                .transition(.welcomePage(enteringFrom: .leading, leavingTo: .leading))
                         } else {
                             tailoredPage
-                                .transition(.welcomePage(enteringFrom: .trailing, leavingTo: .trailing,
-                                                         layoutDirection: layoutDirection))
+                                .transition(.welcomePage(enteringFrom: .trailing, leavingTo: .trailing))
                         }
                     }
                     .frame(maxWidth: 560)
@@ -224,7 +223,7 @@ struct AboutYouView: View {
         VStack(spacing: 22) {
             WelcomeHeader(systemImage: "person.fill.questionmark",
                           title: String(localized: "Which describes you best?"),
-                          text: String(localized: "\(AppIdentifiers.displayName) uses it to show you where to begin. It never leaves this \(deviceName)."))
+                          text: String(localized: "\(AppIdentifiers.displayName) uses it to show you where to begin."))
 
             VStack(spacing: 10) {
                 ForEach(UserBackground.allCases) { option in
@@ -232,11 +231,6 @@ struct AboutYouView: View {
                 }
             }
         }
-    }
-
-    private var deviceName: String {
-        if ProcessInfo.processInfo.isiOSAppOnMac { return "Mac" }
-        return UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
     }
 
     private func optionCard(_ option: UserBackground) -> some View {
@@ -389,6 +383,7 @@ struct AboutYouView: View {
         englishMeanings = settings.prayerNotificationEnglishNames || isNewInstall
         prayerNotifications = settings.notificationFajr || settings.notificationDhuhr || settings.notificationAsr
             || settings.notificationMaghrib || settings.notificationIsha
+        prayerNotificationsWereOn = prayerNotifications
         #endif
     }
 
@@ -416,6 +411,15 @@ struct AboutYouView: View {
                 settings.notificationAsr = false
                 settings.notificationMaghrib = false
                 settings.notificationIsha = false
+            } else if choice == .exploring, prayerNotifications, !prayerNotificationsWereOn {
+                // The switch, turned on from off, did nothing: on a replay of the welcome with every
+                // prayer's notification off it showed off, took the tap and changed no setting
+                // (2026-12-26). The five prayers; Sunrise is no prayer and stays as it was.
+                settings.notificationFajr = true
+                settings.notificationDhuhr = true
+                settings.notificationAsr = true
+                settings.notificationMaghrib = true
+                settings.notificationIsha = true
             }
             #endif
         }
@@ -491,7 +495,7 @@ struct AboutYouSettingsView: View {
         List {
             Group {
                 Section(header: Text("WHICH DESCRIBES YOU BEST"),
-                        footer: Text("This stays on your device. It decides only what \(AppIdentifiers.displayName) suggests, such as the Start Here guide on the Islam tab. Nothing in the app is locked or hidden by it.")) {
+                        footer: Text("It decides only what \(AppIdentifiers.displayName) suggests, such as the Start Here guide on the Islam tab. Nothing in the app is locked or hidden by it.")) {
                     ForEach(UserBackground.allCases) { option in
                         choiceRow(title: option.title, subtitle: option.subtitle, systemImage: option.systemImage,
                                   selected: settings.userBackground == option) {

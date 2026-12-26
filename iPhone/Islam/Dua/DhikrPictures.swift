@@ -10,6 +10,8 @@ import SwiftUI
 /// The hundred after a prayer, or on lying down, as beads round what to say now. A tap anywhere in the ring
 /// says the next one.
 struct HundredRing: View {
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
     enum Set: String, CaseIterable, Identifiable {
         case prayer, bed
         var id: String { rawValue }
@@ -52,7 +54,7 @@ struct HundredRing: View {
                                     Text(set.promise).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                                 } else {
                                     let item = commonDhikrItems[steps[place.step].item]
-                                    Text(verbatim: item.arabicText)
+                                    Text(verbatim: item.arabicText.shownTashkeel)
                                         .font(.arabic(appearance.islamArabicFontName, size: steps[place.step].count == 1 ? 21 : 34))
                                         .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                                         .multilineTextAlignment(.center)
@@ -326,6 +328,7 @@ struct DhikrPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Dhikr in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { day = WorshipDay.today() }

@@ -237,6 +237,15 @@ enum HadithQuoteSource {
     nonisolated(unsafe) private static var books: [String: HadithBookData] = [:]
     nonisolated(unsafe) private static var texts: [String: HadithQuoteText] = [:]
 
+    /// Dropped on a memory warning (`MemoryTrim`, 2026-12-26): the books opened here and every row read,
+    /// which nothing else ever let go. A quote shown again reads its row once more, off the main actor.
+    static func purge() {
+        lock.lock()
+        books.removeAll()
+        texts.removeAll()
+        lock.unlock()
+    }
+
     /// The row's texts if they have been read already (a lock, no I/O): safe on the main actor,
     /// what a quote renders with when its row is warm.
     static func cached(_ reference: HadithQuoteReference) -> HadithQuoteText? {

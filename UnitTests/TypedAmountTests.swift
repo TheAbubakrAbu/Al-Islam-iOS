@@ -15,6 +15,17 @@ final class TypedAmountTests: XCTestCase {
         assertParses("\u{0660}", 0)
     }
 
+    /// The digits the app's other keyboards type (Bangla, Hindi, Tamil, Malayalam): they counted as 0.
+    func testTheOtherLanguagesDigits() {
+        for zero: UInt32 in [0x09E6, 0x0966, 0x0BE6, 0x0D66] {
+            let typed = [5, 0, 7, 9].map { String(UnicodeScalar(zero + $0)!) }.joined()
+            assertParses(typed, 5079)
+            XCTAssertEqual("2:\(typed)a".normalizingArabicIndicDigitsToWestern, "2:5079a")
+        }
+        // A fraction, a circled number and ordinary letters are not digits to fold.
+        XCTAssertEqual("½ ③ ثلاثة 7".normalizingArabicIndicDigitsToWestern, "½ ③ ثلاثة 7")
+    }
+
     /// A11: the Arabic decimal and thousands marks (U+066B, U+066C) and the Arabic comma.
     func testArabicSeparators() {
         assertParses("\u{0663}\u{066B}\u{0665}", 3.5)                                                  // ٣٫٥
@@ -65,5 +76,26 @@ final class TypedAmountTests: XCTestCase {
         assertParses("\u{06F1}\u{06F0}\u{06F0}\u{06F0}", 1000)
         assertParses("1.5", 1.5)
         assertParses("1,234", 1234)
+    }
+
+    /// "12,000" was 12 on a phone set to Saudi Arabia, Egypt or Iran; the Arabic marks say which they are.
+    func testArabicMarksAreNeverGuessed() {
+        assertParses("\u{0661}\u{0662}\u{066C}\u{0660}\u{0660}\u{0660}", 12_000)   // ١٢٬٠٠٠
+        assertParses("12,000", 12_000)
+        assertParses("1,234\u{066B}5", 1234.5)
+    }
+
+    /// A run of digits no sum of money has (an account number pasted into a field) is held at the largest
+    /// amount: totals made of it must still fit a whole number, which the charts' labels are (2026-12-25).
+    func testAHugeNumberIsHeld() {
+        XCTAssertEqual(TypedAmount.parse("12345678901234567890"), TypedAmount.largest)
+        XCTAssertEqual(TypedAmount.parse(String(repeating: "9", count: 400)), TypedAmount.largest)
+        XCTAssertEqual(TypedAmount.parse(String(repeating: "9", count: 400) + "\u{066B}5"), TypedAmount.largest)
+        assertParses("999999999999999", 999_999_999_999_999)
+        XCTAssertEqual(DataChartFormat.whole(.infinity), 0)
+        XCTAssertEqual(DataChartFormat.whole(.nan), 0)
+        XCTAssertEqual(DataChartFormat.whole(1.2e19), 9_000_000_000_000_000_000)
+        XCTAssertEqual(DataChartFormat.whole(1053.4), 1053)
+        XCTAssertFalse(DataChartFormat.short(1.2e19).isEmpty)
     }
 }

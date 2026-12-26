@@ -28,7 +28,8 @@ import LinkPresentation
 //   name=5             one of the 99 Names     islam=commonDuas   a resource of the Islam tab
 //   tajweed=sukoon     a page of Tajweed Foundations (`TajweedTopic.linkKey`)
 //   lesson=sukoon      a lesson of the Tajweed Course
-//   grammar=verb-forms a page of Arabic Grammar (`ArabicGrammarTopic.linkKey`)
+//   grammar=verb-forms a lesson of the Grammar Course (`ArabicGrammarTopic.linkKey`)
+//   foundation=three-cases   a page of Grammar Foundations (`GrammarFoundation.linkKey`)
 //   tafsir=2:255  translations=2:255  qiraah=2:255               an ayah's tafsir or comparison sheet
 //   dua=hisn-12  dhikr=4                                          one dua, one dhikr
 //   letter=2           a letter's page (`LetterData.id`)    arabic=tashkeel   a page of the Arabic Alphabet
@@ -71,8 +72,10 @@ enum AppLink: Equatable {
     case tajweed(String)
     /// A lesson of the Tajweed Course, by its id in the course pack ("sukoon").
     case lesson(String)
-    /// A page of Arabic Grammar, by its `ArabicGrammarTopic.linkKey` ("verb-forms").
+    /// A lesson of the Grammar Course, by its `ArabicGrammarTopic.linkKey` ("verb-forms").
     case grammar(String)
+    /// A page of Grammar Foundations, by its `GrammarFoundation.linkKey` ("three-cases").
+    case foundation(String)
     /// An ayah's tafsir sheet, opened over the reader at the ayah.
     case tafsir(surah: Int, ayah: Int)
     /// An ayah's Translation Comparison, opened over the reader at the ayah.
@@ -113,6 +116,7 @@ enum AppLink: Equatable {
         case .tajweed: return "tajweed"
         case .lesson: return "lesson"
         case .grammar: return "grammar"
+        case .foundation: return "foundation"
         case .tafsir: return "tafsir"
         case .translations: return "translations"
         case .qiraah: return "qiraah"
@@ -140,6 +144,7 @@ enum AppLink: Equatable {
         case .tajweed(let key): return key
         case .lesson(let id): return id
         case .grammar(let key): return key
+        case .foundation(let key): return key
         case .tafsir(let surah, let ayah), .translations(let surah, let ayah), .qiraah(let surah, let ayah):
             return "\(surah):\(ayah)"
         case .explanation(let slug, let reference): return "\(slug):\(reference)"
@@ -229,6 +234,9 @@ enum AppLink: Equatable {
         case "grammar":
             guard Self.isIdentifier(value) else { return nil }
             self = .grammar(value)
+        case "foundation":
+            guard Self.isIdentifier(value) else { return nil }
+            self = .foundation(value)
         case "tafsir", "translations", "qiraah":
             // One ayah, written the way a quran link writes it.
             let parts = value.split(whereSeparator: { ":/.-".contains($0) })
@@ -408,6 +416,9 @@ extension AppLink {
             // `title` is already the reader's language.
             return (.grammar(topic.linkKey), topic.title)
         }
+        if let topic = GrammarFoundation.topic(pageID: id) {
+            return (.foundation(topic.linkKey), topic.title)
+        }
         if id.hasPrefix(IslamArticle.lessonPrefix) {
             let key = String(id.dropFirst(IslamArticle.lessonPrefix.count))
             let lesson = TajweedLessonsStore.shared.courseIfLoaded?.lessons.first { $0.id == key }
@@ -452,7 +463,9 @@ extension AppLink {
     /// The hadith a link's reference names in `data`, by the rules the hadith search already reads
     /// "muslim 8a", "muslim introduction 9" and "bukhari 1:4" with.
     static func resolve(reference: String, in data: HadithBookData) -> HadithBookData.Hadith? {
-        let text = reference.lowercased()
+        // A reminder's hadith number is kept as it was typed, and an Arabic, Persian, Bangla or Hindi keyboard
+        // types its own digits: "٣٣" read as no number, and the reminder opened the book's front page (2026-12-25).
+        let text = reference.normalizingArabicIndicDigitsToWestern.lowercased()
         if text.hasPrefix("id-") {
             return Int(text.dropFirst(3)).flatMap { data.hadith(numbered: $0) }
         }
@@ -486,6 +499,15 @@ enum AppLinkRouter {
         guard let link = AppLink(url: url) else { return false }
         if let last, last.url == url, Date().timeIntervalSince(last.at) < 1.5 { return true }
         last = (url, Date())
+        #if HAS_QURAN
+        // A widget's own tap (alislam://ayah/2/255) carries the number its card shows, which is the reader's
+        // already; every shared link carries the Hafs number.
+        if let shown = QuranDeepLink.parseAyah(url) {
+            closeWhatIsOpen()
+            AppNavigation.shared.open(.ayah(shown.surah, shown.ayah))
+            return true
+        }
+        #endif
         open(link)
         return true
     }
@@ -508,7 +530,7 @@ enum AppLinkRouter {
             #endif
         case .ayah(let surah, let ayah):
             #if HAS_QURAN
-            navigation.open(.ayah(surah, ayah))
+            navigation.openHafsAyah(surah, ayah)
             #else
             navigation.pendingTab = "islam"
             #endif
@@ -516,8 +538,7 @@ enum AppLinkRouter {
             #if HAS_QURAN
             // The reader opens at the first ayah and takes the run as its selection on arrival
             // (`AyahArrivalRange`), so the reader sees exactly which ayahs were sent.
-            AyahArrivalRange.shared.set(surahID: surah, from: from, to: to)
-            navigation.open(.ayah(surah, from))
+            navigation.openHafsAyah(surah, from, through: to)
             #else
             let _ = to
             navigation.pendingTab = "islam"
@@ -600,13 +621,16 @@ enum AppLinkRouter {
             // shows its own "could not be loaded" line over the course.
             navigation.openIslam(.page(.lesson(id)))
         case .grammar(let key):
-            // A page this build does not carry (a later version's) opens Arabic Grammar itself.
+            // A lesson this build does not carry (a later version's) opens the Grammar Course itself.
             navigation.openIslam(ArabicGrammarTopic(linkKey: key).map { .page(.grammar($0.rawValue)) }
                                  ?? .resource("arabicGrammar"))
+        case .foundation(let key):
+            navigation.openIslam(GrammarFoundation(linkKey: key).map { .page(.foundation($0.rawValue)) }
+                                 ?? .resource("grammarFoundations"))
         case .tafsir(let surah, let ayah), .translations(let surah, let ayah), .qiraah(let surah, let ayah):
             #if HAS_QURAN
             // The reader goes to the ayah first, so closing the sheet leaves the reader on it.
-            navigation.open(.ayah(surah, ayah))
+            navigation.openHafsAyah(surah, ayah)
             switch link {
             case .tafsir: AppLinkSheets.shared.present(.tafsir(surah: surah, ayah: ayah))
             case .translations: AppLinkSheets.shared.present(.translations(surah: surah, ayah: ayah))
@@ -659,15 +683,17 @@ enum AppLinkRouter {
     /// A link is opened from outside, over whatever the app was left on: a sheet still up (Settings,
     /// a share sheet, an ayah's card) would sit on top of the page the link just opened, and the
     /// tap would look like it did nothing. The fullscreen overlay is a layer, not a sheet, so it is
-    /// closed by its own presenter.
-    private static func closeWhatIsOpen() {
+    /// closed by its own presenter. A notification's tap, a control and a Siri action come from outside
+    /// the same way. A sheet that refuses to be pulled down (a journal entry not saved yet) is left up.
+    static func closeWhatIsOpen() {
         #if os(iOS)
         FocusOverlayPresenter.shared.dismiss()
         let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
         for window in scenes.flatMap(\.windows) where window.isKeyWindow {
-            if let root = window.rootViewController, root.presentedViewController != nil {
-                root.dismiss(animated: false)
-            }
+            guard let root = window.rootViewController, root.presentedViewController != nil else { continue }
+            let up = sequence(first: root) { $0.presentedViewController }.dropFirst()
+            if up.contains(where: \.isModalInPresentation) { continue }
+            root.dismiss(animated: false)
         }
         #endif
     }
@@ -1082,6 +1108,14 @@ final class AppLinkSheets: ObservableObject {
             }
             try? await Task.sleep(nanoseconds: 700_000_000)
             guard mine == generation else { return }
+            #if HAS_QURAN
+            // The comparison is asked for by the reader's number, as the reader asks for it: known only now that the
+            // Quran has loaded.
+            if case .qiraah(let surah, let ayah) = sheet {
+                pending = .qiraah(surah: surah, ayah: QiraahComparison.readerNumber(forHafs: ayah, surahID: surah))
+                return
+            }
+            #endif
             pending = sheet
         }
     }
@@ -1209,6 +1243,8 @@ struct PageShare {
 struct ShareCircleButton: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let share: PageShare
+    /// The bar's own height: a search field's, or `ArabicSizeBar`'s.
+    var side: CGFloat = 50
 
     private func shareText(_ text: () -> String?) {
         guard let shared = text() else { return }
@@ -1265,37 +1301,97 @@ struct ShareCircleButton: View {
         }
     }
 
-    private var label: some View {
+    private var label: some View { ShareCircleGlyph(side: side) }
+}
+
+/// The share arrow in its glass circle, for `ShareCircleButton` and a page whose tap opens a card of its own.
+struct ShareCircleGlyph: View {
+    var side: CGFloat = 50
+
+    var body: some View {
         Image(systemName: "square.and.arrow.up")
-            .font(.system(size: 20, weight: .semibold))
+            .font(.system(size: side * 0.4, weight: .semibold))
             .foregroundColor(Settings.shared.accentColor.color)
             // Nudged up a point: the glyph's arrow makes it sit low in a circle.
             .offset(y: -1.5)
-            .frame(width: 50, height: 50)
+            .frame(width: side, height: side)
             .contentShape(Rectangle())
             .conditionalGlassEffect()
     }
 }
 
-/// The app's search bar with the page's share button beside it. The button steps aside while the
-/// field is being typed in, as the Quran tab's play button does, so the field and its ✕ have the
-/// width.
+/// The page before this one and the page after it, for a page that is one of a run (a lesson, a letter).
+struct PageSteps {
+    struct Step {
+        /// Spoken: "Next lesson", "Next letter, Baa".
+        let label: String
+        /// Nil at the end of the run: the button keeps its place, dimmed.
+        let go: (() -> Void)?
+    }
+
+    let previous: Step
+    let next: Step
+}
+
+/// One end of a page's bottom bar: to the page before this one, or the one after. Previous and Next stand at
+/// the two ends of the bottom bar wherever a page has them (Abu, 2026-12-26: "consistency everywhere whether top
+/// bar bottom bar"): the letters had them there, the lessons at the top.
+struct PageStepButton: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let step: PageSteps.Step
+    let systemImage: String
+    /// The bar's own height, as `ShareCircleButton`'s.
+    var side: CGFloat = 50
+
+    var body: some View {
+        Button {
+            guard let go = step.go else { return }
+            Settings.shared.hapticFeedback()
+            go()
+        } label: {
+            Image(systemName: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(step.go == nil ? Color.secondary.opacity(0.5) : Settings.shared.accentColor.color)
+                .frame(width: side, height: side)
+                .contentShape(Rectangle())
+                .conditionalGlassEffect(circle: true)
+        }
+        .buttonStyle(.plain)
+        .disabled(step.go == nil)
+        .accessibilityLabel(step.label)
+    }
+}
+
+/// The app's search bar with the page's share button beside it, and Previous and Next at its two ends on a
+/// page that has them. The buttons step aside while the field is being typed in, as the Quran tab's play
+/// button does, so the field and its ✕ have the width.
 struct SearchBarWithShare: View {
     @Binding var text: String
     var placeholder: String = String(localized: "Search")
     /// Nil draws the bare search bar.
     let share: PageShare?
+    var steps: PageSteps? = nil
 
     @State private var editing = false
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: steps == nil ? 8 : 6) {
+            if let steps, !editing {
+                PageStepButton(step: steps.previous, systemImage: "chevron.backward")
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            }
+
             SearchBar(text: $text, placeholder: placeholder, onFocusChanged: { focused in
                 withAnimation(.easeInOut(duration: 0.2)) { editing = focused }
             })
 
             if let share, !editing {
                 ShareCircleButton(share: share)
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+
+            if let steps, !editing {
+                PageStepButton(step: steps.next, systemImage: "chevron.forward")
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }

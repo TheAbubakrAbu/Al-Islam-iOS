@@ -18,7 +18,6 @@ import SwiftUI
 struct TajweedCourseView: View {
     @Environment(\.appearance) private var appearance
     @ObservedObject private var progress = TajweedLessonProgress.shared
-    @ObservedObject private var testProgress = TajweedTestProgress.shared
 
     /// The course, parsed off the main thread in the task below (500 KB); a spinner stands in until
     /// it lands.
@@ -78,7 +77,7 @@ struct TajweedCourseView: View {
     private var accent: Color { appearance.accent }
 
     #if DEBUG
-    /// `-tajweedIndexOnly <parts>`: only those parts of the index (overview, test, stages, learnmore), so a
+    /// `-tajweedIndexOnly <parts>`: only those parts of the index (overview, pictures, stages, learnmore), so a
     /// screenshot reaches the chapter cards.
     private static let debugOnly: Set<String>? = {
         let args = ProcessInfo.processInfo.arguments
@@ -115,8 +114,6 @@ struct TajweedCourseView: View {
                             }
                         }
                     }
-
-                    if course != nil, shows("test") { testSection }
 
                     if course == nil, TajweedLessonsStore.isBundled { loadingSection(.row) }
 
@@ -285,38 +282,6 @@ struct TajweedCourseView: View {
         return String(localized: "\(Int(hours)) hours")
     }
 
-    // MARK: Test yourself
-
-    /// The Tajweed Test (TajweedTestViews.swift): one scored test per chapter, built from the lessons.
-    /// Its row shows the ladder's progress once there is some.
-    @ViewBuilder
-    private var testSection: some View {
-        let tiers = course.map(TajweedTestLadder.tiers(in:)) ?? []
-        let passed = testProgress.passedCount(in: tiers)
-        Section(header: ResourceSectionHeader(String(localized: "TEST YOURSELF"), count: 2, icon: "checkmark.seal")) {
-            NavigationLink(destination: LazyDestination { TajweedTestView() }) {
-                SettingsRowLabel(
-                    title: String(localized: "Tajweed Test"),
-                    systemImage: "checkmark.seal.fill",
-                    subtitle: passed > 0 ? String(localized: "\(passed) of \(tiers.count) chapters passed")
-                        : String(localized: "A scored test for every chapter, built from its lessons"),
-                    value: passed > 0 ? "\(passed)/\(tiers.count)" : nil
-                )
-                .padding(.vertical, 2)
-            }
-
-            // The makharij at speed (2026-11-17): the Arabic Alphabet's page, a door from here too.
-            NavigationLink(destination: LazyDestination { TongueTwistersView() }) {
-                SettingsRowLabel(
-                    title: String(localized: "Tongue Twisters"),
-                    systemImage: "mouth.fill",
-                    subtitle: String(localized: "The letters people mix up, said fast, and four hard Quran phrases")
-                )
-                .padding(.vertical, 2)
-            }
-        }
-    }
-
     // MARK: Also in the app
 
     /// Every door from the course to another screen of the app, closest first: the tools beside the
@@ -337,18 +302,19 @@ struct TajweedCourseView: View {
         }
     }
 
-    /// The rows `alsoInTheAppSection` draws: four tools, the two Quran-reader pages, four articles.
+    /// The rows `alsoInTheAppSection` draws: five tools, the two Quran-reader pages, four articles.
     private static var alsoInTheAppCount: Int {
         #if HAS_QURAN
-        return 4 + 2 + 4
+        return 5 + 2 + 4
         #else
-        return 4 + 4
+        return 5 + 4
         #endif
     }
 
     /// The tools that sit beside the course rather than inside a lesson: Tajweed Foundations (every
-    /// rule on a page of its own, to look up), the reader's colour legend, and the alphabet's two
-    /// indexes of the letters tajweed is about.
+    /// rule on a page of its own, to look up), Tajweed Practice (the Tajweed Test and the tongue
+    /// twisters, this page's TEST YOURSELF until 2026-12-24), the reader's colour legend, and the
+    /// alphabet's two indexes of the letters tajweed is about.
     @ViewBuilder
     private var referenceRows: some View {
         Group {
@@ -367,6 +333,13 @@ struct TajweedCourseView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
+            }
+
+            OpenScreenLink(screen: .tajweedPractice) {
+                TajweedPracticeView()
+            } label: {
+                TajweedLinkLabel(systemImage: "checkmark.seal.fill", title: String(localized: "Tajweed Practice"),
+                                 caption: String(localized: "The Tajweed Test, a drill for each skill, and the tongue twisters"))
             }
 
             Button {
@@ -593,6 +566,7 @@ struct TajweedCourseView: View {
             }
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Tajweed Course")
         .task {
             guard course == nil, TajweedLessonsStore.isBundled else { return }
@@ -757,7 +731,7 @@ struct TajweedLessonWatchView: View {
                         ArabicSpeech.shared.speak(arabic)
                     } label: {
                         BesideOrBelow(spacing: 6, lineSpacing: 0) {
-                            Text(word.translit)
+                            Text(marked: word.translit)
                                 .font(.footnote)
                                 .foregroundColor(.secondary)
                                 .leftToRightContent()

@@ -19,7 +19,6 @@ struct SplashScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @Environment(\.layoutDirection) private var layoutDirection
 
     /// True when the Islam tab's "Learn More" presents this as a sheet over a running app. The sheet shows
     /// the first page alone, its button reads "Done" and dismisses the sheet; on first launch (the
@@ -65,6 +64,8 @@ struct SplashScreen: View {
     }()
 
     @State private var pageIndex = 0
+    /// When the page last moved on (`advance`). Never read by the body.
+    @State private var lastAdvance = Date.distantPast
     /// The Simple or Full page's choice, Full preselected: the 10-07 "off by default for everyone" stands,
     /// so the question offers Simple Mode rather than deciding it (Docs/Product/Simple Mode Guide.md).
     /// A replay preselects the mode the reader is in.
@@ -160,7 +161,7 @@ struct SplashScreen: View {
     /// The next page drifts in from the trailing side as the one before drifts off toward the leading
     /// side; the bar under them stays (WelcomePages.swift, `welcomePage`).
     private var pageTransition: AnyTransition {
-        .welcomePage(enteringFrom: .trailing, leavingTo: .leading, layoutDirection: layoutDirection)
+        .welcomePage(enteringFrom: .trailing, leavingTo: .leading)
     }
 
     var body: some View {
@@ -197,7 +198,7 @@ struct SplashScreen: View {
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .opacity(lastPageGone ? 0 : 1)
-                        .offset(x: lastPageGone ? welcomePageShift(toward: .leading, layoutDirection) : 0)
+                        .offset(x: lastPageGone ? welcomePageShift(toward: .leading) : 0)
 
                         // The page's bar, outside the page change: from page to page the button stays
                         // where it is and only its title changes. Before the first page has handed
@@ -319,7 +320,8 @@ struct SplashScreen: View {
                 secondaryTitle: String(localized: "Skip"),
                 secondaryIdentifier: "welcomeSkip",
                 secondaryAction: {
-                    choosesSimple = false
+                    // Skipped in a replay, the choice stays as the reader has it.
+                    choosesSimple = isReplay && settings.simpleMode
                     finishFirstLaunch()
                 }
             ))
@@ -339,6 +341,12 @@ struct SplashScreen: View {
     }
 
     private func advance() {
+        // The bar stays in place between pages, so the second tap of a double tap landed on the next
+        // page's button: Skip on About You also skipped Location & Notifications, and the permissions
+        // were never offered there (2026-12-26).
+        let now = Date()
+        guard now.timeIntervalSince(lastAdvance) > 0.5 else { return }
+        lastAdvance = now
         if pageIndex + 1 < Self.pages.count {
             // Not in a `withAnimation`: its curve would replace the page transition's own timing (out,
             // then in) with one shared cross-fade, two pages half there at once. The dots and the bar
@@ -550,7 +558,7 @@ struct SplashScreen: View {
 
     private func greeting(scale s: CGFloat) -> some View {
         VStack(spacing: 4 * s) {
-            Text("ٱلسَّلَامُ عَلَيكُم")
+            Text(verbatim: "ٱلسَّلَامُ عَلَيكُم".shownTashkeel)
                 .font(Font.arabic(settings.nonQuranArabicFontName, size: 34 * s))
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 .foregroundColor(accent)

@@ -18,6 +18,9 @@ here=${0:A:h}; : ${QA_OUT:?set QA_OUT to the folder phone-build.sh used}
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 D=${QA_PHONE:-00008160-00054D811AF00036}; B=com.Quran.Elmallah.Islamic-Pillars
 P=$QA_OUT/phone; conf=${QA_CONF:-Debug}
+# The build's own files stay in $QA_OUT/phone. What a launch leaves goes where phone-probe.sh puts it,
+# which QA_DIR names (a second session keeps the first one's files): the trial is read from there.
+R=$QA_OUT/${QA_DIR:-phone}
 app=$HOME/Library/Developer/Xcode/DerivedData/Al-Islam-phone/Build/Products/$conf-iphoneos/iPhone.app
 key=com.apple.developer.icloud-container-environment
 installed() { xcrun devicectl device info apps --timeout 30 --device $D --bundle-id $B 2>/dev/null | tail -1 | sed -E 's/  +/ | /g' }
@@ -45,11 +48,13 @@ after=$(installed); echo "4 install: done $(date +%T), the phone now holds: $aft
 
 zsh $here/phone-probe.sh trial "-launchTabHadith" "m:book-bukhari:link:hadith=bukhari;wait:2" shot
 code=$?
-line=$(grep "name=trial/book-bukhari" $P/trial.txt 2>/dev/null)
+line=$(grep "name=trial/book-bukhari" $R/trial.txt 2>/dev/null)
 if (( code != 0 )) || [[ -z "$line" || "$line" == *found=0* ]]; then
-  echo "STOP: the trial did not land (exit $code). ${line:-no line for it in $P/trial.txt}"
+  echo "STOP: the trial did not land (exit $code). ${line:-no line for it in $R/trial.txt}"
   QA_QUIT=1 zsh $here/phone-probe.sh bye; exit 1
 fi
 echo "5 trial: $line"
+# What the build that is now on the phone keeps out of his records, in its own words (phone-guards.py).
+echo "5 guards: $(head -1 $R/trial.txt | grep '^GUARDS ' || echo 'the build does not say (made before 2026-12-25): no Quran reader on it')"
 if [[ "$1" == run ]]; then exec zsh $here/phone-run.sh; fi
 QA_QUIT=1 zsh $here/phone-probe.sh bye

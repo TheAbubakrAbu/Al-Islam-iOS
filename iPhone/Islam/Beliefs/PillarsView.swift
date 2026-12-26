@@ -90,6 +90,7 @@ struct PillarsView: View {
             .islamArticleIndexSearch(.pillars, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
+        .islamPageBar()
         .navigationTitle("Pillars & Beliefs")
         .onAppear {
             IslamArticleSearchModel.prewarm()
@@ -113,6 +114,7 @@ struct PillarsView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Pillars & Beliefs")
         #endif
     }
@@ -139,7 +141,9 @@ struct ArticleAutoOpen: ViewModifier {
         content
             .pushDestination(isPresented: $isActive) {
                 if let resolved {
-                    IslamArticleCatalog.destination(id: resolved.id, section: resolved.section)
+                    // `long` too: a search hit in words only the full article has opened the short one, where
+                    // they are not on the page (2026-12-26).
+                    IslamArticleCatalog.destination(id: resolved.id, section: resolved.section, long: resolved.long)
                 }
             }
             .onAppear {
@@ -485,12 +489,12 @@ private struct ScriptureQuoteBody: View, Equatable {
     /// The Arabic as one `Text`: plain, or with the tokens outside `emphasis` lightened.
     private func arabicText(_ arabic: String) -> Text {
         guard let emphasis else {
-            return Text.islamArabic(arabic.decomposingAlefMadda, highlightAllah: appearance.highlightAllahIslam)
+            return Text.islamText(appearance.tashkeel(arabic).decomposingAlefMadda, highlightAllah: appearance.highlightAllahIslam)
         }
         let tokens = arabic.split(separator: " ", omittingEmptySubsequences: true)
         var out = Text("")
         for (index, token) in tokens.enumerated() {
-            var piece = Text(String(token).decomposingAlefMadda)
+            var piece = Text(appearance.tashkeel(String(token)).decomposingAlefMadda)
             if !emphasis.contains(index) { piece = piece.foregroundColor(accent.opacity(0.5)) }
             out = index == 0 ? piece : out + Text(" ") + piece
         }
@@ -588,7 +592,7 @@ private struct ScriptureQuoteBody: View, Equatable {
         let parts = quoteAndCitation
         let quote = VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
             if let arabic, !arabic.isEmpty {
-                (painted.map(paintedText) ?? arabicText(arabic))
+                ((appearance.hidesTashkeel ? nil : painted).map(paintedText) ?? arabicText(arabic))
                     .font(arabicFont)
                     .arabicFontDesign(custom: arabicUsesCustomFace)
                     .lineSpacing(WatchMetric.pick(6, watch: 2))
@@ -744,7 +748,7 @@ private struct ScriptureQuoteBody: View, Equatable {
 
             Spacer(minLength: 8)
 
-            Text(verbatim: names.arabic)
+            Text(verbatim: appearance.tashkeel(names.arabic))
                 .font(appearance.quranArabicFont(size: 22, relativeTo: .title3))
                 .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
                 .foregroundColor(accent)
@@ -1047,7 +1051,7 @@ struct IslamPillarsHero: View {
                     .fill(LinearGradient(colors: [accent.opacity(0.95), accent.opacity(0.7)],
                                          startPoint: .top, endPoint: .bottom))
                 VStack(spacing: 0) {
-                    Text("الإِسلَام")
+                    Text(verbatim: appearance.tashkeel("الإِسلَام"))
                         .font(appearance.islamArabicFont(base: 17, relativeTo: .headline))
                         .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                         .lineLimit(1)
@@ -1091,7 +1095,7 @@ struct IslamPillarsHero: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(pillar.name), a pillar of Islam")
+                    .accessibilityLabel("\(pillar.name.shownMarks), a pillar of Islam")
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

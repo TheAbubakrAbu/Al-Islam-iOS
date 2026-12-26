@@ -689,14 +689,23 @@ struct HadithBookData: @unchecked Sendable {
             return row - firstRow + 1
         }
 
-        /// The chapter's name as the reader sees it: `arabic` in the Arabic interface (when the data
-        /// has one), `english` otherwise. DISPLAY only; matching keeps the folds above.
-        var displayTitle: String {
-            AppLanguage.isArabicScript && !arabic.isEmpty ? arabic : english
+        /// The Arabic name is the chapter's title: in the Arabic interface, and in every interface for a
+        /// chapter with no English name (none today: see `addedEnglishChapterNames`). A view that sets the
+        /// Arabic name under the English one leaves that line out here, or the name shows twice.
+        var titleIsArabic: Bool {
+            !arabic.isEmpty && (AppLanguage.isArabicScript || english.isEmpty)
         }
 
-        /// `displayTitle`, or the book's own title for a chapter that has no name: the fallback every
-        /// chapter header and row uses ("chapter.english.isEmpty ? book.englishTitle : ...").
+        /// The Arabic name standing where an English one would, in an interface that is not Arabic: it is
+        /// set larger and in the reader's Arabic face (`HadithBookView.chapterTitle`).
+        var arabicStandsAlone: Bool { titleIsArabic && !AppLanguage.isArabicScript }
+
+        /// The chapter's name as the reader sees it. DISPLAY only; matching keeps the folds above.
+        var displayTitle: String {
+            titleIsArabic ? arabic : english
+        }
+
+        /// `displayTitle`, or the book's own title for a chapter with no name in either script.
         func displayTitle(in book: HadithCatalogBook) -> String {
             let title = displayTitle
             return title.isEmpty ? book.displayTitle : title
@@ -841,11 +850,17 @@ struct HadithBookData: @unchecked Sendable {
         /// The scholar verdicts (sahih / hasan / da'if and their many nuanced forms), every one the
         /// data carries - where scholars disagree, all are kept. Empty means "no grading is known",
         /// never "ungraded": Bukhari and Muslim carry none by design (the collections are sahih),
-        /// and placeholders carry none at all. Display verbatim; the 2,358 distinct verdict strings
-        /// are not points on one scale and must not be ranked or color-coded by parsing.
+        /// and placeholders carry none at all. In sunnah.com's own letters: `HadithGradeSpelling` shows
+        /// them, `HadithVerdictTier` reads the rung each names, and nothing else rewords or ranks them.
         var grades: [(name: String, grade: String)] {
             if case let .packed(pack, row) = storage { return pack.grades(row: row) }
             return []
+        }
+
+        /// The pack and the row it is read from, for a pass over many rows of a book (`HadithPack.readGradings`).
+        var packed: (pack: HadithPack, row: Int)? {
+            if case let .packed(pack, row) = storage { return (pack, row) }
+            return nil
         }
 
         /// Whether this narration's words carry the folded query: `HadithBookData.matches`, for a
@@ -859,10 +874,43 @@ struct HadithBookData: @unchecked Sendable {
                 let haystack = query.isArabic
                     ? HadithFold.arabic(arabic)
                     : HadithFold.english(english.text + "\n" + english.narrator)
-                return haystack.contains(query.folded)
+                return haystack.containsAny(of: query.spellings)
             }
         }
     }
+
+    /// English chapter names for a book whose source gives none, by slug and chapter id (Abu, 2026-12-25:
+    /// "Yes write the English names for those 24 chapters"). They are the app's own, translated from the
+    /// Arabic names in the words the other books use for the same subject; ad-Darimi's opening chapter
+    /// carries the book's title in Arabic, and is its introduction.
+    static let addedEnglishChapterNames: [String: [Int: String]] = [
+        "darimi": [
+            0: "Introduction",
+            1: "Purification",
+            2: "Prayer",
+            3: "Zakāt",
+            4: "Fasting",
+            5: "The Rites of Ḥajj",
+            6: "Sacrifices",
+            7: "Hunting",
+            8: "Food",
+            9: "Drinks",
+            10: "Dreams",
+            11: "Marriage",
+            12: "Divorce",
+            13: "Prescribed Punishments",
+            14: "Vows and Oaths",
+            15: "Blood Money",
+            16: "Jihād",
+            17: "Military Expeditions",
+            18: "Business Transactions",
+            19: "Asking Permission",
+            20: "Softening the Heart",
+            21: "Inheritance",
+            22: "Wills",
+            23: "Virtues of the Quran"
+        ]
+    ]
 
     let pack: HadithPack
     let metadata: Metadata
@@ -875,10 +923,14 @@ struct HadithBookData: @unchecked Sendable {
             arabic: Metadata.Titles(title: pack.arabicTitle, author: pack.arabicAuthor),
             english: Metadata.Titles(title: pack.englishTitle, author: pack.englishAuthor)
         )
-        let packed = pack.chapters.map {
-            Chapter(id: $0.id, arabic: $0.arabic, english: $0.english,
-                    foldArabic: $0.foldArabic, foldEnglish: $0.foldEnglish,
-                    firstRow: $0.firstRow, rowCount: $0.rowCount)
+        let addedNames = Self.addedEnglishChapterNames[pack.slug] ?? [:]
+        let packed = pack.chapters.map { chapter in
+            let added = chapter.english.isEmpty ? addedNames[chapter.id] : nil
+            return Chapter(id: chapter.id, arabic: chapter.arabic,
+                           english: added ?? chapter.english,
+                           foldArabic: chapter.foldArabic,
+                           foldEnglish: added.map(HadithFold.english) ?? chapter.foldEnglish,
+                           firstRow: chapter.firstRow, rowCount: chapter.rowCount)
         }
         // The introduction the pack stores last (`HadithPack.introductionChapterIndex`) leads the
         // list, at position 0, so every numbered chapter keeps the position it always had (H7,
@@ -1016,6 +1068,19 @@ struct HadithBookData: @unchecked Sendable {
         chapter(id: hadith.chapterId)
     }
 
+    /// How far into the book a hadith is, counted the way the book is SHOWN: the hadiths of the
+    /// chapters before its own, then its place in its chapter. 1 for the first hadith on the
+    /// first page, the book's count for the last.
+    ///
+    /// Not `idInBook`, which counts in the pack's order: six books keep their introduction last
+    /// in the pack and show it first, so the first page of Riyad as-Salihin read as the end of
+    /// the book on the Continue Reading bar (2026-12-25).
+    func readingPlace(of hadith: Hadith) -> Int? {
+        guard hadith.row >= 0, let index = chapterIndexByID[hadith.chapterId],
+              let within = chapters[index].position(ofRow: hadith.row) else { return nil }
+        return chapters[..<index].reduce(0) { $0 + $1.rowCount } + within
+    }
+
     /// The 1-based position of this hadith within its own chapter, or nil if it can't be placed.
     func positionInChapter(_ hadith: Hadith) -> Int? {
         guard hadith.row >= 0, let chapter = chapter(of: hadith) else { return nil }
@@ -1079,7 +1144,8 @@ struct HadithBookData: @unchecked Sendable {
     /// The chapter a reader calls "chapter N": its POSITION in the book, which is the number every
     /// chapter row and tile shows.
     func chapter(atPosition position: Int) -> Chapter? {
-        let index = opensWithIntroduction ? position : position - 1
+        // `&-`: a typed number at the very end of the Int range must miss, not trap (2026-12-25).
+        let index = opensWithIntroduction ? position : position &- 1
         return chapters.indices.contains(index) ? chapters[index] : nil
     }
 
@@ -1088,16 +1154,17 @@ struct HadithBookData: @unchecked Sendable {
     func hadith(chapterPosition: Int, position: Int) -> Hadith? {
         guard let chapter = chapter(atPosition: chapterPosition) else { return nil }
         let inChapter = hadiths(in: chapter)
-        let offset = inChapter.startIndex + (position - 1)
-        guard position >= 1, offset < inChapter.endIndex else { return nil }
-        return inChapter[offset]
+        // Checked before the sum, which a number near the end of the Int range overflowed (2026-12-25: a
+        // reminder's typed hadith number is kept as written, and a tap on it runs this).
+        guard position >= 1, position <= inChapter.count else { return nil }
+        return inChapter[inChapter.startIndex + (position - 1)]
     }
 
     /// The hadith numbered `number` in this book, by `idInBook` - the internal row numbering. In most
     /// books `idInBook` is simply the row + 1, so the common case costs one index check; the books
     /// whose numbering skips or repeats fall back to a scan.
     func hadith(numbered number: Int) -> Hadith? {
-        let index = number - 1
+        let index = number &- 1
         if hadiths.indices.contains(index), hadiths[index].idInBook == number { return hadiths[index] }
         return hadiths.first { $0.idInBook == number }
     }
@@ -1159,7 +1226,7 @@ struct HadithBookData: @unchecked Sendable {
             let haystack = query.isArabic
                 ? HadithFold.arabic(arabic)
                 : HadithFold.english(english.text + "\n" + english.narrator)
-            return haystack.contains(query.folded)
+            return haystack.containsAny(of: query.spellings)
         }
     }
 
@@ -1168,8 +1235,8 @@ struct HadithBookData: @unchecked Sendable {
     func matches(_ chapter: Chapter, _ query: HadithFold.Query) -> Bool {
         guard !query.folded.isEmpty else { return true }
         return query.isArabic
-            ? chapter.foldArabic.contains(query.folded)
-            : chapter.foldEnglish.containsAny(of: LatinSpelling.alternatives(of: query.folded))
+            ? chapter.foldArabic.containsAny(of: query.spellings)
+            : chapter.foldEnglish.containsAny(of: query.spellings)
     }
 }
 
@@ -1550,6 +1617,9 @@ struct HadithLastRead: Codable, Equatable {
     /// The hadith's chapter, so "jump back" can land in the chapter scrolled to it without a scan.
     /// Optional: entries saved by older builds decode without it and resolve by idInBook instead.
     var chapterId: Int? = nil
+    /// How far into the book this is, counted the way the book is shown (`HadithBookData.readingPlace`):
+    /// what the Continue Reading bar draws. Optional for the same reason.
+    var place: Int? = nil
 
     /// `reference` as the reader sees it (see `HadithBookmark.displayReference`).
     var displayReference: String {

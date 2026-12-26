@@ -167,7 +167,7 @@ struct CustomRangeAyahsSheet: View {
                     Spacer(minLength: 8)
                 }
 
-                Text(endSurah.map { "\(range.surah.nameArabic) \u{2013} \($0.nameArabic)" } ?? range.surah.nameArabic)
+                Text(Surah.arabicLabel(endSurah.map { "\(range.surah.nameArabic) \u{2013} \($0.nameArabic)" } ?? range.surah.nameArabic))
                     .font(Font.arabic(settings.quranDisplayFontName, size: UIFont.preferredFont(forTextStyle: .headline).pointSize))
                     .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
                     .foregroundColor(.primary)
@@ -250,6 +250,8 @@ struct CustomRangeAyahsSheet: View {
     private func ayahRow(_ entry: Entry, named: Bool, qiraah: String?, isCurrent: Bool, accent: Color) -> some View {
         let surah = entry.surah
         let ayah = entry.ayah
+        // The transliteration and the translations number by Hafs, the row by the riwayah on screen.
+        let latin = QuranData.latinAyahs(for: ayah, surahID: surah.id, displayQiraah: qiraah)
         return Button {
             settings.hapticFeedback()
             quranPlayer.customRangeJump(toSurah: surah.id, ayah: ayah.id)
@@ -291,7 +293,7 @@ struct CustomRangeAyahsSheet: View {
                     .environment(\.layoutDirection, .leftToRight)
 
                 if settings.showTransliteration {
-                    Text(ayah.textTransliteration)
+                    Text(latin.map(\.textTransliteration).joined(separator: " "))
                         .font(.subheadline)
                         .foregroundColor(.primary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -300,7 +302,7 @@ struct CustomRangeAyahsSheet: View {
                 }
 
                 if settings.showEnglishSaheeh {
-                    Text(ayah.textEnglishSaheeh)
+                    Text(latin.map(\.textEnglishSaheeh).joined(separator: " "))
                         .font(.subheadline)
                         .foregroundColor(.primary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -309,7 +311,7 @@ struct CustomRangeAyahsSheet: View {
                 }
 
                 if settings.showEnglishMustafa {
-                    Text(ayah.textEnglishMustafa)
+                    Text(latin.map(\.textEnglishMustafa).joined(separator: " "))
                         .font(.subheadline)
                         .foregroundColor(.primary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -317,13 +319,14 @@ struct CustomRangeAyahsSheet: View {
                         .leftToRightContent()
                 }
 
-                if let other = settings.otherMeaning(surah: surah.id, ayah: ayah.id) {
-                    Text(other.text)
+                let other = latin.compactMap { settings.otherMeaning(surah: surah.id, ayah: $0.id)?.text }.joined(separator: " ")
+                if !other.isEmpty {
+                    Text(other)
                         .font(.subheadline)
                         .foregroundColor(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentDirection(of: other.text)
+                        .contentDirection(of: other)
                 }
             }
             .padding(.vertical, 2)

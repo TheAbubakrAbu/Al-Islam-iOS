@@ -576,6 +576,35 @@ final class FlightMode: ObservableObject {
         #endif
         status = status(at: Date())
         offer = currentOffer(at: Date(), starting: true)
+        // "Erase Everything" removes the stored flight, the places seen and the last word from the
+        // air, and this object went on holding its copies: a flight under way stayed on the Adhan
+        // tab, and the next fix wrote the places back to the storage just emptied (2026-12-25).
+        // `queue: nil`: on the erasing thread, which is main, before anything reads this again.
+        erasedObserver = NotificationCenter.default.addObserver(
+            forName: Settings.contentErasedNotification, object: nil, queue: nil
+        ) { [weak self] _ in self?.forgetEverything() }
+    }
+
+    private var erasedObserver: NSObjectProtocol?
+
+    /// Everything this object remembers of flights and places, dropped: the storage under it was erased.
+    private func forgetEverything() {
+        stopStatusTimer()
+        plan = nil
+        timeline = nil
+        landingHint = nil
+        lastFix = nil
+        lastAloft = nil
+        aloftSince = nil
+        lastPosition = nil
+        crossedAt = nil
+        touchdown = nil
+        sightings = []
+        sightingsSavedAt = .distantPast
+        if airportQuestion != nil { airportQuestion = nil }
+        if arrival != nil { arrival = nil }
+        if searchingSince != nil { searchingSince = nil }
+        updateStatus()
     }
 
     private func updateStatus(now: Date = Date()) {
@@ -773,7 +802,9 @@ final class FlightMode: ObservableObject {
         if let question = airportQuestion {
             return lostContact(at: now) == nil ? .airport(question.airport) : .lost(question.airport)
         }
-        guard !starting, Settings.isAppProcess, settings.flightAutomatic,
+        // Asked whether Automatic is on or off, like the question at an airport: a card on a tab already
+        // open sends nothing and changes nothing (Abu, 2026-12-24).
+        guard !starting, Settings.isAppProcess,
               now.timeIntervalSince1970 > UserDefaults.standard.double(forKey: Self.lostDeclinedKey),
               !hasJustLanded(at: now),
               let ground = lostContact(at: now) else { return nil }
@@ -1003,6 +1034,14 @@ final class FlightMode: ObservableObject {
         finish(.byHand)
     }
 
+    /// Automatic has been turned off: a banner still waiting out its stay is taken back, and the card stays.
+    func automaticTurnedOff() {
+        let defaults = UserDefaults.standard
+        guard let due = airportBannerDue, due > Date() else { return }
+        settings.cancelFlightSuggestion()
+        defaults.removeObject(forKey: Self.airportBannerDueKey)
+    }
+
     private func clearQuestion() {
         if airportQuestion != nil { airportQuestion = nil }
         let defaults = UserDefaults.standard
@@ -1170,7 +1209,8 @@ final class FlightMode: ObservableObject {
         finish(arrived ? .clock : .byHand)
     }
 
-    private func finish(_ ending: Ending) {
+    /// `seenAt`: where the phone is, for an ending that carries no fix of its own.
+    private func finish(_ ending: Ending, seenAt: FlightCoordinate? = nil) {
         guard let finished = plan else { return }
         let now = Date()
         let hadFlown = finished.everAloft == true || finished.anchor != nil
@@ -1216,9 +1256,16 @@ final class FlightMode: ObservableObject {
             settleByClock(finished)
         }
         if finished.turnedTravelOn == true {
-            var point: FlightCoordinate?
-            if case let .fix(fix) = ending { point = fix.coordinate }
-            settings.settleTravelingModeAfterFlight(at: point, landed: point != nil)
+            var point = seenAt
+            var isSettledLater = false
+            switch ending {
+            case let .fix(fix): point = fix.coordinate
+            // `settleByClock` settles it with the place it decides on. The app's own place is still the
+            // city left behind here, and measured from there every flight from home had just come home.
+            case .clock: isSettledLater = finished.destination != nil
+            case .byHand, .expired: break
+            }
+            if !isSettledLater { settings.settleTravelingModeAfterFlight(at: point, landed: point != nil) }
         }
         updateStatus(now: now)
         if case .expired = ending { return }
@@ -1258,12 +1305,18 @@ final class FlightMode: ObservableObject {
             if let point = word() {
                 self.touchdown = (point, Date())
                 let isThere = Self.isWhereItLands(point, of: finished)
+                if finished.turnedTravelOn == true {
+                    self.settings.settleTravelingModeAfterFlight(at: point, landed: isThere || finished.everAloft == true)
+                }
                 if isThere { self.noteLanding(at: Date()) }
                 self.arrival = Arrival(place: isThere ? destination : nil, at: Date())
                 return
             }
             self.noteLanding(at: Date())
             self.settings.adoptFlightDestination(destination)
+            if finished.turnedTravelOn == true {
+                self.settings.settleTravelingModeAfterFlight(at: destination.coordinate, landed: true)
+            }
             self.arrival = Arrival(place: destination, adopted: true, at: Date())
             self.settings.fetchPrayerTimes(force: true, notification: true)
         }
@@ -1849,7 +1902,7 @@ final class FlightMode: ObservableObject {
 
         if plan.isPaused {
             let away = plan.origin.map { FlightGeometry.distance(from: here, to: $0.coordinate) > 40_000 } ?? true
-            if plan.everAloft == true || crossed, away { finish(.expired) }
+            if plan.everAloft == true || crossed, away { finish(.expired, seenAt: here) }
             return
         }
 
@@ -2032,7 +2085,7 @@ final class FlightMode: ObservableObject {
     /// Whether a question at an airport may be raised at all: the cheap half, checked before the
     /// airport list is touched, and again when its answer comes back.
     private func mayAskAtAnAirport(at time: Date) -> Bool {
-        guard Settings.isAppProcess, plan == nil, airportQuestion == nil, settings.flightAutomatic,
+        guard Settings.isAppProcess, plan == nil, airportQuestion == nil,
               abs(time.timeIntervalSinceNow) < 60 * 60,
               time.timeIntervalSince1970 > settings.flightAskSnoozedUntil else { return false }
         guard !hasJustLanded(at: time) else { return false }
@@ -2064,10 +2117,11 @@ final class FlightMode: ObservableObject {
     /// (`airportVisitKey`), for `airportDwell` after the phone settled there (at once, if it
     /// already has stayed that long: iOS often reports a visit well after it began). Once per
     /// question, and not for an airport whose banner went unanswered twice. iOS delivers it
-    /// whether or not the app is still running then; leaving first takes it back.
+    /// whether or not the app is still running then; leaving first takes it back. With Automatic off
+    /// there is none: the card on the Adhan tab asks, and nothing is sent.
     private func oweBannerIfEarned(for airport: Airport) {
         let defaults = UserDefaults.standard
-        guard defaults.bool(forKey: Self.airportVisitKey), defaults.bool(forKey: Self.airportSureKey),
+        guard settings.flightAutomatic, defaults.bool(forKey: Self.airportVisitKey), defaults.bool(forKey: Self.airportSureKey),
               defaults.object(forKey: Self.airportBannerDueKey) == nil,
               Self.ignoredAirports()[airport.code, default: 0] < 2 else { return }
         let settled = defaults.double(forKey: Self.lastAirportQuestionKey)

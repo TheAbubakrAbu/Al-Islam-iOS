@@ -991,7 +991,7 @@ struct HadithKindPicture: View {
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-            Text(column.arabic)
+            Text(HadithTashkeel.name(column.arabic))
                 .font(appearance.islamArabicFont(base: 15, relativeTo: .caption))
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                 .lineLimit(1)

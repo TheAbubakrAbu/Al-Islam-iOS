@@ -206,8 +206,17 @@ enum TajweedTopic: String, CaseIterable, Identifiable {
         allCases.first { $0.pageID == pageID }
     }
 
-    @ViewBuilder
+    /// The page, with Show as Slides in its bar (LessonSlides.swift; phone only).
     var destination: some View {
+        #if os(iOS)
+        page.lessonSlides(title: title.localizedDisplay, slides: slides)
+        #else
+        page
+        #endif
+    }
+
+    @ViewBuilder
+    private var page: some View {
         switch self {
         case .overview: TajweedOverviewView()
         case .improving: TajweedImprovingRecitationView()
@@ -371,6 +380,7 @@ struct TajweedFoundationsView: View {
         }
         #endif
         .scrollDownHost($searchText)
+        .islamPageBar()
         .navigationTitle("Tajweed Foundations")
         .openScreen(.tajweedFoundations)
         #if os(iOS)
@@ -423,6 +433,9 @@ struct TajweedFoundationsView: View {
             #if HAS_QURAN
             if TajweedLessonsStore.isBundled {
                 courseRow
+                #if os(iOS)
+                practiceRow
+                #endif
             }
             #endif
             referenceRows
@@ -434,13 +447,15 @@ struct TajweedFoundationsView: View {
         }
     }
 
-    /// The rows `alsoInTheAppSection` draws on this platform: the course, the legend and the rule counts
-    /// come with the Quran reader; the two letter indexes and the four articles are everywhere.
+    /// The rows `alsoInTheAppSection` draws on this platform: the course, its practice, the legend and
+    /// the rule counts come with the Quran reader; the two letter indexes and the four articles are
+    /// everywhere.
     private static var alsoInTheAppCount: Int {
         var count = 2 + 4
         #if HAS_QURAN
         if TajweedLessonsStore.isBundled { count += 1 }
         #if os(iOS)
+        if TajweedLessonsStore.isBundled { count += 1 }
         count += 2
         #endif
         #endif
@@ -516,6 +531,18 @@ struct TajweedFoundationsView: View {
         TajweedLinkLabel(systemImage: "graduationcap.fill", title: String(localized: "Tajweed Course"),
                          caption: String(localized: "The same rules taught in order, lesson by lesson, with ayahs to play and a quiz in each"))
     }
+
+    #if os(iOS)
+    /// The third tajweed resource, the one that asks (TajweedPracticeView.swift).
+    private var practiceRow: some View {
+        OpenScreenLink(screen: .tajweedPractice) {
+            TajweedPracticeView()
+        } label: {
+            TajweedLinkLabel(systemImage: "checkmark.seal.fill", title: String(localized: "Tajweed Practice"),
+                             caption: String(localized: "The Tajweed Test, a drill for each skill, and the tongue twisters"))
+        }
+    }
+    #endif
     #endif
 
     // MARK: Learn more
@@ -560,30 +587,40 @@ struct TajweedFoundationsView: View {
     }
 }
 
-/// One page of the index: an accent chip, the title with the topic's Arabic name across from it, and
-/// what the page covers under both. The Arabic is never cut: the title wraps first, and at the
-/// accessibility sizes, where the row has no room, the Arabic is left out.
+/// One page of the index.
 private struct TajweedTopicRow: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     let topic: TajweedTopic
 
     var body: some View {
         #if os(watchOS)
         WatchIndexRow(topic.title.localizedDisplay, systemImage: topic.systemImage, arabic: topic.arabic)
         #else
-        phoneBody
+        FoundationTopicRow(systemImage: topic.systemImage, title: topic.title.localizedDisplay, arabic: topic.arabic,
+                           caption: topic.caption.localizedDisplay)
         #endif
     }
+}
 
-    private var phoneBody: some View {
+#if os(iOS)
+/// A page of Tajweed Foundations or Grammar Foundations in its index: an accent chip, the title with the
+/// topic's Arabic name across from it, and what the page covers under both. The Arabic is never cut: the
+/// title wraps first, and at the accessibility sizes, where the row has no room, the Arabic is left out.
+struct FoundationTopicRow: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let systemImage: String
+    let title: String
+    let arabic: String
+    let caption: String
+
+    var body: some View {
         HStack(spacing: 12) {
-            AccentIconChip(systemImage: topic.systemImage, size: 30)
+            AccentIconChip(systemImage: systemImage, size: 30)
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .center, spacing: 8) {
-                    Text(topic.title.localizedDisplay)
+                    Text(title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.primary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -591,7 +628,7 @@ private struct TajweedTopicRow: View {
                     Spacer(minLength: 4)
 
                     if !dynamicTypeSize.isAccessibilitySize {
-                        Text(topic.arabic)
+                        Text(arabic)
                             .font(appearance.islamArabicFont(base: 15, relativeTo: .subheadline))
                             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                             .foregroundColor(appearance.accent)
@@ -601,7 +638,7 @@ private struct TajweedTopicRow: View {
                     }
                 }
 
-                Text(topic.caption.localizedDisplay)
+                Text(caption)
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -610,6 +647,7 @@ private struct TajweedTopicRow: View {
         .padding(.vertical, 3)
     }
 }
+#endif
 
 /// A row that opens a screen beside the pages: the chip, the title and one line.
 struct TajweedLinkLabel: View {
@@ -648,8 +686,6 @@ struct TajweedLinkLabel: View {
 /// swatch is the reader's own color for that rule (a custom pick included), so what you learn here is
 /// what you see on the page.
 private struct TajweedFoundationsHero: View {
-    @Environment(\.appearance) private var appearance
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Binding var open: TajweedTopic?
 
     private struct Mark: Identifiable {
@@ -687,9 +723,36 @@ private struct TajweedFoundationsHero: View {
     }
 
     private var colors: some View {
+        HeroColorDoors(title: String(localized: "WHAT THE TAJWEED COLORS MARK"), doors: Self.marks.map { mark in
+            HeroColorDoors.Door(id: mark.id, name: mark.name, arabic: mark.arabic, color: mark.legend.color,
+                                opens: mark.topic.title.localizedDisplay) { open = mark.topic }
+        })
+    }
+}
+
+/// The colors a Foundations index opens on (the tajweed rules', the grammar jobs'), two chips across: each
+/// the color, its name in English and Arabic, and a door to the page that teaches it.
+struct HeroColorDoors: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    struct Door: Identifiable {
+        let id: String
+        let name: String
+        let arabic: String
+        let color: Color
+        /// The title of the page it opens, for VoiceOver.
+        let opens: String
+        let open: () -> Void
+    }
+
+    let title: String
+    let doors: [Door]
+
+    var body: some View {
         let accent = appearance.accent
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("WHAT THE TAJWEED COLORS MARK")
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
                 .font(.system(size: 9, weight: .heavy))
                 .tracking(AppLanguage.letterSpacing(1.4))
                 .foregroundColor(accent)
@@ -697,32 +760,31 @@ private struct TajweedFoundationsHero: View {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
             // each self-sizing pass, which iOS 26 traps on.
             SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: 6) {
-                ForEach(Self.marks) { mark in
+                ForEach(doors) { door in
                     Button {
                         Settings.shared.hapticFeedback()
-                        open = mark.topic
+                        door.open()
                     } label: {
-                        chip(mark, accent: accent)
+                        chip(door, accent: accent)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(mark.name). Opens \(mark.topic.title.localizedDisplay).")
+                    .accessibilityLabel("\(door.name). Opens \(door.opens).")
                 }
             }
         }
         .padding(.top, 2)
     }
 
-    private func chip(_ mark: Mark, accent: Color) -> some View {
-        let color = mark.legend.color
-        return HStack(spacing: 8) {
+    private func chip(_ door: Door, accent: Color) -> some View {
+        HStack(spacing: 8) {
             Circle()
-                .fill(color)
+                .fill(door.color)
                 .frame(width: 11, height: 11)
                 .overlay(Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
 
             // The chips' names are equals: "Joining Hamzah" wraps rather than shrinking beside "Madd"
             // (Abu, 2026-12-10: "it's chopped").
-            Text(mark.name)
+            Text(door.name)
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.primary)
                 .lineLimit(2)
@@ -730,10 +792,10 @@ private struct TajweedFoundationsHero: View {
 
             Spacer(minLength: 4)
 
-            Text(mark.arabic)
+            Text(door.arabic)
                 .font(appearance.islamArabicFont(base: 14, relativeTo: .caption))
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                .foregroundColor(color)
+                .foregroundColor(door.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -745,7 +807,7 @@ private struct TajweedFoundationsHero: View {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(accent.opacity(0.1))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(color.opacity(0.45), lineWidth: 1))
+                    .strokeBorder(door.color.opacity(0.45), lineWidth: 1))
         )
         .contentShape(Rectangle())
     }
@@ -852,6 +914,7 @@ struct TajweedOverviewView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedOverviewView", kind: .page)
+        .keepsTashkeel(asTyped: false)
         .navigationTitle("Overview")
     }
 }
@@ -949,7 +1012,7 @@ struct TajweedWordCard: View {
 
     private func reading(_ word: TajweedWord) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(word.reading)
+            Text(marked: word.reading)
                 .font(.subheadline)
                 // A transliteration keeps its own direction; a reading written in words follows the interface.
                 .leftToRightContent(!word.reading.containsArabicScript)
@@ -994,7 +1057,8 @@ struct TajweedArabicLine: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            Text(arabic.decomposingAlefMadda)
+            // A hadith or a line of a poem is written as this page writes them (`keepsTashkeel(asTyped:)`).
+            Text((quranic ? arabic : appearance.tashkeel(arabic)).decomposingAlefMadda)
                 .font(quranic ? appearance.quranArabicFont(size: size, relativeTo: .title2)
                               : appearance.islamArabicFont(base: size, relativeTo: .title2))
                 .arabicFontDesign(custom: quranic ? appearance.quranUsesCustomArabicFace : appearance.islamUsesCustomArabicFace)
@@ -1003,7 +1067,7 @@ struct TajweedArabicLine: View {
                 .frame(maxWidth: .infinity)
 
             if let caption, !caption.isEmpty {
-                Text(caption)
+                Text(quranic ? caption : appearance.proseTashkeel(caption))
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

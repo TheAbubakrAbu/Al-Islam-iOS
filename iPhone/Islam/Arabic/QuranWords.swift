@@ -343,16 +343,29 @@ enum QuranWordsQuiz {
         words.enumerated().map { index, word in question(id: index, for: word, pool: pool, all: all, using: &generator) }
     }
 
+    /// The separate senses a meaning lists ("mercy, compassion"; "to turn (away)"), without what stands in
+    /// brackets.
+    static func senses(of meaning: String) -> Set<String> {
+        let plain = meaning.lowercased().replacingOccurrences(of: #"\([^)]*\)"#, with: " ", options: .regularExpression)
+        return Set(plain.components(separatedBy: CharacterSet(charactersIn: ";,/")).map {
+            $0.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        }.filter { !$0.isEmpty })
+    }
+
     /// Three wrong meanings for `word`: of its own kind (verb or not) from `pool` first, then from the
     /// whole list, never a meaning equal to its own or to another choice.
     static func question<G: RandomNumberGenerator>(id: Int, for word: QuranWord, pool: [QuranWord], all: [QuranWord],
                                                    using generator: inout G) -> QuranWordsQuestion {
         var wrong: [String] = []
         let own = word.meaning.lowercased()
+        // "to return; to repent" beside "to repent" is two right answers: a meaning that shares one of its
+        // senses with this word's is no wrong answer.
+        let ownSenses = senses(of: word.meaning)
         func take(from candidates: [QuranWord]) {
             for candidate in candidates.shuffled(using: &generator) where wrong.count < 3 {
                 let meaning = candidate.meaning
                 guard candidate.key != word.key, meaning.lowercased() != own,
+                      senses(of: meaning).isDisjoint(with: ownSenses),
                       !wrong.contains(where: { $0.lowercased() == meaning.lowercased() }) else { continue }
                 wrong.append(meaning)
             }

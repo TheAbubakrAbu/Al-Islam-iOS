@@ -339,7 +339,7 @@ struct HadithIsnadTreeDiagram: View {
         let primaryText: Color = forImage ? .black : .primary
         let secondLine = english.flatMap { $0.isEmpty ? nil : $0 }
         return VStack(spacing: 2) {
-            Text(arabic)
+            Text(HadithTashkeel.name(arabic))
                 .font(appearance.islamArabicFont(base: large ? 19 : 15, relativeTo: .body))
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                 .foregroundColor(filled ? .white : accent)
@@ -971,7 +971,7 @@ struct HadithIsnadTreeView: View {
                                          // A tree too wide for 2x is rendered smaller, never past 8,192 px a side.
                                          scale: min(2, 8192 / max(width, drawn.layout.height + 140)),
                                          debugArgument: "-shareIsnadTree") {
-                            HadithIsnadTreeShareCard(title: reference, subtitle: "شَجَرَةُ الإِسنَادِ", layout: drawn.layout, labels: labels)
+                            HadithIsnadTreeShareCard(title: reference, subtitle: HadithTashkeel.name("شَجَرَةُ الإِسنَادِ"), layout: drawn.layout, labels: labels)
                         }
                         .fixedSize()
                     }

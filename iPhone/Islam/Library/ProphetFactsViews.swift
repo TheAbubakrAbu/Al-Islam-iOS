@@ -170,7 +170,7 @@ struct LibraryTagView: View {
         .padding(.vertical, 2.5)
         .background(Capsule().fill(emphasized ? appearance.accent.opacity(0.15) : Color.secondary.opacity(0.13)))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(tag.label): \(tag.text)")
+        .accessibilityLabel("\(tag.label): \(tag.text.shownMarks)")
     }
 }
 
@@ -214,7 +214,7 @@ struct ProphetFactsCard: View {
                     }
                 }
                 Spacer(minLength: 8)
-                Text(facts.arabic)
+                Text(facts.arabic.shownTashkeel)
                     .arabicName(WatchMetric.pick(.title2, watch: .headline))
                     .foregroundColor(appearance.accent)
                     .environment(\.layoutDirection, .rightToLeft)
@@ -281,7 +281,7 @@ struct ProphetMentionsCard: View {
 
             ForEach(facts.also, id: \.self) { also in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Also \(also.label), \(also.times) \(also.times == 1 ? "time" : "times")")
+                    Text("Also \(also.label.shownMarks), \(also.times) \(also.times == 1 ? "time" : "times")")
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(.primary)
                     ForEach(also.surahs, id: \.self) { surah in
@@ -296,7 +296,7 @@ struct ProphetMentionsCard: View {
 
     private func surahLine(_ surah: ProphetFacts.Surah) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("\(surah.name) · \(surah.number)")
+            Text("\(surah.name.shownMarks) · \(surah.number)")
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.secondary)
             if #available(iOS 16.0, watchOS 9.0, *) {

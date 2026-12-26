@@ -102,6 +102,7 @@ enum EarthGlobe {
 /// (`MoonViewer`), the X on the right and the way back on the left, a panel under the globe.
 struct EarthViewer: View {
     private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     /// Where you are, as it was when the screen opened, moved on only by a real move. Not the live
     /// value: the live state publishes for things this screen never shows (the altitude, every few
@@ -229,6 +230,8 @@ struct FlightGlobeViewer: View {
 /// The Earth over the whole screen with a panel under it (beside it on a wide screen), the X on the
 /// right and the way back on the left: one screen for At a Glance's Earth and for a flight's.
 private struct GlobeScreen<Panel: View>: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let scene: FlightGlobeScene
     /// The scene's start is where you are standing (a tinted dot), not the airport a flight left.
     let marksYou: Bool
@@ -602,6 +605,8 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
     private var heading: Double?
     private let compass = LocalQiblaCompass { Settings.shared.currentLocation }
     private var compassWatch: AnyCancellable?
+    /// The compass stops while the app is in the background (`startCompass`).
+    private var rests: [NSObjectProtocol] = []
 
     static let zoomRange: ClosedRange<Double> = 1...6
     /// Where the camera sits on its axis, in Earth radii: well clear, since the view is orthographic.
@@ -666,6 +671,8 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
         link = nil
         compassWatch = nil
         compass.stop()
+        rests.forEach(NotificationCenter.default.removeObserver)
+        rests = []
     }
 
     func renderer(_ renderer: SCNSceneRenderer, didRenderScene scene: SCNScene, atTime time: TimeInterval) {
@@ -912,6 +919,21 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
                 self.applyHeading()
             }
         compass.start()
+        // A view does not disappear when the app leaves the screen, and with a recitation playing the app runs
+        // on: so did the compass, for as long as it played (`QiblaView` rests its own the same way).
+        guard rests.isEmpty else { return }
+        let center = NotificationCenter.default
+        rests = [
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.compass.stop() }
+            },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.compassWatch != nil else { return }
+                    self.compass.start()
+                }
+            },
+        ]
     }
 
     private func applyHeading() {

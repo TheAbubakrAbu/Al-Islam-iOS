@@ -271,7 +271,7 @@ enum WidgetCatalog {
                 .init(name: String(localized: "Hijri Date (Arabic)"), detail: String(localized: "Today's Hijri date in Arabic script and numerals; the inline size sits beside the date above the clock"), systemImage: "character.book.closed.ar", sizes: [.circular, .rectangular, .inline]),
                 .init(name: String(localized: "Prayer Tracker"), detail: String(localized: "Today's five prayers as a ring: which are prayed, and which is next"), systemImage: "checklist", sizes: [.circular, .rectangular]),
             ],
-            footer: String(localized: "In Ramadan a fasting countdown also comes to the Lock Screen and the Dynamic Island by itself, an hour before suhoor ends and an hour before iftar. Turn it off under Live Activities in the iPhone's Settings › Al-Islam.")
+            footer: String(localized: "In Ramadan a fasting countdown also comes to the Lock Screen and the Dynamic Island when you open the app in the hour before suhoor ends or before iftar. Turn it off under Live Activities in the iPhone's Settings › Al-Islam.")
         ))
         #endif
         #if HAS_QURAN
@@ -322,6 +322,7 @@ enum WidgetCatalog {
 /// Not a door: a widget is placed from the Home Screen, which ADD A WIDGET above the catalog explains.
 private struct WidgetCatalogRow: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let widget: WidgetCatalogEntry
 
     var body: some View {

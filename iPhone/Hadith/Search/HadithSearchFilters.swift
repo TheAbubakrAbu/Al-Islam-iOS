@@ -412,7 +412,8 @@ struct HadithSearchFilters: Equatable {
         guard words != .phrase else { return ([whole], true, rule) }
         let parts = query.split(whereSeparator: { $0.isWhitespace }).map(String.init).filter { $0.count >= 2 }
         guard parts.count > 1 else { return ([whole], true, rule) }
-        return (parts.map { HadithFold.query($0) }, words == .allWords, rule)
+        // "bin" between two names is ibn; alone it is the start of "bint" and "binding" as well, so only here.
+        return (parts.map { HadithFold.query($0.lowercased() == "bin" ? "ibn" : $0) }, words == .allWords, rule)
     }
 
     /// The row test the sweeps run on text matches (off main: it reads the row's text block): the
@@ -545,6 +546,8 @@ struct HadithSearchFilters: Equatable {
             var set = Set<UInt32>(0x064B...0x065F)
             set.formUnion(0x06D6...0x06ED)
             set.formUnion([0x0670, 0x0656, 0x0657, 0x0674, 0x0640])
+            // The open tanweens as they come back from another app (`QuranSigns`).
+            set.formUnion(0x08F0...0x08F2)
             return set
         }()
 
@@ -554,7 +557,7 @@ struct HadithSearchFilters: Equatable {
         /// a decomposed accent and its precomposed twin read the same.
         static func tokens(_ text: String) -> [String] {
             var kept = String.UnicodeScalarView()
-            for scalar in text.precomposedStringWithCanonicalMapping.unicodeScalars {
+            for scalar in ArabicWriting.dottingYaas(text.precomposedStringWithCanonicalMapping).unicodeScalars {
                 if strippedMarks.contains(scalar.value) || dropped.contains(scalar) { continue }
                 kept.append(scalar)
             }
@@ -581,7 +584,14 @@ struct HadithSearchFilters: Equatable {
         if ProcessInfo.processInfo.arguments.contains("-hadithSearchFilters") { return }
         #endif
         guard let data = UserDefaults.standard.data(forKey: Self.storageKey),
-              let stored = try? JSONDecoder().decode(Stored.self, from: data) else { return }
+              let stored = try? JSONDecoder().decode(Stored.self, from: data) else {
+            // Nothing stored: a reset took the preferences away, and the screen holding its copy
+            // from before went on showing them, then saved them back at the next button (2026-12-25).
+            let fresh = HadithSearchFilters()
+            if hiddenKinds != fresh.hiddenKinds { hiddenKinds = fresh.hiddenKinds }
+            if sort != fresh.sort { sort = fresh.sort }
+            return
+        }
         let hidden = Set(stored.hidden)
         if hiddenKinds != hidden { hiddenKinds = hidden }
         if sort != stored.sort { sort = stored.sort }

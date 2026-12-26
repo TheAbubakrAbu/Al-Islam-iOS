@@ -227,6 +227,7 @@ extension Settings {
 /// Prayers and Remind Before on Prayer Notifications.
 struct NaggingModeRows: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     /// The switch's caption: what it does, or which prayers when it is not all of them.
@@ -235,7 +236,7 @@ struct NaggingModeRows: View {
         guard settings.naggingMode, nagged.count < Settings.naggablePrayers.count, !nagged.isEmpty else {
             return String(localized: "Asks \u{201C}Did you pray?\u{201D} before a prayer\u{2019}s time ends, until you answer")
         }
-        let names = nagged.map(\.localizedDisplay)
+        let names = nagged.map(\.prayerDisplay)
         return String(localized: "On for \(names.sentenceList { list in list.formatted(.list(type: .and)) })")
     }
 
@@ -292,7 +293,7 @@ struct NaggingPausedRow: View {
 
     /// When a pause ends, day and time.
     static func words(for end: Date) -> String {
-        end.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: ClockFormat.locale))
+        ClockFormat.dayAndTime(end)
     }
 
     var body: some View {
@@ -302,6 +303,8 @@ struct NaggingPausedRow: View {
 
 /// What is paused and until when, with Resume beside it.
 struct PausedRow: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let text: String
     let resume: () -> Void
     private let settings = Settings.shared
@@ -611,7 +614,7 @@ struct NaggingHowItWorksView: View {
             Group {
                 Section(header: Text("GOOD TO KNOW").phoneHeader()) {
                     knowRow("hand.tap.fill", String(localized: "Answer without opening the app"),
-                            String(localized: "Touch and hold a reminder on the Lock Screen for \u{201C}Yes, on time\u{201D} and \u{201C}Yes, but late\u{201D}. Either one marks the prayer tracker and cancels the rest of that prayer's reminders."))
+                            String(localized: "Touch and hold a reminder on the Lock Screen to say you prayed. Your answer marks the prayer tracker and cancels the rest of that prayer's reminders."))
                     knowRow("checklist", String(localized: "Marking the tracker counts as your answer"),
                             String(localized: "Mark a prayer on the Adhan tab, on time, late, or missed, and its reminders stop for the day. Clear the mark and they come back."))
                     knowRow("questionmark.bubble.fill", String(localized: "Tapping any prayer notification asks too"),

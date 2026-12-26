@@ -91,6 +91,17 @@ def check_voice(entry, ayahs):
     return key, f'missing {missing[:6]}' if missing else None
 
 
+def check_notes():
+    """Saheeh International's notes ship in the app (Scripts/build_translation_notes.py), and QuranEnc asks for its
+    latest version to be the one shown."""
+    sys.path.insert(0, os.path.join(ROOT, 'Scripts'))
+    import build_translation_notes
+    shipped = build_translation_notes.shipped_version()
+    listed = json.loads(load('https://quranenc.com/api/v1/translations/list/en'))['translations']
+    found = next((str(t['version']).lstrip('v') for t in listed if t['key'] == 'english_saheeh'), None)
+    return None if found == shipped else f'the app has version {shipped}, QuranEnc has {found}: rebuild with --fetch'
+
+
 def main():
     ayahs = int(sys.argv[sys.argv.index('--ayahs') + 1]) if '--ayahs' in sys.argv else 12
     failed = 0
@@ -102,6 +113,9 @@ def main():
                 if problem:
                     print('TEXT ', key, problem)
             print(f'{len(table)} texts checked')
+            problem = check_notes()
+            failed += problem is not None
+            print('NOTES', problem or 'Saheeh International is the latest version')
         if '--texts' not in sys.argv:
             table = voices()
             for key, problem in pool.map(lambda v: check_voice(v, ayahs), table):

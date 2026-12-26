@@ -160,8 +160,11 @@ struct NextPrayerValueProvider: ControlValueProvider {
             // this process's Settings held at init, so it could disagree with the tiles beside it.
             PrayersProvider().seedSettingsFromAppGroup()
             settings.fetchPrayerTimes()
-            guard let next = settings.nextPrayer else { return nil }
-            return (next.displayName.localizedDisplay, next.image, next.time)
+            // In the air the next prayer is the flight's own, as the tiles and the app have it.
+            let flight = FlightWidgetFeed.timeline(in: UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName), settings: settings)?
+                .widgetDay(at: Date(), settings: settings)
+            guard let next = flight?.next ?? settings.nextPrayer else { return nil }
+            return (next.shortDisplayName.localizedDisplay, next.image, next.time)
         }
         guard let settings else { return Value(name: String(localized: "Prayer Times"), symbol: "mecca", time: nil) }
         return Value(name: settings.name, symbol: settings.symbol, time: settings.time)

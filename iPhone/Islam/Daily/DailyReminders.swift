@@ -148,7 +148,8 @@ enum DailyReminderTarget: Equatable {
         let parts = encoded.split(separator: ":").map(String.init)
         switch parts.first {
         #if HAS_QURAN
-        case "ayah":
+        // The marked spelling was written for a few weeks: the cards saved then keep their door.
+        case "ayah", "āyah":
             guard parts.count == 3, let s = Int(parts[1]), let a = Int(parts[2]) else { return nil }
             self = .ayah(s, a)
         #endif
@@ -196,7 +197,7 @@ enum DailyReminderTarget: Equatable {
     func open() {
         switch self {
         #if HAS_QURAN
-        case .ayah(let s, let a): AppNavigation.shared.open(.ayah(s, a))
+        case .ayah(let s, let a): AppNavigation.shared.openHafsAyah(s, a)
         #endif
         #if HAS_QURAN || HAS_HADITH
         case .hadithTab: AppNavigation.shared.openIslam(.hadithTab)
@@ -384,6 +385,9 @@ final class DailyReminderStore: ObservableObject {
     #if HAS_QURAN
     static let widgetKinds = ["DailyReminderWidget", "NameOfAllahWidget"]
     private var widgetWriteInFlight = false
+    /// Asked for while a write was running (the tashkeel switched off and straight on again): one more look once it
+    /// is done, which writes only if something changed.
+    private var widgetWriteAskedAgain = false
     /// Every write of the daily blob goes through here, so the once-a-day rebuild and the resolved
     /// card's updates never interleave a load-modify-save.
     private static let widgetQueue = DispatchQueue(label: "com.al-islam.daily-widget-blob", qos: .utility)
@@ -395,15 +399,27 @@ final class DailyReminderStore: ObservableObject {
     private static var resolvedGeneration = 0
     nonisolated(unsafe) private static var writtenResolvedGeneration = 0
 
-    /// One corpus entry (or resolved pick) as the widget draws it. Main thread: a verse reads the
-    /// Quran text.
+    /// A card's Arabic with its vowel marks or without them, as the reader has the place it comes from.
+    private static func shownArabic(_ text: String, isQuran: Bool) -> String {
+        isQuran && Settings.shared.cleanArabicText ? text.removingArabicDiacriticsAndSigns
+            : isQuran ? text : text.shownTashkeel
+    }
+
+    /// The face of the Arabic outside the Quran, nil for the system's.
+    private static var islamFace: String? {
+        let settings = Settings.shared
+        return settings.islamUsesCustomArabicFace ? settings.nonQuranArabicFontName : nil
+    }
+
+    /// One corpus entry (or resolved pick) as the widget draws it, in the face its page has it in. Main thread: a
+    /// verse reads the Quran text.
     private func widgetCard(for entry: DailyReminderEntry, quranFace: String) -> DailyWidgetSnapshot.ReminderCard {
         let texts = texts(for: entry)
         return DailyWidgetSnapshot.ReminderCard(
             id: entry.id, kind: entry.kind.rawValue, kindLabel: entry.kind.label,
-            arabic: texts.arabic, english: texts.english,
+            arabic: Self.shownArabic(texts.arabic, isQuran: entry.kind == .ayah), english: texts.english,
             short: Self.headline(for: entry, english: texts.english),
-            source: entry.displaySource, fontName: entry.kind == .ayah ? quranFace : nil)
+            source: entry.displaySource, fontName: entry.kind == .ayah ? quranFace : Self.islamFace)
     }
 
     /// The widget's copy of the resolved card (`DailyReminderResolver`): today's day index and the
@@ -424,7 +440,8 @@ final class DailyReminderStore: ObservableObject {
             let wantedDay: Int? = card == nil ? nil : dayIndex
             // The same ayah in another language is another card.
             guard snapshot.resolvedDayIndex != wantedDay || snapshot.resolved?.id != card?.id
-                    || snapshot.resolved?.short != card?.short else { return }
+                    || snapshot.resolved?.short != card?.short || snapshot.resolved?.arabic != card?.arabic
+                    || snapshot.resolved?.fontName != card?.fontName else { return }
             snapshot.resolved = card
             snapshot.resolvedDayIndex = wantedDay
             DailyWidgetStore.save(snapshot)
@@ -452,9 +469,18 @@ final class DailyReminderStore: ObservableObject {
         let force = force || ProcessInfo.processInfo.arguments.contains("-dailyWidgetsForce")
         #endif
         Task { @MainActor in
-            guard !self.widgetWriteInFlight else { return }
+            guard !self.widgetWriteInFlight else {
+                self.widgetWriteAskedAgain = true
+                return
+            }
             self.widgetWriteInFlight = true
-            defer { self.widgetWriteInFlight = false }
+            defer {
+                self.widgetWriteInFlight = false
+                if self.widgetWriteAskedAgain {
+                    self.widgetWriteAskedAgain = false
+                    self.refreshWidgets()
+                }
+            }
             // The first foreground of a launch arrives before any of the three has loaded, so the
             // write waits rather than skipping the day.
             await QuranData.shared.waitUntilLoaded()
@@ -464,8 +490,11 @@ final class DailyReminderStore: ObservableObject {
             let settings = Settings.shared
             let entries = self.entries
             let today = settings.dailyDayKey()
-            // The cards carry their kind label in the interface's language, so a language change rewrites them.
-            let stamp = today + "|" + String(entries.count) + "|" + AppLanguage.code
+            // The cards carry their kind label in the interface's language, so a language change rewrites them, and
+            // so do the reader's tashkeel and Arabic fonts.
+            let stamp = [today, String(entries.count), AppLanguage.code,
+                         settings.cleanArabicText ? "bare" : "", settings.hideIslamTashkeel ? "bare" : "", "\(settings.arabicWriting.rawValue)",
+                         settings.fontArabic, Self.islamFace ?? ""].joined(separator: "|")
             guard force || UserDefaults.standard.string(forKey: Self.widgetsWrittenKey) != stamp else { return }
             guard !QuranData.shared.quran.isEmpty, !entries.isEmpty else { return }
 
@@ -476,14 +505,14 @@ final class DailyReminderStore: ObservableObject {
                 verseTexts[entry.id] = self.texts(for: entry)
             }
             let quranFace = settings.fontArabic
-            let islamFace = settings.islamUsesCustomArabicFace ? settings.nonQuranArabicFontName : nil
+            let islamFace = Self.islamFace
             // Today's resolved pick rides along, so the rebuild never drops what the resolver wrote.
             let resolver = DailyReminderResolver.shared
             let resolvedCard = resolver.isAppPick ? resolver.card.map { self.widgetCard(for: $0, quranFace: quranFace) } : nil
             let capturedGeneration = Self.resolvedGeneration
             let todayIndex = settings.dailyDayIndex()
             let names = NamesViewModel.shared.namesOfAllah.map {
-                NameInput(number: $0.number, arabic: $0.displayArabicName.replacingOccurrences(of: "\n", with: " "),
+                NameInput(number: $0.number, arabic: $0.displayArabicName.replacingOccurrences(of: "\n", with: " ").shownTashkeel,
                           transliteration: $0.transliteration, meaning: $0.meaning)
             }
             let fajrByDay = settings.fajrTable()
@@ -493,10 +522,10 @@ final class DailyReminderStore: ObservableObject {
                     let texts = verseTexts[entry.id] ?? (arabic: entry.arabic, english: entry.english)
                     return DailyWidgetSnapshot.ReminderCard(
                         id: entry.id, kind: entry.kind.rawValue, kindLabel: entry.kind.label,
-                        arabic: texts.arabic, english: texts.english,
+                        arabic: DailyReminderStore.shownArabic(texts.arabic, isQuran: entry.kind == .ayah), english: texts.english,
                         short: DailyReminderStore.headline(for: entry, english: texts.english),
                         source: AppLanguage.isEnglish ? entry.displaySource : entry.source,
-                        fontName: entry.kind == .ayah ? quranFace : nil)
+                        fontName: entry.kind == .ayah ? quranFace : islamFace)
                 }
                 // The names' depth (a 16 KB pack) parses here, off-main, if nothing has parsed it yet.
                 let details = NamesDetailsStore.shared
@@ -709,8 +738,10 @@ enum IslamLinkedPage: Hashable {
     case tajweed(String)
     /// A lesson of the Tajweed Course, by its id.
     case lesson(String)
-    /// A page of Arabic Grammar, by its `ArabicGrammarTopic` raw value.
+    /// A lesson of the Grammar Course, by its `ArabicGrammarTopic` raw value.
     case grammar(String)
+    /// A page of Grammar Foundations, by its `GrammarFoundation` raw value.
+    case foundation(String)
     /// A letter's page in the Arabic Alphabet, by `LetterData.id`.
     case letter(Int)
     /// A page of the Arabic Alphabet or Arabic Practice, by its `ArabicTopic.id`.
@@ -920,7 +951,7 @@ final class DailyReminderResolver: ObservableObject {
             arabic: "", transliteration: nil,
             short: Settings.shared.otherMeaning(surah: ref.surahID, ayah: ref.ayahID)?.text ?? ayah.textEnglishSaheeh, english: "",
             source: "Quran \(ref.surahID):\(ref.ayahID) · \(surah.nameTransliteration)",
-            target: "āyah:\(ref.surahID):\(ref.ayahID)", surah: ref.surahID, ayah: ref.ayahID,
+            target: "ayah:\(ref.surahID):\(ref.ayahID)", surah: ref.surahID, ayah: ref.ayahID,
             repeatCount: nil, hadith: nil))
     }
     #endif
@@ -1423,7 +1454,7 @@ struct DailyReminderArabicText: View {
     var body: some View {
         Group {
             if isQuran {
-                Text(text)
+                Text(appearance.cleanArabicText ? text.removingArabicDiacriticsAndSigns : text)
                     .font(Font.arabic(appearance.quranArabicFontName, size: size))
                     .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
             } else {
@@ -1536,14 +1567,15 @@ struct SavedReflectionsView: View {
     private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     /// Every term has to hit the kept card's Latin text (translation, transliteration, source, kind;
-    /// folded, so "dua" finds "du'a"), or the raw query its Arabic: `localizedStandardContains`
-    /// ignores the marks. The list is
-    /// user-grown and short, so the keys are folded per search rather than indexed.
+    /// folded, so "dua" finds "du'a"), or the whole query its Arabic, by the letters
+    /// (`RemembranceSearch`). The list is user-grown and short, so the keys are folded per search rather
+    /// than indexed.
     private var results: [SavedReflection] {
         let terms = LatinSpelling.terms(of: query)
         guard !terms.isEmpty else { return [] }
+        let spellings = RemembranceSearch.spellings(of: query)
         let matched = reflections.items.filter { item in
-            if !item.arabic.isEmpty, item.arabic.localizedStandardContains(query) { return true }
+            if !item.arabic.isEmpty, RemembranceSearch.blob(item.arabic).containsAny(of: spellings) { return true }
             let key = [item.english, item.transliteration ?? "", item.source, item.kindLabel]
                 .joined(separator: " ").foldedForLatinSearch
             return terms.allSatisfy { key.containsAny(of: $0) }
@@ -1586,6 +1618,7 @@ struct SavedReflectionsView: View {
             }
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Saved Reflections")
         .navigationBarTitleDisplayMode(.inline)
         .collapseBarsOnScroll($barsCollapsed)
@@ -1663,11 +1696,13 @@ private struct SavedReflectionRow: View {
                     .leftToRightContent()
             }
             if !item.english.isEmpty {
+                // The meaning is in whichever language it was saved in: an Urdu one runs right to left, as
+                // on the card it was saved from (2026-12-25).
                 Text(item.english)
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: item.english)
             }
             Text(item.displaySource.articleDisplayDigits)
                 .font(.caption2)

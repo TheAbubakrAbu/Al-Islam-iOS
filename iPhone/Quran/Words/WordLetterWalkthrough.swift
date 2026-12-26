@@ -55,6 +55,8 @@ enum ArabicMarkGuide {
 /// each one falls on.
 struct WordLetterWalkthrough: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     let steps: TajweedWordSteps
     let causes: [TajweedWordRule: TajweedRuleCause]
     let notes: [TajweedReadingNote]
@@ -827,6 +829,8 @@ private extension String {
 /// walkthrough already open. Read from the Hafs text, as the word card's walkthrough is.
 struct QuranWordLettersSheet: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     let surah: Int
     let ayah: Int
     /// The word as the Hafs text spells it; its first match in the ayah is the one walked through.
@@ -899,6 +903,7 @@ struct QuranWordLettersSheet: View {
 /// sheet: a presentation hung on a List section is applied to every row in it.
 struct QuranWordLettersButton: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let surah: Int
     let ayah: Int
     let word: String

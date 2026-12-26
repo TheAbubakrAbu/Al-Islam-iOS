@@ -143,4 +143,73 @@ final class IslamSearchFilterTests: XCTestCase {
         let scores = found.compactMap { query.score($0.section.folded, $0.section.foldedArabic) }
         XCTAssertEqual(scores, scores.sorted(by: >))
     }
+
+    // MARK: The duas themselves (`DuaSearch`, 2026-12-24)
+
+    private func duas(_ text: String, _ filters: IslamSearchFilters = IslamSearchFilters()) async -> [DuaSearch.Hit] {
+        let collections = await DuaLibrary.shared.loaded()
+        return DuaSearch.hits(text, collections: collections, filters: filters)
+    }
+
+    func testADuaIsFoundByItsWordsInAnyOfItsThreeForms() async throws {
+        // The dua of travel (43:13), by its Arabic without marks, its transliteration and its meaning. The mushaf writes
+        // سُبۡحَٰنَ with a small alif; it is typed with a full one or with none.
+        for typed in ["سبحان الذي سخر لنا هذا", "سبحن الذي سخر لنا هذا", "sakhkhara lana hadha", "has provided this for us though"] {
+            let found = await duas(typed)
+            let first = try XCTUnwrap(found.first, typed)
+            XCTAssertTrue(first.item.arabicText.removingArabicDiacriticsAndSigns.contains("سخر"), typed)
+        }
+        // The line under each is cut around the words, in the mushaf's spelling of them too.
+        for hit in await duas("سبحان الذي سخر") {
+            XCTAssertTrue(hit.arabic.removingArabicDiacriticsAndSigns.contains("سخر"), "\(hit.id): \(hit.arabic)")
+        }
+    }
+
+    func testASearchOfBothDuaLibrariesListsADuaOnce() async {
+        let found = await duas("سخر لنا هذا")
+        let said = found.map { IslamArticles.fold($0.item.arabicText).filter(\.isLetter) }
+        XCTAssertEqual(said.count, Set(said).count)
+        XCTAssertEqual(found.map(\.id).count, Set(found.map(\.id)).count)
+    }
+
+    func testEveryDuaFoundOpensAPageThatHoldsIt() async throws {
+        let library = try XCTUnwrap(HisnDuasStore.shared.loaded())
+        let found = await duas("allahumma")
+        XCTAssertGreaterThan(found.count, 40)
+        var shelves = 0, chapters = 0
+        for hit in found {
+            switch hit.place {
+            case .collection(let collection):
+                shelves += 1
+                XCTAssertTrue(collection.items.contains { $0.id == hit.id }, hit.id)
+            case .chapter(let chapter):
+                chapters += 1
+                XCTAssertTrue(HisnDuaLibraryView.collection(for: chapter, library: library).items.contains { $0.id == hit.id }, hit.id)
+            }
+        }
+        XCTAssertGreaterThan(shelves, 0)
+        XCTAssertGreaterThan(chapters, 0)
+    }
+
+    func testTheDuaSearchFollowsTheFilters() async {
+        let open = await duas("forgive")
+        XCTAssertFalse(open.isEmpty)
+
+        var without = IslamSearchFilters()
+        without.excluded = "parents"
+        let left = await duas("forgive", without)
+        XCTAssertLessThan(left.count, open.count)
+        XCTAssertFalse(left.contains { $0.item.translation.lowercased().contains("parents") })
+
+        var hidden = IslamSearchFilters()
+        hidden.hiddenKinds = [.duas]
+        let none = await duas("forgive", hidden)
+        XCTAssertTrue(none.isEmpty)
+
+        // A reference is the scripture row's, and a citation is not a dua's words.
+        let reference = await duas("2:255")
+        XCTAssertTrue(reference.isEmpty)
+        let cited = await duas("tirmidhi")
+        XCTAssertTrue(cited.allSatisfy { IslamArticles.fold($0.item.translation).contains("tirmidhi") })
+    }
 }

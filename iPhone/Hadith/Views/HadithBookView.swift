@@ -51,7 +51,7 @@ private struct HadithBookHero: View {
         ResourceHero(eyebrow: book.group.rawValue.localizedDisplay,
                      systemImage: "books.vertical.fill",
                      headline: book.displayTitle,
-                     arabic: AppLanguage.isArabicScript ? nil : book.arabicTitle,
+                     arabic: AppLanguage.isArabicScript ? nil : HadithTashkeel.name(book.arabicTitle),
                      message: "") {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
@@ -65,7 +65,7 @@ private struct HadithBookHero: View {
                             .fixedSize(horizontal: false, vertical: true)
 
                         if !AppLanguage.isArabicScript {
-                            Text(book.authorArabic)
+                            Text(HadithTashkeel.name(book.authorArabic))
                                 .font(appearance.islamArabicFont(base: 17, relativeTo: .subheadline))
                                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                                 .foregroundColor(appearance.accent)
@@ -387,16 +387,10 @@ struct HadithBookView: View {
     let book: HadithCatalogBook
 
     @State private var searchText = ""
-    /// The chapter list's OWN grid/list choice, a GRID by default as every screen with the switch is
-    /// (Abu, 2026-11-15: "Use grid mode everywhere default"). It was a list until then, because
-    /// chapter titles are sentences, which a tile cuts short. Until 2026-10-10 it shared the tab's
-    /// `hadithGridMode` key with the opposite default, so flipping the collections flipped the
-    /// chapters too (`Settings.migrateGridModes` carried each install's choice over, which is why an
-    /// install from before 2026-11-15 has a list stored here and keeps it).
-    @AppStorage("hadithChapterGridMode") private var chapterGridMode = true
-    /// Scroll To Chapter from the grid shows the list for that one visit, the stored choice untouched.
-    @State private var listForJump = false
-    private var showsGrid: Bool { chapterGridMode && !listForJump }
+    /// The chapters look as the books do: tiles while the tab's books are tiles, a list while they are a list
+    /// (Abu, 2026-12-26: "just follow books so if books are grid chapters are grid"). One choice for the tab,
+    /// made in its ⋯ menu, so this page has no switch of its own. From 2026-10-10 until then it had one.
+    @AppStorage("hadithGridMode") private var showsGrid = true
     /// The push target the chapter grid tiles use when no tab path is handed in (a NavigationLink cell
     /// would draw a chevron). See the `pushDestination` pair in `body`.
     @State private var pushedChapter: HadithBookData.Chapter?
@@ -473,8 +467,11 @@ struct HadithBookView: View {
     /// What the detail column reads when this book opens without a chapter picked - the book's remembered
     /// spot, else its first chapter.
     private func selectDefaultChapter(_ data: HadithBookData) {
+        // A place saved by an older build has no chapter: its hadith names it. Without that the
+        // book opened on its first chapter and the place last read was passed over (2026-12-25).
         if let lastRead = store.lastRead(for: book.slug),
-           let chapter = data.chapters.first(where: { $0.id == lastRead.chapterId }) {
+           let chapterID = lastRead.chapterId ?? data.hadith(numbered: lastRead.idInBook)?.chapterId,
+           let chapter = data.chapter(id: chapterID) {
             selectChapter(chapter, data: data, scrollToHadithId: lastRead.idInBook, userInitiated: false)
         } else if let first = data.chapters.first {
             selectChapter(first, data: data, userInitiated: false)
@@ -669,10 +666,13 @@ struct HadithBookView: View {
         statsCache.removeAll(keepingCapacity: false)
     }
 
-    private func chapterStats(_ data: HadithBookData) -> ChapterStats {
-        if let cached = Self.statsCache[book.slug] { return cached }
+    private func chapterStats(_ data: HadithBookData) -> ChapterStats { Self.chapterStats(data, slug: book.slug) }
+
+    /// Shared with the Choose Chapter sheet, whose tiles say the same numbers.
+    static func chapterStats(_ data: HadithBookData, slug: String) -> ChapterStats {
+        if let cached = statsCache[slug] { return cached }
         let stats = ChapterStats(data)
-        Self.statsCache[book.slug] = stats
+        statsCache[slug] = stats
         return stats
     }
 
@@ -755,12 +755,26 @@ struct HadithBookView: View {
                                         rule: needles.rule, accept: accept, part: filters.part)
                 if Task.isCancelled { return ([], false, HadithRankedSearch.ScopedOutcome()) }
                 let shown = rows.prefix(limit).map { data.hadiths[$0] }
-                for hadith in shown {
+                // The first screens before the list is handed over, the next ones behind it (2026-12-26).
+                // After Search All `shown` is every hit in the book, thousands for a common word, and the
+                // list waited while each one was decoded and folded.
+                for hadith in shown.prefix(20) {
                     if Task.isCancelled { break }
                     data.prewarmText(rows: hadith.row..<(hadith.row + 1))
                     let strings = hadith.allText
                     HighlightedSnippet.prewarmNormalization(of: [strings.arabic, strings.text, strings.narrator])
                     HadithRow.prewarmCrossLanguageSpans(query: query, text: strings)
+                }
+                let later = Array(shown.dropFirst(20).prefix(200))
+                if !later.isEmpty, !Task.isCancelled {
+                    Task.detached(priority: .utility) {
+                        for hadith in later {
+                            data.prewarmText(rows: hadith.row..<(hadith.row + 1))
+                            let strings = hadith.allText
+                            HighlightedSnippet.prewarmNormalization(of: [strings.arabic, strings.text, strings.narrator])
+                            HadithRow.prewarmCrossLanguageSpans(query: query, text: strings)
+                        }
+                    }
                 }
                 // The ranked lane: asked for (Best Match), or the exact scan came back empty and a
                 // forgiving answer beats a blank screen. Never on a plain search that found something.
@@ -837,7 +851,8 @@ struct HadithBookView: View {
                                   chapter: HadithBookData.Chapter, data: HadithBookData) -> some View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let arabic = HadithFold.isArabicScript(query) || (AppLanguage.isArabicScript && !match.heading.arabic.isEmpty)
-        let title = arabic ? HadithTashkeel.shown(match.heading.arabic, dots: false, spacing: false) : match.heading.english
+        let title = arabic ? HadithTashkeel.shown(match.heading.arabic, dots: false, spacing: false)
+            : HeadingNoteMarks.split(match.heading.english).text
         return chapterLink(chapter, data: data, scrollToHadithId: hadith.idInBook) {
             VStack(alignment: arabic ? .trailing : .leading, spacing: 3) {
                 HighlightedSnippet(source: title, term: query, font: .subheadline.weight(.semibold),
@@ -848,7 +863,7 @@ struct HadithBookView: View {
                     // every interface, and an English title only shows in a left-to-right one.
                     .environment(\.layoutDirection, .leftToRight)
                 Text(chapter.displayTitle(in: book))
-                    .font(.caption)
+                    .font(chapter.arabicStandsAlone ? Self.chapterTitleArabicFont(.caption) : .caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -958,14 +973,8 @@ struct HadithBookView: View {
         .task(id: book.slug) { await loadMostChains() }
         .navigationTitle(book.displayTitle)
         .navigationBarTitleDisplayMode(.inline)
-        // The chapter grid toggle and the gear, top right. (The tab root moved its grid switch into
-        // its leading ⋯ More menu on 2026-10-11; a pushed screen's leading slot is Back, so this one
-        // keeps the button.) Fullscreen and sharing live in the rows' context menus, not up here.
-        .modifier(HadithTrailingToolbar(
-            hadithGridMode: $chapterGridMode,
-            showHadithSettings: $showHadithSettings,
-            listForJump: $listForJump
-        ))
+        // The gear alone, top right. Fullscreen and sharing live in the rows' context menus, not up here.
+        .modifier(HadithTrailingToolbar(showHadithSettings: $showHadithSettings))
         // Another grader chosen in there is another question of the grade filters.
         .sheet(isPresented: $showHadithSettings, onDismiss: { searchFilters.adoptStoredPreferences() }) {
             SettingsHadithView()
@@ -1310,8 +1319,6 @@ struct HadithBookView: View {
         // off something that re-diffs is a push that can be torn down. They sit on the outer container
         // in `body` instead, where the List's content can't reach them.
         .onAppear {
-            // Back from the chapter a jump opened: the grid again.
-            if listForJump { listForJump = false }
             // (No AI index build on open any more: the all-books corpus loads or builds on the first
             // AI-eligible query, from `runAISearch`.)
 
@@ -1404,17 +1411,19 @@ struct HadithBookView: View {
         .onChange(of: pendingScrollToChapterId) { chapterId in
             guard let chapterId else { return }
             pendingScrollToChapterId = nil
-            // Grid tiles carry no scroll ids (the Quran list has the same rule), so this visit shows
-            // the list, the stored choice untouched; and clear the search so the chapter rows exist,
-            // then land on the chapter.
-            if showsGrid { listForJump = true }
+            // Clear the search so the chapters exist, then land on this one: its row, or in the grid the
+            // row its tile sits in (a tile's own id is unknown to the List until that row is built).
+            let place = data.chapters.firstIndex { $0.id == chapterId } ?? 0
+            let target = showsGrid
+                ? Self.chapterGridRowID(place - place % tileGridChunk(columns: chapterGridColumns))
+                : "hadith-chapter-\(chapterId)"
             // Out of a search the list lands, it does not slide: the whole list has only just come back,
             // unmeasured, and a slide across it shows empty screens and stops short.
             let leavingSearch = !searchText.isEmpty
             searchText = ""
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                 withAnimation(leavingSearch ? nil : .default) {
-                    scrollProxy.scrollTo("hadith-chapter-\(chapterId)", anchor: .top)
+                    scrollProxy.scrollTo(target, anchor: .top)
                 }
             }
         }
@@ -1524,16 +1533,13 @@ struct HadithBookView: View {
         .padding(.vertical, 2)
     }
 
-    /// The CHAPTERS header carrying the book's shape at a glance - the count pills sit at its trailing
-    /// edge, in the same pill language the other section headers use. No size pill: the book is part of
-    /// the app, so how many megabytes it weighs is not something the reader has to think about.
+    /// CHAPTERS, with how many chapters and hadiths the book has: numbers Abu wants kept (2026-12-24, the
+    /// day they were taken off: "I don't like u getting rid of chapters and Hadiths numbers").
     private func chaptersSectionHeader(_ data: HadithBookData) -> some View {
         SectionHeaderLine(String(localized: "CHAPTERS")) {
-            // Chapters, then hadiths - the SAME order as the catalog rows' counts, abbreviated in the
-            // split view's narrow content column so neither ellipsizes. Simple Mode drops them.
-            if settings.hides(.chapterStats) {
-                EmptyView()
-            } else if usesColumnNavigation {
+            // Chapters, then hadiths: the same order as the catalog's counts, abbreviated in the split
+            // view's narrow content column so neither ellipsizes.
+            if usesColumnNavigation {
                 statPill(String(localized: "\(data.chapters.count) Ch"))
                 statPill(String(localized: "\(data.hadiths.count) Ha"))
             } else {
@@ -1851,7 +1857,8 @@ struct HadithBookView: View {
                     store.toggleChapterFavoriteOrConfirm(book: book, chapter: chapter)
                 }
             } label: {
-                Image(systemName: store.isChapterFavorite(slug: book.slug, chapterId: chapter.id) ? "star.fill" : "star")
+                Label(store.isChapterFavorite(slug: book.slug, chapterId: chapter.id) ? "Unfavorite Chapter" : "Favorite Chapter",
+                      systemImage: store.isChapterFavorite(slug: book.slug, chapterId: chapter.id) ? "star.fill" : "star")
             }
             .tint(settings.accentColor.color)
         }
@@ -1860,7 +1867,7 @@ struct HadithBookView: View {
                 settings.hapticFeedback()
                 pendingScrollToChapterId = chapter.id
             } label: {
-                Image(systemName: "arrow.down.circle")
+                Label("Scroll Down", systemImage: "arrow.down.circle")
             }
             .tint(.secondary)
         }
@@ -1883,8 +1890,8 @@ struct HadithBookView: View {
     }
 
     private var chapterBadgeWidth: CGFloat {
-        let font = UIFont.preferredFont(forTextStyle: .headline)
-        return ("100" as NSString).size(withAttributes: [.font: font]).width + 8
+        // Measured once per text size, not once per chapter row (2026-12-26).
+        BadgeWidthCache.width(template: "100")
     }
 
     /// "Hadiths 100-200" - which hadith numbers this chapter spans.
@@ -1895,19 +1902,25 @@ struct HadithBookView: View {
     }
 
     private func chapterRangeText(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> String? {
-        guard let range = chapterStats(data).ranges[chapter.id] else { return nil }
-        return range.lowerBound == range.upperBound
-            ? String(localized: "Hadith \(Self.citation(range.lowerBound))")
-            : String(localized: "Hadiths \(Self.citation(range.lowerBound))-\(Self.citation(range.upperBound))")
+        chapterStats(data).ranges[chapter.id].map(Self.chapterRangeText)
+    }
+
+    private static func chapterRangeText(_ range: ClosedRange<Int>) -> String {
+        range.lowerBound == range.upperBound
+            ? String(localized: "Hadith \(citation(range.lowerBound))")
+            : String(localized: "Hadiths \(citation(range.lowerBound))-\(citation(range.upperBound))")
     }
 
     /// "8-58": the same span with no unit, where a count beside it carries the unit (Abu, 2026-12-13:
     /// "say the range of Hadiths with no units then say how many Hadiths like 5-10 • 10 Hadiths").
     private func chapterSpanNumbers(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> String? {
-        guard let range = chapterStats(data).ranges[chapter.id] else { return nil }
-        return range.lowerBound == range.upperBound
-            ? Self.citation(range.lowerBound)
-            : "\(Self.citation(range.lowerBound))-\(Self.citation(range.upperBound))"
+        chapterStats(data).ranges[chapter.id].map(Self.chapterSpanNumbers)
+    }
+
+    private static func chapterSpanNumbers(_ range: ClosedRange<Int>) -> String {
+        range.lowerBound == range.upperBound
+            ? citation(range.lowerBound)
+            : "\(citation(range.lowerBound))-\(citation(range.upperBound))"
     }
 
     /// The SurahRow number pill, for a chapter: full row height, tinted when favorited, and the tap
@@ -1960,87 +1973,105 @@ struct HadithBookView: View {
             chapterNumberPill(chapter, data: data)
                 .padding(.trailing, 2)
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline) {
-                    HighlightedSnippet(
-                        source: chapter.displayTitle,
-                        term: searchText,
-                        font: .subheadline.weight(.semibold),
-                        accent: settings.accentColor.color,
-                        fg: .primary
-                    )
-                    // The whole name, on a second line when it needs one (Abu, 2026-12-14: "chapter
-                    // headings chopped"): on one line a few hundred of the shelf's chapters ended in "...".
-                    .fixedSize(horizontal: false, vertical: true)
+            // One name, so one line: centred on its number, the count over the span beside it.
+            if chapter.arabicStandsAlone {
+                Self.chapterTitle(chapter, book: book, term: searchText)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Spacer(minLength: 8)
-
-                    if !settings.hides(.chapterStats), let count = chapterStats(data).counts[chapter.id] {
-                        CountPill(count: count)
+                if !settings.hides(.chapterStats) {
+                    VStack(alignment: .trailing, spacing: 3) {
+                        if let count = chapterStats(data).counts[chapter.id] {
+                            CountPill(count: count)
+                        }
+                        chapterSpanLabel(chapter, data: data)
                     }
                 }
+            } else {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline) {
+                        // The whole name, on a second line when it needs one (Abu, 2026-12-14: "chapter
+                        // headings chopped"): on one line a few hundred of the shelf's chapters ended in "...".
+                        Self.chapterTitle(chapter, book: book, term: searchText)
 
-                // The Arabic name and the span share one row: Arabic under the English title,
-                // the range under the count pill. In the Arabic interface the title above IS the
-                // Arabic name, so the row keeps only the range.
-                HStack(alignment: .firstTextBaseline) {
-                    if !AppLanguage.isArabicScript, !chapter.arabic.isEmpty {
-                        // The chapter number in Arabic-Indic digits beside the Arabic name, matching
-                        // the grid tile - both scripts carry the number.
-                        // The surah row's colours: the number carries the accent, the Arabic name
-                        // is content in the primary colour (2026-10-26).
-                        // A number the Arabic face cannot ring whole (`ArabicNumberFace`) is set in
-                        // the system face, rounded like the rest of the interface.
-                        let ordinal = chapterOrdinal(chapter, data: data)
-                        let plainDigits = settings.useFontArabic && !ArabicNumberFace.draws(ordinal, in: settings.nonQuranArabicFontName)
-                        Text(arabicNumberString(from: ordinal))
-                            .font(settings.useFontArabic && !plainDigits
-                                ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
-                                : .caption.weight(.semibold))
-                            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace && !plainDigits)
-                            .foregroundColor(settings.accentColor.color)
-                            .layoutPriority(1)
+                        Spacer(minLength: 8)
 
-                        HighlightedSnippet(
-                            source: chapter.arabic,
-                            term: searchText,
-                            font: settings.useFontArabic
-                                ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
-                                : .caption,
-                            accent: settings.accentColor.color,
-                            fg: .primary,
-                            // A second line before any shrink (Abu, 2026-12-10: "it's chopped").
-                            lineLimit: 2
-                        )
-                        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                        .minimumScaleFactor(0.85)
+                        if !settings.hides(.chapterStats), let count = chapterStats(data).counts[chapter.id] {
+                            CountPill(count: count)
+                        }
                     }
 
-                    Spacer(minLength: 8)
+                    // The Arabic name and the span share one row: Arabic under the English title,
+                    // the range under the count pill. In the Arabic interface the title above IS the
+                    // Arabic name, so the row keeps only the range.
+                    HStack(alignment: .firstTextBaseline) {
+                        if !chapter.titleIsArabic, !chapter.arabic.isEmpty {
+                            // The chapter number in Arabic-Indic digits beside the Arabic name, matching
+                            // the grid tile - both scripts carry the number.
+                            // The surah row's colours: the number carries the accent, the Arabic name
+                            // is content in the primary colour (2026-10-26).
+                            // A number the Arabic face cannot ring whole (`ArabicNumberFace`) is set in
+                            // the system face, rounded like the rest of the interface.
+                            let ordinal = chapterOrdinal(chapter, data: data)
+                            let plainDigits = settings.useFontArabic && !ArabicNumberFace.draws(ordinal, in: settings.nonQuranArabicFontName)
+                            Text(arabicNumberString(from: ordinal))
+                                .font(settings.useFontArabic && !plainDigits
+                                    ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
+                                    : .caption.weight(.semibold))
+                                .arabicFontDesign(custom: settings.islamUsesCustomArabicFace && !plainDigits)
+                                .foregroundColor(settings.accentColor.color)
+                                .layoutPriority(1)
 
-                    // The numbers alone: the count pill above says how many hadiths.
-                    if !settings.hides(.chapterStats), let span = chapterSpanNumbers(chapter, data: data) {
-                        Text(verbatim: span)
-                            .font(.caption2)
-                            .foregroundColor(.secondaryOnGlass)
-                            .monospacedDigit()
-                            .layoutPriority(1)
-                            .accessibilityLabel(Text(verbatim: chapterRangeText(chapter, data: data) ?? span))
+                            HighlightedSnippet(
+                                source: HadithTashkeel.name(chapter.arabic, term: searchText),
+                                term: searchText,
+                                font: settings.useFontArabic
+                                    ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
+                                    : .caption,
+                                accent: settings.accentColor.color,
+                                fg: .primary,
+                                // A second line before any shrink (Abu, 2026-12-10: "it's chopped").
+                                lineLimit: 2
+                            )
+                            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                            .minimumScaleFactor(0.85)
+                        }
+
+                        Spacer(minLength: 8)
+
+                        if !settings.hides(.chapterStats) { chapterSpanLabel(chapter, data: data) }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
     }
 
+    /// The numbers alone: the count pill above says how many hadiths.
+    @ViewBuilder
+    private func chapterSpanLabel(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> some View {
+        if let span = chapterSpanNumbers(chapter, data: data) {
+            Text(verbatim: span)
+                .font(.caption2)
+                .foregroundColor(.secondaryOnGlass)
+                .monospacedDigit()
+                .layoutPriority(1)
+                .accessibilityLabel(Text(verbatim: chapterRangeText(chapter, data: data) ?? span))
+        }
+    }
+
     /// A grid tile's foot as one text: the span with no unit, then the count with it, "8-58 • 51 Hadiths"
     /// ("Hadiths 8-58 • 51" until 2026-12-13). VoiceOver hears the span with its unit.
-    private func chapterGridSpan(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> Text? {
-        let count = chapterStats(data).counts[chapter.id].map { String(localized: "\($0) Hadiths") }
-        let shown = [chapterSpanNumbers(chapter, data: data), count].compactMap { $0 }
+    private static func chapterGridSpan(_ chapter: HadithBookData.Chapter, stats: ChapterStats) -> Text? {
+        chapterSpanAndCount(range: stats.ranges[chapter.id], count: stats.counts[chapter.id])
+    }
+
+    /// The same line for the header pinned over an open chapter.
+    fileprivate static func chapterSpanAndCount(range: ClosedRange<Int>?, count: Int?) -> Text? {
+        let count = count.map { String(localized: "\($0) Hadiths") }
+        let shown = [range.map(chapterSpanNumbers), count].compactMap { $0 }
         guard !shown.isEmpty else { return nil }
-        let spoken = [chapterRangeText(chapter, data: data), count].compactMap { $0 }
+        let spoken = [range.map(chapterRangeText), count].compactMap { $0 }
         return Text(verbatim: shown.joined(separator: " • "))
             .accessibilityLabel(Text(verbatim: spoken.joined(separator: ", ")))
     }
@@ -2071,6 +2102,157 @@ struct HadithBookView: View {
     }
     #endif
 
+    /// A chapter's title line, wherever one stands. English in the row's own text style. Where the Arabic
+    /// name is the title in an interface that is not Arabic (`Chapter.arabicStandsAlone`: a book with no
+    /// English names), that name in the reader's Arabic face, larger than the line it is under an English title:
+    /// it carries the row alone. A function for the tile label's reason.
+    @ViewBuilder
+    static func chapterTitle(_ chapter: HadithBookData.Chapter, book: HadithCatalogBook, term: String = "",
+                             style: Font.TextStyle = .subheadline, weight: Font.Weight = .semibold) -> some View {
+        let settings = Settings.shared
+        if chapter.arabicStandsAlone {
+            HighlightedSnippet(source: HadithTashkeel.name(chapter.arabic, term: term), term: term,
+                               font: chapterTitleArabicFont(style), accent: settings.accentColor.color, fg: .primary)
+                .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            HighlightedSnippet(source: chapter.displayTitle(in: book), term: term, font: .system(style).weight(weight),
+                               accent: settings.accentColor.color, fg: .primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The Arabic faces draw small for their size: four points over the English style they stand in for.
+    static func chapterTitleArabicFont(_ style: Font.TextStyle) -> Font {
+        let settings = Settings.shared
+        guard settings.useFontArabic else { return .system(style).weight(.semibold) }
+        let base: UIFont.TextStyle = style == .footnote ? .footnote : (style == .caption ? .caption1 : .subheadline)
+        return Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: base).pointSize + (style == .caption ? 2 : 4))
+    }
+
+    /// What a chapter's tile says, wherever chapters are tiles: the book page and the Choose Chapter
+    /// sheet draw this one label, so the two cannot drift. A function, not a view of its own: the
+    /// settings it reads are the ones its caller already observes.
+    @ViewBuilder
+    static func chapterTileLabel(_ chapter: HadithBookData.Chapter, book: HadithCatalogBook, stats: ChapterStats,
+                                 term: String, isCurrent: Bool) -> some View {
+        let settings = Settings.shared
+        // CENTERED, every line, the same grammar the surah grid tile uses (Abu, 2026-10-05:
+        // "everything that isnt a long thing like an AYAH or a HADITH ... everything else
+        // center"). A chapter name, its number and its span are short labels, not prose.
+        VStack(alignment: .center, spacing: 2) {
+            if chapter.arabicStandsAlone {
+                // No English name: the Arabic one takes the title's place in the middle of the tile, at a
+                // title's size, and the number stands over it in words. Set as the tile below, the title's
+                // line was a "4:" with nothing after it (Abu, 2026-12-25).
+                Text("Chapter \(stats.ordinals[chapter.id] ?? 1)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(settings.accentColor.color)
+                    // The star's corner, as on the Arabic line below.
+                    .padding(.horizontal, 20)
+
+                Spacer(minLength: 0)
+                chapterTitle(chapter, book: book, term: term)
+                Spacer(minLength: 0)
+            } else if !chapter.arabic.isEmpty {
+                HStack(spacing: 4) {
+                    // The surah grid tile's top-row grammar: the chapter number in Arabic-Indic
+                    // digits beside the Arabic name, so both scripts carry the number.
+                    // The list row's rule for a number past the face's medallions.
+                    let ordinal = stats.ordinals[chapter.id] ?? 1
+                    let plainDigits = settings.useFontArabic && !ArabicNumberFace.draws(ordinal, in: settings.nonQuranArabicFontName)
+                    Text(arabicNumberString(from: ordinal))
+                        .font(settings.useFontArabic && !plainDigits
+                            ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize + 2)
+                            : .subheadline.weight(.semibold))
+                        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace && !plainDigits)
+                        .foregroundColor(settings.accentColor.color)
+                        .layoutPriority(1)
+
+                    HighlightedSnippet(
+                        source: HadithTashkeel.name(chapter.arabic, term: term),
+                        term: term,
+                        font: settings.useFontArabic
+                            ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize + 2)
+                            : .subheadline,
+                        accent: settings.accentColor.color,
+                        fg: .primary,
+                        lineLimit: 2
+                    )
+                    .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                }
+                // Two lines before any shrink, as the English title below wraps: shrunk alone,
+                // each tile's Arabic came out a size of its own (Abu, 2026-12-10: "it's chopped").
+                .minimumScaleFactor(0.85)
+                .fixedSize(horizontal: false, vertical: true)
+                // The star overlay sits in the trailing corner, so this line alone needs room for
+                // it. Taking that room from BOTH edges keeps it on the tile's true centre - the
+                // same centre the lines below use. A trailing-only inset (the `Spacer(minLength:
+                // 20)` this replaced) would clear the star but shift this line left of them.
+                .padding(.horizontal, 20)
+            }
+
+            // The Arabic interface leaves out the English line when the Arabic one above names
+            // the chapter (and its number) already.
+            if !chapter.titleIsArabic {
+                // One run, number and title, on as many lines as it needs up to three (Abu,
+                // 2026-11-15: "grid mode chapter lowkey chopped"). On one line, half the shelf's
+                // chapter titles (median 22 letters, a tile holds about 19) were either shrunk,
+                // each tile to its own size, or cut ("5: The Book of Mosques and..."). The book
+                // tile's grammar: the number rides the first line of a title that wraps.
+                Spacer(minLength: 0)
+
+                HighlightedSnippet(
+                    source: chapter.english,
+                    term: term,
+                    font: .subheadline.weight(.semibold),
+                    accent: settings.accentColor.color,
+                    fg: .primary,
+                    leadingPrefix: "\(stats.ordinals[chapter.id] ?? 1): ",
+                    leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
+                    leadingPrefixColor: settings.accentColor.color,
+                    lineLimit: 3
+                )
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.85)
+                // Its lines are the tile's height: never squeezed back to one by the frame.
+                .fixedSize(horizontal: false, vertical: true)
+                // "3: The Book of Faith" is an English line: the number stays before the name in the
+                // Arabic interface too.
+                .leftToRightContent()
+
+                Spacer(minLength: 0)
+            }
+
+            // Simple Mode leaves the span and the count to the reader's chapter header.
+            // One run that wraps onto a second line rather than each tile's span shrinking to a
+            // size of its own (Abu, 2026-12-10: "it's chopped").
+            if !settings.hides(.chapterStats), let span = chapterGridSpan(chapter, stats: stats) {
+                span
+                    .font(.caption2)
+                    .foregroundColor(.secondaryOnGlass)
+                    .monospacedDigit()
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .multilineTextAlignment(.center)
+        // The Arabic at the top and the span at the foot of every tile, the title centred in
+        // what lies between: a row of tiles lines up whether a title takes one line or three.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        // As tall as its title needs, never shorter than the one-line tile: the grid gives a
+        // row the height of its taller tile (`EqualColumnsLayout`) and each tile fills it. It
+        // was one fixed height, which is what held every title to a single line.
+        .frame(minHeight: settings.hides(.chapterStats) ? 62 : 78)
+        .contentShape(Rectangle())
+        // The chapter filling the detail column wears the sidebar's ring. It used to get a lighter
+        // accent TINT, the favorite's own grammar, so the open chapter "just highlights the back as
+        // if its favorited" (Abu, 2026-09-25). The tint is the favorite's alone now; both can show.
+        .gridSelectionRing(isCurrent)
+    }
+
     /// The chapter as a grid card - the SurahRow grid tile's shape: Arabic on top, English and the
     /// span below, favorites tinted with the corner star.
     private func chapterGridTile(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> some View {
@@ -2090,107 +2272,7 @@ struct HadithBookView: View {
         } menu: {
             chapterContextMenu(chapter, data: data)
         } label: {
-            // CENTERED, every line, the same grammar the surah grid tile uses (Abu, 2026-10-05:
-            // "everything that isnt a long thing like an AYAH or a HADITH ... everything else
-            // center"). A chapter name, its number and its span are short labels, not prose.
-            VStack(alignment: .center, spacing: 2) {
-                if !chapter.arabic.isEmpty {
-                    HStack(spacing: 4) {
-                        // The surah grid tile's top-row grammar: the chapter number in Arabic-Indic
-                        // digits beside the Arabic name, so both scripts carry the number.
-                        // The list row's rule for a number past the face's medallions.
-                        let ordinal = chapterOrdinal(chapter, data: data)
-                        let plainDigits = settings.useFontArabic && !ArabicNumberFace.draws(ordinal, in: settings.nonQuranArabicFontName)
-                        Text(arabicNumberString(from: ordinal))
-                            .font(settings.useFontArabic && !plainDigits
-                                ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize + 2)
-                                : .subheadline.weight(.semibold))
-                            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace && !plainDigits)
-                            .foregroundColor(settings.accentColor.color)
-                            .layoutPriority(1)
-
-                        HighlightedSnippet(
-                            source: chapter.arabic,
-                            term: searchText,
-                            font: settings.useFontArabic
-                                ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .subheadline).pointSize + 2)
-                                : .subheadline,
-                            accent: settings.accentColor.color,
-                            fg: .primary,
-                            lineLimit: 2
-                        )
-                        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                    }
-                    // Two lines before any shrink, as the English title below wraps: shrunk alone,
-                    // each tile's Arabic came out a size of its own (Abu, 2026-12-10: "it's chopped").
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // The star overlay sits in the trailing corner, so this line alone needs room for
-                    // it. Taking that room from BOTH edges keeps it on the tile's true centre - the
-                    // same centre the lines below use. A trailing-only inset (the `Spacer(minLength:
-                    // 20)` this replaced) would clear the star but shift this line left of them.
-                    .padding(.horizontal, 20)
-                }
-
-                // The Arabic interface leaves out the English line when the Arabic one above names
-                // the chapter (and its number) already.
-                if !AppLanguage.isArabicScript || chapter.arabic.isEmpty {
-                    // One run, number and title, on as many lines as it needs up to three (Abu,
-                    // 2026-11-15: "grid mode chapter lowkey chopped"). On one line, half the shelf's
-                    // chapter titles (median 22 letters, a tile holds about 19) were either shrunk,
-                    // each tile to its own size, or cut ("5: The Book of Mosques and..."). The book
-                    // tile's grammar: the number rides the first line of a title that wraps.
-                    Spacer(minLength: 0)
-
-                    HighlightedSnippet(
-                        source: chapter.english,
-                        term: searchText,
-                        font: .subheadline.weight(.semibold),
-                        accent: settings.accentColor.color,
-                        fg: .primary,
-                        leadingPrefix: "\(chapterOrdinal(chapter, data: data)): ",
-                        leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
-                        leadingPrefixColor: settings.accentColor.color,
-                        lineLimit: 3
-                    )
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.85)
-                    // Its lines are the tile's height: never squeezed back to one by the frame.
-                    .fixedSize(horizontal: false, vertical: true)
-                    // "3: The Book of Faith" is an English line: the number stays before the name in the
-                    // Arabic interface too.
-                    .leftToRightContent()
-
-                    Spacer(minLength: 0)
-                }
-
-                // Simple Mode leaves the span and the count to the reader's chapter header.
-                // One run that wraps onto a second line rather than each tile's span shrinking to a
-                // size of its own (Abu, 2026-12-10: "it's chopped").
-                if !settings.hides(.chapterStats), let span = chapterGridSpan(chapter, data: data) {
-                    span
-                        .font(.caption2)
-                        .foregroundColor(.secondaryOnGlass)
-                        .monospacedDigit()
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .multilineTextAlignment(.center)
-            // The Arabic at the top and the span at the foot of every tile, the title centred in
-            // what lies between: a row of tiles lines up whether a title takes one line or three.
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 7)
-            // As tall as its title needs, never shorter than the one-line tile: the grid gives a
-            // row the height of its taller tile (`EqualColumnsLayout`) and each tile fills it. It
-            // was one fixed height, which is what held every title to a single line.
-            .frame(minHeight: settings.hides(.chapterStats) ? 62 : 78)
-            .contentShape(Rectangle())
-            // The chapter filling the detail column wears the sidebar's ring. It used to get a lighter
-            // accent TINT, the favorite's own grammar, so the open chapter "just highlights the back as
-            // if its favorited" (Abu, 2026-09-25). The tint is the favorite's alone now; both can show.
-            .gridSelectionRing(isCurrent)
+            Self.chapterTileLabel(chapter, book: book, stats: chapterStats(data), term: searchText, isCurrent: isCurrent)
         }
         .contentSurface(
             clear: !favorite,
@@ -2202,7 +2284,8 @@ struct HadithBookView: View {
         .gridFavoriteStar(
             isFavorite: favorite,
             accent: settings.accentColor.color,
-            accessibilityName: chapter.displayTitle
+            accessibilityName: chapter.displayTitle,
+            showsOutline: false
         ) {
             store.toggleChapterFavoriteOrConfirm(book: book, chapter: chapter)
         }
@@ -2498,7 +2581,7 @@ struct HadithDetailColumn: View {
 /// Which hadiths are on screen, held OUTSIDE the chapter view's own state. Rows report in on every
 /// viewport crossing while scrolling; when this was `@State` on HadithChapterView, each crossing
 /// re-ran the entire chapter body (the whole List builder plus the pinned header). Only
-/// `ChapterProgressBar` observes it, so a scroll tick now re-renders just the 3pt bar.
+/// `ChapterNumberRing` observes it, so a scroll tick now re-renders just that ring.
 @MainActor
 final class ChapterVisibilityModel: ObservableObject {
     @Published var visibleIDs: Set<Int> = [] { didSet { noteTop() } }
@@ -2537,22 +2620,26 @@ final class ChapterVisibilityModel: ObservableObject {
     }
 }
 
-/// The pinned header's reading-progress bar - the one view whose input (the visible-hadith set)
-/// changes on every scroll tick, so it is the one view that subscribes to it.
-struct ChapterProgressBar: View {
+/// The chapter's number in the pinned header, in the small ring the Quran reader's page and juz wear, which
+/// fills as the chapter is read (a 3 pt line across the screen until 2026-12-25). The visible-hadith set
+/// changes on every scroll tick, so this is the one view that subscribes to it.
+struct ChapterNumberRing: View {
     @ObservedObject var visibility: ChapterVisibilityModel
+    let number: Int
     let firstID: Int?
     let lastID: Int?
     /// False while searching - the filtered list is not the chapter, so progress means nothing.
     let isActive: Bool
     let color: Color
+    @Environment(\.layoutDirection) private var layoutDirection
+    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 36
 
     /// How far the top-visible hadith is through the chapter - the surah reader's ayah progress,
     /// by hadith. Fills continuously as you scroll; full only once the last hadith is on screen.
-    private var fraction: CGFloat? {
-        guard isActive, let firstID, let lastID, lastID > firstID else { return nil }
+    private var fraction: CGFloat {
+        guard isActive, let firstID, let lastID else { return 0 }
         if visibility.visibleIDs.contains(lastID) { return 1 }
-        guard let current = visibility.visibleIDs.min() else { return 0 }
+        guard lastID > firstID, let current = visibility.visibleIDs.min() else { return 0 }
         // Never quite full while scrolling: cap below 1 so 100% is reserved for the chapter's end.
         // Nor below empty: a chapter's ids need not rise all the way (the Musnad's fifteen rows of
         // Abu Rimthah keep the low ids they always had, inside a chapter of later ones).
@@ -2560,16 +2647,19 @@ struct ChapterProgressBar: View {
     }
 
     var body: some View {
-        if let fraction {
-            TrackedBar(
-                fraction: fraction,
-                height: 3,
-                color: color
-            )
-            // Air between the bar and the chapter's pill under it (`TopProgressBar`).
-            .padding(.bottom, TopProgressBar.readerExtra)
-            .transition(.opacity)
-        }
+        Text("\(number)")
+            .font(.footnote.weight(.bold))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .foregroundColor(color)
+            .padding(.horizontal, 5)
+            .frame(width: size, height: size)
+            .background {
+                // The mushaf's ring runs right to left. This one runs the way the page is read.
+                MushafMeterRing(fraction: fraction, color: color, size: size, lineWidth: 2.5)
+                    .scaleEffect(x: layoutDirection == .rightToLeft ? 1 : -1, y: 1)
+            }
     }
 }
 
@@ -2580,12 +2670,31 @@ struct ChapterProgressBar: View {
 @MainActor
 enum HadithLastReadDebounce {
     private static var pending: DispatchWorkItem?
+    private static var record: (() -> Void)?
 
     static func schedule(_ record: @escaping () -> Void) {
         pending?.cancel()
-        let work = DispatchWorkItem(block: record)
+        self.record = record
+        let work = DispatchWorkItem { MainActor.assumeIsolated { fire() } }
         pending = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: work)
+    }
+
+    /// Files the record still waiting, now (the app is leaving the screen: `AppLifecycle`).
+    ///
+    /// A hadith reached inside the last second before the app was left was never filed when the
+    /// app was then closed from the switcher, or put to sleep before the timer ran: Continue
+    /// Reading came back on the hadith before it (2026-12-25).
+    static func flush() {
+        pending?.cancel()
+        fire()
+    }
+
+    private static func fire() {
+        pending = nil
+        let waiting = record
+        record = nil
+        waiting?()
     }
 }
 
@@ -2892,15 +3001,18 @@ private struct HadithTextSizeMenuRow: View {
 
     var body: some View {
         MenuTextSizeRow(
-            arabic: hadithSettings.showHadithArabic ? .init($hadithSettings.hadithArabicFontSize, in: 15...40, step: 1) : nil,
-            english: hadithSettings.showHadithEnglish ? .init($hadithSettings.hadithEnglishFontSize, in: 10...32, step: 1) : nil
+            arabic: hadithSettings.showHadithArabic ? .init($hadithSettings.hadithArabicFontSize, in: Settings.hadithArabicSizeRange, step: 1) : nil,
+            english: hadithSettings.showHadithEnglish ? .init($hadithSettings.hadithEnglishFontSize, in: Settings.hadithEnglishSizeRange, step: 1) : nil
         )
     }
 }
 
 struct HadithChapterView: View {
-    /// For the title pill's Dynamic Type ceiling (see `NavigationTitlePill`).
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+
+    /// For the title pill's room (`titleRoom`).
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     #if DEBUG
     /// `-launchHadithShare` (with `-launchHadithOpen`): the landed hadith's share sheet, presented headlessly.
     @State private var debugShareHadith: HadithBookData.Hadith? = nil
@@ -2971,7 +3083,7 @@ struct HadithChapterView: View {
         _chapterIndex = State(initialValue: bookData.chapters.firstIndex(where: { $0.id == chapter.id }) ?? 0)
         let hadiths = Array(bookData.hadiths(in: chapter))
         _allChapterHadiths = State(initialValue: hadiths)
-        _chapterRange = State(initialValue: HadithChapterView.range(of: hadiths))
+        _chapterRange = State(initialValue: HadithChapterView.range(of: hadiths, citedOnly: bookData.pack.citesAnyRow))
         // Opened ON a hadith: the part that holds it is the one laid out.
         let start = HadithChapterView.partStart(holding: scrollToHadithId, in: hadiths)
         _partStart = State(initialValue: start)
@@ -3061,7 +3173,10 @@ struct HadithChapterView: View {
     private func partLabel(startingAt start: Int) -> String {
         let count = allChapterHadiths.count
         let end = min(start + Self.partLength(ofChapterWith: count), count)
-        guard start >= 0, start < end, let range = Self.range(of: Array(allChapterHadiths[start..<end])) else { return "" }
+        guard start >= 0, start < end else { return "" }
+        let part = Array(allChapterHadiths[start..<end])
+        // The cited rows' span, as the chapter's own; a part with none keeps its rows' numbers.
+        guard let range = Self.range(of: part, citedOnly: bookData.pack.citesAnyRow) ?? Self.range(of: part) else { return "" }
         return range.lowerBound == range.upperBound
             ? String(localized: "Hadith \(HadithBookView.citation(range.lowerBound))")
             : String(localized: "Hadiths \(HadithBookView.citation(range.lowerBound))-\(HadithBookView.citation(range.upperBound))")
@@ -3139,7 +3254,12 @@ struct HadithChapterView: View {
     /// falling back to idInBook per row for the books without citations (identical to the old label
     /// there). Min/max over the whole slice, never first/last: Sahih Muslim's citations are not
     /// monotonic within a chapter.
-    static func range(of hadiths: [HadithBookData.Hadith]) -> ClosedRange<Int>? {
+    ///
+    /// `citedOnly` is the chapter tile's rule (`ChapterStats`): in a book that cites some rows, only
+    /// the cited ones count, since an uncited row's number is its row and no citation. Without it
+    /// the heading over a chapter named a wider span than the tile that opened it (2026-12-25).
+    static func range(of all: [HadithBookData.Hadith], citedOnly: Bool = false) -> ClosedRange<Int>? {
+        let hadiths = citedOnly ? all.filter { $0.citation != nil } : all
         guard var low = hadiths.first?.citedBaseNumber else { return nil }
         var high = low
         for hadith in hadiths.dropFirst() {
@@ -3163,11 +3283,6 @@ struct HadithChapterView: View {
     /// neighbour: at chapter 1 the Previous slot is the dimmed "First Chapter", not nothing.
     private var showsChapterNav: Bool { bookData.chapters.count > 1 || isInParts }
 
-    /// The pair ABOVE the first hadith. Simple Mode keeps only the one below the last
-    /// (Docs/Product/Simple Mode Guide.md), and the two scrolls that land "at the literal top" target the
-    /// first hadith instead of a pair that is not there.
-    private var showsTopChapterNav: Bool { showsChapterNav && !settings.hides(.topChapterPair) }
-
     /// Swap the chapter in place - recompute its derived reading data, reset the search and visibility,
     /// and record it as Last Read - exactly as the surah reader swaps surahs without a new push.
     /// `recordLastRead: false` is for the page-mode entry jump TO the last read: recording the
@@ -3186,7 +3301,7 @@ struct HadithChapterView: View {
             chapterIndex = bookData.chapters.firstIndex(where: { $0.id == target.id }) ?? 0
             allChapterHadiths = hadiths
             partStart = start
-            chapterRange = Self.range(of: hadiths)
+            chapterRange = Self.range(of: hadiths, citedOnly: bookData.pack.citesAnyRow)
             searchText = ""
             visibility.visibleIDs = []
             highlightedHadithID = nil
@@ -3197,7 +3312,9 @@ struct HadithChapterView: View {
             selectedHadithIDs = []
         }
         onChapterChanged?(target)
-        if recordLastRead, let first = hadiths.first {
+        // The hadith landed on, when there is one: a number match in another chapter used to be filed as
+        // that chapter's first hadith (2026-12-25).
+        if recordLastRead, let first = landingOn.flatMap({ id in hadiths.first { $0.idInBook == id } }) ?? hadiths.first {
             // Through the shared debounce slot, like every other last-read record: an immediate store
             // publish mid-transition re-renders the observing book screen - the pop hazard - and in
             // the chapter list owns the record (single slot: last record wins).
@@ -3377,7 +3494,7 @@ struct HadithChapterView: View {
     @State private var pendingMatchLanding: Int?
     /// Which hadiths are on screen - drives the pinned header's progress bar, the surah reader's way.
     /// A plain (NOT observed) reference in @State: rows write into it on every viewport crossing, and
-    /// only ChapterProgressBar subscribes - so scrolling no longer invalidates this whole view.
+    /// only ChapterNumberRing subscribes - so scrolling no longer invalidates this whole view.
     @State private var visibility = ChapterVisibilityModel()
     /// The chapter's reading mode: the scrolling list unless the reader asks for pages (via the title
     /// menu or Hadith Settings). Same key, same default, as the chapters screen declares.
@@ -3400,7 +3517,6 @@ struct HadithChapterView: View {
     @State private var showBulkShareSheet = false
     @State private var showBulkNoteSheet = false
     @State private var bulkNoteDraft = ""
-    @State private var showBulkRespectAlert = false
     /// The hadith checked last by hand, which a hold on another runs the selection FROM
     /// (`extendHadithSelection`). Only trusted while it is still selected, so the places that empty
     /// the selection need not clear it.
@@ -3550,17 +3666,10 @@ struct HadithChapterView: View {
         // hadith are read as a list, unlike the mushaf, where a page is the unit the text is printed in.
         return chapterList
         // ONE pinned chapter-identity header for BOTH reading modes (the title above carries only the
-        // book + chapter number, so nothing repeats). The list's progress bar rides on top of it.
-        .safeAreaInset(edge: .top, spacing: 0) {
+        // book + chapter number, so nothing repeats). On iOS 26 the title bar's blurred ground runs on behind it: as
+        // a plain inset the text stood in full ink between the two, and showed through the glass (Abu, 2026-12-25).
+        .adaptiveSafeArea(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
-                ChapterProgressBar(
-                    visibility: visibility,
-                    firstID: allChapterHadiths.first?.idInBook,
-                    lastID: allChapterHadiths.last?.idInBook,
-                    isActive: !isSearchActive,
-                    color: settings.accentColor.color
-                )
-
                 floatingChapterHeader
 
                 // The book screen's filter buttons, under the chapter header while a search is live
@@ -3609,7 +3718,7 @@ struct HadithChapterView: View {
                         Image(systemName: "gear")
                     }
                     .accessibilityLabel("Hadith settings")
-                    .tint(settings.accentColor.accent2)
+                    .tint(settings.adhanInk(.words))
                 }
             }
         }
@@ -3666,30 +3775,25 @@ struct HadithChapterView: View {
         .sheet(isPresented: $showBulkNoteSheet) {
             // One note on every selected hadith (each becomes a bookmark carrying it), the surah
             // reader's bulk note.
+            let picked = selectedHadiths
             NoteEditorSheet(
-                title: String(localized: "Note for \(selectedHadiths.count) Hadiths"),
+                title: picked.count == 1 ? String(localized: "Note for \(book.displayReference(picked[0].displayNumber))")
+                    : String(localized: "Note for \(picked.count) Hadiths"),
                 text: $bulkNoteDraft,
+                replacing: HadithUserData.shared.bookmarks.filter { mark in
+                    mark.slug == book.slug && !(mark.note ?? "").isEmpty && selectedHadiths.contains { $0.idInBook == mark.idInBook }
+                }.count,
                 onAttemptSave: { text in
                     if textContainsProfanity(text) {
-                        showBulkRespectAlert = true
                         return false
                     }
-                    withAnimation(.easeInOut) {
-                        for hadith in selectedHadiths {
-                            store.setNote(book: book, hadith: hadith, note: text)
-                        }
-                    }
+                    withAnimation(.easeInOut) { HadithUserData.shared.setNote(text, on: selectedHadiths, in: book) }
                     return true
                 },
                 onCancel: {},
                 onSave: {}
             )
             .smallMediumSheetPresentation()
-        }
-        .confirmationDialog("Note not saved", isPresented: $showBulkRespectAlert, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text("Please keep notes Islamic and respectful.")
         }
         .sheet(isPresented: $showChapterPicker) {
             HadithChapterPickerSheet(book: book, bookData: bookData, currentChapterID: chapter.id) { picked in
@@ -3728,8 +3832,10 @@ struct HadithChapterView: View {
             // publishes through the store the PARENT book screen observes and renders, and re-diffing
             // the List hosting the auto-open NavigationLink mid-push is what spuriously popped a
             // deep-linked chapter back to the chapter list).
-            let target = scrollToHadithId.flatMap { id in allChapterHadiths.first { $0.idInBook == id } }
-                ?? allChapterHadiths.first
+            // In a chapter shown in parts that is the part on screen: a step to another part, then back
+            // from a pushed screen, filed the chapter's first hadith or the one opened on (2026-12-25).
+            let target = opened.flatMap { id in allChapterHadiths.first { $0.idInBook == id } }
+                ?? (allChapterHadiths.indices.contains(partStart) ? allChapterHadiths[partStart] : allChapterHadiths.first)
             if let target, !(onChapterChanged != nil && HadithColumnSelection.shared.isFirstPage) {
                 let book = book
                 HadithLastReadDebounce.schedule {
@@ -3803,7 +3909,7 @@ struct HadithChapterView: View {
         chapter = target
         allChapterHadiths = hadiths
         partStart = 0
-        chapterRange = Self.range(of: hadiths)
+        chapterRange = Self.range(of: hadiths, citedOnly: bookData.pack.citesAnyRow)
         highlightedHadithID = nil
         isSelectingHadiths = false
         selectedHadithIDs = []
@@ -3825,12 +3931,8 @@ struct HadithChapterView: View {
         // Landing on the chapter's FIRST hadith lands at the literal top, the Previous/Next pair
         // included (the chapter-swap rule): anchoring hadith 1 itself left the pair's bottom edge
         // peeking out under the bar.
-        let anchorID: String
-        if allChapterHadiths.first?.idInBook == target, showsTopChapterNav {
-            anchorID = "chapter-top-nav"
-        } else {
-            anchorID = "chapter-hadith-\(target)"
-        }
+        let landsOnTop = allChapterHadiths.first?.idInBook == target && showsChapterNav
+        let anchorID = landsOnTop ? "chapter-top-nav" : "chapter-hadith-\(target)"
         // Opened ON the hadith, the way a searched ayah opens in the surah reader (`scrollToAyah`):
         // plain jumps from the first frame, no animation. The animated scroll a beat after the push
         // rode down past every hadith above the target, a long ride on a long chapter (Abu,
@@ -3842,8 +3944,7 @@ struct HadithChapterView: View {
         // height, so the landing shows where the hadith stands in the book. In the same frame as each
         // jump (`ListScrollHolder.landNow`), never after it: the heading coming down a beat after the
         // landing slid the whole list (Abu, 2026-12-14).
-        let opensWithHeading = anchorID != "chapter-top-nav"
-            && allChapterHadiths.first(where: { $0.idInBook == target }).map { chapterHeadingPlacements[$0.row]?.above.isEmpty == false } == true
+        let opensWithHeading = !landsOnTop && allChapterHadiths.first(where: { $0.idInBook == target }).map { chapterHeadingPlacements[$0.row]?.above.isEmpty == false } == true
         let headingLanding = HadithChapterCards.metrics(dense: searchCompact).headingLanding
         func jump(_ remaining: Int) {
             guard !isSearchActive else { return }
@@ -3914,61 +4015,91 @@ struct HadithChapterView: View {
             .toggleStyle(.automatic)
 
         } label: {
-            chapterTitleLabel
-                .frame(maxWidth: .infinity)
+            TitlePillRoom(width: titleRoom) { chapterTitleLabel }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// The width the title pill may take on an upright phone: the window less the back button, the gear and the air around
+    /// them. No limit where the bar has room to spare.
+    private var titleRoom: CGFloat {
+        guard horizontalSizeClass == .compact, verticalSizeClass != .compact,
+              let window = UIApplication.shared.connectedScenes
+                .compactMap({ ($0 as? UIWindowScene)?.keyWindow?.bounds.width }).first
+        else { return .infinity }
+        return max(120, window - 140)
     }
 
     /// The title carries the BOOK and the chapter NUMBER only - the chapter's full name (both scripts)
     /// lives in the pinned header below, so the two never repeat each other.
     ///
-    /// The surah title's metrics, EXACTLY - same fonts, same sizes, same paddings - so flipping
-    /// between the Quran and Hadith readers never makes the title pill visibly grow or shrink.
+    /// The surah title's metrics and its way of making room: whole, the letters closer together, then a little smaller. Where
+    /// that is not enough (the two Forties) the Arabic name goes to the second line, beside the chapter, before the letters
+    /// get too small to read. Until 2026-12-24 a long book's name ran under the gear.
     private var chapterTitleLabel: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                // The Latin side never shrinks (a scaled-down title next to full-size Arabic reads
-                // as a mistake); it truncates instead. The Arabic interface names the book once, by
-                // the Arabic title beside it.
-                if !AppLanguage.isArabicScript {
-                    Text(book.markedTitle)
-                        .font(.subheadline.bold())
-                        .lineLimit(1)
-                }
-
-                // Arabic at the surah title's size (headline + 2) whatever the Arabic-face setting:
-                // the Basic face used to drop this to plain .headline and scale down to half, which
-                // is why this pill sat visibly smaller than the surah reader's.
-                HighlightedSnippet(
-                    source: book.arabicTitle,
-                    term: "",
-                    font: Font.arabic(settings.nonQuranArabicFontName, size: NavigationTitlePill.pointSize(.headline, at: dynamicTypeSize) + 2),
-                    accent: settings.accentColor.color,
-                    fg: settings.accentColor.color,
-                    lineLimit: 1
-                )
-                .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+        TitlePillText { typeSize in
+            ViewThatFits(in: .horizontal) {
+                chapterTitlePill(1, tight: false, typeSize)
+                chapterTitlePill(1, tight: true, typeSize)
+                chapterTitlePill(0.94, tight: true, typeSize)
+                chapterTitlePill(0.88, tight: true, typeSize)
+                chapterTitlePill(1, tight: false, stacked: true, typeSize)
+                chapterTitlePill(1, tight: true, stacked: true, typeSize)
+                chapterTitlePill(0.88, tight: true, stacked: true, typeSize)
             }
-
-            Text(bookData.position(of: chapter) == 0
-                 ? "Introduction"
-                 : "Chapter \(bookData.position(of: chapter)) of \(bookData.chapters.count - (bookData.opensWithIntroduction ? 1 : 0))")
-                .font(.caption2)
-                .lineLimit(1)
-                // -2, NOT the surah pill's -8: that pull-up is tuned for the Quran faces' contained
-                // metrics, but hadith Arabic (full tashkeel, and the Basic face's tall line box) has
-                // real descenders here - at -8 they sat on top of this line with no gap at all.
-                .padding(.top, -2)
         }
         // Bar chrome: the pill stops scaling at the extra-large text size (see `NavigationTitlePill`).
         .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
-        .frame(maxWidth: .infinity)
+    }
+
+    private func chapterTitlePill(_ scale: CGFloat, tight: Bool, stacked: Bool = false, _ typeSize: DynamicTypeSize) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 10 * scale) {
+                // The Arabic interface names the book once, by the Arabic title beside it.
+                if !AppLanguage.isArabicScript {
+                    Text(book.markedTitle)
+                        .font(.system(size: NavigationTitlePill.pointSize(.subheadline, at: typeSize) * scale, weight: .bold)
+                            .width(tight ? .condensed : .standard))
+                }
+                if !stacked || AppLanguage.isArabicScript { chapterTitleArabic(scale, typeSize) }
+            }
+
+            HStack(spacing: 8) {
+                if stacked, !AppLanguage.isArabicScript { chapterTitleArabic(0.78 * scale, typeSize) }
+                Text(bookData.position(of: chapter) == 0
+                     ? "Introduction"
+                     : "Chapter \(bookData.position(of: chapter)) of \(bookData.chapters.count - (bookData.opensWithIntroduction ? 1 : 0))")
+                    .font(.system(size: NavigationTitlePill.pointSize(.caption2, at: typeSize) * scale))
+            }
+            // -2, NOT the surah pill's pull-up: that is tuned for the Quran faces' contained metrics, but
+            // hadith Arabic (full tashkeel, and the Basic face's tall line box) has real descenders here,
+            // and pulled further they sat on top of this line with no gap at all.
+            .padding(.top, stacked ? 0 : -2)
+        }
+        .lineLimit(1)
+        // The smallest try on the narrowest window, never cut.
+        .minimumScaleFactor(0.6)
         .foregroundColor(.primary)
         .contentShape(Rectangle())
         .padding(.horizontal)
-        .padding(.bottom, 6)
-        .conditionalGlassEffect()
+        // The Arabic face's own air stands over the first line; a line without it brings some.
+        .padding(.top, stacked ? 6 : 0)
+        .padding(.bottom, stacked ? 4 : 6)
+        .barTitleGlass()
+    }
+
+    /// The book's Arabic name, at the surah title's size whatever the Arabic-face setting: the Basic face used to drop
+    /// this to plain .headline and scale down to half, which is why this pill sat visibly smaller than the surah reader's.
+    private func chapterTitleArabic(_ scale: CGFloat, _ typeSize: DynamicTypeSize) -> some View {
+        HighlightedSnippet(
+            source: HadithTashkeel.name(book.arabicTitle),
+            term: "",
+            font: Font.arabic(settings.nonQuranArabicFontName, size: (NavigationTitlePill.pointSize(.headline, at: typeSize) + 2) * scale),
+            accent: settings.accentColor.color,
+            fg: .primary,
+            lineLimit: 1
+        )
+        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
     }
 
     private var chapterList: some View {
@@ -4073,9 +4204,10 @@ struct HadithChapterView: View {
                     }
                 } else {
                     // The Quran ayah list's shape: each hadith is its own Section, with a Previous/Next
-                    // chapter pair at the top and bottom that swaps the chapter in place. The chapter's
-                    // identity is the pinned header above; rows report visibility for its progress bar.
-                    if showsTopChapterNav {
+                    // chapter pair at the top and bottom that swaps the chapter in place (both, 2026-12-24:
+                    // Abu missed the top one the day it was gone). The chapter's identity is the pinned
+                    // header above; rows report visibility for its progress bar.
+                    if showsChapterNav {
                         // Its probe hands the List over before a landing's first jump, so that jump
                         // can bring its heading down in the same frame (`ListScrollHolder.landNow`).
                         Section {
@@ -4210,7 +4342,7 @@ struct HadithChapterView: View {
     /// is there, the first hadith otherwise. Where a chapter swap and a step between parts land.
     private func scrollToListTop(_ scrollProxy: ScrollViewProxy) {
         let target: String
-        if showsTopChapterNav {
+        if showsChapterNav {
             target = "chapter-top-nav"
         } else if let first = shownHadiths.first?.idInBook {
             target = "chapter-hadith-\(first)"
@@ -4542,15 +4674,11 @@ struct HadithChapterView: View {
                 confirmTitle: String(localized: "Remove Bookmarks")
             ) {
                 withAnimation(.easeInOut) {
-                    for hadith in targets { store.toggleBookmark(book: book, hadith: hadith) }
+                    HadithUserData.shared.removeBookmarks(Set(targets.map { "\(book.slug)|\($0.idInBook)" }))
                 }
             }
         } else {
-            withAnimation(.easeInOut) {
-                for hadith in targets where !store.isBookmarked(slug: book.slug, idInBook: hadith.idInBook) {
-                    store.toggleBookmark(book: book, hadith: hadith)
-                }
-            }
+            withAnimation(.easeInOut) { HadithUserData.shared.mark(targets, in: book) }
         }
     }
 
@@ -4669,104 +4797,122 @@ struct HadithChapterView: View {
     /// itself, and a long one takes a second. The one-line rule it kept was the paged reader's, where
     /// the header changed with the page and a taller one moved the text mid-read; a chapter is a list
     /// now, and its name stays put for as long as it is open.
+    ///
+    /// A tap opens Choose Chapter (Abu, 2026-12-25), and the two small arrows say so, as they do on the Quran
+    /// reader's page and juz. Not while hadiths are being picked: the title that opens it is away then too.
     private var floatingChapterHeader: some View {
-        HStack(alignment: .center, spacing: 10) {
-            Text("\(bookData.position(of: chapter))")
-                .font(.caption.weight(.bold))
-                .foregroundColor(settings.accentColor.color)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 6)
-                .conditionalGlassEffect()
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(chapter.displayTitle(in: book))
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-
-                // In the Arabic interface the title IS the Arabic name, so the line under it holds
-                // only the numbers. A long Arabic name takes a line of its own above them.
-                if !AppLanguage.isArabicScript, !chapter.arabic.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) {
-                            chapterHeaderArabic(lines: 1)
-                            Spacer(minLength: 0)
-                            chapterHeaderNumbers
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            chapterHeaderArabic(lines: nil)
-                            HStack(spacing: 0) {
-                                Spacer(minLength: 0)
-                                chapterHeaderNumbers
-                            }
-                        }
-                    }
-                } else {
-                    HStack(spacing: 0) {
-                        Spacer(minLength: 0)
-                        chapterHeaderNumbers
-                    }
-                }
-            }
+        Button {
+            settings.hapticFeedback()
+            showChapterPicker = true
+        } label: {
+            floatingChapterHeaderCard
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        // Bar chrome, like the title pill above it: a name of three lines at the largest sizes would
-        // take the screen from the hadiths.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 0)
-        .conditionalGlassEffect(rectangle: true)
+        .buttonStyle(.plain)
+        .allowsHitTesting(!isSelectingHadiths)
+        .accessibilityHint(Text("Choose Chapter"))
+        .accessibilityIdentifier("hadithChapterHeader")
         .padding(.top, 4)
+        .padding(.bottom, 6)
         .padding(.horizontal, settings.defaultView ? 20 : 16)
         .heldToReadingColumn()
         .zIndex(1)
     }
 
-    /// The chapter's Arabic name in the pinned header. Comma-safe via the snippet renderer, like every
-    /// other Arabic label in this tab.
-    private func chapterHeaderArabic(lines: Int?) -> some View {
-        HighlightedSnippet(
-            source: chapter.arabic,
-            term: "",
-            font: settings.useFontArabic
-                ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
-                : .caption,
-            accent: settings.accentColor.color,
-            fg: .secondaryOnGlass,
-            lineLimit: lines
-        )
-        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-        .fixedSize(horizontal: lines == 1, vertical: true)
-    }
+    /// One look, whatever the name's length (Abu, 2026-12-25: "make Hadith floating chapter look better"): the number in
+    /// its ring, the name over the span and the count, the Arabic name across from them at a size that can be read.
+    /// A longer name takes the width first, and a longer one still a second line. No name is ever shrunk or cut.
+    private var floatingChapterHeaderCard: some View {
+        HStack(alignment: .center, spacing: 11) {
+            ChapterNumberRing(
+                visibility: visibility,
+                number: bookData.position(of: chapter),
+                firstID: allChapterHadiths.first?.idInBook,
+                lastID: allChapterHadiths.last?.idInBook,
+                isActive: !isSearchActive,
+                color: settings.accentColor.color
+            )
 
-    /// The hadiths' numbers and how many they are, at the trailing end of the header's last line.
-    private var chapterHeaderNumbers: some View {
-        HStack(spacing: 6) {
-            chapterHeaderSpan
-            chapterHeaderCount
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        chapterHeaderName
+                            .fixedSize()
+                        chapterHeaderNumbers
+                    }
+                    Spacer(minLength: 6)
+                    chapterHeaderArabic(lines: 1)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    chapterHeaderName
+                    HStack(spacing: 10) {
+                        chapterHeaderNumbers
+                        Spacer(minLength: 6)
+                        chapterHeaderArabic(lines: 1)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    chapterHeaderName
+                    chapterHeaderArabic(lines: nil)
+                    chapterHeaderNumbers
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if !isSelectingHadiths {
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(settings.accentColor.color.opacity(0.8))
+                    .accessibilityHidden(true)
+            }
         }
+        .padding(.leading, 10)
+        .padding(.trailing, 14)
+        .padding(.vertical, 8)
+        // Bar chrome, like the title pill above it: a name of three lines at the largest sizes would
+        // take the screen from the hadiths.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .contentShape(Rectangle())
+        .conditionalGlassEffect(rectangle: true)
     }
 
-    /// The pinned header's count.
-    private var chapterHeaderCount: some View {
-        CountPill(count: allChapterHadiths.count)
-            .fixedSize()
+    /// The chapter's name, or the Arabic one where a book has no other.
+    private var chapterHeaderName: some View {
+        HadithBookView.chapterTitle(chapter, book: book)
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// The pinned header's "HADITHS 4240-4278", before the count. Never shrunk or cut.
+    /// The chapter's Arabic name across from the English one, or nothing where the name already is the Arabic.
+    /// Comma-safe via the snippet renderer, like every other Arabic label in this tab.
     @ViewBuilder
-    private var chapterHeaderSpan: some View {
-        if let range = chapterRange {
-            Text(range.lowerBound == range.upperBound
-                 ? "HADITH \(HadithBookView.citation(range.lowerBound))"
-                 : "HADITHS \(HadithBookView.citation(range.lowerBound))-\(HadithBookView.citation(range.upperBound))")
-                .font(.caption2)
-                .foregroundColor(.secondaryOnGlass)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
+    private func chapterHeaderArabic(lines: Int?) -> some View {
+        if !chapter.arabicStandsAlone, !chapter.titleIsArabic, !chapter.arabic.isEmpty {
+            HighlightedSnippet(
+                source: HadithTashkeel.name(chapter.arabic),
+                term: "",
+                // Anchored to the style, not sized from the phone's setting (`chapterTitleArabicFont`): the header stops
+                // growing at accessibility1, and the Arabic has to stop with it.
+                font: settings.useFontArabic
+                    ? Font.arabic(settings.nonQuranArabicFontName, size: 17, relativeTo: .footnote)
+                    : .footnote.weight(.semibold),
+                accent: settings.accentColor.color,
+                fg: .primary,
+                lineLimit: lines
+            )
+            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+            .fixedSize(horizontal: lines == 1, vertical: true)
         }
+    }
+
+    /// "8-58 • 51 Hadiths", as on the chapter's tile. Never shrunk or cut.
+    private var chapterHeaderNumbers: some View {
+        HadithBookView.chapterSpanAndCount(range: chapterRange, count: allChapterHadiths.count)?
+            .font(.caption)
+            .foregroundColor(.secondaryOnGlass)
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
     }
 
     /// Previous | Next chapter, side by side - the surah reader's navigation pair, in ITS order:
@@ -4784,14 +4930,14 @@ struct HadithChapterView: View {
     private func chapterNavButtonPair() -> some View {
         HStack(spacing: 10) {
             if let earlier = earlierPartStart {
-                navButton(title: String(localized: "Previous"), subtitle: partLabel(startingAt: earlier), enabled: true,
+                navButton(title: String(localized: "Previous"), subtitle: Text(verbatim: partLabel(startingAt: earlier)), enabled: true,
                           systemImage: "chevron.backward", trailing: false) { showPart(startingAt: earlier) }
             } else {
                 chapterNavButton(title: String(localized: "Previous"), chapter: previousChapter, endNote: String(localized: "First Chapter"),
                                  systemImage: "chevron.backward", trailing: false)
             }
             if let later = laterPartStart {
-                navButton(title: String(localized: "Next"), subtitle: partLabel(startingAt: later), enabled: true,
+                navButton(title: String(localized: "Next"), subtitle: Text(verbatim: partLabel(startingAt: later)), enabled: true,
                           systemImage: "chevron.forward", trailing: true) { showPart(startingAt: later) }
             } else {
                 chapterNavButton(title: String(localized: "Next"), chapter: nextChapter, endNote: String(localized: "Last Chapter"),
@@ -4802,21 +4948,26 @@ struct HadithChapterView: View {
 
     private func chapterNavButton(title: String, chapter target: HadithBookData.Chapter?, endNote: String,
                                   systemImage: String, trailing: Bool) -> some View {
-        let subtitle = target.map { chapter -> String in
+        let subtitle = target.map { chapter -> Text in
             let ordinal = bookData.position(of: chapter)
             // The Arabic interface names the chapter by its Arabic title, in its own digits.
             if AppLanguage.isArabicScript {
-                return "\(ordinal.formatted(.number.grouping(.never))). \(chapter.displayTitle(in: book))"
+                return Text(verbatim: "\(ordinal.formatted(.number.grouping(.never))). \(chapter.displayTitle(in: book))")
             }
-            return "\(ordinal). \(chapter.english.isEmpty ? book.markedTitle : chapter.english)"
-        } ?? endNote
+            // An Arabic name after the number: the mark keeps the number on the left of it.
+            if chapter.titleIsArabic {
+                return Text(verbatim: "\u{200E}\(ordinal). ")
+                    + Text(verbatim: HadithTashkeel.name(chapter.arabic)).font(HadithBookView.chapterTitleArabicFont(.caption))
+            }
+            return Text(verbatim: "\(ordinal). \(chapter.displayTitle(in: book))")
+        } ?? Text(verbatim: endNote)
         return navButton(title: title, subtitle: subtitle, enabled: target != nil, systemImage: systemImage, trailing: trailing) {
             if let target { navigateToChapter(target) }
         }
     }
 
     /// One slot of the pair: where it goes is the caller's (a chapter, or a part of this one).
-    private func navButton(title: String, subtitle: String, enabled: Bool, systemImage: String, trailing: Bool,
+    private func navButton(title: String, subtitle: Text, enabled: Bool, systemImage: String, trailing: Bool,
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
@@ -4828,11 +4979,14 @@ struct HadithChapterView: View {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(enabled ? .primary : .secondary)
+                        // One word on one line: at the largest text sizes it broke as "Previ-ous" (2026-12-25).
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
 
                     // The pair's subtitles wrap rather than each shrinking to a size of its own
                     // (Abu, 2026-12-10: "it's chopped"), on as many lines as the name needs: two
                     // still cut "64. Military Expeditions led by the Prophet" (2026-12-14).
-                    Text(subtitle)
+                    subtitle
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(trailing ? .trailing : .leading)
@@ -4912,6 +5066,7 @@ private struct HadithBulkBookmarkButton: View {
 /// view so the highlight state it shows is observed here, not by the whole chapter screen.
 private struct HadithBulkHighlightMenu: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var userData = HadithUserData.shared
 
     let book: HadithCatalogBook
@@ -4934,10 +5089,10 @@ private struct HadithBulkHighlightMenu: View {
                 offersRemove: anyHighlighted,
                 settings: settings,
                 toggle: { color in
-                    for hadith in hadiths { userData.setHighlight(book: book, hadith: hadith, color: color) }
+                    userData.setHighlight(color, on: hadiths, in: book)
                 },
                 remove: {
-                    for hadith in hadiths { userData.setHighlight(book: book, hadith: hadith, color: nil) }
+                    userData.setHighlight(nil, on: hadiths, in: book)
                 }
             )
         } label: {
@@ -4967,6 +5122,19 @@ struct HadithChapterPickerSheet: View {
 
     @State private var searchText = ""
 
+    /// Tiles or a list, whichever the tab's books are in (Abu, 2026-12-24: "For Hadith select
+    /// chapter support grid mode like Quran"). As in Choose Surah, the page behind holds the choice, so
+    /// the sheet has no button of its own for it.
+    @AppStorage("hadithGridMode") private var gridMode = true
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @ObservedObject private var store = HadithUserData.shared
+
+    private var gridColumns: Int {
+        tabGridColumnCount(accessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                           compactHeight: verticalSizeClass == .compact)
+    }
+
     /// Hadith counts per chapter. `Chapter.rowCount` was computed when the pack was built, so this
     /// is O(chapters) - the old whole-book reduce re-ran per body pass of the sheet, per keystroke.
     private var countsByChapter: [Int: Int] {
@@ -4977,26 +5145,22 @@ struct HadithChapterPickerSheet: View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         let all = Array(bookData.chapters.enumerated())
         guard !query.isEmpty else { return all }
-        if query.containsArabicScript {
-            // Compare against the fold the pack precomputed (like the chapter list's own filter does)
-            // instead of live-cleaning every chapter title on main per keystroke.
-            let folded = HadithFold.query(query)
-            return all.filter { bookData.matches($0.element, folded) }
-        }
-        let spellings = LatinSpelling.alternatives(of: query)
-        return all.filter {
-            $0.element.english.foldedForLatinSearch.containsAny(of: spellings)
-                || String(bookData.position(of: $0.element)) == query
-        }
+        // Compare against the fold the pack precomputed (like the chapter list's own filter does)
+        // instead of live-cleaning every chapter title on main per keystroke.
+        let folded = HadithFold.query(query)
+        return all.filter { (!folded.isEmpty && bookData.matches($0.element, folded)) || String(bookData.position(of: $0.element)) == query }
     }
 
     /// Open ALREADY positioned on the current chapter - the surah picker's exact behavior. The
     /// repeated fire covers the sheet transition swallowing a scroll issued mid-presentation.
     private func scrollToCurrentChapter(_ proxy: ScrollViewProxy) {
         guard searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        guard filteredChapters.contains(where: { $0.element.id == currentChapterID }) else { return }
+        guard let index = filteredChapters.firstIndex(where: { $0.element.id == currentChapterID }) else { return }
 
-        let requestScroll = { proxy.scrollTo(currentChapterID, anchor: .center) }
+        // A tile's row is named by its first tile (see `chapterGrid`).
+        let chunk = tileGridChunk(columns: gridColumns)
+        let target = gridMode ? Self.gridRowID(index - index % chunk) : AnyHashable(currentChapterID)
+        let requestScroll = { proxy.scrollTo(target, anchor: .center) }
         DispatchQueue.main.async {
             requestScroll()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { requestScroll() }
@@ -5004,10 +5168,62 @@ struct HadithChapterPickerSheet: View {
         }
     }
 
+    private static func gridRowID(_ start: Int) -> AnyHashable { "choose-chapter-row-\(start)" }
+
+    /// The book page's own tiles, one grid row to a List row, the open chapter ringed.
+    private var chapterGrid: some View {
+        let chapters = filteredChapters.map(\.element)
+        let chunk = tileGridChunk(columns: gridColumns)
+        let stats = HadithBookView.chapterStats(bookData, slug: book.slug)
+        return Section {
+            ForEach(Array(stride(from: 0, to: chapters.count, by: chunk)), id: \.self) { start in
+                SummaryTileGrid(columns: gridColumns) {
+                    ForEach(chapters[start..<min(start + chunk, chapters.count)]) { chapter in
+                        chapterTile(chapter, stats: stats)
+                    }
+                }
+                .tileGridChunkRow(start: start, count: chapters.count, chunk: chunk)
+                .id(Self.gridRowID(start))
+            }
+        }
+    }
+
+    private func chapterTile(_ chapter: HadithBookData.Chapter, stats: HadithBookView.ChapterStats) -> some View {
+        let favorite = store.isChapterFavorite(slug: book.slug, chapterId: chapter.id)
+        let isCurrent = chapter.id == currentChapterID
+        return Button {
+            settings.hapticFeedback()
+            onPick(chapter)
+        } label: {
+            HadithBookView.chapterTileLabel(chapter, book: book, stats: stats, term: searchText, isCurrent: isCurrent)
+        }
+        .buttonStyle(.plain)
+        .contentSurface(
+            clear: !favorite,
+            rectangle: true,
+            useColor: favorite ? 0.25 : nil,
+            customTint: favorite ? settings.accentColor.color : nil,
+            inRow: true
+        )
+        .gridFavoriteStar(
+            isFavorite: favorite,
+            accent: settings.accentColor.color,
+            accessibilityName: chapter.displayTitle,
+            showsOutline: false
+        ) {
+            store.toggleChapterFavoriteOrConfirm(book: book, chapter: chapter)
+        }
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
     var body: some View {
         SheetNavigationContainer {
             ScrollViewReader { proxy in
             List {
+                if gridMode {
+                    chapterGrid
+                        .themedListRowBackground()
+                } else {
                 let counts = countsByChapter
                 ForEach(filteredChapters, id: \.element.id) { _, chapter in
                     Button {
@@ -5029,16 +5245,14 @@ struct HadithChapterPickerSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 // The Arabic interface titles the row by the Arabic name and leaves
                                 // out the Arabic line under it.
-                                Text(chapter.displayTitle(in: book))
-                                    .font(.subheadline.weight(chapter.id == currentChapterID ? .bold : .semibold))
-                                    .foregroundColor(.primary)
-                                    // As many lines as it needs, never a shrink or a cut (Abu,
-                                    // 2026-12-10: "it's chopped").
-                                    .fixedSize(horizontal: false, vertical: true)
+                                // As many lines as it needs, never a shrink or a cut (Abu,
+                                // 2026-12-10: "it's chopped").
+                                HadithBookView.chapterTitle(chapter, book: book,
+                                                            weight: chapter.id == currentChapterID ? .bold : .semibold)
 
-                                if !AppLanguage.isArabicScript, !chapter.arabic.isEmpty {
+                                if !chapter.titleIsArabic, !chapter.arabic.isEmpty {
                                     HighlightedSnippet(
-                                        source: chapter.arabic,
+                                        source: HadithTashkeel.name(chapter.arabic),
                                         term: "",
                                         font: settings.useFontArabic
                                             ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
@@ -5065,6 +5279,7 @@ struct HadithChapterPickerSheet: View {
                 // On the ForEach, not on each row: the modifier is a branch, and on a row it makes
                 // the row one the List builds to count (see `OneRow`). Here it paints the same cells.
                 .themedListRowBackground()
+                }
             }
             .applyConditionalListStyle()
             .compactListSectionSpacing()

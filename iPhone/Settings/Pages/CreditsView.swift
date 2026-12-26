@@ -88,6 +88,12 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "saheeh", title: String(localized: "Saheeh International translation: Global Quran"),
                    detail: String(localized: "Credit for the English Saheeh International translation of the Quran data goes to Global Quran"),
                    url: "https://globalquran.com/download/data/", group: .quran, keywords: "english translation"),
+        CreditItem(id: "saheeh-footnotes", title: String(localized: "Saheeh International footnotes: QuranEnc.com"),
+                   detail: String(localized: "Credit for the footnotes in Saheeh International goes to its publisher, Noor International Center, and to QuranEnc.com (Encyclopedia of the Noble Quran), version \(TranslationFootnotes.saheeh.version ?? "1.1.2"). Their words are as published; the app numbers them from 1 in each ayah"),
+                   url: "https://quranenc.com/en/browse/english_saheeh", group: .quran, keywords: "english translation footnotes notes noor international"),
+        CreditItem(id: "clear-quran", title: String(localized: "Clear Quran translation and footnotes: Dr. Mustafa Khattab"),
+                   detail: String(localized: "The Clear Quran® by Dr. Mustafa Khattab, the translation and its footnotes, used with permission. The words are the book's; the app numbers the footnotes from 1 in each ayah"),
+                   url: "https://theclearquran.org/", group: .quran, keywords: "english translation footnotes notes khattab"),
         CreditItem(id: "transliteration", title: String(localized: "English transliteration: the app's own"),
                    detail: String(localized: "The ayah transliteration is made by the app from its own Arabic text of Ḥafṣ, in the spelling every other page uses, and checked against Risan Bagja Pradana's quran-json, where the app's first transliteration came from"),
                    url: "https://github.com/risan/quran-json", group: .quran, keywords: "quran json latin pronunciation tarteel qul"),
@@ -221,7 +227,7 @@ struct CreditItem: Identifiable, Hashable {
                    detail: String(localized: "Credit for the Hadith Encyclopedia's 2,328 narrations with their explanations, lessons, gradings and sources goes to hadeethenc.com, prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, reproduced without modification of the narrations; the pack was assembled from Tilawa's capture, by my friend Jamil Hammoudeh, with his permission"),
                    url: "https://hadeethenc.com/", group: .islam, keywords: "encyclopedia explained hadeeth enc tilawa"),
         CreditItem(id: "tilawa-journal", title: String(localized: "Islamic Journal: Tilawa"),
-                   detail: String(localized: "Credit for the Islamic Journal (its kinds, prompts, tags, attachments and the margin notes drawn from bookmarks) goes to Tilawa, by my friend Jamil Hammoudeh, with his permission; every entry stays on this device"),
+                   detail: String(localized: "Credit for the Islamic Journal (its kinds, prompts, tags, attachments and the margin notes drawn from bookmarks) goes to Tilawa, by my friend Jamil Hammoudeh, with his permission"),
                    url: "https://github.com/jamilhammoudeh/quran-app", group: .islam, keywords: "journal notes khutbah tilawa"),
         // The idea only: his repository has no license, so the counter is the app's own code (Abu,
         // 2026-12-01: "can we use it and credit him").
@@ -447,7 +453,7 @@ struct CreditsView: View {
         VStack(alignment: .center, spacing: 10) {
             AppIconHero()
 
-            Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits)
+            Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits.shownProseTashkeel)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -749,7 +755,7 @@ struct AboutAppView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(settings.accentColor.color)
 
-                    Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits)
+                    Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits.shownProseTashkeel)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)

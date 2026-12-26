@@ -24,7 +24,7 @@ struct LockScreen2EntryView: View {
                             .accessibilityHidden(true)
                     }
 
-                    Text(currentPrayer.displayName.localizedDisplay)
+                    Text(currentPrayer.shortDisplayName.localizedDisplay)
                         .font(.headline)
 
                     // Free to shrink and never `fixedSize`: a live countdown whose width is fixed kills the
@@ -34,7 +34,7 @@ struct LockScreen2EntryView: View {
                         .font(.footnote.monospacedDigit())
                 }
 
-                Text("Next: \(nextPrayer.displayName.localizedDisplay) at \(ClockFormat.string(nextPrayer.time))")
+                Text("Next: \(nextPrayer.shortDisplayName.localizedDisplay) at \(ClockFormat.string(nextPrayer.time))")
                     .font(.caption)
 
                 // How far through the current prayer's window we are, filling live from its start to

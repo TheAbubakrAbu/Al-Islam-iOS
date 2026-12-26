@@ -122,7 +122,7 @@ struct TanweenShapesView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "tanweenShapes")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)

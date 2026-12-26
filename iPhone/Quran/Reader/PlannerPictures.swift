@@ -87,7 +87,8 @@ struct KhatmRoad: View {
             let arrives = now.addingTimeInterval(left * 86_400)
             lines.arrives = arrives
             // No farther than half the plan again: a slow week would shrink everything else to a corner.
-            let edge = end.addingTimeInterval(length * 86_400 * 0.5)
+            // Measured from today once the finish date is behind, or the pace line ran backward (2026-12-26).
+            let edge = max(end, now).addingTimeInterval(length * 86_400 * 0.5)
             lines.ahead = [Point(date: now, ayahs: Double(completed)),
                            arrives <= edge ? Point(date: arrives, ayahs: total)
                                : Point(date: edge, ayahs: Double(completed) + pace * edge.timeIntervalSince(now) / 86_400)]
@@ -97,7 +98,10 @@ struct KhatmRoad: View {
 
     var body: some View {
         let lines = Self.lines(plan: plan, totalAyahs: totalAyahs, completed: completed, doneToday: doneToday)
-        if let first = lines.planned.first, let last = [lines.planned.last, lines.ahead.last].compactMap({ $0?.date }).max() {
+        // The reading line ends today, which is past the plan's last day on a plan that ran late: without it
+        // the line, its fill and the dot ran off the chart's right edge (2026-12-26).
+        if let first = lines.planned.first,
+           let last = [lines.planned.last, lines.walked.last, lines.ahead.last].compactMap({ $0?.date }).max() {
             DataChartBlock(title: String(localized: "The Way to the End"), note: note(lines)) {
                 VStack(alignment: .leading, spacing: 10) {
                     chart(lines, from: first.date, to: last)

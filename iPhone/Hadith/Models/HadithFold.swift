@@ -119,12 +119,56 @@ enum HadithFold {
         return set
     }()
 
+    /// The text with every alif maqsurah that is certainly a yaa typed without its dots written as one:
+    /// رَضِىَ, شَىْءٍ, أَبِى. Several of the books type it so, and the fold below makes an alif maqsurah an alif
+    /// (for هُدَى), so شَىْءٍ was indexed as شا and a search for رضي الله missed 5,821 hadiths (2026-12-25).
+    ///
+    /// It is a yaa when it carries a vowel of its own, lengthens a kasra, or has a hamza after it. Not where
+    /// the vowel is a slip on a real alif maqsurah (عَلَىَ, يَحْيَىِ, حَتَّىَّ), not in هُدىً, whose fathatan is the letter's
+    /// before it, and never beside a dagger alif or a Quranic sign. One scalar for one, both two bytes in
+    /// UTF-8, so no offset into a fold moves. (The app's `ArabicWriting.isYaa` is the same rule.)
+    static func dottingYaas(_ text: String) -> String.UnicodeScalarView {
+        let maqsurah: UnicodeScalar = "\u{0649}", yaa: UnicodeScalar = "\u{064A}"
+        guard text.unicodeScalars.contains(maqsurah) else { return text.unicodeScalars }
+        var scalars = Array(text.unicodeScalars)
+        for index in scalars.indices where scalars[index] == maqsurah && isYaa(index, in: scalars) { scalars[index] = yaa }
+        return String.UnicodeScalarView(scalars)
+    }
+
+    private static func isYaa(_ index: Int, in scalars: [UnicodeScalar]) -> Bool {
+        let fathatan: UInt32 = 0x064B, fatha: UInt32 = 0x064E, kasra: UInt32 = 0x0650, shaddah: UInt32 = 0x0651
+        func isVowel(_ value: UInt32) -> Bool { (0x064B...0x0652).contains(value) }
+        func isQuranic(_ value: UInt32) -> Bool {
+            (0x06D6...0x06ED).contains(value) || (0x08F0...0x08F2).contains(value) || [0x0656, 0x0657, 0x065E].contains(value)
+        }
+        func isMark(_ value: UInt32) -> Bool { (0x064B...0x065F).contains(value) || value == 0x0670 || isQuranic(value) }
+
+        var end = index + 1
+        while end < scalars.count, isVowel(scalars[end].value) { end += 1 }
+        let own = scalars[index + 1..<end].map(\.value)
+        let next = end < scalars.count ? scalars[end].value : 0x20
+        guard !isMark(next) else { return false }
+        var start = index
+        while start > 0, isMark(scalars[start - 1].value) || scalars[start - 1].value == 0x0640 { start -= 1 }
+        let before = scalars[start..<index].map(\.value)
+        guard !before.contains(where: { $0 == 0x0670 || isQuranic($0) }) else { return false }
+        guard own.contains(where: { $0 != fathatan }) else {
+            return before.contains(kasra) || (own.isEmpty && next == 0x0621)
+        }
+        // After an alif it is always a yaa (مَوْلاَىَ, خَطَايَاىَ), whatever that alif was given.
+        let letter = start > 0 ? scalars[start - 1].value : 0x20
+        guard (0x0621...0x064A).contains(letter), letter != 0x0627, before.contains(fatha) else { return true }
+        if own.contains(shaddah) { return letter != 0x062A || !before.contains(shaddah) }
+        return !own.contains(fatha) && !(own.contains(kasra) && letter == 0x064A)
+    }
+
     /// The Arabic fold: the canonical letter folds and whitespace collapsing, then the diacritic and
-    /// sign strip - in that order, because the second pass reads what the first one produced.
+    /// sign strip - in that order, because the second pass reads what the first one produced. A yaa typed
+    /// without its dots is read as a yaa first (`dottingYaas`).
     static func arabic(_ text: String) -> String {
         var built = String.UnicodeScalarView()
         built.reserveCapacity(text.unicodeScalars.count)
-        for scalar in text.unicodeScalars {
+        for scalar in dottingYaas(text) {
             if let mapped = canonicalMap[scalar] {
                 guard let replacement = mapped else { continue }
                 if unwantedSet.contains(replacement) { continue }
@@ -174,6 +218,8 @@ enum HadithFold {
         let isArabic: Bool
         /// The folded query as text, for the paths that still match Strings (chapter names).
         let folded: String
+        /// What was typed, trimmed: how a fold that could be read two ways (رضى) is told from one that cannot.
+        let typed: String
 
         var isEmpty: Bool { bytes.isEmpty }
     }
@@ -183,7 +229,7 @@ enum HadithFold {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         let isArabic = isArabicScript(trimmed)
         let folded = isArabic ? arabic(trimmed) : english(trimmed)
-        return Query(bytes: Array(folded.utf8), isArabic: isArabic, folded: folded)
+        return Query(bytes: Array(folded.utf8), isArabic: isArabic, folded: folded, typed: trimmed)
     }
 
     // MARK: Fingerprints
@@ -200,7 +246,7 @@ enum HadithFold {
     }
 
     /// Strings chosen to exercise every rule above: hamza carriers, dagger alif, alif maqsurah, teh
-    /// marbuta, tashkeel, Quranic signs, the salawat ligature, apostrophes, punctuation, digits,
+    /// marbuta, a yaa without its dots, tashkeel, Quranic signs, the salawat ligature, apostrophes, punctuation, digits,
     /// whitespace collapsing, and Latin accents (precomposed, combining, the 'ayn and hamza marks, a
     /// dotted capital I, and letters with no decomposition). Change a fold rule and at least one of
     /// these changes with it.
@@ -210,6 +256,7 @@ enum HadithFold {
         "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
         "الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ",
         "أَبُو هُرَيْرَةَ، ؤ، ئ، ء، ٱ، ى، ة، ٰ",
+        "رَضِىَ شَىْءٍ أَبِى امرىء مَوْلاَىَ عَلَىَّ | عَلَى عَلَىَ يَحْيَىِ حَتَّىَّ هُدىً صلى مُوسَىٰ",
         "مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ",
         "Narrated 'A'ishah (may Allah be pleased with her):",
         "The Messenger of Allah (ﷺ) said: \"Actions are (judged) by motives (niyyah)\"",

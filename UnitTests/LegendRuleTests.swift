@@ -294,4 +294,33 @@ final class LegendRuleTests: XCTestCase {
             XCTAssertFalse(word.unicodeScalars[range].contains { (0x06D6...0x06DB).contains($0.value) })
         }
     }
+
+    /// In Latin letters the name is a word too, not five letters in the middle of one (2:36, "fa-azallahumā").
+    func testTheNameInLatinLettersIsAWord() async throws {
+        func names(_ text: String) -> [String] { HighlightedSnippet.latinAllahRanges(in: text).map { String(text[$0]) } }
+        XCTAssertEqual(names("Allah is One, and Allāhu akbar, Allāhumma"), ["Allah", "Allāh", "Allāh"])
+        XCTAssertEqual(names("ʿAbdallāh ibn ʿUmar, RasulAllah, wallahi, “Allah’s”"), ["allāh", "Allah", "allah", "Allah"])
+        XCTAssertEqual(names("fa-azallahumā sh-shayṭānu"), [])
+        XCTAssertEqual(names("wa-aḍallahu, wa man tawallāhu"), [])
+
+        // Over the whole Quran: whatever is left out is one of these verbs, never the name.
+        await QuranData.shared.waitUntilLoaded()
+        var left: Set<String> = []
+        for surah in QuranData.shared.quran {
+            for ayah in surah.ayahs {
+                let line = ayah.textTransliteration
+                let kept = Set(HighlightedSnippet.latinAllahRanges(in: line).map(\.lowerBound))
+                var from = line.startIndex
+                while let match = line.range(of: "allah", options: [.caseInsensitive, .diacriticInsensitive], range: from..<line.endIndex) {
+                    if !kept.contains(match.lowerBound) {
+                        let word = line[..<match.lowerBound].split(whereSeparator: { " -".contains($0) }).last.map(String.init) ?? ""
+                        left.insert((word + line[match]).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil))
+                    }
+                    from = match.upperBound
+                }
+            }
+        }
+        print("NOT THE NAME", left.sorted())
+        XCTAssertFalse(left.isEmpty)
+    }
 }

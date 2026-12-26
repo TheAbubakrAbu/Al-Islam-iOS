@@ -8,8 +8,17 @@ import SwiftUI
 
 /// The two calendars, and the few questions the pictures ask of them.
 enum HijriDates {
-    static let hijri = Calendar(identifier: .islamicUmmAlQura)
-    static let gregorian = Calendar(identifier: .gregorian)
+    // Each follows the device's time zone: a calendar keeps the one it was made in (2026-12-25).
+    static let hijri: Calendar = {
+        var calendar = Calendar(identifier: .islamicUmmAlQura)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }()
+    static let gregorian: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        return calendar
+    }()
 
     /// Noon of a Hijri date, so no clock change can carry it into a neighbouring day.
     static func date(_ year: Int, _ month: Int, _ day: Int) -> Date {
@@ -38,12 +47,14 @@ enum HijriDates {
     private static let longForm: DateFormatter = {
         let formatter = DateFormatter()
         formatter.calendar = gregorian
+        formatter.timeZone = .autoupdatingCurrent   // not the zone of first use
         formatter.setLocalizedDateFormatFromTemplate("dMMMMyyyy")
         return formatter
     }()
     private static let span: DateIntervalFormatter = {
         let formatter = DateIntervalFormatter()
         formatter.calendar = gregorian
+        formatter.timeZone = .autoupdatingCurrent
         formatter.dateTemplate = "dMMMMyyyy"
         return formatter
     }()
@@ -501,6 +512,9 @@ private struct TwoAges: View {
                 }
             }
             .frame(height: 24)
+            // A canvas counts from its left whatever the language: in Arabic the years began at the
+            // far side from the name over them. Boxes only, so the mirror turns no text (2026-12-25).
+            .flipsForRightToLeftLayoutDirection(true)
             .accessibilityHidden(true)
         }
     }
@@ -669,6 +683,7 @@ struct HijriPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "The Calendar in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
     }

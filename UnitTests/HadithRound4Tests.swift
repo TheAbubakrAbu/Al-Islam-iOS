@@ -146,4 +146,42 @@ final class ReminderConfigDecodingTests: XCTestCase {
                      forKey: Budget.extraKey)
         XCTAssertEqual(Budget.extraCount(in: defaults), 3 + 3)
     }
+
+    /// Eight in the morning is eight on the clock, on the two days a year it moves as well.
+    func testAReminderKeepsItsTimeWhenTheClocksChange() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        for (month, day) in [(3, 14), (11, 7), (6, 1)] {
+            let eve = try XCTUnwrap(calendar.date(from: DateComponents(year: 2027, month: month, day: day, hour: 12)))
+            let before = try XCTUnwrap(calendar.date(byAdding: .day, value: -1, to: eve))
+            let fire = try XCTUnwrap(ExtraRemindersStore.fireDate(dayOffset: 1, minutes: 480, now: before, calendar: calendar))
+            let parts = calendar.dateComponents([.month, .day, .hour, .minute], from: fire)
+            XCTAssertEqual([parts.month, parts.day, parts.hour, parts.minute], [month, day, 8, 0])
+        }
+    }
+
+    /// Many hadiths marked at once: one write, the newest first, notes and colors where they were asked for.
+    @MainActor
+    func testMarkingManyHadithsAtOnce() throws {
+        let store = HadithUserData.shared
+        let book = try XCTUnwrap(HadithCatalogBook.bySlug["nawawi40"])
+        // Numbers no book has, so nothing the reader kept is touched.
+        let numbers = [999_991, 999_992, 999_993]
+        let hadiths = numbers.map {
+            HadithBookData.Hadith(id: $0, idInBook: $0, chapterId: 1, arabic: "", english: .init(narrator: "", text: "T"))
+        }
+        defer { store.removeBookmarks(Set(numbers.map { "\(book.slug)|\($0)" })) }
+        let kept = store.bookmarks.count
+
+        store.setHighlight(nil, on: hadiths, in: book)
+        XCTAssertEqual(store.bookmarks.count, kept, "taking a color away saves nothing")
+        store.mark([hadiths[0]], in: book)
+        store.setNote("  Together ", on: hadiths, in: book)
+        XCTAssertEqual(store.bookmarks.count, kept + 3)
+        XCTAssertEqual(store.bookmarks.prefix(3).map(\.idInBook), [999_993, 999_992, 999_991])
+        XCTAssertTrue(numbers.allSatisfy { store.note(slug: book.slug, idInBook: $0) == "Together" })
+        store.mark(hadiths, in: book)
+        XCTAssertEqual(store.bookmarks.count, kept + 3, "already saved, not twice")
+        XCTAssertEqual(store.note(slug: book.slug, idInBook: 999_992), "Together")
+    }
 }

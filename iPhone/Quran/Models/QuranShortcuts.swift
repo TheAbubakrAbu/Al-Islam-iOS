@@ -26,7 +26,7 @@ struct SurahEntityQuery: EntityQuery, EntityStringQuery {
     /// `quran` - resolving against the empty array made the spoken surah "not found". Wait for the
     /// core load (it has its own escape hatches, and Siri's own timeout bounds the worst case).
     private func loadedSurahs() async -> [Surah] {
-        await QuranData.shared.waitUntilCoreLoaded()
+        await QuranPlaybackRouter.waitForQuran()
         return await MainActor.run { QuranData.shared.quran }
     }
 
@@ -97,6 +97,7 @@ struct OpenSurahAppIntent: AppIntent {
 
     @MainActor
     func perform() async throws -> some IntentResult {
+        AppLinkRouter.closeWhatIsOpen()
         AppNavigation.shared.open(.surah(surah.id))
         return .result()
     }
@@ -118,6 +119,7 @@ struct OpenSurahInListModeAppIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         Settings.shared.quranPageMode = false
+        AppLinkRouter.closeWhatIsOpen()
         AppNavigation.shared.open(.surah(surah.id))
         return .result()
     }
@@ -139,6 +141,7 @@ struct OpenSurahInPageModeAppIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         Settings.shared.quranPageMode = true
+        AppLinkRouter.closeWhatIsOpen()
         AppNavigation.shared.open(.surah(surah.id))
         return .result()
     }
@@ -195,7 +198,6 @@ extension ResumeListeningIntent {
             player.resume()
             return
         }
-        await QuranData.shared.waitUntilCoreLoaded()
         _ = await QuranPlaybackRouter.playLast()
     }
 }
@@ -205,6 +207,14 @@ enum QuranPlaybackRouter {
     private static let data = QuranData.shared
     private static let player = QuranPlayer.shared
     private static let settings = Settings.shared
+
+    /// A shortcut can be what launches the app, before anything has asked for the Quran: the watch loads
+    /// it only after the reveal, and a wait for a load that never started returns at once.
+    @MainActor
+    static func waitForQuran() async {
+        data.ensureLoading()
+        await data.waitUntilCoreLoaded()
+    }
 
     @MainActor
     private static func confirmStart(
@@ -244,6 +254,7 @@ enum QuranPlaybackRouter {
 
     @MainActor
     static func playLast() async -> (id: Int, name: String, ok: Bool)? {
+        await waitForQuran()
         guard
             let last = settings.lastListenedSurah,
             let surah = data.quran.first(where: { $0.id == last.surahNumber })
@@ -263,6 +274,7 @@ enum QuranPlaybackRouter {
 
     @MainActor
     static func playRandom() async -> (id: Int, name: String, ok: Bool)? {
+        await waitForQuran()
         // One the selected reciter recorded (see `QuranPlayer.randomRecordedSurah`).
         guard let surah = player.randomRecordedSurah() else {
             return nil

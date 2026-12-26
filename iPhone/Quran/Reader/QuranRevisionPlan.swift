@@ -154,17 +154,20 @@ extension Settings {
 
         let todayKey = QuranPlan.dayKey(for: Date())
         if plan.dayKey != todayKey {
+            // Added to the day's count, and a day returned to keeps what it held: the date can go back
+            // as well as forward (`settleQuranPlan` tells why) (2026-12-25).
             var history = plan.history ?? [:]
-            history[plan.dayKey] = QuranRevisionMath.doneToday(plan: plan, revisedCount: revised)
-            if history.count > 30 {
-                for key in history.keys.sorted().dropLast(30) { history[key] = nil }
-            }
-            plan.history = history
+            history[plan.dayKey, default: 0] += QuranRevisionMath.doneToday(plan: plan, revisedCount: revised)
+            let alreadyToday = history.removeValue(forKey: todayKey) ?? 0
+            plan.history = QuranPlannerMath.trimmed(history)
             plan.dayKey = todayKey
             plan.dayStartRevised = revised
-            plan.carriedToday = 0
+            plan.carriedToday = alreadyToday
             changed = true
         }
+
+        // The set made smaller took marks with it: the day counts from what is left (`settleQuranPlan`).
+        if plan.dayStartRevised > revised { plan.dayStartRevised = revised; changed = true }
 
         let scopeCount = QuranRevisionMath.ayahs(in: plan.scope, quran: quran).count
         if scopeCount > 0, revised >= scopeCount {
@@ -322,6 +325,7 @@ enum QuranRevisionMath {
 /// a search field, and a menu to take the favorites, everything, or nothing.
 struct RevisionSurahPicker: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -334,7 +338,7 @@ struct RevisionSurahPicker: View {
     private var surahs: [Surah] {
         let trimmed = searchText.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return quranData.quran }
-        if let number = Int(trimmed) { return quranData.quran.filter { $0.id == number } }
+        if let number = Int(trimmed.normalizingArabicIndicDigitsToWestern) { return quranData.quran.filter { $0.id == number } }
         return quranData.quran.filter { surah in
             surah.isNamed(trimmed)
         }
@@ -368,7 +372,7 @@ struct RevisionSurahPicker: View {
                             Spacer()
 
                             if !AppLanguage.isArabicScript {
-                                Text(surah.nameArabic)
+                                Text(Settings.shared.cleanedQuranArabic(surah.nameArabic))
                                     .arabicName(.subheadline, face: .quran)
                                     .foregroundColor(.secondary)
                             }

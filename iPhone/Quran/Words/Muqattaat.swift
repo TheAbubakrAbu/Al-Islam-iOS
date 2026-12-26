@@ -151,23 +151,60 @@ enum Muqattaat {
         /// Transliteration of the letter names, e.g. "Alif Lām Mīm".
         var transliteration: String { letters.map { $0.transliteration }.joined(separator: " ") }
 
-        /// What to tell the reader about elongation, derived from the letters actually present rather than assumed.
-        ///
-        /// Only نقص عسلكم carry the maddah sign (the red squiggle) and take the 6-count madd lāzim; حي طهر carry a
-        /// plain long vowel and take 2; أَلِف has no long vowel at all. So Ṭā-Hā, which is only ط + ه, has no 6-count
-        /// madd anywhere and must not claim one. `nil` when the combination has no madd to describe.
-        var maddDescription: String? {
-            let chars = Set(letters.map(\.letter))
-            let lazim = chars.contains { Muqattaat.maddLazimLetters.contains($0) }
-            let natural = chars.contains { Muqattaat.maddNaturalLetters.contains($0) }
-            let leen = chars.contains(Muqattaat.leenLetter)
+        /// How one letter of the opening is held.
+        struct Held: Identifiable {
+            let id: Int
+            let name: LetterName
+            /// How long its long vowel is held: "6 counts", or that it has none.
+            let length: String
+            /// What the last letter of its name does before the next name, when it does anything.
+            let then: String?
+        }
 
-            switch (lazim, natural) {
-            case (true, true):   return leen ? String(localized: "Madd is 2, 4, or 6 counts") : String(localized: "Madd is 2 or 6 counts")
-            case (true, false):  return leen ? String(localized: "Madd is 4 or 6 counts") : String(localized: "Madd is 6 counts")
-            case (false, true):  return String(localized: "Madd is 2 counts")
-            case (false, false): return nil
+        /// Each letter in order with how long it is held and what follows the hold (Abu, 2026-12-25: "Explain madd
+        /// laazim how long do u stay for each letter ... then there's a jump and how long do u hold the next
+        /// letter?"). One line for all of them said too little: in الٓمٓ the Alif has no madd at all, and the m that
+        /// ends Lām joins the m that opens Mīm, a ghunnah of its own between the two six-count madds.
+        ///
+        /// Only نقص عسلكم carry the maddah sign and take the six-count madd lāzim; حي طهر carry a plain long vowel
+        /// and take two; أَلِف has no long vowel. ʿAyn is a soft letter (leen), four or six.
+        var held: [Held] {
+            letters.indices.map { index in
+                let letter = letters[index].letter
+                let length: String
+                if letter == Muqattaat.leenLetter {
+                    length = String(localized: "4 or 6 counts")
+                } else if Muqattaat.maddLazimLetters.contains(letter) {
+                    length = String(localized: "6 counts")
+                } else if Muqattaat.maddNaturalLetters.contains(letter) {
+                    length = String(localized: "2 counts")
+                } else {
+                    length = String(localized: "No madd")
+                }
+                let next = letters.indices.contains(index + 1) ? letters[index + 1].letter : nil
+                return Held(id: index, name: letters[index], length: length, then: Muqattaat.join(after: letter, into: next))
             }
+        }
+    }
+
+    /// The letter each name ends on, for the names that end on a letter with a sukoon: what meets the next name.
+    private static let nameEnding: [Character: Character] = [
+        "ا": "ف", "ل": "م", "م": "م", "ص": "د", "ك": "ف", "س": "ن", "ع": "ن", "ق": "ف", "ن": "ن",
+    ]
+    /// The letters a noon with a sukoon is hidden before (ikhfāʾ), of the ones that open a name here.
+    private static let hidesNoon: Set<Character> = ["ص", "س", "ق"]
+
+    /// What the last letter of one name does before the next name: an m joins an m, an n merges into an m, an n
+    /// is hidden before ṣād, sīn or qāf. Each is a ghunnah of two counts, the same as in any word. Nil where the
+    /// two are simply read one after the other (the m of Lām before Rā, the f of Kāf before Hā).
+    static func join(after letter: Character, into next: Character?) -> String? {
+        guard let next, let ending = nameEnding[letter] else { return nil }
+        switch (ending, next) {
+        case ("م", "م"): return String(localized: "Then its m joins the next m: a ghunnah of 2 counts")
+        case ("ن", "م"): return String(localized: "Then its n merges into the next m: a ghunnah of 2 counts")
+        case ("ن", _) where hidesNoon.contains(next):
+            return String(localized: "Then its n is hidden before the next letter: a ghunnah of 2 counts")
+        default: return nil
         }
     }
 

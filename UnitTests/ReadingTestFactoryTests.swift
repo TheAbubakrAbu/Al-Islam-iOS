@@ -210,4 +210,40 @@ final class ReadingTestFactoryTests: XCTestCase {
                                         missedKey: progress.missedKey, speedKey: progress.speedKey)
         XCTAssertTrue(third.missed.isEmpty)
     }
+
+    /// A missed word is kept under the tier that holds it: an Odd One Out's odd word is another tier's.
+    func testAMissedWordIsFiledUnderATierThatHasIt() {
+        for seed in 0 ..< 6 {
+            var factory = factory(seed: UInt64(seed))
+            for question in factory.speedRound(from: ReadingTier.all, length: 40) {
+                let home = question.homeTier
+                XCTAssertTrue(ReadingTestBank.items(for: home).contains { $0.arabic == question.item.arabic },
+                              "\(question.item.arabic) is not one of \(home.id)")
+            }
+        }
+    }
+
+    /// A review never asks one word twice, and a missing letter is never set beside one its reading cannot
+    /// tell from it.
+    func testReviewDoesNotRepeatAndGapsAreClear() {
+        for seed in 0..<25 {
+            var factory = factory(seed: UInt64(seed * 31 + 7))
+            let review = factory.review(of: ReadingTier.all)
+            XCTAssertEqual(Set(review.map(\.item.arabic)).count, review.count, "seed \(seed)")
+            for tier in ReadingTier.all where tier.skills.contains(.odd) {
+                let odd = factory.round(for: tier, only: .odd).map(\.item.arabic)
+                XCTAssertEqual(Set(odd).count, odd.count, "\(tier.id), seed \(seed)")
+            }
+            for tier in ReadingTier.all where tier.skills.contains(.gap) {
+                for question in factory.round(for: tier, only: .gap) {
+                    XCTAssertFalse(question.allowsHint)
+                    let right = String(question.choices[question.answer].text.unicodeScalars.prefix(1))
+                    let same = ReadingQuestionFactory.lettersReadTheSame(as: right)
+                    for (slot, choice) in question.choices.enumerated() where slot != question.answer {
+                        XCTAssertFalse(same.contains(String(choice.text.unicodeScalars.prefix(1))), "\(choice.text) reads like \(right)")
+                    }
+                }
+            }
+        }
+    }
 }

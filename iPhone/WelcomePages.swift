@@ -202,13 +202,12 @@ extension AnyTransition {
     ///
     /// The change must not be made in a `withAnimation`: a transaction's curve replaces the timing
     /// carried here, and the two pages cross-fade as one.
-    static func welcomePage(enteringFrom: HorizontalEdge, leavingTo: HorizontalEdge,
-                            layoutDirection: LayoutDirection) -> AnyTransition {
+    static func welcomePage(enteringFrom: HorizontalEdge, leavingTo: HorizontalEdge) -> AnyTransition {
         .asymmetric(
-            insertion: AnyTransition.offset(x: welcomePageShift(toward: enteringFrom, layoutDirection))
+            insertion: AnyTransition.offset(x: welcomePageShift(toward: enteringFrom))
                 .combined(with: .opacity)
                 .animation(.easeOut(duration: 0.32).delay(welcomePageExit)),
-            removal: AnyTransition.offset(x: welcomePageShift(toward: leavingTo, layoutDirection))
+            removal: AnyTransition.offset(x: welcomePageShift(toward: leavingTo))
                 .combined(with: .opacity)
                 .animation(.easeIn(duration: welcomePageExit))
         )
@@ -219,12 +218,9 @@ extension AnyTransition {
 /// iCloud offer, SplashScreen.swift).
 let welcomePageExit: Double = 0.16
 
-/// How far a welcome page drifts as it comes or goes. `offset` does not mirror in a right-to-left
-/// language; the edges do.
-func welcomePageShift(toward edge: HorizontalEdge, _ layoutDirection: LayoutDirection) -> CGFloat {
-    let distance: CGFloat = edge == .leading ? -36 : 36
-    return layoutDirection == .rightToLeft ? -distance : distance
-}
+/// How far a welcome page drifts as it comes or goes. `offset(x:)` mirrors in a right-to-left language, as the
+/// edges do (measured on iOS 27, 2026-12-25): flipping it by hand as well sent the pages in from the wrong side.
+func welcomePageShift(toward edge: HorizontalEdge) -> CGFloat { edge == .leading ? -36 : 36 }
 
 // MARK: - Where in the welcome
 
@@ -360,6 +356,10 @@ struct WelcomePermissionsPage: View {
             ))
         }
         .task { await asker.refresh() }
+        // Allowed or refused in the Settings app, and back (2026-12-26): the row went on offering Open Settings.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            Task { await asker.refresh() }
+        }
     }
 
     private var primaryTitle: String {

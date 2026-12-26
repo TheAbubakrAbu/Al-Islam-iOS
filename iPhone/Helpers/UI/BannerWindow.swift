@@ -89,6 +89,8 @@ final class AppNotice: ObservableObject {
         let systemImage: String
         /// Puts back what was taken away. Nil for a notice that only says something.
         var undo: (() -> Void)?
+        /// Something could not be done (`failed`): no "done" pulse, and it stays long enough to read.
+        var isProblem = false
     }
 
     @Published private(set) var current: Notice?
@@ -107,6 +109,13 @@ final class AppNotice: ObservableObject {
     func done(_ title: String) {
         Settings.shared.hapticSuccess()
         show(Notice(id: next(), title: title, systemImage: "checkmark.circle.fill"))
+    }
+
+    /// Something asked for could not be done, and nothing else on the screen says so: a recitation that would
+    /// not load, a picture Photos would not take (2026-12-25: both used to fail without a word).
+    func failed(_ title: String) {
+        Settings.shared.hapticWarning()
+        show(Notice(id: next(), title: title, systemImage: "exclamationmark.triangle.fill", isProblem: true))
     }
 
     /// Something the reader made was just deleted. `undo` puts it back, and is offered for a few seconds.
@@ -156,7 +165,8 @@ final class AppNotice: ObservableObject {
         UIAccessibility.post(notification: .announcement,
                              argument: canUndo ? notice.title + ". " + String(localized: "Undo") : notice.title)
         // An Undo is worth reading, then reaching for; with VoiceOver, finding.
-        let seconds: Double = canUndo ? (UIAccessibility.isVoiceOverRunning ? 20 : 5) : 1.6
+        // A sentence about what went wrong takes longer to read than "Copied".
+        let seconds: Double = canUndo ? (UIAccessibility.isVoiceOverRunning ? 20 : 5) : (notice.isProblem ? 4 : 1.6)
         dismissal = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             guard !Task.isCancelled else { return }
@@ -186,6 +196,8 @@ private struct NoticeHost: View {
 }
 
 private struct NoticeCard: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let notice: AppNotice.Notice
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -196,7 +208,7 @@ private struct NoticeCard: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: notice.systemImage)
-                .foregroundStyle(notice.undo == nil ? accent : .secondary)
+                .foregroundStyle(notice.undo == nil && !notice.isProblem ? accent : .secondary)
                 .pulseBeat(beat, color: accent)
                 .accessibilityHidden(true)
 
@@ -230,7 +242,7 @@ private struct NoticeCard: View {
         .accessibilityIdentifier(notice.undo == nil ? "copyConfirmation" : "undoNotice")
         .onAppear {
             // The pulse says "done", so only a notice of something done has one.
-            guard notice.undo == nil, !reduceMotion else { return }
+            guard notice.undo == nil, !notice.isProblem, !reduceMotion else { return }
             withAnimation(.easeOut(duration: 0.45).delay(0.18)) { beat += 1 }
         }
     }
@@ -247,7 +259,7 @@ enum AppClipboard {
     ///   it somewhere else.
     static func copy(_ text: String?, countsForReview: Bool = false) {
         guard let text else { return }
-        UIPasteboard.general.string = text
+        UIPasteboard.general.string = text.sentText
         answer(countsForReview)
     }
 

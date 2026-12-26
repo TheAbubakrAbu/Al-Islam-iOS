@@ -37,6 +37,9 @@ engine keeps them, as the books have them; the reader does not show them: a head
 A heading whose English is only "Chapter" over an Arabic title stops this build, to be translated in the
 engine (its tools/babs_fixes.py, TRANSLATED).
 
+THE MARKS (Abu, 2026-12-25): the Arabic's by `arabic_marks.heading`, and those of the Arabic names and words
+in the English ("Ihram" is drawn "Iḥrām") by `hadith_english_names.heading`. Searches drop them.
+
 WHERE A HEADING STANDS: above the first hadith it holds, in the pack's own row order. A heading with no
 hadith stands with the next heading of the same kitab, above that one's first hadith (so al-Bukhari's
 Book of Faith opens on two headings over hadith 8: "Islam is based on five", which holds no hadith and
@@ -70,6 +73,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 from islam_packs import Hadith  # noqa: E402
 import arabic_marks  # noqa: E402
+import hadith_english_names  # noqa: E402
 import compress_shipped as shipped  # noqa: E402
 
 ARGS = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -77,6 +81,7 @@ ENGINE = Path(ARGS[0]).resolve() if ARGS else ROOT.parent / "Hadith-JSON-Engine"
 OUT = ROOT / "Resources/Data/Hadith/HadithChapterHeadings.bin"
 SAMPLES = ROOT / "UnitTests/HadithChapterHeadingSamples.swift"
 
+TEXTS = ("arabic", "english", "introArabic", "introEnglish", "endingArabic", "endingEnglish")
 BOOKS = ["bukhari", "muslim", "nasai", "abudawud", "tirmidhi", "ibnmajah", "riyad_assalihin",
          "mishkat_almasabih", "aladab_almufrad"]
 
@@ -112,6 +117,7 @@ def load_book(slug):
             raise SystemExit(f"{slug}: {h['arabic']!r} has only \"Chapter\" in English: translate it in the engine's "
                              "tools/babs_fixes.py (TRANSLATED) and rebuild its db/babs/")
         h["arabic"] = arabic_marks.heading(h["arabic"])
+        h.update(zip(TEXTS, hadith_english_names.heading([h[field] for field in TEXTS])))
         out.append(h)
     return out
 

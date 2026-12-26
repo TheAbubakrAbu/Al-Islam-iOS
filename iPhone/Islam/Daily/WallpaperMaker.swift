@@ -128,7 +128,11 @@ struct WallpaperDesign: Equatable {
 
 /// The wallpaper itself, at whatever size it is given.
 struct WallpaperArt: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let design: WallpaperDesign
+    /// The words are written as the reader has the tashkeel.
+    @ObservedObject private var islamSettings = IslamSettings.shared
 
     private var palette: WallpaperDesign.Palette { WallpaperDesign.Palette.all[design.palette] }
 
@@ -175,7 +179,7 @@ struct WallpaperArt: View {
             Circle().fill(LinearGradient(colors: [palette.top, palette.bottom], startPoint: .top, endPoint: .bottom)).padding(disc * 0.075)
             Circle().strokeBorder(palette.line, lineWidth: disc * 0.006).padding(disc * 0.075)
             Circle().strokeBorder(palette.line.opacity(0.5), lineWidth: disc * 0.003).padding(disc * 0.095)
-            Text(arabic)
+            Text(arabic.shownTashkeel)
                 .font(.custom(Settings.shared.quranArabicFontName(for: nil), fixedSize: disc * 0.19))
                 .arabicFontDesign(custom: true)
                 .foregroundStyle(palette.line)
@@ -192,6 +196,9 @@ struct WallpaperArt: View {
     // MARK: Geometry
 
     private func tiles(_ context: GraphicsContext, _ size: CGSize, unit: CGFloat, of pattern: WallpaperDesign.Pattern? = nil, strength: Double? = nil) {
+        // A canvas with no size yet (the first pass of a sheet opening) makes a tile of no size, and the
+        // rows below step by it: a loop that never ends, or a range that runs backward (2026-12-25).
+        guard unit > 0, unit.isFinite else { return }
         let strength = strength ?? design.strength, thin = unit * 0.012
         let line = palette.line.opacity(0.55 * strength), bright = palette.line.opacity(0.9 * strength), wash = palette.line.opacity(0.10 * strength)
         func star(_ points: Int, _ inner: CGFloat, _ center: CGPoint, _ radius: CGFloat, turn: Double = 0) -> Path {
@@ -457,6 +464,7 @@ struct WallpaperMakerView: View {
                     }
                 }
             }
+            .islamPageBar()
             .navigationTitle(String(localized: "Make a Wallpaper"))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
@@ -477,6 +485,8 @@ struct WallpaperMakerView: View {
             Self.last = new
             saved = false
         }
+        // "Saved" is of one size: another one has not been saved yet (2026-12-25).
+        .onChange(of: screen) { _ in saved = false }
         #if HAS_QURAN
         .task { QuranData.shared.ensureLoading() }
         #endif
@@ -688,16 +698,24 @@ struct WallpaperMakerView: View {
 
     private func save() {
         Settings.shared.hapticFeedback()
-        // As a PNG: Photos keeps a plain image as a JPEG, which smudges lines this fine.
-        guard let image = WallpaperArt.picture(design, pixels: screen.pixels)?.pngData() else { return }
+        // What this save is of: "Saved" is said only if the design and the size still stand when Photos
+        // answers, and a save Photos would not take is said too (2026-12-25: the button just stayed as it was).
+        let saving = (design: design, screen: screen)
+        let couldNot = { DispatchQueue.main.async { AppNotice.shared.failed(String(localized: "The picture could not be saved.")) } }
+        guard let picture = WallpaperArt.picture(design, pixels: screen.pixels) else { return }
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
             guard status == .authorized || status == .limited else {
                 DispatchQueue.main.async { refused = true }
                 return
             }
+            // As a PNG: Photos keeps a plain image as a JPEG, which smudges lines this fine. Written here, off
+            // the main thread, where three million points of it held the screen still.
+            guard let image = picture.pngData() else { couldNot(); return }
             PHPhotoLibrary.shared().performChanges({ PHAssetCreationRequest.forAsset().addResource(with: .photo, data: image, options: nil) }) { done, _ in
-                guard done else { return }
-                DispatchQueue.main.async { withAnimation { saved = true } }
+                guard done else { couldNot(); return }
+                DispatchQueue.main.async {
+                    if design == saving.design, screen == saving.screen { withAnimation { saved = true } }
+                }
             }
         }
     }

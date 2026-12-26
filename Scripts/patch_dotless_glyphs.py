@@ -26,10 +26,15 @@ glyphs so the classical faces can render the skeleton text themselves:
 
 Idempotent: a font that already has the marker glyph name is skipped.
 Run:  python3 Scripts/patch_dotless_glyphs.py
+Later (2026-12-24): the new letters had no places for marks. With Hide Dots on and the vowels shown, the vowel of
+every qaf, feh, final noon and final beh fell into its letter (the damma of قُلۡ could not be seen). Each letter now
+takes the places of the dotted one it was made from (`seat_marks`), nearer by the height of the dots that are gone.
+
 Then REBOOT the simulator before visual verification - in-place ttf edits
 poison the sim's font cache (stale mixed glyphs until reboot).
 """
 
+import copy
 import sys
 from pathlib import Path
 
@@ -202,9 +207,44 @@ def feature_lookup_with(font, feature_tag, existing_key):
     return None
 
 
+def seat_marks(font, spec):
+    """Give the dotless letters the mark positions of their dotted twins. True when that changed the face."""
+    glyf, gpos, cmap = font["glyf"], font["GPOS"].table, font.getBestCmap()
+    twins = [(source, name) for source, _, name in spec["strip"]] + list(spec["clone"])
+    # The bare tooth of beh was in the face, alone and at the end of a word, with no places either.
+    finals = feature_lookup_with(font, "fina", cmap[0x0628])
+    twins += [(cmap[0x0628], cmap[0x066E]), (finals[cmap[0x0628]], finals[cmap[0x066E]])]
+    changed = False
+    for lookup in gpos.LookupList.Lookup:
+        for sub in lookup.SubTable:
+            sub = getattr(sub, "ExtSubTable", sub)
+            if sub.LookupType != 4:
+                continue
+            for source, name in twins:
+                seats, records = sub.BaseCoverage.glyphs, sub.BaseArray.BaseRecord
+                if source not in seats or name in seats:
+                    continue
+                record = copy.deepcopy(records[seats.index(source)])
+                old, new = glyf[source], glyf[name]
+                for anchor in record.BaseAnchor:
+                    if anchor is not None:
+                        over = anchor.YCoordinate > (new.yMin + new.yMax) / 2
+                        anchor.YCoordinate += new.yMax - old.yMax if over else new.yMin - old.yMin
+                pairs = sorted(zip(seats + [name], records + [record]), key=lambda pair: font.getGlyphID(pair[0]))
+                sub.BaseCoverage.glyphs = [glyph for glyph, _ in pairs]
+                sub.BaseArray.BaseRecord = [one for _, one in pairs]
+                sub.BaseArray.BaseCount = len(pairs)
+                changed = True
+    return changed
+
+
 def patch(path, spec):
     font = TTFont(str(path))
     if MARKER in font.getGlyphOrder():
+        if seat_marks(font, spec):
+            font.save(str(path))
+            print(f"  {path.name}: the dotless letters carry their marks")
+            return True
         print(f"  {path.name}: already patched, skipping")
         return False
 
@@ -232,6 +272,7 @@ def patch(path, spec):
         for key, value in additions.items():
             mapping[key] = value
 
+    seat_marks(font, spec)
     font.save(str(path))
     print(f"  {path.name}: patched ({len(spec['strip'])} stripped, "
           f"{len(spec['clone'])} cloned, cmap +{len(spec['cmap'])})")
@@ -240,8 +281,9 @@ def patch(path, spec):
 
 def main():
     changed = 0
+    folder = Path(sys.argv[sys.argv.index("--fonts") + 1]) if "--fonts" in sys.argv else FONTS_DIR
     for filename, spec in SPECS.items():
-        path = FONTS_DIR / filename
+        path = folder / filename
         if not path.exists():
             sys.exit(f"missing font: {path}")
         if patch(path, spec):

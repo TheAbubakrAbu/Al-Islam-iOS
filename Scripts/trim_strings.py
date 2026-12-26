@@ -31,6 +31,8 @@ Rules 2 and 3 scan only code the target compiles (`#if os(iOS)` branches are lef
 are deliberately generous: a key kept that is never shown costs a few bytes, a key dropped that is shown
 reads English. The catalog itself is never touched.
 
+Last, it writes the same English without its transliteration marks (simple_english.py), from the trimmed table.
+
     python3 "${PROJECT_DIR}/Scripts/trim_strings.py" [--with-data-keys [--watch-course]]   # the build phase
     ./Scripts/trim_strings.py --objects DIR [--conditions "HAS_X ..."] [flags] --report    # what it would keep
 
@@ -47,6 +49,9 @@ import shutil
 import subprocess
 import sys
 import zlib
+
+sys.dont_write_bytecode = True
+import simple_english  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(REPO, "Resources", "Localizable.xcstrings")
@@ -459,7 +464,7 @@ def signature(flags, stringsdata_files, sources, product):
     the product's Localizable files as this script last left them (Xcode rewrites them when it recompiles
     the catalog)."""
     blob = json.dumps([flags, os.environ.get("SWIFT_ACTIVE_COMPILATION_CONDITIONS", ""),
-                       file_stats([CATALOG, COURSE, os.path.abspath(__file__)]),
+                       file_stats([CATALOG, COURSE, os.path.abspath(__file__), simple_english.__file__]),
                        file_stats(stringsdata_files), file_stats(sources),
                        file_stats(product_outputs(product) + data_packs(product))])
     return hashlib.sha1(blob.encode()).hexdigest()
@@ -589,8 +594,10 @@ def main(argv):
     data = 0
     if packed:
         data = install_data(compile_trimmed(catalog, packed, os.path.join(work, "Data"), True), product)
+    texts, size = simple_english.write(product, keep - packed, packed)
     print(f"trim_strings: {summary}; Localizable files {before / 1e6:.1f} MB -> {after / 1e6:.1f} MB"
-          + (f", {len(packed):,} data keys in {data / 1e6:.1f} MB of {DATA_PACK}" if packed else ""))
+          + (f", {len(packed):,} data keys in {data / 1e6:.1f} MB of {DATA_PACK}" if packed else "")
+          + f"; {texts:,} texts without their marks, {size / 1e6:.2f} MB")
     with open(stamp, "w") as f:
         f.write(signature([with_data_keys, watch_course], files, sources, product))
 

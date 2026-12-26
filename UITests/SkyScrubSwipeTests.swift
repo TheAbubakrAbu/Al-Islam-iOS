@@ -81,7 +81,9 @@ final class SkyScrubSwipeTests: XCTestCase {
         XCTAssertEqual(scrubs(app), 1, "a steep swipe that began on the sun did not move it")
         XCTAssertEqual(arc.frame.minY, rest, accuracy: 2, "a steep swipe that began on the sun scrolled the tab")
 
-        drag(arc, dx: 0, dy: -60, fromX: 0.25)
+        // Slowly: a list coasts on after XCTest's finger lifts, however long it rested first (270 points for
+        // these 60, in iOS Settings too, 2026-12-26), and that carried the sun under the title bar.
+        drag(arc, dx: 0, dy: -60, fromX: 0.25, velocity: .slow)
         let scrolled = arc.frame.minY
         XCTAssertLessThan(scrolled, rest - 25, "a swipe up beside the sun did not scroll the tab")
 
@@ -213,14 +215,15 @@ final class SkyScrubSwipeTests: XCTestCase {
     /// The finger always lands on a part of the card that is in sight. A swipe up can carry the card so
     /// far that the spot sits under the title bar, where a touch scrolls nothing (seen 2026-12-15, the
     /// swipe back down failing two times in three).
-    private func drag(_ arc: XCUIElement, dx: CGFloat, dy: CGFloat, fromX: CGFloat = 0.5, fromY: CGFloat = 0.72) {
+    private func drag(_ arc: XCUIElement, dx: CGFloat, dy: CGFloat, fromX: CGFloat = 0.5, fromY: CGFloat = 0.72,
+                      velocity: XCUIGestureVelocity = .default) {
         let bar = XCUIApplication().navigationBars.firstMatch
         let frame = arc.frame
         let y = max(frame.minY + frame.height * fromY, bar.exists ? bar.frame.maxY + 16 : 0)
         XCTAssertLessThan(y, frame.maxY, "the card has scrolled out of sight")
         let from = arc.coordinate(withNormalizedOffset: CGVector(dx: fromX, dy: (y - frame.minY) / max(frame.height, 1)))
         let to = from.withOffset(CGVector(dx: dx, dy: dy))
-        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.4)
+        from.press(forDuration: 0.05, thenDragTo: to, withVelocity: velocity, thenHoldForDuration: 0.4)
         // Until the tab has stopped coasting, which on a busy Mac can take longer than a second.
         var last = CGFloat.infinity
         for _ in 0..<8 {

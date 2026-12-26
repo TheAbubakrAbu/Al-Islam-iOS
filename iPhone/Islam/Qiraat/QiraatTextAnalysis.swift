@@ -203,6 +203,7 @@ struct QiraatTextAnalysisView: View {
             }
             .applyConditionalListStyle()
             .themedListRowBackground()
+            .islamPageBar()
             .navigationTitle("Textual Comparison")
             .navigationBarTitleDisplayMode(.inline)
             .task {
@@ -338,7 +339,7 @@ struct QiraatTextAnalysisView: View {
                             .font(.subheadline.monospacedDigit())
                             .foregroundColor(settings.accentColor.color)
                     }
-                    Text("\(row.imam) · \(row.ayahs) ayahs · \(row.words) words")
+                    Text("\(row.imam.shownMarks) · \(row.ayahs) ayahs · \(row.words) words")
                         .font(.caption)
                         .foregroundColor(.secondary)
                     Text("identical \(row.identical) · same skeleton \(row.sameSkeleton) · different word \(row.differentWord)")

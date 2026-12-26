@@ -62,17 +62,14 @@ Since Simple Mode v2 (2026-10-20) the table of what Simple hides is generated fr
 | calendarFootStepper | adhan | The Hijri Calendar's second year stepper | The stepper at the top of IMPORTANT ISLAMIC DATES |
 | lastListenedTiles | quran | The Last Listened Ayah and Surah tiles | The play menu's Play Last Listened Surah |
 | juzRail | quran | The 1 to 30 juz index down the edge, outside the Juz sorts | The Juz and Simple Juz sorts, in the sort menu beside SURAHS |
-| globalSearch | listReader | Search the Whole Quran, while searching a surah | The Quran tab's search |
 | legendPill | listReader | The Legend pill while nothing on the page is coloured (both readers) | Settings › Quran Settings › Arabic Text for tajweed, Highlight Themes for themes |
-| mushafMeters | pageReader | The page reader's progress bar | Dropped |
-| findWholeQuran | pageReader | Search the whole Quran in the find bar | The Quran tab's search |
+| findWholeQuran | pageReader | The Quran side of a search inside the reader (list and pages) | The Quran tab's search |
 | playRandomAyah | playback | Play Random Ayah in the Quran tab's play menu | Dropped |
 | playOtherOptions | playback | Custom Range, the repeats and the random picks in the readers' play menus | Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped |
 | hadithNarrators | hadith | The Narrators capsule under the Hadith tab's summary | A narrator's name in any chain of narrators |
 | hadithGrades | hadith | GRADES under the Hadith tab's books, until it is turned on | Settings › Hadith Settings › On the Hadith Tab › Grades Chart |
-| bookStats | hadith | A book's stats and era lines on the tab | The book's own screen |
-| chapterStats | hadithBook | The CHAPTERS header's pills, each chapter's count and range | The reading screen's chapter header |
-| topChapterPair | hadithReader | The top Previous/Next chapter pair | The bottom pair |
+| bookStats | hadith | A book's count and era lines on the tab | The book's own screen |
+| chapterStats | hadithBook | Each chapter's count and range | The reading screen's chapter header |
 | foldedGroups | islam | TOOLS and ASK AI | The More Resources row |
 | prophetQuote | islam | The Prophet Muhammad ﷺ quote card | Dropped |
 | appsSection | islam | AL-ISLAMIC APPS | Settings › the Settings tab's copy |

@@ -137,6 +137,7 @@ final class TasbihCounters: ObservableObject {
         let loadedDays = defaults.dictionary(forKey: "tasbihCountsByDay") as? [String: Int] ?? [:]
         let migratedDays = Self.gregorianDayKeys(loadedDays)
         countsByDay = migratedDays ?? loadedDays
+        streakCache = nil
         // An erase leaves no total at all: what is on the counters is then the history, as on a
         // first run, and that one key IS written.
         let savedLifetime = defaults.object(forKey: "tasbihLifetimeCount") as? Int
@@ -323,8 +324,20 @@ struct TasbihStatsStrip: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var counts = TasbihCounters.shared
+    /// Moved when the date turns: Today and the streak are read against the clock, and nothing else redraws
+    /// a strip left open past midnight.
+    @State private var day = Date()
 
     var body: some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+                day = Date()
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        let _ = day
         #if os(iOS)
         // The four are equals: they shrink together, then go two by two, rather than each shrinking
         // on its own (Abu, 2026-12-10: "it's chopped").
@@ -485,6 +498,7 @@ struct TasbihView: View {
             }
             .applyConditionalListStyle()
         }
+        .islamPageBar()
         .navigationTitle("TasbeeH Counter")
     }
 
@@ -545,6 +559,7 @@ struct TasbihView: View {
                 .padding(.vertical, 12)
         }
         .compactListSectionSpacing()
+        .islamPageBar()
         .navigationTitle("TasbeeH Counter")
         #if DEBUG
         // `-tasbihTaps N`: N counts on the free counter, one every 100 ms, so the publish counter
@@ -694,6 +709,8 @@ struct TasbihView: View {
 /// `TasbihCounters`.
 private struct WatchTasbihCounter: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var counts = TasbihCounters.shared
@@ -771,6 +788,7 @@ private struct WatchTasbihCounter: View {
             .accessibilityHint("Tap anywhere to count")
             .overlay(alignment: .bottomLeading) {
                 corner("minus", disabled: count == 0) { counter.wrappedValue = max(0, count - 1) }
+                    .accessibilityLabel("Undo")
             }
             .overlay(alignment: .bottomTrailing) {
                 corner("arrow.counterclockwise", disabled: count == 0) { counter.wrappedValue = 0 }
@@ -823,6 +841,8 @@ private struct CountsOnDoubleTap: ViewModifier {
 /// counter. The plus and minus of the phone's row are the counter's here.
 private struct WatchTasbihRow: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var counts = TasbihCounters.shared
 
@@ -984,13 +1004,17 @@ struct ActiveTasbihCard: View {
 
             // Explicit controls, so undoing a miscount doesn't mean starting the dhikr over.
             HStack(spacing: 10) {
+                // Named for VoiceOver, which read the three as "minus", "arrow counterclockwise"
+                // and "plus" (2026-12-25).
                 counterButton(systemImage: "minus", disabled: count == 0) {
                     counterBinding.wrappedValue = max(0, count - 1)
                 }
+                .accessibilityLabel(Text("Undo"))
 
                 counterButton(systemImage: "arrow.counterclockwise", disabled: count == 0) {
                     counterBinding.wrappedValue = 0
                 }
+                .accessibilityLabel(Text("Reset count"))
 
                 counterButton(systemImage: "plus", prominent: true) {
                     counterBinding.wrappedValue = count + 1
@@ -998,6 +1022,7 @@ struct ActiveTasbihCard: View {
                     noteCountForReview(count + 1, cycle: cycle)
                     #endif
                 }
+                .accessibilityLabel(Text("Count"))
             }
         }
         .padding(.vertical, 10)
@@ -1034,6 +1059,9 @@ struct ActiveTasbihCard: View {
     private func counterButton(systemImage: String, prominent: Bool = false, disabled: Bool = false,
                                action: @escaping () -> Void) -> some View {
         Button {
+            // Faded, not `.disabled`: the card behind counts a tap, and a disabled button lets its taps
+            // through to it, so a second tap on Reset counted one.
+            guard !disabled else { return }
             settings.hapticFeedback()
             withAnimation(.easeOut(duration: 0.15)) { action() }
         } label: {
@@ -1051,7 +1079,6 @@ struct ActiveTasbihCard: View {
                 .opacity(disabled && !prominent ? 0.4 : 1)
         }
         .buttonStyle(.plain)
-        .disabled(disabled)
     }
 }
 
@@ -1075,7 +1102,9 @@ struct ProgressCircleView: View {
                 .trim(from: 0.0, to: progressFraction)
                 .stroke(settings.accentColor.angularGradient,
                         style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                .rotationEffect(Angle(degrees: -90))
+                // From the top in every language: a plain quarter turn is mirrored right to left,
+                // and the ring began at its foot in Arabic (`ringFromTop`, 2026-12-25).
+                .ringFromTop()
                 .animation(.linear, value: progressFraction)
         }
     }
@@ -1219,6 +1248,7 @@ struct TasbihCounterControls: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(count <= 0)
+                .accessibilityLabel(Text("Undo"))
 
                 Text("\(count)")
                     .font(.subheadline.weight(.semibold))
@@ -1238,6 +1268,7 @@ struct TasbihCounterControls: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(Text("Count"))
             }
             .conditionalGlassEffect()
 

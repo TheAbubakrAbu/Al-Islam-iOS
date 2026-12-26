@@ -8,6 +8,7 @@ import Charts
 /// is worked out from a price per gram the user looks up.
 /// (`ZakahView` is taken - that's the Pillars & Beliefs page ABOUT zakah, in PillarViews.swift.)
 struct ZakahCalculatorView: View {
+    @Environment(\.appearance) private var appearance
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -227,9 +228,13 @@ struct ZakahCalculatorView: View {
             }
             .themedListRowBackground()
         }
+        .islamPageBar()
         .navigationTitle("Zakaah Calculator")
         .applyConditionalListStyle()
-        .onAppear { migrateMetalPrice() }
+        .onAppear {
+            migrateMetalPrice()
+            if otherAssetsTotal > 0 { showMoreAssets = true }
+        }
         #if DEBUG
         // "-focusAmount": focus the amount fields after appear (keyboard toolbar screenshot runs).
         // "-zakahSeed": a worked example, for screenshot runs.
@@ -417,7 +422,7 @@ struct ZakahCalculatorView: View {
             .contextMenu {
                 MenuRow {
                     MenuRowButton(String(localized: "Copy Amount"), systemImage: "doc.on.doc", columns: 2) {
-                        AppClipboard.copy(formatted(zakahDue))
+                        AppClipboard.copy(formatted(isBelowNisab ? 0 : zakahDue))
                     }
                     MenuRowButton(String(localized: "Share Summary"), systemImage: "square.and.arrow.up", columns: 2) {
                         presentSystemShareSheet(items: [shareSummary])
@@ -649,7 +654,7 @@ struct ZakahCalculatorView: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-            Text(detail.localizedDigits)
+            Text(appearance.proseTashkeel(detail).localizedDigits)
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

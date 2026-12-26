@@ -308,6 +308,13 @@ private enum GrammarCh7 {
                                     translation: String(localized: "And {verb|made them} seven {muDaafIlayhi|heavens}."),
                                     reading: "fa-sawwāhunna sabʿa samāwāt",
                                     why: String(localized: "After 3 to 10, a plural in the i-case. Sab\u{2018} has no taa because samaa\u{2019} is feminine: 3 to 10 take the gender opposite to the singular they count (sab\u{2018}atu ayyaam, for the masculine yawm)."))),
+                    // Both halves of the rule in one ayah (Abu, 2026-12-25, asked for numbers in the course).
+                    .example(.quran(arabic: "\u{0633}\u{064E}\u{0628}\u{06E1}\u{0639}\u{064E} \u{0644}\u{064E}\u{064A}\u{064E}\u{0627}\u{0644}\u{0656} \u{0648}\u{064E}\u{062B}\u{064E}\u{0645}\u{064E}\u{0670}\u{0646}\u{0650}\u{064A}\u{064E}\u{0629}\u{064E} \u{0623}\u{064E}\u{064A}\u{0651}\u{064E}\u{0627}\u{0645}\u{064D}", reference: "69:7",
+                                    parts: [.plain("\u{0633}\u{064E}\u{0628}\u{06E1}\u{0639}\u{064E}"), .job("\u{0644}\u{064E}\u{064A}\u{064E}\u{0627}\u{0644}\u{0656}", .muDaafIlayhi), 
+                                            .plain("\u{0648}\u{064E}\u{062B}\u{064E}\u{0645}\u{064E}\u{0670}\u{0646}\u{0650}\u{064A}\u{064E}\u{0629}\u{064E}"), .job("\u{0623}\u{064E}\u{064A}\u{0651}\u{064E}\u{0627}\u{0645}\u{064D}", .muDaafIlayhi, ending: "\u{0645}\u{064D}")],
+                                    translation: String(localized: "Seven {muDaafIlayhi|nights} and eight {muDaafIlayhi|days}."),
+                                    reading: "sabʿa layālin wa-thamāniyata ayyām",
+                                    why: String(localized: "The rule both ways in one ayah. A night, laylah, is feminine, so sabʿ has no tāʾ; a day, yawm, is masculine, so thamāniyah has one."))),
                     .example(.quran(arabic: "إِنِّي رَأَيۡتُ أَحَدَ عَشَرَ كَوۡكَبٗا", reference: "12:4",
                                     parts: [.plain("إِنِّي"), .job("رَأَيۡتُ", .verb), .job("أَحَدَ عَشَرَ", .object), .job("كَوۡكَبٗا", .tamyeez, ending: "بٗا")],
                                     translation: String(localized: "Indeed I {verb|have seen} {object|eleven} {tamyeez|stars}."),

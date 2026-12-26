@@ -124,7 +124,7 @@ enum TajweedArtCounts {
 struct TajweedArt: View {
     enum Kind: Equatable {
         case wheel(RuleWheelBook.Wheel)
-        case madds, compare, echo, bounces, lips, tanween, sukoon, starts, stops
+        case madds, laazim, compare, echo, bounces, lips, tanween, sukoon, starts, stops
     }
 
     @Environment(\.appearance) private var appearance
@@ -153,7 +153,7 @@ struct TajweedArt: View {
 
     private var needsCounts: Bool {
         switch kind {
-        case .madds, .compare, .echo, .lips, .stops: return false
+        case .madds, .laazim, .compare, .echo, .lips, .stops: return false
         default: return true
         }
     }
@@ -162,6 +162,7 @@ struct TajweedArt: View {
         switch kind {
         case .wheel: return String(localized: "What the next letter does")
         case .madds: return String(localized: "How long each madd is held")
+        case .laazim: return String(localized: "After the six counts")
         case .compare: return String(localized: "What tells two letters apart")
         case .echo: return String(localized: "What the bounce sounds like")
         case .bounces: return String(localized: "How often each one bounces")
@@ -177,6 +178,7 @@ struct TajweedArt: View {
         switch kind {
         case .wheel: return "circle.dotted"
         case .madds: return "metronome"
+        case .laazim: return "timer"
         case .compare: return "arrow.left.arrow.right"
         case .echo: return "waveform"
         case .bounces: return "chart.bar"
@@ -192,6 +194,7 @@ struct TajweedArt: View {
         switch kind {
         case .wheel: return String(localized: "Touch a letter. The bar behind it is how often the two meet in the Quran.")
         case .madds: return String(localized: "Tap a madd to count it out. Solid is its shortest, pale as far as it may go. Keep one length through a whole recitation.")
+        case .laazim: return String(localized: "Tap a line to count it out. A numbered box is one count. A pale box is a letter that is only said, not held.")
         case .compare: return String(localized: "Where the two dots part, the letters differ. Pick any two, or shuffle the pairs people mix up.")
         case .echo: return String(localized: "A drawing of the sound of ahad, not a recording. The bounce is short and has no vowel in it.")
         case .bounces: return String(localized: "Counted from the Hafs text: the letter with a sukoon on it, and the letter an ayah ends on, where stopping makes the bounce stronger.")
@@ -207,6 +210,7 @@ struct TajweedArt: View {
     private var drawing: some View {
         switch kind {
         case .madds: MaddRuler()
+        case .laazim: MaddLaazimCounts()
         case .compare: LetterCompare()
         case .echo: BounceWaves()
         case .lips: LipShapes()
@@ -231,6 +235,8 @@ struct TajweedArt: View {
 
 /// A letter or a word of the mushaf inside a drawing.
 private struct MushafInk: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let text: String
     let size: CGFloat
     var color: Color = .primary

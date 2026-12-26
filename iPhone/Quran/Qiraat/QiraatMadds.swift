@@ -24,6 +24,22 @@ struct QiraatMadd: Hashable {
     let words: ClosedRange<Int>
 }
 
+/// One long vowel of a text, as a painter needs it.
+struct QiraatMaddLetter: Hashable {
+    enum Kind: Hashable {
+        /// Two counts, written as a letter: قَالَ.
+        case natural
+        /// Two counts, written small: the dagger alif, the small waw and ya.
+        case tiny
+        case muttasil, munfasil, lazim
+    }
+    /// Which of the text's words it is in.
+    let word: Int
+    /// Its letters in that word, in UTF-16 units.
+    let range: Range<Int>
+    let kind: Kind
+}
+
 enum QiraatMaddFinder {
     // MARK: - A word as it sounds
 
@@ -37,11 +53,17 @@ enum QiraatMaddFinder {
         var maddah = false
         /// Written and never said when reading on: the alif of ءَامَنُواْ, the waw of أُوْلَٰٓئِكَ.
         var silent = false
-        /// The dot that marks a hamzah eased, or the vowel a joining alif begins with.
+        /// The dot that marks a hamzah eased, the vowel a joining alif begins with, or the ishmam of ق۬يلَ.
         var eased = false
         /// Written small above the line rather than as a letter.
         var small = false
         var long = false
+        /// Where it is written in its word, in UTF-16 units: the letter and the marks on it.
+        var from = 0, to = 0
+        /// The small alif over a ya or a waw that is read as an alif, when that is what makes it one.
+        var dagger: Int?
+        /// Its vowel is the tilted one (imalah or taqlil), written as a dot or a ring under the letter.
+        var tilted = false
     }
 
     private static let alif: Unicode.Scalar = "\u{0627}", waw: Unicode.Scalar = "\u{0648}"
@@ -50,28 +72,35 @@ enum QiraatMaddFinder {
 
     private static func sounds(_ word: String) -> [Sound] {
         var out: [Sound] = []
+        var offset = 0
         for scalar in word.unicodeScalars {
+            let at = offset
+            offset += scalar.utf16.count
             switch scalar.value {
             case 0x0621, 0x0623...0x0626:
-                out.append(Sound(letter: scalar, hamzah: true))
+                out.append(Sound(letter: scalar, hamzah: true, from: at, to: offset))
             case 0x0622:
-                out.append(Sound(letter: "\u{0621}", vowel: .a, hamzah: true))
-                out.append(Sound(letter: alif))
+                out.append(Sound(letter: "\u{0621}", vowel: .a, hamzah: true, from: at, to: offset))
+                out.append(Sound(letter: alif, from: at, to: offset))
             case 0x0627, 0x0628...0x064A, 0x0671, 0x066E, 0x06CC:
-                out.append(Sound(letter: scalar))
+                out.append(Sound(letter: scalar, from: at, to: offset))
             case 0x0670:
                 // Over a ya or a waw that carries no vowel the dagger says that letter is read as an alif.
                 if let last = out.last, last.vowel == .none, !last.hamzah, !last.small, last.letter == maqsurah || last.letter == waw || last.letter == ya,
                    out.count > 1 {
                     out[out.count - 1].letter = maqsurah
+                    out[out.count - 1].dagger = at
+                    out[out.count - 1].to = offset
                 } else {
-                    out.append(Sound(letter: alif, small: true))
+                    out.append(Sound(letter: alif, small: true, from: at, to: offset))
                 }
-            case 0x06E5: out.append(Sound(letter: waw, small: true))
-            case 0x06E6, 0x06E7: out.append(Sound(letter: ya, small: true))
+            case 0x06E5: out.append(Sound(letter: waw, small: true, from: at, to: offset))
+            case 0x06E6, 0x06E7: out.append(Sound(letter: ya, small: true, from: at, to: offset))
             default:
                 guard !out.isEmpty else { continue }
                 let last = out.count - 1
+                // A pause sign rides on the last letter and is no part of it.
+                if !(0x06D6...0x06DB).contains(scalar.value), scalar.value != 0x06DE, scalar.value != 0x06E9 { out[last].to = offset }
                 switch scalar.value {
                 case 0x064E: out[last].vowel = .a
                 case 0x0650: out[last].vowel = .i
@@ -79,42 +108,102 @@ enum QiraatMaddFinder {
                 case 0x064B, 0x064C, 0x064D, 0x0656, 0x0657, 0x065E, 0x08F0, 0x08F1, 0x08F2: out[last].vowel = .tanwin
                 case 0x06E1: out[last].vowel = .resting
                 case 0x0651: out[last].doubled = true
-                case 0x0652, 0x06E0, 0x06DF: out[last].silent = true
+                case 0x0652, 0x06E0: out[last].silent = true
+                case 0x06DF:
+                    // The dot at mid-height of the Madani and Basri pages. After a hamzah, the alif set
+                    // between two hamzahs, or a long alif under the madd sign, it is a hamzah eased or
+                    // dropped, a letter of its own: أَ۟نَّكَ, أَٰ۟نَّكُمۡ, إِسۡرَآ۟يلَ, هَٰؤُلَآ۟. On a joining alif
+                    // that already has the vowel it is joined by, it is the dammah that alif begins with:
+                    // اُ۟عۡبُدُواْ. Alone on an alif, the hamzah is gone to the letter before: ا۟وْلَٰٓئِكَ.
+                    let seat = out[last]
+                    if (seat.hamzah && seat.vowel != .none) || seat.small || (seat.letter == alif && seat.maddah) {
+                        out[last].to = at
+                        out.append(Sound(letter: "\u{0621}", hamzah: true, eased: true, from: at, to: offset))
+                    } else if seat.letter == alif, seat.vowel != .none {
+                        out[last].eased = true
+                    } else {
+                        out[last].silent = true
+                    }
                 case 0x0653:
                     // Hafs's ٱلۡأٓخِرَةِ: the sign over the hamzah is its long alif.
                     if out[last].letter.value == 0x0623, out[last].vowel == .none {
                         out[last].vowel = .a
-                        out.append(Sound(letter: alif))
+                        out.append(Sound(letter: alif, from: out[last].from, to: offset))
                     } else {
                         out[last].maddah = true
                     }
                 case 0x0654, 0x0655:
                     // A hamzah written on a letter that is already finished is a letter of its own: شَيۡٔٗا.
                     let seat = out[last]
-                    if seat.letter != tatweel, seat.vowel != .none || seat.maddah || seat.silent {
-                        out.append(Sound(letter: "\u{0621}", hamzah: true))
+                    let seated = scalar.value == 0x0655 && seat.vowel == .i && (seat.letter == ya || seat.letter == maqsurah)
+                    if seat.letter != tatweel, !seated, seat.vowel != .none || seat.maddah || seat.silent {
+                        out[last].to = at
+                        out.append(Sound(letter: "\u{0621}", hamzah: true, from: at, to: offset))
                     } else {
                         out[last].hamzah = true
                     }
+                // The small meem that turns a tanween: the letter keeps the one vowel that is written.
+                case 0x06E2, 0x06ED:
+                    // The Madani pages type it after the alif the tanween sits on: سَمِيعاَۢ for سَمِيعَۢا.
+                    if out[last].letter == alif, out[last].vowel == .a, !out[last].small, last > 0, out[last - 1].vowel == .none,
+                       !out[last - 1].hamzah || out[last - 1].letter.value != 0x0627 {
+                        out[last - 1].vowel = .tanwin
+                        out[last].vowel = .none
+                    } else if out[last].vowel != .none {
+                        out[last].vowel = .tanwin
+                    }
                 case 0x06EC: out[last].eased = true
                 // The tilted vowel, slight or full, stands where the fathah would.
-                case 0x06EA, 0x065C: if out[last].vowel == .none { out[last].vowel = .a }
+                case 0x06EA, 0x065C:
+                    if out[last].vowel == .none {
+                        out[last].vowel = .a
+                        out[last].tilted = true
+                    }
                 default: break
                 }
             }
         }
         silence(&out)
+        // A small alif straight before a resting hamzah only seats it: فَٱدَّٰرَٰءۡتُمۡ is read raʾ, for no long
+        // vowel stands before a resting hamzah inside a word.
+        for index in out.indices.dropLast() where out[index].small && out[index].letter == alif && !out[index].maddah {
+            let next = out[index + 1]
+            if next.hamzah, next.vowel == .resting, next.letter.value == 0x0621 { out[index].silent = true }
+        }
+        // A ya under the dot or the ring, with no long vowel after it to tilt, is a hamzah eased and
+        // written on its seat: أَى۪مَّةَ, وَكَآى۪ن, ٱلَّٰٓيٜ.
+        for index in out.indices where out[index].tilted && (out[index].letter == ya || out[index].letter == maqsurah) {
+            let next = index + 1 < out.count ? out[index + 1] : nil
+            let carries = next.map { $0.vowel == .none && !$0.hamzah && ($0.letter == alif || $0.letter == maqsurah || $0.letter == ya) } ?? false
+            if !carries {
+                out[index].hamzah = true
+                out[index].eased = true
+                out[index].vowel = .i
+            }
+        }
         for index in out.indices.dropFirst() {
             let sound = out[index]
             guard sound.vowel == .none, !sound.doubled, !sound.hamzah, !sound.silent, !sound.eased else { continue }
-            let before = out[..<index].last { !$0.silent }?.vowel
+            let prior = out[..<index].last { !$0.silent }
+            let before = prior?.vowel
+            // The dot over a letter that carries no vowel is the ishmam of ق۬يلَ and س۬يٓءَ: its kasrah begins
+            // with the lips rounded, and the ya after it is as long as after any kasrah.
+            let rounded = prior.map { $0.eased && $0.vowel == .none && !$0.hamzah && $0.letter != alif } ?? false
             switch sound.letter {
             case alif where !sound.small:
                 // The reader's texts come without the mark on a silent alif, so its place says it is one:
                 // after a vowel not its own (قَالُوا, جِايٓءَ), or before a resting letter (تَايۡـَٔسُوا), where
                 // a long vowel would carry the madd sign.
                 let next = index + 1 < out.count ? out[index + 1] : nil
-                if before == .a, !(next?.vowel == .resting && !sound.maddah && next?.doubled == false) {
+                // Without the madd sign no long alif stands before a letter that rests or is doubled in
+                // its own word, and a letter left bare before another is resting (فَانفَجَرَتۡ, اَ۬لَانفُسُ).
+                var blocked = false
+                if let next, !sound.maddah, !next.hamzah, !next.small {
+                    let plain = next.vowel == .none && index + 2 < out.count && !next.silent
+                        && next.letter != alif && next.letter != waw && next.letter != ya && next.letter != maqsurah
+                    blocked = next.doubled || next.vowel == .resting || plain
+                }
+                if before == .a, !blocked, !joinsArticle(out, index), !isBareSeat(out, index) {
                     out[index].long = true
                 } else {
                     out[index].silent = true
@@ -122,11 +211,44 @@ enum QiraatMaddFinder {
             case alif: out[index].long = true
             case maqsurah: out[index].long = before == .a || before == .i
             case waw: out[index].long = before == .u || sound.small
-            case ya, "\u{06CC}": out[index].long = before == .i || sound.small
+            case ya, "\u{06CC}": out[index].long = before == .i || rounded || sound.small
             default: break
             }
         }
         return out.filter { !$0.silent }
+    }
+
+    /// The joining alif of an article whose lam took a hamzah's vowel, as Warsh reads: وَالَارۡضِ,
+    /// بِالَاخِرَةِ, فَالَٰنَ. Only the one-letter words stand before it; وَالِدٖ and فَالِقُ have a long alif.
+    private static func joinsArticle(_ word: [Sound], _ index: Int) -> Bool {
+        guard index + 2 < word.count, index <= 3, !word[index].maddah else { return false }
+        let lam = word[index + 1], after = word[index + 2]
+        guard lam.letter.value == 0x0644, !lam.doubled, lam.vowel == .a || lam.vowel == .i || lam.vowel == .u,
+              after.letter == alif, after.vowel == .none, !after.hamzah else { return false }
+        return word[..<index].allSatisfy {
+            [0x0648, 0x0641, 0x0628, 0x0643, 0x0644, 0x062A, 0x0623].contains($0.letter.value) && !$0.doubled
+                && ($0.vowel == .a || $0.vowel == .i || $0.vowel == .u)
+        }
+    }
+
+    /// The words that open with a hamzah and its long alif and are read with the article: ٱلۡأٓخِرَةِ,
+    /// ٱلۡأٓيَٰتِ. As bare letters from that alif on; every one in the Quran, and no word that opens with
+    /// a short hamzah (ٱلۡأَذَىٰ, ٱلۡأَلِيمَ) is spelled like any of them (`QiraahReadingRulesTests`).
+    static let longAfterArticle: Set<String> = [
+        "اخرة", "ايت", "اخر", "اخرين", "اصال", "ازفة", "اثمين", "افلين", "امرون", "اكلين", "امنين", "الهة", "افاق", "ان", "اية",
+    ]
+
+    /// Where Warsh passes a hamzah's fathah to the lam of the article, its alif is left on the page,
+    /// and it looks the same whether the hamzah had a long vowel (اَ۬لَاخِرَةِ, al-akhirah) or not
+    /// (اَ۬لَاذ۪ىٰ, al-adha). True for the second: a seat with nothing to say.
+    private static func isBareSeat(_ word: [Sound], _ index: Int) -> Bool {
+        guard index >= 2, index + 1 < word.count, !word[index].maddah else { return false }
+        let lam = word[index - 1], article = word[index - 2]
+        guard lam.letter.value == 0x0644, lam.vowel == .a, !lam.doubled else { return false }
+        let joining = (article.letter == alif || article.letter.value == 0x0671) && !article.long && !article.hamzah
+        guard article.letter.value == 0x0644 || joining else { return false }
+        let letters = word[index...].filter { !$0.small && $0.letter != tatweel }.map(\.letter)
+        return !longAfterArticle.contains(String(String.UnicodeScalarView(letters)))
     }
 
     // MARK: - The rule
@@ -138,7 +260,8 @@ enum QiraatMaddFinder {
         let lam: UInt32 = 0x0644, waw: UInt32 = 0x0648, ya: UInt32 = 0x064A
         for index in word.indices.dropFirst() where word[index].vowel == .none && !word[index].hamzah && !word[index].small {
             let after = Array(letters[(index + 1)...])
-            let hamzah = word[index - 1].hamzah || [0x0627].contains(letters[index - 1])
+            // The hamzah on its own seat: مَسۡـُٔولٗا has a long waw after a hamzah on the line.
+            let hamzah = (word[index - 1].hamzah && letters[index - 1] != 0x0640) || [0x0627].contains(letters[index - 1])
             if letters[index] == waw, hamzah, after.first == lam, after.count > 1, [0x0627, waw, ya].contains(after[1]) {
                 // أُوْلَٰٓئِكَ, أُوْلُواْ, أُوْلِي, أُوْلَآءِ. Not أُولَىٰ, whose lam has a ya for its alif.
                 word[index].silent = true
@@ -149,9 +272,11 @@ enum QiraatMaddFinder {
                 word[index].silent = true // مَلَإِيْهِۦ, أَفَإِيْن
             }
         }
-        // وَنَبۡلُوَاْ: the alif after a waw that ends its verb with a fathah.
+        // وَنَبۡلُوَاْ: the alif after a waw that ends its verb with a fathah. The waw is the verb's own
+        // long vowel opened, so a dammah stands before it; ذَوَا and دَعَوَا are two, and their alif is read.
         if word.count > 2, let last = word.last, last.letter == alif, !last.small, !last.maddah, !last.hamzah, last.vowel == .none,
-           word[word.count - 2].letter.value == waw, word[word.count - 2].vowel == .a, !word[word.count - 2].doubled {
+           word[word.count - 2].letter.value == waw, word[word.count - 2].vowel == .a, !word[word.count - 2].doubled,
+           word[word.count - 3].vowel == .u {
             word[word.count - 1].silent = true
         }
     }
@@ -173,7 +298,7 @@ enum QiraatMaddFinder {
     /// madd: يَٰٓأَيُّهَا, هَٰٓؤُلَآءِ. True when the long vowel at `index` is theirs.
     private static func isParticle(_ word: [Sound], _ index: Int) -> Bool {
         guard word[index].small, index >= 1, word[index - 1].letter == ya || word[index - 1].letter == "\u{0647}" else { return false }
-        return index == 1 || (index == 2 && (word[0].letter == waw || word[0].letter == "\u{0641}"))
+        return index == 1 || (index == 2 && (word[0].letter == waw || word[0].letter == "\u{0641}" || word[0].hamzah))
     }
 
     /// Whether the letter at `index` carries no vowel of its own. The prints leave a resting letter bare
@@ -184,40 +309,145 @@ enum QiraatMaddFinder {
         return letter.vowel == .none && !letter.long && !letter.hamzah && !letter.eased && index + 1 < word.count
     }
 
-    /// The joined, the separated and the necessary madds of a text. Every print writes the madd sign over
-    /// the joined and the necessary; the separated one only where its reader lengthens it, so that one is
-    /// known by its place.
-    static func madds(in words: [String]) -> [QiraatMadd] {
+    /// Where one long vowel of a text stands: which madd its place makes it, if any, whether the page
+    /// writes the madd sign over it, and the last word its cause reaches.
+    private struct Found {
+        let word: Int
+        let sound: Sound
+        /// The joined, the separated or the necessary madd; nil for a vowel nothing stretches.
+        let kind: QiraatMaddKind?
+        /// The word that holds its cause, when that is a later one: بِمَآ أُنزِلَ.
+        let reach: Int
+        /// It is not said at all when the reader goes on: the ya of فِي ٱلۡأَرۡضِ.
+        var dropped = false
+    }
+
+    /// Every long vowel of `words`, placed. `unplaced` takes the words whose madd sign no rule accounts
+    /// for. Every print writes the madd sign over the joined and the necessary madd; the separated one
+    /// only where its reader lengthens it, so that one is known by its place.
+    private static func found(in words: [String], following: [Sound] = [], unplaced: inout [Int]) -> [Found] {
         let heard = words.map(sounds)
-        var out: [QiraatMadd] = []
+        var out: [Found] = []
         for (at, word) in heard.enumerated() where !word.isEmpty {
-            if isOpening(words[at]) { out.append(QiraatMadd(kind: .lazim, words: at...at)); continue }
-            for index in word.indices where word[index].long {
+            if isOpening(words[at]) {
+                for sound in word where sound.maddah { out.append(Found(word: at, sound: sound, kind: .lazim, reach: at)) }
+                continue
+            }
+            let after = heard.indices.first(where: { $0 > at && !heard[$0].isEmpty })
+            let ahead = after.map { heard[$0] } ?? following
+            let reach = after ?? at
+            for index in word.indices {
+                let sound = word[index]
+                guard sound.long else {
+                    // A madd sign on a letter that is no long vowel: nothing here knows it.
+                    if sound.maddah, !sound.hamzah { unplaced.append(at) }
+                    continue
+                }
                 if index + 1 < word.count {
                     let next = word[index + 1]
-                    if next.hamzah {
+                    if next.hamzah || isEasedOnAlif(next) {
                         if isParticle(word, index) {
-                            out.append(QiraatMadd(kind: .munfasil, words: at...at))
-                        } else if word[index].maddah {
-                            out.append(QiraatMadd(kind: .muttasil, words: at...at))
+                            out.append(Found(word: at, sound: sound, kind: .munfasil, reach: at))
+                        } else {
+                            out.append(Found(word: at, sound: sound, kind: sound.maddah ? .muttasil : nil, reach: at))
                         }
-                    } else if word[index].maddah, next.letter == ya, next.vowel == .none, isIsrail(word, easing: true) {
-                        // Abu Jafar eases the hamzah of إِسۡرَآءِيلَ and the print writes only the ya after it.
-                        out.append(QiraatMadd(kind: .muttasil, words: at...at))
-                    } else if word[index].maddah, next.doubled || rests(word, index + 1) || isAlAn(word) {
-                        out.append(QiraatMadd(kind: .lazim, words: at...at))
+                    } else if !sound.maddah {
+                        out.append(Found(word: at, sound: sound, kind: nil, reach: at))
+                    } else if next.letter == ya, next.vowel == .none, isIsrail(word, easing: true) {
+                        // Abu Jafar eases the hamzah of إِسۡرَآءِيلَ; a print that writes only the ya after it.
+                        out.append(Found(word: at, sound: sound, kind: .muttasil, reach: at))
+                    } else if next.doubled || rests(word, index + 1) || isAlAn(word) {
+                        out.append(Found(word: at, sound: sound, kind: .lazim, reach: at))
+                    } else if index + 2 == word.count, next.vowel == .none, !next.long, ahead.first?.doubled == true {
+                        // The last letter merges into the next word: وَٱلصَّٰٓفَّٰٓت صَّفّٗا.
+                        out.append(Found(word: at, sound: sound, kind: .lazim, reach: reach))
+                    } else {
+                        unplaced.append(at)
+                        out.append(Found(word: at, sound: sound, kind: nil, reach: at))
                     }
-                } else if let after = heard.indices.first(where: { $0 > at && !heard[$0].isEmpty }), let first = heard[after].first {
-                    if first.hamzah {
-                        out.append(QiraatMadd(kind: .munfasil, words: at...after))
-                    } else if first.letter == "\u{062A}", first.doubled, word[index].maddah {
-                        // Al-Bazzi's doubled ta: وَلَا تَّيَمَّمُواْ.
-                        out.append(QiraatMadd(kind: .lazim, words: at...after))
+                } else if let first = ahead.first {
+                    if isAna(word), !sound.maddah, !(first.hamzah && (first.vowel == .a || first.vowel == .u)) {
+                        // The alif of أَنَا is dropped when read on. Nafi and Abu Jafar keep it before a
+                        // hamzah with a fathah or a dammah, and their pages leave it bare there, as the
+                        // pages of the readers who drop it never do: those put the upright zero on it.
+                        out.append(Found(word: at, sound: sound, kind: nil, reach: at, dropped: true))
+                    } else if first.hamzah {
+                        out.append(Found(word: at, sound: sound, kind: .munfasil, reach: reach))
+                    } else if sound.maddah, first.doubled || first.vowel == .resting {
+                        // Al-Bazzi's doubled ta, وَلَا تَّيَمَّمُواْ, and Abu Jafar's ٱثۡنَآ عۡشَرَ.
+                        out.append(Found(word: at, sound: sound, kind: .lazim, reach: reach))
+                    } else {
+                        if sound.maddah { unplaced.append(at) }
+                        out.append(Found(word: at, sound: sound, kind: nil, reach: at, dropped: joins(ahead)))
                     }
+                } else {
+                    // The last word of what was given: stopped on, its vowel is two counts whatever sign
+                    // looks to the word after.
+                    out.append(Found(word: at, sound: sound, kind: nil, reach: at))
                 }
             }
         }
-        return unique(out)
+        return out
+    }
+
+    /// The joined, the separated and the necessary madds of a text, by the words they stand in.
+    static func madds(in words: [String]) -> [QiraatMadd] {
+        var unplaced: [Int] = []
+        return unique(found(in: words, unplaced: &unplaced).compactMap { place in
+            // The last word alone cannot say its vowel is a separated madd.
+            guard let kind = place.kind, !(kind == .munfasil && place.reach == place.word && !isParticleMadd(place, words)) else { return nil }
+            return QiraatMadd(kind: kind, words: place.word...place.reach)
+        })
+    }
+
+    /// A separated madd inside one written word is the particle's (يَٰٓأَيُّهَا); at a word's end it needs
+    /// the word after it.
+    private static func isParticleMadd(_ place: Found, _ words: [String]) -> Bool {
+        let word = sounds(words[place.word])
+        guard let index = word.firstIndex(where: { $0.from == place.sound.from && $0.small == place.sound.small }) else { return false }
+        return index + 1 < word.count
+    }
+
+    // MARK: - Letter by letter
+
+    /// Every long vowel of a text, each with the madd it is and the letters it is written in: what a
+    /// painter needs. One rule with `madds(in:)`, read more closely: a long vowel is a separated madd
+    /// only where the page writes the madd sign over it, so the separated madd of a reader who keeps it
+    /// at two counts is, as his page has it, a two-count madd.
+    ///
+    /// `next` is the word read on into after the last one, when there is one. `unplaced` lists the words
+    /// whose madd sign no rule here accounts for: a check on the text, and on these rules.
+    static func letters(in words: [String], next: String? = nil) -> (letters: [QiraatMaddLetter], unplaced: [Int]) {
+        var unplaced: [Int] = []
+        let places = found(in: words, following: next.map(sounds) ?? [], unplaced: &unplaced)
+        let letters = places.compactMap { place -> QiraatMaddLetter? in
+            let sound = place.sound
+            guard !place.dropped else { return nil }
+            let kind: QiraatMaddLetter.Kind
+            switch place.kind {
+            case .muttasil: kind = .muttasil
+            case .lazim: kind = .lazim
+            case .munfasil where sound.maddah: kind = .munfasil
+            default: kind = sound.small || sound.dagger != nil ? .tiny : .natural
+            }
+            return QiraatMaddLetter(word: place.word, range: (sound.dagger ?? sound.from)..<sound.to, kind: kind)
+        }
+        return (letters, unplaced)
+    }
+
+    /// أَنَا, وَأَنَا, فَأَنَا: the pronoun, whose alif is written and read only when stopped on.
+    private static func isAna(_ word: [Sound]) -> Bool {
+        var letters = word[...]
+        if letters.count == 4, let lead = letters.first, lead.letter == waw || lead.letter == "\u{0641}", lead.vowel == .a { letters = letters.dropFirst() }
+        guard letters.count == 3 else { return false }
+        let hamzah = letters[letters.startIndex], noon = letters[letters.startIndex + 1], last = letters[letters.startIndex + 2]
+        return hamzah.letter.value == 0x0623 && hamzah.vowel == .a && noon.letter.value == 0x0646 && noon.vowel == .a && !noon.doubled
+            && last.letter == alif && !last.small
+    }
+
+    /// The second of two hamzahs eased and written as an alif under the dot: ءَا۬نذَرۡتَهُمۡ, هَٰٓا۬نتُمۡ.
+    private static func isEasedOnAlif(_ sound: Sound) -> Bool {
+        sound.eased && sound.letter == alif && sound.vowel == .none && !sound.small
     }
 
     private static func unique(_ madds: [QiraatMadd]) -> [QiraatMadd] {
@@ -254,7 +484,11 @@ enum QiraatMaddFinder {
     private static func joins(_ word: [Sound]) -> Bool {
         guard let first = word.first, !first.hamzah else { return false }
         if first.letter.value == 0x0671 { return true }
-        return first.letter == alif && !first.long && word.count > 1 && (word[1].doubled || word[1].vowel == .resting || word[1].vowel == .none)
+        guard first.letter == alif, !first.long, word.count > 1 else { return false }
+        if word[1].doubled || word[1].vowel == .resting || word[1].vowel == .none { return true }
+        // Warsh's article whose lam took a hamzah's vowel (فِي اِ۬لَارۡضِ, وَأَلۡقَى اَ۬لَالۡوَاحَ): that vowel is not
+        // the lam's own, so the long vowel before the word drops as it does before any article.
+        return first.eased && first.vowel != .none && word[1].letter.value == 0x0644
     }
 
     private static func isIsrail(_ word: [Sound], easing: Bool = false) -> Bool {

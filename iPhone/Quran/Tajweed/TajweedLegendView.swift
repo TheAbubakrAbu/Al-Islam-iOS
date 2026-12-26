@@ -275,7 +275,7 @@ struct TajweedLegendView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Group {
                         if AppLanguage.isArabicScript {
-                            Text(verbatim: group.teacherArabic).arabicName(.caption, weight: .semibold)
+                            Text(verbatim: Surah.arabicLabel(group.teacherArabic)).arabicName(.caption, weight: .semibold)
                         } else {
                             PairedName(english: group.teacher.localizedUppercase, arabic: group.teacherArabic,
                                        style: .caption, weight: .semibold)
@@ -683,16 +683,27 @@ struct TajweedLegendView: View {
     /// One screen of small tiles, about what is being read (Abu, 2026-12-22: "I liked that short compact look
     /// we had before where we didn't need to scroll").
     private var shortPage: some View {
-        LegendPageBody(compact: true) {
-            LegendLead(title: Self.leadTitle, caption: String(localized: "Tap a color to see what it means")) { tajweedToggle }
-            if let tag = currentRiwayahLegendTag {
-                printedKeys(tag: tag)
-            } else {
-                ForEach(LegendKeySection.hafs) { section in
-                    LegendHeading(title: section.title, note: section.hasCounts ? Self.countsNote : nil, tight: true)
-                    LegendTileRows(items: section.keys, name: \.name) { keyTile($0) }
+        ScrollViewReader { scroll in
+            LegendPageBody(compact: true) {
+                LegendLead(title: Self.leadTitle, caption: String(localized: "Tap a color to see what it means")) { tajweedToggle }
+                if let tag = currentRiwayahLegendTag {
+                    printedKeys(tag: tag)
+                } else {
+                    ForEach(LegendKeySection.hafs) { section in
+                        LegendHeading(title: section.title, note: section.hasCounts ? Self.countsNote : nil, tight: true)
+                        LegendTileRows(items: section.keys, name: \.name) { keyTile($0) }
+                    }
                 }
             }
+            #if DEBUG
+            // "-legendScrollTo readingRules" brings the Reading Rules card to the top. Headless screenshots only.
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                if let flag = args.firstIndex(of: "-legendScrollTo"), args.indices.contains(flag + 1) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1) { scroll.scrollTo(args[flag + 1], anchor: .top) }
+                }
+            }
+            #endif
         }
     }
 
@@ -841,6 +852,8 @@ struct TajweedLegendView: View {
         withAnimation {
             if let entries {
                 entries.forEach { settings.setRiwayahTajweedRule($0.key, visible: visible) }
+                // The reading rules' tiles stand on the same page while they are on.
+                if showsReadingRules { TajweedLegendCategory.allCases.forEach { settings.setTajweedCategory($0, visible: visible) } }
             } else {
                 TajweedLegendCategory.allCases.forEach { settings.setTajweedCategory($0, visible: visible) }
             }
@@ -869,16 +882,16 @@ struct TajweedLegendView: View {
             }
         }
 
-        static func rows(_ typeSize: DynamicTypeSize) -> [FullRow] {
-            LegendRuleSection.hafs.flatMap { section in
+        static func rows(_ typeSize: DynamicTypeSize, sections: [LegendRuleSection] = LegendRuleSection.hafs) -> [FullRow] {
+            sections.flatMap { section in
                 [.heading(section)] + LegendTileRow<LegendRule, EmptyView>.rows(section.rules, typeSize).map { .tiles($0) }
             }
         }
     }
 
-    @ViewBuilder
-    private var hafsRules: some View {
-        ForEach(FullRow.rows(typeSize)) { row in
+    /// Groups of Hafs's rules, each heading over its rows of tiles.
+    private func ruleRows(_ rows: [FullRow]) -> some View {
+        ForEach(rows) { row in
             switch row {
             case .heading(let section):
                 LegendHeading(title: section.title,
@@ -887,6 +900,11 @@ struct TajweedLegendView: View {
                 LegendTileRow(items: rules, name: \.name) { ruleTile($0) }
             }
         }
+    }
+
+    @ViewBuilder
+    private var hafsRules: some View {
+        ruleRows(FullRow.rows(typeSize))
 
         // The qiraat sentence only with riwayah/qiraah shown: with it hidden the legend never mentions
         // qiraat at all (user rule).
@@ -910,28 +928,35 @@ struct TajweedLegendView: View {
         let visible = rule.color.map { settings.isTajweedCategoryVisible($0) } ?? true
         return LegendCardTile(id: "full.\(rule.id)", inspected: $inspectedRule, hint: String(localized: "Shows what the rule means")) {
             LegendRuleCard(rule: rule)
+                .environment(\.legendSoftColors, softensReadingRules)
         } tile: {
             LegendWordTile(title: rule.name, caption: rule.meaning, pill: Self.countPill(rule.length, color: rule.color?.color),
                            pillInCorner: true, dot: visible ? (rule.color.map { .color($0.color) } ?? .uncolored) : .hidden) {
                 if let lead = rule.lead { LegendPhrase(example: lead, dimmed: !visible) }
             }
         }
+        .environment(\.legendSoftColors, softensReadingRules)
         .accessibilityValue(visible ? "" : String(localized: "Hidden"))
     }
 
     private func keyTile(_ key: LegendKey) -> some View {
         let visible = settings.isTajweedCategoryVisible(key.color)
         return LegendCardTile(id: key.id, inspected: $inspectedRule, hint: String(localized: "Shows what the rule means")) {
-            if key.ruleIDs.count == 1, let rule = key.rules.first {
-                LegendRuleCard(rule: rule)
-            } else {
-                LegendKeyCard(key: key)
+            Group {
+                if key.ruleIDs.count == 1, let rule = key.rules.first {
+                    LegendRuleCard(rule: rule)
+                } else {
+                    LegendKeyCard(key: key)
+                }
             }
+            .environment(\.legendSoftColors, softensReadingRules)
         } tile: {
-            LegendKeyTile(title: key.name, subtitle: key.brief, pill: Self.countPill(key.counts, color: key.color.color), dimmed: !visible) {
+            LegendKeyTile(title: key.name, subtitle: key.brief, pill: Self.countPill(key.counts, color: key.color.color), dimmed: !visible,
+                          wash: key.color.color) {
                 LegendLetters(mark: key.mark, dimmed: !visible, side: LegendMetrics.mark.width * LegendMetrics.markGrowth(typeSize))
             }
         }
+        .environment(\.legendSoftColors, softensReadingRules)
         .accessibilityValue(visible ? "" : String(localized: "Hidden"))
     }
 
@@ -967,7 +992,7 @@ struct TajweedLegendView: View {
                     LegendKeyTile(title: entry.english.localizedDisplay,
                                   arabic: AppLanguage.isArabicScript || entries.count > 6 ? nil : entry.arabic,
                                   subtitle: TajweedLegendExamples.countLabel(counts[entry.key]),
-                                  dimmed: !visible, markSize: LegendMetrics.word, titleLines: 3) {
+                                  dimmed: !visible, markSize: LegendMetrics.word, titleLines: 3, wash: entry.color) {
                         LegendPrintedWord(entry: entry, tag: tag, size: 26, dimmed: !visible)
                     }
                 }
@@ -975,14 +1000,21 @@ struct TajweedLegendView: View {
             }
         }
 
+        readingRulesLead(compact: true)
         LegendHeading(title: TajweedLegendCategory.Section.madd.title, note: Self.countsNote, tight: true)
         LegendTileRows(items: LegendHeldMadd.all(tag: tag), name: \.name) { madd in
             LegendCardTile(id: madd.id, inspected: $inspectedRule, hint: String(localized: "Shows what the rule means")) {
                 LegendHeldMaddCard(madd: madd, tag: tag)
             } tile: {
-                LegendKeyTile(title: madd.name, subtitle: madd.brief, pill: Self.countPill(madd.length, color: madd.color)) {
+                LegendKeyTile(title: madd.name, subtitle: madd.brief, pill: Self.countPill(madd.length, color: madd.color), wash: madd.color) {
                     LegendLetters(text: madd.mark, color: madd.color, side: LegendMetrics.mark.width * LegendMetrics.markGrowth(typeSize))
                 }
+            }
+        }
+        if showsReadingRules {
+            ForEach(LegendKeySection.hafs.filter { $0.id != "madd" }) { section in
+                LegendHeading(title: section.title, note: section.hasCounts ? Self.countsNote : nil, tight: true)
+                LegendTileRows(items: section.keys, name: \.name) { keyTile($0) }
             }
         }
     }
@@ -1000,6 +1032,7 @@ struct TajweedLegendView: View {
                       caption: entry.shortDescription.isEmpty ? nil : entry.shortDescription)
         }
 
+        readingRulesLead(compact: false)
         LegendHeading(title: TajweedLegendCategory.Section.madd.title,
                       caption: String(localized: "How many counts \(label) holds each madd. The natural madd is always 2."))
         LegendTileRows(items: LegendHeldMadd.all(tag: tag), name: \.name) { madd in
@@ -1012,7 +1045,80 @@ struct TajweedLegendView: View {
                 }
             }
         }
+        if showsReadingRules {
+            ruleRows(FullRow.rows(typeSize, sections: LegendRuleSection.hafs.filter { !Self.maddSections.contains($0.id) }))
+        }
     }
+
+    // MARK: Reading rules
+
+    /// The second kind of color on a riwayah's page, off until it is asked for: the rules every riwayah is
+    /// recited by, in the colors Hafs's legend gives them. The page's first card over again (a name, a line,
+    /// a switch), between what the print colors and everything else: on, it colors the madds under it and
+    /// brings the other rules' tiles in below them. `compact`: the short page, where the line is a few words.
+    ///
+    /// They are in beta, so the name carries the BETA capsule and the line says they may have mistakes.
+    ///
+    /// On, the card has a second row for how strongly they are drawn: soft, so the print's colors stand out,
+    /// until Full Color is switched on (Abu, 2026-12-25: "I lowkey like B but have a setting so if a person
+    /// really just wants to only read that qiraah they can have A"). It is an option of this switch and of
+    /// nothing else, so it stands under it and only while it is on.
+    private func readingRulesLead(compact: Bool) -> some View {
+        VStack(spacing: 0) {
+            LegendLeadRow(title: Self.readingTitle, beta: true, caption: readingCaption(compact: compact)) {
+                LegendLeadToggle(title: Self.readingTitle, isOn: Binding(
+                    get: { settings.showRiwayahReadingRules },
+                    set: { settings.showRiwayahReadingRules = $0 }
+                ), accent: settings.accentColor.color)
+                // With the colors off there is nothing for it to add to (Design Grammar 2: the reason is the line).
+                .disabled(!settings.showTajweedColors)
+            }
+            if showsReadingRules {
+                Divider()
+                    .padding(.leading, 14)
+                LegendLeadRow(title: Self.fullColorTitle, caption: fullColorCaption(compact: compact)) {
+                    LegendLeadToggle(title: Self.fullColorTitle, isOn: Binding(
+                        get: { settings.riwayahReadingRulesFullColor },
+                        set: { settings.riwayahReadingRulesFullColor = $0 }
+                    ), accent: settings.accentColor.color)
+                }
+            }
+        }
+        .legendLeadSurface()
+        .padding(.top, 6)
+        .id(Self.readingRulesID)
+    }
+
+    private static let readingRulesID = "readingRules"
+    private static let readingTitle = String(localized: "Reading Rules")
+    private static let fullColorTitle = String(localized: "Full Color")
+
+    /// The line says what they are and, in beta, what may be wrong with them: unlike the colors above, these
+    /// are not a print's. The engine works them out from the spelling, so a slip in it is a wrong color.
+    private func readingCaption(compact: Bool) -> String {
+        guard settings.showTajweedColors else { return String(localized: "Turn on Tajweed colors to use this") }
+        return compact
+            ? String(localized: "Madd, ghunnah and more. May have mistakes.")
+            : String(localized: "Madd, ghunnah, qalqalah and the other rules every riwayah is read by, in the colors of Hafs. They are worked out from the spelling instead of taken from a print, so they may have mistakes.")
+    }
+
+    private func fullColorCaption(compact: Bool) -> String {
+        compact
+            ? String(localized: "As strong as the mushaf's own colors")
+            : String(localized: "As strong as the mushaf's own colors. Off, they are softer, so the mushaf's colors stand out.")
+    }
+
+    /// The reading rules are being drawn, so their tiles stand under the riwayah's own.
+    private var showsReadingRules: Bool { settings.showRiwayahReadingRules && settings.showTajweedColors }
+
+    /// A riwayah's page draws the reading rules soft until Full Color is on, and their tiles and cards with
+    /// them, so a color on a tile is the color on the page. Hafs's own page is never soft.
+    private var softensReadingRules: Bool {
+        (isDetailed ? effectiveLegendTag : currentRiwayahLegendTag) != nil && !settings.riwayahReadingRulesFullColor
+    }
+
+    /// Hafs's madd groups. Under a riwayah they give way to its own Madd group, whose counts are its own.
+    private static let maddSections: Set<String> = ["maddTwo", "maddHamzah", "maddSukoon"]
 
     private func printCaption(_ tag: String) -> String {
         String(localized: "The colors follow \(optionLabel(forTag: tag))'s printed mushaf: each word or letter is colored exactly where that print colors it.")
@@ -1064,13 +1170,14 @@ struct LegendRuleCard: View {
     private let settings = Settings.shared
     @Environment(\.appearance) private var appearance
     @Environment(\.legendCard) private var card
+    @Environment(\.legendSoftColors) private var soft
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     let rule: LegendRule
 
     var body: some View {
         let showsMore = card?.showsMore.wrappedValue ?? false
-        let ink = rule.color.map { LegendInk.legible($0.color) } ?? Color.primary
+        let ink = rule.color.map { LegendInk.legible($0.color, soft: soft) } ?? Color.primary
         VStack(alignment: .leading, spacing: 12) {
             if !rule.showsKinds, let lead = rule.lead, let styled = TajweedLegendExamples.phrase(lead) {
                 LegendCardWord(styled: styled, fontName: appearance.quranDisplayFace,
@@ -1087,7 +1194,7 @@ struct LegendRuleCard: View {
 
             if let letters = rule.letters {
                 TajweedRuleLetterChips(caption: letters.caption, letters: letters.letters,
-                                       color: rule.lettersWear.map { LegendInk.legible($0.color) } ?? .primary)
+                                       color: rule.lettersWear.map { LegendInk.legible($0.color, soft: soft) } ?? .primary)
             }
 
             if rule.showsKinds {
@@ -1163,6 +1270,7 @@ struct LegendRuleCard: View {
 /// A tap on one opens its card in the same place, with the way back over it.
 struct LegendKeyCard: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.legendCard) private var card
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -1324,10 +1432,43 @@ struct LegendHeldMadd: Identifiable {
     let hafs: QiraatMaddLength?
     /// The print's own rule, where it colors this madd.
     let entry: QiraahTajweedStore.LegendEntry?
+    /// The Hafs rule whose color the reading rules draw this madd in, where the print gives it none.
+    let reading: TajweedLegendCategory?
 
     @MainActor var color: Color? {
-        entry.map { Settings.shared.isRiwayahTajweedRuleVisible($0.key) ? $0.color : .secondary }
+        let settings = Settings.shared
+        if let entry { return settings.isRiwayahTajweedRuleVisible(entry.key) ? entry.color : .secondary }
+        // With Reading Rules on, the madd has on its tile the color it has on the page.
+        guard let reading, settings.showRiwayahReadingRules else { return nil }
+        guard settings.isTajweedCategoryVisible(reading) else { return .secondary }
+        return settings.riwayahReadingRulesFullColor ? reading.color : ReadingRuleTone.soft(reading.color)
     }
+
+    /// The sample with its madd in the color the page gives it while Reading Rules are on: the first letters
+    /// the reading rules read as this madd. A page that keeps the separated madd at two counts writes no sign
+    /// over it and the sample has one, so where the tile's own rule is not in the word, its first madd is taken.
+    @MainActor var paintedSample: AttributedString {
+        let settings = Settings.shared
+        guard entry == nil, let reading, settings.showRiwayahReadingRules, settings.showTajweedColors,
+              settings.isTajweedCategoryVisible(reading) else { return AttributedString(sample) }
+        let rules = QiraahReadingRules.rules(in: sample).map { $0?.rawValue }
+        let own = rules.contains(reading.rawValue)
+        func holds(_ rule: String?) -> Bool { own ? rule == reading.rawValue : rule?.hasPrefix("madd") == true }
+        guard let first = rules.firstIndex(where: holds) else { return AttributedString(sample) }
+        let end = rules[first...].firstIndex { !holds($0) } ?? rules.count
+        let painted = NSMutableAttributedString(string: sample)
+        let color = UIColor(reading.color)
+        painted.addAttribute(.foregroundColor, value: settings.riwayahReadingRulesFullColor ? color : ReadingRuleTone.soft(color),
+                             range: NSRange(location: first, length: end - first))
+        return (try? AttributedString(painted, including: \.uiKit)) ?? AttributedString(sample)
+    }
+
+    /// The pages that write no madd sign over a separated madd, their reader keeping it at two counts:
+    /// there it is drawn as the two-count madd it is read as (`QiraahReadingRulesTests` holds this to the texts).
+    static let pagesWithoutSeparatedSign: Set<String> = [
+        Settings.Riwayah.qaloon, Settings.Riwayah.buzzi, Settings.Riwayah.qunbul, Settings.Riwayah.susi,
+        Settings.Riwayah.ibnWardan, Settings.Riwayah.ibnJammaz, Settings.Riwayah.ruways, Settings.Riwayah.rawh,
+    ]
 
     /// The madds a print colors, by its rule's key.
     private static let printed: [String: QiraatMaddKind] = ["madd_badal": .badal, "madd_leen": .lin]
@@ -1342,7 +1483,7 @@ struct LegendHeldMadd: Identifiable {
         /// `rule`: the Hafs entry whose names it takes, or its tile's where the tile stands for it, so the
         /// same madd reads the same on both pages. `kind` nil: held alike by all.
         func madd(_ rule: String, _ kind: QiraatMaddKind?, brief: String? = nil, sample: String, gist: String? = nil,
-                  length: QiraatMaddLength? = nil) -> LegendHeldMadd? {
+                  length: QiraatMaddLength? = nil, reading: TajweedLegendCategory? = nil) -> LegendHeldMadd? {
             guard let rule = LegendRuleSection.rule(rule),
                   let length = length ?? kind.flatMap({ QiraatMaddLengths.length($0, canonical) }) else { return nil }
             let key = LegendKeySection.hafs.flatMap(\.keys).first { $0.ruleIDs.first == rule.id }
@@ -1353,24 +1494,27 @@ struct LegendHeldMadd: Identifiable {
                                   meaning: wide?.brief ?? rule.meaning, brief: brief ?? key?.brief ?? rule.meaning,
                                   mark: key?.mark.text ?? rule.sample, sample: sample, gist: gist ?? wide?.gist ?? rule.gist,
                                   length: length, hafs: hafs == length ? nil : hafs,
-                                  entry: entries.first { printed[$0.key] == kind && kind != nil })
+                                  entry: entries.first { printed[$0.key] == kind && kind != nil }, reading: reading)
         }
         return [
-            madd("maddTabee", nil, sample: "قَالَ", length: .init(2)),
+            madd("maddTabee", nil, sample: "قَالَ", length: .init(2), reading: .maddNatural),
             madd("maddBadal", .badal, brief: String(localized: "Hamzah first"), sample: QiraatMaddKind.badal.example,
-                 gist: String(localized: "The hamzah comes first and its long vowel follows.")),
-            madd("muttasil", .muttasil, sample: QiraatMaddKind.muttasil.example),
-            madd("munfasil", .munfasil, sample: QiraatMaddKind.munfasil.example),
-            madd("laazimKalimi", .lazim, sample: QiraatMaddKind.lazim.example),
+                 gist: String(localized: "The hamzah comes first and its long vowel follows."), reading: .maddNatural),
+            madd("muttasil", .muttasil, sample: QiraatMaddKind.muttasil.example, reading: .maddConnected),
+            madd("munfasil", .munfasil, sample: QiraatMaddKind.munfasil.example,
+                 reading: pagesWithoutSeparatedSign.contains(canonical) ? .maddNatural : .maddSeparated),
+            madd("laazimKalimi", .lazim, sample: QiraatMaddKind.lazim.example, reading: .maddNecessary),
             madd("leen", .lin, brief: String(localized: "Soft letters"), sample: QiraatMaddKind.lin.example,
                  gist: String(localized: "A waaw or yaa with a sukoon after a fatha, then a hamzah in the same word. Warsh alone holds it while reading on.")),
-            madd("aarid", nil, sample: "نَسۡتَعِينُ", length: .init(2, 4, 6)),
+            madd("aarid", nil, sample: "نَسۡتَعِينُ", length: .init(2, 4, 6), reading: .maddSukoon),
         ].compactMap { $0 }
     }
 }
 
-/// A word with the madd in it: the print's own where it colors that madd, else a plain one.
+/// A word with the madd in it: the print's own where it colors that madd, else a plain one, its madd in the
+/// reading rules' color while those are on.
 struct LegendHeldMaddWord: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.appearance) private var appearance
     let madd: LegendHeldMadd
     let tag: String
@@ -1380,7 +1524,7 @@ struct LegendHeldMaddWord: View {
         if let entry = madd.entry {
             LegendPrintedWord(entry: entry, tag: tag, size: size, dimmed: !Settings.shared.isRiwayahTajweedRuleVisible(entry.key))
         } else {
-            LegendQuranWord(styled: AttributedString(madd.sample), fontName: appearance.quranDisplayFace, size: size)
+            LegendQuranWord(styled: madd.paintedSample, fontName: appearance.quranDisplayFace, size: size)
         }
     }
 }
@@ -2021,7 +2165,7 @@ struct StopSignTile: View {
         LegendCardTile(id: wide ? "full.\(sign.key)" : sign.key, inspected: $inspected, hint: String(localized: "Shows what the sign means")) {
             StopSignDetail(sign: sign, accent: accent)
         } tile: {
-            LegendWordTile(title: sign.title, caption: wide ? sign.meaning : sign.gist, pill: sign.countPill) {
+            LegendWordTile(title: sign.title, caption: wide ? sign.meaning : sign.gist, pill: sign.countPill, wash: accent) {
                 HStack(spacing: 0) {
                     StopSignGlyph(sign: sign, size: (wide ? 44 : 34) * LegendMetrics.markGrowth(typeSize), fallback: .title.weight(.semibold), accent: accent)
                         .frame(maxWidth: .infinity)

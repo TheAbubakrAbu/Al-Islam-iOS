@@ -439,8 +439,36 @@ struct NamesView: View {
     @State private var barsCollapsed = false
     @State private var expandedNameNumbers = Set<Int>()
     #if os(iOS)
-    /// The theme chip that is lit (NamesDepth): nil is all 99.
+    /// How the names are listed, chosen on the pill beside their title.
+    private enum Order: String {
+        case number, alphabetical, theme
+
+        var title: String {
+            switch self {
+            case .number: return String(localized: "By Number")
+            case .alphabetical: return String(localized: "Alphabetical")
+            case .theme: return String(localized: "By Theme", comment: "The 99 Names of Allah in groups: mercy, power, knowledge")
+            }
+        }
+
+        var systemImage: String {
+            switch self {
+            case .number: return "list.number"
+            case .alphabetical: return "textformat.abc"
+            case .theme: return "tag"
+            }
+        }
+    }
+
+    @AppStorage("namesOrder") private var orderRaw = Order.number.rawValue
+    private var order: Order {
+        let stored = Order(rawValue: orderRaw) ?? .number
+        return stored == .theme && !NamesDetailsStore.isBundled ? .number : stored
+    }
+    /// By Theme's chip that is lit (NamesDepth): nil is all 99.
     @State private var activeTheme: String?
+    /// The themes parse off the main thread: the list turns to them when they are in.
+    @ObservedObject private var themesReady = NamesDetailsStore.shared.readiness
     #if DEBUG
     /// `-openNameDetail <number>`: that name's page pushed as the list appears, for screenshots.
     @State private var debugOpenName = false
@@ -471,12 +499,84 @@ struct NamesView: View {
         // query has dropped them.
         let names = TashkeelRank.sorted(namesData.filteredNames(cleanedQuery: cleanedSearch), by: searchText) { [$0.name] }
         #if os(iOS)
-        if let activeTheme {
+        // A search ranks its own results.
+        guard cleanedSearch.isEmpty else { return names }
+        switch order {
+        case .number:
+            return names
+        case .alphabetical:
+            return Self.alphabetical(names)
+        case .theme:
+            guard let activeTheme, NamesDetailsStore.shared.themesIfLoaded != nil else { return names }
             return names.filter { NamesDetailsStore.shared.detail($0.number)?.theme == activeTheme }
         }
-        #endif
+        #else
         return names
+        #endif
     }
+
+    #if os(iOS)
+    /// By the name itself, past its "the": every one of them would stand under A otherwise. In an Arabic
+    /// script, by the Arabic letters.
+    private static func alphabetical(_ names: [NameOfAllah]) -> [NameOfAllah] {
+        let arabic = AppLanguage.isArabicScript
+        func key(_ name: NameOfAllah) -> String {
+            if arabic {
+                let word = name.name.applyingTransform(.stripDiacritics, reverse: false) ?? name.name
+                return word.hasPrefix("ال") ? String(word.dropFirst(2)) : word
+            }
+            let word = name.transliteration.foldingLatinDiacritics.lowercased()
+            guard let dash = word.firstIndex(of: "-"), word.distance(from: word.startIndex, to: dash) <= 3 else { return word }
+            return String(word[word.index(after: dash)...])
+        }
+        let locale = Locale(identifier: arabic ? "ar" : "en")
+        return names.map { ($0, key($0)) }
+            .sorted { $0.1.compare($1.1, locale: locale) == .orderedAscending }
+            .map(\.0)
+    }
+
+    /// The themes on show with their names, once the pack is in memory: all of them, or the one a chip
+    /// narrowed the list to.
+    private func themedNames(_ names: [NameOfAllah]) -> [ThemedNames]? {
+        guard order == .theme, let themes = NamesDetailsStore.shared.themesIfLoaded, !themes.isEmpty else { return nil }
+        let byTheme = Dictionary(grouping: names) { NamesDetailsStore.shared.detail($0.number)?.theme ?? "" }
+        return themes.compactMap { theme in byTheme[theme.id].map { ThemedNames(theme: theme, names: $0) } }
+    }
+
+    private struct ThemedNames: Identifiable {
+        let theme: NamesDetailsStore.Theme
+        let names: [NameOfAllah]
+        var id: String { theme.id }
+    }
+
+    /// By Theme: the chips that narrow the list to one, then each theme's names under its own title.
+    @ViewBuilder
+    private func themedSections(_ groups: [ThemedNames], favoriteSet: Set<Int>, proxy: ScrollViewProxy) -> some View {
+        Section { NameThemeChips(active: $activeTheme) }
+
+        ForEach(groups) { group in
+            Section(header: SectionPillHeader(title: group.theme.label.localizedDisplay.localizedUppercase, count: group.names.count,
+                                              icon: "tag")) { }
+                .padding(.bottom, -12)
+            namesSections(filteredNames: group.names, favoriteSet: favoriteSet, hasActiveSearch: false, proxy: proxy, theme: group.id)
+        }
+    }
+
+    private var sortPill: some View {
+        ListSortPill(order.title) {
+            MenuChoiceRows(String(localized: "Order"),
+                           choices: ([.number, .alphabetical] + (NamesDetailsStore.isBundled ? [.theme] : [])).map { (order: Order) in
+                               MenuChoice(order, order.title, systemImage: order.systemImage)
+                           },
+                           selection: order) { chosen in
+                withAnimation(.easeInOut(duration: 0.22)) {
+                    orderRaw = chosen.rawValue
+                    activeTheme = nil
+                }
+            }
+        }
+    }
+    #endif
 
     /// Collapse state for the favorites section, same as the Quran tab's Favorite Surahs.
     @AppStorage("showFavoriteNames") private var showFavoriteNames = true
@@ -625,7 +725,7 @@ struct NamesView: View {
             if semanticEngine.isReady(Self.semanticCorpusID) {
                 if !aiHits.isEmpty {
                     Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: aiHits.count, icon: "sparkles")) {
-                        if settings.namesGridMode {
+                        if showsGrid {
                             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                             // height on each self-sizing pass, which iOS 26 traps on. Ten matches at most.
                             SummaryTileGrid(columns: nameGridColumns.count, wide: wideNameColumns, spacing: 8) {
@@ -687,7 +787,7 @@ struct NamesView: View {
         #endif
         #if os(iOS)
         // The names' numbers down the edge, in the list and the grid alike; not while searching.
-        let railItems = !hasActiveSearch && keywordVisible ? Self.nameRailItems(names) : []
+        let railItems = !hasActiveSearch && keywordVisible && order == .number ? Self.nameRailItems(names) : []
         #endif
 
         ScrollViewReader { proxy in
@@ -723,17 +823,11 @@ struct NamesView: View {
                     #endif
                     // The name Allah comes first, above the names it gathers (Abu, 2026-12-12: "For 99
                     // names put Allah above the 99 names"); from 2026-12-05 until then it sat at the
-                    // foot, after the list ("a lot of yap ... before getting to the meat"). The theme
-                    // chips stay beside the names they filter. The hadith on the ninety-nine and the
+                    // foot, after the list ("a lot of yap ... before getting to the meat"). The hadith on the ninety-nine and the
                     // closing ayat still follow the list.
                     allahSection(hasActiveSearch: hasActiveSearch)
                     favoriteNamesSection(favorites, hasActiveSearch: hasActiveSearch, proxy: proxy)
                     #if os(iOS)
-                    if !hasActiveSearch, NamesDetailsStore.isBundled {
-                        Section(header: ResourceSectionHeader(String(localized: "BROWSE BY THEME"), icon: "tag")) {
-                            NameThemeChips(active: $activeTheme)
-                        }
-                    }
                     if hasActiveSearch {
                         askAISection(hasResults: !aiHits.isEmpty || !names.isEmpty, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
                         if showResultsPicker { resultsPickerSection }
@@ -748,7 +842,15 @@ struct NamesView: View {
                         if names.isEmpty, !namesData.isReadyForUI {
                             namesLoadStateSection
                         } else {
+                            #if os(iOS)
+                            if !hasActiveSearch, let groups = themedNames(names) {
+                                themedSections(groups, favoriteSet: favoriteSet, proxy: proxy)
+                            } else {
+                                namesSections(filteredNames: names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
+                            }
+                            #else
                             namesSections(filteredNames: names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
+                            #endif
                         }
                     }
                     // What the ninety-nine are, where the card's Learn More lands, then the closing ayat.
@@ -770,7 +872,7 @@ struct NamesView: View {
             .jumpIndexRail(railItems, accessibilityName: String(localized: "Name index"), proxy: proxy) { item -> String? in
                 guard names.indices.contains(item.id) else { return nil }
                 let chunk = nameGridChunk
-                return settings.namesGridMode
+                return showsGrid
                     ? Self.nameGridRowID(item.id - item.id % chunk)
                     : "name_\(names[item.id].number)"
             }
@@ -817,8 +919,12 @@ struct NamesView: View {
         // A card's door into one name: open it the way a tap does, once the names are up.
         .onReceive(namesData.$pendingNameNumber) { number in
             guard let number, namesData.isReadyForUI else { return }
-            namesData.pendingNameNumber = nil
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                // Cleared here, a turn later, not inside the publisher's own delivery: a value is
+                // delivered while it is still being stored, so a clear made during the delivery was
+                // written over by the value itself, and the same name opened again on the next visit
+                // to this page (2026-12-25).
+                if namesData.pendingNameNumber == number { namesData.pendingNameNumber = nil }
                 if let name = namesData.namesOfAllah.first(where: { $0.number == number }) {
                     FocusOverlayPresenter.shared.present(.name(name, withDetails: true))
                 }
@@ -856,9 +962,8 @@ struct NamesView: View {
             // A new query starts back on the AI list.
             showKeywordResults = false
             runAISearch(query: newValue)
-            // A search covers all 99: the theme chips are hidden while it runs, so a theme left lit
-            // filtered the results out of sight ("No names match" for a name outside it), and a
-            // result's tap scrolled to a row the themed list did not have.
+            // A search covers all 99, and a result's tap scrolls to the name in the list under it: with a
+            // theme's chip left lit that list did not have the row.
             if activeTheme != nil, !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 activeTheme = nil
             }
@@ -877,19 +982,7 @@ struct NamesView: View {
             guard ready.contains(Self.semanticCorpusID) else { return }
             runAISearch(query: searchText)
         }
-        // The grid toggle, then the Islam Settings gear at the far right, in ONE toolbar (see
-        // `IslamSettingsToolbar` for why this screen places the gear itself).
-        .islamSettingsToolbar {
-            // Grid/list toggle lives in the toolbar (same as QuranView) rather than on a section header.
-            Button {
-                settings.hapticFeedback()
-                withAnimation { settings.namesGridMode.toggle() }
-            } label: {
-                Image(systemName: settings.namesGridMode ? "list.bullet" : "square.grid.2x2")
-            }
-            .accessibilityLabel(settings.namesGridMode ? String(localized: "Show list") : String(localized: "Show grid"))
-            .tint(settings.accentColor.accent2)
-        }
+        .islamSettingsToolbar()
         #endif
     }
 
@@ -1005,7 +1098,7 @@ struct NamesView: View {
 
                     // The Quran tail of the paragraph, the 1:1 quote and the link into the mushaf
                     // only exist where the Quran does.
-                    Text.islamText(Self.allahIntroText.localizedDigits, highlightAllah: settings.highlightAllahNamesIslam)
+                    Text.islamText(Self.allahIntroText.localizedDigits.shownProseTashkeel, highlightAllah: settings.highlightAllahNamesIslam)
                         .font(.footnote)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1061,9 +1154,18 @@ struct NamesView: View {
             count: resultCount,
             icon: hasActiveSearch ? "magnifyingglass" : "list.number",
             // Shuffle expands and scrolls to a random name - list rows only; grid tiles carry no ids.
-            onShuffle: (hasActiveSearch || settings.namesGridMode) ? nil : { shuffleToRandomName(proxy: proxy) },
-            compactToggle: isWatch || settings.namesGridMode ? nil : compactNamesBinding
+            onShuffle: (hasActiveSearch || showsGrid) ? nil : { shuffleToRandomName(proxy: proxy) },
+            compactToggle: isWatch || showsGrid ? nil : compactNamesBinding,
+            sortPill: hasActiveSearch ? nil : sortControl
         )
+    }
+
+    private var sortControl: AnyView? {
+        #if os(iOS)
+        return AnyView(sortPill)
+        #else
+        return nil
+        #endif
     }
 
     private var isWatch: Bool {
@@ -1110,7 +1212,8 @@ struct NamesView: View {
 
     /// Scrolls a random name to the top and opens it, the way a tap does (the header's shuffle button).
     private func shuffleToRandomName(proxy: ScrollViewProxy) {
-        guard let name = namesData.namesOfAllah.randomElement() else { return }
+        // From the names on the page: with a theme chosen, a name outside it had no row to scroll to.
+        guard let name = filteredNames.randomElement() ?? namesData.namesOfAllah.randomElement() else { return }
         withAnimation {
             proxy.scrollTo("name_\(name.number)", anchor: .top)
             #if !os(iOS)
@@ -1188,14 +1291,15 @@ struct NamesView: View {
     private static func nameRailItems(_ names: [NameOfAllah]) -> [JumpIndexItem] {
         guard names.count >= 40 else { return [] }
         return JumpIndexItem.numberedStops(names.map(\.number),
-                                           title: { AppLanguage.isArabicScript ? names[$0].displayArabicName : names[$0].transliteration },
+                                           title: { AppLanguage.isArabicScript ? names[$0].displayArabicName.shownTashkeel : names[$0].transliteration },
                                            subtitle: { AppLanguage.isArabicScript ? nil : names[$0].meaning })
     }
     #endif
 
     @ViewBuilder
-    private func namesSections(filteredNames: [NameOfAllah], favoriteSet: Set<Int>, hasActiveSearch: Bool, proxy: ScrollViewProxy) -> some View {
-        if showsGrid {
+    private func namesSections(filteredNames: [NameOfAllah], favoriteSet: Set<Int>, hasActiveSearch: Bool, proxy: ScrollViewProxy,
+                               theme: String? = nil) -> some View {
+        if showsGrid, !(filteredNames.isEmpty && hasActiveSearch) {
             Section {
                 // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                 // height on each self-sizing pass, which iOS 26 traps on. At most 99 tiles.
@@ -1217,7 +1321,8 @@ struct NamesView: View {
                     // default inset), and the default vertical air at its ends.
                     .tileGridChunkRow(start: start, count: filteredNames.count, chunk: chunk, spacing: 8,
                                       horizontalInset: 8, outerInset: listRowDefaultVerticalInset)
-                    .id(Self.nameGridRowID(start))
+                    // Each theme's rows count from nought, so the theme is part of the id.
+                    .id(theme.map { "\($0)_\(start)" } ?? Self.nameGridRowID(start))
                 }
             }
         } else if filteredNames.isEmpty, hasActiveSearch {
@@ -1288,7 +1393,7 @@ struct NamesView: View {
         #if os(watchOS)
         return false
         #else
-        return settings.namesGridMode
+        return settings.islamGridMode
         #endif
     }
 
@@ -1296,7 +1401,9 @@ struct NamesView: View {
     @ViewBuilder
     private func ayahsDestination(for target: (surahID: Int, ayahID: Int)) -> some View {
         if let surah = quranData.surah(target.surahID) {
-            SurahView(surah: surah, ayah: target.ayahID)
+            // The Name's ayah is kept by Hafs's count; the reader opens at its own number for those words
+            // (2026-12-25: under Warsh "View First Found" landed one ayah late in al-Baqarah).
+            SurahView(surah: surah, ayah: QiraahComparison.readerNumber(forHafs: target.ayahID, surahID: target.surahID))
         } else {
             EmptyStateView("Reference not found", symbol: "book", size: .page)
         }
@@ -1395,6 +1502,8 @@ private struct NameRow: View, Equatable {
     /// Islam Settings' "Highlight Allah", captured like every other appearance input and folded
     /// into `==` (this row observes nothing).
     let highlightAllah: Bool
+    let hidesTashkeel: Bool
+    let arabicWriting: ArabicWriting.Style
     let searchQuery: String
     let onTap: () -> Void
 
@@ -1421,6 +1530,8 @@ private struct NameRow: View, Equatable {
         self.fontArabic = fontArabic
         self.arabicScale = Settings.shared.islamArabicScale
         self.highlightAllah = Settings.shared.highlightAllahNamesIslam
+        self.hidesTashkeel = Settings.shared.hideIslamTashkeel
+        self.arabicWriting = Settings.shared.arabicWriting
         self.searchQuery = searchQuery
         self.onTap = onTap
     }
@@ -1447,7 +1558,7 @@ private struct NameRow: View, Equatable {
                         Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
                     }
                 } label: {
-                    Image(systemName: isFavorite ? "star.fill" : "star")
+                    Label(isFavorite ? "Unfavorite" : "Favorite", systemImage: isFavorite ? "star.fill" : "star")
                 }
                 .tint(accentColor.color)
             }
@@ -1458,7 +1569,7 @@ private struct NameRow: View, Equatable {
                         Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
                     }
                 } label: {
-                    Image(systemName: isFavorite ? "star.fill" : "star")
+                    Label(isFavorite ? "Unfavorite" : "Favorite", systemImage: isFavorite ? "star.fill" : "star")
                 }
                 .tint(accentColor.color)
             }
@@ -1653,7 +1764,7 @@ private struct NameRow: View, Equatable {
     #endif
 
     private var displayArabicName: String {
-        name.displayArabicName
+        name.displayArabicName.shownTashkeel(searched: !searchQuery.isEmpty)
     }
 
     @ViewBuilder
@@ -1701,6 +1812,8 @@ private struct NameRow: View, Equatable {
         lhs.fontArabic == rhs.fontArabic &&
         lhs.arabicScale == rhs.arabicScale &&
         lhs.highlightAllah == rhs.highlightAllah &&
+        lhs.hidesTashkeel == rhs.hidesTashkeel &&
+        lhs.arabicWriting == rhs.arabicWriting &&
         lhs.searchQuery == rhs.searchQuery
     }
 }
@@ -1786,7 +1899,9 @@ private struct NameRowDetails: View {
     @ViewBuilder
     private func ayahsDestination(for target: (surahID: Int, ayahID: Int)) -> some View {
         if let surah = quranData.surah(target.surahID) {
-            SurahView(surah: surah, ayah: target.ayahID)
+            // The Name's ayah is kept by Hafs's count; the reader opens at its own number for those words
+            // (2026-12-25: under Warsh "View First Found" landed one ayah late in al-Baqarah).
+            SurahView(surah: surah, ayah: QiraahComparison.readerNumber(forHafs: target.ayahID, surahID: target.surahID))
         } else {
             EmptyStateView("Reference not found", symbol: "book", size: .page)
         }
@@ -1880,6 +1995,8 @@ private struct NameGridTile: View, Equatable {
     var customAccentHex: String = Settings.shared.customAccentColorHex
     /// Islam Settings' "Highlight Allah", captured and compared like the rest.
     var highlightAllah: Bool = Settings.shared.highlightAllahNamesIslam
+    var hidesTashkeel: Bool = Settings.shared.hideIslamTashkeel
+    var arabicWriting: ArabicWriting.Style = Settings.shared.arabicWriting
     /// Islam Settings' Arabic size, captured and compared like the rest.
     var arabicScale: CGFloat = Settings.shared.islamArabicScale
 
@@ -1887,6 +2004,8 @@ private struct NameGridTile: View, Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.name == rhs.name &&
         lhs.highlightAllah == rhs.highlightAllah &&
+        lhs.hidesTashkeel == rhs.hidesTashkeel &&
+        lhs.arabicWriting == rhs.arabicWriting &&
         lhs.isFavorite == rhs.isFavorite &&
         lhs.accentColor == rhs.accentColor &&
         lhs.customAccentHex == rhs.customAccentHex &&
@@ -1911,7 +2030,8 @@ private struct NameGridTile: View, Equatable {
         .gridFavoriteStar(
             isFavorite: isFavorite,
             accent: accentColor.color,
-            accessibilityName: name.transliteration
+            accessibilityName: name.transliteration,
+            showsOutline: false
         ) {
             Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
         }
@@ -1920,7 +2040,8 @@ private struct NameGridTile: View, Equatable {
             .gridFavoriteStar(
                 isFavorite: isFavorite,
                 accent: accentColor.color,
-                accessibilityName: name.transliteration
+                accessibilityName: name.transliteration,
+                showsOutline: false
             ) {
                 Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
             }

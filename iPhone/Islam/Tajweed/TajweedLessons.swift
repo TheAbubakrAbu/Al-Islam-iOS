@@ -77,7 +77,7 @@ struct TajweedLessonDetailView: View {
                             share: PageShare(link: .lesson(lesson.id), title: lesson.titleEn.localizedDisplay),
                             page: { [lesson] in lesson.searchPage(quranData: QuranData.shared) },
                             ai: { [lesson] in lesson.aiArticle },
-                            disableNowPlayingInset: true)
+                            disableNowPlayingInset: true, steps: steps)
             .onChange(of: lesson.id) { _ in
                 withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.25)) {
                     proxy.scrollTo(Self.topID, anchor: .top)
@@ -102,24 +102,6 @@ struct TajweedLessonDetailView: View {
                     .monospacedDigit()
                     .lineLimit(1)
                 }
-            }
-            ToolbarItemGroup(placement: .navigationBarTrailing) {
-                let neighbors = TajweedLessonsStore.shared.neighbors(of: lesson.id)
-                Button {
-                    step(to: neighbors.previous)
-                } label: {
-                    Image(systemName: "chevron.backward")
-                }
-                .disabled(neighbors.previous == nil)
-                .accessibilityLabel("Previous lesson")
-
-                Button {
-                    step(to: neighbors.next)
-                } label: {
-                    Image(systemName: "chevron.forward")
-                }
-                .disabled(neighbors.next == nil)
-                .accessibilityLabel("Next lesson")
             }
         }
         .sheet(isPresented: $showLegend) {
@@ -152,8 +134,16 @@ struct TajweedLessonDetailView: View {
 
     private func step(to other: TajweedLesson?) {
         guard let other else { return }
-        Settings.shared.hapticFeedback()
         lesson = other
+    }
+
+    /// Previous and Next at the ends of the bottom bar, as on a letter's page.
+    private var steps: PageSteps {
+        let neighbors = TajweedLessonsStore.shared.neighbors(of: lesson.id)
+        return PageSteps(
+            previous: .init(label: String(localized: "Previous lesson"), go: neighbors.previous.map { other in { step(to: other) } }),
+            next: .init(label: String(localized: "Next lesson"), go: neighbors.next.map { other in { step(to: other) } })
+        )
     }
 
     // MARK: Hero
@@ -423,7 +413,7 @@ struct TajweedLessonDetailView: View {
                             if index > 0 { Divider() }
                             HStack(alignment: .center, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(word.translit)
+                                    Text(marked: word.translit)
                                         .font(.subheadline)
                                         .leftToRightContent()
                                         .fixedSize(horizontal: false, vertical: true)
@@ -565,7 +555,7 @@ struct TajweedLessonDetailView: View {
                                     .multilineTextAlignment(.center)
                             }
                             if !drill.translit.isEmpty {
-                                Text(drill.translit)
+                                Text(marked: drill.translit)
                                     .font(.caption)
                                     .leftToRightContent()
                                     .foregroundStyle(.secondary)
@@ -1142,7 +1132,7 @@ struct TajweedExampleCard: View {
                             TajweedCapsLabel(String(localized: "Example"))
                         }
                         .font(.caption2)
-                        Text("\(surah.nameTransliteration) \u{00B7} \(example.surahId):\(example.ayahNumber)")
+                        Text("\(surah.displayName) \u{00B7} \(example.surahId):\(example.ayahNumber)")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -1163,15 +1153,32 @@ struct TajweedExampleCard: View {
                 // The words the lesson points at, lifted out of the ayah by the pack's span, so a
                 // learner can find them by eye before pressing play.
                 if !word.isEmpty {
-                    Text(word)
-                        .font(Font.arabic(appearance.quranDisplayFace, size: 26))
-                        .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
-                        .foregroundColor(accent)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.12)))
+                    VStack(spacing: 8) {
+                        Text(word)
+                            .font(Font.arabic(appearance.quranDisplayFace, size: 26))
+                            .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                            .foregroundColor(accent)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                        if let readAs = readAs(text) {
+                            // The same words the way the tongue says them, in the word card's Simple spelling, the
+                            // letters it writes differently underlined (Abu, 2026-12-25: "Would be cool to use
+                            // stuff from simple in Arabic and tajweed stuff").
+                            VStack(spacing: 2) {
+                                TajweedCapsLabel(String(localized: "Read as"))
+                                Text(readAs)
+                                    .font(Font.arabic(WordSimplifier.simpleFaceName(for: appearance.quranDisplayFace), size: 22))
+                                    .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                                    .foregroundColor(.primary)
+                                    .multilineTextAlignment(.center)
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.12)))
                 }
 
                 // The rule's colours are the whole point here, so the example paints its tajweed
@@ -1211,6 +1218,25 @@ struct TajweedExampleCard: View {
             }
             .padding(.vertical, 6)
         }
+    }
+
+    /// The lifted words as they are read, when that is not how they are written: a shaddah as two letters, a
+    /// tanween as its noon, a merged letter as the one it merges into, by the word card's own Simple switches.
+    /// Nil when the reading adds nothing to the spelling (a madd, a heavy letter), and for a sign the spelling
+    /// cannot say (`WordSimplifier.phrase`).
+    private func readAs(_ ayahText: String) -> AttributedString? {
+        guard let span = example.wordSpan else { return nil }
+        let tokens = ayahText.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        let startVowel = WaslSignStore.shared.hafsStartVowel(surah: example.surahId, ayah: example.ayahNumber,
+                                                             wordIndex: span.lowerBound)
+        guard let phrase = WordSimplifier.phrase(tokens, span: span, options: .chosen, startVowel: startVowel),
+              phrase.differs else { return nil }
+        var text = AttributedString(phrase.text)
+        for range in phrase.changed {
+            guard let place = Range(range, in: text) else { continue }
+            text[place].underlineStyle = Text.LineStyle(pattern: .solid, color: accent)
+        }
+        return text
     }
 
     private func togglePlayback() {

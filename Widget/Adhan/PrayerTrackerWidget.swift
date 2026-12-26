@@ -72,9 +72,24 @@ enum TrackerWidgetBridge {
 
     private static let store = UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)
 
+    private static let memoLock = NSLock()
+    nonisolated(unsafe) private static var memo: (data: Data, state: TrackerWidgetState)?
+
+    /// Decoded once for each stored week (2026-12-26): every entry of a timeline draws from the same one, and
+    /// each asked for it to be decoded again. The stored bytes are still read every time, so a tap that
+    /// changes the week is seen at once.
     static func load() -> TrackerWidgetState {
-        guard let data = store?.data(forKey: storageKey),
-              let state = try? JSONDecoder().decode(TrackerWidgetState.self, from: data) else { return TrackerWidgetState() }
+        guard let data = store?.data(forKey: storageKey) else { return TrackerWidgetState() }
+        memoLock.lock()
+        if let memo, memo.data == data {
+            memoLock.unlock()
+            return memo.state
+        }
+        memoLock.unlock()
+        guard let state = try? JSONDecoder().decode(TrackerWidgetState.self, from: data) else { return TrackerWidgetState() }
+        memoLock.lock()
+        memo = (data, state)
+        memoLock.unlock()
         return state
     }
 
@@ -171,11 +186,28 @@ struct TrackerWidgetModel {
         isToday = today
         exempt = state.exemptDays.contains(key)
 
+        // Yesterday's noon is named for yesterday (2026-12-25). The list is the entry's own day's, and
+        // before Fajr on a Friday it called Thursday's noon "Jumuah" (and on a Saturday, Friday's "Dhuhr").
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = calendar.timeZone
+        let dayIsFriday = civil.component(.weekday, from: day) == 6
+        func named(_ prayer: Prayer) -> (name: String, display: String) {
+            let swapped: String?
+            switch prayer.nameTransliteration {
+            case "Jumuah" where !today && !dayIsFriday: swapped = "Dhuhr"
+            case "Dhuhr" where !today && dayIsFriday: swapped = "Jumuah"
+            default: swapped = nil
+            }
+            guard let swapped else { return (prayer.nameTransliteration, prayer.displayName.localizedDisplay) }
+            return (swapped, (settings.customDisplayName(forPrayerKey: swapped) ?? swapped.localizedDisplay).localizedDisplay)
+        }
+
         slots = list.map { prayer in
-            Slot(name: prayer.nameTransliteration,
-                 displayName: prayer.displayName.localizedDisplay,
+            let (name, display) = named(prayer)
+            return Slot(name: name,
+                 displayName: display,
                  symbol: prayer.image,
-                 mark: state.mark(for: prayer.nameTransliteration, on: key),
+                 mark: state.mark(for: name, on: key),
                  // Every slot of yesterday has begun; today's wait for their time.
                  canMark: !today || prayer.time <= entry.date)
         }
@@ -188,11 +220,12 @@ struct TrackerWidgetModel {
             : TrackerDayHeadline.make(slots: headlineSlots, isToday: today, now: entry.date)
 
         // The app counted the streak on `publishedDayKey`. It still stands if that was this entry's
-        // civil day, or if the day before this one closed complete (or exempt, or was the day a
+        // prayer day, or if the day before this one closed complete (or exempt, or was the day a
         // pause ended, which ends no streak): otherwise a day has gone by unanswered since, and the
-        // number would be a streak that has ended.
-        let entryKey = settings.trackerDayKey(for: entry.date)
-        let dayBefore = calendar.date(byAdding: .day, value: -1, to: entry.date).map(settings.trackerDayKey(for:)) ?? ""
+        // number would be a streak that has ended. Both by the prayer day shown above (yesterday until
+        // Fajr), never the date on the clock (2026-12-25).
+        let entryKey = key
+        let dayBefore = calendar.date(byAdding: .day, value: -1, to: day).map(settings.trackerDayKey(for:)) ?? ""
         let closed = state.marks(on: dayBefore).values.filter(\.isPrayed).count == PrayerDayRing.prayers.count
             || state.exemptDays.contains(dayBefore)
             || state.resumeDays?.contains(dayBefore) == true
@@ -205,6 +238,13 @@ struct TrackerWidgetModel {
         case .perfect, .complete: return String(localized: "All prayers completed")
         default: return isToday ? String(localized: "Today") : String(localized: "Yesterday, until Fajr")
         }
+    }
+
+    /// Before iOS 17 a widget has no buttons (2026-12-26): the small one read "Asr, Prayed" on a pill that did
+    /// nothing. It says what is waiting instead.
+    static var marksOnTap: Bool {
+        if #available(iOS 17.0, *) { return true }
+        return false
     }
 
     var line: String {
@@ -316,7 +356,7 @@ struct PrayerTrackerSmallView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
-                if let waiting = model.waiting, !model.exempt {
+                if TrackerWidgetModel.marksOnTap, let waiting = model.waiting, !model.exempt {
                     Text(waiting.displayName)
                         .font(.headline.weight(.bold))
                         .lineLimit(1)

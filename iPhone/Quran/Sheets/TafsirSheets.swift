@@ -136,7 +136,11 @@ struct AyahTafsirSheet: View {
     }
 
     private var tafsirAyahRange: ClosedRange<Int> {
-        parsedAyahRange(from: selectedTafsirEntry?.groupVerse) ?? ayahNumber...ayahNumber
+        // The pack's own run of ayahs for this passage, not the numbers read out of the source's sentence:
+        // "8:75 to 9:1" read as 8:1-75, and a title that changed with the ayah tapped (2026-12-26).
+        // The Arabic editions carry no group sentence and stay on the tapped ayah.
+        guard let entry = selectedTafsirEntry, entry.groupVerse != nil else { return ayahNumber...ayahNumber }
+        return entry.passageAyahs
     }
 
     private var tafsirArabicAyahs: [Ayah] {
@@ -244,7 +248,7 @@ struct AyahTafsirSheet: View {
                                                 singleSummary = SingleTafsirSummary(author: author, language: .english)
                                             }
                                             if author.isArabic {
-                                                SummarizeChip(title: "لَخِّص بِالعَرَبِيَّة") {
+                                                SummarizeChip(title: "لَخِّص بِالعَرَبِيَّة".shownTashkeel) {
                                                     singleSummary = SingleTafsirSummary(author: author, language: .arabic)
                                                 }
                                             }
@@ -388,7 +392,8 @@ struct AyahTafsirSheet: View {
                                 surahNumber: surahNumber,
                                 ayahNumber: ayahNumber,
                                 emphasis: .tafsir,
-                                onlineTranslations: online
+                                onlineTranslations: online,
+                                hafsNumbered: true
                             )
                         )
                     },
@@ -440,7 +445,10 @@ struct AyahTafsirSheet: View {
             return String(trimmed.prefix(limit)) + "…"
         }
         var sections = [OnDeviceAsk.SummarizeSection(label: author.summarizeSectionLabel, text: clipped(content, arabicLimit))]
-        let anchor = AyahAISources.hafsAnchor(surahNumber: surahNumber, ayahNumber: ayahNumber)
+        // The sheet is numbered by Hafs (offered under Hafs only; a shared link carries Hafs's
+        // number), so its own number is the anchor: mapped again under another riwayah it gave
+        // the summary a neighbouring ayah's English (2026-12-25).
+        let anchor = ayahNumber
         let translations = AyahAISources.translationsText(surahNumber: surahNumber, hafsAyah: anchor, online: [:])
         if !translations.isEmpty {
             sections.append(OnDeviceAsk.SummarizeSection(label: "English translations of this ayah (context only)", text: translations))
@@ -519,7 +527,10 @@ struct AyahTafsirSheet: View {
 
             if settings.showQiraahDetails {
                 comparisonLink(title: String(localized: "Qiraah Comparison"), systemImage: "character.book.closed.fill.ar") {
-                    AyahQiraahComparisonSheet(surahNumber: surahNumber, ayahNumber: ayahNumber, embedded: true)
+                    // The comparison is asked for by the reader's number; this sheet holds Hafs's (2026-12-25).
+                    AyahQiraahComparisonSheet(surahNumber: surahNumber,
+                                              ayahNumber: QiraahComparison.readerNumber(forHafs: ayahNumber, surahID: surahNumber),
+                                              embedded: true)
                 }
             }
         }
@@ -932,7 +943,7 @@ struct SurahInfoSheet: View {
                                                 singleSummary = SingleSourceSummary(name: source.name, contents: modelContents(of: source), language: .english)
                                             }
                                             if arabic {
-                                                SummarizeChip(title: "لَخِّص بِالعَرَبِيَّة") {
+                                                SummarizeChip(title: "لَخِّص بِالعَرَبِيَّة".shownTashkeel) {
                                                     singleSummary = SingleSourceSummary(name: source.name, contents: modelContents(of: source), language: .arabic)
                                                 }
                                             }
@@ -1171,7 +1182,7 @@ struct SurahInfoSheet: View {
             SurahThemesCard(surah: surah.id, ayahCount: surah.numberOfAyahs, accent: settings.accentColor.color,
                             openAyah: { ayah in
                                 dismiss()
-                                AppNavigation.shared.open(.ayah(surahNumber, ayah))
+                                AppNavigation.shared.openHafsAyah(surahNumber, ayah)
                             },
                             openTopic: { themeTopic = $0 })
                 .pushDestination(item: $themeTopic) { ThemeTopicDetailView(topic: $0, onOpenAyah: nil) }
@@ -1449,6 +1460,8 @@ struct SurahTafsirView: View {
 /// once the group is on screen.
 private struct SurahTafsirGroupView: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     let surah: Surah
     let group: TafsirSurahGroup
@@ -1456,7 +1469,9 @@ private struct SurahTafsirGroupView: View {
 
     private var ayahs: [Ayah] {
         surah.ayahs.filter {
-            group.range.contains($0.id) && $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id)
+            // Hafs ayahs: a tafsir explains Hafs's numbering, and the card draws Hafs. Under Warsh the passage
+            // on Hafs 2:255 stood under Warsh's 2:255, another verse (2026-12-26).
+            group.range.contains($0.id) && $0.existsInQiraah(nil, surahID: surah.id)
         }
     }
 
@@ -1471,7 +1486,7 @@ private struct SurahTafsirGroupView: View {
         let arabic = author.isArabic
         VStack(alignment: .leading, spacing: 12) {
             // The card names the reference itself ("Al-Baqarah 2:1-5"), so no heading over it.
-            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8)
+            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8, drawsHafs: true)
 
             if let content {
                 TafsirMarkdownView(
@@ -1639,6 +1654,10 @@ private struct SurahInfoPlaybackCard: View {
 #endif
 
 private struct TafsirMarkdownView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let markdown: String
     let searchText: String
     let accent: Color
@@ -1744,7 +1763,7 @@ private struct TafsirMarkdownView: View {
             }
             base = colored
         }
-        let ranges = matchRanges(in: base.string, query: searchText)
+        let ranges = findRanges(markdown: markdown, in: base.string, query: searchText)
         guard !ranges.isEmpty else { return (base, nil) }
 
         let highlighted = NSMutableAttributedString(attributedString: base)
@@ -1772,12 +1791,36 @@ private struct TafsirMarkdownView: View {
     /// How many matches the find bar should report. Counted on the same rendered text `document` uses, so
     /// the count and the highlights can never disagree.
     static func matchCount(markdown: String, query: String) -> Int {
-        matchRanges(in: baseDocument(markdown: markdown, alignment: .natural).string, query: query).count
+        findRanges(markdown: markdown, in: baseDocument(markdown: markdown, alignment: .natural).string, query: query).count
+    }
+
+    /// The last search and its answer (2026-12-26): the find bar counts the matches and the page colours them,
+    /// both for the same words, and each tap on an arrow asked for them again. The text is the entry as it is
+    /// written, so the key is the entry and how its Arabic is written (`baseDocument`'s own key).
+    private static let findLock = NSLock()
+    nonisolated(unsafe) private static var lastFind: (markdown: String, writing: Int, query: String, ranges: [NSRange])?
+
+    private static func findRanges(markdown: String, in text: @autoclosure () -> String, query: String) -> [NSRange] {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
+        let writing = IslamTashkeel.hidden ? -1 : Settings.shared.arabicWriting.rawValue
+        findLock.lock()
+        if let lastFind, lastFind.writing == writing, lastFind.query == query, lastFind.markdown == markdown {
+            let ranges = lastFind.ranges
+            findLock.unlock()
+            return ranges
+        }
+        findLock.unlock()
+        let ranges = matchRanges(in: text(), query: query)
+        findLock.lock()
+        lastFind = (markdown, writing, query, ranges)
+        findLock.unlock()
+        return ranges
     }
 
     private static func matchRanges(in text: String, query: String) -> [NSRange] {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return [] }
+        if trimmed.containsArabicLetters { return ArabicFind.ranges(of: trimmed, in: text) }
 
         var ranges: [NSRange] = []
         let nsText = text as NSString
@@ -1812,13 +1855,14 @@ private struct TafsirMarkdownView: View {
         )
         // Keyed on the resolved type size too: the fonts are baked into the document here, so a Dynamic
         // Type change has to miss the cache rather than be served one set at the old size. And on the
-        // reader's Arabic face, which its Arabic is set in.
+        // reader's Arabic face, which its Arabic is set in, and on how that Arabic is written.
         let arabicFace = Settings.shared.nonQuranArabicFontName
-        let key = "\(alignment.rawValue)|\(bodyFont.pointSize)|\(arabicFace)|\(markdown)" as NSString
+        let writing = IslamTashkeel.hidden ? -1 : Settings.shared.arabicWriting.rawValue
+        let key = "\(alignment.rawValue)|\(bodyFont.pointSize)|\(arabicFace)|\(writing)|\(markdown)" as NSString
         if let hit = documentCache.object(forKey: key) { return hit.value }
 
         let document = NSMutableAttributedString()
-        for block in blocks(from: markdown) {
+        for block in blocks(from: markdown).map(\.written) {
             let isHeading = block.kind == .heading
             let font = isHeading ? headingFont : bodyFont
             // An Arabic edition's paragraph, or an English one that quotes Arabic.
@@ -1881,6 +1925,135 @@ private struct TafsirMarkdownView: View {
     }
 }
 
+/// Find in a page of Arabic, where an ayah has the mushaf's spelling and the words round it have everyday spelling. What is
+/// typed finds both: الصلاة finds ٱلصَّلَوٰةَ, الرحمن finds ٱلرَّحۡمَٰنِ, ادم finds ءَادَمَ and آدم, يا أيها finds يَٰٓأَيُّهَا. The vowels and the
+/// signs are never asked for. `diacriticInsensitive` alone, which this replaced for Arabic, keeps every hamza apart: a reader
+/// who typed الايمان or الاخرة found nothing.
+enum ArabicFind {
+    private struct Letter {
+        var code: UInt16
+        /// Another letter it may be typed as: the waw of ٱلصَّلَوٰةَ is typed as an alif.
+        var other: UInt16 = 0
+        /// The mushaf writes it and everyday spelling may not (the small alif of هَٰذَا), or a space it does not write.
+        var optional = false
+        var doubled = false
+        let start: Int
+        var end: Int
+    }
+
+    private static let space: UInt16 = 0x20, alif: UInt16 = 0x0627, laam: UInt16 = 0x0644, waw: UInt16 = 0x0648
+    private static let yaa: UInt16 = 0x064A, dotless: UInt16 = 0x0649, haa: UInt16 = 0x0647, taa: UInt16 = 0x062A
+
+    /// The letters of a text, each with where it stands and the marks on it.
+    private static func letters(_ text: String) -> [Letter] {
+        let units = Array(ArabicWriting.dottingYaas(text).utf16)
+        var out: [Letter] = []
+        out.reserveCapacity(units.count)
+        var carrier: UInt16 = 0
+        for (i, unit) in units.enumerated() {
+            defer { if !isMark(unit), unit != 0x0651, unit != 0x0670 { carrier = unit } }
+            func add(_ code: UInt16, or other: UInt16 = 0, optional: Bool = false) {
+                out.append(Letter(code: code, other: other, optional: optional, start: i, end: i + 1))
+            }
+            switch unit {
+            case 0x0622, 0x0623, 0x0625, 0x0627, 0x0671: add(alif)
+            case 0x0621: add(0x0621, optional: true)
+            // إسرائيل and مسؤول have a letter for the hamza where إِسۡرَٰٓءِيلَ and مَسۡـُٔولٗا have none.
+            case 0x0624: add(waw, optional: true)
+            case 0x0626: add(yaa, optional: true)
+            // The alif of هُدَى: typed ى, or by some as a plain alif.
+            case dotless: add(dotless, or: alif)
+            case 0x0629: add(haa, or: taa)
+            case 0x0670:
+                guard let last = out.last, last.end == i || units[last.end..<i].allSatisfy(isMark) else { continue }
+                if last.code == dotless {
+                    out[out.count - 1].end = i + 1
+                } else if last.code == waw, last.end == i, last.start == i - 1 {
+                    (out[out.count - 1].other, out[out.count - 1].end) = (alif, i + 1)
+                } else {
+                    add(alif, optional: true)
+                }
+            case 0x06E5: add(waw, optional: true)
+            case 0x06E6, 0x06E7: add(yaa, optional: true)
+            case 0x0651:
+                if !out.isEmpty { (out[out.count - 1].doubled, out[out.count - 1].end) = (true, i + 1) }
+            case 0x0654 where carrier == 0x0640: add(yaa, or: alif, optional: true)
+            case 0x0640, 0x200C...0x200F: break
+            case _ where isMark(unit):
+                if !out.isEmpty, out[out.count - 1].code != space { out[out.count - 1].end = i + 1 }
+            case 0x20, 0x0A, 0x0D, 0x09, 0xA0, 0x2028, 0x2029:
+                guard let last = out.last, last.code != space else { continue }
+                // يَا أَيُّهَا is one word in the mushaf.
+                let vocative = out.count > 1 && last.code == alif && out[out.count - 2].code == yaa
+                    && (out.count == 2 || out[out.count - 3].code == space || out[out.count - 3].code == waw)
+                add(space, optional: vocative)
+            case 0x41...0x5A: add(unit + 0x20)
+            default: add(unit)
+            }
+        }
+        return out
+    }
+
+    private static func isMark(_ unit: UInt16) -> Bool {
+        switch unit {
+        case 0x064B...0x065F, 0x06D6...0x06E4, 0x06E8, 0x06EA...0x06ED, 0x08D3...0x08FF: return true
+        default: return false
+        }
+    }
+
+    /// Where `query` stands in `text`, in UTF-16, each place with the marks on its last letter.
+    static func ranges(of query: String, in text: String) -> [NSRange] {
+        // An optional letter in the query is one the reader typed: only a hamza by itself and a space may still be dropped.
+        let wanted = letters(query).filter { $0.code != 0x0621 }
+        guard let first = wanted.first(where: { !$0.optional }) else { return [] }
+        let source = letters(text)
+
+        func same(_ typed: Letter, _ letter: Letter) -> Bool {
+            if typed.code == letter.code || typed.code == letter.other || (typed.other != 0 && typed.other == letter.code) { return true }
+            // A ى that nothing says is an alif may be a yaa typed without its dots.
+            return typed.code == dotless && letter.code == yaa
+        }
+        /// Where the match from `s` on ends in the source, or nil.
+        func end(_ q: Int, _ s: Int) -> Int? {
+            var q = q, s = s
+            while q < wanted.count {
+                guard s < source.count else { return wanted[q...].allSatisfy(\.optional) ? s : nil }
+                if same(wanted[q], source[s]) {
+                    if source[s].optional || wanted[q].optional, let other = source[s].optional ? end(q, s + 1) : end(q + 1, s) { return other }
+                    // ٱلَّيۡلِ has one laam for the two of الليل.
+                    if wanted[q].code == laam, source[s].doubled, q + 1 < wanted.count, wanted[q + 1].code == laam,
+                       !(s + 1 < source.count && source[s + 1].code == laam) { q += 1 }
+                    q += 1
+                    s += 1
+                } else if source[s].optional {
+                    s += 1
+                } else if wanted[q].optional {
+                    q += 1
+                } else {
+                    return nil
+                }
+            }
+            return s
+        }
+
+        var found: [NSRange] = []
+        var s = 0
+        while s < source.count {
+            guard !source[s].optional || source[s].code == first.code, same(wanted[0], source[s]), var stop = end(0, s), stop > s else {
+                s += 1
+                continue
+            }
+            // الأنبياء ends with its hamza, which was not asked for.
+            while stop < source.count, source[stop].code == 0x0621 { stop += 1 }
+            // آدم typed in the mushaf's way begins with the hamza before its alif.
+            let start = s > 0 && source[s - 1].code == 0x0621 && (s == 1 || source[s - 2].code == space) ? s - 1 : s
+            found.append(NSRange(location: source[start].start, length: source[stop - 1].end - source[start].start))
+            s = stop
+        }
+        return found
+    }
+}
+
 /// NSCache holds objects, so the built document rides in a box (same shape as `TafsirBlocksBox`).
 private final class TafsirDocumentBox {
     let value: NSAttributedString
@@ -1908,6 +2081,21 @@ private struct TafsirMarkdownBlock {
     /// Computed once at init - this used to be a computed var running a regex on EVERY access, and it is
     /// accessed several times per block per render.
     let displayText: String
+
+    /// The block as the reader has the Arabic outside the Quran (`ArabicWriting`): an Arabic edition's paragraph, or the
+    /// Arabic an English one quotes. The ayahs in both are stored in the mushaf's spelling (Scripts/tafsir_quran_words.py),
+    /// which this leaves alone. What is shared is the stored text.
+    var written: TafsirMarkdownBlock {
+        guard displayText.containsArabicLetters else { return self }
+        let text = QuranicInline.isMostlyArabic(displayText) ? displayText.shownTashkeel : displayText.shownProseTashkeel
+        return TafsirMarkdownBlock(kind: kind, text: text.decomposingAlefMadda)
+    }
+
+    private init(kind: Kind, text: String) {
+        self.kind = kind
+        rawText = text
+        displayText = text
+    }
 
     init(raw: String) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)

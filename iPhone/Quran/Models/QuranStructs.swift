@@ -36,7 +36,7 @@ struct Juz: Codable, Identifiable, Equatable {
     /// The name a reader sees: the Arabic name in an Arabic interface (cleaned like the juz headers
     /// draw it), the transliteration otherwise. Display only, like `Surah.displayName`.
     var displayName: String {
-        AppLanguage.isArabicScript ? Surah.arabicLabel(nameArabic) : nameTransliteration
+        AppLanguage.isArabicScript ? Surah.arabicLabel(nameArabic) : nameTransliteration.shownMarks
     }
 }
 
@@ -108,6 +108,11 @@ struct BookmarkedAyah: Codable, Identifiable, Equatable, Hashable {
     /// When the bookmark was made (2026-09-07 on; older rows decode without it), so a bookmark
     /// anniversary can exist one day (Tilawa Guide, Phase 9 step 8).
     var createdAt: Date? = nil
+    /// The riwayah whose count `ayah` is in, "" for Hafs (2026-12-25). Some riwayat number a surah's ayahs
+    /// differently, and a bookmark that was only a number moved to other words on every switch: Hafs's 2:255
+    /// read as Warsh's 2:255, two ayahs further on. Nil on a bookmark from before: it counts as the riwayah on screen
+    /// until that changes, when it is given the one it was made in (`Settings.settleBookmarkCounts`).
+    var qiraah: String? = nil
 
     var hasNote: Bool {
         !(note?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
@@ -476,7 +481,26 @@ enum SurahSpelling {
 }
 
 extension Surah {
+    private static let searchNamesLock = NSLock()
+    private static var searchNamesKept: [Int: (own: [String], names: [String])] = [:]
+
+    /// Made once a surah, and again only if its names change (2026-12-26): a walk of the 114 ran some seven
+    /// thousand normalizations, each with a regular expression, and a word typed in a reader's search that is
+    /// not exactly a surah's name asked for the walk on every pass of that reader.
     var normalizedSearchNames: [String] {
+        let own = [nameTransliteration, nameEnglish, nameArabic]
+        Self.searchNamesLock.lock()
+        let kept = Self.searchNamesKept[id]
+        Self.searchNamesLock.unlock()
+        if let kept, kept.own == own { return kept.names }
+        let names = madeSearchNames
+        Self.searchNamesLock.lock()
+        Self.searchNamesKept[id] = (own, names)
+        Self.searchNamesLock.unlock()
+        return names
+    }
+
+    private var madeSearchNames: [String] {
         let baseNames = [
             nameTransliteration,
             nameEnglish,
@@ -500,20 +524,15 @@ extension String {
             $0.value != 0x0640 &&
             !(0x0610...0x061A).contains($0.value) &&
             !(0x064B...0x065F).contains($0.value) &&
-            !(0x06D6...0x06ED).contains($0.value)
+            !(0x06D6...0x06ED).contains($0.value) &&
+            !(0x08F0...0x08F2).contains($0.value)
         }
         return String(String.UnicodeScalarView(filtered))
     }
 
-    func arabicDigitsToWestern() -> String {
-        let digitMap: [Character: Character] = [
-            "٠":"0","١":"1","٢":"2","٣":"3","٤":"4",
-            "٥":"5","٦":"6","٧":"7","٨":"8","٩":"9",
-            "۰":"0","۱":"1","۲":"2","۳":"3","۴":"4",
-            "۵":"5","۶":"6","۷":"7","۸":"8","۹":"9"
-        ]
-        return String(map { digitMap[$0] ?? $0 })
-    }
+    /// Every script's digits, not only the Arabic and Persian ones this used to list: the find bar in a surah
+    /// did not read ২:২৫৫ from a Bangla keyboard, which the Quran tab's own search does (2026-12-25).
+    func arabicDigitsToWestern() -> String { normalizingArabicIndicDigitsToWestern }
 
     var normalizedForSurahQuery: String {
         trimmingCharacters(in: .whitespacesAndNewlines)
@@ -663,6 +682,14 @@ struct ShareSettings: Equatable {
     /// and the sheet opens without it each time (Abu, 2026-12-01: "reset show chain for qiraah and Quran
     /// every time but not for Hadith").
     var includeChain = false
+
+    /// The same with the ayah's own words on it. The one part left on can be gone since (the translation in another
+    /// language, removed in Quran Settings), and the share came out with no words at all (2026-12-25).
+    var carryingWords: ShareSettings {
+        var kept = self
+        if !arabic, !transliteration, !englishSaheeh, !englishMustafa, !other { kept.arabic = true }
+        return kept
+    }
 }
 
 /// The other ways a reciter's name is written and searched for (Abu, 2026-09-20: "ayoub, ayyoub,

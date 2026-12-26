@@ -193,6 +193,9 @@ struct GrammarExample: Identifiable {
 
     var id: String { "\(reference ?? "made"):\(arabic)" }
 
+    /// Whether any part has a job to name under it.
+    var hasJobs: Bool { parts.contains { $0.role != nil } }
+
     /// The surah of `reference` ("112:2" → 112), nil for a made-up phrase.
     var surah: Int? { referenceNumbers?.surah }
     /// The ayah of `reference` ("112:2" → 2).
@@ -327,6 +330,7 @@ struct GrammarLesson {
             switch block {
             case .text(let t): return GrammarMarkup.plain(t)
             case .formula(let roles): return roles.map { "\($0.english) (\($0.arabic))" }.joined(separator: " + ")
+            case .figure(.table(let table)): return table.plainText
             case .figure: return nil
             }
         }
@@ -343,6 +347,7 @@ struct GrammarLesson {
                 case .words(let list):
                     lines += list.map { "\($0.arabic) \($0.reading): \(GrammarMarkup.plain($0.english))" }
                 case .text(let t): lines.append(GrammarMarkup.plain(t))
+                case .figure(.table(let table)): lines.append(table.plainText)
                 case .figure: break
                 }
             }
@@ -532,4 +537,72 @@ enum GrammarFigure {
     case iraab([IraabGrid.Word])
     /// A bar chart of Quran counts (`GrammarCountChart`).
     case countChart(title: String, note: String?, rows: [GrammarCountChart.Row], total: Int, emphasized: Int?)
+
+    // Drawn for Grammar Foundations, one a page (GrammarFoundationFigures.swift).
+
+    /// Two short phrases one over the other, so the one thing that differs shows (`GrammarPairFigure`).
+    case pair(GrammarPairSide, GrammarPairSide)
+    /// Three root letters and four words grown from them (`RootFamilyDiagram`).
+    case rootFamily
+    /// Past, present and command along a line of time, by how often the Quran uses each (`VerbTimeline`).
+    case verbTimeline
+    /// One root in five of the verb forms, the added letters lit (`RootFormsFigure`).
+    case rootForms
+    /// The small words that change the word after them, by what they do (`WordPowersFigure`).
+    case wordPowers
+
+    /// Names down the side and Arabic across, one card a row (`GrammarTableView`). The one drawing the
+    /// watch shows too.
+    case table(GrammarTable)
+}
+
+/// A small table for a lesson: a name for each column, and rows of cells under them. Every row has one
+/// cell a column (GrammarLessonModelTests).
+struct GrammarTable {
+    enum Cell {
+        /// A word, its reading under it, and the letters at its end the table is about.
+        case arabic(String, reading: String? = nil, ending: String? = nil)
+        case text(String)
+        case yes, no
+    }
+
+    struct Row {
+        let label: String
+        let cells: [Cell]
+
+        init(_ label: String, _ cells: [Cell]) {
+            self.label = label
+            self.cells = cells
+        }
+    }
+
+    let columns: [String]
+    let rows: [Row]
+
+    /// The table as lines of words, for the page search and the AI: "Trees: The Kind shajar شَجَر, ...".
+    var plainText: String {
+        rows.map { row in
+            let cells = zip(columns, row.cells).map { "\($0) \($1.plainText)" }
+            return "\(row.label): \(cells.joined(separator: ", "))"
+        }
+        .joined(separator: "\n")
+    }
+}
+
+extension GrammarTable.Cell {
+    /// The cell as words: what VoiceOver, the page search and the AI read.
+    var plainText: String {
+        switch self {
+        case .arabic(let word, let reading, _): return [word, reading].compactMap { $0 }.joined(separator: " ")
+        case .text(let text): return text
+        case .yes: return String(localized: "Yes")
+        case .no: return String(localized: "No")
+        }
+    }
+}
+
+/// One phrase of a `GrammarFigure.pair`: what it shows, and the phrase.
+struct GrammarPairSide {
+    let label: String
+    let example: GrammarExample
 }

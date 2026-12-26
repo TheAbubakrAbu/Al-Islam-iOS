@@ -74,6 +74,10 @@ enum Airports {
 
     static func airport(code: String) -> Airport? { byCode[code.uppercased()] }
 
+    /// The names folded for the search, off the main thread as the picker opens (2026-12-26): the first letter
+    /// typed folded all four thousand airports, in two languages, under the finger.
+    static func warmSearch() { _ = folded }
+
     /// Letters a search should not tell apart, per script: the forms of alif, taa marbutah and
     /// haa, the Arabic, Persian and Urdu yaa and kaf (so "جده" finds "جدة" and an Urdu keyboard
     /// finds an Arabic spelling).

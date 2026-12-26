@@ -101,6 +101,7 @@ struct PlaceRadarView: View {
                 .themedListRowBackground()
             }
             .applyConditionalListStyle(disableNowPlayingInset: true)
+            .islamPageBar()
             .navigationTitle(String(localized: "Around You"))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()

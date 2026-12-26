@@ -174,8 +174,10 @@ final class QuranTestMode: ObservableObject {
     }
 
     /// The reciter reaching an ayah ("Reveal as It's Recited"): shows it by the same rule, never hides one.
-    func recited(surah: Int, ayah: Int) {
+    func recited(surah: Int, ayah hafsAyah: Int) {
         guard isOn, settings.quranTestModeRevealsRecited else { return }
+        // The player's ayah is Hafs's; what is hidden and shown is counted as the reader counts.
+        let ayah = QiraahComparison.readerNumber(forHafs: hafsAyah, surahID: surah)
         switch settings.quranTestReveal {
         case .selected:
             let reached = HighlightedAyahRef(surahID: surah, ayahID: ayah)

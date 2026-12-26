@@ -443,12 +443,13 @@ struct LetterCombinationsView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Letter Combinations")
         // The Arabic follows the alphabet's size slider, like every page of the Arabic Alphabet.
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "letterCombinations")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -614,7 +615,7 @@ private struct LetterCombinationRowView: View {
                         .foregroundColor(appearance.accent)
                         .lineLimit(1)
 
-                    Text(verbatim: piece.reading)
+                    Text(marked: piece.reading)
                         .font(.caption.weight(.semibold))
                         .leftToRightContent()
                         .foregroundColor(.secondary)

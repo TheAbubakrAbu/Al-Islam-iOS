@@ -150,4 +150,66 @@ final class ShareAyahCardTests: XCTestCase {
         XCTAssertTrue(ShareAyahSheet.opensLarge(ayahCount: 4))
         XCTAssertTrue(ShareAyahSheet.opensLarge(ayahCount: ShareAyahSheet.imageAyahLimit + 1))
     }
+
+    // MARK: References written out in words
+
+    func testAReferenceInWordsBecomesAReference() {
+        let cases = ["surah 2 ayah 255": "2:255", "2 ayah 255": "2:255", "al-Baqarah, verse 255": "al-Baqarah:255",
+                     "Surah 2:255": "2:255", "surah baqarah 255": "baqarah:255", "سورة البقرة آية ٢٥٥": "البقرة:٢٥٥"]
+        for (typed, expected) in cases { XCTAssertEqual(QuranData.referenceText(typed), expected, typed) }
+        for typed in ["2:255", "ayah 5", "surah 50", "page 5", "juz 30", "mercy", "< 10 ayahs", "surah baqarah"] {
+            XCTAssertEqual(QuranData.referenceText(typed), typed)
+        }
+    }
+
+    /// "surah 2 ayah 255" names an ayah; "2 ayahs" asks for the surahs of two.
+    @MainActor
+    func testCountsAndNumbersOutOfRange() async {
+        await QuranData.shared.waitUntilCoreLoaded()
+        XCTAssertNil(QuranData.shared.parseSurahCountQuery(from: "surah 2 ayah 255"))
+        XCTAssertNotNil(QuranData.shared.parseSurahCountQuery(from: "< 10 ayahs"))
+        XCTAssertNotNil(QuranData.shared.parseSurahCountQuery(from: "7 ayahs"))
+        XCTAssertNil(QuranData.shared.resolveSurahIdentifier("0"))
+        XCTAssertNil(QuranData.shared.resolveSurahIdentifier("115"))
+        XCTAssertEqual(QuranData.shared.resolveSurahIdentifier("10")?.id, 10)
+    }
+
+    /// 100% is the whole of it.
+    func testWholePercent() {
+        XCTAssertEqual(QuranData.wholePercent(6235, of: 6236), 99)
+        XCTAssertEqual(QuranData.wholePercent(6236, of: 6236), 100)
+        XCTAssertEqual(QuranData.wholePercent(0, of: 6236), 0)
+        XCTAssertEqual(QuranData.wholePercent(1, of: 0), 0)
+        XCTAssertEqual(QuranData.wholePercent(1, of: 3), 33)
+    }
+
+    /// Under Warsh the Hafs corpora, links and themes land on the same words: Ayat al-Kursi is its 2:253
+    /// (up to al-Qayyum) and 2:254, and its number opens the first.
+    @MainActor
+    func testTheReadersNumberFollowsTheRiwayah() async throws {
+        await QuranData.shared.waitUntilLoaded()
+        let settings = Settings.shared
+        let saved = settings.displayQiraah
+        defer { settings.displayQiraah = saved }
+        settings.displayQiraah = ""
+        XCTAssertEqual(QiraahComparison.readerNumber(forHafs: 255, surahID: 2), 255)
+        XCTAssertEqual(QiraahComparison.hafsSpan(forReader: 255, surahID: 2), 255...255)
+        settings.displayQiraah = Settings.Riwayah.warsh
+        try XCTSkipIf(settings.displayQiraahForArabic == nil, "Warsh is not on this device")
+        let number = QiraahComparison.readerNumber(forHafs: 255, surahID: 2)
+        XCTAssertEqual(number, 253)
+        let opened = try XCTUnwrap(QuranData.shared.ayah(surah: 2, ayah: number)).rawArabicText(surahId: 2, qiraahOverride: settings.displayQiraah)
+        XCTAssertTrue(opened.removingArabicDiacriticsAndSigns.contains("قيوم"), opened)
+        for half in 253...254 { XCTAssertEqual(QiraahComparison.hafsSpan(forReader: half, surahID: 2), 255...255) }
+        // Al-Fatihah's last ayah is two there: a share of both is one entry, not the same text twice.
+        let resolver = ShareAyahResolver(shareQiraah: settings.displayQiraah, originQiraah: settings.displayQiraah,
+                                         smartMatching: true, quranData: .shared)
+        let whole = resolver.entries((1...7).map { HighlightedAyahRef(surahID: 1, ayahID: $0) })
+        let texts = whole.map(\.ayah.id)
+        XCTAssertEqual(Set(texts).count, texts.count)
+        // Every sajdah row is a real ayah of the riwayah, once.
+        let rows = QuranData.shared.sajdahAyahResults().map { "\($0.surah.id):\($0.ayah.id)" }
+        XCTAssertEqual(Set(rows).count, rows.count)
+        XCTAssertGreaterThanOrEqual(rows.count, 14)
+    }
 }

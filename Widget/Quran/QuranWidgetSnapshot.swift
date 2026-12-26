@@ -13,7 +13,7 @@ import Foundation
 // blob, `DailyWidgetSnapshot` below, written once a day. It used to sit inside this one, which meant
 // every settled last-read change re-encoded 180 cards it had not touched and every Quran-family
 // provider decoded them on every timeline request.
-struct QuranWidgetSnapshot: Codable {
+struct QuranWidgetSnapshot: Codable, Equatable {
     /// A tajweed color span over the Arabic text, in UTF-16 offsets, with the color as 0–1 RGB. Plain
     /// `Codable` so it survives the App Group without serializing SwiftUI/UIKit color objects.
     struct ColorRun: Codable, Equatable {
@@ -54,6 +54,11 @@ struct QuranWidgetSnapshot: Codable {
         let ayah: Int
         let card: AyahCard
     }
+    /// An Ayah of the Day and the day it is for (`dailyDayIndex`).
+    struct DayCard: Codable, Equatable {
+        let day: Int
+        let card: AyahCard
+    }
     struct ListenCard: Codable, Equatable {
         let name: String
         let reciter: String
@@ -70,6 +75,9 @@ struct QuranWidgetSnapshot: Codable {
     /// since) shadowed the widget's daily fallback rotation and the "Ayah of the Day" never changed.
     /// Optional so older snapshots decode; nil is treated as unknown/stale by the widget.
     var ayahOfTheDayDay: Int?
+    /// The Ayah of the Day of the days after it, as the app itself will pick them, so a widget on a phone
+    /// whose app has not been opened since still shows the ayah the app will. Optional so older snapshots decode.
+    var upcomingAyahsOfTheDay: [DayCard]?
     var randomPool: [AyahCard]
 
     /// Fajr for the coming days keyed by calendar day ("yyyy-MM-dd"), so the Ayah of the Day widget
@@ -113,6 +121,12 @@ struct QuranWidgetSnapshot: Codable {
     /// The pre-rendered card for one ayah, if a placed widget asked for it.
     func chosenCard(surah: Int, ayah: Int) -> AyahCard? {
         chosenAyahs?.first { $0.surah == surah && $0.ayah == ayah }?.card
+    }
+
+    /// The app's own Ayah of the Day for `day`, if it was written ahead.
+    func ayahOfTheDayCard(on day: Int) -> AyahCard? {
+        if ayahOfTheDayDay == day, let ayahOfTheDay { return ayahOfTheDay }
+        return upcomingAyahsOfTheDay?.first { $0.day == day }?.card
     }
 
     /// Today's index under the daily boundary the app wrote (Fajr by default), or plain local days.

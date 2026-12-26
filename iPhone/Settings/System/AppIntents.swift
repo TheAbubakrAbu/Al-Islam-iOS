@@ -1,4 +1,24 @@
 import AppIntents
+import Foundation
+
+#if HAS_QURAN
+/// The phrases that carry a surah's name ("Play surah Al-Baqarah in...") reach Siri only after the app has
+/// handed it the names. It never did, so only the phrases without one were understood. Once for each version
+/// and language, after the Quran is in: the names are the same until one of those changes.
+@available(iOS 16.0, watchOS 9.0, *)
+enum SurahPhrases {
+    private static let doneKey = "siriSurahNamesHanded"
+
+    @MainActor
+    static func handToSiriIfNeeded() {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        let stamp = version + "|" + (Bundle.main.preferredLocalizations.first ?? "")
+        guard UserDefaults.standard.string(forKey: doneKey) != stamp else { return }
+        AppShortcutsRoot.updateAppShortcutParameters()
+        UserDefaults.standard.set(stamp, forKey: doneKey)
+    }
+}
+#endif
 
 @available(iOS 16.0, watchOS 9.0, *)
 /// The phrases below are the English ones. Every other language's phrases are their translations in

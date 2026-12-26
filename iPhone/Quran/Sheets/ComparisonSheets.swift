@@ -2,6 +2,72 @@ import SwiftUI
 
 #if os(iOS)
 
+/// One ayah on from another, in the riwayah being read: across the end of a surah too, and nil past either end
+/// of the Quran.
+enum AyahStep {
+    struct Place: Equatable {
+        var surah: Int
+        var ayah: Int
+    }
+
+    /// `hafsNumbered`: the sheet counts by Hafs whatever the reader shows (the translations). Counted by the
+    /// reader's riwayah there, Warsh's 2:285 stepped to 3:1 and "Ayah 286 of 285" stood (2026-12-26).
+    static func from(_ place: Place, by step: Int, hafsNumbered: Bool = false) -> Place? {
+        let data = QuranData.shared, qiraah = hafsNumbered ? nil : Settings.shared.displayQiraahForArabic
+        func numbers(_ surah: Int) -> [Int] {
+            data.surah(surah)?.ayahs.filter { $0.existsInQiraah(qiraah, surahID: surah) }.map(\.id) ?? []
+        }
+        let own = numbers(place.surah)
+        if let index = own.firstIndex(of: place.ayah), own.indices.contains(index + step) {
+            return Place(surah: place.surah, ayah: own[index + step])
+        }
+        let other = place.surah + step
+        return (step > 0 ? numbers(other).first : numbers(other).last).map { Place(surah: other, ayah: $0) }
+    }
+}
+
+/// Previous and next ayah at the two ends of a comparison's bottom row, over its search (Abu, 2026-12-24: "at the
+/// bottom let me switch ayahs right and left"). What stands between them is the sheet's own.
+struct AyahStepRow<Middle: View>: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    @Binding var place: AyahStep.Place
+    /// The sheet is numbered by Hafs, whatever riwayah the reader shows (the translations).
+    var hafsNumbered = false
+    @ViewBuilder let middle: () -> Middle
+
+    var body: some View {
+        HStack(spacing: 8) {
+            button(by: -1, "chevron.backward", String(localized: "Previous Ayah"), id: "previousAyah")
+            middle()
+                .frame(maxWidth: .infinity)
+                .frame(height: 50)
+                .conditionalGlassEffect()
+            button(by: 1, "chevron.forward", String(localized: "Next Ayah"), id: "nextAyah")
+        }
+    }
+
+    private func button(by step: Int, _ symbol: String, _ name: String, id: String) -> some View {
+        let target = AyahStep.from(place, by: step, hafsNumbered: hafsNumbered)
+        return Button {
+            guard let target else { return }
+            Settings.shared.hapticFeedback()
+            place = target
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Settings.shared.accentColor.color.opacity(target == nil ? 0.35 : 1))
+                .frame(width: 50, height: 50)
+                .contentShape(Rectangle())
+                .conditionalGlassEffect()
+        }
+        .buttonStyle(.plain)
+        .disabled(target == nil)
+        .accessibilityLabel(Text(verbatim: name + (target.map { ", \($0.surah):\($0.ayah)" } ?? "")))
+        .accessibilityIdentifier(id)
+    }
+}
+
 struct AyahQiraahComparisonSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -11,11 +77,19 @@ struct AyahQiraahComparisonSheet: View {
     @ObservedObject var quranData = QuranData.shared
     @Environment(\.dismiss) private var dismiss
 
-    let surahNumber: Int
-    let ayahNumber: Int
+    /// The ayah on the sheet: the one it was opened on, until the arrows at the bottom move it.
+    @State private var ayahPlace: AyahStep.Place
+    private var surahNumber: Int { ayahPlace.surah }
+    private var ayahNumber: Int { ayahPlace.ayah }
     /// Pushed inside another sheet's stack (the tafsir sheet's comparison doors, Abu, 2026-10-22)
     /// rather than presented as a sheet of its own: no container of its own, no X.
-    var embedded: Bool = false
+    private let embedded: Bool
+
+    init(surahNumber: Int, ayahNumber: Int, embedded: Bool = false) {
+        _ayahPlace = State(initialValue: AyahStep.Place(surah: surahNumber, ayah: ayahNumber))
+        self.embedded = embedded
+    }
+
     @State private var searchText = ""
     /// The Arabic size, shared with the Qiraat Explorer (whose options menu offers four steps of the
     /// same value), so the two comparison screens read at one size. Here it is the slider above the
@@ -210,7 +284,7 @@ struct AyahQiraahComparisonSheet: View {
             // The text size slider rides above the search bar. In Compare Two the list is the two
             // cards, so the search bar steps aside with the rows; the slider stays.
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                textSizeBar
+                AyahStepRow(place: $ayahPlace) { textSizeBar }
                 if !duelMode {
                     // Share beside the field, the AI at the top right (Abu, 2026-11-24).
                     SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
@@ -420,8 +494,6 @@ struct AyahQiraahComparisonSheet: View {
                        onLiveChange: { liveFontSize = $0 },
                        compact: true)
             .padding(.horizontal, 14)
-            .frame(height: 50)
-            .conditionalGlassEffect()
     }
 
     /// What the rows and the pinned text draw at: the thumb's size while it is down.
@@ -438,7 +510,7 @@ struct AyahQiraahComparisonSheet: View {
                     .font(.subheadline.weight(.semibold))
 
                 if option.showsCaption {
-                    Text(option.arabicCaption)
+                    Text(Surah.arabicLabel(option.arabicCaption))
                         .arabicName(.caption)
                         .foregroundColor(settings.accentColor.color)
                 }
@@ -533,7 +605,7 @@ struct AyahQiraahComparisonSheet: View {
         ForEach(grouped, id: \.teacher) { group in
             Section(header: HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(verbatim: group.teacher.markedName.localizedUppercase)
-                Text(verbatim: group.teacherArabic).arabicName(.footnote)
+                Text(verbatim: Surah.arabicLabel(group.teacherArabic)).arabicName(.footnote)
             }) {
                 ForEach(group.options) { option in
                     qiraahRow(option)
@@ -1044,7 +1116,7 @@ struct AyahQiraahComparisonSheet: View {
                     .font(.subheadline.weight(.semibold))
 
                 if option.showsCaption {
-                    Text(option.arabicCaption)
+                    Text(Surah.arabicLabel(option.arabicCaption))
                         .arabicName(.caption)
                         .foregroundColor(settings.accentColor.color)
                 }
@@ -1168,7 +1240,8 @@ struct AyahQiraahComparisonSheet: View {
     /// The sheet's link (it opens this ayah's Qiraah Comparison in the app) and the riwayat on
     /// screen as text, each under its name.
     private var pageShare: PageShare {
-        let link = AppLink.qiraah(surah: surahNumber, ayah: ayahNumber)
+        let link = AppLink.qiraah(surah: surahNumber,
+                                  ayah: QiraahComparison.hafsSpan(forReader: ayahNumber, surahID: surahNumber).lowerBound)
         let title = ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber)
         return PageShare(link: link, title: String(localized: "Qiraah Comparison of \(title)"), text: {
             let rows = filteredOptions.compactMap { option -> String? in
@@ -1442,14 +1515,9 @@ private final class EnglishComparisonViewModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published var errorMessage: String?
 
-    private let surah: Int
-    private let ayah: Int
-    private var loadedReference: String?
-
-    init(surah: Int, ayah: Int) {
-        self.surah = surah
-        self.ayah = ayah
-    }
+    /// The ayah on the sheet, and every ayah it has fetched while open: stepping back to one is instant.
+    private var reference = ""
+    private var loaded: [String: [String: String]] = [:]
 
     /// True for the errors a torn-down SwiftUI task produces - never worth showing to the reader.
     /// (Lived on the tafsir view model until tafsir moved to bundled packs and stopped fetching.)
@@ -1459,17 +1527,20 @@ private final class EnglishComparisonViewModel: ObservableObject {
         return (error as NSError).code == NSURLErrorCancelled
     }
 
-    func loadIfNeeded() async {
-        await load(surah: surah, ayah: ayah)
-    }
-
     func load(surah: Int, ayah: Int) async {
         let reference = "\(surah):\(ayah)"
-        guard loadedReference != reference || translations.isEmpty else { return }
-        if isLoading { return }
-
-        isLoading = true
+        guard self.reference != reference || translations.isEmpty else { return }
+        let stepped = !self.reference.isEmpty && self.reference != reference
+        self.reference = reference
         errorMessage = nil
+        translations = loaded[reference] ?? [:]
+        isLoading = translations.isEmpty
+        guard isLoading else { return }
+        // Stepping through several ayahs asks for the one it stops on.
+        if stepped {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            guard self.reference == reference else { return }
+        }
 
         do {
             let editions = englishComparisonEditions.map(\.id).joined(separator: ",")
@@ -1486,9 +1557,12 @@ private final class EnglishComparisonViewModel: ObservableObject {
 
             let decoded = try JSONDecoder().decode(AyahEditionResponse.self, from: data)
             // Server data: a repeated edition must not trap (the first one wins).
-            translations = Dictionary(decoded.data.map { ($0.edition.identifier, $0.text) }, uniquingKeysWith: { first, _ in first })
-            loadedReference = reference
+            let found = Dictionary(decoded.data.map { ($0.edition.identifier, $0.text) }, uniquingKeysWith: { first, _ in first })
+            loaded[reference] = found
+            guard self.reference == reference else { return }
+            translations = found
         } catch {
+            guard self.reference == reference else { return }
             if !Self.isCancellation(error) {
                 errorMessage = error.localizedDescription
             }
@@ -1498,6 +1572,10 @@ private final class EnglishComparisonViewModel: ObservableObject {
     }
 }
 
+/// Numbered by HAFS, whatever riwayah the reader shows: the app offers this sheet under Hafs
+/// only, and a shared link, the one other way in, carries Hafs's number. So its Arabic is Hafs's
+/// (`qiraahOverride: ""`): read in the displayed riwayah, a link opened under Warsh set Warsh's
+/// ayah of that number over the English of another verse (2026-12-25).
 struct AyahEnglishComparisonSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -1507,29 +1585,31 @@ struct AyahEnglishComparisonSheet: View {
     @ObservedObject var quranData = QuranData.shared
     @Environment(\.dismiss) private var dismiss
 
-    let surahNumber: Int
-    let ayahNumber: Int
+    /// The ayah on the sheet: the one it was opened on, until the arrows at the bottom move it.
+    @State private var ayahPlace: AyahStep.Place
+    private var surahNumber: Int { ayahPlace.surah }
+    private var ayahNumber: Int { ayahPlace.ayah }
     /// Pushed inside another sheet's stack (the tafsir sheet's comparison doors, Abu, 2026-10-22)
     /// rather than presented as a sheet of its own: no container of its own, no X.
-    let embedded: Bool
+    private let embedded: Bool
 
-    @StateObject private var viewModel: EnglishComparisonViewModel
+    @StateObject private var viewModel = EnglishComparisonViewModel()
     @State private var searchText = ""
     @State private var showSummarize = false
 
     init(surahNumber: Int, ayahNumber: Int, embedded: Bool = false) {
-        self.surahNumber = surahNumber
-        self.ayahNumber = ayahNumber
+        _ayahPlace = State(initialValue: AyahStep.Place(surah: surahNumber, ayah: ayahNumber))
         self.embedded = embedded
-        _viewModel = StateObject(wrappedValue: EnglishComparisonViewModel(surah: surahNumber, ayah: ayahNumber))
     }
 
     private var loadKey: String {
         "\(surahNumber):\(ayahNumber)"
     }
 
-    private var filteredEditions: [EnglishEdition] {
-        filteredOnlineEditions
+    /// "Ayah 30 of 286": how far through the surah the arrows have got.
+    private var stepLabel: String {
+        let count = quranData.surah(surahNumber)?.numberOfAyahs(for: nil) ?? ayahNumber
+        return String(localized: "Ayah \(ayahNumber) of \(count)")
     }
 
     private var filteredInAppEditions: [EnglishEdition] {
@@ -1575,7 +1655,7 @@ struct AyahEnglishComparisonSheet: View {
         guard !query.isEmpty else { return true }
 
         guard let ayah = quranData.ayah(surah: surahNumber, ayah: ayahNumber) else { return false }
-        let arabic = ayah.displayArabicText(surahId: surahNumber, clean: settings.cleanArabicText)
+        let arabic = ayah.displayArabicText(surahId: surahNumber, clean: settings.cleanArabicText, qiraahOverride: "")
         let plain = query.foldingLatinDiacritics
         return "Transliteration".localizedStandardContains(plain) ||
             arabic.localizedCaseInsensitiveContains(query) ||
@@ -1627,7 +1707,7 @@ struct AyahEnglishComparisonSheet: View {
             // Same rule as the riwayah comparison: the list washes itself, this covers the header.
             .accentWashedBackground()
             .task(id: loadKey) {
-                await viewModel.loadIfNeeded()
+                await viewModel.load(surah: surahNumber, ayah: ayahNumber)
             }
             // On-device AI: summarize how the translations of this ayah compare, then chat about it -
             // grounded only on the texts below. Hidden when Apple Intelligence is unavailable.
@@ -1651,7 +1731,8 @@ struct AyahEnglishComparisonSheet: View {
                         // Every ayah ask reads all three families - translations first here, since
                         // that is what this sheet is about. The already-loaded online editions are
                         // reused; a fetch only runs if the sheet's own load hasn't landed yet.
-                        let anchor = AyahAISources.hafsAnchor(surahNumber: surahNumber, ayahNumber: ayahNumber)
+                        // Already Hafs's number (see the note on the type).
+                        let anchor = ayahNumber
                         let online = viewModel.translations.isEmpty
                             ? await AyahAISources.fetchOnlineTranslations(surahNumber: surahNumber, hafsAyah: anchor)
                             : viewModel.translations
@@ -1660,7 +1741,8 @@ struct AyahEnglishComparisonSheet: View {
                                 surahNumber: surahNumber,
                                 ayahNumber: ayahNumber,
                                 emphasis: .translations,
-                                onlineTranslations: online
+                                onlineTranslations: online,
+                                hafsNumbered: true
                             )
                         )
                     },
@@ -1726,7 +1808,7 @@ struct AyahEnglishComparisonSheet: View {
                     Section(header: Text("QURAN TEXT")) {
                         comparisonRow(
                             title: nil,
-                            text: ayah.displayArabicText(surahId: surahNumber, clean: settings.cleanArabicText),
+                            text: ayah.displayArabicText(surahId: surahNumber, clean: settings.cleanArabicText, qiraahOverride: ""),
                             isArabic: true
                         )
 
@@ -1757,8 +1839,22 @@ struct AyahEnglishComparisonSheet: View {
                     if viewModel.isLoading && viewModel.translations.isEmpty {
                         LoadingStateView("Loading translations...", symbol: "character.book.closed")
                     } else if let errorMessage = viewModel.errorMessage, viewModel.translations.isEmpty {
+                        // With a way to ask again: the error stayed for as long as the sheet was open, and
+                        // back in range the only way to load them was to close the sheet and open it again
+                        // (2026-12-25).
+                        VStack(alignment: .leading, spacing: 10) {
                             EmptyStateView(errorMessage, symbol: "wifi.exclamationmark", tint: .orange)
-                        } else {
+                            Button {
+                                settings.hapticFeedback()
+                                Task { await viewModel.load(surah: surahNumber, ayah: ayahNumber) }
+                            } label: {
+                                Label("Try Again", systemImage: "arrow.clockwise")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(settings.accentColor.color)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } else {
                         ForEach(filteredOnlineEditions) { edition in
                             comparisonRow(
                                 title: edition.name,
@@ -1780,9 +1876,20 @@ struct AyahEnglishComparisonSheet: View {
         .compactListSectionSpacing()
         // The app's own bottom search bar, not `.searchable` - see the riwayah sheet above.
         .adaptiveSafeArea(edge: .bottom) {
-            // Share beside the field, the AI at the top right (Abu, 2026-11-24).
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search translations"), share: pageShare)
+            VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
+                AyahStepRow(place: $ayahPlace, hafsNumbered: true) {
+                    Text(verbatim: stepLabel.localizedDigits)
+                        .font(.subheadline.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .padding(.horizontal, 12)
+                }
+                // Share beside the field, the AI at the top right (Abu, 2026-11-24).
+                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                                   placeholder: String(localized: "Search translations"), share: pageShare)
+            }
                 .padding(.horizontal, 24)
                 .padding(.bottom, BottomBarCushion.standard)
                 .background(Color.white.opacity(0.00001))
@@ -1797,7 +1904,7 @@ struct AyahEnglishComparisonSheet: View {
         return PageShare(link: link, title: String(localized: "Translation Comparison of \(title)"), text: {
             var rows: [String] = []
             if let ayah = quranData.ayah(surah: surahNumber, ayah: ayahNumber) {
-                rows.append(ayah.displayArabicText(surahId: surahNumber, clean: settings.cleanArabicText))
+                rows.append(ayah.displayArabicText(surahId: surahNumber, clean: settings.cleanArabicText, qiraahOverride: ""))
                 for edition in filteredInAppEditions {
                     let text = inAppTranslationText(for: edition.id, ayah: ayah)
                     if !text.isEmpty { rows.append("\(edition.name)\n\(text)") }
@@ -2062,9 +2169,14 @@ enum AyahAISources {
         surahNumber: Int,
         ayahNumber: Int,
         emphasis: Family,
-        onlineTranslations: [String: String] = [:]
+        onlineTranslations: [String: String] = [:],
+        hafsNumbered: Bool = false
     ) -> [OnDeviceAsk.SummarizeSection] {
-        let anchor = hafsAnchor(surahNumber: surahNumber, ayahNumber: ayahNumber)
+        // The tafsir, translation and summary sheets are numbered by Hafs; the qiraah sheet by the reader's
+        // riwayah. Taken as the reader's, a Hafs number was converted a second time, and under Warsh the
+        // summary titled 2:255 was of 2:256 (2026-12-26).
+        let anchor = hafsNumbered ? ayahNumber : hafsAnchor(surahNumber: surahNumber, ayahNumber: ayahNumber)
+        let readerAyah = hafsNumbered ? QiraahComparison.readerNumber(forHafs: ayahNumber, surahID: surahNumber) : ayahNumber
         // The model rejects a prompt with a substantial Arabic passage while it has no Arabic
         // (`OnDeviceAsk.supportsArabic`): the three Arabic editions and the riwayat readings (pure
         // Arabic) stay out until it does. Before this gate the six-edition prompt failed outright.
@@ -2079,7 +2191,7 @@ enum AyahAISources {
 
         let qiraahSections = readsArabic ? [OnDeviceAsk.SummarizeSection(
             label: "Riwayat (qiraah readings) of this ayah",
-            text: qiraahComparisonText(surahNumber: surahNumber, ayahNumber: ayahNumber)
+            text: qiraahComparisonText(surahNumber: surahNumber, ayahNumber: readerAyah)
         )].filter { !$0.text.isEmpty } : []
 
         let translationSections = [OnDeviceAsk.SummarizeSection(

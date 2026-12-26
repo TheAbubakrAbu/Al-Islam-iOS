@@ -69,6 +69,8 @@ exactly the books where sunnah.com shows no number either).
   standard number without loading the book; a one-shot launch migration
   (`hadithCitationRefresh1`) refreshes the frozen `reference` strings and citations on
   existing bookmarks, last-read entries, and HOTD history. No keys change.
+- The same rows keep a hadith's first words. When the packs' own text is rewritten, `refreshSavedTexts`
+  (`hadithSavedTexts3`) reads them again once: raise the number in that key in the release that does it.
 
 ### Verify
 

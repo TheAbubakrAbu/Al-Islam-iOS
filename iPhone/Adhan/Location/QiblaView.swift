@@ -23,7 +23,10 @@ struct QiblaView: View {
     /// 20 m from the one the needle pointed at.
     static let kaabaCoordinate = CLLocationCoordinate2D(latitude: 21.4225241, longitude: 39.8261818)
 
-    @StateObject private var compass: LocalQiblaCompass
+    /// The compass, and how often it wakes this view (`QiblaCompassFeed`): at every reading, or only when
+    /// something drawn in steps changes, where the needle is turned outside SwiftUI (`QiblaLayerNeedle`).
+    @StateObject private var feed: QiblaCompassFeed
+    private var compass: LocalQiblaCompass { feed.compass }
 
     /// One entry, keyed on the coordinate: the distance is read on every render of the info card and
     /// the coordinate changes a few times a day. Was a `@State` pair written from inside `body`
@@ -32,6 +35,16 @@ struct QiblaView: View {
 
     /// Whether THIS compass is the one that started the GPS refinement burst. See `endRefinementIfStarted`.
     @State private var startedRefinement = false
+
+    @Environment(\.scenePhase) private var scenePhase
+    /// On screen when the app left it, so its compass starts again when the app comes back.
+    @State private var restsInBackground = false
+    /// A full-screen picture stands over this compass (the Adhan tab's row under the sky, the moon, the
+    /// globe or the full-screen compass). Nothing makes a row disappear when a cover goes over it, so its
+    /// own heading and motion sensors ran on under a picture nobody could see through (2026-12-26).
+    let isCovered: Bool
+    /// Running when the cover came, so it starts again when the cover goes.
+    @State private var restsUnderCover = false
 
     #if os(iOS)
     @State private var lastAngle: Double = 0
@@ -42,12 +55,13 @@ struct QiblaView: View {
     @State private var notedAlignment = false
     #endif
 
-    init(size: CGFloat = 50, showsDistance: Bool = true) {
+    init(size: CGFloat = 50, showsDistance: Bool = true, isCovered: Bool = false) {
         self.size = size
         self.showsDistance = showsDistance
-        _compass = StateObject(wrappedValue: LocalQiblaCompass {
-            Self.aircraft ?? Settings.shared.currentLocation
-        })
+        self.isCovered = isCovered
+        _feed = StateObject(wrappedValue: QiblaCompassFeed(
+            LocalQiblaCompass { Self.aircraft ?? Settings.shared.currentLocation },
+            layersTurn: QiblaLayerNeedle.inUse(size: size)))
     }
 
     /// In the air the compass points from the aircraft, not from the city the phone last found on the
@@ -64,8 +78,9 @@ struct QiblaView: View {
     private var here: Location? { Self.aircraft ?? live.currentLocation }
 
     /// The expanded compass (100 pt in the location row, 92 on the watch, the full-screen one in
-    /// `QiblaViewer`). Only this one is worth a GPS refinement burst.
-    private var isExpanded: Bool { size > 50 }
+    /// `QiblaViewer`). Only this one is worth a GPS refinement burst. Asked of a size, not of the view:
+    /// when the size changes it is the new one that matters (`configureCompass`).
+    private static func isExpanded(_ size: CGFloat) -> Bool { size > 50 }
 
     /// The full-screen compass, whose words are read from arm's length: they step up from the row's
     /// caption sizes.
@@ -175,7 +190,11 @@ struct QiblaView: View {
             // Heading samples are DROPPED while there is no usable fix (there is no bearing to
             // subtract them from), so "Waiting for the compass" named the wrong thing whenever the
             // real hold-up was location - which is the common case indoors and on a fresh install.
-            return hasUsableLocation ? String(localized: "Waiting for the compass\u{2026}") : String(localized: "Waiting for your location\u{2026}")
+            if hasUsableLocation { return String(localized: "Waiting for the compass\u{2026}") }
+            // Refused, none is on its way (2026-12-26).
+            let status = Settings.locationManager.authorizationStatus
+            return status == .denied || status == .restricted ? String(localized: "Location is off")
+                                                              : String(localized: "Waiting for your location\u{2026}")
         }
         // A compass that doesn't turn with the phone has no direction to give (Abu, 2026-12-22: "if it
         // ever doesn't work like it freezes or something shouldn't we mention that?", "like in a car").
@@ -283,19 +302,60 @@ struct QiblaView: View {
                 words
             }
         }
-        .animation(nil, value: compass.direction)
+        // Where the needle is turned for this view (`QiblaLayerNeedle`), the direction it last read is an old
+        // one, and an old one against a new one must not read as a turn: that would switch the animation
+        // off under a dial that is growing.
+        .animation(nil, value: feed.layersTurn ? -1 : compass.direction)
         .onAppear {
-            configureCompass()
+            if isCovered { restsUnderCover = true } else { configureCompass(size: size) }
             prepareHaptics()
         }
         .onDisappear {
+            restsInBackground = false
+            restsUnderCover = false
             compass.stop()
             endRefinementIfStarted()
+        }
+        .onChange(of: isCovered) { covered in
+            if covered {
+                if compass.isRunning {
+                    restsUnderCover = true
+                    compass.stop()
+                    endRefinementIfStarted()
+                } else if restsInBackground {
+                    // It left for the background first: it is the cover that holds it now.
+                    restsInBackground = false
+                    restsUnderCover = true
+                }
+            } else if restsUnderCover {
+                restsUnderCover = false
+                if scenePhase == .background { restsInBackground = true } else { configureCompass(size: size) }
+            }
+        }
+        // A view does not disappear when the app leaves the screen, and with a recitation playing the app
+        // runs on: the compass and the gyroscope did too, for as long as it played.
+        .onChange(of: scenePhase) { phase in
+            if phase == .background, compass.isRunning {
+                restsInBackground = true
+                compass.stop()
+                endRefinementIfStarted()
+            } else if phase == .active, restsInBackground {
+                restsInBackground = false
+                if isCovered { restsUnderCover = true } else { configureCompass(size: size) }
+            }
         }
         // The location row swaps 50 pt for 100 pt in place, so the same view goes from resting to
         // expanded: start the burst then, and stop it on the way back. The needle itself is live at
         // both sizes, so nothing about the heading changes here.
-        .onChange(of: size) { _ in configureCompass() }
+        //
+        // The new size is the closure's parameter. The closure itself is the one the body made BEFORE the
+        // change, so `size` read off the view inside it is the old one: until 2026-12-24 this called a bare
+        // `configureCompass()`, and the burst started when the compass shrank and ended when it grew (seen in
+        // the "LOCATION BURST" lines of a simulator run).
+        .onChange(of: size) { newSize in
+            guard !restsUnderCover, !restsInBackground else { return }
+            configureCompass(size: newSize)
+        }
         #if os(iOS)
         .onChange(of: compass.direction) { newAngle in
             handleDirectionChange(newAngle)
@@ -303,7 +363,8 @@ struct QiblaView: View {
         #endif
     }
 
-    /// Heading updates and the GPS burst for the current size. Idempotent.
+    /// Heading updates and the GPS burst for `size`: the view's own when it appears, the new one when it
+    /// changes. Idempotent.
     ///
     /// The needle is live at EVERY size and on every performance tier. The 50 pt row compass used to
     /// fall back to `showStaticBearing()` under Low Power Mode (or on a 3 GB-class device), which
@@ -312,9 +373,10 @@ struct QiblaView: View {
     /// unaligned colour, and jumped to a completely different angle the moment a tap expanded it and
     /// back again on the way down. The magnetometer is not what costs battery here; the GPS burst is,
     /// and that is still expanded-only.
-    private func configureCompass() {
+    private func configureCompass(size: CGFloat) {
+        feed.settle(layersTurn: QiblaLayerNeedle.inUse(size: size))
         compass.start()
-        if isExpanded {
+        if Self.isExpanded(size) {
             if !startedRefinement, settings.beginLocationRefinementForCompass() {
                 startedRefinement = true
             }
@@ -366,29 +428,7 @@ struct QiblaView: View {
                 }
             }
 
-            // At every size: the row's resting compass shows how far there is to turn as well (Abu,
-            // 2026-12-20: "for the big qibla I love how far we are is accent color but it's not there for
-            // small qibla").
-            turnArc(accent)
-
-            if isAtKaaba {
-                // No direction to point in: the needle would only chase noise (see `isAtKaaba`).
-                KaabaMark(size: size * 0.46)
-                    .equatable()
-            } else {
-                QiblaNeedle(size: size, isSmall: isSmall, tint: needleColor)
-                    .animation(.easeInOut(duration: 0.2), value: needleColor)
-                    .rotationEffect(.degrees(compass.direction))
-                    .opacity(isLive ? 1 : 0.35)
-
-                KaabaMark(size: size * (isSmall ? 0.42 : 0.245))
-                    .equatable()
-                    .softShadow(color: .black.opacity(0.35), radius: max(0.8, size * 0.02), y: size * 0.01)
-                    .offset(x: sin(radians) * reach, y: -cos(radians) * reach)
-                    // Straight up is what "found" looks like, and it is where everything stands before the
-                    // first reading: faded until there is one, so it never passes for an answer.
-                    .opacity(isLive ? 1 : 0.45)
-            }
+            movingParts(accent: accent, radians: radians, reach: reach)
 
             topMark
         }
@@ -407,9 +447,101 @@ struct QiblaView: View {
         .accessibilityAddTraits(.updatesFrequently)
     }
 
+    /// The arc, the needle and the Kaaba: what every reading moves. Drawn here and moved by this view's
+    /// own body at each reading, or, where `usesLayerNeedle`, drawn once and moved by `QiblaLayerParts`.
+    @ViewBuilder
+    private func movingParts(accent: Color, radians: Double, reach: CGFloat) -> some View {
+        #if os(iOS)
+        if #available(iOS 16.4, *), QiblaLayerNeedle.isRowDial(size: size) {
+            // Both are always there, and one of them is in sight: the layers while the dial rests, this
+            // view's own parts while it is grown, growing or shrinking (`QiblaCompassFeed.settle`).
+            let layersShow = feed.layersTurn && usesLayerNeedle
+            steppedParts(accent: accent, radians: radians, reach: reach, isAway: layersShow)
+            QiblaLayerParts(compass: compass, size: size, tint: needleColor, accent: accent, isLive: isLive,
+                            isAtKaaba: isAtKaaba, showsArc: isLive && !isAtKaaba && !isNearlyAligned,
+                            isShown: layersShow)
+                .frame(width: size, height: size)
+                .allowsHitTesting(false)
+        } else {
+            bodyMovedParts(accent: accent, radians: radians, reach: reach)
+        }
+        #else
+        bodyMovedParts(accent: accent, radians: radians, reach: reach)
+        #endif
+    }
+
+    /// `bodyMovedParts` for a dial whose needle is turned for it while it rests. The same drawings in the
+    /// same places, with two differences. What a reading sets (the needle's turn, where the Kaaba rides, how
+    /// long the arc is and which way it runs) is never drawn part-way: while the layers turn the needle these
+    /// are not kept up, and a dial that starts to grow must show the reading in hand at once instead of
+    /// swinging to it. And they can be put out of sight at once (`QiblaAway`).
+    @ViewBuilder
+    private func steppedParts(accent: Color, radians: Double, reach: CGFloat, isAway: Bool) -> some View {
+        let off = shortestDelta(from: 0, to: compass.direction)
+        let showsArc = isLive && !isAtKaaba && !isNearlyAligned
+        QiblaArc(fraction: abs(off) / 360)
+            .stroke(accent, style: StrokeStyle(lineWidth: QiblaFace.rim(size), lineCap: .round))
+            .rotationEffect(.degrees(-90))
+            .modifier(QiblaMirror(isMirrored: off < 0))
+            .padding(QiblaFace.rim(size) / 2)
+            .opacity(showsArc ? 1 : 0)
+            .animation(.easeInOut(duration: 0.2), value: showsArc)
+            .modifier(QiblaAway(isAway: isAway))
+
+        if isAtKaaba {
+            KaabaMark(size: size * 0.46)
+                .equatable()
+                .modifier(QiblaAway(isAway: isAway))
+        } else {
+            QiblaNeedle(size: size, isSmall: isSmall, tint: needleColor)
+                .animation(.easeInOut(duration: 0.2), value: needleColor)
+                .modifier(QiblaTurn(degrees: compass.direction))
+                .opacity(isLive ? 1 : 0.35)
+                .modifier(QiblaAway(isAway: isAway))
+
+            KaabaMark(size: size * (isSmall ? 0.42 : 0.245))
+                .equatable()
+                .softShadow(color: .black.opacity(0.35), radius: max(0.8, size * 0.02), y: size * 0.01)
+                .modifier(QiblaRide(radians: radians, reach: reach))
+                .opacity(isLive ? 1 : 0.45)
+                .modifier(QiblaAway(isAway: isAway))
+        }
+    }
+
+    @ViewBuilder
+    private func bodyMovedParts(accent: Color, radians: Double, reach: CGFloat) -> some View {
+        // At every size: the row's resting compass shows how far there is to turn as well (Abu,
+        // 2026-12-20: "for the big qibla I love how far we are is accent color but it's not there for
+        // small qibla").
+        turnArc(accent)
+
+        if isAtKaaba {
+            // No direction to point in: the needle would only chase noise (see `isAtKaaba`).
+            KaabaMark(size: size * 0.46)
+                .equatable()
+        } else {
+            QiblaNeedle(size: size, isSmall: isSmall, tint: needleColor)
+                .animation(.easeInOut(duration: 0.2), value: needleColor)
+                .rotationEffect(.degrees(compass.direction))
+                .opacity(isLive ? 1 : 0.35)
+
+            KaabaMark(size: size * (isSmall ? 0.42 : 0.245))
+                .equatable()
+                .softShadow(color: .black.opacity(0.35), radius: max(0.8, size * 0.02), y: size * 0.01)
+                .offset(x: sin(radians) * reach, y: -cos(radians) * reach)
+                // Straight up is what "found" looks like, and it is where everything stands before the
+                // first reading: faded until there is one, so it never passes for an answer.
+                .opacity(isLive ? 1 : 0.45)
+        }
+    }
+
     /// The row's resting compass (50 pt, 38 on the watch): the Kaaba and the needle alone, both larger
     /// for their dial.
     private var isSmall: Bool { size < 70 }
+
+    /// Whether this dial's needle is turned outside SwiftUI (`QiblaLayerNeedle`): the row's resting
+    /// compass, where it is switched on.
+    private var usesLayerNeedle: Bool { QiblaLayerNeedle.inUse(size: size) }
 
     /// Where the Kaaba has to come to: a notch at the top of the rim, over where the phone points.
     private var topMark: some View {
@@ -577,7 +709,7 @@ struct QiblaView: View {
         // The success tap is a claim of alignment in its own right - the one cue a user feels without
         // looking - so it is gated on the same trust as the words, not on the angle alone.
         if distance <= max(5, alignmentTolerance), isTrustworthy {
-            notify.notificationOccurred(.success)
+            if Settings.shared.hapticOn { notify.notificationOccurred(.success) }
             notify.prepare()
             if !notedAlignment {
                 // Finding the Qibla is a small win for the review prompt. Only remembered, never
@@ -587,7 +719,8 @@ struct QiblaView: View {
             }
         } else {
             let intensity = CGFloat(distance <= 20 ? 0.25 : 0.15)
-            impact.impactOccurred(intensity: intensity)
+            // Haptic Feedback off is off here too (2026-12-26).
+            if Settings.shared.hapticOn { impact.impactOccurred(intensity: intensity) }
             impact.prepare()
         }
 
@@ -893,6 +1026,452 @@ struct KaabaMark: View, Equatable {
     }
 }
 
+// MARK: - The needle, turned outside SwiftUI
+
+/// Whether the row's resting compass has its needle turned outside SwiftUI.
+///
+/// A reading costs the Adhan tab one whole update of the page, whatever it moved: 2.6 ms of the main
+/// thread on a phone at its 50 readings a second, against next to nothing for the same tab with no compass
+/// (Performance Guide, section 24, "The second phone session"). The readings may not be thinned to save
+/// that (see `LocalQiblaCompass`). So here every reading still moves the needle, the Kaaba and the arc;
+/// what it no longer does is wake SwiftUI, because `QiblaLayerDial` moves the three of them itself.
+///
+/// On, since Abu turned his phone with it and said it looks good (2026-12-25). `-qiblaLayers off` puts
+/// the needle the body moves back for one launch, which is how the two are measured against each other.
+enum QiblaLayerNeedle {
+    static let isOn: Bool = {
+        #if os(iOS)
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "qiblaLayers") == "off" { return false }
+        #endif
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    /// The row's resting dial only (`QiblaView.isSmall`): a larger one turns a scale and four letters with
+    /// each reading as well, which its own body still does.
+    static func inUse(size: CGFloat) -> Bool { isRowDial(size: size) && size < 70 }
+
+    /// The location row's dial, resting (50 points) or grown (100): the one dial that is ever small, so the
+    /// one that carries the layers. The full-screen compass never does.
+    static func isRowDial(size: CGFloat) -> Bool {
+        #if os(iOS)
+        guard #available(iOS 16.4, *) else { return false }
+        return isOn && size <= 100
+        #else
+        return false
+        #endif
+    }
+}
+
+/// A turn about the middle that is never drawn part-way, where `rotationEffect` would swing to it under
+/// whatever animation is running (`QiblaView.steppedParts`).
+private struct QiblaTurn: GeometryEffect {
+    var degrees: Double
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
+            .rotated(by: degrees * .pi / 180)
+            .translatedBy(x: -size.width / 2, y: -size.height / 2))
+    }
+}
+
+/// Where the Kaaba rides: `reach` out from the middle towards `radians`. The reach grows with the dial and
+/// is drawn growing; the direction is a reading's, and is not drawn part-way.
+private struct QiblaRide: GeometryEffect {
+    var radians: Double
+    var reach: CGFloat
+
+    var animatableData: CGFloat {
+        get { reach }
+        set { reach = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(translationX: CGFloat(sin(radians)) * reach, y: -CGFloat(cos(radians)) * reach))
+    }
+}
+
+/// Left for right about the middle, at once (the arc runs the other way round when the Qiblah is to the left).
+private struct QiblaMirror: GeometryEffect {
+    var isMirrored: Bool
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        isMirrored ? ProjectionTransform(CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: size.width, ty: 0)) : ProjectionTransform()
+    }
+}
+
+/// Out of sight at once and back at once, where an opacity would fade with whatever animation is running.
+private struct QiblaAway: GeometryEffect {
+    var isAway: Bool
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        isAway ? ProjectionTransform(CGAffineTransform(translationX: 0, y: 20_000)) : ProjectionTransform()
+    }
+}
+
+/// `Circle().trim(from: 0, to: fraction)`, at once: a trim is drawn part-way under an animation.
+private struct QiblaArc: Shape {
+    var fraction: Double
+
+    func path(in rect: CGRect) -> Path {
+        Circle().path(in: rect).trimmedPath(from: 0, to: fraction)
+    }
+}
+
+/// A compass, and how often the view that draws it hears from it.
+final class QiblaCompassFeed: ObservableObject {
+    let compass: LocalQiblaCompass
+
+    /// False: the view hears of everything the compass publishes, exactly as a view observing the compass
+    /// does. True: the needle is turned for it (`QiblaLayerDial`), and it hears only when something drawn
+    /// in steps changes (`Steps`).
+    @Published private(set) var layersTurn: Bool
+    private var handOver: DispatchWorkItem?
+
+    /// What the dial draws in steps, so a reading that changes none of it need not reach the view.
+    private struct Steps: Equatable {
+        let hasHeading: Bool
+        let isLost: Bool
+        let accuracy: Double?
+        /// `QiblaView.alignmentScore`, in its 24ths.
+        let closeness: Int
+        /// Inside `QiblaView.isNearlyAligned`'s angle: the needle's colour, and the arc going.
+        let isNear: Bool
+        /// Inside `QiblaView.isAligned`'s angle: "You are facing the Kaaba".
+        let isAligned: Bool
+        /// The whole degrees left to turn while something reads the dial's sentence out (`isReadAloud`),
+        /// which is the number it reads; 0 otherwise.
+        let spoken: Int
+    }
+
+    /// Something on this phone reads the dial's sentence ("Turn right 28 degrees") out: VoiceOver, Switch
+    /// Control (it speaks what it lands on) or Speak Screen. Then the view hears of every whole degree, so
+    /// the sentence is the one a body run at every reading would give. With none of them on, nothing reads
+    /// the sentence and the view is left alone. Asked at each reading, so turning one on is heard at once.
+    /// `-qiblaSpoken 1` (DEBUG) stands in for them on a simulator, where none of the three can run.
+    private static var isReadAloud: Bool {
+        #if os(iOS)
+        #if DEBUG
+        if spokenForced { return true }
+        #endif
+        return UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
+            || UIAccessibility.isSpeakScreenEnabled
+        #else
+        return false
+        #endif
+    }
+    #if DEBUG && os(iOS)
+    private static let spokenForced = UserDefaults.standard.string(forKey: "qiblaSpoken") == "1"
+    #endif
+    private var steps: Steps?
+    private var watches: Set<AnyCancellable> = []
+
+    init(_ compass: LocalQiblaCompass, layersTurn: Bool) {
+        self.compass = compass
+        self.layersTurn = layersTurn
+
+        compass.objectWillChange
+            .sink { [weak self] in
+                guard let self, !self.layersTurn else { return }
+                self.steps = nil
+                self.objectWillChange.send()
+            }
+            .store(in: &watches)
+
+        // Each of the four sends its new value as it is about to be set, which is when the line above runs.
+        compass.$direction
+            .combineLatest(compass.$hasHeading, compass.$isLost, compass.$accuracyDegrees)
+            .sink { [weak self] direction, hasHeading, isLost, accuracy in
+                guard let self, self.layersTurn else { return }
+                let signed = LocalQiblaCompass.signedDegrees(direction), off = abs(signed)
+                let tolerance = QiblaView.alignmentTolerance(forAccuracy: accuracy)
+                let spoken = Self.isReadAloud ? Int(signed.rounded()) : 0
+                let now = Steps(hasHeading: hasHeading, isLost: isLost, accuracy: accuracy,
+                                closeness: Int(((1 - min(20, off) / 20) * 24).rounded()),
+                                isNear: off <= max(5, tolerance), isAligned: off <= tolerance, spoken: spoken)
+                guard now != self.steps else { return }
+                self.steps = now
+                self.objectWillChange.send()
+            }
+            .store(in: &watches)
+    }
+
+    /// The dial is at rest at its small size (`wanted`), or it is not. Growing, the view's own parts take
+    /// over in that same update. Shrinking, they are still being drawn smaller by the animation, so the
+    /// layers take over once that is over.
+    func settle(layersTurn wanted: Bool) {
+        handOver?.cancel()
+        handOver = nil
+        guard wanted != layersTurn else { return }
+        guard wanted else {
+            layersTurn = false
+            return
+        }
+        let work = DispatchWorkItem { [weak self] in self?.layersTurn = true }
+        handOver = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
+    }
+}
+
+/// The needle of the row's resting dial, as `QiblaView` draws it, standing straight up: `QiblaLayerDial`
+/// turns it.
+private struct QiblaNeedleArt: View, Equatable {
+    var size: CGFloat = 50
+    var tint: Color = .primary
+    var isLive = false
+    var scheme: ColorScheme = .light
+    var appearance: AppearanceEnvironment?
+
+    var body: some View {
+        QiblaNeedle(size: size, isSmall: size < 70, tint: tint)
+            .animation(.easeInOut(duration: 0.2), value: tint)
+            .opacity(isLive ? 1 : 0.35)
+            .environment(\.layoutDirection, .leftToRight)
+            .environment(\.colorScheme, scheme)
+            .environment(\.injectedAppearance, appearance)
+    }
+}
+
+/// The Kaaba of the row's resting dial, as `QiblaView` draws it: `QiblaLayerDial` carries it round.
+private struct QiblaKaabaArt: View, Equatable {
+    var size: CGFloat = 50
+    var isLive = false
+    var isAtKaaba = false
+    var scheme: ColorScheme = .light
+    var appearance: AppearanceEnvironment?
+
+    var body: some View {
+        Group {
+            if isAtKaaba {
+                KaabaMark(size: size * 0.46)
+                    .equatable()
+            } else {
+                KaabaMark(size: size * (size < 70 ? 0.42 : 0.245))
+                    .equatable()
+                    .softShadow(color: .black.opacity(0.35), radius: max(0.8, size * 0.02), y: size * 0.01)
+                    .opacity(isLive ? 1 : 0.45)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .environment(\.colorScheme, scheme)
+        .environment(\.injectedAppearance, appearance)
+    }
+}
+
+#if os(iOS)
+/// The arc, the needle and the Kaaba of the row's resting dial, drawn once and moved by `QiblaLayerDial`.
+@available(iOS 16.4, *)
+private struct QiblaLayerParts: UIViewRepresentable {
+    let compass: LocalQiblaCompass
+    let size: CGFloat
+    let tint: Color
+    let accent: Color
+    let isLive: Bool
+    let isAtKaaba: Bool
+    let showsArc: Bool
+    /// False while the view's own parts are the ones in sight (`QiblaView.steppedParts`).
+    let isShown: Bool
+
+    func makeUIView(context: Context) -> QiblaLayerDial { QiblaLayerDial(compass: compass) }
+
+    func updateUIView(_ dial: QiblaLayerDial, context: Context) {
+        dial.show(QiblaLayerDial.Look(size: size, tint: tint, accent: accent, isLive: isLive, isAtKaaba: isAtKaaba,
+                                      showsArc: showsArc, isShown: isShown, scheme: context.environment.colorScheme,
+                                      appearance: context.environment.appearance))
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: QiblaLayerDial, context: Context) -> CGSize? {
+        CGSize(width: size, height: size)
+    }
+}
+
+/// Moves the needle, the Kaaba and the arc at every reading, straight from the compass: a turn of one
+/// layer, a move of another and the length of a third, and no update of the page they sit on.
+///
+/// The needle and the Kaaba are the drawings `QiblaView` uses, each in a host of its own inside a plain
+/// box, and it is the box that turns or moves: a host that is moved itself answers with an update of its
+/// own. The arc is a shape layer whose path ends where the Qiblah is.
+@available(iOS 16.4, *)
+final class QiblaLayerDial: UIView {
+    struct Look: Equatable {
+        var size: CGFloat
+        var tint: Color
+        var accent: Color
+        var isLive: Bool
+        var isAtKaaba: Bool
+        var showsArc: Bool
+        var isShown: Bool
+        var scheme: ColorScheme
+        var appearance: AppearanceEnvironment
+    }
+
+    private let arc = CAShapeLayer()
+    private let needleBox = UIView()
+    private let kaabaBox = UIView()
+    private let needle = UIHostingController(rootView: QiblaNeedleArt())
+    private let kaaba = UIHostingController(rootView: QiblaKaabaArt())
+    private var look: Look?
+    /// The reading in hand: clockwise from straight up to the Qiblah, as `LocalQiblaCompass.direction`.
+    private var degrees: Double = 0
+    /// The size `arrange` last ran for: a reading moves two boxes, and each move asks for a layout.
+    private var arranged: CGSize = .zero
+    /// The whole circle the arc is cut from, in the arc layer's own square.
+    private var circle = Path()
+    private var watch: AnyCancellable?
+
+    init(compass: LocalQiblaCompass) {
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        backgroundColor = .clear
+
+        arc.fillColor = nil
+        arc.lineCap = .round
+        arc.opacity = 0
+        layer.addSublayer(arc)
+
+        needle.safeAreaRegions = []
+        kaaba.safeAreaRegions = []
+        for (box, host) in [(needleBox, needle.view), (kaabaBox, kaaba.view)] {
+            guard let host else { continue }
+            host.backgroundColor = .clear
+            host.isOpaque = false
+            box.isUserInteractionEnabled = false
+            box.addSubview(host)
+            addSubview(box)
+        }
+
+        // The reading in hand at once, then each one as it is about to be set.
+        watch = compass.$direction.sink { [weak self] in
+            guard let self else { return }
+            self.degrees = $0
+            guard self.look?.isShown == true else { return }
+            RenderCounter.hit("QiblaLayerTurn")
+            self.place()
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// Everything a reading does not change.
+    func show(_ new: Look) {
+        guard new != look else { return }
+        let old = look
+        look = new
+
+        let needleArt = QiblaNeedleArt(size: new.size, tint: new.tint, isLive: new.isLive, scheme: new.scheme,
+                                       appearance: new.appearance)
+        if needle.rootView != needleArt { needle.rootView = needleArt }
+        let kaabaArt = QiblaKaabaArt(size: new.size, isLive: new.isLive, isAtKaaba: new.isAtKaaba, scheme: new.scheme,
+                                     appearance: new.appearance)
+        if kaaba.rootView != kaabaArt { kaaba.rootView = kaabaArt }
+        // No direction to point in there (`QiblaView.isAtKaaba`). The three are hidden one by one: the view
+        // itself is SwiftUI's to show and hide.
+        needleBox.isHidden = new.isAtKaaba || !new.isShown
+        kaabaBox.isHidden = !new.isShown
+
+        let style: UIUserInterfaceStyle = new.scheme == .dark ? .dark : .light
+        let shows: Float = new.showsArc ? 1 : 0
+        if let old, old.showsArc != new.showsArc {
+            // As `QiblaView.turnArc` comes and goes.
+            let fade = CABasicAnimation(keyPath: "opacity")
+            fade.fromValue = arc.presentation()?.opacity ?? arc.opacity
+            fade.toValue = shows
+            fade.duration = 0.2
+            fade.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            arc.add(fade, forKey: "shows")
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        arc.strokeColor = UIColor(new.accent).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).cgColor
+        arc.lineWidth = QiblaFace.rim(new.size)
+        arc.opacity = shows
+        arc.isHidden = !new.isShown
+        CATransaction.commit()
+
+        if old?.size != new.size || old?.isAtKaaba != new.isAtKaaba || arranged != bounds.size { arrange() } else { place() }
+    }
+
+    /// The nearest whole pixel, a half going up: where SwiftUI puts the edges of what it lays out, the
+    /// Kaaba's picture and the arc's circle among them (measured 2026-12-24 on pictures at four headings:
+    /// the Kaaba always stood on whole pixels, and the arc's circle was 146 pixels across where 48.5 points
+    /// make 145.5). Without it the Kaaba is drawn between pixels, a little soft and up to a pixel off.
+    private func snapped(_ value: CGFloat) -> CGFloat {
+        let scale = max(window?.screen.scale ?? traitCollection.displayScale, 1)
+        return (value * scale + 0.5).rounded(.down) / scale
+    }
+
+    /// The side of the Kaaba's picture, as `QiblaKaabaArt` draws it.
+    private func kaabaSide(_ look: Look) -> CGFloat {
+        look.size * (look.isAtKaaba ? 0.46 : (look.size < 70 ? 0.42 : 0.245))
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if arranged != bounds.size { arrange() }
+    }
+
+    /// Where everything stands for this size, then where the reading in hand puts it.
+    private func arrange() {
+        guard let look, bounds.width > 0, bounds.height > 0 else { return }
+        arranged = bounds.size
+        let whole = CGRect(origin: .zero, size: bounds.size)
+        let middle = CGPoint(x: bounds.midX, y: bounds.midY)
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        // Along the middle of the rim, as `QiblaView.turnArc` runs: a circle half a rim in from the edge, its
+        // edges on whole pixels. The layer is that circle's own square, so it turns and mirrors about the
+        // circle's middle (`place`).
+        let inset = QiblaFace.rim(look.size) / 2
+        let near = snapped(inset), far = snapped(min(whole.width, whole.height) - inset)
+        arc.bounds = CGRect(x: 0, y: 0, width: far - near, height: far - near)
+        arc.position = CGPoint(x: (near + far) / 2, y: (near + far) / 2)
+        circle = Circle().path(in: arc.bounds)
+        CATransaction.commit()
+
+        // Bounds and centre, never the frame: the needle's box is turned.
+        needleBox.bounds = whole
+        needleBox.center = middle
+        needle.view.frame = whole
+        // The Kaaba's box is the picture's own size, so the picture starts where the box does (`place`).
+        let side = kaabaSide(look)
+        kaabaBox.bounds = CGRect(x: 0, y: 0, width: side, height: side)
+        kaaba.view.frame = kaabaBox.bounds
+
+        place()
+    }
+
+    /// The reading in hand: the needle turns to it, the Kaaba rides at its tip and the arc runs to it.
+    private func place() {
+        guard let look, look.isShown, bounds.width > 0 else { return }
+        let radians = degrees * .pi / 180
+        let middle = CGPoint(x: bounds.midX, y: bounds.midY)
+        let reach = look.size * (look.size < 70 ? 0.20 : 0.25)
+        let off = LocalQiblaCompass.signedDegrees(degrees)
+
+        needleBox.transform = CGAffineTransform(rotationAngle: radians)
+        let side = kaabaSide(look)
+        let ride = look.isAtKaaba ? CGPoint.zero : CGPoint(x: sin(radians) * reach, y: -cos(radians) * reach)
+        kaabaBox.center = CGPoint(x: snapped(middle.x - side / 2 + ride.x) + side / 2,
+                                  y: snapped(middle.y - side / 2 + ride.y) + side / 2)
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        // The path `QiblaView.turnArc` draws, cut by the same call, so the arc ends on the same pixel (a
+        // stroke that ends part-way along a path of its own ended a third of a pixel away). Then turned to
+        // start at the notch, and mirrored to run anticlockwise when the Qiblah is to the left.
+        arc.path = circle.trimmedPath(from: 0, to: abs(off) / 360).cgPath
+        arc.setAffineTransform(CGAffineTransform(rotationAngle: -.pi / 2)
+            .concatenating(CGAffineTransform(scaleX: off < 0 ? -1 : 1, y: 1)))
+        CATransaction.commit()
+    }
+}
+#endif
+
 /// Holds the compass against the phone's own turning, which its gyroscope feels without a magnet. While the two
 /// agree the compass is followed. When it stops answering, the turning carries the direction on from the last
 /// heading that did agree, so the needle keeps moving, and nothing is claimed from it.
@@ -1078,6 +1657,11 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     private let locationManager = CLLocationManager()
     private let locationProvider: () -> Location?
     private var started = false
+    #if DEBUG
+    /// `-fakeHeadingStream` (see `start`): its timer and how many readings it has made.
+    private var fakeStream: Timer?
+    private var fakeTicks = 0
+    #endif
     /// The Qibla bearing for the last coordinate it was computed for.
     private var cachedBearing: (latitude: Double, longitude: Double, degrees: Double)?
 
@@ -1101,7 +1685,22 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
             abs(self.latitude - latitude) <= 1 && abs(self.longitude - longitude) <= 1
         }
     }
-    private static var learnedDeclination: Declination?
+    private static var learnedDeclination: Declination? = keptDeclination {
+        didSet {
+            guard let now = learnedDeclination else { return }
+            // Saved when it or the place moves, never on every heading sample.
+            if let kept = keptDeclination, abs(kept.degrees - now.degrees) < 0.5,
+               abs(kept.latitude - now.latitude) < 0.25, abs(kept.longitude - now.longitude) < 0.25 { return }
+            keptDeclination = now
+            UserDefaults.standard.set([now.degrees, now.latitude, now.longitude], forKey: "compassDeclination")
+        }
+    }
+    /// The last one, kept between launches (2026-12-26): with location turned off since, iOS gives no true heading
+    /// to learn it from again, and the raw magnetic one is more than 10 degrees out across much of North America.
+    private static var keptDeclination: Declination? = {
+        guard let saved = UserDefaults.standard.array(forKey: "compassDeclination") as? [Double], saved.count == 3 else { return nil }
+        return Declination(degrees: saved[0], latitude: saved[1], longitude: saved[2])
+    }()
 
     /// Ends this compass's own coarse location lookup (see `geographicHeading`) if it runs out of
     /// time. Non-nil exactly while that lookup is running.
@@ -1146,6 +1745,33 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
             hasHeading = true
             return
         }
+        // `-compassOff 1`: the compass never starts. The transition stopwatch on a phone times a rest on
+        // the Adhan tab with it and without it, which is the compass's share of that tab's standing work.
+        if UserDefaults.standard.bool(forKey: "compassOff") { return }
+        // `-fakeHeadingStream 30`: that many made-up readings a second around `-fakeHeadingBase` (degrees
+        // true, 30 when left out), each a little off the last as a phone lying on a table gives them, so the
+        // simulator's Adhan tab does the work a phone's does. `-fakeHeadingSweep 20` also turns it that many
+        // degrees a second. Each reading goes through `point(at:)` like a real one.
+        if let rate = UserDefaults.standard.string(forKey: "fakeHeadingStream").flatMap(Double.init), rate > 0 {
+            guard fakeStream == nil else { return }
+            started = true
+            let base = UserDefaults.standard.string(forKey: "fakeHeadingBase").flatMap(Double.init) ?? 30
+            let sweep = UserDefaults.standard.string(forKey: "fakeHeadingSweep").flatMap(Double.init) ?? 0
+            let timer = Timer(timeInterval: 1 / rate, repeats: true) { [weak self] _ in
+                guard let self, self.started, let location = self.usableLocation() else { return }
+                RenderCounter.hit("HeadingSample")
+                self.fakeTicks += 1
+                let tick = Double(self.fakeTicks)
+                let jitter = sin(tick * 1.7) * 0.35 + sin(tick * 0.31) * 0.2
+                if !self.hasHeading { self.hasHeading = true }
+                if self.accuracyDegrees != 5 { self.accuracyDegrees = 5 }
+                self.point(at: self.qiblaBearing(latitude: location.latitude, longitude: location.longitude)
+                           - (base + jitter + sweep * tick / rate))
+            }
+            RunLoop.main.add(timer, forMode: .common)
+            fakeStream = timer
+            return
+        }
         #endif
         guard !started, CLLocationManager.headingAvailable() else { return }
         started = true
@@ -1160,9 +1786,15 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         #endif
     }
 
+    var isRunning: Bool { started }
+
     func stop() {
         guard started else { return }
         started = false
+        #if DEBUG
+        fakeStream?.invalidate()
+        fakeStream = nil
+        #endif
         endDeclinationLookup()
         declinationLookupGaveUp = false
         locationManager.stopUpdatingHeading()
@@ -1366,6 +1998,7 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        RenderCounter.hit("HeadingSample")
         // A negative `headingAccuracy` means the reading is invalid, so the needle must not move -
         // but the LAST estimate has to be retired with it. Left standing it would keep vouching for
         // a frozen needle: `hasHeading` stays true by design across a stop, so the view would read a

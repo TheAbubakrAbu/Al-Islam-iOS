@@ -484,7 +484,7 @@ enum IslamArticles {
     static func fold(_ text: String) -> String {
         var out = String.UnicodeScalarView()
         out.reserveCapacity(text.unicodeScalars.count)
-        for scalar in text.unicodeScalars {
+        for scalar in ArabicWriting.dottingYaas(text).unicodeScalars {
             appendFolded(scalar, to: &out)
         }
         return String(out)
@@ -498,7 +498,7 @@ enum IslamArticles {
         out.reserveCapacity(text.unicodeScalars.count)
         var origins: [Int] = []
         origins.reserveCapacity(text.unicodeScalars.count)
-        for (offset, scalar) in text.unicodeScalars.enumerated() {
+        for (offset, scalar) in ArabicWriting.dottingYaas(text).unicodeScalars.enumerated() {
             let added = appendFolded(scalar, to: &out)
             for _ in 0..<added { origins.append(offset) }
         }

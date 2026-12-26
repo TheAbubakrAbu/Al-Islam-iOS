@@ -17,8 +17,19 @@ private enum ActivityGoal {
     static func read() -> Int {
         // The reading plan is the Quran planner's (HAS_QURAN); without it the default stands.
         #if HAS_QURAN
-        if let plan = Settings.shared.quranPlan {
-            let total = QuranPlannerMath.totalAyahs(quran: QuranData.shared.quran)
+        if var plan = Settings.shared.quranPlan {
+            let surahs = QuranData.shared.quran
+            let total = QuranPlannerMath.totalAyahs(quran: surahs)
+            // The stored plan's day is still yesterday until the Quran tab has settled it, so on a new
+            // day the ring's goal was worked out from yesterday's morning total while "Today's target"
+            // on the same page rolled its own copy first: 216 beside 208 (2026-12-26). The same roll,
+            // on a copy.
+            let todayKey = QuranPlan.dayKey(for: Date())
+            if plan.dayKey != todayKey {
+                let completed = Settings.shared.khatmTotalCompleted(in: surahs)
+                plan.dayStartCompleted = max(0, completed - (plan.history?[todayKey] ?? 0))
+                plan.dayKey = todayKey
+            }
             let target = QuranPlannerMath.todayTarget(plan: plan, totalAyahs: total, dayStartCompleted: plan.dayStartCompleted)
             if target > 0 { return target }
         }

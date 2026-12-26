@@ -80,8 +80,6 @@ struct SettingsControlLabel: View {
     /// The symbol as a coloured chip in this tint (`AccentIconChip`), the way the doors around it draw
     /// theirs: every row of an ESSENTIALS card wears one. Nil keeps the plain accent symbol.
     var chipTint: Color? = nil
-    /// The chip's second colour, for an area that wears two (Islam: `SettingsTint.islamSecondary`).
-    var chipSecondaryTint: Color? = nil
 
     @Environment(\.appearance) private var appearance
 
@@ -89,7 +87,7 @@ struct SettingsControlLabel: View {
         HStack(spacing: WatchMetric.pick(12, watch: 7)) {
             if let systemImage {
                 if let chipTint {
-                    AccentIconChip(systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
+                    AccentIconChip(systemImage: systemImage, tint: chipTint)
                         .accessibilityHidden(true)
                 } else {
                     Image(systemName: systemImage)
@@ -214,25 +212,21 @@ struct SettingsToggle: View {
     var systemImage: String? = nil
     /// The chip's tint, for a switch in an ESSENTIALS card (see `SettingsControlLabel.chipTint`).
     var chipTint: Color? = nil
-    var chipSecondaryTint: Color? = nil
     @Binding var isOn: Bool
 
     @Environment(\.appearance) private var appearance
 
-    init(_ title: String, caption: String? = nil, systemImage: String? = nil, chipTint: Color? = nil,
-         chipSecondaryTint: Color? = nil, isOn: Binding<Bool>) {
+    init(_ title: String, caption: String? = nil, systemImage: String? = nil, chipTint: Color? = nil, isOn: Binding<Bool>) {
         self.title = title
         self.caption = caption
         self.systemImage = systemImage
         self.chipTint = chipTint
-        self.chipSecondaryTint = chipSecondaryTint
         self._isOn = isOn
     }
 
     var body: some View {
         Toggle(isOn: pageAnimatedBinding) {
-            SettingsControlLabel(title: title, caption: caption, systemImage: systemImage, chipTint: chipTint,
-                                 chipSecondaryTint: chipSecondaryTint)
+            SettingsControlLabel(title: title, caption: caption, systemImage: systemImage, chipTint: chipTint)
         }
         .tint(appearance.accent)
     }
@@ -325,18 +319,16 @@ struct SettingsMenuRow<Selection: Hashable, Options: View>: View {
     let title: String
     let systemImage: String
     let tint: Color
-    var secondaryTint: Color? = nil
     @Binding var selection: Selection
     @ViewBuilder let options: () -> Options
 
     @Environment(\.appearance) private var appearance
 
-    init(_ title: String, systemImage: String, tint: Color, secondaryTint: Color? = nil,
+    init(_ title: String, systemImage: String, tint: Color,
          selection: Binding<Selection>, @ViewBuilder options: @escaping () -> Options) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint
-        self.secondaryTint = secondaryTint
         self._selection = selection
         self.options = options
     }
@@ -369,7 +361,7 @@ struct SettingsMenuRow<Selection: Hashable, Options: View>: View {
     }
 
     private var label: some View {
-        SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint, chipSecondaryTint: secondaryTint)
+        SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint)
     }
 
     /// A haptic on every real change, written plainly: a picker's binding never carries an animation.
@@ -716,7 +708,7 @@ struct ArabicScriptsHistoryLink: View {
 /// its history, under the Uthmani rasm they all share.
 struct ArabicScriptsHistoryView: View {
     private static let faces: [Settings.IslamArabicFace] = [.uthmani, .indopak, .hijazi, .kufi, .basic]
-    private static let sample = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+    private static let sample = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"
 
     var body: some View {
         List {
@@ -927,11 +919,13 @@ struct FontSizeSlider: View {
 
     #if os(iOS)
     private func stepButton(delta: Double, glyphSize: CGFloat) -> some View {
-        let enabled = range.contains(value + delta)
+        // A size outside its range still steps back toward it, never across it (`steppedTextSize`).
+        let next = Settings.steppedTextSize(value, by: delta, in: range)
+        let enabled = next != value
         return Button {
             dragging = nil
             Settings.shared.hapticFeedback()
-            value = min(max(value + delta, range.lowerBound), range.upperBound)
+            value = next
         } label: {
             Text(glyph)
                 .font(font(size: glyphSize))
@@ -953,7 +947,7 @@ extension Settings {
     /// Short on purpose: the Quran's Arabic runs to 75 pt, where even the Basmalah alone takes two
     /// lines of a phone. On the iPhone the Quran, hadith and Al-Islam size pages show the reader's
     /// own row instead (`QuranReadingPreview` and its siblings below).
-    static let arabicSizeSample = "بِسْمِ ٱللَّهِ"
+    static let arabicSizeSample = "بِسۡمِ ٱللَّهِ"
     static let englishSizeSample = "In the name of Allah, the Entirely Merciful, the Especially Merciful."
     static let hadithArabicSizeSample = "قَالَ رَسُولُ اللَّهِ"
     static let hadithEnglishSizeSample = "The Messenger of Allah (ﷺ) said:"

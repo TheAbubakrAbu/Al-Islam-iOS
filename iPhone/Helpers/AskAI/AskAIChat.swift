@@ -44,6 +44,8 @@ struct AskAIChatView: View {
     var focusArticle: IslamArticle? = nil
 
     @State private var draft = ""
+    /// The transcript for Copy and Share, one line per message, kept between passes.
+    @State private var transcriptLines = AskAITranscriptLines()
     /// Whether a question has been asked since this screen opened on an article: until one is, a
     /// conversation that was already going shows the article's questions under its last answer.
     @State private var askedAboutArticle = false
@@ -51,6 +53,8 @@ struct AskAIChatView: View {
     /// The initial question is asked once per presentation: `onAppear` fires again every time a
     /// cited row's pushed reader pops, and that must not re-ask the search query.
     @State private var askedInitial = false
+    /// The conversation that was open when a page was pushed over this screen (see `onAppear`).
+    @State private var leftChatID: UUID?
     /// Whether the transcript keeps pinning its bottom as text streams. A reader who scrolls up to
     /// re-read stops being dragged back down; reaching the bottom again (or a new turn) re-arms it.
     @State private var followsStream = true
@@ -124,7 +128,7 @@ struct AskAIChatView: View {
                         .disabled(chat.messages.isEmpty)
 
                         // Abu, 2026-11-24: "allow me to share ... ask ai".
-                        ShareLink(item: transcriptText) {
+                        ShareLink(item: transcriptText.sentText) {
                             Label("Share", systemImage: "square.and.arrow.up")
                         }
                         .disabled(chat.messages.isEmpty)
@@ -196,8 +200,16 @@ struct AskAIChatView: View {
         .onDisappear {
             SemanticSearchEngine.shared.releaseIdleCorpora()
             if focusArticle != nil, chat.focusArticle?.id == focusArticle?.id { chat.focusArticle = nil }
+            leftChatID = chat.openChatID
         }
         .onAppear {
+            // Back from a page pushed over this chat. Ask AI opened on a cited article starts a
+            // conversation of its own in the one shared store, and this screen came back showing that
+            // one, or an empty welcome, with its own conversation only under History (2026-12-26).
+            if askedInitial, let left = leftChatID, chat.openChatID != left, !chat.isAnswering {
+                chat.openRecent(left)
+            }
+            leftChatID = nil
             // Set on every appearance (a cited source's pushed reader pops back to here), cleared
             // below: the Islam tab's own Ask AI asks unfocused.
             chat.focusArticle = focusArticle
@@ -237,12 +249,12 @@ struct AskAIChatView: View {
 
     /// The whole transcript as text, sources included, for the Copy Conversation action.
     private var transcriptText: String {
-        chat.messages.map { message in
+        transcriptLines.text(of: chat.messages) { message in
             switch message.role {
             case .user: return String(localized: "You: \(message.text)")
             case .assistant: return String(localized: "AI: \(AskAIText.shareText(answer: message.text, cited: message.citedSources, allSources: message.sources, pages: message.theme?.pages ?? []))")
             }
-        }.joined(separator: "\n\n")
+        }
     }
 
     private var conversation: some View {
@@ -410,7 +422,7 @@ struct AskAIChatView: View {
                         }
                         howItWorksRow(icon: cloudOffered ? "icloud" : "iphone", text: cloudOffered
                                       ? String(localized: "What it finds goes to Apple Intelligence on your device, or to Apple\u{2019}s Private Cloud Compute if you choose it in the menu, which answers in its own words and cites each source by number, saying where it comes from.")
-                                      : String(localized: "What it finds goes to Apple Intelligence on your device, which answers in its own words and cites each source by number, saying where it comes from. Nothing leaves your phone."))
+                                      : String(localized: "What it finds goes to Apple Intelligence on your device, which answers in its own words and cites each source by number, saying where it comes from."))
                         howItWorksRow(icon: "checkmark.shield", text: String(localized: "Every quote beneath an answer is this app\u{2019}s own text, never the model\u{2019}s memory. A citation it invents is removed, a quotation that matches nothing is marked \u{201C}wording not verified\u{201D}, and every source opens the real passage so you can check it yourself."))
                     }
                     .padding(.horizontal, 14)
@@ -637,6 +649,9 @@ struct AskAIChatView: View {
         } onWrite: {
             chat.answerWithModel()
         }
+        // Compared by its message (2026-12-26): every key typed and every step of a streaming answer
+        // drew each settled card again, composing its share text twice for the hold menu.
+        .equatable()
         #if DEBUG
         // `-askAIThemeScroll <points>` pages through a card, for its pictures.
         .background(AskAIDebugScroll(isReady: !chat.isAnswering && message.id == chat.messages.last?.id))
@@ -864,7 +879,12 @@ struct AskAIChatSheet: View {
 // MARK: - The answer card
 
 @available(iOS 16.0, *)
-private struct AskAIAnswerCard: View {
+private struct AskAIAnswerCard: View, Equatable {
+    /// The closures do what they did for an equal message: they are left out on purpose.
+    static func == (one: AskAIAnswerCard, other: AskAIAnswerCard) -> Bool {
+        one.isLast == other.isLast && one.message == other.message
+    }
+
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -1008,7 +1028,7 @@ private struct AskAIAnswerCard: View {
                 } label: {
                     Label("Copy Answer", systemImage: "doc.on.doc")
                 }
-                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? [])) {
+                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? []).sentText) {
                     Label("Share Answer", systemImage: "square.and.arrow.up")
                 }
                 // The same question opens the same theme: asking again would bring the same words.
@@ -1084,7 +1104,7 @@ private struct AskAIAnswerCard: View {
             // The answer to send on as it stands, its sources quoted under it (it was only in the
             // card's long-press menu: Abu, 2026-11-24, "allow me to share ... ask ai").
             if !message.isStreaming, message.hasAnswerProse, message.intent != .crisis {
-                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? [])) {
+                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? []).sentText) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.caption.weight(.semibold))
                         .frame(width: 28, height: 22)
@@ -1178,6 +1198,25 @@ struct AskAIAnswerProse: View {
     }
 }
 
+/// The transcript's lines, kept by message (2026-12-26): the Share button under the title takes the whole
+/// transcript on every pass, and each answer's share text was composed again for every key typed.
+private final class AskAITranscriptLines {
+    private var kept: [UUID: (message: AskAIConversation.Message, line: String)] = [:]
+
+    func text(of messages: [AskAIConversation.Message], line: (AskAIConversation.Message) -> String) -> String {
+        var next: [UUID: (message: AskAIConversation.Message, line: String)] = [:]
+        next.reserveCapacity(messages.count)
+        let lines = messages.map { message -> String in
+            let made: String
+            if let had = kept[message.id], had.message == message { made = had.line } else { made = line(message) }
+            next[message.id] = (message, made)
+            return made
+        }
+        kept = next
+        return lines.joined(separator: "\n\n")
+    }
+}
+
 // MARK: - A source card
 
 /// One source beneath an answer: its number, its kind, its title, the app's own text quoted, the
@@ -1185,6 +1224,7 @@ struct AskAIAnswerProse: View {
 @available(iOS 16.0, *)
 struct AskAISourceCard: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Environment(\.appearance) private var appearance
@@ -1239,7 +1279,7 @@ struct AskAISourceCard: View {
 
             Button {
                 settings.hapticFeedback()
-                AppClipboard.copy([displayTitle, source.arabic, source.text].compactMap { $0 }
+                AppClipboard.copy([displayTitle, source.arabic.map(sentArabic), source.text].compactMap { $0 }
                     .filter { !$0.isEmpty }.joined(separator: "\n\n"))
             } label: {
                 Label("Copy", systemImage: "doc.on.doc")
@@ -1254,6 +1294,18 @@ struct AskAISourceCard: View {
         case .ayah, .dua, .hisnDua, .name: return source.arabic?.isEmpty == false
         default: return false
         }
+    }
+
+    /// The card's Arabic as it is copied: in ordinary spelling, as every other copy (2026-12-26). An ayah keeps its own.
+    private func sentArabic(_ arabic: String) -> String {
+        if case .ayah = source.kind { return shownArabic(arabic) }
+        return arabic.sentTashkeel
+    }
+
+    /// The card's Arabic with its vowel marks or without them, as the reader has the place it comes from.
+    private func shownArabic(_ arabic: String) -> String {
+        if case .ayah = source.kind { return settings.cleanArabicText ? arabic.removingArabicDiacriticsAndSigns : arabic }
+        return arabic.shownTashkeel
     }
 
     /// A card with notes always opens: closed it only names what was read with the source.
@@ -1376,7 +1428,7 @@ struct AskAISourceCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if showsArabic, let arabic = source.arabic {
-                    Text(arabic)
+                    Text(shownArabic(arabic))
                         .font(arabicFont)
                         .arabicFontDesign(custom: arabicUsesCustomFace)
                         .foregroundColor(accent)
@@ -1559,7 +1611,8 @@ enum AskAISourceDestination {
         case .ayah(let surahID, let ayahID), .tafsir(let surahID, let ayahID, _):
             #if HAS_QURAN
             if let surah = QuranData.shared.surah(surahID) {
-                SurahView(surah: surah, ayah: ayahID)
+                // A source is cited by Hafs's count; the reader opens at its own number for those words.
+                SurahView(surah: surah, ayah: QiraahComparison.readerNumber(forHafs: ayahID, surahID: surahID))
             }
             #else
             let _ = (surahID, ayahID)
@@ -1599,14 +1652,25 @@ enum AskAISourceDestination {
         case .name(let number):
             NamesView()
                 .onAppear { NamesViewModel.shared.pendingNameNumber = number }
-        case .dua(let collectionTitle, _):
+        // At the dua that was cited, as the dua search opens its results. The collection opened at its
+        // first dua, and a Hisn al-Muslim source opened the whole book at its top, with nothing
+        // pointing at the dua the answer had quoted (2026-12-26).
+        case .dua(let collectionTitle, let identity):
             if let collection = DuaLibrary.shared.collections.first(where: { $0.title == collectionTitle }) {
-                DuaCollectionView(collection: collection)
+                DuaCollectionView(collection: collection,
+                                  opening: collection.items.first { ($0.identity ?? $0.id) == identity }?.id)
             } else {
                 DuaView()
             }
-        case .hisnDua:
-            HisnDuaLibraryView()
+        case .hisnDua(let id):
+            // In memory: the answer that cited the dua read the book.
+            if let library = HisnDuasStore.shared.libraryIfLoaded, let entry = library.entryByID[id],
+               let category = library.categories.first(where: { $0.id == entry.categoryID }) {
+                let collection = HisnDuaLibraryView.collection(for: category, library: library)
+                DuaCollectionView(collection: collection, opening: collection.items.first { $0.identity == id }?.id)
+            } else {
+                HisnDuaLibraryView()
+            }
         case .dhikr(let number):
             AskAIDhikrPage(number: number)
         case .tip(let id):

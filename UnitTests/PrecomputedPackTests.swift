@@ -271,6 +271,18 @@ final class PrecomputedPackTests: XCTestCase {
         }
     }
 
+    /// The shipped Quran vectors are this build's own ayahs, whichever readings are loaded. They once held the 50 empty slots
+    /// of the other readings' numbering, fitted only a phone that shows another reading, and every other one built its own
+    /// on the first question (2026-12-26). After a change to a translation: "-exportSemanticPacks".
+    @MainActor
+    func testTheQuranVectorsFitEveryPhone() async throws {
+        await QuranData.shared.waitUntilLoaded()
+        let texts = QuranSemanticCorpus.texts(quranData: .shared)
+        XCTAssertEqual(texts.count, 6236)
+        let header = try XCTUnwrap(SemanticCorpus.bundledHeader(at: try XCTUnwrap(SemanticCorpus.bundledURL(id: QuranSemanticCorpus.id))))
+        XCTAssertEqual(header.fingerprint, QuranSemanticCorpus.fingerprint(texts: texts), "quran-en.svec is stale")
+    }
+
     // MARK: - Export
 
     /// Writes quran-search.qsp and CrossLanguageLexicon.bin from a live build into PRECOMPUTED_EXPORT_DIR,

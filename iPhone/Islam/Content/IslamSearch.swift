@@ -1437,7 +1437,7 @@ struct ResourcePageRowLabel: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let arabic {
                         Spacer(minLength: 6)
-                        Text(verbatim: arabic)
+                        Text(verbatim: arabic.shownTashkeel)
                             .arabicName(.subheadline, weight: .medium)
                             .foregroundColor(appearance.accent)
                     }
@@ -1590,6 +1590,8 @@ struct ShowMoreRow: View {
     let total: Int
     /// What the list holds, plural ("Prophets", "Prophecies").
     let noun: String
+    /// On a translated screen, where the header above has the count: "Show All" in the interface's language.
+    var translated = false
 
     var body: some View {
         Button {
@@ -1601,8 +1603,9 @@ struct ShowMoreRow: View {
                     .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
                     .accessibilityHidden(true)
 
-                Text(verbatim: expanded ? AppLanguage.article("Show Fewer")
-                                        : AppLanguage.article("Show All \(total) \(noun)"))
+                Text(verbatim: translated ? (expanded ? String(localized: "Show Fewer") : String(localized: "Show All"))
+                                          : expanded ? AppLanguage.article("Show Fewer")
+                                                     : AppLanguage.article("Show All \(total) \(noun)"))
                     .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2).weight(.semibold))
 
                 Spacer()
@@ -2765,6 +2768,8 @@ final class IslamArticleSearchModel: ObservableObject {
     @Published private(set) var contentHits: [IslamArticleSearch.ContentHit] = []
     /// Every matching section of the page's own article (`update(query:homes:within:)`), in page order.
     @Published private(set) var articleHits: [IslamArticleSearch.ContentHit] = []
+    /// The duas that carry the query, on the Islam tab's root (`DuaSearch`).
+    @Published private(set) var duaHits: [DuaSearch.Hit] = []
     /// The ayah or hadith the query names, for the row that opens it (`IslamScriptureReferenceSection`).
     @Published private(set) var reference: IslamScriptureReference?
     /// True between a query change and its results landing, so the screen can hold "no matches"
@@ -2783,14 +2788,16 @@ final class IslamArticleSearchModel: ObservableObject {
     /// `fallback`: the page's own sections for an id the corpus lacks (see `sectionHits`).
     /// `page`: the page's text as it is shown, which wins over the corpus (see `sectionHits`).
     /// `filters`: the screen's search filters (Match, Words, Without, Topics, Best Match).
-    /// Empty `homes` searches the page alone.
+    /// Empty `homes` searches the page alone. `findsDuas`: the Islam tab's root, which lists the duas too.
     func update(query: String, homes: Set<IslamArticleHome>, filters: IslamSearchFilters = IslamSearchFilters(),
-                within articleID: String? = nil, fallback: IslamArticle? = nil, page: IslamArticle? = nil) {
+                within articleID: String? = nil, fallback: IslamArticle? = nil, page: IslamArticle? = nil,
+                findsDuas: Bool = false) {
         task?.cancel()
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             if !contentHits.isEmpty { contentHits = [] }
             if !articleHits.isEmpty { articleHits = [] }
+            if !duaHits.isEmpty { duaHits = [] }
             if reference != nil { reference = nil }
             isSearching = false
             return
@@ -2799,15 +2806,19 @@ final class IslamArticleSearchModel: ObservableObject {
         task = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 180_000_000)
             guard !Task.isCancelled else { return }
-            let (hits, own, reference) = await Task.detached(priority: .userInitiated) {
+            let collections = findsDuas ? await DuaLibrary.shared.loaded() : []
+            guard !Task.isCancelled else { return }
+            let (hits, own, duas, reference) = await Task.detached(priority: .userInitiated) {
                 let compiled = IslamSearchQuery(trimmed, filters: filters)
                 return (homes.isEmpty ? [] : IslamArticleSearch.contentHits(compiled, homes: homes, filters: filters),
                         articleID.map { IslamArticleSearch.sectionHits(compiled, articleID: $0, fallback: fallback, page: page) } ?? [],
+                        findsDuas ? DuaSearch.hits(trimmed, collections: collections, filters: filters) : [],
                         compiled.reference)
             }.value
             guard !Task.isCancelled else { return }
             self?.contentHits = hits
             self?.articleHits = own
+            self?.duaHits = duas
             self?.reference = reference
             self?.isSearching = false
         }
@@ -2885,6 +2896,9 @@ struct IslamArticleContentRow: View {
     var scrollLabel: String = "Scroll To Article"
     var onScrollTo: (() -> Void)? = nil
 
+    /// The passage as the reader has the vowel marks of the Arabic in it.
+    private var shownSnippet: String { appearance.proseTashkeel(hit.snippet, searched: true) }
+
     private var caption: String {
         var parts: [String] = []
         if showHome, let home = hit.home { parts.append(AppLanguage.article(home.title)) }
@@ -2917,10 +2931,10 @@ struct IslamArticleContentRow: View {
                     .lineLimit(2)
 
                 if hit.snippetIsArabic {
-                    // A quote's Arabic (an ayah, a hadith, a scholar's words): right to left, in the
-                    // Islam tab's Arabic face, against the trailing edge.
+                    // A quote's Arabic (an ayah, a hadith, a scholar's words) in the Islam tab's Arabic face,
+                    // against the right edge: `leftToRightContent` below makes that the trailing one.
                     HighlightedSnippet(
-                        source: hit.snippet,
+                        source: shownSnippet,
                         term: query,
                         font: appearance.islamArabicFont(base: 18, relativeTo: .body),
                         accent: appearance.accent,
@@ -2931,10 +2945,9 @@ struct IslamArticleContentRow: View {
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .environment(\.layoutDirection, .rightToLeft)
                 } else {
                     HighlightedSnippet(
-                        source: hit.snippet,
+                        source: shownSnippet,
                         term: query,
                         font: WatchMetric.pick(.subheadline, watch: .footnote),
                         accent: appearance.accent,
@@ -2949,7 +2962,7 @@ struct IslamArticleContentRow: View {
             .leftToRightContent()
             .padding(.vertical, WatchMetric.pick(4, watch: 0))
         }
-        .islamArticleRowActions(title: hit.article.title, copyText: hit.snippet, scrollLabel: scrollLabel, onScrollTo: onScrollTo,
+        .islamArticleRowActions(title: hit.article.title, copyText: shownSnippet, scrollLabel: scrollLabel, onScrollTo: onScrollTo,
                                 translated: openViaHome)
     }
 }
@@ -3051,6 +3064,8 @@ struct IslamArticleSearchSections: View {
     var exactLetters: Binding<Bool>? = nil
     /// The ayah or hadith the query names (`IslamArticleSearchModel.reference`): a row on top opens it.
     var reference: IslamScriptureReference? = nil
+    /// The duas found, between the articles named for the query and the passages that only carry its words.
+    var duas: DuaSearchSection? = nil
 
     var body: some View {
         let searched = filters.searchedHomes(homes)
@@ -3077,6 +3092,8 @@ struct IslamArticleSearchSections: View {
             }
         }
 
+        duas
+
         if !passages.isEmpty {
             // The prose search caps both passages per article and the overall list. These are
             // displayed counts, not a claim that every matching passage was retrieved.
@@ -3092,7 +3109,7 @@ struct IslamArticleSearchSections: View {
             }
         }
 
-        if titleHits.isEmpty, passages.isEmpty, !isSearching, !hasOtherResults, !showsReference {
+        if titleHits.isEmpty, passages.isEmpty, duas?.hits.isEmpty != false, !isSearching, !hasOtherResults, !showsReference {
             Section {
                 EmptyStateView(openViaHome ? String(localized: "No articles match your search.")
                                            : AppLanguage.article("No articles match your search."),
@@ -3214,6 +3231,126 @@ extension View {
     }
 }
 
+// MARK: - A practice page's search
+
+/// The bottom bar of a page that lists its parts itself, the practices: a search field with Share beside it, as
+/// on the foundations and the courses beside them (Abu, 2026-12-26: "consistency everywhere whether top bar bottom
+/// bar everywhere articles foundations courses practices"). While something is typed the page fades out under
+/// its results, as an article's does. Styles the page's List, so the page does not.
+struct PageFindBar<Results: View>: ViewModifier {
+    let placeholder: String
+    let share: PageShare
+    @ViewBuilder let results: (String) -> Results
+
+    @State private var searchText = ""
+    /// Apple Music-style bar minimization: true while scrolling down.
+    @State private var barsCollapsed = false
+
+    func body(content: Content) -> some View {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        content
+            // Faded rather than removed, so the page keeps its place.
+            .opacity(query.isEmpty ? 1 : 0)
+            .accessibilityHidden(!query.isEmpty)
+            .overlay {
+                if !query.isEmpty {
+                    List { Group { results(query) }.themedListRowBackground() }
+                        .transition(.opacity)
+                }
+            }
+            .collapseBarsOnScroll($barsCollapsed)
+            // Before the bar: insets added first sit nearest the content.
+            .applyConditionalListStyle()
+            .adaptiveSafeArea(edge: .bottom) {
+                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                                   placeholder: placeholder, share: share)
+                    .minimizedBarStyle(barsCollapsed)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, BottomBarCushion.standard)
+                    .background(Color.white.opacity(0.00001))
+            }
+            #if DEBUG
+            // `-pageFind <query>` types into the bar, for screenshots.
+            .onAppear {
+                if let seeded = IslamSearchDebug.launchQuery("-pageFind"), searchText.isEmpty {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { searchText = seeded }
+                }
+            }
+            #endif
+    }
+}
+
+extension View {
+    /// A search field and Share at the foot of a page that lists its parts itself (`PageFindBar`).
+    func pageFindBar<Results: View>(_ placeholder: String, share: PageShare,
+                                    @ViewBuilder results: @escaping (String) -> Results) -> some View {
+        modifier(PageFindBar(placeholder: placeholder, share: share, results: results))
+    }
+}
+
+/// One thing a practice page opens, for its search: a test, one of its steps, a drill.
+struct PracticePart: Identifiable {
+    let id: String
+    let specimen: String
+    let title: String
+    let caption: String
+    var face: ArabicTopicLinkLabel.Face = .reader
+    var keywords: [String] = []
+    let destination: () -> AnyView
+
+    init<Page: View>(id: String, specimen: String, title: String, caption: String, face: ArabicTopicLinkLabel.Face = .reader,
+                     keywords: [String] = [], @ViewBuilder destination: @escaping () -> Page) {
+        self.id = id
+        self.specimen = specimen
+        self.title = title
+        self.caption = caption
+        self.face = face
+        self.keywords = keywords
+        self.destination = { AnyView(destination()) }
+    }
+
+    init(_ topic: ArabicTopic) {
+        self.init(id: topic.id, specimen: topic.specimen, title: topic.title, caption: topic.caption, face: topic.face,
+                  keywords: topic.aliases + topic.keywords) { ArabicTopicDestination(id: topic.id) }
+    }
+
+    /// Every word has to hit, the rule the foundations search by.
+    static func matching(_ query: String, in parts: [PracticePart]) -> [PracticePart] {
+        let terms = IslamArticles.fold(query).split(separator: " ").map(String.init)
+        guard !terms.isEmpty else { return [] }
+        let matched = parts.filter { part in
+            let key = IslamArticles.fold(([part.title, part.caption, part.specimen] + part.keywords).joined(separator: " "))
+            return terms.allSatisfy { key.contains($0) }
+        }
+        return SearchRank.sorted(matched, by: query) { [$0.title, $0.specimen] }
+    }
+}
+
+/// The rows a practice page's search finds, drawn as the page draws its own.
+struct PracticeResults: View {
+    let query: String
+    let parts: [PracticePart]
+
+    var body: some View {
+        let found = PracticePart.matching(query, in: parts)
+        if found.isEmpty {
+            Section {
+                EmptyStateView("Nothing here matches \"\(query)\".", symbol: "magnifyingglass", size: .page)
+            }
+        } else {
+            Section(header: SectionPillHeader(title: String(localized: "SEARCH RESULTS"), count: found.count, icon: "magnifyingglass")) {
+                ForEach(found) { part in
+                    NavigationLink(destination: LazyDestination { part.destination() }) {
+                        ArabicTopicLinkLabel(specimen: part.specimen, title: part.title, caption: part.caption,
+                                             face: part.face, wideSpecimen: true)
+                    }
+                }
+            }
+        }
+    }
+}
+
 // MARK: - The article page's own search
 
 /// The search bar at the foot of an article page and its results. Installed by
@@ -3241,6 +3378,8 @@ struct ArticleSearchChrome: ViewModifier {
     var kind: ArticleSearchKind = .article
     /// The page's share button, beside the bar (`SearchBarWithShare`); nil for a page with no link.
     var share: PageShare? = nil
+    /// The pages before and after this one, at the bar's two ends; nil for a page that stands alone.
+    var steps: PageSteps? = nil
 
     @State private var searchText = ""
     /// `page`'s text, once built (a lesson stepped to its neighbour is a new page: see `searched`).
@@ -3289,7 +3428,7 @@ struct ArticleSearchChrome: ViewModifier {
             .adaptiveSafeArea(edge: .bottom) {
                 SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
                                    placeholder: kind == .article ? "Search this article" : String(localized: "Search this page"),
-                                   share: share)
+                                   share: share, steps: steps)
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -3418,6 +3557,9 @@ private struct ArticleSectionHitRow: View {
     var translated = false
     let onSelect: () -> Void
 
+    /// The passage as the reader has the vowel marks of the Arabic in it.
+    private var shownSnippet: String { appearance.proseTashkeel(hit.snippet, searched: true) }
+
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
@@ -3435,7 +3577,7 @@ private struct ArticleSectionHitRow: View {
                     }
 
                     HighlightedSnippet(
-                        source: hit.snippet,
+                        source: shownSnippet,
                         term: query,
                         font: .subheadline,
                         accent: appearance.accent,
@@ -3456,7 +3598,7 @@ private struct ArticleSectionHitRow: View {
         }
         .buttonStyle(.plain)
         .islamArticleRowActions(title: hit.section.heading.isEmpty ? hit.article.title : hit.section.heading,
-                                copyText: hit.snippet,
+                                copyText: shownSnippet,
                                 scrollLabel: translated ? String(localized: "Scroll To Section") : "Scroll To Section",
                                 onScrollTo: onSelect, translated: translated)
     }

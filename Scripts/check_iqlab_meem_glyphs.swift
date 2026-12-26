@@ -6,7 +6,8 @@
 //     one glyph now overlap as two),
 //   * every word is as wide as it was, so no line or mushaf page breaks differently,
 //   * every small meem (U+06E2, U+06ED) starts a glyph of its own in the patched face, the meem the
-//     iqlab paint colours, except where it shares one with the kasra over it (قِۭ, left as it was).
+//     iqlab paint colours, except where it shares one with the kasra over it (قِۭ, which this gate allows and
+//     patch_word_ligature_colors.py cut on 2026-12-24).
 import CoreGraphics
 import CoreText
 import Foundation

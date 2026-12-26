@@ -53,6 +53,11 @@ struct SacredCitySign {
     /// For a menu, which paints every symbol it is given in its own tint (the Kaaba came out a solid block): the
     /// same drawing as a picture.
     func picture(_ scheme: ColorScheme) -> Image {
+        // Drawn once for each look (2026-12-26). The reader's title asks for it eight to ten times on
+        // every pass (its `ViewThatFits` builds the pill that often), and each call opened a bitmap,
+        // drew the symbol and handed back a new picture, which SwiftUI took for a changed title.
+        let key = "\(city.rawValue)|\(scheme == .dark)|\(UIApplication.shared.preferredContentSizeCategory.rawValue)|\(UIAccessibility.isBoldTextEnabled)"
+        if let made = Self.pictures[key] { return Image(uiImage: made) }
         let traits = UITraitCollection(userInterfaceStyle: scheme == .dark ? .dark : .light)
         let style = UIImage.SymbolConfiguration(textStyle: .body).applying(UIImage.SymbolConfiguration.preferringMulticolor())
         guard let symbol = UIImage(named: city.rawValue, in: nil, compatibleWith: traits)?
@@ -61,8 +66,13 @@ struct SacredCitySign {
         traits.performAsCurrent {
             drawn = UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
         }
-        return Image(uiImage: drawn.withRenderingMode(.alwaysOriginal))
+        let made = drawn.withRenderingMode(.alwaysOriginal)
+        Self.pictures[key] = made
+        return Image(uiImage: made)
     }
+
+    /// `picture`'s drawings, by city, light or dark, text size and bold text: a handful at most.
+    private static var pictures: [String: UIImage] = [:]
     #endif
 }
 

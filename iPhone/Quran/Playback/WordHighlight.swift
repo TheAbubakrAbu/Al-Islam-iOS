@@ -717,6 +717,14 @@ final class WordHighlightTracker {
         guard !windows.isEmpty else { return }
         self.windows = windows
         observedPlayer = player
+        watchAppPhase()
+        // Off the screen nobody sees a word light: the readings wait for the app to come back (`wake`).
+        guard UIApplication.shared.applicationState != .background else { return }
+        observe(player)
+        tick(ms: 0)
+    }
+
+    private func observe(_ player: AVPlayer) {
         // Twenty times a second: a short word lasts 250-400 ms, and the eye wants the change within a
         // frame or two of the sound. Publishes only when the word changes (a few times a second).
         observer = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 20), queue: .main) { [weak self] time in
@@ -725,10 +733,47 @@ final class WordHighlightTracker {
             // Delivered on the main queue (asked for above): the isolation statement, not a hop.
             MainActor.assumeIsolated { self?.tick(ms: Int(seconds * 1000)) }
         }
-        tick(ms: 0)
+    }
+
+    // MARK: Off the screen
+
+    /// With the phone locked or another app in front, the twenty readings a second went on waking the main
+    /// thread, and each new word redrew its ayah for nobody (2026-12-26). They stop as the app leaves the
+    /// screen and start again, at the playhead, as it returns. The words and the player are kept.
+    private var phaseObservers: [NSObjectProtocol] = []
+
+    private func watchAppPhase() {
+        guard phaseObservers.isEmpty else { return }
+        let center = NotificationCenter.default
+        phaseObservers = [
+            center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.rest() }
+            },
+            center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.wake() }
+            },
+        ]
+    }
+
+    private func rest() {
+        guard let observer, let observedPlayer else { return }
+        observedPlayer.removeTimeObserver(observer)
+        self.observer = nil
+    }
+
+    private func wake() {
+        guard observer == nil, let player = observedPlayer, !windows.isEmpty else { return }
+        // The observer's own first reading, within a twentieth of a second, sets the word. The playhead is
+        // not asked for here: `currentTime()` waits on a lock a seek or a new stream can hold for seconds
+        // (see `QuranPlayer.lastKnownSeconds`).
+        observe(player)
     }
 
     private func tick(ms: Int) {
+        // Counted for the idle runs (`-renderCounter`): none of these may arrive with the app off the screen.
+        RenderCounter.hit("WordTick")
+        // The switch turned off mid-recitation (2026-12-26): dark at once, and lit again if it comes back on.
+        guard Settings.shared.highlightPlayingWords else { state.clear(owner: .recitation); return }
         // The last window whose start is at or before the playhead.
         var low = 0, high = windows.count - 1, found = -1
         while low <= high {
@@ -778,6 +823,8 @@ final class WordClipPlayer: ObservableObject {
         let ayah: Int
         /// One word (its quran.com position) when the word card plays a single clip; nil for the whole ayah.
         var position: Int? = nil
+        /// The last word of a run that starts at `position`, when a page plays a phrase; nil for one word.
+        var through: Int? = nil
     }
 
     /// The ayah whose words are playing (nil when idle).
@@ -823,25 +870,44 @@ final class WordClipPlayer: ObservableObject {
 
     /// Every word of the ayah, in order.
     func play(surah: Int, ayah: Int) {
-        start(surah: surah, ayah: ayah, position: nil, onFailure: nil)
+        start(surah: surah, ayah: ayah, words: nil) {
+            // Not one word could be fetched (2026-12-26): it used to stop without saying so.
+            AppNotice.shared.failed(String(localized: "Unable to load this ayah audio. Check your internet connection and try again."))
+        }
     }
 
     /// One word of the ayah (`position` as quran.com numbers it, 1-based), lit while it sounds.
     /// `onFailure` runs when the clip cannot play (no network and no cached copy).
     func playWord(surah: Int, ayah: Int, position: Int, onFailure: (() -> Void)? = nil) {
-        start(surah: surah, ayah: ayah, position: position, onFailure: onFailure)
+        start(surah: surah, ayah: ayah, words: position...position, onFailure: onFailure)
     }
 
-    private func start(surah: Int, ayah: Int, position: Int?, onFailure: (() -> Void)?) {
+    /// A few words of the ayah in a row, as `playWord` plays one: a practice row's phrase.
+    func playWords(surah: Int, ayah: Int, positions: ClosedRange<Int>, onFailure: (() -> Void)? = nil) {
+        start(surah: surah, ayah: ayah, words: positions, onFailure: onFailure)
+    }
+
+    /// Whether exactly these words are the ones playing.
+    func isPlaying(surah: Int, ayah: Int, positions: ClosedRange<Int>) -> Bool {
+        current == Self.target(surah: surah, ayah: ayah, words: positions)
+    }
+
+    private static func target(surah: Int, ayah: Int, words: ClosedRange<Int>?) -> Target {
+        guard let words else { return Target(surah: surah, ayah: ayah) }
+        return Target(surah: surah, ayah: ayah, position: words.lowerBound,
+                      through: words.count > 1 ? words.upperBound : nil)
+    }
+
+    private func start(surah: Int, ayah: Int, words: ClosedRange<Int>?, onFailure: (() -> Void)?) {
         stop()
         guard let surahData = QuranData.shared.quran.first(where: { $0.id == surah }),
               let ayahData = surahData.ayahs.first(where: { $0.id == ayah }) else { return }
         let wordCount = QuranWords.count(in: ayahData.textHafs)
         guard wordCount > 0 else { return }
         let positions: [Int]
-        if let position {
-            guard position >= 1, position <= wordCount else { return }
-            positions = [position]
+        if let words {
+            guard words.lowerBound >= 1, words.upperBound <= wordCount else { return }
+            positions = Array(words)
         } else {
             positions = Array(1...wordCount)
         }
@@ -875,15 +941,21 @@ final class WordClipPlayer: ObservableObject {
         count = wordCount
         itemIndex = Dictionary(uniqueKeysWithValues: items.enumerated().map { (ObjectIdentifier($0.element), wordOfItem[$0.offset]) })
         self.onFailure = onFailure
-        current = Target(surah: surah, ayah: ayah, position: position)
+        current = Self.target(surah: surah, ayah: ayah, words: words)
         isLoading = true
 
         currentItemObservation = player.observe(\.currentItem, options: [.initial, .new]) { [weak self] observed, _ in
             Task { @MainActor [weak self] in
                 guard let self, self.queue === observed else { return }
                 guard let item = observed.currentItem, let index = self.itemIndex[ObjectIdentifier(item)] else {
-                    // The queue ran dry: the last word has sounded.
-                    if observed.items().isEmpty { self.stop() }
+                    // The queue ran dry: the last word has sounded, or, with no network, not one of them
+                    // could. The queue lets a failed clip go by itself, and this often hears of it before
+                    // the clip's own status does, so the voice that should have read it never spoke.
+                    if observed.items().isEmpty {
+                        let failed = items.allSatisfy { $0.status == .failed } ? self.onFailure : nil
+                        self.stop()
+                        failed?()
+                    }
                     return
                 }
                 WordHighlightState.shared.set(
@@ -904,7 +976,8 @@ final class WordClipPlayer: ObservableObject {
                             if queue.items().count > 1 {
                                 queue.advanceToNextItem()
                             } else {
-                                let failed = self.onFailure
+                                // The last word alone failing is not the run failing.
+                                let failed = items.allSatisfy { $0.status == .failed } ? self.onFailure : nil
                                 self.stop()
                                 failed?()
                             }
@@ -937,9 +1010,11 @@ final class WordClipPlayer: ObservableObject {
         itemIndex = [:]
         count = 0
         onFailure = nil
+        let wasPlaying = current != nil
         if current != nil { current = nil }
         if isLoading { isLoading = false }
         WordHighlightState.shared.clear(owner: .clips)
+        if wasPlaying { AuxiliaryAudio.finished() }
     }
 }
 

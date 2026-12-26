@@ -60,10 +60,6 @@ struct HadithListEntry: Identifiable {
 
     var grades: [(name: String, grade: String)] { hadith.grades }
 
-    /// The grade line as the row prints it ("Sahih (Al-Albani)"); "" when the book records none.
-    var gradeLine: String { HadithGradeLine.joined(grades) }
-
-    /// The line the Grade sort and the Grade grouping file the row under: its verdicts as printed, and
     /// The row's tree of narrators and its counts, when the pack built one: a binary search in its
     /// book's block, read when the row draws its chains or its list is sorted by them, never kept.
     var tree: HadithIsnadTreesPack.Summary? {
@@ -96,20 +92,20 @@ struct HadithListEntry: Identifiable {
     /// says no grade reported if it's sahih Bukhari or Muslim that means sahih"). The search filters
     /// (`HadithSearchFilters.classes`) and the narrators' counts already read them so. Muslim's Introduction
     /// is not of those hadiths: it wears no badge, and so stands under none.
-    var gradeGroup: String {
-        let line = gradeLine
+    func gradeGroup(_ grades: [(name: String, grade: String)]) -> String {
+        let line = HadithGradeLine.joined(grades)
         return line.isEmpty && HadithSearchFilters.sahihayn.contains(book.slug) && !hadith.isIntroduction ? String(localized: "Sahih") : line
     }
 
     /// Where the Grade sort and the Grade grouping put the row, and the title it stands under. By one
     /// grader (`HadithGrader`): the grade the app goes by, the strongest first, then the verdicts that name
     /// none as they are printed. By All Graders: its verdicts as printed, in no order of strength.
-    func gradeFiling(_ grader: HadithGrader) -> (place: Int, title: String) {
-        let grades = self.grades
+    /// `grades` is the row's own, already read (`HadithListModel.gradesByRow`).
+    func gradeFiling(_ grader: HadithGrader, grades: [(name: String, grade: String)]) -> (place: Int, title: String) {
         if let picked = grader.pick(grades), let tier = HadithVerdictTier.of(grades[picked].grade) {
             return (HadithVerdictTier.sahih.rawValue - tier.rawValue, tier.title)
         }
-        let title = gradeGroup
+        let title = gradeGroup(grades)
         if title.isEmpty { return (9, "") }
         return (grader == .all || grades.isEmpty ? 0 : 8, title)
     }
@@ -187,6 +183,15 @@ final class HadithListModel: ObservableObject {
         /// The orders read from the pack's counts (`HadithListEntry.reach`). The shortest chain is
         /// one of them: its rows then say their "N narrators", the count they are ordered by.
         var readsCounts: Bool { self == .chains || self == .hadiths || self == .books || self == .shortest }
+
+        /// What the rows' facts line is named by in this order.
+        var door: HadithReachLine.Door {
+            switch self {
+            case .hadiths: return .hadiths
+            case .shortest: return .length
+            default: return .chains
+            }
+        }
     }
 
     enum Grouping: String, CaseIterable, Identifiable {
@@ -212,6 +217,22 @@ final class HadithListModel: ObservableObject {
         let id: String
         let title: String
         let rows: [HadithListEntry]
+        /// How many books the rows come from, for the header: counted once, not on every pass of the list.
+        let bookCount: Int
+
+        init(id: String, title: String, rows: [HadithListEntry]) {
+            self.id = id
+            self.title = title
+            self.rows = rows
+            bookCount = Set(rows.lazy.map(\.bookOrder)).count
+        }
+    }
+
+    /// The search field's text, watched by the field alone. On the model it ran the whole list's body on
+    /// every letter, ten thousand narrations of Abu Hurayrah's and the counts of its menu with it.
+    final class SearchField: ObservableObject {
+        @Published var text = "" { didSet { if text != oldValue { changed?() } } }
+        var changed: (() -> Void)?
     }
 
     let entries: [HadithListEntry]
@@ -236,7 +257,11 @@ final class HadithListModel: ObservableObject {
     /// by the three"); nil for every row.
     @Published var attribution: HadithAttribution? { didSet { if attribution != oldValue { rebuild() } } }
     /// The search field's text: the list is held to the narrations whose words carry every word of it.
-    @Published var query = "" { didSet { if query != oldValue { search() } } }
+    var query: String {
+        get { field.text }
+        set { field.text = newValue }
+    }
+    let field = SearchField()
     /// The list held to some of its rows by the screen it was opened from, by `HadithListEntry.id`,
     /// with what to call them ("This chapter of Sahih al-Bukhari"): a narrator opened from a
     /// chapter's narrators shows his narrations in that chapter. Show All lets go of it.
@@ -246,8 +271,14 @@ final class HadithListModel: ObservableObject {
     @Published private(set) var sections: [Bucket] = []
     /// How many rows the sections hold between them.
     @Published private(set) var shown = 0
+    /// How many books those rows come from.
+    private(set) var shownBooks = 0
     /// A search of the narrations' words is under way (a long list's takes a moment).
     @Published private(set) var searching = false
+    /// The rows' grades are being read for the Grade order or groups (`readGrades`).
+    @Published private(set) var readingGrades = false
+    /// Every row's gradings, by `HadithListEntry.id`, once an order or a grouping by grade has asked.
+    private var gradesByRow: [String: [(name: String, grade: String)]]?
 
     /// The rows the search matched, by `HadithListEntry.id`; nil while nothing is searched for.
     private var matched: Set<String>?
@@ -264,6 +295,7 @@ final class HadithListModel: ObservableObject {
         self.narrator = narrator
         self.sort = sort ?? (tiered ? .match : .book)
         self.grouping = grouping ?? (tiered ? .match : .book)
+        field.changed = { [weak self] in self?.search() }
         rebuild()
     }
 
@@ -319,9 +351,16 @@ final class HadithListModel: ObservableObject {
     }
 
     /// How many of a narrator's rows stand at a place in the chain, for the menu's counts.
-    func count(role: HadithNarratorRef.Role) -> Int { entries.reduce(0) { $0 + ($1.role == role ? 1 : 0) } }
+    /// The menu's counts are made once: the rows never change, and the menu is built with every pass of the list.
+    func count(role: HadithNarratorRef.Role) -> Int { countByRole[role] ?? 0 }
+    private lazy var countByRole = Self.tally(entries.lazy.compactMap(\.role))
 
-    func count(grade: HadithGradeCategory) -> Int { entries.reduce(0) { $0 + ($1.category == grade ? 1 : 0) } }
+    func count(grade: HadithGradeCategory) -> Int { countByGrade[grade] ?? 0 }
+    private lazy var countByGrade = Self.tally(entries.lazy.compactMap(\.category))
+
+    private static func tally<S: Sequence>(_ values: S) -> [S.Element: Int] where S.Element: Hashable {
+        values.reduce(into: [:]) { $0[$1, default: 0] += 1 }
+    }
 
     /// Every row's name by the narrowest point, read once from the pack (a binary search a row) the
     /// first time the menu or the filter asks: the menu's counts and the filter read it.
@@ -334,9 +373,8 @@ final class HadithListModel: ObservableObject {
     }()
 
     /// How many of the rows carry each name, for the menu.
-    func count(narrowness: HadithNarrowness) -> Int {
-        narrownessByRow.values.reduce(0) { $0 + ($1 == narrowness ? 1 : 0) }
-    }
+    func count(narrowness: HadithNarrowness) -> Int { countByNarrowness[narrowness] ?? 0 }
+    private lazy var countByNarrowness = Self.tally(narrownessByRow.values)
 
     /// Every row's attribution, read once (two bits a row) when the menu or the filter first asks.
     private(set) lazy var attributionByRow: [String: HadithAttribution] = {
@@ -347,9 +385,8 @@ final class HadithListModel: ObservableObject {
         return out
     }()
 
-    func count(attribution: HadithAttribution) -> Int {
-        attributionByRow.values.reduce(0) { $0 + ($1 == attribution ? 1 : 0) }
-    }
+    func count(attribution: HadithAttribution) -> Int { countByAttribution[attribution] ?? 0 }
+    private lazy var countByAttribution = Self.tally(attributionByRow.values)
 
     // MARK: Shaping
 
@@ -359,7 +396,51 @@ final class HadithListModel: ObservableObject {
         if sort == .grade || grouping == .grade { rebuild() }
     }
 
+    /// Whether the list is shaped by the rows' own gradings. A narrator's is not: the pack counted those.
+    private var isShapedByGradings: Bool { !narrator && (sort == .grade || grouping == .grade) }
+
+    /// The gradings are written in the books' text, packed some dozens of rows to a block. Asked for a
+    /// row at a time, a long list in the order of its chains unpacked a block for nearly every row, and
+    /// the hadiths with the most chains put By Grade held the screen still for seconds (2026-12-25). So
+    /// they are read once, book by book, a block at a time, away from the screen: a short list's rows at
+    /// once, a long one's while the list stays as it was and says it is sorting.
+    private func readGrades() {
+        guard !readingGrades else { return }
+        guard entries.count > 60 else {
+            gradesByRow = Dictionary(entries.map { ($0.id, $0.grades) }, uniquingKeysWith: { first, _ in first })
+            return
+        }
+        readingGrades = true
+        let rows = entries
+        Task { [weak self] in
+            let read = await Task.detached(priority: .userInitiated) { Self.gradings(of: rows) }.value
+            guard let self else { return }
+            self.gradesByRow = read
+            self.readingGrades = false
+            self.rebuild()
+        }
+    }
+
+    nonisolated private static func gradings(of rows: [HadithListEntry]) -> [String: [(name: String, grade: String)]] {
+        var ids: [String: (pack: HadithPack, ids: [Int: String])] = [:]
+        for row in rows {
+            guard let place = row.hadith.packed else { continue }
+            ids[row.book.slug, default: (place.pack, [:])].ids[place.row] = row.id
+        }
+        var out: [String: [(name: String, grade: String)]] = [:]
+        for book in ids.values {
+            book.pack.readGradings(where: { book.ids[$0] != nil }) { row, gradings in
+                if let id = book.ids[row] { out[id] = gradings }
+            }
+        }
+        return out
+    }
+
     private func rebuild() {
+        if isShapedByGradings, gradesByRow == nil {
+            readGrades()
+            if gradesByRow == nil { return }
+        }
         var rows = entries
         if !hiddenBooks.isEmpty { rows = rows.filter { !hiddenBooks.contains($0.book.slug) } }
         if let role { rows = rows.filter { $0.role == role } }
@@ -374,6 +455,7 @@ final class HadithListModel: ObservableObject {
         }
         if let held { rows = rows.filter { held.ids.contains($0.id) } }
         if let matched { rows = rows.filter { matched.contains($0.id) } }
+        shownBooks = Set(rows.lazy.map(\.bookOrder)).count
         shown = rows.count
         sections = grouped(sorted(rows))
     }
@@ -421,8 +503,8 @@ final class HadithListModel: ObservableObject {
             // two Sahihs under "Sahih"); within a line, the shelf's order. The lines are read once, here.
             let grader = HadithGrader.current
             let keyed = rows.map { row -> (row: HadithListEntry, place: Int, line: String) in
-                let filing = row.gradeFiling(grader)
-                return (row, filing.place, filing.title)
+                let filing = row.gradeFiling(grader, grades: gradesByRow?[row.id] ?? [])
+                return (row, filing.place, filing.title.foldingLatinDiacritics)
             }
             return keyed.sorted {
                 ($0.place, $0.line, $0.row.tier?.rawValue ?? 0, -$0.row.score, $0.row.bookOrder, $0.row.hadith.idInBook)
@@ -507,7 +589,7 @@ final class HadithListModel: ObservableObject {
             var places: [String: Int] = [:]
             var byGrade: [String: [HadithListEntry]] = [:]
             for row in rows {
-                let (place, line) = row.gradeFiling(grader)
+                let (place, line) = row.gradeFiling(grader, grades: gradesByRow?[row.id] ?? [])
                 if byGrade[line] == nil { order.append(line) }
                 places[line] = min(places[line] ?? place, place)
                 byGrade[line, default: []].append(row)
@@ -559,7 +641,7 @@ final class HadithListModel: ObservableObject {
         searchTask?.cancel()
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            searching = false
+            if searching { searching = false }
             matchedQuery = ""
             if matched != nil {
                 matched = nil
@@ -567,7 +649,7 @@ final class HadithListModel: ObservableObject {
             }
             return
         }
-        searching = true
+        if !searching { searching = true }
         let rows = entries
         searchTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 220_000_000)
@@ -581,13 +663,21 @@ final class HadithListModel: ObservableObject {
         }
     }
 
+    nonisolated static func isNumbered(_ typed: String, _ hadith: HadithBookData.Hadith) -> Bool {
+        let shown = hadith.citation ?? hadith.displayNumber
+        return shown == typed || (typed.last?.isNumber == true && shown.hasPrefix(typed) && shown.dropFirst(typed.count).allSatisfy(\.isLetter))
+    }
+
     nonisolated private static func matches(_ raw: String, in rows: [HadithListEntry]) -> Set<String> {
         let words = raw.split(whereSeparator: \.isWhitespace).map { HadithFold.query(String($0)) }.filter { !$0.isEmpty }
-        let number = raw.allSatisfy(\.isNumber) ? Int(raw) : nil
+        // The number a row shows, typed in any script's digits: "2564" finds 2564a and 2564b too. A row is
+        // known by its place in the book only where that is what it shows (`hadith(uncitedRow:)`).
+        let typed = raw.normalizingArabicIndicDigitsToWestern.lowercased()
+        let isNumber = typed.first?.isNumber == true && typed.allSatisfy { $0.isNumber || $0.isLetter || $0 == ":" }
         var out: Set<String> = []
         for (index, row) in rows.enumerated() {
             if index % 512 == 0, Task.isCancelled { return out }
-            if let number, row.hadith.idInBook == number || HadithCatalogBook.displayNumber(row.hadith.displayNumber) == raw {
+            if isNumber, isNumbered(typed, row.hadith) {
                 out.insert(row.id)
             } else if !words.isEmpty, words.allSatisfy({ row.hadith.matches($0) }) {
                 out.insert(row.id)
@@ -598,6 +688,13 @@ final class HadithListModel: ObservableObject {
 }
 
 // MARK: - The list
+
+private struct HadithListSearchField: View {
+    @ObservedObject var field: HadithListModel.SearchField
+    let prompt: String
+
+    var body: some View { SearchBar(text: $field.text, placeholder: prompt) }
+}
 
 /// The rows of a `HadithListModel` under a screen's own sections, with the bar at the foot that
 /// searches and shapes them.
@@ -639,7 +736,7 @@ struct HadithResolvedList<Header: View>: View {
                         EmptyStateView(emptyText, symbol: "book.closed", size: .page)
                     }
                 } else {
-                    if model.isNarrowed || model.searching {
+                    if model.isNarrowed || model.searching || model.readingGrades {
                         Section {
                             narrowedRow
                         }
@@ -648,7 +745,7 @@ struct HadithResolvedList<Header: View>: View {
                     if model.sections.count > 1 {
                         Section(header: SectionPillHeader(title: String(localized: "HADITHS"), count: model.shown,
                             countText: SearchResultCount.grouped(model.shown, .hadith,
-                                groups: Set(model.sections.flatMap { $0.rows.map { $0.book.slug } }).count, .book))) {
+                                groups: model.shownBooks, .book))) {
                             EmptyView()
                         }
                         .padding(.bottom, -12)
@@ -663,6 +760,7 @@ struct HadithResolvedList<Header: View>: View {
                                 // the tree). A tap opens the row in its chapter.
                                 HadithListRow(entry: row, term: model.matchedQuery,
                                               showsCounts: (hadithSettings.showHadithChainCounts && !compactRows) || model.sort.readsCounts,
+                                              door: model.sort.door,
                                               compact: compactRows,
                                               openTree: opensTrees ? { pushedTree = row } : nil,
                                               open: { pushedRow = row })
@@ -674,7 +772,7 @@ struct HadithResolvedList<Header: View>: View {
                                               count: section.rows.count,
                                               countText: model.grouping == .book
                                                 ? SearchResultCount.text(section.rows.count, .hadith)
-                                                : SearchResultCount.grouped(section.rows.count, .hadith, groups: Set(section.rows.map { $0.book.slug }).count, .book),
+                                                : SearchResultCount.grouped(section.rows.count, .hadith, groups: section.bookCount, .book),
                                               compactToggle: $compactRows)
                         } footer: {
                             if index == model.sections.count - 1 {
@@ -690,7 +788,7 @@ struct HadithResolvedList<Header: View>: View {
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
                 HStack(spacing: 8) {
-                    SearchBar(text: $model.query, placeholder: prompt)
+                    HadithListSearchField(field: model.field, prompt: prompt)
 
                     optionsMenu
                 }
@@ -728,6 +826,10 @@ struct HadithResolvedList<Header: View>: View {
             if model.searching {
                 ProgressView()
                 Text("Searching")
+                    .foregroundStyle(.secondary)
+            } else if model.readingGrades {
+                ProgressView()
+                Text("Loading…")
                     .foregroundStyle(.secondary)
             } else if model.shown == 0 {
                 EmptyStateView(model.matchedQuery.isEmpty
@@ -982,6 +1084,8 @@ struct HadithListRow: View {
     /// The row's counts under its reference (`HadithReachLine`): Show Chain Counts, or a list in
     /// an order read from them.
     var showsCounts = false
+    /// The count its facts line is named by (`HadithReachLine.Door`): the one the list is ordered by.
+    var door: HadithReachLine.Door = .chains
     /// The list's Compact (`HadithResolvedList.compactRows`): the chapter reader's dense look.
     var compact = false
     /// Opens the row's tree of narrators from its counts; nil leaves the counts to the row's own sheet.
@@ -998,6 +1102,7 @@ struct HadithListRow: View {
             match: HadithRowMatch(entry),
             extraArabicRanges: entry.sharedRanges,
             forcesCounts: showsCounts,
+            factsDoor: door,
             onOpen: open,
             onOpenTree: openTree
         )
@@ -1099,11 +1204,10 @@ extension HadithIsnadTreesPack.Summary {
     }
 }
 
-/// How widely a hadith is carried, as the pack counted it, under its reference: its chains, the
-/// hadiths and the books they are in, and beside them what the scholars of hadith call it by how few
-/// carry it at its narrowest point, the count in its medallion. The reading rows and every list of
-/// narrations draw it. A door where a tap has somewhere to go (the tree, or the one chain), a plain
-/// line elsewhere.
+/// One line of facts under a hadith's reference (Abu, 2026-12-24, choosing it from pictures): its grade,
+/// whether both Sahihs have it and whether it is qudsi, each explaining itself at a tap, and at the line's
+/// end the one door to the rest (`HadithFactsSheet`), named by its chains and books. The reading rows and
+/// every list of narrations draw it.
 struct HadithReachLine: View {
     /// The row's counts; nil, or no chains, leaves the counts and the name out.
     let reach: HadithIsnadTreesPack.Summary?
@@ -1119,19 +1223,15 @@ struct HadithReachLine: View {
     /// "Yes agreed upon is fire".
     var agreed: Bool = false
     let accent: Color
-    /// Views that open the flow ahead of the chips: a row's citation pill and what stands beside it
-    /// (Abu, 2026-11-30: "if we could fit chains and books there could be fire"). The chips then follow
-    /// on the citation's line as far as it has room, the chains and books first.
-    var leading: [AnyView] = []
-    /// Room kept free at the end of the first line, for the row's actions button laid over it.
-    var firstLineTrailing: CGFloat = 0
-    /// The gap under the first line where `leading` makes it the citation's line.
-    var firstLineSpacing: CGFloat? = nil
-    /// false in select mode: the chips stand still (the leading views keep their own taps).
+    /// false in select mode: the chips stand still.
     var interactive: Bool = true
-    /// Opens the row's tree of narrators, or its one chain, from the explanations; nil leaves that
-    /// button out.
-    var open: (() -> Void)? = nil
+    /// The count the door is named by.
+    var door: Door = .chains
+    /// Opens everything else the app knows of the hadith.
+    let openFacts: () -> Void
+
+    /// The chains and books, or the count a list is ordered by, so its rows say what put them there.
+    enum Door { case chains, hadiths, length }
 
     /// The chips' height and type: a size under the citation they follow. Until 2026-12-15 only the
     /// reader's Compact switch drew them this small; at 26 pt and caption a hadith's six chips took three
@@ -1208,32 +1308,51 @@ struct HadithReachLine: View {
 
     var body: some View {
         let counted = (reach?.chains ?? 0) > 0 ? reach : nil
-        // As many rows as the chips need, each chip whole (Abu, 2026-11-30, of the line: "anything else
-        // we can put there?"): up to six now, where two arrangements of three used to do.
-        // After a row's citation (`leading`) the chains and books come first, so they stand on its
-        // line wherever it has room; on a line of its own the grading leads.
-        LeadingChipFlow(spacing: 6, firstRowTrailing: firstLineTrailing,
-                        firstRowSpacing: leading.isEmpty ? nil : firstLineSpacing, centersRows: !leading.isEmpty) {
-            ForEach(leading.indices, id: \.self) { leading[$0] }
-            Group {
-                if !leading.isEmpty, let counted { countsChip(counted) }
-                if let verdicts { gradeChip(verdicts) }
-                if agreed { agreedChip }
-                if qudsi { qudsiChip }
-                if leading.isEmpty, let counted { countsChip(counted) }
-                if let name = counted?.narrowness { nameChip(name, counted?.narrowest ?? 0) }
-                if let attribution { attributionChip(attribution) }
-                if let length = reach?.length, length > 0 { lengthChip(length) }
-            }
-            .allowsHitTesting(interactive)
+        LeadingChipFlow(spacing: 6, centersRows: true, trailsLast: true) {
+            if let verdicts { gradeChip(verdicts) }
+            if agreed { agreedChip }
+            if qudsi { qudsiChip }
+            factsDoor(counted)
         }
+        .allowsHitTesting(interactive)
         // One card, at the line: the chip that asked fills it (`HadithTermCard`).
         .cardPopover(item: $explaining) { term in
-            HadithTermCard(term: term, reach: term == .length ? reach : counted, attribution: attribution,
-                           verdicts: verdicts, accent: accent,
-                           open: open.map { open in { explaining = nil; open() } })
+            HadithTermCard(term: term, reach: counted, attribution: attribution, verdicts: verdicts, accent: accent, open: nil)
                 .compactPopover()
         }
+    }
+
+    /// The door: the chains and books where the hadith has them, "Details" where it has none.
+    private func factsDoor(_ counted: HadithIsnadTreesPack.Summary?) -> some View {
+        Button(action: openFacts) {
+            HStack(spacing: 4) {
+                Text(verbatim: doorWords(counted))
+                    .font(chipFont)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                Image(systemName: "chevron.forward")
+                    .font(.system(size: 9, weight: .bold))
+            }
+            .foregroundColor(.secondary)
+            .frame(height: chipHeight)
+            .contentShape(Rectangle().inset(by: -8))
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.spoken(reach, attribution: attribution)))
+        .accessibilityHint(Text("Opens everything known about this hadith"))
+        .accessibilityIdentifier("hadithFacts")
+    }
+
+    /// "16 chains · 7 books": the two numbers that say how widely it was passed on. The narrations, where
+    /// they differ from the chains, are said in the sheet.
+    private func doorWords(_ counted: HadithIsnadTreesPack.Summary?) -> String {
+        if door == .length, let length = reach?.length, length > 0 { return Self.lengthWords(length) }
+        guard let reach = counted else { return String(localized: "Details") }
+        if door == .hadiths { return Self.words(reach) }
+        var parts = [reach.chains == 1 ? String(localized: "1 chain") : String(localized: "\(reach.chains) chains")]
+        if reach.books > 1 { parts.append(String(localized: "\(reach.books) books")) }
+        return parts.joined(separator: JoinSeparator.dot)
     }
 
     private func explain(_ term: Term) -> () -> Void {
@@ -1241,83 +1360,6 @@ struct HadithReachLine: View {
             Settings.shared.hapticFeedback()
             explaining = term
         }
-    }
-
-    private func countsChip(_ reach: HadithIsnadTreesPack.Summary) -> some View {
-        Button(action: explain(.counts)) {
-            HStack(spacing: 5) {
-                Image(systemName: "arrow.triangle.branch")
-                    .font(.caption2.weight(.semibold))
-                Text(verbatim: Self.words(reach))
-                    .font(chipFont)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundColor(accent)
-            .padding(.horizontal, 9)
-            .frame(height: chipHeight)
-            .background(Capsule().fill(accent.opacity(0.14)))
-            .contentShape(chipTapShape)
-            .fixedSize()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: Self.words(reach)))
-        .accessibilityHint(Text("Explains what the counts mean"))
-    }
-
-    /// The name, with the count at the narrowest point in its medallion (the Sciences of Hadith
-    /// card's look). The medallion sits in the chip's rounded end, 3 pt in all round, and grows into a
-    /// capsule past one digit: a circle drawn around "12" in an 18 pt frame cut into the digits (Abu,
-    /// 2026-11-30: "for the numbers like for mutawaatir the padding is off it's too small").
-    private func nameChip(_ name: HadithNarrowness, _ narrowest: Int) -> some View {
-        Button(action: explain(.narrowness)) {
-            HStack(spacing: 5) {
-                Text(verbatim: narrowest.formatted())
-                    .font(.system(.caption2, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .foregroundColor(accent)
-                    .padding(.horizontal, 6)
-                    .frame(minWidth: chipHeight - 6, minHeight: chipHeight - 6)
-                    .background(Capsule().strokeBorder(accent.opacity(0.5), lineWidth: 1.2))
-                Text(name.title)
-                    .font(chipFont)
-                    .foregroundColor(.primary.opacity(0.8))
-                    .lineLimit(1)
-            }
-            .padding(.leading, 3)
-            .padding(.trailing, 9)
-            .frame(height: chipHeight)
-            .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(chipTapShape)
-            .fixedSize()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: Self.named(name, narrowest)))
-        .accessibilityHint(Text("Explains what it means"))
-    }
-
-    /// Marfoo‘, Mawqoof or MaqToo‘, with its Arabic: the speaker the report ends with.
-    private func attributionChip(_ kind: HadithAttribution) -> some View {
-        Button(action: explain(.attribution)) {
-            HStack(spacing: 5) {
-                Image(systemName: kind == .marfoo ? "arrow.up.to.line" : "person.fill")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(accent)
-                Text(kind.title)
-                    .font(chipFont)
-                    .foregroundColor(.primary.opacity(0.8))
-                    .lineLimit(1)
-            }
-            .padding(.horizontal, 9)
-            .frame(height: chipHeight)
-            .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(chipTapShape)
-            .fixedSize()
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: kind.title + JoinSeparator.dot + kind.reason))
-        .accessibilityHint(Text("Explains what it means"))
     }
 
     /// The grading, in the colour of what it says: one rung in its own tint, or by All Graders where they
@@ -1398,28 +1440,134 @@ struct HadithReachLine: View {
         .accessibilityLabel(Text("Hadith Qudsi"))
         .accessibilityHint(Text("Explains what it means"))
     }
+}
 
-    /// How many narrators the narration's own chain has (Abu: "how many people in the chain?").
-    private func lengthChip(_ length: Int) -> some View {
-        Button(action: explain(.length)) {
-            HStack(spacing: 5) {
-                Image(systemName: "person.3.sequence")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(accent)
-                Text(verbatim: Self.lengthWords(length))
-                    .font(chipFont)
-                    .monospacedDigit()
-                    .foregroundColor(.primary.opacity(0.8))
-                    .lineLimit(1)
+/// Everything the app knows of a hadith beside its text: how strong it is, how widely it was passed on,
+/// whose words it ends with and how long its chain is. Each is a row in plain words that unfolds into its
+/// full explanation (`HadithTermCard`), with the tree of narrators, or the one chain, at the top.
+struct HadithFactsSheet: View {
+    let reference: String
+    let reach: HadithIsnadTreesPack.Summary?
+    let attribution: HadithAttribution?
+    let verdicts: HadithVerdicts?
+    let qudsi: Bool
+    let agreed: Bool
+    let accent: Color
+    /// Opens the tree of narrators, or the one chain; nil where the hadith has neither.
+    let open: (() -> Void)?
+    @State private var opened: HadithReachLine.Term?
+
+    private struct Fact: Identifiable {
+        let term: HadithReachLine.Term
+        let symbol: String
+        var color: Color?
+        let title: String
+        let detail: String
+        var id: String { term.rawValue }
+    }
+
+    private var facts: [Fact] {
+        var list: [Fact] = []
+        if let verdicts {
+            list.append(Fact(term: .grade, symbol: "checkmark.seal.fill", color: verdicts.agree ? verdicts.lowest.color : nil,
+                             title: HadithReachLine.gradeWords(verdicts), detail: String(localized: "How strong it is")))
+        }
+        if agreed {
+            list.append(Fact(term: .agreed, symbol: "books.vertical.fill", title: String(localized: "Agreed upon"),
+                             detail: String(localized: "In both al-Bukhari and Muslim")))
+        }
+        if qudsi {
+            list.append(Fact(term: .qudsi, symbol: "sparkles", title: String(localized: "Hadith Qudsi"),
+                             detail: String(localized: "The Prophet ﷺ telling what Allah said")))
+        }
+        if let reach, reach.chains > 0 {
+            list.append(Fact(term: .counts, symbol: "arrow.triangle.branch", title: HadithReachLine.words(reach),
+                             detail: String(localized: "How widely it was passed on")))
+            if let name = reach.narrowness {
+                list.append(Fact(term: .narrowness, symbol: "arrow.down.right.and.arrow.up.left", title: name.title,
+                                 detail: name.meaning(reach.narrowest)))
             }
-            .padding(.horizontal, 9)
-            .frame(height: chipHeight)
-            .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(chipTapShape)
-            .fixedSize()
+        }
+        if let attribution {
+            list.append(Fact(term: .attribution, symbol: attribution == .marfoo ? "arrow.up.to.line" : "person.fill",
+                             title: attribution.title, detail: attribution.reason))
+        }
+        if let reach, reach.length > 0 {
+            list.append(Fact(term: .length, symbol: "person.3.sequence.fill", title: HadithReachLine.lengthWords(reach.length),
+                             detail: String(localized: "In this narration’s own chain")))
+        }
+        return list
+    }
+
+    var body: some View {
+        SheetNavigationContainer {
+            List {
+                Group {
+                    if let open {
+                        Section {
+                            Button {
+                                Settings.shared.hapticFeedback()
+                                open()
+                            } label: {
+                                Label(reach?.hasTree == true ? String(localized: "Tree of Narrators") : String(localized: "Chain of Narrators"),
+                                      systemImage: "arrow.triangle.branch")
+                                    .font(.body.weight(.semibold))
+                                    .foregroundColor(accent)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("hadithFactsTree")
+                        }
+                    }
+                    Section {
+                        ForEach(facts) { fact in
+                            row(fact)
+                            if opened == fact.term {
+                                HadithTermCard(term: fact.term, reach: reach, attribution: attribution, verdicts: verdicts,
+                                               accent: accent, open: nil)
+                                    .frame(maxWidth: .infinity)
+                                    .listRowInsets(EdgeInsets())
+                            }
+                        }
+                    }
+                }
+                .themedListRowBackground()
+            }
+            .applyConditionalListStyle()
+            .navigationTitle(Text(verbatim: reference))
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+        }
+    }
+
+    private func row(_ fact: Fact) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            withAnimation { opened = opened == fact.term ? nil : fact.term }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: fact.symbol)
+                    .foregroundColor(fact.color ?? accent)
+                    .frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: fact.title)
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(.primary)
+                    Text(verbatim: fact.detail)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.secondary)
+                    .rotationEffect(.degrees(opened == fact.term ? 180 : 0))
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: Self.lengthWords(length)))
         .accessibilityHint(Text("Explains what it means"))
     }
 }
@@ -1432,6 +1580,11 @@ struct HadithTermCard: View {
     let reach: HadithIsnadTreesPack.Summary?
     let attribution: HadithAttribution?
     var verdicts: HadithVerdicts? = nil
+    /// The grade line's own verdicts, for one that names no grade ("Qawī", "Mawqūf") and so has no `verdicts`.
+    var ungraded: [(name: String, grade: String)] = []
+    /// Whether the card lists who gave which verdict. Not where it opens from the grade line, which says so itself
+    /// right beside it: the meanings then come first.
+    var listsVerdicts = true
     let accent: Color
     let open: (() -> Void)?
 
@@ -1487,34 +1640,41 @@ struct HadithTermCard: View {
                     if verdicts.byBook {
                         here(String(localized: "Its book is one of the two Sahihs: the scholars accept every connected hadith in it as Sahih."))
                     } else {
-                        VStack(alignment: .leading, spacing: 4) {
-                            ForEach(Self.listed(verdicts), id: \.self) { index in
-                                let entry = verdicts.entries[index]
-                                let used = verdicts.entries.count > 1 && index == verdicts.chosen
-                                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                    Circle().fill(entry.tier?.color ?? Color.secondary).frame(width: 7, height: 7)
-                                    (Text(verbatim: entry.verdict).fontWeight(.semibold).foregroundColor(entry.tier?.color ?? .secondary)
-                                     + Text(verbatim: entry.grader.isEmpty ? "" : "  " + entry.grader).foregroundColor(used ? .primary : .secondary))
-                                        .font(.subheadline)
-                                    if used {
-                                        Text("In use", comment: "Beside the grader's verdict the app goes by")
-                                            .font(.caption2.weight(.semibold))
-                                            .foregroundColor(accent)
-                                            .padding(.horizontal, 7)
-                                            .padding(.vertical, 2)
-                                            .background(ChipShape(.caption2).fill(accent.opacity(0.14)))
-                                            .fixedSize()
-                                    }
+                        if listsVerdicts {
+                            VStack(alignment: .leading, spacing: 4) {
+                                ForEach(Self.listed(verdicts), id: \.self) { index in
+                                    let entry = verdicts.entries[index]
+                                    verdictLine(entry.verdict, by: entry.grader, tier: entry.tier,
+                                                used: verdicts.entries.count > 1 && index == verdicts.chosen)
                                 }
-                                .accessibilityElement(children: .combine)
                             }
                         }
+                        // What the graders' other words mean, under the verdicts that use them (Abu, 2026-12-24:
+                        // "Explain what lighayri means and all the other terms when I click on it").
+                        gradeTerms(HadithGradeTerm.terms(in: Self.listed(verdicts).map { verdicts.entries[$0].verdict },
+                                                         explained: verdicts.agree ? verdicts.lowest : nil))
                     }
                     gradeLadder(verdicts)
                     if let chosenNote = Self.chosenNote(verdicts) { note(chosenNote) }
                     note(verdicts.agree
                          ? String(localized: "The verdicts are the graders' own, as sunnah.com records them; the colour is the rung each names.")
                          : String(localized: "Graders weigh a chain differently. The app shows every verdict it has and does not choose between them; the chip runs from the lowest to the highest."))
+                } else {
+                    // Its verdict names none of the four grades: the word it does use leads.
+                    let terms = HadithGradeTerm.terms(in: ungraded.map(\.grade))
+                    if let first = terms.first {
+                        heading(first.title, arabic: first.arabic)
+                        Text(verbatim: first.meaning).font(.subheadline)
+                    } else {
+                        heading(String(localized: "Grade"), arabic: "الدَّرَجَة")
+                    }
+                    // Always from the grade line, which lists the verdicts, but for one with no term to explain.
+                    if terms.isEmpty {
+                        ForEach(ungraded.indices, id: \.self) { index in
+                            verdictLine(ungraded[index].grade, by: ungraded[index].name, tier: nil, used: false)
+                        }
+                    }
+                    gradeTerms(Array(terms.dropFirst()))
                 }
             case .qudsi:
                 heading(String(localized: "Hadith Qudsi"), arabic: "حَدِيث قُدسِي")
@@ -1597,7 +1757,7 @@ struct HadithTermCard: View {
             Spacer(minLength: 4)
             // The Arabic beside the transliteration; an Arabic-script interface already writes it.
             if !AppLanguage.isArabicScript {
-                Text(verbatim: arabic)
+                Text(verbatim: HadithTashkeel.name(arabic))
                     .arabicName(.headline)
                     .foregroundColor(color ?? accent)
                     .environment(\.layoutDirection, .rightToLeft)
@@ -1629,6 +1789,72 @@ struct HadithTermCard: View {
         return over + " " + String(localized: "The chains beside it also take in similar wording, such as another Companion's narration of the same meaning: to the scholars of hadith that is a separate hadith (a witness, shaahid), so it is counted apart.")
     }
 
+    /// One grader's verdict in the card's list: its words in the colour of the grade they name, then the grader.
+    private func verdictLine(_ verdict: String, by grader: String, tier: HadithVerdictTier?, used: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Circle().fill(tier?.color ?? Color.secondary).frame(width: 7, height: 7)
+            (Text(verbatim: HadithGradeSpelling.verdict(verdict)).fontWeight(.semibold).foregroundColor(tier?.color ?? .secondary)
+             + Text(verbatim: grader.isEmpty ? "" : "  " + HadithGradeSpelling.grader(grader)).foregroundColor(used ? .primary : .secondary))
+                .font(.subheadline)
+            if used {
+                Text("In use", comment: "Beside the grader's verdict the app goes by")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(accent)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(ChipShape(.caption2).fill(accent.opacity(0.14)))
+                    .fixedSize()
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The graders' terms, each with its Arabic and what it means; nothing where the heading has said it all.
+    @ViewBuilder
+    private func gradeTerms(_ terms: [HadithGradeTerm]) -> some View {
+        if !terms.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(terms, id: \.self) { term in
+                    VStack(alignment: .leading, spacing: 2) {
+                        termTitle(term).foregroundColor(term.tier?.color ?? .primary)
+                        Text(verbatim: term.meaning)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.06)))
+        }
+    }
+
+    /// A term and its Arabic on one line, or the Arabic under it where the two do not fit; the Arabic alone where the
+    /// interface is in its script.
+    @ViewBuilder
+    private func termTitle(_ term: HadithGradeTerm) -> some View {
+        let title = Text(verbatim: term.title).font(.subheadline.weight(.semibold))
+        let arabic = Text(verbatim: HadithTashkeel.name(term.arabic))
+            .arabicName(.subheadline)
+            .environment(\.layoutDirection, .rightToLeft)
+        if AppLanguage.isArabicScript {
+            arabic
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    title.fixedSize()
+                    Spacer(minLength: 4)
+                    arabic.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    title
+                    arabic
+                }
+            }
+        }
+    }
+
     /// Every verdict's place, the one the app goes by first.
     private static func listed(_ verdicts: HadithVerdicts) -> [Int] {
         guard let chosen = verdicts.chosen else { return Array(verdicts.entries.indices) }
@@ -1646,7 +1872,7 @@ struct HadithTermCard: View {
                 ? String(localized: "Its graders differ. The app goes by \(verdicts.grader.title), as chosen in Hadith Settings.") : nil
         }
         guard !name.isEmpty else { return nil }
-        return String(localized: "\(verdicts.grader.title) named no grade for this one, so the app goes by \(used?.title ?? name).")
+        return String(localized: "\(verdicts.grader.title) named no grade for this one, so the app goes by \(used?.title ?? HadithGradeSpelling.grader(name)).")
     }
 
     /// The four rungs, the one the app goes by filled in its colour; by All Graders, all its graders name.
@@ -1656,7 +1882,7 @@ struct HadithTermCard: View {
             ForEach(HadithVerdictTier.allCases.reversed()) { tier in
                 let current = named.contains(tier)
                 VStack(spacing: 1) {
-                    Text(verbatim: tier.arabic)
+                    Text(verbatim: HadithTashkeel.name(tier.arabic))
                         .arabicName(.caption2, weight: .bold)
                         .environment(\.layoutDirection, .rightToLeft)
                     Text(verbatim: tier.title)
@@ -1714,6 +1940,35 @@ struct HadithTermCard: View {
             SummaryTileGrid(columns: count, spacing: 4) { content() }
         } fallback: {
             SummaryTileGrid(columns: count > 3 ? 2 : 1, spacing: 4) { content() }
+        }
+    }
+}
+
+/// A grade line that explains itself: a tap on its words opens the grade chip's card, straight at every term the
+/// graders used and what it means. For the lines that stand without a chip as well: a dua's, a verdict that names
+/// none of the four grades, and a list with its counts off.
+struct HadithGradeExplainer<Line: View>: View {
+    let grades: [(name: String, grade: String)]
+    let verdicts: HadithVerdicts?
+    let accent: Color
+    @ViewBuilder let line: () -> Line
+
+    /// Its own state, so a tap redraws the line and never the hadith's row.
+    @State private var isExplaining = false
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            isExplaining = true
+        } label: {
+            line().contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(Text("Explains the grading"))
+        .cardPopover(isPresented: $isExplaining) {
+            HadithTermCard(term: .grade, reach: nil, attribution: nil, verdicts: verdicts, ungraded: grades,
+                           listsVerdicts: false, accent: accent, open: nil)
+                .compactPopover()
         }
     }
 }

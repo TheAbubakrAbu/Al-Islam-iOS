@@ -5,6 +5,7 @@ enum AdhanWidgetDateFormatting {
     static let hijriCalendar: Calendar = {
         var calendar = Calendar(identifier: .islamicUmmAlQura)
         calendar.locale = Locale(identifier: "ar")
+        calendar.timeZone = .autoupdatingCurrent
         return calendar
     }()
 
@@ -288,8 +289,15 @@ struct PrayersProvider: TimelineProvider {
     /// current, which is what keeps the family inside the free allowance.
     private func cachedWeather() -> SkyWeather? {
         #if HAS_WEATHER
-        guard store?.bool(forKey: "skyShowsWeather") == true else { return nil }
-        return SkyWeather.freshCached(in: store)
+        guard store?.bool(forKey: "skyShowsWeather") == true,
+              let reading = SkyWeather.freshCached(in: store) else { return nil }
+        // Another place's reading is no reading (`SkyWeatherStore.freshWeather`): a widget named the
+        // new city over the last city's temperature and rain (2026-12-25).
+        if let place = Settings.shared.currentLocation, place.latitude != 1000, place.longitude != 1000,
+           !reading.describes(latitude: place.latitude, longitude: place.longitude) {
+            return nil
+        }
+        return reading
         #else
         return nil
         #endif
@@ -400,6 +408,8 @@ struct PrayersProvider: TimelineProvider {
         }
         let entries = makeTimelineEntriesOnMain()
         Self.memo = (inputs, Date(), entries)
+        // The Control Center control has no timeline of its own: the widgets' rebuild takes it along.
+        Settings.reloadPrayerTimesControl()
         return entries
     }
 
@@ -424,7 +434,9 @@ struct PrayersProvider: TimelineProvider {
         let horizon = now.addingTimeInterval(30 * 60 * 60)
         // Same merged yesterday/today/tomorrow timeline (with optional prayers) the app resolves
         // current/next against, so the widget flips exactly when the app would.
-        let boundaries = settings.prayerBoundaryTimeline(around: now)
+        // A day further than the app's: an entry needs the prayer AFTER it, and tomorrow's Isha is
+        // followed by a Fajr the day after. Without it that entry was left out.
+        let boundaries = settings.prayerBoundaryTimeline(around: now, daysAhead: 2)
 
         // The entry-flip instants: every prayer boundary, PLUS civil midnight. Nothing else spans the
         // Isha → next-Fajr gap, so without a midnight entry the on-screen entry (and the hijri/date
@@ -437,7 +449,7 @@ struct PrayersProvider: TimelineProvider {
         // was no entry at Isha for the gradient to change on, and the home screen kept sunset's colors
         // through the night while the app's card had long since gone dark (Abu, 2026-09-09). Off
         // traveling mode the two sets are identical and this adds nothing (`Set` below dedupes).
-        let skyBoundaries = settings.prayerBoundaryTimeline(around: now, forcingFullPrayers: true)
+        let skyBoundaries = settings.prayerBoundaryTimeline(around: now, forcingFullPrayers: true, daysAhead: 2)
         flipTimes += skyBoundaries.filter { $0.time > now && $0.time <= horizon }.map(\.time)
         var midnight = Calendar.current.startOfDay(for: now)
         while midnight <= horizon {
@@ -510,7 +522,8 @@ struct PrayersProvider: TimelineProvider {
             if Calendar.current.isDate(date, inSameDayAs: now) {
                 result = (ground.prayers, ground.fullPrayers)
             } else {
-                result = settings.getPrayerTimesNormalAndFull(for: date) ?? (ground.prayers, ground.fullPrayers)
+                let table = settings.getPrayerTimesNormalAndFull(for: date) ?? (ground.prayers, ground.fullPrayers)
+                result = (settings.showsFullPrayersWhileTraveling ? table.full : table.normal, table.full)
             }
             tablesByDay[day] = result
             return result
@@ -536,10 +549,20 @@ struct PrayersProvider: TimelineProvider {
                 switchHijriDateAtMaghrib:   ground.switchHijriDateAtMaghrib,
                 skyPeriod:                  period,
                 skyColors:                  skyColors(forPeriod: period, weather: weatherAt),
-                weather:                    weatherAt
+                weather:                    weatherAt,
+                nextFajr:                   nextFajr(after: t)
             ), timeline: flight.timeline))
         }
         return entries
+    }
+
+    /// The first Fajr after `moment`, from that day's own table: what a fast's countdown runs to in the
+    /// evening. Today's Fajr a day later is an hour out on the night a clock change falls in.
+    private func nextFajr(after moment: Date) -> Date? {
+        [0, 1].lazy
+            .compactMap { Calendar.current.date(byAdding: .day, value: $0, to: moment) }
+            .compactMap { settings.getPrayerTimes(for: $0, fullPrayers: true)?.first { $0.nameTransliteration == "Fajr" }?.time }
+            .first { $0 > moment }
     }
 
     /// Mirrors the app's App Group values into this process's `Settings` before any prayer computation.
@@ -549,13 +572,19 @@ struct PrayersProvider: TimelineProvider {
     func seedSettingsFromAppGroup() {
         // The raw bytes, not a decoded `Prayers`: assigning `settings.prayers` re-encoded what was just
         // decoded (its setter persists through `prayersData`). `prayers` decodes lazily on first read.
-        if let data = store?.data(forKey: "prayersData"), !data.isEmpty, settings.prayersData != data {
-            settings.prayersData = data
+        // Gone from a store that can be read (the accent is always there) means erased in the app: a
+        // process still running then kept the old city and its times.
+        let storeIsReadable = store?.object(forKey: "accentColor") != nil
+        if let data = store?.data(forKey: "prayersData"), !data.isEmpty {
+            if settings.prayersData != data { settings.prayersData = data }
+        } else if storeIsReadable, !settings.prayersData.isEmpty {
+            settings.prayersData = Data()
         }
 
-        if let locData = store?.data(forKey: "currentLocation"),
-           let loc = try? Settings.decoder.decode(Location.self, from: locData) {
-            settings.currentLocation = loc
+        if let locData = store?.data(forKey: "currentLocation") {
+            if let loc = try? Settings.decoder.decode(Location.self, from: locData) { settings.currentLocation = loc }
+        } else if storeIsReadable, settings.currentLocation != nil {
+            settings.currentLocation = nil
         }
 
         settings.accentColor = AccentColor(rawValue: store?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString) ?? AppIdentifiers.mainColor
@@ -625,7 +654,8 @@ struct PrayersProvider: TimelineProvider {
             accentColor:                settings.accentColor,
             // The label as the widgets SHOW it (`Location.displayCity`): the entry is display-only.
             currentCity:                settings.currentLocation?.displayCity ?? "",
-            prayers:                    obj.prayers,
+            // Traveling with View Full Prayers: the five apart, as the app's own list has them.
+            prayers:                    settings.showsFullPrayersWhileTraveling ? obj.fullPrayers : obj.prayers,
             fullPrayers:                obj.fullPrayers,
             currentPrayer:              settings.currentPrayer,
             nextPrayer:                 settings.nextPrayer,
@@ -635,7 +665,8 @@ struct PrayersProvider: TimelineProvider {
             // sunset until dawn, which held the home screen on Maghrib's colors all night.
             skyPeriod:                  skyPeriod,
             skyColors:                  settings.skyGradientColors(forPrayer: skyPeriod, weather: weather),
-            weather:                    weather
+            weather:                    weather,
+            nextFajr:                   nextFajr(after: now)
         )
     }
 
@@ -718,6 +749,8 @@ struct PrayersEntry: TimelineEntry {
     /// layouts draw its clouds or rain and print its temperature beside the city. Nil paints the
     /// plain sky, exactly as before the weather existed.
     var weather: SkyWeather? = nil
+    /// The first Fajr after `date`, for the fasting countdown. Nil in a sample and on a flight.
+    var nextFajr: Date? = nil
     /// The widget gallery's sample (`sampleEntry`): the inline date shows on its own there, with none of
     /// the lock screen's own date beside it to join (`HijriInlineDate`).
     var isPreview: Bool = false

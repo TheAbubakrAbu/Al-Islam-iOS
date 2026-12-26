@@ -26,7 +26,7 @@ enum CarPlayAction: Equatable {
     case selectRandomReciter
     /// A reciter group's list; `page` picks one slice when the group is longer than the car allows.
     case openReciterGroup(id: String, page: Int?)
-    case openRiwayat
+    case openRiwayat(page: Int?)
     /// An Up Next entry: it leaves the queue and plays now.
     case playQueued(UUID)
     case clearQueue
@@ -257,7 +257,7 @@ enum CarPlayContent {
             switch preset.target {
             case .tab: continue
             case .surah(let surah): start = .surah(surah)
-            case .ayah(let surah, let ayah): start = .ayah(surah: surah, ayah: ayah)
+            case .ayah(let surah, let ayah), .hafsAyah(let surah, let ayah, _): start = .ayah(surah: surah, ayah: ayah)
             }
             if let index = result.firstIndex(where: { $0.start == start }) {
                 if preset.id.hasPrefix("muawwidhat") {
@@ -346,9 +346,12 @@ enum CarPlayContent {
 
     /// Up Next on the Now Playing screen: the phone's surah queue, which plays on when the current
     /// surah ends. Empty, the list shows its empty state instead.
-    static func upNextSections(queue: [SurahQueueItem], surahs: [Int: CarPlaySurah]) -> [CarPlaySection] {
+    ///
+    /// A queue longer than the car lists (`maxItems`, as few as twelve while driving) is cut one short of it, so
+    /// the Clear row under it is never the row that falls off (2026-12-25).
+    static func upNextSections(queue: [SurahQueueItem], surahs: [Int: CarPlaySurah], maxItems: Int = .max) -> [CarPlaySection] {
         guard !queue.isEmpty else { return [] }
-        let rows = queue.map { item -> CarPlayRow in
+        let rows = queue.prefix(max(1, maxItems - 1)).map { item -> CarPlayRow in
             let surah = surahs[item.surahNumber]
             return CarPlayRow(
                 text: surah?.name ?? item.surahName,
@@ -451,7 +454,7 @@ enum CarPlayContent {
         }
         let riwayatCount = groups.filter(\.isRiwayah).count
         if riwayatCount > 0 {
-            browse.append(CarPlayRow(text: String(localized: "Other Riwayat"), detail: String(localized: "\(riwayatCount) riwayat"), accessory: .disclosure, action: .openRiwayat))
+            browse.append(CarPlayRow(text: String(localized: "Other Riwayat"), detail: String(localized: "\(riwayatCount) riwayat"), accessory: .disclosure, action: .openRiwayat(page: nil)))
         }
         sections.append(CarPlaySection(header: String(localized: "All Reciters"), rows: browse))
 
@@ -460,8 +463,26 @@ enum CarPlayContent {
         return head + [sections[sections.count - 1]]
     }
 
-    static func riwayatSections(groups: [CarPlayReciterGroup]) -> [CarPlaySection] {
-        [CarPlaySection(rows: groups.filter(\.isRiwayah).map { group in
+    /// The riwayat, one row each. More of them than the car allows in a list, they become slices, each
+    /// named by its first and last (`page`), as a long reciter group does: the rest could not be reached.
+    static func riwayatSections(groups: [CarPlayReciterGroup], page: Int? = nil, maxItems: Int = .max) -> [CarPlaySection] {
+        let riwayat = groups.filter(\.isRiwayah)
+        let size = max(1, maxItems)
+        let pages = riwayat.isEmpty ? [] : stride(from: 0, to: riwayat.count, by: min(size, riwayat.count)).map {
+            Array(riwayat[$0..<min($0 + min(size, riwayat.count), riwayat.count)])
+        }
+        if pages.count > 1, page == nil {
+            return [CarPlaySection(rows: pages.enumerated().prefix(size).map { index, slice in
+                CarPlayRow(
+                    text: slice.count == 1 ? slice[0].title : String(localized: "\(slice[0].title) to \(slice[slice.count - 1].title)"),
+                    detail: String(localized: "\(slice.count) riwayat"),
+                    accessory: .disclosure,
+                    action: .openRiwayat(page: index)
+                )
+            })]
+        }
+        let shown = page.map { pages.indices.contains($0) ? pages[$0] : [] } ?? riwayat
+        return [CarPlaySection(rows: shown.map { group in
             CarPlayRow(
                 text: group.title,
                 detail: group.reciters.count == 1 ? String(localized: "1 reciter") : String(localized: "\(group.reciters.count) reciters"),

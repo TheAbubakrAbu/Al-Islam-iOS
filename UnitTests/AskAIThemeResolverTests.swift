@@ -97,6 +97,32 @@ final class AskAIThemeResolverTests: XCTestCase {
         XCTAssertTrue(found.narrations.contains { ($0.start ?? "").isEmpty == false })
     }
 
+    /// The words a theme points at are the hadith's own, so a change to the English of a book leaves them behind
+    /// (2026-12-25: 80 of 512 no longer matched once the hadiths had their marks, and Ask AI read the opening of
+    /// each instead). `Scripts/verify_theme_atlas.py` names the ones to respell; then run `build_theme_atlas.py`.
+    func testEveryPointedPhraseStandsInItsHadith() async throws {
+        var wanted: [String: Set<String>] = [:]
+        for shelf in atlas.authoredShelves.compactMap({ atlas.shelf($0) }) {
+            for (member, words) in shelf.starts {
+                guard case .narration(let slug, let row) = shelf.members[member].passage else { continue }
+                wanted[slug, default: []].insert("\(row)|\(words)")
+            }
+        }
+        XCTAssertGreaterThan(wanted.values.reduce(0) { $0 + $1.count }, 400)
+        for (slug, phrases) in wanted {
+            let book = try XCTUnwrap(HadithCatalogBook.bySlug[slug], slug)
+            let opened = await HadithStore.shared.openOffMain(book)
+            let data = try XCTUnwrap(opened, slug)
+            for phrase in phrases {
+                let parts = phrase.split(separator: "|", maxSplits: 1).map(String.init)
+                let hadith = data.hadiths[try XCTUnwrap(Int(parts[0]))]
+                let all = hadith.allText
+                XCTAssertNotNil((all.narrator + " " + all.text).range(of: parts[1], options: .caseInsensitive),
+                                "\(slug) \(hadith.displayNumber): \(parts[1])")
+            }
+        }
+    }
+
     func testAWindowStartsAtThePointedSentence() {
         let opening = String(repeating: "The story begins here and goes on. ", count: 20)
         let point = "He said: Yes, what stands between you and repentance? Go to such a land and worship there."

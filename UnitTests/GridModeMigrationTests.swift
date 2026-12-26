@@ -1,17 +1,15 @@
 import XCTest
 @testable import iPhone
 
-/// The grid switches' split (2026-10-10, `Settings.migrateGridModes`): every screen keeps its own
-/// grid/list choice, and the update itself changes nothing on screen. Until then the Quran tab's switch
-/// was the fallback four other screens followed, and the Hadith chapters read the collections' key with
-/// the opposite default.
+/// The grid switches' split (2026-10-10, `Settings.migrateGridModes`): every tab keeps its own grid/list
+/// choice, and the update itself changes nothing on screen. Until then the Quran tab's switch was the
+/// fallback the others followed.
 ///
-/// And the defaults themselves: every screen with the switch opens as a grid until chosen (Abu,
-/// 2026-11-15: "Use grid mode everywhere default"). The Quran tab was a list from 2026-11-13 until
-/// then, and the Hadith chapters a list from the start; neither default pulls on another screen.
+/// And the defaults themselves: every tab opens as a grid until chosen (Abu, 2026-11-15: "Use grid mode
+/// everywhere default"). The Quran tab was a list from 2026-11-13 until then.
 @MainActor
 final class GridModeMigrationTests: XCTestCase {
-    private let keys = ["quranGridMode", "hadithGridMode", "hadithChapterGridMode", "gridModesPerScreenMigrated"]
+    private let keys = ["quranGridMode", "hadithGridMode", "gridModesPerScreenMigrated"]
         + Settings.gridModeFollowerKeys
     private var saved: [String: Any] = [:]
 
@@ -34,7 +32,7 @@ final class GridModeMigrationTests: XCTestCase {
     }
 
     func testAListUserKeepsTheirListsEverywhere() {
-        // The old fallback showed this person lists on all four screens; after the split it still does.
+        // The old fallback showed this person lists everywhere; after the split it still does.
         UserDefaults.standard.set(false, forKey: "quranGridMode")
         Settings.migrateGridModes()
         for key in Settings.gridModeFollowerKeys {
@@ -42,8 +40,6 @@ final class GridModeMigrationTests: XCTestCase {
         }
         let settings = Settings.shared
         XCTAssertFalse(settings.islamGridMode)
-        XCTAssertFalse(settings.arabicGridMode)
-        XCTAssertFalse(settings.namesGridMode)
         XCTAssertFalse(settings.settingsGridMode)
     }
 
@@ -54,8 +50,6 @@ final class GridModeMigrationTests: XCTestCase {
         // Flipping the Quran tab to lists (or a Scroll To Surah, before the fix) used to take these along.
         UserDefaults.standard.set(false, forKey: "quranGridMode")
         XCTAssertTrue(settings.islamGridMode)
-        XCTAssertTrue(settings.arabicGridMode)
-        XCTAssertTrue(settings.namesGridMode)
         XCTAssertTrue(settings.settingsGridMode)
     }
 
@@ -64,8 +58,6 @@ final class GridModeMigrationTests: XCTestCase {
         let settings = Settings.shared
         XCTAssertTrue(settings.gridMode, "the Quran tab is a grid until chosen")
         XCTAssertTrue(settings.islamGridMode)
-        XCTAssertTrue(settings.arabicGridMode)
-        XCTAssertTrue(settings.namesGridMode)
         XCTAssertTrue(settings.settingsGridMode)
         // A list chosen there is kept, like any stored choice.
         settings.gridMode = false
@@ -74,7 +66,7 @@ final class GridModeMigrationTests: XCTestCase {
     }
 
     func testANewInstallIsGridsEverywhere() {
-        // A new install: nothing is stored, and the split writes a grid for the four followers and
+        // A new install: nothing is stored, and the split writes a grid for the two followers and
         // leaves the Quran tab to its own default, a grid too.
         Settings.migrateGridModes()
         for key in Settings.gridModeFollowerKeys {
@@ -92,21 +84,14 @@ final class GridModeMigrationTests: XCTestCase {
         XCTAssertTrue(Settings.shared.islamGridMode)
     }
 
-    func testChaptersTakeTheCollectionsStoredChoice() {
-        UserDefaults.standard.set(true, forKey: "hadithGridMode")
-        Settings.migrateGridModes()
-        XCTAssertEqual(UserDefaults.standard.object(forKey: "hadithChapterGridMode") as? Bool, true)
-    }
-
-    func testChaptersAreAGridWhenNothingWasChosen() {
-        Settings.migrateGridModes()
-        XCTAssertEqual(UserDefaults.standard.object(forKey: "hadithChapterGridMode") as? Bool, true)
-    }
-
-    func testChaptersKeepAListChosenForTheCollections() {
-        UserDefaults.standard.set(false, forKey: "hadithGridMode")
-        Settings.migrateGridModes()
-        XCTAssertEqual(UserDefaults.standard.object(forKey: "hadithChapterGridMode") as? Bool, false)
+    /// One choice for a tab (Abu, 2026-12-26: "just follow books so if books are grid chapters are grid"): the pages
+    /// inside a tab have no key of their own, and what an older build stored for one no longer travels in a backup.
+    func testThePagesInsideATabHaveNoChoiceOfTheirOwn() {
+        XCTAssertEqual(Set(Settings.gridModeFollowerKeys), ["gridModeIslamRaw", "gridModeSettingsRaw"])
+        for key in ["gridModeArabicRaw", "gridModeNamesRaw", "duaGridMode", "hisnGridMode", "hadithChapterGridMode"] {
+            XCTAssertTrue(CloudManifest.isClassified(key), key)
+            XCTAssertFalse(CloudManifest.preferenceKeySet.contains(key), key)
+        }
     }
 
     func testEveryScreenIsWrittenSoBackupsCarryIt() {
@@ -129,15 +114,12 @@ final class GridModeMigrationTests: XCTestCase {
 
     func testAnOldBackupKeepsItsOldMeaning() {
         // A pre-split backup restored: its followers come back unset beside a stored Quran list, which
-        // on the device that made it meant lists on all four screens.
+        // on the device that made it meant lists everywhere.
         Settings.migrateGridModes()
         for key in Settings.gridModeFollowerKeys { UserDefaults.standard.clearForTest(key) }
-        UserDefaults.standard.clearForTest("hadithChapterGridMode")
         UserDefaults.standard.set(false, forKey: "quranGridMode")
-        UserDefaults.standard.set(true, forKey: "hadithGridMode")
         Settings.migrateGridModes(force: true)
         XCTAssertEqual(UserDefaults.standard.object(forKey: "gridModeIslamRaw") as? Int, 0)
-        XCTAssertEqual(UserDefaults.standard.object(forKey: "hadithChapterGridMode") as? Bool, true)
     }
 }
 

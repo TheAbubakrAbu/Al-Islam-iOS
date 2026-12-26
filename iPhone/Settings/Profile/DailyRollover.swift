@@ -1,4 +1,8 @@
 import Foundation
+#if os(iOS)
+import Combine
+import UIKit
+#endif
 
 // The day boundary every "of the day" feature shares: the Ayah, Hadith, Dua, Word, Name and
 // Reminder of the Day all turn over together. With `dailyRolloverAtFajr` (the default) the boundary
@@ -165,3 +169,49 @@ extension Settings {
     }
     #endif
 }
+
+#if os(iOS)
+/// The day every "of the day" pick belongs to, published when it turns over: at Fajr (or midnight) with
+/// the app open, and on the way back into it. A view that works a pick out in its body observes this, or it
+/// keeps yesterday's until something else redraws it.
+@MainActor
+final class DailyTurn: ObservableObject {
+    static let shared = DailyTurn()
+
+    @Published private(set) var dayKey = Settings.shared.dailyDayKey()
+    private var timer: Timer?
+    private var observers: [NSObjectProtocol] = []
+
+    private init() {
+        for name in [UIApplication.willEnterForegroundNotification, UIApplication.significantTimeChangeNotification] {
+            observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                Task { @MainActor in DailyTurn.shared.refresh() }
+            })
+        }
+        arm()
+    }
+
+    /// Posted when the day has turned, for what follows the day without being a view
+    /// (`DailyTurnFollowers`): this file compiles into the widgets, which have none of it.
+    static let didTurn = Notification.Name("DailyTurn.didTurn")
+
+    func refresh() {
+        let key = Settings.shared.dailyDayKey()
+        if key != dayKey {
+            dayKey = key
+            NotificationCenter.default.post(name: Self.didTurn, object: nil)
+        }
+        arm()
+    }
+
+    private func arm() {
+        timer?.invalidate()
+        let next = Timer(fire: Settings.shared.nextDailyRollover().addingTimeInterval(2), interval: 0, repeats: false) { _ in
+            Task { @MainActor in DailyTurn.shared.refresh() }
+        }
+        next.tolerance = 30
+        RunLoop.main.add(next, forMode: .common)
+        timer = next
+    }
+}
+#endif

@@ -15,8 +15,9 @@ struct ShareAyahEntry {
     let surah: Surah
     /// The ayah whose ARABIC is shared, numbered as `arabicQiraah` numbers it.
     let ayah: Ayah
-    /// The Hafs ayah whose transliteration and translations are shared (the sheet's smart matching).
-    let hafsAyah: Ayah
+    /// The Hafs ayahs whose transliteration and translations are shared (the sheet's smart matching): one, or every
+    /// one a riwayah reads as a single ayah (Warsh's al-Baqarah 1 is Hafs 1 and 2). Never empty.
+    let hafsAyahs: [Ayah]
     /// The rest of a split ayah, joined after `ayah` (`ShareAyahSheet.arabicSplitTail`).
     let tail: [Ayah]
     /// The riwayah the Arabic is read in: the sheet's, or Hafs where that riwayah does not number these words.
@@ -100,21 +101,46 @@ struct ShareAyahResolver {
         return quranData.surah(ref.surahID)?.ayahs.first(where: { $0.id == number })
     }
 
-    /// Hafs-keyed companions (transliteration, both translations) read from the Hafs anchor when smart
-    /// matching is on, so the English always matches the words being shared even when the Arabic sits
-    /// under a different riwayah number.
-    func translationAyah(for ref: HighlightedAyahRef) -> Ayah? {
-        guard smartMatching else { return ayah(for: ref) }
+    /// The Hafs-keyed companions (transliteration, both translations) of the ayah `ref` is shared as: every Hafs ayah
+    /// its words cover in the share riwayah, so the English says what the Arabic does even where that riwayah counts
+    /// differently. An ayah Warsh reads out of two went out with the first one's English alone (2026-12-25).
+    private func hafsAyahs(for ref: HighlightedAyahRef, ayah: Ayah, in surah: Surah) -> [Ayah] {
+        guard smartMatching else { return [ayah] }
         let anchor = anchorHafsAyah(for: ref)
-        return quranData.surah(ref.surahID)?.ayahs.first(where: { $0.id == anchor }) ?? ayah(for: ref)
+        let tag = Settings.Riwayah.canonicalTag(arabicQiraah(for: ref))
+        let span = tag.isEmpty ? nil
+            : QiraahComparison.alignment(surahID: ref.surahID, tag: tag, quranData: quranData)?.hafsRangeForRiwayah[ayah.id]
+        let found = (span ?? anchor...anchor).compactMap { number in surah.ayahs.first { $0.id == number } }
+        return found.isEmpty ? [ayah] : found
+    }
+
+    /// The refs the share is made of: each as it is, and one that joins several Hafs ayahs in the reader's riwayah as
+    /// each of those when the share is read in another. Named by their Hafs numbers, so they resolve through
+    /// `counting: hafsTag`. Sharing Warsh's al-Baqarah 1 as Hafs gave "Alif Lam Meem" and lost the ayah after it.
+    private func parts(of ref: HighlightedAyahRef) -> (resolver: ShareAyahResolver, refs: [HighlightedAyahRef]) {
+        let origin = Settings.Riwayah.canonicalTag(originQiraah)
+        guard smartMatching, !origin.isEmpty, origin != Settings.Riwayah.canonicalTag(shareQiraah),
+              let span = QiraahComparison.alignment(surahID: ref.surahID, tag: origin, quranData: quranData)?.hafsRangeForRiwayah[ref.ayahID],
+              span.count > 1 else { return (self, [ref]) }
+        let byHafs = ShareAyahResolver(shareQiraah: shareQiraah, originQiraah: Settings.Riwayah.hafsTag,
+                                       smartMatching: true, quranData: quranData)
+        return (byHafs, span.map { HighlightedAyahRef(surahID: ref.surahID, ayahID: $0) })
     }
 
     /// Every ref resolved, in the refs' order; a ref the data cannot serve is left out.
+    /// Two refs can be one ayah's two halves (al-Fatiha's last ayah is two in the Madani count): the first
+    /// already carries the whole of it (`arabicSplitTail`), so the second is left out.
     func entries(_ refs: [HighlightedAyahRef]) -> [ShareAyahEntry] {
-        refs.compactMap { ref in
-            guard let surah = quranData.surah(ref.surahID), let ayah = ayah(for: ref) else { return nil }
-            return ShareAyahEntry(surah: surah, ayah: ayah, hafsAyah: translationAyah(for: ref) ?? ayah,
-                                  tail: arabicSplitTail(for: ref), arabicQiraah: arabicQiraah(for: ref))
+        var shared: Set<String> = []
+        return refs.flatMap { ref -> [ShareAyahEntry] in
+            let (resolver, shown) = parts(of: ref)
+            return shown.compactMap { part in
+                guard let surah = quranData.surah(part.surahID), let ayah = resolver.ayah(for: part) else { return nil }
+                let qiraah = resolver.arabicQiraah(for: part)
+                if smartMatching, !shared.insert("\(part.surahID):\(ayah.id):\(qiraah)").inserted { return nil }
+                return ShareAyahEntry(surah: surah, ayah: ayah, hafsAyahs: resolver.hafsAyahs(for: part, ayah: ayah, in: surah),
+                                      tail: resolver.arabicSplitTail(for: part), arabicQiraah: qiraah)
+            }
         }
     }
 }
@@ -219,20 +245,23 @@ struct ShareAyahSheet: View {
     /// The Link mode's link (AppLink.swift), by the Hafs numbers every build opens: a run of ayahs in
     /// one surah links the whole run (the reader it opens selects it), anything else its first ayah.
     private var shareLink: AppLink {
-        if let last = linkedRunEnd { return AppLink.ayahs(surah: surahNumber, from: ayahNumber, to: last) }
-        return .ayah(surah: surahNumber, ayah: ayahNumber)
+        if let last = linkedRunEnd { return AppLink.ayahs(surah: surahNumber, from: linkedAyah, to: last) }
+        return .ayah(surah: surahNumber, ayah: linkedAyah)
     }
+
+    /// The first ayah's Hafs number: the reader's own, under Warsh, opened the verse beside it elsewhere.
+    private var linkedAyah: Int { QiraahComparison.hafsSpan(forReader: ayahNumber, surahID: surahNumber).lowerBound }
 
     /// The last ayah of the run the link names: several ayahs, one surah, none skipped.
     private var linkedRunEnd: Int? {
         guard isMultiple, refs.allSatisfy({ $0.surahID == surahNumber }),
               zip(refs, refs.dropFirst()).allSatisfy({ $1.ayahID == $0.ayahID + 1 }) else { return nil }
-        return refs.last?.ayahID
+        return refs.last.map { QiraahComparison.hafsSpan(forReader: $0.ayahID, surahID: $0.surahID).upperBound }
     }
 
     /// The link's own title: the run it opens ("Al-Baqarah 2:255-257"), or the first ayah.
     private var linkTitle: String {
-        ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber, endAyah: linkedRunEnd)
+        ayahSheetTitle(surahNumber: surahNumber, ayahNumber: linkedAyah, endAyah: linkedRunEnd)
     }
 
     /// Whether this sheet shares more than one ayah (the reader's Select Ayahs bar).
@@ -257,7 +286,6 @@ struct ShareAyahSheet: View {
     private func arabicQiraah(for ref: HighlightedAyahRef) -> String { resolver.arabicQiraah(for: ref) }
     private func arabicSplitTail(for ref: HighlightedAyahRef) -> [Ayah] { resolver.arabicSplitTail(for: ref) }
     private func ayah(for ref: HighlightedAyahRef) -> Ayah? { resolver.ayah(for: ref) }
-    private func translationAyah(for ref: HighlightedAyahRef) -> Ayah? { resolver.translationAyah(for: ref) }
 
     private func ayahExistsInShareQiraah(for ref: HighlightedAyahRef) -> Bool {
         ayah(for: ref)?.existsInQiraah(shareQiraah, surahID: ref.surahID) ?? true
@@ -273,10 +301,15 @@ struct ShareAyahSheet: View {
     private var anchorHafsAyah: Int { anchorHafsAyah(for: firstRef) }
     private var resolvedAyahNumber: Int { resolvedAyahNumber(for: firstRef) }
     private var anchorUnnumberedInShareQiraah: Bool { anchorUnnumberedInShareQiraah(for: firstRef) }
-    private var arabicQiraah: String { arabicQiraah(for: firstRef) }
+    /// The riwayah the share names. One ayah: its own (Hafs, where the sheet's riwayah does not
+    /// number it). Several: the sheet's, as long as any of them is read in it. It was the first
+    /// ayah's alone, so al-Fatiha shared in Warsh from its first ayah, the basmalah Warsh does not
+    /// number, said "Hafs" over Warsh's words for the other six (2026-12-25).
+    private var arabicQiraah: String {
+        refs.count > 1 && shareEntries.contains { $0.arabicQiraah == shareQiraah } ? shareQiraah : arabicQiraah(for: firstRef)
+    }
     private var arabicSplitTail: [Ayah] { arabicSplitTail(for: firstRef) }
     private var ayah: Ayah? { ayah(for: firstRef) }
-    private var translationAyah: Ayah? { translationAyah(for: firstRef) }
 
     // Tajweed data is Hafs-only, so it keys off the sheet's riwayah, not the reader's.
     private var isHafsShare: Bool { shareQiraah.isEmpty }
@@ -347,27 +380,6 @@ struct ShareAyahSheet: View {
 
     private static func shareRawArabicText(surah: Surah, ayah: Ayah) -> String {
         ayah.rawArabicText(surahId: surah.id)
-    }
-
-    private static func allahHighlightRanges(in source: String) -> [Range<String.Index>] {
-        var ranges: [Range<String.Index>] = []
-
-        var englishStart = source.startIndex
-        while englishStart < source.endIndex,
-              let match = source.range(
-                of: "Allah",
-                options: [.caseInsensitive, .diacriticInsensitive],
-                range: englishStart..<source.endIndex
-              ) {
-            ranges.append(match)
-            englishStart = match.upperBound
-        }
-
-        // One scanner for the whole app: `HighlightedSnippet` owns the rules for what counts as the
-        // name (see `arabicAllahRange`), and the share card must paint exactly what the reader paints.
-        ranges.append(contentsOf: HighlightedSnippet.arabicAllahRanges(in: source))
-
-        return ranges
     }
 
     // Internal (not private): HadithShareSheet applies the SAME Allah-name reddening to its share card
@@ -459,13 +471,15 @@ struct ShareAyahSheet: View {
     }
 
     private var shareText: String {
-        if isMultiple {
-            return Self.multiShareText(entries: shareEntries, shareSettings: shareSettings, settings: settings,
+        let entries = shareEntries
+        guard let entry = entries.first else { return "" }
+        // One ayah that is two or more by the Hafs count is written as several are: each with its number.
+        if isMultiple || entries.count > 1 || entry.hafsAyahs.count > 1 {
+            return Self.multiShareText(entries: entries, shareSettings: shareSettings, settings: settings,
                                        includeRiwayah: settings.showQiraahDetails && shareSettings.includeQiraah,
-                                       riwayahTag: arabicQiraah)
+                                       riwayahTag: arabicQiraah, note: includeNote ? noteText : nil)
         }
-        guard let surah = surah, let ayah = ayah else { return "" }
-        let hafsAyah = translationAyah ?? ayah
+        let surah = entry.surah, ayah = entry.ayah, hafsAyah = entry.hafsAyahs[0]
 
         var s = ""
 
@@ -929,7 +943,7 @@ struct ShareAyahSheet: View {
                     cleanArabic: settings.cleanArabicText,
                     hideArabicDots: settings.removeArabicDots,
                     showTajweed: settings.showTajweedColors
-                )
+                ).carryingWords
 
                 actionMode = imageAllowed ? ActionMode.restored(storedActionModeRaw) : .text
                 if imageAllowed { generatePreviewImage() }
@@ -1361,10 +1375,18 @@ extension ShareAyahSheet {
     ///   choice, which is what a single "Copy" action wants. The mushaf's actions sheet offers Copy
     ///   Text and Copy Image as separate tiles and passes the mode outright, so what you tap is what
     ///   you get rather than whatever you last shared as.
+    ///
+    /// Never the reader's own note (Abu, 2026-12-25): a note is private, and it went out with every copy of a
+    /// noted ayah, unasked. The share sheet's Note chip adds it where it is wanted.
     static func copyAyahToPasteboard(surahNumber: Int, ayahNumber: Int, settings: Settings,
                                      quranData: QuranData, mode: ActionMode? = nil) {
-        guard let surah = quranData.surah(surahNumber),
-              let ayah = surah.ayahs.first(where: { $0.id == ayahNumber }) else { return }
+        // Resolved as the sheet and Copy from Select Ayahs resolve it, so a copy is what Share would have shared: the
+        // whole of an ayah the riwayah splits, and the English of every Hafs ayah it joins.
+        let qiraah = Settings.normalizeLegacyRiwayahTag(settings.displayQiraah)
+        let smartMatching = UserDefaults.standard.object(forKey: qiraahSmartComparisonKey) as? Bool ?? true
+        let entries = ShareAyahResolver(shareQiraah: qiraah, originQiraah: qiraah, smartMatching: smartMatching, quranData: quranData)
+            .entries([HighlightedAyahRef(surahID: surahNumber, ayahID: ayahNumber)])
+        guard let entry = entries.first else { return }
         // Same rule as the sheet: a non-Hafs reading riwayah always names itself; Hafs follows the saved
         // preference (off by default).
         let includeRiwayah = settings.showQiraahDetails
@@ -1381,39 +1403,21 @@ extension ShareAyahSheet {
             cleanArabic: settings.cleanArabicText,
             hideArabicDots: settings.removeArabicDots,
             showTajweed: settings.showTajweedColors
-        )
-        let noteText: String? = {
-            guard let idx = settings.bookmarkedAyahs.firstIndex(where: { $0.surah == surahNumber && $0.ayah == ayahNumber }) else { return nil }
-            let trimmed = settings.bookmarkedAyahs[idx].note?.trimmingCharacters(in: .whitespacesAndNewlines)
-            return (trimmed?.isEmpty == true) ? nil : trimmed
-        }()
-        let includeNote = (noteText != nil)
+        ).carryingWords
         let actionMode: ActionMode = mode ?? {
             let raw = UserDefaults.standard.string(forKey: copyActionModeKey) ?? ActionMode.image.rawValue
             return ActionMode.restored(raw)
         }()
 
-        // The Hafs ayah whose transliteration and translations the copy prints, for the text and the
-        // card alike. With Smart Ayah Matching on (the share sheet's switch, on by default) it is the
-        // anchor of the tapped WORDS, so under a merged or shifted riwayah numbering the English
-        // matches the Arabic rather than Hafs's verse of the same number (the sheet's
-        // `translationAyah`; both paths passed the ayah itself and printed Hafs 2:9's translation
-        // under Warsh 2:9's words, the text path until 2026-10-28). A static path, so the sheet's
-        // `@AppStorage` is out of reach: the same key, read raw.
-        let smartMatching = UserDefaults.standard.object(forKey: qiraahSmartComparisonKey) as? Bool ?? true
-        let hafsAyah: Ayah = {
-            guard smartMatching else { return ayah }
-            let anchor = QiraahComparison.hafsAnchor(surahID: surah.id, ayahNumber: ayah.id,
-                                                     tag: Settings.normalizeLegacyRiwayahTag(settings.displayQiraah),
-                                                     quranData: QuranData.shared)
-            return surah.ayahs.first(where: { $0.id == anchor }) ?? ayah
-        }()
-
         switch actionMode {
         case .link:
-            AppClipboard.copy(AppLink.ayah(surah: surah.id, ayah: ayah.id).url.absoluteString, countsForReview: true)
+            let linked = QiraahComparison.hafsSpan(forReader: ayahNumber, surahID: surahNumber).lowerBound
+            AppClipboard.copy(AppLink.ayah(surah: surahNumber, ayah: linked).url.absoluteString, countsForReview: true)
         case .text:
-            let text = buildShareText(surah: surah, ayah: ayah, hafsAyah: hafsAyah, shareSettings: shareSettings, settings: settings, includeNote: includeNote, noteText: noteText)
+            let text = entry.hafsAyahs.count > 1
+                ? multiShareText(entries: entries, shareSettings: shareSettings, settings: settings,
+                                 includeRiwayah: includeRiwayah, riwayahTag: qiraah)
+                : buildShareText(entry: entry, shareSettings: shareSettings, settings: settings)
             AppClipboard.copy(text, countsForReview: true)
         case .image:
             // UIScreen.main is main-thread-only; capture the width here (still on main) for the queue below.
@@ -1421,9 +1425,8 @@ extension ShareAyahSheet {
             let screenWidth = min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth)
             DispatchQueue.global(qos: .userInitiated).async {
                 // The remembered backdrop (the share sheet's chips), so Copy Image matches the last share.
-                let img = composeCard(surah: surah, ayah: ayah, hafsAyah: hafsAyah, shareSettings: shareSettings, settings: settings,
-                                      qiraah: Settings.normalizeLegacyRiwayahTag(settings.displayQiraah),
-                                      includeNote: includeNote, noteText: noteText, screenWidth: screenWidth,
+                let img = composeCard(entries: entries, shareSettings: shareSettings, settings: settings, qiraah: qiraah,
+                                      includeNote: false, noteText: nil, screenWidth: screenWidth,
                                       backdrop: .stored)
                 DispatchQueue.main.async {
                     AppClipboard.copy(img, countsForReview: true)
@@ -1466,7 +1469,7 @@ extension ShareAyahSheet {
             cleanArabic: settings.cleanArabicText,
             hideArabicDots: settings.removeArabicDots,
             showTajweed: settings.showTajweedColors
-        )
+        ).carryingWords
         let remembered = ActionMode.restored(UserDefaults.standard.string(forKey: copyActionModeKey) ?? ActionMode.image.rawValue)
         let asImage = remembered == .image && sorted.count <= imageAyahLimit
         guard asImage else {
@@ -1498,8 +1501,9 @@ extension ShareAyahSheet {
         shareSettings.hideArabicDots
     }
 
-    /// `hafsAyah` carries the transliteration and translations, as on the card (`composeCard`).
-    private static func buildShareText(surah: Surah, ayah: Ayah, hafsAyah: Ayah, shareSettings: ShareSettings, settings: Settings, includeNote: Bool, noteText: String?) -> String {
+    /// The text of one ayah that is one ayah by the Hafs count too, whose English it carries.
+    private static func buildShareText(entry: ShareAyahEntry, shareSettings: ShareSettings, settings: Settings) -> String {
+        let surah = entry.surah, ayah = entry.ayah, hafsAyah = entry.hafsAyahs[0]
         var s = ""
         func sepIfNeeded() { if !s.isEmpty { s += "\n\n" } }
         func appendBlock(label: String?, text: String?) {
@@ -1515,7 +1519,8 @@ extension ShareAyahSheet {
                 ayah: ayah,
                 cleanArabic: effectiveCleanArabic(shareSettings),
                 hideArabicDots: effectiveHideArabicDots(shareSettings),
-                qiraahOverride: settings.displayQiraahForArabic
+                qiraahOverride: entry.arabicQiraah,
+                tail: entry.tail
             )
             appendBlock(label: header, text: settings.showAyahInformation ? arabicText : "\(arabicText) \(AyahNumberGlue.number(ayah.id))")
         }
@@ -1530,7 +1535,6 @@ extension ShareAyahSheet {
             if settings.showAyahInformation { s += "[\(headerName) \(surah.id):\(hafsAyah.id)]\n" }
             s += translationBlocks(of: hafsAyah, surah: surah.id, shareSettings: shareSettings, settings: settings)
         }
-        if includeNote, let note = noteText { appendBlock(label: String(localized: "Note"), text: note) }
         if shareSettings.includeQiraah {
             let lines = riwayahLines(settings.displayQiraah)
             appendBlock(label: nil, text: lines.riwayah + (lines.beta.map { "\n" + $0 } ?? ""))
@@ -1552,7 +1556,7 @@ extension ShareAyahSheet {
     static func composeCard(surah: Surah, ayah: Ayah, hafsAyah: Ayah, arabicTail: [Ayah] = [], shareSettings: ShareSettings, settings: Settings,
                             qiraah: String, includeNote: Bool, noteText: String?, screenWidth: CGFloat,
                             backdrop: ShareBackdrop) -> UIImage {
-        composeCard(entries: [ShareAyahEntry(surah: surah, ayah: ayah, hafsAyah: hafsAyah, tail: arabicTail, arabicQiraah: qiraah)],
+        composeCard(entries: [ShareAyahEntry(surah: surah, ayah: ayah, hafsAyahs: [hafsAyah], tail: arabicTail, arabicQiraah: qiraah)],
                     shareSettings: shareSettings, settings: settings, qiraah: qiraah, includeNote: includeNote,
                     noteText: noteText, screenWidth: screenWidth, backdrop: backdrop)
     }
@@ -1575,6 +1579,9 @@ extension ShareAyahSheet {
         let first = entries[0]
         let groups = Self.surahGroups(entries)
         let single = entries.count == 1
+        // Its English is one ayah's too: a riwayah can read as one what is two or more by the Hafs count, and then the
+        // English is numbered lines, as several ayahs' is.
+        let singleLatin = single && first.hafsAyahs.count == 1
         let showsInfo = settings.showAyahInformation
         let translations = shareSettings.translations(settings)
         let anyLatin = shareSettings.transliteration || !translations.isEmpty
@@ -1639,15 +1646,17 @@ extension ShareAyahSheet {
         // enough to be a paragraph (about seven lines): then, and for the numbered lines of
         // several ayahs, it is set left, where the eye can find the next line.
         let longestLatin = entries.map { entry in
-            max(shareSettings.transliteration ? entry.hafsAyah.textTransliteration.count : 0,
-                translations.map { $0.text(entry.surah.id, entry.hafsAyah).count }.max() ?? 0)
+            entry.hafsAyahs.map { hafsAyah in
+                max(shareSettings.transliteration ? hafsAyah.textTransliteration.count : 0,
+                    translations.map { $0.text(entry.surah.id, hafsAyah).count }.max() ?? 0)
+            }.max() ?? 0
         }.max() ?? 0
-        let centersLatin = single && longestLatin <= 280 && (noteText.map { !includeNote || $0.count <= 280 } ?? true)
+        let centersLatin = singleLatin && longestLatin <= 280 && (noteText.map { !includeNote || $0.count <= 280 } ?? true)
         let latinAlignment: NSTextAlignment = centersLatin ? .center : .left
         let arabicParagraph = paragraph(.center, .rightToLeft, lineSpacing: (arabicSize * 0.1).rounded())
         // An explicit left-to-right paragraph: the natural one resolves to the right edge when the
         // interface is Arabic.
-        let latinParagraph = paragraph(latinAlignment, .leftToRight, lineSpacing: 3, paragraphSpacing: single ? 0 : 6)
+        let latinParagraph = paragraph(latinAlignment, .leftToRight, lineSpacing: 3, paragraphSpacing: singleLatin ? 0 : 6)
         let labelParagraph = paragraph(latinAlignment, .leftToRight)
         let centerParagraph = paragraph(.center)
 
@@ -1699,7 +1708,7 @@ extension ShareAyahSheet {
         }
         /// "2:255" for one ayah, "2:1-5" for a run.
         func reference(_ group: (surah: Surah, entries: [ShareAyahEntry])) -> String {
-            "\(group.surah.id):\(Self.referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))"
+            "\(group.surah.id):\(Self.referenceLabel(ayahIDs: group.entries.flatMap(\.hafsAyahs).map(\.id)))"
         }
         func latinName(_ surah: Surah) -> String {
             surah.nameTransliteration.isEmpty ? surah.nameEnglish : surah.nameTransliteration
@@ -1754,9 +1763,10 @@ extension ShareAyahSheet {
                     addText(NSAttributedString(string: "\(latinName(group.surah)) \(reference(group))", attributes: labelAttr), gap: 20)
                     gap = 5
                 }
-                let lines: String = single
-                    ? (showsInfo ? first.hafsAyah.textTransliteration : "\(first.hafsAyah.textTransliteration) (\(first.hafsAyah.id))")
-                    : group.entries.map { "\($0.hafsAyah.id). \($0.hafsAyah.textTransliteration)" }.joined(separator: "\n")
+                let alone = first.hafsAyahs[0]
+                let lines: String = singleLatin
+                    ? (showsInfo ? alone.textTransliteration : "\(alone.textTransliteration) (\(alone.id))")
+                    : group.entries.flatMap(\.hafsAyahs).map { "\($0.id). \($0.textTransliteration)" }.joined(separator: "\n")
                 addText(words(lines, transliterationAttr), gap: gap)
             }
         }
@@ -1767,7 +1777,7 @@ extension ShareAyahSheet {
             if !pieces.isEmpty { add(.rule, gap: 18) }
             // Urdu, Persian and their kin: set from the right, like the Arabic over them.
             let rightToLeftParagraph = paragraph(centersLatin ? .center : .right, .rightToLeft, lineSpacing: 3,
-                                                 paragraphSpacing: single ? 0 : 6)
+                                                 paragraphSpacing: singleLatin ? 0 : 6)
             for group in groups {
                 var gap: CGFloat = 18
                 if showsInfo, groups.count > 1 {
@@ -1779,9 +1789,9 @@ extension ShareAyahSheet {
                         addText(kicker(translation.name), gap: gap)
                         gap = 5
                     }
-                    let lines: String = single
-                        ? translation.alone(surah: first.surah.id, ayah: first.hafsAyah, numbered: !showsInfo)
-                        : group.entries.map { translation.numbered(surah: group.surah.id, ayah: $0.hafsAyah) }.joined(separator: "\n")
+                    let lines: String = singleLatin
+                        ? translation.alone(surah: first.surah.id, ayah: first.hafsAyahs[0], numbered: !showsInfo)
+                        : group.entries.flatMap(\.hafsAyahs).map { translation.numbered(surah: group.surah.id, ayah: $0) }.joined(separator: "\n")
                     var attributes = bodyAttr
                     if translation.isRightToLeft { attributes[.paragraphStyle] = rightToLeftParagraph }
                     addText(words(lines, attributes), gap: gap)
@@ -1790,8 +1800,8 @@ extension ShareAyahSheet {
             }
         }
 
-        // A note belongs to one ayah, so a card of several draws none.
-        if single, includeNote, let note = noteText {
+        // A note belongs to one ayah: a card of several is given none.
+        if includeNote, let note = noteText {
             addText(kicker(String(localized: "Note")), gap: 18)
             addText(words(note, bodyAttr), gap: 5)
         }
@@ -1898,7 +1908,7 @@ extension ShareAyahSheet {
     /// The text of several ayahs (the Select Ayahs bar's share in text mode): the card's sections in
     /// plain text. `includeRiwayah` is already gated on `showQiraahDetails`, as the single text is.
     static func multiShareText(entries: [ShareAyahEntry], shareSettings: ShareSettings, settings: Settings,
-                               includeRiwayah: Bool, riwayahTag: String) -> String {
+                               includeRiwayah: Bool, riwayahTag: String, note: String? = nil) -> String {
         var s = ""
         func sepIfNeeded() { if !s.isEmpty { s += "\n\n" } }
         let groups = surahGroups(entries)
@@ -1925,9 +1935,9 @@ extension ShareAyahSheet {
                     ? combinedName(translit: group.surah.nameTransliteration, english: group.surah.nameEnglish)
                     : group.surah.nameTransliteration
                 if settings.showAyahInformation {
-                    s += "[\(name) \(group.surah.id):\(referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))]\n"
+                    s += "[\(name) \(group.surah.id):\(referenceLabel(ayahIDs: group.entries.flatMap(\.hafsAyahs).map(\.id)))]\n"
                 }
-                s += group.entries.map { "\($0.hafsAyah.id). \($0.hafsAyah.textTransliteration)" }.joined(separator: "\n")
+                s += group.entries.flatMap(\.hafsAyahs).map { "\($0.id). \($0.textTransliteration)" }.joined(separator: "\n")
             }
         }
 
@@ -1938,13 +1948,18 @@ extension ShareAyahSheet {
                     ? combinedName(translit: group.surah.nameTransliteration, english: group.surah.nameEnglish)
                     : group.surah.nameEnglish
                 if settings.showAyahInformation {
-                    s += "[\(name) \(group.surah.id):\(referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))]\n"
+                    s += "[\(name) \(group.surah.id):\(referenceLabel(ayahIDs: group.entries.flatMap(\.hafsAyahs).map(\.id)))]\n"
                 }
                 s += shareSettings.translations(settings).map { translation in
                     (settings.showAyahInformation ? "- \(translation.label)\n" : "")
-                        + group.entries.map { translation.numbered(surah: group.surah.id, ayah: $0.hafsAyah) }.joined(separator: "\n")
+                        + group.entries.flatMap(\.hafsAyahs).map { translation.numbered(surah: group.surah.id, ayah: $0) }.joined(separator: "\n")
                 }.joined(separator: "\n\n")
             }
+        }
+
+        if let note {
+            sepIfNeeded()
+            s += String(localized: "Note") + "\n" + note
         }
 
         if includeRiwayah {
@@ -2065,7 +2080,7 @@ extension ShareAyahSheet {
         // Saheeh line, on every backdrop.
         if let baqarah = quranData.surah(2) {
             let entries = baqarah.ayahs.filter { (1...5).contains($0.id) }.map {
-                ShareAyahEntry(surah: baqarah, ayah: $0, hafsAyah: $0, tail: [], arabicQiraah: "")
+                ShareAyahEntry(surah: baqarah, ayah: $0, hafsAyahs: [$0], tail: [], arabicQiraah: "")
             }
             for backdrop in ShareBackdrop.allCases {
                 let image = composeCard(entries: entries, shareSettings: ShareSettings(arabic: true, englishSaheeh: true, showTajweed: true),

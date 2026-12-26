@@ -39,6 +39,7 @@ struct DuaShareContent: Identifiable, Equatable {
 /// at the top, the preview in the room that is left, the card's design, what goes on it, Copy and Share.
 struct DuaShareSheet: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @Environment(\.presentationMode) private var presentationMode
@@ -54,7 +55,7 @@ struct DuaShareSheet: View {
     @AppStorage("shareDuaFontFace") private var shareFontFaceRaw = ""
     /// The hadith sheet's Hide Tashkeel and Signs, for a dua: it follows the app-wide Hide Tashkeel
     /// until it is set here (an `@AppStorage` default applies only while the key is absent).
-    @AppStorage("shareDuaHideTashkeel") private var hideTashkeel = Settings.shared.cleanArabicText
+    @AppStorage("shareDuaHideTashkeel") private var hideTashkeel = Settings.shared.hideIslamTashkeel
     /// The mode last used; never Link (`ActionMode.restored`).
     @AppStorage("shareDuaLastActionMode") private var storedActionModeRaw: String = ActionMode.image.rawValue
     /// The card's design (`ShareBackdrop`).
@@ -100,6 +101,12 @@ struct DuaShareSheet: View {
     /// The Arabic as it is shared: without its marks when Hide Tashkeel is on.
     private var sharedArabic: String {
         hideTashkeel ? content.arabic.removingArabicDiacriticsAndSigns : content.arabic
+    }
+
+    /// The same on the picture, which is written as the app writes it (`ArabicWriting`).
+    private var picturedArabic: String {
+        hideTashkeel ? ArabicWriting.written(content.arabic, .always).removingArabicDiacriticsAndSigns
+            : ArabicWriting.written(content.arabic, settings.arabicWriting)
     }
 
     /// The words as the text share and the card's Copy Text send them.
@@ -367,7 +374,7 @@ struct DuaShareSheet: View {
     private func renderInput() -> RenderInput {
         let usesCustomFace = shareFace != .basic
         return RenderInput(
-            arabic: usesArabic ? sharedArabic : "",
+            arabic: usesArabic ? picturedArabic : "",
             transliteration: usesTransliteration ? content.transliteration : "",
             translation: usesTranslation ? content.translation : "",
             source: usesSource ? (content.source ?? "") : "",
@@ -477,6 +484,8 @@ struct DuaShareSheet: View {
 /// landed on: the same row the page shows, with its Listen button, its citation and its Share.
 struct DuaLinkSheet: View {
     private let settings = Settings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var library = DuaLibrary.shared

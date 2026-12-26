@@ -57,6 +57,13 @@ final class RakahCounterSession: NSObject, ObservableObject {
     private var target = 4
     private var tapsEachRakah = true
     private var firstCountedAt: Date?
+    /// When the posture last changed, a rakah was counted or the count was corrected. A count nobody
+    /// ended (Done forgotten after the salam) ends itself after half an hour of none of them
+    /// (2026-12-25): it kept the motion sensor on and asked to be kept awake again every time the wrist
+    /// came up, for the rest of the day. No posture of a prayer is held that long, and the count it
+    /// reached stays on the start screen.
+    private var lastMoveAt: Date?
+    private static let idleLimit: TimeInterval = 30 * 60
 
     private override init() {
         motionAvailable = motion.isDeviceMotionAvailable
@@ -77,6 +84,7 @@ final class RakahCounterSession: NSObject, ObservableObject {
         sawSample = false
         runtimeRestarts = 0
         firstCountedAt = nil
+        lastMoveAt = nil
         isRunning = true
 
         startRuntime()
@@ -117,6 +125,7 @@ final class RakahCounterSession: NSObject, ObservableObject {
         detector.adjust(by: delta)
         rakahs = detector.rakahs
         current = detector.current
+        lastMoveAt = nil
         noteCount()
     }
 
@@ -146,6 +155,13 @@ final class RakahCounterSession: NSObject, ObservableObject {
         if !sawSample {
             sawSample = true
             if trouble == .motionSilent { trouble = nil }
+        }
+        let now = Date()
+        if detector.posture != posture || counted || lastMoveAt == nil {
+            lastMoveAt = now
+        } else if let last = lastMoveAt, now.timeIntervalSince(last) > Self.idleLimit {
+            stop()
+            return
         }
         if detector.posture != posture { posture = detector.posture }
         if detector.isBowing != isBowing { isBowing = detector.isBowing }
@@ -229,6 +245,9 @@ extension RakahCounterSession: WKExtendedRuntimeSessionDelegate {
 /// The Rakah Counter: pick how many rakahs, press Start, and pray with the watch on. The number on the
 /// screen is the rakah you are in.
 struct RakahCounterView: View {
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var prayerTracker = PrayerTracker.shared
     @EnvironmentObject private var settings: Settings
     @ObservedObject private var session = RakahCounterSession.shared
 
@@ -438,6 +457,8 @@ struct RakahCounterView: View {
 /// The screen during the prayer: the rakah you are in, large, and what the wrist says you are doing.
 /// With the wrist down (the always-on display) only the number and the posture stay.
 private struct RakahCounterLiveView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     @EnvironmentObject private var settings: Settings
     @ObservedObject var session: RakahCounterSession
     let target: Int

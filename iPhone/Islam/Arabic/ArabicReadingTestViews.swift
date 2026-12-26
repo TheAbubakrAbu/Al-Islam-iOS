@@ -97,6 +97,7 @@ struct ReadingTestView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Reading Test")
         .navigationBarTitleDisplayMode(.inline)
         // A missed word the bank no longer has could never be read right.
@@ -291,6 +292,7 @@ struct ReadingTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
@@ -396,7 +398,7 @@ struct ReadingTierView: View {
             ForEach(ReadingTestBank.examples(for: tier), id: \.self) { item in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.reading)
+                        Text(marked: item.reading)
                             .font(.body.weight(.semibold))
                             .leftToRightContent()
 
@@ -562,9 +564,17 @@ struct ReadingSessionView: View {
                 }
             }
         }
+        .islamPageBar()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { if questions.isEmpty, !finished { start() } }
+        .onAppear {
+            if questions.isEmpty, !finished {
+                start()
+            } else if isSpeed, !finished {
+                // Back from another tab: the clock stopped on the way out, and the round went on without it.
+                startClock()
+            }
+        }
         .onDisappear {
             ArabicSpeech.shared.stop()
             clock?.cancel()
@@ -770,7 +780,7 @@ struct ReadingSessionView: View {
                 let spaced = hintLevel >= 1 && question.skill != .takeApart && question.skill != .gap && question.skill != .odd
                 StudyArabicText(text: question.skill == .takeApart ? choice.text : style.draw(choice.text, spaced: spaced),
                                 base: long ? 26 : 32, style: .title, plain: style.plainFace)
-                    .foregroundColor(accent)
+                    .foregroundColor(.primary)
             } else {
                 Text(choice.text)
                     .font(long ? .body.weight(.semibold) : .title3.weight(.semibold))
@@ -880,6 +890,9 @@ struct ReadingSessionView: View {
     }
 
     private func check(_ question: ReadingQuestion) {
+        // A second fast tap lands before the page has redrawn, and scored the one answer twice: a best
+        // score over the number of questions, or a fail turned into a pass (2026-12-26).
+        guard !isAnswered(question) else { return }
         let isRight = placed.map(\.text) == question.target
         buildRight = isRight
         chosen = 0
@@ -907,7 +920,7 @@ struct ReadingSessionView: View {
             AnyView(
                 Group {
                     if let pair = question.pairs.first(where: { $0.rightSlot == slot }) {
-                        Text(pair.item.reading)
+                        Text(marked: pair.item.reading)
                             .font(.body.weight(.semibold))
                             .leftToRightContent()
                             .foregroundColor(.primary)
@@ -927,7 +940,7 @@ struct ReadingSessionView: View {
     private func aloudArea(_ question: ReadingQuestion) -> some View {
         VStack(spacing: 10) {
             if revealed {
-                Text(question.tier.id == "waqf" ? question.item.stopped : question.item.reading)
+                Text(marked: question.tier.id == "waqf" ? question.item.stopped : question.item.reading)
                     .font(.title2.weight(.bold))
                     .leftToRightContent()
                     .foregroundColor(.primary)
@@ -944,6 +957,7 @@ struct ReadingSessionView: View {
 
                     HStack(spacing: 8) {
                         StudyControlButton(title: String(localized: "Not Yet"), systemImage: "xmark") {
+                            guard chosen == nil else { return }
                             withAnimation(StudyMotion.settle) {
                                 chosen = 1
                                 tally(false, question)
@@ -951,6 +965,7 @@ struct ReadingSessionView: View {
                         }
 
                         StudyControlButton(title: String(localized: "I Read It Right"), systemImage: "checkmark", filled: true) {
+                            guard chosen == nil else { return }
                             withAnimation(StudyMotion.settle) {
                                 chosen = 0
                                 tally(true, question)
@@ -1004,7 +1019,7 @@ struct ReadingSessionView: View {
             } else {
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(question.skill == .stop ? item.stopped : item.reading)
+                        Text(marked: question.skill == .stop ? item.stopped : item.reading)
                             .font(.body.weight(.semibold))
                             .leftToRightContent()
 
@@ -1059,7 +1074,7 @@ struct ReadingSessionView: View {
 
     private func pairRow(_ item: ReadingItem, style: ReadingTextStyle) -> some View {
         HStack(alignment: .center, spacing: 10) {
-            Text(item.reading)
+            Text(marked: item.reading)
                 .font(.subheadline.weight(.semibold))
                 .leftToRightContent()
 
@@ -1089,7 +1104,7 @@ struct ReadingSessionView: View {
                             .foregroundColor(accent)
                             .lineLimit(1)
 
-                        Text(part.reading)
+                        Text(marked: part.reading)
                             .font(.caption2.weight(.semibold))
                             .leftToRightContent()
                             .foregroundColor(.secondary)
@@ -1164,6 +1179,7 @@ struct ReadingSessionView: View {
 
     /// The Speed Round's clock: one tick a second, and the round ends when it runs out.
     private func startClock() {
+        clock?.cancel()
         clock = Task { @MainActor in
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
@@ -1188,12 +1204,13 @@ struct ReadingSessionView: View {
     }
 
     private func choose(_ id: Int, in question: ReadingQuestion) {
+        guard !isAnswered(question) else { return }
         chosen = id
         tally(id == question.answer, question)
     }
 
     private func tally(_ wasRight: Bool, _ question: ReadingQuestion) {
-        let entry = ReadingMissedEntry(tier: question.tier, item: question.item)
+        let entry = ReadingMissedEntry(tier: question.homeTier, item: question.item)
         if wasRight {
             right += 1
             streak += 1
@@ -1259,11 +1276,18 @@ struct ReadingSessionView: View {
         switch mode {
         case .test(let tier):
             progress.finish(tier, right: right, of: questions.count, hints: hints,
-                            missed: missed.map(\.item), answeredRight: answeredRight.map(\.item))
+                            missed: missed.filter { $0.tier.id == tier.id }.map(\.item),
+                            answeredRight: answeredRight.filter { $0.tier.id == tier.id }.map(\.item))
+            // An Odd One Out's word is another tier's, and is kept under it (`ReadingQuestion.homeTier`).
+            progress.finishReview(missedIDs: missed.filter { $0.tier.id != tier.id }.map { ($0.item.arabic, $0.tier.id) },
+                                  rightIDs: answeredRight.filter { $0.tier.id != tier.id }.map { ($0.item.arabic, $0.tier.id) })
         case .practice(let tier, let skill):
             progress.recordPractice(tier, skill: skill, right: right, of: questions.count)
         case .placement:
             if let placementResult { progress.setPlacement(placementResult) }
+            // Every tier read: the ladder starts at its last one. It kept an older, lower placement,
+            // so "You read every tier" stood over a page that still offered the old tier (2026-12-26).
+            else if placementCleared, let last = ReadingTier.all.last { progress.setPlacement(last) }
         case .speed:
             progress.recordSpeed(right: right)
         case .review, .missed:
@@ -1286,7 +1310,7 @@ struct ReadingSessionView: View {
     private func speakCurrent() {
         guard questions.indices.contains(index), questions[index].skill == .listen else { return }
         let text = questions[index].item.spoken
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { speech.speak(text) }
+        speech.speak(text, after: 0.35)
     }
 
     // MARK: Results
@@ -1304,7 +1328,7 @@ struct ReadingSessionView: View {
                 ForEach(missed, id: \.self) { entry in
                     let item = entry.item
                     HStack(spacing: 12) {
-                        Text(item.reading)
+                        Text(marked: item.reading)
                             .font(.body.weight(.semibold))
                             .leftToRightContent()
                             .fixedSize(horizontal: false, vertical: true)

@@ -130,6 +130,7 @@ enum AuxiliaryAudio {
             QuranPlayer.shared.pause()
         }
         WordClipPlayer.shared.stop()
+        ArabicSpeech.giveWay()
         other()
         // Off the main thread: activation blocks for tens to hundreds of milliseconds (the
         // "AVAudioSession Hang Risk" warning). The clip's own player starts on a buffered item, so
@@ -141,6 +142,24 @@ enum AuxiliaryAudio {
             try? session.setActive(true)
         }
         installObservers()
+    }
+
+    /// Whether one of the short players holds the session (`ArabicSpeech.recitationOwnsSession`): speech
+    /// that a clip cut off ends after the clip has begun, and used to switch the session off under it.
+    static var isPlaying: Bool {
+        WordClipPlayer.shared.current != nil || WordClipPlayer.shared.isLoading
+            || QiraatClipPlayer.shared.playingKey != nil || HisnDuaPlayer.shared.playingURL != nil
+    }
+
+    /// A clip or a dua is over, by itself or by a tap: another app's audio it had silenced comes back, which
+    /// only speech ever did (2026-12-25). A turn later, so that whatever took over in the same breath (the
+    /// next clip, a voice, a recitation) keeps the session.
+    static func finished() {
+        DispatchQueue.main.async {
+            guard !isPlaying, ArabicSpeech.shared.currentText == nil,
+                  !QuranPlayer.shared.isLoading else { return }
+            ArabicSpeech.handBackSession()
+        }
     }
 
     static func stopAll() {
@@ -203,7 +222,11 @@ final class QiraatClipPlayer: ObservableObject {
         statusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             Task { @MainActor in
                 guard let self, self.player?.currentItem === item else { return }
-                if item.status == .failed { self.stop() }
+                if item.status == .failed {
+                    self.stop()
+                    // These clips are always streamed: offline the button spun, turned back, and said nothing (2026-12-26).
+                    AppNotice.shared.failed(String(localized: "Unable to load this ayah audio. Check your internet connection and try again."))
+                }
                 if item.status == .readyToPlay { self.isLoading = false }
             }
         }
@@ -237,8 +260,10 @@ final class QiraatClipPlayer: ObservableObject {
         statusObservation = nil
         player?.pause()
         player = nil
+        let wasPlaying = playingKey != nil
         playingKey = nil
         isLoading = false
+        if wasPlaying { AuxiliaryAudio.finished() }
     }
 }
 

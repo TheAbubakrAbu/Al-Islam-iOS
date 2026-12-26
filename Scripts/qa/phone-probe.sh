@@ -3,12 +3,13 @@
 # One stopwatch run on Abu's own iPhone: launches the installed DEBUG build with -transitionProbe, waits
 # for its result file (tmp/transitionprobe.txt in the app's data container, ending "TRANSITIONS DONE"),
 # and copies it to $QA_OUT/phone/<label>.txt. With "shot" a picture is taken the moment the run ends.
-# QA_PHONE overrides the phone.
+# QA_PHONE overrides the phone, QA_DIR the folder's name (a second session keeps the first one's files).
 #
 # Every launch pulls the app to the front of his phone, and the picture is of whatever is on his screen,
 # not only of this app. Run nothing here until he has said the phone is free, and delete unopened any
 # picture taken while he was using it.
 # Never pass -seedBool, -seedInt or -seedString here: on a real phone they change his settings for good.
+# Since 2026-12-25 the script refuses them itself, with every other argument nobody has checked (below).
 #
 # The screen. A phone nobody touches locks itself, and a locked phone refuses the launch. So every launch
 # carries "-keepScreenOn always": the app's own Keep Screen On setting, as a launch argument, which holds
@@ -21,7 +22,7 @@
 # A rehearsal: QA_SIM=<simulator udid> runs the same launch on a simulator that holds a DEBUG build, with
 # the results in $QA_OUT/sim. It proves the steps and the summary, not the numbers.
 D=${QA_PHONE:-00008160-00054D811AF00036}; B=com.Quran.Elmallah.Islamic-Pillars
-P=${QA_OUT:?set QA_OUT to a scratch folder outside the project}/phone; [[ -n "$QA_SIM" ]] && P=$QA_OUT/sim
+P=${QA_OUT:?set QA_OUT to a scratch folder outside the project}/${QA_DIR:-phone}; [[ -n "$QA_SIM" ]] && P=$QA_OUT/${QA_DIR:-sim}
 mkdir -p $P
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 label=${1:?usage: phone-probe.sh <label> "<launch args>" "<steps>" [shot]}; largs=$2; steps=$3; out=$P/$label.txt
@@ -45,6 +46,28 @@ fetch() {
       --source tmp/transitionprobe.txt --destination $out >/dev/null 2>&1
   fi
 }
+
+# What may be passed on to his phone. Many of the app's DEBUG launch arguments WRITE settings, and some
+# move or erase the Quran's Last Read on the way (-quranPageMode and -quranListMode set it to 112:1,
+# -quranRootList to nothing; -lastRead, -quranSortMode, every -seed..., -settingsProbe write what they
+# name). So on the phone an argument is passed only if it is on the list below: each one was run on a
+# simulator with the guards in and shown to store nothing (Scripts/qa/records.py, Performance Handoff, "The
+# record guards"). To add one, show the same for it first. The steps are held to the ones that only
+# move through the app: `tap` can land on a switch and `mode` flips his reading mode, so neither is here.
+# QA_STRICT=1 applies the same rules to a simulator rehearsal (QA_SIM), so a refusal shows up there first.
+allowed=(-launchTabAdhan -launchTabQuran -launchTabHadith -launchTabIslam -launchTabSettings
+         -launchHadithOpen -hadithCardRows -avoidBroadPrewarm -noAutoOpenMushaf
+         -probeLoad -probeHz -renderCounter -qiblaLayers -compassOff)
+if [[ -z "$QA_SIM" || -n "$QA_STRICT" ]] && [[ -z "$QA_QUIT" ]]; then
+  for a in ${=largs}; do
+    [[ $a == -[A-Za-z]* ]] || continue
+    (( ${allowed[(Ie)$a]} )) || { echo "$label: REFUSED, nothing was launched: $a is not on the list of launch arguments shown to store nothing"; exit 1; }
+  done
+  for s in ${(s:;:)steps}; do
+    [[ $s == m:* ]] && s=${s#m:*:}
+    [[ ${s%%:*} == (wait|rest|glide|tab|link|back|type) ]] || { echo "$label: REFUSED, nothing was launched: the step \"${s%%:*}\" is not one that only moves through the app"; exit 1; }
+  done
+fi
 
 # QA_QUIT=1 phone-probe.sh bye: the app is started once more only to leave by itself, so nothing holds
 # the screen any longer. A locked phone needs nothing.

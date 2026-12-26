@@ -3,6 +3,9 @@ import WidgetKit
 
 @main
 struct Widgets: WidgetBundle {
+    /// The widgets have a language list of their own, so they follow Transliteration Marks for themselves.
+    init() { AppLanguage.applyMarksChoice() }
+
     var body: some Widget {
         #if HAS_ADHAN
         // Al-Adhan: home screen, in gallery order - every layout on the current prayer's sky

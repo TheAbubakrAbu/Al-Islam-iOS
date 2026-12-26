@@ -88,11 +88,11 @@ enum AppCommandCenter {
     static func stepTextSize(by step: Double, tab: String) {
         let settings = Settings.shared
         func moved(_ value: Double, in range: ClosedRange<Double>) -> Double {
-            min(max(value + step, range.lowerBound), range.upperBound)
+            Settings.steppedTextSize(value, by: step, in: range)
         }
         if tab == "hadith" {
-            settings.hadithArabicFontSize = moved(settings.hadithArabicFontSize, in: 15...40)
-            settings.hadithEnglishFontSize = moved(settings.hadithEnglishFontSize, in: 10...32)
+            settings.hadithArabicFontSize = moved(settings.hadithArabicFontSize, in: Settings.hadithArabicSizeRange)
+            settings.hadithEnglishFontSize = moved(settings.hadithEnglishFontSize, in: Settings.hadithEnglishSizeRange)
         } else {
             settings.fontArabicSize = moved(settings.fontArabicSize, in: 15...75)
             settings.englishFontSize = moved(settings.englishFontSize, in: Settings.quranEnglishSizeRange)
@@ -107,12 +107,14 @@ enum AppCommandCenter {
             player.pause()
         } else if player.isPaused {
             player.resume()
-        } else if #available(iOS 17.0, *) {
+        } else {
             // Nothing loaded: the surah listened to last, as Control Center's switch does, or, before
             // anything has been, the one being read.
             Task {
                 guard Settings.shared.lastListenedSurah == nil else {
-                    return await ResumeListeningIntent().resumeListening()
+                    // What the intent itself calls, which iOS 16 has too (2026-12-26).
+                    _ = await QuranPlaybackRouter.playLast()
+                    return
                 }
                 await QuranData.shared.waitUntilCoreLoaded()
                 let reading = ReadingState.shared.lastReadSurah

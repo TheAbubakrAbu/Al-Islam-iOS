@@ -482,7 +482,7 @@ struct QiraatIsnadIndexView: View {
                 ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs)) { master in
                     Section(header: HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(verbatim: master.id.localizedDisplay.localizedUppercase)
-                        Text(verbatim: master.arabic).arabicName(.footnote)
+                        Text(verbatim: Surah.arabicLabel(master.arabic)).arabicName(.footnote)
                     }) {
                         NavigationLink(destination: LazyDestination { QiraatIsnadPage(masterID: master.id) }) {
                             QiraatProfileRow(title: String(localized: "The reading of \(master.id.localizedDisplay)"), arabic: master.arabic,

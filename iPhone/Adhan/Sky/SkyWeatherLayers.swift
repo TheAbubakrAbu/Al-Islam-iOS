@@ -50,7 +50,7 @@ final class SkyWeatherView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         lightning.frame = bounds
-        guard bounds.size != drawnSize, bounds.width > 1 else { return }
+        guard bounds.size != drawnSize, bounds.width > 1, bounds.height > 1 else { return }
         drawnSize = bounds.size
         build()
     }

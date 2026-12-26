@@ -23,7 +23,7 @@ struct ArabicTopic: Identifiable, Equatable {
             case .shapes: return String(localized: "Letter Shapes")
             case .numbers: return String(localized: "Numbers & Signs")
             case .practice: return String(localized: "Arabic Practice")
-            case .grammar: return String(localized: "Arabic Grammar")
+            case .grammar: return String(localized: "Grammar Course")
             case .quranWords: return String(localized: "Quran Words")
             case .readingTest: return String(localized: "Reading Test")
             }
@@ -169,6 +169,18 @@ enum ArabicTopicCatalog {
         keywords: ["tanween", "start vowel", "article", "al", "ibn", "ism", "two hamzas", "hamzatul qat'",
                    "hamzat al-qat", "qat", "qata", "همزة القطع"])
 
+    /// The mushaf's small letters, one page for all of them (Abu, 2026-12-25: "one section for letter on
+    /// letters"): the Marks shelf's sixth tile, after Hamzatul WaSl.
+    static let smallLetters = ArabicTopic(
+        id: "smallLetters", section: .marks,
+        title: String(localized: "Small Letters"), caption: String(localized: "The little letters written on other letters"),
+        specimen: SmallLettersView.specimen, face: .uthmani,
+        aliases: ["Letters on Letters", "Little Letters", "Miniature Letters", "الحروف الصغيرة"],
+        keywords: ["small seen", "small sin", "small meem", "small noon", "small waw", "small yaa", "dagger alif",
+                   "alif saghirah", "alif sagheerah", "alif sagheera", "musaytirun", "musaytiroon", "al-musaytirun",
+                   "silah", "sakt", "no seat", "hamza on the line", "khalil", "maghribi", "warsh dot",
+                   "ألف صغيرة", "ألف خنجرية", "المصيطرون", "بصطة"])
+
     static let pronouns = ArabicTopic(
         id: "pronouns", section: .grammar,
         title: ArabicGrammarTopic.pronouns.title, caption: ArabicGrammarTopic.pronouns.caption,
@@ -212,11 +224,11 @@ enum ArabicTopicCatalog {
     /// own since, opened from the NUMBERS & SIGNS shelf (`ArabicNumbersView`, `QuranSignsView`).
     static let numbers = ArabicTopic(
         id: "numbers", section: .numbers,
-        title: String(localized: "Arabic Numbers"), caption: String(localized: "The digits 0 to 9 and 10"),
+        title: String(localized: "Arabic Numbers"), caption: String(localized: "The digits, and counting past ten"),
         // Plain face: the mushaf faces draw bare digits inside an ayah-end ornament.
         specimen: "\u{0661}\u{0662}\u{0663}", face: .plain,
         aliases: ["Numbers", "Digits", "Numerals", "أرقام"],
-        keywords: ["number", "counting", "arabic-indic", "zero", "one", "ten",
+        keywords: ["number", "counting", "arabic-indic", "zero", "one", "ten", "eleven", "twenty", "hundred", "thousand",
                    "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "عدد"])
 
     static let signs = ArabicTopic(
@@ -226,7 +238,7 @@ enum ArabicTopicCatalog {
         aliases: ["Waqf Signs", "Stop Signs", "Pause Marks", "Signs", "علامات الوقف", "وقف"],
         keywords: ["waqf", "stops", "pause", "pauses", "mushaf marks", "sajdah", "ruku"] + StopSignInfo.all.map(\.title))
 
-    /// The six letters other languages added to the script, a tile on the NUMBERS & SIGNS shelf since
+    /// The letters other languages added to the script, a tile on the NUMBERS & SIGNS shelf since
     /// 2026-12-01 (Abu: "For numbers and signs also put non Arabic letters"). Their section still
     /// closes the alphabet; the tile is the short way to them (`NonArabicLettersView`).
     static let nonArabicLetters = ArabicTopic(
@@ -237,7 +249,9 @@ enum ArabicTopicCatalog {
         specimen: "\u{067E}\u{2009}\u{0686}\u{2009}\u{06AF}", face: .plain,
         aliases: ["Non Arabic Letters", "Persian Letters", "Urdu Letters", "Extra Letters"],
         keywords: ["persian", "urdu", "farsi", "kurdish", "pashto", "uyghur", "ottoman", "turkish",
-                   "pe", "che", "gaaf", "zhe", "ve", "ng", "پ", "چ", "گ", "ژ", "ڤ", "ڭ"])
+                   "pe", "che", "gaaf", "zhe", "ve", "ng", "پ", "چ", "گ", "ژ", "ڤ", "ڭ",
+                   "punjabi", "retroflex", "small taa", "nun ghunna", "do chashmi he", "bari ye",
+                   "ٹ", "ڈ", "ڑ", "ں", "ھ", "ے"])
 
     // MARK: The alphabet's shelves
 
@@ -290,6 +304,7 @@ enum ArabicTopicCatalog {
         topics.append(tanweenShapes)
         #endif
         topics.append(wasl)
+        topics.append(smallLetters)
         #if os(iOS)
         topics.append(specialRules)
         #endif
@@ -313,11 +328,27 @@ enum ArabicTopicCatalog {
     /// twisters. Phone screens, all of them.
     static let practiceTopics: [ArabicTopic] = {
         #if os(iOS)
-        return [readingTest] + drills + tongueTwisterTopics
+        return [readingTest] + writingTopics + drills + tongueTwisterTopics
         #else
         return []
         #endif
     }()
+
+    /// Writing the letters with a finger (2026-12-24), after the test that reads them: the phone's.
+    #if os(iOS)
+    static let tracing = ArabicTopic(
+        id: "tracing", section: .practice,
+        title: String(localized: "Trace the Letters"),
+        caption: String(localized: "Write each letter with your finger, stroke by stroke"),
+        specimen: LetterTracingView.specimen, face: .uthmani,
+        aliases: ["Letter Tracing", "Writing Practice", "Handwriting", "Write the Letters", "كتابة الحروف", "الخط العربي", "تعلم الكتابة"],
+        keywords: ["trace", "tracing", "write", "writing", "handwriting", "stroke", "stroke order", "strokes", "pen", "finger",
+                   "naskh", "calligraphy", "khatt", "draw", "forms", "shapes", "كتابة", "خط", "رسم"])
+
+    static let writingTopics: [ArabicTopic] = [tracing]
+    #else
+    static let writingTopics: [ArabicTopic] = []
+    #endif
 
     /// The drills between the Reading Test and the tongue twisters: one skill each. Letter
     /// Combinations is not one of them: it lives inside Tongue Twisters (2026-12-13).
@@ -566,6 +597,7 @@ struct ArabicTopicDestination: View {
         case "laamAlif": LaamAlifShapesView()
         case "maqsurahYaa": MaqsurahOrYaaView()
         case "wasl": HamzatulWaslView()
+        case "smallLetters": SmallLettersView()
         case "numbers": ArabicNumbersView()
         case "signs": QuranSignsView()
         case "nonArabicLetters": NonArabicLettersView()
@@ -578,6 +610,7 @@ struct ArabicTopicDestination: View {
         case "vowelLetters": VowelLettersView()
         case "quranLetters": QuranLettersView()
         case "vowelPractice": VowelOrConsonantPracticeView(letter: nil)
+        case "tracing": LetterTracingView()
         case "tongueTwisters": TongueTwistersView()
         case "letterCombinations": LetterCombinationsView()
         case "specialRules": SpecialRulesView()

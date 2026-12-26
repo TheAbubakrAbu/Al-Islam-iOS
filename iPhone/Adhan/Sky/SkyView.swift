@@ -742,7 +742,7 @@ struct SkyCard: View {
                 // Equatable-gated: the countdown's real updates come from its own timer state and its own
                 // Settings observation, so this card's per-minute re-render has nothing new to tell it.
                 // Big and centred over the bar (Abu, 2026-09-04): the card's centrepiece.
-                PrayerCountdown(presentation: .skyFooter)
+                PrayerCountdown(presentation: .skyFooter, isCovered: isCovered)
                     .equatable()
                     .allowsHitTesting(false)
             }
@@ -768,9 +768,13 @@ struct SkyCard: View {
     private func prayerColumns(room: CGFloat? = nil) -> some View {
         // Two names of one size: "Maghrib/Isha" does not get small beside a full "Fajr".
         let title = UIFont.systemFont(ofSize: 20, weight: .semibold)
-        let widest = [live.currentPrayer, live.nextPrayer].compactMap { $0?.displayName }
-            .map { ($0 as NSString).size(withAttributes: [.font: title]).width }.max() ?? 0
-        let nameSize: CGFloat? = room.flatMap { widest > $0 ? max(title.pointSize * $0 / widest, 13).rounded(.down) : nil }
+        // Measured only where there is a room to fit (2026-12-26): the horizon card gives none, and both
+        // names were measured on every pass of the card all the same, each step of a sun drag included.
+        let nameSize: CGFloat? = room.flatMap { room -> CGFloat? in
+            let widest = [live.currentPrayer, live.nextPrayer].compactMap { $0?.displayName }
+                .map { ($0 as NSString).size(withAttributes: [.font: title]).width }.max() ?? 0
+            return widest > room ? max(title.pointSize * room / widest, 13).rounded(.down) : nil
+        }
         return SkyPrayerColumns(
             current: SkyPrayerColumn(
                 title: String(localized: "CURRENT"),
@@ -1235,8 +1239,9 @@ struct SkyCard: View {
                 // included), so the day's structure is readable off the curve itself - and scrubbing to a
                 // dot lines the sun up with that prayer's start. The one reached next wears a ring; after Isha that
                 // is Fajr, whose dot stands at the other end.
-                let nextDot = (dotPrayers.first { $0.time > displayedDate } ?? dotPrayers.first)?.nameTransliteration
-                ForEach(dotPrayers, id: \.nameTransliteration) { prayer in
+                let dots = dotPrayers
+                let nextDot = (dots.first { $0.time > displayedDate } ?? dots.first)?.nameTransliteration
+                ForEach(dots, id: \.nameTransliteration) { prayer in
                     let fraction = window.fraction(of: prayer.time)
                     Circle()
                         .fill(Color.white.opacity(0.9))
@@ -1420,7 +1425,7 @@ struct SkyCard: View {
         let digits = min(max(26 * reach / 90, 18), 40)
         return ZStack {
             // Kept in place under the readout: it holds the timer that turns the prayers over.
-            PrayerCountdown(presentation: .skyDial, digitsSize: digits)
+            PrayerCountdown(presentation: .skyDial, digitsSize: digits, isCovered: isCovered)
                 .equatable()
                 .opacity(isHeld ? 0 : 1)
 
@@ -1580,7 +1585,7 @@ struct SkyAdhanButton: View {
         if let playing = adhanPlayer.playingPrayerName {
             // Shown only while the adhan is actually sounding in-app. The full recording runs for minutes,
             // so there has to be a way to stop it without force-quitting.
-            capsule(Text("\(playing.localizedDisplay) adhan · Tap to stop"), systemImage: "speaker.wave.2.fill") {
+            capsule(Text("\(playing.prayerDisplay) adhan · Tap to stop"), systemImage: "speaker.wave.2.fill") {
                 adhanPlayer.stopAdhan()
             }
         } else if let pending = adhanPlayer.pendingPrayerName {
@@ -1589,7 +1594,7 @@ struct SkyAdhanButton: View {
             // or "Play Automatically" is off (Abu, 2026-10-19). A tap always sounds it, through Silent
             // Mode, and the button goes away once it does. The banner carries the same button, for the
             // other tabs.
-            capsule(Text("Play \(pending.localizedDisplay) adhan"), systemImage: "play.circle.fill") {
+            capsule(Text("Play \(pending.prayerDisplay) adhan"), systemImage: "play.circle.fill") {
                 adhanPlayer.playOfferedAdhan()
             }
             .accessibilityHint("Plays the adhan, even in Silent Mode")

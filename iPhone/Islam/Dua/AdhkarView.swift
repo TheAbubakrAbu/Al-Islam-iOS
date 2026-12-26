@@ -27,9 +27,7 @@ struct CommonDhikr: Identifiable {
     }
 
     private static func searchBlob(arabicText: String, transliteration: String, translation: String, source: String?) -> String {
-        [arabicText, transliteration, translation, source ?? ""]
-            .joined(separator: " ")
-            .foldedForLatinSearch
+        RemembranceSearch.blob([transliteration, translation, source ?? ""].joined(separator: " "), arabic: arabicText)
     }
 }
 
@@ -40,7 +38,7 @@ struct CommonDhikr: Identifiable {
 let commonDhikrItems: [CommonDhikr] = [
     CommonDhikr(arabicText: "سُبحَانَ اللَّهِ", transliteration: "Subḥāna llāh", translation: "Glory be to Allah",
                 source: "Muslim 2698"),
-    CommonDhikr(arabicText: "ٱلحَمدُ لِلَّهِ", transliteration: "Al-ḥamdu li-llāh", translation: "Praise be to Allah",
+    CommonDhikr(arabicText: "الحَمدُ لِلَّهِ", transliteration: "Al-ḥamdu li-llāh", translation: "Praise be to Allah",
                 source: "Muslim 223"),
     CommonDhikr(arabicText: "اللَّهُ أَكبَرُ", transliteration: "Allāhu akbar", translation: "Allah is the Greatest",
                 source: "Muslim 597"),
@@ -54,7 +52,7 @@ let commonDhikrItems: [CommonDhikr] = [
                 source: "Bukhārī 6682; Muslim 2694"),
     CommonDhikr(arabicText: "اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ وَعَلَىٰ آلِ مُحَمَّدٍ", transliteration: "Allāhumma ṣalli ʿalā muḥammadin wa-ʿalā āli muḥammad", translation: "O Allah, send blessings upon Muḥammad and his family",
                 source: "Bukhārī 3370"),
-    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحدَهُ لَا شَرِيكَ لَهُ لَهُ ٱلمُلكُ وَلَهُ ٱلحَمدُ وَهُوَ عَلَىٰ كُلِّ شَيءٍ قَدِيرٌ", transliteration: "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr", translation: "There is no deity worthy of worship except Allah, alone, without any partner. His is the sovereignty and His is the praise, and He is capable of all things",
+    CommonDhikr(arabicText: "لَا إِلَٰهَ إِلَّا اللَّهُ وَحدَهُ لَا شَرِيكَ لَهُ لَهُ المُلكُ وَلَهُ الحَمدُ وَهُوَ عَلَىٰ كُلِّ شَيءٍ قَدِيرٌ", transliteration: "Lā ilāha illā llāhu waḥdahu lā sharīka lah, lahu l-mulku wa-lahu l-ḥamd, wa-huwa ʿalā kulli shayʾin qadīr", translation: "There is no deity worthy of worship except Allah, alone, without any partner. His is the sovereignty and His is the praise, and He is capable of all things",
                 source: "Bukhārī 6403; Muslim 2691"),
     // 2026-11-24: appended (the order above is the Tasbih Counter's key).
     CommonDhikr(arabicText: "سُبحَانَ اللَّهِ وَبِحَمدِهِ", transliteration: "Subḥāna llāhi wa-bi-ḥamdih", translation: "Glory be to Allah and praise be to Him",
@@ -171,6 +169,7 @@ struct RowPlayGlyph: View {
 /// row's round play button on the phone (`RowPlayGlyph`), and the watch's ayah row's on the watch.
 private struct AdhkarListenButton: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var speech = ArabicSpeech.shared
     let text: String
 
@@ -212,6 +211,8 @@ extension Settings {
             nonQuranArabicFontName,
             islamUsesCustomArabicFace ? "1" : "0",
             highlightAllahNamesIslam ? "1" : "0",
+            hideIslamTashkeel ? "1" : "0",
+            "\(arabicWriting.rawValue)",
             accentColor.rawValue,
             customAccentColorHex,
             // Whose verdict a Hisn al-Muslim dua's grade line puts first.
@@ -240,6 +241,10 @@ struct DuaCardBadges: Equatable {
 struct DuaCardBadgeLine: View {
     @Environment(\.appearance) private var appearance
     let badges: DuaCardBadges
+    /// The capsules' one height, growing with the text size: fixed at 28 points, the words stood
+    /// taller than their capsule at the larger sizes (2026-12-25). One number for all three, so
+    /// they stay the same height side by side.
+    @ScaledMetric(relativeTo: .caption) private var capsuleHeight: CGFloat = 28
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -275,7 +280,7 @@ struct DuaCardBadgeLine: View {
         .foregroundColor(appearance.accent)
         .lineLimit(1)
         .padding(.horizontal, 8)
-        .frame(height: 28)
+        .frame(height: capsuleHeight)
         .contentSurface(interactive: false, inRow: true)
         .fixedSize()
         .accessibilityLabel(Text("Hisn al-Muslim \(badges.number.localizedDigits)"))
@@ -302,7 +307,7 @@ struct DuaCardBadgeLine: View {
             .foregroundStyle(.secondary)
             .lineLimit(1)
             .padding(.horizontal, 8)
-            .frame(height: 28)
+            .frame(height: capsuleHeight)
             .contentSurface(interactive: false, inRow: true)
             .fixedSize()
     }
@@ -532,7 +537,7 @@ struct AdhkarRow: View, Equatable {
 
     private static func folded(_ field: String) -> String {
         if let cached = foldedFieldCache.object(forKey: field as NSString) { return cached as String }
-        let folded = field.foldedForLatinSearch
+        let folded = RemembranceSearch.blob(field)
         foldedFieldCache.setObject(folded as NSString, forKey: field as NSString)
         return folded
     }
@@ -542,7 +547,7 @@ struct AdhkarRow: View, Equatable {
     private func matches(_ field: String) -> Bool {
         let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return false }
-        return Self.folded(field).containsAny(of: LatinSpelling.alternatives(of: query))
+        return Self.folded(field).containsAny(of: RemembranceSearch.spellings(of: query))
     }
 
     private var rowContent: some View {
@@ -552,7 +557,7 @@ struct AdhkarRow: View, Equatable {
             #endif
 
             HighlightedSnippet(
-                source: arabicText,
+                source: appearance.tashkeel(arabicText, searched: !searchQuery.isEmpty),
                 term: searchQuery,
                 font: arabicFont,
                 accent: appearance.accent,
@@ -691,6 +696,7 @@ private struct OptionalRowID: ViewModifier {
 
 struct AdhkarView: View {
     private let settings = Settings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -943,7 +949,9 @@ struct AdhkarView: View {
             // control - it now lives once, in Settings -> Islam Settings -> Arabic Text
             // (Abu, 2026-09-19). The bar is just the search bar again.
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search dhikr"))
+                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                                   placeholder: String(localized: "Search dhikr"),
+                                   share: PageShare(link: .resource("commonAdhkar"), title: String(localized: "Dhikr & Remembrances")))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -965,6 +973,7 @@ struct AdhkarView: View {
         #if os(watchOS)
         .navigationTitle("Dhikr")
         #else
+        .islamPageBar()
         .navigationTitle("Dhikr & Remembrances")
         #endif
         #if os(iOS)
@@ -986,12 +995,14 @@ struct AdhkarView: View {
         #endif
         // A running "Listen All" queue must not follow the user out of this screen (it kept speaking -
         // and kept the ducking audio session alive - after navigating away).
-        .onDisappear { ArabicSpeech.shared.stop() }
+        .onDisappear { DuaVoices.stop() }
         .onChange(of: scrollTarget) { target in
             guard let target else { return }
             // The search rows are still animating out; scroll once the full list is back.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 withAnimation { proxy.scrollTo(target, anchor: .top) }
+                // Spent, so asking for the same one again scrolls again.
+                scrollTarget = nil
             }
         }
         }
@@ -1001,7 +1012,7 @@ struct AdhkarView: View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return true }
 
-        return dhikr.searchBlob.containsAny(of: LatinSpelling.alternatives(of: query))
+        return dhikr.searchBlob.containsAny(of: RemembranceSearch.spellings(of: query))
     }
 
     /// One remembrance's row. The search filters the DATA (`adhkarRows`), not the row: a row that is
@@ -1035,7 +1046,7 @@ struct AdhkarView: View {
     /// "REMEMBRANCES OF ALLAH" over the list, with how many are shown and Listen All.
     private func remembrancesHeader(_ shown: [CommonDhikr]) -> some View {
         // One word on the watch: the long title broke mid-word beside the count and the button.
-        SectionHeaderLine(WatchMetric.pick(String(localized: "REMEMBRANCES OF ALLAH"), watch: String(localized: "DHIKR"))) {
+        SectionHeaderLine(WatchMetric.pick(String(localized: "REMEMBRANCES OF ALLAH"), watch: String(localized: "DHIKR")), icon: "heart.text.square") {
             // Count pill first (the SectionPillHeader rule); the pill plays every dhikr below, in order.
             CountPill(count: shown.count)
 
@@ -1045,7 +1056,7 @@ struct AdhkarView: View {
 
     /// The article kit's etymology card (Abu, 2026-10-03: "make it pretty like pillars and beliefs").
     private var etymologySection: some View {
-        Section(header: Text("ETYMOLOGY")) {
+        Section(header: SectionIconHeader(String(localized: "ETYMOLOGY"), icon: "character.book.closed")) {
             ArticleEtymologyCard("Dhikr", arabic: "ذِكر", root: "ذ ك ر", rootLatin: "dh-k-r",
                                  coreMeaning: String(localized: "to remember, to mention, to be mindful"),
                                  text: String(localized: "Dhikr literally means remembrance or mentioning. It includes saying SubHaanAllah, AlHamdulillah, Allahu Akbar, reciting the Quran, and keeping Allah always present in the heart and tongue."))
@@ -1097,7 +1108,7 @@ struct AdhkarView: View {
 
     private var virtuesSection: some View {
         // A lead, the two quoted callouts, and a closing card: the Pillars & Beliefs page grammar.
-        Section(header: Text("VIRTUES OF DHIKR")) {
+        Section(header: SectionIconHeader(String(localized: "VIRTUES OF DHIKR"), icon: "sparkles")) {
             ArticleLead(String(localized: "Dhikr is a continuous awareness of Allah. It revives the heart, protects the soul, and keeps a believer steady in trials."),
                         eyebrow: String(localized: "IN SHORT"))
 

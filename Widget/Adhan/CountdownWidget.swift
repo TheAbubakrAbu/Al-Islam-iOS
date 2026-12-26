@@ -61,7 +61,7 @@ struct CountdownEntryView: View {
                                     .font(.subheadline)
                                     .foregroundColor(prayerTint(currentPrayer))
                                 
-                                Text(currentPrayer.displayName.localizedDisplay)
+                                Text(currentPrayer.shortDisplayName.localizedDisplay)
                                     .font(.headline)
                                     .foregroundColor(prayerTint(currentPrayer))
                                 
@@ -106,7 +106,7 @@ struct CountdownEntryView: View {
                                 Image(systemName: currentPrayer.image)
                                     .font(.subheadline)
                                 
-                                Text(currentPrayer.displayName.localizedDisplay)
+                                Text(currentPrayer.shortDisplayName.localizedDisplay)
                                     .font(.headline)
                                     .padding(.leading, -2)
                             }
@@ -121,7 +121,7 @@ struct CountdownEntryView: View {
                                 Image(systemName: nextPrayer.image)
                                     .padding(.horizontal, -6)
                                 
-                                Text(nextPrayer.displayName.localizedDisplay)
+                                Text(nextPrayer.shortDisplayName.localizedDisplay)
                             }
                             .font(.caption2)
                             .foregroundColor(prayerTint(nextPrayer))
@@ -160,7 +160,7 @@ struct CountdownEntryView: View {
                                 Text("Starts at \(ClockFormat.string(nextPrayer.time))")
                                     .font(.caption)
                                 
-                                Text(nextPrayer.displayName.localizedDisplay)
+                                Text(nextPrayer.shortDisplayName.localizedDisplay)
                                     .font(.headline)
                                     .foregroundColor(prayerTint(nextPrayer))
                                 

@@ -43,6 +43,10 @@ final class SkyWeatherStore: ObservableObject {
     /// After a failure the next try waits this long, so a missing capability or a dead network does
     /// not turn every tab appearance into a request.
     private static let retryAfterFailure: TimeInterval = 10 * 60
+    /// The same wait when the reader asks by hand (the sheet's Refresh).
+    private static let retryAfterFailureWhenAsked: TimeInterval = 15
+    /// The place the last request was for (`holdsBack`).
+    private var lastAskedPlace: (latitude: Double, longitude: Double)?
 
     private static let store = UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)
 
@@ -84,6 +88,16 @@ final class SkyWeatherStore: ObservableObject {
             return SkyWeather.sample(preview, latitude: location?.latitude ?? 21.4225, longitude: location?.longitude ?? 39.8262)
         }
         guard Settings.shared.skyShowsWeather, let weather, weather.isFresh() else { return nil }
+        #if DEBUG
+        if Self.debugFake() != nil { return weather }
+        #endif
+        // Another place's reading is no reading: after a change of city, by hand or by travelling, the
+        // sky and the card went on showing the last city's weather under the new city's name, for up
+        // to three hours (2026-12-25). A plain sky until the new place's reading lands.
+        if let place = Settings.shared.currentLocation, place.latitude != 1000, place.longitude != 1000,
+           !weather.describes(latitude: place.latitude, longitude: place.longitude) {
+            return nil
+        }
         return weather
     }
 
@@ -98,8 +112,9 @@ final class SkyWeatherStore: ObservableObject {
     }
 
     /// Asks Apple for the stored location when the reading is missing, half an hour old, or for
-    /// another place. `force` (the sheet's Refresh) skips the age check but never the failure back-off
-    /// or the five-minute floor, so a tap cannot run up the allowance.
+    /// another place. `force` (the sheet's Refresh) skips the age check but never the five-minute floor,
+    /// so a tap cannot run up the allowance; after a failure it waits seconds, not the ten minutes an
+    /// unasked request waits (`holdsBack`).
     func refreshIfNeeded(force: Bool = false) {
         guard Settings.isAppProcess, Settings.shared.skyShowsWeather else { return }
         #if DEBUG
@@ -113,9 +128,14 @@ final class SkyWeatherStore: ObservableObject {
             return
         }
         let now = Date()
-        if holdsBack(at: now) { return }
+        let askedHereLast = lastAskedPlace.map {
+            SkyWeather.metres(fromLatitude: $0.latitude, longitude: $0.longitude,
+                              toLatitude: location.latitude, longitude: location.longitude) <= SkyWeather.describesWithinMetres
+        } ?? true
+        if holdsBack(at: now, forced: force, samePlaceAsLastAsked: askedHereLast) { return }
         guard task == nil else { return }
         lastAttemptAt = now
+        lastAskedPlace = (location.latitude, location.longitude)
         isFetching = true
         let fetch = Task { [weak self] in
             guard let self else { return }
@@ -130,14 +150,32 @@ final class SkyWeatherStore: ObservableObject {
             guard let self, self.task == fetch else { return }
             self.task = nil
             self.isFetching = false
+            // The place changed while the reading was on its way (a request already out is never
+            // doubled): what landed is for the place left behind, so the new one is asked for now.
+            if let reading = self.weather, let place = Settings.shared.currentLocation,
+               place.latitude != 1000, place.longitude != 1000,
+               !reading.describes(latitude: place.latitude, longitude: place.longitude) {
+                self.refreshIfNeeded()
+            }
         }
     }
 
     /// Whether the last request still holds the next one back: ten minutes after a failure, five after
     /// a success.
-    func holdsBack(at now: Date) -> Bool {
+    /// - `forced`: the reader tapped Refresh. After a failure that waits fifteen seconds, not ten
+    ///   minutes: back in range, a tap on Refresh did nothing for ten minutes (2026-12-25).
+    /// - `samePlaceAsLastAsked`: false when the place asked for now is not the one asked for last. A
+    ///   success's hold is about a reading already on screen, and for a new place there is none: the
+    ///   hold kept the last city's weather up for five minutes after the city changed (2026-12-25).
+    func holdsBack(at now: Date, forced: Bool = false, samePlaceAsLastAsked: Bool = true) -> Bool {
         guard let lastAttemptAt else { return false }
-        let floor: TimeInterval = lastAttemptFailed ? Self.retryAfterFailure : 5 * 60
+        let floor: TimeInterval
+        if lastAttemptFailed {
+            floor = forced ? Self.retryAfterFailureWhenAsked : Self.retryAfterFailure
+        } else {
+            if !samePlaceAsLastAsked { return false }
+            floor = 5 * 60
+        }
         return now.timeIntervalSince(lastAttemptAt) < floor
     }
 

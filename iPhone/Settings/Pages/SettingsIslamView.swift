@@ -14,8 +14,7 @@ import SwiftUI
 /// Duplicating a control six times is how the six copies drift; one of them is a setting, not a reading
 /// control, so it belongs here and the reading screens are now clean.
 ///
-/// It wears BOTH of Al-Islam's colours (yellow into green, `SettingsTint.islam`) because unlike the other
-/// three it is not one tab: it is the whole of the rest of the app.
+/// It wears the Islam tab's red (`SettingsTint.islam`), as the other three wear their tabs' colours.
 struct SettingsIslamView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -77,7 +76,7 @@ struct SettingsIslamView: View {
                 // card until 2026-12-20; the tab follows the phone's text size, and the Arabic Text page
                 // sizes the Arabic.)
                 SettingsMenuRow(String(localized: "Arabic Font"), systemImage: "character.book.closed.ar",
-                                tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary, selection: arabicFace) {
+                                tint: SettingsTint.islam, selection: arabicFace) {
                     Text("Uthmani").tag(Settings.IslamArabicFace.uthmani)
                     Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
                     Text("Hijazi").tag(Settings.IslamArabicFace.hijazi)
@@ -87,7 +86,7 @@ struct SettingsIslamView: View {
 
                 // Libraries' ARTICLES choice: which version an article opens in.
                 SettingsMenuRow(String(localized: "Article Length"), systemImage: "doc.text.fill",
-                                tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
+                                tint: SettingsTint.islam,
                                 selection: $islamSettings.islamArticleLengthRaw) {
                     Text("Short").tag(ArticleLength.short.rawValue)
                     Text("Full").tag(ArticleLength.long.rawValue)
@@ -95,7 +94,7 @@ struct SettingsIslamView: View {
                 }
 
                 SettingsToggle(String(localized: "Grid Mode"), systemImage: "square.grid.2x2.fill",
-                               chipTint: SettingsTint.islam, chipSecondaryTint: SettingsTint.islamSecondary,
+                               chipTint: SettingsTint.islam,
                                isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }))
             }
 
@@ -118,7 +117,7 @@ struct SettingsIslamView: View {
 
                 // The same screen the Settings tab opens from its top card: the welcome's answer,
                 // the Start Here guide it switches on at the top of the Islam tab, and the replay.
-                AboutYouSettingsRow(tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary)
+                AboutYouSettingsRow(tint: SettingsTint.brand, secondaryTint: SettingsTint.brandSecondary)
             }
 
             // The tutorial, the tips and the Need a Hand? questions, one door down (they took half
@@ -144,7 +143,7 @@ struct SettingsIslamView: View {
     ) -> some View {
         NavigationLink(destination: LazyDestination(build: destination)) {
             SettingsRowLabel(title: page.title, systemImage: page.systemImage, subtitle: page.caption,
-                             tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary)
+                             tint: SettingsTint.islam)
         }
         .tint(settings.accentColor.color)
     }
@@ -253,6 +252,16 @@ struct SettingsIslamView: View {
                         .disabled(!quranDisplay.showTajweedColors)
                     #endif
                 }
+
+                // The Quran's and the hadith books' switch of the same name, last here as it is there. Tashkeel
+                // and Marks, on the Settings home, moves all three.
+                Section(header: Text("LETTERS AND MARKS")) {
+                    SettingsPreviewToggle(String(localized: "Hide Tashkeel and Signs"),
+                                          caption: String(localized: "Takes off the vowel marks and signs, leaving bare letters. Not recommended for new readers."),
+                                          isOn: $islamSettings.hideIslamTashkeel,
+                                          off: Self.markedDhikr, on: Self.markedDhikr.removingArabicDiacriticsAndSigns,
+                                          fontName: settings.nonQuranArabicFontName, size: 24)
+                }
             }
             .themedListRowBackground()
         }
@@ -289,9 +298,12 @@ struct SettingsIslamView: View {
     }
     #endif
 
-    private static let bismillahSample = "\u{0628}\u{0650}\u{0633}\u{0652}\u{0645}\u{0650} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
-    /// سُبحَانَ اللَّهِ وَبِحَمدِهِ: the font preview.
-    private static let dhikrSample = "\u{0633}\u{064F}\u{0628}\u{0652}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650} \u{0648}\u{064E}\u{0628}\u{0650}\u{062D}\u{064E}\u{0645}\u{0652}\u{062F}\u{0650}\u{0647}\u{0650}"
+    // Both as the reader has the marks: a sample shows what the pages will.
+    private static var bismillahSample: String { "\u{0628}\u{0650}\u{0633}\u{0645}\u{0650} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}".shownTashkeel }
+    /// سُبحَانَ اللَّهِ وَبِحَمدِهِ: the font preview, and with its marks whatever the reader chose, the "off" side of the
+    /// switch that takes them away.
+    private static var dhikrSample: String { markedDhikr.shownTashkeel }
+    private static let markedDhikr = "\u{0633}\u{064F}\u{0628}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650} \u{0648}\u{064E}\u{0628}\u{0650}\u{062D}\u{064E}\u{0645}\u{062F}\u{0650}\u{0647}\u{0650}"
 
     // MARK: Arabic Alphabet
 
@@ -386,7 +398,7 @@ struct SettingsIslamView: View {
 
                 Section(header: Text("LAYOUT")) {
                     SettingsPictureToggle(String(localized: "Grid Mode"),
-                                          caption: String(localized: "The resources as tiles instead of rows"),
+                                          caption: String(localized: "This tab and its pages as tiles instead of rows"),
                                           isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }),
                                           picture: .grid)
                 }
@@ -489,15 +501,17 @@ extension Settings {
 /// accent from the appearance snapshot instead of observing `Settings`, because it sits on the
 /// article pages too, and those are the trees a Settings publish must not re-diff.
 ///
-/// A screen with a trailing button of its OWN (the alphabet's and the 99 Names' grid toggles, the
-/// calculator's Reset) hands that button in as `own` and is skipped at the door
-/// (`IslamDestination.placesOwnSettingsGear`). Both then sit in ONE toolbar, own button first, which
-/// is the only way to declare their order: an outer `.toolbar`'s items land BEFORE an inner one's, so
-/// the door's gear came out on the wrong side of the grid toggle, and with no spacer between them
-/// iOS 26 merged the pair into a single capsule (seen on the iPhone 17 Pro, 2026-09-20).
+/// The same right end on every page (Abu, 2026-12-26: "I want consistency everywhere whether top bar bottom
+/// bar everywhere articles foundations courses practices"): the page's own button if it has one, then the
+/// gear, together in ONE glass, the gear always last. Each page places its own gear: the article pages through
+/// `selectableArticleList` and `searchablePage`, the rest with `islamPageBar()` (until then only the page a
+/// resource opened on had one, put on at the tab's door, and everything opened from it had none). An outer
+/// `.toolbar`'s items land BEFORE an inner one's, so a page's own `.toolbar` goes after `islamPageBar()`, or its
+/// button is handed in as `own`. No gear inside a sheet, whose bar closes it.
 struct IslamSettingsToolbar<Own: View>: ViewModifier {
     @Environment(\.appearance) private var appearance
     @Environment(\.isSidebarColumn) private var isSidebarColumn
+    @Environment(\.nowPlayingInSheet) private var inSheet
     @State private var showIslamSettings = false
     /// The screen's own trailing button, nil when it has none.
     let own: (() -> Own)?
@@ -510,23 +524,14 @@ struct IslamSettingsToolbar<Own: View>: ViewModifier {
             }
     }
 
-    /// Four shapes and no `if` inside the toolbar builder: conditional toolbar content needs iOS 16,
-    /// and the spacer needs iOS 26. The spacer is what keeps the gear its own circle beside the
-    /// screen's button (the Hadith tab's trailing toolbar has the same one for the same reason).
+    /// Two shapes and no `if` inside the toolbar builder: conditional toolbar content needs iOS 16. No spacer
+    /// between the two, so iOS 26 draws them in one glass, as on the Quran reader's bar.
     @ViewBuilder
     private func toolbar(on content: Content) -> some View {
         if let own {
-            if #available(iOS 26.0, *) {
-                content.toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) { own() }
-                    ToolbarSpacer(.fixed, placement: .navigationBarTrailing)
-                    ToolbarItem(placement: .navigationBarTrailing) { gearButton }
-                }
-            } else {
-                content.toolbar {
-                    ToolbarItem(placement: .navigationBarTrailing) { own() }
-                    ToolbarItem(placement: .navigationBarTrailing) { gearButton }
-                }
+            content.toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) { own() }
+                ToolbarItem(placement: .navigationBarTrailing) { gearButton }
             }
         } else {
             content.toolbar {
@@ -539,7 +544,7 @@ struct IslamSettingsToolbar<Own: View>: ViewModifier {
     private var gearButton: some View {
         // iPad and Mac: the resource open beside the sidebar carries the gear, so the sidebar's own
         // was the same button twice in one row (the Quran and Hadith tabs' rule).
-        if !isSidebarColumn {
+        if !isSidebarColumn && !inSheet {
             Button {
                 Settings.shared.hapticFeedback()
                 showIslamSettings = true
@@ -547,7 +552,8 @@ struct IslamSettingsToolbar<Own: View>: ViewModifier {
                 Image(systemName: "gear")
             }
             .accessibilityLabel("Islam settings")
-            .tint(appearance.accent)
+            // The other tabs' gears' ink: a tool of the bar, quiet beside the page's own color.
+            .tint(Settings.shared.adhanInk(.words))
         }
     }
 }
@@ -569,13 +575,14 @@ extension SettingsSearchEntry {
     static let islamEntries: [SettingsSearchEntry] = [
         .init(title: "Islam Settings", path: "Al-Islam", keywords: "islam arabic font dua dhikr names alphabet libraries sunnah reminders", destination: .islamSettings),
         .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide islam tab getting started arabic size fajr day begin", destination: .helpAndTips(.islam), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Hide Tashkeel and Signs (Islam)", path: "Islam Settings → Arabic Text", keywords: "hide tashkeel harakat diacritics vowels marks fatha kasra damma clean plain dua dhikr names arabic", destination: .islamPage(.arabicText)),
         .init(title: "Highlight Allah (Islam)", path: "Islam Settings → Arabic Text", keywords: "highlight allah name red color dua dhikr adhkar tasbih articles islam", destination: .islamPage(.arabicText)),
         .init(title: "Arabic Size (Islam)", path: "Islam Settings → Arabic Text", keywords: "arabic size text size font bigger smaller larger dua dhikr adhkar tasbih names quotes islam reading device sample", destination: .islamPage(.arabicText)),
         .init(title: "Arabic Font (Islam)", path: "Islam Settings → Arabic Text", keywords: "arabic font face uthmani indopak hijazi kufi basic dua dhikr adhkar names alphabet islam", destination: .islamPage(.arabicText)),
         .init(title: "Arabic Size (Alphabet)", path: "Islam Settings → Arabic Alphabet", keywords: "arabic size slider letters alphabet bigger larger floor device sample", destination: .islamPage(.alphabet)),
         .init(title: "Hide English Readings", path: "Islam Settings → Arabic Alphabet", keywords: "hide english transliteration readings tashkeel letters practice ba bi bu", destination: .islamPage(.alphabet)),
         .init(title: "Use Quranic Sukoon", path: "Islam Settings → Arabic Alphabet", keywords: "quranic sukoon uthmani jazm letter practice mark", destination: .islamPage(.alphabet)),
-        .init(title: "Grid Mode (Al-Islam)", path: "Islam Settings → Libraries", keywords: "grid list tiles rows islam resources layout", destination: .islamPage(.libraries)),
+        .init(title: "Grid Mode (Al-Islam)", path: "Islam Settings → Libraries", keywords: "grid list tiles rows islam resources layout alphabet letters 99 names dua hisn", destination: .islamPage(.libraries)),
         .init(title: "Show Tasbih Stats", path: "Islam Settings → Libraries", keywords: "tasbih tasbeeh counter dhikr stats streak best lifetime today count hide game focus", destination: .islamPage(.libraries)),
         .init(title: "Article Length", path: "Islam Settings → Libraries", keywords: "article length short full long version read summary articles stories diagrams key terms cards", destination: .islamPage(.libraries)),
     ] + quranIslamEntries + prayerIslamEntries

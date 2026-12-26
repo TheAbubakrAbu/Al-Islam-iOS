@@ -69,7 +69,7 @@ struct SufismAnswerView: View {
                                   ArticleVersus.Side("What ʿUmar did", caption: "He asked the Prophet’s living uncle to supplicate for rain."), quranic: false, correct: .right)
 
                     ArticleParagraph(verbatim: "And the Prophet (peace be upon him) taught Ibn ʿAbbās:")
-                    ScriptureQuote(hadith: "tirmidhi:2516", cite: "Jāmiʿ at-Tirmidhī 2516; graded Ṣaḥīḥ by al-Albānī", arabic: 72...79, english: 38...50)
+                    ScriptureQuote(hadith: "tirmidhi:2516", cite: "Jāmiʿ at-Tirmidhī 2516; graded Ṣaḥīḥ by al-Albānī", arabic: 72...79, english: 39...51)
                 }
 
                 Section(header: ArticleHeader("3. GRAVES ARE NOT SHRINES")) {
@@ -186,7 +186,7 @@ struct SufismAnswerView: View {
                         ScriptureQuote(quran: "18:110", words: 0...10)
 
                         ArticleParagraph(verbatim: "The report attributed to Jābir, that the first thing Allah created was the light of your Prophet, has no known sound chain, and al-Albānī declared it false, noting that the authentic hadith that the angels were created from light and Ādam from what has been described to you (Ṣaḥīḥ Muslim 2996) points to its falsehood (as-Silsilah aṣ-Ṣaḥīḥah, under no. 458).")
-                        ScriptureQuote(hadith: "muslim:2996", cite: "Ṣaḥīḥ Muslim 2996", arabic: 34...48, english: 0...39)
+                        ScriptureQuote(hadith: "muslim:2996", cite: "Ṣaḥīḥ Muslim 2996", arabic: 34...48, english: 0...38)
 
                         ArticleParagraph(verbatim: "What the authentic Sunnah says is:")
                         ScriptureQuote(hadith: "abudawud:4700", cite: "Sunan Abī Dāwūd 4700; graded Ṣaḥīḥ by al-Albānī", arabic: 57...78, english: 44...77)
@@ -376,7 +376,7 @@ struct ShiaAnswerView: View {
                     ArticleParagraph(verbatim: "Then He made a share of the war spoils for “those who came after them,” on the condition that they pray for the Companions and bear no resentment toward them (Quran 59:10). The Prophet (peace be upon him) said:")
                     ScriptureQuote(hadith: "bukhari:3673", cite: "Ṣaḥīḥ al-Bukhārī 3673, Ṣaḥīḥ Muslim 2541", arabic: 31...46, english: 4...40)
 
-                    ScriptureQuote(hadith: "muslim:2531", cite: "Ṣaḥīḥ Muslim 2531", arabic: 128...137, english: 177...206)
+                    ScriptureQuote(hadith: "muslim:2531", cite: "Ṣaḥīḥ Muslim 2531", arabic: 128...137, english: 176...205)
 
                     ArticleParagraph(verbatim: "A claim that these people apostatised is a claim that Allah praised apostates and the Prophet left his religion in the hands of traitors. It is a claim against Allah and His Messenger before it is a claim against the Companions.")
                     ArticleChainDiagram([
@@ -425,7 +425,7 @@ struct ShiaAnswerView: View {
                         ScriptureQuote(hadith: "tirmidhi:3713", cite: "Jāmiʿ at-Tirmidhī 3713; graded Ṣaḥīḥ by al-Albānī", arabic: 40...44, english: 4...14)
 
                         ArticleParagraph(articleMarkdown: "**Mawlā** means beloved, ally, and supporter, the sense in which Allah is the mawlā of the believers (Quran 47:11); it is not the word for ruler, and it was said to defend ʿAlī’s honour, not to appoint him. In the same sermon the Prophet (peace be upon him) commanded holding fast to the Book of Allah and reminded the people of the rights of his household (Ṣaḥīḥ Muslim 2408), which Ahl as-Sunnah do. If it had been an appointment, the Companions at Saqīfah would have raised it, and ʿAlī, who was not among them there (Ṣaḥīḥ al-Bukhārī 6830), would have pressed it afterwards; instead he pledged allegiance to Abū Bakr, then ʿUmar, then ʿUthmān, and served under them.")
-                        ScriptureQuote(hadith: "bukhari:6830", cite: "Ṣaḥīḥ al-Bukhārī 6830", arabic: 499...532, english: 869...912)
+                        ScriptureQuote(hadith: "bukhari:6830", cite: "Ṣaḥīḥ al-Bukhārī 6830", arabic: 499...532, english: 871...914)
                         ArticleVersus(ArticleVersus.Side("“Mawlā” does not mean", caption: "Ruler. The word was not said to appoint ʿAlī."),
                                       ArticleVersus.Side("“Mawlā” means", caption: "Beloved, ally, and supporter. At Ghadīr Khumm it was said to defend ʿAlī’s honour."), quranic: false, correct: .right)
                     }
@@ -473,7 +473,7 @@ struct ShiaAnswerView: View {
 
                 Section(header: ArticleHeader("6. FĀṬIMAH AND THE INHERITANCE")) {
                     ArticleParagraph(verbatim: "The Shīʿah say Abū Bakr wronged Fāṭimah (may Allah be pleased with her) over the land of Fadak. Abū Bakr applied the Prophet’s own words:")
-                    ScriptureQuote(hadith: "bukhari:6725", cite: "Ṣaḥīḥ al-Bukhārī 6725, Ṣaḥīḥ Muslim 1759", arabic: 57...87, english: 49...98)
+                    ScriptureQuote(hadith: "bukhari:6725", cite: "Ṣaḥīḥ al-Bukhārī 6725, Ṣaḥīḥ Muslim 1759", arabic: 57...87, english: 48...97)
 
                     ArticleParagraph(verbatim: "ʿAlī and al-ʿAbbās later confirmed to ʿUmar that they knew the Prophet had said this, and when ʿAlī became caliph he did not distribute Fadak as inheritance either. Abū Bakr followed the Sunnah, and Fāṭimah, a human being, was hurt; the Sunnah is not overturned by that.")
                     #if os(iOS)
@@ -969,7 +969,7 @@ struct ChristianityAnswerView: View {
 
                         ArticleParagraph(articleMarkdown: "**Will Jesus return?**")
                         ArticleParagraph(verbatim: "Yes, as the hadith quoted above states (Ṣaḥīḥ al-Bukhārī 3448, Ṣaḥīḥ Muslim 155). He will descend, kill the false messiah (the Dajjāl) (Ṣaḥīḥ Muslim 2937), break the cross, and rule by the Quran; every Christian and Jew alive will then believe in him as he truly is.")
-                        ScriptureQuote(hadith: "muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937", arabic: 359...364, english: 599...621)
+                        ScriptureQuote(hadith: "muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937", arabic: 359...364, english: 600...622)
                         ArticleParagraph(verbatim: "The Quran points to this:")
                         ScriptureQuote(quran: "43:61")
                         ScriptureQuote(quran: "4:159")
@@ -1269,7 +1269,7 @@ struct JudaismAnswerView: View {
                         ArticleParagraph(verbatim: "Even the āyah that describes the Jews of the Prophet’s time as the most hostile of people to the believers (Quran 5:82) is a report of conduct, not a verdict on descent, which is why the same Quran excepts those among them who believe (Quran 3:113-114).")
                         ScriptureQuote(quran: "5:82", words: 1...9)
                         ArticleParagraph(verbatim: "The Prophet’s own life settles the matter. Anas (may Allah be pleased with him) narrated:")
-                        ScriptureQuote(hadith: "bukhari:1356", cite: "Ṣaḥīḥ al-Bukhārī 1356", arabic: 21...75, english: 0...71)
+                        ScriptureQuote(hadith: "bukhari:1356", cite: "Ṣaḥīḥ al-Bukhārī 1356", arabic: 21...75, english: 0...72)
                         ScriptureQuote(hadith: "bukhari:2916", cite: "Ṣaḥīḥ al-Bukhārī 2916", arabic: 20...34, english: 0...17)
                         ScriptureQuote(hadith: "bukhari:1312", cite: "Ṣaḥīḥ al-Bukhārī 1312, Ṣaḥīḥ Muslim 961", arabic: 40...59, english: 52...86)
                         ArticleParagraph(verbatim: "Ṣafiyyah bint Ḥuyayy (may Allah be pleased with her), a Mother of the Believers, was the daughter of the chief of Banū an-Naḍīr; the Prophet (peace be upon him) freed her and married her (Ṣaḥīḥ al-Bukhārī 371), and when Ḥafṣah (may Allah be pleased with her) taunted her as “the daughter of a Jew” he said:")
@@ -1296,7 +1296,7 @@ struct JudaismAnswerView: View {
                         ScriptureQuote(quran: "6:20")
                         ArticleParagraph(verbatim: "The cause the Quran names is envy that prophethood had passed from Banī Isrāʾīl to the children of Ismāʿīl (Quran 2:90). The story of ʿAbdullāh ibn Salām (may Allah be pleased with him) shows it. Before announcing his Islam he asked the Prophet (peace be upon him) to question the Jews about him; they called him the best of them and the son of the best of them, and when he then declared his faith they called him the worst of them and the son of the worst (Ṣaḥīḥ al-Bukhārī 3938).")
                         ScriptureQuote(quran: "2:90", words: 9...19)
-                        ScriptureQuote(hadith: "bukhari:3938", cite: "Ṣaḥīḥ al-Bukhārī 3938", arabic: 136...204, english: 247...381)
+                        ScriptureQuote(hadith: "bukhari:3938", cite: "Ṣaḥīḥ al-Bukhārī 3938", arabic: 136...204, english: 246...380)
                         ArticleParagraph(verbatim: "The Prophet (peace be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:3941", cite: "Ṣaḥīḥ al-Bukhārī 3941", arabic: 20...28, english: 4...20)
 
@@ -1335,7 +1335,7 @@ struct JudaismAnswerView: View {
                         ScriptureQuote(quran: "4:159")
                         ArticleParagraph(verbatim: "Ibn Kathīr explains, following Ibn Jarīr aṭ-Ṭabarī, that “before his death” means before the death of ʿĪsā: when he descends, every Jew and Christian who remains will believe in him as he truly is, the servant and messenger of Allah, and Abū Hurayrah (may Allah be pleased with him) recited this āyah after narrating the hadith of his descent (Ṣaḥīḥ al-Bukhārī 3448). Before that, the Dajjāl will claim to be the Messiah and gather followers from among them (Ṣaḥīḥ Muslim 2944, quoted below), and ʿĪsā will kill him (Ṣaḥīḥ Muslim 2937).")
                         ScriptureQuote(hadith: "bukhari:3448", cite: "Ṣaḥīḥ al-Bukhārī 3448, Ṣaḥīḥ Muslim 155", arabic: 34...87, english: 4...144)
-                        ScriptureQuote(hadith: "muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937", arabic: 359...364, english: 599...621)
+                        ScriptureQuote(hadith: "muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937", arabic: 359...364, english: 600...622)
 
                         ArticleParagraph(articleMarkdown: "**Are Jews disbelievers, and what is owed to them?**")
                         ArticleParagraph(verbatim: "Whoever hears of Muḥammad (peace be upon him) and rejects him is a disbeliever in the Quran’s terms, whatever his lineage, just as the Quran says of the Christians who call Allah one of three (Quran 5:73).")
@@ -1392,7 +1392,7 @@ struct JudaismAnswerView: View {
                         ArticleParagraph(verbatim: "Even the āyah that describes the Jews of the Prophet’s time as the most hostile of people to the believers (Quran 5:82) is a report of conduct, not a verdict on descent, which is why the same Quran excepts those among them who believe (Quran 3:113-114).")
                         ScriptureQuote(quran: "5:82", words: 1...9)
                         ArticleParagraph(verbatim: "The Prophet’s own life settles the matter. Anas (may Allah be pleased with him) narrated:")
-                        ScriptureQuote(hadith: "bukhari:1356", cite: "Ṣaḥīḥ al-Bukhārī 1356", arabic: 21...75, english: 0...71)
+                        ScriptureQuote(hadith: "bukhari:1356", cite: "Ṣaḥīḥ al-Bukhārī 1356", arabic: 21...75, english: 0...72)
                         ScriptureQuote(hadith: "bukhari:2916", cite: "Ṣaḥīḥ al-Bukhārī 2916", arabic: 20...34, english: 0...17)
                         ScriptureQuote(hadith: "bukhari:1312", cite: "Ṣaḥīḥ al-Bukhārī 1312, Ṣaḥīḥ Muslim 961", arabic: 40...59, english: 52...86)
                         ArticleParagraph(verbatim: "Ṣafiyyah bint Ḥuyayy (may Allah be pleased with her), a Mother of the Believers, was the daughter of the chief of Banū an-Naḍīr; the Prophet (peace be upon him) freed her and married her (Ṣaḥīḥ al-Bukhārī 371), and when Ḥafṣah (may Allah be pleased with her) taunted her as “the daughter of a Jew” he said:")
@@ -1452,7 +1452,7 @@ struct JudaismAnswerView: View {
                         ScriptureQuote(quran: "7:163")
                         ScriptureQuote(quran: "2:65")
                         ArticleParagraph(verbatim: "The Prophet (peace be upon him) said:")
-                        ScriptureQuote(hadith: "bukhari:876", cite: "Ṣaḥīḥ al-Bukhārī 876", arabic: 41...70, english: 7...92)
+                        ScriptureQuote(hadith: "bukhari:876", cite: "Ṣaḥīḥ al-Bukhārī 876", arabic: 41...70, english: 6...91)
                         ArticleParagraph(verbatim: "Islam’s day is Friday, a day of congregational prayer, not of rest.")
 
                         ArticleParagraph(articleMarkdown: "**The Messiah, al-Masīḥ (المَسِيح), Hebrew Mashiah**: “the anointed one,” the king from the line of Dāwūd whom the Jews awaited. The Quran declares that ʿĪsā ibn Maryam was that Messiah, and that the Jews rejected him:")
@@ -1463,7 +1463,7 @@ struct JudaismAnswerView: View {
                         ArticleParagraph(articleMarkdown: "**Bayt al-Maqdis (بَيتُ المَقدِس) and the Temple of Sulaymān**: “the Holy House,” the sanctuary of Jerusalem, which the Quran calls **al-Masjid al-Aqṣā (المَسجِدُ الأَقصَى)**, the farthest mosque. It was the first qiblah of the Muslims and the destination of the Prophet’s night journey:")
                         ScriptureQuote(quran: "17:1")
                         ArticleParagraph(articleMarkdown: "The Prophet (peace be upon him) said it was the second mosque built on earth, forty years after the Kaʿbah (Ṣaḥīḥ al-Bukhārī 3366), and one of only three mosques to which a journey may be undertaken (Ṣaḥīḥ al-Bukhārī 1189). The prophet Sulaymān (Solomon) built its temple, with the jinn Allah had subjected to him working for him (Quran 34:12-13), and when he finished he asked Allah for three things, among them that whoever came to it only to pray there would leave as free of sin as on the day his mother bore him (Sunan an-Nasāʾī 693; graded Ṣaḥīḥ by al-Albānī). The Quran records that the Children of Israel were twice punished for corruption by enemies who entered the sanctuary (Quran 17:4-7). Muslims call the city **al-Quds (القُدس)**, the Holy.")
-                        ScriptureQuote(hadith: "bukhari:3366", cite: "Ṣaḥīḥ al-Bukhārī 3366", arabic: 24...55, english: 0...52)
+                        ScriptureQuote(hadith: "bukhari:3366", cite: "Ṣaḥīḥ al-Bukhārī 3366", arabic: 24...55, english: 0...51)
                         ScriptureQuote(hadith: "bukhari:1189", cite: "Ṣaḥīḥ al-Bukhārī 1189", arabic: 25...41, english: 4...30)
                         ScriptureQuote(quran: "34:12-13")
                         ScriptureQuote(hadith: "nasai:693", cite: "Sunan an-Nasāʾī 693; graded Ṣaḥīḥ by al-Albānī", arabic: 39...100, english: 0...85)
@@ -1981,7 +1981,7 @@ struct PaganismAnswerView: View {
                         ArticleParagraph(verbatim: "Islam stripped every one of these away and restored the rite of Ibrāhīm. In the year before the Farewell Ḥajj Abū Bakr had it proclaimed:")
                         ScriptureQuote(hadith: "bukhari:1622", cite: "Ṣaḥīḥ al-Bukhārī 1622", arabic: 53...62, english: 43...64)
                         ArticleParagraph(verbatim: "And in the Farewell Ḥajj itself, standing at ʿArafāt, the Prophet (peace be upon him) declared:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 797...808, english: 1305...1328)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 797...808, english: 1307...1330)
                         ArticleParagraph(verbatim: "A rite is pagan by what it is offered to, not by its age. Prostration, fasting, and pilgrimage existed among idolaters too; offered to Allah alone, on His command, they are worship.")
 
                         ArticleParagraph(articleMarkdown: "**What were al-Lāt, al-ʿUzzā, and Manāt, and what became of them?**")
@@ -2263,7 +2263,7 @@ struct BuddhismAnswerView: View {
                         ArticleParagraph(verbatim: "The believer’s prayer asks for both worlds:")
                         ScriptureQuote(quran: "2:201", words: 3...13)
                         ArticleParagraph(verbatim: "When Abū ad-Dardāʾ fasted every day and prayed every night, his brother Salmān (may Allah be pleased with them) made him eat and sleep and told him that his Lord, his own self, and his family each had a right over him; the Prophet (peace be upon him) said: “Salmān has spoken the truth” (Ṣaḥīḥ al-Bukhārī 1968). He refused the three men who vowed perpetual fasting, all-night prayer, and celibacy: whoever turns away from my Sunnah is not of me (Ṣaḥīḥ al-Bukhārī 5063, quoted above). Desire is not the enemy; disobedience is. Pleasure within Allah’s limits is His gift, and gratitude for it is worship.")
-                        ScriptureQuote(hadith: "bukhari:1968", cite: "Ṣaḥīḥ al-Bukhārī 1968", arabic: 96...130, english: 164...226)
+                        ScriptureQuote(hadith: "bukhari:1968", cite: "Ṣaḥīḥ al-Bukhārī 1968", arabic: 96...130, english: 162...223)
 
                         ArticleParagraph(articleMarkdown: "**Karma or qadar?**")
                         ArticleParagraph(articleMarkdown: "**Qadar (قَدَر)**, from ق-د-ر, to measure out, is Allah’s decree: His knowledge, His writing, His will, and His creating of all that is. Both qadar and karma say deeds have consequences. The difference is who keeps the account. In Islam it is a Lord who sees:")
@@ -2515,7 +2515,7 @@ struct AtheismAnswerView: View {
             .markdown("**Who created God?**"),
             .longOnly(.text("No one, and the question misunderstands the argument. The claim is not that everything has a cause but that everything that begins has a cause. The universe began; Allah did not. He is the First, with nothing before Him (Quran 57:3, quoted above), and the Eternal Refuge on whom all depend while He depends on nothing (Quran 112:2). The Prophet (peace be upon him) taught his Companions to say before sleeping:")),
             .shortOnly(.text("No one, and the question misunderstands the argument. The claim is not that everything has a cause but that everything that begins has a cause. The universe began; Allah did not. He is the First, with nothing before Him (Quran 57:3, quoted above). The Prophet (peace be upon him) taught his Companions to say before sleeping:")),
-            .hadith("muslim:2713a", cite: "Ṣaḥīḥ Muslim 2713", arabic: 55...75, english: [98...139]),
+            .hadith("muslim:2713a", cite: "Ṣaḥīḥ Muslim 2713", arabic: 55...75, english: [97...138]),
             .text("A chain of caused causes must end in an uncaused Cause, or nothing would ever have started; if every cause needed a prior cause the series would never reach the present. The Prophet (peace be upon him) told us that this question is Shayṭān’s last move and is to be cut off with refuge in Allah (Ṣaḥīḥ al-Bukhārī 3276, Ṣaḥīḥ Muslim 134, quoted above)."),
             .markdown("**Why is there evil and suffering?**"),
             .text("Because this life is a test, not the reward:"),

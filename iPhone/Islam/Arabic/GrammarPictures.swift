@@ -261,6 +261,8 @@ struct ThreeKindsRing: View {
 /// A short surah with every piece of every word in its kind's color: the waaw joined to a verb stands out
 /// from it, and the pronoun at its end too.
 struct SurahInKinds: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let surahs: [Surah]
     @Environment(\.appearance) private var appearance
     @State private var chosen = 1
@@ -634,6 +636,7 @@ struct GrammarPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Grammar in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .task {

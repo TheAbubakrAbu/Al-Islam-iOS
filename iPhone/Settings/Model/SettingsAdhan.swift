@@ -350,6 +350,21 @@ extension Settings {
         }
     }
 
+    private static let lastFixSeenAtKey = "lastLocationSeenAt"
+    /// When a usable fix last arrived, committed or not. A phone that has not moved commits nothing, so
+    /// the stamp above can be days old at home; this one says the place was looked at and still holds.
+    private static var lastLocationSeenAt: Date? {
+        get { anchorStore?.object(forKey: lastFixSeenAtKey) as? Date }
+        set { anchorStore?.set(newValue, forKey: lastFixSeenAtKey) }
+    }
+
+    /// The place being committed, while its city is looked up. `currentLocation` is still the old one until
+    /// then, and a forced fetch in between looked the OLD one up again, which cancelled the new.
+    @MainActor private static var committingCoord: CLLocationCoordinate2D?
+
+    /// The name `setCityNameAside` took off the place, and where it was good.
+    private static var cityInDoubt: (city: String, countryCode: String, anchor: CLLocation)?
+
     /// When the phone's place was last committed from a fix: how fresh "where the phone last was"
     /// is, for a flight that starts from it (`FlightMode.turnOn`).
     static var lastLocationFixAt: Date? { lastLocationCommitAt }
@@ -557,7 +572,7 @@ extension Settings {
                 // `updateCity` writes the coordinates it is handed straight into `currentLocation`, so feeding
                 // it the stale one would teleport a passenger who lost signal over the Atlantic back there the
                 // moment their phone reconnects on the ground in Istanbul.
-                let coord = Settings.shared.currentLocation.map {
+                let coord = committingCoord ?? Settings.shared.currentLocation.map {
                     CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude)
                 } ?? pending!
 
@@ -641,8 +656,11 @@ extension Settings {
         guard let loc = locs.last else { return }
 
         let isValid = loc.horizontalAccuracy > 0
-        let isFresh = abs(loc.timestamp.timeIntervalSinceNow) <= 300
+        // An approximate location is worked out only a few times an hour, so its newest fix can be older than five
+        // minutes (2026-12-26).
+        let isFresh = abs(loc.timestamp.timeIntervalSinceNow) <= (mgr.accuracyAuthorization == .reducedAccuracy ? 3600 : 300)
         guard isValid && isFresh else { return }
+        noteFixSeen(loc)
 
         // Altitude rides along with the fix (shown under the expanded Qibla compass). A
         // non-positive `verticalAccuracy` means this fix carries no usable altitude at all - keep
@@ -650,13 +668,13 @@ extension Settings {
         if loc.verticalAccuracy > 0 {
             let reading = (metres: loc.altitude, accuracy: loc.verticalAccuracy)
             Task { @MainActor in
-                let live = LiveState.shared
-                // Guarded: this runs on every fix, and an unchanged publish re-renders the tab. The
+                let altitude = LiveAltitude.shared
+                // Guarded: this runs on every fix, and an unchanged publish re-renders the row. The
                 // only reader prints whole metres (`formatElevation`) and never the accuracy, so a fix
                 // that would print the same number does not publish (Phase 10.8: the GPS burst's
                 // sub-metre jitter re-rendered every LiveState observer on the tab once a second).
-                if live.currentAltitude.map({ $0.metres.rounded() }) != reading.metres.rounded() {
-                    live.currentAltitude = reading
+                if altitude.reading.map({ $0.metres.rounded() }) != reading.metres.rounded() {
+                    altitude.reading = reading
                 }
             }
         }
@@ -725,6 +743,27 @@ extension Settings {
         }
     }
 
+    /// A usable fix has arrived, whether or not it is worth committing. A name set aside for want of one
+    /// comes back when the phone turns out to be where the name was good.
+    private func noteFixSeen(_ loc: CLLocation) {
+        // Written at most once a minute: a burst brings a fix every second.
+        if Self.lastLocationSeenAt.map({ abs(Date().timeIntervalSince($0)) >= 60 }) ?? true { Self.lastLocationSeenAt = Date() }
+
+        #if os(iOS)
+        // A cell tower's guess is too wide to say which city this is.
+        guard let aside = Self.cityInDoubt, loc.horizontalAccuracy <= 5_000 else { return }
+        Self.cityInDoubt = nil
+        guard aside.anchor.distance(from: loc) <= Self.sameCityRadius,
+              let cur = currentLocation, cur.city.contains("(") else { return }
+        withAnimation {
+            currentLocation = Location(city: aside.city, latitude: cur.latitude, longitude: cur.longitude)
+            currentCountryCode = aside.countryCode
+        }
+        Self.cityAnchor = aside.anchor
+        reloadWidgets(deferred: true)
+        #endif
+    }
+
     /// Decide whether a new reading is worth saving, and update only as much as needed.
     /// - `refining`: true during a high-accuracy burst (accept small accuracy improvements in place);
     ///   false for passive significant-change updates while moving (only real, throttled moves commit).
@@ -778,7 +817,12 @@ extension Settings {
 
         Task { @MainActor in
             if cityLikelyChanged {
+                Self.committingCoord = newCoord
                 await updateCity(latitude: newCoord.latitude, longitude: newCoord.longitude)
+                if let committing = Self.committingCoord,
+                   committing.latitude == newCoord.latitude, committing.longitude == newCoord.longitude {
+                    Self.committingCoord = nil
+                }
             } else {
                 // Same place, just a sharper fix - keep the city label, sharpen the coordinates so the
                 // Qibla bearing and display use the most accurate position available. A plain write:
@@ -978,7 +1022,7 @@ extension Settings {
     /// How stale the last committed fix may get while the app is frontmost before a one-shot refresh.
     /// 15 minutes on the reduced tier: Low Power Mode is the wrong time to wake the GPS every five.
     private static var foregroundLocationMaxAge: TimeInterval {
-        PerformanceProfile.shared.tier == .reduced ? 15 * 60 : 5 * 60
+        PerformanceProfile.shared.isSavingPower ? 15 * 60 : 5 * 60
     }
     private static var foregroundLocationTimer: Timer?
 
@@ -1000,7 +1044,10 @@ extension Settings {
         // A refinement burst is already streaming fresh fixes; a one-shot request on top is redundant (and
         // mixing `requestLocation` with `startUpdatingLocation` is discouraged).
         guard !Self.isRefiningLocation else { return }
-        if let last = Self.lastLocationCommitAt, Date().timeIntervalSince(last) < maxAge { return }
+        // Looked at, not only moved: a phone lying still commits nothing, so with no signal the GPS searched
+        // for up to a minute and a half of every five (2026-12-25).
+        let looked = [Self.lastLocationCommitAt, Self.lastLocationSeenAt].compactMap { $0 }.max()
+        if let looked, Date().timeIntervalSince(looked) < maxAge { return }
 
         #if os(iOS)
         if !Self.isNetworkReachable {
@@ -1018,7 +1065,7 @@ extension Settings {
     private static let staleCityMaxAge: TimeInterval = 30 * 60
 
     /// The offline honesty backstop for when even the GPS bursts can't get a lock (window seats get real
-    /// coordinate updates; aisle seats get this): once no fix has been committed for `staleCityMaxAge`
+    /// coordinate updates; aisle seats get this): once no fix has arrived for `staleCityMaxAge`
     /// with no network, the saved city may be long gone, so show the last fix's raw coordinates instead.
     /// The label heals automatically - the reconnect handler re-geocodes as soon as network returns, and
     /// any successful offline fix goes through `applyLabelWithoutGeocode` as usual.
@@ -1026,9 +1073,23 @@ extension Settings {
     private func degradeCityLabelIfFixTooStale() {
         guard !Self.isNetworkReachable else { return }
         guard let cur = currentLocation, !cur.city.contains("(") else { return }
-        guard let last = Self.lastLocationCommitAt,
-              Date().timeIntervalSince(last) >= Self.staleCityMaxAge else { return }
+        guard Self.cityIsInDoubt(committed: Self.lastLocationCommitAt, seen: Self.lastLocationSeenAt, now: Date()) else { return }
+        setCityNameAside()
+    }
 
+    /// Whether the newest word on where the phone is has grown too old to vouch for the city's name. A fix
+    /// that moved nothing counts: until 2026-12-25 only a committed one did, and a phone at home, which
+    /// commits none for days, lost its city's name whenever it was opened with no signal.
+    static func cityIsInDoubt(committed: Date?, seen: Date?, now: Date) -> Bool {
+        guard let committed else { return false }
+        return now.timeIntervalSince(max(committed, seen ?? committed)) >= staleCityMaxAge
+    }
+
+    /// Coordinates in place of the city's name, which is kept for `noteFixSeen` to bring back.
+    func setCityNameAside() {
+        guard let cur = currentLocation, !cur.city.contains("(") else { return }
+        Self.cityInDoubt = (cur.city, currentCountryCode,
+                            Self.cityAnchor ?? CLLocation(latitude: cur.latitude, longitude: cur.longitude))
         withAnimation {
             currentLocation = Location(
                 city: "(\(cur.latitude.stringRepresentation), \(cur.longitude.stringRepresentation))",
@@ -1325,7 +1386,7 @@ extension Settings {
     /// The one set for the timetable's landing. Under a prefix the scheduler owns, so a flight that
     /// changes moves it and a flight that ends takes it away.
     static let flightLandingNotificationId = "FlightLanding-notice"
-    private static let calculationNotificationId = "\(AppIdentifiers.appName).CalculationMode"
+    static let calculationNotificationId = "\(AppIdentifiers.appName).CalculationMode"
 
     /// Which method a country uses, derived from the catalogue so the mapping can never disagree with the
     /// method list (and so no country can be claimed by two methods).
@@ -1421,9 +1482,10 @@ extension Settings {
                                     "Jumuah": "Jumuʿah", "Duhaa": "Ḍuḥā"]
 
     /// The marked name of a prayer, where the interface writes it as English does. French and Dutch say
-    /// "Dhuhr" too; Turkish says "Öğle", which has no Arabic letters to show.
+    /// "Dhuhr" too; Turkish says "Öğle", which has no Arabic letters to show. None at all while the app's
+    /// transliteration has its marks off (Tashkeel and Marks).
     static func markedPrayerName(for transliteration: String) -> String? {
-        guard let marked = markedPrayerNames[transliteration],
+        guard !LatinMarks.hidden, let marked = markedPrayerNames[transliteration],
               transliteration.localizedDisplay == transliteration.englishDisplay else { return nil }
         return marked
     }
@@ -1557,7 +1619,17 @@ extension Settings {
             prayerCalculation = detectedMethod
         }
 
-        calculationAutoPreviousMethod = previousMethod
+        // A card still waiting for its answer names the method the reader last chose: the one before the
+        // FIRST change. Two borders crossed with the app closed (home, a layover, the arrival) left the
+        // card offering to "keep" the layover's method, which the reader never used; and a trip there and
+        // back raised a card about a change back to the method they always had (2026-12-26).
+        let standingBefore = calculationAutoChanged ? calculationAutoPreviousMethod : nil
+        if let standingBefore, canonicalPrayerCalculationMethod(standingBefore) == detectedMethod {
+            // Back on the method the card would have kept: there is nothing left to ask.
+            calculationAutoChanged = false
+            return true
+        }
+        calculationAutoPreviousMethod = standingBefore ?? previousMethod
         calculationAutoDetectedMethod = detectedMethod
         calculationAutoDetectedCountryCode = countryCode
         calculationAutoChanged = !alreadyAnswered
@@ -1968,7 +2040,7 @@ extension Settings {
 
         let content = UNMutableNotificationContent()
         content.title = title ?? AppIdentifiers.displayName
-        content.body  = body
+        content.body  = body.shownMarks
         content.sound = inCooldown ? nil : .default
         #if DEBUG
         // "-dumpNotifications": the banner as written, since a simulator without notification
@@ -2615,7 +2687,8 @@ extension Settings {
             // doesn't carry a provably-dead else branch ("will never be executed").
             func launchGeocode() {
                 Task { @MainActor in
-                    await updateCity(latitude: loc.latitude, longitude: loc.longitude)
+                    let point = Self.committingCoord ?? CLLocationCoordinate2D(latitude: loc.latitude, longitude: loc.longitude)
+                    await updateCity(latitude: point.latitude, longitude: point.longitude)
                     if Self.isAppProcess,
                        runAutoChecks,
                        checkAutomaticPrayerCalculation() {
@@ -2795,14 +2868,15 @@ extension Settings {
     /// even when the prayer list is holding "Maghrib/Isha", so the widget timeline needs an entry at that
     /// instant, and the combined timeline has none to give it. Nothing about the displayed current/next
     /// prayer goes through this door - those still follow the rule below.
-    func prayerBoundaryTimeline(around now: Date = Date(), forcingFullPrayers: Bool = false) -> [Prayer] {
+    /// `daysAhead` is 2 for the widgets, whose entries reach past tomorrow's last prayer.
+    func prayerBoundaryTimeline(around now: Date = Date(), forcingFullPrayers: Bool = false, daysAhead: Int = 1) -> [Prayer] {
         guard let prayerObj = prayers, !prayerObj.prayers.isEmpty else { return [] }
 
         // "View Full Prayers" while traveling: the countdown and current/next follow the UNCOMBINED
         // five, so passing Asr time rolls the current prayer to Asr instead of holding "Dhuhr/Asr".
-        let useFullPrayers = forcingFullPrayers || (travelingMode && travelingShowFullPrayers)
+        let useFullPrayers = forcingFullPrayers || showsFullPrayersWhileTraveling
         let calendar = Calendar.current
-        return [-1, 0, 1]
+        return (-1...daysAhead)
             .compactMap { calendar.date(byAdding: .day, value: $0, to: now) }
             .flatMap { date -> [Prayer] in
                 let base = calendar.isDate(date, inSameDayAs: prayerObj.day)
@@ -2811,6 +2885,23 @@ extension Settings {
                 return prayersIncludingOptional(base, for: date)
             }
             .sorted { $0.time < $1.time }
+    }
+
+    /// Traveling, with the five prayers shown apart instead of joined.
+    var showsFullPrayersWhileTraveling: Bool { travelingMode && travelingShowFullPrayers }
+
+    /// Whether two prayers are the same moment under the same names (2026-12-26). `Prayer ==` is by id,
+    /// and an optional time (Duha, Islamic Midnight, the Last Third) or a traveler's joined pair is made
+    /// with a new id on every call, so with one of them current or next every check looked like a change:
+    /// two encodes and two stored writes, the whole Adhan tab drawn again, the delivered notifications
+    /// swept and the Control Center control reloaded, on each return to the tab and to the app.
+    private static func isSamePrayer(_ one: Prayer?, _ other: Prayer?) -> Bool {
+        guard let one, let other else { return one == nil && other == nil }
+        return one.time == other.time && one.nameTransliteration == other.nameTransliteration
+            && one.nameArabic == other.nameArabic && one.nameEnglish == other.nameEnglish
+            && one.image == other.image && one.rakah == other.rakah
+            && one.sunnahBefore == other.sunnahBefore && one.sunnahAfter == other.sunnahAfter
+            && one.nameCustom == other.nameCustom && one.sunnahNote == other.sunnahNote
     }
 
     func updateCurrentAndNextPrayer() {
@@ -2834,7 +2925,7 @@ extension Settings {
         let resolvedNext = Self.nextMoment(after: now, current: resolvedCurrent, timeline: timeline,
                                            stops: nextOnlyStops(around: now))
 
-        if currentPrayer != resolvedCurrent {
+        if !Self.isSamePrayer(currentPrayer, resolvedCurrent) {
             currentPrayer = resolvedCurrent
             #if os(iOS)
             // A new prayer has come in: everything delivered about the one before it is over (Abu,
@@ -2845,8 +2936,11 @@ extension Settings {
             }
             #endif
         }
-        if nextPrayer != resolvedNext {
+        if !Self.isSamePrayer(nextPrayer, resolvedNext) {
             nextPrayer = resolvedNext
+            // The Control Center control has no timeline: it shows the prayer it was last reloaded with,
+            // and nothing reloaded it as a prayer passed, so it named one already gone (2026-12-25).
+            if Self.isAppProcess { Self.reloadPrayerTimesControl() }
         }
     }
 
@@ -2895,6 +2989,27 @@ extension Settings {
     /// finds it allowed again reschedules.
     static var notificationsDeliverable: Bool?
 
+    /// Whether the last check this install ran found notifications refused, kept across launches.
+    ///
+    /// `notificationsDeliverable` starts each launch as nil, so "allowed again" could only be seen
+    /// inside one launch. Notifications refused, then allowed in iOS Settings with the app closed:
+    /// the next launch found them allowed, found nothing that had been blocked, and rescheduled
+    /// nothing, and with today's times already fetched no other pass was due: no adhan until the
+    /// day turned (2026-12-25).
+    private static let notificationsBlockedKey = "notificationsLastFoundBlocked"
+
+    /// Records what an authorization check found. True when it is the first to find notifications
+    /// allowed after they were refused, in this launch or the one before: the caller reschedules.
+    @discardableResult
+    static func noteNotificationsDeliverable(_ deliverable: Bool) -> Bool {
+        let defaults = UserDefaults.standard
+        let storedBlocked = defaults.bool(forKey: notificationsBlockedKey)
+        let wasBlocked = notificationsDeliverable == false || (notificationsDeliverable == nil && storedBlocked)
+        notificationsDeliverable = deliverable
+        if storedBlocked == deliverable { defaults.set(!deliverable, forKey: notificationsBlockedKey) }
+        return deliverable && wasBlocked
+    }
+
     /// `askIfUndetermined`: false leaves an unanswered permission alone (reports false) instead of
     /// raising the system prompt. The phone's Adhan tab always passes false: its Turn On Notifications
     /// card is the one door to that prompt (`AdhanPermissionSection`, PermissionsSheet.swift); the
@@ -2902,9 +3017,12 @@ extension Settings {
     @MainActor
     func requestNotificationAuthorization(askIfUndetermined: Bool = true) async -> Bool {
         let deliverable = await notificationAuthorizationResult(askIfUndetermined: askIfUndetermined)
-        let wasBlocked = Self.notificationsDeliverable == false
-        Self.notificationsDeliverable = deliverable
-        if deliverable, wasBlocked { scheduleNotifications(deferred: true) }
+        if Self.noteNotificationsDeliverable(deliverable) {
+            scheduleNotifications(deferred: true)
+            // The other reminders too. Whatever was switched on while iOS refused never reached the queue, and
+            // stayed out of it until the app was closed and opened again (2026-12-25).
+            NotificationCenter.default.post(name: Self.notificationsEnabledDidChangeNotification, object: nil)
+        }
         return deliverable
     }
 
@@ -3080,7 +3198,7 @@ extension Settings {
     static func buildNotificationRequest(from spec: PendingNotificationSpec) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = AppIdentifiers.displayName
-        content.body = spec.body
+        content.body = spec.body.shownMarks
         // No sound in a simulator (`mutesAdhanInSimulator`); the banner arrives all the same.
         if !mutesAdhanInSimulator {
             #if os(iOS)
@@ -3096,8 +3214,22 @@ extension Settings {
         }
         if let category = spec.categoryIdentifier { content.categoryIdentifier = category }
         #endif
-        let trigger = UNCalendarNotificationTrigger(dateMatching: spec.trigger, repeats: false)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: triggerComponents(for: spec), repeats: false)
         return UNNotificationRequest(identifier: spec.identifier, content: content, trigger: trigger)
+    }
+
+    /// The night the clocks go back has one hour twice, and a clock time in it means the first: an alert for
+    /// 1:47 the second time round went out an hour early. Only then is the moment itself given, in GMT; every
+    /// other one stays a time on the clock.
+    static func triggerComponents(for spec: PendingNotificationSpec) -> DateComponents {
+        let calendar = spec.trigger.calendar ?? Calendar.current
+        guard let read = calendar.date(from: spec.trigger), spec.intendedFireDate.timeIntervalSince(read) >= 1_800 else { return spec.trigger }
+        var gmt = Calendar(identifier: .gregorian)
+        gmt.timeZone = TimeZone(identifier: "GMT") ?? gmt.timeZone
+        var moment = gmt.dateComponents([.year, .month, .day, .hour, .minute, .second], from: spec.intendedFireDate)
+        moment.timeZone = gmt.timeZone
+        moment.calendar = gmt
+        return moment
     }
 
     /// Static lookup table
@@ -3164,6 +3296,8 @@ extension Settings {
         // queue. English adds nothing, so English schedules keep their identifiers.
         let language = AppLanguage.code.filter(\.isLetter).lowercased()
         if !language.hasPrefix("en") { stamp += "l" + language }
+        // The transliteration marks are off ("Salah", not "Ṣalāh").
+        if LatinMarks.hidden { stamp += "m" }
         return stamp.isEmpty ? "" : "~\(stamp)"
     }
 
@@ -3656,10 +3790,15 @@ extension Settings {
                     guard let self else { completion?(); return }
                     if Self.notificationsDeliverable == nil {
                         #if os(iOS)
-                        Self.notificationsDeliverable = status == .authorized || status == .provisional || status == .ephemeral
+                        let allowed = status == .authorized || status == .provisional || status == .ephemeral
                         #else
-                        Self.notificationsDeliverable = status == .authorized || status == .provisional
+                        let allowed = status == .authorized || status == .provisional
                         #endif
+                        // Allowed again since the last launch: this pass builds the prayers' alerts,
+                        // and the other reminders are told to come back too (2026-12-25).
+                        if Self.noteNotificationsDeliverable(allowed) {
+                            NotificationCenter.default.post(name: Self.notificationsEnabledDidChangeNotification, object: nil)
+                        }
                     }
                     self.schedulePrayerTimeNotifications(completion: completion)
                 }
@@ -3877,8 +4016,11 @@ extension Settings {
 
         var nagRequests: [(spec: PendingNotificationSpec, date: Date)] = []
         if naggingMode, let built = makeRefreshNagRequest(inDays: 1) { nagRequests.append(built) }
-        if let built = makeRefreshNagRequest(inDays: 2) { nagRequests.append(built) }
-        if let built = makeRefreshNagRequest(inDays: 3) { nagRequests.append(built) }
+        // Asked of somebody who has prayer or Islamic date alerts to keep going, not of one who has them all off.
+        if dateNotifications || Self.notifTable.values.contains(where: { self[keyPath: $0.enabled] }) {
+            if let built = makeRefreshNagRequest(inDays: 2) { nagRequests.append(built) }
+            if let built = makeRefreshNagRequest(inDays: 3) { nagRequests.append(built) }
+        }
         #if DEBUG
         passCollected = Date()
         #endif
@@ -4184,9 +4326,11 @@ extension Settings {
     private func nagBody(asked: String, cascade: Prayer, minutes: Int, city: String, timeZone: TimeZone? = nil) -> String {
         // The gloss goes on the prayer being ASKED about, not on the deadline: "Did you pray Maghrib
         // (sunset)? Isha in 30m" reads as one question, where glossing both would read as two.
+        // By the reader's own name for it (2026-12-26), as the button under it and every other notification say it.
+        let askedName = shownPrayerName(for: asked)
         let askedPart = prayerNotificationEnglishNames
-            ? asked.localizedDisplay + (Self.prayerEnglishMeanings[asked].map { " (\($0))" } ?? "")
-            : asked.localizedDisplay
+            ? askedName + (Self.prayerEnglishMeanings[asked].map { " (\($0))" } ?? "")
+            : askedName
         let deadline = String(localized: "\(cascade.displayName) in \(minutes)m")
         let when = "[\(formatDate(cascade.time, in: timeZone))]"
         return String(localized: "Did you pray \(askedPart)? \(deadline) in \(city)")
@@ -4701,7 +4845,31 @@ extension Settings {
     }
 
     var mensesPauseStartDate: Date? {
-        mensesPauseStartStamp > 0 ? Date(timeIntervalSince1970: mensesPauseStartStamp) : nil
+        mensesPauseStartStamp > 0 ? Self.pauseStart(fromStamp: mensesPauseStartStamp) : nil
+    }
+
+    /// The day a pause begins, kept as that date at noon UTC (and one second, which marks it) and read back in
+    /// whatever time zone the phone is in. The stamp was the day's own midnight until 2026-12-25: begun in New
+    /// York and read in Los Angeles, that is nine in the evening of the day before, and one more day was exempt.
+    static func pauseStamp(for day: Date, calendar: Calendar = .current) -> Double {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? utc.timeZone
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = calendar.timeZone
+        var parts = civil.dateComponents([.year, .month, .day], from: day)
+        (parts.hour, parts.minute, parts.second) = (12, 0, 1)
+        return (utc.date(from: parts) ?? calendar.startOfDay(for: day)).timeIntervalSince1970
+    }
+
+    static func pauseStart(fromStamp stamp: Double, calendar: Calendar = .current) -> Date {
+        let moment = Date(timeIntervalSince1970: stamp)
+        guard stamp.truncatingRemainder(dividingBy: 86_400) == 43_201 else { return moment }
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(secondsFromGMT: 0) ?? utc.timeZone
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = calendar.timeZone
+        guard let day = civil.date(from: utc.dateComponents([.year, .month, .day], from: moment)) else { return moment }
+        return calendar.startOfDay(for: day)
     }
 
     /// True when `date` is exempt from tracking: a recorded exempt day, or any day covered by the
@@ -4730,7 +4898,7 @@ extension Settings {
     func setMensesPause(_ active: Bool) {
         guard active != mensesPauseActive else { return }
         if active {
-            mensesPauseStartStamp = Calendar.current.startOfDay(for: Date()).timeIntervalSince1970
+            mensesPauseStartStamp = Self.pauseStamp(for: Date())
             mensesPauseActive = true
         } else {
             // The day the card is tracking, which is still yesterday until Fajr: that is the day
@@ -5877,7 +6045,7 @@ extension Settings {
         /// Set for a nag delivery: the body names the prayer being asked about instead of only the
         /// approaching time (see `nagBody`).
         var nagAskedName: String?
-        let nag = nagDelivery(minutes: minutes, before: prayer, firingAt: triggerTime)
+        let delivery = nagDelivery(minutes: minutes, before: prayer, firingAt: triggerTime)
         #if os(iOS)
         let moment = PrayerNotificationMoment(name: prayer.nameTransliteration, minutesBefore: minutes ?? 0, prayerTime: prayer.time)
         // A time that is not itself one of the five (Shurooq) asks about "the prayer before it", and
@@ -5895,11 +6063,15 @@ extension Settings {
             // tomorrow, but TODAY's remaining nags must not ask again - that is the nagging the mark
             // was meant to end. `cancelPendingNags` handles the live case; this covers a reschedule
             // that happens after the answer.
-            if nag.isNag, !isPrayerMarked(question.prayerName, on: question.trackerDay) {
+            // Nor during the menses pause: its cascades are never scheduled, but an ordinary reminder set
+            // for one of a cascade's minutes still is, and it asked (found 2026-12-25).
+            if delivery.isNag, isUnanswered(question), !isTrackerExempt(on: Date()) {
                 nagAskedName = question.prayerName
             }
         }
         #endif
+        // One that asks nothing is an ordinary reminder, and sounds like one.
+        let nag = nagAskedName == nil ? (isNag: false, isLastCall: false) : delivery
 
         var comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: triggerTime)
         // Pin the trigger to the zone the prayer time was computed in. Without an explicit timeZone,

@@ -129,6 +129,344 @@ func mutashabihPhraseText(_ phrase: MutashabihatStore.Phrase, quranData: QuranDa
     return tokens[phrase.sourceSpan].joined(separator: " ")
 }
 
+// MARK: - Where the ayahs part
+
+/// The spot where the ayahs of a repeated phrase part: the words every one of them says, and the ways they
+/// go on from there. The place a memoriser slips is where one wording has several ways out.
+///
+/// The ayahs of one phrase are alike, not identical (two in three differ somewhere inside the phrase), so
+/// the junction is not the phrase itself: it is the longest run of words they all share.
+struct PhraseJunction: Equatable {
+    /// The words every ayah says up to the junction, as the ayah you came from writes them.
+    let shared: [String]
+    let ways: [PhraseWay]
+
+    /// How many words of each way are read.
+    static let depth = 3
+
+    /// Nil where there is nothing to show: fewer than two words are shared by all, or every ayah goes on
+    /// the same way. `text` gives an ayah's raw Hafs text for its key.
+    static func of(_ phrase: MutashabihatStore.Phrase, originKey: String, text: (String) -> String?) -> PhraseJunction? {
+        typealias Word = (shown: String, compared: String)
+        var places: [(key: String, words: [Word], phraseCount: Int)] = []
+        for key in phrase.orderedKeys {
+            guard let raw = text(key) else { continue }
+            let tokens = WordTokens.tokens(in: raw)
+            for span in (phrase.occurrences[key] ?? []).sorted(by: { $0.lowerBound < $1.lowerBound }) {
+                guard span.upperBound < tokens.count else { continue }
+                // A sajdah or quarter sign standing alone is not a word.
+                func words(_ range: ArraySlice<String>) -> [Word] {
+                    range.map(PhraseWay.plainWord).filter { !$0.isEmpty }.map { ($0, PhraseWay.compared($0)) }
+                }
+                let inside = words(tokens[span])
+                places.append((key, inside + words(tokens[(span.upperBound + 1)...]), inside.count))
+            }
+        }
+        guard places.count > 1 else { return nil }
+
+        let run = longestSharedRun(places.map { place in place.words.prefix(place.phraseCount).map(\.compared) })
+        guard !run.isEmpty else { return nil }
+        var ends = places.map { place in (start(of: run, in: place.words.map(\.compared)) ?? 0) + run.count }
+        // Past the phrase too, for as long as every ayah still says the same word.
+        var length = run.count
+        while let next = places[0].words.dropFirst(ends[0]).first?.compared,
+              zip(places, ends).allSatisfy({ $0.words.dropFirst($1).first?.compared == next }) {
+            ends = ends.map { $0 + 1 }
+            length += 1
+        }
+        guard length >= 2 else { return nil }
+
+        var order: [[String]] = []
+        var found: [[String]: PhraseWay] = [:]
+        for (place, end) in zip(places, ends) {
+            let next = Array(place.words.dropFirst(end).prefix(depth))
+            let stops = place.words.count - end <= depth
+            let way = next.map(\.compared)
+            if let known = found[way] {
+                found[way] = PhraseWay(id: 0, words: place.key == originKey ? next.map(\.shown) : known.words,
+                                       keys: known.keys.last == place.key ? known.keys : known.keys + [place.key],
+                                       ends: known.ends && stops, isOrigin: known.isOrigin || place.key == originKey)
+            } else {
+                order.append(way)
+                found[way] = PhraseWay(id: 0, words: next.map(\.shown), keys: [place.key], ends: stops,
+                                       isOrigin: place.key == originKey)
+            }
+        }
+        guard order.count > 1 else { return nil }
+        // The way you came by first, then the most travelled, then mushaf order.
+        let ways = order.compactMap { found[$0] }.enumerated().sorted { a, b in
+            if a.element.isOrigin != b.element.isOrigin { return a.element.isOrigin }
+            if a.element.keys.count != b.element.keys.count { return a.element.keys.count > b.element.keys.count }
+            return a.offset < b.offset
+        }
+        let from = places.firstIndex { $0.key == originKey } ?? 0
+        return PhraseJunction(
+            shared: places[from].words[(ends[from] - length)..<ends[from]].map(\.shown),
+            ways: ways.enumerated().map { place, way in
+                PhraseWay(id: place, words: way.element.words, keys: way.element.keys, ends: way.element.ends,
+                          isOrigin: way.element.isOrigin)
+            }
+        )
+    }
+
+    /// The bundled Hafs text of an ayah for its key ("2:34"). Safe from any thread.
+    static func hafsText(_ key: String) -> String? {
+        let parts = key.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2, let ayah = QuranData.shared.ayah(surah: parts[0], ayah: parts[1]) else { return nil }
+        return ayah.rawArabicText(surahId: parts[0], qiraahOverride: "")
+    }
+
+    /// The first of an ayah's phrases (the pack's order, longest first) whose ayahs part, and its number of ways.
+    static func first(in phrases: [MutashabihatStore.Phrase], originKey: String) -> (phrase: MutashabihatStore.Phrase, ways: Int)? {
+        for phrase in phrases {
+            if let junction = of(phrase, originKey: originKey, text: hafsText) { return (phrase, junction.ways.count) }
+        }
+        return nil
+    }
+
+    /// The longest run of words found in every list, the later one where two are as long; empty when none is.
+    private static func longestSharedRun(_ lists: [[String]]) -> [String] {
+        guard let shortest = lists.min(by: { $0.count < $1.count }) else { return [] }
+        for length in stride(from: shortest.count, to: 0, by: -1) {
+            for first in stride(from: shortest.count - length, through: 0, by: -1) {
+                let run = Array(shortest[first..<(first + length)])
+                if lists.allSatisfy({ start(of: run, in: $0) != nil }) { return run }
+            }
+        }
+        return []
+    }
+
+    private static func start(of run: [String], in words: [String]) -> Int? {
+        guard words.count >= run.count else { return nil }
+        return (0...(words.count - run.count)).first { words[$0..<($0 + run.count)].elementsEqual(run) }
+    }
+}
+
+/// One way the ayahs go on from the junction, and every ayah that takes it.
+struct PhraseWay: Identifiable, Equatable {
+    /// The way's place in the list, the ayah you came from first.
+    let id: Int
+    /// The next words, up to `PhraseJunction.depth`; empty where the ayah ends at the junction.
+    let words: [String]
+    /// The ayahs that take it, in mushaf order, each once.
+    let keys: [String]
+    /// The ayah is over by the last of these words.
+    let ends: Bool
+    /// The ayah the page was opened from takes this way.
+    let isOrigin: Bool
+
+    /// A word without its waqf signs, or "" for a sign that stands alone.
+    static func plainWord(_ word: String) -> String {
+        var kept = String.UnicodeScalarView()
+        var hasLetter = false
+        for scalar in word.unicodeScalars where !waqf.contains(scalar.value) {
+            if scalar.properties.isAlphabetic, !scalar.properties.isDiacritic, scalar.value < 0x064B || scalar.value > 0x065F {
+                hasLetter = true
+            }
+            kept.append(scalar)
+        }
+        return hasLetter ? String(kept) : ""
+    }
+
+    /// The word as two ayahs are compared: its letters and vowels, without what only the word after it
+    /// changes (the open tanween, the sukoon, the small meem, the madd sign).
+    static func compared(_ word: String) -> String {
+        var kept = String.UnicodeScalarView()
+        for scalar in word.decomposedStringWithCanonicalMapping.unicodeScalars where !dropped.contains(scalar.value) {
+            kept.append(openTanween[scalar.value].flatMap(Unicode.Scalar.init) ?? scalar)
+        }
+        return String(kept).decomposedStringWithCanonicalMapping
+    }
+
+    /// The waqf signs, the end of a quarter and the sajdah.
+    private static let waqf = Set<UInt32>(0x06D6...0x06DE).union([0x06E9])
+    private static let dropped = waqf.union([0x0640, 0x0652, 0x0653, 0x06E1, 0x06E2, 0x06ED])
+    private static let openTanween: [UInt32: UInt32] = [0x0657: 0x064B, 0x065E: 0x064C, 0x0656: 0x064D]
+}
+
+/// The phrase as one road and the ways that leave it, drawn as a line map: the words all the ayahs
+/// share at the junction, then a coloured line to each way they go on. A tap on a way finds it in the list.
+private struct PhraseWaysMap: View {
+    private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @Environment(\.appearance) private var appearance
+    /// The interface's own direction, for the references: the map itself keeps the Arabic's right edge.
+    @Environment(\.layoutDirection) private var interfaceDirection
+
+    let junction: PhraseJunction
+    /// An ayah's name in the list ("Al-Baqarah 2:275").
+    let name: (String) -> String
+    let open: (PhraseWay) -> Void
+
+    @State private var showsAll = false
+
+    /// How many ways show before "Show All", and how many of the shared words lead to the junction.
+    private static let shortCount = 5
+    private static let leadCount = 4
+    private static let colors: [Color] = [.blue, .orange, .purple, .teal, .pink, .indigo, .brown, .mint]
+
+    private var ways: [PhraseWay] { junction.ways }
+    private var shown: [PhraseWay] { showsAll || ways.count <= Self.shortCount + 1 ? ways : Array(ways.prefix(Self.shortCount)) }
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            HStack(spacing: 10) {
+                arabic((junction.shared.count > Self.leadCount ? ["…"] : []) + junction.shared.suffix(Self.leadCount),
+                       color: appearance.accent)
+                PhraseWayRail(color: appearance.accent, trunk: appearance.accent, part: .junction)
+                    .frame(width: PhraseWayRail.width)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(junction.shared.joined(separator: " "))
+
+            ForEach(shown) { way in
+                Button {
+                    settings.hapticFeedback()
+                    open(way)
+                } label: {
+                    row(way, isLast: way.id == shown.last?.id)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(spoken(way))
+                .accessibilityHint(Text("Finds it in the list below"))
+            }
+
+            if shown.count < ways.count {
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.25)) { showsAll = true }
+                } label: {
+                    Text("Show All \(ways.count) Ways")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(appearance.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(.vertical, 4)
+    }
+
+    private func row(_ way: PhraseWay, isLast: Bool) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .trailing, spacing: 2) {
+                if way.words.isEmpty {
+                    Text("The ayah ends here")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    arabic(way.words, color: .primary)
+                }
+                Text(places(way))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .environment(\.layoutDirection, interfaceDirection)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.vertical, 8)
+
+            PhraseWayRail(color: Self.colors[way.id % Self.colors.count], trunk: appearance.accent,
+                          part: .way(ends: way.ends, isLast: isLast))
+                .frame(width: PhraseWayRail.width)
+        }
+        .frame(minHeight: 44)
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(Rectangle())
+    }
+
+    private func arabic(_ words: [String], color: Color) -> some View {
+        Text(words.joined(separator: " "))
+            .font(.custom(settings.quranArabicFontName(for: nil), size: max(18, CGFloat(settings.fontArabicSize) - 6)))
+            .arabicFontDesign(custom: true)
+            .foregroundColor(color)
+            .multilineTextAlignment(.trailing)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    /// The first two places by name, then how many more.
+    private func places(_ way: PhraseWay) -> String {
+        var parts = way.keys.prefix(2).map(name)
+        if way.keys.count > 2 { parts.append(String(localized: "\(way.keys.count - 2) more")) }
+        if way.isOrigin { parts.insert(String(localized: "This ayah"), at: 0) }
+        return parts.joined(separator: " · ")
+    }
+
+    private func spoken(_ way: PhraseWay) -> String {
+        var parts = way.words.isEmpty ? [] : [way.words.joined(separator: " ")]
+        if way.ends { parts.append(String(localized: "The ayah ends here")) }
+        return (parts + [places(way)]).joined(separator: ", ")
+    }
+}
+
+/// The map's line beside one row: the road runs down the right edge, and a way curves off it to its stop.
+private struct PhraseWayRail: View {
+    enum Part: Equatable {
+        case junction
+        /// `ends` draws a buffer in place of the stop: the ayah is over. The road stops at the last way.
+        case way(ends: Bool, isLast: Bool)
+    }
+
+    static let width: CGFloat = 34
+
+    let color: Color
+    let trunk: Color
+    let part: Part
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let road = size.width - 9
+            let middle = size.height / 2
+            switch part {
+            case .junction:
+                line { $0.move(to: CGPoint(x: road, y: middle)); $0.addLine(to: CGPoint(x: road, y: size.height)) }
+                    .stroke(trunk, style: Self.stroke)
+                Circle()
+                    .fill(Color(.secondarySystemGroupedBackground))
+                    .overlay(Circle().strokeBorder(trunk, lineWidth: 4))
+                    .frame(width: 18, height: 18)
+                    .position(x: road, y: middle)
+            case .way(let ends, let isLast):
+                if !isLast {
+                    line { $0.move(to: CGPoint(x: road, y: 0)); $0.addLine(to: CGPoint(x: road, y: size.height)) }
+                        .stroke(trunk, style: Self.stroke)
+                }
+                let bend = min(14, middle)
+                line {
+                    $0.move(to: CGPoint(x: road, y: isLast ? 0 : middle - bend))
+                    $0.addLine(to: CGPoint(x: road, y: middle - bend))
+                    $0.addQuadCurve(to: CGPoint(x: road - bend, y: middle), control: CGPoint(x: road, y: middle))
+                    $0.addLine(to: CGPoint(x: 6, y: middle))
+                }
+                .stroke(color, style: Self.stroke)
+                if ends {
+                    Capsule().fill(color).frame(width: 5, height: 18).position(x: 5, y: middle)
+                } else {
+                    Circle().fill(color).frame(width: 12, height: 12).position(x: 6, y: middle)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private static let stroke = StrokeStyle(lineWidth: 4, lineCap: .butt, lineJoin: .round)
+
+    private func line(_ draw: (inout Path) -> Void) -> Path {
+        var path = Path()
+        draw(&path)
+        return path
+    }
+}
+
 // MARK: - The phrases of one ayah
 
 /// The rows of the Similar Ayahs sheet's "Repeated Phrases" tab: each phrase this ayah shares, with
@@ -188,6 +526,7 @@ struct MutashabihatRows: View {
 /// around it - what changes from one occurrence to the next - can be read against each other.
 struct PhraseOccurrencesView: View {
     private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var quranData = QuranData.shared
@@ -239,8 +578,14 @@ struct PhraseOccurrencesView: View {
         }
     }
 
+    /// Where the phrase's ayahs part, for the map.
+    private var junction: PhraseJunction? {
+        PhraseJunction.of(phrase, originKey: originKey ?? phrase.sourceKey, text: PhraseJunction.hafsText)
+    }
+
     var body: some View {
         let list = rows
+        ScrollViewReader { proxy in
         List {
             Section {
                 VStack(alignment: .trailing, spacing: 6) {
@@ -263,6 +608,20 @@ struct PhraseOccurrencesView: View {
                 .padding(.vertical, 4)
             }
 
+            if let junction {
+                Section(header: SectionPillHeader(title: String(localized: "WHERE THEY PART"), count: junction.ways.count),
+                        footer: Text("All these ayahs share the words at the top, then each line goes its own way. When you recite from memory, slow down at this spot.")) {
+                    PhraseWaysMap(junction: junction,
+                                  name: { key in list.first { $0.key == key }.map { "\($0.surah.displayName) \(key)" } ?? key },
+                                  open: { way in
+                                      guard let key = way.keys.first(where: { $0 == originKey }) ?? way.keys.first else { return }
+                                      withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.35)) {
+                                          proxy.scrollTo(key, anchor: .center)
+                                      }
+                                  })
+                }
+            }
+
             Section(header: SectionPillHeader(title: String(localized: "OCCURRENCES"), count: list.count, compactToggle: $compactRows)) {
                 // The reader's own row (`ListedAyahRow`), the phrase in the accent and what differs in
                 // orange: the ⋯ and the hold carry Share, Copy, Tafsir and the rest, as in the Quran tab.
@@ -283,6 +642,7 @@ struct PhraseOccurrencesView: View {
         .navigationTitle("Repeated Phrase")
         .navigationBarTitleDisplayMode(.inline)
         .listedAyahSheets($rowSheet)
+        }
     }
 }
 #endif

@@ -241,7 +241,9 @@ extension HadithUserData {
             return
         }
 
-        let name = chapter.displayTitle.isEmpty ? String(localized: "This chapter of \(book.displayTitle)") : chapter.displayTitle
+        // Isolated, so an Arabic name opening an English sentence does not turn the sentence around.
+        let name = chapter.displayTitle.isEmpty ? String(localized: "This chapter of \(book.displayTitle)")
+            : "\u{2068}\(chapter.displayTitle)\u{2069}"
         RemovalConfirmation.present(
             title: String(localized: "Remove from favorites?"),
             message: String(localized: "\(name) will be removed from your favorite chapters."),

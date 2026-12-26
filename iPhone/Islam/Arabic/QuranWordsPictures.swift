@@ -59,6 +59,8 @@ struct WordSky {
 /// The commonest words, each as large as how often it comes. A word marked known is lit, the rest wait in
 /// the dark; a tap opens the word.
 struct WordSkyView: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let words: [QuranWord]
     let known: Set<String>
     let accent: Color
@@ -258,6 +260,8 @@ struct RootTree: Identifiable {
 
 /// The tree: the root's letters in the ground, a branch to each word, the commoner the larger.
 struct RootTreeView: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let tree: RootTree
     let accent: Color
 
@@ -380,6 +384,8 @@ struct RootTreeView: View {
 
 /// A few words of the sky, for the door on Quran Words.
 struct WordSkyPlate: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     var body: some View {
         let words: [(String, CGFloat, CGFloat, CGFloat, Bool)] = [
             ("ٱللَّه", 22, 0.52, 0.48, true), ("مِن", 13, 0.15, 0.30, true), ("رَبّ", 14, 0.86, 0.28, false), ("قَالَ", 11, 0.84, 0.80, false), ("عِلۡم", 11, 0.17, 0.80, true),
@@ -403,6 +409,7 @@ struct WordSkyPlate: View {
 // MARK: - The page
 
 struct QuranWordsPicturesView: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.appearance) private var appearance
     @ObservedObject private var known = QuranWordsKnown.shared
 
@@ -465,6 +472,7 @@ struct QuranWordsPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Words in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $studied) { QuranWordStudySheet(word: $0) }

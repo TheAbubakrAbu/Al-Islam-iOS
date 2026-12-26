@@ -694,8 +694,10 @@ final class HadithPack: @unchecked Sendable {
     /// Whether this hadith's prebuilt fold contains the folded query. No String is created and no
     /// normalization runs: the work that used to happen per keystroke happened once, at pack time.
     /// `part`: the chain or the text alone (`HadithSearchParts.narrow`), the whole hadith by default.
+    /// A name is found however it is typed (`HadithFold.Query.needles`), here and in every sweep below.
     func matches(row: Int, query: HadithFold.Query, part: HadithTextPart = .whole) -> Bool {
         guard !query.bytes.isEmpty, row >= 0, row < rows.count else { return false }
+        let needles = query.needles()
         let blockIndex = Int(rows[row].block)
         guard blockIndex < blocks.count, let block = searchBlock(blockIndex) else { return false }
         let slot = row - blocks[blockIndex].firstRow
@@ -704,17 +706,14 @@ final class HadithPack: @unchecked Sendable {
         let whole = ranges[slot]
         // The ranges are validated when the block is built, but this is the one place that walks raw
         // memory - it re-checks rather than trust an index into a pointer.
-        guard whole.count >= query.bytes.count, whole.lowerBound >= 0,
-              whole.upperBound <= block.bytes.count else { return false }
+        guard whole.lowerBound >= 0, whole.upperBound <= block.bytes.count else { return false }
         let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
 
         return block.bytes.withUnsafeBufferPointer { haystack in
             let range = HadithSearchParts.narrow(whole, to: part, row: row, isArabic: query.isArabic, book: cuts, in: haystack)
-            guard range.count >= query.bytes.count else { return false }
-            return query.bytes.withUnsafeBufferPointer { needle in
-                memmem(haystack.baseAddress! + range.lowerBound, range.count,
-                       needle.baseAddress!, needle.count) != nil
-            }
+            guard let base = haystack.baseAddress else { return false }
+            let fold = UnsafeBufferPointer(start: base + range.lowerBound, count: range.count)
+            return needles.contains { $0.withUnsafeBufferPointer { HadithMatchRule.contains.occurs($0, in: fold) } }
         }
     }
 
@@ -729,7 +728,7 @@ final class HadithPack: @unchecked Sendable {
         guard lower < upper else { return [] }
         var found: [Int] = []
         var row = lower
-        let needle = query.bytes
+        let needles = query.needles()
         let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
         while row < upper {
             if Task.isCancelled { break }
@@ -744,23 +743,21 @@ final class HadithPack: @unchecked Sendable {
             }
             let ranges = query.isArabic ? search.arabic : search.english
             search.bytes.withUnsafeBufferPointer { haystack in
-                needle.withUnsafeBufferPointer { needlePointer in
-                    guard let base = haystack.baseAddress, let needleBase = needlePointer.baseAddress else { return }
-                    var current = row
-                    while current < scanEnd {
-                        let slot = current - block.firstRow
-                        if slot >= 0, slot < ranges.count, ranges[slot].lowerBound >= 0,
-                           ranges[slot].upperBound <= haystack.count {
-                            let range = HadithSearchParts.narrow(ranges[slot], to: part, row: current,
-                                                                 isArabic: query.isArabic, book: cuts, in: haystack)
-                            if range.count >= needle.count,
-                               memmem(base + range.lowerBound, range.count, needleBase, needle.count) != nil {
-                                found.append(current)
-                                if found.count >= limit { return }
-                            }
+                guard let base = haystack.baseAddress else { return }
+                var current = row
+                while current < scanEnd {
+                    let slot = current - block.firstRow
+                    if slot >= 0, slot < ranges.count, ranges[slot].lowerBound >= 0,
+                       ranges[slot].upperBound <= haystack.count {
+                        let range = HadithSearchParts.narrow(ranges[slot], to: part, row: current,
+                                                             isArabic: query.isArabic, book: cuts, in: haystack)
+                        let fold = UnsafeBufferPointer(start: base + range.lowerBound, count: range.count)
+                        if needles.contains(where: { $0.withUnsafeBufferPointer { HadithMatchRule.contains.occurs($0, in: fold) } }) {
+                            found.append(current)
+                            if found.count >= limit { return }
                         }
-                        current += 1
                     }
+                    current += 1
                 }
             }
             if found.count >= limit { break }
@@ -777,7 +774,8 @@ final class HadithPack: @unchecked Sendable {
     func matchingRows(in range: Range<Int>, queries: [HadithFold.Query], requireAll: Bool, limit: Int,
                       rule: HadithMatchRule = .contains, accept: ((Int) -> Bool)?,
                       part: HadithTextPart = .whole) -> [Int] {
-        let needles = queries.map(\.bytes).filter { !$0.isEmpty }
+        // One group per typed word or phrase: any spelling of it stands for it.
+        let needles = queries.filter { !$0.isEmpty }.map { $0.needles(under: rule) }
         guard let first = queries.first, !needles.isEmpty, limit > 0, !rows.isEmpty else { return [] }
         let lower = max(0, range.lowerBound)
         let upper = min(rows.count, range.upperBound)
@@ -807,8 +805,8 @@ final class HadithPack: @unchecked Sendable {
                             let span = HadithSearchParts.narrow(ranges[slot], to: part, row: current,
                                                                 isArabic: first.isArabic, book: cuts, in: haystack)
                             let fold = UnsafeBufferPointer(start: base + span.lowerBound, count: span.count)
-                            func carries(_ needle: [UInt8]) -> Bool {
-                                needle.withUnsafeBufferPointer { rule.occurs($0, in: fold) }
+                            func carries(_ spellings: [[UInt8]]) -> Bool {
+                                spellings.contains { $0.withUnsafeBufferPointer { rule.occurs($0, in: fold) } }
                             }
                             let matched = requireAll ? needles.allSatisfy(carries) : needles.contains(where: carries)
                             if matched, accept?(current) ?? true {
@@ -831,7 +829,8 @@ final class HadithPack: @unchecked Sendable {
     /// lane ranks stems and corrected spellings, which a word-edge rule must not let through.
     func matches(row: Int, queries: [HadithFold.Query], requireAll: Bool, rule: HadithMatchRule,
                  part: HadithTextPart = .whole) -> Bool {
-        let needles = queries.map(\.bytes).filter { !$0.isEmpty }
+        // One group per typed word or phrase: any spelling of it stands for it.
+        let needles = queries.filter { !$0.isEmpty }.map { $0.needles(under: rule) }
         guard let first = queries.first, !needles.isEmpty, row >= 0, row < rows.count else { return false }
         let blockIndex = Int(rows[row].block)
         guard blockIndex < blocks.count, let block = searchBlock(blockIndex) else { return false }
@@ -845,8 +844,8 @@ final class HadithPack: @unchecked Sendable {
             guard let base = haystack.baseAddress else { return false }
             let span = HadithSearchParts.narrow(whole, to: part, row: row, isArabic: first.isArabic, book: cuts, in: haystack)
             let fold = UnsafeBufferPointer(start: base + span.lowerBound, count: span.count)
-            func carries(_ needle: [UInt8]) -> Bool {
-                needle.withUnsafeBufferPointer { rule.occurs($0, in: fold) }
+            func carries(_ spellings: [[UInt8]]) -> Bool {
+                spellings.contains { $0.withUnsafeBufferPointer { rule.occurs($0, in: fold) } }
             }
             return requireAll ? needles.allSatisfy(carries) : needles.contains(where: carries)
         }
@@ -980,6 +979,38 @@ final class HadithPack: @unchecked Sendable {
         }
         return written == rawLength ? output : nil
     }
+}
+
+// MARK: - Spellings
+
+extension HadithFold.Query {
+    /// The query in every spelling the hadiths' English may hold it in, the typed one first. The books write a
+    /// name one way ("Abū Hurayrah", "ʿAbd ar-Raḥmān ibn ʿAwf"), readers in many ("abu huraira", "abdur rahman bin
+    /// awf"), so each is looked up as the app writes it too (`LatinSpelling`). Arabic is read as typed, except a ى
+    /// that may be a yaa without its dots: رضى looks for رضي as well (`ArabicWriting.yaaSpellings`).
+    var spellings: [String] {
+        isArabic ? [folded] + ArabicWriting.yaaSpellings(of: typed).map(HadithFold.arabic) : [folded] + LatinSpelling.alternatives(of: folded, hyphensDropped: true).dropFirst().filter { $0 != folded }
+    }
+
+    /// `spellings` as the bytes a sweep looks for under a Match rule. A spelling the typed letters are part of
+    /// ("aishah" for "aisha") finds nothing more where any place in a word will do, so it is left out there.
+    /// A sweep asks once per book and a list once per row: the last answer is kept.
+    func needles(under rule: HadithMatchRule = .contains) -> [[UInt8]] {
+        guard !isArabic || ArabicWriting.hasDotlessYaa(typed) else { return [bytes] }
+        let key = (typed, rule)
+        Self.lock.lock()
+        if let last = Self.last, last.key == key { Self.lock.unlock(); return last.needles }
+        Self.lock.unlock()
+        let other = spellings.dropFirst().filter { rule != .contains || !$0.contains(folded) }
+        let needles = [bytes] + other.map { Array($0.utf8) }
+        Self.lock.lock()
+        Self.last = (key, needles)
+        Self.lock.unlock()
+        return needles
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var last: (key: (String, HadithMatchRule), needles: [[UInt8]])?
 }
 
 // MARK: - Match rule

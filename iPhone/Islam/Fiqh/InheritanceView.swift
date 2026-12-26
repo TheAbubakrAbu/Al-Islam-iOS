@@ -272,7 +272,8 @@ enum Faraid {
             if paternalBrothers > 0 { blocked.append((.paternalBrothers, reason)) }
             if paternalSisters > 0 { blocked.append((.paternalSisters, reason)) }
             fullBrothers = 0; fullSisters = 0; paternalBrothers = 0; paternalSisters = 0
-            if hasGrandfather && !hasFather && siblingHeadCount > n(.maternalSiblings) {
+            // A son or a son's son shuts the siblings out by everyone's count, grandfather or not.
+            if hasGrandfather && !hasFather && !hasMaleDescendant && siblingHeadCount > n(.maternalSiblings) {
                 notes.append(String(localized: "Siblings alongside a grandfather is a genuine difference among the Companions. Abu Bakr shut them out, and Ibn Abbas, A’ishah and later Ibn Taymiyyah held the same; that is the view applied here. Zayd ibn Thaabit divided the estate between them instead, and Malik, ash-Shafi‘i and Ahmad followed him, so a court may well answer differently. Take an estate with both to a scholar."))
             }
         }
@@ -762,7 +763,9 @@ struct InheritanceCalculatorView: View {
                 }
                 if shows("heirs") || shows("wider") { widerSection }
                 if shows("shares"), !result.blocked.isEmpty { blockedSection }
-                if shows("shares"), !result.notes.isEmpty { notesSection }
+                // Not before an heir is entered: with nobody there the whole estate is "the remaining
+                // share no heir can take", and that ruling stood under an empty page (2026-12-26).
+                if shows("shares"), !result.isEmpty, !result.notes.isEmpty { notesSection }
                 if shows("scope") { scopeSection }
 
                 // The shares themselves come from the Quran, and the estate is settled after the

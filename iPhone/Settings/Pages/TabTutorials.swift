@@ -122,7 +122,6 @@ enum TutorialTab: String, CaseIterable, Identifiable {
     }
 
     var tint: Color { tipsArea.tint }
-    var secondaryTint: Color? { tipsArea.secondaryTint }
     var systemImage: String { tipsArea.systemImage }
     static let doorSymbol = "graduationcap.fill"
 }
@@ -247,7 +246,7 @@ enum TutorialCatalog {
                      actions: [.setting(.prayerPage(.travelingMode), label: InterfaceText("Traveling Mode"))]),
         TutorialStep(id: "adhan.notifications", tab: .adhan, systemImage: "bell.fill",
                      title: InterfaceText("The adhan and reminders"),
-                     detail: InterfaceText("Tap a prayer's bell to switch between no notification, one “On Time” and one “Also Before”, or hold it to choose. In the Grid and Split layouts, open the prayer first. “Adhan Sound” and everything else is in Notifications."),
+                     detail: InterfaceText("Tap a prayer's bell to switch between no notification, one “On Time” and one “Also Before”, or hold it to choose. In the Compact, Grid and Columns layouts, open the prayer first. “Adhan Sound” and everything else is in Notifications."),
                      place: InterfaceText("Adhan tab"),
                      actions: [.setting(.notifications, label: InterfaceText("Notifications"))]),
         TutorialStep(id: "adhan.qibla", tab: .adhan, systemImage: "location.north.circle.fill",
@@ -316,7 +315,7 @@ enum TutorialCatalog {
                      showsReciter: true),
         TutorialStep(id: "quran.tajweed", tab: .quran, systemImage: "paintpalette.fill",
                      title: InterfaceText("Tajweed colors"),
-                     detail: InterfaceText("“Show Tajweed Colors” is on from the start. Tap the ring of colored dots at the bottom of the reader for the full guide to the colors, or hold it for a quick look."),
+                     detail: InterfaceText("“Show Tajweed Colors” is on from the start. Tap the ring of colored dots at the top of the reader for the full guide to the colors, or hold it for a quick look."),
                      place: InterfaceText("Quran reader"),
                      actions: [.setting(.quranPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         TutorialStep(id: "quran.english", tab: .quran, systemImage: "textformat",
@@ -358,7 +357,7 @@ enum TutorialCatalog {
                      place: InterfaceText("Hadith reader")),
         TutorialStep(id: "hadith.bookmarks", tab: .hadith, systemImage: "bookmark.fill",
                      title: InterfaceText("Bookmarks, notes and favorites"),
-                     detail: InterfaceText("Tap a hadith's number, or swipe it right, to bookmark it; “Add Note” in its menu saves a note and bookmarks it too. Bookmarks gather on the Hadith tab. Tap the number beside a book, or swipe it, to make it a favorite."),
+                     detail: InterfaceText("Tap a hadith's number, or swipe it right, to bookmark it; “Add Note” in its menu saves a note and bookmarks it too. Bookmarks gather on the Hadith tab. Touch and hold a book and choose “Favorite” to keep it at the top."),
                      place: InterfaceText("Hadith reader")),
         TutorialStep(id: "hadith.menu", tab: .hadith, systemImage: "ellipsis.circle.fill",
                      title: InterfaceText("The hadith menu"),
@@ -402,7 +401,7 @@ enum TutorialCatalog {
                      place: InterfaceText("Islam tab")),
         TutorialStep(id: "islam.favorites", tab: .islam, systemImage: "star.fill",
                      title: InterfaceText("Favorites"),
-                     detail: InterfaceText("Touch and hold a resource and choose “Favorite”, or swipe its row in the list. Outside Simple Mode, the star in a tile's corner does it too. Favorites gather at the top of the tab."),
+                     detail: InterfaceText("Touch and hold a resource and choose “Favorite”, or swipe its row in the list. Favorites gather at the top of the tab."),
                      place: InterfaceText("Islam tab")),
         TutorialStep(id: "islam.basics", tab: .islam, systemImage: "building.columns.fill",
                      title: InterfaceText("Begin with the basics"),
@@ -449,14 +448,14 @@ enum TutorialCatalog {
     /// letters and the rules only.
     private static var arabicDetail: InterfaceText {
         TajweedLessonsStore.isBundled
-            ? InterfaceText("“Arabic Alphabet” teaches every letter and mark, “Tajweed Foundations” gives each rule a page, and the “Tajweed Course” goes lesson by lesson, with a “Check Yourself” quiz in each.")
+            ? InterfaceText("“Arabic Alphabet” teaches every letter and mark. Tajweed and grammar each come in three parts: “Foundations” gives every idea a page, the “Course” teaches them in order, and “Practice” tests you.")
             : InterfaceText("“Arabic Alphabet” teaches every letter and mark, and “Tajweed Foundations” gives each rule of recitation a page.")
     }
 
     /// Worded by the books this app has, as the Arabic font's tip is (`islamFontDetail`).
     private static var readableDetail: InterfaceText {
         #if HAS_QURAN && HAS_HADITH
-        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the Quran and the hadith books keep their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
+        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names. The hadith books use the same face, at a size of their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #elseif HAS_QURAN
         return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the Quran keeps its own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #else
@@ -524,7 +523,7 @@ struct TabTutorialView: View {
         let steps = TutorialCatalog.steps(for: tab)
         return TourPager(ids: steps.map(\.id), initialPage: initialPage, onFinish: finish) { index in
             let step = steps[index]
-            TourCard(systemImage: step.systemImage, tint: tab.tint, secondaryTint: tab.secondaryTint,
+            TourCard(systemImage: step.systemImage, tint: tab.tint,
                      index: index, count: steps.count, title: step.title.display, detail: step.detail.display,
                      place: step.place, spot: TutorialCatalog.spots[step.id], status: status(for: step),
                      actions: step.actions.map { action in
@@ -762,7 +761,7 @@ struct TutorialNudgeSection: View {
 
     private var card: some View {
         HStack(alignment: .top, spacing: 12) {
-            AccentIconChip(systemImage: TutorialTab.doorSymbol, tint: tab.tint, secondaryTint: tab.secondaryTint, size: 34)
+            AccentIconChip(systemImage: TutorialTab.doorSymbol, tint: tab.tint, size: 34)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("New to the \(tab.helpDoorArea.tabName) tab?")
@@ -827,7 +826,7 @@ struct TutorialDoorRow: View {
         } label: {
             SettingsRowLabel(title: tab.title, systemImage: TutorialTab.doorSymbol,
                              subtitle: String(localized: "\(TutorialCatalog.steps(for: tab).count) cards, the basics first"),
-                             tint: tab.tint, secondaryTint: tab.secondaryTint)
+                             tint: tab.tint)
         }
         .tint(settings.accentColor.color)
     }

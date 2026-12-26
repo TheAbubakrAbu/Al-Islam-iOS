@@ -144,7 +144,7 @@ enum QiraatMaddLengths {
 
     /// How many words of the Quran hold each: the first three in Hafs's text, the last two in Warsh's.
     /// Counted by `QiraatMaddFinder` and pinned by `QiraatMaddTests`.
-    static let words: [QiraatMaddKind: Int] = [.munfasil: 3_216, .muttasil: 1_949, .badal: 1_777, .lin: 302, .lazim: 132]
+    static let words: [QiraatMaddKind: Int] = [.munfasil: 3_220, .muttasil: 1_949, .badal: 1_777, .lin: 302, .lazim: 132]
 }
 
 // MARK: - The madds of one ayah

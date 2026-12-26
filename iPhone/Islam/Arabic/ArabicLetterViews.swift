@@ -148,6 +148,7 @@ struct TashkeelLettersView: View {
 
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Tashkeel")
         .onDisappear {
             ArabicSpeech.shared.stop()
@@ -175,7 +176,7 @@ struct TashkeelLettersView: View {
             // Settings -> Islam Settings -> Arabic Text, where the one setting lives once
             // (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "tashkeel")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -560,7 +561,7 @@ struct TashkeelLettersView: View {
     /// letter out; this is the same lesson on a word, with the sukoon the practice is set to.
     private var tanweenWordsSection: some View {
         Section {
-            ForEach(TanweenWord.all) { word in
+            ForEach(TanweenWord.all + [.onMaqsurah]) { word in
                 TanweenWordRow(word: word, sukoon: LetterPracticeSukoon.mark(quranic: useQuranicSukoon),
                                face: useQuranicFont ? .reader : .plain)
             }
@@ -568,7 +569,10 @@ struct TashkeelLettersView: View {
             Text("TANWEEN WRITTEN OUT").id("tashkeelSection_tanweenWords")
         } footer: {
             #if os(iOS)
-            Text("A tanween is a short vowel followed by a noon with sukoon: said, never written. The \"an\" tanween's alif is only a seat for the mark, sounded only when you stop on the word. Before hamzatul waSl that hidden noon is what joins the words: see the Hamzatul WaSl page.")
+            VStack(alignment: .leading, spacing: 6) {
+                Text("A tanween is a short vowel followed by a noon with sukoon: said, never written. The \"an\" tanween's alif is only a seat for the mark, sounded only when you stop on the word. Before hamzatul waSl that hidden noon is what joins the words: see the Hamzatul WaSl page.")
+                Text("The last row ends in alif maqṣūrah (ى), which is no seat: it is the word’s own last letter, so the word is written the same in every case. Reading on it is hudan; at a stop it is hudā.")
+            }
             #endif
         }
     }
@@ -922,6 +926,7 @@ struct ArabicLetterView: View {
             next: neighbour(1),
             open: { letter in
                 ArabicSpeech.shared.stop()
+                RecitedWord.stop()
                 ArabicPracticeSelection.shared.clear()
                 withAnimation(.easeInOut(duration: 0.2)) { current = letter }
             }
@@ -1075,21 +1080,22 @@ struct ArabicLetterPage: View {
     /// One end of the bottom bar: steps to the letter before or after this one, in place. It keeps
     /// its slot when there is no such letter, so the slider between the two never changes width.
     private func stepButton(to letter: LetterData?, systemImage: String, label: String) -> some View {
+        PageStepButton(step: .init(label: letter.map { "\(label), \($0.transliteration)" } ?? label,
+                                   go: letter.map { letter in { open(letter) } }),
+                       systemImage: systemImage, side: ArabicSizeBar.height)
+    }
+
+    /// Share Letter beside the slider, where every page's Share stands, as the ayah and hadith pages share
+    /// theirs: the card, the text, or the link that opens this page (ShareLetter.swift).
+    private var shareButton: some View {
         Button {
-            guard let letter else { return }
             settings.hapticFeedback()
-            open(letter)
+            sharingLetter = letterData
         } label: {
-            Image(systemName: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(letter == nil ? Color.secondary.opacity(0.5) : settings.accentColor.color)
-                .frame(width: 42, height: 42)
-                .contentShape(Rectangle())
-                .conditionalGlassEffect(circle: true)
+            ShareCircleGlyph(side: ArabicSizeBar.height)
         }
         .buttonStyle(.plain)
-        .disabled(letter == nil)
-        .accessibilityLabel(letter.map { "\(label), \($0.transliteration)" } ?? label)
+        .accessibilityLabel("Share Letter")
     }
     #endif
 
@@ -1443,8 +1449,17 @@ struct ArabicLetterPage: View {
         case "گ": return "g"
         case "ڭ": return "ng"
         case "ژ": return "zh"
+        case "ٹ": return "ṭ"
+        case "ڈ": return "ḍ"
+        case "ڑ": return "ṛ"
         default: return letterData.sound
         }
+    }
+
+    /// Whether a non-Arabic letter carries a short vowel of its own. Three of Urdu's do not: ں only makes the
+    /// vowel before it nasal, ھ only adds breath to the letter before it, and ے is itself a vowel.
+    private var nonArabicLetterTakesVowels: Bool {
+        !["ں", "ھ", "ے"].contains(letterData.letter)
     }
 
     var body: some View {
@@ -1534,6 +1549,15 @@ struct ArabicLetterPage: View {
                 #endif
             }
 
+            // The letter from a reciter, with each mark, before anything is said about it.
+            #if os(iOS) && HAS_QURAN
+            let recitedWords = LetterRecitedWord.words(for: letterData.letter)
+            if !recitedWords.isEmpty {
+                LetterRecitedSection(letter: letterData.letter, name: letterData.transliteration, words: recitedWords,
+                                     hideEnglish: settings.hideEnglishInArabicLetters)
+            }
+            #endif
+
             if let weight = letterData.weight {
                 Section(header: Text("LIGHT / HEAVY PRONUNCIATION")) {
                     weightSummary(weight)
@@ -1563,7 +1587,7 @@ struct ArabicLetterPage: View {
             if isQalqalahLetter {
                 Section(header: Text("QALQALAH (BOUNCE LETTER)")) {
                     #if os(watchOS)
-                    Text("\(letterData.transliteration) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
+                    Text("\(letterData.transliteration.shownMarks) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
                         .font(.prose)
                         .fixedSize(horizontal: false, vertical: true)
 
@@ -1587,7 +1611,7 @@ struct ArabicLetterPage: View {
                     #else
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .center, spacing: 12) {
-                            Text("\(letterData.transliteration) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
+                            Text("\(letterData.transliteration.shownMarks) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
                                 .font(.prose)
                                 .fixedSize(horizontal: false, vertical: true)
 
@@ -1650,6 +1674,17 @@ struct ArabicLetterPage: View {
                 .environment(\.layoutDirection, .leftToRight)
                 .padding(.vertical, WatchMetric.pick(4, watch: 0))
                 .watchBareRow()
+
+                #if os(iOS)
+                // Each of those shapes, written with a finger. Its own List row (one link per row).
+                if LetterStrokes.letters.contains(letterData.letter) {
+                    NavigationLink(destination: LazyDestination { LetterTracingView(letter: letterData.letter) }) {
+                        Label("Trace This Letter", systemImage: "hand.draw")
+                            .font(.prose)
+                            .foregroundColor(settings.accentColor.color)
+                    }
+                }
+                #endif
             } header: {
                 Text("DIFFERENT FORMS")
             } footer: {
@@ -1670,6 +1705,10 @@ struct ArabicLetterPage: View {
 
             if isTaaMarbuta {
                 taaMarbutaPracticeSections
+            }
+
+            if letterData.letter == "\u{0647}" {
+                taaMarbutahOrHaaSection
             }
 
             if isAlifMaqsurah {
@@ -1868,7 +1907,7 @@ struct ArabicLetterPage: View {
                 LetterTajweedProfile(letter: profileLetter, letterData: letterData)
             }
 
-            if letterData.isNonArabicScriptLetter {
+            if letterData.isNonArabicScriptLetter, nonArabicLetterTakesVowels {
                 Section(header: Text("SOUND WITH HARAKAAT")) {
                     NonArabicVowelPracticeRow(
                         letterData: letterData,
@@ -1937,6 +1976,8 @@ struct ArabicLetterPage: View {
 
                     ArabicSizeSlider()
 
+                    shareButton
+
                     stepButton(to: next, systemImage: "chevron.forward", label: String(localized: "Next letter"))
                 }
             }
@@ -1951,9 +1992,11 @@ struct ArabicLetterPage: View {
         // styles before its bottom bar; the 2026-10-07 reorder had dropped the watch's call).
         .applyConditionalListStyle()
         #endif
+        .islamPageBar()
         .navigationTitle(letterData.letter)
         .onDisappear {
             ArabicSpeech.shared.stop()
+            RecitedWord.stop()
             ArabicPracticeSelection.shared.clear()
         }
         #if os(iOS)
@@ -1968,19 +2011,6 @@ struct ArabicLetterPage: View {
                 if hasHideableEnglish {
                     HideEnglishToolbarButton()
                 }
-            }
-            // Share Letter, as the ayah and hadith pages share theirs: the card, the text, or the
-            // link that opens this page (ShareLetter.swift).
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    settings.hapticFeedback()
-                    sharingLetter = letterData
-                } label: {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.body.weight(.semibold))
-                }
-                .tint(settings.accentColor.color)
-                .accessibilityLabel("Share Letter")
             }
         }
         .sheet(item: $sharingLetter) { letter in
@@ -2041,7 +2071,8 @@ struct ArabicLetterPage: View {
                         transliteration: example.item.reading,
                         note: Self.wordNote(example),
                         highlightLetter: letterData.letter,
-                        highlightIndex: example.letterIndex
+                        highlightIndex: example.letterIndex,
+                        recited: RecitedPlace(example.item)
                     )
                 }
             } header: {
@@ -2150,6 +2181,45 @@ struct ArabicLetterPage: View {
             Text("UNKNOTTING INTO AN OPEN TAA")
         } footer: {
             Text("In the dual (ـتَانِ) and the sound feminine plural (ـات) the knot opens: the ة becomes a regular ت.")
+        }
+
+        taaMarbutahOrHaaSection
+    }
+
+    /// ة against ه (Abu, 2026-12-25: "Difference between taa marbutah and haa"): they are one shape but for
+    /// the dots, and one sound at a stop, so the page says what does tell them apart. On both letters' pages.
+    /// The three Quran rows are the Hafs text's own bytes; the third is the taa the mushaf writes open, which
+    /// Hafs stops on as a "t".
+    @ViewBuilder
+    private var taaMarbutahOrHaaSection: some View {
+        Section {
+            ArabicExampleRow(arabic: "\u{0645}\u{0650}\u{0646} \u{0631}\u{0651}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{0629}\u{0650} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", transliteration: "min raḥmati llāhi",
+                             note: String(localized: "Of the mercy of Allah (39:53): reading on, the ة is a \u{201C}t\u{201D}"),
+                             highlightLetter: "\u{0629}",
+                             recited: RecitedPlace(surah: 39, ayah: 53, words: "\u{0645}\u{0650}\u{0646} \u{0631}\u{0651}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{0629}\u{0650} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"))
+            ArabicExampleRow(arabic: "\u{0648}\u{064E}\u{062C}\u{06E1}\u{0647}\u{064F} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", transliteration: "wajhu llāhi",
+                             note: String(localized: "The Face of Allah (2:115): a hāʾ, an \u{201C}h\u{201D} reading on and at a stop"),
+                             highlightLetter: "\u{0647}",
+                             recited: RecitedPlace(surah: 2, ayah: 115, words: "\u{0648}\u{064E}\u{062C}\u{06E1}\u{0647}\u{064F} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"))
+            ArabicExampleRow(arabic: "\u{0631}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{062A}\u{064E} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", transliteration: "raḥmata llāhi",
+                             note: String(localized: "The mercy of Allah (2:218): the same word with its tāʾ written open, so a stop on it is a \u{201C}t\u{201D}"),
+                             highlightLetter: "\u{062A}",
+                             recited: RecitedPlace(surah: 2, ayah: 218, words: "\u{0631}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{062A}\u{064E} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"))
+
+            VStack(alignment: .leading, spacing: 6) {
+                ArticleBullet(String(localized: "- **The dots**: ة carries the two dots of a tāʾ; a hāʾ (ه) has none."))
+                ArticleBullet(String(localized: "- **Reading on**: ة is said \u{201C}t\u{201D}; a hāʾ is still \u{201C}h\u{201D}."))
+                ArticleBullet(String(localized: "- **At a stop**: both close into a soft \u{201C}h\u{201D}, which is why the ear cannot tell them apart there."))
+                ArticleBullet(String(localized: "- **Where they sit**: ة only ever ends a noun, after a fatḥah or a long \u{201C}ā\u{201D}. A hāʾ is an ordinary letter anywhere in a word, and at the end it is often \u{201C}him\u{201D} or \u{201C}his\u{201D}, as in لَهُ and كِتَابُهُ."))
+            }
+            .font(.prose)
+
+            Text("Not sure which one a word ends in? Read on into another word, or make it two: if a \u{201C}t\u{201D} comes out, it is ة. So رَحۡمَة gives رَحۡمَتَانِ, and وَجۡه gives وَجۡهَانِ.")
+                .font(.prose)
+        } header: {
+            Text("TĀʾ MARBŪṬAH OR HĀʾ")
+        } footer: {
+            Text("The muṣḥaf writes this tāʾ open in some places, as in the third row: there the stop is a \u{201C}t\u{201D}, as written. Outside the Quran, some print and handwriting leave the dots off ة; the word is read the same.")
         }
     }
 
@@ -2285,7 +2355,7 @@ struct ArabicLetterPage: View {
                     Text("In the Quran, there are seven nouns that start with hamzatul waSl. These nouns always begin with a kasra when pronounced in isolation.")
                     Text("Hamzatul waSl is usually not written with diacritics, but in learner texts or the Quran, it may be marked with a small ص above the Alif, indicating waSl.")
                     // The Hamzatul WaSl page's own paragraph (one catalog key for both, 2026-11-23).
-                    Text("Outside the Quran it is generally written as a plain alif, ا, with no mark: the hadith in this app write امْرِئٍ (a man) and الْأَعْمَالُ (the deeds) this way. It is still easy to spot. An alif is a long vowel, and no word can begin on a vowel, so a plain alif can never really start a word: when one does, it is hamzatul waSl. A hamza that is always said is written أ or إ.")
+                    Text(String(localized: "Outside the Quran it is generally written as a plain alif, ا, with no mark: the hadith in this app write امْرِئٍ (a man) and الْأَعْمَالُ (the deeds) this way. It is still easy to spot. An alif is a long vowel, and no word can begin on a vowel, so a plain alif can never really start a word: when one does, it is hamzatul waSl. A hamza that is always said is written أ or إ.").shownProseTashkeel)
                     // The whole of it, with the drills, on its own page (2026-10-27).
                     HamzatulWaslLink()
                 }
@@ -2541,31 +2611,73 @@ struct PracticeListenButton: View {
     @ObservedObject private var speech = ArabicSpeech.shared
 
     let text: String
+    /// Set where `text` is quoted from the Quran: the reciter says it then, not the phone's voice
+    /// (LetterRecitation.swift). Phone only; the watch keeps its voice.
+    var recited: RecitedPlace? = nil
 
     @ViewBuilder
     var body: some View {
+        #if os(iOS) && HAS_QURAN
+        if let recited {
+            RecitedListenButton(text: text, place: recited)
+        } else {
+            voiceButton
+        }
+        #else
+        voiceButton
+        #endif
+    }
+
+    @ViewBuilder
+    private var voiceButton: some View {
         if speech.isAvailable {
             let isSpeaking = speech.currentText == text
-            Button {
+            PracticeListenLabel(isPlaying: isSpeaking) {
                 settings.hapticFeedback()
+                RecitedWord.stop()
                 if isSpeaking {
                     speech.stop()
                 } else {
                     speech.speak(text)
                 }
-            } label: {
-                Image(systemName: isSpeaking ? "stop.fill" : "speaker.wave.2.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(settings.accentColor.color)
-                    .frame(width: 28, height: 28)
-                    .contentShape(Rectangle())
-                    .conditionalGlassEffect(circle: true)
             }
-            .buttonStyle(.plain)
-            // The tables render right-to-left; the button is an icon, and must not be mirrored with them.
-            .environment(\.layoutDirection, .leftToRight)
-            .accessibilityLabel(isSpeaking ? String(localized: "Stop") : String(localized: "Hear it"))
         }
+    }
+}
+
+/// Stops a word the reciter is saying, for a page that is leaving or a voice about to speak. A whole ayah
+/// playing word by word is the reader's, and goes on.
+enum RecitedWord {
+    @MainActor
+    static func stop() {
+        #if os(iOS) && HAS_QURAN
+        if WordClipPlayer.shared.current?.position != nil { WordClipPlayer.shared.stop() }
+        #endif
+    }
+}
+
+/// The practice rows' small round Listen button, whoever is speaking.
+struct PracticeListenLabel: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
+    let isPlaying: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(settings.accentColor.color)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+                .conditionalGlassEffect(circle: true)
+        }
+        .buttonStyle(.plain)
+        // The tables render right-to-left; the button is an icon, and must not be mirrored with them.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityLabel(isPlaying ? String(localized: "Stop") : String(localized: "Hear it"))
     }
 }
 
@@ -2717,16 +2829,27 @@ struct TanweenWord: Identifiable {
     let reading: String
     /// The ending as the alphabet names it: "-an", "-in", "-un".
     let ending: String
+    /// The word without its tanween, which the written-out form is built on: كِتَاب for the three teaching words.
+    var base: String = TanweenWord.stem
 
-    var id: String { tanweenName }
+    /// The word itself: two of them carry the same tanween (كِتَابًا and هُدًى).
+    var id: String { word }
 
     private static let stem = "\u{0643}\u{0650}\u{062A}\u{064E}\u{0627}\u{0628}"
 
     /// The word with its tanween written out: the vowel, then a noon carrying `sukoon` (the "an"
     /// tanween's alif, only a seat, is gone).
     func writtenOut(sukoon: String = LetterPracticeSukoon.mark) -> String {
-        Self.stem + vowel + "\u{0646}" + sukoon
+        base + vowel + "\u{0646}" + sukoon
     }
+
+    /// هُدًى, guidance: the "an" tanween before an alif maqSoorah (Abu, 2026-12-25: "u know how we have tanween
+    /// then alif also add alif maqsuurah"). This ى is no seat added for the mark, as the alif of كِتَابًا is: it
+    /// is the word's own last letter (hudā), so the word looks the same in every case. Reading on it is hudan,
+    /// the ى unread; at a stop the tanween drops and the ى is the long ā again.
+    static let onMaqsurah = TanweenWord(tanweenName: "Fathatayn", word: "\u{0647}\u{064F}\u{062F}\u{064B}\u{0649}",
+                                        vowel: "\u{064E}", reading: "hudan", ending: "-an",
+                                        base: "\u{0647}\u{064F}\u{062F}")
 
     /// In the alphabet's one vowel order, an, in, un (Abu, 2026-12-09: "let's be consistent everywhere").
     static let all: [TanweenWord] = [
@@ -2784,7 +2907,7 @@ struct TanweenWordRow: View {
 
             if !hideEnglish {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(word.reading)
+                    Text(marked: word.reading)
                         .font(.subheadline.weight(.semibold))
 
                     Text("\(word.tanweenName.localizedDisplay): \(word.ending)")
@@ -3239,7 +3362,7 @@ struct VowelCombinationRow: View {
 
         return VStack(spacing: WatchMetric.pick(4, watch: -2)) {
             if !hideEnglish {
-                Text(reading)
+                Text(marked: reading)
                     .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
@@ -3329,7 +3452,7 @@ struct TashkeelDetailSheet: View {
                             .frame(maxWidth: .infinity)
 
                         if !settings.hideEnglishInArabicLetters {
-                            Text(reading)
+                            Text(marked: reading)
                                 .font(.title3.weight(.semibold))
                                 .foregroundColor(.secondary)
                         }
@@ -3409,6 +3532,21 @@ struct TashkeelDetailSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } header: {
                         Text("WRITTEN OUT")
+                    }
+                }
+
+                // The "an" tanween's two last letters (Abu, 2026-12-25: "we have tanween then alif also add alif
+                // maqsuurah also explain somewhere why sometimes its an alif maqsuurah"): the alif that is only
+                // its seat, and the alif maqSoorah that belongs to the word. The page tells why a word ends in ى.
+                if tashkeel.english == "Fathatayn" {
+                    Section {
+                        TanweenWordRow(word: TanweenWord.all[0], face: useQuranicFontForLetter ? .reader : .plain)
+                        TanweenWordRow(word: .onMaqsurah, face: useQuranicFontForLetter ? .reader : .plain)
+                        MaqsurahOrYaaLink()
+                    } header: {
+                        Text("BEFORE ALIF, OR ALIF MAQṢŪRAH")
+                    } footer: {
+                        Text("Most words take a plain alif after this tanwīn: it is added with the mark, and is not a letter of the word. A word that already ends in alif maqṣūrah (ى) keeps its own letter instead. The page says why some words end in ى and others in ا.")
                     }
                 }
 
@@ -3756,7 +3894,7 @@ struct NonArabicVowelPracticeRow: View {
 
                 VStack(spacing: 4) {
                     if !settings.hideEnglishInArabicLetters {
-                        Text(syllable.latin)
+                        Text(marked: syllable.latin)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -3840,6 +3978,8 @@ struct ArabicExampleRow: View {
     /// The words already in the reader's tajweed colors (`TajweedRuleExampleRow`), drawn instead of
     /// `arabic` once the paint lands.
     var painted: AttributedString? = nil
+    /// Where the words are quoted from, when they are the Quran's: the reciter says them.
+    var recited: RecitedPlace? = nil
 
     private var useQuranicFont: Bool { useFontArabic }
 
@@ -3854,7 +3994,7 @@ struct ArabicExampleRow: View {
                 return Text(attributed)
             }
         }
-        return Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
+        return Text.islamText(arabic, highlightAllah: appearance.highlightAllahIslam)
     }
 
     #if os(watchOS)
@@ -3864,7 +4004,7 @@ struct ArabicExampleRow: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 6) {
                 if isSelected {
-                    PracticeListenButton(text: arabic)
+                    PracticeListenButton(text: arabic, recited: recited)
                 }
 
                 arabicText
@@ -3893,7 +4033,7 @@ struct ArabicExampleRow: View {
     private func row(isSelected: Bool) -> some View {
         HStack(alignment: .center, spacing: 12) {
             if isSelected {
-                PracticeListenButton(text: arabic)
+                PracticeListenButton(text: arabic, recited: recited)
             }
 
             if !hideEnglish {
@@ -4672,7 +4812,8 @@ struct ArabicLetterGridTile: View, Equatable {
         .gridFavoriteStar(
             isFavorite: isFavorite,
             accent: accentColor.color,
-            accessibilityName: letterData.transliteration
+            accessibilityName: letterData.transliteration,
+            showsOutline: false
         ) {
             Settings.shared.toggleLetterFavoriteOrConfirm(letterData: letterData)
         }
@@ -5538,7 +5679,7 @@ struct LetterWeightExampleRow: View {
         return HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
                 if !hideEnglish {
-                    Text(example.reading)
+                    Text(marked: example.reading)
                         .font(.subheadline.weight(.semibold))
                         .leftToRightContent(true)
                 }
@@ -5574,7 +5715,7 @@ struct LetterWeightExampleRow: View {
 
             Spacer(minLength: 6)
 
-            PracticeListenButton(text: example.text)
+            PracticeListenButton(text: example.text, recited: RecitedPlace(surah: example.surah, ayah: example.ayah, words: example.text))
                 .opacity(isSelected ? 1 : 0)
                 .allowsHitTesting(isSelected)
                 .accessibilityHidden(!isSelected)
@@ -5654,6 +5795,8 @@ struct LetterWeightScale: View {
 /// An example of a rule the letter triggers, in that rule's color as the reader paints it (Abu,
 /// 2026-12-05: "Use tajweed ... for the tajweed stuff"): the plain row until the paint lands.
 struct TajweedRuleExampleRow: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.appearance) private var appearance
     let example: LetterRuleExample
     let category: TajweedLegendCategory?
@@ -5661,7 +5804,8 @@ struct TajweedRuleExampleRow: View {
 
     var body: some View {
         ArabicExampleRow(arabic: QuranFragmentPaint.withoutPauseMarks(example.text), transliteration: String(localized: "Example"),
-                         note: example.citation, fontName: appearance.quranDisplayFace, painted: painted)
+                         note: example.citation, fontName: appearance.quranDisplayFace, painted: painted,
+                         recited: RecitedPlace(surah: example.surah, ayah: example.ayah, words: example.text))
             .task(id: "\(example.surah):\(example.ayah):\(example.text)|\(category?.rawValue ?? "")") {
                 guard let category else { return }
                 let example = example

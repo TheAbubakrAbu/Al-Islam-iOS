@@ -395,11 +395,12 @@ enum AskAILexicon {
     }
 
     /// The harakat (U+064B-065F), the superscript alef (U+0670), the Quranic annotation marks
-    /// (U+06D6-06ED) and the tatweel (U+0640).
+    /// (U+06D6-06ED), the open tanweens of a copied ayah (U+08F0-08F2, `QuranSigns`) and the tatweel (U+0640).
     private static func isArabicMark(_ value: UInt32) -> Bool {
         (0x064B...0x065F).contains(value) || value == 0x0670 || (0x06D6...0x06ED).contains(value) || value == 0x0640
+            || (0x08F0...0x08F2).contains(value)
     }
-    private static let arabicMarks: Set<UInt32> = Set((UInt32(0x0600)...UInt32(0x06FF)).filter(isArabicMark))
+    private static let arabicMarks: Set<UInt32> = Set((UInt32(0x0600)...UInt32(0x08FF)).filter(isArabicMark))
 
     /// Whether the (folded) question is about the app: a whole-word match on a word that only the
     /// app's own features use ("reciter", "widget", "settings"), or on an everyday verb ("share",

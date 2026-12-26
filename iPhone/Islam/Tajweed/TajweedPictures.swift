@@ -194,6 +194,8 @@ struct RuleWheelBook: Sendable {
 /// The 28 letters round the one they act on. Each letter's disc wears its rule's color, the bar behind it
 /// is as long as the pair is common, and the letter last touched is read out below with an ayah.
 struct RuleWheelView: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let book: RuleWheelBook
     /// The one wheel a rule's own page shows; nil offers all three.
     let only: RuleWheelBook.Wheel?
@@ -360,6 +362,8 @@ struct RuleWheelView: View {
 /// Each madd as its length against a ruler of six counts: solid for the shortest it is held, pale as far
 /// as it may be. A tap counts it out, one beat after another.
 struct MaddRuler: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     private struct Madd: Identifiable {
         let id: String
         let name: String
@@ -445,6 +449,188 @@ struct MaddRuler: View {
             }
             withAnimation(.easeOut(duration: 0.3)) { playing = nil; beat = 0 }
         }
+    }
+}
+
+// MARK: - Madd laazim, counted out
+
+/// Madd laazim past its six counts: what the letter AFTER the long vowel is held for (Abu, 2026-12-25: "the
+/// alif madd is 6 counts then there's a jump and how long do u hold the next letter? Especially for like alif
+/// laam meem like alif laaaaaa mmm mmmeeem"). The six counts are the vowel's alone; the next letter gets only
+/// what it always gets: once for a plain letter, a press for a doubled one, a ghunnah of two for a doubled
+/// meem or noon. A numbered box is one count, a pale box a letter said once. A tap counts a line out.
+struct MaddLaazimCounts: View {
+    private struct Part: Identifiable {
+        let id: Int
+        /// The sound in Latin letters, as it is said.
+        let sound: String
+        /// Counts held: 0 for a letter that is only said.
+        let counts: Int
+        /// The rule whose colour the counts take: nil for a letter that is only said.
+        var category: TajweedLegendCategory? = nil
+
+        var boxes: Int { max(counts, 1) }
+    }
+
+    private struct Line: Identifiable {
+        let id: String
+        let name: String
+        let when: String
+        let word: String
+        let parts: [Part]
+        let length: String
+
+        /// Where each part's first box sits in the line's count.
+        var starts: [Int] {
+            var next = 0
+            return parts.map { part in
+                defer { next += part.boxes }
+                return next
+            }
+        }
+    }
+
+    private static let lines: [Line] = [
+        Line(id: "alm", name: "Alif Lām Mīm", when: String(localized: "the m of lām joins the m of mīm"), word: "\u{0627}\u{0644}\u{0653}\u{0645}\u{0653}",
+             parts: [Part(id: 0, sound: "a-lif", counts: 0), Part(id: 1, sound: "lā", counts: 6, category: .maddNecessary),
+                     Part(id: 2, sound: "mm", counts: 2, category: .generalGhunnah), Part(id: 3, sound: "mī", counts: 6, category: .maddNecessary),
+                     Part(id: 4, sound: "m", counts: 0)],
+             length: String(localized: "No madd, then 6, a ghunnah of 2, and 6")),
+        Line(id: "qaf", name: "Qāf", when: String(localized: "a plain letter follows"), word: "\u{0642}\u{0653}",
+             parts: [Part(id: 0, sound: "qā", counts: 6, category: .maddNecessary), Part(id: 1, sound: "f", counts: 0)],
+             length: String(localized: "6 counts, then the f is said once")),
+        Line(id: "dalleen", name: "aḍ-ḍāllīn", when: String(localized: "a doubled letter follows"),
+             word: "\u{0671}\u{0644}\u{0636}\u{0651}\u{064E}\u{0627}\u{0653}\u{0644}\u{0651}\u{0650}\u{064A}\u{0646}\u{064E}",
+             parts: [Part(id: 0, sound: "aḍ", counts: 0), Part(id: 1, sound: "ḍā", counts: 6, category: .maddNecessary),
+                     Part(id: 2, sound: "ll", counts: 0), Part(id: 3, sound: "īn", counts: 0)],
+             length: String(localized: "6 counts, then the doubled l is pressed, not held")),
+        Line(id: "tammah", name: "aṭ-ṭāmmah", when: String(localized: "a doubled m follows"),
+             word: "\u{0671}\u{0644}\u{0637}\u{0651}\u{064E}\u{0627}\u{0653}\u{0645}\u{0651}\u{064E}\u{0629}\u{064F}",
+             parts: [Part(id: 0, sound: "aṭ", counts: 0), Part(id: 1, sound: "ṭā", counts: 6, category: .maddNecessary),
+                     Part(id: 2, sound: "mm", counts: 2, category: .generalGhunnah), Part(id: 3, sound: "ah", counts: 0)],
+             length: String(localized: "6 counts, then a ghunnah of 2")),
+    ]
+
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @State private var playing: String?
+    /// How many boxes of the line being counted are lit, across all its parts.
+    @State private var lit = 0
+    @State private var run: Task<Void, Never>?
+
+    var body: some View {
+        VStack(spacing: 14) {
+            ForEach(Self.lines) { line in
+                Button { count(line) } label: { row(line) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(line.name), \(line.when)")
+                    .accessibilityValue(line.length.localizedDigits)
+            }
+        }
+        .onDisappear { run?.cancel() }
+    }
+
+    private func row(_ line: Line) -> some View {
+        let on = playing == line.id
+        let starts = line.starts
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(marked: line.name).font(.subheadline.weight(.semibold))
+                    Text(line.when).font(.caption).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Text(verbatim: line.word)
+                    .font(.custom(Settings.shared.quranArabicFontName(for: nil), size: 22, relativeTo: .title3))
+                    .arabicFontDesign(custom: true)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+            }
+            WeightedRow(weights: line.parts.map { CGFloat($0.boxes) }) {
+                ForEach(line.parts) { part in
+                    VStack(spacing: 3) {
+                        Text(marked: part.sound)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(part.category == nil ? Color.secondary : Color.primary)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        HStack(spacing: 3) {
+                            ForEach(0 ..< part.boxes, id: \.self) { index in
+                                box(part, index: index, isLit: on && starts[part.id] + index < lit, counting: on)
+                            }
+                        }
+                    }
+                }
+            }
+            Text(line.length.localizedDigits).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+        }
+        .contentShape(Rectangle())
+    }
+
+    private func box(_ part: Part, index: Int, isLit: Bool, counting: Bool) -> some View {
+        let color = part.category?.color ?? Color.primary.opacity(0.35)
+        let held = part.category != nil
+        let strong = held && (isLit || !counting)
+        return RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(held ? color.opacity(strong ? 1 : 0.25) : Color.primary.opacity(isLit ? 0.3 : 0.07))
+            .frame(height: 16)
+            .overlay {
+                if held {
+                    Text(verbatim: (index + 1).formatted())
+                        .font(.system(size: 10, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(strong ? Color.white : Color.primary.opacity(0.65))
+                        .shadow(color: .black.opacity(strong ? 0.45 : 0), radius: 1)
+                }
+            }
+    }
+
+    /// One count is about the time a finger takes to fold or open, unhurried (`MaddRuler`); a letter that is
+    /// only said passes in half of one.
+    private func count(_ line: Line) {
+        run?.cancel()
+        playing = line.id
+        lit = 0
+        run = Task { @MainActor in
+            for part in line.parts {
+                for _ in 0 ..< part.boxes {
+                    withAnimation(.easeOut(duration: 0.12)) { lit += 1 }
+                    if part.counts > 0 { Settings.shared.hapticFeedback() }
+                    try? await Task.sleep(nanoseconds: part.counts > 0 ? 480_000_000 : 240_000_000)
+                    if Task.isCancelled { return }
+                }
+            }
+            withAnimation(.easeOut(duration: 0.3)) { playing = nil; lit = 0 }
+        }
+    }
+}
+
+/// Children side by side, each as wide as its share of `weights`: a part held six counts is six times the
+/// width of a letter that is only said, so one box is one width all along the line.
+private struct WeightedRow: Layout {
+    let weights: [CGFloat]
+    var spacing: CGFloat = 5
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 300
+        let widths = widths(in: width)
+        var height: CGFloat = 0
+        for (index, view) in subviews.enumerated() where index < widths.count {
+            height = max(height, view.sizeThatFits(ProposedViewSize(width: widths[index], height: nil)).height)
+        }
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let widths = widths(in: bounds.width)
+        var x = bounds.minX
+        for (index, view) in subviews.enumerated() where index < widths.count {
+            view.place(at: CGPoint(x: x, y: bounds.maxY), anchor: .bottomLeading,
+                       proposal: ProposedViewSize(width: widths[index], height: bounds.height))
+            x += widths[index] + spacing
+        }
+    }
+
+    private func widths(in width: CGFloat) -> [CGFloat] {
+        let total = max(weights.reduce(0, +), 1)
+        let room = max(width - spacing * CGFloat(max(weights.count - 1, 0)), 0)
+        return weights.map { room * $0 / total }
     }
 }
 
@@ -765,6 +951,7 @@ struct TajweedPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Tajweed in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .task {

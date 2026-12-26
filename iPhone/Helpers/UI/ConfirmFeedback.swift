@@ -206,6 +206,8 @@ private extension View {
 }
 
 private struct HoldToConfirmCard: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let title: String
     let message: String
     let action: String

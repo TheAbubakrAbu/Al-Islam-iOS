@@ -12,7 +12,8 @@ import Charts
 struct PrayerYearDay: Identifiable {
     let date: Date
     /// By the calendar's column names: "Fajr", "Shurooq", "Dhuhr" (Jumuah on a Friday), "Asr",
-    /// "Maghrib", "Isha". A time the sun never gives (a polar night) is missing.
+    /// "Maghrib", "Isha". A time the sun never gives (a polar night) is missing. An evening that passes midnight
+    /// is over 24.
     let hours: [String: Double]
     /// Fajr to Maghrib, in hours, measured between the two moments (a clock change in between does
     /// not lengthen it).
@@ -26,6 +27,17 @@ struct PrayerYear {
     var ramadan: ClosedRange<Date>?
 
     static let columns = ["Fajr", "Shurooq", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+    /// A day's hours with an evening that passes midnight carried on past 24: "00:20" is 24.33, so in the far
+    /// north's summer the Isha line goes on up instead of dropping to the foot of the chart.
+    static func carryingEveningPastMidnight(_ hours: [String: Double]) -> [String: Double] {
+        guard let noon = hours["Dhuhr"] else { return hours }
+        var carried = hours
+        for name in ["Maghrib", "Isha"] {
+            if let hour = hours[name], hour < noon { carried[name] = hour + 24 }
+        }
+        return carried
+    }
 
     var longestFast: PrayerYearDay? { days.filter { $0.fast != nil }.max { $0.fast! < $1.fast! } }
     var shortestFast: PrayerYearDay? { days.filter { $0.fast != nil }.min { $0.fast! < $1.fast! } }
@@ -70,7 +82,7 @@ struct PrayerYear {
                 let fast = moments["Fajr"].flatMap { fajr in
                     moments["Maghrib"].map { $0.timeIntervalSince(fajr) / 3600 }
                 }
-                year.days.append(PrayerYearDay(date: date, hours: hours, fast: fast))
+                year.days.append(PrayerYearDay(date: date, hours: carryingEveningPastMidnight(hours), fast: fast))
             }
             step += 1
             if step % 10 == 0 { await Task.yield() }
@@ -114,8 +126,12 @@ struct PrayerYearView: View {
 
     @State private var year: PrayerYear?
     @State private var otherYear: PrayerYear?
+    /// What `year` was worked out from (`Settings.prayerDaysStamp`).
+    @State private var builtFrom: [String]?
 
     private var shown: Location? { place?.location ?? live.currentLocation }
+
+    private var stamp: [String] { settings.prayerDaysStamp(at: shown) }
 
     var body: some View {
         List {
@@ -139,10 +155,16 @@ struct PrayerYearView: View {
         .themedListRowBackground()
         .navigationTitle("The Year in Prayer Times")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            guard year == nil, shown != nil else { return }
-            year = await PrayerYear.make(settings: settings, place: place)
-            if let other { otherYear = await PrayerYear.make(settings: settings, place: other) }
+        .task(id: stamp) {
+            guard shown != nil, builtFrom != stamp else { return }
+            let built = await PrayerYear.make(settings: settings, place: place)
+            var beside: PrayerYear?
+            if let other { beside = await PrayerYear.make(settings: settings, place: other) }
+            // Cut short by a newer location or method: that one's own pass draws the chart.
+            guard !Task.isCancelled else { return }
+            year = built
+            otherYear = beside
+            builtFrom = stamp
         }
     }
 
@@ -162,7 +184,8 @@ struct PrayerYearView: View {
         let first = year.days.first?.date ?? today
         let all = year.days.flatMap { $0.hours.values }
         let low = max(0, floor((all.min() ?? 4) - 0.5))
-        let high = min(24, ceil((all.max() ?? 22) + 0.5))
+        let latest = all.max() ?? 22
+        let high = latest > 24 ? ceil(latest + 0.5) : min(24, ceil(latest + 0.5))
 
         return Section {
             DataChartBlock(title: String(localized: "Each prayer's time, month by month"),
@@ -405,7 +428,8 @@ struct PrayerYearView: View {
             lines.append(String(localized: "Shortest: \(Self.duration(fast)), around \(shortest.date.formatted(.dateTime.month(.wide).day()))."))
         }
         if let ramadan = year.ramadan, let fasts = year.ramadanFasts {
-            let begins = ramadan.lowerBound.formatted(.dateTime.month(.wide).day())
+            // By the civil calendar: on a phone that keeps the Umm al-Qura one this read "about Ramadan 1" (2026-12-25).
+            let begins = ramadan.lowerBound.formatted(.civilMonths.month(.wide).day())
             lines.append(String(localized: "Ramadan is expected to begin about \(begins), with fasts of \(Self.duration(fasts.lowerBound)) to \(Self.duration(fasts.upperBound)). The month begins with the sighting of the moon, so the day may differ."))
         }
         return lines.joined(separator: " ")

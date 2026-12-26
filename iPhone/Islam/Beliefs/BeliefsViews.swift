@@ -62,7 +62,7 @@ struct HaramView: View {
                         ArticleParagraph(articleMarkdown: "The **Well of Zamzam** (بِئرُ زَمزَم) is located within Masjid Al-Ḥarām. This miraculous water source was provided by Allah for **Ḥajar** (may Allah be pleased with her) and her son **Ismāʿīl** (peace be upon him) when they were left in the barren desert. The well continues to flow abundantly to this day.")
 
                         ArticleParagraph(verbatim: "Zamzam water is blessed: the Prophet (peace and blessings be upon him) said of it, “It is blessed; it is food that satisfies” (Ṣaḥīḥ Muslim 2473).")
-                        ScriptureQuote(hadith: "muslim:2473a", cite: "Ṣaḥīḥ Muslim 2473", arabic: 552...556, english: 933...944)
+                        ScriptureQuote(hadith: "muslim:2473a", cite: "Ṣaḥīḥ Muslim 2473", arabic: 552...556, english: 932...943)
                     }
 
                     Section(header: ArticleHeader("SPIRITUAL REWARDS AND IMPORTANCE")) {
@@ -307,7 +307,7 @@ struct AqsaView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("HISTORICAL AND RELIGIOUS IMPORTANCE")) {
                         ArticleParagraph(verbatim: "Masjid Al-Aqṣā is a place of worship for many prophets, including Ibrāhīm (Abraham), Dāwūd (David), and Sulaymān (Solomon) (peace be upon them). Prophet Muḥammad (peace and blessings be upon him) led the prophets in prayer there during the Night Journey. He said:")
-                        ScriptureQuote(hadith: "muslim:172", cite: "Ṣaḥīḥ Muslim 172", arabic: 77...131, english: 67...156)
+                        ScriptureQuote(hadith: "muslim:172", cite: "Ṣaḥīḥ Muslim 172", arabic: 77...131, english: 69...158)
 
                         ArticleParagraph(verbatim: "The Prophet Muḥammad (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:1189", cite: "Ṣaḥīḥ al-Bukhārī 1189", arabic: 25...41, english: 4...30)
@@ -399,7 +399,7 @@ struct WudhuView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HOW TO MAKE WUḌŪʾ")) {
                         ArticleStep("1. Make the **niyyah (نِيَّة)**, the intention, in the heart. It is not said aloud.")
-                        ArticleStep("2. Say **“Bismi llāh” (بِسمِ اللهِ)**.")
+                        ArticleStep("2. Say **“Bismi llāh” (بِسمِ اللَّهِ)**.")
                         ArticleStep("3. Wash both **hands** up to the wrists, three times.")
                         ArticleStep("4. **Rinse the mouth** and **sniff water into the nose** and blow it out, three times. Use the right hand to take the water and the left to blow the nose.")
                         ArticleStep("5. Wash the **face** three times, from the hairline to under the chin and from ear to ear. If you have a thick beard, run wet fingers through it.")
@@ -442,7 +442,7 @@ struct WudhuView: View {
 
                     Section(header: ArticleHeader("HOW TO MAKE WUḌŪʾ")) {
                         ArticleStep("1. Make the **niyyah (نِيَّة)**, the intention, in the heart. It is not said aloud.")
-                        ArticleStep("2. Say **“Bismi llāh” (بِسمِ اللهِ)**.")
+                        ArticleStep("2. Say **“Bismi llāh” (بِسمِ اللَّهِ)**.")
                         ArticleStep("3. Wash both **hands** up to the wrists, three times.")
                         ArticleStep("4. **Rinse the mouth** and **sniff water into the nose** and blow it out, three times. Use the right hand to take the water and the left to blow the nose.")
                         ArticleStep("5. Wash the **face** three times, from the hairline to under the chin and from ear to ear. If you have a thick beard, run wet fingers through it.")
@@ -463,7 +463,7 @@ struct WudhuView: View {
                         ], note: "It begins with the intention in the heart and “Bismi llāh”, and ends with the closing testimony.")
 
                         ArticleParagraph(verbatim: "Do not be wasteful with water. Anas (may Allah be pleased with him) described how little the Prophet (peace and blessings be upon him) used:")
-                        ScriptureQuote(hadith: "bukhari:201", cite: "Ṣaḥīḥ al-Bukhārī 201", arabic: 14...31, english: 0...30)
+                        ScriptureQuote(hadith: "bukhari:201", cite: "Ṣaḥīḥ al-Bukhārī 201", arabic: 14...31, english: 0...31)
                         ArticleParagraph(verbatim: "A mudd is roughly what two cupped hands hold, about two thirds of a litre. The principle itself is explicit in the Quran:")
                         ScriptureQuote(quran: "7:31", words: 8...15)
                     }
@@ -707,7 +707,7 @@ struct JumuahView: View {
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
                         ArticleStep("1. **Take a ghusl**, clean yourself, wear your best clean clothes, use the siwāk, and (for men) put on perfume. The Prophet said:")
-                        ScriptureQuote(hadith: "bukhari:879", cite: "Ṣaḥīḥ al-Bukhārī 879", arabic: 35...41, english: 5...24)
+                        ScriptureQuote(hadith: "bukhari:879", cite: "Ṣaḥīḥ al-Bukhārī 879", arabic: 35...41, english: 4...23)
                         ArticleParagraph(verbatim: "Most scholars took “compulsory” here as strongly emphasised; Ibn al-ʿUthaymīn held it to be obligatory on whoever attends, though the prayer is not void without it. Either way, do not leave it.")
                         ArticleStep("2. **Go early, walking if you can, and sit near the imām.** The earlier you arrive, the greater the reward.")
                         ArticleStep("3. **On entering, pray two rakʿah before you sit**, even if the khuṭbah has begun; then keep them short. The Prophet stopped his khuṭbah for a man who sat down without them:")
@@ -715,7 +715,7 @@ struct JumuahView: View {
                         ArticleStep("4. **Then pray what you can** until the imām comes out, or recite Quran and remember Allah. There is no fixed sunnah before Jumuah.")
                         ArticleStep("5. **Do not step over people, and do not move anyone from his place.** Fill the front rows as you arrive, and sit where there is room.")
                         ArticleStep("6. **Once the imām begins, listen in silence.** Do not talk, do not tell anyone else to be quiet, and leave your phone, your clothes and the carpet alone.")
-                        ScriptureQuote(hadith: "bukhari:934", cite: "Ṣaḥīḥ al-Bukhārī 934", arabic: 31...40, english: 5...30)
+                        ScriptureQuote(hadith: "bukhari:934", cite: "Ṣaḥīḥ al-Bukhārī 934", arabic: 31...40, english: 4...29)
                         ArticleStep("7. **Pray the two rakʿah behind the imām**, then the sunnah after it, as below.")
                     }
                 }
@@ -732,7 +732,7 @@ struct JumuahView: View {
                             "**Free of a real excuse**: an illness that makes going hard, fear for himself or his family, heavy rain or mud, or caring for a sick person who cannot be left",
                         ], title: "Obligatory on every Muslim man who is")
                         ArticleParagraph(verbatim: "As the hadith above says, it is not an obligation on women, children or the sick. Nor is it on travellers: the Prophet did not pray Jumuah on his journeys, and at ʿArafah, on a Friday, he prayed Dhuhr and Asr (Ṣaḥīḥ Muslim 1218). A woman who attends and prays it with the imām has prayed it, and it takes the place of her Dhuhr.")
-                        ScriptureQuote(hadith: "muslim:1218", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1567...1607)
+                        ScriptureQuote(hadith: "muslim:1218", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1569...1609)
                         ArticleParagraph(verbatim: "Leaving it without an excuse is a major sin. The Prophet (peace and blessings be upon him) said from his minbar:")
                         ScriptureQuote(hadith: "muslim:865", cite: "Ṣaḥīḥ Muslim 865", arabic: 45...58, english: 0...21)
                         ScriptureQuote(hadith: "abudawud:1052", cite: "Sunan Abī Dāwūd 1052; graded ḥasan ṣaḥīḥ by al-Albānī", arabic: 33...42, english: 4...25)
@@ -762,20 +762,20 @@ struct JumuahView: View {
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
                         ArticleStep("1. **Take a ghusl**, clean yourself, wear your best clean clothes, use the siwāk, and (for men) put on perfume. The Prophet said:")
-                        ScriptureQuote(hadith: "bukhari:879", cite: "Ṣaḥīḥ al-Bukhārī 879", arabic: 35...41, english: 5...24)
+                        ScriptureQuote(hadith: "bukhari:879", cite: "Ṣaḥīḥ al-Bukhārī 879", arabic: 35...41, english: 4...23)
                         ArticleParagraph(verbatim: "Most scholars took “compulsory” here as strongly emphasised, because he also said that whoever makes wuḍūʾ for Jumuah has done well, and the ghusl is better (Sunan Abī Dāwūd 354; graded ḥasan by al-Albānī). Ibn al-ʿUthaymīn held it to be obligatory on whoever attends, though the prayer is not void without it. Either way, do not leave it.")
                         ScriptureQuote(hadith: "abudawud:354", cite: "Sunan Abī Dāwūd 354; graded ḥasan by al-Albānī", arabic: 22...31, english: 0...23)
                         ArticleStep("2. **Go early, walking if you can, and sit near the imām.** The earlier you arrive, the greater the reward, and when the imām comes out the angels close their records and sit to listen (Ṣaḥīḥ al-Bukhārī 881):")
-                        ScriptureQuote(hadith: "bukhari:881", cite: "Ṣaḥīḥ al-Bukhārī 881, Ṣaḥīḥ Muslim 850", arabic: 38...88, english: 5...129)
+                        ScriptureQuote(hadith: "bukhari:881", cite: "Ṣaḥīḥ al-Bukhārī 881, Ṣaḥīḥ Muslim 850", arabic: 38...88, english: 4...128)
                         ScriptureQuote(hadith: "abudawud:345", cite: "Sunan Abī Dāwūd 345; graded Ṣaḥīḥ by al-Albānī", arabic: 34...59, english: 8...67)
                         ArticleStep("3. **On entering, pray two rakʿah before you sit**, even if the khuṭbah has begun; then keep them short. The Prophet stopped his khuṭbah for a man who sat down without them:")
                         ScriptureQuote(hadith: "muslim:875a", cite: "Ṣaḥīḥ Muslim 875", arabic: 26...57, english: 0...19)
                         ArticleStep("4. **Then pray what you can** until the imām comes out, or recite Quran and remember Allah. There is no fixed sunnah before Jumuah; the hadith says only that he “prayed what was fixed for him”:")
                         ScriptureQuote(hadith: "muslim:857a", cite: "Ṣaḥīḥ Muslim 857", arabic: 29...56, english: 0...51)
                         ArticleStep("5. **Do not step over people, and do not move anyone from his place.** Fill the front rows as you arrive, and sit where there is room:")
-                        ScriptureQuote(hadith: "abudawud:1118", cite: "Sunan Abī Dāwūd 1118; graded Ṣaḥīḥ by al-Albānī", arabic: 40...64, english: 32...60)
+                        ScriptureQuote(hadith: "abudawud:1118", cite: "Sunan Abī Dāwūd 1118; graded Ṣaḥīḥ by al-Albānī", arabic: 40...64, english: 30...58)
                         ArticleStep("6. **Once the imām begins, listen in silence.** Do not talk, do not tell anyone else to be quiet, and leave your phone, your clothes and the carpet alone; he said that whoever fiddles with the pebbles has engaged in idle talk (Ṣaḥīḥ Muslim 857).")
-                        ScriptureQuote(hadith: "bukhari:934", cite: "Ṣaḥīḥ al-Bukhārī 934", arabic: 31...40, english: 5...30)
+                        ScriptureQuote(hadith: "bukhari:934", cite: "Ṣaḥīḥ al-Bukhārī 934", arabic: 31...40, english: 4...29)
                         ArticleStep("7. **Pray the two rakʿah behind the imām**, then the sunnah after it, as below.")
                     }
 
@@ -847,7 +847,7 @@ struct JumuahView: View {
 
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
                         ArticleParagraph(articleMarkdown: "**ʿĪd falls on a Friday.** Whoever prayed the ʿĪd prayer has a concession to leave Jumuah and pray Dhuhr instead; the imām still holds Jumuah for those who come, and attending is better. Zayd ibn Arqam was asked what the Prophet did:")
-                        ScriptureQuote(hadith: "abudawud:1070", cite: "Sunan Abī Dāwūd 1070; graded Ṣaḥīḥ by al-Albānī", arabic: 47...60, english: 45...68)
+                        ScriptureQuote(hadith: "abudawud:1070", cite: "Sunan Abī Dāwūd 1070; graded Ṣaḥīḥ by al-Albānī", arabic: 47...60, english: 47...70)
                         ArticleParagraph(articleMarkdown: "**I keep falling asleep in the khuṭbah.** Move to another place; the movement wakes you:")
                         ScriptureQuote(hadith: "tirmidhi:526", cite: "Jāmiʿ at-Tirmidhī 526; graded Ṣaḥīḥ by al-Albānī", arabic: 29...37, english: 3...21)
                         ArticleParagraph(articleMarkdown: "**May I say āmīn or send blessings during the khuṭbah?** Under your breath, yes: send blessings on the Prophet when he is mentioned, and say āmīn silently to the imām's duʿāʾ. Do not answer a greeting or start a conversation.")
@@ -1070,7 +1070,7 @@ struct AdhanOtherView: View {
                     Section(header: ArticleHeader("WHAT MAKES IT VALID")) {
                         ArticleParagraph(verbatim: "The Adhān is an act of worship with conditions of its own. A call that misses one of them is not the Adhān, and it is given again:")
                         ArticleStep("1. **The time has entered.** The Adhān announces a prayer whose time has come, so a call given before the time is repeated once it begins. The one exception is Fajr, which may have a first call in the last part of the night and a second at true dawn:")
-                        ScriptureQuote(hadith: "bukhari:617", cite: "Ṣaḥīḥ al-Bukhārī 617", arabic: 27...50, english: 8...47)
+                        ScriptureQuote(hadith: "bukhari:617", cite: "Ṣaḥīḥ al-Bukhārī 617", arabic: 27...50, english: 7...46)
                         ArticleStep("2. **Its own Arabic words, in their order.** The phrases are said as the Prophet (peace and blessings be upon him) taught them, none dropped and none moved. A translation is not the Adhān, and neither is a slip that changes the meaning, such as turning “Allāhu” into a question, “Āllāhu”, or stretching “Akbar” into “Akbār”, which means drums.")
                         ArticleStep("3. **One unbroken call, by one caller.** The phrases follow each other without a long pause, and one person says all of them. Two callers who each say half have not given an Adhān.")
                         ArticleStep("4. **The caller is a Muslim man of sound mind.** A boy old enough to understand what he is doing may call it. The Adhān for men is not given by a woman.")
@@ -1106,7 +1106,7 @@ struct AdhanOtherView: View {
                         ScriptureQuote(hadith: "bukhari:912", cite: "Ṣaḥīḥ al-Bukhārī 912", arabic: 14...53, english: 0...45)
                         ArticleParagraph(articleMarkdown: "The narration calls ʿUthmān's call the **third** because it counts the Iqāmah as a call too. So a Friday runs:")
                         ArticleStep("1. **The first Adhān**, ʿUthmān's, some time before the khuṭbah, to tell people that Jumuah is near. Ibn Bāz and Ibn al-ʿUthaymīn held it to be a Sunnah of a rightly guided caliph, whose way the Prophet told us to hold to (Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī). Al-Albānī kept to the single Adhān of the Prophet's time, since the reason ʿUthmān added it, people spread far through the markets, no longer applies where everyone keeps the time. Both are followed among the people of the Sunnah, and neither is a reason to quarrel.")
-                        ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...122, english: 159...178)
+                        ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...122, english: 160...179)
                         ArticleStep("2. **The second Adhān**, the one of the Prophet's time: the imām comes out, greets the people and sits on the minbar, and the muʾadhdhin calls. This is the call meant in Sūrat al-Jumuʿah, after which buying and selling stop for those who must attend.")
                         ArticleStep("3. **The khuṭbah**, then the **Iqāmah** as the imām comes down, then the two rakʿah.")
                         ArticleTimelineCard([
@@ -1139,7 +1139,7 @@ struct AdhanOtherView: View {
                         ArticleParagraph(articleMarkdown: "**The mosque's Adhān reaches my home. Must I call again?** No. The town's Adhān covers whoever hears it. Giving the Iqāmah before you pray is still the Sunnah.")
                         ArticleParagraph(articleMarkdown: "**Do women call the Adhān?** It is not required of women. Women praying together may give the Iqāmah, and the scholars saw no harm in an Adhān among themselves, in a voice that does not reach men.")
                         ArticleParagraph(articleMarkdown: "**I am joining two prayers, or making up several.** Call one Adhān, then an Iqāmah before each prayer. At ʿArafah the Prophet had the Adhān called once, with an Iqāmah for Dhuhr and another for Asr (Ṣaḥīḥ Muslim 1218); and when they slept through Fajr on a journey, Bilāl called the Adhān once they woke, and they prayed (Ṣaḥīḥ Muslim 681).")
-                        ScriptureQuote(hadith: "muslim:1218", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1567...1607)
+                        ScriptureQuote(hadith: "muslim:1218", cite: "Ṣaḥīḥ Muslim 1218", arabic: 922...935, english: 1569...1609)
                         ScriptureQuote(hadith: "muslim:681", cite: "Ṣaḥīḥ Muslim 681", arabic: 302...322, english: 416...442)
                         ArticleParagraph(articleMarkdown: "**Bilāl's Adhān or Abū Maḥdhūrah's?** Both are Sunnah. The words above are Bilāl's. In Abū Maḥdhūrah's, whom the Prophet taught in Makkah, the two testimonies are said in a low voice and then repeated aloud, the **tarjīʿ** (Ṣaḥīḥ Muslim 379). A muʾadhdhin may call either.")
                         ScriptureQuote(hadith: "muslim:379", cite: "Ṣaḥīḥ Muslim 379", arabic: 46...113, english: 0...94)
@@ -1552,7 +1552,7 @@ struct HijriCalendarView: View {
                 }
 
                 Section(header: ArticleHeader("DETAILS")) {
-                    Text(articleMarkdown: """
+                    ArticleParagraph(articleMarkdown: """
                          Each Hijrī month begins with the sighting of the new moon. The 12 months are as follows:
                          1. **Muḥarram (مُحَرَّم)**: One of the sacred months
                          2. **Ṣafar (صَفَر)** 
@@ -1567,7 +1567,6 @@ struct HijriCalendarView: View {
                          11. **Dhul-Qaʿdah (ذُو ٱلقَعدَة)**: A sacred month
                          12. **Dhul-Ḥijjah (ذُو ٱلحِجَّة)**: A sacred month, the month of Ḥajj and ʿĪd al-Aḍḥā
                          """)
-                    .font(.prose)
 
                     ArticleParagraph(verbatim: "A Hijrī year is approximately 11 days shorter than a Gregorian year, causing Islamic events to shift earlier each Gregorian year. Muslims worldwide use this calendar for religious observances, including fasting in Ramaḍān, undertaking Ḥajj, and celebrating ʿĪd al-Fiṭr and ʿĪd al-Aḍḥā.")
                     #if os(iOS)
@@ -1659,7 +1658,7 @@ struct SacredMonthsView: View {
                     Section(header: ArticleHeader("DHUL-ḤIJJAH AND ITS FIRST TEN DAYS")) {
                         ArticleParagraph(verbatim: "Dhul-Ḥijjah opens with the ten days about which Prophet Muḥammad (peace and blessings be upon him) said:")
 
-                        ScriptureQuote(hadith: "bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...37, english: 4...23)
+                        ScriptureQuote(hadith: "bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...37, english: 4...22)
 
                         ArticleParagraph(verbatim: "The ninth is the Day of ʿArafah, whose fast the Prophet (peace and blessings be upon him) said he hoped would atone for the year before it and the year after it (Ṣaḥīḥ Muslim 1162), for anyone not standing at ʿArafah.")
                         #if os(iOS)
@@ -1680,14 +1679,13 @@ struct SacredMonthsView: View {
 
                         ScriptureQuote(hadith: "bukhari:3197", cite: "Ṣaḥīḥ al-Bukhārī 3197", arabic: 34...61, english: 4...63)
 
-                        Text(articleMarkdown: """
+                        ArticleParagraph(articleMarkdown: """
                              The four, in the order of the Hijrī year:
                              1. **Muḥarram (مُحَرَّم)**: the first month, and the only one Allah's Messenger (peace and blessings be upon him) called “the month of Allah” (Ṣaḥīḥ Muslim 1163) (Ṣaḥīḥ Muslim 1163)
                              2. **Rajab (رَجَب)**: the seventh, alone between Jumādā ath-Thāniyah and Shaʿbān
                              3. **Dhul-Qaʿdah (ذُو ٱلقَعدَة)**: the eleventh, named for the “sitting” that came with laying down weapons
                              4. **Dhul-Ḥijjah (ذُو ٱلحِجَّة)**: the twelfth, the month of Ḥajj
                              """)
-                        .font(.prose)
 
                         ArticleParagraph(verbatim: "“Rajab of Mudar” settles which Rajab is meant. The tribe of Mudar kept it in its true place while other tribes shifted it, so the Prophet (peace and blessings be upon him) fixed it to the month Mudar honoured: the one between Jumādā ath-Thāniyah and Shaʿbān.")
                     }
@@ -1749,7 +1747,7 @@ struct SacredMonthsView: View {
                     Section(header: ArticleHeader("DHUL-ḤIJJAH AND ITS FIRST TEN DAYS")) {
                         ArticleParagraph(verbatim: "Dhul-Ḥijjah opens with the ten days about which Prophet Muḥammad (peace and blessings be upon him) said:")
 
-                        ScriptureQuote(hadith: "bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...37, english: 4...23)
+                        ScriptureQuote(hadith: "bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...37, english: 4...22)
 
                         ArticleParagraph(verbatim: "The ninth is the Day of ʿArafah, whose fast the Prophet (peace and blessings be upon him) said he hoped would atone for the year before it and the year after it (Ṣaḥīḥ Muslim 1162), for anyone not standing at ʿArafah. The tenth is the Day of Sacrifice, ʿĪd al-Aḍḥā, and it is not fasted. Ḥajj itself falls in this month, which is why Dhul-Qaʿdah before it and Muḥarram after it are sacred alongside it.")
                         #if os(iOS)
@@ -1832,7 +1830,7 @@ struct MoonSightingView: View {
                     Section(header: ArticleHeader("THE RULE")) {
                         ArticleParagraph(verbatim: "Prophet Muḥammad (peace and blessings be upon him) gave the whole rule in one sentence, and it is the rule for every Hijrī month, not for Ramaḍān alone:")
 
-                        ScriptureQuote(hadith: "bukhari:1909", cite: "Ṣaḥīḥ al-Bukhārī 1909", arabic: 35...45, english: 6...39)
+                        ScriptureQuote(hadith: "bukhari:1909", cite: "Ṣaḥīḥ al-Bukhārī 1909", arabic: 35...45, english: 7...40)
 
                         ArticleParagraph(verbatim: "So there are two ways a month can begin and no third: the crescent is seen by a trustworthy witness, or the month in progress reaches thirty days and the next one starts by itself. Doubt never begins a month, which is why fasting the “day of doubt” before Ramaḍān is forbidden.")
                         ArticleTreeCard("How a Hijrī month begins", note: "Two ways and no third; doubt never begins a month", branches: [
@@ -1886,7 +1884,7 @@ struct MoonSightingView: View {
                     Section(header: ArticleHeader("THE RULE")) {
                         ArticleParagraph(verbatim: "Prophet Muḥammad (peace and blessings be upon him) gave the whole rule in one sentence, and it is the rule for every Hijrī month, not for Ramaḍān alone:")
 
-                        ScriptureQuote(hadith: "bukhari:1909", cite: "Ṣaḥīḥ al-Bukhārī 1909", arabic: 35...45, english: 6...39)
+                        ScriptureQuote(hadith: "bukhari:1909", cite: "Ṣaḥīḥ al-Bukhārī 1909", arabic: 35...45, english: 7...40)
 
                         ArticleParagraph(verbatim: "The Quran ties the obligation to the same act of witnessing:")
 
@@ -2046,7 +2044,7 @@ struct CompileView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("STANDARDIZATION UNDER ʿUTHMĀN")) {
                         ArticleParagraph(verbatim: "As Islam spread, differences in regional reading threatened dispute. Caliph ʿUthmān ibn ʿAffān formed a committee led by Zayd ibn Thābit with senior Qurayshī scholars to copy the Abū Bakr compilation into standardized copies, writing in the dialect of Quraysh wherever the scribes differed (Ṣaḥīḥ al-Bukhārī 4987). This is the Uthmanic rasm (consonantal skeleton): written without dots or tashkīl (vowel marks), it carries every reading of the final review (al-ʿArḍah al-Akhīrah) that fits it.")
-                        ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...111, english: 109...169)
+                        ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...111, english: 109...170)
 
                         ArticleParagraph(verbatim: "ʿUthmān sent official copies to all the major cities (Makkah, Kūfah, Baṣrah, Shām, and others, with one kept in Madinah) and asked that non-verified personal materials be retired to prevent confusion between private notes/duʿāʾs and the Quranic text. The Companions agreed with this measure, preserving unity upon the authenticated text.")
 
@@ -2068,7 +2066,7 @@ struct CompileView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("STANDARDIZATION UNDER ʿUTHMĀN")) {
                         ArticleParagraph(verbatim: "As Islam spread, differences in regional reading threatened dispute. Caliph ʿUthmān ibn ʿAffān formed a committee led by Zayd ibn Thābit with senior Qurayshī scholars to copy the Abū Bakr compilation into standardized copies, writing in the dialect of Quraysh wherever the scribes differed (Ṣaḥīḥ al-Bukhārī 4987). This is the Uthmanic rasm (consonantal skeleton): written without dots or tashkīl (vowel marks), it carries every reading of the final review (al-ʿArḍah al-Akhīrah) that fits it.")
-                        ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...111, english: 109...169)
+                        ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...111, english: 109...170)
 
                         ArticleParagraph(verbatim: "This was not a limitation of the copies. Dots (iʿjām) were rare in the writing of the time and vowel signs had not yet been devised, and the Arabs, masters of their own language, read without them. Ibn al-Jazarī explains that the Companions left the copies bare of dots and vowels on purpose, so that one written skeleton could carry every reading authentically received from the Prophet (peace and blessings be upon him) that fit it, since the reliance was on memorization rather than on the writing alone (an-Nashr fī al-Qirāʾāt al-ʿAshr 1/7). Other scholars hold that the letters were not dotted at all in the Companions' time and that the dots came later: the vowel dots with Abū al-Aswad ad-Duʾalī, the letter dots with Naṣr ibn ʿĀṣim and Yaḥyā ibn Yaʿmar. On either view the copies were written bare, and the verified oral transmission determined how each word was recited.")
 
@@ -2087,7 +2085,7 @@ struct CompileView: View {
 
                     Section(header: ArticleHeader("CONSENSUS OF THE COMPANIONS")) {
                         ArticleParagraph(verbatim: "The Companions, foremost memorizers and teachers, accepted the compilation and the Uthmanic copies, and the Ummah has been united upon them ever since. ʿAlī (may Allah be pleased with him) said that ʿUthmān did nothing regarding the copies except in consultation with them (Ibn Abī Dāwūd, Kitāb al-Maṣāḥif p. 96; Ibn Ḥajar graded its chain Ṣaḥīḥ in Fatḥ al-Bārī 9/18). ʿAbdullāh ibn Masʿūd (may Allah be pleased with him) at first disliked that Zayd ibn Thābit was given the task over him and told the people of Iraq to keep their own copies, and az-Zuhrī reports that the most virtuous of the Companions disliked that view of his (Jāmiʿ at-Tirmidhī 3104; graded Ṣaḥīḥ by al-Albānī); the scholars report that he later came back to the agreement of the rest.")
-                        ScriptureQuote(hadith: "tirmidhi:3104", cite: "Jāmiʿ at-Tirmidhī 3104; graded Ṣaḥīḥ by al-Albānī", arabic: 228...311, english: 341...477)
+                        ScriptureQuote(hadith: "tirmidhi:3104", cite: "Jāmiʿ at-Tirmidhī 3104; graded Ṣaḥīḥ by al-Albānī", arabic: 228...311, english: 342...478)
 
                         ArticleParagraph(verbatim: "Zayd ibn Thābit led the technical work in both Abū Bakr’s and ʿUthmān’s projects, bringing rigorous verification. Senior scholars, including Quraysh experts, reviewed and approved the copies.")
                     }
@@ -2406,7 +2404,7 @@ struct JuzView: View {
 
                             Spacer(minLength: 8)
 
-                            Text(juz.nameArabic)
+                            Text(verbatim: juz.nameArabic.shownTashkeel)
                                 .font(
                                     // The Islam face, matching the flag on the line below it - this read the
                                     // Quran picker's font, so "Basic" there rendered these names in a bundled
@@ -2661,6 +2659,7 @@ struct AhrufView: View {
         }
         .navigationTitle(AppLanguage.article("7 Aḥruf (Modes)"))
         .englishArticle().selectableArticleList(article: "AhrufView")
+        .keepsTashkeel()
     }
 }
 
@@ -2812,6 +2811,7 @@ struct QiraatReadersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("The 10 Imams and 20 Narrators")
         .navigationBarTitleDisplayMode(.inline)
         .englishArticle()
@@ -2953,7 +2953,7 @@ struct QiraatView: View {
                     QiraatJourneyCard()
                     #endif
 
-                    ArticleParagraph(verbatim: "In every city the readers multiplied, and some became its imāms of recitation. Each imām chose his reading from what he had received from his teachers, within the copy his city had been sent, and became known for it. In al-Fātiḥah, ʿĀṣim of Kūfah reads māliki (مَالِكِ), “Owner”, and Nāfiʿ of Madinah reads maliki (مَلِكِ), “King”. Both were received, and the copies carry both, because every one of them writes the word ملك without the alif (Ibn al-Jazarī, Munjid al-Muqriʾʾīn p. 18).")
+                    ArticleParagraph(verbatim: "In every city the readers multiplied, and some became its imāms of recitation. Each imām chose his reading from what he had received from his teachers, within the copy his city had been sent, and became known for it. In al-Fātiḥah, ʿĀṣim of Kūfah reads māliki (مَٰلِكِ), “Owner”, and Nāfiʿ of Madinah reads maliki (مَلِكِ), “King”. Both were received, and the copies carry both, because every one of them writes the word ملك without the alif (Ibn al-Jazarī, Munjid al-Muqriʾʾīn p. 18).")
                     #if os(iOS) && HAS_QURAN
                     QiraatReadingsCard(reference: "1:4", index: 0, rasm: "ملك")
                     #endif
@@ -3429,6 +3429,7 @@ struct QiraatView: View {
         .openScreen(.qiraatArticle)
         #endif
         .englishArticle().selectableArticleList(article: "QiraatView")
+        .keepsTashkeel()
         #if os(iOS) && HAS_QURAN
         // The maaliki / maliki card under HOW THE TEN CAME TO US draws from the Qiraat table: parsed off the
         // main thread while the top of the page is read, as "Do the Qiraat Contradict?" does.
@@ -3459,6 +3460,7 @@ struct QiraatContradictView: View {
         }
         .navigationTitle(AppLanguage.article("Do the Qirāʾāt Contradict?"))
         .englishArticle().selectableArticleList(article: "QiraatContradictView")
+        .keepsTashkeel(asTyped: false)
         #if os(iOS) && HAS_QURAN
         // The reading cards draw from the Qiraat table: parsed off the main thread while the first
         // screen is read, so a card scrolled to is drawn whole on its first frame.
@@ -3529,29 +3531,29 @@ struct QiraatContradictView: View {
             .text("Here the words differ and so does the sense, but both senses describe the same subject, so the second reading adds a meaning instead of opposing the first. It is as though two āyāt had been joined in one."),
             .ayah("1:4"),
             .readings("1:4", 0, rasm: "ملك"),
-            .markdown("ʿĀṣim, al-Kisāʾī, Yaʿqūb, and Khalaf read **māliki (مَالِكِ)**, with a long a: “Owner of the Day of Judgement.” The rest read **maliki (مَلِكِ)**, with a short a: “King of the Day of Judgement.” Allah is both: He owns that Day and everything in it, and He is its King, whose command alone is obeyed in it."),
+            .markdown("ʿĀṣim, al-Kisāʾī, Yaʿqūb, and Khalaf read **māliki (مَٰلِكِ)**, with a long a: “Owner of the Day of Judgement.” The rest read **maliki (مَلِكِ)**, with a short a: “King of the Day of Judgement.” Allah is both: He owns that Day and everything in it, and He is its King, whose command alone is obeyed in it."),
             .longOnly(.ayah("2:10", words: 9...11)),
             .longOnly(.readings("2:10", 0, rasm: "يكذبون")),
-            .longOnly(.markdown("The readers of Kūfah read **yakdhibūn (يَكْذِبُونَ)**, “because they used to lie”; the others read **yukadhdhibūn (يُكَذِّبُونَ)**, with a shaddah on the dhāl, “because they used to deny.” The hypocrites did both: they lied when they said “we believe,” and they denied the Messenger in their hearts.")),
+            .longOnly(.markdown("The readers of Kūfah read **yakdhibūn (يَكۡذِبُونَ)**, “because they used to lie”; the others read **yukadhdhibūn (يُكَذِّبُونَ)**, with a shaddah on the dhāl, “because they used to deny.” The hypocrites did both: they lied when they said “we believe,” and they denied the Messenger in their hearts.")),
             .longOnly(.ayah("2:259", words: 48...55)),
             .longOnly(.readings("2:259", 0, rasm: "ننشرها")),
             .longOnly(.markdown("Ibn ʿĀmir and the readers of Kūfah read **nunshizuhā (نُنشِزُهَا)**, with a zāy, “how We raise them up” and set them in place; the rest read **nunshiruhā (نُنشِرُهَا)**, with a rāʾ, “how We bring them to life.” Allah did both to the same bones, and the āyah goes on to say He then clothed them with flesh.")),
             .longOnly(.ayah("49:6", words: 3...7)),
             .longOnly(.readings("49:6", 0, rasm: "فتبينوا")),
-            .longOnly(.markdown("Most read **fa-tabayyanū (فَتَبَيَّنُوا)**, “investigate”; Ḥamzah, al-Kisāʾī, and Khalaf read **fa-tathabbatū (فَتَثَبَّتُوا)**, “hold firm and verify.” The one command needs both: do not act on a sinner’s report until you have checked it and are sure.")),
+            .longOnly(.markdown("Most read **fa-tabayyanū (فَتَبَيَّنُواْ)**, “investigate”; Ḥamzah, al-Kisāʾī, and Khalaf read **fa-tathabbatū (فَتَثَبَّتُواْ)**, “hold firm and verify.” The one command needs both: do not act on a sinner’s report until you have checked it and are sure.")),
         ]),
         ArticleSection("3. TWO MEANINGS, BOTH TRUE OF TWO THINGS", [
             .text("Here the two readings speak of two different things, so they could not be said of one subject, but each is true of its own, and they meet without any clash."),
             .ayah("2:125", words: 6...10),
             .readings("2:125", 1, rasm: "واتخذوا"),
-            .markdown("Most read **wa-ttakhidhū (وَاتَّخِذُوا)**, with a kasrah on the khāʾ, a command: “And take the standing place of Ibrāhīm as a place of prayer.” Nāfiʿ and Ibn ʿĀmir read **wa-ttakhadhū (وَاتَّخَذُوا)**, with a fatḥah, a report: “and they took the standing place of Ibrāhīm as a place of prayer.” One reading gives the command, the other records that it was carried out. Both are true."),
+            .markdown("Most read **wa-ttakhidhū (وَٱتَّخِذُواْ)**, with a kasrah on the khāʾ, a command: “And take the standing place of Ibrāhīm as a place of prayer.” Nāfiʿ and Ibn ʿĀmir read **wa-ttakhadhū (وَٱتَّخَذُواْ)**, with a fatḥah, a report: “and they took the standing place of Ibrāhīm as a place of prayer.” One reading gives the command, the other records that it was carried out. Both are true."),
             .longOnly(.ayah("17:102", words: 0...10)),
             .longOnly(.readings("17:102", 0, rasm: "علمت")),
-            .longOnly(.markdown("This is one of Ibn al-Jazarī’s own examples. Mūsā (peace be upon him) is answering Pharaoh. Most read **la-qad ʿalimta (عَلِمْتَ)**, “you have certainly known” that none but the Lord of the heavens and the earth sent these signs down; al-Kisāʾī reads **la-qad ʿalimtu (عَلِمْتُ)**, “I have certainly known.” Pharaoh knew it in himself while denying it, as Allah says of his people that “they rejected them, while their souls were convinced thereof” (Quran 27:14), and Mūsā knew it with certainty. Each reading is true of its own speaker.")),
+            .longOnly(.markdown("This is one of Ibn al-Jazarī’s own examples. Mūsā (peace be upon him) is answering Pharaoh. Most read **la-qad ʿalimta (عَلِمۡتَ)**, “you have certainly known” that none but the Lord of the heavens and the earth sent these signs down; al-Kisāʾī reads **la-qad ʿalimtu (عَلِمۡتُ)**, “I have certainly known.” Pharaoh knew it in himself while denying it, as Allah says of his people that “they rejected them, while their souls were convinced thereof” (Quran 27:14), and Mūsā knew it with certainty. Each reading is true of its own speaker.")),
             .longOnly(.ayah("27:14", words: 0...3)),
             .longOnly(.ayah("3:146", words: 0...6)),
             .longOnly(.readings("3:146", 1, rasm: "قتل")),
-            .longOnly(.markdown("Most read **qātala (قَاتَلَ)**, “how many a prophet fought, with many devoted men beside him”; Nāfiʿ, Ibn Kathīr, Abū ʿAmr, and Yaʿqūb read **qutila (قُتِلَ)**, “how many a prophet was killed, with many devoted men beside him.” Some prophets fought alongside their followers and some were killed among them, and in both cases the believers with them did not weaken, as the āyah goes on to say. The two readings together tell the whole history.")),
+            .longOnly(.markdown("Most read **qātala (قَٰتَلَ)**, “how many a prophet fought, with many devoted men beside him”; Nāfiʿ, Ibn Kathīr, Abū ʿAmr, and Yaʿqūb read **qutila (قُتِلَ)**, “how many a prophet was killed, with many devoted men beside him.” Some prophets fought alongside their followers and some were killed among them, and in both cases the believers with them did not weaken, as the āyah goes on to say. The two readings together tell the whole history.")),
             .figure("readersDivide"),
         ]),
         ArticleSection("ONE RASM CARRIES THEM ALL", [
@@ -3566,9 +3568,9 @@ struct QiraatContradictView: View {
             .text("The hardest test is an āyah of law, because there a contradiction would show itself as two rulings. Take the āyah about approaching one’s wife after her menses:"),
             .ayah("2:222", words: 10...20),
             .readings("2:222", 0, rasm: "يطهرن"),
-            .markdown("Ḥafṣ and most of the readers read **Ḥattā yaṭhurna (يَطْهُرْنَ)**, “until they are pure,” meaning the bleeding has stopped. Shuʿbah from ʿĀṣim, Ḥamzah, al-Kisāʾī, and Khalaf read **Ḥattā yaṭṭahharna (يَطَّهَّرْنَ)**, “until they have purified themselves,” meaning by the bath. The same āyah then says, in every reading, **“and when they have purified themselves (taṭahharna), then come to them.”** So the two readings do not give two rulings; together they give the one ruling the majority of the scholars hold: the bleeding must stop, and she must take the ritual bath."),
+            .markdown("Ḥafṣ and most of the readers read **Ḥattā yaṭhurna (يَطۡهُرۡنَ)**, “until they are pure,” meaning the bleeding has stopped. Shuʿbah from ʿĀṣim, Ḥamzah, al-Kisāʾī, and Khalaf read **Ḥattā yaṭṭahharna (يَطَّهَّرۡنَ)**, “until they have purified themselves,” meaning by the bath. The same āyah then says, in every reading, **“and when they have purified themselves (taṭahharna), then come to them.”** So the two readings do not give two rulings; together they give the one ruling the majority of the scholars hold: the bleeding must stop, and she must take the ritual bath."),
             .text("Ibn Taymiyyah gives this very āyah, and the two readings of “touched” women in the āyah of wuḍūʾ, as examples of readings that agree in one respect and differ in another, each adding to the ruling rather than overturning it."),
-            .markdown("The case people raise most is the washing of the feet in wuḍūʾ. In Sūrah al-Māʾidah, Ḥafṣ and others read **wa-arjulakum (وَأَرْجُلَكُمْ)**, with a fatḥah on the lām, joining the feet to the washed limbs, while Ibn Kathīr, Abū ʿAmr, Ḥamzah, Abū Jaʿfar, Khalaf, and Shuʿbah from ʿĀṣim read **wa-arjulikum (وَأَرْجُلِكُمْ)**, with a kasrah, beside the wiped head. The Prophet (peace be upon him) washed his feet in every description of his wuḍūʾ, and warned those who only wiped them:"),
+            .markdown("The case people raise most is the washing of the feet in wuḍūʾ. In Sūrah al-Māʾidah, Ḥafṣ and others read **wa-arjulakum (وَأَرۡجُلَكُمۡ)**, with a fatḥah on the lām, joining the feet to the washed limbs, while Ibn Kathīr, Abū ʿAmr, Ḥamzah, Abū Jaʿfar, Khalaf, and Shuʿbah from ʿĀṣim read **wa-arjulikum (وَأَرۡجُلِكُمۡ)**, with a kasrah, beside the wiped head. The Prophet (peace be upon him) washed his feet in every description of his wuḍūʾ, and warned those who only wiped them:"),
             .ayah("5:6", words: 12...16),
             .readings("5:6", 0, rasm: "وارجلكم"),
             .hadith("bukhari:60", cite: "Ṣaḥīḥ al-Bukhārī 60, Ṣaḥīḥ Muslim 241", arabic: 48...51, english: [53...58]),
@@ -3645,9 +3647,9 @@ struct FarewellView: View {
 
                     Section(header: ArticleHeader("TEXT OF THE SERMON")) {
                         ArticleParagraph(verbatim: "The popular “full text” of the Farewell Sermon is a later composite; these are portions of it as they are actually narrated. He (peace and blessings be upon him) said:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 783...796, english: 1277...1304)
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 842...874, english: 1389...1469)
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1470...1490)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 783...796, english: 1279...1306)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 842...874, english: 1391...1471)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1472...1492)
                         ScriptureQuote(text: "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a red (light-skinned) person over a black person, nor of a black person over a red person, except by taqwā” (Musnad Aḥmad 23489; graded Ṣaḥīḥ by al-Albānī, as-Silsilah aṣ-Ṣaḥīḥah 2700).", arabic: "يَا أَيُّهَا النَّاسُ، أَلَا إِنَّ رَبَّكُم وَاحِدٌ، وَإِنَّ أَبَاكُم وَاحِدٌ، أَلَا لَا فَضلَ لِعَرَبِيٍّ عَلَى عَجَمِيٍّ، وَلَا لِعَجَمِيٍّ عَلَى عَرَبِيٍّ، وَلَا أَحمَرَ عَلَى أَسوَدَ، وَلَا أَسوَدَ عَلَى أَحمَرَ، إِلَّا بِالتَّقوَى", dimmed: true)
                         #if os(iOS)
                         ArticleFigureCard("nasiMonths")
@@ -3680,18 +3682,18 @@ struct FarewellView: View {
                         ArticleParagraph(verbatim: "The popular “full text” of the Farewell Sermon is a later composite. Below are its portions as they are actually narrated, each with its source: from Jābir ibn ʿAbdullāh’s account of the Ḥajj in Ṣaḥīḥ Muslim, from the sermon of the Day of Sacrifice in Ṣaḥīḥ al-Bukhārī, and from the remaining authentic reports. Every line here is Ṣaḥīḥ or ḥasan; lines that circulate as part of the sermon without a chain are not included, even where the words are authentic elsewhere.")
 
                         ArticleParagraph(verbatim: "He (peace and blessings be upon him) said:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 783...796, english: 1277...1304)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 783...796, english: 1279...1306)
                         ScriptureQuote(hadith: "bukhari:1739", cite: "Ṣaḥīḥ al-Bukhārī 1739", arabic: 66...80, english: 67...98)
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 827...841, english: 1360...1388)
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 842...874, english: 1389...1469)
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1470...1490)
-                        ScriptureQuote(hadith: "tirmidhi:616", cite: "Jāmiʿ at-Tirmidhī 616; graded Ṣaḥīḥ by al-Albānī", arabic: 38...53, english: 21...57)
-                        ScriptureQuote(hadith: "tirmidhi:2159", cite: "Jāmiʿ at-Tirmidhī 2159; graded Ṣaḥīḥ by al-Albānī", arabic: 72...93, english: 80...112)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 827...841, english: 1362...1390)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 842...874, english: 1391...1471)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1472...1492)
+                        ScriptureQuote(hadith: "tirmidhi:616", cite: "Jāmiʿ at-Tirmidhī 616; graded Ṣaḥīḥ by al-Albānī", arabic: 38...53, english: 21...58)
+                        ScriptureQuote(hadith: "tirmidhi:2159", cite: "Jāmiʿ at-Tirmidhī 2159; graded Ṣaḥīḥ by al-Albānī", arabic: 72...93, english: 83...115)
                         ScriptureQuote(text: "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a red (light-skinned) person over a black person, nor of a black person over a red person, except by taqwā” (Musnad Aḥmad 23489; graded Ṣaḥīḥ by al-Albānī, as-Silsilah aṣ-Ṣaḥīḥah 2700).", arabic: "يَا أَيُّهَا النَّاسُ، أَلَا إِنَّ رَبَّكُم وَاحِدٌ، وَإِنَّ أَبَاكُم وَاحِدٌ، أَلَا لَا فَضلَ لِعَرَبِيٍّ عَلَى عَجَمِيٍّ، وَلَا لِعَجَمِيٍّ عَلَى عَرَبِيٍّ، وَلَا أَحمَرَ عَلَى أَسوَدَ، وَلَا أَسوَدَ عَلَى أَحمَرَ، إِلَّا بِالتَّقوَى", dimmed: true)
                         ScriptureQuote(hadith: "bukhari:1739", cite: "Ṣaḥīḥ al-Bukhārī 1739", arabic: 113...123, text: "“It is incumbent upon those who are present to convey this information to those who are absent Beware don't renegade (as) disbelievers (turn into infidels) after me, Striking the necks (cutting the throats) of one another”")
 
                         ArticleParagraph(verbatim: "Then he asked them:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 888...917, english: 1491...1563)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 888...917, english: 1493...1565)
                         ScriptureQuote(hadith: "bukhari:1739", cite: "Ṣaḥīḥ al-Bukhārī 1739", arabic: 89...94, english: 116...130)
                         #if os(iOS)
                         ArticleFigureCard("nasiMonths")
@@ -3817,7 +3819,7 @@ struct SahabahView: View {
                         ScriptureQuote(hadith: "bukhari:3675", cite: "Ṣaḥīḥ al-Bukhārī 3675", arabic: 37...43, english: 27...45)
 
                         ArticleParagraph(verbatim: "He bought the well of Rūmah for the Muslims, funded the expansion of Al-Masjid an-Nabawī, and equipped the army of Tabūk (Ṣaḥīḥ al-Bukhārī 2778 for the well and the army; Sunan an-Nasāʾī 3608 for the mosque, graded Ṣaḥīḥ by al-Albānī). His contributions earned him repeated praise from the Prophet (peace be upon him).")
-                        ScriptureQuote(hadith: "bukhari:2778", cite: "Ṣaḥīḥ al-Bukhārī 2778", arabic: 13...69, english: 0...84)
+                        ScriptureQuote(hadith: "bukhari:2778", cite: "Ṣaḥīḥ al-Bukhārī 2778", arabic: 13...69, english: 0...85)
                         ScriptureQuote(hadith: "nasai:3608", cite: "Sunan an-Nasāʾī 3608; graded Ṣaḥīḥ by al-Albānī", arabic: 115...156, english: 162...229)
                     }
                 }
@@ -3964,7 +3966,7 @@ struct WivesView: View {
                         ScriptureQuote(quran: "74:1")
 
                         ArticleParagraph(verbatim: "The Prophet (peace be upon him) said of her:")
-                        ScriptureQuote(hadith: "bukhari:3818", cite: "Ṣaḥīḥ al-Bukhārī 3818", arabic: 71...77, english: 84...92)
+                        ScriptureQuote(hadith: "bukhari:3818", cite: "Ṣaḥīḥ al-Bukhārī 3818", arabic: 71...77, english: 83...91)
                         ArticleParagraph(verbatim: "ʿĀʾishah (may Allah be pleased with her) reported that he said:")
                         ScriptureQuote(hadith: "muslim:2435b", cite: "Ṣaḥīḥ Muslim 2435", arabic: 66...69, english: 69...79)
                     }
@@ -3978,7 +3980,7 @@ struct WivesView: View {
                         ScriptureQuote(quran: "24:26", words: 8...15)
 
                         ArticleParagraph(verbatim: "ʿAmr ibn al-ʿĀṣ (may Allah be pleased with him) asked the Prophet (peace be upon him):")
-                        ScriptureQuote(hadith: "bukhari:3662", cite: "Ṣaḥīḥ al-Bukhārī 3662", arabic: 39...52, english: 17...37)
+                        ScriptureQuote(hadith: "bukhari:3662", cite: "Ṣaḥīḥ al-Bukhārī 3662", arabic: 39...52, english: 18...38)
 
                         ArticleParagraph(verbatim: "He also said:")
                         ScriptureQuote(hadith: "muslim:2446a", cite: "Ṣaḥīḥ Muslim 2446", arabic: 35...43, english: 0...15)
@@ -4151,7 +4153,7 @@ struct CaliphatesView: View {
                         ScriptureQuote(hadith: "abudawud:4646", cite: "Sunan Abī Dāwūd 4646; graded ḥasan ṣaḥīḥ by al-Albānī", arabic: 26...39, english: 4...24)
 
                         ArticleParagraph(articleMarkdown: "These thirty years, known as the **Rāshidūn Caliphate**, represented the ideal Islamic system. The caliphs were chosen by **consultation (شُورَىٰ)** and the pledge of allegiance (**bayʿah, بَيعَة**) of the community: Abū Bakr at Saqīfah and then in the mosque, and ʿUthmān after ʿAbd ar-Raḥmān ibn ʿAwf consulted the Muhājirūn, the Anṣār, and the commanders for three nights (Ṣaḥīḥ al-Bukhārī 7207). This model emphasized justice, humility, accountability, and service to the people.")
-                        ScriptureQuote(hadith: "bukhari:7207", cite: "Ṣaḥīḥ al-Bukhārī 7207", arabic: 160...231, english: 263...423)
+                        ScriptureQuote(hadith: "bukhari:7207", cite: "Ṣaḥīḥ al-Bukhārī 7207", arabic: 160...231, english: 270...433)
                     }
 
                     Section(header: ArticleHeader("ABŪ BAKR AṢ-ṢIDDĪQ (632–634 CE)")) {
@@ -4272,6 +4274,8 @@ struct CaliphatesView: View {
 }
 
 struct MadhabView: View {
+    @Environment(\.appearance) private var appearance
+
     static let sections1: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the four madhāhib (Ḥanafī, Mālikī, Shāfiʿī, and Ḥanbalī) are the accepted schools of fiqh, the practical rulings of Islam, where more than one opinion can be valid. They differ in fiqh and are one in ʿaqīdah."),
@@ -4374,7 +4378,7 @@ struct MadhabView: View {
     /// short description.
     private func imamEntry(number: Int, name: String, arabic: String, meta: String, description: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("**\(number). \(name)**, \(arabic)")
+            Text("**\(number). \(name.shownMarks)**, \(appearance.tashkeel(arabic))")
                 .font(.prose)
 
             Text(meta)
@@ -4437,7 +4441,7 @@ struct MadhabView: View {
             .longOnly(.text("He then gathers the excuses under three heads: the imām did not believe the Prophet said it (the hadith did not reach him, or reached him through a chain he did not trust), he did not believe the text meant that case (a word with more than one meaning, a general text he thought restricted, a report he understood differently), or he believed the ruling abrogated or outweighed by stronger evidence. Every one of these befell the Companions themselves. When Abū Mūsā told ʿUmar (may Allah be pleased with them) that the Prophet had commanded whoever asks permission three times without an answer to go back, ʿUmar had never heard it and asked for a witness, then said:")),
             .longOnly(.hadith("bukhari:2062", cite: "Ṣaḥīḥ al-Bukhārī 2062", arabic: 88...100, english: [128...149])),
             .longOnly(.text("ʿUmar likewise did not know the ruling on the Magians until the report reached him:")),
-            .longOnly(.hadith("bukhari:3156", cite: "Ṣaḥīḥ al-Bukhārī 3156", arabic: 59...82, english: [100...127])),
+            .longOnly(.hadith("bukhari:3156", cite: "Ṣaḥīḥ al-Bukhārī 3156", arabic: 59...82, english: [100...128])),
             .longOnly(.text("Abrogation caused differences too: Ubayy ibn Kaʿb (may Allah be pleased with him) explained that the early fatwā (فَتوَى, from ف-ت-ي, a considered answer given to a questioner) that a bath is required only when there is emission was a concession from the beginning of Islam which the Prophet later replaced with the command to bathe (Sunan Abī Dāwūd 215; graded Ṣaḥīḥ by al-Albānī), so whoever knew only the first ruling gave fatwā by it.")),
             .longOnly(.hadith("abudawud:215", cite: "Sunan Abī Dāwūd 215; graded Ṣaḥīḥ by al-Albānī", arabic: 24...48, english: [0...47])),
             .longOnly(.text("And understanding differed: Ibn ʿUmar reported that the dead are punished by their family’s weeping, while ʿĀʾishah (may Allah be pleased with them) held that the report had been misunderstood, for what the Prophet said was that the deceased is punished for his own sin while his family weeps over him (Ṣaḥīḥ al-Bukhārī 3978).")),
@@ -4453,7 +4457,7 @@ struct MadhabView: View {
             .longOnly(.text("Ibn Kathīr (may Allah have mercy on him) explains in his Tafsīr that those given mercy are the followers of the messengers, who hold to what Allah revealed and are not divided over it. The Prophet (peace be upon him) warned:")),
             .longOnly(.hadith("bukhari:7288", cite: "Ṣaḥīḥ al-Bukhārī 7288", arabic: 24...32, english: [11...28])),
             .longOnly(.text("Ibn Masʿūd (may Allah be pleased with him) showed how the Companions handled a difference in fiqh: he disapproved of ʿUthmān completing the prayer at Minā, yet prayed the full four behind him rather than split the congregation:")),
-            .longOnly(.hadith("abudawud:1960", cite: "Sunan Abī Dāwūd 1960; graded Ṣaḥīḥ by al-Albānī", arabic: 86...102, english: [95...114])),
+            .longOnly(.hadith("abudawud:1960", cite: "Sunan Abī Dāwūd 1960; graded Ṣaḥīḥ by al-Albānī", arabic: 86...102, english: [93...112])),
             .longOnly(.text("What is true is narrower: sincere ijtihād that misses the mark is excused and even rewarded (Ṣaḥīḥ al-Bukhārī 7352, quoted below), and the range of the Companions’ ijtihād left the ummah room; it is reported from ʿUmar ibn ʿAbd al-ʿAzīz that he would not have loved the Companions to have agreed on everything, since their differing left a concession (Ibn ʿAbd al-Barr, Jāmiʿ Bayān al-ʿIlm 1689). The mercy is in the excuse and the ease, not in the differing itself, and what Allah commands is unity (the next question).")),
             .longOnly(.markdown("**Is following a madhhab a bidʿah?**")),
             .longOnly(.text("No. Bidʿah is introducing into the religion an act of worship that has no basis in it. The Prophet (peace be upon him) said:")),
@@ -4865,7 +4869,7 @@ struct AhlusSunnahView: View {
                     ArticleParagraph(articleMarkdown: "The defining measure in this hadith is not a name or a label, but a **standard**: the Jamāʿah, what the Prophet (peace be upon him) and his Companions were upon. Ahl as-Sunnah wa-l-Jamāʿah is simply the name for those who hold to that standard.")
 
                     ArticleParagraph(verbatim: "He (peace be upon him) also said:")
-                    ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: 159...192)
+                    ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: 160...193)
                 }
 
                 ArticleOnly(.short) {

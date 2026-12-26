@@ -173,19 +173,40 @@ enum TypedAmount {
     }()
     private static let lock = NSLock()
 
+    /// The largest amount a field is read as: a thousand million million, past any sum of money in any
+    /// currency. A longer run of digits (an account number pasted into Cash) made totals too large for a
+    /// whole number, or no number at all, and the charts that draw them stopped the app, again on every
+    /// opening since the field is remembered (2026-12-25).
+    static let largest = 1e15
+
     static func parse(_ text: String) -> Double {
+        let value = unbounded(text)
+        return value.isFinite ? min(value, largest) : largest
+    }
+
+    private static func unbounded(_ text: String) -> Double {
         var plain = text.normalizingArabicIndicDigitsToWestern
-        plain = plain.replacingOccurrences(of: "\u{066B}", with: ".")      // Arabic decimal separator
-        plain = plain.replacingOccurrences(of: "\u{066C}", with: ",")      // Arabic thousands separator
+        // The Arabic marks say which they are, so neither is left to a guess: the thousands mark goes, and
+        // with the decimal mark there, any other separator is grouping too.
+        let hasArabicDecimal = plain.contains("\u{066B}")
+        plain = plain.replacingOccurrences(of: "\u{066C}", with: "")
+        if hasArabicDecimal { plain.removeAll { $0 == "," || $0 == "." || $0 == "\u{060C}" } }
+        plain = plain.replacingOccurrences(of: "\u{066B}", with: ".")
         plain = plain.replacingOccurrences(of: "\u{060C}", with: ",")      // Arabic comma
         let cleaned = String(plain.unicodeScalars.filter {
             ("0"..."9").contains($0) || $0 == "." || $0 == ","
         }.map(Character.init))
         guard cleaned.contains(where: \.isNumber) else { return 0 }
 
-        // The device's own convention first (a German "1.234,56", an American "1,234.56").
+        // An Arabic decimal mark was typed: what is left is digits and one point.
+        if hasArabicDecimal { return Double(cleaned) ?? 0 }
+
+        // The device's own convention first (a German "1.234,56", an American "1,234.56"). Not where that
+        // convention is the Arabic marks: neither "," nor "." is its separator, so the formatter stopped at
+        // one ("12,000" came out as 12 on a phone set to Saudi Arabia, Egypt or Iran).
         lock.lock()
-        let localized = localeFormatter.number(from: cleaned)?.doubleValue
+        let usesArabicMarks = localeFormatter.decimalSeparator == "\u{066B}"
+        let localized = usesArabicMarks ? nil : localeFormatter.number(from: cleaned)?.doubleValue
         lock.unlock()
         if let localized, localized.isFinite { return localized }
 
@@ -207,7 +228,9 @@ enum TypedAmount {
         } else if dots > 1 {
             normalized = cleaned.replacingOccurrences(of: ".", with: "")
         }
-        guard let value = Double(normalized), value.isFinite else { return 0 }
+        // Too long for any number reads as infinity, which `parse` holds at the largest amount:
+        // turned away here as "not finite", four hundred pasted digits came out as zero (2026-12-25).
+        guard let value = Double(normalized), !value.isNaN else { return 0 }
         return value
     }
 }
@@ -267,6 +290,127 @@ enum ArabicRasm {
         case 0x0642: return "\u{066F}"
         case 0x0629: return "\u{0647}"
         default: return scalar
+        }
+    }
+
+    /// The small zaa over the daad of 81:24 (بِضظَنِينٖ) is a sign and no letter of the skeleton. It stays a zaa, which
+    /// the bundled faces draw small and without its dot after a daad that has lost its own (`Scripts/patch_quran_signs.py`).
+    /// As a taa it stood beside the saad as one letter more (2026-12-24).
+    static func dotless(_ scalar: Unicode.Scalar, after previous: Unicode.Scalar?) -> Unicode.Scalar {
+        isSmallZaa(scalar, after: previous) ? scalar : dotless(scalar)
+    }
+
+    static func isSmallZaa(_ scalar: Unicode.Scalar, after previous: Unicode.Scalar?) -> Bool {
+        scalar == "\u{0638}" && previous == "\u{0636}"
+    }
+}
+
+// MARK: - The open tanween outside the app's own faces
+
+/// The Quran's texts are typed the way the King Fahd Complex types them, and there the open tanweens (هُدٗى, غَفُورٞ,
+/// عَظِيمٖ) are U+0657, U+065E and U+0656. To Unicode those are other signs: a damma turned over, a fatha with two
+/// dots and a small alif under the letter. The bundled faces draw them as the Complex means them; the system's face,
+/// Messages, Notes and every other app draw Unicode's sign, so the word was shown with an ending nobody reads.
+///
+/// Unicode's own open tanweens came later, U+08F0 to U+08F2. The system's face has them, and since 2026-12-24 every
+/// bundled one does too, so a text goes over to them as the last thing before it is drawn by the system's face or
+/// leaves the app: `Text`, `shownMarks`, the page in Basic. Never earlier: the tajweed, the search and the word
+/// lookups compare a text with the stored one. One UTF-16 unit takes one's place, so ranges stay right.
+///
+/// Urdu does use U+0656 and U+0657 (بعینہٖ), so a word with a letter of its own is left alone.
+enum QuranSigns {
+    /// - Parameter asRead: also write the one word whose daad carries a small zaa over it as the zaa that is read
+    ///   (بِضظَنِينٖ in 81:24, `Scripts/patch_quran_signs.py`), where no bundled face is there to draw it.
+    static func standard(_ text: String, asRead: @autoclosure () -> Bool = false) -> String {
+        guard let changes = changes(in: text, asRead: asRead) else { return text }
+        var units = Array(text.utf16)
+        for (index, unit) in changes { units[index] = unit }
+        return String(decoding: units, as: UTF16.self)
+    }
+
+    /// The text for a view that sets its own face (a widget): nil, none and the system's face get what those can draw.
+    static func standard(_ text: String, in fontName: String?) -> String {
+        standard(text, asRead: (fontName ?? "").isEmpty || fontName == Settings.systemArabicFontName)
+    }
+
+    static func standard(_ text: AttributedString, asRead: @autoclosure () -> Bool = false) -> AttributedString {
+        let string = String(text.characters)
+        guard let changes = changes(in: string, asRead: asRead) else { return text }
+        var out = text
+        var index = out.unicodeScalars.startIndex
+        var place = 0
+        for (at, unit) in changes {
+            while place < at {
+                place += UTF16.width(out.unicodeScalars[index])
+                index = out.unicodeScalars.index(after: index)
+            }
+            let next = out.unicodeScalars.index(after: index)
+            let attributes = out[index..<next].runs.first?.attributes ?? AttributeContainer()
+            guard let scalar = Unicode.Scalar(unit) else { continue }
+            let offset = out.unicodeScalars.distance(from: out.unicodeScalars.startIndex, to: index)
+            out.replaceSubrange(index..<next, with: AttributedString(String(scalar), attributes: attributes))
+            index = out.unicodeScalars.index(out.unicodeScalars.startIndex, offsetBy: offset + 1)
+            place += 1
+        }
+        return out
+    }
+
+    static func standard(_ text: NSAttributedString, asRead: @autoclosure () -> Bool = false) -> NSAttributedString {
+        guard let changes = changes(in: text.string, asRead: asRead) else { return text }
+        let out = NSMutableAttributedString(attributedString: text)
+        for (index, unit) in changes {
+            out.replaceCharacters(in: NSRange(location: index, length: 1), with: String(utf16CodeUnits: [unit], count: 1))
+        }
+        return out
+    }
+
+    /// Every UTF-16 unit to change, in order; nil when there is none, which is known from a look at the bytes.
+    private static func changes(in text: String, asRead: () -> Bool) -> [(index: Int, unit: UInt16)]? {
+        let found = signs(in: text)
+        guard found.tanween || found.smallZaa else { return nil }
+        let asRead = found.smallZaa && asRead()
+        var result: [(index: Int, unit: UInt16)] = []
+        var wordStart = 0
+        var isUrdu = false
+        var previous: UInt16 = 0
+        for (index, unit) in text.utf16.enumerated() {
+            switch unit {
+            case 0x0657: result.append((index, 0x08F0))
+            case 0x065E: result.append((index, 0x08F1))
+            case 0x0656: result.append((index, 0x08F2))
+            // The daad gives way to a joiner, which keeps the letter before it joined and the ranges in place.
+            case 0x0638 where asRead && previous == 0x0636: result.append((index - 1, 0x200D))
+            // With the dots hidden (`ArabicRasm`) it is a saad that gives way, and the zaa loses its dot as well.
+            case 0x0638 where asRead && previous == 0x0635: result += [(index - 1, 0x200D), (index, 0x0637)]
+            case _ where QuranicInline.isUrduLetter(UInt32(unit)): isUrdu = true
+            case 0x0000...0x0040, 0x00A0, 0x060C, 0x061B, 0x061F, 0x06D4, 0x2000...0x200B, 0x2028:
+                if isUrdu { result.removeSubrange(wordStart...) }
+                wordStart = result.count
+                isUrdu = false
+            default: break
+            }
+            previous = unit
+        }
+        if isUrdu { result.removeSubrange(wordStart...) }
+        return result.isEmpty ? nil : result
+    }
+
+    private static func signs(in text: String) -> (tanween: Bool, smallZaa: Bool) {
+        var text = text
+        return text.withUTF8 { bytes in
+            var tanween = false, smallZaa = false
+            var index = 0
+            while index + 1 < bytes.count {
+                if bytes[index] == 0xD9 {
+                    let next = bytes[index + 1]
+                    if next == 0x96 || next == 0x97 || next == 0x9E { tanween = true }
+                } else if bytes[index] == 0xD8, bytes[index + 1] == 0xB6 || bytes[index + 1] == 0xB5, index + 3 < bytes.count,
+                          bytes[index + 2] == 0xD8, bytes[index + 3] == 0xB8 {
+                    smallZaa = true
+                }
+                index += 1
+            }
+            return (tanween, smallZaa)
         }
     }
 }
@@ -454,6 +598,11 @@ final class PerformanceProfile: ObservableObject {
     @Published private(set) var tier: Tier = .full
     @Published private(set) var isLowPowerMode = false
     @Published private(set) var isThermallyThrottled = false
+    /// Low Power Mode or heat, and nothing else. `tier` also reads `.reduced` on every device under
+    /// 3.5 GB, which is every Apple Watch: the three places that mean "now is the wrong time to use
+    /// the radio" asked the tier, so a Watch never sent its fast message to the phone, always waited
+    /// two seconds before syncing, and kept its place for fifteen minutes instead of five (2026-12-26).
+    var isSavingPower: Bool { isLowPowerMode || isThermallyThrottled }
     @Published private(set) var isReduceMotionEnabled = false
     @Published private(set) var isReduceTransparencyEnabled = false
 
@@ -594,9 +743,25 @@ private struct AccentPlaceKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
+    /// Both branches say the same words and mean different subscripts. Only inside the iOS 17 check does the compiler
+    /// take the one for bridged keys, which carries the place on to the UIKit trait the colors read. Without the check
+    /// it silently takes the plain one: the value is there to read, and every color still hears `here`.
     var accentPlace: AccentPlace {
-        get { self[AccentPlaceKey.self] }
-        set { self[AccentPlaceKey.self] = newValue }
+        get {
+            #if os(iOS)
+            if #available(iOS 17.0, *) { return self[AccentPlaceKey.self] }
+            #endif
+            return self[AccentPlaceKey.self]
+        }
+        set {
+            #if os(iOS)
+            if #available(iOS 17.0, *) {
+                self[AccentPlaceKey.self] = newValue
+                return
+            }
+            #endif
+            self[AccentPlaceKey.self] = newValue
+        }
     }
 }
 
@@ -706,8 +871,11 @@ enum AccentColor: String, CaseIterable, Identifiable {
 
     #if os(iOS)
     /// Multicolor's own swatch: the tabs' colors side by side, bright as every swatch is.
-    static let placeSwatches: [Color] = [Color(red: 250 / 255, green: 191 / 255, blue: 46 / 255), .green, hadithBlue]
+    static let placeSwatches: [Color] = [Color(red: 250 / 255, green: 191 / 255, blue: 46 / 255), .green, hadithBlue, islamRed]
     private static let hadithBlue = Color(red: 0.24, green: 0.56, blue: 0.96)
+    /// A deep red, not the system's: that one means "delete" and "wrong", and to a color-blind reader it sits
+    /// closer to the Quran tab's green (`Scripts/audit_accent_colors.py`).
+    private static let islamRed = Color(red: 215 / 255, green: 38 / 255, blue: 61 / 255)
 
     /// Multicolor: one dynamic color that answers with the tab it is drawn in.
     private static let byPlace: Color = {
@@ -715,14 +883,15 @@ enum AccentColor: String, CaseIterable, Identifiable {
         guard #available(iOS 17.0, *) else { return Color(main) }
         let quran = AccentContrast.legibleUIColor(.systemGreen)
         let hadith = AccentContrast.legibleUIColor(UIColor(hadithBlue))
+        let islam = AccentContrast.legibleUIColor(UIColor(islamRed))
         return Color(UIColor { traits in
             let color: UIColor
             switch traits[AccentPlaceTrait.self].resolved {
             case .here, .app: color = main
             case .adhan: color = AdhanShade.tab
-            // Islam's green stands with gold (its tab's icon, the glow), which is what tells the two apart.
-            case .quran, .islam: color = quran
+            case .quran: color = quran
             case .hadith: color = hadith
+            case .islam: color = islam
             }
             return color.resolvedColor(with: traits)
         })
@@ -954,6 +1123,8 @@ enum AdhanInk {
     case calendar, place, stats, tracker, night
     /// Where the reader left off in the Quran, in that tab's green.
     case reading
+    /// The same in the Hadith books, in that tab's blue.
+    case hadithReading
     /// Help, About, the resources: here, and never the point.
     case quiet
     /// Words, and a button's words.
@@ -1031,6 +1202,7 @@ enum AdhanShade {
     private static let sunsetPair = shade((255, 128, 98), light: (242, 84, 47), strong: (168, 39, 1))
     private static let nightPair = shade((126, 142, 255), light: (111, 125, 255), strong: (67, 69, 202))
     private static let greenPair = shade((72, 208, 112), light: (4, 159, 71), strong: (1, 102, 43))
+    private static let bluePair = shade((82, 158, 250), light: (36, 122, 224), strong: (12, 74, 150))
 
     private static let neutral = Color.primary.opacity(0.82)
     private static let chipGray = Color(white: 0.42)
@@ -1057,6 +1229,7 @@ enum AdhanShade {
         case .calendar: return sunsetPair
         case .place, .tracker, .reading: return greenPair
         case .stats: return noonPair
+        case .hadithReading: return bluePair
         case .night: return nightPair
         case .quiet, .words: return nil
         }
@@ -1345,22 +1518,34 @@ enum QuranicInline {
 
     static func isQuranicMark(_ value: UInt32) -> Bool {
         switch value {
-        case 0x0671, 0x0657, 0x065C, 0x065E, 0x06D6...0x06ED, 0x08F0...0x08FF: return true
+        case 0x0671, 0x0656, 0x0657, 0x065C, 0x065E, 0x06D6...0x06ED, 0x08F0...0x08FF: return true
         default: return false
         }
     }
 
-    private static func isArabic(_ value: UInt32) -> Bool {
+    fileprivate static func isArabic(_ value: UInt32) -> Bool {
         switch value {
         case 0x0600...0x06FF, 0x0750...0x077F, 0x08A0...0x08FF, 0xFB50...0xFDFF, 0xFE70...0xFEFF: return true
         default: return false
         }
     }
 
+    /// A letter Urdu has and the Quran does not. A word with one is Urdu whatever signs it carries: بعینہٖ is
+    /// written with the U+0656 that is an open tanween in the Quran's texts.
+    static func isUrduLetter(_ value: UInt32) -> Bool {
+        switch value {
+        case 0x0679, 0x067E, 0x0686, 0x0688, 0x0691, 0x0698, 0x06A9, 0x06AF, 0x06BE, 0x06C1...0x06C3, 0x06CC, 0x06D2, 0x06D3: return true
+        default: return false
+        }
+    }
+
     /// The UTF-16 ranges of the Arabic runs in `text` that carry a Quranic mark. Words joined by a single
     /// space are one run, so a phrase is set in one face.
-    static func ranges(in text: String) -> [NSRange] {
+    ///
+    /// - Parameter prose: the text around the Quran's words is in Arabic script too (`proseRanges`).
+    static func ranges(in text: String, prose: Bool = AppLanguage.isArabicScript) -> [NSRange] {
         guard text.unicodeScalars.contains(where: { isQuranicMark($0.value) }) else { return [] }
+        if prose { return proseRanges(in: text) }
         let scalars = Array(text.unicodeScalars)
         var result: [NSRange] = []
         var offset = 0
@@ -1385,6 +1570,59 @@ enum QuranicInline {
             }
             if marked { result.append(NSRange(location: start, length: offset - start)) }
         }
+        return result
+    }
+
+    /// `ranges` in Arabic or Urdu prose, where a run of Arabic script is the whole clause: one ٱلۡ put every word up to
+    /// the next full stop in the mushaf's face, larger than its neighbours, في without its dots and صفحة ١٤ with a ring
+    /// for a number (2026-12-24, some 1,800 sentences). Here a run is the Quran's words alone: those that carry its
+    /// marks, and the vowelled words beside them (مِن رَّبِّهِمۡ), without the prose's comma.
+    private static func proseRanges(in text: String) -> [NSRange] {
+        var result: [NSRange] = []
+        var run: NSRange?
+        var runIsMarked = false
+        func close() {
+            if let run, runIsMarked { result.append(run) }
+            run = nil
+            runIsMarked = false
+        }
+        var start = 0, end = 0, offset = 0
+        var marked = false, vowelled = false, urdu = false, inWord = false
+        func closeWord() {
+            guard inWord else { return }
+            inWord = false
+            guard !urdu, marked || vowelled, end > start else { return close() }
+            // One space and nothing else since the word before: the same phrase.
+            if let open = run, NSMaxRange(open) + 1 == start {
+                run = NSRange(location: open.location, length: end - open.location)
+            } else {
+                close()
+                run = NSRange(location: start, length: end - start)
+            }
+            runIsMarked = runIsMarked || marked
+        }
+        for scalar in text.unicodeScalars {
+            let value = scalar.value
+            let width = scalar.utf16.count
+            switch value {
+            case 0x060C, 0x061B, 0x061F, 0x06D4:
+                // The comma, the semicolon, the question mark and Urdu's full stop end the phrase.
+                closeWord()
+                close()
+            case _ where isArabic(value):
+                if !inWord { (inWord, start, marked, vowelled, urdu) = (true, offset, false, false, false) }
+                end = offset + width
+                marked = marked || isQuranicMark(value)
+                vowelled = vowelled || (0x064E...0x0650).contains(value) || value == 0x0653
+                urdu = urdu || isUrduLetter(value)
+            default:
+                closeWord()
+                if value != 0x20 { close() }
+            }
+            offset += width
+        }
+        closeWord()
+        close()
         return result
     }
 
@@ -1491,10 +1729,15 @@ enum ArabicInline {
         var runs: [NSRange] = []
         for run in QuranicInline.arabicRuns(in: text) {
             let size = (string.attribute(.font, at: run.range.location, effectiveRange: nil) as? UIFont)?.pointSize ?? 17
-            let specimen = isMarkSpecimen(nsText.substring(with: run.range))
+            let words = nsText.substring(with: run.range)
+            let specimen = isMarkSpecimen(words)
             let lift = specimen ? markScale / scale : 1
             let font: UIFont?
-            if run.quranic {
+            // A line of Urdu or Persian poetry in an English tafsir: the Arabic faces have no ی, ک or ہ, and a word in
+            // two faces does not join. The system's draws all of it.
+            if words.unicodeScalars.contains(where: { QuranicInline.isUrduLetter($0.value) }) {
+                font = UIFont.roundedSystemFont(ofSize: size * systemScale)
+            } else if run.quranic {
                 font = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale * lift)
             } else if face == .basic {
                 font = UIFont.roundedSystemFont(ofSize: size * systemScale * lift)
@@ -1506,9 +1749,35 @@ enum ArabicInline {
             runs.append(run.range)
         }
         guard !runs.isEmpty else { return }
+        seatLoneSigns(in: string)
         holdShortPhrasesTogether(runs, in: string)
         markInk(of: runs, in: string)
         evenLines(in: string, runs: runs)
+    }
+
+    /// The small signs after a name (ؐ ؑ ؒ ؓ ؔ) where no Arabic letter stands under them, "Ibn Masʿūd ؓ said".
+    static func loneSigns(in text: String) -> [NSRange] {
+        let units = Array(text.utf16)
+        return units.indices.compactMap { index in
+            guard (0x0610...0x0614).contains(units[index]) else { return nil }
+            if index > 0, QuranicInline.isArabic(UInt32(units[index - 1])) { return nil }
+            return NSRange(location: index, length: 1)
+        }
+    }
+
+    /// Such a sign is a mark, made to float above a letter: on its own it took no room and was drawn over the word after
+    /// it (Maarif-ul-Quran has some 3,800, 2026-12-26). Here it stands beside the name: the system's face, which every
+    /// phone has it in, a little larger and lower, with room of its own, and never at the start of a line.
+    private static func seatLoneSigns(in string: NSMutableAttributedString) {
+        for sign in loneSigns(in: string.string) {
+            let beside = max(0, sign.location - 1)
+            let size = (string.attribute(.font, at: beside, effectiveRange: nil) as? UIFont)?.pointSize ?? 17
+            string.addAttributes([.font: UIFont.systemFont(ofSize: size * 1.7), .kern: size * 0.85, .baselineOffset: size * -0.35],
+                                 range: sign)
+            if sign.location > 0, (string.string as NSString).character(at: beside) == 0x20 {
+                string.replaceCharacters(in: NSRange(location: beside, length: 1), with: "\u{00A0}")
+            }
+        }
     }
 
     /// "قَالَ, قَالُوٓاْ and يَقُولُ": an English list of Arabic words. The bidi algorithm counts the comma
@@ -1633,24 +1902,63 @@ enum ArabicPassage {
 
     private static let letters = "\\u0610-\\u061A\\u061C-\\u061F\\u060C\\u0620-\\u065F\\u066E-\\u06DC\\u06DE-\\u06EF\\u06FA-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFD3D\\uFE70-\\uFEFC"
     private static let words = try? NSRegularExpression(pattern: "[\(letters)]+(?: +[\(letters)]+)*")
-    private static let quranicWord = try? NSRegularExpression(
-        pattern: "[\(letters)]*[\\u0671\\u0657\\u065C\\u065E\\u06D6-\\u06DC\\u06DE-\\u06ED\\u08F0-\\u08FF][\(letters)]*")
+    /// A quoted ayah: between the Quran's brackets, or in { } as as-Saadi has it.
+    private static let quotes = try? NSRegularExpression(pattern: "﴿[^﴿﴾]*﴾|\\{[^{}]*\\}")
+
+    /// The words of `text` that are the Quran's: the quoted ayahs, or the whole of a paragraph with no brackets that has the
+    /// mushaf's own letters (an English tafsir sets each ayah on a line of its own).
+    private static func ayahs(in text: String, whole: NSRange) -> [NSRange] {
+        let quoted = quotes?.matches(in: text, range: whole).map(\.range) ?? []
+        if quoted.isEmpty, text.unicodeScalars.contains(where: { $0.value == 0x0671 }) { return [whole] }
+        return quoted
+    }
+
+    /// Whether a face draws ﴿ and ﴾ itself: the Uthmani one with dots, IndoPak and Kufi do.
+    private static func hasBrackets(_ face: String) -> Bool {
+        guard face != Settings.systemArabicFontName, let font = UIFont(name: face, size: 17) else { return false }
+        var signs: [UniChar] = [0xFD3E, 0xFD3F], glyphs: [CGGlyph] = [0, 0]
+        return CTFontGetGlyphsForCharacters(font, &signs, &glyphs, 2)
+    }
 
     /// Sets the words of `string`, whose plain text is `size` points. The faces have one weight, so a
     /// heading and a phrase in bold are thickened by a stroke.
+    ///
+    /// An ayah is set whole in the mushaf's face: Uthmani with its bare final yaa, or the reader's own IndoPak, Kufi or Hijazi,
+    /// which have every sign of the Quran. Only the ayahs, since the prose has the mushaf's sukoon too (`ArabicWriting`), and
+    /// taking each word with a sign in it for the Quran's set one sentence in two faces.
     static func apply(to string: NSMutableAttributedString, size: CGFloat, face: String) {
-        guard face != Settings.systemArabicFontName, let font = UIFont(name: face, size: size * scale(face)) else { return }
         let whole = NSRange(location: 0, length: string.length)
+        let isSystem = face == Settings.systemArabicFontName
+        let ayahFace = isSystem || face == Settings.hafsUthmaniProseFontName ? Settings.hafsUthmaniFontName : face
         var bold: [NSRange] = []
         string.enumerateAttribute(.font, in: whole) { value, range, _ in
             if let current = value as? UIFont, current.fontDescriptor.symbolicTraits.contains(.traitBold) { bold.append(range) }
         }
-        let found = words?.matches(in: string.string, range: whole).map(\.range) ?? []
-        for range in found { string.addAttribute(.font, value: font, range: range) }
-        // A word with the mushaf's own marks needs the face that has them, whichever the reader chose.
-        if let uthmani = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale(Settings.hafsUthmaniFontName)), uthmani.fontName != font.fontName {
-            for match in quranicWord?.matches(in: string.string, range: whole) ?? [] {
-                string.addAttribute(.font, value: uthmani, range: match.range)
+        let spoken = words?.matches(in: string.string, range: whole).map(\.range) ?? []
+        var found: [NSRange] = []
+        if !isSystem, let font = UIFont(name: face, size: size * scale(face)) {
+            for range in spoken { string.addAttribute(.font, value: font, range: range) }
+            found = spoken
+        }
+        // The system's face has no wasl alif: it drew ٱ as a Latin letter.
+        let quoted = ayahs(in: string.string, whole: whole)
+        if ayahFace != face, let font = UIFont(name: ayahFace, size: size * scale(ayahFace)) {
+            for ayah in quoted {
+                for range in spoken {
+                    let both = NSIntersectionRange(ayah, range)
+                    guard both.length > 0 else { continue }
+                    string.addAttribute(.font, value: font, range: both)
+                    if isSystem { found.append(both) }
+                }
+            }
+        }
+        // The mushaf's face has no ﴿ ﴾, and each took the shape of what it stood beside: a pair could be two shapes.
+        let bracketFace = hasBrackets(face) ? face : Settings.hafsUthmaniProseFontName
+        if let font = UIFont(name: bracketFace, size: size * scale(bracketFace)) {
+            let text = string.string as NSString
+            for ayah in quoted where ayah.length > 1 && text.character(at: ayah.location) == 0xFD3F {
+                string.addAttribute(.font, value: font, range: NSRange(location: ayah.location, length: 1))
+                string.addAttribute(.font, value: font, range: NSRange(location: NSMaxRange(ayah) - 1, length: 1))
             }
         }
         for stretch in bold {
@@ -1929,22 +2237,15 @@ enum ArabicNumberFace {
     }
 }
 
-private let quranStripScalars: Set<UnicodeScalar> = {
-    var s = Set<UnicodeScalar>()
-
-    // Tashkeel  U+064B…U+065F
-    for v in 0x064B...0x065F { if let u = UnicodeScalar(v) { s.insert(u) } }
-
-    // Quranic annotation signs  U+06D6…U+06ED
-    for v in 0x06D6...0x06ED { if let u = UnicodeScalar(v) { s.insert(u) } }
-
-    // Extras: short alif, madda, open taa marbuutah, dagger alif
-    [0x0670, 0x0657, 0x0674, 0x0656].forEach { v in
-        if let u = UnicodeScalar(v) { s.insert(u) }
+/// Tashkeel (U+064B...U+065F), the Quran's annotation signs (U+06D6...U+06ED), the dagger alif, the high hamza, and
+/// the open tanweens a copied ayah carries (U+08F0...U+08F2, `QuranSigns`).
+/// A range test, not a `Set`: with Hide Tashkeel on this is asked for every letter of every Arabic line drawn.
+private func isQuranStripScalar(_ scalar: UnicodeScalar) -> Bool {
+    switch scalar.value {
+    case 0x064B...0x065F, 0x06D6...0x06ED, 0x0670, 0x0674, 0x08F0...0x08F2: return true
+    default: return false
     }
-
-    return s
-}()
+}
 
 extension String {
     /// Whether the text carries any Arabic-script characters - drives script-aware search across the app
@@ -1973,35 +2274,21 @@ extension String {
         return String(out)
     }
 
+    /// Every script's decimal digits as 0 to 9: Arabic (٣), Persian and Urdu (۳), and, since 2026-12-25,
+    /// Bangla, Hindi, Tamil and Malayalam too. Their keyboards type their own digits, and an amount typed
+    /// that way in the zakah calculator counted as nothing. Everything else passes through untouched.
     var normalizingArabicIndicDigitsToWestern: String {
-        let arabicIndicZero: UInt32 = 0x0660
-        let easternArabicIndicZero: UInt32 = 0x06F0
-        let asciiZero: UInt32 = 0x0030
-
+        guard unicodeScalars.contains(where: { !$0.isASCII }) else { return self }
         var out = String.UnicodeScalarView()
         out.reserveCapacity(unicodeScalars.count)
-
         for scalar in unicodeScalars {
-            switch scalar.value {
-            case 0x0660...0x0669:
-                let value = scalar.value - arabicIndicZero
-                if let mapped = UnicodeScalar(asciiZero + value) {
-                    out.append(mapped)
-                } else {
-                    out.append(scalar)
-                }
-            case 0x06F0...0x06F9:
-                let value = scalar.value - easternArabicIndicZero
-                if let mapped = UnicodeScalar(asciiZero + value) {
-                    out.append(mapped)
-                } else {
-                    out.append(scalar)
-                }
-            default:
+            if !scalar.isASCII, scalar.properties.numericType == .decimal,
+               let value = scalar.properties.numericValue, let digit = UnicodeScalar(0x30 + UInt32(value)) {
+                out.append(digit)
+            } else {
                 out.append(scalar)
             }
         }
-
         return String(out)
     }
 
@@ -2014,7 +2301,7 @@ extension String {
             case 0x0671: // ٱ  hamzatul-wasl
                 out.append(UnicodeScalar(0x0627)!)
             default:
-                if !quranStripScalars.contains(scalar) { out.append(scalar) }
+                if !isQuranStripScalar(scalar) { out.append(scalar) }
             }
         }
         return String(out)
@@ -2075,7 +2362,8 @@ extension String {
                 case 0x0670: hasDaggerAlif = true
                 case 0x0651: hasShadda = true
                 case 0x06E1: hasUthmaniSukoon = true
-                case 0x064E, 0x064F, 0x0650, 0x064B, 0x064C, 0x064D, 0x0656, 0x0657, 0x065A: hasArabicVowel = true
+                case 0x064E, 0x064F, 0x0650, 0x064B, 0x064C, 0x064D, 0x0656, 0x0657, 0x065A, 0x065E, 0x08F0...0x08F2:
+                    hasArabicVowel = true
                 default: break
                 }
             }
@@ -2205,7 +2493,11 @@ extension String {
     var removingArabicDots: String {
         var scalars = String.UnicodeScalarView()
         scalars.reserveCapacity(unicodeScalars.count)
-        for scalar in unicodeScalars { scalars.append(ArabicRasm.dotless(scalar)) }
+        var previous: Unicode.Scalar?
+        for scalar in unicodeScalars {
+            scalars.append(ArabicRasm.dotless(scalar, after: previous))
+            previous = scalar
+        }
         return String(scalars)
     }
     
@@ -2219,7 +2511,7 @@ extension String {
         var removedNonShaddah = false
 
         // Remove trailing Arabic marks from final letter cluster, but keep shaddah.
-        while idx > 0, quranStripScalars.contains(scalars[idx - 1]) {
+        while idx > 0, isQuranStripScalar(scalars[idx - 1]) {
             if scalars[idx - 1] == shaddah {
                 trailingShaddahCount += 1
             } else {
@@ -3095,7 +3387,9 @@ enum ObjectPublishCounter {
     }
 
     /// `-publishStackOf <label>`: the call stack of every publish of that one object, which names the
-    /// writer (a count says an object published, never who wrote it).
+    /// writer (a count says an object published, never who wrote it). `-publishStackOf updates`: of every
+    /// object, and only the publishes made while a view was being worked out ("Publishing changes from within
+    /// view updates is not allowed").
     private static let stackLabel: String? = {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: "-publishStackOf"), arguments.indices.contains(index + 1) else { return nil }
@@ -3106,6 +3400,11 @@ enum ObjectPublishCounter {
         counts[label, default: 0] += 1
         if label == stackLabel {
             NSLog("PUBLISH STACK OF %@\n%@", label, Thread.callStackSymbols.dropFirst(3).prefix(16).joined(separator: "\n"))
+        } else if stackLabel == "updates", Thread.isMainThread {
+            let stack = Thread.callStackSymbols
+            if stack.contains(where: { $0.contains("11UpdateStack6update") }) {
+                NSLog("PUBLISH IN AN UPDATE BY %@\n%@", label, stack.dropFirst(3).prefix(24).joined(separator: "\n"))
+            }
         }
         guard !flushScheduled else { return }
         flushScheduled = true
@@ -3495,9 +3794,10 @@ enum TashkeelRank {
         case 0x0650: return 1 << 2                  // kasra
         case 0x0652, 0x06E1: return 1 << 3          // sukoon, and the mushaf's ۡ
         case 0x0651: return 1 << 4                  // shadda
-        case 0x064B, 0x08F0: return 1 << 5          // fathatan, and the mushaf's open one
-        case 0x064C, 0x08F1: return 1 << 6          // dammatan
-        case 0x064D, 0x08F2: return 1 << 7          // kasratan
+        // Each tanween, and the open one as the texts type it and as Unicode does (`QuranSigns`).
+        case 0x064B, 0x0657, 0x08F0: return 1 << 5  // fathatan
+        case 0x064C, 0x065E, 0x08F1: return 1 << 6  // dammatan
+        case 0x064D, 0x0656, 0x08F2: return 1 << 7  // kasratan
         case 0x0653: return 1 << 8                  // maddah
         default: return 0
         }
@@ -3533,7 +3833,7 @@ enum TashkeelRank {
         out.reserveCapacity(text.unicodeScalars.count / 2)
         // Marks after a scalar the fold drops (a hamza, a tatweel carrier) belong to no letter.
         var attached = false
-        for scalar in text.unicodeScalars {
+        for scalar in ArabicWriting.dottingYaas(text).unicodeScalars {
             let bit = markBit(scalar.value)
             if bit != 0 {
                 if attached, !out.isEmpty { out[out.count - 1].marks |= bit }

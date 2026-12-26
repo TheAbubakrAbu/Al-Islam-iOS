@@ -189,6 +189,16 @@ final class AskAIDepthTests: XCTestCase {
         XCTAssertEqual(AskAIText.policeCitations(recalled, sources: [source]).removed, 1)
     }
 
+    /// "Muslim" is a person before it is a book: an aside about a Muslim and a number is not a citation.
+    func testAMuslimAndANumberIsNotACitation() {
+        let source = AskAISource.fixture(reference: "2:43", characters: 40)
+        let aside = "Zakah is due (from any adult Muslim who owns 85 grams of gold) once a year [1]."
+        XCTAssertEqual(AskAIText.policeCitations(aside, sources: [source]).text, aside)
+        for recalled in ["(Muslim 987)", "(Muslim, no. 987)", "(Sahih Muslim, Book of Zakah, 987)"] {
+            XCTAssertEqual(AskAIText.policeCitations("Zakah is due \(recalled) [1].", sources: [source]).removed, 1, recalled)
+        }
+    }
+
     func testACopiedNoteLineIsDropped() {
         var source = AskAISource.fixture(reference: "2:153", characters: 40)
         source.notes = [AskAISourceNote(kind: .tafsir, title: "Ibn Kathir", text: "Allah commanded patience after gratitude.")]
@@ -428,5 +438,22 @@ final class AskAIDepthTests: XCTestCase {
         let read = try JSONDecoder().decode(Chat.self, from: Data(damaged.utf8))
         XCTAssertEqual(read.messages.count, 1)
         XCTAssertEqual(read.topic, "sabr")
+    }
+
+    // MARK: Opening the chat (2026-12-25)
+
+    /// The kept conversation's own city, read back from its questions: not the one another chat asked about.
+    func testAReopenedChatRemembersItsOwnPlace() {
+        func asked(_ text: String, followUp: Bool = false) -> [AskAIConversation.Message] {
+            var answer = AskAIConversation.Message(role: .assistant, text: "Times.")
+            answer.intent = .prayerTimes
+            answer.isFollowUp = followUp
+            return [.init(role: .user, text: text), answer]
+        }
+        XCTAssertNil(AskAIConversation.prayerRequest(in: []))
+        let cairo = asked("When is Fajr in Cairo?")
+        XCTAssertEqual(AskAIConversation.prayerRequest(in: cairo)?.place?.lowercased(), "cairo")
+        XCTAssertEqual(AskAIConversation.prayerRequest(in: cairo + asked("and tomorrow?", followUp: true))?.place?.lowercased(), "cairo")
+        XCTAssertNil(AskAIConversation.prayerRequest(in: cairo + asked("When is Fajr?"))?.place, "a new question is about here again")
     }
 }

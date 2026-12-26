@@ -99,7 +99,15 @@ final class WhatsNewCenter {
     /// It stayed up long enough and the version is recorded.
     private var confirmed = false
 
-    private init() {}
+    private init() {
+        // Erase Everything is a fresh install, which records its version at the welcome. This launch is
+        // already past that, so without this the notes rose over an app just erased, a launch later.
+        NotificationCenter.default.addObserver(
+            forName: Settings.contentErasedNotification, object: nil, queue: nil
+        ) { _ in
+            UserDefaults.standard.set(Self.installedVersion, forKey: Key.lastSeenVersion)
+        }
+    }
 
     nonisolated static var installedVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"

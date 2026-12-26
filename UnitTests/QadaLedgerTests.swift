@@ -96,6 +96,35 @@ final class QadaLedgerTests: XCTestCase {
 
     // MARK: Days
 
+    /// A mistake taken back on a later day leaves the day it was made on, and costs the later day nothing.
+    func testAnUndoOnALaterDayCountsOnTheDayOfItsEntry() {
+        let ledger = QadaLedger(
+            baseline: baseline(QadaLedger.owedFromDays(200, includeWitr: false), at: date(2026, 3, 1)),
+            events: [
+                "mistake": event(date(2026, 3, 10, 21), "Fajr", 100),
+                "undo": event(date(2026, 3, 11, 7), "Fajr", -100, .undo, undoes: "mistake"),
+                "real": event(date(2026, 3, 11, 8), "Fajr", 5),
+            ])
+        XCTAssertEqual(ledger.madeUp(on: date(2026, 3, 11), calendar: calendar), 5)
+        XCTAssertEqual(ledger.madeUp(on: date(2026, 3, 10), calendar: calendar), 0)
+        XCTAssertEqual(ledger.history(calendar: calendar).map(\.counts), [["Fajr": 5]])
+        XCTAssertEqual(ledger.remaining("Fajr"), 195)
+        // Three weeks on, the entry has left the 14 days and its undo must not stay behind in them.
+        let late = QadaLedger(baseline: ledger.baseline, events: [
+            "mistake": event(date(2026, 3, 10, 21), "Fajr", 100),
+            "undo": event(date(2026, 3, 30, 7), "Fajr", -100, .undo, undoes: "mistake"),
+            "real": event(date(2026, 3, 30, 8), "Fajr", 28),
+        ])
+        XCTAssertEqual(late.pace(now: date(2026, 3, 31), calendar: calendar), 2, accuracy: 1e-9)
+    }
+
+    /// An undo whose entry this device never had counts on its own day, as before.
+    func testAnUndoWithoutItsEntryKeepsItsOwnDay() {
+        let ledger = QadaLedger(events: ["undo": event(date(2026, 3, 11), "Fajr", -2, .undo, undoes: "gone"),
+                                         "real": event(date(2026, 3, 11), "Fajr", 5)])
+        XCTAssertEqual(ledger.madeUp(on: date(2026, 3, 11), calendar: calendar), 3)
+    }
+
     func testHistoryAndTodayIgnoreCorrectionsButKeepEarlierBaselines() {
         let ledger = QadaLedger(
             baseline: baseline(QadaLedger.owedFromDays(10, includeWitr: false), at: date(2026, 3, 5)),
@@ -147,6 +176,18 @@ final class QadaLedgerTests: XCTestCase {
     }
 
     // MARK: Tracker misses
+
+    /// A count made from a range of days owes those days whole: a miss marked on one of them is not
+    /// owed a second time, and one outside the range still is (2026-12-25).
+    func testAMissInsideTheCountedDaysIsNotOwedTwice() {
+        let misses = ["2025-01-09|Fajr", "2025-01-10|Fajr", "2025-01-19|Isha", "2025-01-20|Isha"]
+        let outside = QadaLedger.misses(misses, outsideDaysFrom: "2025-01-10", to: "2025-01-20")
+        XCTAssertEqual(outside, ["2025-01-09|Fajr", "2025-01-20|Isha"])
+        let owed = QadaLedger.adding(misses: outside, to: QadaLedger.owedFromDays(10, includeWitr: false))
+        XCTAssertEqual(owed["Fajr"], 11)
+        XCTAssertEqual(owed["Isha"], 11)
+        XCTAssertEqual(owed["Asr"], 10)
+    }
 
     func testImportedMissesSettleOneByOneAndComeBackOnUndo() {
         let misses = ["2025-01-02|Fajr", "2025-01-01|Fajr", "2025-01-01|Isha"]
@@ -263,5 +304,28 @@ final class QadaTrackerSyncTests: XCTestCase {
         // A second answer for the same day settles nothing twice.
         settings.recordTrackerMark(.onTime, for: "Isha", on: day)
         XCTAssertEqual(settings.qadaLedger.events.count, 2)
+    }
+
+    func testAMissClearedByAccidentAndSetAgainIsOwedAgain() throws {
+        let key = settings.trackerDayKey(for: day) + "|Fajr"
+        settings.setPrayerMark("Fajr", on: day, mark: .missed)
+        settings.saveQadaBaseline(owed: QadaLedger.adding(misses: [key], to: QadaLedger.owedFromDays(9, includeWitr: false)),
+                                  importing: [key])
+        let gregorian = QadaCalendar.gregorian
+        for answer in [nil, PrayerMark.late, .onTime] {
+            settings.recordTrackerMark(answer, for: "Fajr", on: day)
+            XCTAssertEqual(settings.qadaLedger.remaining("Fajr"), 9)
+            settings.recordTrackerMark(.missed, for: "Fajr", on: day)
+            XCTAssertEqual(settings.qadaLedger.remaining("Fajr"), 10, "marked missed again after \(String(describing: answer))")
+            XCTAssertEqual(settings.qadaLedger.openImportedMisses, [key])
+        }
+        XCTAssertEqual(settings.qadaLedger.madeUp(on: Date(), calendar: gregorian), 0, "none of it was a prayer made up")
+        XCTAssertTrue(settings.qadaLedger.history(calendar: gregorian).isEmpty)
+        XCTAssertNil(settings.qadaLedger.lastUndoable)
+
+        // Marked missed when it already was: nothing to take back.
+        let events = settings.qadaLedger.events.count
+        settings.recordTrackerMark(.missed, for: "Fajr", on: day)
+        XCTAssertEqual(settings.qadaLedger.events.count, events)
     }
 }

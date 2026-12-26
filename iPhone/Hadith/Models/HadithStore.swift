@@ -149,22 +149,66 @@ final class HadithUserData: ObservableObject {
         if let index = bookmarks.firstIndex(where: { $0.slug == book.slug && $0.idInBook == hadith.idInBook }) {
             bookmarks.remove(at: index)
         } else {
-            let preview = hadith.english.text.isEmpty ? hadith.arabic : hadith.english.text
-            bookmarks.insert(
-                HadithBookmark(
-                    slug: book.slug,
-                    idInBook: hadith.idInBook,
-                    reference: "\(book.englishTitle) \(hadith.displayNumber)",
-                    preview: String(preview.prefix(140)),
-                    chapterId: hadith.chapterId,
-                    arabicPreview: String(hadith.arabic.prefix(120)),
-                    englishPreview: String(hadith.english.text.prefix(140)),
-                    citation: hadith.citation,
-                    createdAt: Date()
-                ),
-                at: 0
-            )
+            bookmarks.insert(Self.bookmark(of: hadith, in: book), at: 0)
         }
+        persistBookmarks()
+    }
+
+    private static func bookmark(of hadith: HadithBookData.Hadith, in book: HadithCatalogBook) -> HadithBookmark {
+        let preview = hadith.english.text.isEmpty ? hadith.arabic : hadith.english.text
+        return HadithBookmark(
+            slug: book.slug,
+            idInBook: hadith.idInBook,
+            reference: "\(book.englishTitle) \(hadith.displayNumber)",
+            preview: String(preview.prefix(140)),
+            chapterId: hadith.chapterId,
+            arabicPreview: String(hadith.arabic.prefix(120)),
+            englishPreview: String(hadith.english.text.prefix(140)),
+            citation: hadith.citation,
+            createdAt: Date()
+        )
+    }
+
+    // MARK: Many at once (a chapter's select mode)
+
+    // One change to the list and one save, however many are picked. A hadith at a time rebuilt the
+    // lookup, sorted the whole list and wrote every bookmark once for each, so Select All in a big
+    // chapter, then Bookmark or Highlight, held the screen still for seconds (2026-12-25).
+
+    /// Bookmarks each of `hadiths` that is not one yet, the last picked on top, as one tap at a time leaves them.
+    func mark(_ hadiths: [HadithBookData.Hadith], in book: HadithCatalogBook) {
+        change(hadiths, in: book, adding: true) { _ in }
+    }
+
+    /// `setNote(book:hadith:note:)` for each of them: the same note on every one.
+    func setNote(_ note: String, on hadiths: [HadithBookData.Hadith], in book: HadithCatalogBook) {
+        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        change(hadiths, in: book, adding: true) { $0.note = trimmed.isEmpty ? nil : trimmed }
+    }
+
+    /// `setHighlight(book:hadith:color:)` for each of them: no color leaves a hadith with no bookmark as it is.
+    func setHighlight(_ color: AyahHighlightColor?, on hadiths: [HadithBookData.Hadith], in book: HadithCatalogBook) {
+        change(hadiths, in: book, adding: color != nil) { $0.highlight = color }
+    }
+
+    private func change(_ hadiths: [HadithBookData.Hadith], in book: HadithCatalogBook, adding: Bool,
+                        _ edit: (inout HadithBookmark) -> Void) {
+        let picked = Set(hadiths.map(\.idInBook))
+        var changed = bookmarks
+        for index in changed.indices where changed[index].slug == book.slug && picked.contains(changed[index].idInBook) {
+            edit(&changed[index])
+        }
+        if adding {
+            var added: [HadithBookmark] = []
+            for hadith in hadiths where !isBookmarked(slug: book.slug, idInBook: hadith.idInBook) {
+                var new = Self.bookmark(of: hadith, in: book)
+                edit(&new)
+                added.append(new)
+            }
+            changed.insert(contentsOf: added.reversed(), at: 0)
+        }
+        guard changed != bookmarks else { return }
+        bookmarks = changed
         persistBookmarks()
     }
 
@@ -265,6 +309,42 @@ final class HadithUserData: ObservableObject {
         }
         if changed { persistBookmarks() }
     }
+
+    /// Reads each bookmark's saved lines again (`HadithStore.refreshSavedTexts`), persisting once if any moved.
+    func refreshTexts(_ text: (HadithBookmark) -> HadithSavedText?) {
+        var renewed = bookmarks
+        for index in renewed.indices {
+            let old = renewed[index]
+            guard let now = text(old) else { continue }
+            renewed[index] = HadithBookmark(
+                slug: old.slug,
+                idInBook: old.idInBook,
+                reference: old.reference,
+                preview: now.english.isEmpty ? now.arabic : now.english,
+                chapterId: old.chapterId,
+                arabicPreview: now.arabic,
+                englishPreview: now.english,
+                note: old.note,
+                citation: old.citation,
+                createdAt: old.createdAt,
+                highlightRaw: old.highlightRaw
+            )
+        }
+        guard renewed != bookmarks else { return }
+        bookmarks = renewed
+        persistBookmarks()
+    }
+}
+
+/// The first words of a hadith, as a saved row keeps them so it can be drawn without its book.
+struct HadithSavedText: Equatable {
+    let arabic: String
+    let english: String
+
+    init(arabic: String, english: String) {
+        self.arabic = String(arabic.prefix(120))
+        self.english = String(english.prefix(140))
+    }
 }
 
 // MARK: - Store
@@ -306,6 +386,15 @@ final class HadithStore: ObservableObject {
         viewedLog.reloadFromStorage()
         lastReadByBook = [:]
         loadLastRead()
+        UserDefaults.standard.removeObject(forKey: Self.savedTextsKey)
+        UserDefaults.standard.removeObject(forKey: Self.citationsKey)
+        #if os(iOS)
+        // The widgets' cards were made from what was here before: Last Read Hadith and Chosen
+        // Hadith went on showing the replaced place and bookmarks, or erased ones, until the
+        // reader next moved in a book (2026-12-25). Written a moment from now, once the bookmarks
+        // have reloaded too.
+        HadithWidgetFeed.refresh(.all)
+        #endif
     }
 
     /// Drops every decompressed block and all but the most recently opened books. The packs themselves
@@ -433,7 +522,12 @@ final class HadithStore: ObservableObject {
         viewedLog.loadIfNeeded()
         guard lastReadByBook.isEmpty else { return }
         if let data = UserDefaults.standard.data(forKey: Self.lastReadByBookKey),
-           let decoded = UserDataRescue.decode([String: HadithLastRead].self, from: data, key: Self.lastReadByBookKey) {
+           let decoded = UserDataRescue.decode([String: HadithLastRead].self, from: data, key: Self.lastReadByBookKey),
+           !decoded.isEmpty {
+            // Only something is assigned. With the one Last Read removed the stored table is an empty
+            // one, assigning it published all the same, and the profile tiles (which ask for this load
+            // whenever the table is empty) redrew, asked again and published again, for as long as the
+            // Settings tab stood open (2026-12-26).
             lastReadByBook = decoded
         }
         // Migrate the old single global entry into its book's slot (once - it then lives in the dict).
@@ -494,13 +588,29 @@ final class HadithStore: ObservableObject {
             }
         }
 
-        func record(_ entry: ViewedEntry) {
+        /// False when this is the visit already on top of the log, which adds nothing.
+        @discardableResult
+        func record(_ entry: ViewedEntry) -> Bool {
             loadIfNeeded()
             // The same hadith re-opened within the hour is one visit, not two.
             if let last = entries.first, last.slug == entry.slug, last.idInBook == entry.idInBook,
-               entry.viewedAt.timeIntervalSince(last.viewedAt) < 3_600 { return }
+               entry.viewedAt.timeIntervalSince(last.viewedAt) < 3_600 { return false }
             entries.insert(entry, at: 0)
             if entries.count > Self.cap { entries.removeLast(entries.count - Self.cap) }
+            scheduleSave()
+            return true
+        }
+
+        /// Reads each entry's saved lines again (`HadithStore.refreshSavedTexts`).
+        func refreshTexts(_ text: (ViewedEntry) -> HadithSavedText?) {
+            loadIfNeeded()
+            let renewed = entries.map { old -> ViewedEntry in
+                guard let now = text(old) else { return old }
+                return ViewedEntry(slug: old.slug, idInBook: old.idInBook, reference: old.reference, arabicPreview: now.arabic,
+                                   englishPreview: now.english, viewedAt: old.viewedAt, chapterId: old.chapterId)
+            }
+            guard renewed != entries else { return }
+            entries = renewed
             scheduleSave()
         }
 
@@ -615,13 +725,19 @@ final class HadithStore: ObservableObject {
     }
 
     private func recordViewed(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {
-        viewedLog.record(ViewedEntry(slug: book.slug, idInBook: hadith.idInBook,
+        let isNewVisit = viewedLog.record(ViewedEntry(slug: book.slug, idInBook: hadith.idInBook,
                                      reference: "\(book.englishTitle) \(hadith.displayNumber)",
                                      arabicPreview: String(hadith.arabic.prefix(120)),
                                      englishPreview: String(hadith.english.text.prefix(140)),
                                      viewedAt: Date(), chapterId: hadith.chapterId))
-        ActivityLog.shared.record(.hadith)
-        UsageLog.count(.hadithBook(book.slug))
+        // One visit, one count. The same hadith back on screen (a page pushed over it and closed,
+        // the app left and reopened) is the visit the log already holds, and it added one to
+        // "hadiths opened" in Your Stats every time (2026-12-25). The day's own log followed the
+        // next day: "Hadiths opened" said 11 over a By Book chart that said 1. A visit that runs on
+        // into a new day still makes that day an active one.
+        let activity = ActivityLog.shared
+        if isNewVisit || activity.count(.hadith, on: activity.todayKey) == 0 { activity.record(.hadith) }
+        if isNewVisit { UsageLog.count(.hadithBook(book.slug)) }
     }
 
     func recordLastRead(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {
@@ -643,7 +759,8 @@ final class HadithStore: ObservableObject {
             arabicPreview: String(hadith.arabic.prefix(120)),
             englishPreview: String(hadith.english.text.prefix(140)),
             timestamp: Date(),
-            chapterId: hadith.chapterId
+            chapterId: hadith.chapterId,
+            place: cachedBook(book.slug)?.readingPlace(of: hadith)
         )
         lastReadByBook[book.slug] = entry
         persistLastRead()
@@ -652,10 +769,25 @@ final class HadithStore: ObservableObject {
         #endif
     }
 
+    /// How far into its book a place last read is, for the Continue Reading bar: the stored count,
+    /// or the open book's. An entry from an older build, with its book closed, has only `idInBook`:
+    /// good outside an introduction (a few hadiths short at most), and nothing to go by inside one,
+    /// where the pack's order and the book's part ways, so no bar is drawn there until the place moves.
+    func readingPlace(of lastRead: HadithLastRead) -> Int? {
+        if let place = lastRead.place { return place }
+        if let data = cachedBook(lastRead.slug), let hadith = data.hadith(numbered: lastRead.idInBook) {
+            return data.readingPlace(of: hadith)
+        }
+        return lastRead.chapterId == 0 ? nil : lastRead.idInBook
+    }
+
     /// Forgets where one book was left; the tab's Last Read is then the book before it.
     func forgetLastRead(slug: String) {
         lastReadByBook[slug] = nil
         persistLastRead()
+        #if os(iOS)
+        HadithWidgetFeed.refresh(.lastRead)
+        #endif
     }
 
     private func persistLastRead() {
@@ -711,6 +843,7 @@ final class HadithStore: ObservableObject {
             // The whole shelf has been offered a chance to open - now the saved records' frozen
             // reference strings can be refreshed to the standard citations, once.
             self.refreshCitationReferences()
+            await self.refreshSavedTexts()
             // The tab root's Last Read card opens straight into its chapter: have that text decoded.
             self.prewarmLastReadText()
             // Each grader's verdicts, read out of the packs once for the counts and lists of grades.
@@ -726,7 +859,17 @@ final class HadithStore: ObservableObject {
         guard let lastRead else { return }
         // And what its rows read beside their text: that chapter opens with no book screen before it.
         // Not on a weak or power-saving phone, which may never open it: its first row inflates them.
-        if !AppPerformance.shouldAvoidBroadPrewarm { Self.prewarmRowPacks(slug: lastRead.slug) }
+        // Once the Hadith tab has been opened, like every other load only one tab uses (`TabVisits`,
+        // 2026-12-26): the chains and the narrators' names are 4.7 MB, and they were inflated a few
+        // seconds into every launch, for someone who came for a prayer time too. The card cannot be
+        // tapped before its tab is on the screen, and the iPad's column asks for itself.
+        if !AppPerformance.shouldAvoidBroadPrewarm {
+            let slug = lastRead.slug
+            Task { @MainActor in
+                await TabVisits.waitForVisit(to: [.hadith])
+                Self.prewarmRowPacks(slug: slug)
+            }
+        }
         guard let data = books[lastRead.slug],
               let hadith = data.hadiths.first(where: { $0.idInBook == lastRead.idInBook }),
               let chapter = data.chapter(of: hadith) else { return }
@@ -782,7 +925,7 @@ final class HadithStore: ObservableObject {
     /// untouched - only the display strings move to the standard numbering.
     private func refreshCitationReferences() {
         // 2 (2026-10-05): an uncited row of a book that cites the rest is named "C:N" now (H4).
-        let flag = "hadithCitationRefresh2"
+        let flag = Self.citationsKey
         guard !UserDefaults.standard.bool(forKey: flag) else { return }
         var allBooksLoaded = true
 
@@ -817,7 +960,8 @@ final class HadithStore: ObservableObject {
                 arabicPreview: entry.arabicPreview,
                 englishPreview: entry.englishPreview,
                 timestamp: entry.timestamp,
-                chapterId: entry.chapterId
+                chapterId: entry.chapterId,
+                place: entry.place
             )
             lastReadChanged = true
         }
@@ -845,6 +989,76 @@ final class HadithStore: ObservableObject {
         if historyChanged { Self.saveDailyHistory(history) }
 
         if allBooksLoaded { UserDefaults.standard.set(true, forKey: flag) }
+    }
+
+    private static let savedTextsKey = "hadithSavedTexts3"
+    private static let citationsKey = "hadithCitationRefresh2"
+
+    /// One-shot refresh of the saved copies of the hadiths' text. A bookmark, each book's last read, History and the
+    /// past Hadiths of the Day keep a hadith's first words as they were when it was saved, so a release that rewrites
+    /// the books' own text leaves them in the old spelling (1: the marks of 2026-12-25, "Tawus" to "Ṭāwūs", and the
+    /// vowels before them; 2: one spelling of each name, "Abū Huraira" to "Abū Hurayrah"; 3: typing slips corrected,
+    /// "GlorioUS" to "Glorious"). They are read again from the books, off the main thread; what the books do not hold
+    /// any more stays as it was saved. Asked again after a restore, whose copies can be older than this build.
+    func refreshSavedTexts() async {
+        guard !UserDefaults.standard.bool(forKey: Self.savedTextsKey) else { return }
+        loadLastRead()
+        var wanted: [String: Set<Int>] = [:]
+        for mark in HadithUserData.shared.bookmarks { wanted[mark.slug, default: []].insert(mark.idInBook) }
+        for (slug, entry) in lastReadByBook { wanted[slug, default: []].insert(entry.idInBook) }
+        for entry in viewed { wanted[entry.slug, default: []].insert(entry.idInBook) }
+        for entry in Self.loadDailyHistory() { wanted[entry.slug, default: []].insert(entry.idInBook) }
+
+        var texts: [String: [Int: HadithSavedText]] = [:], allBooksLoaded = true
+        for (slug, numbers) in wanted {
+            guard let book = HadithCatalogBook.bySlug[slug] else { continue }
+            guard let data = await openOffMain(book, priority: .utility) else {
+                allBooksLoaded = false
+                continue
+            }
+            texts[slug] = await Task.detached(priority: .utility) {
+                let hadiths = numbers.compactMap { data.hadith(numbered: $0) }
+                let read = HadithBookData.Hadith.textsReadOnce(hadiths)
+                var found: [Int: HadithSavedText] = [:]
+                for hadith in hadiths {
+                    if let text = read[hadith.row] { found[hadith.idInBook] = HadithSavedText(arabic: text.arabic, english: text.text) }
+                }
+                return found
+            }.value
+        }
+
+        // Everything is read from here as it stands NOW: a bookmark made while the books were being read is kept.
+        HadithUserData.shared.refreshTexts { texts[$0.slug]?[$0.idInBook] }
+        viewedLog.refreshTexts { texts[$0.slug]?[$0.idInBook] }
+
+        let spots = lastReadByBook.mapValues { old -> HadithLastRead in
+            guard let now = texts[old.slug]?[old.idInBook] else { return old }
+            return HadithLastRead(slug: old.slug, idInBook: old.idInBook, reference: old.reference, arabicPreview: now.arabic,
+                                  englishPreview: now.english, timestamp: old.timestamp, chapterId: old.chapterId,
+                                  place: old.place)
+        }
+        if spots != lastReadByBook {
+            lastReadByBook = spots
+            persistLastRead()
+        }
+
+        let past = Self.loadDailyHistory()
+        let days = past.map { old -> DailyHadithEntry in
+            guard let now = texts[old.slug]?[old.idInBook] else { return old }
+            return DailyHadithEntry(dayKey: old.dayKey, slug: old.slug, idInBook: old.idInBook, reference: old.reference,
+                                    arabicPreview: now.arabic, englishPreview: now.english, date: old.date)
+        }
+        if days != past { Self.saveDailyHistory(days) }
+        // Today's card took its two lines from that history.
+        if let daily, let now = texts[daily.book.slug]?[daily.hadith.idInBook],
+           now != HadithSavedText(arabic: daily.arabicPreview, english: daily.englishPreview) {
+            self.daily = DailyPick(book: daily.book, hadith: daily.hadith, arabicPreview: now.arabic, englishPreview: now.english)
+        }
+
+        if allBooksLoaded { UserDefaults.standard.set(true, forKey: Self.savedTextsKey) }
+        #if os(iOS)
+        HadithWidgetFeed.refresh(.all)
+        #endif
     }
 
     /// Delete the pre-4.7 download cache, once. Before the books shipped inside the app they were
@@ -1201,7 +1415,9 @@ final class HadithStore: ObservableObject {
     private nonisolated static func pick(_ worthy: [Int], index: Int?) -> Int? {
         guard !worthy.isEmpty else { return nil }
         guard let index else { return worthy.randomElement() }
-        return worthy[index % worthy.count]
+        // Never negative, as the book's own pick above it already was (2026-12-25): the index is whole days
+        // since 1970, and a phone whose clock came back at zero, before Fajr, makes it -1.
+        return worthy[((index % worthy.count) + worthy.count) % worthy.count]
     }
 
     /// A daily card must have text in every script the reader displays. The length flag already

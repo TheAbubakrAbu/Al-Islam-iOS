@@ -37,7 +37,7 @@ struct ProphetLinkRow: View {
 
             Spacer(minLength: 8)
 
-            Text(arabic)
+            Text(arabic.shownTashkeel)
                 .arabicName(.body)
                 .foregroundColor(appearance.accent)
         }

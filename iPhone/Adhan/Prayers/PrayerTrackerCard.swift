@@ -1010,8 +1010,10 @@ extension TrackerWidgetBridge {
         }
     }
 
-    /// Takes in what the widgets left, then writes the last eight days (and tomorrow, for a pause
-    /// that covers it) and reloads the tracker widgets, only when something they show has changed.
+    /// Takes in what the widgets left, then writes the last eight days (and the two weeks ahead, for a
+    /// pause that covers them) and reloads the tracker widgets, only when something they show has changed.
+    /// A pause used to reach the widgets for tomorrow only (2026-12-25): with the app unopened for two
+    /// days, the widget asked about every prayer of a day the tracker was paused for.
     static func publishNow() {
         guard Settings.isAppProcess else { return }
         let settings = Settings.shared
@@ -1020,17 +1022,22 @@ extension TrackerWidgetBridge {
         var state = TrackerWidgetState()
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: Date())
-        for offset in -7...1 {
+        for offset in -7...14 {
             guard let stepped = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
             let day = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: stepped) ?? stepped
             let key = settings.trackerDayKey(for: day)
-            let marks = settings.canonicalMarks(forDayKey: key)
-            if !marks.isEmpty { state.days[key] = marks.mapValues(\.rawValue) }
+            if offset <= 1 {
+                let marks = settings.canonicalMarks(forDayKey: key)
+                if !marks.isEmpty { state.days[key] = marks.mapValues(\.rawValue) }
+            }
             if settings.isTrackerExempt(on: day) { state.exemptDays.append(key) }
             if settings.isTrackerResumeDay(on: day) { state.resumeDays = (state.resumeDays ?? []) + [key] }
         }
         state.streak = settings.trackerStats.currentStreak
-        state.publishedDayKey = settings.trackerDayKey(for: Date())
+        // The PRAYER day the streak was counted on (yesterday until Fajr), which is the day the widget
+        // shows, not the date on the clock: between midnight and Fajr the two differ, and the widget read
+        // a streak still running as ended, or one that had ended at Fajr as still running (2026-12-25).
+        state.publishedDayKey = settings.trackerDayKey(for: settings.currentTrackerDay())
 
         guard state != load() else { return }
         save(state)
@@ -1049,6 +1056,7 @@ extension TrackerWidgetBridge {
         for item in pending {
             guard let day = settings.trackerDate(forDayKey: item.dayKey) else { continue }
             settings.setPrayerMark(item.prayer, on: day, mark: PrayerMark(rawValue: item.mark))
+            MainActor.assumeIsolated { settings.settleQadaMisses(on: day) }
         }
     }
 

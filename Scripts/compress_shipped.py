@@ -10,9 +10,16 @@ The App Store's install size counts every bundle byte uncompressed. These files 
     Resources/Data/Quran/WordAlignment.bin         0.37 -> 0.14      lzfse  unpacked in memory on load
     Resources/Data/Quran/TafsirKeywords.bin        (built by build_tafsir_keywords.py)  lzfse  unpacked in
                                                                            memory on the first Ask AI search
+    Resources/Data/Quran/SaheehNotes.bin           (built by build_translation_notes.py) 0.17 -> 0.06  lzfse
+                                                                           unpacked in memory when a page first
+                                                                           draws a Saheeh International line
+    Resources/Data/Quran/ClearQuranNotes.bin       (built by build_clear_quran.py) 0.18 -> 0.07  lzfse  the same,
+                                                                           for a Clear Quran line
     Resources/Data/Hadith/HadithLexicon.bin        0.16 -> 0.06      lzfse  unpacked in memory on load
     Resources/Data/Hadith/HadithSearchWords.bin    (built by build_hadith_search_words.py)  lzfse  unpacked
                                                                            in memory on the first Ask AI search
+    Resources/Data/Hadith/HadithNotes.json         (built by build_hadith_notes.py)  lzfse  unpacked in memory when
+                                                                           a page first draws an English hadith
     Resources/Data/Semantic/*.svec                 one byte per      lzfse  unpacked in memory on the first AI
                                                    component                search of every launch
     Resources/Data/Islam/Airports.tsv              (built by build_airports.py) 0.36 -> 0.15  lzfse  unpacked in
@@ -48,8 +55,11 @@ SHIPPED = {
     os.path.join(DATA, "Quran", "CrossLanguageLexicon.bin"): "lzfse",
     os.path.join(DATA, "Quran", "WordAlignment.bin"): "lzfse",
     os.path.join(DATA, "Quran", "TafsirKeywords.bin"): "lzfse",
+    os.path.join(DATA, "Quran", "SaheehNotes.bin"): "lzfse",
+    os.path.join(DATA, "Quran", "ClearQuranNotes.bin"): "lzfse",
     os.path.join(DATA, "Hadith", "HadithLexicon.bin"): "lzfse",
     os.path.join(DATA, "Hadith", "HadithSearchWords.bin"): "lzfse",
+    os.path.join(DATA, "Hadith", "HadithNotes.json"): "lzfse",
     os.path.join(DATA, "Hadith", "HadithChapterHeadings.bin"): "lzfse",
     os.path.join(DATA, "Semantic", "quran-en.svec"): "lzfse",
     os.path.join(DATA, "Semantic", "hadith-all.svec"): "lzfse",

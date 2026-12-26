@@ -50,8 +50,21 @@ final class QiraatNumbersTests: XCTestCase {
         XCTAssertEqual(words.ways, [2: 1_440, 3: 155, 4: 37, 5: 2])
         XCTAssertEqual(words.places.filter { Set($0.masks.filter { $0 != 0 }).count >= 5 || $0.readings.count == 5 }.map { "\($0.surah):\($0.ayah)" }, ["2:165", "6:139"])
         let kinds = Dictionary(grouping: words.places, by: \.kind).mapValues(\.count)
-        XCTAssertEqual(kinds, [.vowel: 691, .dots: 259, .doubling: 232, .alef: 201, .letter: 192, .hamzah: 59])
+        XCTAssertEqual(kinds, [.vowel: 710, .dots: 272, .doubling: 237, .alef: 218, .letter: 103, .hamzah: 94])
         XCTAssertEqual(words.splits, [145, 420, 49, 159, 45, 223, 78, 171, 89, 61])
+    }
+
+    /// The words are written as the mushaf writes them, and its signs are not letters.
+    func testTheMushafsSignsAreNotLetters() {
+        let kinds: [([String], QiraatChangeKind)] = [
+            (["مُوَلِّيهَا", "مُوَلَّىٰهَا"], .vowel), (["بِٱلۡغَدَوٰةِ", "بِٱلۡغُدۡوَةِ"], .vowel), (["وَثَمُودَاْ", "وَثَمُودٗا"], .vowel),
+            (["مُتِمُّ نُورِهِۦ", "مُتِمّٞ نُّورَهُۥ"], .vowel), (["رَءُوفٞ", "رَؤُفٞ"], .vowel), (["هَيۡتَ لَكَ", "هَيۡتُ لَكَ"], .vowel),
+            (["غَيَٰبَتِ", "غَيَٰبَٰتِ"], .alef), (["صَلَوٰتَكَ", "صَلَوَٰتِكَ"], .alef), (["فَأۡذَنُواْ", "فَـَٔاذِنُواْ"], .alef),
+            (["وَطۡـٔٗا", "وِطَآءٗ"], .alef), (["إِلۡ يَاسِينَ", "ءَالِ يَاسِينَ"], .alef), (["مَٰلِكِ", "مَلِكِ"], .alef),
+            (["وَنَـَٔا", "وَنَآءَ"], .hamzah), (["هُزُوٗا", "هُزُؤٗا"], .hamzah), (["ٱلۡبَرِيَّةِ", "ٱلۡبَرِيٓـَٔةِ"], .hamzah),
+            (["لَا تَكَلَّمُ", "لَآ تَّكَلَّمُ"], .doubling), (["نُنشِزُهَا", "نُنشِرُهَا"], .dots), (["وَسَارِعُوٓاْ", "سَارِعُوٓاْ"], .letter),
+        ]
+        for (texts, kind) in kinds { XCTAssertEqual(QiraatChangeKind.between(texts), kind, texts.joined(separator: " / ")) }
     }
 
     /// A count on the page opens the places it counts (`QiraatPlaceSet`), so each list is as long as its
@@ -258,8 +271,9 @@ final class QiraatNumbersTests: XCTestCase {
             let (surah, ayah) = (place / 1_000, place % 1_000)
             if QiraatPlacesStore.shared.differing(surah: surah, ayah: ayah, tags: tags, everyDifference: false).isEmpty { outside.append("\(surah):\(ayah)") }
         }
-        // What the printed texts write one way though the table lists two.
-        XCTAssertEqual(outside, ["10:78", "55:74", "106:1"])
+        // What the printed texts write one way though the table lists two. 106:1 left this list on 2026-12-24:
+        // Abu Jafar's two texts had لِإِيلَٰفِ as Hafs has it, and now read لِاْيلَٰفِ as his page and the table do.
+        XCTAssertEqual(outside, ["10:78", "55:74"])
     }
 
     /// Whoever leans a vowel is never listed as reading the word exactly as Hafs does, and nobody is left out.

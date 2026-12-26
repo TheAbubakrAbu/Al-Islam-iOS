@@ -8,6 +8,7 @@ import SwiftUI
 /// through `SkyPalette.editableKey`, so there is nothing extra to set or keep in sync.
 struct SkyColorsView: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// Which prayer the preview is showing. Follows whichever picker was touched last.

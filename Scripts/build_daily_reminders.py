@@ -347,7 +347,7 @@ CARD_FIXES = {
     'hadith-gentleness': {"hadith": "muslim:2593", "arWords": [48, 60], "enWords": [2, 29], "shortWords": [2, 8], "ar": None, "en": None, "dua": None, "short": None},
     'hadith-good-words': {"hadith": "bukhari:2989", "arWords": [53, 55], "enWords": [70, 76], "shortWords": [70, 76], "ar": None, "en": None, "dua": None, "short": None},
     'hadith-knowledge-path': {"hadith": "muslim:2699a", "arWords": [88, 100], "enWords": [90, 109], "shortWords": [90, 104], "ar": None, "en": None, "dua": None, "short": None},
-    'hadith-loved-by-allah': {"hadith": "bukhari:3209", "arWords": [56, 66], "enWords": [4, 20], "shortWords": [4, 20], "ar": None, "en": None, "dua": None, "short": None},
+    'hadith-loved-by-allah': {"hadith": "bukhari:3209", "arWords": [56, 66], "enWords": [4, 19], "shortWords": [4, 19], "ar": None, "en": None, "dua": None, "short": None},
     'hadith-modesty': {"hadith": "bukhari:24", "arWords": [48, 50], "enWords": [25, 30], "shortWords": [25, 30], "ar": None, "en": None, "dua": None, "short": None, "source": "Bukhari 24, Muslim 36"},
     'hadith-night-prayer': {"hadith": "muslim:1163a", "arWords": [41, 46], "enWords": [11, 23], "shortWords": [11, 23], "ar": None, "en": None, "dua": None, "short": None},
     'hadith-religion-easy': {"hadith": "bukhari:39", "arWords": [33, 35], "enWords": [4, 7], "shortWords": [4, 7], "ar": None, "en": None, "dua": None, "short": None},
@@ -380,7 +380,7 @@ CARD_FIXES = {
     'dua-al-islam-travel-1': {"hadith": "muslim:1342", "arWords": [44, 56], "enWords": [0, 30], "shortWords": [0, 30], "ar": None, "en": None, "dua": None, "short": None},
     'dua-al-islam-travel-3': {"hadith": "muslim:1342", "arWords": [85, 98], "enWords": [79, 105], "shortWords": [79, 105], "ar": None, "en": None, "dua": None, "short": None},
     'dua-al-islam-travel-4': {"hadith": "muslim:1342", "arWords": [108, 112], "enWords": [120, 129], "shortWords": [120, 129], "ar": None, "en": None, "dua": None, "short": None},
-    'dua-al-islam-travel-6': {"hadith": "abudawud:2600", "arWords": [35, 40], "enWords": [19, 33], "shortWords": [19, 33], "ar": None, "en": None, "dua": None, "short": None},
+    'dua-al-islam-travel-6': {"hadith": "abudawud:2600", "arWords": [35, 40], "enWords": [20, 34], "shortWords": [20, 34], "ar": None, "en": None, "dua": None, "short": None},
     'dua-hisn-113': {"source": "Jami' at-Tirmidhi 3528 · Hasan (al-Albani)"},
     'dhikr-hisn-196': {"source": "Jami' at-Tirmidhi 3433, Sunan Abi Dawud 4859"},
     # Duas that are ayat: the whole ayah as the card shows it (its Arabic is read from the Quran), in

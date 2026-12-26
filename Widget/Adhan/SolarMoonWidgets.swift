@@ -219,7 +219,7 @@ struct SolarArcEntryView: View {
                     Image(systemName: current.image)
                         .font(.subheadline)
 
-                    Text(current.displayName.localizedDisplay)
+                    Text(current.shortDisplayName.localizedDisplay)
                         .font(.headline)
 
                     Spacer(minLength: 4)
@@ -315,7 +315,7 @@ struct MoonEntryView: View {
                     if let current = entry.currentPrayer, let next = entry.nextPrayer {
                         // Led right to left in Arabic (`Text.rightToLeftLine`): two arguments and a space set
                         // no direction of their own, and the timer drew before the prayer's name.
-                        Text("\(current.displayName.localizedDisplay) \(Text(next.time, style: .timer))")
+                        Text("\(current.shortDisplayName.localizedDisplay) \(Text(next.time, style: .timer))")
                             .rightToLeftLine()
                             .font(.caption2)
                             .foregroundColor(skyStyle ? .white.opacity(0.9) : .primary)
@@ -381,7 +381,7 @@ struct SolarMoonBoardEntryView: View {
                         Image(systemName: current.image)
                             .font(.subheadline)
 
-                        Text(current.displayName.localizedDisplay)
+                        Text(current.shortDisplayName.localizedDisplay)
                             .font(.headline)
 
                         Spacer(minLength: 4)
@@ -448,7 +448,7 @@ struct SolarMoonBoardEntryView: View {
 
     private func prayerColumn(_ prayer: Prayer, lastGuard: Bool) -> some View {
         VStack(spacing: 3) {
-            Text(prayer.displayName.localizedDisplay)
+            Text(prayer.shortDisplayName.localizedDisplay)
                 .font(.caption2.weight(.semibold))
 
             Text(ClockFormat.string(prayer.time))

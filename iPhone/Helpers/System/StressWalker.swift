@@ -123,7 +123,7 @@ enum StressWalker {
     /// A scripted sequence: `step;step;...`, each `wait:<s>`, `tap:<label part>` (the first on-screen
     /// element whose label contains it), `double:<label part>` (twice in one turn), `back`, `dismiss`,
     /// `tab:<adhan|quran|hadith|islam|settings>`, `resize:WxH`, `release`, `hide`, `appearance:<dark|light|system>`,
-    /// `deeplink:<quran|surah:n|ayah:s:a|duas|adhkar|names|qibla|hadith|search:q>`, `play:<surah>`,
+    /// `deeplink:<quran|surah:n|ayah:s:a|duas|adhkar|names|qibla|hadith|search:q>`, `link:<url>`, `play:<surah>`,
     /// `playayah:<s:a>`, `stop`, `type:<text>`, `memory`, `window`, `scroll:<top|bottom>`.
     static func runScript(_ script: String, gap: Double) async {
         await AppReveal.waitUntilRevealed()
@@ -233,6 +233,10 @@ enum StressWalker {
                 default: break
                 }
                 text += "deep link \(arg)"
+            // "link:alislam://name/5": a shared link, through the router a real one takes.
+            case "link":
+                let opened = parts.count > 1 ? URL(string: parts[1]).map { AppLinkRouter.open($0) } : nil
+                text += opened == true ? "link opened" : "NOT A LINK"
             case "play":
                 let n = Int(arg) ?? 1
                 if QuranData.shared.quran.indices.contains(n - 1) {
@@ -864,6 +868,7 @@ enum StressWalker {
                 ("showTransliteration", { s.showTransliteration.toggle(); return "\(s.showTransliteration)" }),
                 ("showEnglishSaheeh", { s.showEnglishSaheeh.toggle(); return "\(s.showEnglishSaheeh)" }),
                 ("showEnglishMustafa", { s.showEnglishMustafa.toggle(); return "\(s.showEnglishMustafa)" }),
+                ("showTranslationFootnotes", { s.showTranslationFootnotes.toggle(); return "\(s.showTranslationFootnotes)" }),
                 ("classicLook", { s.classicLook.toggle(); return "\(s.classicLook)" }),
                 ("simpleMode", { s.simpleMode.toggle(); return "\(s.simpleMode)" }),
                 ("quranPageMode", { s.quranPageMode.toggle(); return "\(s.quranPageMode)" }),
@@ -1295,13 +1300,20 @@ enum ScrollProbe {
         let idleAt = CACurrentMediaTime() - revealed
         let openMain = mainThreadCPU()
 
-        var fields: [(String, String)] = [("label", label)]
+        let fields = [("label", label)] + (await scrollFields(seconds: seconds, speed: speed, lead: [
+            ("idleAt", String(format: "%.1f", idleAt)), ("openMain", String(format: "%.2f", openMain))]))
+        finish(fields, exit: args.contains("-scrollProbeExit"))
+        return true
+    }
+
+    /// One scroll of the list in front, as the fields of a `SCROLLPROBE` line from `view` on; `lead`
+    /// goes in after the list's own counts (a launch's `idleAt` and `openMain`). The transition
+    /// stopwatch's `glide:<seconds>` step runs it too, in the middle of a walk.
+    static func scrollFields(seconds: Double, speed: Double, lead: [(String, String)]) async -> [(String, String)] {
+        var fields: [(String, String)] = []
         guard let scroller = frontScroller() else {
             fields.append(("view", "none"))
-            fields.append(("idleAt", String(format: "%.1f", idleAt)))
-            fields.append(("openMain", String(format: "%.2f", openMain)))
-            finish(fields, exit: args.contains("-scrollProbeExit"))
-            return true
+            return fields + lead
         }
         fields.append(("view", String(String(describing: type(of: scroller)).prefix(28))))
         if let collection = scroller as? UICollectionView {
@@ -1315,8 +1327,7 @@ enum ScrollProbe {
             collection.layoutIfNeeded()
             fields.append(("relayout", String(format: "%.1f", (CACurrentMediaTime() - start) * 1000)))
         }
-        fields.append(("idleAt", String(format: "%.1f", idleAt)))
-        fields.append(("openMain", String(format: "%.2f", openMain)))
+        fields += lead
 
         let run = Run(scroller: scroller, speed: speed, seconds: seconds)
         let mainBefore = mainThreadCPU(), processBefore = processCPU()
@@ -1335,8 +1346,7 @@ enum ScrollProbe {
         fields.append(("main", String(format: "%.0f", mainSpent * 1000 / elapsed)))
         fields.append(("cpu", String(format: "%.0f", processSpent * 1000 / elapsed)))
         fields.append(("mem", String(format: "%.0f", MemoryFootprint.megabytes)))
-        finish(fields, exit: args.contains("-scrollProbeExit"))
-        return true
+        return fields
     }
 
     private static func finish(_ fields: [(String, String)], exit leave: Bool) {
@@ -1398,6 +1408,7 @@ enum ScrollProbe {
             await withCheckedContinuation { continuation in
                 done = continuation
                 let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+                ProbeRate.apply(to: link)
                 link.add(to: .main, forMode: .common)
                 self.link = link
             }
@@ -1468,6 +1479,11 @@ enum ScrollProbe {
 /// - `main`: main-thread CPU spent in that time. The number to compare two builds by, and the one a
 ///   loaded Mac moves least; `cpu` is every thread's.
 /// - `spinner=1`: an activity indicator was on screen in one of the first two windows after the action.
+/// - `thermal` (0 nominal to 3 critical), `lpm` (Low Power Mode) and `clock`: the main thread's CPU ms for
+///   one fixed piece of arithmetic, run once the step has ended. A phone steps its processor's speed, so
+///   the same work costs a different number of ms from one minute to the next (the 2026-12-24 run on a
+///   phone came in two halves, one twice as heavy as the other): `clock` says which half a line is from,
+///   and `main` divided by it compares two lines taken at different speeds.
 /// - `screen`: where the action left the app, to check that it went where the line says.
 ///
 /// Steps beyond StressWalker's: `link:<key>=<value>` opens one of the app's own links (`AppLink`:
@@ -1475,6 +1491,10 @@ enum ScrollProbe {
 /// `tap:` finds its element before the clock starts, so the search of the accessibility tree is not
 /// counted; but accessibility is switched on from the first `tap:` of a script, and SwiftUI then builds
 /// accessibility nodes with every update, so compare tap lines with tap lines only.
+/// `rest:<seconds>` does nothing and keeps the clock running for exactly that long, quiet or not: what
+/// a screen costs standing still. `glide:<seconds>` scrolls the list in front as the scroll stopwatch
+/// does and writes that stopwatch's `SCROLLPROBE` line in place of a `TRANSITION` one. `-probeLoad <n>` keeps that many other threads of the app busy while
+/// the script runs, the test of whether a busy processor is a fast one for the main thread.
 /// `-transitionProbeAfter <s>` (default 5) is the least time after the reveal before the script starts
 /// (it then waits for quiet, as the scroll stopwatch does), `-transitionProbeLabel` prefixes every name
 /// and `-transitionProbeExit` leaves when the script ends.
@@ -1504,8 +1524,12 @@ enum TransitionProbe {
         }
 
         let walk = StressWalker.Walk(seed: 0, gap: 0.35, mix: .all, audio: false)
-        var lines: [String] = []
+        // The first line says what this build keeps out of its owner's records, so a session on a real
+        // phone can ask before it opens anything (`ProbeGuards`).
+        var lines: [String] = ["GUARDS " + ProbeGuards.inPlace]
         func write() { try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8) }
+        let load = value("-probeLoad").flatMap(Int.init).map { BackgroundLoad(threads: $0) }
+        defer { load?.stop() }
         // `-transitionProbeHold <s>`: say READY, then wait that long before the first step, so a profiler
         // started on that line (`Scripts/qa/profile.sh`) samples the script and nothing before it.
         if let hold = value("-transitionProbeHold").flatMap(Double.init) {
@@ -1592,10 +1616,27 @@ enum TransitionProbe {
     private static func measure(name: String, step: String, on walk: StressWalker.Walk) async -> String {
         let (verb, rawArg) = split(step)
         let arg = rawArg.replacingOccurrences(of: "_", with: " ")
+        if verb == "glide" {
+            // "glide:<seconds>": the scroll stopwatch's scroll of the list in front, where the walk has
+            // got to. Its line is a `SCROLLPROBE` one (frames a second, late ms a second, main-thread ms a
+            // second), with the processor's speed at the end as on every other line.
+            var fields = [("label", name)]
+                + (await ScrollProbe.scrollFields(seconds: max(1, Double(rawArg) ?? 6), speed: 2400, lead: []))
+            fields.append(("thermal", "\(ProcessInfo.processInfo.thermalState.rawValue)"))
+            fields.append(("lpm", ProcessInfo.processInfo.isLowPowerModeEnabled ? "1" : "0"))
+            fields.append(("clock", String(format: "%.2f", clockCost() * 1000)))
+            fields.append(("screen", walk.screenName().replacingOccurrences(of: " ", with: "_")))
+            return "SCROLLPROBE " + fields.map { "\($0.0)=\($0.1)" }.joined(separator: " ")
+        }
         // What the step acts on is found before the clock starts.
         var action: (() -> Bool)?
         var viaScript = false
+        /// "rest:<seconds>": the clock runs that long and never ends early.
+        var restFor: Double?
         switch verb {
+        case "rest":
+            restFor = max(1, Double(rawArg) ?? 6)
+            action = { true }
         case "tap":
             enableBridge()
             if let element = walk.candidates().first(where: { $0.label.localizedCaseInsensitiveContains(arg) }) {
@@ -1682,7 +1723,7 @@ enum TransitionProbe {
         var windowStart = CACurrentMediaTime(), windowCPU = ScrollProbe.mainThreadCPU()
         var windowProcess = ScrollProbe.processCPU()
         var settled = false
-        while CACurrentMediaTime() - fired < 6 {
+        while CACurrentMediaTime() - fired < restFor ?? 6 {
             try? await Task.sleep(nanoseconds: 100_000_000)
             let now = CACurrentMediaTime(), cpu = ScrollProbe.mainThreadCPU()
             let busy = (cpu - windowCPU) / max(now - windowStart, 0.001)
@@ -1693,7 +1734,7 @@ enum TransitionProbe {
                     processAtEnd = windowProcess
                 }
                 quietRun += 1
-                if quietRun >= quietWindows, sawWork || now - fired >= 0.8 { settled = true; break }
+                if restFor == nil, quietRun >= quietWindows, sawWork || now - fired >= 0.8 { settled = true; break }
             } else {
                 quietRun = 0
                 sawWork = true
@@ -1713,8 +1754,11 @@ enum TransitionProbe {
             endedAt = CACurrentMediaTime()
             mainAtEnd = ScrollProbe.mainThreadCPU() - overhead
             processAtEnd = ScrollProbe.processCPU()
+            // A rest counts all of its seconds; it says whether it was quiet when they ran out.
+            if restFor != nil { settled = quietRun >= quietWindows }
         }
         recorder.stop()
+        let clock = clockCost()
 
         let stamps = recorder.stamps
         var gaps: [Double] = []
@@ -1739,11 +1783,59 @@ enum TransitionProbe {
         fields.append(("cpu", ms(max(0, processAtEnd - processBefore))))
         fields.append(("spinner", spinner ? "1" : "0"))
         fields.append(("mem", String(format: "%.0f", MemoryFootprint.megabytes)))
+        fields.append(("thermal", "\(ProcessInfo.processInfo.thermalState.rawValue)"))
+        fields.append(("lpm", ProcessInfo.processInfo.isLowPowerModeEnabled ? "1" : "0"))
+        fields.append(("clock", String(format: "%.2f", clock * 1000)))
         fields.append(("screen", walk.screenName().replacingOccurrences(of: " ", with: "_")))
         // With `-renderCounter`: the counted bodies the step ran ("Label:n,...").
         let bodies = RenderCounter.drain().replacingOccurrences(of: " ", with: "_")
         if !bodies.isEmpty { fields.append(("bodies", bodies)) }
         return line()
+    }
+
+    /// The main thread's CPU seconds for one fixed piece of arithmetic (about 2 ms on a fast core at full
+    /// speed): the processor's speed at this moment, as the main thread gets it.
+    private static func clockCost() -> Double {
+        let before = ScrollProbe.mainThreadCPU()
+        var x: UInt64 = 0x9E37_79B9_7F4A_7C15, sum: UInt64 = 0
+        for _ in 0..<2_000_000 {
+            x = x &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            sum ^= x >> 33
+        }
+        let spent = ScrollProbe.mainThreadCPU() - before
+        // The sum has to be used, or the optimizer drops the loop and the answer is 0.
+        if sum == 0 { NSLog("TRANSITION clock: the sum came to nothing") }
+        return spent
+    }
+
+    /// `-probeLoad <n>`: that many threads doing arithmetic until `stop`.
+    private final class BackgroundLoad: @unchecked Sendable {
+        private let lock = NSLock()
+        private var running = true
+
+        init(threads: Int) {
+            for _ in 0..<max(0, min(threads, 8)) {
+                let thread = Thread { [self] in
+                    var x: UInt64 = 1
+                    while isRunning {
+                        for _ in 0..<200_000 { x = x &* 6_364_136_223_846_793_005 &+ 1 }
+                    }
+                    _ = x
+                }
+                thread.qualityOfService = .userInitiated
+                thread.start()
+            }
+        }
+
+        private var isRunning: Bool {
+            lock.lock(); defer { lock.unlock() }
+            return running
+        }
+
+        func stop() {
+            lock.lock(); defer { lock.unlock() }
+            running = false
+        }
     }
 
     /// Every frame's stamp while a transition runs, from a display link.
@@ -1753,6 +1845,7 @@ enum TransitionProbe {
 
         func start() {
             let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+            ProbeRate.apply(to: link)
             link.add(to: .main, forMode: .common)
             self.link = link
         }
@@ -1764,6 +1857,36 @@ enum TransitionProbe {
 
         @objc private func tick(_ link: CADisplayLink) {
             stamps.append((link.timestamp, max(link.targetTimestamp - link.timestamp, 1.0 / 120)))
+        }
+    }
+}
+
+/// What keeps a stopwatch run out of its owner's records. In the repo: nothing, and on a simulator that is
+/// as it should be. `Scripts/qa/phone-guards.py` puts its guards into the frozen copy a phone build is made
+/// from and rewrites the one line below there, so the build itself can say what it holds: `GUARDS ...` is
+/// the first line of every result file, and a session opens a Quran reader on a real phone only after
+/// reading "quran" in it (`Scripts/qa/phone-run.sh`, part Q).
+enum ProbeGuards {
+    static let inPlace = "none" // phone-guards.py rewrites this line in the copy
+}
+
+/// `-probeHz <n>` (DEBUG): the frames a second the two stopwatches ask their display link for. Without
+/// it the link is left as the system gives it, which is what the app's own display links get (the moon
+/// viewer's and the globe's spin, the mushaf's motion): 60 on an iPhone, and still 60 in a build whose
+/// Info.plist holds `CADisableMinimumFrameDurationOnPhone` (measured on his phone, 2026-12-25). Only
+/// such a build AND a link that asks get more, so there `-probeHz 120` is a list scrolled at the pace a
+/// finger gets (`QA_120=1 phone-build.sh`; Performance Guide, section 24, "The third phone session").
+///
+/// The rate is asked for exactly. The 12-25 session asked for two thirds of it up to it, and the phone
+/// then gave two lists 52 frames a second under `-probeHz 60` that hold 60 with no key: a range lets the
+/// system pick a slower pace, which reads as late frames.
+enum ProbeRate {
+    static let hz: Float? = UserDefaults.standard.string(forKey: "probeHz").flatMap { Float($0) }
+
+    @MainActor static func apply(to link: CADisplayLink) {
+        guard let hz, hz >= 10 else { return }
+        if #available(iOS 15.0, *) {
+            link.preferredFrameRateRange = CAFrameRateRange(minimum: hz, maximum: hz, preferred: hz)
         }
     }
 }

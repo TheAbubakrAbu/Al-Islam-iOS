@@ -222,4 +222,11 @@ final class FaraidTests: XCTestCase {
         }
         XCTAssertEqual(families, 20_736)
     }
+
+    /// A son shuts the siblings out by everyone's count: the note on a grandfather with siblings is not for him.
+    func testNoDisputeNoteBesideASon() {
+        let withSon = Faraid.distribute(counts: [.sons: 1, .grandfather: 1, .fullBrothers: 1])
+        let without = Faraid.distribute(counts: [.grandfather: 1, .fullBrothers: 1])
+        XCTAssertEqual(without.notes.count, withSon.notes.count + 1)
+    }
 }

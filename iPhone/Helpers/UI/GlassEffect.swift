@@ -269,6 +269,28 @@ struct ConditionalGlassEffect: ViewModifier {
 }
 
 #if os(iOS)
+/// The bar draws no glass behind a `.principal` title, so the title draws its own and has to land on the
+/// color of the buttons the system draws beside it. Three things kept it off that color: the reading
+/// themes tint the app's glass and never the system's (Sepia: 238 beside 246), the Classic Look turned the
+/// title into a flat fill while the buttons stayed glass, and in the dark a wide piece of glass gathers more
+/// of the tab's glow than a round button does (the list reader: 56, 71, 61 beside 48, 63, 53). That last one
+/// is the small darkening here; the light and the reading themes match without it.
+private struct BarTitleGlass: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.appearance) private var appearance
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            let darkens = colorScheme == .dark && appearance.glassTint == nil
+            content.conditionalGlassEffect(useColor: darkens ? 0.05 : nil, customTint: darkens ? .black : nil,
+                                           themeTint: false, systemGlass: true)
+        } else {
+            // Before iOS 26 the bar's buttons have no background to match.
+            content.conditionalGlassEffect()
+        }
+    }
+}
+
 /// The one place every sheet's size is decided. A sheet opens SMALL (about half the screen) and can be dragged
 /// up to full height if its content needs the room - so a sheet never covers the screen for a choice that
 /// takes a moment. On iPad a sheet is a centred card, where a half-height detent is meaningless, so it stays
@@ -482,6 +504,8 @@ struct SheetDismissToolbar: ViewModifier {
 
     /// When non-nil, a checkmark is shown. Returning `false` keeps the sheet open (e.g. a failed validation).
     var onConfirm: (() -> Bool)?
+    /// Asked before the X closes the sheet. Returning `false` keeps it open (writing that would be lost).
+    var onClose: (() -> Bool)? = nil
 
     // Branching happens here at the VIEW level, not inside the `toolbar` builder: `ToolbarContentBuilder`'s
     // `if` needs iOS 16, and the app deploys to 15.
@@ -512,7 +536,7 @@ struct SheetDismissToolbar: ViewModifier {
         ToolbarItem(placement: .cancellationAction) {
             Button {
                 Settings.shared.hapticFeedback()
-                dismiss()
+                if onClose?() ?? true { dismiss() }
             } label: {
                 Image(systemName: "xmark")
                     .font(.body.weight(.semibold))
@@ -588,6 +612,15 @@ extension View {
         modifier(ConditionalGlassEffect(clear: clear, rectangle: rectangle, circle: circle, useColor: useColor, customTint: customTint, interactive: interactive, themeTint: themeTint, flat: flat, inRow: inRow, cornerRadius: cornerRadius, chip: chip, surface: true))
     }
 
+    #if os(iOS)
+    /// The glass under a title that is a button in the navigation bar, beside the system's own round
+    /// buttons: the same color as theirs (Abu, 2026-12-25: "the color of the background is different from
+    /// the other buttons??"). See `BarTitleGlass`.
+    func barTitleGlass() -> some View {
+        modifier(BarTitleGlass())
+    }
+    #endif
+
     /// What a mouse or a trackpad's pointer does over a control the app draws for itself: the system's
     /// highlight, in the control's own shape (pointing-devices.md: "Prefer system-provided pointer
     /// effects for custom elements that behave like standard elements"). The system gives it to bar
@@ -639,8 +672,8 @@ extension View {
     }
 
     /// An X to close, plus an optional checkmark to confirm. See `SheetDismissToolbar`.
-    func sheetDismissToolbar(onConfirm: (() -> Bool)? = nil) -> some View {
-        modifier(SheetDismissToolbar(onConfirm: onConfirm))
+    func sheetDismissToolbar(onConfirm: (() -> Bool)? = nil, onClose: (() -> Bool)? = nil) -> some View {
+        modifier(SheetDismissToolbar(onConfirm: onConfirm, onClose: onClose))
     }
 
     /// `sheetDismissToolbar()` only when this copy of the screen IS a sheet. For the views that are

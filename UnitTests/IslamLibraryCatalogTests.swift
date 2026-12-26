@@ -262,4 +262,44 @@ final class IslamLibraryCatalogTests: XCTestCase {
             }
         }
     }
+
+    /// Every page of the Islam tab has the Islam Settings gear in the same corner (Abu, 2026-12-26: "consistency
+    /// everywhere whether top bar bottom bar everywhere articles foundations courses practices"; Design Grammar 9d). A
+    /// new page gets it from `searchablePage`, `selectableArticleList` or `.islamPageBar()`. Read from the source, for
+    /// no list of the pages exists: what has a title and none of the three has to be named here, with its reason.
+    func testEveryIslamPageHasTheSettingsGear() throws {
+        let without: Set<String> = [
+            // Sheets: a page over the page, closed and not settled in.
+            "TashkeelDetailSheet", "ReadingKeySheet", "LetterTracingChooser", "LetterShareSheet", "JournalEditorSheet",
+            "JournalAttachSheet", "DuaSourceSheet", "DuaShareSheet", "DuaLinkSheet", "NameShareSheet",
+            // One thing at a time over the whole screen, with its own way out.
+            "LessonSlidesView", "DuaSessionView",
+            // The watch has no gear in its bar.
+            "GrammarLessonWatchView", "TajweedLessonWatchView",
+            // An article's diagrams, inside the article's own bar.
+            "ArticleVisualsPage",
+        ]
+        let bars = [".islamPageBar()", ".searchablePage(", ".selectableArticleList(", ".islamSettingsToolbar"]
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("iPhone")
+        let page = try NSRegularExpression(pattern: #"^(?:private |fileprivate )?struct (\w+)[^\n]*\{\n.*?^\}"#,
+                                           options: [.anchorsMatchLines, .dotMatchesLineSeparators])
+        var read = 0
+        for folder in ["Islam", "AR"] {
+            let files = try XCTUnwrap(FileManager.default.enumerator(at: app.appendingPathComponent(folder), includingPropertiesForKeys: nil))
+            for case let file as URL in files where file.pathExtension == "swift" {
+                let source = try String(contentsOf: file, encoding: .utf8)
+                for match in page.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+                    let body = String(source[Range(match.range, in: source)!])
+                    guard body.contains(".navigationTitle(") else { continue }
+                    read += 1
+                    let name = String(source[Range(match.range(at: 1), in: source)!])
+                    XCTAssertTrue(without.contains(name) || bars.contains(where: body.contains),
+                                  "\(file.lastPathComponent): \(name) has a title and no Settings gear: write .islamPageBar() before its title")
+                }
+            }
+        }
+        // Guards the scan itself: a renamed modifier would pass by matching nothing.
+        XCTAssertGreaterThan(read, 300)
+    }
 }

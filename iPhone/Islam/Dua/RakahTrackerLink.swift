@@ -252,6 +252,7 @@ extension Settings {
         let store = UserDefaults.standard
         var seen = (store.array(forKey: Self.watchRakahSeenKey) as? [NSNumber] ?? []).map(\.doubleValue)
         let fresh = RakahWatchAnswers.unseen(in: payload, seen: seen)
+            .filter { answer in Self.contentErasedAt.map { answer.answeredAt > $0 } ?? true }
         guard !fresh.isEmpty else { return }
         for answer in fresh {
             seen.append(answer.answeredAt.timeIntervalSince1970)

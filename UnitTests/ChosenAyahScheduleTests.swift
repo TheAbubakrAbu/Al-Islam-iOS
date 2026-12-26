@@ -89,4 +89,14 @@ final class ChosenAyahScheduleTests: XCTestCase {
         XCTAssertEqual(schedule.count, 1)
         XCTAssertEqual(schedule.first?.ref, ChosenAyahRef(surah: 2, ayah: 255))
     }
+
+    /// The widget turns to the app's own Ayah of the Day for each day written ahead, and to none past them.
+    func testTheAyahOfTheDayIsKnownDaysAhead() {
+        func card(_ reference: String) -> QuranWidgetSnapshot.AyahCard { .init(arabic: "", reference: reference, english: "") }
+        var snapshot = QuranWidgetSnapshot()
+        snapshot.ayahOfTheDay = card("2:255")
+        snapshot.ayahOfTheDayDay = 100
+        snapshot.upcomingAyahsOfTheDay = [.init(day: 101, card: card("3:8")), .init(day: 102, card: card("94:5"))]
+        XCTAssertEqual((100...103).map { snapshot.ayahOfTheDayCard(on: $0)?.reference }, ["2:255", "3:8", "94:5", nil])
+    }
 }

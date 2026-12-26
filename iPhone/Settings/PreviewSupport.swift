@@ -115,7 +115,7 @@ enum AlIslamPreviewData {
         Ayah(
             id: 1,
             idArabic: "١",
-            textHafs: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            textHafs: "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
             textTransliteration: "Bismillahi ar-Rahmani ar-Raheem",
             textEnglishSaheeh: "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
             textEnglishMustafa: "In the Name of Allah, the Most Compassionate, the Most Merciful.",

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DateView: View {
     private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @State private var sourceDate = Date()
@@ -101,6 +102,7 @@ struct DateView: View {
             #endif
         }
         // The tile's name, so the screen a tile opens is titled as the tile is (Design Grammar section 9).
+        .islamPageBar()
         .navigationTitle("Hijri Date Converter")
         .applyConditionalListStyle()
         #if os(iOS)
@@ -226,7 +228,7 @@ struct DateView: View {
                 // Quranic faces are for scripture, and their ornamental digits make dates hard to read.
                 // An Arabic interface already writes the line above this way, so it is not said twice.
                 if !AppLanguage.isArabicScript {
-                    Text(hijriArabicText)
+                    Text(appearance.tashkeel(hijriArabicText))
                         .font(.body)
                         .arabicFontDesign(custom: false)
                         .foregroundColor(.secondary)
@@ -241,7 +243,7 @@ struct DateView: View {
 
                     if !AppLanguage.isArabicScript {
                         MenuRowButton(String(localized: "Copy Arabic Date"), systemImage: "doc.on.doc", columns: 2) {
-                            AppClipboard.copy(hijriArabicText)
+                            AppClipboard.copy(hijriArabicText.sentTashkeel)
                         }
                     }
                 }

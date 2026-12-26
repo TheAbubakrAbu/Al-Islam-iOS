@@ -980,12 +980,12 @@ enum ArticleVisuals {
             ArticleVersus.Side("You do not know", caption: "You do not need to know: ruqyah is a complete treatment. Never ask a fortune-teller, a “reader” or a jinn."), quranic: false),
         ]),
         ArticleSection("KEY TERMS", [
-            .term("Al-ʿayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
+            .term("Al-ʿayn", arabic: "العَين", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
             .term("ʿĀʾin", arabic: "العَائِن", meaning: "The one the eye comes from, whether he meant it or not."),
             .term("Maʿīn", arabic: "المَعِين", meaning: "The one struck by the eye."),
-            .term("Tabrīk", arabic: "التَّبْرِيك", meaning: "Asking Allah to bless: “Allāhumma bārik ʿalayh”, “Bārakallāhu fīk”. What the one who admires says."),
-            .term("Istiʿādhah", arabic: "الِاسْتِعَاذَة", meaning: "Seeking refuge in Allah: the sūrahs and words of refuge said morning, evening and over children."),
-            .term("Ruqyah", arabic: "الرُّقْيَة", meaning: "Reciting the Quran and the Prophet's supplications over the one afflicted, asking Allah alone for the cure."),
+            .term("Tabrīk", arabic: "التَّبرِيك", meaning: "Asking Allah to bless: “Allāhumma bārik ʿalayh”, “Bārakallāhu fīk”. What the one who admires says."),
+            .term("Istiʿādhah", arabic: "الِاستِعَاذَة", meaning: "Seeking refuge in Allah: the sūrahs and words of refuge said morning, evening and over children."),
+            .term("Ruqyah", arabic: "الرُّقيَة", meaning: "Reciting the Quran and the Prophet's supplications over the one afflicted, asking Allah alone for the cure."),
             .term("Tamīmah", arabic: "التَّمِيمَة", meaning: "An amulet or charm hung or worn for protection. Forbidden, and shirk when the heart relies on it. One made only of Quran is not hung either, on the sounder view."),
         ]),
     ]
@@ -3654,12 +3654,12 @@ enum ArticleVisuals {
             ]),
         ]),
         ArticleSection("KEY TERMS", [
-            .term("Ruqyah", arabic: "رُقْيَة", meaning: "Recitation over the sick or afflicted, seeking cure from Allah. With the Quran and the authentic supplications it is Sunnah; with shirk or unknown words it is forbidden."),
-            .term("Nafth", arabic: "نَفْث", meaning: "Light blowing with a trace of moisture after reciting, over the person or into the hands: more than a breath, less than spitting."),
-            .term("Al-ʿayn", arabic: "العَيْن", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
-            .term("Siḥr", arabic: "السِّحْر", meaning: "Magic: real, learned from the devils, and kufr to practise. It harms no one except by Allah's permission."),
+            .term("Ruqyah", arabic: "رُقيَة", meaning: "Recitation over the sick or afflicted, seeking cure from Allah. With the Quran and the authentic supplications it is Sunnah; with shirk or unknown words it is forbidden."),
+            .term("Nafth", arabic: "نَفث", meaning: "Light blowing with a trace of moisture after reciting, over the person or into the hands: more than a breath, less than spitting."),
+            .term("Al-ʿayn", arabic: "العَين", meaning: "The evil eye: harm that strikes, by Allah's leave, from a look of envy, or of admiration that does not remember Allah."),
+            .term("Siḥr", arabic: "السِّحر", meaning: "Magic: real, learned from the devils, and kufr to practise. It harms no one except by Allah's permission."),
             .term("Tamīmah", arabic: "تَمِيمَة", meaning: "An amulet or charm hung or worn for protection. Shirk when it is relied on. The Salaf differed over one made only of Quran; the sounder view is that it is not hung either."),
-            .term("Nushrah", arabic: "نُشْرَة", meaning: "Undoing magic. With ruqyah and lawful medicine it is allowed; with magic it is the work of the devil."),
+            .term("Nushrah", arabic: "نُشرَة", meaning: "Undoing magic. With ruqyah and lawful medicine it is allowed; with magic it is the work of the devil."),
         ]),
     ]
 

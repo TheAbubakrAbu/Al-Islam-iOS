@@ -54,7 +54,11 @@ enum CloudMergeRules {
     static let rules: [String: Rule] = [
         // Quran
         "favoriteSurahsData": .unionScalars(cap: nil),
-        "bookmarkedAyahsData": .unionObjects(identity: ["surah", "ayah"], stamp: "createdAt", newestFirst: false, cap: nil),
+        // No stamp: `createdAt` says when it was bookmarked, not when its note was written, so "the later one
+        // wins" put an old note over yesterday's. This device's own note and highlight stand; what it has
+        // none of comes from the backup. The same number in another riwayah's count is another ayah, and both sides
+        // say whose count it is (`CloudSnapshot.apply` sees to that).
+        "bookmarkedAyahsData": .unionObjects(identity: ["surah", "ayah", "qiraah"], stamp: nil, newestFirst: false, cap: nil),
         "khatmCompletedAyahsData": .unionScalars(cap: nil),
         "quranPlanData": .fillIfMissing,
         "quranRevisionPlanData": .fillIfMissing,
@@ -97,7 +101,7 @@ enum CloudMergeRules {
         // Hadith
         "hadithFavoriteBooks": .unionScalars(cap: nil),
         "hadithFavoriteChapters": .unionScalars(cap: nil),
-        "hadithBookmarks": .unionObjects(identity: ["slug", "idInBook"], stamp: "createdAt", newestFirst: false, cap: nil),
+        "hadithBookmarks": .unionObjects(identity: ["slug", "idInBook"], stamp: nil, newestFirst: false, cap: nil),
         "hadithLastReadByBook": .newerPerKey(stamp: "timestamp"),
         "hadithSearchHistoryData": .unionScalars(cap: 10),
         "hadithOfTheDayHistory": .unionObjects(identity: ["dayKey"], stamp: "date", newestFirst: true, cap: 5),
@@ -112,7 +116,8 @@ enum CloudMergeRules {
         "tasbihCountsByDay": .maxPerKey,
         "tasbihFreeLabel": .fillIfMissing,
         // Islam tab
-        "favoriteLetterData": .unionObjects(identity: ["id"], stamp: nil, newestFirst: false, cap: nil),
+        // By the letter: the ids are the app's own numbering, which has changed.
+        "favoriteLetterData": .unionObjects(identity: ["letter"], stamp: nil, newestFirst: false, cap: nil),
         "favoriteNameNumbersData": .unionScalars(cap: nil),
         "favoriteIslamResources": .unionCSV,
         "readingTestProgress": .readingLadder,
@@ -124,6 +129,11 @@ enum CloudMergeRules {
         "tajweedTestPlacement": .fillIfMissing,
         "tajweedTestMissed": .unionObjects(identity: ["id", "tier"], stamp: "last", newestFirst: true, cap: 60),
         "tajweedTestSpeedBest": .maxNumber,
+        // The Grammar Test's, the same again.
+        "grammarTestProgress": .readingLadder,
+        "grammarTestPlacement": .fillIfMissing,
+        "grammarTestMissed": .unionObjects(identity: ["id", "tier"], stamp: "last", newestFirst: true, cap: 60),
+        "grammarTestSpeedBest": .maxNumber,
         // Quran Words (Arabic Alphabet): the same ladder, and the words marked known.
         "quranWordsProgress": .readingLadder,
         "quranWordsPlacement": .fillIfMissing,
@@ -132,6 +142,7 @@ enum CloudMergeRules {
         "quranWordsKnown": .unionScalars(cap: nil),
         "tajweedLessonsDone": .unionScalars(cap: nil),
         "grammarLessonsDone": .unionScalars(cap: nil),
+        "letterTracingDone": .unionScalars(cap: nil),
         "letterQuizBestStreak": .maxNumber,
         "letterQuizTallyData": .maxPerKey,
         "duaSessionProgressData": .maxPerKey,
@@ -195,7 +206,64 @@ enum CloudMergeRules {
             }
             if let value = merge(ours, theirs, rule) { result[key] = value }
         }
+        settleKhatmPlan(&result, local: local, incoming: incoming)
+        settleRevision(&result, local: local, incoming: incoming)
+        settleTasbihTotal(&result, local: local)
         return result
+    }
+
+    /// The Quran plan counts today, and itself, from how many ayahs were read when each began. Ayahs that
+    /// arrive with a merge were read before either: both starts move up by them, or a merge read as
+    /// hundreds of ayahs read today, and was then banked as such.
+    private static func settleKhatmPlan(_ result: inout [String: Any], local: [String: Any], incoming: [String: Any]) {
+        let planKey = "quranPlanData", readKey = "khatmCompletedAyahsData"
+        func count(_ value: Any?) -> Int { CloudJSON.array(value)?.count ?? 0 }
+        let own = CloudJSON.dictionary(local[planKey])
+        guard var plan = own ?? CloudJSON.dictionary(result[planKey]) else { return }
+        let gained = count(result[readKey] ?? local[readKey]) - count((own == nil ? incoming : local)[readKey])
+        guard gained > 0 else { return }
+        for field in ["dayStartCompleted", "startCompleted"] {
+            plan[field] = ((plan[field] as? NSNumber)?.intValue ?? 0) + gained
+        }
+        if let data = CloudJSON.data(plan) { result[planKey] = data }
+    }
+
+    /// A revision plan and the ayahs revised under it are one fact: the set comes with the plan it was
+    /// revised under, and joins this device's only under the very same cycle. Another plan's ayahs counted
+    /// towards this one could close its cycle at once.
+    private static func settleRevision(_ result: inout [String: Any], local: [String: Any], incoming: [String: Any]) {
+        let planKey = "quranRevisionPlanData", setKey = "quranRevisionRevisedData"
+        guard let theirs = CloudJSON.dictionary(incoming[planKey]) else {
+            if CloudJSON.dictionary(local[planKey]) != nil { result[setKey] = nil }
+            return
+        }
+        guard let ours = CloudJSON.dictionary(local[planKey]) else {
+            if let set = incoming[setKey] { result[setKey] = set }
+            return
+        }
+        let isSameCycle = ["scope", "cycleStartDate"].allSatisfy { field in
+            (ours[field] as? NSObject).map { $0.isEqual(theirs[field]) } ?? (theirs[field] == nil)
+        }
+        guard isSameCycle else {
+            result[setKey] = nil
+            return
+        }
+        // Ayahs that arrive were not revised here today: the day's start moves up by them, as the khatm's
+        // does, or the other device's three days of revision were counted, and banked, as today's (2026-12-26).
+        let gained = (CloudJSON.array(result[setKey])?.count ?? 0) - (CloudJSON.array(local[setKey])?.count ?? 0)
+        guard gained > 0 else { return }
+        var plan = ours
+        plan["dayStartRevised"] = ((plan["dayStartRevised"] as? NSNumber)?.intValue ?? 0) + gained
+        if let data = CloudJSON.data(plan) { result[planKey] = data }
+    }
+
+    /// The lifetime total is never less than its own days added up, which two devices' days can be.
+    private static func settleTasbihTotal(_ result: inout [String: Any], local: [String: Any]) {
+        let totalKey = "tasbihLifetimeCount", daysKey = "tasbihCountsByDay"
+        guard let days = result[daysKey] as? [String: Any] else { return }
+        let counted = days.values.reduce(0) { $0 + (($1 as? NSNumber)?.intValue ?? 0) }
+        let total = ((result[totalKey] ?? local[totalKey]) as? NSNumber)?.intValue ?? 0
+        if counted > total { result[totalKey] = counted }
     }
 
     /// The merged bytes of a Documents file, or nil when the local file already says everything.
@@ -334,6 +402,9 @@ enum CloudMergeRules {
                     mine[field] = other[field]
                 }
                 if (other["mastered"] as? Bool) == true { mine["mastered"] = true }
+                if let skills = other["skillBest"] as? [String: Any] {
+                    mine["skillBest"] = maxPerKey(mine["skillBest"] as? [String: Any] ?? [:], skills)
+                }
                 out[tier] = mine
             }
             return out

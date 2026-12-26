@@ -68,6 +68,7 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_translation_notes import app_text  # noqa: E402
 from compress_shipped import read_shipped, write_shipped  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -310,6 +311,9 @@ def load_rows() -> list[dict]:
     glosses = json.loads(lzma.open(DATA / "WordByWord.json.xz").read())["en"]
     morphology = json.loads(lzma.open(DATA / "Morphology.json.xz").read())
     lemma_text = morphology["lemmas"]       # lemma id - 1 -> [vowelled, plain]
+    # The English from the pack the app reads: the Clear Quran's in the sibling's Quran.json is an older wording
+    # (Scripts/build_clear_quran.py), and a table made from it is one word off where the two differ.
+    english = list(zip(app_text(2), app_text(3)))
     rows = []
     spelled: dict[str, Counter] = defaultdict(Counter)      # folded word -> the lemmas it carries
     for surah in quran:
@@ -330,7 +334,7 @@ def load_rows() -> list[dict]:
             rows.append({
                 "surah": surah["id"], "ayah": ayah["id"], "words": words, "folded": folded,
                 "gloss": gloss, "roots": roots, "lemmas": lemmas,
-                "saheeh": ayah["textEnglishSaheeh"], "mustafa": ayah["textEnglishMustafa"],
+                "saheeh": english[len(rows)][0], "mustafa": english[len(rows)][1],
             })
     for row in rows:
         folded, gloss, roots, lemmas = row["folded"], row["gloss"], row["roots"], row["lemmas"]

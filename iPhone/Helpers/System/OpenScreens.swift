@@ -43,11 +43,17 @@ enum OpenScreen: String, Hashable, CaseIterable {
     /// The Madds of the Ten: its words open the Explorer, which lists an ayah's madds with a door back.
     case qiraatMadds
 
-    // The Tajweed trio: the "What is Tajweed?" article, Tajweed Foundations and the Tajweed Course
-    // each offer the other two, so any two of them make a corridor.
+    // The tajweed pages: the "What is Tajweed?" article, Tajweed Foundations, the Tajweed Course and
+    // Tajweed Practice each offer the others, so any two of them make a corridor.
     case tajweedArticle
     case tajweedFoundations
     case tajweedCourse
+    case tajweedPractice
+
+    // The grammar's three, the same way. `arabicGrammar` below is one lesson of the course, by its id.
+    case grammarFoundations
+    case grammarCourse
+    case grammarPractice
 
     // HadeethEnc: a topic lists its hadiths, and a hadith lists its topics - including, almost
     // always, the topic you arrived from.
@@ -130,6 +136,10 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .tajweedArticle:      return String(localized: "You are reading this article")
         case .tajweedFoundations:  return String(localized: "You are in Tajweed Foundations")
         case .tajweedCourse:       return String(localized: "You are in the Tajweed Course")
+        case .tajweedPractice:     return String(localized: "You are in Tajweed Practice")
+        case .grammarFoundations:  return String(localized: "You are in Grammar Foundations")
+        case .grammarCourse:       return String(localized: "You are in the Grammar Course")
+        case .grammarPractice:     return String(localized: "You are in Grammar Practice")
         case .hadeethEncCategory:  return String(localized: "You are in this topic")
         case .hadeethEncHadith:    return String(localized: "You are reading this hadith")
         case .miracleCategory:     return String(localized: "You are in this category")

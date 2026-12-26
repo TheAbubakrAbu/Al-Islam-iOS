@@ -21,6 +21,8 @@ struct PrayerTimesMapView: View {
     @State private var showCityPicker = false
     @State private var compareAutomaticLocation = false
     @State private var timeZones: [String: TimeZone] = [:]
+    /// The clock of the nearest airport, until the city's own is known (and for good with no signal).
+    @State private var nearbyTimeZones: [String: TimeZone] = [:]
 
     // Optional times for this view-only screen. Each follows the user's own Adhan toggle until
     // it is flipped here, then remembers that choice; the real toggles (and so notifications,
@@ -273,6 +275,7 @@ struct PrayerTimesMapView: View {
                                 toggleFavorite(location)
                             } label: {
                                 Image(systemName: isFavorite(location) ? "star.fill" : "star")
+                                    .accessibilityLabel(isFavorite(location) ? Text("Unfavorite") : Text("Favorite"))
                                     .font(.title3)
                                     .foregroundStyle(settings.accentColor.color)
                             }
@@ -607,7 +610,14 @@ struct PrayerTimesMapView: View {
     private func detectCalculationMethod() {
         guard let location = selectedLocation else { return }
         CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: location.latitude, longitude: location.longitude)) { placemarks, _ in
-            let code = placemarks?.first?.isoCountryCode?.uppercased() ?? ""
+            var code = placemarks?.first?.isoCountryCode?.uppercased() ?? ""
+            // With no answer (no connection), the country of the nearest airport in the bundled list, as
+            // the time zone below and Adhan Stats do. The reader's own method stood in under a caption
+            // that said the method was "matched to its region" (2026-12-26).
+            if code.isEmpty {
+                let point = FlightCoordinate(latitude: location.latitude, longitude: location.longitude)
+                code = Airports.nearest(to: point, within: 400_000)?.country.uppercased() ?? ""
+            }
             DispatchQueue.main.async {
                 guard selectedLocation == location else { return }
                 let method = code.isEmpty
@@ -621,7 +631,8 @@ struct PrayerTimesMapView: View {
     }
 
     private func formattedTime(_ date: Date, for location: Location) -> String {
-        ClockFormat.string(date, in: showCityTime ? timeZones[timeZoneKey(for: location)] : nil)
+        let key = timeZoneKey(for: location)
+        return ClockFormat.string(date, in: showCityTime ? timeZones[key] ?? nearbyTimeZones[key] : nil)
     }
 
     private func refreshTimeZones() {
@@ -637,6 +648,12 @@ struct PrayerTimesMapView: View {
     private func requestTimeZone(for location: Location) {
         let key = timeZoneKey(for: location)
         guard timeZones[key] == nil else { return }
+        // Until the lookup answers, and when it cannot, the times were this phone's clock under the
+        // city's name.
+        if nearbyTimeZones[key] == nil {
+            let point = FlightCoordinate(latitude: location.latitude, longitude: location.longitude)
+            nearbyTimeZones[key] = Airports.nearest(to: point, within: 400_000)?.place.timeZone
+        }
 
         CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: location.latitude, longitude: location.longitude)) { placemarks, _ in
             guard let timeZone = placemarks?.first?.timeZone else { return }

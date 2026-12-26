@@ -374,9 +374,18 @@ C(r"\b[Aa]l-(?P<w>[‘']?Ala)\b(?!’)",'ʿalāʾ'); C(r"\bibn al-(?P<w>[‘']?A
 # published translations quoted in the app keep their translators' spelling
 OWNED+=['Yaseen, Yasin, Bakara, Rehman','Yaseen 9']     # what a reader types
 OWNED+=['sent it down as an Arabic Qur’an','certainly made the Qur’an easy',"does not recite Qur'an in a nice voice",'Take, [O, Muhammad], from']
-OWNED+=['D. Fard','Fard Muhammad','Fard was Allah','Fard was God','Fard teaches','Har Rai','NASA','Suleiman Hani','Mani, the third-century','by Tilawa','mustafa0x','Saheeh International','Sahih International','The Clear Quran','Mustafa Khattab','Dr. Mustafa Khattab','Abubakr Elmallah','Al-Islam','Al-Adhan','Al-Quran','Al Islam','Al Adhan','Al Quran','Hamza Roberto Piccardo','Roberto Piccardo','Hamza Butur',
+OWNED+=['D. Fard','Fard Muhammad','Fard was Allah','Fard was God','Fard teaches','Har Rai','NASA','Suleiman Hani','Mani, the third-century','by Tilawa','mustafa0x','Saheeh International','Sahih International','Noor International Center','The Clear Quran','Mustafa Khattab','Dr. Mustafa Khattab','Abubakr Elmallah','Al-Islam','Al-Adhan','Al-Quran','Al Islam','Al Adhan','Al Quran','Hamza Roberto Piccardo','Roberto Piccardo','Hamza Butur',
  'Pickthall','Yusuf Ali','Muhammad Asad','Muhsin Khan','Taqi Usmani','Taqi-ud-Din al-Hilali','Hilali','Irfan Shahid','Shahid, Irfan','Quran.com','Sunnah.com','IslamQA','Noble Quran','Yaqeen Institute','Bayyinah','Al Jazeera','Nouman Ali Khan','Omar Suleiman','Yasir Qadhi',
  'Tarteel','Muslim World League','Open-Hadith-Data by Muhammad Hashim','Umm al-Qura University','Moonsighting Committee','Ali Quli Qarai','Muhammad Taqi-ud-Din','Tariq Ramadan','Fazlur Rahman','Elijah Muhammad','Abdul Haleem','M.A.S. Abdel Haleem','Ibn Warraq','Ahmed Deedat','Zakir Naik','Hamza Yusuf','Hamza Tzortzis','Mufti Menk','Malcolm X','Muhammad Ali Jinnah','destitute of Sara','Tilawa','Ahmed Ali','Abdul Majid Daryabadi','Muhammad Sarwar','M. H. Shakir','M.H. Shakir','Mohammed Habib Shakir','Maarif Ul Quran','Maarif-ul-Quran','Jamil Hammoudeh','Khaled Hosny','Dawah and Guidance Association','font Amiri','Amiri Quran','Amiri,','Amiri font','Amiri (','Amiri typeface']
+# lam, "did not" (لَمۡ), is two short letters, not the letter lām: "jazm after lam", "lam (did not)", "lam yaqul". Only
+# where the text is about the verb after it, and never after an article or a word that describes a letter. It comes first,
+# before the rules that read a bare "lam" as the letter.
+_DIDNOT=re.compile(r"(?i)\bdid not\b|\bjazm\b|\blamm(?:aa|ā)\b|\blan\b|\bthe stop\b|\bboth verbs\b")
+def _lam(m):
+    before=m.string[:m.start('w')]
+    if re.search(r"(?i)\b(?:the|a|an|this|that|every|each|sakin|sākin|moon|sun|heavy|light|\w+['’]s)\s+$",before): return None
+    return AsIs(m.group('w')) if _DIDNOT.search(m.string) else None
+CONTEXT.insert(0,(re.compile(r"(?<![\w‘’'ʿʾ\-])(?P<w>[Ll]am)(?![\w‘’'ʿʾ\-])"),_lam))
 _AL=r"(?:Allaah|Allah)"
 FIRSTRULES=[]
 C0=lambda rx,form,fl=0: FIRSTRULES.append((re.compile(rx,fl),form))
@@ -496,6 +505,7 @@ CONTEXT[:0]=FIRSTRULES
 C(r"\b(?P<w>[Aa]f[‘'’ʿ]al)\b",'afʿal')
 C(r"\b(?:Abd|‘Abd|ʿAbd|‘?Ubayd|ʿUbayd|‘?Ubaid|Amat) (?P<w>Alla{1,2}h)\b",'allāh')
 C(r"(?<![\w‘’'\-])(?P<w>aa)(?![\w‘’'\-])",'ā'); C(r"(?<![\w‘’'\-])(?P<w>ee)(?![\w‘’'\-])",'ī'); C(r"(?<![\w‘’'\-])(?P<w>oo)(?![\w‘’'\-])",'ū')
+C(r"(?<![\w‘’'\"“\-])(?P<w>ii)(?![\w‘’'\"”\-])",'ī'); C(r"(?<![\w‘’'\"“\-])(?P<w>uu)(?![\w‘’'\"”\-])",'ū'); C(r"(?<!\w)(?P<w>ʾaa)(?!\w)",'ʾā')
 C(r"\b(?:[HḤ]af[sSṣ]|Khalaf|Warsh|[DḌ][uoū]{1,2}r[iīe]+|Shu[‘ʿ]?bah|Q[aā]+l[uoū]+n|S[uoū]+s[iīe]+|Bazz[iīe]+|Qunbul|Hish[aā]+m|Dhakw[aā]+n|Khall[aā]+d|[HḤ][aā]+rith|Ward[aā]+n|Jamm[aā]+z|Ruways|Raw[hHḥ]|Is[hḥ][aā]+q|Idr[iīe]+s) (?P<w>an) (?=\ue000|[‘'ʿ]?[AĀI]|N[aā]|[HḤ]|al-|Ya|Kh)",'ʿan')
 PHRASES=[(re.compile(a,re.I),b) for a,b in [
  (r"\bsubhaa?n?a?[- ]?(?:ll|All)aa?hil?[- ]l?-?[‘'’]?a(?:zee|dhee|zi|dhi)m\b",'subḥāna llāhi l-ʿaẓīm'),(r"\balif laaam meeem\b",'alif lāāām mīīīm'),(r"\bBah[aā][’'ʾ]?u[’'ʾ]?ll[aā]h\b",'bahāʾullāh'),
@@ -814,7 +824,7 @@ LISTS_OF_TERMS = re.compile(r"\b(aliases|keywords|names|spellings|tags|terms|als
 IDENTIFIERS = re.compile(r"\b(id|key|systemName|systemImage|named|url|lessonID|article|forKey|slug|image|icon|symbol|asset|identifier|tag|"
                          r"door|hadith|quran|resource|withExtension|storageKey|defaultsKey|category|kind|style|keywords|aliases|anchor|"
                          r"node|prophet|scrollTo|lesson|chapter|topic|artwork|scene|separator|dateFormat|format|"
-                         r"imageName|photo|asset|with|of|in)\s*:\s*$")
+                         r"imageName|photo|asset|target|with|of|in)\s*:\s*$")
 CODE = re.compile(r"(?:\bImage|\blog\.note|\.focusableImage|\bUIImage\(named:\s*|NSLog|print|fatalError|assertionFailure|precondition\w*|Logger\w*|contains|"
                   r"\btime|hasPrefix|hasSuffix|NSRegularExpression\(pattern:\s*|range\(of:\s*|components\(separatedBy:\s*|Notification\.Name|"
                   r"Selector|forKey:\s*|argument|arguments\w*|URL\(string:\s*|DispatchQueue\(label:\s*|queue\w*)\(?\s*$")

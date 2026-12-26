@@ -48,13 +48,17 @@ struct ChosenAyahProvider: AppIntentTimelineProvider {
         // One pack open for the whole timeline, and only if some pick has no card from the app.
         var pack: QuranPack?
         var packOpened = false
-        let entries = picks.map { pick -> QuranWidgetEntry in
+        // Read in the mushaf's order, then put back in the clock's (2026-12-26): the pack keeps one parsed
+        // block in hand, and picks in shuffled order parsed the same blocks again and again.
+        let inMushafOrder = picks.sorted { ($0.ref.surah, $0.ref.ayah) < ($1.ref.surah, $1.ref.ayah) }
+        let entries = inMushafOrder.map { pick -> QuranWidgetEntry in
             if !packOpened, snapshot?.chosenCard(surah: pick.ref.surah, ayah: pick.ref.ayah) == nil {
                 pack = ChosenAyahText.openPack()
                 packOpened = true
             }
             return Self.entry(for: configuration, ref: pick.ref, date: pick.date, snapshot: snapshot, pack: pack)
         }
+        .sorted { $0.date < $1.date }
         return Timeline(entries: entries, policy: plan.rotates ? .atEnd : .never)
     }
 
@@ -65,7 +69,7 @@ struct ChosenAyahProvider: AppIntentTimelineProvider {
             kind: .chosenAyah,
             title: ChosenAyahCatalog.displayReference(surah: 1, ayah: 1),
             icon: QuranWidgetKind.chosenAyah.icon,
-            primaryText: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+            primaryText: "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
             secondaryText: nil,
             tertiaryText: "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
             accentColor: accent

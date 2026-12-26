@@ -178,7 +178,7 @@ struct HadithChainSheet: View {
 
                                 if #available(iOS 16.0, *) {
                                     IsnadShareButton(label: String(localized: "Share the Chain as an Image"),
-                                                     title: reference, subtitle: "سَنَدُ الحَدِيثِ", chain: chain, hadith: true,
+                                                     title: reference, subtitle: HadithTashkeel.name("سَنَدُ الحَدِيثِ"), chain: chain, hadith: true,
                                                      salt: "en")
                                         // The image takes the direction its button sits in: the diagram's.
                                         .environment(\.layoutDirection, .rightToLeft)

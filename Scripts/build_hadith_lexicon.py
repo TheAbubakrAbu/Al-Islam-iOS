@@ -47,6 +47,7 @@ from compress_shipped import read_shipped, write_shipped  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
+from dotless_yaa import dotting  # noqa: E402
 from islam_packs import HADITH_DIR, Hadith  # noqa: E402
 
 PACK = HADITH_DIR / "HadithLexicon.bin"
@@ -65,7 +66,7 @@ MAX_WORDS = 4
 HELD_OUT = 800
 # --check fails when a pin is missing, or the table shrinks below this.
 MIN_KEYS = 7000
-PINS = {"الوضوء": "ablution", "عائشة": "aisha", "الجنة": "paradise", "الصلاة": "prayer", "رمضان": "ramadan"}
+PINS = {"الوضوء": "ablution", "عائشة": "aishah", "الجنة": "paradise", "الصلاة": "prayer", "رمضان": "ramadan"}
 
 WHITESPACE = set(" \t\n\r\u00a0\u2009\u200a\u202f")
 FORMAT_MARKS = set("\u200b\u200c\u200d\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2060\u2066\u2067\u2068\u2069\u061c\ufeff")
@@ -132,7 +133,7 @@ def fold_arabic(token: str) -> str:
     """The app's search fold of one Arabic word, with the invisible direction marks dropped
     (CrossLanguageWordHighlight.lookupFold)."""
     out = []
-    for ch in token:
+    for ch in dotting(token):
         if ch in FORMAT_MARKS:
             continue
         ch = ARABIC_FOLD.get(ch, ch)

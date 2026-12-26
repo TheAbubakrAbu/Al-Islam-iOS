@@ -100,6 +100,20 @@ struct NowPlayingView: View {
                             playerRow(isPlaying: nowPlaying.isPlaying)
                         }
                         .buttonStyle(.plain)
+                        // The row is one button to VoiceOver, and the controls drawn inside its label cannot be
+                        // reached there (2026-12-26): each is an action of the bar's.
+                        .accessibilityAction(named: nowPlaying.isPlaying ? Text("Pause") : Text("Play")) {
+                            settings.hapticFeedback()
+                            if nowPlaying.isPlaying { quranPlayer.pause() } else { quranPlayer.resume() }
+                        }
+                        .accessibilityAction(named: Text("Previous")) {
+                            settings.hapticFeedback()
+                            quranPlayer.skipBackward()
+                        }
+                        .accessibilityAction(named: Text("Next")) {
+                            settings.hapticFeedback()
+                            quranPlayer.skipForward()
+                        }
                     } else if quranView {
                         NavigationLink {
                             LazyDestination {
@@ -307,7 +321,7 @@ struct NowPlayingView: View {
         // the periodic timeline kept redrawing this subtree twice a second over a frozen progress bar;
         // paused, one lazy tick keeps it alive, and the play/pause @Published change re-renders (and
         // re-schedules) immediately on resume.
-        TimelineView(.periodic(from: .now, by: isPlaying ? (appearance.isReducedTier ? 1 : 0.5) : 3600)) { _ in
+        PlaybackClock(isPlaying: isPlaying) {
             // The observer-fed playhead, never `currentTime()`: that call waits on the item's MediaToolbox
             // lock, and this tick stalled the main thread 5-13 s while a stream started or a seek landed
             // (sampled, 2026-10-13; see `QuranPlayer.lastKnownSeconds`).
@@ -638,7 +652,7 @@ struct NowPlayingView: View {
     /// The elapsed time, the progress bar and the duration on one line, for the one-row big player.
     /// The same timeline and cadence as `transportRowWithProgress`.
     private func inlineProgress(isPlaying: Bool) -> some View {
-        TimelineView(.periodic(from: .now, by: isPlaying ? (appearance.isReducedTier ? 1 : 0.5) : 3600)) { _ in
+        PlaybackClock(isPlaying: isPlaying) {
             // The observer-fed playhead, never `currentTime()`: that call waits on the item's MediaToolbox
             // lock, and this tick stalled the main thread 5-13 s while a stream started or a seek landed
             // (sampled, 2026-10-13; see `QuranPlayer.lastKnownSeconds`).
@@ -902,17 +916,19 @@ struct NowPlayingView: View {
         // The row has other controls: a plain List button would take the whole row's tap.
         .buttonStyle(.plain)
         .foregroundStyle(.secondary)
-        .accessibilityLabel("Stop Playing")
         #endif
+        // On the phone too: the name was the Watch's alone, and VoiceOver read the phone's as
+        // the symbol's name (2026-12-25).
+        .accessibilityLabel("Stop Playing")
         .tint(.secondary)
     }
 
-    /// Bookmarks the playing ayah, or asks before removing its bookmark (`Settings.toggleBookmarkOrConfirm`).
-    private func toggleBookmarkOrConfirm() {
-        settings.toggleBookmarkOrConfirm(
-            surah: nowPlaying.currentSurahNumber ?? 1,
-            ayah: nowPlaying.currentAyahNumber ?? 1
-        )
+    /// The playing ayah as the reader numbers it, which is how a bookmark is kept: the player counts by Hafs.
+    /// Nil while a whole surah plays, which names no ayah. Until 2026-12-25 that case read as ayah 1, so
+    /// "Bookmark Ayah" ten minutes into Ya-Sin saved 36:1, or offered to remove 36:1's bookmark.
+    private var playingReaderAyah: Int? {
+        guard let surah = nowPlaying.currentSurahNumber, let ayah = nowPlaying.currentAyahNumber else { return nil }
+        return QiraahComparison.readerNumber(forHafs: ayah, surahID: surah)
     }
 
     /// The ±10s seek pair, as a palette-style row at the top of the compact player's context menu.
@@ -954,7 +970,10 @@ struct NowPlayingView: View {
     @ViewBuilder
     private func contextMenu(for context: PlaybackContext) -> some View {
         let isFavorite = settings.isSurahFavorite(surah: context.surah.id)
-        let isBookmarked = settings.isBookmarked(surah: context.surah.id, ayah: context.ayahNumber)
+        // Taken once, as the menu is built: the tick and the tap are then for the same ayah, even if the
+        // reciter has moved on to the next one by the time the row is tapped.
+        let bookmarkAyah = playingReaderAyah
+        let isBookmarked = bookmarkAyah.map { settings.isBookmarked(surah: context.surah.id, ayah: $0) } ?? false
 
         Button(role: .destructive) {
             settings.hapticFeedback()
@@ -1015,14 +1034,29 @@ struct NowPlayingView: View {
         Divider()
 
         #if os(iOS)
-        // One is the surah's and one the ayah's, so each says which.
-        MenuRow {
-            MenuRowToggle(String(localized: "Favorite Surah"), systemImage: isFavorite ? "star.fill" : "star",
-                          isOn: isFavorite, columns: 2) {
-                settings.toggleSurahFavoriteOrConfirm(surah: context.surah.id)
+        if let bookmarkAyah {
+            // One is the surah's and one the ayah's, so each says which.
+            MenuRow {
+                MenuRowToggle(String(localized: "Favorite Surah"), systemImage: isFavorite ? "star.fill" : "star",
+                              isOn: isFavorite, columns: 2) {
+                    settings.toggleSurahFavoriteOrConfirm(surah: context.surah.id)
+                }
+                MenuRowToggle(String(localized: "Bookmark Ayah"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
+                              isOn: isBookmarked, columns: 2) {
+                    settings.toggleBookmarkOrConfirm(surah: context.surah.id, ayah: bookmarkAyah)
+                }
             }
-            MenuRowToggle(String(localized: "Bookmark Ayah"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
-                          isOn: isBookmarked, columns: 2) { toggleBookmarkOrConfirm() }
+        } else {
+            // A whole surah names no ayah to bookmark, and a row of buttons never holds one alone.
+            Button(role: isFavorite ? .destructive : nil) {
+                settings.hapticFeedback()
+                settings.toggleSurahFavoriteOrConfirm(surah: context.surah.id)
+            } label: {
+                Label(
+                    isFavorite ? "Unfavorite Surah" : "Favorite Surah",
+                    systemImage: isFavorite ? "star.fill" : "star"
+                )
+            }
         }
         #else
         Button(role: isFavorite ? .destructive : nil) {
@@ -1035,14 +1069,16 @@ struct NowPlayingView: View {
             )
         }
 
-        Button(role: isBookmarked ? .destructive : nil) {
-            settings.hapticFeedback()
-            toggleBookmarkOrConfirm()
-        } label: {
-            Label(
-                isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
-                systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
-            )
+        if let bookmarkAyah {
+            Button(role: isBookmarked ? .destructive : nil) {
+                settings.hapticFeedback()
+                settings.toggleBookmarkOrConfirm(surah: context.surah.id, ayah: bookmarkAyah)
+            } label: {
+                Label(
+                    isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
+                    systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
+                )
+            }
         }
         #endif
 
@@ -1080,6 +1116,40 @@ struct NowPlayingView: View {
 
             seekControlGroup
         }
+    }
+}
+
+/// The big player's clock. A bar is mounted with every list, so several copies exist at once (the other tabs',
+/// the list under a reader), and each ticked twice a second for as long as a recitation played, seen or not.
+/// It ticks only where it can be seen: on another tab, under a pushed page or with the app in the background
+/// it rests, and it starts again from the moment it returns (2026-12-26). Under a sheet it keeps going: a
+/// sheet leaves the bar in sight.
+private struct PlaybackClock<Content: View>: View {
+    @Environment(\.appearance) private var appearance
+    /// False until it appears: a bar put in while its tab is hidden never starts.
+    @State private var isOnScreen = false
+    /// From the app's own notifications, not the environment's scene phase: that one reads "background" for
+    /// good inside a hosting controller made by hand, which would stop the clock there.
+    @State private var isInBackground = false
+    let isPlaying: Bool
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let ticks = isPlaying && isOnScreen && !isInBackground
+        TimelineView(.periodic(from: .now, by: ticks ? (appearance.isReducedTier ? 1 : 0.5) : 3600)) { _ in
+            content()
+        }
+        #if os(iOS)
+        .onAppear {
+            isOnScreen = true
+            isInBackground = UIApplication.shared.applicationState == .background
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in isInBackground = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in isInBackground = false }
+        #else
+        .onAppear { isOnScreen = true }
+        #endif
+        .onDisappear { isOnScreen = false }
     }
 }
 

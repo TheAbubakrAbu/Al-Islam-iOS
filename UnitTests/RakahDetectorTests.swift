@@ -257,6 +257,20 @@ final class RakahDetectorTests: XCTestCase {
         XCTAssertEqual(detector.rakahs, 0)
     }
 
+    /// The screen shows the rakah being prayed. With nothing counted that is the first, and it was still
+    /// the first after one plus, so the tap changed nothing to look at (2026-12-25).
+    func testTheFirstPlusShows() {
+        XCTAssertEqual(detector.current, 1)
+        detector.adjust(by: 1)
+        XCTAssertEqual(detector.rakahs, 1)
+        XCTAssertEqual(detector.current, 2)
+        detector.adjust(by: 1)
+        XCTAssertEqual(detector.current, 3)
+        detector.adjust(by: -2)
+        XCTAssertEqual(detector.rakahs, 0)
+        XCTAssertEqual(detector.current, 1)
+    }
+
     // MARK: The review of 2026-12-22
 
     func testTimeNotSeenIsNotTimeHeldDown() {

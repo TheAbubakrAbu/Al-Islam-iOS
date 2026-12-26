@@ -4,34 +4,34 @@
   "packs": [
     {
       "blocks": 4,
-      "bytes": 939596,
+      "bytes": 939716,
       "name": "quran",
       "records": 114,
-      "sha256": "033fffb9553f37c53da634df8d2f5ff5d74633ae1e5684e0887fe1ff629a6887",
+      "sha256": "81d13a3d4c0b6251ca7ac2f58373a28d6eabf7519d2095aefbf193340bc8e2b4",
       "sourceBytes": 4663906,
       "units": 6236
     },
     {
       "blocks": 1,
-      "bytes": 473684,
+      "bytes": 469144,
       "name": "qiraat",
       "records": 7,
-      "sha256": "5e5bfe1aae3267f41515fb8cc4c52cf356d49b1cdc526bbba2d631137a8dc3ce",
+      "sha256": "9c43cb71f27c2e4e71c7f005f149385de5fccd63d1835c0fd4ca044edb749b1b",
       "sourceBytes": 10369373,
       "units": 43538
     },
     {
       "blocks": 2,
-      "bytes": 439136,
+      "bytes": 444312,
       "name": "surahinfos",
       "records": 114,
-      "sha256": "89f90884d88985ac7597005f8d7b8690d25fbb7839cc2c5e2fe75095ead370e0",
+      "sha256": "c24030f9588b413b4e136b990d01950fa2b143a4f151f08c01b1e5af75943213",
       "sourceBytes": 1819647,
       "units": 342
     }
   ],
   "textCodec": "lzma",
-  "totalPackBytes": 3116372,
+  "totalPackBytes": 1853756,
   "blockNote": "Re-blocked 2026-08-29 by Scripts/reblock_packs.py: quran 2 MiB blocks, qiraat one solid block, surahinfos 1 MiB blocks.",
   "transliterationNote": "Ayah transliteration written from the pack's own Arabic by Scripts/quran_transliteration.py (through Scripts/transliteration_packs.py), with the surah names."
 }

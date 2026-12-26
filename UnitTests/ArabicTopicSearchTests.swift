@@ -81,13 +81,15 @@ final class ArabicTopicSearchTests: XCTestCase {
     /// and signs ("For numbers and signs also put non Arabic letters").
     func testPracticeIsItsOwnResourceAndNonArabicLettersSitWithNumbers() {
         XCTAssertEqual(ArabicTopicCatalog.practiceTopics.map(\.id),
-                       ["readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"])
+                       ["readingTest", "tracing", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"])
         XCTAssertEqual(ArabicTopicCatalog.drills.map(\.id), ["vowelPractice", "waslStart", "waslTanween", "waslReadOn"])
         let numbersShelf = ArabicTopicCatalog.shelves.first { $0.section == .numbers }
         XCTAssertEqual(numbersShelf?.topics.map(\.id), ["numbers", "signs", "nonArabicLetters"])
         XCTAssertNil(ArabicTopicCatalog.shelves.first { $0.section == .practice }, "no practice shelf left on the alphabet")
         // A search on the alphabet still finds the practice it gave away, and the new tile.
         XCTAssertEqual(ids("reading test").first, "readingTest")
+        XCTAssertEqual(ids("handwriting").first, "tracing")
+        XCTAssertEqual(ids("stroke order").first, "tracing")
         XCTAssertTrue(ids("persian").contains("nonArabicLetters"))
         XCTAssertTrue(ids("non-arabic letters").contains("nonArabicLetters"))
     }

@@ -532,9 +532,9 @@ struct AllahPillarView: View {
                         ScriptureQuote(quran: "2:255")
 
                         ArticleParagraph(articleMarkdown: "**Āyat al-Kursī (آيَة الكُرسِي)**, the Throne Verse, emphasizes Allah's supreme power, unmatched knowledge, and sovereignty over the universe. It is the greatest verse in the Quran, as the Prophet (peace and blessings be upon him) told Ubayy ibn Kaʿb (Ṣaḥīḥ Muslim 810).")
-                        ScriptureQuote(hadith: "muslim:810", cite: "Ṣaḥīḥ Muslim 810", arabic: 36...90, english: 0...83)
+                        ScriptureQuote(hadith: "muslim:810", cite: "Ṣaḥīḥ Muslim 810", arabic: 36...90, english: 0...85)
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) also confirmed the words of the one who told Abū Hurayrah (may Allah be pleased with him):")
-                        ScriptureQuote(hadith: "bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 206...234, english: 327...370)
+                        ScriptureQuote(hadith: "bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 206...234, english: 327...371)
                     }
                 }
 
@@ -825,6 +825,7 @@ struct QuranRevealedPillarView: View {
         }
         .navigationTitle(AppLanguage.article("Revealed by Allah"))
         .englishArticle().selectableArticleList(article: "QuranRevealedPillarView")
+        .keepsTashkeel()
     }
 
     static let sections: [ArticleSection] = [
@@ -856,15 +857,15 @@ struct QuranRevealedPillarView: View {
         // English is all assumption". Counted from the app's Quran text: مُحَمَّد at 3:144, 33:40, 47:2
         // and 48:29, أَحمَد at 61:6; Saheeh International puts his name in square brackets in 257 ayahs.
         ArticleSection("WHO IS “YOU”? THE PROOF FROM THE ARABIC", [
-            .markdown("An English translation of 26:194 reads “upon your heart, **[O Muhammad]**.” The square brackets are the translator’s: they mark words added to make the English clear. The Arabic says only **ʿalā qalbika (عَلَىٰ قَلْبِكَ)**, “upon your heart,” and in the English this app shows, 257 āyahs carry his name in brackets this way. So the fair question is whether the Arabic, with nothing added, says who “you” is. It does, in its own words."),
+            .markdown("An English translation of 26:194 reads “upon your heart, **[O Muhammad]**.” The square brackets are the translator’s: they mark words added to make the English clear. The Arabic says only **ʿalā qalbika (عَلَىٰ قَلۡبِكَ)**, “upon your heart,” and in the English this app shows, 257 āyahs carry his name in brackets this way. So the fair question is whether the Arabic, with nothing added, says who “you” is. It does, in its own words."),
             .stats([
                 ArticleStat("4", "times the Arabic names him Muḥammad (مُحَمَّد)"),
                 ArticleStat("1", "time it names him Aḥmad (أَحمَد)"),
                 ArticleStat("257", "āyahs where the English adds his name in brackets"),
             ]),
-            .markdown("**1. “You” is one man, the one told to recite it.** Arabic marks whom it speaks to. **Qalbika (قَلْبِكَ)** ends in **-ka (كَ)**, which addresses one man; to many it would be **qulūbikum (قُلُوبِكُمْ)**, and to a woman **qalbiki (قَلْبِكِ)**. And the āyah that says Jibrīl brought it down upon “your heart” opens with **qul (قُلْ)**, “say”: the man whose heart received the Quran is the man commanded to recite it to the people."),
+            .markdown("**1. “You” is one man, the one told to recite it.** Arabic marks whom it speaks to. **Qalbika (قَلۡبِكَ)** ends in **-ka (كَ)**, which addresses one man; to many it would be **qulūbikum (قُلُوبِكُمۡ)**, and to a woman **qalbiki (قَلۡبِكِ)**. And the āyah that says Jibrīl brought it down upon “your heart” opens with **qul (قُلۡ)**, “say”: the man whose heart received the Quran is the man commanded to recite it to the people."),
             .ayah("2:97", words: 6...8),
-            .markdown("**2. The Arabic says it was sent down upon Muḥammad.** In the sūrah that bears his name, Allah praises those who believe **bi-mā nuzzila ʿalā muḥammad (بِمَا نُزِّلَ عَلَىٰ مُحَمَّدٍ)**, “in what has been sent down upon Muhammad,” and says it is the truth from their Lord. Nothing here is in brackets: the name is in the Arabic itself."),
+            .markdown("**2. The Arabic says it was sent down upon Muḥammad.** In the sūrah that bears his name, Allah praises those who believe **bi-mā nuzzila ʿalā muḥammad (بِمَا نُزِّلَ عَلَىٰ مُحَمَّدٖ)**, “in what has been sent down upon Muhammad,” and says it is the truth from their Lord. Nothing here is in brackets: the name is in the Arabic itself."),
             .ayah("47:2", words: 6...8),
             .versus(
                 ArticleVersus.Side("2:97", arabic: "نَزَّلَهُۥ عَلَىٰ قَلۡبِكَ", caption: "“brought it down upon **your** heart”"),
@@ -875,9 +876,9 @@ struct QuranRevealedPillarView: View {
             .ayah("48:29", words: 0...2),
             .ayah("33:40", words: 2...11),
             .text("The same āyah closes the door on anyone else: he is khātam an-nabiyyīn, the seal of the prophets. There is no messenger after him for the “you” of the Quran to be."),
-            .longOnly(.markdown("**4. His own life is told to “you,” and then named.** In Sūrah al-Aḥzāb Allah tells the Prophet, in the second person, of his marriage to the former wife of Zayd, his freed slave whom he had adopted as a son, and Zayd is named in the Arabic: **zawwajnākahā (زَوَّجْنَاكَهَا)**, “We married her to you.” Three āyahs later the Arabic names the “you,” answering those who said he had married his son’s wife: Muhammad is not the father of any of your men.")),
+            .longOnly(.markdown("**4. His own life is told to “you,” and then named.** In Sūrah al-Aḥzāb Allah tells the Prophet, in the second person, of his marriage to the former wife of Zayd, his freed slave whom he had adopted as a son, and Zayd is named in the Arabic: **zawwajnākahā (زَوَّجۡنَٰكَهَا)**, “We married her to you.” Three āyahs later the Arabic names the “you,” answering those who said he had married his son’s wife: Muhammad is not the father of any of your men.")),
             .longOnly(.ayah("33:37", words: 25...30)),
-            .longOnly(.markdown("**Aḥmad.** ʿĪsā (peace be upon him) gave his people news of a messenger to come after him, and the Arabic gives the name: **ismuhu aḥmad (اسمُهُ أَحمَدُ)**, “whose name is Aḥmad.” Aḥmad and Muḥammad come from one root, **ḥ-m-d (ح-م-د)**, praise, and the Prophet (peace be upon him) named himself by both (Ṣaḥīḥ al-Bukhārī 3532, Ṣaḥīḥ Muslim 2354).")),
+            .longOnly(.markdown("**Aḥmad.** ʿĪsā (peace be upon him) gave his people news of a messenger to come after him, and the Arabic gives the name: **ismuhu aḥmad (ٱسۡمُهُۥٓ أَحۡمَدُ)**, “whose name is Aḥmad.” Aḥmad and Muḥammad come from one root, **ḥ-m-d (ح-م-د)**, praise, and the Prophet (peace be upon him) named himself by both (Ṣaḥīḥ al-Bukhārī 3532, Ṣaḥīḥ Muslim 2354).")),
             .longOnly(.ayah("61:6", words: 17...23)),
             .longOnly(.text("And when he died, Abū Bakr (may Allah be pleased with him) stood before the people and recited the āyah that names him, “Muhammad is not but a messenger,” and Ibn ʿAbbās said it was as if the people had not known it was revealed until Abū Bakr recited it (Ṣaḥīḥ al-Bukhārī 1241, 4452).")),
             .longOnly(.ayah("3:144", words: 0...8)),
@@ -1001,7 +1002,7 @@ struct QuranRevealedPillarView: View {
             .text("Al-Ḥārith ibn Hishām asked him how the revelation came, and ʿĀʾishah added what she herself saw:"),
             .hadith("bukhari:2", cite: "Ṣaḥīḥ al-Bukhārī 2, Ṣaḥīḥ Muslim 2333", arabic: 55...101, english: [29...109]),
             .longOnly(.text("Zayd ibn Thābit (may Allah be pleased with him), the scribe of the revelation, felt its weight in his own body. An āyah came down while the Prophet’s thigh was resting on his:")),
-            .longOnly(.hadith("bukhari:2832", cite: "Ṣaḥīḥ al-Bukhārī 2832", arabic: 81...110, english: [109...138])),
+            .longOnly(.hadith("bukhari:2832", cite: "Ṣaḥīḥ al-Bukhārī 2832", arabic: 81...110, english: [110...139])),
             .longOnly(.markdown("This is the “heavy word” Allah told him He would cast upon him (Quran 73:5). Sweat on a freezing day and a weight that could crush a man’s thigh are not the signs of someone composing verses at his leisure.")),
             .shortOnly(.text("This is the “heavy word” Allah told him He would cast upon him (Quran 73:5). Sweat on a freezing day is not the sign of someone composing verses at his leisure.")),
             .ayah("73:5"),
@@ -1014,7 +1015,7 @@ struct QuranRevealedPillarView: View {
             .longOnly(.hadith("bukhari:5", cite: "Ṣaḥīḥ al-Bukhārī 5", arabic: 111...134, english: [213...238])),
             .longOnly(.text("And when the hypocrites slandered ʿĀʾishah, his own wife, the matter that touched him most closely of all, he could not settle it himself. ʿĀʾishah said:")),
             .shortOnly(.text("When the hypocrites slandered ʿĀʾishah, his own wife, the matter that touched him most closely of all, he could not settle it himself. ʿĀʾishah said:")),
-            .hadith("bukhari:4141", cite: "Ṣaḥīḥ al-Bukhārī 4141, Ṣaḥīḥ Muslim 2770", arabic: 1104...1112, english: [1755...1768]),
+            .hadith("bukhari:4141", cite: "Ṣaḥīḥ al-Bukhārī 4141, Ṣaḥīḥ Muslim 2770", arabic: 1104...1112, english: [1754...1767]),
             .text("A whole month of grief, rumour, and questions, and no verse. Then Allah revealed her innocence in Sūrah an-Nūr (Quran 24:11-20). A man who wrote his own revelation would not have left himself and his family in that pain for a month when a few sentences would have ended it."),
             .ayah("24:11"),
         ]),
@@ -1226,7 +1227,7 @@ struct MuqattaatPillarView: View {
                     .foregroundColor(.secondary)
             }
 
-            Text(row.arabic)
+            Text(row.arabic.shownTashkeel)
                 .font(arabicFont)
                 .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1355,7 +1356,7 @@ struct ProphetPillarView: View {
 
                     Section(header: ArticleHeader("HIS LEGACY")) {
                         ArticleParagraph(verbatim: "Prophet Muḥammad (peace and blessings be upon him) passed away at the age of 63 in Madinah, leaving behind the Quran and Sunnah as guidance for humanity. In his Farewell Sermon, he emphasized the equality of all people, adherence to the Book of Allah (Ṣaḥīḥ Muslim 1218), and the importance of justice and righteousness.")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1470...1490)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1472...1492)
 
                         ArticleParagraph(verbatim: "He said:")
                         ScriptureQuote(text: "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a red (light-skinned) person over a black person, nor of a black person over a red person, except by taqwā” (Musnad Aḥmad 23489; graded Ṣaḥīḥ by al-Albānī, as-Silsilah aṣ-Ṣaḥīḥah 2700, and by Shuʿayb al-Arnāʾūṭ).", arabic: "يَا أَيُّهَا النَّاسُ، أَلَا إِنَّ رَبَّكُم وَاحِدٌ، وَإِنَّ أَبَاكُم وَاحِدٌ، أَلَا لَا فَضلَ لِعَرَبِيٍّ عَلَى عَجَمِيٍّ، وَلَا لِعَجَمِيٍّ عَلَى عَرَبِيٍّ، وَلَا أَحمَرَ عَلَى أَسوَدَ، وَلَا أَسوَدَ عَلَى أَحمَرَ، إِلَّا بِالتَّقوَى", dimmed: true)
@@ -1690,10 +1691,10 @@ struct HadithPillarView: View {
                         ArticleStep("3. **Strengthening Faith:** They contain spiritual guidance and wisdom that deepen a Muslim’s connection to Allah (Glorified and Exalted be He).")
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said:")
-                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1470...1490)
+                        ScriptureQuote(hadith: "muslim:1218a", cite: "Ṣaḥīḥ Muslim 1218", arabic: 875...886, english: 1472...1492)
 
                         ArticleParagraph(verbatim: "And he commanded holding to his Sunnah:")
-                        ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: 159...192)
+                        ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: 160...193)
                     }
                 }
 
@@ -2493,7 +2494,7 @@ struct GodView: View {
                         ScriptureQuote(quran: "20:5")
                         ScriptureQuote(quran: "38:75", words: 6...8)
                         ScriptureQuote(quran: "55:27")
-                        ScriptureQuote(hadith: "bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145, Ṣaḥīḥ Muslim 758", arabic: 35...60, english: 5...68)
+                        ScriptureQuote(hadith: "bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145, Ṣaḥīḥ Muslim 758", arabic: 35...60, english: 4...67)
                         ScriptureQuote(hadith: "bukhari:554", cite: "Ṣaḥīḥ al-Bukhārī 554, Ṣaḥīḥ Muslim 633", arabic: 32...42, english: 15...34)
 
                         ArticleParagraph(verbatim: "When a man asked Imām Mālik (may Allah have mercy on him) how Allah rose over the Throne, he gave the answer that has stood ever since as the rule for every attribute:")
@@ -2720,7 +2721,7 @@ struct AngelsView: View {
 
                     Section(header: ArticleHeader("HADITH ON ANGELS")) {
                         ArticleParagraph(verbatim: "The Prophet Muḥammad (peace and blessings be upon him) said:")
-                        ScriptureQuote(hadith: "bukhari:7485", cite: "Ṣaḥīḥ al-Bukhārī 7485", arabic: 39...75, english: 4...69)
+                        ScriptureQuote(hadith: "bukhari:7485", cite: "Ṣaḥīḥ al-Bukhārī 7485", arabic: 39...75, english: 4...68)
                     }
 
                     Section(header: ArticleHeader("CONCLUSION")) {
@@ -3484,7 +3485,7 @@ struct RububiyyahView: View {
         ]),
         ArticleSection("WHAT IT GIVES THE BELIEVER", only: .long, [
             .text("A heart that knows Allah alone creates, provides and decrees is freed from fearing creatures and from hanging its hopes on them. The Prophet (peace be upon him) taught it to Ibn ʿAbbās when he was a boy:"),
-            .hadith("tirmidhi:2516", cite: "Jāmiʿ at-Tirmidhī 2516; graded Ṣaḥīḥ by al-Albānī", arabic: 65...114, english: [18...112]),
+            .hadith("tirmidhi:2516", cite: "Jāmiʿ at-Tirmidhī 2516; graded Ṣaḥīḥ by al-Albānī", arabic: 65...114, english: [19...113]),
             .markdown("It brings **tawakkul**, reliance on Allah while taking the means He made:"),
             .ayah("65:3", words: 5...10),
             .text("And it brings contentment with what He decrees, so that a believer who loses something does not tear himself apart with “if only”:"),
@@ -4297,7 +4298,7 @@ struct HolyMosquesOverviewView: View {
             .text("The Prophet (peace be upon him) named the three and set them apart from every other place of worship:"),
             .hadith("bukhari:1189", cite: "Ṣaḥīḥ al-Bukhārī 1189, Ṣaḥīḥ Muslim 1397", arabic: 25...41, english: [4...30]),
             .text("So no other place is a destination of worship in itself. The first and the third were also the first two mosques built on earth, forty years apart:"),
-            .hadith("bukhari:3366", cite: "Ṣaḥīḥ al-Bukhārī 3366, Ṣaḥīḥ Muslim 520", arabic: 28...55, english: [6...52]),
+            .hadith("bukhari:3366", cite: "Ṣaḥīḥ al-Bukhārī 3366, Ṣaḥīḥ Muslim 520", arabic: 28...55, english: [6...51]),
             .figure("masjidYears"),
         ]),
         ArticleSection("THE THREE, ONE BY ONE", [

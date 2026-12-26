@@ -123,24 +123,47 @@ struct LetterCaution: Equatable {
 struct LetterCautionRow: View {
     @Environment(\.appearance) private var appearance
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     let caution: LetterCaution
 
     var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(caution.title)
-                    .font(WatchMetric.pick(Font.subheadline.weight(.semibold), watch: Font.footnote.weight(.semibold)))
-
-                QuotedArabicText(caution.text, WatchMetric.pick(.subheadline, watch: .footnote))
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if typeSize.isAccessibilitySize {
+                // At these sizes a Label runs its title around the icon and cuts a long one short with "...".
+                VStack(alignment: .leading, spacing: 3) {
+                    Label { title } icon: { icon }
+                    text
+                }
+            } else {
+                Label {
+                    VStack(alignment: .leading, spacing: 3) {
+                        title
+                        text
+                    }
+                } icon: {
+                    icon
+                }
             }
-        } icon: {
-            Image(systemName: "exclamationmark.circle")
-                .foregroundColor(appearance.accent)
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+    }
+
+    private var title: some View {
+        Text(caution.title)
+            .font(WatchMetric.pick(Font.subheadline.weight(.semibold), watch: Font.footnote.weight(.semibold)))
+    }
+
+    private var text: some View {
+        QuotedArabicText(caution.text, WatchMetric.pick(.subheadline, watch: .footnote))
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var icon: some View {
+        Image(systemName: "exclamationmark.circle")
+            .foregroundColor(appearance.accent)
     }
 }
 

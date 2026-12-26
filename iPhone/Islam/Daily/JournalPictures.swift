@@ -134,6 +134,7 @@ struct JournalPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Your Journal in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $opened) { JournalEntryView(entryID: $0) }

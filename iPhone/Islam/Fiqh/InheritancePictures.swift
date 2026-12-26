@@ -601,6 +601,7 @@ struct InheritancePicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Inheritance in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
     }

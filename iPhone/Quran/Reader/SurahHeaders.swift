@@ -218,7 +218,7 @@ struct JuzHeader: View {
             LazyDestination {
                 Group {
                     if let randomSurah {
-                        SurahView(surah: randomSurah)
+                        ShuffledSurahReader(surah: randomSurah)
                     } else {
                         EmptyStateView("No surah found in Juz \(juz.id).", symbol: "book", size: .page)
                     }
@@ -238,6 +238,19 @@ struct JuzHeader: View {
     #endif
 }
 
+#if os(iOS)
+/// The surah a shuffle opened, kept while its reader is up: the header picks the next one as this screen
+/// disappears, and a switch to another tab is a disappear too, so the open reader turned into another surah
+/// (2026-12-26).
+private struct ShuffledSurahReader: View {
+    @State private var surah: Surah
+
+    init(surah: Surah) { _surah = State(initialValue: surah) }
+
+    var body: some View { SurahView(surah: surah) }
+}
+#endif
+
 struct PageHeader: View {
     let page: Int
 
@@ -251,31 +264,20 @@ struct PageHeader: View {
     }
 }
 
+#if os(watchOS)
+/// The watch's line over a surah: its length, its star and its play button. The phone says the length in the
+/// reader's title (`SurahView.surahTitleLabel`), and the strip that carried this there went with the folded page.
 struct SurahSectionHeader: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    // Player state is only READ on watchOS (the wrist playback button). Observing it on iOS re-rendered
-    // this header on every play/pause/ayah-advance publish for a body that never looks at it.
-    #if os(watchOS)
     @ObservedObject var quranPlayer = QuranPlayer.shared
-    #endif
 
     var surah: Surah
-    var compact: Bool = false
-    /// One step smaller again than `compact` - the folded page reader's strip (user rule: caption2 there).
-    var micro: Bool = false
-    /// Controls on the strip's trailing edge: the FOLDED page reader's jump menu and play button
-    /// (`SurahPageReader.topSurahHeader`). With them the summary and the star move to the leading edge
-    /// beside the symbol, and the star gets a finger-sized target, since the strip is then the reader's
-    /// only bar.
-    /// The controls must be no taller than the summary line: the folded strip is exactly as tall as the
-    /// unfolded one (Abu, 2026-11-30: "make sure the height is the same before and after").
-    var trailingControls: AnyView? = nil
+
     var body: some View {
-        #if os(watchOS)
         // One line: the surah's length, then its star and its play button. The two controls had a line
         // of their own under it until 2026-12-15, a quarter of the first screen with the line.
         HStack(spacing: 4) {
@@ -295,90 +297,11 @@ struct SurahSectionHeader: View {
             }
         }
         .frame(height: 22)
-        #else
-        if let trailingControls {
-            // The folded page's strip: everything pushed to the leading edge, the controls on the right
-            // (Abu, 2026-11-30: "push everything to the left though and then add that to the right").
-            // The star belongs to the surah, so it sits with the summary, and play is the last thing on
-            // the right (Abu, 2026-12-01: "put the star button on the left side after the Surah info so
-            // play button is all the way on the right").
-            HStack(spacing: 8) {
-                revelationSymbol
-
-                ayahSummary
-
-                // A target reaching 7 pt past the star on every side, the row's height untouched.
-                favoriteToggle(hitOutset: 7)
-
-                Spacer(minLength: 0)
-
-                trailingControls
-            }
-        } else {
-            // Revelation symbol on the left, ayah/page info centered, favorite star on the right.
-            // The symbol and star share the same size so the centered text sits exactly in the middle.
-            ZStack {
-                ayahSummary
-                    .padding(.horizontal, 34)
-                    .frame(maxWidth: .infinity, alignment: .center)
-
-                HStack {
-                    revelationSymbol
-
-                    Spacer()
-
-                    favoriteToggle()
-                }
-            }
-        }
-        #endif
     }
 
-    private var symbolFont: Font {
-        #if os(iOS)
-        // Micro sizes are absolute, a step under caption2/caption: the strip has to sit comfortably
-        // inside its hairline pill (user rule: "make the text and the [symbol] and the star a little
-        // smaller to fit comfortably inside").
-        micro ? .system(size: 9) : (compact ? .caption : .subheadline)
-        #else
-        .footnote
-        #endif
-    }
+    /// The star is the size of the play button beside it.
+    private var starFont: Font { .system(size: 16, weight: .medium) }
 
-    /// The favorite star is a touch larger than the revelation symbol; on the watch it is the size of the
-    /// play button beside it.
-    private var starFont: Font {
-        #if os(iOS)
-        micro ? .system(size: 11) : (compact ? .subheadline : .body)
-        #else
-        .system(size: 16, weight: .medium)
-        #endif
-    }
-
-    private var revelationSymbol: some View {
-        surah.revelationSymbol
-            .font(symbolFont)
-            .accessibilityLabel(surah.type == "makkan" ? Text("Makkan") : Text("Madinan"))
-    }
-
-    private var ayahSummary: some View {
-        // Compact (the mushaf page header): .subheadline with the smaller side icons - the page reader
-        // wants its chrome tight, not tiny.
-        Text("\(surah.ayahCountLabel(for: settings.displayQiraahForArabic)) - \(surah.pageCountLabel)")
-            .textCase(.uppercase)
-            .font(micro ? .system(size: 10, weight: .semibold) : .subheadline)
-            #if os(iOS)
-            // The page strip's height is fixed, so there it shrinks. The list reader's header takes a
-            // second line instead of shrinking to a quarter (Abu, 2026-12-10: "it's chopped").
-            .lineLimit(compact ? 1 : 2)
-            .multilineTextAlignment(.center)
-            .minimumScaleFactor(compact ? 0.6 : 0.85)
-            #else
-            .lineLimit(1)
-            .minimumScaleFactor(0.25)
-            #endif
-    }
-    #if os(watchOS)
     private var watchPlaybackButton: some View {
         Group {
             if quranPlayer.isLoading {
@@ -401,7 +324,9 @@ struct SurahSectionHeader: View {
         .padding(7)
         .contentShape(Rectangle())
         .accessibilityElement()
-        .accessibilityLabel("Play Surah")
+        // What the tap below does now (2026-12-26): it said Play Surah while a tap paused.
+        .accessibilityLabel(quranPlayer.isPlaying ? String(localized: "Pause")
+                            : quranPlayer.isLoading ? String(localized: "Stop") : String(localized: "Play Surah"))
         .accessibilityAddTraits(.isButton)
         .onTapGesture {
             settings.hapticFeedback()
@@ -410,17 +335,21 @@ struct SurahSectionHeader: View {
             // (2026-10-11, `QuranPlayer.observeBuffering`), and a bare `player.pause()` there left
             // `isPlaying` true over silence. The cancel path is for a first load only.
             if quranPlayer.isPlaying {
-                quranPlayer.pause(saveInfo: false)
+                quranPlayer.pause()
             } else if quranPlayer.isLoading {
-                quranPlayer.isLoading = false
-                quranPlayer.player?.pause()
+                // Stopped, not paused: the item went on loading and started once it was ready.
+                quranPlayer.stop()
+            } else if quranPlayer.isPaused, quranPlayer.currentSurahNumber == surah.id {
+                // Paused in this surah: it goes on from where it stopped. With no branch for it, Pause and
+                // then Play began the surah again at 0:00, forty minutes into al-Baqarah, and the pause
+                // had not saved the place either (2026-12-25).
+                quranPlayer.resume()
             } else {
                 quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
             }
         }
         .padding(-7)
     }
-    #endif
 
     /// `hitOutset`: how far the tap target reaches past the star, where it is a bar's control rather
     /// than a mark. Padding that the negative padding after it takes back: the target grows, the
@@ -439,6 +368,7 @@ struct SurahSectionHeader: View {
             .padding(-hitOutset)
     }
 }
+#endif
 
 struct HeaderRow: View {
     private let settings = Settings.shared
@@ -611,14 +541,5 @@ struct HeaderRow: View {
         usesCustomArabicFace
             ? Font.arabic(settings.fontArabic, size: settings.readerArabicSize)
             : .system(size: settings.readerArabicSize)
-    }
-}
-
-#Preview {
-    AlIslamPreviewContainer(embedInNavigation: false) {
-        List {
-            SurahSectionHeader(surah: AlIslamPreviewData.surah)
-        }
-        .applyConditionalListStyle(disableNowPlayingInset: true)
     }
 }

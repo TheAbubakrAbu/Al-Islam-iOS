@@ -5,7 +5,7 @@ import XCTest
 /// Abu, 2026-12-12: "I NEVER WANT PROGRESS VIEW TO HAPPEN LIKE WHY DOES IT HAPPEN SOMETIMES WHEN I GO
 /// THROUGH MULTIPLE PAGES". A page used to wait for its fit on a background lane behind a pulsing
 /// book whenever the reader arrived before the ring of prepared pages did: a run of quick turns on a
-/// phone under load, a typed page number, a fold right after a memory warning. A page on screen is
+/// phone under load, a typed page number, a jump right after a memory warning. A page on screen is
 /// now made on the spot (`MushafPageRenderCache.renderNow`), and the pager tells each page whether it
 /// is on screen (`mushafPageOnScreen`).
 ///
@@ -41,15 +41,6 @@ final class MushafPageSwipeTests: XCTestCase {
             NSLog("MushafPageSwipeTests: page %d to page %d", start, end)
             XCTAssertGreaterThan(end, start, "the swipes forward did not turn the mushaf forward")
         }
-    }
-
-    /// The same run with the bars folded away (the page stands in a taller band, with its own fits).
-    func testQuickSwipesWithTheBarsFoldedNeverShowABlankPage() {
-        let app = launch(["-mushafCollapseBars"])
-        let madeAtOpen = probeCounts(app)["made"] ?? 0
-        turn(app, forward: true, times: 12)
-        turn(app, forward: false, times: 4)
-        assertNothingBlank(app, afterSwipes: 16, madeAtOpen: madeAtOpen)
     }
 
     // MARK: Helpers

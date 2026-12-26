@@ -526,6 +526,9 @@ enum QuranRankedSearch {
     /// a copy of its own (the old cache released the lock during the build).
     private static var lanesBuildingKey: String?
     private static let lanesBuilt = DispatchGroup()
+    /// A memory warning (about 11 MB): the next search reads the lanes back out of the mapped pack, off the
+    /// main thread, as the launch warm-up did. A search in flight holds its own reference (2026-12-26).
+    static func purgeLanes() { lanesLock.lock(); cachedLanes = nil; lanesLock.unlock() }
 
     /// The lanes for `snapshot`, built here when nobody has (tens of milliseconds on the simulator,
     /// once per index build) with the build time, so the query that paid for it can say so.

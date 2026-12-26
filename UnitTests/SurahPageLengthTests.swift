@@ -214,7 +214,7 @@ final class MushafAyahNumberRuleTests: XCTestCase {
             pageLanguage: .arabic, removeArabicDots: false, quranUsesSystemArabicFont: false,
             arabicFontName: Settings.hafsUthmaniFontName, displayQiraah: nil, waslSign: .print,
             cleanArabicText: false, beginnerMode: false, ayahOverrides: [:], showTajweed: false,
-            tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [],
+            tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [], riwayahReadingRules: nil,
             highlightAllahNames: false, fontSize: 24, fitPage: true, printLines: nil, accent: .systemGreen
         )
         config.westernAyahNumbers = western
@@ -452,7 +452,7 @@ final class MushafShortSectionTests: XCTestCase {
             pageLanguage: .arabic, removeArabicDots: false, quranUsesSystemArabicFont: false,
             arabicFontName: Settings.hafsUthmaniFontName, displayQiraah: nil, waslSign: .print,
             cleanArabicText: false, beginnerMode: false, ayahOverrides: [:], showTajweed: false,
-            tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [],
+            tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [], riwayahReadingRules: nil,
             highlightAllahNames: false, fontSize: 24, fitPage: true, printLines: nil, accent: .systemGreen
         )
     }

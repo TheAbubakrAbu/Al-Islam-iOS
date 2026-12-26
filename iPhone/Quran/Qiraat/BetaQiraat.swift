@@ -65,6 +65,14 @@ final class BetaQiraatStore: @unchecked Sendable {
         table(for: tag) != nil
     }
 
+    /// A memory warning: every riwayah but the one on display, which the rows read on the main thread. An
+    /// all-riwayat comparison loads all twelve (about 2 MB each parsed) and nothing dropped them (2026-12-26).
+    func unload(keeping tag: String?) {
+        let kept = tag.map { Settings.Riwayah.canonicalTag($0) }
+        lock.lock(); defer { lock.unlock() }
+        loaded = loaded.filter { $0.key == kept }
+    }
+
     /// Drop everything (used when beta mode is switched off).
     func unloadAll() {
         lock.lock(); defer { lock.unlock() }

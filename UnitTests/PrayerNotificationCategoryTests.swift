@@ -133,4 +133,38 @@ final class PrayerNotificationCategoryTests: XCTestCase {
         let yesterday = now.addingTimeInterval(-86_400)
         XCTAssertTrue(settings.canMarkPrayer(startingAt: yesterday.addingTimeInterval(3600), on: yesterday, at: now))
     }
+
+    // MARK: - Allowed again
+
+    /// Notifications refused, then allowed in iOS Settings with the app closed: the next launch's
+    /// first check is the one that finds them allowed again, though this launch never saw them
+    /// refused, and it is the one that reschedules (2026-12-25).
+    func testAllowedAgainIsSeenAcrossALaunch() {
+        let key = "notificationsLastFoundBlocked"
+        let defaults = UserDefaults.standard
+        let savedFlag = defaults.object(forKey: key)
+        let savedAnswer = Settings.notificationsDeliverable
+        defer {
+            Settings.notificationsDeliverable = savedAnswer
+            if let savedFlag { defaults.set(savedFlag, forKey: key) } else { defaults.removeObject(forKey: key) }
+        }
+
+        // Refused in one launch.
+        Settings.notificationsDeliverable = nil
+        defaults.removeObject(forKey: key)
+        XCTAssertFalse(Settings.noteNotificationsDeliverable(false))
+        XCTAssertTrue(defaults.bool(forKey: key))
+        // The next launch knows nothing yet, and finds them allowed: allowed again.
+        Settings.notificationsDeliverable = nil
+        XCTAssertTrue(Settings.noteNotificationsDeliverable(true))
+        XCTAssertFalse(defaults.bool(forKey: key))
+        // Once only: the checks after it find nothing new.
+        XCTAssertFalse(Settings.noteNotificationsDeliverable(true))
+        // A launch with nothing refused before it reschedules nothing.
+        Settings.notificationsDeliverable = nil
+        XCTAssertFalse(Settings.noteNotificationsDeliverable(true))
+        // Refused and allowed inside one launch, as before.
+        XCTAssertFalse(Settings.noteNotificationsDeliverable(false))
+        XCTAssertTrue(Settings.noteNotificationsDeliverable(true))
+    }
 }

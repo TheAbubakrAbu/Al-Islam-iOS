@@ -101,6 +101,7 @@ struct IslamLibraryView: View {
             .islamArticleIndexSearch(home, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
+        .islamPageBar()
         .navigationTitle(home.title)
         .onAppear {
             IslamArticleSearchModel.prewarm()

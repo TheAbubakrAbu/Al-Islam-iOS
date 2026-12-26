@@ -66,6 +66,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // an alert or a share sheet, and not while someone is typing. A good moment that lands while
         // one of those is in the way is kept for ten minutes, and the next pause asks.
         KeyboardPresence.install()
+        DailyTurnFollowers.install()
         AppReviewManager.shared.isInterfaceReady = {
             AppReveal.revealed && !ModalPresence.isPresenting && !KeyboardPresence.isUp
         }
@@ -142,6 +143,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        // "You stopped at …, continue?" asks the reader back into the app. With the app already
+        // open it came down over the very page being read (2026-12-25): shown nowhere then, since
+        // it is answered. The identifiers are `ExtraRemindersStore.lastReadPrefix` and
+        // `hadithLastReadPrefix`, spelled out because that file is the phone app's alone.
+        let presentedID = notification.request.identifier
+        if presentedID.hasPrefix("LastReadNudge-") || presentedID.hasPrefix("HadithLastReadNudge-") {
+            completionHandler([])
+            return
+        }
         #if HAS_ADHAN
         // An adhan (or any prayer alert) belongs to its MOMENT. The system can deliver scheduled local
         // notifications late while the app is open (a suspended runloop, Mac/Catalyst, a slept device) -
@@ -177,7 +187,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // tab, the day's hadith, the spot last read, a collection or one hadith (`HadithReminderTarget`).
         if let encoded = response.notification.request.content.userInfo[ExtraRemindersStore.hadithTargetUserInfoKey] as? String,
            let target = HadithReminderTarget(encoded: encoded) {
-            DispatchQueue.main.async { target.open() }
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); target.open() }
             completionHandler()
             return
         }
@@ -187,7 +197,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // target is parked on `AppNavigation`; the tab view and the Quran tab take it from there.
         if let encoded = response.notification.request.content.userInfo[SunnahReminderStore.targetUserInfoKey] as? String,
            let target = QuranOpenTarget(encoded: encoded) {
-            DispatchQueue.main.async { AppNavigation.shared.open(target) }
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.open(target) }
+            completionHandler()
+            return
+        }
+        // Two reminders that carried no place to open, so a tap on one opened whatever screen the app had
+        // been left on (2026-12-25): a dua or a dhikr opens that list on the Islam tab, and the Quran
+        // Planner's daily reminder opens the Quran tab, where the plan is.
+        let reminderID = response.notification.request.identifier
+        if reminderID.hasPrefix(ExtraRemindersStore.duaPrefix) {
+            let isDhikr = response.notification.request.content.title == String(localized: "A dhikr from the Sunnah")
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.openIslam(isDhikr ? .adhkar : .duas) }
+            completionHandler()
+            return
+        }
+        if reminderID == QuranPlannerReminder.identifier {
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.open(.tab) }
             completionHandler()
             return
         }
@@ -196,20 +221,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         let request = response.notification.request
         // "Traveling Mode On": open the Adhan tab, where its card is waiting with the two answers
         // and, the first time, the explanation. From any other tab the card never came up at all.
-        // Flight Mode's banners the same: what they speak of is a card on the Adhan tab.
-        if [Settings.travelingNotificationId, Settings.flightNotificationId, Settings.flightLandingNotificationId].contains(request.identifier) {
-            DispatchQueue.main.async { AppNavigation.shared.openAdhan(.tab) }
+        // Flight Mode's banners the same: what they speak of is a card on the Adhan tab. And "Calculation
+        // Method Updated": the times it changed are on that tab; with no route of its own a tap on it
+        // opened whatever screen the app had been left on (2026-12-25).
+        if [Settings.travelingNotificationId, Settings.flightNotificationId, Settings.flightLandingNotificationId,
+            Settings.calculationNotificationId].contains(request.identifier) {
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.openAdhan(.tab) }
             completionHandler()
             return
         }
         // The two buttons after the answers: they need no prayer resolved, only the Adhan tab.
         switch response.actionIdentifier {
         case Settings.pauseTodayActionIdentifier:
-            DispatchQueue.main.async { AppNavigation.shared.openAdhan(.pauseNotifications) }
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.openAdhan(.pauseNotifications) }
             completionHandler()
             return
         case Settings.notificationSettingsActionIdentifier:
-            DispatchQueue.main.async { AppNavigation.shared.openAdhan(.notificationSettings) }
+            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.openAdhan(.notificationSettings) }
             completionHandler()
             return
         default:
@@ -238,6 +266,25 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
                 if let question = settings.prayerQuestion(for: moment) {
                     let late = actionIdentifier == Settings.nagActionMarkPrayedLateIdentifier
                     settings.answer(question, mark: late ? .late : .onTime, from: moment)
+                    // The widgets hear of it now, not in the usual 0.4 seconds (2026-12-25): a button on
+                    // a notification wakes the app out of sight, iOS may put it back to sleep the moment
+                    // the handler below is called, and the tracker widget went on asking about a prayer
+                    // already answered until the app was next opened.
+                    TrackerWidgetBridge.publishNow()
+                    // A miss the Qada count took in, answered here, is settled there too, as a mark
+                    // made in the tracker itself is (`recordTrackerMark`, 2026-12-25).
+                    MainActor.assumeIsolated { settings.settleQadaMisses(on: question.trackerDay) }
+                    // The reminders still asking about this prayer are taken down by the scheduling
+                    // pass the answer queued, a third of a second from now, and iOS may put the app
+                    // back to sleep the moment the handler is called: called at once, it left the
+                    // next reminder of the cascade to ring after the answer (2026-12-25). So the
+                    // handler waits for that pass, and for four seconds at most.
+                    if settings.naggingMode {
+                        let done = OnceOnly(completionHandler)
+                        settings.scheduleNotifications(deferred: true) { done.run() }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { done.run() }
+                        return
+                    }
                 }
             case UNNotificationDefaultActionIdentifier:
                 PrayerNotificationPrompt.ask(about: moment)
@@ -300,24 +347,28 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         }
     }
 
-    // Calculates the next refresh time (before tomorrow's Fajr, with a minimum lead time).
-    private func nextRunDate(offsetMins: Double = 35) -> Date {
+    // Calculates the next refresh time (before the coming Fajr, with a minimum lead time).
+    private func nextRunDate() -> Date {
         guard let fajr = nextFajrTime else {
             return Date().addingTimeInterval(24 * 60 * 60)
         }
+        return Self.refreshDate(beforeFajr: fajr, now: Date())
+    }
 
-        let timeParts = Calendar.current.dateComponents([.hour, .minute, .second], from: fajr)
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date()) ?? Date()
-        let scheduledTomorrow = Calendar.current.date(
-            bySettingHour: timeParts.hour ?? 0,
-            minute: timeParts.minute ?? 0,
-            second: timeParts.second ?? 0,
-            of: tomorrow
-        ) ?? tomorrow
-
-        let target = scheduledTomorrow.addingTimeInterval(-offsetMins * 60)
-        let minimum = Date().addingTimeInterval(15 * 60)
-        return max(target, minimum)
+    /// `offsetMins` before the next Fajr that is still at least a quarter of an hour further off than that.
+    /// Tonight's, when it is past midnight and still ahead: this always took tomorrow's until 2026-12-25, so
+    /// the app being put away at 1 AM moved the refresh meant for that night to the next one.
+    static func refreshDate(beforeFajr fajr: Date, now: Date, offsetMins: Double = 35, calendar: Calendar = .current) -> Date {
+        let minimum = now.addingTimeInterval(15 * 60)
+        let parts = calendar.dateComponents([.hour, .minute, .second], from: fajr)
+        for daysAhead in 0 ... 1 {
+            guard let day = calendar.date(byAdding: .day, value: daysAhead, to: now),
+                  let time = calendar.date(bySettingHour: parts.hour ?? 0, minute: parts.minute ?? 0,
+                                           second: parts.second ?? 0, of: day) else { continue }
+            let target = time.addingTimeInterval(-offsetMins * 60)
+            if target >= minimum { return target }
+        }
+        return minimum
     }
 
     // Reads the earliest prayer time from saved prayer data (used as Fajr anchor).
@@ -327,6 +378,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             .sorted(by: { $0.time < $1.time })
             .first?
             .time
+    }
+
+    /// The launch pass of the reminders, without a launch. The Quran first: a nudge names the surah last read,
+    /// and is not queued at all when its name is not there.
+    @MainActor
+    private static func renewReminders() async {
+        #if HAS_QURAN
+        QuranPlannerReminder.rearmIfKept()
+        guard ExtraRemindersStore.shared.anythingOn else { return }
+        QuranData.shared.ensureLoading()
+        await QuranData.shared.waitUntilCoreLoaded()
+        await ReminderScheduler.rearmAfterLaunch()
+        #endif
     }
 
     // Executes when either background task fires: re-schedules both, handles expiration, and refreshes
@@ -370,16 +434,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
                 Settings.locationManager.requestLocation()
             }
 
+            let started = Date()
             Settings.shared.fetchPrayerTimes {
                 logger.debug("🎉 BG task completed, prayer times refreshed")
-                guard requestedLocationFix else {
-                    complete(true)
-                    return
-                }
-                // Hold the task open a beat so the one-shot fix - and the commit/fetch/reload chain it
-                // triggers - can land before iOS suspends the process. BGAppRefresh allows ~30 s; the
-                // expiration handler still completes us if the system calls time first.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
+                Task { @MainActor in
+                    // The duas and nudges are single alerts, queued a few days ahead at most, and only an
+                    // opened app queued more: left closed, they ran out within two days (2026-12-25).
+                    await Self.renewReminders()
+                    // Hold the task open a beat so the one-shot fix - and the commit/fetch/reload chain it
+                    // triggers - can land before iOS suspends the process. BGAppRefresh allows ~30 s; the
+                    // expiration handler still completes us if the system calls time first.
+                    let left = 12 - Date().timeIntervalSince(started)
+                    if requestedLocationFix, left > 0 { try? await Task.sleep(nanoseconds: UInt64(left * 1_000_000_000)) }
                     complete(true)
                 }
             }
@@ -409,6 +475,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
 #if HAS_ADHAN
 // MARK: - "Did you pray X?" after a notification tap
+
+/// Runs a completion handler once, whichever of its callers arrives first; the rest find it spent.
+/// Main thread only (a notification response's handler and the two things it waits on).
+private final class OnceOnly: @unchecked Sendable {
+    private var handler: (() -> Void)?
+    init(_ handler: @escaping () -> Void) { self.handler = handler }
+    func run() {
+        let handler = self.handler
+        self.handler = nil
+        handler?()
+    }
+}
 
 /// The question a tapped prayer notification raises once the app is open (Abu, 2026-09-20: "always
 /// show the did you pray X confirmation dialog if one clicks on a prayer notification").
@@ -490,6 +568,8 @@ enum PrayerNotificationPrompt {
                 // The same moment for the review prompt as a mark made in the tracker itself
                 // (`noteReviewMoment`, PrayerTrackerView.swift).
                 settings.noteReviewMoment(for: mark, on: question.trackerDay)
+                // And the same settling of a miss the Qada count took in (2026-12-25).
+                settings.settleQadaMisses(on: question.trackerDay)
             }
         }
         // "Late" only once the prayer's window has closed. Until then a prayer that was prayed was

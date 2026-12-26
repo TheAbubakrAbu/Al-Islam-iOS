@@ -29,7 +29,7 @@ final class WordGrammarTests: XCTestCase {
 
         let stem = try XCTUnwrap(grammar.stem)
         XCTAssertEqual(WordGrammarText.describe(stem),
-                       "Verb · second person masculine singular · past tense · Form IV (أَفْعَلَ)")
+                       "Verb · second person masculine singular · past tense · Form IV (أَفۡعَلَ)")
         XCTAssertEqual(WordGrammarText.describe(grammar.segments[3]), "Pronoun · they, them, their")
 
         let facts = WordGrammarText.facts(grammar, root: "ن ذ ر", lemma: nil)

@@ -589,7 +589,7 @@ struct MushafWheel: View {
                     .font(.caption2.weight(.bold))
                     .tracking(AppLanguage.letterSpacing(1))
                     .foregroundStyle(accent)
-                Text(verbatim: shown.arabic)
+                Text(verbatim: Surah.arabicLabel(shown.arabic))
                     .font(appearance.quranArabicFont(size: 24, relativeTo: .title3))
                     .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
                     .foregroundStyle(Color.primary)

@@ -31,6 +31,7 @@ struct VowelLettersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Vowel Letters")
         .onDisappear {
             ArabicSpeech.shared.stop()
@@ -40,7 +41,7 @@ struct VowelLettersView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "vowelLetters")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -238,7 +239,7 @@ struct VowelRoleRow: View {
 
         return HStack(alignment: .center, spacing: 12) {
             if isSelected {
-                PracticeListenButton(text: occurrence.item.spoken)
+                PracticeListenButton(text: occurrence.item.spoken, recited: RecitedPlace(occurrence.item))
             }
 
             VStack(alignment: .leading, spacing: 4) {
@@ -250,7 +251,7 @@ struct VowelRoleRow: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if !hideEnglish {
-                    Text(occurrence.item.reading)
+                    Text(marked: occurrence.item.reading)
                         .font(.subheadline.weight(.semibold))
 
                     if let gloss = VowelRoleText.gloss(occurrence.item) {
@@ -481,9 +482,13 @@ struct VowelOrConsonantPracticeView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(Self.title(for: letter))
         .onAppear { if questions.isEmpty { start() } }
-        .onDisappear { ArabicSpeech.shared.stop() }
+        .onDisappear {
+            ArabicSpeech.shared.stop()
+            RecitedWord.stop()
+        }
     }
 
     // MARK: Asking
@@ -561,10 +566,10 @@ struct VowelOrConsonantPracticeView: View {
 
                 // The word itself, read and glossed, with its place in the Quran.
                 HStack(spacing: 12) {
-                    PracticeListenButton(text: occurrence.item.spoken)
+                    PracticeListenButton(text: occurrence.item.spoken, recited: RecitedPlace(occurrence.item))
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(occurrence.item.reading)
+                        Text(marked: occurrence.item.reading)
                             .font(.subheadline.weight(.semibold))
 
                         if let gloss = VowelRoleText.gloss(occurrence.item) {

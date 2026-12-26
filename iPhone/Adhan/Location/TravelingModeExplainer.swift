@@ -83,6 +83,9 @@ struct TravelingModeExplainer: View {
                 ? String(localized: "Past that distance, Automatic Traveling Mode turns Traveling Mode on. It turns off by itself once you are back.")
                 : String(localized: "Past that distance, Automatic Traveling Mode would turn Traveling Mode on. It is off now, so the mode changes only when you change it."),
         ]
+        if !settings.travelAutomatic, settings.showsTabSection(.adhanTraveling) {
+            sentences.append(String(localized: "The Adhan tab asks you there instead."))
+        }
         if let distance = TravelingDistance.fromHome(home: settings.homeLocation, here: live.currentLocation) {
             sentences.append(String(localized: "You are \(distance) away now."))
         }
@@ -187,6 +190,7 @@ private struct TravelingExplainerRow: View {
 /// stands in that corner.
 struct ExplainerCloseButton: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -277,7 +281,7 @@ struct TravelingGuideDoors: View {
                 if let entry = IslamArticleCatalog.byID[guide.id] {
                     NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(id: guide.id) }) {
                         SettingsRowLabel(title: entry.title, systemImage: guide.systemImage,
-                                         tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
+                                         tint: SettingsTint.islam,
                                          titleLineLimit: 2)
                     }
                     .tint(settings.accentColor.color)

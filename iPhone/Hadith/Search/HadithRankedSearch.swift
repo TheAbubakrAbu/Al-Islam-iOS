@@ -48,7 +48,8 @@ enum HadithRankedSearch {
         let text: [UInt8]
         /// The suffix-stripped form ("rights" -> "right"), matched at a word start.
         let stem: [UInt8]?
-        /// The same word spelled the other way ("neighbour" / "neighbor").
+        /// The same word spelled the other way ("neighbour" / "neighbor"), or a name as the books write it
+        /// ("huraira" / "hurayrah").
         let variant: [UInt8]?
         /// The library word this one was probably a misspelling of.
         let fuzzy: [UInt8]?
@@ -57,14 +58,15 @@ enum HadithRankedSearch {
     struct Query {
         let isArabic: Bool
         /// The whole folded query, for the phrase bonus.
-        let phrase: [UInt8]
+        /// The query as one run: as typed, then with its names as the books write them.
+        let phrases: [[UInt8]]
         let tokens: [Token]
         let corrections: [Correction]
         /// What the result rows should paint: the typed words with corrections applied.
         let highlightQuery: String
         /// Terms typed between commas (`SearchTags`), each folded as one run: the book-ordered sweep
-        /// lists the rows carrying every one of them, so that is what `Hit.exact` tests.
-        var terms: [[UInt8]] = []
+        /// lists the rows carrying every one of them, so that is what `Hit.exact` tests. Each in every spelling.
+        var terms: [[[UInt8]]] = []
 
         var isEmpty: Bool { tokens.isEmpty }
     }
@@ -128,6 +130,11 @@ enum HadithRankedSearch {
     /// A word that only a name in reach carries, when that name does not carry the whole query: it
     /// counts toward covering the query and for little else.
     private static let partialTitleWeight = 1
+    /// The words that only join a name: "abu" in "The Musnad of Abu Bakr" says nothing about a search for
+    /// Abu Hurayrah. In a chapter's name that does not carry the whole query they cover their word and earn
+    /// nothing, or every narration of that chapter would lead the ones in al-Bukhari and Muslim.
+    private static let nameParts = Set(["abu", "abi", "aba", "umm", "ibn", "bin", "bint", "banu", "bani", "abd",
+                                        "ابو", "ابي", "ابا", "ام", "ابن", "بن", "بنت", "بنو", "بني", "عبد"].map { Array($0.utf8) })
     /// A row with nothing of the query in its own text and this little text is a stub ("A variant of
     /// the previous hadith."): its chapter's name must not lift it into the list.
     private static let stubLength = 48
@@ -163,24 +170,40 @@ enum HadithRankedSearch {
         let meaningful = isArabic ? words : words.filter { !stopwords.contains($0) }
         let used = meaningful.isEmpty ? words : meaningful
 
+        // "رضى" may be رضي typed without its dots: the word's other reading, by its fold.
+        var yaas: [String: String] = [:]
+        if isArabic, ArabicWriting.hasDotlessYaa(trimmed) {
+            for typed in trimmed.split(whereSeparator: { $0.isWhitespace }).map(String.init) {
+                yaas[HadithFold.arabic(typed)] = ArabicWriting.yaaSpellings(of: typed).first.map(HadithFold.arabic)
+            }
+        }
+
         var corrections: [Correction] = []
         var highlight: [String] = []
-        let tokens: [Token] = used.map { word in
+        let tokens: [Token] = used.map { typed in
+            // "ali bin abi talib": among other words it is ibn, and never the start of "bint" or "binding".
+            let word = !isArabic && words.count > 1 && (typed == "bin" || typed == "b") ? "ibn" : typed
             let stem = isArabic ? nil : stemWord(word)
-            let variant = isArabic ? nil : variantSpelling(word)
-            let fuzzy = isArabic ? nil : vocabulary?.nearestWord(to: word, stem: stem)
+            let name = isArabic ? nil : LatinSpelling.alternatives(of: word, hyphensDropped: true).dropFirst().first
+            let variant = isArabic ? yaas[word] : name ?? variantSpelling(word)
+            // A name typed another way is no slip: it is found by its own spelling, with nothing corrected.
+            let fuzzy = isArabic || name != nil ? nil : vocabulary?.nearestWord(to: word, stem: stem)
             if let fuzzy { corrections.append(Correction(from: word, to: fuzzy)) }
             highlight.append(fuzzy ?? word)
             return Token(text: Array(word.utf8), stem: stem.map { Array($0.utf8) },
                          variant: variant.map { Array($0.utf8) }, fuzzy: fuzzy.map { Array($0.utf8) })
         }
         // The phrase is the query as typed, small words and all: that is what a narration says.
-        var query = Query(isArabic: isArabic, phrase: Array(words.joined(separator: " ").utf8), tokens: tokens,
+        let phrase = words.joined(separator: " ")
+        let phrases = isArabic ? [phrase] + ArabicWriting.yaaSpellings(of: trimmed).map(HadithFold.arabic) : [phrase] + LatinSpelling.alternatives(of: phrase, hyphensDropped: true).dropFirst()
+        var query = Query(isArabic: isArabic, phrases: phrases.map { Array($0.utf8) }, tokens: tokens,
                           corrections: corrections, highlightQuery: highlight.joined(separator: " "))
         if let terms = SearchTags.terms(trimmed) {
             query.terms = terms.map { term in
                 let fold = isArabic ? HadithFold.arabic(term) : HadithFold.english(term)
-                return Array(fold.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").utf8)
+                let run = fold.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+                guard !run.isEmpty else { return [] }
+                return ([run] + (isArabic ? ArabicWriting.yaaSpellings(of: term).map(HadithFold.arabic)[...] : LatinSpelling.alternatives(of: run, hyphensDropped: true).dropFirst())).map { Array($0.utf8) }
             }.filter { !$0.isEmpty }
         }
         return query
@@ -254,6 +277,11 @@ enum HadithRankedSearch {
     private static func tokenLanding(_ token: Token, in fold: UnsafeBufferPointer<UInt8>, weight: Int,
                                      counting: Bool = false) -> (score: Int, at: Int, count: Int)? {
         let direct = find(token.text, in: fold, wholeWord: true, wordStart: false, countingTo: counting ? densityCap : 1)
+        // "aisha" lies inside Aishah, and "anas" inside "manasik": the whole word is the better hit in either spelling.
+        if !direct.whole, let variant = token.variant {
+            let hit = find(variant, in: fold, wholeWord: true, wordStart: false, countingTo: counting ? densityCap : 1)
+            if hit.whole { return (weight + wholeWordBonus, hit.at, hit.count) }
+        }
         if direct.found { return (weight + (direct.whole ? wholeWordBonus : 0), direct.at, direct.count) }
         if let variant = token.variant {
             let hit = find(variant, in: fold, wholeWord: true, wordStart: false)
@@ -282,12 +310,14 @@ enum HadithRankedSearch {
         }
     }
 
-    private static func contains(_ needle: [UInt8], in text: String) -> Bool {
-        guard !needle.isEmpty else { return false }
+    private static func contains(_ spellings: [[UInt8]], in text: String) -> Bool {
         var bytes = Array(text.utf8)
-        return bytes.withUnsafeMutableBufferPointer { buffer in
-            find(needle, in: UnsafeBufferPointer(buffer), wholeWord: false, wordStart: false).found
-        }
+        return bytes.withUnsafeMutableBufferPointer { buffer in contains(spellings, in: UnsafeBufferPointer(buffer)) }
+    }
+
+    /// Whether the fold holds a run in any of its spellings.
+    private static func contains(_ spellings: [[UInt8]], in fold: UnsafeBufferPointer<UInt8>) -> Bool {
+        spellings.contains { find($0, in: fold, wholeWord: false, wordStart: false).found }
     }
 
     // MARK: - One book
@@ -337,9 +367,10 @@ enum HadithRankedSearch {
             var worth = [Int](repeating: 0, count: tokenCount)
             for index in matched {
                 worth[index] = about ? max(primary[index], citationHits[index])
-                    : (citationHits[index] > 0 ? citationHits[index] : partialTitleWeight)
+                    : citationHits[index] > 0 ? citationHits[index]
+                    : nameParts.contains(query.tokens[index].text) ? 0 : partialTitleWeight
             }
-            let bonus = about && tokenCount > 1 && contains(query.phrase, in: fold) ? phraseBonusPrimary : 0
+            let bonus = about && tokenCount > 1 && contains(query.phrases, in: fold) ? phraseBonusPrimary : 0
             buckets[chapter.id] = Bucket(worth: worth, bonus: bonus, matched: matched)
         }
         // Chapters where a word landed in the title or the citation: a block whose folds carry no
@@ -383,12 +414,12 @@ enum HadithRankedSearch {
             // Carried by its chapter's name alone, with next to no text of its own: a stub.
             if inText == 0, fold.count / bytesPerLetter < stubLength { return }
             quality += bucket?.bonus ?? 0
-            let phrased = !query.phrase.isEmpty && find(query.phrase, in: fold, wholeWord: false, wordStart: false).found
+            let phrased = contains(query.phrases, in: fold)
             if tokenCount > 1, phrased {
                 quality += phraseBonusBody
             }
             let exact = query.terms.isEmpty ? phrased
-                : query.terms.allSatisfy { find($0, in: fold, wholeWord: false, wordStart: false).found }
+                : query.terms.allSatisfy { contains($0, in: fold) }
             var score = quality * qualityScale + authority
             score += max(0, brevityWeight - fold.count / bytesPerLetter / brevityLettersPerPoint)
             if inText > 0 {

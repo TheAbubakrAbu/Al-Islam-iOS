@@ -428,7 +428,8 @@ struct MiraclesView: View {
     private func scheduleFilter(_ text: String) {
         filterTask?.cancel()
         filterTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 150_000_000)
+            // Nothing on screen yet: answer at once, or the empty page flashed before the first results (2026-12-26).
+            if !results.isEmpty { try? await Task.sleep(nanoseconds: 150_000_000) }
             guard !Task.isCancelled else { return }
             results = Self.filter(library?.articles ?? [], query: text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
@@ -529,6 +530,7 @@ struct MiraclesView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Miracles of the Quran")
         .onChange(of: searchText) { text in scheduleFilter(text) }
         .collapseBarsOnScroll($barsCollapsed)
@@ -585,7 +587,7 @@ struct MiracleCategoryView: View {
     private func scheduleFilter(_ text: String) {
         filterTask?.cancel()
         filterTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 150_000_000)
+            if !results.isEmpty { try? await Task.sleep(nanoseconds: 150_000_000) }
             guard !Task.isCancelled else { return }
             results = MiraclesView.filter(articles ?? [], query: text.trimmingCharacters(in: .whitespacesAndNewlines))
         }
@@ -640,6 +642,7 @@ struct MiracleCategoryView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(category.title)
         #if os(iOS)
         .openScreen(.miracleCategory, id: category.rawValue)
@@ -648,8 +651,9 @@ struct MiracleCategoryView: View {
         .onChange(of: searchText) { text in scheduleFilter(text) }
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                      placeholder: "Search \(category.title)")
+            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                               placeholder: "Search \(category.title)",
+                               share: PageShare(link: .resource("miraclesOfQuran"), title: "Miracles of the Quran"))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -1334,6 +1338,13 @@ private struct MiracleImageView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     )
+                    // A tap asks again: the frame stayed "unavailable" for as long as the page was open,
+                    // back in range or not, and only leaving the page and returning tried it again
+                    // (2026-12-25).
+                    .contentShape(Rectangle())
+                    .onTapGesture { Task { await loader.load(path: path) } }
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint(Text("Try Again"))
             case .loading:
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(Color.secondary.opacity(0.08))
@@ -1430,7 +1441,10 @@ final class MiracleImageLoader: ObservableObject {
         // Fail fast: an offline reader sees "Image unavailable" in 20 s, not after the default
         // minute per image, and the placeholder never spins waiting for connectivity.
         config.timeoutIntervalForRequest = 20
-        config.timeoutIntervalForResource = 20
+        // The whole picture gets two minutes. At twenty seconds for all of it, a large animation on a slow
+        // connection was cut off while it was still arriving and read "Image unavailable" every time
+        // (2026-12-25). A connection that stops answering still fails in twenty seconds (the line above).
+        config.timeoutIntervalForResource = 120
         config.waitsForConnectivity = false
         return URLSession(configuration: config)
     }()
@@ -1487,7 +1501,9 @@ final class MiracleImageLoader: ObservableObject {
     nonisolated private static func decode(_ data: Data, maxFrames: Int, maxPixels: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return UIImage(data: data) }
         let count = CGImageSourceGetCount(source)
-        guard count > 1 else { return UIImage(data: data) }
+        // A still is decoded here, off the main thread (2026-12-26): left as data it was decoded on the
+        // main thread in the frame that first drew it.
+        guard count > 1 else { return UIImage(data: data).map { $0.preparingForDisplay() ?? $0 } }
 
         let thumbnailOptions: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

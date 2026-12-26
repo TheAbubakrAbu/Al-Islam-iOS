@@ -188,39 +188,70 @@ enum QiraatChangeKind: Int, CaseIterable, Identifiable {
         return found
     }
 
-    /// A reading taken apart: its letters with their dots, the same without an alef, the shapes alone,
-    /// its hamzahs and its shaddahs.
+    /// A reading taken apart: its letters with their dots, the same without an alef, the shapes alone, its
+    /// hamzahs and its doubled letters, and the letters it sounds.
+    ///
+    /// The table writes these words as the mushaf does, so its signs are read the way a reader reads them: a small
+    /// alef over a ya or over a waw with no vowel only says how that letter is read (مُوَلَّىٰهَا), an alif with a
+    /// circle or after a tanween is silent (ثَمُودَاْ), a hamzah's seat is not a letter of its own, and a shaddah that
+    /// joins two words (مُتِمّٞ نُّورَهُۥ) doubles nothing. Al-Bazzi's held ta (لَآ تَّكَلَّمُ) does.
     private struct Form {
-        let letters: String
-        let noAlef: String
-        let shapes: String
-        let hamzahs: Int
-        let shaddahs: Int
+        private(set) var letters: [Unicode.Scalar] = []
+        private(set) var noAlef: [Unicode.Scalar] = []
+        private(set) var shapes: [Unicode.Scalar] = []
+        private(set) var hamzahs = 0
+        private(set) var shaddahs = 0
+        /// Its letters as sounded, every hamzah a "ء" whatever it sits on.
+        private(set) var sounded: [Unicode.Scalar] = []
 
         init(_ text: String) {
-            var letters = String.UnicodeScalarView(), noAlef = String.UnicodeScalarView(), shapes = String.UnicodeScalarView()
-            var shaddahs = 0
+            var base: Unicode.Scalar?
+            var inWord = 0, voweled = false, tanween = false
             for scalar in text.unicodeScalars {
-                if scalar.value == 0x651 { shaddahs += 1 }
-                guard !Self.marks.contains(scalar.value), !Self.dropped.contains(scalar.value) else { continue }
-                let plain = Self.folded[scalar] ?? scalar
-                letters.append(plain)
-                guard plain != "ا" else { continue }
-                noAlef.append(plain)
-                shapes.append(Self.shape[plain] ?? plain)
+                switch scalar.value {
+                case 0x64E, 0x64F, 0x650: voweled = true
+                case 0x64B, 0x657, 0x6E2: tanween = true
+                case 0x651: if inWord > 1 || !Self.joining.contains(base ?? " ") { shaddahs += 1 }
+                case 0x652: if sounded.last == "ا" { sounded.removeLast() }
+                case 0x654, 0x655:
+                    hamzahs += 1
+                    if let base, Self.seats.contains(base), sounded.last == Self.folded[base] ?? base { sounded.removeLast() }
+                    sounded.append("ء")
+                case 0x621:
+                    hamzahs += 1
+                    inWord += 1
+                    sounded.append("ء")
+                case 0x640: base = scalar
+                case 0x670 where base == "ى" || (base == "و" && !voweled): break
+                case 0x622...0x64A, 0x670, 0x671, 0x6E7, 0x6E8:
+                    let plain = Self.folded[scalar] ?? scalar
+                    if Self.seated.contains(scalar) {
+                        hamzahs += 1
+                        sounded.append("ء")
+                    } else if !(scalar == "ا" && tanween) {
+                        sounded.append(plain)
+                    }
+                    if scalar.value != 0x670 { (base, inWord, voweled, tanween) = (scalar, inWord + 1, false, false) }
+                    letters.append(plain)
+                    guard plain != "ا" else { continue }
+                    noAlef.append(plain)
+                    shapes.append(Self.shape[plain] ?? plain)
+                default:
+                    // A space, or the dash or dots between two words of one reading.
+                    let category = scalar.properties.generalCategory
+                    if category != .nonspacingMark, category != .modifierLetter { (base, inWord) = (nil, 0) }
+                }
             }
-            self.letters = String(letters).trimmingCharacters(in: .whitespaces)
-            self.noAlef = String(noAlef).trimmingCharacters(in: .whitespaces)
-            self.shapes = String(shapes).trimmingCharacters(in: .whitespaces)
-            self.shaddahs = shaddahs
-            hamzahs = text.precomposedStringWithCanonicalMapping.unicodeScalars.filter { Self.hamzahSigns.contains($0.value) }.count
         }
 
-        private static let marks: Set<UInt32> = Set(Array(0x64B...0x652)
-            + [0x6DF, 0x6E0, 0x6E1, 0x6E2, 0x6EC, 0x6EA, 0x6EB, 0x6E3, 0x6E4, 0x6DC, 0x653, 0x65C]
-            + Array(0x6D6...0x6DB))
-        /// A hamzah written alone or above its seat, the small waw and ya of a pronoun, the tatweel.
-        private static let dropped: Set<UInt32> = [0x621, 0x654, 0x655, 0x6E5, 0x6E6, 0x640]
+        /// The sounded letters without the hamzahs, and without the long alefs too.
+        var unhamzahed: [Unicode.Scalar] { sounded.filter { $0 != "ء" } }
+        var bare: [Unicode.Scalar] { sounded.filter { $0 != "ء" && $0 != "ا" } }
+
+        private static let joining: Set<Unicode.Scalar> = ["ن", "م", "ر", "ل", "و", "ي"]
+        private static let seats: Set<Unicode.Scalar> = ["ا", "و", "ى", "ي"]
+        /// Not U+0622: the mushaf writes a hamzah before a long alef (ءَا), so there it is only an alef under its madd.
+        private static let seated: Set<Unicode.Scalar> = ["أ", "إ", "ؤ", "ئ"]
         /// A hamzah's seat for the hamzah, a dagger alef for the alef.
         private static let folded: [Unicode.Scalar: Unicode.Scalar] = [
             "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ؤ": "و", "ئ": "ى", "\u{0670}": "ا", "ي": "ى",
@@ -231,7 +262,6 @@ enum QiraatChangeKind: Int, CaseIterable, Identifiable {
             "ر": "r", "ز": "r", "س": "s", "ش": "s", "ص": "c", "ض": "c", "ط": "t", "ظ": "t", "ع": "e", "غ": "e",
             "ف": "f", "ق": "f", "ة": "ه",
         ]
-        private static let hamzahSigns: Set<UInt32> = [0x623, 0x625, 0x622, 0x624, 0x626, 0x621, 0x654, 0x655]
     }
 
     private static func between(_ a: Form, _ b: Form) -> QiraatChangeKind {
@@ -239,6 +269,8 @@ enum QiraatChangeKind: Int, CaseIterable, Identifiable {
         if a.noAlef != b.noAlef { return .dots }
         if a.letters != b.letters { return .alef }
         if a.hamzahs != b.hamzahs { return .hamzah }
+        // The same letters written: a long alef on one side alone (فَأۡذَنُواْ / فَـَٔاذِنُواْ), or a hamzah that moves (وَنَـَٔا / وَنَآءَ).
+        if a.unhamzahed != b.unhamzahed { if a.bare == b.bare { return .alef } } else if a.sounded != b.sounded { return .hamzah }
         return a.shaddahs != b.shaddahs ? .doubling : .vowel
     }
 }

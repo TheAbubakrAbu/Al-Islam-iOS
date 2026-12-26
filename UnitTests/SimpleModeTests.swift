@@ -340,7 +340,7 @@ final class SimpleModeTests: XCTestCase {
 
     /// Each tab's switches list its sections in the order the tab shows them.
     func testTabSectionsPerTab() {
-        XCTAssertEqual(TabSection.sections(on: .adhan), [.adhanTracker, .adhanGlance])
+        XCTAssertEqual(TabSection.sections(on: .adhan), [.adhanTraveling, .adhanFlight, .adhanTracker, .adhanGlance])
         XCTAssertEqual(TabSection.sections(on: .quran), [.quranSummary])
         XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary, .hadithGrades, .hadithShelf])
         XCTAssertEqual(Set(TabSection.allCases.map(\.key)).count, TabSection.allCases.count, "every key is its own")

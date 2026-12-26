@@ -717,6 +717,10 @@ final class PhoneRakahCounterSession: ObservableObject {
 /// The Rakah Counter resource: how many rakahs, Start, and how it counts.
 struct RakahCounterPhoneView: View {
     private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var prayerTracker = PrayerTracker.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
 
     @AppStorage("rakahCounterTarget") private var target = 4
     @State private var isPraying = false
@@ -737,6 +741,8 @@ struct RakahCounterPhoneView: View {
     /// "Did you pray Dhuhr?", up.
     @State private var asking: RakahTrackerQuestion?
     #endif
+    /// The number was set to the prayer whose time it is, once (`matchCurrentPrayer`).
+    @State private var matchedPrayer = false
     private static let creditURL = URL(string: "https://github.com/3dBelal/rakah-counter")!
 
     var body: some View {
@@ -752,6 +758,7 @@ struct RakahCounterPhoneView: View {
                 }
             #endif
         }
+        .islamPageBar()
         .navigationTitle("Rakah Counter")
         .onAppear(perform: matchCurrentPrayer)
         .fullScreenCover(isPresented: $isPraying, onDismiss: askAboutLastPrayer) {
@@ -981,7 +988,15 @@ struct RakahCounterPhoneView: View {
 
     /// Opened during a fard prayer's time, the choice starts at that prayer's rakahs (Fajr 2,
     /// Maghrib 3, the rest 4), still one tap from any other.
+    /// Once a visit: back from another tab or page it changed a number chosen by hand (2 when traveling)
+    /// to the prayer's own again (2026-12-25).
     private func matchCurrentPrayer() {
+        guard !matchedPrayer else { return }
+        matchedPrayer = true
+        // Asked afresh: the current prayer is moved on by the Adhan tab's own clock, which rests while another
+        // tab is in front, so a prayer that came in while reading left the counter on the one before it
+        // (Maghrib opened on Asr's four) (2026-12-26).
+        settings.updateCurrentAndNextPrayer()
         guard let rakahs = settings.currentPrayer.flatMap({ Int($0.rakah) }), Self.targets.contains(rakahs) else { return }
         target = rakahs
     }

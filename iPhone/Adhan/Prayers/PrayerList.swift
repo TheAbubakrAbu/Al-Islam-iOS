@@ -1089,31 +1089,34 @@ struct PrayerList: View {
         if settings.travelingMode {
             VStack {
                 #if os(iOS)
-                Self.travelingModeDescription
+                if settings.showsTabSection(.adhanTraveling) {
+                    // The card over the list (`TravelingModeBanner`) says what changed, opens the
+                    // Traveling Mode page and has Learn More: under the list it is only the list's switch.
+                    fullPrayersButton
+                } else {
+                    Self.travelingModeDescription
 
-                footerButtonPair {
-                    footerActionButton(fullPrayers ? String(localized: "View Qasr Prayers") : String(localized: "View Full Prayers")) {
-                        withAnimation { settings.travelingShowFullPrayers.toggle() }
-                    }
+                    footerButtonPair {
+                        fullPrayersButton
 
-                    // The footer explains Qasr but gave no way OUT of it: turning traveling mode off meant
-                    // finding the setting by hand. This lands directly on the Traveling Mode screen.
-                    footerActionButton(String(localized: "Travel Settings")) {
-                        showTravelingModeSettings = true
-                    }
-                }
-
-                // How Traveling Mode Works, from where the mode shows itself (Abu, 2026-12-09:
-                // "should be a button or something that says learn more and it opens the thing
-                // about it"). Until now it opened only from the first automatic card and from the
-                // bottom of the settings page.
-                LearnMoreButton { showTravelingExplainer = true }
-                    .sheet(isPresented: $showTravelingExplainer) {
-                        SheetNavigationContainer {
-                            TravelingModeExplainer(asSheet: true)
+                        // The footer explains Qasr but gave no way OUT of it: turning traveling mode off meant
+                        // finding the setting by hand. This lands directly on the Traveling Mode screen.
+                        footerActionButton(String(localized: "Travel Settings")) {
+                            showTravelingModeSettings = true
                         }
-                        .smallMediumSheetPresentation()
                     }
+
+                    // How Traveling Mode Works, from where the mode shows itself (Abu, 2026-12-09:
+                    // "should be a button or something that says learn more and it opens the thing
+                    // about it").
+                    LearnMoreButton { showTravelingExplainer = true }
+                        .sheet(isPresented: $showTravelingExplainer) {
+                            SheetNavigationContainer {
+                                TravelingModeExplainer(asSheet: true)
+                            }
+                            .smallMediumSheetPresentation()
+                        }
+                }
                 #endif
 
             }
@@ -1129,6 +1132,14 @@ struct PrayerList: View {
             #endif
         }
     }
+
+    #if os(iOS)
+    private var fullPrayersButton: some View {
+        footerActionButton(fullPrayers ? String(localized: "View Qasr Prayers") : String(localized: "View Full Prayers")) {
+            withAnimation { settings.travelingShowFullPrayers.toggle() }
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var dateSelectionFooter: some View {
@@ -1555,6 +1566,7 @@ struct PrayerList: View {
 /// "Rakaah Guide" pill and in the sheet the At a Glance Rakahs tile opens (`RakaahGuideSheet`).
 struct RakaahGuideTable: View {
     private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// One block's side, growing with the text.
     @ScaledMetric(relativeTo: .caption) private var block: CGFloat = 12
@@ -1674,7 +1686,7 @@ struct RakaahGuideTable: View {
             Text(row.name.prayerDisplay)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(.primary)
-            Text(row.arabic)
+            Text(appearance.tashkeel(row.arabic))
                 .font(.caption)
                 .foregroundColor(.secondary)
         }
@@ -1844,6 +1856,7 @@ private struct PrayerListRowCard<TrailingContent: View>: View {
 }
 
 private struct PrayerDetailBlock: View {
+    @Environment(\.appearance) private var appearance
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -1870,8 +1883,17 @@ private struct PrayerDetailBlock: View {
 
         let full = settings.getPrayerTimes(for: prayer.time, fullPrayers: true) ?? []
         return members.compactMap { name in
-            guard let match = full.first(where: { $0.nameTransliteration == name }) else { return nil }
-            return (name: match.displayName, arabic: match.nameArabic, time: match.time)
+            if let match = full.first(where: { $0.nameTransliteration == name }) {
+                return (name: match.displayName, arabic: match.nameArabic, time: match.time)
+            }
+            // A Friday's full list has Jumuah where Dhuhr stands, at Dhuhr's time, and the pair keeps its
+            // name: the opened row listed Asr alone, over "starting at the first prayer's time", with
+            // the first prayer's time missing (2026-12-26). The time is Jumuah's; the name and the
+            // Arabic are Dhuhr's own, from the day before.
+            guard name == "Dhuhr", let friday = full.first(where: { $0.nameTransliteration == "Jumuah" }) else { return nil }
+            let dayBefore = Calendar.current.date(byAdding: .day, value: -1, to: prayer.time) ?? prayer.time
+            let dhuhr = settings.getPrayerTimes(for: dayBefore, fullPrayers: true)?.first { $0.nameTransliteration == "Dhuhr" }
+            return (name: dhuhr?.displayName ?? friday.displayName, arabic: dhuhr?.nameArabic ?? friday.nameArabic, time: friday.time)
         }
     }
 
@@ -1881,7 +1903,7 @@ private struct PrayerDetailBlock: View {
         if AppLanguage.isArabicScript, component.name.isMostlyArabicScript {
             return Text(verbatim: "\(component.name): ")
         }
-        return Text("\(component.name) (\(component.arabic)): ")
+        return Text("\(component.name) (\(appearance.tashkeel(component.arabic))): ")
     }
 
     /// What the name means and how it is written in Arabic, under the name: "Afternoon · العَصر".
@@ -1894,7 +1916,7 @@ private struct PrayerDetailBlock: View {
         if english != title { parts.append(english) }
         let arabicTitle = AppLanguage.isArabicScript && title.isMostlyArabicScript
         if !isOptionalPrayer, !prayer.nameArabic.isEmpty, !arabicTitle, prayer.nameArabic != title {
-            parts.append(prayer.nameArabic)
+            parts.append(appearance.tashkeel(prayer.nameArabic))
         }
         return parts.isEmpty ? nil : parts.joined(separator: JoinSeparator.dot)
     }

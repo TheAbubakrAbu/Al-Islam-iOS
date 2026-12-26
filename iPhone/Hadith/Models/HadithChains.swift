@@ -516,6 +516,19 @@ final class HadithChainStore: @unchecked Sendable {
 /// highlight spans of the whole text re-based onto the part they fall in. Nil when a span straddles
 /// the cut (the row then draws the text whole, as a searched row must show its match).
 enum HadithChainCut {
+    /// The cut, moved back over a quote or bracket that opens right before it: قَالَ " / إِنَّمَا الأَعْمَالُ. The mark belongs to
+    /// the words it opens, and left on the chain it parted from the one that closes it.
+    private static func openingQuote(in text: NSString, before cut: Int) -> Int {
+        func isAir(_ unit: unichar) -> Bool { [0x20, 0xA0, 0x0A, 0x200E, 0x200F].contains(unit) }
+        var mark = cut - 1
+        while mark > 0, isAir(text.character(at: mark)) { mark -= 1 }
+        guard mark > 0, [0x22, 0x201C, 0x201D, 0xAB, 0x7B, 0x28, 0x5B, 0xFD3F].contains(text.character(at: mark)) else { return cut }
+        // One that leans on the word before it closes what came before.
+        var before = mark - 1
+        while before > 0, [0x200E, 0x200F].contains(text.character(at: before)) { before -= 1 }
+        return isAir(text.character(at: before)) || text.character(at: before) == 0x3A ? before + 1 : cut
+    }
+
     struct Parts {
         let chain: String
         let matn: String
@@ -526,6 +539,8 @@ enum HadithChainCut {
     static func split(_ text: String, at cut: Int, spans: [NSRange]) -> Parts? {
         let ns = text as NSString
         guard cut > 0, cut < ns.length else { return nil }
+        let cut = openingQuote(in: ns, before: cut)
+        guard cut > 0 else { return nil }
         var chainSpans: [NSRange] = []
         var matnSpans: [NSRange] = []
         for span in spans {

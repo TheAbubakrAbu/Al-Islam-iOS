@@ -111,7 +111,7 @@ struct IslamSearchFilters: Equatable {
 
     /// The kinds of result a search lists.
     enum Kind: String, CaseIterable, Identifiable {
-        case scripture, resources, articles, passages, askAI
+        case scripture, resources, articles, duas, passages, askAI
 
         var id: String { rawValue }
 
@@ -120,6 +120,7 @@ struct IslamSearchFilters: Equatable {
             case .scripture: return String(localized: "Verses & Hadith")
             case .resources: return String(localized: "Resources")
             case .articles: return String(localized: "Articles")
+            case .duas: return String(localized: "Duas")
             case .passages: return String(localized: "Passages")
             case .askAI: return String(localized: "Ask AI")
             }
@@ -130,6 +131,7 @@ struct IslamSearchFilters: Equatable {
             case .scripture: return "text.book.closed"
             case .resources: return "square.grid.2x2"
             case .articles: return "doc.text"
+            case .duas: return "hands.sparkles"
             case .passages: return "text.alignleft"
             case .askAI: return "sparkles"
             }
@@ -140,6 +142,7 @@ struct IslamSearchFilters: Equatable {
             case .scripture: return String(localized: "The ayah or hadith a reference names, to open in its tab")
             case .resources: return String(localized: "The Islam tab's own resources")
             case .articles: return String(localized: "Article titles and the names they are known by")
+            case .duas: return String(localized: "The duas themselves, by their Arabic, their transliteration or their meaning")
             case .passages: return String(localized: "The sections of the articles that carry the words, Arabic included")
             case .askAI: return String(localized: "The Ask AI row")
             }
@@ -323,6 +326,9 @@ struct IslamSearchQuery: Sendable {
         guard own.count < limit, run.contains(where: { respelled[$0] != nil }) else { return own }
         return own + Self.phraseRanges(run.map { respelled[$0] ?? $0 }, in: text, rule: match, limit: limit - own.count)
     }
+
+    /// The typed words stand together in the folded text, in their order.
+    func saysWhole(_ folded: String) -> Bool { !ranges(words, in: folded, limit: 1).isEmpty }
 
     var isEmpty: Bool { words.isEmpty && reference == nil }
 
@@ -998,7 +1004,6 @@ struct IslamSearchFilterSheet: View {
     var inPage = false
 
     private let tint = SettingsTint.islam
-    private let secondaryTint = SettingsTint.islamSecondary
 
     var body: some View {
         SheetNavigationContainer {
@@ -1030,18 +1035,18 @@ struct IslamSearchFilterSheet: View {
 
     private var wordsSection: some View {
         Section {
-            SearchSettingsMenuRow(String(localized: "Match"), systemImage: "character.cursor.ibeam", tint: tint, secondaryTint: secondaryTint,
+            SearchSettingsMenuRow(String(localized: "Match"), systemImage: "character.cursor.ibeam", tint: tint,
                             value: filters.match.title,
                             selection: $filters.match) {
                 ForEach(IslamSearchFilters.Match.allCases) { Text($0.title).tag($0) }
             }
-            SearchSettingsLettersRow(isOn: $filters.exactLetters, tint: tint, secondaryTint: secondaryTint)
-            SearchSettingsMenuRow(String(localized: "Several Words"), systemImage: "text.word.spacing", tint: tint, secondaryTint: secondaryTint,
+            SearchSettingsLettersRow(isOn: $filters.exactLetters, tint: tint)
+            SearchSettingsMenuRow(String(localized: "Several Words"), systemImage: "text.word.spacing", tint: tint,
                             value: filters.combine.title,
                             selection: $filters.combine) {
                 ForEach(IslamSearchFilters.Combine.allCases) { Text($0.title).tag($0) }
             }
-            SearchSettingsWithoutRow(text: $filters.excluded, tint: tint, secondaryTint: secondaryTint)
+            SearchSettingsWithoutRow(text: $filters.excluded, tint: tint)
         } header: {
             Text("WORDS")
         } footer: {
@@ -1052,13 +1057,11 @@ struct IslamSearchFilterSheet: View {
     private var whereSection: some View {
         Section {
             if homes.count > 1 {
-                SearchSettingsDoor(title: String(localized: "Search In"), systemImage: "books.vertical.fill", tint: tint,
-                                   secondaryTint: secondaryTint, value: homesValue) {
+                SearchSettingsDoor(title: String(localized: "Search In"), systemImage: "books.vertical.fill", tint: tint, value: homesValue) {
                     IslamSearchHomesPage(filters: $filters, homes: homes, translated: translated)
                 }
             }
-            SearchSettingsDoor(title: String(localized: "Topics"), systemImage: "list.bullet.indent", tint: tint,
-                               secondaryTint: secondaryTint, value: topicsValue) {
+            SearchSettingsDoor(title: String(localized: "Topics"), systemImage: "list.bullet.indent", tint: tint, value: topicsValue) {
                 IslamSearchTopicsPage(filters: $filters, homes: homes, translated: translated)
             }
         } header: {
@@ -1086,13 +1089,13 @@ struct IslamSearchFilterSheet: View {
 
     private var resultsSection: some View {
         Section {
-            SearchSettingsMenuRow(String(localized: "Order"), systemImage: "arrow.up.arrow.down", tint: tint, secondaryTint: secondaryTint,
+            SearchSettingsMenuRow(String(localized: "Order"), systemImage: "arrow.up.arrow.down", tint: tint,
                             value: filters.sort.title,
                             selection: $filters.sort) {
                 ForEach(IslamSearchFilters.Sort.allCases) { Text($0.title).tag($0) }
             }
             if kinds.count > 1 {
-                SearchSettingsDoor(title: String(localized: "Show"), systemImage: "eye.fill", tint: tint, secondaryTint: secondaryTint,
+                SearchSettingsDoor(title: String(localized: "Show"), systemImage: "eye.fill", tint: tint,
                                    value: SearchSettingsValue.shown(kinds.filter(filters.shows).count, of: kinds.count)) {
                     IslamSearchShowPage(filters: $filters, kinds: kinds)
                 }

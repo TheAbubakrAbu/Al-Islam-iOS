@@ -4,17 +4,19 @@
 # Debug is compiled -O and keeps the DEBUG probes (-transitionProbe and the rest); Release is what ships.
 # The log goes to $QA_OUT/phone/log, the app to DerivedData/Al-Islam-phone. QA_PHONE overrides the phone.
 # QA_PREPARE_ONLY=1 stops after the copy and its entitlements, before the 20-minute build.
+# A newer commit needs a new copy: delete $QA_OUT/phone-src first.
 #
 # BEFORE the build the copy's entitlements get com.apple.developer.icloud-container-environment =
 # Production. Without that key a development-signed build talks to CloudKit's Development environment, and
 # the app's automatic iCloud backup (CloudBackupManager) would read and write that one on his real phone
 # instead of his real backup. The key goes into the copy only, never into the repo's own file.
 #
-# The copy also gets two one-line guards (quiet, below): in a launch that carries -transitionProbe the app
-# records nothing about its owner. Without them the run's 55 hadith opens move his Last Read in three
-# books, fill a quarter of his hadith History (200 entries, the oldest fall off) and count in his stats,
-# and the next automatic iCloud backup carries all of it. QA_KEEP_RECORDS=1 leaves the app as the commit
-# has it. Both sides of an off/on comparison get the same guards.
+# The copy also gets the record guards (phone-guards.py, below): in a launch that carries -transitionProbe
+# the app records nothing about its owner. Without them the run's 55 hadith opens move his Last Read in
+# three books, fill a quarter of his hadith History (200 entries, the oldest fall off) and count in his
+# stats, a Quran reader moves his place in the Quran, every launch counts toward the "rate this app"
+# prompt, and the next automatic iCloud backup carries all of it. QA_KEEP_RECORDS=1 leaves the app as the
+# commit has it. Both sides of an off/on comparison get the same guards.
 #
 # The two -allowProvisioning flags let Xcode change his Apple developer account (register a phone, make
 # profiles). He approved that for this phone on 2026-12-22 and it is registered; a new phone is a new ask.
@@ -40,38 +42,54 @@ if [[ "$(/usr/libexec/PlistBuddy -c "Print :$key" $ent 2>/dev/null)" != Producti
 fi
 echo "entitlements: iCloud environment is Production in the copy"
 
-# quiet <file> <the line as the commit has it> <what the copy gets instead>: exactly one such line, or no build.
-quiet() {
-  python3 -c '
-import sys
-path, old, new = sys.argv[1:]
-text = open(path).read()
-if new in text: sys.exit(0)
-if text.count(old) != 1: sys.exit(1)
-open(path, "w").write(text.replace(old, new))' "$src/$1" "$2" "$3" \
-    || { echo "quiet: could not change $1, not building (QA_KEEP_RECORDS=1 skips this)"; exit 1; }
-}
+# QA_OVERLAY="path path": those files are copied from the working tree over the copy, for a change to the
+# stopwatch that is in no commit yet. A build from a commit that already holds the change is the better
+# one. Name only files that hold nothing but that change (each line below says how far the file is from
+# the commit); the rest of the working tree stays out, and a widget file is refused (the handoff has why).
+: > $O/phone/overlay.txt
+for f in ${=QA_OVERLAY}; do
+  [[ -f $repo/$f && -f $src/$f ]] || { echo "overlay: $f is not in both places, not building"; exit 1; }
+  [[ $f == Widget/* || $f == Complication/* ]] && { echo "overlay: never a widget file ($f), not building"; exit 1; }
+  cp $repo/$f $src/$f || exit 1
+  echo "overlay: $f ($(git -C $repo diff --shortstat $(cat $O/phone/commit.txt) -- $f | sed 's/^ *//'))"
+  echo $f >> $O/phone/overlay.txt
+done
+
+# The guards (phone-guards.py has the list and what each one protects): each names one line as the commit
+# has it, and a line that is not there exactly once stops the build.
 if [[ -z "$QA_KEEP_RECORDS" ]]; then
-  quiet iPhone/Hadith/Models/HadithStore.swift \
-    '    func recordLastRead(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {' \
-    '    func recordLastRead(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {
-        if ProcessInfo.processInfo.arguments.contains("-transitionProbe") { return } // phone-build.sh: a stopwatch run leaves Last Read and History alone'
-  quiet iPhone/Settings/Profile/UsageLog.swift \
-    '    static var isRecording: Bool { UserDefaults.standard.object(forKey: recordingKey) as? Bool ?? true }' \
-    '    static let isProbeRun = ProcessInfo.processInfo.arguments.contains("-transitionProbe") // phone-build.sh
-    static var isRecording: Bool { !isProbeRun && (UserDefaults.standard.object(forKey: recordingKey) as? Bool ?? true) }'
-  echo "records: a -transitionProbe launch leaves Last Read, History and the stats alone in the copy"
+  python3 ${0:A:h}/phone-guards.py $src || { echo "(QA_KEEP_RECORDS=1 builds without the guards: never for his phone)"; exit 1; }
 else
   echo "records: left as the commit has them (QA_KEEP_RECORDS)"
 fi
+# QA_120=1: the copy's Info.plist gets CADisableMinimumFrameDurationOnPhone, the key that lets an iPhone
+# app's own display links run above 60 frames a second (a decision that is Abu's; the repo has no such
+# key). For measuring with -probeHz only: install the build without it again before the phone goes back
+# to him. Without QA_120 the key is taken out of the copy, unless the commit itself has it.
+plist=$src/Resources/Info-Main.plist; k120=CADisableMinimumFrameDurationOnPhone
+if [[ -n "$QA_120" ]]; then
+  /usr/libexec/PlistBuddy -c "Print :$k120" $plist >/dev/null 2>&1 || /usr/libexec/PlistBuddy -c "Add :$k120 bool true" $plist
+  echo "120 Hz: the key is in the copy's Info.plist (QA_120, this build only)"
+elif ! git -C $repo show "$(cat $O/phone/commit.txt):Resources/Info-Main.plist" 2>/dev/null | grep -q $k120; then
+  /usr/libexec/PlistBuddy -c "Delete :$k120" $plist >/dev/null 2>&1 && echo "120 Hz: the key an earlier build left in the copy is taken out"
+fi
+plutil -lint $plist >/dev/null || { echo "Info-Main.plist is broken in the copy, not building"; exit 1; }
 [[ -n "$QA_PREPARE_ONLY" ]] && exit 0
 
 cd $src || exit 1
 extra=(); [[ $conf == Debug ]] && extra=(SWIFT_OPTIMIZATION_LEVEL=-O)
 log=$O/phone/log/build-$conf.txt
+# With the phone unplugged xcodebuild knows no such destination and stops at once (2026-12-24). The build
+# is then made for any iPhone: the same app, signed with the same team profile, which holds his phone.
+dest="id=$D"
+# QA_GENERIC=1 asks for that build with the phone plugged in too: the folder's last build was made that
+# way, and a build for another destination starts much of it again (nine minutes against two).
+if [[ -n "$QA_GENERIC" ]] || ! xcrun devicectl list devices 2>/dev/null | grep "$D" | grep -qv unavailable; then
+  dest="generic/platform=iOS"; echo "building for any iPhone ($dest)"
+fi
 echo "start $conf $(date +%T)"
 caffeinate -i xcodebuild build -project Al-Islam.xcodeproj -scheme iPhone -configuration $conf \
-  -destination "id=$D" -derivedDataPath $DD \
+  -destination "$dest" -derivedDataPath $DD \
   -allowProvisioningUpdates -allowProvisioningDeviceRegistration $extra > $log 2>&1
 echo "build exit $? $(date +%T)"
 grep -E "error:|BUILD (SUCCEEDED|FAILED)" $log | sort | uniq -c | head -20

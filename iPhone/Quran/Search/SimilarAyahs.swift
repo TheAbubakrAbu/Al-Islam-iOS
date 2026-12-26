@@ -362,6 +362,9 @@ struct SimilarAyahsSheet: View {
     @State private var matches: [SimilarAyahMatch]?
     /// The repeated phrases, loaded alongside (a much smaller pack).
     @State private var phrases: [MutashabihatStore.Phrase]?
+    /// The longest of those phrases whose ayahs go on differently, and how many ways they go: the row over
+    /// the similar ayahs that opens its map (`PhraseOccurrencesView`). nil where none of them parts.
+    @State private var parting: (phrase: MutashabihatStore.Phrase, ways: Int)?
     /// Which reasons the similar list is narrowed to (the chips above it).
     @State private var filter: SimilarAyahFilter = .all
 
@@ -375,6 +378,9 @@ struct SimilarAyahsSheet: View {
             Group {
                 if let matches {
                     List {
+                        if tab == .similar {
+                            partingSection
+                        }
                         if tab == .phrases {
                             let list = phrases ?? []
                             if list.isEmpty {
@@ -423,7 +429,8 @@ struct SimilarAyahsSheet: View {
                             }
                         }
                     }
-                    .applyConditionalListStyle()
+                    // Air under the bar where the list opens on a card; a section's header brings its own.
+                    .applyConditionalListStyle(topContentMargin: tab == .phrases || parting != nil ? 10 : 0)
                     // The Similar / Phrases switch is pinned under the bar rather than being the
                     // list's first row: both lists run long, and switching between them should
                     // never mean scrolling back up (the tafsir sheet's rule, Abu 2026-09-28).
@@ -467,11 +474,32 @@ struct SimilarAyahsSheet: View {
             let surah = surahNumber, ayah = ayahNumber
             // The stores are lock-guarded, so the parses are safe off the main actor.
             let loaded = await Task.detached(priority: .userInitiated) {
-                (SimilarAyahsStore.shared.matches(surah: surah, ayah: ayah),
-                 MutashabihatStore.isBundled ? MutashabihatStore.shared.phrases(surah: surah, ayah: ayah) : [])
+                let phrases = MutashabihatStore.isBundled ? MutashabihatStore.shared.phrases(surah: surah, ayah: ayah) : []
+                return (matches: SimilarAyahsStore.shared.matches(surah: surah, ayah: ayah), phrases: phrases,
+                        parting: PhraseJunction.first(in: phrases, originKey: "\(surah):\(ayah)"))
             }.value
-            phrases = loaded.1
-            matches = loaded.0
+            phrases = loaded.phrases
+            parting = loaded.parting
+            matches = loaded.matches
+        }
+    }
+
+    /// The door to the map of where this ayah and its look-alikes part. It was two taps down, on a page of
+    /// the other tab, and nothing here said so (Abu, 2026-12-26: "Is it in similar ayahs?").
+    @ViewBuilder
+    private var partingSection: some View {
+        if let parting {
+            Section {
+                NavigationLink {
+                    LazyDestination {
+                        PhraseOccurrencesView(phrase: parting.phrase, originKey: "\(surahNumber):\(ayahNumber)")
+                    }
+                } label: {
+                    SettingsRowLabel(title: String(localized: "Where They Part"), systemImage: "arrow.triangle.branch",
+                                     subtitle: String(localized: "The same words go on in \(parting.ways) different ways"),
+                                     subtitleLineLimit: 2)
+                }
+            }
         }
     }
 

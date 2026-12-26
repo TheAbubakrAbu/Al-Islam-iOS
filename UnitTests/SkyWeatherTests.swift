@@ -189,6 +189,12 @@ final class SkyWeatherTests: XCTestCase {
         store.debugRecordAttempt(at: now.addingTimeInterval(-60), failed: true)
         store.clear()
         XCTAssertTrue(store.holdsBack(at: now), "a failure's back-off outlives the switch")
+        // 2026-12-25: a tap on Refresh waits seconds after a failure, and a new place is asked for at once.
+        XCTAssertFalse(store.holdsBack(at: now, forced: true), "Refresh by hand, a minute after a failure, asks")
+        XCTAssertTrue(store.holdsBack(at: now.addingTimeInterval(-55), forced: true), "but not five seconds after it")
+        store.debugRecordAttempt(at: now.addingTimeInterval(-60), failed: false)
+        XCTAssertTrue(store.holdsBack(at: now, forced: true), "a reading a minute old still holds a tap back")
+        XCTAssertFalse(store.holdsBack(at: now, samePlaceAsLastAsked: false), "another place's reading holds nothing back")
         store.debugRecordAttempt(at: .distantPast, failed: false)
         #endif
     }

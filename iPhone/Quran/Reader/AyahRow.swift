@@ -88,6 +88,10 @@ struct AyahRow: View, Equatable {
     /// or down" - user report). Latched lines keep the row's height stable through the clear; the row is
     /// recycled once it scrolls away, so the latch resets naturally. Order: translit, saheeh, mustafa, arabic.
     @State private var latchedForcedLines: [Bool] = [false, false, false, false]
+    /// The Actual Pronunciation box's open state while it moves, and how many times it was tapped
+    /// (`toggleMuqattaatHelper`).
+    @State private var muqattaatOpenNow: Bool?
+    @State private var muqattaatFlips = 0
 
     // (The row's sheets - share, tafsir, note, comparisons, custom range, the actions sheet and the
     // word cards - are presented by the HOST now, through `onRequestSheet`; see Phase 5 step 6.)
@@ -273,14 +277,18 @@ struct AyahRow: View, Equatable {
     /// ayah once"). Simultaneous with the row's single tap, so marking an ayah stays instant: the two
     /// taps mark it and unmark it again, the trade a word's two taps already make (`WordByWordTextView`).
     /// A word's own two taps fire alongside this one, so the play waits a beat and stands down when a
-    /// word card was just asked for, whichever of the two actions ran first.
+    /// word card was just asked for, whichever of the two actions ran first. "Just" is measured from the
+    /// taps, not from when the wait ends: putting the card up holds the main thread for about half a
+    /// second, so a wait timed by the clock ended too late to see the request, and the ayah played under
+    /// its own word's card (2026-12-25).
     private var ayahDoubleTap: some Gesture {
         TapGesture(count: 2)
             .onEnded {
+                let tapped = Date()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-                    guard Date().timeIntervalSince(Self.lastWordCardRequest) > 0.5 else { return }
+                    guard tapped.timeIntervalSince(Self.lastWordCardRequest) > 1 else { return }
                     settings.hapticFeedback()
-                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
+                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID)
                 }
             }
     }
@@ -385,17 +393,25 @@ struct AyahRow: View, Equatable {
         !containsProfanity(text)
     }
 
+    /// The number this row's actions go by, the reader's own for the ayah: a list outside the reader draws
+    /// the Hafs text under another riwayah (`comparisonQiraahOverride`), and its Bookmark, Copy and Play
+    /// took Hafs's number to a reader that counts differently.
+    private var actionAyahID: Int {
+        guard let override = comparisonQiraahOverride, override.isEmpty || override == "Hafs" else { return ayah.id }
+        return QiraahComparison.readerNumber(forHafs: ayah.id, surahID: surah.id)
+    }
+
     private var bookmarkIndex: Int? {
-        settings.bookmarkIndex(surah: surah.id, ayah: ayah.id)
+        settings.bookmarkIndex(surah: surah.id, ayah: actionAyahID)
     }
 
     private var bookmark: BookmarkedAyah? {
-        settings.bookmarkedAyah(surah: surah.id, ayah: ayah.id)
+        settings.bookmarkedAyah(surah: surah.id, ayah: actionAyahID)
     }
 
     private var isBookmarkedHere: Bool { bookmarkIndex != nil }
     private var currentNote: String {
-        settings.bookmarkNoteText(surah: surah.id, ayah: ayah.id)
+        settings.bookmarkNoteText(surah: surah.id, ayah: actionAyahID)
     }
 
     /// This ayah's highlight, read straight from the bookmark record - a highlight has no storage of its
@@ -413,21 +429,34 @@ struct AyahRow: View, Equatable {
         settings.isHafsDisplay
     }
 
+    /// Whether the khatm's marks show on this row: in Khatm order, and, while ayahs are marked by hand, in any
+    /// order a khatm plan is counting. The plan counts every order (`SurahView.markRead`), and with Automatically
+    /// Mark Ayahs off there was no mark to tap outside Khatm order, so the plan's day could not move from the
+    /// reader at all (2026-12-25). With the switch on, the other orders look as they did.
+    private var khatmMarksShowHere: Bool {
+        if settings.quranSortMode == .khatm { return true }
+        #if os(iOS)
+        return !settings.automaticKhatmCompletion && settings.quranPlan != nil
+        #else
+        return false
+        #endif
+    }
+
     private var shouldShowKhatmCheckmark: Bool {
-        settings.quranSortMode == .khatm && settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id)
+        khatmMarksShowHere && settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id)
     }
 
     private var shouldShowManualKhatmButton: Bool {
-        settings.quranSortMode == .khatm &&
-        settings.isHafsDisplay &&   // khatm marking only works on Hafs an Asim; hide the dead button otherwise
         !settings.automaticKhatmCompletion &&
+        khatmMarksShowHere &&
+        settings.isHafsDisplay &&   // khatm marking only works on Hafs an Asim; hide the dead button otherwise
         comparisonQiraahOverride == nil &&
         searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id)
     }
 
     private func setNote(_ text: String?) {
-        settings.setBookmarkNote(surah: surah.id, ayah: ayah.id, note: text)
+        settings.setBookmarkNote(surah: surah.id, ayah: actionAyahID, note: text)
     }
 
     /// The Arabic as this row shows it. `beginner` overrides the ayah's Beginner Mode choice: the word
@@ -812,16 +841,26 @@ struct AyahRow: View, Equatable {
         guard let tag = riwayahTajweedTag else { return nil }
         // With "Hide Tashkeel and Signs" on, the store colors the FULL text and projects the runs
         // onto the stripped rendering - so the print's coloring survives the strip, like Hafs's does.
+        // The reading rules are for the riwayah being read. A comparison row is there to show what
+        // differs, so it keeps the print's colors alone.
+        let reading = comparisonQiraahOverride == nil ? settings.riwayahReadingRules : nil
         let fullText: String? = {
-            guard displayChoices.hideTashkeel else { return nil }
-            let full = ayah.rawArabicText(surahId: surah.id, qiraahOverride: comparisonQiraahOverride)
-            return beginner ? full.beginnerSpaced : full
+            if displayChoices.hideTashkeel {
+                let full = ayah.rawArabicText(surahId: surah.id, qiraahOverride: comparisonQiraahOverride)
+                return beginner ? full.beginnerSpaced : full
+            }
+            // Hide Dots alone: the reading rules read the letters with their dots.
+            guard reading != nil, displayChoices.hideDots else { return nil }
+            let dotted = ayah.displayArabicText(surahId: surah.id, clean: false, removeDots: false,
+                                                qiraahOverride: comparisonQiraahOverride)
+            return beginner ? dotted.beginnerSpaced : dotted
         }()
         return QiraahTajweedStore.shared.attributedText(
             tag: tag, surah: surah.id, ayah: ayah.id, displayText: displayText,
             beginnerSpacing: beginner,
             hiddenRules: settings.riwayahTajweedHiddenRuleSet,
-            fullText: fullText
+            fullText: fullText,
+            reading: reading
         )
         #else
         return nil
@@ -890,7 +929,7 @@ struct AyahRow: View, Equatable {
             let arabicFont: Font = usesCustomFace
                 ? Font.arabic(settings.fontArabic, size: settings.readerArabicSize * WatchMetric.pick(0.62, watch: 0.8))
                 : .system(size: settings.readerArabicSize * WatchMetric.pick(0.62, watch: 0.8), design: .rounded)
-            VStack(alignment: .leading, spacing: WatchMetric.pick(4, watch: 2)) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack {
                     Text("ACTUAL PRONUNCIATION")
                         .font(WatchMetric.pick(Font.caption2, watch: Font.system(size: 11)).weight(.semibold))
@@ -900,13 +939,13 @@ struct AyahRow: View, Equatable {
 
                     Spacer(minLength: WatchMetric.pick(CGFloat?.none, watch: 2))
 
-                    Image(systemName: settings.showMuqattaatHelper ? "chevron.down.circle" : "chevron.up.circle")
+                    Image(systemName: muqattaatIsOpen ? "chevron.down.circle" : "chevron.up.circle")
                         .font(WatchMetric.pick(.caption, watch: .footnote))
                         .foregroundColor(settings.accentColor.color)
                         #if os(iOS)
                         .onTapGesture {
                             settings.hapticFeedback()
-                            withAnimation { settings.showMuqattaatHelper.toggle() }
+                            toggleMuqattaatHelper()
                         }
                         #endif
                 }
@@ -915,11 +954,12 @@ struct AyahRow: View, Equatable {
                 .contentShape(Rectangle())
                 .onTapGesture {
                     settings.hapticFeedback()
-                    withAnimation { settings.showMuqattaatHelper.toggle() }
+                    toggleMuqattaatHelper()
                 }
                 #endif
 
-                if settings.showMuqattaatHelper {
+                GrowsInPlace(isOpen: muqattaatIsOpen) {
+                    VStack(alignment: .leading, spacing: WatchMetric.pick(4, watch: 2)) {
                     Text(p.individualLetters)
                         .font(arabicFont)
                         .arabicFontDesign(custom: usesCustomFace)
@@ -937,33 +977,98 @@ struct AyahRow: View, Equatable {
                     Divider()
                         .padding(.vertical, WatchMetric.pick(2, watch: 0))
 
-                    // The letter count, plus the elongation - but only the elongation these particular letters
-                    // actually carry. Ṭā-Hā has no maddah sign on either name, so it is 2 counts, not 6.
-                    HStack(spacing: 8) {
-                        Text(p.letters.count == 1 ? String(localized: "\(p.letters.count) letter") : String(localized: "\(p.letters.count) letters"))
-                            .font(WatchMetric.pick(Font.caption2, watch: Font.footnote).weight(.semibold))
-                            .foregroundColor(.secondary)
-
-                        Spacer(minLength: WatchMetric.pick(CGFloat?.none, watch: 2))
-
-                        if let maddDescription = p.maddDescription {
-                            Text(maddDescription.localizedDigits)
-                                .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
+                    // Each letter with how long it is held, and what follows the hold: one line for all of them
+                    // ("Madd is 6 counts") did not say that the Alif has no madd, or that the m ending Lām joins the
+                    // m opening Mīm (`Muqattaat.Pronunciation.held`).
+                    VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 4)) {
+                        ForEach(p.held) { held in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(held.name.transliteration)
+                                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.semibold))
+                                    .foregroundColor(.primary)
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(held.length.localizedDigits)
+                                    if let then = held.then {
+                                        Text(then.localizedDigits)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                                .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                                 .foregroundColor(.secondary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                        // الٓمٓ ٱللَّهُ (3:1 into 3:2): the one opening whose last letter changes when it is read on.
+                        if surah.id == 3 {
+                            Text(String(localized: "Reading on into the next ayah, the last m takes a fatḥah (mīma llāh), and its madd may be 6 or 2 counts.").localizedDigits)
+                                .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    .minimumScaleFactor(WatchMetric.pick(1, watch: 0.8))
-                    .lineLimit(WatchMetric.pick(Int?.none, watch: 1))
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // The gap under the header, inside the part, so a shut box is no taller for it.
+                    .padding(.top, WatchMetric.pick(4, watch: 2))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            #if DEBUG && os(iOS)
+            // "-muqattaatToggleAfter <seconds>": opens and closes the box four times, 2.5 s apart, so it can be
+            // filmed (nothing taps a busy simulator), and writes what each cost (`RowGrowthMeter`): the
+            // stretch while the box moves, then the stretch in which the setting is saved.
+            .onAppear {
+                let arguments = ProcessInfo.processInfo.arguments
+                guard let index = arguments.firstIndex(of: "-muqattaatToggleAfter"), arguments.indices.contains(index + 1),
+                      let first = Double(arguments[index + 1]), !MuqattaatDebugToggle.scheduled else { return }
+                MuqattaatDebugToggle.scheduled = true
+                let moving = RowGrowth.duration + 0.08
+                DispatchQueue.main.asyncAfter(deadline: .now() + max(0, first - 1.5)) {
+                    RowGrowthMeter.shared.measure("idle", for: moving)
+                }
+                for step in 0..<4 {
+                    let at = first + Double(step) * 2.5
+                    let name = step % 2 == 0 ? "open" : "close"
+                    DispatchQueue.main.asyncAfter(deadline: .now() + at) {
+                        RowGrowthMeter.shared.measure("\(name) moving", for: moving) { toggleMuqattaatHelper() }
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + at + moving + 0.01) {
+                        RowGrowthMeter.shared.measure("\(name) saving", for: 0.5)
+                    }
+                }
+            }
+            #endif
             .padding(.horizontal, WatchMetric.pick(10, watch: 8))
             .padding(.vertical, WatchMetric.pick(10, watch: 4))
             .background(
                 RoundedRectangle(cornerRadius: WatchMetric.pick(16, watch: 10), style: .continuous)
                     .fill(settings.accentColor.color.opacity(0.06))
             )
+        }
+    }
+
+    #if DEBUG && os(iOS)
+    private enum MuqattaatDebugToggle { static var scheduled = false }
+    #endif
+
+    /// Whether the box is open: the tap's own answer while the box moves, the setting the rest of the time.
+    private var muqattaatIsOpen: Bool { muqattaatOpenNow ?? settings.showMuqattaatHelper }
+
+    /// Opens or closes the box. Only this row redraws for the tap, so the box starts moving in the same
+    /// frame; the setting, which every row of the reader reads (`QuranDisplay`), is saved when the box has
+    /// stopped. Saved first, all of them redrew before the box's first frame: 290 ms of main thread on
+    /// al-Baqarah in a debug build, against 3 ms idle (2026-12-26, GrowsInPlace.swift).
+    private func toggleMuqattaatHelper() {
+        let open = !muqattaatIsOpen
+        muqattaatFlips += 1
+        let mine = muqattaatFlips
+        RowGrowth.toggle { muqattaatOpenNow = open }
+        DispatchQueue.main.asyncAfter(deadline: .now() + RowGrowth.duration + 0.1) {
+            // Tapped again on the way: the last tap saves.
+            guard mine == muqattaatFlips else { return }
+            Settings.shared.showMuqattaatHelper = open
+            muqattaatOpenNow = nil
         }
     }
 
@@ -1065,16 +1170,7 @@ struct AyahRow: View, Equatable {
 
     /// A header control's icon wearing its hit slop (see `playHitSlop`).
     private func headerControlIcon(_ systemName: String, slop: EdgeInsets) -> some View {
-        Image(systemName: systemName)
-            .resizable()
-            .aspectRatio(contentMode: .fit)
-            .frame(width: 25, height: 25)
-            .foregroundColor(settings.readerControlInk)
-            // The glass is the 28pt slot, the S:A pill's own height, not the glyph's 25: hugging the
-            // glyph, the button read 3pt shorter than the pill beside it (Abu, 2026-11-16: "make sure
-            // the ellipses button height" matches, in every ayah and hadith row).
-            .frame(width: 28, height: 28)
-            .contentSurface(inRow: true)
+        RowCircleIcon(systemName, tint: settings.readerControlInk)
             .padding(slop)
             .contentShape(Rectangle())
     }
@@ -1439,7 +1535,7 @@ struct AyahRow: View, Equatable {
                                 }
                             ) {
                                 AyahPlaybackMenuItems(
-                                    surah: surah.id, ayah: ayah.id,
+                                    surah: surah.id, ayah: actionAyahID,
                                     onChooseReciter: { requestSheet(.secondary(.reciter)) },
                                     onCustomRange: { requestSheet(.secondary(.customRange)) }
                                 )
@@ -1609,7 +1705,7 @@ struct AyahRow: View, Equatable {
 
                 Button {
                     settings.hapticFeedback()
-                    ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
+                    ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: actionAyahID, settings: settings, quranData: quranData)
                 } label: {
                     Label("Copy Ayah", systemImage: "doc.on.doc")
                 }
@@ -1621,47 +1717,47 @@ struct AyahRow: View, Equatable {
         .confirmationDialog("Play Ayah", isPresented: $showWatchPlaybackDialog, titleVisibility: .visible) {
             Button("Play Ayah") {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID)
             }
 
             Button("Play From Ayah") {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, continueRecitation: true)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, continueRecitation: true)
             }
 
             Button("Repeat Ayah 2×") {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: 2)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: 2)
             }
 
             Button(String(localized: "Repeat Ayah 3×").localizedDigits) {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: 3)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: 3)
             }
 
             Button(String(localized: "Repeat Ayah 5×").localizedDigits) {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: 5)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: 5)
             }
 
             Button(String(localized: "Repeat Ayah 10×").localizedDigits) {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: 10)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: 10)
             }
 
             Button(String(localized: "Repeat Ayah 15×").localizedDigits) {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: 15)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: 15)
             }
 
             Button(String(localized: "Repeat Ayah 20×").localizedDigits) {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: 20)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: 20)
             }
 
             Button("Repeat Ayah Forever") {
                 settings.hapticFeedback()
-                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: QuranPlayer.infiniteRepeat)
+                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: actionAyahID, repeatCount: QuranPlayer.infiniteRepeat)
             }
         }
         #endif
@@ -1863,6 +1959,28 @@ struct AyahRow: View, Equatable {
         }
     }
 
+    /// The translators' notes on this ayah, a raised number in the text for each. A compact row and the watch have no
+    /// room for them, as for another translation's (`OtherTranslationLine`).
+    private func translatorsNotes(_ translation: TranslationFootnotes, on text: String) -> TranslationFootnotes.Ayah? {
+        guard settings.showTranslationFootnotes, !compact, WatchMetric.pick(true, watch: false), preview == nil else { return nil }
+        return translation.notes(surah: surah.id, ayah: ayah.id, text: text)
+    }
+
+    /// `footerLine` under a translation, with the button that opens its notes where it has any.
+    @ViewBuilder
+    private func translationFooter(_ footnotes: TranslationFootnotes.Ayah?, caption: String?, place: String?, englishSize: CGFloat) -> some View {
+        if let footnotes {
+            let size = Self.footerFontSize(englishSize: englishSize)
+            FootnotesDisclosure(size: size, accent: settings.accentColor.color) {
+                footerLine(caption: caption, place: place, englishSize: englishSize)
+            } notes: {
+                FootnoteList(notes: footnotes.notes, size: size, accent: settings.accentColor.color)
+            }
+        } else {
+            footerLine(caption: caption, place: place, englishSize: englishSize)
+        }
+    }
+
     /// The translation name's size under English of `englishSize`: the grade line's ratio, never under
     /// 9 pt.
     static func footerFontSize(englishSize: CGFloat) -> CGFloat {
@@ -1946,10 +2064,11 @@ struct AyahRow: View, Equatable {
         VStack(alignment: .leading, spacing: compact ? 4 : Self.textGap) {
             if !currentNote.isEmpty {
                 #if os(iOS)
-                ReaderNoteCard(text: currentNote, accent: settings.accentColor.color) {
+                // Select mode: the card is part of the row, and a tap on it picks the ayah (2026-12-26).
+                ReaderNoteCard(text: currentNote, accent: settings.accentColor.color, onTap: isSelecting ? nil : {
                     settings.hapticFeedback()
                     requestSheet(.secondary(.note))
-                }
+                })
                 #else
                 ReaderNoteCard(text: currentNote, accent: settings.accentColor.color)
                 #endif
@@ -2221,6 +2340,7 @@ struct AyahRow: View, Equatable {
             if showEnglishSaheeh {
                 let prefix = prefixOnSaheeh ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textEnglishSaheeh
+                let footnotes = translatorsNotes(.saheeh, on: ayah.textEnglishSaheeh)
                 VStack(alignment: .leading, spacing: 2) {
                     withLitWord { lit in
                         HighlightedSnippet(
@@ -2233,7 +2353,10 @@ struct AyahRow: View, Equatable {
                             guaranteeMatch: matchedSaheeh,
                             extraHighlightRanges: Self.offsetSpans(crossSaheeh, by: (prefix as NSString).length),
                             contrastRanges: Self.offsetSpans(contrast.saheeh, by: (prefix as NSString).length),
-                            washRanges: Self.offsetSpans(lit.saheeh, by: (prefix as NSString).length)
+                            washRanges: Self.offsetSpans(lit.saheeh, by: (prefix as NSString).length),
+                            noteMarks: (footnotes?.marks ?? []).map {
+                                FootnoteMark(offset: $0.offset + (prefix as NSString).length, number: $0.number)
+                            }
                         )
                     }
                     // The translation's name tells two apart; with the default alone on screen, Simple
@@ -2242,7 +2365,8 @@ struct AyahRow: View, Equatable {
                     // left-to-right block; translated, it read as Arabic hugging the left edge.
                     // The leading dash is the attribution mark Abu asked back for the list view
                     // (2026-11-09); both captions had read bare since 4.6.0.
-                    footerLine(caption: saheehCaption, place: showEnglishMustafa || other != nil ? nil : place, englishSize: fontSizeEN)
+                    translationFooter(footnotes, caption: saheehCaption, place: showEnglishMustafa || other != nil ? nil : place,
+                                      englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2254,6 +2378,7 @@ struct AyahRow: View, Equatable {
             if showEnglishMustafa {
                 let prefix = prefixOnMustafa ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textEnglishMustafa
+                let footnotes = translatorsNotes(.clearQuran, on: ayah.textEnglishMustafa)
                 VStack(alignment: .leading, spacing: 2) {
                     withLitWord { lit in
                         HighlightedSnippet(
@@ -2266,13 +2391,16 @@ struct AyahRow: View, Equatable {
                             guaranteeMatch: matchedMustafa,
                             extraHighlightRanges: Self.offsetSpans(crossMustafa, by: (prefix as NSString).length),
                             contrastRanges: Self.offsetSpans(contrast.mustafa, by: (prefix as NSString).length),
-                            washRanges: Self.offsetSpans(lit.mustafa, by: (prefix as NSString).length)
+                            washRanges: Self.offsetSpans(lit.mustafa, by: (prefix as NSString).length),
+                            noteMarks: (footnotes?.marks ?? []).map {
+                                FootnoteMark(offset: $0.offset + (prefix as NSString).length, number: $0.number)
+                            }
                         )
                     }
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
-                    footerLine(caption: namesTranslation ? "— Clear Quran (Mustafa Khattab)" : nil,
-                               place: other == nil ? place : nil, englishSize: fontSizeEN)
+                    translationFooter(footnotes, caption: namesTranslation ? "— Clear Quran (Mustafa Khattab)" : nil,
+                                      place: other == nil ? place : nil, englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2323,7 +2451,7 @@ struct AyahRow: View, Equatable {
 
     /// Bookmarks the ayah, or asks before removing the bookmark (`Settings.toggleBookmarkOrConfirm`).
     private func toggleBookmarkOrConfirm() {
-        settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
+        settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: actionAyahID)
     }
 
     #if os(iOS)
@@ -2334,7 +2462,7 @@ struct AyahRow: View, Equatable {
             MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
                           isOn: isBookmarked) { toggleBookmarkOrConfirm() }
             MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
-                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
+                ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: actionAyahID, settings: settings, quranData: quranData)
             }
             MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
                 requestSheet(.secondary(.share))
@@ -2342,11 +2470,33 @@ struct AyahRow: View, Equatable {
         }
     }
 
+    /// Add Note on its own; once a note is saved, one row holds Edit and Remove (`NoteMenuRow`).
+    @ViewBuilder
+    private var noteMenuItems: some View {
+        if currentNote.isEmpty {
+            Button {
+                // Saving the note bookmarks the ayah: doing it here left a bookmark behind a cancelled note.
+                settings.hapticFeedback()
+                requestSheet(.secondary(.note))
+            } label: {
+                Label("Add Note", systemImage: "note.text")
+            }
+        } else {
+            NoteMenuRow {
+                requestSheet(.secondary(.note))
+            } remove: {
+                settings.removeBookmarkNoteWithUndo(surah: surah.id, ayah: actionAyahID)
+            }
+        }
+    }
     #endif
 
-    /// The ayah's ⋯ menu: the five actions a reader reaches for, then More Actions, which opens the
-    /// long-press sheet holding every action there is. Everyone's since 2026-12-23; it was Simple Mode's,
-    /// beside a menu of ten rows.
+    /// The ayah's ⋯ menu: mark it (bookmark, copy, share, the six colors, a note), study it, then More Actions, which
+    /// opens the long-press sheet holding every action there is. The Quran tab's hold menu in the same order
+    /// (`AyahContextMenuModifier`), without the playing: that is the ▶ beside it (`AyahPlaybackMenuItems`).
+    ///
+    /// The middle of two others: ten lines until 2026-12-23, then two rows of buttons and See Tafsir, which Abu found
+    /// "worse than what it was before can we find a good in between" (2026-12-25; picked from four real screens).
     @ViewBuilder
     private func menuBlock(isBookmarked: Bool) -> some View {
         #if os(iOS)
@@ -2372,10 +2522,12 @@ struct AyahRow: View, Equatable {
             Divider()
         }
 
-        // Ayah audio is Hafs-numbered, so playback follows the play menu's own gate.
-        if settings.isHafsDisplay {
-            AyahPlayMenuRow(surah: surah.id, ayah: ayah.id) { requestSheet(.secondary(.customRange)) }
-        }
+        // Right under the bookmark, because it IS a bookmark action: a color saves the ayah and paints its bookmark.
+        AyahHighlightMenuRow(surah: surah.id, ayah: actionAyahID, current: ayahHighlight, settings: settings)
+
+        noteMenuItems
+
+        Divider()
 
         if canShowTafsir {
             Button {
@@ -2384,6 +2536,10 @@ struct AyahRow: View, Equatable {
             } label: {
                 Label("See Tafsir", systemImage: "text.book.closed")
             }
+        }
+
+        ayahStudyMenu(surah: surah.id, ayah: ayah.id, readsHafs: canShowTafsir, settings: settings) {
+            requestSheet(.secondary($0))
         }
 
         Divider()
@@ -2396,7 +2552,6 @@ struct AyahRow: View, Equatable {
         }
         #endif
     }
-
 }
 
 private extension View {

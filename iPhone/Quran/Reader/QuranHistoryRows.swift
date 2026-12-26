@@ -419,236 +419,225 @@ struct LastListenedSurahRow: View {
     }
 }
 
-// MARK: - Summary lines
+// MARK: - Summary rows
 
-/// One item of a tab's YOUR SUMMARY, as a full-width line: the icon chip and the item's name
-/// leading, its reference in the accent trailing, the history expander last. Under the line, for
-/// the one item that is there to be READ rather than returned to (the Ayah or Hadith of the Day),
-/// its text at reading size.
+/// One item of a tab's YOUR SUMMARY. Every item of both tabs is this one row, whatever it holds: a colored tile, the
+/// place it leads to in bold ("Al-Baqarah 2:30"), what it is under that ("Continue Reading"), and ▶ at the end; then
+/// the text that is there to be read, over the row's whole width. A tap anywhere opens it, ▶ plays it, a hold has the
+/// rest. Nothing folds, nothing has to be chosen first, and no row looks different from the one above it.
 ///
-/// The summaries were 2x2 grids of half-width tiles until 2026-11-25. Half a screen is too narrow
-/// for what a tile was asked to hold: "Last Listened Ayah" wrapped to two lines where the other
-/// titles took one, every tile was then stretched to the tallest, and a verse got about four words
-/// at caption size (Abu: "Summary tiles are so ugly with inconsistencies 2 lines for headers and the
-/// actual verses are too small"). He looked at four layouts built as real screens and chose this
-/// one: a line is as wide as the screen, so every name fits on one line at one size, the day's verse
-/// is whole, and the places to pick up from are 44 pt each.
+/// Started over on 2026-12-24 (Abu: "the play and open buttons it's just all horrible. Start from scratch"). What stood
+/// here before, so that none of it comes back: a grid of half-width tiles (too narrow for a name, let alone a verse),
+/// lines whose name sat left and whose reference sat right, and lines that unfolded one at a time with an arrow on the
+/// others and Play, Open and ⋯ as wide buttons ("wayyy too big"), as pills, then as two ringed circles over the title.
 ///
-/// The label alone, so a host can put its own control round it (`GridTileMenu` on the Hadith of the
-/// Day, for its long-press menu); `SummaryLine` is the label as a plain button.
-struct SummaryLineLabel<Detail: View>: View {
-    private let settings = Settings.shared
+/// The first item leads: it is what the tab is opened for most, so it alone wears a wash of its color, a larger name,
+/// a filled ▶, and how far along the reader is.
+struct SummaryRow<PlayButton: View, MenuItems: View, Detail: View>: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    /// An iPad sidebar's column, where the name and the reference cannot share a line.
-    @Environment(\.isSidebarColumn) private var isSidebarColumn
 
-    let title: String
-    let icon: String
-    let reference: String
-    /// Whether `detail` draws anything under the line.
-    var hasDetail: Bool = false
-    /// What a tap on the line does, at its end: unfold the item here, or open it once it is unfolded.
-    var sign: String
-    /// The chip's ground and symbol where the line has a color of its own; nil is the accent.
-    var chip: (fill: Color, glyph: Color)? = nil
-    /// Under the line: the verse, the narration, or how far the listening got.
-    @ViewBuilder var detail: Detail
-
-    var body: some View {
-        // The name over the reference where one line cannot hold both: the accessibility text sizes
-        // and an iPad sidebar. Decided from the environment, never by `ViewThatFits`: in a List row
-        // that measures the taller form while the shorter one draws.
-        let stacked = dynamicTypeSize.isAccessibilitySize || isSidebarColumn
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: stacked ? .top : .center, spacing: SummaryLineMetrics.chipGap) {
-                AccentIconChip(systemImage: icon, tint: chip?.fill, size: SummaryLineMetrics.chipSize, glyph: chip?.glyph ?? .white)
-
-                if stacked {
-                    VStack(alignment: .leading, spacing: 2) {
-                        name
-                        referenceText
-                    }
-                    Spacer(minLength: 6)
-                } else {
-                    // On one line while the name and the reference both fit at full size, and the
-                    // reference under the name when they don't: at the largest standard text size it
-                    // shrank and then cut to "Last Listened Surah  Al-..." (Abu, 2026-12-10: "it's
-                    // chopped").
-                    BesideOrBelow(spacing: 6) {
-                        name
-                    } value: {
-                        referenceText
-                    }
-                }
-
-                Image(systemName: sign)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.secondaryOnGlass)
-                    .frame(width: SummaryLineMetrics.signWidth)
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, stacked ? 10 : 0)
-            // 44 pt, the smallest thing a finger should be asked to hit, with or without a verse under it: an item
-            // unfolds by gaining its text and nothing else. The line's own air used to grow with it, and inside a List
-            // row that animation stopped half way, with the verse drawn over the buttons (2026-12-23).
-            .frame(maxWidth: .infinity, minHeight: SummaryLineMetrics.minHeight, alignment: .leading)
-
-            if hasDetail {
-                detail
-                    .padding(.bottom, 10)
-            }
-        }
-        // The content keeps its IDEAL height. A VStack offers each child an equal share of the
-        // height it is given before it offers the rest, and a Text offered less than its lines need
-        // truncates to fit the offer: the day's Arabic came out as ONE line ending in an ellipsis,
-        // with the room for its second line left empty above the block (at the accessibility sizes
-        // on 26:8; at any size on an ayah two lines long).
-        .fixedSize(horizontal: false, vertical: true)
-        // A whole number of points tall, so the hairline under it starts on a pixel
-        // (`WholePointHeight` has what happened when it did not; the block of lines is rounded too).
-        .modifier(WholePointHeight())
-        .contentShape(Rectangle())
-    }
-
-    /// Neither the name nor the reference shrinks: the names are a column of equals, and a line that
-    /// cannot hold both puts the reference under the name instead. Two lines each, as the last guard.
-    private var name: some View {
-        Text(title)
-            .font(.footnote.weight(.medium))
-            .foregroundColor(.secondaryOnGlass)
-            .lineLimit(2)
-    }
-
-    private var referenceText: some View {
-        Text(reference.localizedDigits)
-            .font(.subheadline.weight(.semibold))
-            .foregroundColor(settings.accentColor.color)
-            .lineLimit(2)
-    }
-}
-
-/// One item of a tab's YOUR SUMMARY: a line, and for the one item in focus its text and three buttons under it.
-///
-/// A tap on a line gives it the focus where it is and never leaves the page; the item that had it folds back to its
-/// line (Abu, 2026-12-23: "when I click on something different like last listened Surah instead of the main one have
-/// that take focus not open it then have an open button and a play and ellipses button so all 3 are options"). The three
-/// are the small pills the section headers have, never wide buttons ("the play and open buttons are wayyy too big"). A
-/// tap on the item in focus opens it, as its Open button does, and a hold on any line opens the ⋯ menu. The Quran and
-/// the Hadith tab draw every item through this ("Add consistency between Quran and Hadith").
-struct SummaryItem<Detail: View, PlayButton: View, MenuItems: View>: View {
-    /// What the UI tests find the line by: "summaryLine.reading", "summaryLine.ayahOfTheDay", ...
+    /// What the UI tests find the row by: "summaryLine.reading", "summaryLine.ayahOfTheDay", ...
     let id: String
-    let title: String
+    /// Where the tap leads: "Al-Baqarah 2:30".
+    let name: String
+    /// What the item is: "Continue Reading".
+    let kind: String
     let icon: String
-    let reference: String
-    /// See `SummaryLineLabel.chip`.
-    var chip: (fill: Color, glyph: Color)? = nil
-    let isFocused: Bool
-    /// The day's ayah or hadith: it is there to be read, so its text shows without the focus too.
-    var keepsDetail = false
-    let focus: () -> Void
+    let chip: (fill: Color, glyph: Color)
+    var isLead = false
     let open: () -> Void
     @ViewBuilder var playButton: PlayButton
     @ViewBuilder var menu: () -> MenuItems
+    /// Under the name: the verse, the narration, how far the listening got. Each part brings its own air above it.
     @ViewBuilder var detail: Detail
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // A `GridTileMenu`, not a `contextMenu`: every line shares ONE List row, and a context menu would lift
-            // them all.
-            GridTileMenu(primaryAction: {
-                Settings.shared.hapticFeedback()
-                if isFocused { open() } else { withAnimation(.easeInOut(duration: 0.25)) { focus() } }
-            }, menu: menu) {
-                SummaryLineLabel(title: title, icon: icon, reference: reference, hasDetail: isFocused || keepsDetail,
-                                 sign: isFocused ? "chevron.forward" : "chevron.down", chip: chip) { detail }
-            }
-            .accessibilityHint(isFocused ? Text("Open") : Text(verbatim: ""))
-            .accessibilityIdentifier("summaryLine.\(id)")
-
-            if isFocused {
-                HStack(spacing: 8) {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        open()
-                    } label: {
-                        SectionHeaderPillLabel(String(localized: "Open"), systemImage: "arrow.up.forward")
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("summaryOpen")
-
-                    playButton
-
-                    Menu(content: menu) {
-                        SectionHeaderPillLabel("\u{22EF}")
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("More")
-                    .accessibilityIdentifier("summaryMore")
-
-                    Spacer(minLength: 0)
-                }
-                .padding(.bottom, 12)
-                .transition(.opacity)
-            }
-        }
-    }
-}
-
-/// The Quran summary's play button: it plays the item, or stops what is playing.
-struct SummaryQuranPlayButton: View {
-    let play: () -> Void
-    @ObservedObject private var phase = QuranPlayer.shared.phase
-
-    var body: some View {
-        let isOn = phase.isPlaying || phase.isPaused || phase.isLoading
         Button {
             Settings.shared.hapticFeedback()
-            isOn ? QuranPlayer.shared.stop() : play()
+            open()
         } label: {
-            SectionHeaderPillLabel(isOn ? String(localized: "Stop") : String(localized: "Play"),
-                                   systemImage: isOn ? "stop.fill" : "play.fill")
+            VStack(alignment: .leading, spacing: 0) {
+                head
+                detail
+            }
+            // The text keeps its IDEAL height: a VStack offers each child an equal share of the height it is given, and
+            // a Text offered less than its lines need cuts itself to fit the offer.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("summaryPlay")
+        .buttonStyle(SummaryRowButtonStyle())
+        .accessibilityIdentifier("summaryLine.\(id)")
+        // Beside the row's own button, not in its label: a button inside a button never gets the tap. Centered on the
+        // tile and the name however tall a large text size makes them.
+        .overlay(alignment: Alignment(horizontal: .trailing, vertical: .summaryHead)) {
+            playButton.environment(\.summaryLead, isLead ? chip : nil)
+        }
+        // A whole number of points tall, so the hairline under it starts on a pixel (`WholePointHeight`).
+        .modifier(WholePointHeight())
+        .contextMenu(menuItems: menu)
+        .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .rowWash(isLead ? chip.fill.opacity(0.16) : nil)
+    }
+
+    private var head: some View {
+        HStack(spacing: SummaryMetrics.chipGap) {
+            // At the accessibility sizes the name needs the tile's room more than the tile does.
+            if !dynamicTypeSize.isAccessibilitySize {
+                AccentIconChip(systemImage: icon, tint: chip.fill, size: SummaryMetrics.chipSize, glyph: chip.glyph)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name.localizedDigits)
+                    .font(isLead ? .title3.weight(.bold) : .headline)
+                    .foregroundColor(.primary)
+                Text(kind)
+                    .font(.subheadline)
+                    .foregroundColor(.secondaryOnGlass)
+            }
+            .lineLimit(2)
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            // The room ▶ stands in.
+            Color.clear.frame(width: SummaryPlayGlyph.side, height: 1)
+        }
+        .frame(minHeight: 44)
+        .alignmentGuide(.summaryHead) { $0[VerticalAlignment.center] }
     }
 }
 
-/// How far the last listened surah got: who recites, a bar, and the time.
-struct SummaryListeningLines: View {
-    let last: LastListenedSurah
+private extension VerticalAlignment {
+    /// The middle of a summary row's first line, where ▶ stands (`SummaryRow`).
+    enum SummaryHead: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[VerticalAlignment.center] }
+    }
+
+    static let summaryHead = VerticalAlignment(SummaryHead.self)
+}
+
+/// A summary row under the finger dims, the way a list row answers a touch.
+private struct SummaryRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .pointerHighlight(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .opacity(configuration.isPressed ? 0.5 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// ▶ on a summary row: the soft accent disc of the previous and next surah buttons, with 44 pt to touch. On the row that
+/// leads it is filled, in its tile's colors.
+struct SummaryPlayGlyph: View {
+    enum Phase { case idle, loading, playing }
+
+    /// The disc's own width; the button around it is larger than it looks.
+    static let side: CGFloat = 34
+
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.summaryLead) private var lead
+    let phase: Phase
+    /// What a tap does while it plays: a recitation pauses, a voice reading a hadith stops.
+    var pauses = true
 
     var body: some View {
-        let share = last.fullDuration > 0 ? CGFloat(last.currentDuration / last.fullDuration) : 0
-        VStack(alignment: .leading, spacing: 8) {
-            Text(verbatim: last.reciter.displayNameWithEnglishQiraah)
-                .font(.subheadline)
-                .foregroundColor(.primary)
-                .lineLimit(2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 10) {
-                TrackedBar(fraction: share, height: 4, color: Settings.shared.accentColor.color)
-                Text(verbatim: "\(formatMMSS(last.currentDuration)) / \(formatMMSS(last.fullDuration))".localizedDigits)
-                    .font(.caption.monospacedDigit())
-                    .foregroundColor(.secondaryOnGlass)
-                    .fixedSize()
+        let accent = Settings.shared.accentColor.color
+        ZStack {
+            Circle().fill(lead?.fill ?? accent.opacity(0.16))
+            if phase == .loading {
+                ProgressView().controlSize(.small).tint(lead?.glyph)
+            } else {
+                Image(systemName: phase == .idle ? "play.fill" : pauses ? "pause.fill" : "stop.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(lead?.glyph ?? accent)
+                    // A triangle's middle is left of its box's.
+                    .offset(x: phase == .idle ? 1 : 0)
             }
         }
+        .frame(width: Self.side, height: Self.side)
+        .frame(width: 44, height: 44)
+        .contentShape(Circle())
+        // The touch room hangs past the row's edge, so the disc itself lines up with the text above and below it.
+        .padding(.trailing, (Self.side - 44) / 2)
     }
 }
 
-/// The lines' shared measures. File scope: the lines are generic and cannot hold static stored constants.
-enum SummaryLineMetrics {
-    static let chipSize: CGFloat = 24
-    static let chipGap: CGFloat = 10
-    static let signWidth: CGFloat = 14
-    static let minHeight: CGFloat = 44
-    /// Where a line's name starts, past its chip: where the hairline between two lines starts too.
-    static let textInset: CGFloat = chipSize + chipGap
+private struct SummaryLeadKey: EnvironmentKey {
+    static let defaultValue: (fill: Color, glyph: Color)? = nil
+}
 
-    /// The day's Arabic under its line: title3, the size a verse reads at, and no larger than 34 pt
-    /// at the accessibility sizes, where uncapped it left room for four words in two lines.
+private extension EnvironmentValues {
+    /// The colors of the row that leads, for the ▶ on it; nil on every other row.
+    var summaryLead: (fill: Color, glyph: Color)? {
+        get { self[SummaryLeadKey.self] }
+        set { self[SummaryLeadKey.self] = newValue }
+    }
+}
+
+/// Which ▶ of the summaries started what is playing: with one on every row, only that one turns into a pause.
+final class SummaryPlayback: ObservableObject {
+    static let shared = SummaryPlayback()
+    @Published var item: String?
+}
+
+/// A Quran item's ▶: plays it, then pauses and resumes it.
+struct SummaryQuranPlayButton: View {
+    let item: String
+    let surah: Int
+    let play: () -> Void
+    @ObservedObject private var phase = QuranPlayer.shared.phase
+    @ObservedObject private var playback = SummaryPlayback.shared
+
+    private var state: SummaryPlayGlyph.Phase {
+        guard playback.item == item else { return .idle }
+        if phase.isLoading { return .loading }
+        return phase.isPlaying && QuranPlayer.shared.currentSurahNumber == surah ? .playing : .idle
+    }
+
+    var body: some View {
+        let state = state
+        Button {
+            Settings.shared.hapticFeedback()
+            let player = QuranPlayer.shared
+            if state == .playing {
+                player.pause()
+            } else if phase.isPaused, playback.item == item, player.currentSurahNumber == surah {
+                player.resume()
+            } else {
+                playback.item = item
+                play()
+            }
+        } label: {
+            SummaryPlayGlyph(phase: state)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(state == .playing ? Text("Pause") : Text("Play"))
+        .accessibilityIdentifier("summaryPlay.\(item)")
+    }
+}
+
+/// How far through its surah, its book or its recording an item is: a thin bar, and nothing more to read.
+struct SummaryProgress: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let share: Double
+    /// What VoiceOver says for it: "30 of 286".
+    let spoken: String
+
+    var body: some View {
+        TrackedBar(fraction: share, height: 4, color: Settings.shared.accentColor.color)
+            .padding(.top, 10)
+            .accessibilityElement()
+            .accessibilityLabel(Text(verbatim: spoken))
+    }
+}
+
+/// The rows' shared measures. File scope: the rows are generic and cannot hold static stored constants.
+enum SummaryMetrics {
+    static let chipSize: CGFloat = 36
+    static let chipGap: CGFloat = 12
+
+    /// A row's Arabic: title3, the size a verse reads at, and no larger than 34 pt at the accessibility sizes, where
+    /// uncapped it left room for four words in two lines.
     static func arabicSize(at size: DynamicTypeSize) -> CGFloat {
         min(textStylePointSize(.title3, at: size), 34)
     }
@@ -663,33 +652,15 @@ enum SummaryLineMetrics {
             : .custom(name, fixedSize: points)
     }
 
-    /// How many lines of each script the day's text gets under its line.
+    /// How many lines of each script a row's text gets.
     static func detailLines(at size: DynamicTypeSize) -> Int {
         size.isAccessibilitySize ? 3 : 2
     }
 }
 
-/// The hairline between two summary lines, from where their names start.
-struct SummaryLineDivider: View {
-    var body: some View {
-        Divider().padding(.leading, SummaryLineMetrics.textInset)
-    }
-}
-
-/// A summary line under the finger dims, the way a list row answers a touch.
-struct SummaryLineButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .pointerHighlight(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .opacity(configuration.isPressed ? 0.5 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-/// The Ayah of the Day under its summary line: the Arabic in the reader's own face and colours,
-/// then whichever transliteration and translation the reader shows, up to two lines of each. A line
-/// is the screen's width, so most ayahs are here whole; a long one ends in an ellipsis and opens on
-/// a tap.
+/// A summary row's verse: the Arabic in the reader's own face and colours, then whichever
+/// transliteration and translation the reader shows, up to two lines of each. The row is the
+/// screen's width, so most ayahs are here whole; a long one ends in an ellipsis and opens on a tap.
 struct SummaryVerseLines: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -730,13 +701,14 @@ struct SummaryVerseLines: View {
 
     var body: some View {
         // A third line of each at the accessibility text sizes, where two hold only a few words.
-        let lines = SummaryLineMetrics.detailLines(at: dynamicTypeSize)
+        let lines = SummaryMetrics.detailLines(at: dynamicTypeSize)
         VStack(alignment: .leading, spacing: 6) {
-            if settings.showArabicText {
+            // Under another riwayah the Arabic stands in whatever its switch says, as in the reader.
+            if settings.showArabicText || !settings.isHafsDisplay {
                 HighlightedSnippet(
                     source: arabicText,
                     term: "",
-                    font: SummaryLineMetrics.arabicFont(settings.quranDisplayFontName, at: dynamicTypeSize),
+                    font: SummaryMetrics.arabicFont(settings.quranDisplayFontName, at: dynamicTypeSize),
                     accent: settings.accentColor.color,
                     fg: .primary,
                     preStyledSource: tajweedText,
@@ -768,6 +740,7 @@ struct SummaryVerseLines: View {
                     .contentDirection(of: translation)
             }
         }
+        .padding(.top, 8)
     }
 }
 
@@ -784,6 +757,7 @@ struct LastReadAyahRow: View {
     @ObservedObject private var playbackPhase = QuranPlayer.shared.phase
     @ObservedObject private var playbackHistory = QuranPlayer.shared.history
     @ObservedObject private var quranData = QuranData.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     let surah: Surah
     let ayah: Ayah
@@ -821,7 +795,7 @@ struct LastReadAyahRow: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             TinyProgressBar(
-                fraction: surah.numberOfAyahs > 0 ? Double(ayah.id) / Double(surah.numberOfAyahs) : 0,
+                fraction: Double(ayah.id) / Double(max(1, surah.numberOfAyahs(for: settings.displayQiraahForArabic))),
                 color: settings.accentColor.color
             )
             .padding(.bottom, WatchMetric.pick(0, watch: 5))
@@ -1033,7 +1007,8 @@ struct LastListenedAyahRow: View {
     private var historyEntries: [(item: AyahListeningHistoryItem, found: (surah: Surah, ayah: Ayah))] {
         playbackHistory.ayahListeningHistory.paired { item in
             quranData.surah(item.surahNumber).flatMap { surah in
-                surah.ayahs.first(where: { $0.id == item.ayahNumber }).map { (surah: surah, ayah: $0) }
+                let number = QiraahComparison.readerNumber(forHafs: item.ayahNumber, surahID: surah.id)
+                return surah.ayahs.first(where: { $0.id == number }).map { (surah: surah, ayah: $0) }
             }
         }
     }
@@ -1222,7 +1197,7 @@ struct QuranHistoryView: View {
             guard let date = Calendar.current.date(byAdding: .day, value: -daysBack, to: Date()),
                   let ref = settings.ayahOfTheDayReference(for: date),
                   let surah = quranData.surah(ref.surahID),
-                  let ayah = surah.ayahs.first(where: { $0.id == ref.ayahID })
+                  let ayah = quranData.ayah(surah: ref.surahID, ayah: QiraahComparison.readerNumber(forHafs: ref.ayahID, surahID: ref.surahID))
             else { return nil }
             return (Self.dayFormatter.string(from: date), surah, ayah)
         }
@@ -1243,9 +1218,12 @@ struct QuranHistoryView: View {
                 surah.ayahs.first(where: { $0.id == max(1, item.ayahNumber) }).map { (item: item, surah: surah, ayah: $0) }
             }
         }
+        // A listened ayah is kept by the player's count (Hafs); the row shows and opens it as the reader
+        // counts (2026-12-25: under Warsh the row named, and the tap opened, the ayah after it).
         let listenedAyahRows = listenedAyahs.compactMap { item in
             quranData.surah(item.surahNumber).flatMap { surah in
-                surah.ayahs.first(where: { $0.id == item.ayahNumber }).map { (item: item, surah: surah, ayah: $0) }
+                let number = QiraahComparison.readerNumber(forHafs: item.ayahNumber, surahID: surah.id)
+                return surah.ayahs.first(where: { $0.id == number }).map { (item: item, surah: surah, ayah: $0) }
             }
         }
         let listenedSurahRows = listenedSurahs.compactMap { item in
@@ -1260,7 +1238,7 @@ struct QuranHistoryView: View {
                 // opens it (Abu, 2026-09-07). The article kit's lead card, as the Hadith tab's History
                 // opens (2026-10-26); it was a plain paragraph here.
                 Section {
-                    ArticleLead(String(localized: "Everything this tab remembers: the ayahs you read, what you listened to, the Ayah of the Day on earlier days, and your recent searches. Tap any of them to open it in the reader. It never leaves this device."),
+                    ArticleLead(String(localized: "Everything this tab remembers: the ayahs you read, what you listened to, the Ayah of the Day on earlier days, and your recent searches. Tap any of them to open it in the reader."),
                                 eyebrow: String(localized: "IN SHORT"))
                 }
 

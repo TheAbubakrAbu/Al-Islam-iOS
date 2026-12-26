@@ -255,7 +255,8 @@ struct LaunchScreen: View {
             ZStack {
                 LaunchScreenBackground(
                     backgroundColor: backgroundColor,
-                    accentColor: appearance.accent,
+                    accentColor: accent,
+                    yellowAndGreen: appearance.multicolor,
                     isDarkMode: currentColorScheme == .dark,
                     gradientSize: gradientSize,
                     glowOpacity: glowOpacity,
@@ -289,6 +290,10 @@ struct LaunchScreen: View {
         appearance.colorScheme ?? systemColorScheme
     }
 
+    /// Under Multicolor the cover is the app's own yellow and green (Abu, 2026-12-25). The accent there is a color a tab,
+    /// so the cover opened gold, green or blue by the tab behind it. The card's rim and the rings take the green.
+    private var accent: Color { appearance.multicolor ? .green : appearance.accent }
+
     private var backgroundColor: Color {
         switch currentColorScheme {
         case .light:
@@ -308,7 +313,7 @@ struct LaunchScreen: View {
             
             LaunchCompanionCard(
                 imageName: "Al-Adhan",
-                accentColor: appearance.accent,
+                accentColor: accent,
                 isDarkMode: currentColorScheme == .dark,
                 width: card,
                 height: card,
@@ -321,7 +326,7 @@ struct LaunchScreen: View {
 
             LaunchCompanionCard(
                 imageName: "Al-Quran",
-                accentColor: appearance.accent,
+                accentColor: accent,
                 isDarkMode: currentColorScheme == .dark,
                 width: card,
                 height: card,
@@ -339,7 +344,7 @@ struct LaunchScreen: View {
             VStack {
                 LaunchLogoCard(
                     title: "Al-Islam",
-                    accentColor: appearance.accent,
+                    accentColor: accent,
                     isDarkMode: currentColorScheme == .dark,
                     shimmerOffset: shimmerOffset,
                     layoutScale: layoutScale
@@ -353,7 +358,7 @@ struct LaunchScreen: View {
                 .offset(y: logoYOffset)
                 .padding(16 * layoutScale)
             }
-            .foregroundColor(appearance.accent)
+            .foregroundColor(accent)
             .scaleEffect(size)
             .opacity(opacity)
         }
@@ -472,6 +477,9 @@ struct LaunchScreen: View {
 struct LaunchScreenBackground: View {
     let backgroundColor: Color
     let accentColor: Color
+    /// Two lights in opposite corners in place of the one color that floods the screen. They never meet: the first try
+    /// ran yellow into green across the whole cover, which is lime (Abu, 2026-12-25: "hideous").
+    var yellowAndGreen = false
     let isDarkMode: Bool
     let gradientSize: CGFloat
     let glowOpacity: Double
@@ -481,62 +489,18 @@ struct LaunchScreenBackground: View {
 
     var body: some View {
         let s = layoutScale
-        let radialEnd = 220 * s
-        let disk: CGFloat = 420 * s
         let ringInner: CGFloat = 210 * s
         let ringOuter: CGFloat = 260 * s
-        let blurMain = max(12, 10 * s)
-        let blurDisk = max(6, 5 * s)
 
         ZStack {
             backgroundColor
                 .ignoresSafeArea()
 
-            LinearGradient(
-                colors: [
-                    accentColor.opacity(isDarkMode ? 0.18 : 0.08),
-                    .clear,
-                    Color.cyan.opacity(isDarkMode ? 0.12 : 0.05)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-            // Gated with the glow so the very first frame is a plain background + icon; the wash blooms in only
-            // for the finale.
-            .opacity(glowOpacity)
-
-            RadialGradient(
-                colors: [
-                    accentColor.opacity(0.45),
-                    accentColor.opacity(0.12),
-                    .clear
-                ],
-                center: .center,
-                startRadius: 20 * s,
-                endRadius: radialEnd
-            )
-            .scaleEffect(gradientSize * 1.15)
-            .blur(radius: blurMain)
-            .opacity(glowOpacity)
-
-            LinearGradient(
-                colors: [
-                    accentColor.opacity(0.18),
-                    accentColor.opacity(0.45),
-                    Color.cyan.opacity(isDarkMode ? 0.18 : 0.12)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .clipShape(Circle())
-            .contentShape(Circle())
-            .frame(width: disk, height: disk)
-            .scaleEffect(gradientSize)
-            .blur(radius: blurDisk)
-            // The colored disk behind the logo is the most visible "gradient"; keep it hidden until the finale
-            // blooms it in (it also scales up via `gradientSize`).
-            .opacity(glowOpacity)
+            if yellowAndGreen {
+                cornerLights
+            } else {
+                flood
+            }
 
             Circle()
                 .stroke(accentColor.opacity(0.18), lineWidth: max(1.5, 1.2 * s))
@@ -550,6 +514,93 @@ struct LaunchScreenBackground: View {
                 .scaleEffect(ringScale * 0.96)
                 .opacity(ringOpacity * 0.75)
         }
+    }
+
+    /// One color over the whole screen: a wash, the glow behind the icon, and the disk that grows past the edges.
+    @ViewBuilder
+    private var flood: some View {
+        let s = layoutScale
+        let radialEnd = 220 * s
+        let disk: CGFloat = 420 * s
+        let blurMain = max(12, 10 * s)
+        let blurDisk = max(6, 5 * s)
+
+        LinearGradient(
+            colors: [
+                accentColor.opacity(isDarkMode ? 0.18 : 0.08),
+                .clear,
+                Color.cyan.opacity(isDarkMode ? 0.12 : 0.05)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .ignoresSafeArea()
+        // Gated with the glow so the very first frame is a plain background + icon; the wash blooms in only
+        // for the finale.
+        .opacity(glowOpacity)
+
+        RadialGradient(
+            colors: [
+                accentColor.opacity(0.45),
+                accentColor.opacity(0.12),
+                .clear
+            ],
+            center: .center,
+            startRadius: 20 * s,
+            endRadius: radialEnd
+        )
+        .scaleEffect(gradientSize * 1.15)
+        .blur(radius: blurMain)
+        .opacity(glowOpacity)
+
+        LinearGradient(
+            colors: [
+                accentColor.opacity(0.18),
+                accentColor.opacity(0.45),
+                Color.cyan.opacity(isDarkMode ? 0.18 : 0.12)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .clipShape(Circle())
+        .contentShape(Circle())
+        .frame(width: disk, height: disk)
+        .scaleEffect(gradientSize)
+        .blur(radius: blurDisk)
+        // The colored disk behind the logo is the most visible "gradient"; keep it hidden until the finale
+        // blooms it in (it also scales up via `gradientSize`).
+        .opacity(glowOpacity)
+    }
+
+    /// Yellow from the top left, green from the bottom right, and the plain ground between them behind the icon. In the
+    /// dark the yellow fades through gold: a yellow that only dims turns olive over black. Absolute corners, as the
+    /// Al-Islam glow has them (`AccentGlowOverlay`), and they grow with the rest of the finale (`gradientSize`).
+    private var cornerLights: some View {
+        let yellow = Color(red: 1, green: 0.84, blue: 0.04)
+        let gold = Color(red: 1, green: 0.68, blue: 0.05)
+        let green = Color(red: 0.19, green: 0.82, blue: 0.35)
+        let deepGreen = Color(red: 0.1, green: 0.7, blue: 0.3)
+        return GeometryReader { geo in
+            let reach = max(geo.size.width, geo.size.height) * 0.52
+            let grown = 0.7 + 0.3 * min(1, max(0, (gradientSize - 0.6) / 2.8))
+            ZStack {
+                cornerLight(yellow, fading: isDarkMode ? gold : yellow, strength: isDarkMode ? 0.95 : 0.85,
+                            at: UnitPoint(x: 0, y: 0), reach: reach)
+                    .scaleEffect(grown, anchor: UnitPoint(x: 0, y: 0))
+                cornerLight(green, fading: deepGreen, strength: isDarkMode ? 0.85 : 0.7,
+                            at: UnitPoint(x: 1, y: 1), reach: reach)
+                    .scaleEffect(grown, anchor: UnitPoint(x: 1, y: 1))
+            }
+        }
+        .ignoresSafeArea()
+        .opacity(glowOpacity)
+    }
+
+    private func cornerLight(_ color: Color, fading: Color, strength: Double, at corner: UnitPoint, reach: CGFloat) -> some View {
+        RadialGradient(stops: [.init(color: color.opacity(strength), location: 0),
+                               .init(color: fading.opacity(strength * (isDarkMode ? 0.38 : 0.32)), location: 0.42),
+                               .init(color: fading.opacity(0), location: 1)],
+                       center: corner, startRadius: 0, endRadius: reach)
     }
 }
 

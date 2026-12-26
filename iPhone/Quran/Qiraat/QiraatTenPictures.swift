@@ -322,6 +322,8 @@ struct QiraatLifelines: View {
     fileprivate static let foot: CGFloat = 16
     static var height: CGFloat { CGFloat(rows.count) * row + CGFloat(rows.count / 3 - 1) * gap + foot }
     fileprivate static let years = 0.0...300.0
+    /// Measured once, not on every step of a finger (2026-12-26): the rows' names are fixed for the run.
+    fileprivate static let nameWidth = DataTextWidth.widest(rows.map(\.name), size: 10, weight: .semibold)
 
     fileprivate static func y(_ index: Int) -> CGFloat { CGFloat(index) * row + CGFloat(index / 3) * gap + row / 2 }
 
@@ -331,8 +333,7 @@ struct QiraatLifelines: View {
         let names: CGFloat
 
         init(_ width: CGFloat) {
-            let widest = DataTextWidth.widest(QiraatLifelines.rows.map(\.name), size: 10, weight: .semibold)
-            names = min(widest + 8, width * 0.36)
+            names = min(QiraatLifelines.nameWidth + 8, width * 0.36)
             let rightToLeft = AppLanguage.isRightToLeft
             left = rightToLeft ? 4 : names
             right = rightToLeft ? width - names : width - 4
@@ -778,6 +779,9 @@ struct QiraatCompanionRibbons: View {
     }
 
     static let height: CGFloat = 400
+    /// Measured once, not on every step of a finger (2026-12-26). The imams' names are fixed for the run; the
+    /// Companions' follow the marks switch, so theirs are still measured as they are drawn.
+    fileprivate static let imamWidth = DataTextWidth.widest(QiraatRoster.imams.map(\.name), size: 10, weight: .semibold)
 
     fileprivate struct Plot: Equatable {
         let width: CGFloat
@@ -790,7 +794,7 @@ struct QiraatCompanionRibbons: View {
         init(_ size: CGSize) {
             width = size.width
             near = min(DataTextWidth.widest(QiraatCompanionRibbons.companions.map(QiraatCompanionRibbons.name), size: 10, weight: .semibold) + 8, size.width * 0.34)
-            far = min(DataTextWidth.widest(QiraatRoster.imams.map(\.name), size: 10, weight: .semibold) + 8, size.width * 0.34)
+            far = min(QiraatCompanionRibbons.imamWidth + 8, size.width * 0.34)
             let flows = QiraatCompanionRibbons.flows
             let companions = QiraatCompanionRibbons.companions.indices.map { index in CGFloat(flows.filter { $0.companion == index }.count) }
             let imams = QiraatRoster.imams.indices.map { index in CGFloat(flows.filter { $0.imam == index }.count) }
@@ -981,7 +985,9 @@ struct QiraatRoadsFan: View {
         }
     }()
 
-    fileprivate static func side(_ degrees: Double) -> Double { AppLanguage.isRightToLeft ? -degrees : degrees }
+    /// Read once (2026-12-26): one drawing asked for the app's language about 3,000 times.
+    private static let mirrored = AppLanguage.isRightToLeft
+    fileprivate static func side(_ degrees: Double) -> Double { mirrored ? -degrees : degrees }
 
     fileprivate struct Plot: Equatable {
         let base: CGPoint

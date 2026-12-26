@@ -621,7 +621,14 @@ struct PlayCustomRangeSheet: View {
         storedRepeatSection = min(Swift.max(Self.repeatMin, repeatSection), Self.repeatMax)
     }
 
-    private func commitBothAyahFields() {
+    private enum EditedEnd { case start, end }
+
+    /// `edited`: the field just typed in, nil for the one still being typed in, if either is. When the two
+    /// cross, the other end moves to meet it, as it does for the steppers. They used to trade places: 50
+    /// typed in From, with To still at 2, became 2 to 50 before a To could be typed (2026-12-25).
+    /// `closesKeyboard`: not on the way from one field to the other, where it closed the keyboard just opened.
+    private func commitBothAyahFields(edited: EditedEnd? = nil, closesKeyboard: Bool = true) {
+        let edited = edited ?? (startAyahFocused ? .start : endAyahFocused ? .end : nil)
         let s = Int(startAyahText.trimmingCharacters(in: .whitespaces)) ?? startAyah
         let e = Int(endAyahText.trimmingCharacters(in: .whitespaces)) ?? endAyah
 
@@ -629,14 +636,22 @@ struct PlayCustomRangeSheet: View {
         var from = RangeEnd(surah: startSurah, ayah: min(Swift.max(1, s), maxAyah(in: startSurah)))
         var to = RangeEnd(surah: endSurah, ayah: min(Swift.max(1, e), maxAyah(in: endSurah)))
 
-        // Ensure start <= end (if not, swap to make valid range)
-        if from > to { swap(&from, &to) }
+        // Ensure start <= end
+        if from > to {
+            switch edited {
+            case .start: to = from
+            case .end: from = to
+            case nil: swap(&from, &to)
+            }
+        }
 
         setStart(from)
         setEnd(to)
 
         #if canImport(UIKit)
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        if closesKeyboard {
+            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        }
         #endif
     }
 
@@ -835,10 +850,10 @@ struct PlayCustomRangeSheet: View {
         let quranStart = RangeEnd(surah: 1, ayah: 1)
         return VStack(spacing: 6) {
             HStack(alignment: .center, spacing: 12) {
-                rangeField(title: String(localized: "From"), value: $startAyah, text: $startAyahText, isFocused: $startAyahFocused,
+                rangeField(.start, title: String(localized: "From"), value: $startAyah, text: $startAyahText, isFocused: $startAyahFocused,
                            surahNumber: startSurah, canStepDown: start > quranStart, canStepUp: start < quranEnd, onStep: stepStart)
                 arrow
-                rangeField(title: String(localized: "To"), value: $endAyah, text: $endAyahText, isFocused: $endAyahFocused,
+                rangeField(.end, title: String(localized: "To"), value: $endAyah, text: $endAyahText, isFocused: $endAyahFocused,
                            surahNumber: endSurah, canStepDown: end > quranStart, canStepUp: end < quranEnd, onStep: stepEnd)
             }
             .onChange(of: startAyah) { ayah in
@@ -1092,7 +1107,7 @@ struct PlayCustomRangeSheet: View {
 
     /// `surahNumber` is the surah the field's ayah stands in (the typed number clamps to its count);
     /// `canStepDown` / `canStepUp` say whether the steppers have anywhere to go, the Quran's ends included.
-    private func rangeField(title: String, value: Binding<Int>, text: Binding<String>, isFocused: FocusState<Bool>.Binding,
+    private func rangeField(_ which: EditedEnd, title: String, value: Binding<Int>, text: Binding<String>, isFocused: FocusState<Bool>.Binding,
                             surahNumber: Int, canStepDown: Bool, canStepUp: Bool, onStep: @escaping (Int) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
@@ -1128,7 +1143,7 @@ struct PlayCustomRangeSheet: View {
                     .onChange(of: isFocused.wrappedValue) { newValue in
                         // When keyboard dismisses (newValue = false), validate both fields together
                         if !newValue {
-                            commitBothAyahFields()
+                            commitBothAyahFields(edited: which, closesKeyboard: false)
                         }
                     }
                     .onSubmit {

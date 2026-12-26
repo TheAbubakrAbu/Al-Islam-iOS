@@ -123,7 +123,7 @@ private struct NameLine: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(verbatim: name.name).arabicName(.title, weight: .semibold)
+            Text(verbatim: name.name.shownTashkeel).arabicName(.title, weight: .semibold)
                 .foregroundStyle(appearance.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -284,7 +284,7 @@ private struct NamesThreads: View {
                         }
                         ForEach(NamePair.wheel, id: \.self) { number in
                             let turn = Self.turn(number), left = turn > .pi
-                            Text(verbatim: NamePair.arabic(number).replacingOccurrences(of: "\n", with: " "))
+                            Text(verbatim: NamePair.arabic(number).replacingOccurrences(of: "\n", with: " ").shownTashkeel)
                                 .arabicName(.caption, weight: number == lit ? .bold : .medium)
                                 .uprightArabic()
                                 .foregroundStyle(number == lit ? appearance.accent : Color.primary.opacity(0.9))
@@ -312,7 +312,7 @@ private struct NamesThreads: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(AppLanguage.isArabicScript ? NamePair.arabic(lit) : NamePair.said(lit)).font(.headline)
+                    Text(AppLanguage.isArabicScript ? NamePair.arabic(lit).shownTashkeel : NamePair.said(lit)).font(.headline)
                     Spacer(minLength: 8)
                     Text("\(Self.totals[lit] ?? 0) ayahs").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
                 }
@@ -356,6 +356,7 @@ private struct NamePairAyahs: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(pair.title)
         .navigationBarTitleDisplayMode(.inline)
         .listedAyahSheets($rowSheet)
@@ -442,7 +443,7 @@ private struct AskedByName: View {
                     let on = Self.asks.contains { lit.contains($0.id) && $0.names.contains(name) }
                     // The spacing is for the letters that hang under the line (ع, م).
                     VStack(spacing: 5) {
-                        Text(verbatim: NamePair.arabic(name)).arabicName(.title3, weight: .semibold)
+                        Text(verbatim: NamePair.arabic(name).shownTashkeel).arabicName(.title3, weight: .semibold)
                             .foregroundStyle(on ? appearance.accent : Color.secondary)
                         if !AppLanguage.isArabicScript { Text(NamePair.said(name)).font(.caption2).foregroundStyle(on ? Color.primary : Color.secondary) }
                     }
@@ -525,7 +526,7 @@ private struct NamesFacing: View {
         if let name = names.first(where: { $0.number == number }) {
             Button { open(name) } label: {
                 VStack(spacing: 5) {
-                    Text(verbatim: name.name).arabicName(.title2, weight: .semibold).foregroundStyle(appearance.accent)
+                    Text(verbatim: name.name.shownTashkeel).arabicName(.title2, weight: .semibold).foregroundStyle(appearance.accent)
                     if !AppLanguage.isArabicScript { Text(name.transliteration).font(.caption.weight(.semibold)) }
                 }
                 .lineLimit(1)
@@ -565,7 +566,7 @@ private struct NameRoots: View {
                     ForEach(family.names) { name in
                         Button { open(name) } label: {
                             VStack(spacing: 4) {
-                                Text(verbatim: name.name).arabicName(.title3, weight: .semibold)
+                                Text(verbatim: name.name.shownTashkeel).arabicName(.title3, weight: .semibold)
                                 if !AppLanguage.isArabicScript { Text(name.transliteration).font(.caption.weight(.semibold)) }
                                 if !AppLanguage.isArabicScript { Text(name.meaning.localizedDisplay).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center) }
                             }
@@ -642,6 +643,7 @@ struct NamesPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "The Names in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { NamesDetailsStore.shared.prewarm(); namesData.retryIfNeeded() }

@@ -70,7 +70,43 @@ final class ArabicSpeech: NSObject, ObservableObject {
     /// The Arabic text being spoken right now (single tap or queue item), nil when silent. Rows compare
     /// their own text against this to flip Listen -> Stop and to highlight themselves; during Listen All
     /// it advances item by item as the queue moves.
-    @Published private(set) var currentText: String?
+    @Published private(set) var currentText: String? {
+        didSet { Self.isAnythingSpoken = currentText != nil }
+    }
+
+    /// One voice at a time in this app (2026-12-25: a hadith or a dua read aloud ran over a recitation
+    /// already playing, and a recitation started over one being read). Speech asks what else plays here
+    /// to give way through `quietOtherAudio`, a hook like `recitationOwnsSession` and for its reason;
+    /// whatever starts playing calls `giveWay`.
+    /// Set once at the player's start, called on the main thread.
+    nonisolated(unsafe) static var quietOtherAudio: (() -> Void)?
+
+    nonisolated(unsafe) private static var isAnythingSpoken = false
+
+    /// Stops the voice if it is speaking. Asks the flag first: silent is the usual answer, and it must
+    /// not wake the synthesizer (whose `isSpeaking` waits for its own thread, see `stop`).
+    ///
+    /// A Listen tap still waiting for the voices is forgotten too (2026-12-25). The first tap after the
+    /// app opens waits for the list of voices (a moment on a phone, up to 22 seconds on a Mac, see
+    /// `resolveVoice`); a recitation started inside that wait was stopped, seconds later, by a reading
+    /// nobody was waiting for any more. Only here, not in `stop`: a screen that stops the voice as it
+    /// closes must not take the next screen's first reading with it.
+    nonisolated static func giveWay() {
+        guard isAnythingSpoken || hasWaitingTaps else { return }
+        if Thread.isMainThread {
+            MainActor.assumeIsolated { shared.yieldToOtherAudio() }
+        } else {
+            DispatchQueue.main.async { MainActor.assumeIsolated { shared.yieldToOtherAudio() } }
+        }
+    }
+
+    /// Whether a Listen tap is waiting for the voices (`pendingVoiceContinuations`), for `giveWay`.
+    nonisolated(unsafe) private static var hasWaitingTaps = false
+
+    private func yieldToOtherAudio() {
+        pendingVoiceContinuations.removeAll()
+        if currentText != nil { stop() }
+    }
 
     /// The BEST Arabic voice installed right now - premium beats enhanced beats the compact default,
     /// and within a tier ar-SA (the register closest to recitation) beats other Arabic locales.
@@ -109,7 +145,7 @@ final class ArabicSpeech: NSObject, ObservableObject {
     nonisolated private static func bestEnglishVoice() -> AVSpeechSynthesisVoice? {
         let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") }
         guard !english.isEmpty else { return nil }
-        let preferred = Locale.preferredLanguages.first { $0.hasPrefix("en") }.map { $0.replacingOccurrences(of: "_", with: "-") }
+        let preferred = AppLanguage.readerLanguages.first { $0.hasPrefix("en") }.map { $0.replacingOccurrences(of: "_", with: "-") }
         func qualityRank(_ voice: AVSpeechSynthesisVoice) -> Int {
             if #available(iOS 16.0, watchOS 9.0, *), voice.quality == .premium { return 2 }
             return voice.quality == .enhanced ? 1 : 0
@@ -139,6 +175,7 @@ final class ArabicSpeech: NSObject, ObservableObject {
         reentering = true
         defer { reentering = false }
 
+        Self.quietOtherAudio?()
         stop()
         currentText = text
         activateSession { [self] in
@@ -212,7 +249,9 @@ final class ArabicSpeech: NSObject, ObservableObject {
     private var voiceResolved = false
     private var voiceResolving = false
     /// Taps that arrived while the voice was resolving (see `resolveVoice`), spoken when it lands.
-    private var pendingVoiceContinuations: [@MainActor (AVSpeechSynthesisVoice?) -> Void] = []
+    private var pendingVoiceContinuations: [@MainActor (AVSpeechSynthesisVoice?) -> Void] = [] {
+        didSet { Self.hasWaitingTaps = !pendingVoiceContinuations.isEmpty }
+    }
     /// The system's voice list changed mid-resolution: run one more pass before the continuations fire.
     private var voiceResolveAgain = false
 
@@ -392,6 +431,7 @@ final class ArabicSpeech: NSObject, ObservableObject {
         reentering = true
         defer { reentering = false }
 
+        Self.quietOtherAudio?()
         stop()
         currentText = text
         activateSession { [self] in
@@ -412,6 +452,7 @@ final class ArabicSpeech: NSObject, ObservableObject {
         reentering = true
         defer { reentering = false }
 
+        Self.quietOtherAudio?()
         stop()
         isSpeakingQueue = true
         currentText = cleaned.first
@@ -422,7 +463,23 @@ final class ArabicSpeech: NSObject, ObservableObject {
         }
     }
 
+    /// Says `text` a moment from now, unless `stop()` (or another `speak`, which stops first) comes before
+    /// it. A question that says its word as it arrives waited a third of a second with nothing to call it
+    /// off: leave the page inside that wait and the word was spoken over the next screen (2026-12-25).
+    func speak(_ text: String, after delay: TimeInterval) {
+        let asked = stops
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(max(0, delay) * 1_000_000_000))
+            guard let self, self.stops == asked else { return }
+            self.speak(text)
+        }
+    }
+
+    /// How many times `stop()` has run, so a delayed `speak(_:after:)` can tell it was called off.
+    private var stops = 0
+
     func stop() {
+        stops &+= 1
         isSpeakingQueue = false
         currentText = nil
         utteranceOwners.removeAll()
@@ -471,11 +528,33 @@ final class ArabicSpeech: NSObject, ObservableObject {
         #if os(iOS)
         guard !synthesizer.isSpeaking else { return }
         sessionActive = false
+        Self.handBackSession()
+        #endif
+    }
+
+    #if os(iOS)
+    /// What is sounding on the session right now besides speech and the recitation: the in-app adhan, a
+    /// sound's preview. A dua read aloud that ended under the adhan switched the session off, and the adhan
+    /// with it (2026-12-25).
+    static var sessionHolders: Set<String> = []
+
+    /// The end of anything short that took the session: speech, the in-app adhan, a sound's preview.
+    static func handBackSession() {
+        guard sessionHolders.isEmpty else { return }
+        // The voice is reading: the session is its own. An adhan, a preview or a qiraah clip that ended
+        // under it switched the session off and cut the reading short (2026-12-25). It gets its own
+        // category back instead (the one that ended may have left another).
+        if isAnythingSpoken {
+            sessionQueue.async {
+                try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            }
+            return
+        }
         let recitationOwnsSession = Self.recitationOwnsSession?() == true
         // Both branches block briefly (`setCategory` as much as `setActive`), so both go off the main
         // thread - and onto the SAME serial lane as the activation above, so a release can never
         // overtake an activation still in flight and leave the session down under live speech.
-        Self.sessionQueue.async {
+        sessionQueue.async {
             if recitationOwnsSession {
                 // This app's recitation still owns audio - restore its category rather than
                 // deactivating the session out from under it.
@@ -484,8 +563,8 @@ final class ArabicSpeech: NSObject, ObservableObject {
                 try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
             }
         }
-        #endif
     }
+    #endif
 
     /// The delegate's cue that the next queued utterance began - moves the highlight to it.
     fileprivate func markSpeaking(_ text: String) {

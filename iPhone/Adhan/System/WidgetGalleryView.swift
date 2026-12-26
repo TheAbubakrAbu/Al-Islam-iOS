@@ -600,7 +600,7 @@ private struct PrayerRingLockColumnView: View {
                 PrayerWindowRing(current: current, next: next, entryDate: entry.date, diameter: 46, clock: next.time)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(next.displayName.localizedDisplay)
+                    Text(next.shortDisplayName.localizedDisplay)
                         .font(.system(size: 16, weight: .semibold))
                         .minimumScaleFactor(0.7)
 

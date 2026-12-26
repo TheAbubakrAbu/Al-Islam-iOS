@@ -7,6 +7,10 @@ adhan-tracker-month|8|-openPrayerTracker -trackerScope month -trackerScrollTo hi
 adhan-tracker-year|8|-openPrayerTracker -trackerScope year -trackerScrollTo history
 adhan-city|8|-openCityPrayerTimes
 adhan-qibla|8|-showBigQibla
+adhan-ar-qibla|11|-openQiblaSheet -qiblaAR -arDrawn
+adhan-ar-sky|12|-openSkyViewer -skyAR -arDrawn
+adhan-ar-sky-stick|13|-openSkyViewer -skyAR -arDrawn -arStick -arSkyHour 14.5 -arLook 55,-30
+adhan-ar-sky-stars|13|-openSkyViewer -skyAR -arDrawn -arSkyHour 21 -arLook 128,28
 adhan-glance-calc|7|-glanceAction calculation
 adhan-glance-prayercal|7|-glanceAction prayerCalendar
 adhan-glance-hijri|7|-glanceAction hijriCalendar
@@ -76,6 +80,16 @@ islam-readingOdd|10|-launchTabIslam -islamDestination arabicAlphabet -arabicTopi
 islam-readingSpeed|10|-launchTabIslam -islamDestination arabicAlphabet -arabicTopic readingTest -readingSpeed
 islam-tajweedFoundations|8|-launchTabIslam -islamDestination tajweedFoundations
 islam-namesOfAllah|8|-launchTabIslam -islamDestination namesOfAllah
+islam-kaaba3D|9|-launchTabIslam -islamDestination kaaba3D
+islam-kaaba3D-model|11|-launchTabIslam -islamDestination kaaba3D -kaabaOpen model
+islam-kaaba3D-part|11|-launchTabIslam -islamDestination kaaba3D -kaabaOpen model -kaabaPart blackStone
+islam-nabawi3D|9|-launchTabIslam -islamDestination nabawi3D
+islam-nabawi3D-model|11|-launchTabIslam -islamDestination nabawi3D -kaabaOpen model
+islam-nabawi3D-part|11|-launchTabIslam -islamDestination nabawi3D -kaabaOpen model -kaabaPart greenDome
+islam-aqsa3D|9|-launchTabIslam -islamDestination aqsa3D
+islam-aqsa3D-model|11|-launchTabIslam -islamDestination aqsa3D -kaabaOpen model
+islam-aqsa3D-part|11|-launchTabIslam -islamDestination aqsa3D -kaabaOpen model -kaabaPart domeOfRock
+islam-arHub|9|-launchTabIslam -openARHub
 islam-commonAdhkar|8|-launchTabIslam -islamDestination commonAdhkar
 islam-commonDuas|8|-launchTabIslam -islamDestination commonDuas
 islam-tasbihCounter|8|-launchTabIslam -islamDestination tasbihCounter
@@ -123,4 +137,10 @@ islam-tajweedTestTier|10|-launchTabIslam -islamDestination tajweedCourse -tajwee
 islam-tajweedTestSpot|12|-launchTabIslam -islamDestination tajweedCourse -tajweedTest -tajweedTestTier nun-sakin -tajweedTestStart spot
 islam-tajweedTestRound|12|-launchTabIslam -islamDestination tajweedCourse -tajweedTest -tajweedTestTier madd -tajweedTestStart test
 islam-tajweedTopic|9|-launchTabIslam -islamDestination tajweedFoundations -tajweedTopic madd
+islam-tajweedPractice|10|-launchTabIslam -islamDestination tajweedPractice
+islam-grammarFoundations|9|-launchTabIslam -islamDestination grammarFoundations
+islam-grammarFoundation|10|-launchTabIslam -islamDestination grammarFoundations -grammarFoundation cases
+islam-grammarSlides|11|-launchTabIslam -islamDestination grammarFoundations -grammarFoundation cases -lessonSlides 1
+islam-grammarPractice|9|-launchTabIslam -islamDestination grammarPractice
+islam-grammarTestRound|11|-launchTabIslam -islamDestination grammarPractice -grammarPracticeDrill job
 islam-article|9|-launchTabIslam -islamOpenArticle WudhuView

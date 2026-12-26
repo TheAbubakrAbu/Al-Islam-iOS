@@ -333,28 +333,12 @@ enum ShareAyahRender {
     static let maxImageWidth: CGFloat = 440
 }
 
-/// The name of Allah in red on a share card and its text preview: "Allah" in English, and every Arabic
-/// spelling `HighlightedSnippet` counts as the name, so a card paints exactly what the reader paints.
+/// The name of Allah in red on a share card and its text preview: every spelling, Latin and Arabic, that
+/// `HighlightedSnippet` counts as the name, so a card paints exactly what the reader paints.
 enum ShareAllahInk {
     static func nsRanges(in source: String) -> [NSRange] {
-        var ranges: [NSRange] = []
-
-        var englishStart = source.startIndex
-        while englishStart < source.endIndex,
-              let match = source.range(
-                of: "Allah",
-                options: [.caseInsensitive, .diacriticInsensitive],
-                range: englishStart..<source.endIndex
-              ) {
-            ranges.append(NSRange(match, in: source))
-            englishStart = match.upperBound
-        }
-
-        for range in HighlightedSnippet.arabicAllahRanges(in: source) {
-            ranges.append(NSRange(range, in: source))
-        }
-
-        return ranges
+        (HighlightedSnippet.latinAllahRanges(in: source) + HighlightedSnippet.arabicAllahRanges(in: source))
+            .map { NSRange($0, in: source) }
     }
 
     /// `color`: the share card passes its backdrop's own Allah ink (`ShareBackdrop.Palette.allah`).

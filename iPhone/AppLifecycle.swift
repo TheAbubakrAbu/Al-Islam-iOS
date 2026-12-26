@@ -1,6 +1,70 @@
 #if os(iOS)
 import SwiftUI
 
+// MARK: - A start before the first unlock
+
+/// The phone was switched on and has not been unlocked yet, and something started the app anyway: a
+/// change of place (Traveling Mode watches for one in the background, and iOS starts the app for it
+/// after a restart), a background refresh, or iOS warming the app up ahead of time.
+///
+/// Until that first unlock iOS keeps every file of the app sealed. Each setting then reads as never
+/// set, and the journal, the tracker, the bookmarks and the activity log as empty. The app went on to
+/// sit in memory holding that emptiness, and when it was opened later, still the same run, it showed a
+/// new install and the first save wrote the emptiness over the real thing (2026-12-25).
+///
+/// So such a start ends at once, before a single store is read (`AlIslamApp.lockedStoresGuard`, the
+/// first thing the app makes). iOS starts the app again the next time it is needed, and by then the
+/// files open. Nobody can be looking: the phone has not been unlocked.
+///
+/// Two answers have to agree before it ends, so that nothing else can ever be taken for the seal: the
+/// app's own settings file refuses to open with "operation not permitted" (a new install has no such
+/// file, which is a different answer), AND a new file of the same protection cannot be made. With the
+/// phone unlocked even once, the second always succeeds.
+enum LockedStores {
+    /// What opening a file answers: nil when it opened, else the system's error number.
+    static func openError(_ path: String) -> Int32? {
+        let descriptor = open(path, O_RDONLY)
+        guard descriptor < 0 else { close(descriptor); return nil }
+        return errno
+    }
+
+    /// Whether a file sealed until the first unlock can be made right now. Made in the temporary folder
+    /// and removed at once.
+    static func canMakeSealedFile() -> Bool {
+        let path = (NSTemporaryDirectory() as NSString).appendingPathComponent("first-unlock-probe-\(getpid())")
+        let made = FileManager.default.createFile(atPath: path, contents: Data([1]),
+                                                  attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        if made { try? FileManager.default.removeItem(atPath: path) }
+        return made
+    }
+
+    /// The app's own settings file: there for everybody who has opened the app once.
+    static var settingsPath: String? {
+        guard let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first,
+              let identifier = Bundle.main.bundleIdentifier else { return nil }
+        return library.appendingPathComponent("Preferences/\(identifier).plist").path
+    }
+
+    /// The rule, with both questions handed in so it can be tested without a locked phone. The second
+    /// is asked only when the first has already answered "not permitted": an ordinary start pays for
+    /// one file opened and closed.
+    static func areLocked(settingsPath: String?,
+                          openError: (String) -> Int32? = LockedStores.openError,
+                          canMakeSealedFile: () -> Bool = LockedStores.canMakeSealedFile) -> Bool {
+        guard let settingsPath, openError(settingsPath) == EPERM else { return false }
+        return !canMakeSealedFile()
+    }
+
+    /// Ends the run when the stores are sealed. Never on a simulator or a Mac, which seal nothing.
+    static func leaveIfLocked() {
+        #if !targetEnvironment(simulator)
+        guard !ProcessInfo.processInfo.isiOSAppOnMac, areLocked(settingsPath: settingsPath) else { return }
+        NSLog("LOCKED STORES: started before the first unlock; ending this run so nothing is read as empty")
+        exit(0)
+        #endif
+    }
+}
+
 /// Whether anything modal is up over the app's windows: a sheet, a share sheet, an alert, a
 /// confirmation dialog. The "leaving the app" behaviours (the Quran tab re-opening the mushaf on
 /// `didEnterBackground`) must not run while one is presented: a share sheet that hands off to
@@ -46,6 +110,29 @@ enum KeyboardPresence {
         }
         center.addObserver(forName: UIResponder.keyboardDidHideNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { isUp = false }
+        }
+    }
+}
+
+/// What takes its day from the app and is not a view: with the app left open across Fajr (or midnight)
+/// these kept yesterday's, because each was refreshed only on the way back into the app. The Hadith of
+/// the Day stayed on yesterday's hadith and the profile's "today" on yesterday's counts (2026-12-25).
+/// Both calls do nothing within the same day.
+enum DailyTurnFollowers {
+    private static var installed = false
+
+    static func install() {
+        guard !installed else { return }
+        installed = true
+        NotificationCenter.default.addObserver(forName: DailyTurn.didTurn, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                #if HAS_HADITH
+                HadithStore.shared.prepareDailyHadith()
+                #endif
+                #if HAS_QURAN
+                ActivityLog.shared.refreshSummaryIfDayChanged()
+                #endif
+            }
         }
     }
 }
@@ -184,14 +271,21 @@ enum AppLifecycle {
             // A page flip within the last second may still have its last-read write pending.
             settings.flushPendingLastRead()
             // A khatm mark made in the last 250ms is still on the debounce timer; persist it before
-            // the system can suspend or kill the process.
+            // the system can suspend or kill the process. A revision's marks wait the same way, and were
+            // left out here until 2026-12-25: one made just before going Home could be lost.
             settings.flushPendingKhatmProgress()
+            settings.flushPendingRevisionProgress()
         }
         // The widget write waits for a REAL backgrounding (after the flushes, so it reads the last
         // page): `.inactive` is also Notification Center, Control Center and the app switcher, and
         // ran the whole rebuild (and a second one on the `.background` that follows) each time.
         if phase == .background {
+            // What was read this visit quiets tonight's nudges (after the flushes above, which it reads).
+            ExtraRemindersStore.shared.rearmIfNeeded(leaving: true)
             settings.refreshQuranWidgets(.backgrounding)
+            // The daily reminder and the Name of Allah too, where a font or the tashkeel changed meanwhile: a no-op
+            // otherwise.
+            DailyReminderStore.shared.refreshWidgets()
         }
     }
     #endif
@@ -202,7 +296,11 @@ enum AppLifecycle {
     @MainActor
     private static func hadithScenePhaseChanged(to phase: ScenePhase) {
         guard phase == .active else {
-            // A hadith opened in the last second still has its log write on the debounce timer.
+            // The hadith reached in the last second is still waiting to be filed as the place last
+            // read (2026-12-25), and one opened then has its log write on the debounce timer.
+            #if os(iOS)
+            HadithLastReadDebounce.flush()
+            #endif
             HadithStore.shared.viewedLog.flush()
             // The hadith widgets' cards are rendered in the reader's styling: re-rendered if it moved.
             HadithWidgetFeed.refresh(.styling)
@@ -257,14 +355,32 @@ enum AppLifecycle {
     /// renders are bounded at 12 pages), so a reader never pays for a purge it did not need; far
     /// enough under the footprint where an iOS process on a Mac starts being squeezed.
     private static let footprintCeilingMB: Double = 420
+    /// The footprint right after the last purge, while it is still over the ceiling: the next purge waits for
+    /// 40 MB more. Without it a session that stays over the ceiling purged and rebuilt everything every minute.
+    private static var footprintAfterPurge: Double = 0
 
     @MainActor
     private static func installFootprintPurge() {
         guard ProcessInfo.processInfo.isiOSAppOnMac, footprintTimer == nil else { return }
         let timer = Timer(timeInterval: 60, repeats: true) { _ in
             Task { @MainActor in
-                guard AppFootprint.megabytes > footprintCeilingMB else { return }
+                let now = AppFootprint.megabytes
+                guard now > footprintCeilingMB else { footprintAfterPurge = 0; return }
+                guard now > footprintAfterPurge + 40 else { return }
                 purgeQuranSessionCaches()
+                // The three that answer only to a memory warning of their own, which never comes on a Mac
+                // (2026-12-26): the tafsir blocks, the hadith blocks with all but two open books, and Ask
+                // AI's idle corpora.
+                #if HAS_QURAN
+                TafsirBlockCache.shared.purge()
+                #endif
+                #if HAS_HADITH
+                HadithStore.shared.trimCachesForMemoryPressure()
+                #endif
+                #if HAS_QURAN || HAS_HADITH
+                SemanticSearchEngine.shared.releaseIdleCorpora()
+                #endif
+                footprintAfterPurge = AppFootprint.megabytes
             }
         }
         // `.common` so the check still happens while a menu or a scroll is tracking; tolerance lets
@@ -356,8 +472,14 @@ enum MemoryTrim {
         SimilarHadithsStore.shared.purge()
         HadithNarratorStore.shared.purge()
         HadithPictureData.shared.purge()
+        // The book search's folded chapter titles (about 1 MB a book searched).
+        HadithChapterHeadingIndex.shared.purgeFolds()
         HadithIsnadTreeStore.shared.purge()
         HadithExplanationStore.shared.purge()
+        // The books the quoted narrations were read from, and the rows read (the quote cards read them again).
+        HadithQuoteSource.purge()
+        // Ask AI's index of every narration's words (about 7 MB; the next hadith question builds it again).
+        HadithDescribedSearch.purge()
         #endif
         #if HAS_QURAN
         // The recited-word timings (the inflated shipped blobs and the per-surah tables).
@@ -374,7 +496,15 @@ enum MemoryTrim {
         MorphologyStore.shared.unload()
         // The ranked search's word-to-root table is read out of that pack (rebuilt by the next Arabic query).
         QuranRankedSearch.purgeWordRoots()
+        // The ranked search's lanes (about 11 MB; the next search reads them back out of the mapped pack).
+        QuranRankedSearch.purgeLanes()
         QuranTopicsStore.shared.unload()
+        // The Similar Ayahs and repeated-phrase tables (10 to 12 MB parsed, kept for good after one opening;
+        // an open sheet holds its own rows, the next opening parses off the main thread as the first did).
+        SimilarAyahsStore.shared.unload()
+        MutashabihatStore.shared.unload()
+        // Every beta riwayah but the one on display (about 2 MB each).
+        BetaQiraatStore.shared.unload(keeping: Settings.shared.displayQiraahForArabic)
         AyahThemesStore.shared.unload()
         QiraatVariantsStore.shared.unload()
         QiraahTajweedStore.shared.purgePaintCache()
@@ -416,8 +546,16 @@ enum AppLifecycle {
             // A page flip within the last second may still have its last-read write pending.
             settings.flushPendingLastRead()
             // A khatm mark made in the last 250ms is still on the debounce timer; persist it before
-            // the system can suspend or kill the process.
+            // the system can suspend or kill the process (a revision's marks too).
             settings.flushPendingKhatmProgress()
+            settings.flushPendingRevisionProgress()
+            // The place in a playing surah, as the phone saves it on leaving: only a pause, a stop and a
+            // seek saved it here, so forty minutes into al-Baqarah with the wrist down, a Watch app the
+            // system then ended reopened on the place written at the start (2026-12-26). And the
+            // activity log's waiting save.
+            QuranPlayer.shared.saveLastListenedSurah()
+            QuranPlayer.shared.saveLastListenedAyah(immediate: true)
+            ActivityLog.shared.flush()
             #endif
             // Flush any just-made setting change before suspension so it reliably reaches the iPhone.
             WatchConnectivityManager.shared.flushPendingSync()

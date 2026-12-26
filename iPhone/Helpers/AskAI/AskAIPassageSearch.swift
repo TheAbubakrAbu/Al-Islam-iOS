@@ -913,6 +913,10 @@ enum HadithDescribedSearch {
     @MainActor private static var built: Index?
     @MainActor private static var building: Task<Index?, Never>?
 
+    /// A memory warning (about 7 MB, 904,242 postings, kept for good after the first hadith question): the
+    /// next question builds it again, off the main thread. Both: the finished task holds the index too (2026-12-26).
+    @MainActor static func purge() { built = nil; building = nil }
+
     /// The index, built on first use. `rowCounts` is each open collection's number of narrations: a
     /// collection whose count differs from the shipped words' (a pack rebuilt without them) is left out.
     @MainActor

@@ -48,6 +48,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 import reblock_packs as packs  # noqa: E402
 import build_hadith_chains as chains  # noqa: E402
+from dotless_yaa import dotting  # noqa: E402
 
 HADITH = ROOT / "Resources/Data/Hadith"
 OUT = HADITH / "HadithSearchParts.bin"
@@ -75,7 +76,7 @@ def first_pass(token):
     """The letter folds and the strip of punctuation, symbols and marks: what decides whether a word
     keeps a place in the fold (whitespace is collapsed after this pass)."""
     out = []
-    for ch in token:
+    for ch in dotting(token):
         mapped = CANON.get(ord(ch), ch) if ord(ch) in CANON else ch
         if mapped is None:
             continue

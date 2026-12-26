@@ -245,7 +245,8 @@ extension YouRecord {
     /// Each of the five, month by month, for the last twelve months that have any.
     func moons() -> (months: [Date], moons: [[PrayerMoons.Moon]]) {
         guard let firstPrayer, let now = ActivityLog.date(fromKey: today) else { return ([], []) }
-        let calendar = Calendar.current
+        // The day keys' own calendar: a phone set to the Umm al-Qura or Persian one cuts its months elsewhere.
+        let calendar = Calendar(identifier: .gregorian)
         guard let thisMonth = calendar.dateInterval(of: .month, for: now)?.start else { return ([], []) }
         let months = (0..<12).reversed().compactMap { calendar.date(byAdding: .month, value: -$0, to: thisMonth) }
             .filter { Settings.dayKey($0).prefix(7) >= firstPrayer.prefix(7) }

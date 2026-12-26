@@ -128,9 +128,12 @@ struct DailyReminderWidgetView: View {
                     .contentDirection(of: entry.short)
             } else {
                 if !entry.arabic.isEmpty {
+                    // First to its room: a mushaf face stands taller than the system's, and the meaning's spare lines
+                    // left it one.
                     arabicText
                         .lineLimit(family == .systemSmall ? 2 : 3)
                         .minimumScaleFactor(0.6)
+                        .layoutPriority(1)
                 }
                 Text(family == .systemSmall ? entry.short : entry.english)
                     .font(.caption2)
@@ -157,7 +160,7 @@ struct DailyReminderWidgetView: View {
         // A face this process cannot draw falls back to the mushaf's own, as in the Quran widgets:
         // asked for by name alone, a missing face came out in the system font with its marks adrift.
         if let fontName = entry.fontName.map(Settings.drawableArabicFontName), !fontName.isEmpty {
-            Text(entry.arabic)
+            Text(QuranSigns.standard(entry.arabic, in: fontName))
                 .font(.custom(fontName, size: size))
                 .arabicFontDesign(custom: fontName != Settings.systemArabicFontName)
                 .multilineTextAlignment(.trailing)
@@ -165,7 +168,7 @@ struct DailyReminderWidgetView: View {
                 // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                 .environment(\.layoutDirection, .leftToRight)
         } else {
-            Text(entry.arabic)
+            Text(QuranSigns.standard(entry.arabic, in: nil))
                 .font(.system(size: size))
                 .multilineTextAlignment(.trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)

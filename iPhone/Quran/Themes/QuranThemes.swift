@@ -764,7 +764,7 @@ struct ThemesBrowseView: View {
                 // word same page"): the Index, the Topics and the Concepts carry one from the QUL pack,
                 // and it was seen only on the topic's own screen. The app's themes have none.
                 if !topic.arabicName.isEmpty {
-                    Text(topic.arabicName)
+                    Text(Surah.arabicLabel(topic.arabicName))
                         .font(Font.arabic(settings.nonQuranArabicFontName, size: 20))
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                         .foregroundColor(settings.accentColor.color)
@@ -984,7 +984,7 @@ struct ThemeTopicDetailView: View {
                     .padding(.bottom, 2)
             }
             if !qul.arabic.isEmpty {
-                Text(qul.arabic)
+                Text(Surah.arabicLabel(qul.arabic))
                     .font(.custom(settings.quranArabicFontName(for: nil), size: 34))
                     .arabicFontDesign(custom: true)
                     .foregroundColor(settings.accentColor.color)

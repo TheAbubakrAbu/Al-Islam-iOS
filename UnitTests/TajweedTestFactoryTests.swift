@@ -221,4 +221,39 @@ final class TajweedTestFactoryTests: XCTestCase {
             XCTAssertFalse(round.contains { $0.skill == .spot }, "chapter \(tier.id)")
         }
     }
+
+    /// "Name the Rule" has one right answer: no wrong choice is a rule the same words also show.
+    func testNameTheRuleHasOneRightAnswer() {
+        var asked = 0
+        for tier in tiers {
+            for seed in 0..<12 {
+                var factory = factory(seed: UInt64(seed * 97 + 5))
+                for question in factory.round(for: tier, only: .name) {
+                    asked += 1
+                    for (slot, choice) in question.choices.enumerated() where slot != question.answer {
+                        guard let other = tiers.flatMap(\.lessons).first(where: { $0.titleEn.localizedDisplay == choice.text }) else { continue }
+                        XCTAssertFalse(TajweedTestOverlap.mayHold(other.id, in: question.prompt, asking: question.lesson.id),
+                                       "\(choice.text) is in \(question.prompt) too (asked about \(question.lesson.id))")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(asked, 200, "the filter must leave enough to ask")
+    }
+
+    func testOverlapReadsTheLetters() {
+        XCTAssertTrue(TajweedTestOverlap.mayHold("harakat", in: "قُلۡ", asking: "sukoon"))
+        XCTAssertTrue(TajweedTestOverlap.mayHold("madd-tabii", in: "قَالَ", asking: "qalqalah"))
+        XCTAssertFalse(TajweedTestOverlap.mayHold("noon-mim-mushaddad", in: "قَالَ", asking: "qalqalah"))
+        // One noon at rest obeys one rule: the family's others stay honest wrong answers.
+        XCTAssertFalse(TajweedTestOverlap.mayHold("iqlab", in: "أَنفُسَكُمۡ", asking: "ikhfa"))
+        XCTAssertTrue(TajweedTestOverlap.mayHold("iqlab", in: "أَنفُسَكُمۡ", asking: "madd-tabii"))
+    }
+
+    func testCountChoicesNeverSayTheSameThingTwice() {
+        for (label, clashes) in TajweedTestSources.countClashes {
+            XCTAssertTrue(TajweedTestSources.countLabels.contains(label))
+            XCTAssertGreaterThanOrEqual(TajweedTestSources.countLabels.filter { $0 != label && !clashes.contains($0) }.count, 3, label)
+        }
+    }
 }

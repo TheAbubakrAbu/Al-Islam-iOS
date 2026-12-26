@@ -12,12 +12,71 @@ final class HisnDuasTextTests: XCTestCase {
         library = try XCTUnwrap(HisnDuasStore.shared.loaded(), "Fortress pack missing")
     }
 
-    func testNoEntryStretchesItsLetters() {
+    func testNoEntryStretchesItsLetters() throws {
+        // The mushaf's own stroke carries a hamza (سَيِّـَٔاتِنَا); any other is a stretched letter.
+        let stretched = try NSRegularExpression(pattern: "\\u0640(?![\\u064B-\\u0652]?\\u0654)")
         for entry in library.entries {
-            XCTAssertFalse(entry.arabic.contains("\u{0640}"), "hisn \(entry.id) arabic has a tatweel")
-            if let dua = entry.duaArabic {
-                XCTAssertFalse(dua.contains("\u{0640}"), "hisn \(entry.id) dua words have a tatweel")
+            for text in [entry.arabic, entry.duaArabic ?? ""] {
+                XCTAssertNil(stretched.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)), "hisn \(entry.id) has a tatweel")
             }
+        }
+    }
+
+    // MARK: The Quran in it (Scripts/hisn_quran_words.py, 2026-12-24)
+
+    /// The ayahs it quotes are the reader's own text, word for word: the three surahs of refuge whole (one entry had
+    /// lost the و of 112:4), and no passage in the ordinary spelling.
+    func testTheAyahsItQuotesAreTheMushafs() throws {
+        let quran = QuranData.shared
+        func ayahs(_ surah: Int, _ range: ClosedRange<Int>) throws -> [String] {
+            try range.map { try XCTUnwrap(quran.ayah(surah: surah, ayah: $0)).textArabic }
+        }
+        let refuge = try ayahs(112, 1...4) + ayahs(113, 1...5) + ayahs(114, 1...6)
+        let quoted: [String: [String]] = try [
+            "hisn-4": ayahs(3, 190...200), "hisn-70": refuge, "hisn-76": refuge, "hisn-99": refuge,
+            "hisn-71": ayahs(2, 255...255), "hisn-75": ayahs(2, 255...255), "hisn-100": ayahs(2, 255...255),
+            "hisn-101": ayahs(2, 285...286), "hisn-135": ayahs(57, 3...3), "hisn-235": ["رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةٗ وَفِي ٱلۡأٓخِرَةِ حَسَنَةٗ وَقِنَا عَذَابَ ٱلنَّارِ"],
+        ]
+        for (id, ayahs) in quoted {
+            let entry = try XCTUnwrap(library.entryByID[id], id)
+            for ayah in ayahs { XCTAssertTrue(entry.arabic.contains(ayah), "\(id) does not have \(ayah)") }
+        }
+        XCTAssertEqual(library.entries.filter { $0.typed != nil }.count, 16)
+        for entry in library.entries where entry.typed != nil {
+            XCTAssertTrue(entry.arabic.contains("\u{06E1}"), entry.id)
+            // One pair of brackets for every passage: the import had { }, (( )), ﴿ ﴾ and none.
+            XCTAssertTrue(entry.arabic.contains("﴿") && entry.arabic.contains("﴾"), entry.id)
+            for text in [entry.arabic, entry.duaArabic ?? ""] {
+                for stray in ["{", "}", "((", "))"] { XCTAssertFalse(text.contains(stray), "\(entry.id) has \(stray)") }
+            }
+        }
+    }
+
+    // MARK: Searching it
+
+    /// Bare letters find a vowelled dua, and today's spelling finds an ayah the mushaf spells its own way.
+    func testArabicIsFoundByItsLetters() {
+        func found(_ query: String) -> Set<String> {
+            let spellings = RemembranceSearch.spellings(of: query)
+            return Set(library.entries.filter { $0.searchBlob.containsAny(of: spellings) }.map(\.id))
+        }
+        XCTAssertTrue(found("قني عذابك").contains("hisn-104"))
+        for query in ["الليل والنهار لآيات", "يا أيها الذين آمنوا اصبروا", "ٱلَّيۡلِ وَٱلنَّهَارِ"] { XCTAssertTrue(found(query).contains("hisn-4"), query) }
+        for query in ["الله لا إله إلا هو الحي القيوم", "ولا يؤوده حفظهما"] { XCTAssertTrue(found(query).isSuperset(of: ["hisn-71", "hisn-75", "hisn-100"]), query) }
+        XCTAssertTrue(found("قِنِي عَذَابَكَ").contains("hisn-104"), "typed with its vowels")
+        XCTAssertTrue(found("سبحان الذي سخر لنا هذا").isSuperset(of: ["hisn-206", "hisn-207"]))
+        XCTAssertTrue(found("كلمة لا توجد هنا").isEmpty)
+        XCTAssertFalse(found("travel").isEmpty, "English is searched as before")
+    }
+
+    /// The app's own duas and remembrances, searched the same way.
+    func testDuasAndRemembrancesAreFoundByTheirLetters() {
+        let ayah = DuaItem(arabicText: "إِنَّ ٱلَّذِينَ يَتۡلُونَ كِتَٰبَ ٱللَّهِ وَأَقَامُواْ ٱلصَّلَوٰةَ", transliteration: "", translation: "")
+        for query in ["كتاب الله", "وأقاموا الصلاة", "الذين يتلون"] {
+            XCTAssertTrue(ayah.searchBlob.containsAny(of: RemembranceSearch.spellings(of: query)), query)
+        }
+        for query in ["الحمد لله", "سبحان الله وبحمده", "حسبنا الله ونعم الوكيل"] {
+            XCTAssertTrue(commonDhikrItems.contains { $0.searchBlob.containsAny(of: RemembranceSearch.spellings(of: query)) }, query)
         }
     }
 
@@ -91,5 +150,27 @@ final class HisnDuasTextTests: XCTestCase {
         for title in library.collections.map(\.label) + DuaLibrary.shared.collections.map(\.title) {
             XCTAssertNotNil(DuaScenes.titled[title].flatMap { ArticleScenes.all[$0] }, title)
         }
+    }
+
+    /// A shelf named like one of the Dua page's own collections is still itself. "Travel" shared that page's
+    /// id, so the shelf's tile, which promises its own duas, opened the Dua page's six instead.
+    @MainActor func testAShelfIsNotTheDuaPagesCollectionOfItsName() {
+        let own = Set(DuaLibrary.authored.map(\.id))
+        XCTAssertTrue(library.collections.contains { own.contains($0.label) }, "no shelf shares a name any more: this test checks nothing")
+        for shelf in library.collections {
+            let page = HisnDuaLibraryView.collection(for: shelf, library: library)
+            XCTAssertFalse(own.contains(page.id), shelf.label)
+            XCTAssertEqual(page.resolved().id, page.id, "the id outlives the filling in of its words")
+            if !own.contains(shelf.label) { XCTAssertEqual(page.id, shelf.label, "a session's place is still found by the name") }
+        }
+    }
+
+    /// Every sound dua has its day. A stride of seven round 259 of them came back to the same 37.
+    func testTheDuaOfTheDayGoesRoundTheWholeBook() {
+        for count in [1, 2, 7, 37, 250, 259, 268] {
+            let places = Set((0 ..< count).map { HisnDuasStore.place(onDay: 20_000 + $0, of: count) })
+            XCTAssertEqual(places, Set(0 ..< count), "\(count) duas")
+        }
+        XCTAssertTrue((0 ..< 259).contains(HisnDuasStore.place(onDay: -5, of: 259)))
     }
 }

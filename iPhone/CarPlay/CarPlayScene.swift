@@ -306,7 +306,10 @@ final class CarPlayController {
                 showNowPlaying()
             }
         case .playAyah(let surah, let ayah):
-            if player.playAyah(surahNumber: surah, ayahNumber: ayah, continueRecitation: true) { showNowPlaying() }
+            // A bookmark, so in the reader's count; the recordings are numbered as Hafs is. Warsh's Ayat
+            // al-Kursi, 2:253, played Hafs 2:253 (2026-12-25).
+            let hafs = QiraahComparison.hafsSpan(forReader: ayah, surahID: surah).lowerBound
+            if player.playAyah(surahNumber: surah, ayahNumber: hafs, continueRecitation: true) { showNowPlaying() }
         case .resumeHistory(let id):
             guard let item = player.listeningHistory.first(where: { $0.id == id }) else { return }
             // Files the surah it displaces first (see `resumeHistoryItem`).
@@ -336,12 +339,16 @@ final class CarPlayController {
             pushList(title: group.title, sections: CarPlayContent.reciterGroupSections(
                 group, page: page, selectedID: selectedID, maxItems: Self.maxItems, maxSections: Self.maxSections
             ))
-        case .openRiwayat:
-            pushList(title: String(localized: "Other Riwayat"), sections: CarPlayContent.riwayatSections(groups: reciterGroups))
+        case .openRiwayat(let page):
+            pushList(title: String(localized: "Other Riwayat"),
+                     sections: CarPlayContent.riwayatSections(groups: reciterGroups, page: page, maxItems: Self.maxItems))
         case .playQueued(let id):
             guard let item = player.surahQueue.first(where: { $0.id == id }) else { return }
-            player.removeQueuedSurah(id: id)
-            player.playSurah(surahNumber: item.surahNumber, surahName: item.surahName)
+            // Off the queue only once it plays: with no internet a surah that is not downloaded fails on the
+            // spot, and it used to be gone from Up Next as well (2026-12-25).
+            if player.playSurah(surahNumber: item.surahNumber, surahName: item.surahName) {
+                player.removeQueuedSurah(id: id)
+            }
             closeUpNext()
         case .clearQueue:
             player.clearSurahQueue()
@@ -375,7 +382,7 @@ final class CarPlayController {
 
     /// The Now Playing screen's Up Next button: the phone's surah queue, pushed over Now Playing.
     func showUpNext() {
-        let template = makeList(title: String(localized: "Up Next"), sections: CarPlayContent.upNextSections(queue: player.surahQueue, surahs: surahIndex()))
+        let template = makeList(title: String(localized: "Up Next"), sections: CarPlayContent.upNextSections(queue: player.surahQueue, surahs: surahIndex(), maxItems: Self.maxItems))
         template.emptyViewTitleVariants = [String(localized: "Nothing Up Next")]
         template.emptyViewSubtitleVariants = [String(localized: "Add surahs to the queue on your iPhone.")]
         guard push(template) else { return }
@@ -424,7 +431,7 @@ final class CarPlayController {
     private func queueChanged(_ queue: [SurahQueueItem]) {
         CPNowPlayingTemplate.shared.isUpNextButtonEnabled = !queue.isEmpty
         if let template = upNextTemplate {
-            update(template, with: CarPlayContent.upNextSections(queue: queue, surahs: surahIndex()))
+            update(template, with: CarPlayContent.upNextSections(queue: queue, surahs: surahIndex(), maxItems: Self.maxItems))
         }
     }
 

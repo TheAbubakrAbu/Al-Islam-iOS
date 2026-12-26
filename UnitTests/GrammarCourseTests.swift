@@ -15,7 +15,7 @@ enum GrammarCourseFixtures {
     }
 }
 
-/// The grammar course (Docs/Product/Grammar Course Design.md): 8 chapters, 35 lessons in teaching
+/// The grammar course (Docs/Product/Grammar Course Design.md): 8 chapters, 36 lessons in teaching
 /// order, every old page id still opening its lesson, progress saved, and every lesson's content held
 /// to the rules a reader relies on (its parts rebuild its quote, splits never break a joined word,
 /// each term taught once).
@@ -23,11 +23,11 @@ final class GrammarCourseTests: XCTestCase {
 
     func testCourseShape() {
         XCTAssertEqual(GrammarChapter.allCases.count, 8)
-        XCTAssertEqual(ArabicGrammarTopic.lessons.count, 35)
-        XCTAssertEqual(GrammarChapter.allCases.map { $0.topics.count }, [4, 7, 3, 2, 6, 6, 5, 2])
+        XCTAssertEqual(ArabicGrammarTopic.lessons.count, 36)
+        XCTAssertEqual(GrammarChapter.allCases.map { $0.topics.count }, [4, 7, 3, 2, 7, 6, 5, 2])
         XCTAssertEqual(ArabicGrammarTopic.lessons.first, .overview); XCTAssertEqual(ArabicGrammarTopic.lessons.last, .inNumbers)
         XCTAssertNil(ArabicGrammarTopic.terms.chapter)
-        XCTAssertEqual(ArabicGrammarTopic.nominal.number, 23)
+        XCTAssertEqual(ArabicGrammarTopic.nominal.number, 24)
     }
 
     /// A shared `grammar=basics` link, a saved reminder or favorite holding an old id, a page id.
@@ -113,6 +113,27 @@ final class GrammarCourseTests: XCTestCase {
             return !taught.contains { $0 == key || Set(key).isSubset(of: Set($0)) }
         }
         XCTAssertEqual(missing, [], "taught by no lesson")
+    }
+
+    /// A lesson's table: a cell under every column, and an ending that is really the end of its word (a
+    /// wrong one would tint nothing).
+    func testTablesAreWhole() {
+        var tables: [(ArabicGrammarTopic, GrammarTable)] = []
+        for topic in ArabicGrammarTopic.lessons {
+            guard let lesson = topic.lesson else { continue }
+            for case .figure(.table(let table)) in lesson.idea { tables.append((topic, table)) }
+            for step in lesson.steps { for case .figure(.table(let table)) in step.items { tables.append((topic, table)) } }
+        }
+        XCTAssertGreaterThanOrEqual(tables.count, 9)
+        for (topic, table) in tables {
+            XCTAssertFalse(table.rows.isEmpty, "\(topic)")
+            for row in table.rows {
+                XCTAssertEqual(row.cells.count, table.columns.count, "\(topic): \(row.label)")
+                for case .arabic(let word, _, let ending?) in row.cells {
+                    XCTAssertTrue(Array(word).suffix(Array(ending).count).elementsEqual(Array(ending)), "\(topic): \(word)")
+                }
+            }
+        }
     }
 
     // Every example in every lesson that has data. They pass with no lessons and then guard every chapter.

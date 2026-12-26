@@ -75,7 +75,11 @@ struct QuranWordsView: View {
             }
             .themedListRowBackground()
         }
-        .applyConditionalListStyle()
+        .pageFindBar(String(localized: "Search words"),
+                     share: PageShare(link: .resource("quranWords"), title: String(localized: "Quran Words"))) { query in
+            wordResults(query)
+        }
+        .islamPageBar()
         .navigationTitle("Quran Words")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.quranWords)
@@ -121,6 +125,41 @@ struct QuranWordsView: View {
         }
     }
     #endif
+
+    // MARK: Search
+
+    /// The words of the list by their Arabic, their meaning or their root. A tap opens the word's card, as in
+    /// its tier.
+    @ViewBuilder
+    private func wordResults(_ query: String) -> some View {
+        let found = Self.words(matching: query, in: vocabulary)
+        if found.isEmpty {
+            Section {
+                EmptyStateView("No words match \"\(query)\".", symbol: "magnifyingglass", size: .page)
+            }
+        } else {
+            Section(header: SectionPillHeader(title: String(localized: "THE WORDS"), count: found.count, icon: "character.book.closed")) {
+                ForEach(found) { word in
+                    QuranWordRow(word: word, isKnown: known.contains(word)) {
+                        studied = word
+                    } toggleKnown: {
+                        withAnimation(.easeInOut(duration: 0.2)) { known.toggle(word) }
+                    }
+                }
+            }
+        }
+    }
+
+    private static func words(matching query: String, in vocabulary: QuranVocabulary?) -> [QuranWord] {
+        let terms = IslamArticles.fold(query).split(separator: " ").map(String.init)
+        guard let vocabulary, !terms.isEmpty else { return [] }
+        let matched = vocabulary.words.filter { word in
+            let key = IslamArticles.fold([word.arabic, word.meaning, word.root, word.root.replacingOccurrences(of: " ", with: "")]
+                .joined(separator: " "))
+            return terms.allSatisfy { key.contains($0) }
+        }
+        return SearchRank.sorted(matched, by: query) { [$0.meaning, $0.arabic] }
+    }
 
     // MARK: Sections
 
@@ -450,6 +489,7 @@ struct QuranWordsTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $studied) { word in
@@ -577,6 +617,8 @@ struct QuranWordRow: View {
 /// The Word Study card on a word's first occurrence, opened on its Root page (every ayah the root
 /// is in). Hafs, whatever riwayah the reader shows: the list is counted on Hafs.
 struct QuranWordStudySheet: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let word: QuranWord
 
     var body: some View {
@@ -668,6 +710,7 @@ struct QuranWordsSessionView: View {
                 }
             }
         }
+        .islamPageBar()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if questions.isEmpty, !finished { start() } }

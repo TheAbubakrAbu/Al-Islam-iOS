@@ -68,7 +68,13 @@ final class TafsirBlockCache: @unchecked Sendable {
     private var bytes = 0
     /// A tafsir sheet touches one block per edition, six editions worst-case (Summarize); the
     /// budget keeps a reading session's neighbourhood warm without holding a whole edition.
-    private let budget = 8 * 1024 * 1024
+    ///
+    /// 14 MiB, not 8 (2026-12-26). The packs' blocks are about 2 MB unpacked now (`blockTargetKB` 2048
+    /// in the manifest; they were 256 KB when 8 was chosen), and one ayah's six editions come to 12.4 MB
+    /// in the middle case, 12.6 at most: over 8 MiB for 94% of ayahs. So the first editions' blocks were
+    /// dropped while the last were read, and every tafsir sheet unpacked all six again, on the main
+    /// thread, the same ayah opened twice included. A memory warning still empties it (`purge`).
+    private let budget = 14 * 1024 * 1024
 
     private func cost(_ block: PassageBlock) -> Int {
         block.reduce(0) { $0 + $1.content.utf8.count + ($1.groupVerse?.utf8.count ?? 0) + 48 }

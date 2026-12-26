@@ -69,7 +69,9 @@ surprising choice, each reversible in one place. Abu to confirm or overturn.
 - **D6: scale, then cap.** Long hadith cards render at a lower scale to fit the pixel budget, capped at
   12,000 pt with "The narration continues in the app." (C4).
 - **D7: map to Uthmani.** The Widget and Watch draw NoStack, Hijazi and Kufi selections in Uthmani; no
-  fonts added to those bundles (A9).
+  fonts added to those bundles (A9). REVISED 2026-12-24 for the phone's widgets: Abu asked what it meant
+  and to fix it, so Kufi, Hijazi (three files), Warsh and UthmaniProse ship in the Widget too (1.0 MB) and a
+  widget draws the reader's own face. The Watch and its complications keep the mapping.
 - **D8: keep device-only state.** "Reset Settings, Keep My Content" spares the whole device-only class
   (first launch, About You's version, the one-shot guards, the "never ask" flags, the iCloud claim) (G10).
 
@@ -399,7 +401,6 @@ reset-hafs|8|-launchTabQuran -quranListMode -lastRead 1:1 -displayQiraah "" -see
 quran-page-dotless|15|-launchTabQuran -quranPageMode -mushafPageLanguage arabic -displayQiraah "" -lastRead 2:11 -seedBool removeArabicDots=1,cleanArabicText=0
 reset-dots|8|-launchTabQuran -quranListMode -lastRead 1:1 -displayQiraah "" -seedBool removeArabicDots=0,cleanArabicText=0
 quran-page-findjump|10|-launchTabQuran -quranPageMode -lastRead 2:1 -mushafFindBar "20:6" -mushafFindJump
-quran-page-collapsed|8|-launchTabQuran -quranPageMode -lastRead 55:1 -mushafCollapseBars
 quran-page-picker|8|-launchTabQuran -quranPageMode -lastRead 1:1 -openSurahPicker
 quran-page-sheet-range|9|-launchTabQuran -quranPageMode -lastRead 2:1 -openPageSheet customRange
 quran-row-sheet-range|9|-launchTabQuran -quranListMode -lastRead 2:1 -openRowSheet customRange

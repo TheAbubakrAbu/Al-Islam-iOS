@@ -534,7 +534,7 @@ final class HadeethEncStore: @unchecked Sendable {
             wroteAny = true
             UTF8.encode(scalar) { out.append($0) }
         }
-        for raw in text.unicodeScalars {
+        for raw in ArabicWriting.dottingYaas(text).unicodeScalars {
             var scalar = raw
             switch raw.value {
             case 0x0670, 0x0671, 0x0623, 0x0625, 0x0622, 0x0672, 0x0673, 0x0675, 0x0649: scalar = "\u{0627}"
@@ -880,7 +880,7 @@ private struct HadeethEncCategoryRow: View {
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(2)
                 if !AppLanguage.isArabicScript {
-                    Text(category.arabic)
+                    Text(HadithTashkeel.name(category.arabic))
                         .font(appearance.useFontArabic
                               ? Font.arabic(appearance.islamArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
                               : .caption)
@@ -1242,7 +1242,9 @@ struct HadeethEncHadithView: View {
                                          textLabel: String(localized: "Share Hadith"),
                                          copyLabel: String(localized: "Copy Hadith")),
                         page: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.searchPage(entry: entry) },
-                        ai: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.aiArticle(entry: entry) })
+                        ai: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.aiArticle(entry: entry) },
+                        // A page of the Hadith tab: nothing in Islam Settings changes it.
+                        settingsGear: false)
         .navigationTitle(titleOverride ?? "Hadith \(entry.id.localizedDigits)")
         .openScreen(.hadeethEncHadith, id: entry.id)
         .navigationBarTitleDisplayMode(.inline)

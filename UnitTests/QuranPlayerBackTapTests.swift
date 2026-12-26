@@ -32,4 +32,33 @@ final class QuranPlayerBackTapTests: XCTestCase {
         // restarted; the shared rule honours it, as the surah mode always did.
         XCTAssertTrue(player.consumeBackTap(at: t0.addingTimeInterval(0.15)))
     }
+
+    // MARK: What plays next (2026-12-25)
+
+    /// A reciter who recorded only some surahs: playing on goes to the next one they have.
+    func testPlayingOnSkipsTheSurahsAReciterNeverRecorded() {
+        let recorded: Set<Int> = [1, 2, 5, 114]
+        XCTAssertEqual(QuranPlayer.recordedSurah(from: 1, step: 1, carries: recorded.contains), 2)
+        XCTAssertEqual(QuranPlayer.recordedSurah(from: 2, step: 1, carries: recorded.contains), 5)
+        XCTAssertEqual(QuranPlayer.recordedSurah(from: 5, step: 1, carries: recorded.contains), 114)
+        XCTAssertEqual(QuranPlayer.recordedSurah(from: 5, step: -1, carries: recorded.contains), 2)
+        XCTAssertNil(QuranPlayer.recordedSurah(from: 114, step: 1, carries: recorded.contains))
+        XCTAssertNil(QuranPlayer.recordedSurah(from: 1, step: -1, carries: recorded.contains))
+        XCTAssertNil(QuranPlayer.recordedSurah(from: 3, step: 1) { _ in false }, "no surah left to go to")
+    }
+
+    /// One recitation is one row of the listening history, however many ayahs it runs over.
+    func testOneRecitationDoesNotFillTheHistory() throws {
+        let one = try XCTUnwrap(reciters.first)
+        let two = try XCTUnwrap(reciters.first { $0.name != one.name })
+        func heard(_ surah: Int, _ ayah: Int, _ reciter: Reciter) -> LastListenedAyah {
+            LastListenedAyah(surahNumber: surah, surahName: "", ayahNumber: ayah, reciter: reciter)
+        }
+        XCTAssertTrue(QuranPlayer.runsOn(from: heard(2, 10, one), to: heard(2, 11, one), recitingOn: true))
+        XCTAssertTrue(QuranPlayer.runsOn(from: heard(2, 286, one), to: heard(3, 1, one), recitingOn: true))
+        XCTAssertFalse(QuranPlayer.runsOn(from: heard(2, 10, one), to: heard(2, 11, one), recitingOn: false), "tapped, not played on")
+        XCTAssertFalse(QuranPlayer.runsOn(from: heard(2, 10, one), to: heard(2, 200, one), recitingOn: true))
+        XCTAssertFalse(QuranPlayer.runsOn(from: heard(2, 10, one), to: heard(2, 11, two), recitingOn: true))
+        XCTAssertFalse(QuranPlayer.runsOn(from: heard(2, 10, one), to: heard(18, 1, one), recitingOn: true))
+    }
 }

@@ -267,6 +267,7 @@ struct TasbihPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Your Dhikr in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .task { past = await TasbihPast.read() }

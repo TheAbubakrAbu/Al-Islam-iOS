@@ -114,7 +114,7 @@ struct ZakatAlFitrView: View {
                                 eyebrow: String(localized: "IN SHORT"))
 
                     ScriptureQuote(hadith: "bukhari:1503", cite: "Ṣaḥīḥ al-Bukhārī 1503",
-                                   arabic: 29...62, english: 0...46)
+                                   arabic: 29...62, english: 0...47)
                 }
 
                 Section(header: Text("WHEN TO GIVE IT")) {
@@ -129,6 +129,7 @@ struct ZakatAlFitrView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Zakaat al-FiTr")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

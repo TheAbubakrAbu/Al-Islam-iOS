@@ -97,7 +97,7 @@ struct QiraatJourneyCard: View {
                         }
                         .font(.caption2.weight(.bold))
                         .foregroundColor(.primary)
-                        Text(verbatim: city.arabic)
+                        Text(verbatim: city.arabic.shownTashkeel)
                             .font(appearance.islamArabicFont(base: 13, relativeTo: .caption2))
                             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                             .foregroundColor(accent)

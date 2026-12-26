@@ -185,6 +185,8 @@ struct SettingsSearchEntry: Identifiable {
         case widgets
         /// Settings › Storage: what the app takes on the phone, and what can be given back.
         case storage
+        /// Settings › Tashkeel and Marks: the vowel marks on Arabic, and the marks on its transliteration.
+        case tashkeelAndMarks
         /// Settings › Reset All Settings (2026-12-20): the two resets, each with what it keeps.
         case reset
         case credits
@@ -240,6 +242,7 @@ struct SettingsSearchEntry: Identifiable {
             case .tutorial, .tutorials: return TutorialTab.doorSymbol
             case .widgets: return WidgetsSettingsDoor.systemImage
             case .storage: return StorageDoor.systemImage
+            case .tashkeelAndMarks: return TashkeelAndMarksDoor.systemImage
             case .reset: return ResetSettingsView.systemImage
             case .credits: return "scroll.fill"
             case .whatsNew: return "sparkles"
@@ -502,6 +505,7 @@ struct SettingsView: View {
         case widgets
         /// Settings › Storage: what the app takes on the phone, and what can be given back.
         case storage
+        case tashkeelAndMarks
         case tips
         case tutorials
         case about
@@ -779,6 +783,7 @@ struct SettingsView: View {
         case "simpleMode": return .simpleMode
         case "widgets": return .widgets
         case "storage": return .storage
+        case "tashkeelAndMarks": return .tashkeelAndMarks
         case "reset": return .reset
         #if HAS_ICLOUD_BACKUP
         case "cloudBackup": return .cloudBackup
@@ -939,6 +944,11 @@ struct SettingsView: View {
 
             LanguageSettingsRow()
 
+            homeDoor(TashkeelAndMarksDoor.title, systemImage: TashkeelAndMarksDoor.systemImage,
+                     subtitle: TashkeelAndMarksDoor.subtitle, split: split, selection: .tashkeelAndMarks) {
+                TashkeelAndMarksView()
+            }
+
             homeDoor(WidgetsSettingsDoor.title, systemImage: WidgetsSettingsDoor.systemImage,
                      subtitle: WidgetsSettingsDoor.subtitle, split: split, selection: .widgets) {
                 WidgetsSettingsView()
@@ -1034,6 +1044,8 @@ struct SettingsView: View {
                 WidgetsSettingsView()
             case .storage:
                 StorageView()
+            case .tashkeelAndMarks:
+                TashkeelAndMarksView()
             case .tips:
                 TipsHubView()
             case .tutorials:
@@ -1112,14 +1124,13 @@ struct SettingsView: View {
         systemImage: String,
         subtitle: String? = nil,
         tint: Color? = nil,
-        secondaryTint: Color? = nil,
         @ViewBuilder destination: @escaping () -> Destination
     ) -> some View {
         // LazyDestination, same as IslamView: building the destination eagerly meant every body pass of this
         // tab constructed the full Adhan/Quran/Notification settings trees - on the watch, where TabView
         // re-evaluates neighbouring tabs on every swipe, that WAS the tab-switch lag into Settings.
         NavigationLink(destination: LazyDestination(build: destination)) {
-            toolLabel(title, systemImage: systemImage, subtitle: subtitle, chipTint: tint, chipSecondaryTint: secondaryTint)
+            toolLabel(title, systemImage: systemImage, subtitle: subtitle, chipTint: tint)
         }
         .tint(settings.accentColor.color)
     }
@@ -1127,15 +1138,13 @@ struct SettingsView: View {
     /// A settings row in the iOS Settings app's visual grammar, tinted the app's way: the icon on a
     /// small accent-gradient chip, an optional caption under the title. `chipTint` overrides the
     /// accent (the reset row goes red).
-    /// `chipSecondaryTint` gives the chip a SECOND colour, corner to corner - Islam Settings wears both
-    /// brand colours because it is not one tab's area (see `AccentIconChip`).
-    private func toolLabel(_ title: String, systemImage: String, subtitle: String? = nil, chipTint: Color? = nil, chipSecondaryTint: Color? = nil) -> some View {
+    private func toolLabel(_ title: String, systemImage: String, subtitle: String? = nil, chipTint: Color? = nil) -> some View {
         #if os(watchOS)
         // The door row every other watch page draws; its caption is an iPhone luxury.
-        return SettingsRowLabel(title: title, systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
+        return SettingsRowLabel(title: title, systemImage: systemImage, tint: chipTint)
         #else
         return HStack(spacing: 12) {
-            AccentIconChip(systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
+            AccentIconChip(systemImage: systemImage, tint: chipTint)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
@@ -1162,7 +1171,6 @@ struct SettingsView: View {
         systemImage: String,
         subtitle: String? = nil,
         tint: Color? = nil,
-        secondaryTint: Color? = nil,
         value: SettingsDestination
     ) -> some View {
         // A Button (not `NavigationLink(value:)`) so a re-tap of the ALREADY-selected row still
@@ -1183,7 +1191,7 @@ struct SettingsView: View {
             settings.hapticFeedback()
             selectSplitDestination(value)
         } label: {
-            toolLabel(title, systemImage: systemImage, subtitle: subtitle, chipTint: tint, chipSecondaryTint: secondaryTint)
+            toolLabel(title, systemImage: systemImage, subtitle: subtitle, chipTint: tint)
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
@@ -1230,11 +1238,10 @@ struct SettingsView: View {
                 SettingsHadithView(presentedAsSheet: false)
             }
             #endif
-            // The fourth area, for what belongs to none of the three above. It wears BOTH brand
-            // colours rather than one of its own, because it is not one tab (see `SettingsTint.islam`).
+            // The fourth area, in its tab's own red (see `SettingsTint.islam`).
             resourceLink(title: String(localized: "Islam Settings"), systemImage: "moon.stars.fill",
                          subtitle: String(localized: "Arabic font, libraries, reminders"),
-                         tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary) {
+                         tint: SettingsTint.islam) {
                 SettingsIslamView()
             }
             #endif
@@ -1297,10 +1304,9 @@ struct SettingsView: View {
     }
     #endif
 
-    /// Both brand colours, as on its row (see `SettingsTint.islam`).
     private var islamGridTile: some View {
         SettingsGridTile(title: String(localized: "Islam Settings"), systemImage: "moon.stars.fill",
-                         tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
+                         tint: SettingsTint.islam,
                          prominent: true) { openGrid(.islam) }
     }
     #endif
@@ -1325,7 +1331,7 @@ struct SettingsView: View {
             #endif
             splitResourceLink(title: String(localized: "Islam Settings"), systemImage: "moon.stars.fill",
                               subtitle: String(localized: "Arabic font, libraries, reminders"),
-                              tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary, value: .islamSettings)
+                              tint: SettingsTint.islam, value: .islamSettings)
         }
     }
 
@@ -1566,8 +1572,11 @@ extension SettingsSearchEntry {
         .init(title: "Top Accent Glow", path: "Appearance → Custom Colors", keywords: "glow wash gradient accent top background flat hide al islam green yellow brand", destination: .appearancePage(.customColors)),
         .init(title: "Open the App On", path: "Appearance → Look and Feel", keywords: "launch start first tab open adhan quran hadith islam default home landing", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Default List View", path: "Appearance → Look and Feel → More Options", keywords: "list style plain grouped inset layout", destination: .appearancePage(.lookAndFeelMore)),
-        .init(title: "Classic Look (No Liquid Glass)", path: "Appearance → Look and Feel", keywords: "liquid glass classic look performance faster battery low power mode ios 26 old design", destination: .appearancePage(.lookAndFeel)),
-        .init(title: "Liquid Glass Everywhere", path: "Appearance → Look and Feel → More Options", keywords: "liquid glass everywhere more glass glassy shiny tiles cards buttons pills old look before", destination: .appearancePage(.lookAndFeelMore), isAvailable: {
+        .init(title: "Classic Look (No Liquid Glass)", path: "Appearance → Look and Feel", keywords: "liquid glass classic look performance faster battery low power mode ios 26 old design", destination: .appearancePage(.lookAndFeel), isAvailable: {
+            if #available(iOS 26.0, *) { return true }
+            return false
+        }),
+        .init(title: "Liquid Glass Everywhere", path: "Appearance → Look and Feel → More Options", keywords: "liquid glass everywhere more glass glassy shiny tiles cards buttons pills old look before clear tinted transparency slider", destination: .appearancePage(.lookAndFeelMore), isAvailable: {
             if #available(iOS 26.0, *) { return true }
             return false
         }),
@@ -1575,6 +1584,10 @@ extension SettingsSearchEntry {
         .init(title: "Show Side Numbers", path: "Appearance → Look and Feel → More Options", keywords: "side numbers right edge index rail jump scrub scrubber ayah hadith chapter names hisn list overwhelming busy hide", destination: .appearancePage(.lookAndFeelMore)),
         .init(title: "Haptic Feedback", path: "Appearance → Look and Feel", keywords: "vibration taptic buzz feedback toggle", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Keep Screen On", path: "Appearance → Look and Feel", keywords: "screen display awake on sleep dim lock auto-lock autolock idle timer turn off stay always quran reading battery", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Arabic Tashkeel", path: "Settings → Tashkeel and Marks", keywords: "tashkeel tashkil harakat vowels vowel marks diacritics signs fatha kasra damma arabic hide show off on bare letters", destination: .tashkeelAndMarks),
+        .init(title: "Quranic Sukoon", path: "Settings → Tashkeel and Marks", keywords: "sukoon sukun jazm mark no vowel uthmani mushaf script spelling hadith dua islam arabic quranic writing", destination: .tashkeelAndMarks),
+        .init(title: "Quranic Madd", path: "Settings → Tashkeel and Marks", keywords: "madd madda maddah alif hamza long uthmani mushaf script spelling hadith dua islam arabic quranic writing", destination: .tashkeelAndMarks),
+        .init(title: "Transliteration Marks", path: "Settings → Tashkeel and Marks", keywords: "transliteration marks diacritics dots lines macron letters under accents plain english spelling hide show off on", destination: .tashkeelAndMarks, isAvailable: { AppLanguage.offersMarksChoice }),
         .init(title: "Simple Mode", path: "Settings", keywords: "simple simpler busy clutter cluttered overwhelming overwhelmed essentials less minimal declutter calm fewer buttons", destination: .simpleMode),
         .init(title: "Need a Hand? on Every Tab", path: "Appearance → Look and Feel", keywords: "help shortcuts need a hand need help praying reading questions rows doors tabs hide show all nagging beginner transliteration", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Play the Launch Screen", path: "Appearance → Look and Feel → More Options", keywords: "launch screen opening animation splash intro logo replay again see", destination: .appearancePage(.lookAndFeelMore)),
@@ -1833,10 +1846,10 @@ struct AppearancePageView: View {
 
         Section {
             if #available(iOS 26.0, *) {
-                SettingsPictureToggle(String(localized: "Show Liquid Glass"), caption: String(localized: "Off: the faster Classic Look from before iOS 26"), isOn: $appearanceSettings.showLiquidGlass, picture: .liquidGlass)
+                SettingsPictureToggle(String(localized: "Show Liquid Glass"), caption: String(localized: "Off: the faster Classic Look. The bars and sheets iOS draws keep their glass."), isOn: $appearanceSettings.showLiquidGlass, picture: .liquidGlass)
 
                 if settings.showLiquidGlass {
-                    SettingsToggle(String(localized: "Automatically in Low Power Mode"), caption: String(localized: "Off while Low Power Mode is on"), isOn: $appearanceSettings.classicLookInLowPower)
+                    SettingsToggle(String(localized: "Turn Off in Low Power Mode"), caption: String(localized: "Saves battery, and the glass comes back after"), isOn: $appearanceSettings.classicLookInLowPower)
                     .settingsDependent()
                 }
             }
@@ -1898,6 +1911,15 @@ struct AppearancePageView: View {
                     SettingsPictureToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "Puts the glass on the tiles, cards and small buttons too, not only on the bars that float."), isOn: $appearanceSettings.liquidGlassEverywhere, picture: .glassEverywhere)
                 } header: {
                     Text("LIQUID GLASS")
+                } footer: {
+                    // The system's own slider (iOS 27; a choice of two from 26.1), which no app can read or
+                    // set. Measured 2026-12-24: iOS's bars, round buttons and search field follow it; clear
+                    // glass over the Adhan tab's sky and `contentSurface` do not.
+                    if #available(iOS 27.0, *) {
+                        Text("How clear or tinted the bars look is set in the Settings app, under Appearance, Liquid Glass.")
+                    } else if #available(iOS 26.1, *) {
+                        Text("How clear or tinted the bars look is set in the Settings app, under Display & Brightness, Liquid Glass.")
+                    }
                 }
             }
         }
@@ -2294,6 +2316,10 @@ struct ProfileTilesSection: View {
     @ObservedObject private var hadithStore = HadithStore.shared
     #endif
     @ObservedObject private var achievements = AchievementsStore.shared
+    /// The tile's streak and its khatm percent come from these two: a prayer marked on the Adhan tab, or
+    /// ayahs marked read, left the tile on the old number until something else redrew it (2026-12-26).
+    @ObservedObject private var prayerTracker = PrayerTracker.shared
+    @ObservedObject private var quranContent = QuranContent.shared
     #if HAS_ICLOUD_BACKUP
     @ObservedObject private var cloud = CloudBackupManager.shared
     #endif
@@ -2354,7 +2380,7 @@ struct ProfileTilesSection: View {
         #endif
         #if HAS_QURAN
         if stats.khatmCompleted > 0 {
-            return String(localized: "\(Int((stats.khatmFraction * 100).rounded()))% read")
+            return String(localized: "\(QuranData.wholePercent(stats.khatmCompleted, of: stats.khatmTotal))% read")
         }
         #endif
         let earned = achievements.unlockedCount(stats)
@@ -2371,7 +2397,7 @@ struct ProfileTilesSection: View {
                  rowSubtitle: String(localized: "Your prayers, reading, and badges")),
             Tile(door: .aboutYou, title: String(localized: "About You"), systemImage: "sparkles",
                  value: settings.userBackground?.title ?? String(localized: "Not set"),
-                 tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
+                 tint: SettingsTint.brand, secondaryTint: SettingsTint.brandSecondary,
                  rowSubtitle: String(localized: "Start Here, welcome tutorial")),
         ]
         // iCloud Backup is Al-Islam's alone: a companion app shows the first two tiles.
@@ -2537,7 +2563,7 @@ struct ResetSettingsView: View {
         .navigationTitle("Reset All Settings")
         .navigationBarTitleDisplayMode(.inline)
         #if HAS_ICLOUD_BACKUP
-        .task { if inventory == nil { inventory = ContentInventory.current() } }
+        .task { if inventory == nil { inventory = ContentInventory.current(measuringSize: false) } }
         #endif
     }
 

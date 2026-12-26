@@ -44,6 +44,41 @@ final class JuzTableTests: XCTestCase {
         }
     }
 
+    /// A juz is named by the words it opens with (juz 1 by al-Baqarah's letters, juz 14 without its الٓرۚ), written as
+    /// the surah names are: no sukoon, no madd sign, no آ. Six were not (2026-12-25): ٱللهُ without its shaddah,
+    /// يَّقنُت with one this mushaf does not write, دَآبَّة, وَمَآ أَنزَلۡنَا.
+    @MainActor
+    func testJuzNamesAreTheOpeningWords() async throws {
+        _ = await packRanges()
+        // The letters alone, a long alif written or small being one spelling here, as in the surah names.
+        func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+            (0x0621...0x063A).contains(scalar.value) || (0x0641...0x064A).contains(scalar.value) || scalar.value == 0x0671
+        }
+        func letters(_ text: String) -> String {
+            String(String.UnicodeScalarView(text.unicodeScalars.filter(isLetter))).replacingOccurrences(of: "[ءآأإاٱؤئ]", with: "", options: .regularExpression)
+        }
+        func shaddahs(_ text: String) -> Int { text.unicodeScalars.filter { $0.value == 0x0651 }.count }
+        let banned: Set<UInt32> = [0x0652, 0x06E1, 0x0653, 0x0622, 0x0670]
+        for juz in QuranData.juzList {
+            let name = juz.nameArabic
+            XCTAssertFalse(name.unicodeScalars.contains { banned.contains($0.value) }, "juz \(juz.id): \(name)")
+            let surah = try XCTUnwrap(QuranData.shared.quran.first { $0.id == (juz.id == 1 ? 2 : juz.startSurah) })
+            let ayahs = surah.ayahs.filter { $0.id >= juz.startAyah }.prefix(2).map(\.textHafs)
+            let opening = ayahs.joined(separator: " ").split(separator: " ").map(String.init).filter { !letters($0).isEmpty }
+            let words = name.split(separator: " ").map(String.init)
+            let start = try XCTUnwrap(opening.indices.first { letters(opening[$0]) == letters(words[0]) }, "juz \(juz.id): \(name)")
+            if juz.id != 14 { XCTAssertEqual(start, 0, "juz \(juz.id) opens with \(opening.prefix(3))") }
+            for (word, said) in zip(words, opening[start...]) {
+                XCTAssertEqual(letters(word), letters(said), "juz \(juz.id): \(word) for \(said)")
+                // One that joins two words (لَّا يُحِبُّ, رُّبَمَا) goes where the name begins.
+                let onFirstLetter = said.unicodeScalars.drop { !isLetter($0) }.dropFirst()
+                    .prefix { (0x064B...0x0651).contains($0.value) }.contains { $0.value == 0x0651 }
+                let joins = word == words[0] && onFirstLetter
+                XCTAssertEqual(shaddahs(word), shaddahs(said) - (joins ? 1 : 0), "juz \(juz.id): \(word) for \(said)")
+            }
+        }
+    }
+
     /// A4: the pack's juz never goes backwards or skips a number through the mushaf.
     @MainActor
     func testPackJuzIsMonotonic() async {

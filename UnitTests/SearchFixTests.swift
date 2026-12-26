@@ -740,4 +740,44 @@ final class SearchFixTests: XCTestCase {
         let short = WordTokens.tokens(in: raw).dropLast(2).joined(separator: " ")
         XCTAssertNil(lit(short))
     }
+
+    // MARK: Bug hunt, round two (2026-12-25)
+
+    /// A number typed in a hadith list finds the hadith that shows it, and 2564a for 2564, not every one that
+    /// starts with those digits.
+    func testANumberNamesItsOwnHadith() {
+        func hadith(_ citation: String) -> HadithBookData.Hadith {
+            HadithBookData.Hadith(id: 1, idInBook: 1, chapterId: 1, citation: citation, arabic: "", english: .init(narrator: "", text: "T"))
+        }
+        XCTAssertTrue(HadithListModel.isNumbered("2564", hadith("2564")))
+        XCTAssertTrue(HadithListModel.isNumbered("2564", hadith("2564a")))
+        XCTAssertFalse(HadithListModel.isNumbered("256", hadith("2564")))
+    }
+
+    /// A reminder saved while its target was written with the mark still opens its ayah.
+    func testAReminderOpensItsAyahInBothSpellings() {
+        for spelling in ["ayah:2:255", "āyah:2:255"] {
+            guard case .ayah(let surah, let ayah)? = DailyReminderTarget(encoded: spelling) else { return XCTFail(spelling) }
+            XCTAssertEqual([surah, ayah], [2, 255])
+        }
+    }
+
+    /// Only a place, a speaker or a tag is still something written.
+    func testAnEntryWithOnlyAPlaceIsNotEmpty() {
+        var entry = JournalEntry()
+        XCTAssertTrue(entry.isEmpty)
+        entry.place = "Masjid"
+        XCTAssertFalse(entry.isEmpty)
+        entry = JournalEntry()
+        entry.tags = ["patience"]
+        XCTAssertFalse(entry.isEmpty)
+    }
+
+    /// A streak longer than two months is counted whole.
+    func testTheKhatmStreakGoesPastTwoMonths() {
+        let history = Dictionary(uniqueKeysWithValues: (1...200).map { (QuranPlan.dayKey(daysAgo: $0), 3) })
+        XCTAssertEqual(QuranPlannerMath.streak(history: QuranPlannerMath.trimmed(history), doneToday: 1), 201)
+        let long = Dictionary(uniqueKeysWithValues: (1...600).map { (QuranPlan.dayKey(daysAgo: $0), 3) })
+        XCTAssertEqual(QuranPlannerMath.trimmed(long).count, QuranPlannerMath.keptDays)
+    }
 }

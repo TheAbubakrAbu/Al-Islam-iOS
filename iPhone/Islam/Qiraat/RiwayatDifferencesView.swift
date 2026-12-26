@@ -481,6 +481,7 @@ struct RiwayatDifferencesView: View {
         }
         .navigationTitle("Riwaayaat on the Page")
         .englishArticle().selectableArticleList(article: "RiwayatDifferencesView")
+        .keepsTashkeel()
     }
 }
 

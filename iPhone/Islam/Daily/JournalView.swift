@@ -151,14 +151,16 @@ struct JournalEntry: Codable, Identifiable, Equatable {
     var createdAt: Date = Date()
     var updatedAt: Date = Date()
 
-    /// Nothing written and nothing attached: a template's headings alone do not count.
+    /// Nothing written, named, tagged or attached: a template's headings alone do not count.
     var isEmpty: Bool {
         let body = text
         let template = kind.template ?? ""
         return title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && (body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 || body.trimmingCharacters(in: .whitespacesAndNewlines) == template.trimmingCharacters(in: .whitespacesAndNewlines))
-            && attachments.isEmpty
+            && attachments.isEmpty && tags.isEmpty
+            && speaker.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && place.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// The first line of the writing, for rows without a title.
@@ -335,12 +337,49 @@ final class JournalStore: ObservableObject {
         entries = saved
     }
 
+    // MARK: The entry being written
+
+    /// The editor's writing, kept on this device while the app is out of sight (2026-12-25). Notes taken
+    /// through a khutbah sit in the editor, unsaved, for half an hour with the phone locked, and iOS may
+    /// end an app nobody is looking at: the whole entry went with it. The editor leaves its entry here as
+    /// the app leaves the screen, the journal opens it again the next time it is visited, and a Save or
+    /// a Discard removes it. Not in Documents: it is no part of the journal, or of a backup.
+    private static var draftURL: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("journal-draft.json")
+    }
+
+    /// Written at once, not queued: the app may be suspended a moment after it leaves the screen.
+    func keepDraft(_ entry: JournalEntry) {
+        guard let url = Self.draftURL, let data = try? JSONEncoder().encode(entry) else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: url, options: .atomic)
+    }
+
+    /// Forgets the kept entry when it is this one. There is one slot, and until 2026-12-26 any editor
+    /// that closed emptied it: an entry opened in the half second before the kept writing was offered
+    /// deleted that writing by being closed.
+    /// With no id, whatever is kept goes (the journal was erased).
+    func dropDraft(of id: JournalEntry.ID? = nil) {
+        guard let url = Self.draftURL, FileManager.default.fileExists(atPath: url.path) else { return }
+        if let id, let kept = draft(), kept.id != id { return }
+        try? FileManager.default.removeItem(at: url)
+    }
+
+    /// The entry left unsaved when the app was ended, if there is one.
+    func draft() -> JournalEntry? {
+        guard let url = Self.draftURL, let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(JournalEntry.self, from: data)
+    }
+
     /// The file changed underneath this object (a restore): read it again. Every edit here writes
     /// the WHOLE journal, so a stale copy kept past a restore would replace it with the next pin.
     private func reloadFromStorage() {
         Self.ioQueue.sync {}
         tagsCache = nil
         entries = UserDataRescue.loadList(JournalEntry.self, file: Self.fileURL) ?? []
+        // A journal erased (a reset) takes the entry being written with it.
+        if entries.isEmpty { dropDraft() }
     }
 
     #if DEBUG
@@ -472,6 +511,9 @@ struct JournalView: View {
 
     private static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
+        // The zone the phone is in now, not the one this was first used in: after a flight east with the
+        // app still open, older entries sat under the day before (2026-12-26).
+        formatter.timeZone = .autoupdatingCurrent
         // English keeps its own order ("SUNDAY, 25 OCTOBER 2026"); other languages take theirs.
         if AppLanguage.code.hasPrefix("en") {
             formatter.dateFormat = "EEEE, d MMMM yyyy"
@@ -490,7 +532,9 @@ struct JournalView: View {
         for bookmark in settings.bookmarkedAyahs {
             guard let note = bookmark.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty else { continue }
             let name = quranData.surah(bookmark.surah)?.nameTransliteration ?? String(localized: "Surah \(bookmark.surah)")
-            let preview = quranData.ayah(surah: bookmark.surah, ayah: bookmark.ayah)
+            // The meaning of the words noted, whichever number the riwayah on screen gives them.
+            let hafs = QiraahComparison.hafsSpan(forReader: bookmark.ayah, surahID: bookmark.surah).lowerBound
+            let preview = quranData.ayah(surah: bookmark.surah, ayah: hafs)
                 .map { settings.oneMeaning(of: $0, surah: bookmark.surah).text } ?? ""
             notes.append(JournalMarginNote(id: "ayah-\(bookmark.surah)-\(bookmark.ayah)",
                                            source: .ayah(surah: bookmark.surah, ayah: bookmark.ayah),
@@ -512,6 +556,21 @@ struct JournalView: View {
     private func refreshShown() {
         let terms = query.split(separator: " ").map(String.init)
         let allNotes = marginNotes()
+
+        // The last entry of a kind, a tag or the favorites takes its chip with it: back to All, or the list
+        // stayed empty with nothing lit to say why.
+        let isGone: Bool
+        switch filter {
+        case .all: isGone = false
+        case .marginNotes: isGone = allNotes.isEmpty
+        case .pinned: isGone = !store.entries.contains(where: \.pinned)
+        case .kind(let kind): isGone = !store.entries.contains { $0.kind == kind }
+        case .tag(let tag): isGone = !store.entries.contains { $0.tags.contains(tag) }
+        }
+        if isGone {
+            filter = .all   // Its `onChange` comes back here.
+            return
+        }
 
         var list = store.ordered
         switch filter {
@@ -676,7 +735,9 @@ struct JournalView: View {
         .navigationTitle("Islamic Journal")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { refreshShown() }
-        .onReceive(store.$entries) { _ in refreshShown() }
+        // Not `onReceive(store.$entries)`: that fires before the list is stored, and `refreshShown` reads
+        // the stored one, so a new entry, a deleted one and a favorite each showed one change late.
+        .onChange(of: store.entries) { _ in refreshShown() }
         .onChange(of: filter) { _ in refreshShown() }
         .onChange(of: searchText) { _ in scheduleRefresh() }
         // The journal's own menu, then the Islam Settings gear at the far right, in ONE toolbar (see
@@ -685,7 +746,7 @@ struct JournalView: View {
             Menu {
                 Button {
                     settings.hapticFeedback()
-                    editing = JournalEntry()
+                    editing = store.draft() ?? JournalEntry()
                 } label: { Label("New Entry", systemImage: "square.and.pencil") }
                 if !store.entries.isEmpty {
                     Button {
@@ -721,6 +782,13 @@ struct JournalView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { editing = JournalEntry() }
             }
             #endif
+            // An entry the app was ended under opens again, as it was left (`JournalStore.keepDraft`).
+            // After the push has settled: a sheet asked for mid-push is dropped.
+            if editing == nil, let draft = store.draft() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    if editing == nil { editing = draft }
+                }
+            }
         }
     }
 
@@ -730,7 +798,8 @@ struct JournalView: View {
         Section {
             Button {
                 settings.hapticFeedback()
-                editing = JournalEntry()
+                // Writing kept from before comes first (`JournalStore.keepDraft`): it is the new entry.
+                editing = store.draft() ?? JournalEntry()
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "square.and.pencil")
@@ -1029,6 +1098,7 @@ struct JournalEntryView: View {
         }
         .applyConditionalListStyle(disableNowPlayingInset: true)
         .compactListSectionSpacing()
+        .islamPageBar()
         .navigationTitle(entry?.kind.title ?? String(localized: "Entry"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -1074,8 +1144,11 @@ struct JournalEntryView: View {
     }
 
     static func shareText(_ entry: JournalEntry) -> String {
-        var out = entry.headline + "\n"
-        if !entry.text.isEmpty { out += "\n" + entry.text + "\n" }
+        // An entry with no title is headed by its own first line on the page: written over the words here, it said
+        // that line twice (2026-12-25).
+        let titled = !entry.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        var out = titled || entry.text.isEmpty ? entry.headline + "\n" : ""
+        if !entry.text.isEmpty { out += (out.isEmpty ? "" : "\n") + entry.text + "\n" }
         for attachment in entry.attachments {
             out += "\n" + attachment.title.localizedDisplay
             if !attachment.arabic.isEmpty { out += "\n" + attachment.arabic }
@@ -1151,7 +1224,7 @@ struct JournalAttachmentCard: View {
             .foregroundColor(appearance.accent)
 
             if !arabic.isEmpty {
-                Text(arabic)
+                Text(arabic.shownTashkeel)
                     .font(.custom(attachment.kind == .ayah ? appearance.quranDisplayFace : appearance.islamArabicFontName, size: 22))
                     .arabicFontDesign(custom: true)
                     .multilineTextAlignment(.trailing)
@@ -1233,10 +1306,30 @@ struct JournalEditorSheet: View {
     @State private var tagsText: String
     @State private var showAttach = false
     @State private var showRespectAlert = false
+    @State private var confirmingDiscard = false
+    /// The entry and its tags as the editor opened on them.
+    @State private var opened: (entry: JournalEntry, tags: String)
 
     init(entry: JournalEntry) {
+        let tags = entry.tags.map { "#" + $0 }.joined(separator: " ")
         _entry = State(initialValue: entry)
-        _tagsText = State(initialValue: entry.tags.map { "#" + $0 }.joined(separator: " "))
+        _tagsText = State(initialValue: tags)
+        // Measured against the entry as the journal holds it, not as the editor was handed it: an entry
+        // brought back after the app was ended (`JournalStore.draft`) is unsaved writing from the start,
+        // so closing it asks first, like any other.
+        let base = JournalStore.shared.entry(id: entry.id) ?? (entry.isEmpty ? entry : JournalEntry())
+        _opened = State(initialValue: (base, base.tags.map { "#" + $0 }.joined(separator: " ")))
+    }
+
+    /// Something typed or attached that closing would lose. Pulling the sheet down, or its X, used to
+    /// throw a whole khutbah's notes away without a word (2026-12-25).
+    private var hasUnsavedWriting: Bool {
+        guard entry != opened.entry || tagsText != opened.tags else { return false }
+        return !(isNew && entry.isEmpty && tagsText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
+    private static func tags(in text: String) -> [String] {
+        text.split(whereSeparator: { $0.isWhitespace || $0 == "," }).map { journalNormalizeTag(String($0)) }.filter { !$0.isEmpty }
     }
 
     private var accent: Color { appearance.accent }
@@ -1307,7 +1400,7 @@ struct JournalEditorSheet: View {
                                     ForEach(store.tags.prefix(12), id: \.self) { tag in
                                         Button {
                                             Settings.shared.hapticFeedback()
-                                            if !tagsText.contains("#" + tag) {
+                                            if !Self.tags(in: tagsText).contains(tag) {
                                                 tagsText = (tagsText + " #" + tag).trimmingCharacters(in: .whitespaces)
                                             }
                                         } label: {
@@ -1352,13 +1445,30 @@ struct JournalEditorSheet: View {
                     AppReviewManager.shared.noteSetback(.minor)
                     return false
                 }
-                entry.tags = tagsText.split(whereSeparator: { $0.isWhitespace || $0 == "," }).map { journalNormalizeTag(String($0)) }.filter { !$0.isEmpty }
+                entry.tags = Self.tags(in: tagsText)
                 store.save(entry)
+                store.dropDraft(of: entry.id)
                 // An entry written and kept is a small win for the review prompt, asked about once
                 // this editor has closed. (Saving an empty one deletes it, which is not.)
                 if !entry.isEmpty { AppReviewManager.shared.bank(.small) }
                 return true
+            }, onClose: {
+                guard hasUnsavedWriting else { store.dropDraft(of: entry.id); return true }
+                confirmingDiscard = true
+                return false
             })
+            // The app is leaving the screen with writing nobody saved: kept, in case iOS ends the app
+            // before the writer is back (`JournalStore.keepDraft`).
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+                // Nothing unsaved any more (the typing was undone): the copy kept at the last lock goes,
+                // or it came back as unsaved writing on the next visit.
+                guard hasUnsavedWriting else { store.dropDraft(of: entry.id); return }
+                var kept = entry
+                kept.tags = Self.tags(in: tagsText)
+                store.keepDraft(kept)
+            }
+            // A swipe down with nothing unsaved closes without `onClose`.
+            .onDisappear { if !hasUnsavedWriting { store.dropDraft(of: entry.id) } }
             .accentWashedBackground()
             .sheet(isPresented: $showAttach) {
                 JournalAttachSheet { attachment in
@@ -1370,8 +1480,15 @@ struct JournalEditorSheet: View {
             } message: {
                 Text("Please keep the journal Islamic and respectful.")
             }
+            .confirmationDialog(isNew ? String(localized: "Discard this entry?") : String(localized: "Discard your changes?"),
+                                isPresented: $confirmingDiscard, titleVisibility: .visible) {
+                Button("Discard", role: .destructive) { store.dropDraft(of: entry.id); dismiss() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("What you wrote has not been saved.")
+            }
         }
-        .smallMediumSheetPresentation(startLarge: true)
+        .smallMediumSheetPresentation(startLarge: true, dismissDisabled: hasUnsavedWriting)
     }
 
     /// Picking a kind on an untouched entry lays out its template; typed writing is never replaced.
@@ -1416,7 +1533,7 @@ struct JournalAttachSheet: View {
     private static func duaMatches(for raw: String) -> [DuaItem] {
         let query = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard query.count >= 2 else { return [] }
-        let spellings = LatinSpelling.alternatives(of: query)
+        let spellings = RemembranceSearch.spellings(of: query)
         return Array(DuaView.allDuaItems.filter { $0.searchBlob.containsAny(of: spellings) }.prefix(12))
     }
 
@@ -1516,7 +1633,7 @@ struct JournalAttachSheet: View {
                                 dismiss()
                             } label: {
                                 VStack(alignment: .trailing, spacing: 4) {
-                                    Text(dua.arabicText)
+                                    Text(dua.arabicText.shownTashkeel)
                                         .font(.custom(appearance.islamArabicFontName, size: 20))
                                         .arabicFontDesign(custom: true)
                                         .multilineTextAlignment(.trailing)

@@ -90,6 +90,10 @@ struct SummarizeSheet: View {
     @State private var followsAnswer = true
     @State private var isSummarizing = false
     @State private var summaryFailed = false
+    /// The summary ended part way with an error: what streamed stays, with this line under it. Half a
+    /// summary used to stand there as if it were whole, where the chat says its answer stopped early
+    /// (2026-12-26).
+    @State private var summaryStoppedEarly: String?
     /// The model's own reason when it has one the reader can act on (`OnDeviceAsk.failureMessage`),
     /// else nil and the generic wording applies.
     @State private var summaryFailureMessage: String?
@@ -193,6 +197,9 @@ struct SummarizeSheet: View {
                 gathered = await gatherSource()
                 isGathering = false
             }
+            // The sheet was closed while the texts were being gathered (the fetch itself is kept from
+            // cancelling, so it finishes): no model run that nobody sees and nothing can end (2026-12-26).
+            guard !Task.isCancelled else { return }
             await startSummary()
             #if DEBUG
             // "-summaryAsk <question>": asked once the summary is written (the field cannot be typed
@@ -234,6 +241,7 @@ struct SummarizeSheet: View {
 
         isSummarizing = true
         summaryFailed = false
+        summaryStoppedEarly = nil
 
         streamTask?.cancel()
         streamTask = Task { @MainActor in
@@ -299,6 +307,10 @@ struct SummarizeSheet: View {
                     }
                     summaryFailed = latest.isEmpty
                     summaryFailureMessage = OnDeviceAsk.failureMessage(for: error)
+                    if !latest.isEmpty {
+                        summaryStoppedEarly = summaryFailureMessage
+                            ?? String(localized: "The answer stopped early. Ask again to continue.")
+                    }
                 }
                 break
             }
@@ -380,8 +392,12 @@ struct SummarizeSheet: View {
                     }
                     await answerReveal.settle()
                     let answer = latest
+                    // Cut off part way: what streamed stays, and says so, as in the chat.
+                    let stoppedEarly = !answer.isEmpty && !(error is CancellationError)
                     updateTurn(turnID) {
-                        $0.answer = answer
+                        $0.answer = stoppedEarly
+                            ? answer + "\n\n(" + String(localized: "The answer stopped early. Ask again to continue.") + ")"
+                            : answer
                         $0.isStreaming = false
                         if answer.isEmpty, !(error is CancellationError) { $0.failed = true }
                     }
@@ -521,6 +537,12 @@ struct SummarizeSheet: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .transition(.opacity)
+                }
+                if let summaryStoppedEarly {
+                    Text(summaryStoppedEarly)
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 

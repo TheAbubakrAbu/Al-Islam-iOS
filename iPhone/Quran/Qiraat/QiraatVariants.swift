@@ -644,7 +644,7 @@ struct AyahQiraatVariantsView: View {
                         .font(.subheadline.weight(.medium))
                         .fixedSize(horizontal: false, vertical: true)
                     if !reading.transliteration.isEmpty {
-                        Text(reading.transliteration)
+                        Text(marked: reading.transliteration)
                             .font(.caption.italic())
                             .foregroundStyle(.secondary)
                             .leftToRightContent()

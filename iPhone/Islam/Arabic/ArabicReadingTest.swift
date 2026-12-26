@@ -906,6 +906,13 @@ struct ReadingPair: Identifiable, Hashable {
 }
 
 struct ReadingQuestion: Identifiable {
+    /// The tier whose words hold this question's. Its own, but for an Odd One Out, whose odd word is an earlier
+    /// tier's: missed, it was filed under a tier that has no such word, and forgotten (2026-12-25).
+    var homeTier: ReadingTier {
+        func holds(_ tier: ReadingTier) -> Bool { ReadingTestBank.items(for: tier).contains { $0.arabic == item.arabic } }
+        return holds(tier) ? tier : ReadingTier.all.first(where: holds) ?? tier
+    }
+
     let id = UUID()
     let tier: ReadingTier
     let skill: ReadingSkill
@@ -930,10 +937,11 @@ struct ReadingQuestion: Identifiable {
     /// `odd`: the three words that share the feature, for the explanation.
     var others: [ReadingItem] = []
 
-    /// True when the tier has a hint to give (the letter tiles have nothing to reveal but the answer).
+    /// True when the tier has a hint to give (the letter tiles have nothing to reveal but the answer, and a
+    /// missing letter's word already shows its reading: a hint there cost the mastery and showed nothing).
     var allowsHint: Bool {
         if case .none = tier.hint { return false }
-        return skill != .match && skill != .odd
+        return skill != .match && skill != .odd && skill != .gap
     }
 
     /// The word with its missing letter shown as a gap: the letters before it, the gap, the letters after.
@@ -954,8 +962,9 @@ struct ReadingQuestionFactory {
     // MARK: Rounds
 
     /// A scored round: the tier's skills mixed, no word asked twice.
-    mutating func round(for tier: ReadingTier, length: Int = 10, only skill: ReadingSkill? = nil) -> [ReadingQuestion] {
-        let items = ReadingTestBank.items(for: tier)
+    mutating func round(for tier: ReadingTier, length: Int = 10, only skill: ReadingSkill? = nil,
+                        avoiding used: Set<String> = []) -> [ReadingQuestion] {
+        let items = ReadingTestBank.items(for: tier).filter { !used.contains($0.arabic) }
         guard !items.isEmpty else { return [] }
         var skills = tier.skills.filter { voiceAvailable || !$0.needsVoice }
         if let skill { skills = [skill] }
@@ -965,13 +974,16 @@ struct ReadingQuestionFactory {
         var pool = shuffled(items)
         var turn = Int(next(upTo: skills.count))
         var guardrail = 0
+        // "Which one does not?" asks about a word of an earlier tier, which the pool knows nothing of.
+        var odd = used
         while out.count < length, guardrail < length * 6 {
             guardrail += 1
             if pool.isEmpty { pool = shuffled(items) }
             let item = pool.removeLast()
             let chosen = skills[turn % skills.count]
             turn += 1
-            if let question = question(item, in: tier, skill: chosen) {
+            if let question = question(item, in: tier, skill: chosen),
+               question.skill != .odd || odd.insert(question.item.arabic).inserted {
                 out.append(question)
             }
         }
@@ -999,11 +1011,18 @@ struct ReadingQuestionFactory {
     mutating func review(of tiers: [ReadingTier], length: Int = 15) -> [ReadingQuestion] {
         guard !tiers.isEmpty else { return [] }
         var out: [ReadingQuestion] = []
+        // Each question is a round of one, so the words already asked are carried from one to the next.
+        var used: Set<String> = []
         var guardrail = 0
         while out.count < length, guardrail < length * 6 {
             guardrail += 1
             let tier = tiers[Int(next(upTo: tiers.count))]
-            out += round(for: tier, length: 1)
+            // A small tier alone runs out of words before the round is full: then they may come again.
+            let spent = ReadingTestBank.items(for: tier).allSatisfy { used.contains($0.arabic) }
+            for question in round(for: tier, length: 1, avoiding: spent && tiers.count == 1 ? [] : used) {
+                used.insert(question.item.arabic)
+                out.append(question)
+            }
         }
         return out
     }
@@ -1068,6 +1087,20 @@ struct ReadingQuestionFactory {
         }
     }
 
+    /// The letters a reading in Latin letters shows the same way as `letter`: the taa marbutah is read as a
+    /// taa or a haa, the alif maqsurah as an alif, and a hamza whatever it sits on.
+    static func lettersReadTheSame(as letter: String) -> Set<String> {
+        let hamzas: Set<String> = ["ء", "أ", "إ", "ؤ", "ئ", "آ", "ا"]
+        switch letter {
+        case "ة": return ["ت", "ه"]
+        case "ت", "ه": return ["ة"]
+        case "ى": return ["ا", "ي"]
+        case "ا": return ["ى", "ء", "أ", "إ", "آ"]
+        case _ where hamzas.contains(letter): return hamzas.subtracting([letter])
+        default: return []
+        }
+    }
+
     /// One letter taken out of the word; the reading shown; the letter to choose from four.
     private mutating func gapQuestion(_ item: ReadingItem, in tier: ReadingTier) -> ReadingQuestion? {
         guard !item.arabic.contains(" ") else { return nil }
@@ -1093,14 +1126,17 @@ struct ReadingQuestionFactory {
             return String(view)
         }
         var wrong: [String] = []
-        // Look-alikes and sound-alikes first, wearing the same marks, then any other letter.
+        // Look-alikes and sound-alikes first, wearing the same marks, then any other letter: never one the
+        // reading shown cannot tell from the right one.
+        let sameReading = Self.lettersReadTheSame(as: String(base))
         let near = shuffled(ArabicMoves.lookAlikes(of: String(base)) + ArabicMoves.soundAlikes(of: String(base)))
+            .filter { !sameReading.contains($0) }
         for glyph in near {
             guard let candidate = withMarks(glyph), candidate != right, !wrong.contains(candidate) else { continue }
             wrong.append(candidate)
             if wrong.count == 2 { break }
         }
-        for letter in shuffled(standardArabicLetters) where wrong.count < 3 {
+        for letter in shuffled(standardArabicLetters) where wrong.count < 3 && !sameReading.contains(letter.letter) {
             guard let candidate = withMarks(letter.letter), candidate != right, !wrong.contains(candidate) else { continue }
             wrong.append(candidate)
         }

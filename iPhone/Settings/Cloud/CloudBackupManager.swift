@@ -69,6 +69,8 @@ final class CloudBackupManager: ObservableObject {
         static let profileID = "cloudBackup.profileID"
         static let nickname = "cloudBackup.nickname"
         static let deviceID = "cloudBackup.deviceID"
+        /// `identifierForVendor` as it was when this phone last looked: never sent anywhere.
+        static let hardwareID = "cloudBackup.hardwareID"
         static let lastSavedAt = "cloudBackup.lastSavedAt"
         static let lastSavedDigest = "cloudBackup.lastSavedDigest"
         static let zoneReady = "cloudBackup.zoneReady"
@@ -226,6 +228,11 @@ final class CloudBackupManager: ObservableObject {
         }
         isEnabled = defaults.bool(forKey: Key.enabled)
         profileID = defaults.string(forKey: Key.profileID)
+        #if canImport(UIKit)
+        if let id = Self.deviceIDAfterTransfer(hardware: UIDevice.current.identifierForVendor?.uuidString, in: defaults) {
+            deviceID = id
+        }
+        #endif
         nickname = defaults.string(forKey: Key.nickname) ?? ""
         let saved = defaults.double(forKey: Key.lastSavedAt)
         lastSavedAt = saved > 0 ? Date(timeIntervalSince1970: saved) : nil
@@ -268,6 +275,26 @@ final class CloudBackupManager: ObservableObject {
         observers.append(NotificationCenter.default.addObserver(
             forName: Settings.contentErasedNotification, object: nil, queue: nil
         ) { [weak self] _ in MainActor.assumeIsolated { self?.forgetEverything() } })
+    }
+
+    /// A new iPhone set up from an old one gets the old one's defaults, this device's id among them: both
+    /// phones then passed for the profile's owner, and whichever saved last replaced the other's whole
+    /// backup without a word. When the phone underneath has changed, this one takes a new id and takes the
+    /// profile over from the old, whose next save finds that out (`Failure.takenOver`). Nil when it has not.
+    static func deviceIDAfterTransfer(hardware: String?, in defaults: UserDefaults) -> String? {
+        guard let hardware else { return nil }   // Not known until the phone's first unlock.
+        let known = defaults.string(forKey: Key.hardwareID)
+        if known != hardware { defaults.set(hardware, forKey: Key.hardwareID) }
+        guard let known, known != hardware, let old = defaults.string(forKey: Key.deviceID) else { return nil }
+        let fresh = UUID().uuidString
+        defaults.set(fresh, forKey: Key.deviceID)
+        if defaults.bool(forKey: Key.enabled), !defaults.bool(forKey: Key.takenOver) {
+            // A transfer while a take-over was still waiting for its first save keeps the owner it waits on.
+            if defaults.string(forKey: Key.pendingTakeoverOwner) == nil { defaults.set(old, forKey: Key.pendingTakeoverOwner) }
+            // Unchanged since the old phone's last save, it would otherwise never write itself in.
+            defaults.removeObject(forKey: Key.lastSavedDigest)
+        }
+        return fresh
     }
 
     /// Erase Everything: this device forgets its claim and starts over with a new id, exactly as a
@@ -455,6 +482,16 @@ final class CloudBackupManager: ObservableObject {
     /// Deletes a profile from iCloud, for good. Deleting this device's own profile also turns the
     /// backup off here.
     func delete(_ profile: ProfileSummary) async throws {
+        // This device's own profile: a save in flight ends first, and none starts until the profile is
+        // gone and the claim with it (2026-12-25). Leaving the app while the delete was on its way ran
+        // the automatic save, which found no record under this id and made it again ("deleted from
+        // another device, or never made it"): the profile came back in iCloud with nobody backing up to it.
+        let holdsSaves = profile.id == profileID
+        if holdsSaves {
+            while isBusy { try await Task.sleep(nanoseconds: 100_000_000) }
+            isBusy = true
+        }
+        defer { if holdsSaves { isBusy = false } }
         do {
             _ = try await database.deleteRecord(withID: CKRecord.ID(recordName: profile.id, zoneID: zoneID))
         } catch {
@@ -605,7 +642,13 @@ final class CloudBackupManager: ObservableObject {
                 record = CKRecord(recordType: Self.recordType, recordID: recordID)
             } else {
                 do {
-                    record = try await database.record(for: recordID)
+                    // Everything but the old payload (2026-12-26): only the owner and the change tag are read
+                    // here, and the whole record brought the last backup down before each new one went up.
+                    // The same partial fetch as `rename`.
+                    guard let found = try await database.records(for: [recordID], desiredKeys: Field.listed)[recordID] else {
+                        throw CKError(.unknownItem)
+                    }
+                    record = try found.get()
                 } catch let error as CKError where error.code == .unknownItem {
                     // Deleted from another device, or never made it: recreate under the same id.
                     record = CKRecord(recordType: Self.recordType, recordID: recordID)

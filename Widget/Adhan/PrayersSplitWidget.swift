@@ -49,7 +49,7 @@ struct PrayersEntryView: View {
                     .foregroundColor(tint)
                     .padding(.trailing, -5)
 
-                Text(prayer.displayName.localizedDisplay)
+                Text(prayer.shortDisplayName.localizedDisplay)
                     .font(.subheadline)
                     .fontWeight(.bold)
                     .foregroundColor(tint)
@@ -142,7 +142,7 @@ struct PrayersEntryView: View {
                                     .frame(width: 22, height: 22)
                                     .foregroundColor(prayerTint(currentPrayer))
 
-                                Text(currentPrayer.displayName.localizedDisplay)
+                                Text(currentPrayer.shortDisplayName.localizedDisplay)
                                     .font(.title3)
                                     .foregroundColor(prayerTint(currentPrayer))
 
@@ -168,7 +168,7 @@ struct PrayersEntryView: View {
                                 Text("Starts at \(ClockFormat.string(nextPrayer.time))")
                                     .font(.caption)
 
-                                Text(nextPrayer.displayName.localizedDisplay)
+                                Text(nextPrayer.shortDisplayName.localizedDisplay)
                                     .font(.title3)
                                     .foregroundColor(prayerTint(nextPrayer))
 
@@ -318,7 +318,7 @@ struct PrayerTilesEntryView: View {
                 Image(systemName: prayer.image)
                     .padding(.trailing, -5)
 
-                Text(prayer.displayName.localizedDisplay)
+                Text(prayer.shortDisplayName.localizedDisplay)
                     .fontWeight(current ? .heavy : .bold)
             }
 

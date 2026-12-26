@@ -102,6 +102,7 @@ struct TajweedCoursePicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Your Tajweed"))
         .navigationBarTitleDisplayMode(.inline)
         .task {

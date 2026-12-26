@@ -241,7 +241,9 @@ struct ArticleParagraph: View {
         #endif
     }
 
-    private var shown: String { text.articleDisplayDigits }
+    private var shown: String {
+        appearance.proseTashkeel(text.articleDisplayDigits)
+    }
 
     #if os(watchOS)
     /// The kit's sizes on the wrist: prose at 14 to 15 pt, about 28 letters to a line, where the
@@ -315,7 +317,7 @@ struct ArticleArabic: View {
     init(verbatim text: String) { self.text = text }
 
     var body: some View {
-        Text.islamArabic(text.decomposingAlefMadda, highlightAllah: appearance.highlightAllahIslam)
+        Text.islamText(appearance.tashkeel(text).decomposingAlefMadda, highlightAllah: appearance.highlightAllahIslam)
             .font(appearance.islamArabicFont(base: WatchMetric.pick(24, watch: 19), relativeTo: .title2))
             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
             .lineSpacing(WatchMetric.pick(6, watch: 2))
@@ -762,7 +764,7 @@ struct LessonTitleLine: View {
             ArticleNameBesideArabic(gap: 12, firstTextBaseline: true) {
                 name
             } arabic: {
-                Text(arabic)
+                Text(appearance.tashkeel(arabic))
                     .font(appearance.islamArabicFont(base: 15, relativeTo: .subheadline))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(tint)
@@ -1306,7 +1308,7 @@ struct ArticleVersus: View {
             .fixedSize(horizontal: false, vertical: true)
         return VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 2)) {
             if let arabic = side.arabic {
-                let word = Text(arabic.decomposingAlefMadda)
+                let word = Text(appearance.tashkeel(arabic).decomposingAlefMadda)
                     .font(quranic
                           ? appearance.quranArabicFont(size: WatchMetric.pick(28, watch: 20), relativeTo: .title)
                           : appearance.islamArabicFont(base: WatchMetric.pick(28, watch: 20), relativeTo: .title))
@@ -2071,7 +2073,7 @@ struct ResourceHero<Footer: View>: View {
 
     @ViewBuilder
     private func arabicText(_ arabic: String, accent: Color) -> some View {
-        Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
+        Text.islamText(appearance.tashkeel(arabic), highlightAllah: appearance.highlightAllahIslam)
             .font(appearance.islamArabicFont(base: 23, relativeTo: .title3))
             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
             .foregroundColor(accent)

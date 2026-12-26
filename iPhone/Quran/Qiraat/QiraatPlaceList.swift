@@ -25,6 +25,8 @@ struct QiraatPlaceListSpot: Equatable {
 }
 
 struct QiraatPlaceListView: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     private let start: QiraatPlaceSet
     /// The Explorer's own way to a place; nil pushes an Explorer.
     private var pick: ((QiraatWordNumbers.Place, QiraatPlaceListSpot) -> Void)?

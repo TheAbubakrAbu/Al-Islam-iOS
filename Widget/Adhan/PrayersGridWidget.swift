@@ -32,7 +32,7 @@ struct Prayers2EntryView: View {
                             Image(systemName: currentPrayer.image)
                                 .foregroundColor(accent)
 
-                            Text(currentPrayer.displayName.localizedDisplay)
+                            Text(currentPrayer.shortDisplayName.localizedDisplay)
                                 .foregroundColor(accent)
                                 .fontWeight(.bold)
 
@@ -133,7 +133,7 @@ struct Prayers2EntryView: View {
             Image(systemName: prayer.image)
                 .frame(width: 10, alignment: .center)
 
-            Text(prayer.displayName.localizedDisplay)
+            Text(prayer.shortDisplayName.localizedDisplay)
                 .fontWeight(.bold)
                 .lineLimit(1)
                 .minimumScaleFactor(lastGuard ? 0.5 : 1)

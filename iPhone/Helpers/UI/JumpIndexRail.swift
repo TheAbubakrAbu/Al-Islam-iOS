@@ -141,8 +141,24 @@ struct JumpIndexRail: View {
     /// always had, the longer labels shrinking into it as they did.
     private static let fixedLaneWidth: CGFloat = 18
 
+    /// Each label's width at full size, measured once (2026-12-26). The lane is asked for by the rail and
+    /// by the rows' room on every pass of the screen that carries them, and each pass measured every
+    /// label again: 2.2 ms for Al-Baqarah's 286 and 20 ms for a Musnad chapter's 2,440, against 0.01 and
+    /// 0.08 ms looked up. The labels are short numbers and the font never changes, so it stays small.
+    private static var labelWidths: [String: CGFloat] = [:]
+
     static func laneWidth(for items: [JumpIndexItem]) -> CGFloat {
-        let widest = items.map { ($0.label as NSString).size(withAttributes: [.font: measuringFont]).width }.max() ?? 0
+        var widest: CGFloat = 0
+        for item in items {
+            if let known = labelWidths[item.label] {
+                widest = max(widest, known)
+                continue
+            }
+            let width = (item.label as NSString).size(withAttributes: [.font: measuringFont]).width
+            if labelWidths.count >= 20_000 { labelWidths.removeAll(keepingCapacity: true) }
+            labelWidths[item.label] = width
+            widest = max(widest, width)
+        }
         let fitted = ceil(widest) + labelInset * 2
         if #available(iOS 17.0, *) { return fitted }
         return min(fitted, fixedLaneWidth)
@@ -524,9 +540,6 @@ enum TopProgressBar {
     /// From the list's top edge to whatever the list starts with. The bar is the first 3 pt of it,
     /// and a card draws its rim 2 pt inside its row: a card's rim stands 7 pt under the bar.
     static let clearance: CGFloat = 8
-    /// What the two readers add under their bar, which heads a pinned header and not the list. The
-    /// glass pill under it already stood 4 pt off: 3 more is the same 7 pt.
-    static let readerExtra: CGFloat = 3
 }
 
 /// `scrollProgressBar`. The model is plain `@State`, a reference nobody here observes: the list this
@@ -561,6 +574,54 @@ private struct TopProgressBarClearance: ViewModifier {
             content.contentMargins(.top, isOn ? TopProgressBar.clearance : nil, for: .scrollContent)
         } else {
             content
+        }
+    }
+}
+
+extension View {
+    /// Before iOS 18 a list reports no scroll phase (`trackUserScrollTouch`): this hands over the list itself, to
+    /// be asked.
+    @ViewBuilder
+    func handsOverListBeforeScrollPhases(_ found: @escaping (UIScrollView) -> Void) -> some View {
+        if #available(iOS 18.0, *) { self } else { overlay(ListFinder(found: found).allowsHitTesting(false)) }
+    }
+}
+
+private struct ListFinder: UIViewRepresentable {
+    let found: (UIScrollView) -> Void
+
+    func makeUIView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.isUserInteractionEnabled = false
+        view.found = found
+        return view
+    }
+
+    func updateUIView(_ uiView: ProbeView, context: Context) { uiView.look() }
+
+    final class ProbeView: UIView {
+        var found: ((UIScrollView) -> Void)?
+        private weak var list: UIScrollView?
+        /// When to look again for a list that was not there yet, as `ScrollIndicatorHider` does.
+        private var looks: [TimeInterval] = []
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil else { return }
+            looks = [0, 0.1, 0.3, 0.6, 1.2]
+            lookAgain()
+        }
+
+        private func lookAgain() {
+            look()
+            guard list == nil, !looks.isEmpty else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + looks.removeFirst()) { [weak self] in self?.lookAgain() }
+        }
+
+        func look() {
+            guard list == nil, let scroll = OverlaidList.find(from: self, minimumHeight: 200) else { return }
+            list = scroll
+            found?(scroll)
         }
     }
 }
@@ -600,6 +661,8 @@ private struct ListProgressProbe: UIViewRepresentable {
         var listMinimumHeight: CGFloat = 0
         private weak var list: UIScrollView?
         private var observations: [NSKeyValueObservation] = []
+        private var measuring = false
+        private var measureWaits = false
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -614,13 +677,32 @@ private struct ListProgressProbe: UIViewRepresentable {
             if list == nil, let found = OverlaidList.find(from: self, minimumHeight: listMinimumHeight) {
                 list = found
                 observations = [
-                    found.observe(\.contentOffset) { [weak self] _, _ in self?.measure() },
-                    found.observe(\.contentSize) { [weak self] _, _ in self?.measure() },
+                    found.observe(\.contentOffset) { [weak self] _, _ in self?.moved() },
+                    found.observe(\.contentSize) { [weak self] _, _ in self?.moved() },
                 ]
             }
             // After this pass, never inside it: `attach` is also called while SwiftUI updates the
             // strip, and the model must not publish from within that update.
-            DispatchQueue.main.async { [weak self] in self?.measure() }
+            measureSoon()
+        }
+
+        /// The list moved or changed its height. Under a finger, and in the glide after it, that is read at
+        /// once, so the bar keeps up. Everything else can happen INSIDE a SwiftUI update (a changed search
+        /// takes its list to the top, `SearchedList`; a sort swaps the rows), where the model must not
+        /// publish: read when that update is done, once however often it moved. What the measuring itself
+        /// moves (it can lay out a cell) is already in what it read.
+        private func moved() {
+            guard let list, !measuring else { return }
+            if list.isTracking || list.isDragging || list.isDecelerating { measure() } else { measureSoon() }
+        }
+
+        private func measureSoon() {
+            guard !measureWaits else { return }
+            measureWaits = true
+            DispatchQueue.main.async { [weak self] in
+                self?.measureWaits = false
+                self?.measure()
+            }
         }
 
         func release() {
@@ -630,8 +712,11 @@ private struct ListProgressProbe: UIViewRepresentable {
         }
 
         private func measure() {
-            guard let list else { return }
-            model?.set(Self.fraction(of: list))
+            guard let list, !measuring else { return }
+            measuring = true
+            let fraction = Self.fraction(of: list)
+            measuring = false
+            model?.set(fraction)
         }
 
         static func fraction(of list: UIScrollView) -> Double? {
@@ -908,6 +993,8 @@ private struct FloatingJuzProbe: UIViewRepresentable {
         var band: ClosedRange<CGFloat> = 0...0
         private weak var list: UIScrollView?
         private var observations: [NSKeyValueObservation] = []
+        private var measuring = false
+        private var measureWaits = false
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -922,13 +1009,32 @@ private struct FloatingJuzProbe: UIViewRepresentable {
             if list == nil, let found = OverlaidList.find(from: self, minimumHeight: listMinimumHeight) {
                 list = found
                 observations = [
-                    found.observe(\.contentOffset) { [weak self] _, _ in self?.measure() },
-                    found.observe(\.contentSize) { [weak self] _, _ in self?.measure() },
+                    found.observe(\.contentOffset) { [weak self] _, _ in self?.moved() },
+                    found.observe(\.contentSize) { [weak self] _, _ in self?.moved() },
                 ]
             }
             // After this pass, never inside it: `attach` also runs while SwiftUI updates the overlay,
             // and the model must not publish from within that update.
-            DispatchQueue.main.async { [weak self] in self?.measure() }
+            measureSoon()
+        }
+
+        /// The list moved or changed its height. Under a finger, and in the glide after it, that is read at
+        /// once, so the pill keeps up. Everything else can happen INSIDE a SwiftUI update (a changed search
+        /// takes its list to the top, `SearchedList`; a sort swaps the rows), where the model must not
+        /// publish: read when that update is done, once however often it moved. What the measuring itself
+        /// moves (it can lay out a cell) is already in what it read.
+        private func moved() {
+            guard let list, !measuring else { return }
+            if list.isTracking || list.isDragging || list.isDecelerating { measure() } else { measureSoon() }
+        }
+
+        private func measureSoon() {
+            guard !measureWaits else { return }
+            measureWaits = true
+            DispatchQueue.main.async { [weak self] in
+                self?.measureWaits = false
+                self?.measure()
+            }
         }
 
         func release() {
@@ -938,7 +1044,9 @@ private struct FloatingJuzProbe: UIViewRepresentable {
         }
 
         private func measure() {
-            guard let collection = list as? UICollectionView, window != nil else { return }
+            guard let collection = list as? UICollectionView, window != nil, !measuring else { return }
+            measuring = true
+            defer { measuring = false }
             let top = convert(CGPoint(x: bounds.midX, y: band.lowerBound), to: collection).y
             let bottom = convert(CGPoint(x: bounds.midX, y: band.upperBound), to: collection).y
             let headerUnder = collection.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)

@@ -605,6 +605,7 @@ extension Settings {
             showTransliteration ? "1" : "0",
             showEnglishSaheeh ? "1" : "0",
             showEnglishMustafa ? "1" : "0",
+            showTranslationFootnotes ? "1" : "0",
             // Both: the choice, and the arrival of its text (fetched, so it can land while rows are up).
             quranTranslationID,
             quranTranslationStamp,
@@ -655,6 +656,10 @@ extension Settings {
         let signature = TajweedLegendCategory.allCases
             .map { isTajweedCategoryVisible($0) ? "1" : "0" }
             .joined() + "#" + TajweedColorOverrides.shared.signature
+            // A riwayah's Reading Rules ride along too, and how strongly they are drawn: flipping either
+            // repaints every surface this signature already repaints for a hidden rule. Appended, so the
+            // 17 flags stay in front.
+            + (showRiwayahReadingRules ? (riwayahReadingRulesFullColor ? "#rf" : "#r") : "")
         if Thread.isMainThread { tajweedSignatureCache = signature }
         return signature
     }
@@ -769,65 +774,148 @@ extension Settings {
 
     var groupBySurah: Bool { quranSortMode == .surah }
 
+    /// The bookmarks as they are stored: each by the count of the riwayah it was made in
+    /// (`BookmarkedAyah.qiraah`). Everything that shows or asks about a bookmark reads `bookmarkedAyahs`.
+    ///
     /// Same memo shape as `favoriteSurahs` - `SurahAyahRow.isBookmarked` reads this per row body.
-    private static var bookmarkedAyahsCache: (data: Data, value: [BookmarkedAyah])?
-    var bookmarkedAyahs: [BookmarkedAyah] {
+    private static var storedBookmarksCache: (data: Data, value: [BookmarkedAyah])?
+    private(set) var storedBookmarks: [BookmarkedAyah] {
         get {
-            if let cached = Self.bookmarkedAyahsCache, cached.data == bookmarkedAyahsData {
+            if let cached = Self.storedBookmarksCache, cached.data == bookmarkedAyahsData {
                 return cached.value
             }
             // Entry by entry, the blob kept aside if any of it is unreadable: a failed decode read as
             // "no bookmarks", and the next bookmark saved over every note (`UserDataRescue`).
             let decoded = UserDataRescue.decodeList(BookmarkedAyah.self, from: bookmarkedAyahsData,
                                                     key: "bookmarkedAyahsData", decoder: Self.decoder) ?? []
-            Self.bookmarkedAyahsCache = (bookmarkedAyahsData, decoded)
+            Self.storedBookmarksCache = (bookmarkedAyahsData, decoded)
             return decoded
         }
         set {
             let encoded = (try? Self.encoder.encode(newValue)) ?? Data()
-            Self.bookmarkedAyahsCache = (encoded, newValue)
+            Self.storedBookmarksCache = (encoded, newValue)
             bookmarkedAyahsData = encoded
             // The Chosen Ayah widget's picker lists the bookmarks (debounced, see the function).
             scheduleBookmarkWidgetRefresh()
         }
     }
 
-    /// The bookmarks in mushaf order, memoized on the same blob. Every list that shows bookmarks wants
+    /// The bookmarks by the numbers of the riwayah on screen, in the order they were made.
+    ///
+    /// Two of them can be one ayah here: Warsh ends an ayah inside Hafs's 2:255, so its 2:253 and 2:254 are both
+    /// that one ayah for a Hafs reader. They show as one, with both notes, and whatever is done to it is done to both.
+    struct BookmarkShelf {
+        var list: [BookmarkedAyah] = []
+        /// `"surah-ayah"` → position in `list`.
+        var positions: [String: Int] = [:]
+        /// For each entry of `list`, the positions it stands for in `storedBookmarks`.
+        var stored: [[Int]] = []
+
+        /// - Parameter number: a stored bookmark's number in the count `tag`.
+        init(_ bookmarks: [BookmarkedAyah], tag: String, number: (BookmarkedAyah) -> Int) {
+            list.reserveCapacity(bookmarks.count)
+            for (index, bookmark) in bookmarks.enumerated() {
+                var shown = bookmark
+                shown.ayah = number(bookmark)
+                shown.qiraah = tag
+                guard let position = positions[shown.id] else {
+                    positions[shown.id] = list.count
+                    list.append(shown)
+                    stored.append([index])
+                    continue
+                }
+                let notes = [list[position], shown].filter(\.hasNote).compactMap(\.note)
+                if notes.count == 2, notes[0] != notes[1] {
+                    list[position].note = notes.joined(separator: "\n\n")
+                } else {
+                    list[position].note = notes.first
+                }
+                if list[position].highlight == nil { list[position].highlightRaw = shown.highlightRaw }
+                list[position].createdAt = [list[position].createdAt, shown.createdAt].compactMap { $0 }.min()
+                stored[position].append(index)
+            }
+        }
+    }
+
+    /// Memoized on the stored bytes and the riwayah: the reader asks several times per row per body pass (is it
+    /// bookmarked, what tint does its badge take, does it carry a note, what highlight is on it), so the answer
+    /// is a dictionary hit and never a walk over the list.
+    private static var bookmarkShelfCache: (data: Data, tag: String, value: BookmarkShelf)?
+    private var bookmarkShelf: BookmarkShelf {
+        let tag = numberingTag
+        if let cached = Self.bookmarkShelfCache, cached.data == bookmarkedAyahsData, cached.tag == tag {
+            return cached.value
+        }
+        let bookmarks = storedBookmarks
+        let moves = bookmarks.contains { ($0.qiraah ?? tag) != tag }
+        // The two counts are aligned by their texts. Until those are here every bookmark keeps its own number,
+        // and the answer is not kept.
+        let isReady = !moves || QuranData.shared.quran.count == 114
+        let shelf = BookmarkShelf(bookmarks, tag: tag) { bookmark in
+            guard isReady, let own = bookmark.qiraah, own != tag else { return bookmark.ayah }
+            return QiraahComparison.number(bookmark.ayah, surahID: bookmark.surah, from: own, to: tag)
+        }
+        if isReady { Self.bookmarkShelfCache = (bookmarkedAyahsData, tag, shelf) }
+        return shelf
+    }
+
+    var bookmarkedAyahs: [BookmarkedAyah] { bookmarkShelf.list }
+
+    /// The count the reader's ayah numbers are in: the riwayah on screen, "" for Hafs.
+    var numberingTag: String { displayQiraahForArabic ?? "" }
+
+    /// The count a stored `displayQiraah` numbers by on this device: a beta riwayah has no text on the Watch,
+    /// which shows Hafs in its place (`displayQiraahForArabic`).
+    static func numberingTag(for riwayah: String) -> String {
+        let tag = Riwayah.canonicalTag(riwayah)
+        #if os(watchOS)
+        if Riwayah.isBeta(tag) { return "" }
+        #endif
+        return tag
+    }
+
+    /// Gives every bookmark from before `BookmarkedAyah.qiraah` the riwayah it was made in: `riwayah`, the one on
+    /// screen until now. Called where that is about to stop being true (a switch, a reset, the Watch's settings).
+    func settleBookmarkCounts(_ riwayah: String) {
+        guard let settled = Self.settled(storedBookmarks, riwayah: riwayah) else { return }
+        storedBookmarks = settled
+    }
+
+    /// The same for the bookmarks inside a backup, whose own `displayQiraah` says which riwayah that was. Nil when
+    /// there is nothing to give.
+    static func settledBookmarks(_ data: Data, riwayah: String) -> Data? {
+        guard let bookmarks = try? decoder.decode([BookmarkedAyah].self, from: data),
+              let settled = settled(bookmarks, riwayah: riwayah) else { return nil }
+        return try? encoder.encode(settled)
+    }
+
+    private static func settled(_ bookmarks: [BookmarkedAyah], riwayah: String) -> [BookmarkedAyah]? {
+        guard bookmarks.contains(where: { $0.qiraah == nil }) else { return nil }
+        let tag = numberingTag(for: riwayah)
+        return bookmarks.map { bookmark in
+            var bookmark = bookmark
+            if bookmark.qiraah == nil { bookmark.qiraah = tag }
+            return bookmark
+        }
+    }
+
+    /// The bookmarks in mushaf order, memoized on the same bytes. Every list that shows bookmarks wants
     /// this order and each was sorting the array itself, inside a view body - so the Quran tab re-sorted
     /// the whole list on every render pass, which during recitation is once per player tick.
-    private static var bookmarksInOrderCache: (data: Data, value: [BookmarkedAyah])?
+    private static var bookmarksInOrderCache: (data: Data, tag: String, value: [BookmarkedAyah])?
     var bookmarkedAyahsInMushafOrder: [BookmarkedAyah] {
-        if let cached = Self.bookmarksInOrderCache, cached.data == bookmarkedAyahsData {
+        let tag = numberingTag
+        if let cached = Self.bookmarksInOrderCache, cached.data == bookmarkedAyahsData, cached.tag == tag {
             return cached.value
         }
         let sorted = bookmarkedAyahs.sorted {
             $0.surah == $1.surah ? ($0.ayah < $1.ayah) : ($0.surah < $1.surah)
         }
-        Self.bookmarksInOrderCache = (bookmarkedAyahsData, sorted)
+        // Only what the shelf itself kept: before the texts are in, its numbers are not the last word.
+        if Self.bookmarkShelfCache?.data == bookmarkedAyahsData, Self.bookmarkShelfCache?.tag == tag {
+            Self.bookmarksInOrderCache = (bookmarkedAyahsData, tag, sorted)
+        }
         return sorted
-    }
-
-    /// `"surah-ayah"` → position in `bookmarkedAyahs`, memoized on the same blob the list itself is.
-    ///
-    /// The list is walked LINEARLY by every lookup that doesn't go through here, and the reader asks
-    /// several times per row per body pass - is it bookmarked, what tint does its badge take, does it
-    /// carry a note, what highlight is on it - across every visible row of a scrolling surah. That is
-    /// O(bookmarks x rows x passes) against a list that a long-time user grows into the hundreds. The
-    /// index makes each of those a dictionary hit, and it is built once per change to the bookmark data
-    /// rather than once per question asked about it.
-    private static var bookmarkLookupCache: (data: Data, value: [String: Int])?
-    private var bookmarkLookup: [String: Int] {
-        if let cached = Self.bookmarkLookupCache, cached.data == bookmarkedAyahsData {
-            return cached.value
-        }
-        // Built off `bookmarkedAyahs` (not a fresh decode) so the two caches share one decode. Later
-        // duplicates of an id lose to the first, matching `firstIndex(where:)`'s answer exactly.
-        var lookup: [String: Int] = [:]
-        for (index, bookmark) in bookmarkedAyahs.enumerated() where lookup[bookmark.id] == nil {
-            lookup[bookmark.id] = index
-        }
-        Self.bookmarkLookupCache = (bookmarkedAyahsData, lookup)
-        return lookup
     }
 
     static func normalizedArabicFontName(_ fontName: String) -> String {
@@ -1072,13 +1160,14 @@ extension Settings {
 
     /// The English size slider's range. An iPad and a Mac start at 20, read from further away
     /// (`readerDefaultScale`), which was also where the slider ended: there it could only go smaller.
-    static let quranEnglishSizeRange: ClosedRange<Double> = {
+    /// Opened further where the device's own text size asks for more (`textSizeRange`).
+    static var quranEnglishSizeRange: ClosedRange<Double> {
         #if os(iOS)
-        return UIDevice.current.userInterfaceIdiom == .phone ? 10...20 : 10...32
+        return textSizeRange(UIDevice.current.userInterfaceIdiom == .phone ? 10...20 : 10...32)
         #else
         return 10...20
         #endif
-    }()
+    }
 
     var readerEnglishSize: Double {
         #if os(watchOS)
@@ -1389,9 +1478,26 @@ extension Settings {
         return khatmCompletedAyahCount
     }
 
+    /// Every bookmark call from here down takes the reader's numbers, the ones on screen.
     func bookmarkIndex(surah: Int, ayah: Int) -> Int? {
-        bookmarkLookup["\(surah)-\(ayah)"]
+        bookmarkShelf.positions["\(surah)-\(ayah)"]
     }
+
+    /// The bookmarks an ayah on screen stands for, as positions in `storedBookmarks` (`BookmarkShelf`).
+    private func storedBookmarkIndexes(surah: Int, ayah: Int) -> [Int] {
+        let shelf = bookmarkShelf
+        return shelf.positions["\(surah)-\(ayah)"].map { shelf.stored[$0] } ?? []
+    }
+
+    /// Takes the bookmarks of these ayahs away (`BookmarkedAyah.id`, the reader's numbers), notes and all.
+    func removeBookmarks(_ ids: Set<String>) {
+        let shelf = bookmarkShelf
+        let gone = Set(ids.compactMap { shelf.positions[$0] }.flatMap { shelf.stored[$0] })
+        guard !gone.isEmpty else { return }
+        storedBookmarks = storedBookmarks.enumerated().filter { !gone.contains($0.offset) }.map(\.element)
+    }
+
+    func removeAllBookmarks() { storedBookmarks = [] }
 
     func bookmarkedAyah(surah: Int, ayah: Int) -> BookmarkedAyah? {
         bookmarkIndex(surah: surah, ayah: ayah).map { bookmarkedAyahs[$0] }
@@ -1409,10 +1515,10 @@ extension Settings {
 
     func toggleBookmark(surah: Int, ayah: Int) {
         withAnimation {
-            if let index = bookmarkIndex(surah: surah, ayah: ayah) {
-                bookmarkedAyahs.remove(at: index)
+            if isBookmarked(surah: surah, ayah: ayah) {
+                removeBookmarks(["\(surah)-\(ayah)"])
             } else {
-                bookmarkedAyahs.append(BookmarkedAyah(surah: surah, ayah: ayah, createdAt: Date()))
+                storedBookmarks.append(BookmarkedAyah(surah: surah, ayah: ayah, createdAt: Date(), qiraah: numberingTag))
             }
         }
     }
@@ -1431,12 +1537,14 @@ extension Settings {
             let normalized = note?.trimmingCharacters(in: .whitespacesAndNewlines)
             let storedNote = (normalized?.isEmpty == true) ? nil : normalized
 
-            if let index = bookmarkIndex(surah: surah, ayah: ayah) {
-                var bookmark = bookmarkedAyahs[index]
-                bookmark.note = storedNote
-                bookmarkedAyahs[index] = bookmark
+            let indexes = storedBookmarkIndexes(surah: surah, ayah: ayah)
+            if indexes.isEmpty {
+                storedBookmarks.append(BookmarkedAyah(surah: surah, ayah: ayah, note: storedNote, createdAt: Date(), qiraah: numberingTag))
             } else {
-                bookmarkedAyahs.append(BookmarkedAyah(surah: surah, ayah: ayah, note: storedNote, createdAt: Date()))
+                // The note shown is every note of the ayah (`BookmarkShelf`), so the one saved takes the place of all.
+                var bookmarks = storedBookmarks
+                for index in indexes { bookmarks[index].note = index == indexes[0] ? storedNote : nil }
+                storedBookmarks = bookmarks
             }
         }
     }
@@ -1460,12 +1568,14 @@ extension Settings {
     /// empty bookmark.
     func setBookmarkHighlight(surah: Int, ayah: Int, color: AyahHighlightColor?) {
         withAnimation {
-            if let index = bookmarkIndex(surah: surah, ayah: ayah) {
-                var bookmark = bookmarkedAyahs[index]
-                bookmark.highlight = color
-                bookmarkedAyahs[index] = bookmark
+            let indexes = storedBookmarkIndexes(surah: surah, ayah: ayah)
+            if !indexes.isEmpty {
+                var bookmarks = storedBookmarks
+                for index in indexes { bookmarks[index].highlight = color }
+                storedBookmarks = bookmarks
             } else if let color {
-                bookmarkedAyahs.append(BookmarkedAyah(surah: surah, ayah: ayah, highlightRaw: color.rawValue, createdAt: Date()))
+                storedBookmarks.append(BookmarkedAyah(surah: surah, ayah: ayah, highlightRaw: color.rawValue, createdAt: Date(),
+                                                      qiraah: numberingTag))
             }
         }
     }
@@ -1481,13 +1591,8 @@ extension Settings {
     }
 
     func removeBookmarkNote(surah: Int, ayah: Int) {
-        guard let index = bookmarkIndex(surah: surah, ayah: ayah) else { return }
-
-        withAnimation {
-            var bookmark = bookmarkedAyahs[index]
-            bookmark.note = nil
-            bookmarkedAyahs[index] = bookmark
-        }
+        guard isBookmarked(surah: surah, ayah: ayah) else { return }
+        setBookmarkNote(surah: surah, ayah: ayah, note: nil)
     }
 
     func isTajweedCategoryVisible(_ category: TajweedLegendCategory) -> Bool {
@@ -1943,7 +2048,9 @@ extension Settings {
             if saveLastListenedAyah,
                let listenedAyah = lastListenedAyah,
                let surah = data.quran.first(where: { $0.id == listenedAyah.surahNumber }),
-               let ayah = surah.ayahs.first(where: { $0.id == listenedAyah.ayahNumber }) {
+               // Heard by its Hafs number, drawn as the reader's ayah that carries it (2026-12-25).
+               let ayah = data.ayah(surah: listenedAyah.surahNumber,
+                                    ayah: QiraahComparison.readerNumber(forHafs: listenedAyah.ayahNumber, surahID: listenedAyah.surahNumber)) {
                 snapshot.lastListenedAyah = quranWidgetAyahCard(surah: surah, ayah: ayah)
             }
             kinds.append("LastListenedAyahWidget")
@@ -1955,18 +2062,26 @@ extension Settings {
             if showAyahOfTheDay,
                let ref = ayahOfTheDayReference(data: data),
                let surah = data.quran.first(where: { $0.id == ref.surahID }),
-               let ayah = surah.ayahs.first(where: { $0.id == ref.ayahID }) {
+               let ayah = data.ayah(surah: ref.surahID, ayah: QiraahComparison.readerNumber(forHafs: ref.ayahID, surahID: ref.surahID)) {
                 snapshot.ayahOfTheDay = quranWidgetAyahCard(surah: surah, ayah: ayah)
                 // Stamp which day this card is for, so the widget stops showing it once the day rolls over
                 // and falls back to its own daily rotation instead of a days-old "Ayah of the Day".
                 snapshot.ayahOfTheDayDay = dailyDayIndex()
             }
+            // The week after it too, typeset once a day (and again when the reader's styling changes).
+            let tomorrow = dailyDayIndex() + 1
+            if !showAyahOfTheDay {
+                snapshot.upcomingAyahsOfTheDay = nil
+            } else if cardsChanged || reason == .all || snapshot.upcomingAyahsOfTheDay?.first?.day != tomorrow {
+                snapshot.upcomingAyahsOfTheDay = upcomingAyahOfTheDayCards(from: data)
+            }
             kinds.append("RandomAyahWidget")
         }
 
         // Rebuild the pool when it's empty or built by an older app version (cards missing the font tag,
-        // or the ayah a tap opens, added 2026-09-28), so the ayah-of-the-day widget can fall back to it.
-        if Self.randomPoolIsStale(snapshot.randomPool) {
+        // or the ayah a tap opens, added 2026-09-28), so the ayah-of-the-day widget can fall back to it. And when
+        // the reader took another font: the cards carry theirs.
+        if Self.randomPoolIsStale(snapshot.randomPool) || snapshot.randomPool.contains(where: { $0.fontName != fontArabic }) {
             snapshot.randomPool = buildQuranWidgetRandomPool(from: data)
             if !kinds.contains("RandomAyahWidget") { kinds.append("RandomAyahWidget") }
         }
@@ -2001,9 +2116,11 @@ extension Settings {
         snapshot.arabicFontName = fontArabic
 
         snapshot.fajrByDay = fajrTable()
-        if reason == .backgrounding, let previous {
+        if reason != .all, let previous {
             // Only the kinds whose card changed since the last write: an unchanged widget needs no
-            // reload (and every reload counts against its budget).
+            // reload (and every reload counts against its budget). For every reason but `.all`, not only a
+            // leave of the app: a loaded recitation saves its place at each of the four steps of leaving and
+            // coming back, and each asked the Last Listened widget to reload over the same card (2026-12-26).
             let fontOrDayMoved = previous.arabicFontName != snapshot.arabicFontName || previous.fajrByDay != snapshot.fajrByDay
             kinds.removeAll { kind in
                 guard !fontOrDayMoved else { return false }
@@ -2013,12 +2130,16 @@ extension Settings {
                 case "LastListenedAyahWidget": return previous.lastListenedAyah == snapshot.lastListenedAyah
                 case "RandomAyahWidget":
                     return previous.ayahOfTheDay == snapshot.ayahOfTheDay && previous.ayahOfTheDayDay == snapshot.ayahOfTheDayDay
+                        && previous.upcomingAyahsOfTheDay == snapshot.upcomingAyahsOfTheDay
                         && previous.randomPool == snapshot.randomPool
                 default: return false
                 }
             }
         }
-        QuranWidgetStore.save(snapshot)
+        // The same cards as the last write: nothing to encode or store again (2026-12-26). Every leave
+        // of the app encoded the pool, the week ahead, the chosen cards and every bookmark on the main
+        // thread and wrote them to the shared group, changed or not.
+        if snapshot != previous { QuranWidgetStore.save(snapshot) }
         // Only the kinds whose card changed (and only the placed ones): this runs on every settled
         // surah change, and reloading the Adhan widgets too (reloadAllTimelines) burned their WidgetKit
         // refresh budget on reading sessions.
@@ -2060,7 +2181,7 @@ extension Settings {
                 surah: bookmark.surah,
                 ayah: bookmark.ayah,
                 note: bookmark.hasNote ? bookmark.note.map { Self.quranWidgetSnippet($0, maxLength: 150) } : nil,
-                english: Self.quranWidgetSnippet(otherMeaning(surah: bookmark.surah, ayah: bookmark.ayah)?.text ?? ayah.textEnglishSaheeh),
+                english: Self.quranWidgetSnippet(widgetMeaning(surah: surah, ayah: ayah) { $0.textEnglishSaheeh }),
                 createdAt: bookmark.createdAt
             )
         }
@@ -2106,12 +2227,19 @@ extension Settings {
             ? Dictionary((previous ?? []).map { (ChosenAyahRequest(surah: $0.surah, ayah: $0.ayah), $0.card) },
                          uniquingKeysWith: { first, _ in first })
             : [:]
+        let bookmarked = Set((snapshot.bookmarks ?? []).map { ChosenAyahRequest(surah: $0.surah, ayah: $0.ayah) })
         return ordered.prefix(Self.chosenAyahCardLimit).compactMap { request in
             if let card = reusable[request] {
                 return QuranWidgetSnapshot.ChosenCard(surah: request.surah, ayah: request.ayah, card: card)
             }
+            // A bookmark is in the reader's own numbers. Everything else the widget can ask for counts as Hafs
+            // does, like the widget's own text: Ayat al-Kursi as the default, the starter picks, a typed
+            // reference, the random feed. Under Warsh "Ayat al-Kursi" drew 2:255 of Warsh, the ayah after it,
+            // and a tap opened that one (2026-12-25).
+            let number = bookmarked.contains(request)
+                ? request.ayah : QiraahComparison.readerNumber(forHafs: request.ayah, surahID: request.surah)
             guard let surah = data.surah(request.surah),
-                  let ayah = surah.ayahs.first(where: { $0.id == request.ayah }) else { return nil }
+                  let ayah = surah.ayahs.first(where: { $0.id == number }) else { return nil }
             return QuranWidgetSnapshot.ChosenCard(surah: request.surah, ayah: request.ayah,
                                                   card: quranWidgetAyahCard(surah: surah, ayah: ayah))
         }
@@ -2206,13 +2334,22 @@ extension Settings {
             reference: String(localized: "Surah \(surah.id):\(ayah.id) • \(surah.displayName)"),
             // The widget has room for one meaning: the language the reader chose, else Saheeh International, and
             // none for an Arabic reader who reads the Arabic alone.
-            english: otherMeaning(surah: surah.id, ayah: ayah.id)?.text
-                ?? (AppLanguage.isArabic && !showEnglishSaheeh && !showEnglishMustafa ? "" : ayah.textEnglishSaheeh),
+            english: widgetMeaning(surah: surah, ayah: ayah) { ayah in
+                AppLanguage.isArabic && !showEnglishSaheeh && !showEnglishMustafa ? "" : ayah.textEnglishSaheeh
+            },
             fontName: fontArabic,
             colorRuns: quranWidgetTajweedRuns(surah: surah, ayah: ayah, displayText: arabic),
             surah: surah.id,
             ayah: ayah.id
         )
+    }
+
+    /// The meaning a widget prints under an ayah: of the Hafs ayah, or ayahs, its words are. By the ayah's own
+    /// number, Warsh's Ayat al-Kursi stood over the translation of the ayah before it.
+    private func widgetMeaning(surah: Surah, ayah: Ayah, english: (Ayah) -> String) -> String {
+        QuranData.latinAyahs(for: ayah, in: surah, displayQiraah: displayQiraahForArabic, quranData: .shared)
+            .map { otherMeaning(surah: surah.id, ayah: $0.id)?.text ?? english($0) }
+            .joined(separator: " ")
     }
 
     /// Extracts tajweed color spans (UTF-16 offsets + RGB) over `displayText` so the widget can re-apply
@@ -2250,14 +2387,29 @@ extension Settings {
         #endif
     }
 
+    private func upcomingAyahOfTheDayCards(from data: QuranData, days: Int = 7) -> [QuranWidgetSnapshot.DayCard] {
+        let now = Date()
+        return (1...days).compactMap { ahead in
+            guard let date = Calendar.current.date(byAdding: .day, value: ahead, to: now),
+                  let ref = ayahOfTheDayReference(for: date, data: data),
+                  let surah = data.surah(ref.surahID),
+                  let ayah = data.ayah(surah: ref.surahID, ayah: QiraahComparison.readerNumber(forHafs: ref.ayahID, surahID: ref.surahID))
+            else { return nil }
+            return QuranWidgetSnapshot.DayCard(day: dailyDayIndex(for: date), card: quranWidgetAyahCard(surah: surah, ayah: ayah))
+        }
+    }
+
     private func buildQuranWidgetRandomPool(from data: QuranData, count: Int = 20) -> [QuranWidgetSnapshot.AyahCard] {
         var cards: [QuranWidgetSnapshot.AyahCard] = []
         var attempts = 0
         while cards.count < count, attempts < count * 8 {
             attempts += 1
             // Same gentle + short filter as the in-app Ayah of the Day pool, so the widget's fallback matches.
+            // The filter reads a row's Hafs words; the card draws the reader's ayah that carries them, which
+            // another riwayah may number differently (2026-12-25).
             guard let surah = data.quran.randomElement(),
-                  let ayah = surah.ayahs.filter({ !$0.textHafs.isEmpty && Self.isAyahShort($0) && Self.isAyahGentle($0) }).randomElement()
+                  let hafs = surah.ayahs.filter({ !$0.textHafs.isEmpty && Self.isAyahShort($0) && Self.isAyahGentle($0) }).randomElement(),
+                  let ayah = data.ayah(surah: surah.id, ayah: QiraahComparison.readerNumber(forHafs: hafs.id, surahID: surah.id))
             else { continue }
             cards.append(quranWidgetAyahCard(surah: surah, ayah: ayah))
         }

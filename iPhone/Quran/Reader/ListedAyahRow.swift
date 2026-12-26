@@ -16,9 +16,15 @@ import SwiftUI
 /// same binding: a presenter per row was the reader's old cost (`AyahRowSheetKind`).
 struct ListedAyahRow<Detail: View>: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
 
     let surah: Surah
     let ayah: Ayah
+    /// The list counts the reader's own ayahs (what was opened most), not a Hafs corpus's: the row draws and
+    /// opens the ayah as it stands.
+    var readerNumbered = false
     /// A short note beside the surah's name: "First appearance", "This ayah", "2 times in this ayah".
     var caption: String? = nil
     /// The words the list is about, painted in the accent (`AyahRow.markedWords`).
@@ -61,7 +67,7 @@ struct ListedAyahRow<Detail: View>: View {
                 // These lists number their ayahs as Hafs does (the corpus, QUL, the topic packs), and
                 // another riwayah counts some surahs differently: under Warsh "2:164" is Hafs's 2:165.
                 // Reading another riwayah, the row draws Hafs, so the words match the reference.
-                comparisonQiraahOverride: settings.isHafsDisplay ? nil : "Hafs",
+                comparisonQiraahOverride: settings.isHafsDisplay || readerNumbered ? nil : "Hafs",
                 renderSettingsSignature: settings.ayahRenderSettingsSignature,
                 compact: compact,
                 scrollDown: .constant(nil),
@@ -69,13 +75,15 @@ struct ListedAyahRow<Detail: View>: View {
                 markedWords: markedWords,
                 contrastWords: contrastWords,
                 onToggleHighlight: onOpen.map { open in
-                    { [surahID = surah.id, ayahID = ayah.id] in
+                    { [surahID = surah.id, ayahID = ayah.id, readerNumbered] in
                         settings.hapticFeedback()
-                        open(surahID, ayahID)
+                        // By the reader's number for it: under Warsh the tap opened the verse after.
+                        open(surahID, readerNumbered ? ayahID : QiraahComparison.readerNumber(forHafs: ayahID, surahID: surahID))
                     }
                 },
                 onRequestSheet: { kind in
-                    sheet = AyahRowSheetRequest(surah: surah, ayah: ReaderNumbering.ayah(forHafs: ayah, in: surah, opening: kind), kind: kind)
+                    sheet = AyahRowSheetRequest(surah: surah, ayah: readerNumbered ? ayah : ReaderNumbering.ayah(forHafs: ayah, in: surah, opening: kind),
+                                                kind: kind)
                 },
                 openSheet: opensSheetHere ? sheet?.kind : nil
             )
@@ -101,7 +109,7 @@ enum ReaderNumbering {
     /// The ayah a sheet of `kind` should get. The sheets that read the Hafs text by Hafs number (the
     /// tafsir, Similar Ayahs, Repeated Phrases, the summary, the translations, the word card) keep the
     /// list's own ayah: the reader offers them under Hafs only, and the listed row draws Hafs, so
-    /// handing them Warsh's 2:254 for Ayat al-Kursi would open the tafsir of the verse before it.
+    /// handing them Warsh's 2:253 for Ayat al-Kursi would open the tafsir of another verse.
     static func ayah(forHafs ayah: Ayah, in surah: Surah, opening kind: AyahRowSheetKind) -> Ayah {
         switch kind {
         case .secondary(.tafsir), .secondary(.similarAyahs), .secondary(.mutashabihat),
@@ -113,19 +121,17 @@ enum ReaderNumbering {
     }
 
     static func ayah(forHafs ayah: Ayah, in surah: Surah) -> Ayah {
-        guard let tag = Settings.shared.displayQiraahForArabic,
-              let number = QiraahComparison.alignment(surahID: surah.id, tag: tag, quranData: .shared)?
-                .riwayahNumberForHafs[ayah.id],
-              number != ayah.id,
+        let number = QiraahComparison.readerNumber(forHafs: ayah.id, surahID: surah.id)
+        guard number != ayah.id,
               let mapped = QuranData.shared.ayah(surah: surah.id, ayah: number) else { return ayah }
         return mapped
     }
 }
 
 extension ListedAyahRow where Detail == EmptyView {
-    init(surah: Surah, ayah: Ayah, caption: String? = nil, markedWords: [Int] = [], contrastWords: [Int] = [],
+    init(surah: Surah, ayah: Ayah, readerNumbered: Bool = false, caption: String? = nil, markedWords: [Int] = [], contrastWords: [Int] = [],
          compact: Bool = false, onOpen: ((Int, Int) -> Void)? = nil, sheet: Binding<AyahRowSheetRequest?>) {
-        self.init(surah: surah, ayah: ayah, caption: caption, markedWords: markedWords, contrastWords: contrastWords,
+        self.init(surah: surah, ayah: ayah, readerNumbered: readerNumbered, caption: caption, markedWords: markedWords, contrastWords: contrastWords,
                   compact: compact, onOpen: onOpen, sheet: sheet, detail: { EmptyView() })
     }
 }
@@ -138,6 +144,12 @@ extension View {
             AyahRowSheetContent(
                 request: request,
                 onRequestSecondary: { kind in
+                    // "Keep Sheet Open": on top of the actions, as in the readers (`SurahView.presentRowSheet`,
+                    // 2026-12-26).
+                    if Settings.shared.keepAyahSheetOpen, case .actions = request.kind {
+                        AyahSheetStack.shared.present(kind)
+                        return
+                    }
                     sheet.wrappedValue = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         sheet.wrappedValue = AyahRowSheetRequest(surah: request.surah, ayah: request.ayah, kind: .secondary(kind))

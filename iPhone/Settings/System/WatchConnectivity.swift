@@ -169,7 +169,10 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         #if os(watchOS)
         // A surah read or played on the wrist: the watch's activity days ride in the next context
         // (`Settings.watchActivityKey`), so the phone's streak counts them.
+        // The first at once, then once a minute at most (2026-12-26): every tasbih tap on the wrist sent the
+        // whole map and woke the iPhone app. Leaving the Watch app still sends what is left (`flushPendingSync`).
         NotificationCenter.default.publisher(for: ActivityLog.didChangeNotification)
+            .throttle(for: .seconds(60), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] _ in self?.scheduleSnapshotPush() }
             .store(in: &cancellables)
         #endif
@@ -188,7 +191,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
             self?.sendSnapshotIfChanged()
         }
         pendingSnapshotPush = work
-        let delay: TimeInterval = PerformanceProfile.shared.tier == .reduced ? 2.0 : 0.4
+        let delay: TimeInterval = PerformanceProfile.shared.isSavingPower ? 2.0 : 0.4
         DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
@@ -318,7 +321,7 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
 
         // Skipped on the reduced tier (Low Power Mode, thermal): the context alone reaches the peer on its
         // next activation, and the message is only the "peer is open right now" fast path.
-        if session.isReachable, !deltaFields.isEmpty, PerformanceProfile.shared.tier != .reduced {
+        if session.isReachable, !deltaFields.isEmpty, !PerformanceProfile.shared.isSavingPower {
             // A peer on the whole-snapshot build ignores a message without `settings`; it still gets the
             // full payload through the application context above.
             session.sendMessage(["fields": deltaFields], replyHandler: nil) { err in
@@ -429,6 +432,18 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
         #endif
     }
 
+    #if os(watchOS)
+    /// The iPhone app was installed or deleted: who rings the adhan has changed
+    /// (`shouldScheduleNotificationsLocally`), and nothing asked again until the Watch app's next fresh
+    /// launch. A Watch used alone went on ringing beside the new phone app, and a paired one stayed
+    /// silent after the phone app was deleted (2026-12-26).
+    func sessionCompanionAppInstalledDidChange(_ session: WCSession) {
+        Task { @MainActor in
+            Settings.shared.fetchPrayerTimes(notification: true)
+        }
+    }
+    #endif
+
     /// The peer just came within reach (its app opened, Bluetooth reconnected). Everything already synced
     /// is a guarded no-op; what this actually delivers is the retry for a change whose reliable send failed
     /// (see the rollback in `sendSnapshotIfChanged`) - that change would otherwise wait for the next
@@ -524,7 +539,8 @@ extension Settings {
         // The translation in another language and the voice that reads one: the choices alone. Each device
         // fetches the chosen text for itself (`QuranTranslationStore.prepare`).
         "quranTranslationID", "translationVoiceID", "translationVoiceArabicFirst",
-        "cleanArabicText", "removeArabicDots", "beginnerMode", "highlightAllahNames",
+        "cleanArabicText", "hideHadithTashkeel", "hideIslamTashkeel", "quranicSukoon", "quranicMadd",
+        "removeArabicDots", "beginnerMode", "highlightAllahNames",
         "useFontArabic", "THEfontArabic", "fontArabicSize", "englishFontSize",
         // The face of the hadith, the duas and the dhikr, phone to watch alone (2026-12-15).
         "islamArabicFontFace",
@@ -656,6 +672,8 @@ extension Settings {
     @MainActor
     func applyWatchSyncSnapshot(_ dict: [String: Any]) {
         var changed = false
+        /// The keys the raw write below replaced.
+        var written: Set<String> = []
 
         // The app-group preferences, through their setters (`assign` refuses a wrong type and a
         // value already held). `.never` (`customBackgroundColorHex`) is never applied - reading
@@ -693,6 +711,14 @@ extension Settings {
             store.removeObject(forKey: key)
         }
         #endif
+        #if HAS_QURAN
+        // The riwayah is about to be replaced by a raw write: the bookmarks here keep the count they were made in.
+        if let riwayah = dict["displayQiraah"] as? String, riwayah != displayQiraah { settleBookmarkCounts(displayQiraah) }
+        // And where the reader left off and the reading history follow their words to the new count, as they do
+        // when the riwayah is picked on this device: the raw write below skips the setter that says so, and
+        // Last Read 2:255 read in Hafs then opened Warsh two ayahs further on (2026-12-25).
+        let riwayahBefore = displayQiraah
+        #endif
         for key in Self.watchSyncedAppStorageKeys {
             #if os(iOS)
             // Phone-authoritative: normally already dropped at the merge layer, but the apply must refuse
@@ -723,10 +749,11 @@ extension Settings {
             // NSObject equality covers every plist type the snapshot can carry (numbers, strings, arrays, dicts).
             if let current = current as? NSObject, let incoming = incoming as? NSObject, current == incoming { continue }
             // The raw write tells no slice, and since the slices refactor no view observes `Settings`
-            // itself, so the owning slice publishes here (what a `@Setting` setter does before its write)
+            // itself, so the owning slice publishes here (what a `@Setting` setter does after its write)
             // or an open page keeps showing the value the peer just replaced.
-            SettingsSlices.willChange(key)
             store.set(incoming, forKey: key)
+            SettingsSlices.willChange(key)
+            written.insert(key)
             changed = true
         }
 
@@ -738,6 +765,23 @@ extension Settings {
         // `Settings.appGroupMirroredStorageKeys`; this block used to name eight of them by hand and
         // missed the two custom angles, which the watch does receive.
         remirrorAppGroupPreferences()
+        #if HAS_QURAN
+        // The raw write above published nothing yet, so the remembered answer to "which riwayah is
+        // on screen" is still the old one, and the listener carrying Last Read and the history to
+        // the new count asked it: old to old, nothing moved (2026-12-25). Forgotten first.
+        clearRenderMemos()
+        announceNumbering(from: riwayahBefore)
+        #endif
+        #if os(iOS)
+        // The raw write runs no `didSet`, so what a change made on this phone does next is done here. A
+        // Quran font picked on the Watch left the hadiths, duas and names in the old font under a Same
+        // Font Everywhere switch that was on, and the vowel-mark switches left the reminders already
+        // waiting in the old writing, until the next launch (2026-12-26).
+        if written.contains("THEfontArabic") { shareQuranFont() }
+        if !written.isDisjoint(with: ["cleanArabicText", "hideIslamTashkeel", "quranicSukoon", "quranicMadd"]) {
+            tashkeelDidChange()
+        }
+        #endif
 
         // Allow Notifications goes through its setter, so the receiving device does exactly what a flip
         // on it does (`notificationsEnabledDidChange`): off supersedes a queued pass and clears pending and

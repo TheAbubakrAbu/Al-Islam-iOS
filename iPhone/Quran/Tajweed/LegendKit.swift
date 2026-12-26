@@ -9,6 +9,7 @@ import CoreText
 //   LegendPages         a page's two forms, both kept, one shown: the short one and the full one
 //   LegendPageBody      one of them: margins, spacing, scrolling
 //   LegendLead          the page's first card: what it is, and its switch or its door
+//   LegendLeadRow       the same row without the card, for a card of two rows (a switch and its option)
 //   LegendHeading       a group's heading
 //   LegendKeyTile       one entry of a page of many: a small mark beside its name, one screen for them all
 //   LegendWordTile      one entry of a full page: a word of the mushaf over its name and what it means
@@ -20,6 +21,14 @@ import CoreText
 // surface and a card is one plain page: nothing in either stands in a box of its own. A letter chip in a plate
 // in a card in a sheet cut every entry into pieces, ten to a card. What a color is says itself: the word is
 // painted, and a dot beside the name holds the mushaf's own shade.
+//
+// A TILE WEARS ITS COLOR (Abu, 2026-12-25: "make tajweed legend and stop sign and theme legend look better
+// and prettier"). The surface itself takes the entry's color, gathered where its mark stands and thinning
+// toward its far edge (`LegendWash`): a page of colors reads as one at a glance, where hair-thin letters on
+// twenty grey tiles did not. The color comes at the surface's own lightness (`LegendTint`), so the tile turns
+// hue and nothing on it loses contrast. It is the tile's own surface in another shade, not a box inside it.
+// A tile with no color of its own stays plain. So does a grey one (grey marks a letter that is not read, and
+// has no hue to lend), one whose color is switched off, and every tile under Increase Contrast.
 
 enum LegendMetrics {
     static let tileRadius: CGFloat = 16
@@ -119,8 +128,25 @@ struct LegendPageBody<Content: View>: View {
 /// The page's first card: what the page is and one line on it (or a control of its own in that line's place),
 /// then its switch or its door.
 struct LegendLead<Detail: View, Trailing: View>: View {
+    let title: String
+    @ViewBuilder let detail: () -> Detail
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        LegendLeadRow(title: title, detail: detail, trailing: trailing)
+            .legendLeadSurface()
+    }
+}
+
+/// A lead's words and its control without the card under them, for a card of two rows: a switch, and under
+/// a hairline the option that belongs to it (`legendLeadSurface` draws the card).
+struct LegendLeadRow<Detail: View, Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
+    /// What the row switches on is still in beta: the app's one BETA capsule stands after its name, and its
+    /// line says what may be wrong (Abu, 2026-12-26: "mention that the other tajweed colors are beta and
+    /// could have issues").
+    var beta = false
     @ViewBuilder let detail: () -> Detail
     @ViewBuilder let trailing: () -> Trailing
 
@@ -130,8 +156,11 @@ struct LegendLead<Detail: View, Trailing: View>: View {
         let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(title)
+                        .font(.subheadline.weight(.semibold))
+                    if beta { BetaBadge() }
+                }
                 detail()
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -142,7 +171,34 @@ struct LegendLead<Detail: View, Trailing: View>: View {
         .padding(.trailing, 12)
         .padding(.vertical, 9)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .contentSurface(rectangle: true, flat: true, cornerRadius: LegendMetrics.tileRadius)
+    }
+}
+
+extension LegendLeadRow where Detail == LegendCaption {
+    init(title: String, beta: Bool = false, caption: String, @ViewBuilder trailing: @escaping () -> Trailing) {
+        self.init(title: title, beta: beta, detail: { LegendCaption(text: caption) }, trailing: trailing)
+    }
+}
+
+extension View {
+    /// A lead card's one surface.
+    func legendLeadSurface() -> some View {
+        contentSurface(rectangle: true, flat: true, cornerRadius: LegendMetrics.tileRadius)
+    }
+}
+
+// MARK: - Soft colors
+
+private struct LegendSoftColorsKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The colors under here are a riwayah's reading rules drawn soft (`ReadingRuleTone`): every mark, dot,
+    /// count and word takes its color softened, as the page has it.
+    var legendSoftColors: Bool {
+        get { self[LegendSoftColorsKey.self] }
+        set { self[LegendSoftColorsKey.self] = newValue }
     }
 }
 
@@ -267,6 +323,21 @@ enum LegendInk {
 
     /// The same words with nothing painted: their color is switched off.
     static func plain(_ painted: AttributedString) -> AttributedString { AttributedString(String(painted.characters)) }
+
+    /// A painted word or phrase with each of its colors softened (`ReadingRuleTone`).
+    static func soft(_ painted: AttributedString) -> AttributedString {
+        var word = painted
+        for run in painted.runs {
+            guard let color = run.uiKit.foregroundColor, color != .label else { continue }
+            word[run.range].uiKit.foregroundColor = ReadingRuleTone.soft(color)
+        }
+        return word
+    }
+
+    /// A mark's color, softened first where the page draws it soft.
+    static func legible(_ color: Color, soft: Bool) -> Color {
+        legible(soft ? ReadingRuleTone.soft(color) : color)
+    }
 }
 
 /// The letters of a small tile, in the reader's Quran face: the mark that tells one entry from another where
@@ -275,6 +346,7 @@ enum LegendInk {
 /// sizes, some of them on their ground's floor.
 struct LegendLetters: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.legendSoftColors) private var soft
     /// Each piece in its own color, nil for the text's.
     private let parts: [(text: String, color: Color?)]
     private let text: String
@@ -307,7 +379,7 @@ struct LegendLetters: View {
     private var painted: AttributedString {
         parts.reduce(into: AttributedString()) { line, part in
             var piece = AttributedString(part.text)
-            piece.foregroundColor = part.color.map(LegendInk.legible) ?? .primary
+            piece.foregroundColor = part.color.map { LegendInk.legible($0, soft: soft) } ?? .primary
             line += piece
         }
     }
@@ -360,6 +432,7 @@ struct LegendLetters: View {
 /// A number that belongs to the line it ends: the counts a madd is held, the times a sign comes. VoiceOver
 /// says it in words.
 struct LegendPill: View {
+    @Environment(\.legendSoftColors) private var soft
     let text: String
     let spoken: String
     var color: Color? = nil
@@ -368,17 +441,109 @@ struct LegendPill: View {
         Text(text)
             .font(.caption.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(color.map(LegendInk.legible) ?? Color.secondaryOnGlass)
+            .foregroundStyle(color.map { LegendInk.legible($0, soft: soft) } ?? Color.secondaryOnGlass)
             .fixedSize()
             .accessibilityLabel(spoken)
     }
 }
 
 extension View {
-    /// A tile's one surface.
-    func legendTile() -> some View {
-        contentSurface(rectangle: true, interactive: false, flat: true, inRow: true, cornerRadius: LegendMetrics.tileRadius)
-            .contentShape(RoundedRectangle(cornerRadius: LegendMetrics.tileRadius, style: .continuous))
+    /// A tile's one surface, in its entry's color where it has one. `gathers`: the edge its mark stands at.
+    func legendTile(wash: Color? = nil, gathers: UnitPoint = .leading) -> some View {
+        background {
+            // The text's own two colors are no color: a rule whose color is switched off is handed one.
+            if let wash, !LegendWash.plain { LegendWash(color: wash, gathers: gathers) }
+        }
+        .contentSurface(rectangle: true, interactive: false, flat: true, inRow: true, cornerRadius: LegendMetrics.tileRadius)
+        .contentShape(RoundedRectangle(cornerRadius: LegendMetrics.tileRadius, style: .continuous))
+    }
+}
+
+/// An entry's color on its tile's surface: strongest at the edge the mark stands at, nearly gone at the far
+/// one. The color is brought to the surface's own lightness first (`LegendTint`), so the tile changes hue and
+/// keeps its depth, and a colored letter on it reads as it did on the plain tile. Told by more than color all
+/// the same: the letters, the word and the dot say which rule it is.
+struct LegendWash: View {
+    /// "-legendWash none" draws the tiles plain. Headless comparisons only.
+    static let plain: Bool = {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        if let flag = args.firstIndex(of: "-legendWash"), args.indices.contains(flag + 1) { return args[flag + 1] == "none" }
+        #endif
+        return false
+    }()
+
+    /// How much of the tint lies at the gathered edge and at the far one.
+    static let near = 0.9
+    static let far = 0.14
+
+    @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.legendSoftColors) private var soft
+    let color: Color
+    var gathers: UnitPoint = .leading
+
+    private var away: UnitPoint { UnitPoint(x: 1 - gathers.x, y: 1 - gathers.y) }
+
+    var body: some View {
+        // Increase Contrast asks for plain surfaces, and a grey has no hue to lend.
+        if contrast != .increased, let tint = LegendTint.ground(of: soft ? ReadingRuleTone.soft(color) : color) {
+            RoundedRectangle(cornerRadius: LegendMetrics.tileRadius, style: .continuous)
+                .fill(LinearGradient(colors: [tint.opacity(Self.near), tint.opacity(Self.far)], startPoint: gathers, endPoint: away))
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// A color at a tile's lightness. In dark it is darkened to the surface's own luminance, so a wash of it turns
+/// the tile's hue and leaves every contrast on it as it was (measured 2026-12-25: a plain 26% wash took a
+/// colored letter from 4.8:1 to 3.2:1, and a blue one under 3:1). In light, where the surface is white and has
+/// no darker to go, it is paled to the ground every colored text is already held to (`AccentContrast`), so a
+/// letter made to read at 4.5:1 or 3:1 there reads at that or better here.
+enum LegendTint {
+    /// The light tint's luminance: the grouped background's, the darkest light ground an ink is made for.
+    static let paper = AccentContrast.luminance(AccentContrast.lightGround)
+
+    private static let lock = NSLock()
+    private static var known: [Color: Color?] = [:]
+
+    /// The tint of `color`, or nil for a grey and for the text's own two colors.
+    static func ground(of color: Color) -> Color? {
+        if color == .primary || color == .secondary { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = known[color] { return hit }
+        let own = UIColor(color)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        let hued = own.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            && max(r, g, b) - min(r, g, b) >= 0.06
+        let tint: Color? = hued ? Color(UIColor { traits in
+            let (red, green, blue) = linear(own.resolvedColor(with: traits))
+            let luminance = max(0.2126 * red + 0.7152 * green + 0.0722 * blue, 0.0001)
+            if traits.userInterfaceStyle == .dark {
+                let surface = linear(UIColor.tertiarySystemBackground.resolvedColor(with: traits))
+                let target = 0.2126 * surface.0 + 0.7152 * surface.1 + 0.0722 * surface.2
+                let scale = min(1, target / luminance)
+                return display(red * scale, green * scale, blue * scale)
+            }
+            // Toward white until it is as light as the paper.
+            let mix = luminance >= paper ? 0 : (paper - luminance) / (1 - luminance)
+            return display(red + (1 - red) * mix, green + (1 - green) * mix, blue + (1 - blue) * mix)
+        }) : nil
+        known[color] = tint
+        return tint
+    }
+
+    /// sRGB to linear light and back, where luminance adds up.
+    private static func linear(_ color: UIColor) -> (CGFloat, CGFloat, CGFloat) {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.getRed(&r, green: &g, blue: &b, alpha: &a)
+        func one(_ v: CGFloat) -> CGFloat { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
+        return (one(min(max(r, 0), 1)), one(min(max(g, 0), 1)), one(min(max(b, 0), 1)))
+    }
+
+    private static func display(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> UIColor {
+        func one(_ v: CGFloat) -> CGFloat { v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055 }
+        return UIColor(red: one(r), green: one(g), blue: one(b), alpha: 1)
     }
 }
 
@@ -391,6 +556,7 @@ enum LegendDot {
 }
 
 struct LegendDotMark: View {
+    @Environment(\.legendSoftColors) private var soft
     let dot: LegendDot
     @ScaledMetric(relativeTo: .subheadline) private var side: CGFloat = 9
 
@@ -398,7 +564,7 @@ struct LegendDotMark: View {
         Group {
             switch dot {
             case .color(let color):
-                Circle().fill(color).frame(width: side, height: side)
+                Circle().fill(soft ? ReadingRuleTone.soft(color) : color).frame(width: side, height: side)
             case .uncolored:
                 Circle().strokeBorder(Color.secondaryOnGlass, lineWidth: 1.5).frame(width: side, height: side)
             case .hidden:
@@ -424,6 +590,8 @@ struct LegendKeyTile<Mark: View>: View {
     var markSize = LegendMetrics.mark
     /// The lines its name may take at the standard text size; past it, as many as it needs.
     var titleLines = 1
+    /// The entry's color, for the tile's surface; nil for an entry with none.
+    var wash: Color? = nil
     @ViewBuilder let mark: () -> Mark
 
     var body: some View {
@@ -468,7 +636,7 @@ struct LegendKeyTile<Mark: View>: View {
         .padding(.leading, 6)
         .padding(.trailing, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .legendTile()
+        .legendTile(wash: dimmed ? nil : wash)
     }
 }
 
@@ -485,6 +653,8 @@ struct LegendWordTile<Word: View>: View {
     /// The number in the corner over the word, where that room is free: beside the caption it broke it in two.
     var pillInCorner = false
     var dot: LegendDot? = nil
+    /// The color of the tile's surface where it is not the dot's (a sign's tile has no dot).
+    var wash: Color? = nil
     @ViewBuilder let word: () -> Word
 
     private var dimmed: Bool {
@@ -492,18 +662,28 @@ struct LegendWordTile<Word: View>: View {
         return false
     }
 
+    /// The surface takes the dot's color: the mushaf's own shade, the same one beside the name.
+    private var surfaceColor: Color? {
+        if let wash { return wash }
+        if case .color(let color) = dot { return color }
+        return nil
+    }
+
     var body: some View {
+        // A tile with the row to itself has its word at the far end; the others have it on top.
+        let wide = rowNames.names.count == 1 && !typeSize.isAccessibilitySize
         Group {
-            if rowNames.names.count == 1, !typeSize.isAccessibilitySize {
+            if wide {
                 HStack(spacing: 12) {
-                    words.frame(maxWidth: .infinity, alignment: .leading)
+                    words(centered: false).frame(maxWidth: .infinity, alignment: .leading)
                     word().frame(maxWidth: .infinity)
                 }
                 .padding(.vertical, 6)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     word().frame(maxWidth: .infinity)
-                    words
+                    // A number beside the caption holds the far edge, so the words stay at the near one.
+                    words(centered: LegendAlign.centered && (pill == nil || pillInCorner))
                 }
                 .padding(.top, 6)
                 .padding(.bottom, 10)
@@ -515,17 +695,15 @@ struct LegendWordTile<Word: View>: View {
         .overlay(alignment: .topTrailing) {
             if pillInCorner { pill.padding(.top, 8).padding(.trailing, 12) }
         }
-        .legendTile()
+        .legendTile(wash: surfaceColor, gathers: wide ? .trailing : .top)
     }
 
-    private var words: some View {
-        VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                if let dot { LegendDotMark(dot: dot) }
-                LegendTileName(title: title, dimmed: dimmed, alignment: .topLeading, closes: true)
-            }
+    /// `centered`: under the word's own middle instead of from the near edge (`LegendAlign`).
+    private func words(centered: Bool) -> some View {
+        VStack(alignment: centered ? .center : .leading, spacing: 1) {
+            LegendTileName(title: title, dimmed: dimmed, alignment: centered ? .top : .topLeading, closes: true, dot: dot)
             if let arabic {
-                LegendLevelWords(text: arabic, row: rowNames.arabic, alignment: .topLeading) { text in
+                LegendLevelWords(text: arabic, row: rowNames.arabic, alignment: centered ? .top : .topLeading) { text in
                     Text(text)
                         .arabicName(.caption)
                         .foregroundStyle(Color.secondaryOnGlass)
@@ -537,15 +715,29 @@ struct LegendWordTile<Word: View>: View {
                         QuotedArabicText(caption, .caption)
                             .foregroundStyle(Color.secondaryOnGlass)
                     }
-                    Spacer(minLength: 0)
+                    if !centered { Spacer(minLength: 0) }
                     if !pillInCorner { pill }
                 }
             }
         }
-        .multilineTextAlignment(.leading)
+        .multilineTextAlignment(centered ? .center : .leading)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
     }
+}
+
+/// Where a tall tile's name and line stand under its word. From the near edge, as on every other tile.
+enum LegendAlign {
+    /// "-legendAlign center" sets them under the word's middle. Headless comparisons only.
+    static let centered: Bool = {
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let flag = arguments.firstIndex(of: "-legendAlign"), arguments.indices.contains(flag + 1) else { return false }
+        return arguments[flag + 1] == "center"
+        #else
+        return false
+        #endif
+    }()
 }
 
 /// What the tiles of one row are called, in English and in Arabic.
@@ -597,24 +789,30 @@ struct LegendTileName: View {
     /// A name a hair too long for one line is drawn a point smaller rather than broken in two, which left a
     /// hole under the name beside it.
     var closes = false
+    /// The color dot before the name. It stands with the name's own words, so it stays against them when the
+    /// name is set in the middle of a box as wide as the longest name of its row.
+    var dot: LegendDot? = nil
     @ScaledMetric(relativeTo: .subheadline) private var smaller: CGFloat = 14
 
     var body: some View {
         LegendLevelWords(text: title, row: rowNames.names, alignment: alignment) { text in
-            Group {
-                if closes {
-                    ViewThatFits(in: .horizontal) {
-                        name(text).lineLimit(1)
-                        name(text, .system(size: smaller, weight: .semibold)).lineLimit(1)
-                        // A single word shrinks further instead of breaking with a hyphen.
-                        name(text).lineLimit(text.contains(" ") ? nil : 1)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                if let dot { LegendDotMark(dot: dot) }
+                Group {
+                    if closes {
+                        ViewThatFits(in: .horizontal) {
+                            name(text).lineLimit(1)
+                            name(text, .system(size: smaller, weight: .semibold)).lineLimit(1)
+                            // A single word shrinks further instead of breaking with a hyphen.
+                            name(text).lineLimit(text.contains(" ") ? nil : 1)
+                        }
+                    } else {
+                        name(text).lineLimit(lines)
                     }
-                } else {
-                    name(text).lineLimit(lines)
                 }
+                .minimumScaleFactor(0.85)
+                .foregroundStyle(dimmed ? Color.secondary : Color.primary)
             }
-            .minimumScaleFactor(0.85)
-            .foregroundStyle(dimmed ? Color.secondary : Color.primary)
         }
     }
 
@@ -799,13 +997,14 @@ struct LegendCardWord: View {
 
 /// Painted words of the Quran, their colors deep enough to read at this size.
 struct LegendQuranWord: View {
+    @Environment(\.legendSoftColors) private var soft
     let styled: AttributedString
     let fontName: String
     var size: CGFloat = LegendMetrics.tileWord
     var lines: Int? = 1
 
     var body: some View {
-        Text(LegendInk.word(styled))
+        Text(LegendInk.word(soft ? LegendInk.soft(styled) : styled))
             .font(Font.arabic(fontName, size: size))
             .arabicFontDesign(custom: fontName != Settings.systemArabicFontName)
             .multilineTextAlignment(.center)
@@ -924,6 +1123,8 @@ struct LegendExampleRow: View {
 /// What the rest of a card waits behind: one example is on it, and the others are a tap away (Abu, 2026-12-23:
 /// "Don't show multiple examples, unless they're different related examples, click a button to see more").
 struct LegendMoreButton: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     @Binding var isOpen: Bool
 
     var body: some View {

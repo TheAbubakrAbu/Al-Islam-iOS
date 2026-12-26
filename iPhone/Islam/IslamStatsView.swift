@@ -287,6 +287,7 @@ enum IslamStatsDoor: Hashable, Identifiable {
 }
 
 struct IslamStatsView: View {
+    @ObservedObject private var quranContent = QuranContent.shared
     @Environment(\.appearance) private var appearance
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openScreens) private var openScreens
@@ -410,6 +411,7 @@ struct IslamStatsView: View {
             .applyConditionalListStyle()
             .themedListRowBackground()
         }
+        .islamPageBar()
         .navigationTitle("Islam Stats")
         .navigationBarTitleDisplayMode(.inline)
         .tabProgressDoors($progressDoor)
@@ -636,7 +638,7 @@ struct IslamStatsView: View {
                 }, select: { bar in
                     #if HAS_QURAN
                     if let ayah = numbers.ayahs.first(where: { $0.id == bar.id }) {
-                        AppNavigation.shared.open(.ayah(ayah.surah, ayah.ayah))
+                        AppNavigation.shared.openHafsAyah(ayah.surah, ayah.ayah)
                     }
                     #endif
                 })

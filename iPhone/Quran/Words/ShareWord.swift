@@ -138,6 +138,7 @@ struct SharedWord: Identifiable {
 /// pages, and only the ones this word has.
 struct ShareWordSheet: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.presentationMode) private var presentationMode
 

@@ -84,7 +84,24 @@ python3 Scripts/transliteration_marks.py --catalog <a build's Intermediates.noin
 python3 Scripts/transliteration_marks.py --packs      # the data packs, English and Arabic
 python3 Scripts/build_reading_test.py                 # the Reading Test's words, after --packs
 python3 Scripts/build_marked_words.py                 # the words search knows, after all of the above
+python3 Scripts/translation_marks.py --check          # the same spelling in the other 14 languages
+python3 Scripts/tafsir_english_slips.py --check       # slips of the scan in the English tafsirs and surah introductions
+python3 Scripts/qa/inner_capitals.py                  # a capital or a digit inside a word, in any file the app ships
 ```
+
+**After a slip is corrected in a hadith** (`hadith_english_names.py`, `hadith_english_misspelt.json`), in this order, because each reads what the one before it wrote:
+
+```
+python3 Scripts/transliteration_marks.py --packs      # the books; a word added or removed also moves the numbers in the articles, reminders and themes
+python3 Scripts/build_hadith_notes.py                 # stops by itself if a phrase it quotes has changed
+python3 Scripts/build_hadith_search_parts.py
+python3 Scripts/build_hadith_search_words.py; python3 Scripts/build_hadith_lexicon.py; python3 Scripts/build_hadith_quotes_pack.py
+python3 Scripts/build_islam_corpus.py; python3 Scripts/build_theme_answers.py; python3 Scripts/build_marked_words.py
+```
+
+Then build the app, and take its two exports: `-exportHadithVocabulary` (`build_hadith_vocabulary.py`) and `-exportSemanticPacks` (`hadith-all.svec`, then `compress_shipped.py`). Build again: `-auditPacks` must say VOCAB MATCH and `-auditSemanticPacks` VALID.
+
+**After a slip is corrected in a tafsir** (`tafsir_english_slips.py`, `tafsir_english_misspelt.json`): the script itself, `tafsir_quran_words.py --check`, then `build_tafsir_keywords.py`.
 
 **After new English text**: write the marks as you go, run `--check`, and add any word it does not know to `transliteration_marks.json` ("words": the marked form under its plain letters). Then read `--guesses`: a word no list knows is spelled from its own letters, and `--check` cannot tell when that is wrong ("Haatim" became Hātim, "fa’lala" became faʾlala). Text that shows what to type ("bukhari 5103", "saheeh, sahih or ṣaḥīḥ") and text that names a wrong form on purpose ("never al-shams") gets its whole line in "lines". **After a pack rebuild**: `--packs`, then the packs tied to quran.qpk (`build_word_alignment.py`, `export_precomputed_packs.sh`) and the meaning-search vectors when a `.hpk` changed size.
 

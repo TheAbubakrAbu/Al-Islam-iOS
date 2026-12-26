@@ -32,7 +32,7 @@ quran-switch-nas|-launchTabQuran -quranListMode -lastRead 114:1|wait:1;m:list-to
 quran-search|-launchTabQuran -quranRootList -noAutoOpenMushaf -quranSortMode surah -seedBool quranPageMode=0,quranGridMode=0|m:type-mercy:type:mercy;wait:3;m:type-arabic:type:الله
 
 # Hadith: a book, a chapter, a hadith deep in a chapter, and back
-hadith-open|-launchTabHadith -seedBool hadithGridMode=1,hadithChapterGridMode=0|m:book-bukhari:link:hadith=bukhari;wait:2;m:chapter-2:link:hadith=bukhari:ch-2;wait:2;m:back:back;wait:2;m:hadith-4273:link:hadith=bukhari:4273;wait:2;m:book-ahmed:link:hadith=ahmed;wait:2;m:hadith-ahmed-3479:link:hadith=ahmed:3479;wait:2;m:back-2:back
+hadith-open|-launchTabHadith -seedBool hadithGridMode=0|m:book-bukhari:link:hadith=bukhari;wait:2;m:chapter-2:link:hadith=bukhari:ch-2;wait:2;m:back:back;wait:2;m:hadith-4273:link:hadith=bukhari:4273;wait:2;m:book-ahmed:link:hadith=ahmed;wait:2;m:hadith-ahmed-3479:link:hadith=ahmed:3479;wait:2;m:back-2:back
 
 # Islam: resource pages and articles from the tab's page
 islam-open|-launchTabIslam|m:names:link:islam=namesOfAllah;wait:2;m:back:back;wait:2;m:alphabet:link:islam=arabicAlphabet;wait:2;m:back-2:back;wait:2;m:duas:link:islam=commonDuas;wait:2;m:back-3:back;wait:2;m:grammar:link:islam=arabicGrammar;wait:2;m:back-4:back;wait:2;m:stories:link:islam=prophetStories;wait:2;m:back-5:back

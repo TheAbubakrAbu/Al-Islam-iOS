@@ -8,9 +8,9 @@ enum HadithChapterHeadingSamples {
     static let rows: [(slug: String, citation: String, row: Int, above: String, belongsTo: String, opens: Bool)] = [
         ("bukhari", "1", 0, "How the Divine Revelation started being revealed to Allah's Messenger", "How the Divine Revelation started being revealed to Allah's Messenger", true),
         ("bukhari", "8", 7, "The statement of the Prophet (ﷺ) \"Islam is based on five principles\" | Your invocation means your faith", "Your invocation means your faith", true),
-        ("bukhari", "4730", 4523, "Surat Maryam (Mary) | The Statement of Allah the Exalted: \"And warn them (O Muḥammad ﷺ) of the Day of grief and regrets...\" (V.19:39)", "The Statement of Allah the Exalted: \"And warn them (O Muḥammad ﷺ) of the Day of grief and regrets...\" (V.19:39)", true),
-        ("nasai", "677", 678, "What Is To Be Said When The Mu'adhdhin Says Hayya 'Alas-Salah, Hayya 'Alal-Falah (Come to Prayer; Come to Success)", "What Is To Be Said When The Mu'adhdhin Says Hayya 'Alas-Salah, Hayya 'Alal-Falah (Come to Prayer; Come to Success)", false),
-        ("tirmidhi", "2134", 2201, "What Has Been Related About The Argument Between Adam And Musa, Peace Be Upon Them", "What Has Been Related About The Argument Between Adam And Musa, Peace Be Upon Them", false),
+        ("bukhari", "4730", 4523, "Sūrat Maryam (Mary) | The Statement of Allah the Exalted: \"And warn them (O Muḥammad ﷺ) of the Day of grief and regrets...\" (V.19:39)", "The Statement of Allah the Exalted: \"And warn them (O Muḥammad ﷺ) of the Day of grief and regrets...\" (V.19:39)", true),
+        ("nasai", "677", 678, "What Is To Be Said When The Muʾadhdhin Says Ḥayya 'Alaṣ-Ṣalāh, Ḥayya 'Alal-Falāḥ (Come to Prayer; Come to Success)", "What Is To Be Said When The Muʾadhdhin Says Ḥayya 'Alaṣ-Ṣalāh, Ḥayya 'Alal-Falāḥ (Come to Prayer; Come to Success)", false),
+        ("tirmidhi", "2134", 2201, "What Has Been Related About The Argument Between Ādam And Mūsā, Peace Be Upon Them", "What Has Been Related About The Argument Between Ādam And Mūsā, Peace Be Upon Them", false),
         ("bukhari", "2", 1, "", "How the Divine Revelation started being revealed to Allah's Messenger", false),
         ("muslim", "520a", 1062, "", "", false),
         ("riyad_assalihin", "1", 1217, "Sincerity and Significance of Intentions and all Actions, Apparent and Hidden", "Sincerity and Significance of Intentions and all Actions, Apparent and Hidden", false),

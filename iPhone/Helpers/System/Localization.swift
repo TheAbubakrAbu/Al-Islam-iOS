@@ -25,7 +25,7 @@ extension String {
         if let translated = DataStrings.translations[self] { return translated.localizedDigits }
         #endif
         let translated = Bundle.main.localizedString(forKey: self, value: self, table: nil)
-        return translated == self ? self : translated.localizedDigits
+        return translated == self ? shownMarks : translated.localizedDigits
     }
 
     /// This data string in the app's English, whatever the interface's language: an Arabic term with its
@@ -33,7 +33,7 @@ extension String {
     /// a line that is English in every language: a citation, a shared text. DISPLAY only, like
     /// `localizedDisplay`.
     var englishDisplay: String {
-        AppLanguage.englishBundle?.localizedString(forKey: self, value: self, table: nil) ?? self
+        (AppLanguage.englishBundle?.localizedString(forKey: self, value: self, table: nil) ?? self).shownMarks
     }
 
     /// This prayer's key ("Dhuhr", "Dhuhr/Asr") as the reader calls it: the name they typed on Custom Prayer
@@ -121,12 +121,20 @@ extension String {
 enum AppLanguage {
     /// The language the interface is showing: the per-app choice in Settings > Al-Islam > Language, or the
     /// phone's when there is none. Not `Locale.current`, whose region and formats can differ from it.
-    static var code: String { Bundle.main.preferredLocalizations.first ?? "en" }
+    /// English without its marks (`simpleEnglish`) is English here: only `LatinMarks` tells the two apart.
+    static var code: String {
+        let code = Bundle.main.preferredLocalizations.first ?? "en"
+        return code == simpleEnglish ? "en" : code
+    }
 
     static var isArabic: Bool { code.hasPrefix("ar") }
 
-    /// en.lproj as a bundle of its own. Its table holds only the keys whose English differs from the key.
-    fileprivate static let englishBundle: Bundle? = Bundle.main.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:))
+    /// The app's English table as a bundle of its own, with or without the marks as the reader has it. It holds
+    /// only the keys whose English differs from the key.
+    fileprivate static let englishBundle: Bundle? = {
+        let table = LatinMarks.hidden && shipsSimpleEnglish ? simpleEnglish : "en"
+        return Bundle.main.path(forResource: table, ofType: "lproj").flatMap(Bundle.init(path:))
+    }()
 
     static var isUrdu: Bool { code.hasPrefix("ur") }
 
@@ -200,10 +208,13 @@ enum AppLanguage {
     /// Every language the app ships, English first and then in the order they were added, which is
     /// also roughly by how many readers each has. Anything the bundle holds beyond that list follows.
     static var choices: [Choice] {
-        let shipped = Bundle.main.localizations.filter { $0 != "Base" }
+        let shipped = shippedLocalizations
         let order = ["en", "ar", "ur", "id", "ms", "tr", "fr", "bn", "ru", "hi", "de", "es", "ml", "ta", "nl"]
         return (order.filter(shipped.contains) + shipped.filter { !order.contains($0) }.sorted()).map(Choice.init)
     }
+
+    /// Where iOS keeps an app's own language (`chosenCode`). A settings reset leaves it alone.
+    static let storageKey = "AppleLanguages"
 
     /// The language chosen for THIS app, nil while it follows the phone. iOS keeps a per-app language
     /// as `AppleLanguages` in the app's own defaults (it is what Settings > the app > Language writes),
@@ -211,8 +222,10 @@ enum AppLanguage {
     /// always has the phone's list in it.
     static var chosenCode: String? {
         guard let bundleID = Bundle.main.bundleIdentifier,
-              let own = UserDefaults.standard.persistentDomain(forName: bundleID)?["AppleLanguages"] as? [String],
+              let own = UserDefaults.standard.persistentDomain(forName: bundleID)?[storageKey] as? [String],
               let first = own.first else { return nil }
+        // Written by the Transliteration Marks switch while the app followed the phone: still no choice of a language.
+        if first == simpleEnglish, UserDefaults.standard.bool(forKey: simpleFollowsPhoneKey) { return nil }
         return shipped(for: [first])
     }
 
@@ -236,7 +249,7 @@ enum AppLanguage {
             return global
         }
         // While the app follows the phone, its own list IS the phone's.
-        return chosenCode == nil ? Locale.preferredLanguages : []
+        return chosenCode == nil ? readerLanguages : []
     }
 
     /// Whether the Settings app has a Language row on this app's page. iOS offers it only while the phone
@@ -244,11 +257,19 @@ enum AppLanguage {
     /// `en-US, ar-US`, "Preferred Language: Language"), so with one the door there leads nowhere.
     static var settingsOffersLanguageRow: Bool { phoneLanguages.count > 1 }
 
+    /// `Locale.preferredLanguages` as the reader set it: the second English table stands at its head while the marks
+    /// are off (`simpleEnglish`), and is no language of theirs.
+    static var readerLanguages: [String] { Locale.preferredLanguages.filter { $0 != simpleEnglish } }
+
     /// The shipped language a list of preferences resolves to, by the system's own matching.
     private static func shipped(for preferences: [String]) -> String? {
         guard !preferences.isEmpty else { return nil }
-        let shipped = Bundle.main.localizations.filter { $0 != "Base" }
-        return Bundle.preferredLocalizations(from: shipped, forPreferences: preferences).first
+        return Bundle.preferredLocalizations(from: shippedLocalizations, forPreferences: preferences).first
+    }
+
+    /// The languages the bundle holds. English without its marks is a second table of one of them, not a language.
+    private static var shippedLocalizations: [String] {
+        Bundle.main.localizations.filter { $0 != "Base" && $0 != simpleEnglish }
     }
 
     /// Sets the app's own language, or (nil) hands it back to the phone. It is the same value the
@@ -257,17 +278,82 @@ enum AppLanguage {
     /// shows the next time the app opens: there is no switching a running app, and an app may not
     /// quit itself.
     static func choose(_ code: String?) {
-        guard let code else {
-            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
-            return
+        let list = preferences(chosen: code, phone: phoneLanguages, phoneCode: code ?? systemCode,
+                               hidesMarks: LatinMarks.isHiddenChoice && shipsSimpleEnglish)
+        UserDefaults.standard.set(code == nil && list != nil, forKey: simpleFollowsPhoneKey)
+        UserDefaults.standard.set(list?.first == simpleEnglish, forKey: wroteSimpleEnglishKey)
+        if let list {
+            UserDefaults.standard.set(list, forKey: storageKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: storageKey)
         }
-        // The phone's own languages stay behind the choice, in their order, as the fallbacks.
-        func base(_ tag: String) -> String { tag.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? tag }
-        let rest = phoneLanguages.filter { base($0) != base(code) }
-        UserDefaults.standard.set([code] + rest, forKey: "AppleLanguages")
         #if DEBUG
-        NSLog("AppLanguage.choose %@ -> %@", code, ([code] + rest).joined(separator: ","))
+        NSLog("AppLanguage.choose %@ -> %@", code ?? "the phone's", list?.joined(separator: ",") ?? "none")
         #endif
+    }
+
+    // MARK: English without its transliteration marks
+
+    /// The folder of the app's second English table, the same words without their marks ("Sahih", not "Ṣaḥīḥ").
+    /// `Scripts/simple_english.py` writes it into every target from the marked one, at each build. The tag was
+    /// chosen by trying it (2026-12-24): no phone language matches it by accident (1,079 tried on iOS 27, and on
+    /// 18.6 and 17.5), where `en-x-plain` matched every English phone, and dates and numbers stay the region's own.
+    static let simpleEnglish = "en-simple"
+
+    /// Set while `AppleLanguages` names that table only for its marks, with the app still following the phone.
+    private static let simpleFollowsPhoneKey = "simpleEnglishFollowsPhone"
+    /// Whether that table was at the head of the list the app last wrote (`marksPickedInSettingsApp`).
+    private static let wroteSimpleEnglishKey = "simpleEnglishWritten"
+
+    static let shipsSimpleEnglish = Bundle.main.path(forResource: simpleEnglish, ofType: "lproj") != nil
+
+    /// Whether the Transliteration Marks switch has something to change: an interface in Arabic script writes the
+    /// Arabic names in their own letters.
+    static var offersMarksChoice: Bool { shipsSimpleEnglish && !isArabicScript }
+
+    /// What the app's own `AppleLanguages` has to say, nil for nothing (it follows the phone). The phone's own
+    /// languages stay behind the choice, in their order, as the fallbacks.
+    static func preferences(chosen: String?, phone: [String], phoneCode: String, hidesMarks: Bool) -> [String]? {
+        func base(_ tag: String) -> String { tag.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? tag }
+        let own = chosen.map { code in [code] + phone.filter { base($0) != base(code) } }
+        guard hidesMarks, base(chosen ?? phoneCode) == "en" else { return own }
+        return [simpleEnglish] + (own ?? phone)
+    }
+
+    /// The Settings app lists the second table on this app's Language page, as "English (SIMPLE)" beside "English"
+    /// (seen on iOS 27, 2026-12-24). A pick made there is the same wish as the Transliteration Marks switch, so the
+    /// switch takes it over. Once, as the app starts and before anything reads the switch; not in an extension or on
+    /// the Watch, whose own list may simply not have caught up with the switch yet.
+    static let marksPickedInSettingsApp: Void = {
+        #if os(iOS)
+        guard shipsSimpleEnglish, Bundle.main.bundlePath.hasSuffix(".app"), let bundleID = Bundle.main.bundleIdentifier else { return }
+        let own = UserDefaults.standard.persistentDomain(forName: bundleID)?[storageKey] as? [String]
+        guard let hides = marksHidden(byPick: own, code: chosenCode ?? systemCode, hidden: LatinMarks.isHiddenChoice,
+                                      wroteSimple: UserDefaults.standard.bool(forKey: wroteSimpleEnglishKey)) else { return }
+        UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)?.set(hides, forKey: LatinMarks.storageKey)
+        UserDefaults.standard.set(hides, forKey: wroteSimpleEnglishKey)
+        #endif
+    }()
+
+    /// What a pick on the Settings app's page says about the marks, nil when it says nothing: `own` is the app's list
+    /// as it stands, `code` the language that gives, `wroteSimple` whether the app left the second table at its head.
+    static func marksHidden(byPick own: [String]?, code: String, hidden: Bool, wroteSimple: Bool) -> Bool? {
+        let picked = own?.first == simpleEnglish
+        if picked { return hidden ? nil : true }
+        return hidden && wroteSimple && code == "en" ? false : nil
+    }
+
+    /// Brings `AppleLanguages` in line with the Transliteration Marks switch, for the next time this process
+    /// starts: when the switch is flipped, and at every launch, for a choice that arrived another way (iCloud, the
+    /// Watch, a reset). An extension and the Watch app each keep their own.
+    static func applyMarksChoice() {
+        guard shipsSimpleEnglish, let bundleID = Bundle.main.bundleIdentifier else { return }
+        let own = UserDefaults.standard.persistentDomain(forName: bundleID)?[storageKey] as? [String]
+        let chosen = chosenCode
+        let wanted = preferences(chosen: chosen, phone: phoneLanguages, phoneCode: systemCode,
+                                 hidesMarks: LatinMarks.isHiddenChoice)
+        guard (own?.first == simpleEnglish) != (wanted?.first == simpleEnglish) else { return }
+        choose(chosen)
     }
 
     /// The Islam tab's articles have no translation yet: in Arabic they read English, laid out left to right
@@ -298,6 +384,339 @@ enum AppLanguage {
 
     private static let zeroLock = NSLock()
     private static var zeroCache: (locale: String, zero: UInt32?)?
+}
+
+// MARK: - Transliteration marks
+
+/// The marks on the app's English transliteration (ḥ ṣ ḍ ṭ ẓ ʿ ʾ ā ī ū), and the reader's switch that takes them
+/// off (Settings > Tashkeel and Marks; Abu, 2026-12-24). On by default.
+///
+/// The interface's own text comes without them from a second table (`AppLanguage.simpleEnglish`), which iOS picks
+/// as the app starts, so everything else follows from the next start too (`hidden`): the articles, which are
+/// written in the code, and the data packs, both through the `Text` initializers at the foot of this file. Search
+/// never needed them (`foldingLatinDiacritics`). A prayer's name has a switch of its own (`prayerNameMarks`).
+///
+/// A mark stays where it is all that tells two letters or words apart, or the text would say something false:
+///   * a letter on its own, being explained ("ṣ is a heavy s", "a long ā"), though not the article: "ṣ-ṣalāh"
+///   * the names of the five letters whose dot is the letter: ḥāʾ is "ḥa" beside hāʾ's "ha"
+///   * two words of one text that would come out the same: "māliki, or maliki in the others". A whole line of
+///     transliteration (an ayah, a dua) tells nothing apart, and keeps no mark
+/// and in a lesson the pronunciation written beside a word (`Text(marked:)`).
+///
+/// `Scripts/simple_english.py` follows the same rules, and `LatinMarksTests` holds the two together.
+enum LatinMarks {
+    static let storageKey = "hideTransliterationMarks"
+
+    /// The switch as it is set now, which shows the next time the app opens.
+    static var isHiddenChoice: Bool {
+        UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)?.bool(forKey: storageKey) ?? false
+    }
+
+    /// Whether this run of the app leaves the marks off. Read once, as the interface's own table is.
+    static let hidden: Bool = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-plainTransliteration") { return true }
+        #endif
+        AppLanguage.marksPickedInSettingsApp
+        return isHiddenChoice
+    }()
+
+    /// `text` without its marks, whatever the switch says.
+    static func plain(_ text: String) -> String {
+        guard let units = replacements(in: text) else { return text }
+        var out = String.UnicodeScalarView()
+        for case let unit? in units { out.append(unit) }
+        return String(out)
+    }
+
+    static func plain(_ text: AttributedString) -> AttributedString {
+        guard let units = replacements(in: String(text.characters)) else { return text }
+        var out = AttributedString()
+        var at = 0
+        for run in text.runs {
+            let count = text.unicodeScalars[run.range].count
+            var piece = String.UnicodeScalarView()
+            for case let unit? in units[at..<min(at + count, units.count)] { piece.append(unit) }
+            out.append(AttributedString(String(piece), attributes: run.attributes))
+            at += count
+        }
+        return out
+    }
+
+    static func plain(_ text: NSAttributedString) -> NSAttributedString {
+        guard let units = replacements(in: text.string) else { return text }
+        let out = NSMutableAttributedString(attributedString: text)
+        let scalars = Array(text.string.unicodeScalars)
+        var end = out.length
+        for index in scalars.indices.reversed() {
+            let width = scalars[index].utf16.count
+            end -= width
+            guard units[index] != scalars[index] else { continue }
+            out.replaceCharacters(in: NSRange(location: end, length: width), with: units[index].map(String.init) ?? "")
+        }
+        return out
+    }
+
+    /// Where `ranges` of `text` (counted in UTF-16, as an `NSString` is) fall in `text.shownMarks`: ʿ and ʾ take no
+    /// room once they are gone.
+    static func shown(_ ranges: [NSRange], of text: String) -> [NSRange] {
+        hidden ? plain(ranges, of: text) : ranges
+    }
+
+    static func plain(_ ranges: [NSRange], of text: String) -> [NSRange] {
+        guard !ranges.isEmpty, let units = replacements(in: text) else { return ranges }
+        var places = [0]
+        for (scalar, unit) in zip(text.unicodeScalars, units) {
+            let start = places[places.count - 1], width = unit?.utf16.count ?? 0
+            for step in 1...scalar.utf16.count { places.append(start + min(step, width)) }
+        }
+        func place(_ index: Int) -> Int { places[max(0, min(index, places.count - 1))] }
+        return ranges.map { NSRange(location: place($0.location), length: place(NSMaxRange($0)) - place($0.location)) }
+    }
+
+    /// Each scalar of `text` as it is to be drawn, nil for one that goes; nil when the text has nothing to change.
+    /// It runs as a text is drawn, so words are compared by number (`wordKey`) and never copied out.
+    private static func replacements(in text: String) -> [Unicode.Scalar?]? {
+        guard mayHoldMarks(text) else { return nil }
+        let scalars = Array(text.unicodeScalars)
+        var words: [(range: Range<Int>, marked: Bool)] = []
+        var longCount = 0, markedCount = 0
+        var start: Int?, marked = false, anyMarked = false
+        func close(at end: Int) {
+            guard let from = start else { return }
+            words.append((from..<end, marked))
+            if end - from > 1 {
+                longCount += 1
+                if marked { markedCount += 1 }
+            }
+            anyMarked = anyMarked || marked
+            start = nil
+        }
+        for (index, scalar) in scalars.enumerated() {
+            if isWord(scalar.value) {
+                if start == nil { start = index; marked = false }
+                if plainLetter(scalar.value) != nil { marked = true }
+            } else {
+                close(at: index)
+            }
+        }
+        close(at: scalars.count)
+        guard anyMarked else { return nil }
+
+        // A line of Arabic in English letters (a dua), not a sentence with a few such words: more than a third of its
+        // words are marked, so nothing in it is being told apart. An ayah's has no punctuation past its number either.
+        let isLine = longCount > 3 && 3 * markedCount > longCount
+        let isAyah = isLine && isUnpunctuated(scalars)
+        // The surah's own name, and its first letter.
+        let namesSurah = words.count == 1 || isAyah && 2 * markedCount >= longCount
+
+        // The words that would be told apart by nothing once their marks are gone.
+        var first: [UInt64: UInt64] = [:]
+        var clashes = Set<UInt64>()
+        if words.count > 1, !isLine {
+            for word in words where word.range.count > 1 {
+                let letters = scalars[word.range]
+                let plain = wordKey(letters, plain: true)
+                guard plain.length > 1, !sharedWithEnglish.contains(plain.key) else { continue }
+                let written = word.marked ? wordKey(letters, plain: false).key : plain.key
+                guard !dottedLetterNames.contains(written) else { continue }
+                if let other = first[plain.key], other != written { clashes.insert(plain.key) } else { first[plain.key] = written }
+            }
+        }
+
+        var out = scalars.map(Optional.some)
+        for word in words where word.marked {
+            if word.range.count == 1, !isAyah, !isArticle(at: word.range.lowerBound, in: scalars) { continue }
+            let letters = scalars[word.range]
+            let written = wordKey(letters, plain: false).key
+            let isLetterName = dottedLetterNames.contains(written) && !(written == saad && namesSurah)
+            if !isLetterName, !clashes.isEmpty, clashes.contains(wordKey(letters, plain: true).key) { continue }
+            for index in word.range {
+                let value = scalars[index].value
+                guard let plain = plainLetter(value) else { continue }
+                if isLetterName, isDottedConsonant(value) { continue }
+                out[index] = plain == 0 ? nil : Unicode.Scalar(plain)
+            }
+        }
+        return out
+    }
+
+    /// A word as a number (FNV-1a), whatever its capitals, with its marks or without them, and how many letters it has.
+    private static func wordKey<Letters: Sequence>(_ letters: Letters, plain: Bool) -> (key: UInt64, length: Int)
+    where Letters.Element == Unicode.Scalar {
+        var key: UInt64 = 0xCBF2_9CE4_8422_2325
+        var length = 0
+        func add(_ value: UInt32) { key = (key ^ UInt64(value)) &* 0x100_0000_01B3 }
+        for letter in letters {
+            var value = letter.value
+            if plain, let bare = plainLetter(value) {
+                if bare == 0 { continue }
+                value = bare
+            }
+            length += 1
+            if value < 0x80 || plainLetter(value) != nil {
+                add(lowercased(value))
+            } else {
+                for lower in letter.properties.lowercaseMapping.unicodeScalars { add(lower.value) }
+            }
+        }
+        return (key, length)
+    }
+
+    /// Whether the letter at `index` is the article as it is said, part of the word after it: "ṣ-ṣalāh". A letter of
+    /// a root is not: "ḍ-r-b".
+    private static func isArticle(at index: Int, in scalars: [Unicode.Scalar]) -> Bool {
+        let value = scalars[index].value
+        guard isDottedConsonant(value), value != 0x1E25, value != 0x1E24, index + 4 < scalars.count,
+              scalars[index + 1] == "-" else { return false }
+        return scalars[(index + 2)...(index + 4)].allSatisfy { isWord($0.value) }
+    }
+
+    /// Words, spaces and hyphens alone, after a number at most: "2. Dhālika l-kitābu lā rayba".
+    private static func isUnpunctuated(_ scalars: [Unicode.Scalar]) -> Bool {
+        scalars.drop { ("0"..."9").contains($0) || $0 == ":" || $0 == "." || $0 == " " }
+            .allSatisfy { isWord($0.value) || $0 == " " || $0 == "-" }
+    }
+
+    /// A quick no for nearly every text: the first bytes these letters can have in UTF-8, of which Arabic script
+    /// has none.
+    private static func mayHoldMarks(_ text: String) -> Bool {
+        var text = text
+        return text.withUTF8 { bytes in bytes.contains { $0 == 0xC4 || $0 == 0xC5 || $0 == 0xCA || $0 == 0xE1 } }
+    }
+
+    private static func isWord(_ value: UInt32) -> Bool {
+        switch value {
+        case 0x41...0x5A, 0x61...0x7A, 0xC0...0x24F, 0x2BE, 0x2BF, 0x300...0x36F, 0x1E00...0x1EFF: return true
+        default: return false
+        }
+    }
+
+    /// The plain letter a marked one becomes, 0 for ʿ and ʾ, which become nothing, and nil for any other letter.
+    private static func plainLetter(_ value: UInt32) -> UInt32? {
+        switch value {
+        case 0x2BE, 0x2BF: return 0                    // ʾ ʿ
+        case 0x101: return 0x61                        // ā
+        case 0x12B: return 0x69                        // ī
+        case 0x16B: return 0x75                        // ū
+        case 0x100: return 0x41                        // Ā
+        case 0x12A: return 0x49                        // Ī
+        case 0x16A: return 0x55                        // Ū
+        case 0x1E25: return 0x68                       // ḥ
+        case 0x1E63: return 0x73                       // ṣ
+        case 0x1E0D: return 0x64                       // ḍ
+        case 0x1E6D: return 0x74                       // ṭ
+        case 0x1E93: return 0x7A                       // ẓ
+        case 0x1E24: return 0x48                       // Ḥ
+        case 0x1E62: return 0x53                       // Ṣ
+        case 0x1E0C: return 0x44                       // Ḍ
+        case 0x1E6C: return 0x54                       // Ṭ
+        case 0x1E92: return 0x5A                       // Ẓ
+        default: return nil
+        }
+    }
+
+    /// ḥ ṣ ḍ ṭ ẓ and their capitals.
+    private static func isDottedConsonant(_ value: UInt32) -> Bool { value > 0x1E00 && plainLetter(value) != nil }
+
+    /// The small letter of an ASCII one or a marked one, whose capital comes right before it.
+    private static func lowercased(_ value: UInt32) -> UInt32 {
+        switch value {
+        case 0x41...0x5A: return value + 0x20
+        case 0x100, 0x12A, 0x16A, 0x1E24, 0x1E62, 0x1E0C, 0x1E6C, 0x1E92: return value + 1
+        default: return value
+        }
+    }
+
+    private static func keys(_ words: [String]) -> Set<UInt64> { Set(words.map { wordKey($0.unicodeScalars, plain: false).key }) }
+
+    private static let dottedLetterNames = keys(["ḥāʾ", "ṣād", "ḍād", "ṭāʾ", "ẓāʾ", "ḥāʾs", "ṣāds", "ḍāds", "ṭāʾs", "ẓāʾs"])
+    private static let saad = wordKey("ṣād".unicodeScalars, plain: false).key
+    /// Everyday words an Arabic one may come out as ("Saʿīd said"): the reader is not misled, so the marks go.
+    private static let sharedWithEnglish = keys([
+        "as", "at", "an", "in", "is", "al", "ad", "said", "arab", "quran", "muhammad", "adam", "islam", "allah", "sahih",
+        "surah", "surahs",
+    ])
+}
+
+extension String {
+    /// This text as the reader has the transliteration marks: as written, or without them; its open tanweens as every
+    /// face knows them (`QuranSigns`). For text a `Text` does not draw (a text view, an image, a notification).
+    /// DISPLAY only: never store, compare or key on it.
+    var shownMarks: String {
+        QuranSigns.standard(LatinMarks.hidden ? LatinMarks.plain(self) : self, asRead: Settings.shared.quranUsesSystemArabicFont)
+    }
+
+    /// `shownMarks` for text that leaves the app (the pasteboard, a share, a notification), where the system's face
+    /// draws the Quran too.
+    var sentText: String { QuranSigns.standard(shownMarks, asRead: true) }
+}
+
+extension NSAttributedString {
+    /// `String.shownMarks`, with every attribute kept.
+    var shownMarks: NSAttributedString {
+        QuranSigns.standard(LatinMarks.hidden ? LatinMarks.plain(self) : self, asRead: Settings.shared.quranUsesSystemArabicFont)
+    }
+}
+
+// The app's own `Text(_:)`, in place of SwiftUI's for every call in this module: Swift prefers a declaration of the
+// module's own to an imported one of the same signature. So a text drawn from the code or from a data pack follows
+// the Transliteration Marks switch on every screen, and the next screen written will too, and an open tanween is the
+// one the system's face knows (`QuranSigns`; a styled text only where that face draws the Quran, since every other
+// face reads both and the copy costs more). Text from the interface's
+// table (`Text("...")`) comes without its marks already, and is left to SwiftUI.
+//
+// `@_disfavoredOverload` as SwiftUI has it on the same initializers: without it a literal would be taken for a
+// `String` or an `AttributedString`, and drop out of the catalog. For the same reason nothing here touches
+// `LocalizedStringKey`: an interpolation of the module's own makes the compiler skip the whole key when it collects
+// the catalog's. A name filled into such a text passes through `shownMarks` where it is written.
+extension Text {
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ content: S) {
+        self = Text.SwiftUI::init(verbatim: String(content).shownMarks)
+    }
+
+    init(verbatim content: String) {
+        self = Text.SwiftUI::init(verbatim: content.shownMarks)
+    }
+
+    @_disfavoredOverload
+    init(_ content: AttributedString) {
+        let shown = LatinMarks.hidden ? LatinMarks.plain(content) : content
+        self = Text.SwiftUI::init(Settings.shared.drawsArabicInSystemFace
+                                    ? QuranSigns.standard(shown, asRead: Settings.shared.quranUsesSystemArabicFont) : shown)
+    }
+
+    /// A pronunciation that is the lesson ("māliki" beside "maliki"): it keeps its marks whatever the switch says.
+    init(marked content: String) {
+        self = Text.SwiftUI::init(verbatim: content)
+    }
+}
+
+extension Label where Title == Text, Icon == Image {
+    @_disfavoredOverload
+    init(_ title: String, systemImage name: String) {
+        self.init { Text(title) } icon: { Image(systemName: name) }
+    }
+}
+
+extension Button where Label == Text {
+    @_disfavoredOverload
+    init(_ title: String, action: @escaping () -> Void) {
+        self.init(action: action) { Text(title) }
+    }
+
+    @_disfavoredOverload
+    init(_ title: String, role: ButtonRole?, action: @escaping () -> Void) {
+        self.init(role: role, action: action) { Text(title) }
+    }
+}
+
+extension View {
+    @_disfavoredOverload
+    func navigationTitle(_ title: String) -> some View {
+        navigationTitle(Text(title))
+    }
 }
 
 #if os(watchOS)

@@ -63,7 +63,7 @@ struct ShareCardInks {
     /// `text` with every run made readable on the card's ground (3:1): a tajweed colour, a grade's
     /// colour, anything made for the reader's own page.
     func inked(_ text: NSAttributedString) -> NSAttributedString {
-        let copy = NSMutableAttributedString(attributedString: text)
+        let copy = NSMutableAttributedString(attributedString: text.shownMarks)
         ShareInk.enforce(copy, palette: palette, minimum: 3)
         return copy
     }

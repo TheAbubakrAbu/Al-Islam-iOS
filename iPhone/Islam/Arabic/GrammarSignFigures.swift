@@ -225,7 +225,7 @@ struct VerbSignsFigure: View {
                     .padding(.horizontal, 5)
                     .frame(width: min(bead, 66), height: min(bead, 66))
                     .background(Circle().fill(isSelected ? color : color.opacity(0.14)))
-                Text(verbatim: sign.reading)
+                Text(marked: sign.reading)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(isSelected ? color : .secondary)
                     .lineLimit(1)
@@ -238,7 +238,7 @@ struct VerbSignsFigure: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: sign.reading))
+        .accessibilityLabel(Text(marked: sign.reading))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -256,7 +256,7 @@ struct VerbSignsFigure: View {
             ForEach(Self.cards(sign)) { card in
                 VStack(spacing: 4) {
                     SignArabic(text: card.arabic, size: 28, lit: color)
-                    Text(verbatim: card.reading)
+                    Text(marked: card.reading)
                         .font(.caption2.italic())
                         .foregroundStyle(.secondary)
                     Text(card.english)
@@ -388,7 +388,7 @@ struct WordKindTester: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: "\(word.reading), \(word.english)"))
+        .accessibilityLabel(Text(marked: "\(word.reading), \(word.english)"))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -442,7 +442,7 @@ struct WordKindTester: View {
                     .foregroundStyle(color)
                 SignArabic(text: word.arabic, size: 30, lit: color)
             }
-            Text(verbatim: "\(word.reading): \(word.english)")
+            Text(marked: "\(word.reading): \(word.english)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             if word.forms.isEmpty {
@@ -501,7 +501,7 @@ struct FutureLineFigure: View {
                     VStack(spacing: 4) {
                         SignArabic(text: stop.arabic, size: 24, lit: color)
                             .environment(\.layoutDirection, .rightToLeft)
-                        Text(verbatim: stop.reading)
+                        Text(marked: stop.reading)
                             .font(.caption2.italic())
                             .foregroundStyle(.secondary)
                         Text(stop.english)

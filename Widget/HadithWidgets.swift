@@ -24,12 +24,13 @@ enum HadithWidgetEntries {
     }
 
     /// The gallery preview and the loading placeholder: the first hadith of Sahih al-Bukhari, in the
-    /// system face so it draws even before the app has written a snapshot.
+    /// system face so it draws even before the app has written a snapshot. Typed as the feed writes a card
+    /// (`HadithTashkeel.pictured`), with the mushaf's sukoon.
     static let sample = HadithWidgetSnapshot.Card(
         slug: "bukhari",
         idInBook: 1,
         reference: "Ṣaḥīḥ al-Bukhārī 1",
-        arabic: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
+        arabic: "إِنَّمَا الأَعۡمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امۡرِئٍ مَا نَوَى",
         english: "The reward of deeds depends upon the intentions, and every person will get the reward according to what he has intended.",
         note: nil,
         link: ""

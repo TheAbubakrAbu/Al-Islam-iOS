@@ -1051,7 +1051,18 @@ enum AskAIRetriever {
         var ayahs: [(surah: Int, ayah: Int)] = []
         var surahs: [(id: Int, subject: Bool)] = []
 
+        // "Bukhari 1:4" is a chapter and a hadith in it, not al-Fatihah 1:4.
+        #if HAS_HADITH
+        var hadithPlace = hadithReference(in: text).flatMap { named in named.chapter.map { ($0, named.hadith) } }
+        #else
+        var hadithPlace: (Int, Int)?
+        #endif
         for match in ayahReferenceRegex.matches(in: text, range: whole) {
+            if let place = hadithPlace, Int(ns.substring(with: match.range(at: 1))) == place.0,
+               Int(ns.substring(with: match.range(at: 2))) == place.1 {
+                hadithPlace = nil
+                continue
+            }
             guard let surahID = Int(ns.substring(with: match.range(at: 1))),
                   let ayahID = Int(ns.substring(with: match.range(at: 2))),
                   quranData.ayah(surah: surahID, ayah: ayahID) != nil else { continue }

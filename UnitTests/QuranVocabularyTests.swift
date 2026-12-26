@@ -99,6 +99,23 @@ final class QuranVocabularyTests: XCTestCase {
             XCTAssertTrue(question.choices.allSatisfy { verbMeanings.contains($0) }, "\(question.choices)")
         }
     }
+
+    /// Two of the four meanings were right where they shared a sense ("to return; to repent", "to repent").
+    func testNoWrongMeaningSharesASense() throws {
+        XCTAssertEqual(QuranWordsQuiz.senses(of: "To turn (away); to repent"), ["to turn", "to repent"])
+        let vocabulary = try self.vocabulary()
+        for tier in vocabulary.tiers {
+            for _ in 0..<6 {
+                for question in QuranWordsQuiz.round(for: tier, all: vocabulary.words) {
+                    XCTAssertEqual(question.choices.count, 4)
+                    let own = QuranWordsQuiz.senses(of: question.word.meaning)
+                    for (slot, choice) in question.choices.enumerated() where slot != question.answer {
+                        XCTAssertTrue(QuranWordsQuiz.senses(of: choice).isDisjoint(with: own), "\(question.word.meaning) / \(choice)")
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// A small seeded generator, so a quiz round is the same on every run.

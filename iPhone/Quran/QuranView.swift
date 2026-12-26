@@ -104,6 +104,7 @@ extension Settings.QuranSortMode {
 /// ⋯ ("why so laggy?"). The planner gave the hold up to it.
 private struct QuranLeadingToolbar: ViewModifier {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// The Choose Surah sheet (`QuranView.picker`): the standard sheet X, inline title, nothing else.
@@ -385,6 +386,10 @@ struct QuranView: View {
     /// `QuranRootHistoryGate`).
     @StateObject private var historyGate = QuranRootHistoryGate()
     @ObservedObject private var searchHandoff = QuranSearchHandoff.shared
+    #if os(iOS)
+    /// The Ayah of the Day is worked out in the body: it turns with the day.
+    @ObservedObject private var day = DailyTurn.shared
+    #endif
     /// The sheet's `dismiss`, for Choose Surah's one use of it, held without reading the environment
     /// here (`DismissHandle`): the Quran tab's whole body is not the place to depend on it.
     @State private var dismiss = DismissHandle()
@@ -527,12 +532,10 @@ struct QuranView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
 
-    /// The lines YOUR SUMMARY can hold (`summaryEntries`).
+    /// The items YOUR SUMMARY can hold (`summaryEntries`).
     enum SummaryLineKind: String {
         case reading, listenedSurah, listenedAyah, ayahOfTheDay
     }
-    /// The summary's item with its text and buttons out, for this visit (`SummaryItem`).
-    @State private var summaryFocus: SummaryLineKind?
     #endif
     @State private var searchTextAtFocusStart = ""
     @State private var lastSavedSearchQuery = ""
@@ -741,8 +744,12 @@ struct QuranView: View {
                 let hits: [AISearchHit] = results.compactMap { result in
                     guard QuranSemanticCorpus.ayahMap.indices.contains(result.index) else { return nil }
                     let ref = QuranSemanticCorpus.ayahMap[result.index]
-                    if let scope, !scope.contains(surah: ref.surah, ayah: ref.ayah) { return nil }
-                    return AISearchHit(surah: ref.surah, ayah: ref.ayah, score: result.score)
+                    // The corpus numbers by Hafs, the row by the displayed riwayah, and so does the
+                    // scope (a bookmark is kept under the number it is shown by): the Bookmarks chip
+                    // under another riwayah let in the wrong ayahs and kept the right ones out (2026-12-25).
+                    let shown = QiraahComparison.readerNumber(forHafs: ref.ayah, surahID: ref.surah)
+                    if let scope, !scope.contains(surah: ref.surah, ayah: shown) { return nil }
+                    return AISearchHit(surah: ref.surah, ayah: shown, score: result.score)
                 }
                 aiHits = Array(hits.prefix(shown))
             }
@@ -770,9 +777,11 @@ struct QuranView: View {
 
     /// The (surah, ayah) for the last individually-listened ayah, resolved against loaded Quran data.
     var lastListenedAyahPair: (surah: Surah, ayah: Ayah)? {
+        // The player numbers as Hafs does; the row is the reader's that carries those words (2026-12-25).
         guard let saved = settings.lastListenedAyah,
               let surah = quranData.surah(saved.surahNumber),
-              let ayah = surah.ayahs.first(where: { $0.id == saved.ayahNumber })
+              let ayah = quranData.ayah(surah: saved.surahNumber,
+                                        ayah: QiraahComparison.readerNumber(forHafs: saved.ayahNumber, surahID: saved.surahNumber))
         else { return nil }
         return (surah, ayah)
     }
@@ -781,7 +790,7 @@ struct QuranView: View {
     var ayahOfTheDayPair: (surah: Surah, ayah: Ayah)? {
         guard let ref = settings.ayahOfTheDayReference(),
               let surah = quranData.surah(ref.surahID),
-              let ayah = surah.ayahs.first(where: { $0.id == ref.ayahID })
+              let ayah = quranData.ayah(surah: ref.surahID, ayah: QiraahComparison.readerNumber(forHafs: ref.ayahID, surahID: ref.surahID))
         else { return nil }
         return (surah, ayah)
     }
@@ -791,7 +800,7 @@ struct QuranView: View {
         if let named = NamedAyah.resolve(searchText), let surah = quranData.surah(named.surah) {
             // The table is Hafs-numbered and the row shows the displayed riwayah's text, so the number
             // is mapped the way `morphologyRow` maps a root's locations (under Warsh, whose al-Baqarah
-            // merges Hafs 2:1 and 2:2, Ayat al-Kursi is 2:254). Unmapped, Warsh's 2:255 is another verse.
+            // merges Hafs 2:1 and 2:2, Ayat al-Kursi is 2:253 and 2:254). Unmapped, Warsh's 2:255 is another verse.
             let tag = Settings.Riwayah.canonicalTag(settings.displayQiraahForArabic ?? "")
             let number = tag.isEmpty
                 ? named.ayah
@@ -802,7 +811,8 @@ struct QuranView: View {
                 return (surah, ayah)
             }
         }
-        let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Written out in words too: "surah 2 ayah 255".
+        let trimmed = QuranData.referenceText(searchText)
         // Each side trimmed: "2: 255" read " 255" as no number.
         var surahAyahPair = trimmed.split(separator: ":").map { $0.trimmingCharacters(in: .whitespaces) }
         // No colon: the last word is the ayah when it is a number. "baqarah 255" and "2 255", which
@@ -938,7 +948,10 @@ struct QuranView: View {
         // "juz X" / "juz -X": a juz name, a number, or "-X" counting from the end ("juz -1" → juz 30).
         if lowered.hasPrefix("juz ") {
             let valueText = String(trimmed.dropFirst(4)).trimmingCharacters(in: .whitespacesAndNewlines)
-            let validJuz = quranData.resolveJuzIdentifier(valueText) ?? resolvePositional(valueText, count: 30)
+            // A number first (so "-1" counts from the end: the name resolver read it as juz 1,
+            // 2026-12-25), and a name only when it is not a number at all.
+            let validJuz = resolvePositional(valueText, count: 30)
+                ?? (Int(valueText) == nil ? quranData.resolveJuzIdentifier(valueText) : nil)
             return PageJuzQuery(page: nil, juz: validJuz, isExplicitPage: false, isExplicitJuz: true)
         }
 
@@ -1115,8 +1128,15 @@ struct QuranView: View {
     /// what they asked for is the results it would cover.
     private func runHandedOffSearch(_ query: String) {
         #if os(iOS)
-        let leavesReader = !path.isEmpty && !usesColumnNavigation
+        // A door of this tab's own (a summary tile's page, a resource) is closed like the reader is: left
+        // open, the search ran on the list underneath it and the reader saw the door they were on, with
+        // nothing to show that anything had happened (2026-12-25).
+        let leavesReader = (!path.isEmpty || anyDoorOpen) && !usesColumnNavigation
         path.removeAll()
+        if !usesColumnNavigation {
+            openSummaryDoor = nil
+            openResource = nil
+        }
         // Column mode keeps the detail where it is: the search lands in the SIDEBAR, which is already
         // on screen - nilling the route would just re-point the detail at the default (and un-latch
         // the stable `.id` the task above established).
@@ -1174,8 +1194,13 @@ struct QuranView: View {
         #if os(iOS)
         guard #available(iOS 16.0, *) else { return }
         if toColumns {
-            // A door the stack had pushed opens in the wide column.
-            if let door = openSummaryDoor {
+            // A door the stack had pushed opens in the wide column. Not with a reader pushed over it
+            // (a surah tapped inside Stats or History): the reader is what is being read, and the door's
+            // page opened over it, so the surah went behind Stats until Back was tapped (2026-12-26).
+            if !path.isEmpty {
+                openSummaryDoor = nil
+                openResource = nil
+            } else if let door = openSummaryDoor {
                 openSummaryDoor = nil
                 detailColumn.open { summaryDoorDestination(door) }
             } else if let resource = openResource {
@@ -1236,11 +1261,23 @@ struct QuranView: View {
             showingSettingsSheet = false
             switch target {
             case .tab:
-                if !usesColumnNavigation, #available(iOS 16.0, *) { path = [] }
+                if !usesColumnNavigation, #available(iOS 16.0, *) {
+                    path = []
+                    // The tab itself was asked for: a door left open over it is closed too (2026-12-25).
+                    openSummaryDoor = nil
+                    openResource = nil
+                }
             case .surah(let surahID):
                 openFromOutside(surahID: surahID, ayahID: nil)
             case .ayah(let surahID, let ayahID):
                 openFromOutside(surahID: surahID, ayahID: ayahID)
+            case .hafsAyah(let surahID, let ayahID, let last):
+                let first = QiraahComparison.readerNumber(forHafs: ayahID, surahID: surahID)
+                if let last {
+                    AyahArrivalRange.shared.set(surahID: surahID, from: first,
+                                                to: QiraahComparison.readerSpan(forHafs: last, surahID: surahID).upperBound)
+                }
+                openFromOutside(surahID: surahID, ayahID: first)
             }
         }
         #endif
@@ -1251,8 +1288,8 @@ struct QuranView: View {
         guard let surah = quranData.surah(surahID) else { return }
         // An explicit first ayah for a whole-surah target: with nil the page reader resumes at the
         // last-read page, which for another surah is the wrong page under the right header.
-        // A deep link carries any Int (alislam://ayah/2/-9): clamped into the surah's Hafs numbering.
-        let ayah = min(max(ayahID ?? 1, 1), max(1, surah.numberOfAyahs))
+        // A deep link carries any Int (alislam://ayah/2/-9): clamped into the surah as this riwayah counts it.
+        let ayah = min(max(ayahID ?? 1, 1), max(1, surah.numberOfAyahs(for: settings.displayQiraahForArabic)))
         let route = QuranRoute.ayahs(surahID: surahID, ayah: ayah)
         if usesColumnNavigation {
             selectQuranRoute(route)
@@ -1288,7 +1325,7 @@ struct QuranView: View {
     /// throw an iPad user off whatever they had open.
     private func openMushafUnanimated() {
         #if os(iOS)
-        guard settings.quranPageMode, path.isEmpty, selectedRoute == nil else { return }
+        guard settings.quranPageMode, usesColumnNavigation ? selectedRoute == nil : path.isEmpty else { return }
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) { openMushafWhereLeftOff() }
@@ -1556,9 +1593,31 @@ struct QuranView: View {
 
     /// Whether the ayah lanes will be asked about this query: `handleAyahSearchChange`'s own guards.
     private func asksForAyahs(_ compiled: QuranSearchFilters.Compiled) -> Bool {
-        !isPicker && !compiled.exact.isEmpty && searchFilters.shows(.ayahs) && quranData.isVerseSearchReady
+        quranData.isVerseSearchReady && ayahLanesAsked(compiled)
+    }
+
+    /// The same guards without the index: whether this query is one the ayah lanes answer at all.
+    ///
+    /// The "Preparing ayah search…" row waits for the lanes, so it may only show for a query they
+    /// will answer. It waited on `ayahSearchReturned` alone, which nothing sets for a query the lanes
+    /// are never asked: with the Ayahs section switched off and AI on, or a chip chosen and nothing
+    /// typed, the row spun for as long as the search stood, and the AI's matches never showed
+    /// under it (2026-12-25).
+    private func ayahLanesAsked(_ compiled: QuranSearchFilters.Compiled) -> Bool {
+        !isPicker && !compiled.exact.isEmpty && searchFilters.shows(.ayahs)
             && quranData.parseSurahCountQuery(from: compiled.navigation) == nil
             && getSurahAndAyah(from: compiled.navigation).surah == nil
+    }
+
+    /// Whether the ayah block has anything to say about this query: a reference, the ayah lanes,
+    /// a count of surahs (whose block says no ayah matched), or the meaning search.
+    private func drawsAyahBlock(context: SearchDisplayContext) -> Bool {
+        if context.isExactAyahReference || context.surahCountQuery != nil || ayahLanesAsked(compiledSearch) { return true }
+        #if os(iOS)
+        return aiQueryEligible
+        #else
+        return false
+        #endif
     }
 
     /// The browsing page stays up from the first letter until its ayahs are in, a tenth of a second or
@@ -1881,7 +1940,7 @@ struct QuranView: View {
         .environment(\.isQuranTabActive, isActiveTab)
         .onChange(of: isActiveTab) { active in
             #if os(iOS)
-            guard settings.quranPageMode, path.isEmpty, selectedRoute == nil else { return }
+            guard settings.quranPageMode, usesColumnNavigation ? selectedRoute == nil : path.isEmpty else { return }
             // The way in (the backstop) opens at once - there is a user waiting on it - and
             // unanimated, because an animated push here is the user WATCHING the surah list be
             // replaced, which is the exact two-step page mode is supposed to skip.
@@ -1891,7 +1950,7 @@ struct QuranView: View {
             // animate). Let that land, then build behind it. Re-checked on arrival - the user may have
             // come straight back, or opened something themselves in between.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                guard settings.quranPageMode, path.isEmpty, selectedRoute == nil else { return }
+                guard settings.quranPageMode, usesColumnNavigation ? selectedRoute == nil : path.isEmpty else { return }
                 // Unanimated: off screen there is nothing to animate, and a half-finished push
                 // transition is exactly what the returning tab must not walk into.
                 openMushafUnanimated()
@@ -2334,6 +2393,15 @@ struct QuranView: View {
                         boxed(pageSearchSection(context: context))
                         boxed(juzSearchSection(context: context))
                         boxed(divisionSearchSection(context: context))
+                        // "page 700", "juz 31": a place the mushaf does not have. Every section above
+                        // is empty for it, and the surah list stands aside for a page or juz, so the
+                        // whole screen was blank (2026-12-25).
+                        if (context.pageJuzQuery.isExplicitPage && context.pageJuzQuery.page == nil)
+                            || (context.pageJuzQuery.isExplicitJuz && context.pageJuzQuery.juz == nil) {
+                            Section {
+                                EmptyStateView("Reference not found", symbol: "book", size: .page)
+                            }
+                        }
                     }
                     // Ask AI sits ABOVE the surah results: the question (and its answer + cited ayahs)
                     // is the most deliberate thing on the page when it's there at all.
@@ -2426,6 +2494,13 @@ struct QuranView: View {
                 handleAyahSearchChange(searchText, debounce: false)
                 runAISearch(query: searchText)
             }
+            // A restore or a reset replaced the stored choices under a search that is open: take the
+            // new ones, or the next button tapped here wrote the old ones back over them (2026-12-25).
+            .onReceive(NotificationCenter.default.publisher(for: Settings.storedContentReplacedNotification)) { _ in
+                let stored = QuranSearchFilters.restored()
+                if searchFilters.hiddenKinds != stored.hiddenKinds { searchFilters.hiddenKinds = stored.hiddenKinds }
+                if searchFilters.sort != stored.sort { searchFilters.sort = stored.sort }
+            }
             #endif
             #if os(iOS)
             // Focusing the search field starts the one-time AI vector build (or its disk load) EARLY, so
@@ -2442,6 +2517,14 @@ struct QuranView: View {
                 // Roots and topics answer in the same list; on the reduced tier nothing warmed them.
                 QuranTopicsStore.prewarm()
                 MorphologyStore.prewarm()
+                // The themes and passages too (2026-12-26): the first answer opens their packs and folds
+                // every name, and it did that on the main thread under the second letter typed. A search
+                // for nothing in particular does both here, off it, while the keyboard comes up.
+                Task.detached(priority: .utility) {
+                    _ = ThematicTopicsStore.shared.search("all", limit: 6)
+                    _ = QuranTopicsStore.shared.search("all", limit: 8)
+                    _ = AyahThemesStore.shared.search("all", limit: 6)
+                }
             }
             // The one-time vector build finishing mid-query: re-run the pending AI search so the results
             // appear the moment the corpus is ready, without another keystroke.
@@ -2468,6 +2551,17 @@ struct QuranView: View {
             .onChange(of: librarySearchKey) { _ in
                 guard !searchFilters.libraries.isEmpty, !searchText.isEmpty else { return }
                 handleAyahSearchChange(searchText, debounce: false)
+            }
+            // The riwayah changed under a search that is on the page (from the reader pushed over it,
+            // or the iPad's other column): its rows are the old riwayah's numbers, and a riwayah
+            // switch reloads nothing, so they stood over the new text until the next letter typed.
+            // Ask again; the index notices it was built for the other riwayah and rebuilds (2026-12-25).
+            .onChange(of: settings.displayQiraahForArabic) { _ in
+                guard !searchText.isEmpty else { return }
+                handleAyahSearchChange(searchText, debounce: false)
+                #if os(iOS)
+                runAISearch(query: searchText)
+                #endif
             }
             .onChange(of: settings.quranSortMode) { mode in
                 guard !supportsSurahSortDirection(mode),
@@ -3037,6 +3131,12 @@ struct QuranView: View {
                 MenuChoiceRows(group.title, choices: group.modes.map { MenuChoice($0, $0.title, systemImage: $0.systemImage) },
                                selection: settings.quranSortMode, choose: chooseSortMode)
             }
+            // What each row says beside its Makkah or Madinah sign. The Revelation sort leads with the number itself.
+            Toggle(isOn: Binding(get: { settings.showRevelationNumber },
+                                 set: { settings.hapticFeedback(); settings.showRevelationNumber = $0 })) {
+                Label("Show Revelation Number", systemImage: "number")
+            }
+            .disabled(settings.quranSortMode == .revelation)
         } label: {
             SectionHeaderPillLabel(settings.quranSortMode.title) { sortPillSymbol }
         }
@@ -3169,6 +3269,8 @@ struct QuranView: View {
                         }
                     }
                 }
+                // A bare picture: VoiceOver read the symbol's name (2026-12-25).
+                .accessibilityLabel(Text("Stop Playing"))
             } else {
                 // Hold only, no double tap (2026-11-01): a double-tap shortcut made every plain tap wait
                 // before the menu opened (`ShortcutMenu`). Play Last Listened is a row of the menu.
@@ -3340,10 +3442,9 @@ struct QuranView: View {
         } label: { Label("Shuffle the Ayah of the Day", systemImage: "shuffle") }
     }
 
-    /// YOUR SUMMARY: the places to pick up from on one line each (Continue Reading, then the last surah and
-    /// the last ayah listened to), then today's ayah with its verse, and the tab's doors under them.
-    /// Where the reader left off leads since 2026-12-22: it is what the tab is opened for most. Full-width lines since 2026-11-25, where a 2x2 grid of half-width
-    /// tiles stood (`SummaryLineLabel` has the why).
+    /// YOUR SUMMARY: Continue Reading with its verse, the last surah and the last ayah listened to, today's
+    /// ayah with its verse, one row each (`SummaryRow`), and the tab's doors under them. Where the reader left
+    /// off leads since 2026-12-22: it is what the tab is opened for most.
     @ViewBuilder
     private func summarySection(context: SearchDisplayContext) -> some View {
         let showAyah = settings.showAyahOfTheDay && settings.isAyahOfTheDayHiddenToday == false
@@ -3358,8 +3459,6 @@ struct QuranView: View {
             lastListenedAyah: settings.saveLastListenedAyah && !listenedHidden ? lastListenedAyahPair : nil,
             lastListenedSurah: lastListened.flatMap { last in quranData.surah(last.surahNumber).map { (surah: $0, last: last) } }
         )
-        // The item in focus: the one tapped last while it is still here, else the first.
-        let focused = entries.first { $0.kind == summaryFocus }?.kind ?? entries.first?.kind
         // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`), after its
         // Tutorial and About (`TabCapsuleRow`).
         let doors = summaryDoorCapsules()
@@ -3370,26 +3469,9 @@ struct QuranView: View {
         // The whole section's hide follows the listening lines' trim alone, since Simple Mode's trims flip together.
         if !(listenedHidden && entries.isEmpty), settings.showsTabSection(.quranSummary) {
             Section(header: summaryHeader) {
-                // ONE List row holding every line, with its own hairlines between them: a List row
-                // per line is at least the system's 52 pt on iOS 26, and four of them gave back most
-                // of the height the lines save. In a ForEach of one or none, so a summary with
-                // nothing in it (or folded) is no row at all, and the row is never a bare branch (`OneRow`).
-                ForEach(entries.isEmpty || !expanded ? [] : ["lines"], id: \.self) { _ in
-                    VStack(spacing: 0) {
-                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
-                            if index > 0 {
-                                SummaryLineDivider()
-                            }
-                            summaryLine(entry, focused: focused)
-                        }
-                    }
-                    // A whole number of points tall, hairlines and all, so the row is exactly as
-                    // tall as its cell and no hairline lands between two pixels (`WholePointHeight`).
-                    .modifier(WholePointHeight())
-                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                    // The line that closes the block, over the doors, runs the row's whole width:
-                    // left to itself the List starts it at the row's first text.
-                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+                // Rows of the List like any other, with the List's own hairlines, menus and spacing between them.
+                ForEach(expanded ? entries : []) { entry in
+                    summaryRow(entry, isLead: entry.id == entries.first?.id)
                 }
 
                 // The doors under everything else in the section, in both modes (Abu, 2026-11-24: "put
@@ -3413,36 +3495,53 @@ struct QuranView: View {
         }
     }
 
-    /// One item of the summary (`SummaryItem`), its play button and its ⋯ menu.
-    private func summaryLine(_ entry: SummaryEntry, focused: SummaryLineKind?) -> some View {
-        SummaryItem(
+    /// One item of the summary (`SummaryRow`).
+    private func summaryRow(_ entry: SummaryEntry, isLead: Bool) -> some View {
+        SummaryRow(
             id: entry.kind.rawValue,
-            title: entry.title,
+            name: entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName,
+            kind: entry.kind == .reading ? [entry.title, entry.ayah.flatMap(summaryPlace)].compactMap { $0 }.joined(separator: " • ") : entry.title,
             icon: entry.icon,
-            reference: entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName,
             chip: settings.adhanChip(entry.ink),
-            isFocused: focused == entry.kind,
-            keepsDetail: entry.kind == .ayahOfTheDay,
-            focus: { summaryFocus = entry.kind },
+            isLead: isLead,
             open: { push(surahID: entry.surah.id, ayahID: entry.ayah?.id) },
             playButton: {
                 // One ayah's audio is Hafs-numbered; a whole surah's is not (`SurahPlaybackMenuItems`).
                 if entry.ayah == nil || settings.isHafsDisplay {
-                    SummaryQuranPlayButton { playSummary(entry) }
+                    SummaryQuranPlayButton(item: entry.kind.rawValue, surah: entry.surah.id) { playSummary(entry) }
                 }
             },
             menu: { summaryMenuItems(entry) },
             detail: {
+                // The two that are there to be read have their verse. What was only listened to is a place to go back
+                // to, and says how far it got.
                 if let ayah = entry.ayah {
-                    SummaryVerseLines(surah: entry.surah, ayah: ayah)
-                } else if let last = entry.lastListened {
-                    SummaryListeningLines(last: last)
+                    if entry.kind != .listenedAyah {
+                        SummaryVerseLines(surah: entry.surah, ayah: ayah)
+                    }
+                    if entry.kind == .reading {
+                        let count = max(entry.surah.numberOfAyahs(for: settings.displayQiraahForArabic), ayah.id)
+                        SummaryProgress(share: Double(ayah.id) / Double(count), spoken: String(localized: "\(ayah.id) of \(count)"))
+                    }
+                } else if let last = entry.lastListened, last.fullDuration > 0 {
+                    Text(verbatim: "\(last.reciter.displayNameWithEnglishQiraah) • \(formatMMSS(last.currentDuration)) / \(formatMMSS(last.fullDuration))".localizedDigits)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundColor(.secondaryOnGlass)
+                        .multilineTextAlignment(.leading)
+                        .padding(.top, 8)
+                    SummaryProgress(share: last.currentDuration / last.fullDuration, spoken: "")
                 }
             }
         )
         .modifier(DeleteAyahOfTheDayDialog(isPresented: entry.kind == .ayahOfTheDay ? $confirmDeleteAyahOfTheDayForever : .constant(false)))
-        // What the line names changing (a new last read, a shuffled Ayah of the Day) cross-fades.
+        // What the row names changing (a new last read, a shuffled Ayah of the Day) cross-fades.
         .animation(.easeInOut, value: entry.surah.id * 1000 + (entry.ayah?.id ?? 0))
+    }
+
+    /// "Page 6", the Hafs mushaf's; none in a riwayah whose pages fall elsewhere.
+    private func summaryPlace(of ayah: Ayah) -> String? {
+        guard settings.isHafsDisplay, let page = ayah.page else { return nil }
+        return String(localized: "Page \(page)")
     }
 
     /// Play: the surah from where the listening stopped, the day's ayah alone, and from any other ayah on to the
@@ -3456,8 +3555,8 @@ struct QuranView: View {
         }
     }
 
-    /// An item's ⋯, and the hold on its line: what can be done with it, the rest of its kind in History, and the way to
-    /// take it off the summary.
+    /// The hold on a row: what can be done with it, the rest of its kind in History, and the way to take it off the
+    /// summary.
     @ViewBuilder
     private func summaryMenuItems(_ entry: SummaryEntry) -> some View {
         if entry.kind == .ayahOfTheDay, let ayah = entry.ayah {
@@ -3474,11 +3573,13 @@ struct QuranView: View {
                     }
                 }
             } else {
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playSurah(surahNumber: entry.surah.id, surahName: entry.surah.nameTransliteration)
-                } label: {
-                    Label("Play from Beginning", systemImage: "memories")
+                MenuRow(entry.surah.displayName) {
+                    MenuRowButton(String(localized: "Open"), systemImage: "arrow.up.forward", columns: 2) {
+                        push(surahID: entry.surah.id, ayahID: nil)
+                    }
+                    MenuRowButton(String(localized: "Play from Beginning"), systemImage: "memories", columns: 2) {
+                        quranPlayer.playSurah(surahNumber: entry.surah.id, surahName: entry.surah.nameTransliteration)
+                    }
                 }
             }
 
@@ -3512,15 +3613,18 @@ struct QuranView: View {
         }
     }
 
-    /// Bookmark and Copy, the row every ayah menu opens on.
+    /// Open, Bookmark and Copy.
     private func summaryAyahRow(surah: Surah, ayah: Ayah) -> some View {
         let isBookmarked = settings.isBookmarked(surah: surah.id, ayah: ayah.id)
         return MenuRow("\(surah.displayName) \(surah.id):\(ayah.id)") {
+            MenuRowButton(String(localized: "Open"), systemImage: "arrow.up.forward") {
+                push(surahID: surah.id, ayahID: ayah.id)
+            }
             MenuRowToggle(String(localized: "Bookmark"), systemImage: isBookmarked ? "bookmark.fill" : "bookmark",
-                          isOn: isBookmarked, columns: 2) {
+                          isOn: isBookmarked) {
                 settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
             }
-            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
                 ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
             }
         }
@@ -3528,6 +3632,8 @@ struct QuranView: View {
 
     /// "Delete Forever" on the Ayah of the Day asks first.
     private struct DeleteAyahOfTheDayDialog: ViewModifier {
+        @ObservedObject private var quranDisplay = QuranDisplay.shared
+
         @Binding var isPresented: Bool
 
         func body(content: Content) -> some View {
@@ -3543,7 +3649,7 @@ struct QuranView: View {
         }
     }
 
-    /// One item of YOUR SUMMARY, resolved for its line (`summaryLine`).
+    /// One item of YOUR SUMMARY, resolved for its row (`summaryRow`).
     private struct SummaryEntry: Identifiable {
         let kind: SummaryLineKind
         let title: String
@@ -3819,11 +3925,16 @@ struct QuranView: View {
         let all = settings.bookmarkedAyahsInMushafOrder
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return all }
+        // A surah answers once, however many of its ayahs are saved: asked per bookmark, each folded the
+        // query and up to three names again, twice a pass (2026-12-26).
+        var named: [Int: Bool] = [:]
         return all.filter { bookmark in
             if let note = bookmark.note, note.localizedStandardContains(query) { return true }
             if "\(bookmark.surah):\(bookmark.ayah)" == query { return true }
-            guard let surah = quranData.surah(bookmark.surah) else { return false }
-            return surah.isNamed(query)
+            if let known = named[bookmark.surah] { return known }
+            let answer = quranData.surah(bookmark.surah)?.isNamed(query) ?? false
+            named[bookmark.surah] = answer
+            return answer
         }
     }
 
@@ -4358,7 +4469,7 @@ struct QuranView: View {
             HStack(spacing: 4) {
                 Text(verbatim: "\(count)".localizedDigits)
                 // The rows are ayahs (30: ash-Shura gives two); it read "30 letters", and the letters are 14.
-                Text(verbatim: "آيَة").arabicName(.caption, face: .quran)
+                Text(verbatim: "ءَايَة").arabicName(.caption, face: .quran)
             }
                 .lineLimit(1)
                 .fixedSize()
@@ -4383,7 +4494,7 @@ struct QuranView: View {
 
     private var khatmPercent: Int {
         guard khatmTotalAyahs > 0 else { return 0 }
-        return Int((Double(khatmCompletedAyahs) / Double(khatmTotalAyahs) * 100).rounded())
+        return QuranData.wholePercent(khatmCompletedAyahs, of: khatmTotalAyahs)
     }
 
     @ViewBuilder
@@ -4435,7 +4546,7 @@ struct QuranView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     let totalJuz = quranData.juzSections.count
                     let completedJuz = khatmJuzStats.values.reduce(0) { $0 + ($1.completed == $1.total ? 1 : 0) }
-                    let juzPercent = totalJuz > 0 ? Int((Double(completedJuz) / Double(totalJuz) * 100).rounded()) : 0
+                    let juzPercent = QuranData.wholePercent(completedJuz, of: totalJuz)
 
                     // The actual mushaf page range: the last surah's end page IS the max page in
                     // mushaf order (canonical 604 fallback) - O(1), where this used to flatMap all
@@ -4445,7 +4556,7 @@ struct QuranView: View {
                         if let stats = khatmPageStats[page] { return stats.completed == stats.total }
                         return false
                     }.count
-                    let pagePercent = totalPages > 0 ? Int((Double(completedPages) / Double(totalPages) * 100).rounded()) : 0
+                    let pagePercent = QuranData.wholePercent(completedPages, of: totalPages)
 
                     Text("Juz: \(completedJuz)/\(totalJuz) (\(juzPercent)%)")
                         .font(.subheadline.monospacedDigit())
@@ -4544,9 +4655,11 @@ struct QuranView: View {
         }
     }
 
-    private func loadKhatmExtraTotalsIfNeeded() {
-        guard khatmExtraTotals == nil && !khatmExtraLoading else { return }
-        khatmExtraLoading = true
+    /// `again`: the khatm moved since they were counted. The old numbers stay up until the new ones land.
+    private func loadKhatmExtraTotalsIfNeeded(again: Bool = false) {
+        guard again || khatmExtraTotals == nil, !khatmExtraLoading else { return }
+        khatmExtraLoading = khatmExtraTotals == nil
+        let counted = settings.khatmTotalCompleted(in: quranData.quran)
 
         // Capture snapshot and completed set on main actor to avoid threading issues.
         let quranSnapshot = quranData.quran
@@ -4587,6 +4700,8 @@ struct QuranView: View {
             await MainActor.run {
                 khatmExtraTotals = (totals.wordsCompleted, totals.lettersCompleted, totals.totalWords, totals.totalLetters)
                 khatmExtraLoading = false
+                // Read on while this was counted: count again.
+                if counted != khatmLastTotalSignature, showKhatmExtraDetails { loadKhatmExtraTotalsIfNeeded(again: true) }
             }
         }
     }
@@ -4616,6 +4731,11 @@ struct QuranView: View {
 
         khatmPageStats = pageMap
         khatmJuzStats = juzMap
+
+        // Extra was counted once and kept: its words and letters stood still while everything beside them moved.
+        if khatmExtraTotals != nil {
+            if showKhatmExtraDetails { loadKhatmExtraTotalsIfNeeded(again: true) } else { khatmExtraTotals = nil }
+        }
     }
 
 
@@ -5432,6 +5552,9 @@ struct QuranView: View {
                         .foregroundStyle(.red)
                 }
                 .buttonStyle(.plain)
+                // A bare picture: VoiceOver read the symbol's name (2026-12-25).
+                .accessibilityLabel(Text("Reset Khatm Progress"))
+                .accessibilityValue(Text(surah.displayName))
             }
         }
     }
@@ -5468,7 +5591,7 @@ struct QuranView: View {
                     case .muqattaat: boxed(muqattaatBrowseSection(context: context))
                     }
                 }
-                if searchFilters.shows(.ayahs) || searchFilters.shows(.ai) {
+                if searchFilters.shows(.ayahs) || searchFilters.shows(.ai), drawsAyahBlock(context: context) {
                     boxed(ayahSearchSection(context: context))
                 }
             }
@@ -5517,16 +5640,21 @@ struct QuranView: View {
 
     /// The ayahs of one hizb / ruku / manzil: its first and last, and how many it holds.
     private func divisionAyahs(_ division: QuranMetadata.Division, number: Int) -> (first: (surah: Surah, ayah: Ayah), last: (surah: Surah, ayah: Ayah)?, count: Int)? {
+        // The divisions are written in Hafs numbers, the rows in the displayed riwayah's.
         guard let range = QuranMetadata.range(of: division, number: number),
-              let firstSurah = quranData.surah(range.start.surah),
-              let firstAyah = quranData.ayah(surah: range.start.surah, ayah: range.start.ayah) else { return nil }
+              let firstSurah = quranData.surah(range.start.surah) else { return nil }
+        let startAyah = QiraahComparison.readerNumber(forHafs: range.start.ayah, surahID: range.start.surah)
+        let nextAyah = range.next.map { QiraahComparison.readerNumber(forHafs: $0.ayah, surahID: $0.surah) } ?? 0
+        guard let firstAyah = quranData.ayah(surah: range.start.surah, ayah: startAyah) else { return nil }
         var count = 0
         var last: (surah: Surah, ayah: Ayah)? = nil
         for surah in quranData.quran where surah.id >= range.start.surah {
             if let next = range.next, surah.id > next.surah { break }
-            for ayah in surah.ayahs {
-                if surah.id == range.start.surah, ayah.id < range.start.ayah { continue }
-                if let next = range.next, surah.id == next.surah, ayah.id >= next.ayah { break }
+            // Only the ayahs the displayed riwayah has: the data also carries the numbers other riwayat
+            // reach (an-Nas has a 114:7 in some), which "hizb 60" counted and ended on, a blank row.
+            for ayah in surah.ayahs where ayah.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id) {
+                if surah.id == range.start.surah, ayah.id < startAyah { continue }
+                if let next = range.next, surah.id == next.surah, ayah.id >= nextAyah { break }
                 count += 1
                 last = (surah, ayah)
             }
@@ -5639,7 +5767,13 @@ struct QuranView: View {
                     ? passages : Array(passages.prefix(Self.insightRowLimit))
                 Section(header: pageSearchHeader(title: String(localized: "PASSAGES"), valueText: "\(passages.count)")) {
                     ForEach(shownPassages) { passage in
-                        quranNavigationLink(route: .ayahs(surahID: passage.surah, ayah: passage.start)) {
+                        // The passages are numbered by Hafs; the reader opens by the displayed riwayah's
+                        // number, and the caption names the same ayahs the page will show (2026-12-25).
+                        let firstShown = QiraahComparison.readerNumber(forHafs: passage.start, surahID: passage.surah)
+                        let lastShown = max(firstShown, QiraahComparison.readerSpan(forHafs: passage.end, surahID: passage.surah).upperBound)
+                        let shownRange = firstShown == lastShown ? "\(passage.surah):\(firstShown)" : "\(passage.surah):\(firstShown)-\(lastShown)"
+                        let shownCount = lastShown - firstShown + 1
+                        quranNavigationLink(route: .ayahs(surahID: passage.surah, ayah: firstShown)) {
                             VStack(alignment: .leading, spacing: 3) {
                                 HighlightedSnippet(source: passage.title, term: query, font: .subheadline,
                                                    accent: settings.accentColor.color, fg: .primary)
@@ -5647,7 +5781,7 @@ struct QuranView: View {
                                     // An English passage title keeps the left edge in the Arabic interface.
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     .leftToRightContent()
-                                Text("\(quranData.surah(passage.surah)?.displayName ?? String(localized: "Surah \(passage.surah)")) \(passage.rangeLabel.localizedDigits) · \(passage.ayahCount == 1 ? String(localized: "1 ayah") : String(localized: "\(passage.ayahCount) ayahs"))")
+                                Text("\(quranData.surah(passage.surah)?.displayName ?? String(localized: "Surah \(passage.surah)")) \(shownRange.localizedDigits) · \(shownCount == 1 ? String(localized: "1 ayah") : String(localized: "\(shownCount) ayahs"))")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -5697,16 +5831,9 @@ struct QuranView: View {
     private func morphologyRow(arabic: String, kind: String, locations: [WordLocation], title: String) -> some View {
         let ayahs = Set(locations.map(\.ayahKey)).count
         return ColumnLink {
+            // `ListedAyahRow` hands over the reader's own number for the ayah.
             RootOccurrencesView(title: title, locations: locations) { surahID, ayahID in
-                // The morphology numbers ayahs by Hafs and the reader by the displayed riwayah: under
-                // Warsh an al-Baqarah row opened one verse off (2026-10-04). Mapped like the
-                // comparison sheet maps its anchor; an unmapped ayah keeps its number.
-                let tag = Settings.Riwayah.canonicalTag(settings.displayQiraahForArabic ?? "")
-                let readerAyah = tag.isEmpty
-                    ? ayahID
-                    : QiraahComparison.alignment(surahID: surahID, tag: tag, quranData: quranData)?
-                        .riwayahNumberForHafs[ayahID] ?? ayahID
-                push(surahID: surahID, ayahID: readerAyah)
+                push(surahID: surahID, ayahID: ayahID)
             }
         } label: {
             // The label leads and the Arabic ends the row, flush with the trailing edge the way the
@@ -5846,7 +5973,8 @@ struct QuranView: View {
             Section(header: ayahSearchHeader(context: context)) {
                 ayahExactMatchRows(context: context)
             }
-        } else if !quranData.isVerseSearchReady || !ayahSearchReturned {
+        } else if ayahLanesAsked(compiledSearch), !quranData.isVerseSearchReady || !ayahSearchReturned {
+            // Only for a query the lanes answer (`ayahLanesAsked`): any other never returns.
             // Never on the watch: it searches surahs, references, pages and juz, and builds no ayah index
             // (`QuranData.ensureVerseSearchIndex`), so this row spun there for as long as a query stood.
             #if os(iOS)
@@ -6019,10 +6147,15 @@ struct QuranView: View {
                     }
                     .padding(.bottom, -12)
 
+                    // Made once for all the rows, as the other lanes' are: each row built both sets again, a
+                    // string made and hashed per bookmark per row (2026-12-26).
+                    let favorites = Set(settings.favoriteSurahs)
+                    let bookmarks = Set(settings.bookmarkedAyahs.map(\.id))
                     ForEach(aiHitsGroupedBySurah, id: \.surahId) { group in
                         Section {
                             ForEach(group.hits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
-                                aiHitRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah)
+                                aiHitRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah,
+                                         favorites: favorites, bookmarks: bookmarks)
                             }
                         } header: {
                             surahSearchSectionHeader(surahId: group.surahId, matchCount: group.hits.count)
@@ -6072,7 +6205,8 @@ struct QuranView: View {
     /// One semantic match - the standard compact ayah search row (same fonts, tajweed-off rule, arrival
     /// term travel) so AI results read exactly like every other ayah result.
     @ViewBuilder
-    private func aiHitRow(_ hit: AISearchHit, surah: Surah, ayah: Ayah) -> some View {
+    private func aiHitRow(_ hit: AISearchHit, surah: Surah, ayah: Ayah,
+                          favorites: Set<Int>, bookmarks: Set<String>) -> some View {
         quranNavigationLink(route: .ayahs(surahID: surah.id, ayah: ayah.id)) {
             AyahSearchRow(
                 surahName: surah.nameTransliteration,
@@ -6085,8 +6219,8 @@ struct QuranView: View {
                 englishMustafa: ayah.textEnglishMustafa,
                 page: ayah.page,
                 juz: ayah.juz,
-                favoriteSurahs: Set(settings.favoriteSurahs),
-                bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
+                favoriteSurahs: favorites,
+                bookmarkedAyahs: bookmarks,
                 searchText: $searchText,
                 scrollToSurahID: $scrollToSurahID,
                 qiraahRefreshKey: settings.displayQiraah,
@@ -6726,6 +6860,10 @@ enum QuranSemanticCorpus {
     /// Positional (surah, ayah) map matching the corpus's build order - mushaf order over the
     /// full Hafs ayah set, independent of the display qiraah so the corpus never rebuilds on a
     /// riwayah switch. Rebuilt cheaply each launch (the vectors themselves load from disk).
+    ///
+    /// Hafs's 6,236 and no more: with another reading loaded, `Surah.ayahs` has 50 slots of that reading's numbering, empty
+    /// here. Counted, they made the shipped vectors fit only the readers who show other readings, and everyone else's phone
+    /// built its own on the first question (2026-12-26).
     @MainActor static var ayahMap: [(surah: Int, ayah: Int)] = []
 
     /// Fingerprint of the bundled Quran source (size + mtime), folded into the corpus version. The
@@ -6766,7 +6904,7 @@ enum QuranSemanticCorpus {
             var map: [(Int, Int)] = []
             map.reserveCapacity(6236)
             for surah in quranData.quran {
-                for ayah in surah.ayahs {
+                for ayah in surah.ayahs where ayah.existsInQiraah(nil) {
                     map.append((surah.id, ayah.id))
                 }
             }
@@ -6786,9 +6924,9 @@ enum QuranSemanticCorpus {
     @MainActor
     static func texts(quranData: QuranData) -> [String] {
         var texts: [String] = []
-        texts.reserveCapacity(6286)
+        texts.reserveCapacity(6236)
         for surah in quranData.quran {
-            for ayah in surah.ayahs {
+            for ayah in surah.ayahs where ayah.existsInQiraah(nil) {
                 texts.append("\(ayah.textEnglishSaheeh) \(ayah.textEnglishMustafa)")
             }
         }
@@ -6872,7 +7010,9 @@ extension QuranData {
     /// Compiled once: this is reached from a computed property evaluated on every body pass, and
     /// `NSRegularExpression` construction is not cheap enough to redo per render.
     private static let surahCountQueryRegex = try? NSRegularExpression(
-        pattern: #"(?:^|\s)(<=|>=|==|<|>)?\s*([0-9٠-٩]+)\s*(ayah|ayahs|aayah|aayahs|ay|page|pages|pg|pgs)\b"#,
+        // Not with a number after the unit: "surah 2 ayah 255" names an ayah, it does not ask for the surahs
+        // of two ayahs.
+        pattern: #"(?:^|\s)(<=|>=|==|<|>)?\s*([0-9٠-٩]+)\s*(ayah|ayahs|aayah|aayahs|ay|page|pages|pg|pgs)\b(?!\s*[0-9٠-٩۰-۹])"#,
         options: [.caseInsensitive]
     )
 
@@ -6926,7 +7066,9 @@ extension QuranData {
             if let n = resolvePositional(valueText, count: 114), let surah = surah(n) {
                 return [surah]
             }
-            return filteredSurahs(query: valueText)
+            // "surah 2 ayah 255" is the surah of its reference.
+            let reference = Self.referenceText(trimmed)
+            return filteredSurahs(query: reference == trimmed ? valueText : reference)
         }
 
         // A bare leading "-" counts surahs from the end: "-1" → An-Nas (114), "-2" → Al-Falaq … alongside

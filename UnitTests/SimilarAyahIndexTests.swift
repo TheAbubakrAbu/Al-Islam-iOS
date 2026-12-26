@@ -52,3 +52,114 @@ final class SimilarAyahIndexTests: XCTestCase {
         XCTAssertEqual(SimilarAyahCountText.short((6, 1)), "6 similar · 1 sūrah")
     }
 }
+
+/// The map on a Repeated Phrase page (`PhraseJunction.of`): where the ayahs of a phrase part, for every
+/// phrase of the pack against the bundled text, and the rules on a text small enough to read.
+final class PhraseJunctionTests: XCTestCase {
+    private func phrase(_ occurrences: [String: [ClosedRange<Int>]]) -> MutashabihatStore.Phrase {
+        MutashabihatStore.Phrase(id: 1, sourceKey: "1:1", sourceSpan: 0...1, count: occurrences.count,
+                                 ayahCount: occurrences.count, surahCount: 1, occurrences: occurrences)
+    }
+
+    private func bundledText(_ key: String) -> String? {
+        let parts = key.split(separator: ":").compactMap { Int($0) }
+        return QuranData.shared.ayah(surah: parts[0], ayah: parts[1])?.rawArabicText(surahId: parts[0], qiraahOverride: "")
+    }
+
+    func testTheWaysOfASmallText() throws {
+        let text = ["1:1": "قَالَ رَبِّ ٱغۡفِرۡ لِي", "1:2": "قَالَ رَبِّ ٱغۡفِرۡ لِيۖ", "1:3": "قَالَ رَبِّۚ",
+                    "1:4": "قَالَ رَبِّ هَبۡ لِي مِن لَّدُنكَ", "1:5": "قَالَ رَبِّ ۞ ٱغۡفِرۡۖ لِي"]
+        let junction = try XCTUnwrap(PhraseJunction.of(phrase(text.mapValues { _ in [0...1] }), originKey: "1:4") { text[$0] })
+        XCTAssertEqual(junction.shared, ["قَالَ", "رَبِّ"])
+        // The ayah you came from first, then the way most ayahs take, then mushaf order.
+        XCTAssertEqual(junction.ways.map(\.keys), [["1:4"], ["1:1", "1:2", "1:5"], ["1:3"]])
+        XCTAssertEqual(junction.ways.map(\.isOrigin), [true, false, false])
+        // Three words of each at most; a sign standing alone is no word.
+        XCTAssertEqual(junction.ways.map(\.words), [["هَبۡ", "لِي", "مِن"], ["ٱغۡفِرۡ", "لِي"], []])
+        XCTAssertEqual(junction.ways.map(\.ends), [false, true, true])
+    }
+
+    /// The ayahs of a phrase are alike, not identical: the junction is only what all of them say.
+    func testTheJunctionIsWhatEveryAyahSays() throws {
+        let text = ["1:1": "فَٱللَّهُ غَفُورٌ رَّحِيمٌ لَّهُم", "1:2": "إِنَّ ٱللَّهَ غَفُورٞ رَّحِيمٞ يَعۡلَمُ"]
+        let spans = ["1:1": [0...1], "1:2": [0...2]]
+        let junction = try XCTUnwrap(PhraseJunction.of(phrase(spans), originKey: "1:2") { text[$0] })
+        // "رحيم" is outside the first ayah's phrase, and both still say it.
+        XCTAssertEqual(junction.shared, ["غَفُورٞ", "رَّحِيمٞ"])
+        XCTAssertEqual(junction.ways.map(\.words), [["يَعۡلَمُ"], ["لَّهُم"]])
+        // One shared word is no junction, and neither is one way on.
+        let one = ["1:1": "رَبِّ ٱغۡفِرۡ", "1:2": "رَبِّ هَبۡ"], same = ["1:1": "قَالَ رَبِّ", "1:2": "قَالَ رَبِّ"]
+        XCTAssertNil(PhraseJunction.of(phrase(one.mapValues { _ in [0...1] }), originKey: "1:1") { one[$0] })
+        XCTAssertNil(PhraseJunction.of(phrase(same.mapValues { _ in [0...1] }), originKey: "1:1") { same[$0] })
+    }
+
+    /// A vowel is a difference; what only the next word changes (the open tanween, a waqf sign) is not.
+    func testVowelsPartTheWaysAndSignsDoNot() {
+        XCTAssertNotEqual(PhraseWay.compared("ٱلۡعَذَابُ"), PhraseWay.compared("ٱلۡعَذَابِ"))
+        XCTAssertEqual(PhraseWay.compared("عَلِيمٌ"), PhraseWay.compared("عَلِيمٞ"))
+        XCTAssertEqual(PhraseWay.compared("قَلِيلٗا"), PhraseWay.compared("قَلِيلًاۚ"))
+        XCTAssertEqual(PhraseWay.plainWord("۞"), "")
+        XCTAssertEqual(PhraseWay.plainWord("ٱللَّهِۖ"), "ٱللَّهِ")
+    }
+
+    func testEveryPhraseOfThePack() throws {
+        var seen = Set<Int>(), maps = 0
+        for surah in QuranData.shared.quran {
+            for ayah in surah.ayahs {
+                for phrase in MutashabihatStore.shared.phrases(surah: surah.id, ayah: ayah.id) where seen.insert(phrase.id).inserted {
+                    guard let junction = PhraseJunction.of(phrase, originKey: phrase.sourceKey, text: bundledText) else { continue }
+                    maps += 1
+                    let ways = junction.ways
+                    XCTAssertGreaterThan(ways.count, 1, "phrase \(phrase.id)")
+                    XCTAssertGreaterThan(junction.shared.count, 1, "phrase \(phrase.id)")
+                    XCTAssertEqual(Set(ways.flatMap(\.keys)), Set(phrase.occurrences.keys), "phrase \(phrase.id)")
+                    // One phrase of the pack (1782) is defined from an ayah outside its own list: then no way is
+                    // marked as the one you came from.
+                    XCTAssertEqual(ways.first?.isOrigin, phrase.occurrences[phrase.sourceKey] != nil, "phrase \(phrase.id)")
+                    XCTAssertEqual(ways.map(\.id), Array(ways.indices))
+                    // What the page promises: every ayah on a way says the shared words and then the way's own.
+                    for way in ways {
+                        let line = (junction.shared + way.words).map(PhraseWay.compared).joined(separator: " ")
+                        for key in way.keys {
+                            let said = WordTokens.tokens(in: try XCTUnwrap(bundledText(key)))
+                                .map(PhraseWay.plainWord).filter { !$0.isEmpty }.map(PhraseWay.compared).joined(separator: " ")
+                            XCTAssertTrue(" \(said) ".contains(" \(line) "), "phrase \(phrase.id), \(key)")
+                            if way.ends { XCTAssertTrue(said.hasSuffix(line), "phrase \(phrase.id), \(key)") }
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(seen.count, 814)
+        XCTAssertEqual(maps, 496)
+    }
+
+    /// The row over the similar ayahs: the longest phrase that parts, or no row at all.
+    func testTheRowOpensTheLongestPhraseThatParts() throws {
+        var rows = 0, without = 0
+        for surah in QuranData.shared.quran {
+            for ayah in surah.ayahs {
+                let key = "\(surah.id):\(ayah.id)"
+                let phrases = MutashabihatStore.shared.phrases(surah: surah.id, ayah: ayah.id)
+                guard !phrases.isEmpty else { continue }
+                let parting = phrases.filter { PhraseJunction.of($0, originKey: key, text: bundledText) != nil }
+                let row = PhraseJunction.first(in: phrases, originKey: key)
+                XCTAssertEqual(row?.phrase.id, parting.first?.id, key)
+                if let row { rows += 1; XCTAssertGreaterThan(row.ways, 1, key) } else { without += 1 }
+            }
+        }
+        XCTAssertGreaterThan(rows, 0)
+        XCTAssertGreaterThan(without, 0)
+        print("PARTING ROWS \(rows), ayahs with phrases and no map \(without)")
+        XCTAssertNil(PhraseJunction.first(in: [], originKey: "1:1"))
+    }
+
+    /// Iblis's refusal: four ayahs, four ways on from the two words they share.
+    func testIblisRefused() throws {
+        let phrase = try XCTUnwrap(MutashabihatStore.shared.phrases(surah: 2, ayah: 34).first { $0.occurrences["15:31"] != nil })
+        let junction = try XCTUnwrap(PhraseJunction.of(phrase, originKey: "2:34", text: bundledText))
+        XCTAssertEqual(junction.shared.map(PhraseWay.compared), ["إِلَّآ", "إِبۡلِيسَ"].map(PhraseWay.compared))
+        XCTAssertEqual(junction.ways.map(\.keys), [["2:34"], ["15:31"], ["20:116"], ["38:74"]])
+        XCTAssertEqual(junction.ways.map(\.ends), [false, false, true, false])
+    }
+}

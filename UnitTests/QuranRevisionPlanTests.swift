@@ -190,4 +190,31 @@ final class QuranRevisionPlanTests: XCTestCase {
         again.cancel()
         XCTAssertEqual(publishes, 0, "nothing left to mark, nothing published")
     }
+
+    /// Marks taken away with a plan running: the day counts from what is left, not from the old total.
+    func testTakingMarksAwayDoesNotHoldTheDayAtZero() {
+        let settings = Settings.shared
+        let quran = QuranData.shared.quran
+        settings.quranRevisionPlan = plan(scope: .surahs([112, 113, 114]), cycleDays: 7)
+        for ayah in 1 ... 4 { settings.markRevisionAyahRevised(surah: 112, ayah: ayah, immediate: true) }
+        settings.quranRevisionPlan?.dayStartRevised = 4
+        settings.resetRevisionProgress()
+        settings.settleQuranRevisionPlan(quran: quran)
+        XCTAssertEqual(settings.quranRevisionPlan?.dayStartRevised, 0)
+        settings.markRevisionAyahRevised(surah: 113, ayah: 1, immediate: true)
+        XCTAssertEqual(settings.quranRevisionPlan.map { QuranRevisionMath.doneToday(plan: $0, revisedCount: 1) }, 1)
+    }
+
+    func testAResetKhatmCountsTheDayFromWhatIsLeft() {
+        let settings = Settings.shared
+        let saved = settings.quranPlan
+        defer { settings.quranPlan = saved }
+        settings.quranPlan = QuranPlan(startDate: Date(), endDate: nil, ayahsPerDay: 20, dayKey: QuranPlan.dayKey(for: Date()),
+                                       dayStartCompleted: 500, startCompleted: 400, completedDate: nil, history: nil)
+        settings.settleQuranPlan(totalCompleted: 30, totalAyahs: 6236)
+        XCTAssertEqual(settings.quranPlan?.dayStartCompleted, 30)
+        XCTAssertEqual(settings.quranPlan?.startCompleted, 30)
+        settings.settleQuranPlan(totalCompleted: 45, totalAyahs: 6236)
+        XCTAssertEqual(settings.quranPlan?.dayStartCompleted, 30, "reading on moves nothing")
+    }
 }

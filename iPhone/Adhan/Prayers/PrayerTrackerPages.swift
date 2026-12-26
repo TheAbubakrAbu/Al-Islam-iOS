@@ -384,8 +384,14 @@ struct TrackerInsightsSection: View {
     private static func months(of days: [PrayerTrackerInsights.DayLine]) -> [MonthLine] {
         let calendar = Calendar.current
         var byMonth: [Date: MonthLine] = [:]
+        // The days come in order, so the month in hand answers for most of them: asked of the calendar per day,
+        // a Year range cost 365 lookups on every pass of the insights, All up to 1,850 (2026-12-26).
+        var month: DateInterval?
         for day in days {
-            guard let start = calendar.dateInterval(of: .month, for: day.day)?.start else { continue }
+            if let held = month, day.day >= held.start, day.day < held.end {} else {
+                month = calendar.dateInterval(of: .month, for: day.day)
+            }
+            guard let start = month?.start else { continue }
             var line = byMonth[start] ?? MonthLine(month: start)
             line.onTime += day.onTime
             line.due += day.due
@@ -402,7 +408,7 @@ struct TrackerInsightsSection: View {
             BarMark(x: .value("Month", month.month, unit: .month), y: .value("On time", month.share * 100))
                 .foregroundStyle(accent)
                 .cornerRadius(3)
-                .accessibilityLabel(month.month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityLabel(month.month.formatted(.civilMonths.month(.wide).year()))
                 .accessibilityValue(trackerPercentText(PrayerTrackerInsights.percent(month.share)))
         }
         .chartYScale(domain: 0...100)
@@ -427,7 +433,7 @@ struct TrackerInsightsSection: View {
             let month = near.item
             return DataScrubPoint(
                 id: month.month, x: near.x,
-                callout: DataCallout(month.month.formatted(.dateTime.month(.wide).year()), lines: [
+                callout: DataCallout(month.month.formatted(.civilMonths.month(.wide).year()), lines: [
                     DataCallout.Line(label: PrayerMark.onTime.shortTitle,
                                      value: trackerPercentText(PrayerTrackerInsights.percent(month.share)), color: accent),
                 ])
@@ -727,15 +733,18 @@ struct TrackerInsightsSection: View {
 // MARK: - Missed prayers and the make-up list
 
 extension Settings {
-    private static var missedPrayersMemo: (generation: Int, list: [MissedPrayer])?
+    private static var missedPrayersMemo: (generation: Int, zone: String, list: [MissedPrayer])?
 
     /// `missedPrayers()` behind the tracker's write counter: the page asks on every pass, and the
     /// answer is a walk over the whole history.
     var missedPrayersNow: [MissedPrayer] {
         let generation = trackerGeneration
-        if let memo = Self.missedPrayersMemo, memo.generation == generation { return memo.list }
+        // The list carries each day as a date, and a date made in one time zone is another day in the
+        // next: kept through a flight west, a tap on Wednesday's Asr wrote to Tuesday's (2026-12-26).
+        let zone = TimeZone.current.identifier
+        if let memo = Self.missedPrayersMemo, memo.generation == generation, memo.zone == zone { return memo.list }
         let list = missedPrayers()
-        Self.missedPrayersMemo = (generation, list)
+        Self.missedPrayersMemo = (generation, zone, list)
         return list
     }
 }
@@ -863,7 +872,9 @@ struct MissedPrayersView: View {
 
             Button("Prayed It Later") {
                 settings.hapticFeedback()
-                settings.recordTrackerMark(.late, for: prayer.prayerName, on: prayer.date)
+                // The day by its key, read in the zone the phone is in now (see `missedPrayersNow`).
+                settings.recordTrackerMark(.late, for: prayer.prayerName,
+                                           on: settings.trackerDate(forDayKey: prayer.dayKey) ?? prayer.date)
             }
             .buttonStyle(.accentChip(tint: settings.accentColor.accent2))
         }
@@ -873,7 +884,8 @@ struct MissedPrayersView: View {
         .frame(minHeight: 50)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("Not Missed") {
-                settings.recordTrackerMark(nil, for: prayer.prayerName, on: prayer.date)
+                settings.recordTrackerMark(nil, for: prayer.prayerName,
+                                           on: settings.trackerDate(forDayKey: prayer.dayKey) ?? prayer.date)
             }
             .tint(.gray)
         }
@@ -937,6 +949,8 @@ struct TrackerWholeDayMenuItems: View {
             Button(role: .destructive) {
                 settings.hapticFeedback()
                 settings.setWholeDay(nil, on: day)
+                // As clearing one prayer does (`recordTrackerMark`): a miss taken into the Qada count goes with it.
+                settings.settleQadaMisses(on: day)
             } label: {
                 Label("Clear the Day", systemImage: "arrow.uturn.backward")
             }

@@ -92,8 +92,10 @@ struct QadaView: View {
                 if ledger.isSetUp {
                     heroSection(ledger)
                     prayersSection(ledger)
-                    paceSection(ledger)
-                    historySection(ledger)
+                    // Both read the log day by day: grouped once a pass, not twice (2026-12-26).
+                    let history = ledger.history(calendar: QadaCalendar.gregorian)
+                    paceSection(history)
+                    historySection(ledger, days: history)
                 } else {
                     introSection
                 }
@@ -356,10 +358,9 @@ struct QadaView: View {
     /// daily goal across them as a dashed line when there is one. Shown from the first day anything is
     /// made up; the list under it keeps every figure.
     @ViewBuilder
-    private func paceSection(_ ledger: QadaLedger) -> some View {
+    private func paceSection(_ history: [QadaLedger.Day]) -> some View {
         let calendar = QadaCalendar.gregorian
         let today = calendar.startOfDay(for: Date())
-        let history = ledger.history(calendar: calendar)
         if !history.isEmpty {
             let byDay = Dictionary(history.map { ($0.start, $0.total) }, uniquingKeysWith: +)
             let days: [DataDayColumn] = (0..<30).reversed().compactMap { back in
@@ -395,8 +396,7 @@ struct QadaView: View {
     // MARK: History
 
     @ViewBuilder
-    private func historySection(_ ledger: QadaLedger) -> some View {
-        let days = ledger.history(calendar: QadaCalendar.gregorian)
+    private func historySection(_ ledger: QadaLedger, days: [QadaLedger.Day]) -> some View {
         if !days.isEmpty {
             let shown = showsAllHistory ? days : Array(days.prefix(Self.historyPreview))
             Section(header: Text("HISTORY")) {
@@ -655,12 +655,19 @@ struct QadaNumberRow: View {
                 .font(.subheadline)
         } value: {
             HStack(spacing: 10) {
-                TextField("0", value: clamped, format: .number)
+                TextField("0", text: field)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)
                     .font(.subheadline.monospacedDigit())
                     // A set width, not a most: the row measures the controls at their own width.
                     .frame(width: 90)
+                    .focused($editing)
+                    // Left: the field shows the count as it was kept (a number past the range, pulled in).
+                    .onChange(of: editing) { if !$0 { typed = nil } }
+                    // The stepper moved the count under a field still holding other digits.
+                    .onChange(of: value) { new in
+                        if let typed, Int(typed).map(limited) != new { self.typed = nil }
+                    }
 
                 Stepper(title, value: clamped, in: range)
                     .labelsHidden()
@@ -669,8 +676,26 @@ struct QadaNumberRow: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// The digits being typed, nil while the field only shows the count.
+    @State private var typed: String?
+    @FocusState private var editing: Bool
+
+    private func limited(_ number: Int) -> Int { min(max(number, range.lowerBound), range.upperBound) }
+
     private var clamped: Binding<Int> {
-        Binding(get: { value }, set: { value = min(max($0, range.lowerBound), range.upperBound) })
+        Binding(get: { value }, set: { value = limited($0) })
+    }
+
+    /// The field as text, read here: digits only, seven at most. It was a number field (`value:format:`), which
+    /// hands whatever is typed to Foundation, and on iOS 16 and 17 its parser traps on a number too long for
+    /// an Int: a key held down or twenty digits pasted closed the app, as the Zakah fields once did
+    /// (2026-12-25). An emptied field keeps the count it had until a digit is typed.
+    private var field: Binding<String> {
+        Binding(get: { typed ?? value.formatted(.number) }, set: { new in
+            let digits = String(new.normalizingArabicIndicDigitsToWestern.filter { $0.isASCII && $0.isNumber }.prefix(7))
+            typed = digits
+            if let number = Int(digits) { value = limited(number) }
+        })
     }
 }
 
@@ -679,6 +704,9 @@ struct QadaNumberRow: View {
 /// Set up, recalculate, or edit the amounts. Enter Amounts types a count per prayer; From a Date
 /// counts the days between two dates. Edit Amounts starts from what is left now.
 struct QadaSetupSheet: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var prayerTracker = PrayerTracker.shared
+
     enum Purpose { case setUp, recalculate, editAmounts }
     enum Mode: String, CaseIterable, Identifiable {
         case amounts, date
@@ -723,7 +751,14 @@ struct QadaSetupSheet: View {
             owed = QadaLedger.owedFromDays(days, includeWitr: includeWitr)
         }
         if purpose != .editAmounts, importMisses {
-            owed = QadaLedger.adding(misses: settings.missedPrayersNow.map(\.id), to: owed)
+            var misses = settings.missedPrayersNow.map(\.id)
+            // Counted from a date: the days in the range are owed whole already, so only the misses
+            // outside it are added. All of them are still imported (`save`), so making one up settles it.
+            if mode == .date, days > 0 {
+                misses = QadaLedger.misses(misses, outsideDaysFrom: settings.trackerDayKey(for: start),
+                                           to: settings.trackerDayKey(for: end))
+            }
+            owed = QadaLedger.adding(misses: misses, to: owed)
         }
         return owed
     }

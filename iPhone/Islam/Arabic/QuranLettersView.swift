@@ -180,6 +180,7 @@ struct QuranLettersView: View {
         }
         #endif
         }
+        .islamPageBar()
         .navigationTitle("Letters in the Quran")
         .navigationBarTitleDisplayMode(.inline)
         .task {

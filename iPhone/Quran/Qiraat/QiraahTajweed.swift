@@ -495,24 +495,32 @@ final class QiraahTajweedStore: @unchecked Sendable {
     /// projected onto the stripped rendering - the same offsets-mapped survival
     /// the Hafs engine gets from `tajweedProjection` - so the coloring no longer
     /// vanishes when tashkeel or dots are hidden.
+    /// `reading` adds the second kind of colour, off unless asked for: the rules every riwayah is
+    /// recited by (the madds, the nasal sounds, the bounce, the heavy and the silent letters), read
+    /// off this riwayah's own spelling by `QiraahReadingRules` and drawn UNDER the print's colours,
+    /// in Hafs's legend colours. The set is the rules to show; nil draws the print's colours alone.
+    /// They know a letter by its dots, so under Hide Dots (tashkeel showing) `fullText` is the same
+    /// text with its dots, of the same length.
     /// Nil when nothing paints (plain text renders cheaper).
     func attributedText(tag: String, surah: Int, ayah: Int, displayText: String,
                         beginnerSpacing: Bool = false,
                         hiddenRules: Set<String> = [],
-                        fullText: String? = nil) -> AttributedString? {
+                        fullText: String? = nil,
+                        reading: QiraahReadingLayer? = nil) -> AttributedString? {
         let hidden = hiddenRules.isEmpty ? "" : hiddenRules.sorted().joined(separator: ",")
-        let key = "\(tag)|\(surah)|\(ayah)|\(Self.textDigest(displayText))|\(fullText.map(Self.textDigest) ?? 0)|\(beginnerSpacing ? 1 : 0)|\(hidden)|\(TajweedColorOverrides.shared.signature)|\(Self.drawingFontName(tag: tag))" as NSString
+        let reading = reading.flatMap { $0.rules.isEmpty ? nil : $0 }
+        let key = "\(tag)|\(surah)|\(ayah)|\(Self.textDigest(displayText))|\(fullText.map(Self.textDigest) ?? 0)|\(beginnerSpacing ? 1 : 0)|\(hidden)|\(TajweedColorOverrides.shared.signature)|\(Self.drawingFontName(tag: tag))|\(reading?.mask ?? "0")" as NSString
         if let hit = paintCache.object(forKey: key) { return hit.value }
         let painted = computeAttributedText(tag: tag, surah: surah, ayah: ayah, displayText: displayText,
                                             beginnerSpacing: beginnerSpacing, hiddenRules: hiddenRules,
-                                            fullText: fullText)
+                                            fullText: fullText, reading: reading)
         paintCache.setObject(PaintBox(painted), forKey: key)
         return painted
     }
 
     private func computeAttributedText(tag: String, surah: Int, ayah: Int, displayText: String,
                                        beginnerSpacing: Bool, hiddenRules: Set<String>,
-                                       fullText: String?) -> AttributedString? {
+                                       fullText: String?, reading: QiraahReadingLayer?) -> AttributedString? {
         // Beginner Mode writes a laam alif's أٓ as ءَ ا (`String.beginnerSpaced`), one letter more
         // than the pack counts. Paint the text with the pair joined back, then spread the colours
         // over the written-out form: the hamza plain, the alif in the madd's colour.
@@ -523,7 +531,7 @@ final class QiraahTajweedStore: @unchecked Sendable {
                 let painted = computeJoinedAttributedText(tag: tag, surah: surah, ayah: ayah,
                                                           displayText: display.joined,
                                                           beginnerSpacing: true, hiddenRules: hiddenRules,
-                                                          fullText: full?.joined)
+                                                          fullText: full?.joined, reading: reading)
                 // a stripped display has no madd sign, so nothing of it was written out
                 guard let painted, !display.splits.isEmpty else { return painted }
                 return Self.spreadingBeginnerMadd(painted, joined: display.joined,
@@ -532,7 +540,7 @@ final class QiraahTajweedStore: @unchecked Sendable {
         }
         return computeJoinedAttributedText(tag: tag, surah: surah, ayah: ayah, displayText: displayText,
                                            beginnerSpacing: beginnerSpacing, hiddenRules: hiddenRules,
-                                           fullText: fullText)
+                                           fullText: fullText, reading: reading)
     }
 
     /// The split sites of `String.beginnerMaddWrittenOut` in a beginner-spaced text (UTF-16 offset of
@@ -606,7 +614,7 @@ final class QiraahTajweedStore: @unchecked Sendable {
     /// The painting itself, over a text whose beginner أٓ (if any) is joined back.
     private func computeJoinedAttributedText(tag: String, surah: Int, ayah: Int, displayText: String,
                                              beginnerSpacing: Bool, hiddenRules: Set<String>,
-                                             fullText: String?) -> AttributedString? {
+                                             fullText: String?, reading: QiraahReadingLayer?) -> AttributedString? {
         // A display string with combining marks IS the full text - paint it directly. Without
         // marks it can only be the "Hide Tashkeel and Signs" rendering, whose token indices and
         // letter offsets no longer match the pack (stripping deletes the standalone ۞ token and
@@ -622,19 +630,26 @@ final class QiraahTajweedStore: @unchecked Sendable {
                   let coloredFull = paintedText(tag: tag, surah: surah, ayah: ayah,
                                                 displayText: fullText,
                                                 beginnerSpacing: beginnerSpacing,
-                                                hiddenRules: hiddenRules) else { return nil }
+                                                hiddenRules: hiddenRules, reading: reading) else { return nil }
             return Self.projectColors(from: coloredFull, fullText: fullText, onto: displayText)
         }
+        // Hide Dots draws skeleton letters, and the reading rules know a letter by its dots: they read
+        // the dotted twin when the caller hands one over (the same length, scalar for scalar).
+        let dotted = reading == nil ? nil : fullText.flatMap { $0.utf16.count == displayText.utf16.count ? $0 : nil }
         return paintedText(tag: tag, surah: surah, ayah: ayah, displayText: displayText,
-                           beginnerSpacing: beginnerSpacing, hiddenRules: hiddenRules)
+                           beginnerSpacing: beginnerSpacing, hiddenRules: hiddenRules, reading: reading,
+                           dotted: dotted)
     }
 
     /// The direct painting pass over a fully vocalized text (the pre-projection body of
     /// `attributedText`).
     private func paintedText(tag: String, surah: Int, ayah: Int, displayText: String,
-                             beginnerSpacing: Bool, hiddenRules: Set<String>) -> AttributedString? {
-        guard let pack = pack(for: tag),
-              let rules = pack.rules[surah]?[ayah], !rules.isEmpty else { return nil }
+                             beginnerSpacing: Bool, hiddenRules: Set<String>,
+                             reading: QiraahReadingLayer?, dotted: String? = nil) -> AttributedString? {
+        guard let pack = pack(for: tag) else { return nil }
+        // An ayah the print leaves plain still has its reading rules.
+        let rules = pack.rules[surah]?[ayah] ?? [:]
+        guard !rules.isEmpty || reading != nil else { return nil }
         var keyOf: [Character: String] = [:]
         for entry in pack.legend { keyOf[entry.letter] = entry.key }
 
@@ -645,7 +660,60 @@ final class QiraahTajweedStore: @unchecked Sendable {
         let units = Array(displayText.utf16)
         var painted = false
         var paintedUnits = [Bool](repeating: false, count: units.count)
-        for (tokenIndex, token) in Self.tokenSpans(in: units, beginnerSpacing: beginnerSpacing).enumerated() {
+        let tokens = Self.tokenSpans(in: units, beginnerSpacing: beginnerSpacing)
+
+        // The reading rules go on first, so the print's colours are drawn over them: where the print
+        // marks a letter, that is what the reader came to this riwayah to see.
+        if let reading {
+            let found = Self.readingLayer(reading.rules, rules: rules, legend: keyOf, exactLetters: pack.exactLetters,
+                                          in: units, spelled: dotted.map { Array($0.utf16) } ?? units,
+                                          tokens: tokens, beginnerSpacing: beginnerSpacing,
+                                          stoppingOnAddedYa: Self.stopsOnAddedYa(tag: tag))
+            var colours: [QiraahReadingRule: UIColor] = [:]
+            var at = 0
+            while at < found.count {
+                guard let rule = found[at] else { at += 1; continue }
+                var end = at + 1
+                while end < found.count, found[end] == rule { end += 1 }
+                // One instance for a rule's every run: `colourWholeGlyphs` tells rules apart by it.
+                let colour = colours[rule] ?? Self.readingColour(rule, full: reading.fullColor)
+                colours[rule] = colour
+                for run in Self.subrangesExcludingStopSigns(NSRange(location: at, length: end - at), in: units) {
+                    ns.addAttribute(.foregroundColor, value: colour, range: run)
+                    painted = true
+                    for i in run.location..<min(NSMaxRange(run), units.count) { paintedUnits[i] = true }
+                }
+                at = end
+            }
+        }
+
+        for run in Self.printRuns(rules: rules, legend: keyOf, exactLetters: pack.exactLetters,
+                                  hiddenRules: hiddenRules, in: units, tokens: tokens) {
+            ns.addAttribute(.foregroundColor, value: Self.uiColor(forRule: run.key, letter: run.letter), range: run.range)
+            painted = true
+            for i in run.range.location..<min(NSMaxRange(run.range), units.count) { paintedUnits[i] = true }
+        }
+        guard painted else { return nil }
+        // A glyph shows only its first character's colour, so a rule on a later character of a ligature
+        // (a lam-alif's madd) would not show; the whole glyph takes it where it can (2026-10-27).
+        FontGlyphs.colourWholeGlyphs(ns, painted: paintedUnits, fontName: Self.drawingFontName(tag: tag))
+        FontGlyphs.plainSajdahLine(ns, fontName: Self.drawingFontName(tag: tag), plain: UIColor.label)
+        return AttributedString(ns)
+    }
+
+    /// One stretch of the print's colour on an ayah's text.
+    private struct PrintRun {
+        let range: NSRange
+        let key: String
+        let letter: Character
+    }
+
+    /// Where the print colours an ayah, in the order it is painted (a later run covers an earlier one).
+    private static func printRuns(rules: [Int: [WordRule]], legend keyOf: [Character: String], exactLetters: Bool,
+                                  hiddenRules: Set<String>, in units: [UInt16],
+                                  tokens: [(start: Int, end: Int)]) -> [PrintRun] {
+        var runs: [PrintRun] = []
+        for (tokenIndex, token) in tokens.enumerated() {
             let (start, end) = token
             for rule in rules[tokenIndex] ?? [] {
                 let key = keyOf[rule.letter] ?? String(rule.letter)
@@ -657,36 +725,143 @@ final class QiraahTajweedStore: @unchecked Sendable {
                 // print's floating signs sit BETWEEN words and their ink bleeds into neighbor
                 // runs, so measured extents are noisy exactly for these. Positional rules use
                 // the measured extent, resolver as fallback.
-                let resolverFirst = !pack.exactLetters
+                let resolverFirst = !exactLetters
                     && ["silah_meem", "ha_dhamir", "ishmam_sad",
                         "raa_muraqqaqah", "lam_mughallazah"].contains(key)
                 let ranges: [NSRange]
-                if pack.exactLetters, !rule.hasExtent {
+                if exactLetters, !rule.hasExtent {
                     ranges = [NSRange(location: start, length: end - start)]
                 } else if !resolverFirst, rule.hasExtent,
-                          let extent = Self.clusterRange(baseLo: rule.baseLo, baseHi: rule.baseHi,
-                                                         in: units, tokenStart: start, tokenEnd: end) {
-                    ranges = [key == "madd_badal" ? Self.withoutLaamBeforeMaddSeat(extent, in: units) : extent]
+                          let extent = clusterRange(baseLo: rule.baseLo, baseHi: rule.baseHi,
+                                                    in: units, tokenStart: start, tokenEnd: end) {
+                    ranges = [key == "madd_badal" ? withoutLaamBeforeMaddSeat(extent, in: units) : extent]
                 } else {
-                    ranges = Self.paintRanges(key: key, in: units, tokenStart: start, tokenEnd: end)
+                    ranges = paintRanges(key: key, in: units, tokenStart: start, tokenEnd: end)
                 }
                 for range in ranges {
                     // Around the stop signs, never over them: the waqf ornaments ride on a word's last
                     // letter in these texts, so a whole-word or last-cluster wash would tint them too.
-                    for run in Self.subrangesExcludingStopSigns(range, in: units) {
-                        ns.addAttribute(.foregroundColor, value: Self.uiColor(forRule: key, letter: rule.letter), range: run)
-                        painted = true
-                        for i in run.location..<min(NSMaxRange(run), units.count) { paintedUnits[i] = true }
+                    for run in subrangesExcludingStopSigns(range, in: units) {
+                        runs.append(PrintRun(range: run, key: key, letter: rule.letter))
                     }
                 }
             }
         }
-        guard painted else { return nil }
-        // A glyph shows only its first character's colour, so a rule on a later character of a ligature
-        // (a lam-alif's madd) would not show; the whole glyph takes it where it can (2026-10-27).
-        FontGlyphs.colourWholeGlyphs(ns, painted: paintedUnits, fontName: Self.drawingFontName(tag: tag))
-        FontGlyphs.plainSajdahLine(ns, fontName: Self.drawingFontName(tag: tag), plain: UIColor.label)
-        return AttributedString(ns)
+        return runs
+    }
+
+    // MARK: Reading rules
+
+    /// The reading rules that SHOW on each UTF-16 unit of an ayah's text, for a word's own card: what
+    /// `attributedText` draws with the same arguments, so a letter the print colours answers nil.
+    /// `text` is the ayah's full text with its marks.
+    func shownReadingRules(tag: String, surah: Int, ayah: Int, text: String, hiddenRules: Set<String>,
+                           reading: Set<QiraahReadingRule>) -> [QiraahReadingRule?] {
+        guard !reading.isEmpty, let pack = pack(for: tag) else { return [] }
+        let rules = pack.rules[surah]?[ayah] ?? [:]
+        var keyOf: [Character: String] = [:]
+        for entry in pack.legend { keyOf[entry.letter] = entry.key }
+        let units = Array(text.utf16)
+        let tokens = Self.tokenSpans(in: units, beginnerSpacing: false)
+        var found = Self.readingLayer(reading, rules: rules, legend: keyOf, exactLetters: pack.exactLetters,
+                                      in: units, spelled: units, tokens: tokens, beginnerSpacing: false,
+                                      stoppingOnAddedYa: Self.stopsOnAddedYa(tag: tag))
+        for run in Self.printRuns(rules: rules, legend: keyOf, exactLetters: pack.exactLetters,
+                                  hiddenRules: hiddenRules, in: units, tokens: tokens) {
+            for i in run.range.location..<min(NSMaxRange(run.range), found.count) { found[i] = nil }
+        }
+        return found
+    }
+
+    /// The reading rules of an ayah as this riwayah recites them: the common rules read off its
+    /// spelling, less the heavy colour on the letters its print marks as thin. `spelled` is `units`
+    /// with its dots (the two differ only under Hide Dots).
+    private static func readingLayer(_ showing: Set<QiraahReadingRule>, rules: [Int: [WordRule]], legend keyOf: [Character: String],
+                                     exactLetters: Bool, in units: [UInt16], spelled: [UInt16], tokens: [(start: Int, end: Int)],
+                                     beginnerSpacing: Bool, stoppingOnAddedYa: Bool) -> [QiraahReadingRule?] {
+        var found = readingRules(in: spelled, tokens: tokens, beginnerSpacing: beginnerSpacing, showing: showing,
+                                 stoppingOnAddedYa: stoppingOnAddedYa)
+        thinningRaa(&found, where: rules, legend: keyOf, exactLetters: exactLetters, in: units, tokens: tokens)
+        return found
+    }
+
+    /// Ibn Kathir and Yaqub read the ya they add to a word when they stop on it as well (فَٱتَّقُونِۦ,
+    /// ٱلۡمُتَعَالِۦ); the other readers who add it drop it there (an-Nashr, the chapter of the added ya).
+    /// The spelling is the same small ya for all of them, so this is the one thing the reading rules
+    /// are told about the reader.
+    static func stopsOnAddedYa(tag: String) -> Bool {
+        switch Settings.Riwayah.canonicalTag(tag) {
+        case Settings.Riwayah.buzzi, Settings.Riwayah.qunbul, Settings.Riwayah.rawh, Settings.Riwayah.ruways: return true
+        default: return false
+        }
+    }
+
+    /// The reading rule of every UTF-16 unit of an ayah as it is displayed. Beginner Mode's letter
+    /// gaps are taken out first, since the rules read words, and the answer is laid back over them.
+    private static func readingRules(in units: [UInt16], tokens: [(start: Int, end: Int)], beginnerSpacing: Bool,
+                                     showing: Set<QiraahReadingRule>, stoppingOnAddedYa: Bool) -> [QiraahReadingRule?] {
+        let hidden = Set(QiraahReadingRule.allCases).subtracting(showing)
+        guard beginnerSpacing else {
+            return QiraahReadingRules.rules(in: String(utf16CodeUnits: units, count: units.count), hiding: hidden,
+                                            stoppingOnAddedYa: stoppingOnAddedYa)
+        }
+        var compact: [UInt16] = [], places: [Int] = []
+        for (index, token) in tokens.enumerated() {
+            if index > 0 {
+                compact.append(0x20)
+                places.append(-1)
+            }
+            for at in token.start..<token.end where units[at] != 0x20 && units[at] != 0xA0 {
+                compact.append(units[at])
+                places.append(at)
+            }
+        }
+        let found = QiraahReadingRules.rules(in: String(utf16CodeUnits: compact, count: compact.count), hiding: hidden,
+                                             stoppingOnAddedYa: stoppingOnAddedYa)
+        var out = [QiraahReadingRule?](repeating: nil, count: units.count)
+        for (index, rule) in found.enumerated() where places[index] >= 0 { out[places[index]] = rule }
+        return out
+    }
+
+    /// Warsh thins many a raa that the common rule makes heavy, and his print colours each one. The
+    /// heavy colour comes off those, and off the alif after them, whether or not his thin-raa colour
+    /// is showing: the reading rules must not say heavy where the reader is light.
+    private static func thinningRaa(_ found: inout [QiraahReadingRule?], where rules: [Int: [WordRule]], legend keyOf: [Character: String],
+                                    exactLetters: Bool, in units: [UInt16], tokens: [(start: Int, end: Int)]) {
+        for (tokenIndex, token) in tokens.enumerated() {
+            for rule in rules[tokenIndex] ?? [] where keyOf[rule.letter] == "raa_muraqqaqah" {
+                let ranges: [NSRange]
+                if exactLetters, rule.hasExtent,
+                   let extent = clusterRange(baseLo: rule.baseLo, baseHi: rule.baseHi, in: units, tokenStart: token.start, tokenEnd: token.end) {
+                    ranges = [extent]
+                } else {
+                    ranges = paintRanges(key: "raa_muraqqaqah", in: units, tokenStart: token.start, tokenEnd: token.end)
+                }
+                for range in ranges {
+                    var at = range.location
+                    let end = min(NSMaxRange(range), found.count)
+                    while at < end {
+                        if found[at] == .tafkhim { found[at] = nil }
+                        at += 1
+                    }
+                    // The alif the raa is lengthened by took its weight from it.
+                    while at < min(token.end, found.count), found[at] == .tafkhim,
+                          units[at] == 0x0627 || units[at] == 0x0670 || !isBase(units[at]) {
+                        found[at] = nil
+                        at += 1
+                    }
+                }
+            }
+        }
+    }
+
+    /// A reading rule's colour: the one Hafs's legend gives the rule of that name, the reader's own
+    /// pick for it included, so one rule is one colour in every riwayah. Softened unless `full`
+    /// (`ReadingRuleTone`).
+    private static func readingColour(_ rule: QiraahReadingRule, full: Bool) -> UIColor {
+        guard let category = TajweedLegendCategory(rawValue: rule.rawValue) else { return .label }
+        let colour = UIColor(category.color)
+        return full ? colour : ReadingRuleTone.soft(colour)
     }
 
     /// The madd al-badal of لَأٓيَٰتٖ and لِأٓدَمَ (Warsh) is on the hamza and its alif, as in ءَا. The print's font
@@ -1081,6 +1256,51 @@ final class QiraahTajweedStore: @unchecked Sendable {
         guard written > 0 else { return nil }
         out.append(buffer, count: written)
         return out
+    }
+}
+
+/// How strongly a riwayah's reading rules are drawn. They stand on the same line as the colours of its
+/// print, and those are what tell the riwayah apart: drawn softer, the reading rules leave them standing
+/// out. Full strength is a switch in the legend, for a reader who reads this riwayah alone.
+enum ReadingRuleTone {
+    /// How far a softened colour goes toward the text's own. Abu picked it from pictures of both (2026-12-25).
+    static let softness: CGFloat = 0.45
+
+    private static let lock = NSLock()
+    private static var known: [UIColor: UIColor] = [:]
+    private static var knownColors: [Color: Color] = [:]
+
+    /// `colour` softened, in light and in dark. One instance for one colour, so it can be compared and
+    /// can key a cache. A grey stays as it is: it is the quietest colour already, and a grey moved
+    /// toward the text's colour is a silent letter that no longer looks silent (1.5:1 against white
+    /// text, from 2.1:1).
+    static func soft(_ colour: UIColor) -> UIColor {
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = known[colour] { return hit }
+        let soft = UIColor { traits in
+            let own = colour.resolvedColor(with: traits)
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            var tr: CGFloat = 0, tg: CGFloat = 0, tb: CGFloat = 0, ta: CGFloat = 0
+            guard own.getRed(&r, green: &g, blue: &b, alpha: &a), max(r, g, b) - min(r, g, b) >= 0.06,
+                  UIColor.label.resolvedColor(with: traits).getRed(&tr, green: &tg, blue: &tb, alpha: &ta) else { return own }
+            return UIColor(red: r + (tr - r) * softness, green: g + (tg - g) * softness, blue: b + (tb - b) * softness, alpha: a)
+        }
+        known[colour] = soft
+        return soft
+    }
+
+    /// The same for a view. The text's own two colours pass through.
+    static func soft(_ colour: Color) -> Color {
+        if colour == .primary || colour == .secondary { return colour }
+        lock.lock()
+        if let hit = knownColors[colour] { lock.unlock(); return hit }
+        lock.unlock()
+        let soft = Color(soft(UIColor(colour)))
+        lock.lock()
+        knownColors[colour] = soft
+        lock.unlock()
+        return soft
     }
 }
 

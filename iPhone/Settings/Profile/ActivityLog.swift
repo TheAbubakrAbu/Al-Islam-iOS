@@ -103,7 +103,10 @@ final class ActivityLog: ObservableObject {
 
     private static let fileName = "activity-log.json"
     private static let watchFileName = "activity-log-watch.json"
-    private static let keepDays = 400
+    /// Ten years of days. It was 400 (2026-12-25): the streak stopped counting at 401 days, and "longest"
+    /// grew smaller as the days it was made of fell off the far end. A day is about 150 bytes, so ten years
+    /// is half a megabyte, written off the main thread.
+    private static let keepDays = 3_660
     private var saveWork: DispatchWorkItem?
     private var storageObserver: StoredContentObserver?
 
@@ -189,12 +192,16 @@ final class ActivityLog: ObservableObject {
         pending.removeAll()
         guard !batch.isEmpty else { return }
         let key = Settings.shared.dailyDayKey()
+        // Today already counted: more of it moves neither the streak nor the number of active days, so
+        // the two walks over every recorded day are skipped (2026-12-26). They ran on every tasbih tap
+        // and every page turn that marked ayahs, and grow with each day the log keeps.
+        let sameActiveDays = summary.todayKey == key && isActive(on: key)
         var day = days[key] ?? [:]
         for (kind, count) in batch {
             day[kind.rawValue, default: 0] += count
         }
         days[key] = day
-        refreshSummary()
+        refreshSummary(sameActiveDays: sameActiveDays)
         scheduleSave()
         NotificationCenter.default.post(name: Self.didChangeNotification, object: nil)
     }
@@ -217,7 +224,9 @@ final class ActivityLog: ObservableObject {
     @discardableResult
     func mergeWatchDays(_ incoming: [String: [String: Int]]) -> Bool {
         var changed = false
-        for (key, counts) in incoming where watchDays[key] != counts {
+        // The day of an erase and every day before it stay erased, whatever the watch still holds.
+        let erased = Settings.contentErasedAt.map { Settings.shared.dailyDayKey(for: $0) }
+        for (key, counts) in incoming where watchDays[key] != counts && erased.map({ key > $0 }) ?? true {
             watchDays[key] = counts
             changed = true
         }
@@ -283,8 +292,8 @@ final class ActivityLog: ObservableObject {
 
     /// Recomputes the summary and publishes it if anything changed. Main thread only (the daily
     /// boundary is).
-    func refreshSummary() {
-        let next = makeSummary()
+    func refreshSummary(sameActiveDays: Bool = false) {
+        let next = makeSummary(sameActiveDays: sameActiveDays)
         if next != summary { summary = next }
     }
 
@@ -295,21 +304,33 @@ final class ActivityLog: ObservableObject {
         refreshSummary()
     }
 
-    private func makeSummary() -> Summary {
+    /// `sameActiveDays`: the days with an action are the ones the last summary saw, and it was made
+    /// today, so its streak and its count of active days still stand.
+    private func makeSummary(sameActiveDays: Bool) -> Summary {
         let calendar = Calendar.current
         let anchor = Settings.shared.dailyAnchor()
         let today = Settings.dayKey(anchor)
+        // A batch lands on today alone, so with the same days active only today's numbers can have moved:
+        // the other ninety days' keys and totals stand as they were. Every tasbih tap rebuilt all 91 (2026-12-26).
+        if sameActiveDays, summary.todayKey == today, let last = summary.week.last, last.key == today,
+           !summary.recentTotals.isEmpty {
+            var same = summary
+            same.today = counts(on: today)
+            same.recentTotals[same.recentTotals.count - 1] = total(on: today)
+            same.week[same.week.count - 1] = DayCounts(key: today, counts: same.today, weekdayLetter: last.weekdayLetter)
+            return same
+        }
         var out = Summary()
         out.todayKey = today
         out.today = counts(on: today)
-        out.streak = streak()
+        out.streak = sameActiveDays ? summary.streak : streak()
         out.todayWeekday = calendar.component(.weekday, from: anchor)
         let keys = recentDayKeys(Self.recentDays)
         out.recentTotals = keys.map { total(on: $0) }
         out.week = keys.suffix(7).map { key in
             DayCounts(key: key, counts: counts(on: key), weekdayLetter: Self.weekdayLetter(of: key, calendar: calendar))
         }
-        out.activeDayCount = activeDayCount
+        out.activeDayCount = sameActiveDays ? summary.activeDayCount : activeDayCount
         return out
     }
 
@@ -352,8 +373,9 @@ final class ActivityLog: ObservableObject {
                 current += 1
             } else {
                 let month = String(key.prefix(7))
-                // A freeze covers exactly one missed day in its month, and only inside a run.
-                guard current > 0 || result.activeToday, !usedFreezeMonths.contains(month),
+                // A freeze covers exactly one missed day in its month, and only inside a run: yesterday's
+                // too, while today is still open (it counts only if an active day is found before it).
+                guard !usedFreezeMonths.contains(month),
                       !pendingFreezeMonths.contains(month) else { break }
                 pendingFreezeMonths.append(month)
             }
@@ -370,20 +392,28 @@ final class ActivityLog: ObservableObject {
             var run = 0
             var best = 0
             var freezes = Set<String>()
+            // The active days since the last miss. A second miss in one month does not throw the whole run
+            // away: the run that can still go on is the one that began after the FIRST of the two, with
+            // this miss as its one freeze of the month. Thrown away, "Longest" came out shorter than a
+            // streak the card had already shown (the walk back from today forgives the later miss, this
+            // one forgave the earlier), so a best could go down the day a streak ended (2026-12-25).
+            var sinceMiss = 0
             var day = firstDay
             let last = activeKeys.last.flatMap(Self.date(fromKey:)) ?? firstDay
             while day <= last {
                 let key = Settings.dayKey(day)
                 if isActive(on: key) {
                     run += 1
+                    sinceMiss += 1
                 } else {
                     let month = String(key.prefix(7))
                     if run > 0, !freezes.contains(month) {
                         freezes.insert(month)
                     } else {
-                        run = 0
-                        freezes.removeAll()
+                        run = sinceMiss
+                        freezes = sinceMiss > 0 ? [month] : []
                     }
+                    sinceMiss = 0
                 }
                 best = max(best, run)
                 guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
@@ -401,6 +431,11 @@ final class ActivityLog: ObservableObject {
     private static let keyCalendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "en_US_POSIX")
+        // A calendar keeps the time zone it was made in. Opened in Los Angeles after a flight from New York
+        // without a relaunch, a day's key came back as 9 PM of the day before: the day page was titled a day
+        // early, Next Day did nothing and the charts lost today's column. The tracker's, the tasbih's and
+        // `Settings.dayKey`'s calendars already follow the device (2026-12-25).
+        calendar.timeZone = .autoupdatingCurrent
         return calendar
     }()
 
@@ -442,7 +477,10 @@ final class ActivityLog: ObservableObject {
 
     private func scheduleSave() {
         saveWork?.cancel()
-        let work = DispatchWorkItem { [weak self] in self?.save() }
+        let work = DispatchWorkItem { [weak self] in
+            self?.saveWork = nil
+            self?.save()
+        }
         saveWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
     }
@@ -450,6 +488,9 @@ final class ActivityLog: ObservableObject {
     /// Writes now (the app is about to background), after landing anything still queued.
     func flush() {
         applyPending()
+        // Nothing counted since the last write: the file already says it (2026-12-26). Every leave wrote
+        // the whole history again, twice (inactive, then background), and so did a pull on Control Center.
+        guard saveWork != nil else { return }
         saveWork?.cancel()
         saveWork = nil
         save()
@@ -488,4 +529,25 @@ final class ActivityLog: ObservableObject {
             try? data.write(to: url, options: .atomic)
         }
     }
+}
+
+extension Calendar {
+    /// The calendar a label uses to name a MONTH the app cut by the Gregorian calendar: a chart's column for
+    /// March, "Ramadan is expected to begin about March 1". The device's own names it by whichever month the
+    /// first of March falls in, so a phone kept on the Umm al-Qura calendar (the Saudi region's) or the Persian
+    /// one called March "Ramadan". A calendar with the same months (Buddhist, Japanese, Minguo) stays, with its
+    /// own year. A label for one DAY keeps `.dateTime`: there the device's calendar is the reader's choice.
+    /// (2026-12-25)
+    static var civilMonths: Calendar {
+        let device = Calendar.autoupdatingCurrent
+        switch device.identifier {
+        case .gregorian, .buddhist, .japanese, .republicOfChina, .iso8601: return device
+        default: return Calendar(identifier: .gregorian)
+        }
+    }
+}
+
+extension FormatStyle where Self == Date.FormatStyle {
+    /// `.dateTime` on `Calendar.civilMonths`.
+    static var civilMonths: Date.FormatStyle { Date.FormatStyle(calendar: .civilMonths) }
 }

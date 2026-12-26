@@ -439,8 +439,19 @@ final class UsageLog {
 
     static func end(_ channel: UsageActivity.Channel) {
         onMain {
+            let wasOpen = shared.open[channel] != nil
             shared.suspended[channel] = nil
             shared.close(channel)
+            if wasOpen, !shared.isFront { shared.saveSoonIfNothingIsOpen() }
+        }
+    }
+
+    /// A recitation ended with the app out of sight: the system may suspend the app before the next save
+    /// is due, so what is unsaved is written in a moment. Not when another ayah has begun by then.
+    private func saveSoonIfNothingIsOpen() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self, !self.isFront, self.open.isEmpty, self.saveWork != nil else { return }
+            self.flush()
         }
     }
 
@@ -630,11 +641,14 @@ final class UsageLog {
     }
 
     /// Not at once: a recitation ayah by ayah counts every few seconds, and leaving the app saves anyway.
+    /// Two minutes, not twenty seconds (2026-12-26): each save writes the whole history again, and with
+    /// a recitation playing that was about 180 files an hour, the phone locked in a pocket included. A
+    /// recitation that ends out of sight saves by itself (`saveSoonIfNothingIsOpen`).
     private func scheduleSave() {
         guard saveWork == nil else { return }
         let work = DispatchWorkItem { [weak self] in self?.flush() }
         saveWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 20, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 120, execute: work)
     }
 
     /// Writes now. `waiting` returns with the file on disk: a backup or an erase is about to read it. The

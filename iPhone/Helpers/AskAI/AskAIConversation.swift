@@ -151,7 +151,8 @@ final class AskAIConversation: ObservableObject {
 
     enum Role: String, Codable { case user, assistant }
 
-    struct Message: Identifiable, Codable {
+    /// Equatable (2026-12-26): a settled answer's card is compared, not drawn again, when a key is typed.
+    struct Message: Identifiable, Codable, Equatable {
         var id = UUID()
         let role: Role
         var text: String
@@ -252,6 +253,8 @@ final class AskAIConversation: ObservableObject {
     /// The open conversation's identity (a conversation reopened from History keeps the one it had)
     /// and when it was last added to.
     private var chatID = UUID()
+    /// The open conversation's id, for a chat screen to find it again (`AskAIChatView`'s return).
+    var openChatID: UUID { chatID }
     private var lastActivity = Date()
     /// The engine the reader chose. Mirrors `AskAIEngine.preferred`; a cloud choice only takes
     /// effect while the cloud model is on offer.
@@ -315,9 +318,12 @@ final class AskAIConversation: ObservableObject {
     /// open goes to History. Two visits carry on instead: one that finds an answer still being
     /// written (the reader came back to it), and a search screen's sheet reopened on the query it
     /// already asked (`question`), which shows that conversation rather than asking it twice.
+    /// Another question brought in while an answer is being written starts its own conversation:
+    /// it used to cut that answer off and be filed under it (2026-12-25).
     func beginVisit(asking question: String? = nil) {
-        guard !isAnswering else { return }
-        if let question, !question.isEmpty, messages.last(where: { $0.role == .user })?.text == question { return }
+        let asked = question?.isEmpty == false ? question : nil
+        if let asked, messages.last(where: { $0.role == .user })?.text == asked { return }
+        guard !isAnswering || asked != nil else { return }
         startNewChat()
     }
 
@@ -340,6 +346,9 @@ final class AskAIConversation: ObservableObject {
         topic = chosen.topic
         topicDisplay = chosen.topic
         lastActivity = chosen.updated
+        #if HAS_ADHAN
+        lastPrayerRequest = Self.prayerRequest(in: chosen.messages)
+        #endif
         save()
     }
 
@@ -363,7 +372,10 @@ final class AskAIConversation: ObservableObject {
     func restoreRecent(_ chat: SavedChat, at index: Int) {
         guard !recentChats.contains(where: { $0.id == chat.id }) else { return }
         recentChats.insert(chat, at: min(index, recentChats.count))
-        recentChats = Array(recentChats.prefix(Self.recentChatLimit))
+        // Another chat may have been filed in the meantime: the oldest makes room, wherever it stands.
+        while recentChats.count > Self.recentChatLimit, let oldest = recentChats.min(by: { $0.updated < $1.updated }) {
+            recentChats.removeAll { $0.id == oldest.id }
+        }
         save()
     }
 
@@ -374,6 +386,9 @@ final class AskAIConversation: ObservableObject {
         topic = nil
         topicDisplay = nil
         currentQuestion = nil
+        #if HAS_ADHAN
+        lastPrayerRequest = nil
+        #endif
         chatID = UUID()
         lastActivity = Date()
     }
@@ -386,6 +401,9 @@ final class AskAIConversation: ObservableObject {
         topic = nil
         topicDisplay = nil
         currentQuestion = nil
+        #if HAS_ADHAN
+        lastPrayerRequest = nil
+        #endif
         chatID = UUID()
         save()
     }
@@ -595,6 +613,8 @@ final class AskAIConversation: ObservableObject {
             if #available(iOS 26.0, *) {
                 let fitted = await AskAIPrompt.fit(question: question, sources: sources, history: history, profile: profile,
                                                    measure: AskAIEngine.tokenCounter)
+                // Stopped while the sources were being measured: the reply below is the one before it.
+                guard !Task.isCancelled else { return }
                 if fitted.count < sources.count { retrievalLog += "; fitted to \(fitted.count) sources" }
                 retrievalLog += "; window=\(AskAIEngine.onDeviceContextTokens) instructions=\(AskAIEngine.instructionTokens)"
                 sources = fitted
@@ -715,7 +735,24 @@ final class AskAIConversation: ObservableObject {
 
     #if HAS_ADHAN
     /// What the last prayer-times turn asked for; a follow-up straight after it inherits its place and day.
-    private var lastPrayerRequest: AskAIPrayerRequest?
+    /// It belongs to the open conversation: kept past it, "And tomorrow?" in a chat about Cairo was
+    /// answered for the city another chat had asked about (2026-12-25).
+    private(set) var lastPrayerRequest: AskAIPrayerRequest?
+
+    /// What a kept conversation's last prayer-times question asked for, read again from its words
+    /// (a transcript keeps the words, not the request): each prayer-times turn inherits from the one
+    /// before it, as it did when it was asked.
+    nonisolated static func prayerRequest(in messages: [Message]) -> AskAIPrayerRequest? {
+        var request: AskAIPrayerRequest?
+        var question: String?
+        for message in messages {
+            if message.role == .user { question = message.text; continue }
+            guard message.intent == .prayerTimes, !message.failed, let asked = question else { continue }
+            let parsed = AskAIPrayerRequest.parse(asked)
+            request = message.isFollowUp ? request.map(parsed.inheriting) ?? parsed : parsed
+        }
+        return request
+    }
     #endif
 
     /// The help line a question ABOUT suicide or self-harm earns beneath its normal answer.
@@ -1221,6 +1258,9 @@ final class AskAIConversation: ObservableObject {
         topic = nil
         topicDisplay = nil
         currentQuestion = nil
+        #if HAS_ADHAN
+        lastPrayerRequest = nil
+        #endif
         chatID = UUID()
         save()
     }
@@ -1231,6 +1271,10 @@ final class AskAIConversation: ObservableObject {
         guard !isAnswering, let lastUser = messages.lastIndex(where: { $0.role == .user }) else { return }
         let written = written || messages.last?.isWritten == true
         let question = messages[lastUser].text
+        // Nothing is taken away unless it can be asked again: with the model gone since (Apple
+        // Intelligence switched off with the chat open), `ask` returns at once, and the question and its
+        // answer were removed with nothing put in their place (2026-12-26).
+        guard OnDeviceAsk.isAvailable || AskAICrisis.isCrisis(question.trimmingCharacters(in: .whitespacesAndNewlines)) else { return }
         messages.removeSubrange(lastUser...)
         ask(question, written: written)
     }
@@ -1363,6 +1407,7 @@ extension AskAIConversation.Message {
         // An intent or engine a later build added reads as unknown, not as a broken file.
         intent = (try? container.decodeIfPresent(AskAIIntent.self, forKey: .intent)) ?? nil
         engine = (try? container.decodeIfPresent(AskAIEngineKind.self, forKey: .engine)) ?? nil
+        scope = (try? container.decodeIfPresent(AskAIScope.self, forKey: .scope)) ?? nil
         isFollowUp = try container.decodeIfPresent(Bool.self, forKey: .isFollowUp) ?? false
         isWritten = try container.decodeIfPresent(Bool.self, forKey: .isWritten) ?? false
         note = try container.decodeIfPresent(String.self, forKey: .note)

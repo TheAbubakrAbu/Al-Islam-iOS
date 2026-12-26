@@ -218,7 +218,7 @@ extension SunnahView {
                       .text("Morning and evening are the two hinges of the day, and the Quran names them as times to glorify Allah and praise Him. The Prophet filled them with words of his own, said when morning came and again when evening came, which the Companions learned from him and the scholars later gathered under one name, the remembrances of morning and evening, adhkār aṣ-ṣabāḥ wa-l-masāʾ:"),
                       .quran("30:17-18"),
                       .text("Ibn Masʿūd reported the evening form in full: the kingdom has entered the evening belonging to Allah, praise is His, there is no god but He, then a request for the good of the night and refuge from its evil, from laziness, from the evil of old age, and from the punishment of the Fire and the grave. The report ends by saying that in the morning he said the same, beginning instead with aṣbaḥnā, we have entered the morning:"),
-                      .hadith("muslim:2723b", cite: "Ṣaḥīḥ Muslim 2723b", arabic: 25...117, english: 0...161),
+                      .hadith("muslim:2723b", cite: "Ṣaḥīḥ Muslim 2723b", arabic: 25...117, english: 0...160),
                       .text("He also taught a shorter pair for the two ends of the day: Allāhumma bika aṣbaḥnā wa-bika amsaynā, wa-bika naḥyā wa-bika namūt (O Allah, by You we enter the morning and by You the evening, by You we live and by You we die), with the evening form adding wa-ilayka l-maṣīr, and to You is the return (Sunan Ibn Mājah 3868; graded Ṣaḥīḥ by al-Albānī)."),
                       .hadith("ibnmajah:3868", cite: "Sunan Ibn Mājah 3868; graded Ṣaḥīḥ by al-Albānī", arabic: 31...56, english: 0...106),
                       .text("And he named one supplication the master of all asking for forgiveness, to be said in the day and in the night, with a reward attached:"),
@@ -263,7 +263,7 @@ extension SunnahView {
                       .text("Keep a siwāk where you make wuḍūʾ and another in a pocket or bag for the masjid, so the sunnah costs nothing to remember. Chew or cut the tip until the fibres open into a small brush, trim it back when they fray, and soften a dried twig in water before using it."),
                       .text("Use it as part of the wuḍūʾ itself. The scholars place it at the rinsing of the mouth, so that the mouth is cleaned as the face and hands are, and they say to begin on the right side of the mouth as he began everything on the right. Pass it along the teeth and the gums; no number of strokes is fixed, only a clean mouth."),
                       .text("Use it again when you stand to pray, whether the prayer is obligatory or voluntary, at home or in the masjid. Zayd ibn Khālid, a Companion, kept his siwāk behind his ear the way a scribe keeps his pen and used it every time he rose to pray (Sunan Abī Dāwūd 47), so that it was never missed for want of a stick."),
-                      .hadith("abudawud:47", cite: "Sunan Abī Dāwūd 47; graded Ṣaḥīḥ by al-Albānī", arabic: 51...72, english: 29...63),
+                      .hadith("abudawud:47", cite: "Sunan Abī Dāwūd 47; graded Ṣaḥīḥ by al-Albānī", arabic: 51...72, english: 29...64),
                       .text("Reach for it too at the other times he did: on waking from sleep, which is the first thing Ḥudhayfah saw him do at night (Ṣaḥīḥ al-Bukhārī 245), and on coming into his house, which ʿĀʾishah said he began with (Ṣaḥīḥ Muslim 253). The aim the narration names is a clean mouth and a Lord who is pleased, and both are served whenever it is used."),
                       .hadith("bukhari:245", cite: "Ṣaḥīḥ al-Bukhārī 245", arabic: 13...25, english: 0...15),
                       .hadith("muslim:253b", cite: "Ṣaḥīḥ Muslim 253b", arabic: 25...30, english: 0...12),
@@ -348,7 +348,7 @@ extension SunnahView {
                       .text("Wash each part fully and in turn: the hands to the wrists, the mouth and the nose, the face from the hairline to the chin and from ear to ear, the arms to the elbows, the head and the ears, the feet to the ankles. Rub the water in rather than letting it run off, and pass wet fingers between the fingers and the toes."),
                       .text("Watch the places the water misses: the heels and the backs of the ankles, the elbows, the corners under the nails, the skin between the toes. He warned of the Fire for heels left dry (Ṣaḥīḥ al-Bukhārī 165), so it is these edges, not the broad surfaces, that separate complete from careless."),
                       .card(.checklist(["The heels and the backs of the ankles", "The elbows", "The corners under the nails", "The skin between the toes"], title: "Where the water is missed", icon: "exclamationmark.triangle.fill")),
-                      .hadith("bukhari:165", cite: "Ṣaḥīḥ al-Bukhārī 165", arabic: 27...42, english: 21...36),
+                      .hadith("bukhari:165", cite: "Ṣaḥīḥ al-Bukhārī 165", arabic: 27...42, english: 21...37),
                       .text("Keep the same care when it costs you: the cold water of a winter dawn, the five minutes you do not think you have, a crowded washroom before the prayer. This is the hardship the narration names, and the reward is attached to the difficulty, not given in spite of it. Make it complete, and no more than complete: three washes is the most, and water is not to be wasted."),
                   ]),
                   SignSection("WHY IT MATTERS", [
@@ -357,7 +357,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("Hardship here means what is unwelcome, not what is harmful: one who fears that cold water will make him ill warms it, or where no safe water can be had makes tayammum, as the Quran allows the sick (4:43). Complete is not excessive; he made wuḍūʾ with a mudd of water (Ṣaḥīḥ al-Bukhārī 201) and washed no part more than three times."),
-                      .hadith("bukhari:201", cite: "Ṣaḥīḥ al-Bukhārī 201", arabic: 14...31, english: 0...30),
+                      .hadith("bukhari:201", cite: "Ṣaḥīḥ al-Bukhārī 201", arabic: 14...31, english: 0...31),
                       .quran("4:43"),
                   ]),
               ]),
@@ -478,7 +478,7 @@ extension SunnahView {
                       .quran("24:61"),
                       .text("The Prophet set the greeting at the root of something larger. He named it as the one practice that makes believers love one another, and love as the thing without which faith is not whole, and faith as the door of Paradise:"),
                       .card(.chain([ArticleChainLink("The greeting", "The one practice that makes believers love one another"), ArticleChainLink("Love", "Without it faith is not whole"), ArticleChainLink("Faith", "The door of Paradise")], caption: "How the Prophet set it")),
-                      .hadith("muslim:54a", cite: "Ṣaḥīḥ Muslim 54a", arabic: 28...48, english: 12...82),
+                      .hadith("muslim:54a", cite: "Ṣaḥīḥ Muslim 54a", arabic: 28...48, english: 12...81),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Say as-salāmu ʿalaykum (peace be upon you) as you step in, loud enough to be heard, before anything else. Let it be the first thing your family hears from you, ahead of the news of the day and ahead of any complaint; the āyah puts the greeting at the moment of entering, not after you have settled."),
@@ -801,7 +801,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The counts vary between sound reports: thirty-three of each here, ten of each in Ṣaḥīḥ al-Bukhārī 6329. The scholars say each form is a sunnah and that varying between them is better than fixing on one."),
-                      .hadith("bukhari:6329", cite: "Ṣaḥīḥ al-Bukhārī 6329", arabic: 66...75, english: 125...145),
+                      .hadith("bukhari:6329", cite: "Ṣaḥīḥ al-Bukhārī 6329", arabic: 66...75, english: 125...146),
                       .card(.stats([ArticleStat("33", "of each in the form given here"), ArticleStat("10", "of each in Ṣaḥīḥ al-Bukhārī 6329")])),
                   ]),
               ]),
@@ -1024,13 +1024,13 @@ extension SunnahView {
                       .hadith("bukhari:1130", cite: "Ṣaḥīḥ al-Bukhārī 1130", arabic: 17...39, english: 0...37),
                       .hadith("muslim:1163a", cite: "Ṣaḥīḥ Muslim 1163a", arabic: 34...46, english: 0...23),
                       .text("He told the Companions what happens in the last third of every night:"),
-                      .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 5...68),
+                      .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 4...67),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Begin small. Two rakʿahs and then Witr, prayed before you sleep or after you wake, is the night prayer; the amount is not fixed, and what you can keep up matters more than what you can manage once. ʿĀʾishah said he never prayed more than eleven rakʿahs, in Ramaḍān or outside it (Ṣaḥīḥ al-Bukhārī 1147)."),
                       .hadith("bukhari:1147", cite: "Ṣaḥīḥ al-Bukhārī 1147", arabic: 41...77, english: 16...61),
                       .text("Pray two by two, with a taslīm after each pair, and end with a single rakʿah of Witr; that is how he described it to a man who asked (Ṣaḥīḥ al-Bukhārī 990). Recite slowly, as the Quran says, and let the prayer be long or short as you can bear."),
-                      .hadith("bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 0...61),
+                      .hadith("bukhari:990", cite: "Ṣaḥīḥ al-Bukhārī 990", arabic: 38...53, english: 0...60),
                       .text("If you can, rise in the last third of the night: that is the hour he said our Lord descends to the nearest heaven and asks who is calling Him, asking of Him and seeking His forgiveness. Set an alarm for a little before Fajr, pray, and ask; then stay up for the Fajr sunnah and Fajr."),
                       .text("If you sleep through it, do not count the night lost. When sleep or pain kept him from his night prayer he made it up by day (Ṣaḥīḥ Muslim 746), and he said that whoever sleeps past his nightly portion and makes it up between Fajr and Dhuhr is written as having done it at night (Ṣaḥīḥ Muslim 747)."),
                       .hadith("muslim:746e", cite: "Ṣaḥīḥ Muslim 746e", arabic: 35...50, english: 0...26),
@@ -1202,7 +1202,7 @@ extension SunnahView {
                   SignSection("WHAT HE DID", [
                       .text("The Prophet did not drain a drink in one pull. Anas, who served him for ten years, said he took it in three, breathing between them, and Anas took up the habit himself:"),
                       .card(.stats([ArticleStat("3", "draughts, breathing between them"), ArticleStat("10", "years Anas served him")])),
-                      .hadith("muslim:2028a", cite: "Ṣaḥīḥ Muslim 2028a", arabic: 26...38, english: 0...23),
+                      .hadith("muslim:2028a", cite: "Ṣaḥīḥ Muslim 2028a", arabic: 26...38, english: 0...22),
                       .text("The breath is taken with the cup moved from the mouth, because he forbade breathing into the vessel, and blowing into it:"),
                       .hadith("tirmidhi:1888", cite: "Jāmiʿ at-Tirmidhī 1888; graded Ṣaḥīḥ by al-Albānī", arabic: 17...31, english: 0...13),
                       .text("A man asked him about something floating in the drink, and said he could not be satisfied in one breath. The answer to both was practical:"),
@@ -1255,7 +1255,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("When the Prophet had eaten at someone's house he did not leave with thanks alone. ʿAbdullāh ibn Busr tells of a visit to his father's house: a meal, then dates, then a drink passed to the one on his right, and at the end his father holding the rein of the Prophet's mount and asking him to pray for them:"),
-                      .hadith("muslim:2042a", cite: "Ṣaḥīḥ Muslim 2042a", arabic: 78...99, english: 97...138),
+                      .hadith("muslim:2042a", cite: "Ṣaḥīḥ Muslim 2042a", arabic: 78...99, english: 98...139),
                       .text("At the house of Saʿd ibn ʿUbādah, who brought him bread and olive oil, he prayed in other words:"),
                       .card(.versus(ArticleVersus.Side("At ʿAbdullāh ibn Busr’s visit", caption: "Allāhumma bārik lahum fīmā razaqtahum wa-ghfir lahum wa-rḥamhum"), ArticleVersus.Side("At Saʿd ibn ʿUbādah’s", caption: "Afṭara ʿindakumu ṣ-ṣāʾimūn, wa akala Ṭaʿāmakumu l-abrār, wa-ṣallat ʿalaykumu l-malāʾikah"), quranic: false)),
                       .hadith("abudawud:3854", cite: "Sunan Abī Dāwūd 3854; graded Ṣaḥīḥ by al-Albānī", arabic: 28...47, english: 21...48),
@@ -1319,7 +1319,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("The greeting of Islam is a duʿāʾ: peace be upon you, and Allah's mercy, and His blessings. The Prophet made it the first thing between two Muslims who meet, and he tied it to the love between believers, and that love to faith, and faith to Paradise. He gave it to those he knew and those he did not, and he taught who should begin."),
-                      .hadith("muslim:54a", cite: "Ṣaḥīḥ Muslim 54a", arabic: 28...47, english: 12...82),
+                      .hadith("muslim:54a", cite: "Ṣaḥīḥ Muslim 54a", arabic: 28...47, english: 12...81),
                       .text("Asked which part of Islam is best, he put the greeting beside feeding people, and widened it to strangers:"),
                       .hadith("bukhari:6236", cite: "Ṣaḥīḥ al-Bukhārī 6236", arabic: 18...42, english: 0...29),
                       .text("He also set an order for who greets whom, so that nobody waits on the other:"),
@@ -1527,7 +1527,7 @@ extension SunnahView {
                       .text("Visiting the sick is one of the five rights a Muslim has over his brother (Ṣaḥīḥ Muslim 2162), and the Prophet kept it himself: with a Bedouin, with his Companions, and with the Jewish boy who used to serve him (Ṣaḥīḥ al-Bukhārī 1356). He named its reward in terms of Paradise, he had words for the bedside, and he taught a duʿāʾ to be said seven times over the sick."),
                       .card(.stats([ArticleStat("5", "rights a Muslim has over his brother: this is one"), ArticleStat("7", "times: the duʿāʾ he taught over the sick")])),
                       .hadith("muslim:2162a", cite: "Ṣaḥīḥ Muslim 2162a", arabic: 61...76, english: 0...27),
-                      .hadith("bukhari:1356", cite: "Ṣaḥīḥ al-Bukhārī 1356", arabic: 21...75, english: 0...71),
+                      .hadith("bukhari:1356", cite: "Ṣaḥīḥ al-Bukhārī 1356", arabic: 21...75, english: 0...72),
                       .hadith("muslim:2568b", cite: "Ṣaḥīḥ Muslim 2568b", arabic: 34...43, english: 0...16),
                       .hadith("bukhari:5656", cite: "Ṣaḥīḥ al-Bukhārī 5656", arabic: 21...80, english: 0...73),
                       .hadith("tirmidhi:2083", cite: "Jāmiʿ at-Tirmidhī 2083; graded Ṣaḥīḥ by al-Albānī", arabic: 39...60, english: 0...50),
@@ -1712,7 +1712,7 @@ extension SunnahView {
                   SignSection("HOW TO KEEP IT", [
                       .text("Note the two dates when the Hijrī year begins: ʿĀshūrāʾ is the tenth of Muḥarram, the first month, and ʿArafah is the ninth of Dhul-Ḥijjah, the last, the day before ʿĪd al-Aḍḥā. Each comes once a year, and each is easily missed when the day is found out only after it has passed."),
                       .text("On ʿArafah, fast if you are not at Ḥajj; the pilgrims do not fast it, as he did not when he stood there. The first ten days of Dhul-Ḥijjah, with ʿArafah the ninth of them, are days on which he said no good deed is better than on any other (Ṣaḥīḥ al-Bukhārī 969), so give the day its due in duʿāʾ and remembrance as well as the fast."),
-                      .hadith("bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...37, english: 0...23),
+                      .hadith("bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...37, english: 0...22),
                       .text("On ʿĀshūrāʾ, fast the tenth of Muḥarram and the ninth with it, as he resolved to do. If the ninth is missed, some scholars say to fast the eleventh with the tenth instead, and fasting the tenth alone is also allowed; the fast of the tenth is the sunnah itself, and the ninth is added to it to differ from the Jews."),
                       .text("Keep both like any voluntary fast: suḥūr before Fajr, nothing from dawn until sunset, ifṭār at once. Both are single days, so there is little excuse to fall short on them; a Monday or Thursday that coincides with either needs no second intention, since one fast carries both."),
                   ]),
@@ -1748,7 +1748,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("He named the reason himself: there is blessing in it. The scholars count that blessing in several ways: it is his sunnah followed, strength for the day's fast and for the Fajr prayer, and a meal taken in the last part of the night, the hour in which Allah descends to the lowest heaven and asks who is calling on Him (Ṣaḥīḥ al-Bukhārī 1145). He also said that suḥūr is what sets the Muslims' fast apart from the fast of the People of the Book (Ṣaḥīḥ Muslim 1096)."),
-                      .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 0...68),
+                      .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 0...67),
                       .hadith("muslim:1096a", cite: "Ṣaḥīḥ Muslim 1096a", arabic: 33...41, english: 0...17),
                   ]),
                   SignSection("A NOTE", [
@@ -1835,10 +1835,10 @@ extension SunnahView {
                       .text("Friday was the week's ʿīd for him, a day he said Allah has made a festival for the Muslims (Sunan Ibn Mājah 1098, ḥasan by al-Albānī), and he prepared for it. He ordered the ghusl for whoever comes to the Friday prayer, and he went early and sat for the khuṭbah. He told the Companions that the day holds an hour in which a Muslim's duʿāʾ is answered, and he asked them to send blessings on him in abundance on it."),
                       .card(.root("jumuah")),
                       .hadith("ibnmajah:1098", cite: "Sunan Ibn Mājah 1098; graded ḥasan by al-Albānī", arabic: 35...53, english: 0...50),
-                      .hadith("bukhari:877", cite: "Ṣaḥīḥ al-Bukhārī 877", arabic: 30...34, english: 5...15),
+                      .hadith("bukhari:877", cite: "Ṣaḥīḥ al-Bukhārī 877", arabic: 30...34, english: 4...14),
                       .text("Going early has its own ladder of reward, counted in sacrifices from a camel down to an egg, hour by hour, and the ladder ends when the imām comes out: after that the angels present themselves to listen to the khuṭbah. Whoever arrives then has the prayer, but not the hours before it. Then the hour of answer, and the blessings sent on him:"),
-                      .hadith("bukhari:881", cite: "Ṣaḥīḥ al-Bukhārī 881", arabic: 38...88, english: 5...129),
-                      .hadith("bukhari:935", cite: "Ṣaḥīḥ al-Bukhārī 935", arabic: 28...43, english: 9...36),
+                      .hadith("bukhari:881", cite: "Ṣaḥīḥ al-Bukhārī 881", arabic: 38...88, english: 4...128),
+                      .hadith("bukhari:935", cite: "Ṣaḥīḥ al-Bukhārī 935", arabic: 28...43, english: 8...35),
                       .hadith("abudawud:1047", cite: "Sunan Abī Dāwūd 1047; graded Ṣaḥīḥ by al-Albānī", arabic: 33...56, english: 4...53),
                   ]),
                   SignSection("HOW TO KEEP IT", [
@@ -1847,7 +1847,7 @@ extension SunnahView {
                       .text("Go early, walking if you can, and sit close to the imām. The scholars take the hours in the hadith as the parts of the day from its start to the imām's coming out; the earlier you are within them, the greater the sacrifice counted for you. Pray what you can when you arrive, until the imām comes out."),
                       .text("Listen to the khuṭbah in silence from the moment the imām begins until the prayer; he said that even telling the person beside you to be quiet during it is idle talk (Ṣaḥīḥ al-Bukhārī 934). Through the day, send blessings on the Prophet often: Allāhumma ṣalli ʿalā Muḥammad (O Allah, send blessings on Muḥammad), in any of the forms he taught."),
                       .card(.checklist(["Take a full bath, use the siwāk, wear perfume and your best clothes", "Go early, walking if you can, and sit close to the imām", "Listen to the khuṭbah in silence", "Send blessings on the Prophet often", "Seek the hour of answer in duʿāʾ"], title: "How to keep it", icon: "checkmark.circle.fill")),
-                      .hadith("bukhari:934", cite: "Ṣaḥīḥ al-Bukhārī 934", arabic: 31...40, english: 0...30),
+                      .hadith("bukhari:934", cite: "Ṣaḥīḥ al-Bukhārī 934", arabic: 31...40, english: 0...29),
                       .text("Seek the hour of answer; he showed with his hand how short it is. The two strongest views place it between the imām's sitting down and the end of the prayer (Ṣaḥīḥ Muslim 853), or in the last hour of the day before Maghrib (Sunan an-Nasāʾī 1389, Ṣaḥīḥ by al-Albānī). Spend both in duʿāʾ, and especially the last hour of Friday afternoon, asking Allah for whatever good you need."),
                       .card(.table("The hour of answer", columns: ["View", "When"], rows: [
                           ["First", "Imām sits to end of prayer"],
@@ -1929,7 +1929,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The scholars read the two dislikes together: sleep before Isha risks missing the prayer or praying it late, and talk after it eats the hours that belong to the night prayer and to a fresh Fajr. The last third of the night is when, in his words, our Lord descends to the lowest heaven and asks who is calling on Him, who is asking, who is seeking forgiveness (Ṣaḥīḥ al-Bukhārī 1145). Guarding the two ends of the night is how that middle stays within reach."),
-                      .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 0...68),
+                      .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 0...67),
                   ]),
                   SignSection("A NOTE", [
                       .text("The dislike is a precaution, not a prohibition: one overcome by sleep before Isha, or kept up after it by a need, has done nothing wrong, and al-Bukhārī's chapter headings around this report say so."),
@@ -1994,12 +1994,12 @@ extension SunnahView {
                   SignSection("WHAT HE DID", [
                       .text("The teaching came by an odd road. Abū Hurayrah was set to guard the Ramaḍān charity, and three nights running he caught a thief scooping from it and let him go on a plea of need. On the third night the thief bought his release with a lesson instead:"),
                       .card(.chain([ArticleChainLink("Abū Hurayrah", "Set to guard the Ramaḍān charity"), ArticleChainLink("The thief", "Caught three nights running, let go on a plea of need"), ArticleChainLink("The third night", "He bought his release with a lesson"), ArticleChainLink("The Prophet", "Confirmed it: the liar had told the truth this once")], caption: "How the teaching came")),
-                      .hadith("bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 205...234, english: 325...371),
+                      .hadith("bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 205...234, english: 325...372),
                       .text("In the morning the Prophet asked again what the prisoner had done, heard the words, and gave his verdict on them and on the thief:"),
-                      .hadith("bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 309...338, english: 489...526),
+                      .hadith("bukhari:2311", cite: "Ṣaḥīḥ al-Bukhārī 2311", arabic: 309...338, english: 491...528),
                       .text("The āyah itself, which he called the greatest in the Book of Allah when Ubayy ibn Kaʿb named it (Ṣaḥīḥ Muslim 810):"),
                       .quran("2:255"),
-                      .hadith("muslim:810", cite: "Ṣaḥīḥ Muslim 810", arabic: 36...90, english: 0...83),
+                      .hadith("muslim:810", cite: "Ṣaḥīḥ Muslim 810", arabic: 36...90, english: 0...85),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("When you are in bed and ready for sleep, recite Āyat al-Kursī in full, the two hundred and fifty-fifth āyah of al-Baqarah, from Allāhu lā ilāha illā huwa l-ḥayyu l-qayyūm to the end of the āyah, wa-lā yaʾūduhū ḥifẓuhumā wa-huwa l-ʿaliyyu l-ʿaẓīm, without stopping short."),
@@ -2033,7 +2033,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("Al-Ikhlāṣ is the Quran's statement of who Allah is, and al-Falaq and an-Nās are its two sūrahs of refuge: from the evil of creation, of the dark, of envy and of the whisperer. ʿĀʾishah also tells that when he was ill he recited the two of refuge over himself and blew, and in his last illness she did it for him with his own hand (Ṣaḥīḥ al-Bukhārī 5016). The scholars count this with Āyat al-Kursī among the night's protections."),
-                      .hadith("bukhari:5016", cite: "Ṣaḥīḥ al-Bukhārī 5016", arabic: 24...41, english: 0...46),
+                      .hadith("bukhari:5016", cite: "Ṣaḥīḥ al-Bukhārī 5016", arabic: 24...41, english: 0...45),
                   ]),
                   SignSection("A NOTE", [
                       .text("This is the sunnah of the bed, done once there. The same three sūrahs, said three times each in the morning and the evening, are a separate sunnah with its own report, in which he promised they would suffice against everything (Sunan Abī Dāwūd 5082; graded ḥasan by al-Albānī)."),
@@ -2309,7 +2309,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("Several opening supplications are sound, among them the two above and the longer Wajjahtu wajhiya that he said in the night prayer (Ṣaḥīḥ Muslim 771); any one of them fulfils the sunnah, and the scholars prefer varying between them to fixing on one. It is a sunnah, not a pillar of the prayer: a prayer begun without it is complete."),
-                      .hadith("muslim:771a", cite: "Ṣaḥīḥ Muslim 771a", arabic: 41...128, english: 0...206),
+                      .hadith("muslim:771a", cite: "Ṣaḥīḥ Muslim 771a", arabic: 41...128, english: 0...207),
                   ]),
               ]),
         .init(id: "dua-in-sujud", title: "Ask in prostration",
@@ -2421,7 +2421,7 @@ extension SunnahView {
                       .text("Muslim's wording adds that this was outside the prayer, so the prostration follows the āyah wherever it is read:"),
                       .hadith("muslim:575b", cite: "Ṣaḥīḥ Muslim 575b", arabic: 21...46, english: 0...55),
                       .text("ʿUmar showed its standing from the minbar, on two Fridays in a row:"),
-                      .hadith("bukhari:1077", cite: "Ṣaḥīḥ al-Bukhārī 1077", arabic: 55...121, english: 0...108),
+                      .hadith("bukhari:1077", cite: "Ṣaḥīḥ al-Bukhārī 1077", arabic: 55...121, english: 0...109),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("When you reach an āyah of sajdah in the prayer, say Allāhu akbar and go down into a single prostration from standing, say Subḥāna Rabbiya l-Aʿlā (glory be to my Lord, the Most High) as in any sujūd, then say Allāhu akbar and stand up again and carry on reciting. There is no sitting after it and no tashahhud; it is one prostration inside the rakʿah. Behind an imām, follow him down and up."),
@@ -2453,7 +2453,7 @@ extension SunnahView {
                       .hadith("ibnmajah:1394", cite: "Sunan Ibn Mājah 1394; graded ḥasan by al-Albānī", arabic: 30...51, english: 0...36),
                       .text("The Companions learned it from him. When Kaʿb ibn Mālik, after fifty days cut off from everyone over his absence from Tabūk, heard a voice calling from the hill that his repentance had been accepted, the first thing he did was fall in prostration, knowing that relief had come (Ṣaḥīḥ al-Bukhārī 4418)."),
                       .card(.versus(ArticleVersus.Side("Kaʿb’s fifty days", caption: "Cut off from everyone over his absence from Tabūk"), ArticleVersus.Side("The voice from the hill", caption: "His repentance accepted: he **fell in prostration**"), quranic: false)),
-                      .hadith("bukhari:4418", cite: "Ṣaḥīḥ al-Bukhārī 4418", arabic: 1156...1207, english: 1997...2090),
+                      .hadith("bukhari:4418", cite: "Ṣaḥīḥ al-Bukhārī 4418", arabic: 1156...1207, english: 1996...2089),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("When good news reaches you, a child born, an illness lifted, an exam passed, a debt cleared, a Muslim guided, go down in a single prostration wherever you are, facing the qiblah if you can. Say Allāhu akbar as you go down if you wish; there is no tashahhud and no salām after it. It is one prostration, and then you sit up."),
@@ -2563,7 +2563,7 @@ extension SunnahView {
                       .text("Muslim's report ties the same hundred to the two ends of the day, morning and evening, and promises that no one comes on the Day of Resurrection with anything better except one who said the same or more:"),
                       .hadith("muslim:2692", cite: "Ṣaḥīḥ Muslim 2692", arabic: 31...60, english: 0...54),
                       .text("And he said why these words weigh so much. Two phrases, he said, are light on the tongue, heavy in the balance, and beloved to the Most Merciful:"),
-                      .hadith("bukhari:6406", cite: "Ṣaḥīḥ al-Bukhārī 6406", arabic: 24...39, english: 4...44),
+                      .hadith("bukhari:6406", cite: "Ṣaḥīḥ al-Bukhārī 6406", arabic: 24...39, english: 4...43),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Say Subḥāna llāhi wa-bi-ḥamdih (glory be to Allah and praise to Him) a hundred times in the day. The words take a second each; the whole hundred is done in two or three minutes, on the fingers, while walking or waiting, without anyone noticing."),
@@ -3088,7 +3088,7 @@ extension SunnahView {
                       .text("Zamzam is the well beside the Kaʿbah, and the Prophet spoke of its water as of no other. Jābir heard him say that it is for whatever it is drunk for: a person comes to it with a need, drinks with that need in mind, and asks Allah for it."),
                       .hadith("ibnmajah:3062", cite: "Sunan Ibn Mājah 3062; graded Ṣaḥīḥ by al-Albānī", arabic: 37...41, english: 8...18),
                       .text("Abū Dharr learned what the water could do before he had met him. He came to Makkah as a stranger, was beaten for asking after the Prophet, and lived for thirty days and nights on nothing but Zamzam, and grew fat on it. When he told the Prophet, the answer named the water's two qualities:"),
-                      .hadith("muslim:2473a", cite: "Ṣaḥīḥ Muslim 2473a", arabic: 522...556, english: 893...944),
+                      .hadith("muslim:2473a", cite: "Ṣaḥīḥ Muslim 2473a", arabic: 522...556, english: 892...943),
                       .text("He also drank it himself, standing at the well, as Ibn ʿAbbās saw him (Ṣaḥīḥ al-Bukhārī 5617), which is why the page on drinking sitting makes Zamzam its exception. The water was taken as it came, at the place it came from, with no ceremony around it beyond the name of Allah and the need it was drunk for."),
                       .hadith("bukhari:5617", cite: "Ṣaḥīḥ al-Bukhārī 5617", arabic: 14...22, english: 0...7),
                       .card(.table("What the narrations say", columns: ["Narrated by", "What it says"], rows: [
@@ -3297,9 +3297,9 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("Ṭikhfah al-Ghifārī, one of the poor Companions who slept in the masjid, was found there by the Prophet lying face down. The Prophet woke him with his foot and told him what that way of lying was; his son Qays carried the story on."),
-                      .hadith("ibnmajah:3723", cite: "Sunan Ibn Mājah 3723; graded Ṣaḥīḥ by al-Albānī", arabic: 23...52, english: 0...39),
+                      .hadith("ibnmajah:3723", cite: "Sunan Ibn Mājah 3723; graded Ṣaḥīḥ by al-Albānī", arabic: 23...52, english: 0...40),
                       .text("Abū Dharr tells the same of himself, with the harder word:"),
-                      .hadith("ibnmajah:3724", cite: "Sunan Ibn Mājah 3724; graded Ṣaḥīḥ by al-Albānī", arabic: 29...53, english: 0...29),
+                      .hadith("ibnmajah:3724", cite: "Sunan Ibn Mājah 3724; graded Ṣaḥīḥ by al-Albānī", arabic: 29...53, english: 0...30),
                       .card(.versus(ArticleVersus.Side("On the stomach", caption: "A way of lying Allah dislikes; Abū Dharr called it the lying of the people of the Fire"), ArticleVersus.Side("On the right side", caption: "The position he kept and told al-Barāʾ to keep"), quranic: false, correct: .right)),
                   ]),
                   SignSection("HOW TO KEEP IT", [
@@ -3395,7 +3395,7 @@ extension SunnahView {
                   SignSection("WHAT HE DID", [
                       .text("The Prophet counted the ties of blood among the things a believer keeps whatever they cost him. He named two rewards for keeping them that people want most, a wider provision and a longer life, and he set the bar higher than most people set it: the one who truly keeps the ties is not the one who answers a visit with a visit, but the one who keeps going when the other side has stopped."),
                       .card(.versus(ArticleVersus.Side("Answering a visit with a visit", caption: "Only fairness"), ArticleVersus.Side("The one who truly keeps the ties", caption: "Keeps going when the other side has stopped"), quranic: false)),
-                      .hadith("bukhari:5986", cite: "Ṣaḥīḥ al-Bukhārī 5986", arabic: 26...38, english: 4...30),
+                      .hadith("bukhari:5986", cite: "Ṣaḥīḥ al-Bukhārī 5986", arabic: 26...38, english: 3...29),
                       .hadith("bukhari:5991", cite: "Ṣaḥīḥ al-Bukhārī 5991", arabic: 44...53, english: 4...39),
                       .text("The Quran opens Sūrat an-Nisāʾ by binding fear of Allah to the wombs, the ties of kinship, in a single āyah, and the Prophet warned that the one who cuts them will not enter Paradise (Ṣaḥīḥ al-Bukhārī 5984). The scholars read the long life in the hadith as blessing in it, or as a real lengthening in what the angels have written, since Allah knew from the first what the person would do; either way the promise is his."),
                       .quran("4:1"),
@@ -3541,7 +3541,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("No fast is singled out for the fifteenth of Shaʿbān and no prayer for its night, on the view of the scholars of the Sunnah, since the narrations about them do not stand; and some scholars hold, by the hadith that forbids fasting once Shaʿbān reaches its middle (Sunan Abī Dāwūd 2337, graded Ṣaḥīḥ by al-Albānī), that a person with no habit of fasting should not begin one in the second half, while others read it beside ʿĀʾishah's report and allow it."),
-                      .hadith("abudawud:2337", cite: "Sunan Abī Dāwūd 2337; graded Ṣaḥīḥ by al-Albānī", arabic: 43...47, english: 52...60),
+                      .hadith("abudawud:2337", cite: "Sunan Abī Dāwūd 2337; graded Ṣaḥīḥ by al-Albānī", arabic: 43...47, english: 54...62),
                   ]),
               ]),
         .init(id: "ten-dhul-hijjah", title: "The first ten days of Dhul-Ḥijjah",
@@ -3551,7 +3551,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("The ten days that open Dhul-Ḥijjah, the month of Ḥajj, are the days of the year the Prophet named as the best for good deeds, better even than jihād except for the man who gives everything to it and does not come back. One of his wives reported what he did with them: he fasted the nine days before the ʿĪd, as he fasted ʿĀshūrāʾ and three days of every month."),
-                      .hadith("bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...54, english: 4...67),
+                      .hadith("bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...54, english: 4...66),
                       .hadith("abudawud:2437", cite: "Sunan Abī Dāwūd 2437; graded Ṣaḥīḥ by al-Albānī", arabic: 24...46, english: 21...51),
                       .text("The ninth of the ten is the day of ʿArafah, whose fast wipes out two years of sin; it has its own page in this library beside ʿĀshūrāʾ. The tenth is the day of sacrifice, ʿĪd al-Aḍḥā, and no fast is kept on it."),
                       .card(.timeline([
@@ -3637,7 +3637,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("A woman may keep iʿtikāf in the masjid with her husband's leave where it is safe and proper; his wives did (Ṣaḥīḥ al-Bukhārī 2041). The night's date is not known and is not announced; the sign reported for its morning, a sun that rises white and without rays (Ṣaḥīḥ Muslim 762a), is seen after the fact, and whoever has kept the ten has not missed it."),
-                      .hadith("muslim:762a", cite: "Ṣaḥīḥ Muslim 762a", arabic: 72...87, english: 73...95),
+                      .hadith("muslim:762a", cite: "Ṣaḥīḥ Muslim 762a", arabic: 72...87, english: 75...97),
                   ]),
               ]),
         .init(id: "umrah-ramadan", title: "ʿUmrah in Ramaḍān",
@@ -3650,7 +3650,7 @@ extension SunnahView {
                       .card(.versus(ArticleVersus.Side("Her need", caption: "No camel for the Ḥajj: her husband and son took the one riding camel"), ArticleVersus.Side("His word", caption: "An ʿumrah in the month of Ramaḍān, which he set beside a Ḥajj"), quranic: false)),
                       .hadith("bukhari:1782", cite: "Ṣaḥīḥ al-Bukhārī 1782", arabic: 20...69, english: 5...79),
                       .text("Muslim records the same exchange with the woman named, Umm Sinān, and with the words a Ḥajj, or a Ḥajj with me (Ṣaḥīḥ Muslim 1256). The scholars say the second wording is the stronger, since a Ḥajj in his company was the greatest Ḥajj there could be."),
-                      .hadith("muslim:1256", cite: "Ṣaḥīḥ Muslim 1256", arabic: 20...73, english: 0...77),
+                      .hadith("muslim:1256", cite: "Ṣaḥīḥ Muslim 1256", arabic: 20...73, english: 0...76),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Plan an ʿumrah in Ramaḍān when you can afford it and your duties allow it, and make it with the intention of this hadith: the reward of a Ḥajj. It may be made on any days of the month, since the whole month carries the promise, so the last ten need not be the time if the crowds are too much."),
@@ -3756,7 +3756,7 @@ extension SunnahView {
                   SignSection("A NOTE", [
                       .text("The ʿĪd prayer has no adhān and no iqāmah (Ṣaḥīḥ Muslim 887), and no prayer is offered before or after it at the prayer ground (Ṣaḥīḥ al-Bukhārī 989); the scholars count attending it an emphasised duty, and some an obligation, so do not let the sunnahs around it become a reason to miss it. Fasting on either ʿĪd is forbidden."),
                       .hadith("muslim:887", cite: "Ṣaḥīḥ Muslim 887", arabic: 30...46, english: 0...22),
-                      .hadith("bukhari:989", cite: "Ṣaḥīḥ al-Bukhārī 989", arabic: 25...36, english: 0...36),
+                      .hadith("bukhari:989", cite: "Ṣaḥīḥ al-Bukhārī 989", arabic: 25...36, english: 0...35),
                   ]),
               ]),
         .init(id: "udhiyah", title: "The sacrifice of ʿĪd al-Aḍḥā",
@@ -3806,7 +3806,7 @@ extension SunnahView {
                   SignSection("WHAT HE DID", [
                       .text("When someone married, the Prophet prayed for him in a single sentence, Abū Hurayrah says, and the sentence asks for blessing on each and for good between the two. When ʿAbd ar-Raḥmān ibn ʿAwf married on what he had earned in the market, after refusing half of Saʿd ibn ar-Rabīʿ's wealth, the Prophet asked what he had given as mahr and told him to hold a feast."),
                       .hadith("tirmidhi:1091", cite: "Jāmiʿ at-Tirmidhī 1091; graded Ṣaḥīḥ by al-Albānī", arabic: 23...40, english: 0...33),
-                      .hadith("bukhari:5167", cite: "Ṣaḥīḥ al-Bukhārī 5167", arabic: 86...95, english: 134...147),
+                      .hadith("bukhari:5167", cite: "Ṣaḥīḥ al-Bukhārī 5167", arabic: 86...95, english: 139...152),
                       .text("His own walīmahs were simple: for Ṣafiyyah it was dates, dried curd and clarified butter spread on a leather mat (Ṣaḥīḥ al-Bukhārī 5085), and for Zaynab a sheep (Ṣaḥīḥ al-Bukhārī 5168). The invitation to a walīmah is to be answered, he said, by whoever receives it (Ṣaḥīḥ al-Bukhārī 5173)."),
                       .card(.table("His own walīmahs", columns: ["For", "The feast"], rows: [
                           ["Ṣafiyyah", "Dates, dried curd and butter"],
@@ -3882,7 +3882,7 @@ extension SunnahView {
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The taḥnīk is a sunnah done for the child before he can do anything for himself, and Ibn Ḥajar notes that the sweetness of the date was the first taste the Companions' children had, by the Prophet's hand. The duʿāʾ for blessing asks for the one thing a parent most wants and least controls, and the name is the first gift a child carries all his life; he changed ugly names to good ones, as he changed Āsiyah, the disobedient, to Jamīlah, the beautiful (Ṣaḥīḥ Muslim 2139a)."),
-                      .hadith("muslim:2139a", cite: "Ṣaḥīḥ Muslim 2139a", arabic: 37...44, english: 0...7),
+                      .hadith("muslim:2139a", cite: "Ṣaḥīḥ Muslim 2139a", arabic: 37...44, english: 0...6),
                       .card(.versus(ArticleVersus.Side("Āsiyah", caption: "The disobedient"), ArticleVersus.Side("Jamīlah", caption: "The beautiful: he changed ugly names to good ones"), quranic: false)),
                   ]),
                   SignSection("A NOTE", [
@@ -3896,7 +3896,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("The Prophet gave the funeral a reward with a measure. Whoever attends until the prayer has a qīrāṭ, and whoever stays until the burial has two, and when he was asked what a qīrāṭ was he answered with two great mountains. Ibn ʿUmar, who used to pray and leave, said when the report reached him that they had lost many qīrāṭs (Ṣaḥīḥ Muslim 945a). ʿUthmān remembered what he did when the burial was finished: he stood at the grave and told the people what to ask for."),
-                      .hadith("bukhari:1325", cite: "Ṣaḥīḥ al-Bukhārī 1325", arabic: 70...93, english: 6...53),
+                      .hadith("bukhari:1325", cite: "Ṣaḥīḥ al-Bukhārī 1325", arabic: 70...93, english: 5...52),
                       .hadith("muslim:945a", cite: "Ṣaḥīḥ Muslim 945a", arabic: 89...105, english: 59...89),
                       .hadith("abudawud:3221", cite: "Sunan Abī Dāwūd 3221; graded Ṣaḥīḥ by al-Albānī", arabic: 21...44, english: 0...36),
                       .card(.stats([ArticleStat("1", "qīrāṭ for attending until the prayer"), ArticleStat("2", "qīrāṭ for staying until the burial")])),
@@ -3933,7 +3933,7 @@ extension SunnahView {
                       .text("Early in Islam the Prophet forbade the visiting of graves, when the people had only just left the ways of idolatry; later he lifted the ban in a sentence Buraydah reports, and said why on other occasions: the graves remind of the Hereafter. He asked his Lord's leave to visit his own mother's grave and was given it (Ṣaḥīḥ Muslim 976a). For those who go out to the graves he taught a greeting, and Buraydah carried that too."),
                       .hadith("muslim:977a", cite: "Ṣaḥīḥ Muslim 977a", arabic: 55...59, english: 0...11),
                       .hadith("muslim:976a", cite: "Ṣaḥīḥ Muslim 976a", arabic: 39...52, english: 0...32),
-                      .hadith("muslim:975", cite: "Ṣaḥīḥ Muslim 975", arabic: 59...75, english: 21...51),
+                      .hadith("muslim:975", cite: "Ṣaḥīḥ Muslim 975", arabic: 59...75, english: 20...50),
                       .card(.versus(ArticleVersus.Side("Early in Islam", caption: "He forbade visiting graves, when people had only just left idolatry"), ArticleVersus.Side("Later", caption: "He lifted the ban: the graves remind of the Hereafter"), quranic: false)),
                   ]),
                   SignSection("HOW TO KEEP IT", [

@@ -271,6 +271,7 @@ struct NameDetailView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(name.transliteration)
         .navigationBarTitleDisplayMode(.inline)
         // The house X, not a text "Done" (Abu, 2026-09-18): every sheet dismisses the same way.

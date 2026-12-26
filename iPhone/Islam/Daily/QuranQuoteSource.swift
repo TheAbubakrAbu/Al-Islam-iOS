@@ -7,9 +7,7 @@ enum QuranQuoteSource {
     /// The cited ayahs' Hafs text and translation, or nil while the Quran is still loading.
     static func resolve(_ reference: QuranQuoteReference) -> QuranQuoteText? {
         let data = QuranData.shared
-        let settings = Settings.shared
-        // The reader's translation, the same rule the Similar Ayahs sheet applies.
-        let saheeh = settings.showEnglishSaheeh || !settings.showEnglishMustafa
+        let saheeh = readsSaheeh
         var arabic: [String] = []
         var english: [String] = []
         for number in reference.ayahs {
@@ -20,6 +18,9 @@ enum QuranQuoteSource {
         }
         return QuranQuoteText(arabic: arabic.joined(separator: " "), english: english.joined(separator: " "))
     }
+
+    /// The reader's translation, the same rule the Similar Ayahs sheet applies.
+    static var readsSaheeh: Bool { Settings.shared.showEnglishSaheeh || !Settings.shared.showEnglishMustafa }
 
     /// Resolves once the Quran has loaded (an article opened in the first moments of a cold launch).
     static func waitUntilReady() async {

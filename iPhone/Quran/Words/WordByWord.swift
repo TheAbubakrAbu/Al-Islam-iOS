@@ -237,6 +237,15 @@ enum WordTokens {
         ranges(in: text).count
     }
 
+    /// The word holding the token at `token` of a letter-spaced text (`String.beginnerSpaced`), whose plain tokens
+    /// are its letters.
+    static func wordIndex(ofSpacedToken token: Int, in spaced: String) -> Int? {
+        let letters = ranges(in: spaced)
+        guard letters.indices.contains(token) else { return nil }
+        let at = letters[token].location
+        return ranges(in: spaced, beginnerSpaced: true).firstIndex { NSLocationInRange(at, $0) }
+    }
+
     /// The WORDS of a text, where `beginnerSpaced` says it is Beginner Mode's letter-spaced copy
     /// (`String.beginnerSpaced`): there one space parts two letters of a word, and a word gap comes out
     /// as a run of three (the gap itself with a letter gap either side), so a word is the letters held
@@ -419,7 +428,7 @@ enum CrossLanguageWordHighlight {
     /// a punctuation sign (13% of Riyad as-Salihin's words, 2.7% of Bukhari's), the search fold keeps
     /// them (they are format characters, not punctuation), and a word with one never met its key.
     private static func lookupFold(_ text: String) -> String {
-        let folded = HighlightedSnippet.normalizeForSearchText(text, trimWhitespace: true)
+        let folded = HighlightedSnippet.normalizeForSearchText(ArabicWriting.dottingYaas(text), trimWhitespace: true)
         guard folded.unicodeScalars.contains(where: isFormatMark) else { return folded }
         return String(String.UnicodeScalarView(folded.unicodeScalars.filter { !isFormatMark($0) }))
     }
@@ -2025,8 +2034,10 @@ enum CrossLanguageWordHighlight {
     private static func hadithArabicSpans(forEnglishQuery query: String, in arabic: String)
     -> (spans: [NSRange], askedLexicon: Bool) {
         guard !arabic.isEmpty else { return ([], false) }
-        let queryTokens = HighlightedSnippet.normalizeForSearchText(query, trimWhitespace: true)
-            .split(separator: " ").map(String.init)
+        // A name in the books' spelling as well as the typed one: "huraira" names أبي هريرة like "hurayrah".
+        let queryTokens = LatinSpelling.alternatives(of: HighlightedSnippet.normalizeForSearchText(query, trimWhitespace: true),
+                                                     hyphensDropped: true)
+            .flatMap { $0.split(separator: " ").map(String.init) }
             .filter { $0.count >= 3 && !glueWords.contains($0) }
         guard !queryTokens.isEmpty else { return ([], false) }
         let asksForAllah = queryTokens.contains { wordMatches(query: $0, word: "allah") }
@@ -3161,7 +3172,8 @@ struct WordByWordText: View {
             }
             run.append(body)
         }
-        return run
+        // Basic is the system's face, whose open tanweens are other characters (same length, so the ranges stand).
+        return fontName == nil ? QuranSigns.standard(run, asRead: true) : run
     }
 }
 
@@ -3480,7 +3492,7 @@ struct WordByWordInlineText: View {
         // past the gloss cap - but a short gloss under a long transliteration still needs the room.
         var latinWidth: CGFloat = 0
         if !cell.transliteration.isEmpty {
-            latinWidth = min(glossMaxWidth, ceil((cell.transliteration as NSString)
+            latinWidth = min(glossMaxWidth, ceil((cell.transliteration.shownMarks as NSString)
                 .size(withAttributes: [.font: UIFont.italicSystemFont(ofSize: transliterationFontSize)]).width))
         }
         return max(arabicWidth, max(glossWidth, latinWidth)) + cellHorizontalPadding * 2
@@ -5857,7 +5869,8 @@ struct RiwayahWordSheet: View {
         guard let located = rawWord,
               let styled = QiraahTajweedStore.shared.attributedText(
                   tag: tag, surah: surah.id, ayah: ayah.id, displayText: located.text,
-                  hiddenRules: settings.riwayahTajweedHiddenRuleSet
+                  hiddenRules: settings.riwayahTajweedHiddenRuleSet,
+                  reading: settings.riwayahReadingRules
               ) else { return nil }
         let ns = NSAttributedString(styled)
         guard located.range.location + located.range.length <= ns.length else { return nil }
@@ -5879,6 +5892,61 @@ struct RiwayahWordSheet: View {
             out.append(entry)
         }
         return out
+    }
+
+    /// One titled list of rules on the word's card.
+    private func wordRuleList(_ title: String, beta: Bool = false, @ViewBuilder rows: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Divider()
+                .padding(.bottom, 4)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(title)
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.secondary)
+                // The reading rules are worked out, not a print's: beta, as their switch in the Legend says.
+                if beta { BetaBadge() }
+            }
+            rows()
+        }
+        .padding(.top, 4)
+    }
+
+    /// One rule on the word's card: its color, its two names, and how it is recited.
+    private func wordRuleRow(color: Color, english: String, arabic: String, description: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 10) {
+                Circle()
+                    .fill(color)
+                    .frame(width: 12, height: 12)
+                Text(english)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                Spacer()
+                Text(arabic)
+                    .arabicName(.subheadline)
+                    .foregroundColor(color)
+            }
+            if !description.isEmpty {
+                Text(description)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// The reading rules that show on this word, in the Legend's order: none while Reading Rules are
+    /// off, and never a rule whose letter the print's own color covers.
+    private var wordReadingRules: [TajweedLegendCategory] {
+        guard let showing = settings.riwayahReadingRules, let located = rawWord else { return [] }
+        let shown = QiraahTajweedStore.shared.shownReadingRules(
+            tag: tag, surah: surah.id, ayah: ayah.id, text: located.text,
+            hiddenRules: settings.riwayahTajweedHiddenRuleSet, reading: showing.rules)
+        let end = min(located.range.location + located.range.length, shown.count)
+        guard located.range.location < end else { return [] }
+        let found = Set(shown[located.range.location..<end].compactMap { $0?.rawValue })
+        return TajweedLegendCategory.allCases.filter { found.contains($0.rawValue) }
     }
 
     // MARK: Hafs counterpart
@@ -5946,39 +6014,24 @@ struct RiwayahWordSheet: View {
                     // The riwayah's own rules on this word - the card doubles as a per-word legend,
                     // with each rule's how-it-is-recited note from the print's legend descriptions.
                     if !wordRuleEntries.isEmpty {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Divider()
-                                .padding(.bottom, 4)
-                            Text("IN THIS RIWAYAH")
-                                .font(.caption)
-                                .fontWeight(.semibold)
-                                .foregroundColor(.secondary)
+                        wordRuleList(String(localized: "IN THIS RIWAYAH")) {
                             ForEach(wordRuleEntries) { entry in
-                                VStack(alignment: .leading, spacing: 3) {
-                                    HStack(spacing: 10) {
-                                        Circle()
-                                            .fill(entry.color)
-                                            .frame(width: 12, height: 12)
-                                        Text(entry.english.localizedDisplay)
-                                            .font(.subheadline)
-                                            .fontWeight(.medium)
-                                        Spacer()
-                                        Text(entry.arabic)
-                                            .arabicName(.subheadline)
-                                            .foregroundColor(entry.color)
-                                    }
-                                    let description = entry.longDescription.isEmpty
-                                        ? entry.shortDescription : entry.longDescription
-                                    if !description.isEmpty {
-                                        Text(description)
-                                            .font(.footnote)
-                                            .foregroundColor(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                }
+                                wordRuleRow(color: entry.color, english: entry.english.localizedDisplay, arabic: entry.arabic,
+                                            description: entry.longDescription.isEmpty ? entry.shortDescription : entry.longDescription)
                             }
                         }
-                        .padding(.top, 4)
+                    }
+                    // And the reading rules on it, when those are showing: the same rows, in the
+                    // names and colors Hafs's Legend gives them.
+                    if !wordReadingRules.isEmpty {
+                        wordRuleList(String(localized: "READING RULES"), beta: true) {
+                            ForEach(wordReadingRules) { category in
+                                // The color it has in the word above: softened unless Full Color is on.
+                                wordRuleRow(color: settings.riwayahReadingRulesFullColor ? category.color : ReadingRuleTone.soft(category.color),
+                                            english: category.englishTitle, arabic: category.arabicTitle,
+                                            description: category.shortDescription)
+                            }
+                        }
                     }
 
                     BeginnerLettersSection(

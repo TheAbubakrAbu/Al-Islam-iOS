@@ -552,7 +552,7 @@ struct LongVowelDiagram: View {
                     }
                     .frame(height: 24)
 
-                    Text(verbatim: row.reading)
+                    Text(marked: row.reading)
                         .font(.caption.weight(.semibold))
                         .leftToRightContent(true)
                 }
@@ -609,7 +609,7 @@ struct RootFamilyDiagram: View {
 
                         // The four words' readings and meanings are equals: they wrap, never shrink
                         // one by one (Abu, 2026-12-10: "it's chopped").
-                        Text(verbatim: word.reading)
+                        Text(marked: word.reading)
                             .font(.caption.weight(.semibold))
                             .multilineTextAlignment(.center)
                             .lineLimit(2)

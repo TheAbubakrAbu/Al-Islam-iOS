@@ -78,6 +78,7 @@ struct TajweedTestView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Tajweed Test")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -256,6 +257,7 @@ struct TajweedTestTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
@@ -370,6 +372,8 @@ struct TajweedTestSessionView: View {
     enum Mode: Equatable {
         case test(TajweedTestTier)
         case practice(TajweedTestTier, TajweedTestSkill)
+        /// One skill over every chapter (Tajweed Practice's drills).
+        case drill(TajweedTestSkill)
         case placement
         case review
         /// The questions missed before: these ones (as source keys with their chapters), or the whole
@@ -410,7 +414,7 @@ struct TajweedTestSessionView: View {
     private var title: String {
         switch mode {
         case .test(let tier): return tier.title
-        case .practice(_, let skill): return skill.title
+        case .practice(_, let skill), .drill(let skill): return skill.title
         case .placement: return String(localized: "Find My Level")
         case .review: return String(localized: "Final Review")
         case .missed: return String(localized: "Practice Missed Questions")
@@ -452,6 +456,7 @@ struct TajweedTestSessionView: View {
             }
         }
         .transformEnvironment(\.appearance) { $0.accent = accent }
+        .islamPageBar()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if questions.isEmpty, !finished, !loading { start() } }
@@ -588,7 +593,7 @@ struct TajweedTestSessionView: View {
                         Text(choice.text)
                             .font(Font.arabic(appearance.quranDisplayFace, size: long ? 24 : 30))
                             .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
-                            .foregroundColor(accent)
+                            .foregroundColor(.primary)
                     } else {
                         Text(choice.text)
                             .font(long ? .subheadline.weight(.semibold) : .title3.weight(.semibold))
@@ -678,6 +683,7 @@ struct TajweedTestSessionView: View {
                 switch mode {
                 case .test(let tier): return factory.round(for: tier)
                 case .practice(let tier, let skill): return factory.round(for: tier, only: skill)
+                case .drill(let skill): return factory.drill(skill)
                 case .review: return factory.review(of: passed.isEmpty ? tiers : passed)
                 case .missed(let items):
                     let pool = (items ?? bank).map { (key: $0.id, tier: $0.tier) }
@@ -770,8 +776,13 @@ struct TajweedTestSessionView: View {
             progress.finish(tier, right: right, of: questions.count, hints: hints, missed: missed, answeredRight: answeredRight)
         case .practice(let tier, let skill):
             progress.recordPractice(tier, skill: skill, right: right, of: questions.count)
+        case .drill(let skill):
+            progress.recordDrill(skill, right: right, of: questions.count)
         case .placement:
             if let placementResult { progress.setPlacement(placementResult) }
+            // Every tier read: the ladder starts at its last one. It kept an older, lower placement,
+            // so "You read every tier" stood over a page that still offered the old tier (2026-12-26).
+            else if placementCleared, let last = tiers.last { progress.setPlacement(last) }
         case .review, .missed:
             progress.finishReview(missedIDs: missed.map { ($0.sourceKey, $0.tier.id) },
                                   rightIDs: answeredRight.map { ($0.sourceKey, $0.tier.id) })

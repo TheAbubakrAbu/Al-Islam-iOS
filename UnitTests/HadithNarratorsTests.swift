@@ -211,12 +211,13 @@ final class HadithNarratorsTests: XCTestCase {
         ])
         for slug in ["bukhari", "muslim"] {
             let entry = try XCTUnwrap(entries.first { $0.book.slug == slug }, slug)
-            XCTAssertTrue(entry.gradeLine.isEmpty, "\(slug) prints no grade line")
-            XCTAssertEqual(entry.gradeGroup, String(localized: "Sahih"), slug)
+            XCTAssertTrue(HadithGradeLine.joined(entry.grades).isEmpty, "\(slug) prints no grade line")
+            XCTAssertEqual(entry.gradeGroup(entry.grades), String(localized: "Sahih"), slug)
         }
         let graded = try XCTUnwrap(entries.first { $0.book.slug == "abudawud" })
-        XCTAssertFalse(graded.gradeLine.isEmpty)
-        XCTAssertEqual(graded.gradeGroup, graded.gradeLine, "a graded row is filed under its own verdicts")
+        let line = HadithGradeLine.joined(graded.grades)
+        XCTAssertFalse(line.isEmpty)
+        XCTAssertEqual(graded.gradeGroup(graded.grades), line, "a graded row is filed under its own verdicts")
     }
 
     /// The chain of al-Bukhari 1 in English: every narrator chip carries his English name, the Prophet

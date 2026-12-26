@@ -53,6 +53,14 @@ struct FocusItem: Identifiable, Equatable {
     var link: AppLink? = nil
     /// What the share sheet calls that link.
     var linkTitle: String? = nil
+    /// What Copy sends where the hero is drawn in the mushaf's spelling: the ordinary one (2026-12-26).
+    var copiedArabic: String? = nil
+
+    func copying(_ arabic: String) -> FocusItem {
+        var copy = self
+        copy.copiedArabic = arabic
+        return copy
+    }
 
     func sharingName(_ name: NameOfAllah) -> FocusItem {
         var copy = self
@@ -261,7 +269,7 @@ struct FocusNameDetails: View {
                         // Close the overlay FIRST: the tab switch happens under it, and a layer left up
                         // over the arriving surah would read as the app ignoring the tap.
                         FocusOverlayPresenter.shared.dismiss()
-                        AppNavigation.shared.pendingQuran = .ayah(firstFound.surah, firstFound.ayah)
+                        AppNavigation.shared.openHafsAyah(firstFound.surah, firstFound.ayah)
                     } label: {
                         // The row carries the ayah, so the caption above does not repeat it.
                         doorRow(String(localized: "View First Found"),
@@ -423,6 +431,9 @@ struct FocusOverlayHost: View {
             // on the image, must not close the page. Buttons win over this gesture on their own.
             .contentShape(Rectangle())
             .onTapGesture { presenter.dismiss() }
+            // A layer over the tabs, not a cover (2026-12-26): VoiceOver went on reading the page behind it.
+            .accessibilityElement(children: .contain)
+            .accessibilityAddTraits(.isModal)
             .accessibilityAction(.escape) { presenter.dismiss() }
             .transition(.opacity)
             // The hero is already at the largest size the screen fits; letting Dynamic Type scale it again
@@ -609,7 +620,7 @@ struct FocusOverlayHost: View {
                 if let image = item.shareImage {
                     AppClipboard.copy(image)
                 } else {
-                    AppClipboard.copy(item.arabic)
+                    AppClipboard.copy(item.copiedArabic ?? item.arabic)
                 }
             } label: {
                 Label("Copy", systemImage: "doc.on.doc")
@@ -789,6 +800,9 @@ struct ZoomableImage: View {
             .keepsFocusOverlayOpen()
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .frame(maxWidth: .infinity)
+            // A right-to-left layout mirrors the offset and not the finger: in Arabic a zoomed picture slid
+            // left as it was dragged right (2026-12-25). A picture has no reading direction of its own.
+            .environment(\.layoutDirection, .leftToRight)
     }
 
     private func resetZoom() {
@@ -847,7 +861,7 @@ struct ActivityView: UIViewControllerRepresentable {
     var onComplete: ((_ completed: Bool) -> Void)? = nil
 
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        let vc = UIActivityViewController(activityItems: activityItems, applicationActivities: applicationActivities)
+        let vc = UIActivityViewController(activityItems: shownItems(activityItems), applicationActivities: applicationActivities)
         vc.modalPresentationStyle = .formSheet
         // Always installed: a share that went through is a small win for the review prompt
         // (AppReview.swift), whichever screen it was shared from. A cancelled one is nothing.
@@ -864,13 +878,18 @@ struct ActivityView: UIViewControllerRepresentable {
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
+/// What is shared, with its texts as the reader has the transliteration marks and as any other app can draw them.
+private func shownItems(_ items: [Any]) -> [Any] {
+    items.map { ($0 as? String)?.sentText ?? $0 }
+}
+
 /// Shares from a context-menu button. A `.sheet` can't be used there - the menu's host row is gone by the
 /// time the action runs - so present the activity controller on the topmost view controller instead.
 @MainActor
 func presentSystemShareSheet(items: [Any]) {
     guard let top = topmostViewController() else { return }
 
-    let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
+    let controller = UIActivityViewController(activityItems: shownItems(items), applicationActivities: nil)
     // iPad requires an anchor or the popover asserts on presentation.
     controller.popoverPresentationController?.sourceView = top.view
     controller.popoverPresentationController?.sourceRect = CGRect(
@@ -953,17 +972,18 @@ extension FocusItem {
     static func name(_ name: NameOfAllah, withDetails: Bool = false) -> FocusItem {
         FocusItem(
             id: "name-\(name.number)",
-            arabic: name.displayArabicName,
+            arabic: name.displayArabicName.shownTashkeel,
             title: name.transliteration,
             subtitle: name.meaning,
             footnote: String(localized: "First found: \(name.firstFoundShort)"),
             secondaryArabic: name.numberArabic,
             shareLabel: String(localized: "Share Name"),
             // Always share as "English - Arabic", e.g. "Ar-Rahman - الرحمن".
-            shareText: "\(name.transliteration) - \(name.name.removeDiacriticsFromLastLetter())",
+            shareText: "\(name.transliteration) - \(name.name.removeDiacriticsFromLastLetter().sentTashkeel)",
             nameDetail: withDetails ? name : nil
         )
         .sharingName(name)
+        .copying(name.displayArabicName.sentTashkeel)
         .linked(to: .name(name.number), title: name.transliteration)
     }
 }

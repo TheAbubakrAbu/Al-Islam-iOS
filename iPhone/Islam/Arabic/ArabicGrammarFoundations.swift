@@ -1,11 +1,13 @@
 import SwiftUI
 
-// Arabic Grammar, the course (Docs/Product/Grammar Course Design.md, 2026-12-12; Abu: "make it more
+// The Grammar Course (Docs/Product/Grammar Course Design.md, 2026-12-12; Abu: "make it more
 // like the tajweed course, easier and organized, and don't just throw me in there"). The resource was
-// a reference of 31 pages in groups (2026-12-06); it is now one course of 35 lessons in 8 chapters, in
+// a reference of 31 pages in groups (2026-12-06); it is now one course of 36 lessons in 8 chapters, in
 // teaching order, in the Tajweed Course's look: the opening card with the chapters as a strip, Continue,
 // a card per chapter with its numbered lessons (a check once done), the quick reference, and a search
-// of the lessons. The catalog is GrammarCourse.swift; a lesson's page is GrammarLessonKit.swift. Every
+// of the lessons. It was named Arabic Grammar until 2026-12-24, when Grammar Foundations (the pages that
+// explain) and Grammar Practice (the test) joined it; its raw value and its links stay `arabicGrammar`.
+// The catalog is GrammarCourse.swift; a lesson's page is GrammarLessonKit.swift. Every
 // Quran phrase is the Hafs text at its reference, byte for byte (Scripts/verify_grammar_quotes.py).
 // Phone and watch; the watch lists the chapters and lessons plainly.
 
@@ -29,7 +31,7 @@ struct ArabicGrammarView: View {
 
     private var accent: Color { appearance.accent }
 
-    /// Each lesson's reading time, worked out once, so a body pass does not walk all 35 lessons' text.
+    /// Each lesson's reading time, worked out once, so a body pass does not walk all 36 lessons' text.
     private static let minutes: [ArabicGrammarTopic: Int] = Dictionary(
         uniqueKeysWithValues: ArabicGrammarTopic.lessons.compactMap { topic in topic.lesson.map { (topic, $0.minutes) } })
 
@@ -100,13 +102,7 @@ struct ArabicGrammarView: View {
 
                     ForEach(GrammarChapter.allCases) { chapterSection($0) }
 
-                    referenceSection
-
-                    learnMoreSection
-
-                    Section(footer:
-                        Text("Every Quran example in these lessons is the Hafs an Aasim text in the mushaf\u{2019}s own spelling, with its surah and ayah beside it. Example ayahs play in your chosen reciter.")
-                    ) { EmptyView() }
+                    alsoInTheAppSection
                 } else {
                     let matches = results
                     if matches.isEmpty {
@@ -132,7 +128,7 @@ struct ArabicGrammarView: View {
         .adaptiveSafeArea(edge: .bottom) {
             SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
                                placeholder: String(localized: "Search lessons"),
-                               share: PageShare(link: .resource("arabicGrammar"), title: String(localized: "Arabic Grammar")))
+                               share: PageShare(link: .resource("arabicGrammar"), title: String(localized: "Grammar Course")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -141,7 +137,9 @@ struct ArabicGrammarView: View {
         }
         #endif
         .scrollDownHost($searchText)
-        .navigationTitle("Arabic Grammar")
+        .islamPageBar()
+        .navigationTitle("Grammar Course")
+        .openScreen(.grammarCourse)
         #if DEBUG
         // On the List itself: a hook on a lesson row only fires once that lazy row scrolls into view.
         .debugPushDestination(isPresented: $debugOpenTopic) {
@@ -232,13 +230,15 @@ struct ArabicGrammarView: View {
     @ViewBuilder
     private var continueSection: some View {
         if let next = ArabicGrammarTopic.continueLesson(done: progress.done), let number = next.number {
-            Section(header: Text("CONTINUE")) {
+            // START HERE before the first lesson is done, CONTINUE after, as the Tajweed Course has it.
+            let started = !progress.done.isEmpty
+            Section(header: ResourceSectionHeader(started ? String(localized: "CONTINUE") : String(localized: "START HERE"),
+                                                  icon: started ? "arrow.forward.circle" : "flag", accentTitle: true)) {
                 NavigationLink(destination: LazyDestination { next.pagedDestination }) {
                     SettingsRowLabel(
                         title: next.title,
                         systemImage: "play.fill",
-                        subtitle: progress.done.isEmpty ? String(localized: "Start with Lesson 1")
-                                                        : String(localized: "Lesson \(number) of \(ArabicGrammarTopic.lessons.count)"),
+                        subtitle: String(localized: "Lesson \(number) of \(ArabicGrammarTopic.lessons.count)"),
                         tint: accent
                     )
                     .padding(.vertical, 2)
@@ -268,7 +268,7 @@ struct ArabicGrammarView: View {
     private func chapterSection(_ chapter: GrammarChapter) -> some View {
         let topics = chapter.topics
         #if os(watchOS)
-        // A row a chapter, its lessons opening under it: thirty-five lessons were eleven screens.
+        // A row a chapter, its lessons opening under it: thirty-six lessons would be eleven screens.
         let id = Self.chapterAnchor(chapter)
         let reached = GrammarChapter.allCases.first { $0.topics.contains { !progress.isDone($0.rawValue) } }
         let first = (reached ?? GrammarChapter.allCases.first).map(Self.chapterAnchor)
@@ -314,13 +314,66 @@ struct ArabicGrammarView: View {
         }
     }
 
-    // MARK: Quick reference
+    // MARK: Also in the app
 
-    /// The glossary, then the alphabet's pages a grammar reader keeps going back to.
-    private var referenceSection: some View {
-        Section(header: Text("QUICK REFERENCE")) {
+    /// Every door from the course to another screen, closest first: the pages that explain the same ideas and
+    /// the practice that asks them, then the glossary and the alphabet's pages a grammar reader keeps going
+    /// back to (Design Grammar section 9). Two sections until 2026-12-24 (QUICK REFERENCE, LEARN MORE).
+    private var alsoInTheAppSection: some View {
+        Section {
+            grammarRows
+            referenceRows
+            learnMoreRows
+        } header: {
+            AlsoInTheAppHeader(count: Self.alsoInTheAppCount)
+        } footer: {
+            Text("Every Quran example in these lessons is the Hafs an Aasim text in the mushaf\u{2019}s own spelling, with its surah and ayah beside it. Example ayahs play in your chosen reciter.")
+        }
+    }
+
+    /// The rows `alsoInTheAppSection` draws on this platform.
+    private static var alsoInTheAppCount: Int {
+        #if os(iOS) && HAS_QURAN
+        return 2 + 4 + 4
+        #elseif os(iOS)
+        return 2 + 3 + 4
+        #else
+        return 1 + 3 + 2
+        #endif
+    }
+
+    /// The other two grammar resources: what explains, and what asks.
+    @ViewBuilder
+    private var grammarRows: some View {
+        #if os(iOS)
+        OpenScreenLink(screen: .grammarFoundations) {
+            GrammarFoundationsView()
+        } label: {
+            foundationsLabel
+        }
+
+        OpenScreenLink(screen: .grammarPractice) {
+            GrammarPracticeView()
+        } label: {
+            TajweedLinkLabel(systemImage: "checkmark.seal.fill", title: String(localized: "Grammar Practice"),
+                             caption: String(localized: "The Grammar Test, and a drill for each skill"))
+        }
+        #else
+        NavigationLink(destination: LazyDestination { GrammarFoundationsView() }) { foundationsLabel }
+        #endif
+    }
+
+    private var foundationsLabel: some View {
+        TajweedLinkLabel(systemImage: "lightbulb.fill", title: String(localized: "Grammar Foundations"),
+                         caption: String(localized: "Each idea on a page of its own, with one picture and a few ayahs"))
+    }
+
+    @ViewBuilder
+    private var referenceRows: some View {
+        Group {
             NavigationLink(destination: LazyDestination { ArabicGrammarTopic.terms.pagedDestination }) {
-                GrammarTopicRow(topic: .terms)
+                TajweedLinkLabel(systemImage: ArabicGrammarTopic.terms.systemImage, title: ArabicGrammarTopic.terms.title,
+                                 caption: ArabicGrammarTopic.terms.caption)
             }
 
             #if os(iOS) && HAS_QURAN
@@ -342,10 +395,9 @@ struct ArabicGrammarView: View {
         }
     }
 
-    // MARK: Learn more
-
-    private var learnMoreSection: some View {
-        Section(header: Text("LEARN MORE")) {
+    @ViewBuilder
+    private var learnMoreRows: some View {
+        Group {
             NavigationLink(destination: LazyDestination { ArabicView() }) {
                 TajweedLinkLabel(systemImage: "character.textbox.ar", title: String(localized: "Arabic Alphabet"),
                                  caption: String(localized: "Every letter, its shapes, its marks and its sound"))

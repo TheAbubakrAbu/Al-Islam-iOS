@@ -446,7 +446,7 @@ struct TawhidView: View {
                         ArticleParagraph(articleMarkdown: "**Ikhlāṣ (إِخلَاص)**: from **خ-ل-ص**, for a thing to become pure and free of what is mixed with it. To intend Allah alone by an act. Its opposite is **riyāʾ (رِيَاء)**, from **ر-أ-ي**, to see: performing an act so that people will see it. Sūrat al-Ikhlāṣ is named for purifying the description of Allah, and the deed is named for purifying the intention.")
 
                         ArticleParagraph(articleMarkdown: "**Tawakkul (تَوَكُّل)**: from **و-ك-ل**, to entrust an affair to someone. To depend upon Allah with the heart while taking the means He legislated. It is not the abandonment of means: the Prophet (peace be upon him) told a man to tie his camel and then rely on Allah (Jāmiʿ at-Tirmidhī 2517; graded ḥasan by al-Albānī), and he himself wore armour in battle. It is the tawḥīd of the heart, and it is the trait by which the seventy thousand were described (Ṣaḥīḥ Muslim 220, quoted above).")
-                        ScriptureQuote(hadith: "tirmidhi:2517", cite: "Jāmiʿ at-Tirmidhī 2517; graded ḥasan by al-Albānī", arabic: 23...37, english: 0...24)
+                        ScriptureQuote(hadith: "tirmidhi:2517", cite: "Jāmiʿ at-Tirmidhī 2517; graded ḥasan by al-Albānī", arabic: 23...37, english: 0...27)
 
                         ArticleParagraph(articleMarkdown: "**Fiṭrah (فِطرَة)**: from **ف-ط-ر**, to originate or split open something new. The original disposition Allah created every human upon, which knows its Creator before it is taught. The Prophet (peace be upon him) said every child is born upon the fiṭrah and it is his parents who make him otherwise (Ṣaḥīḥ al-Bukhārī 1385).")
                         ScriptureQuote(hadith: "bukhari:1385", cite: "Ṣaḥīḥ al-Bukhārī 1385, Ṣaḥīḥ Muslim 2658", arabic: 31...49, english: 4...44)
@@ -501,7 +501,7 @@ struct SalafiyyahView: View {
             .ayah("9:100", words: 0...12),
             .text("The Prophet (peace be upon him) named the one saved group by exactly this standard:"),
             .hadith("tirmidhi:2641", cite: "Jāmiʿ at-Tirmidhī 2641; graded ḥasan by al-Albānī", arabic: 91...94, english: [47...92]),
-            .hadith("abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: [159...192]),
+            .hadith("abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: [160...193]),
             .text("The Companions received the Quran as it came down, heard the Sunnah from the mouth of the Prophet (peace be upon him), and watched him live it. Nobody who came later can understand revelation better than those it was revealed among. So whoever wants the religion as it was sent must take it through them."),
         ]),
         ArticleSection("WHAT THE SALAF SAID ABOUT THEIR WAY", [
@@ -939,10 +939,10 @@ struct QuranSunnahView: View {
                         ScriptureQuote(hadith: "bukhari:4998", cite: "Ṣaḥīḥ al-Bukhārī 4998", arabic: 17...35, english: 0...27)
 
                         ArticleParagraph(verbatim: "After the Prophet’s death, Abū Bakr had it collected from the written pieces and the memories of the Ḥuffāẓ, with Zayd ibn Thābit (may Allah be pleased with them) in charge:")
-                        ScriptureQuote(hadith: "bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 184...191, english: 303...332)
+                        ScriptureQuote(hadith: "bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 184...191, english: 302...331)
 
                         ArticleParagraph(verbatim: "ʿUthmān (may Allah be pleased with him) then had that text copied and sent a copy to every region (Ṣaḥīḥ al-Bukhārī 4987), and every Quran in the world today is that text.")
-                        ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...142, english: 109...217)
+                        ScriptureQuote(hadith: "bukhari:4987", cite: "Ṣaḥīḥ al-Bukhārī 4987", arabic: 71...142, english: 109...218)
                         ArticleParagraph(verbatim: "The variant readings (qirāʾāt) are not corruption; they are readings drawn from the seven modes (aḥruf) in which it was revealed, each carried by unbroken chains back to the Prophet (peace be upon him):")
                         ScriptureQuote(hadith: "bukhari:4991", cite: "Ṣaḥīḥ al-Bukhārī 4991", arabic: 39...52, english: 4...48)
 
@@ -1113,7 +1113,7 @@ struct ShirkView: View {
             .hadith("muslim:977a", cite: "Ṣaḥīḥ Muslim 977", arabic: 55...59, english: [0...11]),
             .longOnly(.hadith("muslim:976b", cite: "Ṣaḥīḥ Muslim 976", arabic: 56...60, english: [55...65])),
             .longOnly(.text("He taught the visitor to say:")),
-            .longOnly(.hadith("muslim:975", cite: "Ṣaḥīḥ Muslim 975", arabic: 59...75, english: [21...51])),
+            .longOnly(.hadith("muslim:975", cite: "Ṣaḥīḥ Muslim 975", arabic: 59...75, english: [20...50])),
             .text("What is forbidden is what the earlier nations did with graves: building over them, plastering them, and turning them into places of worship:"),
             .hadith("muslim:970a", cite: "Ṣaḥīḥ Muslim 970", arabic: 19...34, english: [0...27]),
             .longOnly(.hadith("muslim:532", cite: "Ṣaḥīḥ Muslim 532", arabic: 91...110, english: [65...100])),
@@ -1390,7 +1390,7 @@ struct KufrView: View {
 
                         ArticleParagraph(articleMarkdown: "**Is abandoning the prayer kufr?**")
                         ArticleParagraph(verbatim: "The texts quoted above are severe: the Prophet (peace be upon him) placed the abandonment of the prayer between a man and shirk and kufr (Ṣaḥīḥ Muslim 82), called the prayer the covenant whose abandoner has disbelieved (Jāmiʿ at-Tirmidhī 2621), and his Companions saw no deed whose abandonment is disbelief except the prayer, as ʿAbdullāh ibn Shaqīq reported (Jāmiʿ at-Tirmidhī 2622). ʿUmar (may Allah be pleased with him) said as he lay wounded: “There is no share in Islam for one who leaves the prayer” (Muwaṭṭaʾ Mālik 83). On this basis Imām Aḥmad held that whoever abandons the prayer entirely, even while admitting it is obligatory, commits major kufr, and Ibn Bāz and Ibn al-ʿUthaymīn (may Allah have mercy on them) held the same. Abū Ḥanīfah, Mālik, and ash-Shāfiʿī held that he is a grave sinner who has not left Islam unless he denies that it is obligatory, understanding the kufr in these texts as minor kufr, and al-Albānī (may Allah have mercy on him) chose this view. Among their proofs is the hadith of ʿUbādah ibn aṣ-Ṣāmit:")
-                        ScriptureQuote(hadith: "abudawud:1420", cite: "Sunan Abī Dāwūd 1420; graded Ṣaḥīḥ by al-Albānī", arabic: 58...96, english: 50...109)
+                        ScriptureQuote(hadith: "abudawud:1420", cite: "Sunan Abī Dāwūd 1420; graded Ṣaḥīḥ by al-Albānī", arabic: 58...96, english: 52...111)
                         ArticleParagraph(verbatim: "Ibn al-Qayyim set out both sides fairly in Kitāb aṣ-Ṣalāh. All agree that whoever denies the obligation of the five prayers is a disbeliever, that abandoning them is among the gravest of all sins, and that the one who leaves them stands in real danger of dying outside Islam; the difference concerns the one who never denies the obligation yet never prays. Whoever fears for his religion does not gamble it on the milder opinion. And even on the stronger view no one applies that ruling to a particular man he knows: that belongs to the scholars and the judge, as above. What is asked of a Muslim whose brother has left the prayer is that he call him back to it, gently and again.")
 
                         ArticleParagraph(articleMarkdown: "**Is ruling by other than what Allah revealed kufr?**")
@@ -1474,7 +1474,7 @@ struct KufrView: View {
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
                         ArticleParagraph(articleMarkdown: "**Is abandoning the prayer kufr?**")
                         ArticleParagraph(verbatim: "The texts quoted above are severe: the Prophet (peace be upon him) placed the abandonment of the prayer between a man and shirk and kufr (Ṣaḥīḥ Muslim 82), called the prayer the covenant whose abandoner has disbelieved (Jāmiʿ at-Tirmidhī 2621), and his Companions saw no deed whose abandonment is disbelief except the prayer, as ʿAbdullāh ibn Shaqīq reported (Jāmiʿ at-Tirmidhī 2622). ʿUmar (may Allah be pleased with him) said as he lay wounded: “There is no share in Islam for one who leaves the prayer” (Muwaṭṭaʾ Mālik 83). On this basis Imām Aḥmad held that whoever abandons the prayer entirely, even while admitting it is obligatory, commits major kufr, and Ibn Bāz and Ibn al-ʿUthaymīn (may Allah have mercy on them) held the same. Abū Ḥanīfah, Mālik, and ash-Shāfiʿī held that he is a grave sinner who has not left Islam unless he denies that it is obligatory, understanding the kufr in these texts as minor kufr, and al-Albānī (may Allah have mercy on him) chose this view. Among their proofs is the hadith of ʿUbādah ibn aṣ-Ṣāmit:")
-                        ScriptureQuote(hadith: "abudawud:1420", cite: "Sunan Abī Dāwūd 1420; graded Ṣaḥīḥ by al-Albānī", arabic: 58...96, english: 50...109)
+                        ScriptureQuote(hadith: "abudawud:1420", cite: "Sunan Abī Dāwūd 1420; graded Ṣaḥīḥ by al-Albānī", arabic: 58...96, english: 52...111)
                         ArticleParagraph(verbatim: "Ibn al-Qayyim set out both sides fairly in Kitāb aṣ-Ṣalāh. All agree that whoever denies the obligation of the five prayers is a disbeliever, that abandoning them is among the gravest of all sins, and that the one who leaves them stands in real danger of dying outside Islam; the difference concerns the one who never denies the obligation yet never prays. Whoever fears for his religion does not gamble it on the milder opinion. And even on the stronger view no one applies that ruling to a particular man he knows: that belongs to the scholars and the judge, as above. What is asked of a Muslim whose brother has left the prayer is that he call him back to it, gently and again.")
 
                         ArticleParagraph(articleMarkdown: "**Does a major sin make a Muslim a kāfir?**")
@@ -1600,7 +1600,7 @@ struct BidahView: View {
 
                     ScriptureQuote(hadith: "bukhari:2697", cite: "Ṣaḥīḥ al-Bukhārī 2697, Ṣaḥīḥ Muslim 1718", arabic: 29...38, english: 4...22)
 
-                    ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: 159...192)
+                    ScriptureQuote(hadith: "abudawud:4607", cite: "Sunan Abī Dāwūd 4607; graded Ṣaḥīḥ by al-Albānī", arabic: 112...132, english: 160...193)
 
                     ArticleParagraph(articleMarkdown: "Note the word **every**. The Prophet (peace be upon him) did not divide innovations in worship into good and bad; he said every one is misguidance. The Companions understood him that way. Ibn ʿUmar (may Allah be pleased with them both) said:")
                     ScriptureQuote(text: "“Every innovation is misguidance, even if the people see it as good” (al-Lālakāʾī, Sharḥ Uṣūl Iʿtiqād Ahl as-Sunnah 126; Ibn Baṭṭah, al-Ibānah 205).", arabic: "كُلُّ بِدعَةٍ ضَلَالَةٌ وَإِن رَآهَا النَّاسُ حَسَنَةً", dimmed: true)
@@ -1689,7 +1689,7 @@ struct BidahView: View {
                         ArticleParagraph(verbatim: "Nothing in religion, for him, comes from outside the Book, the Sunnah, and the Companions. A saying often quoted from him, “hold to the athar and the way of the Salaf, and beware of every newly invented matter, for it is an innovation,” is reported through Nūḥ ibn Abī Maryam (al-Harawī, Dhamm al-Kalām wa-Ahlih 1006), whom the critics of hadith accused of lying (Ibn Ḥajar, Taqrīb at-Tahdhīb 7210), so it is not relied on here; the statement above carries the same meaning on a sounder chain.")
 
                         ArticleParagraph(articleMarkdown: "**Mālik (d. 179 AH).** He made the completion of the religion the measure of every addition to it:")
-                        ScriptureQuote(text: "“Whoever innovates in Islam an innovation that he sees as good has claimed that Muḥammad betrayed the message, for Allah says, ‘This day I have perfected for you your religion.’ So whatever was not religion that day is not religion today” (ash-Shāṭibī, al-Iʿtiṣām 1/64, reporting Ibn al-Mājishūn from Mālik; the scholars cite it without a graded chain).", arabic: "مَنِ ابتَدَعَ فِي الإِسلَامِ بِدعَةً يَرَاهَا حَسَنَةً فَقَد زَعَمَ أَنَّ مُحَمَّدًا صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ خَانَ الرِّسَالَةَ، لِأَنَّ اللَّهَ يَقُولُ: ﴿اليَومَ أَكمَلتُ لَكُم دِينَكُم﴾ فَمَا لَم يَكُن يَومَئِذٍ دِينًا فَلَا يَكُونُ اليَومَ دِينًا", dimmed: true)
+                        ScriptureQuote(text: "“Whoever innovates in Islam an innovation that he sees as good has claimed that Muḥammad betrayed the message, for Allah says, ‘This day I have perfected for you your religion.’ So whatever was not religion that day is not religion today” (ash-Shāṭibī, al-Iʿtiṣām 1/64, reporting Ibn al-Mājishūn from Mālik; the scholars cite it without a graded chain).", arabic: "مَنِ ابتَدَعَ فِي الإِسلَامِ بِدعَةً يَرَاهَا حَسَنَةً فَقَد زَعَمَ أَنَّ مُحَمَّدًا صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ خَانَ الرِّسَالَةَ، لِأَنَّ اللَّهَ يَقُولُ: ﴿ٱلۡيَوۡمَ أَكۡمَلۡتُ لَكُمۡ دِينَكُمۡ﴾ فَمَا لَم يَكُن يَومَئِذٍ دِينًا فَلَا يَكُونُ اليَومَ دِينًا", dimmed: true)
                         ArticleParagraph(verbatim: "And in his al-Mabsūṭ, as Qāḍī ʿIyāḍ records:")
                         ScriptureQuote(text: "“Nothing will set right the last of this ummah except what set right its first” (Mālik, in al-Mabsūṭ, quoted by Qāḍī ʿIyāḍ, ash-Shifāʾ 2/88).", arabic: "وَلَا يُصلِحُ آخِرَ هَذِهِ الأُمَّةِ إِلَّا مَا أَصلَحَ أَوَّلَهَا", dimmed: true)
                         ArticleParagraph(verbatim: "His best-known ruling on bidʿah is about belief: his answer to the man who asked how Allah rose over the Throne. It has its own section, next.")
@@ -1763,7 +1763,7 @@ struct BidahView: View {
                         ArticleParagraph(articleMarkdown: "**Abū Ḥanīfah (d. 150 AH)** took his religion from the Book of Allah, then the Sunnah, then the sayings of the Companions, and would not leave their sayings for the saying of anyone else (Ibn ʿAbd al-Barr, al-Intiqāʾ p. 142).")
 
                         ArticleParagraph(articleMarkdown: "**Mālik (d. 179 AH).** He made the completion of the religion the measure of every addition to it:")
-                        ScriptureQuote(text: "“Whoever innovates in Islam an innovation that he sees as good has claimed that Muḥammad betrayed the message, for Allah says, ‘This day I have perfected for you your religion.’ So whatever was not religion that day is not religion today” (ash-Shāṭibī, al-Iʿtiṣām 1/64, reporting Ibn al-Mājishūn from Mālik; the scholars cite it without a graded chain).", arabic: "مَنِ ابتَدَعَ فِي الإِسلَامِ بِدعَةً يَرَاهَا حَسَنَةً فَقَد زَعَمَ أَنَّ مُحَمَّدًا صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ خَانَ الرِّسَالَةَ، لِأَنَّ اللَّهَ يَقُولُ: ﴿اليَومَ أَكمَلتُ لَكُم دِينَكُم﴾ فَمَا لَم يَكُن يَومَئِذٍ دِينًا فَلَا يَكُونُ اليَومَ دِينًا", dimmed: true)
+                        ScriptureQuote(text: "“Whoever innovates in Islam an innovation that he sees as good has claimed that Muḥammad betrayed the message, for Allah says, ‘This day I have perfected for you your religion.’ So whatever was not religion that day is not religion today” (ash-Shāṭibī, al-Iʿtiṣām 1/64, reporting Ibn al-Mājishūn from Mālik; the scholars cite it without a graded chain).", arabic: "مَنِ ابتَدَعَ فِي الإِسلَامِ بِدعَةً يَرَاهَا حَسَنَةً فَقَد زَعَمَ أَنَّ مُحَمَّدًا صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ خَانَ الرِّسَالَةَ، لِأَنَّ اللَّهَ يَقُولُ: ﴿ٱلۡيَوۡمَ أَكۡمَلۡتُ لَكُمۡ دِينَكُمۡ﴾ فَمَا لَم يَكُن يَومَئِذٍ دِينًا فَلَا يَكُونُ اليَومَ دِينًا", dimmed: true)
 
                         ArticleParagraph(articleMarkdown: "**Ash-Shāfiʿī (d. 204 AH).** His two statements on bidʿah are set out in the section above.")
 
@@ -1833,9 +1833,9 @@ struct BidahView: View {
 
                         ArticleParagraph(articleMarkdown: "**Was compiling the Quran into one book a bidʿah?**")
                         ArticleParagraph(verbatim: "No, and the objection was raised by the Companions themselves, twice, and answered twice. After many reciters were killed at al-Yamāmah, ʿUmar urged Abū Bakr to gather the Quran. Abū Bakr later told Zayd ibn Thābit (may Allah be pleased with them all) what had passed between them:")
-                        ScriptureQuote(hadith: "bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 74...106, english: 115...168)
+                        ScriptureQuote(hadith: "bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 74...106, english: 114...167)
                         ArticleParagraph(verbatim: "Then Abū Bakr charged Zayd, who had been one of the Prophet’s scribes of revelation, with the task, and Zayd raised the same objection:")
-                        ScriptureQuote(hadith: "bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 147...191, english: 249...332)
+                        ScriptureQuote(hadith: "bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 147...191, english: 248...331)
                         ArticleParagraph(verbatim: "Three things make this a preservation and not an invention. First, the Prophet (peace be upon him) had the Quran written down in his own lifetime by his scribes, of whom Zayd was one, as the same hadith says (“you used to write the revelation for the Messenger of Allah”), and he forbade writing anything else so that the Quran would stand alone:")
                         ScriptureQuote(hadith: "muslim:3004", cite: "Ṣaḥīḥ Muslim 3004", arabic: 29...37, english: 0...21)
                         ArticleParagraph(articleMarkdown: "Second, what Abū Bakr did was gather those already written pieces into one place, checked against the memories of the Companions, so that an obligation, guarding the Quran, would be fulfilled. Third, the Muṣḥaf is not itself an act of worship: no one prays to it, reads it on an appointed night, or believes the codex brings reward. It is a means, and a means takes the ruling of its aim. This is exactly the **maṣlaḥah mursalah (مَصلَحَة مُرسَلَة)**, the unrestricted benefit described in the key terms, and ash-Shāṭibī uses it as the example that shows the difference between a means and a bidʿah.")
@@ -2288,7 +2288,7 @@ struct EvilEyeView: View {
             .longOnly(.text("He said the same of magic, the other unseen harm people fear:")),
             .longOnly(.ayah("2:102", words: 42...50)),
             .longOnly(.text("And the Prophet (peace be upon him) taught the young Ibn ʿAbbās (may Allah be pleased with them both):")),
-            .longOnly(.hadith("tirmidhi:2516", cite: "Jāmiʿ at-Tirmidhī 2516; graded Ṣaḥīḥ by al-Albānī", arabic: 80...110, english: [51...103])),
+            .longOnly(.hadith("tirmidhi:2516", cite: "Jāmiʿ at-Tirmidhī 2516; graded Ṣaḥīḥ by al-Albānī", arabic: 80...110, english: [52...104])),
             .text("So the eye is guarded against as fire and illness are guarded against: as a cause that Allah may allow to take effect, and from which He alone protects. To believe that it acts by itself, apart from His will, is to give creation what belongs only to the Creator."),
         ]),
         ArticleSection("NOT THE SAME AS ENVY", [

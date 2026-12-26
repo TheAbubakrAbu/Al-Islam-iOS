@@ -28,6 +28,8 @@ enum ExplainedTerm: Hashable {
 
 /// Anything that names a rule or a sign, as the button that raises its card.
 struct ExplainButton<Label: View>: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let term: ExplainedTerm
     /// The lesson of the Tajweed course that teaches it.
     var lessonID: String? = nil

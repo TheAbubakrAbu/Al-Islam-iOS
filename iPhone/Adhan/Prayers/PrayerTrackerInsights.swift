@@ -149,7 +149,8 @@ struct PrayerTrackerInsights: Equatable {
         return worst
     }
 
-    static func percent(_ share: Double) -> Int { Int((share * 100).rounded()) }
+    /// "100%" only when it is all of it: 299 of 300 prayers read as 100% beside "1 missed".
+    static func percent(_ share: Double) -> Int { share >= 1 ? 100 : min(99, Int((share * 100).rounded())) }
 
     // MARK: Compute
 
@@ -290,15 +291,17 @@ extension PrayerTrackerStats {
 
 extension Settings {
     /// Cache for `trackerInsights(for:)`, one entry per span, keyed like `trackerStats`: the tracker's
-    /// write counter and the civil day.
+    /// write counter and the open day.
     private static var trackerInsightsCache: [TrackerRange: (stamp: Int, value: PrayerTrackerInsights)] = [:]
 
     /// The insight numbers for `range`, recomputed only when a tracker record changed or the day
     /// rolled over.
     func trackerInsights(for range: TrackerRange) -> PrayerTrackerInsights {
+        // Last night's until Fajr, as the card has it: its Isha may still be marked, so it is not unanswered yet.
+        let openDay = currentTrackerDay()
         var hasher = Hasher()
         hasher.combine(trackerGeneration)
-        hasher.combine(Calendar.current.startOfDay(for: Date()))
+        hasher.combine(Calendar.current.startOfDay(for: openDay))
         let stamp = hasher.finalize()
         if let cached = Self.trackerInsightsCache[range], cached.stamp == stamp { return cached.value }
 
@@ -313,7 +316,7 @@ extension Settings {
             congregation: extras.congregation,
             sunnah: extras.sunnah,
             earliestKey: trackerEarliestDayKey(),
-            today: Date(),
+            today: openDay,
             calendar: .current,
             dayKey: trackerDayKey(for:)
         )

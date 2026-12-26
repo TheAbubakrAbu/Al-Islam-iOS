@@ -296,7 +296,7 @@ struct QuranTranslation: Identifiable, Equatable {
     /// The interface's language, or the phone's where the interface does not come in it but the Quran does (a
     /// Persian phone: English menus, a Persian Quran). Read once: the interface is settled as the app starts,
     /// while the list behind it changes the moment another language is chosen in Settings.
-    static let ownLanguage = ownLanguage(interface: AppLanguage.code, phone: Locale.preferredLanguages.first,
+    static let ownLanguage = ownLanguage(interface: AppLanguage.code, phone: AppLanguage.readerLanguages.first,
                                          interfaceLanguages: Bundle.main.localizations)
 
     static func ownLanguage(interface: String, phone: String?, interfaceLanguages: [String]) -> String {
@@ -311,7 +311,7 @@ struct QuranTranslation: Identifiable, Equatable {
     /// catalog has. Nil for a reader whose languages are English or Arabic.
     static var suggested: QuranTranslation? {
         if let own { return own }
-        return Locale.preferredLanguages.lazy.compactMap { QuranLanguage.code(ofTag: $0).flatMap(first(in:)) }.first
+        return AppLanguage.readerLanguages.lazy.compactMap { QuranLanguage.code(ofTag: $0).flatMap(first(in:)) }.first
     }
 }
 

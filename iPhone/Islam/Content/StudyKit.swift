@@ -128,6 +128,11 @@ class StudyLadderProgress: ObservableObject {
             // Observed by views, so they change on main - asynchronously, because the poster may BE
             // the main thread (an erase runs there) and a sync hop would deadlock on itself.
             DispatchQueue.main.async {
+                // Looked at again here. "Reset Settings, Keep My Content" removes the whole domain
+                // and puts the content back in the same breath: by the time this block ran the
+                // keys were there again, and it emptied the ladder in memory all the same, so the
+                // next answer saved an empty ladder over the progress the reset had kept (2026-12-25).
+                guard keys.allSatisfy({ UserDefaults.standard.object(forKey: $0) == nil }) else { return }
                 self.hasSaved = false
                 if !self.records.isEmpty { self.records = [:] }
                 if self.placement != nil { self.placement = nil }
@@ -388,8 +393,6 @@ struct StudyIconText: View {
 /// One answer of a multiple-choice question: a rounded tile that takes the answer's colour once the
 /// question is settled. The label is whatever the test draws (Arabic in its face, a reading, a word).
 struct StudyChoiceButton<Label: View>: View {
-    @Environment(\.appearance) private var appearance
-
     let state: StudyChoiceState
     /// A long answer (an ayah, a sentence) draws in one column with a lower tile.
     var long = false
@@ -397,7 +400,6 @@ struct StudyChoiceButton<Label: View>: View {
     @ViewBuilder let label: () -> Label
 
     var body: some View {
-        let accent = appearance.accent
         let stroke: Color = state == .right ? .green : state == .wrong ? .red : .clear
 
         Button {
@@ -419,9 +421,10 @@ struct StudyChoiceButton<Label: View>: View {
                 .background(
                     // Settled, the tile takes the verdict's colour, not the accent: a green accent made a
                     // wrong pick look as right as the answer (Abu, 2026-12-09: "some color to show
-                    // difference between right wrong").
+                    // difference between right wrong"). Until then it is gray: the Islam tab is red, and an
+                    // answer nobody has tapped must not look wrong.
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(state == .right ? Color.green.opacity(0.18) : state == .wrong ? Color.red.opacity(0.16) : accent.opacity(0.08))
+                        .fill(state == .right ? Color.green.opacity(0.18) : state == .wrong ? Color.red.opacity(0.16) : StudyMotion.idleFill)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -468,6 +471,8 @@ enum StudyAutoPick {
 
 /// The animations a settled answer makes, shared by every multiple-choice test.
 enum StudyMotion {
+    /// An answer's tile until the question is settled: gray, for green and red are the verdict's.
+    static let idleFill = Color.primary.opacity(0.07)
     /// The transaction a pick runs in: the tiles' colours and the verdict rows that appear under them.
     /// Nil under Reduce Motion or Low Power Mode, where the rows simply appear; the tiles still cross-fade
     /// (`StudyAnswerFeedback`), since a colour change is not motion.
@@ -856,7 +861,6 @@ extension View {
 /// it, and where the learner stands.
 struct StudyTierRow: View {
     @Environment(\.appearance) private var appearance
-    @Environment(\.layoutDirection) private var layoutDirection
 
     let number: Int
     /// The Arabic glyph in the tile, or nil to draw `systemImage` instead.
@@ -909,8 +913,8 @@ struct StudyTierRow: View {
                     .foregroundColor(.white)
                     .frame(minWidth: 16, minHeight: 16)
                     .background(Circle().fill(accent))
-                    // Out past the tile's trailing corner, whichever side that is.
-                    .offset(x: layoutDirection == .rightToLeft ? -5 : 5, y: 5)
+                    // Out past the tile's trailing corner, whichever side that is: an offset mirrors by itself.
+                    .offset(x: 5, y: 5)
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -1258,7 +1262,7 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
                 .padding(.vertical, 4)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(isFlashing ? Color.red.opacity(0.16) : isLocked ? Color.green.opacity(0.18) : accent.opacity(isPicked ? 0.14 : 0.08))
+                        .fill(isFlashing ? Color.red.opacity(0.16) : isLocked ? Color.green.opacity(0.18) : isPicked ? accent.opacity(0.14) : StudyMotion.idleFill)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -1304,8 +1308,6 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
 /// An ayah (or a phrase) laid out word by word, from the right, each word a tile to tap. Once answered,
 /// the right words show green, the tapped wrong one red, the rest fade.
 struct StudyWordTapLine: View {
-    @Environment(\.appearance) private var appearance
-
     let words: [String]
     let rightWords: Set<Int>
     /// The word tapped, nil until answered.
@@ -1315,7 +1317,6 @@ struct StudyWordTapLine: View {
     let onPick: (Int) -> Void
 
     var body: some View {
-        let accent = appearance.accent
         FlowLayoutView(spacing: 8) {
             ForEach(Array(words.enumerated()), id: \.offset) { index, word in
                 let answered = picked != nil
@@ -1336,7 +1337,7 @@ struct StudyWordTapLine: View {
                         .frame(minWidth: 46, minHeight: 50)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(answered && isRight ? Color.green.opacity(0.18) : isWrongPick ? Color.red.opacity(0.16) : accent.opacity(0.10))
+                                .fill(answered && isRight ? Color.green.opacity(0.18) : isWrongPick ? Color.red.opacity(0.16) : StudyMotion.idleFill)
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)

@@ -36,6 +36,7 @@ extension ToggleRecitationIntent {
 extension OpenQiblaIntent {
     @MainActor
     func openQibla() async {
+        AppLinkRouter.closeWhatIsOpen()
         AppNavigation.shared.openAdhan(.qibla)
     }
 }
@@ -44,6 +45,7 @@ extension OpenQiblaIntent {
 extension OpenPrayerTimesIntent {
     @MainActor
     func openPrayerTimes() async {
+        AppLinkRouter.closeWhatIsOpen()
         AppNavigation.shared.openAdhan(.tab)
     }
 }

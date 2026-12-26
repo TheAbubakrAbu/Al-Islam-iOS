@@ -14,9 +14,6 @@ struct QuranSearchFilterBar: View {
     @AppStorage(SearchFilterBar.everyButtonKey) private var showsEveryButton = false
     @Binding var filters: QuranSearchFilters
     let surahs: [Surah]
-    /// Inside one surah or page (the reader's search, page mode's find bar) only the filters that
-    /// shape the words apply: Match, Words, Without and Search In.
-    var inReader = false
     /// The search in hand is by root (the switch is on Root and the typed text is Arabic): the two
     /// rules about a word's spelling, Exact Letters and Match, step out of the row, as they leave
     /// the sheet. A root is not a spelling, and a button that changes nothing is worse than none.
@@ -43,30 +40,22 @@ struct QuranSearchFilterBar: View {
                     }
                 }
 
-                // The reader's bar is four buttons, all of them about the words: it shows them all.
-                if inReader || showsEveryButton {
+                if showsEveryButton {
                     divider
                     if !rootInForce { matchMenu }
                     combineMenu
                     withoutChip
-
-                    if inReader {
-                        laneMenu
-                    } else {
-                        scopeAndLayoutChips
-                    }
+                    scopeAndLayoutChips
                 } else {
                     simpleChips
                 }
 
-                if !inReader {
-                    divider
-                    chipButton(title: showsEveryButton ? String(localized: "Fewer") : String(localized: "More"),
-                               systemImage: showsEveryButton ? "chevron.backward" : "ellipsis", isOn: false) {
-                        showsEveryButton.toggle()
-                    }
-                    .accessibilityHint(showsEveryButton ? String(localized: "Shows only the common filters") : String(localized: "Shows every filter as a button"))
+                divider
+                chipButton(title: showsEveryButton ? String(localized: "Fewer") : String(localized: "More"),
+                           systemImage: showsEveryButton ? "chevron.backward" : "ellipsis", isOn: false) {
+                    showsEveryButton.toggle()
                 }
+                .accessibilityHint(showsEveryButton ? String(localized: "Shows only the common filters") : String(localized: "Shows every filter as a button"))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
@@ -628,13 +617,12 @@ struct SearchSettingsDoor<Destination: View>: View {
     let title: String
     let systemImage: String
     let tint: Color
-    var secondaryTint: Color? = nil
     let value: String
     @ViewBuilder let destination: () -> Destination
 
     var body: some View {
         NavigationLink(destination: LazyDestination(build: destination)) {
-            SettingsRowLabel(title: title, systemImage: systemImage, tint: tint, secondaryTint: secondaryTint, value: value)
+            SettingsRowLabel(title: title, systemImage: systemImage, tint: tint, value: value)
         }
     }
 }
@@ -649,7 +637,6 @@ struct SearchSettingsMenuRow<Selection: Hashable, Options: View>: View {
     let title: String
     let systemImage: String
     let tint: Color
-    var secondaryTint: Color? = nil
     /// The chosen option's own name.
     let value: String
     @Binding var selection: Selection
@@ -658,12 +645,11 @@ struct SearchSettingsMenuRow<Selection: Hashable, Options: View>: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    init(_ title: String, systemImage: String, tint: Color, secondaryTint: Color? = nil, value: String,
+    init(_ title: String, systemImage: String, tint: Color, value: String,
          selection: Binding<Selection>, @ViewBuilder options: @escaping () -> Options) {
         self.title = title
         self.systemImage = systemImage
         self.tint = tint
-        self.secondaryTint = secondaryTint
         self.value = value
         self._selection = selection
         self.options = options
@@ -678,12 +664,12 @@ struct SearchSettingsMenuRow<Selection: Hashable, Options: View>: View {
             Group {
                 // Under the title at the accessibility sizes, as iOS Settings stacks a row there.
                 if dynamicTypeSize.isAccessibilitySize {
-                    SearchSettingsStackedRow(title: title, systemImage: systemImage, tint: tint, secondaryTint: secondaryTint) {
+                    SearchSettingsStackedRow(title: title, systemImage: systemImage, tint: tint) {
                         chosen(.leading)
                     }
                 } else {
                     HStack(spacing: 12) {
-                        SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint, chipSecondaryTint: secondaryTint)
+                        SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint)
                         Spacer(minLength: 8)
                         chosen(.trailing)
                     }
@@ -725,12 +711,11 @@ struct SearchSettingsStackedRow<Value: View>: View {
     let title: String
     let systemImage: String
     let tint: Color
-    var secondaryTint: Color? = nil
     @ViewBuilder let value: () -> Value
 
     var body: some View {
         HStack(spacing: 12) {
-            AccentIconChip(systemImage: systemImage, tint: tint, secondaryTint: secondaryTint)
+            AccentIconChip(systemImage: systemImage, tint: tint)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title.localizedDigits)
@@ -781,7 +766,6 @@ struct SearchSettingsOption: View {
 struct SearchSettingsWithoutRow: View {
     @Binding var text: String
     let tint: Color
-    var secondaryTint: Color? = nil
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -790,12 +774,12 @@ struct SearchSettingsWithoutRow: View {
 
     var body: some View {
         if dynamicTypeSize.isAccessibilitySize {
-            SearchSettingsStackedRow(title: title, systemImage: systemImage, tint: tint, secondaryTint: secondaryTint) {
+            SearchSettingsStackedRow(title: title, systemImage: systemImage, tint: tint) {
                 field
             }
         } else {
             HStack(spacing: 12) {
-                SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint, chipSecondaryTint: secondaryTint)
+                SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint)
                     .layoutPriority(1)
                 field
                     .multilineTextAlignment(.trailing)
@@ -814,10 +798,9 @@ struct SearchSettingsWithoutRow: View {
 struct SearchSettingsLettersRow: View {
     @Binding var isOn: Bool
     let tint: Color
-    var secondaryTint: Color? = nil
 
     var body: some View {
-        SettingsToggle(SearchLetters.title, systemImage: "equal", chipTint: tint, chipSecondaryTint: secondaryTint, isOn: $isOn)
+        SettingsToggle(SearchLetters.title, systemImage: "equal", chipTint: tint, isOn: $isOn)
     }
 }
 

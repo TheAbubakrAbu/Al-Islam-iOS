@@ -17,6 +17,8 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from build_translation_notes import app_text
+
 ROOT = Path(__file__).resolve().parent.parent
 HADITH_DIR = ROOT / 'Resources/Data/Hadith'
 QURAN_JSON = ROOT.parent / 'Quran-Tajweed-Engine/sources/Quran.json'
@@ -166,7 +168,13 @@ def strip_marks(s):
 
 @lru_cache(maxsize=None)
 def _quran():
-    return json.load(open(QURAN_JSON))
+    quran = json.load(open(QURAN_JSON))
+    # The Clear Quran's line is older there than in the app (Scripts/build_clear_quran.py): the app's own.
+    clear = iter(app_text(3))
+    for surah in quran:
+        for ayah in surah['ayahs']:
+            ayah['textEnglishMustafa'] = next(clear)
+    return quran
 
 
 def quran_ayah(surah, ayah):

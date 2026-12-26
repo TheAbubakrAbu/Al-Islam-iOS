@@ -51,7 +51,15 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
 
     /// The prayer whose adhan is playing right now, or `nil` when silent. Drives the on-screen stop control -
     /// the full recording runs for minutes, so there has to be a way to cut it short.
-    @Published private(set) var playingPrayerName: String?
+    @Published private(set) var playingPrayerName: String? {
+        didSet {
+            if playingPrayerName != nil {
+                ArabicSpeech.sessionHolders.insert("adhan")
+            } else {
+                ArabicSpeech.sessionHolders.remove("adhan")
+            }
+        }
+    }
 
     /// An adhan this player is OFFERING rather than playing, or `nil` when there is nothing on offer.
     /// Drives the Play button, the twin of the stop control, in the sky-card footer and the banner.
@@ -145,6 +153,10 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
     private var timer: DispatchSourceTimer?
     private var player: AVAudioPlayer?
     private var pausedQuranForAdhan = false
+    /// The recording really began. Until then a player that is not playing is one still starting.
+    private var hasBegun = false
+    /// A call or an alarm ended the adhan that had paused the recitation: it is handed back when that ends.
+    private var owesRecitationAfterInterruption = false
     private var lastPlayedMoment: String? {
         get { UserDefaults.standard.string(forKey: Self.lastPlayedMomentKey) }
         set { UserDefaults.standard.set(newValue, forKey: Self.lastPlayedMomentKey) }
@@ -189,13 +201,26 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
 
     private override init() {
         super.init()
+        // iOS stops the recording for a call or an alarm and says so only here:
+        // `audioPlayerDidFinishPlaying` is not called. The banner stood over silence, the recitation it had
+        // paused never came back, and the next prayer was silent altogether, its notification muted for a
+        // player that refused to start over the one it thought was still playing (2026-12-25).
+        NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] note in
+                guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+                let options = (note.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt).map(AVAudioSession.InterruptionOptions.init(rawValue:))
+                self?.interruption(type, shouldResume: options?.contains(.shouldResume) == true)
+            }
+            .store(in: &cancellables)
         // Re-arm whenever prayer times or relevant settings change (debounced to batch rapid edits and the
         // burst of changes during a prayer-time refresh). Prayer times publish from `LiveState`.
         Settings.shared.objectWillChange
             .merge(with: LiveState.shared.objectWillChange)
             .debounce(for: .seconds(1), scheduler: DispatchQueue.main)
             .sink { [weak self] in
-                guard let self else { return }
+                guard let self, self.isInFront else { return }
                 // Just activated and the times changed under us: the look-back gets another go,
                 // because the first one may have run against yesterday's table or no location.
                 if Date() < self.activationRetryDeadline { self.playMissedAdhan(isActivation: false) }
@@ -204,12 +229,19 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// Armed only while the app is in front, as the header says (2026-12-25). A recitation playing with the phone
+    /// locked keeps the app running, and saving its place publishes `Settings`: the sink above armed the timer
+    /// again a second after `stop()`. At the prayer's time the recitation was then paused for a probe and an
+    /// adhan on `.ambient`, which a locked phone does not sound, and nothing brought the recitation back.
+    /// A Mac window behind another app's is `.inactive`, not `.background`, so it stays armed as before.
+    private var isInFront: Bool { UIApplication.shared.applicationState != .background }
+
     /// Recomputes the next eligible adhan and arms a one-shot timer for it. Safe to call repeatedly
     /// (on app-active and whenever prayer times / settings change); it just re-arms.
     func reschedule() {
         cancelTimer()
 
-        guard let next = Settings.shared.nextForegroundAdhan() else { return }
+        guard isInFront, let next = Settings.shared.nextForegroundAdhan() else { return }
         let interval = next.date.timeIntervalSinceNow
         guard interval > 0 else { return }
 
@@ -269,6 +301,7 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
     /// an eligible at-time adhan, the chosen sound must be a real recording rather than "Default", and the
     /// adhan must not already have been played for that moment.
     func playMissedAdhan(isActivation: Bool = true) {
+        if isActivation { endIfSilenced() }
         if isActivation { activationRetryDeadline = Date().addingTimeInterval(Self.activationRetryWindow) }
         expirePendingOfferIfStale()
         guard !isPlaying, inFlightTarget == nil else { return }
@@ -517,14 +550,20 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
             let old = player
             old?.stop()
             player = p
+            hasBegun = false
+            owesRecitationAfterInterruption = false
             playingPrayerName = prayerName
+            // A dua being read aloud, or a clip of it, ends here rather than sounding under the adhan.
+            ArabicSpeech.quietOtherAudio?()
+            ArabicSpeech.giveWay()
 
             // Activating the session configures the audio route and can block the caller for hundreds
             // of milliseconds; on this @MainActor class that is a visible hang, which is what Xcode's
             // "AVAudioSession Hang Risk" warning points at. So the session work runs off the main
             // thread and the adhan starts in its completion, still in the right order (category, then
             // activation, then play) and still on the main actor.
-            Task.detached(priority: .userInitiated) {
+            // On the shared lane, so a deactivation still waiting there cannot land after it.
+            AudioSessionLane.queue.async {
                 let session = AVAudioSession.sharedInstance()
                 do {
                     // .playback ignores Silent Mode; .ambient respects it. Through it for the explicit
@@ -539,7 +578,7 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
                 // Preload the buffers here, off the main thread, now that the session is active (and
                 // after a failed activation, where it is this call that would have tried again).
                 p.prepareToPlay()
-                await MainActor.run { [weak self] in
+                Task { @MainActor [weak self] in
                     guard let self, self.player === p else { return }   // stopped while we activated
                     // `play()` reports whether the sound actually STARTED, and that return used to be
                     // discarded. When it came back false (another app holding the session, a route that
@@ -557,6 +596,7 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
                     // Spent only now, by a recording that actually began. A start that failed leaves
                     // the moment for a later tap or activation (2026-10-19).
                     self.lastPlayedMoment = moment
+                    self.hasBegun = true
                 }
             }
         } catch {
@@ -578,11 +618,56 @@ final class ForegroundAdhanPlayer: NSObject, ObservableObject {
             pausedQuranForAdhan = false
             Self.resumeRecitation?()
         } else {
-            // Deactivation blocks the same way activation does (the hang warning names both), and
-            // nothing waits on it. Hand it to a background thread.
-            Task.detached(priority: .utility) {
-                try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
+            ArabicSpeech.handBackSession()
+        }
+    }
+
+    /// A call, an alarm or another app took the audio. The adhan ends there: it belongs to its moment, and
+    /// half of it minutes later is not an adhan. A recitation it had paused waits for the interruption's end.
+    func interruption(_ type: AVAudioSession.InterruptionType, shouldResume: Bool) {
+        switch type {
+        case .began:
+            guard let player else { return }
+            player.stop()
+            self.player = nil
+            owesRecitationAfterInterruption = pausedQuranForAdhan
+            pausedQuranForAdhan = false
+            playingPrayerName = nil
+        case .ended:
+            guard owesRecitationAfterInterruption else { return }
+            owesRecitationAfterInterruption = false
+            if shouldResume { Self.resumeRecitation?() }
+        @unknown default:
+            break
+        }
+    }
+
+    /// Back in the app with an adhan that stopped while it was away (one that obeys Silent Mode is silenced
+    /// by the lock): it is over, and nothing told this player.
+    private func endIfSilenced() {
+        guard hasBegun, let player, !player.isPlaying else { return }
+        self.player = nil
+        finishPlayback()
+    }
+
+    /// A recitation is starting, by the listener's own tap: the adhan ends at once, rather than sounding
+    /// under it. The session is the recitation's from here, and so is whatever it had paused.
+    nonisolated static func giveWay() {
+        Task { @MainActor in
+            // An adhan still deciding (the half second it asks the Silent Mode switch) gives way too
+            // (2026-12-25): it had no player yet, so this left it, and it began a moment later over the
+            // recitation the listener had just started, pausing it.
+            if shared.inFlightTarget != nil {
+                shared.decisionTask?.cancel()
+                shared.decisionTask = nil
+                shared.inFlightTarget = nil
+                shared.pausedQuranForAdhan = false
             }
+            guard let player = shared.player else { return }
+            player.stop()
+            shared.player = nil
+            shared.pausedQuranForAdhan = false
+            shared.playingPrayerName = nil
         }
     }
 

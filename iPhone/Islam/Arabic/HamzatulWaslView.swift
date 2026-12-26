@@ -50,6 +50,7 @@ struct HamzatulWaslView: View {
             Group {
                 letterSection
                 twoHamzasSection
+                startAndStopSection
                 startSection
                 nounSection
                 verbSection
@@ -103,7 +104,7 @@ struct HamzatulWaslView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: "wasl")
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -152,7 +153,7 @@ struct HamzatulWaslView: View {
             // Abu, 2026-11-23: "outside of the Quran hamzatul wasl is generally written with an alif but
             // an alif can never really start at the beginning of the word". The two words are the hadith
             // of intentions' own (Sahih al-Bukhari 1 on the shelf). The same text is on the ٱ letter page.
-            Text("Outside the Quran it is generally written as a plain alif, ا, with no mark: the hadith in this app write امْرِئٍ (a man) and الْأَعْمَالُ (the deeds) this way. It is still easy to spot. An alif is a long vowel, and no word can begin on a vowel, so a plain alif can never really start a word: when one does, it is hamzatul waSl. A hamza that is always said is written أ or إ.")
+            Text(String(localized: "Outside the Quran it is generally written as a plain alif, ا, with no mark: the hadith in this app write امْرِئٍ (a man) and الْأَعْمَالُ (the deeds) this way. It is still easy to spot. An alif is a long vowel, and no word can begin on a vowel, so a plain alif can never really start a word: when one does, it is hamzatul waSl. A hamza that is always said is written أ or إ.").shownProseTashkeel)
                 .font(.prose)
 
             Text("Some mushafs, in the Maghribi tradition of Warsh and Qaaloon, mark it with a dot instead of the saad. You can switch the app's Quran to either: Quran Settings → Arabic Text → More Options → Hamzat al-WaSl.")
@@ -184,6 +185,35 @@ struct HamzatulWaslView: View {
             Text("TWO KINDS OF HAMZA")
         } footer: {
             Text("In ٱهۡدِنَا ٱلصِّرَٰطَ the first hamza is said, because you start on it; the second is silent, because you are reading on into it.")
+        }
+    }
+
+    /// Why the joining hamza exists at all, as the mirror of a stop (Abu, 2026-12-25: "A beginning letter
+    /// starting with a sukoon is like a beginning letter starting with a vowel but the opposite"): speech is
+    /// never begun on a sukoon and never stopped on a vowel. Read as that pair; the two cards are one height.
+    private var startAndStopSection: some View {
+        Section {
+            HStack(alignment: .top, spacing: 8) {
+                hamzaCard(glyph: "\u{0671}",
+                          name: String(localized: "A start needs a vowel"),
+                          meaning: String(localized: "never on a sukūn"),
+                          rule: String(localized: "A word that opens on a sukūn borrows a vowel to start on: hamzat al-waṣl."),
+                          example: "\u{0671}\u{0647}\u{06E1}\u{062F}\u{0650}\u{0646}\u{064E}\u{0627}", reading: "ihdinā (1:6)")
+                hamzaCard(glyph: "\u{0640}\u{06E1}",
+                          name: String(localized: "A stop needs a sukūn"),
+                          meaning: String(localized: "never on a vowel"),
+                          rule: String(localized: "A word that ends on a short vowel drops it to stop on."),
+                          example: "\u{0646}\u{064E}\u{0633}\u{06E1}\u{062A}\u{064E}\u{0639}\u{0650}\u{064A}\u{0646}\u{064F}", reading: "nastaʿīn (1:5)")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 4)
+
+            Text("The two are one rule seen from both ends: speech begins moving and ends still. The second letter of ٱهۡدِنَا has a sukūn, so starting on the word needs a vowel in front of it; reading on from the word before brings its own vowel, and the hamzah is not needed.")
+                .font(.prose)
+        } header: {
+            Text("A START AND A STOP ARE OPPOSITES")
+        } footer: {
+            Text("The rule as it is taught: لَا يُبۡتَدَأُ بِسَاكِنٍ وَلَا يُوقَفُ عَلَى مُتَحَرِّكٍ, \u{201C}no starting on a still letter, no stopping on a moving one.\u{201D}")
         }
     }
 
@@ -220,7 +250,7 @@ struct HamzatulWaslView: View {
                 .minimumScaleFactor(0.5)
 
             if !settings.hideEnglishInArabicLetters {
-                Text(reading)
+                Text(marked: reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -502,7 +532,7 @@ private struct WaslExampleRow: View {
 
                 if !hideEnglish {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(reading)
+                        Text(marked: reading)
                             .font(.subheadline.weight(.semibold))
 
                         Text(note)
@@ -1093,6 +1123,7 @@ struct HamzatulWaslPracticeView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(current.title)
         .onAppear { if questions.isEmpty { start(current) } }
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -1183,7 +1214,7 @@ struct HamzatulWaslPracticeView: View {
                     PracticeListenButton(text: question.spoken)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(question.reading)
+                        Text(marked: question.reading)
                             .font(.subheadline.weight(.semibold))
 
                         Text("\u{201C}\(question.gloss)\u{201D} (Quran \(question.reference.localizedDigits))")

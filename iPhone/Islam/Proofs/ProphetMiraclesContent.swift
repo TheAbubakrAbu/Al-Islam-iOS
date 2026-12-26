@@ -1065,7 +1065,7 @@ extension ProphetMiraclesView {
                       .text("Isaiah names Kedar once more, in the chapter that opens with the servant who brings judgment to the Gentiles. The wilderness and the villages of Kedar are told to lift up their voice:"),
                       .quote("“Let the wilderness and the cities thereof lift up their voice, the villages that Kedar doth inhabit: let the inhabitants of the rock sing, let them shout from the top of the mountains. Let them give glory unto the LORD, and declare his praise in the islands.” (Isaiah 42:11–12, KJV)"),
                       .text("Where the King James has “the rock”, the Hebrew has Sela. The classical scholars read an Arabic version that gave “the dwellers of the caves”, and asked who dwells in those caves and mountains, if not the Arabs. Some later writers have gone further and read Sela as Sal', the mountain that overlooks Madinah; no classical scholar is known to have said so, and it rests on the likeness of a name. Sal' itself is named in the hadith, as the mountain the people of Madinah looked out on:"),
-                      .hadith("bukhari:1013", cite: "Ṣaḥīḥ al-Bukhārī 1013", arabic: 81...107, english: 94...136),
+                      .hadith("bukhari:1013", cite: "Ṣaḥīḥ al-Bukhārī 1013", arabic: 81...107, english: 93...135),
                       .text("Proving Islam's chapter on the Bible reads the servant of Isaiah 42 at length. And eight years after the flight, the one who had fled came back to Makkah with an army of ten thousand: the return that the entry “He shone forth from Paran” sets beside Mūsā's blessing."),
                   ]),
                   SignSection("THE OTHER READING", [
@@ -1454,7 +1454,7 @@ extension ProphetMiraclesView {
                       ])),
                       .text("He set beside it what happened in that place. The Prophet was taken there by night and led the prophets in prayer, the scholars say at Bayt al-Maqdis:"),
                       .quran("17:1"),
-                      .hadith("muslim:172", cite: "Ṣaḥīḥ Muslim 172", arabic: 129...131, english: 148...156),
+                      .hadith("muslim:172", cite: "Ṣaḥīḥ Muslim 172", arabic: 129...131, english: 150...158),
                       .text("And in the caliphate of ʿUmar the city was handed to the Muslims by treaty after a siege, and apart from the ninety years of the Crusaders a masjid has stood on the site of that house ever since."),
                       .card(.figure("templeLives")),
                   ]),
@@ -1550,7 +1550,7 @@ extension ProphetMiraclesView {
               sections: [
                   SignSection("WHAT HAPPENED", [
                       .text("He spent his early childhood in the care of a wet nurse, as Makkan families then did with their infants. Anas ibn Mālik reports that Jibrīl came to him while he was playing with the other boys, took hold of him, laid him down and split open his chest. He took out the heart, drew a clot of blood from it, and said:"),
-                      .hadith("muslim:162c", cite: "Ṣaḥīḥ Muslim 162c", arabic: 43...91, english: 0...76),
+                      .hadith("muslim:162c", cite: "Ṣaḥīḥ Muslim 162c", arabic: 43...91, english: 0...75),
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("The other boys ran to his nurse saying he had been killed; they found him alive, his colour changed. The last sentence is Anas's own testimony. He served the Prophet in Madinah for ten years, so the mark he describes was still visible decades after the event."),
@@ -1656,7 +1656,7 @@ extension ProphetMiraclesView {
               sections: [
                   SignSection("WHAT HAPPENED", [
                       .text("In 6 AH (628 CE) he set out for Makkah to perform ʿumrah and camped at al-Ḥudaybiyah, just short of the city, where the Quraysh barred the way. The camp had one well, and fourteen hundred men soon emptied it. Al-Barāʾ ibn ʿĀzib was there:"),
-                      .hadith("bukhari:3577", cite: "Ṣaḥīḥ al-Bukhārī 3577", arabic: 17...58, english: 0...85),
+                      .hadith("bukhari:3577", cite: "Ṣaḥīḥ al-Bukhārī 3577", arabic: 17...58, english: 0...84),
                       .card(.timeline([
                           ArticleMoment("6 AH", "Sets out for Makkah", "To perform ʿumrah (628 CE)"),
                           ArticleMoment("Al-Ḥudaybiyah", "The Quraysh bar the way", "The camp has one well"),
@@ -1707,7 +1707,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:3571", cite: "Ṣaḥīḥ al-Bukhārī 3571", arabic: 185...210, english: 283...347),
                       .text("In another telling, from the same Companion, the call went out to the whole company to drink and water their animals. ʿImrān swears by Allah that when her skins were handed back they looked fuller than when they began, and the Prophet told her they had taken nothing of her water: it was Allah who had given them to drink (Ṣaḥīḥ al-Bukhārī 344)."),
                       .card(.versus(ArticleVersus.Side("What ʿImrān swore", caption: "Her skins looked fuller when handed back than when they began"), ArticleVersus.Side("What the Prophet told her", caption: "They had taken **nothing of her water**: Allah had given them to drink"), quranic: false)),
-                      .hadith("bukhari:344", cite: "Ṣaḥīḥ al-Bukhārī 344", arabic: 326...393, english: 563...680),
+                      .hadith("bukhari:344", cite: "Ṣaḥīḥ al-Bukhārī 344", arabic: 326...393, english: 562...679),
                       .card(.chain([ArticleChainLink("Overslept", "Past sunrise, and badly thirsty"), ArticleChainLink("A woman found", "Riding between two water-skins"), ArticleChainLink("Brought to the Prophet", "ʿImrān ibn Ḥusayn among them"), ArticleChainLink("All drink", "The company, until no one is thirsty"), ArticleChainLink("Her skins returned", "Fuller than when they began")], caption: "The woman with two water-skins")),
                       .card(.figure("skinsDots")),
                   ]),
@@ -1968,11 +1968,11 @@ extension ProphetMiraclesView {
                   SignSection("WHAT HAPPENED", [
                       .text("On an expedition the army camped in a wide valley, and Jābir ibn ʿAbdullāh followed the Prophet with a vessel of water when he went to relieve himself. There was nothing to screen him but two trees at the far edge of the valley. He took hold of a branch of one of them and said:"),
                       .card(.chain([ArticleChainLink("The army camps", "In a wide valley"), ArticleChainLink("Jābir follows him", "With a vessel of water"), ArticleChainLink("Two trees", "The only screen, at the far edge of the valley"), ArticleChainLink("He takes a branch", "And leads the trees together"), ArticleChainLink("Afterwards", "They stood apart again")], caption: "The sign in order")),
-                      .hadith("muslim:3006", cite: "Ṣaḥīḥ Muslim 3006", arabic: 1007...1056, english: 1740...1826),
+                      .hadith("muslim:3006", cite: "Ṣaḥīḥ Muslim 3006", arabic: 1007...1056, english: 1739...1825),
                   ]),
                   SignSection("WHAT JĀBIR SAW", [
                       .text("Jābir moved off and sat by himself, afraid the Prophet would sense him close by and go further away. When he next looked up:"),
-                      .hadith("muslim:3006", cite: "Ṣaḥīḥ Muslim 3006", arabic: 1085...1106, english: 1862...1889),
+                      .hadith("muslim:3006", cite: "Ṣaḥīḥ Muslim 3006", arabic: 1085...1106, english: 1861...1888),
                       .text("He tells it inside a long account of that expedition, one event among many. It was not staged for an audience: Jābir was the only one with him, and it answered the plain need of a man in an open valley."),
                       .card(.checklist(["One event among many in a long account", "Not staged for an audience", "Jābir was the only one with him", "It answered the plain need of a man in an open valley"], title: "How it is told", icon: "checkmark.circle.fill")),
                       .card(.figure("knewHim")),
@@ -1986,10 +1986,10 @@ extension ProphetMiraclesView {
               sections: [
                   SignSection("WHAT HAPPENED", [
                       .text("ʿAbdullāh ibn Jaʿfar, the son of his cousin Jaʿfar, was riding behind him that day:"),
-                      .hadith("abudawud:2549", cite: "Sunan Abī Dāwūd 2549", arabic: 63...88, english: 55...102),
+                      .hadith("abudawud:2549", cite: "Sunan Abī Dāwūd 2549", arabic: 63...88, english: 57...105),
                       .text("He asked whose camel it was, and a young man of the Anṣār came forward to say it was his."),
                       .card(.versus(ArticleVersus.Side("The camel", caption: "**Wept** when it saw him"), ArticleVersus.Side("What he told its owner", caption: "It had complained of being **starved and overworked**"), quranic: false)),
-                      .hadith("abudawud:2549", cite: "Sunan Abī Dāwūd 2549", arabic: 112...131, english: 132...164),
+                      .hadith("abudawud:2549", cite: "Sunan Abī Dāwūd 2549", arabic: 112...131, english: 136...168),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The sign is not left as a wonder; it is put to work at once as a rule. The animal is something Allah placed in the man's keeping, and its hunger and exhaustion are a matter of fearing Allah. The same concern runs through his teaching elsewhere: he told of a woman who entered the Fire over a cat she shut away and starved (Ṣaḥīḥ al-Bukhārī 3482, Ṣaḥīḥ Muslim 2242)."),
@@ -2006,7 +2006,7 @@ extension ProphetMiraclesView {
               sections: [
                   SignSection("WHAT HE CLAIMED", [
                       .text("Anas ibn Mālik describes a man who used to write for the Prophet:"),
-                      .hadith("bukhari:3617", cite: "Ṣaḥīḥ al-Bukhārī 3617", arabic: 17...42, english: 0...41),
+                      .hadith("bukhari:3617", cite: "Ṣaḥīḥ al-Bukhārī 3617", arabic: 17...42, english: 0...42),
                       .text("Muslim's version, also from Anas, adds that he was of Banū an-Najjār, and that the People of the Book he joined made much of him as the man who used to write for Muḥammad."),
                   ]),
                   SignSection("WHAT HAPPENED", [
@@ -2017,7 +2017,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("Buried deeper", "The same thing"),
                           ArticleMoment("Third time", "The same again"),
                       ], title: "Three mornings")),
-                      .hadith("bukhari:3617", cite: "Ṣaḥīḥ al-Bukhārī 3617", arabic: 81...98, english: 153...201),
+                      .hadith("bukhari:3617", cite: "Ṣaḥīḥ al-Bukhārī 3617", arabic: 81...98, english: 154...202),
                       .card(.figure("gravesBands")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [
@@ -2089,7 +2089,7 @@ extension ProphetMiraclesView {
                   SignSection("WHAT HAPPENED", [
                       .text("He was praying at the Kaʿbah while Abū Jahl sat nearby with his companions. One of them fetched the entrails of a slaughtered camel and laid them across his back as he prostrated, and they fell about laughing. ʿAbdullāh ibn Masʿūd watched, unable to do anything. He stayed in prostration until his daughter Fāṭimah came and threw it off."),
                       .card(.versus(ArticleVersus.Side("At the Kaʿbah", caption: "Mocked in prostration, with **entrails** laid on his back"), ArticleVersus.Side("At Badr, 2 AH", caption: "The men he named **died there** or as its captives"), quranic: false)),
-                      .hadith("bukhari:240", cite: "Ṣaḥīḥ al-Bukhārī 240", arabic: 140...195, english: 154...233),
+                      .hadith("bukhari:240", cite: "Ṣaḥīḥ al-Bukhārī 240", arabic: 140...195, english: 153...231),
                       .card(.figure("battlesMap")),
                   ]),
                   SignSection("WHAT CAME OF IT", [
@@ -2184,7 +2184,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHAT CAME OF IT", [
                       .text("In another narration he gives the scale of it:"),
-                      .hadith("bukhari:1982", cite: "Ṣaḥīḥ al-Bukhārī 1982", arabic: 95...111, english: 120...150),
+                      .hadith("bukhari:1982", cite: "Ṣaḥīḥ al-Bukhārī 1982", arabic: 95...111, english: 123...153),
                       .text("Al-Ḥajjāj arrived as governor in 75 AH, and Anas lived on for years after that, so the figure counts only the descendants he had already buried. A man of the next generation remembered his orchard as well:"),
                       .card(.timeline([
                           ArticleMoment("As a boy", "Umm Sulaym brings him to serve the Prophet"),
@@ -2304,7 +2304,7 @@ extension ProphetMiraclesView {
               sections: [
                   SignSection("WHAT HAPPENED", [
                       .text("After Khaybar fell in 7 AH, a roasted sheep was sent to the Prophet as a gift. It had been poisoned. He and some of his Companions began to eat, and the narration in Abū Dāwūd gives what he said next:"),
-                      .hadith("abudawud:4512", cite: "Sunan Abī Dāwūd 4512", arabic: 72...90, english: 76...107),
+                      .hadith("abudawud:4512", cite: "Sunan Abī Dāwūd 4512", arabic: 72...90, english: 77...108),
                       .text("Bishr ibn al-Barāʾ, one of those who had eaten, died of it."),
                       .card(.timeline([
                           ArticleMoment("7 AH", "Khaybar falls; a roasted sheep is sent as a gift", "It had been poisoned"),
@@ -2671,7 +2671,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("WHO SAW IT", [
                       .text("Jābir ibn ʿAbdullāh tells it, and the Companions he called came and found the man sitting beside him, disarmed by nothing but an answer. Al-Bukhārī records from Abū Bishr that the man's name was Ghawrath ibn al-Ḥārith (Ṣaḥīḥ al-Bukhārī 4136)."),
-                      .hadith("bukhari:4136", cite: "Ṣaḥīḥ al-Bukhārī 4136", arabic: 95...103, english: 147...163),
+                      .hadith("bukhari:4136", cite: "Ṣaḥīḥ al-Bukhārī 4136", arabic: 95...103, english: 148...164),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("A sleeping man, a drawn sword, and no one within reach: everything a killer needs. He answered the question with one word, and the man who held the blade put it back in its sheath and sat down. The Prophet did not punish him. The Quran had promised the Messenger exactly this:"),
@@ -2777,7 +2777,7 @@ extension ProphetMiraclesView {
                           ArticleMoment("That night", "The Confederates break camp and go home"),
                           ArticleMoment("After", "Quraysh never marched on Madinah again"),
                       ], title: "How the siege ended")),
-                      .hadith("bukhari:1035", cite: "Ṣaḥīḥ al-Bukhārī 1035", arabic: 18...26, english: 0...21),
+                      .hadith("bukhari:1035", cite: "Ṣaḥīḥ al-Bukhārī 1035", arabic: 18...26, english: 0...20),
                       .card(.figure("battlesMap")),
                   ]),
                   SignSection("WHO SAW IT", [

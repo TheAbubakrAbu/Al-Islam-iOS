@@ -2,102 +2,398 @@
 import SwiftUI
 import CoreLocation
 
-/// The traveling-mode row on the Adhan tab: one compact card under the countdown, above the list it
-/// explains (Abu, 2026-10-19: "make praying qasr section smaller and simpler and maybe put it before
-/// or after prayer countdown"). It names the mode, says in one line what Qasr changed and how far
-/// from home you are, and opens Travel Settings. "View Full Prayers" lives in the footer under the
-/// list, as before.
-///
-/// It replaces the loud card that led the whole tab from 2026-10-01 (readers had taken the four
-/// combined prayers for a bug). The fill is the same: the accent pushed dark enough that WHITE text
-/// reads at 4.5:1 on it in both appearances (`AccentContrast.legible` against white), so every
-/// accent, the custom one included, gets a solid card instead of a tint that disappears into the list.
+// The Adhan tab's traveling and flight cards (Abu, 2026-12-24: "it lowkey doesn't match the rest of
+// the app. Make that and traveling mode section look prettier"). They were two slabs of solid accent
+// among cards of dark glass. Both are a `JourneyCard` now: an ordinary row of the tab, in the grammar
+// of its other notices (`AdhanPermissionSection`), with the way between two places drawn on it
+// (`JourneyRoute`) where there is one.
+
+/// One notice about a journey, on or asked about: what it is, one line on what it changes, the way
+/// from one place to the other, what can be done about it, and the switch that would do it unasked.
+/// The List row's own background is its ground, so it wears whatever the tab's cards wear.
+struct JourneyCard: View {
+    /// A small button under the words. The one that turns the mode on is the filled one.
+    struct Action: Identifiable {
+        let title: String
+        /// What VoiceOver says, where the words around the button make its own words enough.
+        var spoken: String? = nil
+        var isMain = false
+        let identifier: String
+        let perform: () -> Void
+
+        var id: String { identifier }
+    }
+
+    /// "Turn On Automatically", offered on the card only while it is off.
+    struct Automatic {
+        let caption: String
+        let isOn: Binding<Bool>
+    }
+
+    let symbol: String
+    let title: String
+    let detail: String
+    /// What the words and the route open; the card then ends in a chevron.
+    var open: (() -> Void)? = nil
+    var openHint = ""
+    var route: JourneyRoute? = nil
+    /// The X, for a card that can be answered with no.
+    var close: (() -> Void)? = nil
+    var closeLabel = String(localized: "Close")
+    var closeIdentifier = "journeyClose"
+    var actions: [Action] = []
+    var automatic: Automatic? = nil
+
+    private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let open {
+                Button {
+                    settings.hapticFeedback()
+                    open()
+                } label: {
+                    VStack(alignment: .leading, spacing: 12) {
+                        header
+                        route
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(openHint)
+            } else {
+                header
+                route
+            }
+
+            if !actions.isEmpty {
+                WrappingHStack(spacing: 8, lineSpacing: 8) {
+                    ForEach(actions) { chip($0) }
+                }
+            }
+
+            if let automatic {
+                Divider()
+                Toggle(isOn: automatic.isOn) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Turn On Automatically")
+                            .font(.subheadline)
+                            .foregroundColor(.primary)
+                        Text(automatic.caption.localizedDigits)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .tint(appearance.accent)
+                .accessibilityIdentifier("journeyAutomatic")
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            AccentIconChip(systemImage: symbol, size: 34)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                Text(detail.localizedDigits)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            if open != nil {
+                // Forward, not right: the disclosure points the way the row reads (left in Arabic).
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(height: 34)
+                    .accessibilityHidden(true)
+            } else if let close {
+                Button {
+                    settings.hapticFeedback()
+                    close()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(closeLabel)
+                .accessibilityIdentifier(closeIdentifier)
+            }
+        }
+    }
+
+    /// Borderless: several buttons in one List row each keep their own tap.
+    private func chip(_ action: Action) -> some View {
+        let accent = appearance.accent
+        return Button {
+            settings.hapticFeedback()
+            action.perform()
+        } label: {
+            Text(action.title)
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .foregroundColor(action.isMain ? .white : accent)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(ChipShape(.footnote).fill(action.isMain
+                    ? TravelingModeBanner.fill(for: accent, dark: colorScheme == .dark) : accent.opacity(0.14)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(action.spoken ?? action.title)
+        .accessibilityIdentifier(action.identifier)
+    }
+}
+
+/// The way between two places: their names at the two ends, a plane on the dotted line between them,
+/// and how far or how long over it. At the accessibility sizes the three stand under each other.
+struct JourneyRoute: View {
+    struct End {
+        /// What the place is ("Your home city", "From").
+        let label: String
+        let name: String
+    }
+
+    let from: End
+    let to: End
+    /// "2,439 mi", or "5h 10m".
+    var note: String? = nil
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) {
+                    end(from, trailing: false)
+                    if let note {
+                        Label(note.localizedDigits, systemImage: "airplane")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.secondary)
+                    }
+                    end(to, trailing: false)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(alignment: .journeyLine, spacing: 10) {
+                    end(from, trailing: false)
+                        .layoutPriority(1)
+                    VStack(spacing: 3) {
+                        if let note {
+                            Text(note.localizedDigits)
+                                .font(.caption2.weight(.semibold).monospacedDigit())
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
+                        line
+                    }
+                    .frame(minWidth: 64, maxWidth: .infinity)
+                    end(to, trailing: true)
+                        .layoutPriority(1)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func end(_ end: End, trailing: Bool) -> some View {
+        VStack(alignment: trailing ? .trailing : .leading, spacing: 2) {
+            Text(end.label)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+            Text(end.name)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+                .alignmentGuide(.journeyLine) { $0[VerticalAlignment.center] }
+        }
+        .multilineTextAlignment(trailing ? .trailing : .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var line: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(appearance.accent)
+                .frame(width: 6, height: 6)
+            dots
+            Image(systemName: "airplane")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundColor(appearance.accent)
+                // The way the row reads: a plane flying left in Arabic.
+                .flipsForRightToLeftLayoutDirection(true)
+            dots
+            Circle()
+                .strokeBorder(appearance.accent, lineWidth: 1.5)
+                .frame(width: 8, height: 8)
+        }
+        .alignmentGuide(.journeyLine) { $0[VerticalAlignment.center] }
+        .accessibilityHidden(true)
+    }
+
+    private var dots: some View {
+        JourneyDots()
+            .stroke(Color.primary.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.5, 4.5]))
+            .frame(height: 2)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+private struct JourneyDots: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        }
+    }
+}
+
+private extension VerticalAlignment {
+    private enum JourneyLine: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[VerticalAlignment.center] }
+    }
+
+    /// The middle of the two names, where the line between them runs.
+    static let journeyLine = VerticalAlignment(JourneyLine.self)
+}
+
+/// Traveling Mode on the Adhan tab, under the countdown and above the list it explains. On, it says
+/// what Qasr changed and opens the Traveling Mode page. Off and far from home, it asks (Abu,
+/// 2026-12-24: "whether automatic is on or off always put the section there saying learn more do u want
+/// to automatically turn it on and hey we believe ur home city is here if its wrong change").
+/// "Show on the Adhan Tab" puts both away (`TabSection.adhanTraveling`).
 struct TravelingModeBanner: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var live = LiveState.shared
-    @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var flight = FlightMode.shared
+    @State private var confirmingRemove = false
 
     /// Opens Adhan settings on the Traveling Mode screen (the tab's own settings sheet).
     let openTravelSettings: () -> Void
+    /// How Traveling Mode Works, in the same one sheet.
+    let learnMore: () -> Void
+    /// The home city's map.
+    let changeHome: () -> Void
+
+    /// Whether to ask: the mode is off, this phone is past the traveling distance, and the automatic
+    /// switch is off, since on it turns the mode on without asking.
+    static func asks(home: Location?, here: Location?, traveling: Bool, automatic: Bool) -> Bool {
+        guard !traveling, !automatic, let meters = TravelingDistance.meters(home: home, here: here) else { return false }
+        return meters >= Settings.travelThresholdM
+    }
 
     var body: some View {
-        let fill = Self.fill(for: settings.adhanInk(.now), dark: colorScheme == .dark)
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-
-        Button {
-            settings.hapticFeedback()
-            openTravelSettings()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "airplane")
-                    .font(.system(size: 16, weight: .bold))
-                    .rotationEffect(.degrees(-30))
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.white.opacity(0.22)))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fullPrayers ? "Traveling Mode · Full Prayers" : "Traveling Mode · Praying Qasr")
-                        .font(.subheadline.weight(.bold))
-                    Text(detailLine)
-                        .font(.caption)
-                        .opacity(0.9)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityElement(children: .combine)
-
-                Spacer(minLength: 8)
-
-                // Forward, not right: the disclosure points the way the row reads (left in Arabic).
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .opacity(0.8)
-                    .accessibilityHidden(true)
-            }
-            .foregroundColor(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(shape.fill(fill))
-            .contentShape(shape)
+        if settings.travelingMode {
+            onCard
+        } else {
+            askingCard
+                .confirmsTabSectionRemoval(.adhanTraveling, isPresented: $confirmingRemove)
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens Travel Settings")
+    }
+
+    /// With a flight on, the flight's own card draws the way: this one keeps to its words.
+    private var onCard: some View {
+        let isBrief = flight.plan != nil
+        let shows = isBrief ? nil : journey
+        return JourneyCard(symbol: "airplane",
+                           title: fullPrayers ? String(localized: "Traveling Mode · Full Prayers") : String(localized: "Traveling Mode · Praying Qasr"),
+                           detail: shows == nil ? String(localized: "\(whatChanged) · \(distanceLine)") : whatChanged,
+                           open: openTravelSettings, openHint: String(localized: "Opens Travel Settings"), route: shows,
+                           actions: isBrief ? [] : [learnMoreAction, homeAction],
+                           automatic: isBrief ? nil : automatic)
+    }
+
+    private var askingCard: some View {
+        JourneyCard(symbol: "airplane", title: String(localized: "Are You Traveling?"),
+                    detail: String(localized: "Traveling Mode would shorten and combine your prayers here. If \(homeCity) is not your home city, change it."),
+                    route: journey,
+                    close: { confirmingRemove = true }, closeLabel: String(localized: "Remove \(TabSection.adhanTraveling.name)?"),
+                    closeIdentifier: "travelingAskClose",
+                    actions: [.init(title: String(localized: "Turn On"), spoken: String(localized: "Turn On Traveling Mode"), isMain: true,
+                                    identifier: "travelingAskOn") {
+                        settings.setTravelingModeManually(true)
+                    }, learnMoreAction, homeAction],
+                    automatic: automatic)
+    }
+
+    private var learnMoreAction: JourneyCard.Action {
+        .init(title: String(localized: "Learn More"), identifier: "travelingLearnMore", perform: learnMore)
+    }
+
+    private var homeAction: JourneyCard.Action {
+        .init(title: settings.homeLocation == nil ? String(localized: "Set Home City") : String(localized: "Change Home City"),
+              identifier: "travelingChangeHome", perform: changeHome)
+    }
+
+    /// Offered while it is off and there is a home to measure from. Turned on from the question it sets
+    /// the mode too, by hand, so the check that follows finds it right and has nothing to announce.
+    private var automatic: JourneyCard.Automatic? {
+        guard !settings.travelAutomatic, settings.homeLocation != nil else { return nil }
+        return .init(caption: String(localized: "On past 48 mi (77 km) from home, off once back"),
+                     isOn: Binding(get: { settings.travelAutomatic }, set: { on in
+                         guard on else { return }
+                         settings.hapticFeedback()
+                         let asked = !settings.travelingMode
+                         withAnimation(.easeInOut) { settings.travelAutomatic = true }
+                         if asked { settings.setTravelingModeManually(true) } else { settings.fetchPrayerTimes() }
+                     }))
     }
 
     // MARK: - Values
 
     private var fullPrayers: Bool { settings.travelingShowFullPrayers }
 
-    /// "Dhuhr + Asr and Maghrib + Isha, shortened and combined · 412 mi from Los Angeles"
-    private var detailLine: String {
-        let what = fullPrayers
+    private var whatChanged: String {
+        fullPrayers
             ? String(localized: "Full times shown; you may still shorten and combine")
             : String(localized: "Dhuhr + Asr and Maghrib + Isha, shortened and combined")
-        return String(localized: "\(what) · \(distanceLine)")
+    }
+
+    private var homeCity: String {
+        settings.homeLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+    }
+
+    /// The way from home to here; nil when either end has no name, or they are one place.
+    private var journey: JourneyRoute? {
+        let here = live.currentLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !homeCity.isEmpty, !here.isEmpty,
+              let distance = TravelingDistance.fromHome(home: settings.homeLocation, here: live.currentLocation) else { return nil }
+        return JourneyRoute(from: .init(label: String(localized: "Your home city"), name: homeCity),
+                            to: .init(label: String(localized: "Here"), name: here), note: distance)
     }
 
     /// "412 mi from Los Angeles", or the reason without a number when one side is unknown.
     private var distanceLine: String {
-        let homeCity = settings.homeLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard let home = settings.homeLocation,
               // In the air it is the plane that is far from home, not the city it left.
-              let here = FlightMode.shared.aircraftLocation() ?? live.currentLocation,
+              let here = flight.aircraftLocation() ?? live.currentLocation,
               here.latitude != 1000, here.longitude != 1000
         else {
             return homeCity.isEmpty ? String(localized: "away from home") : String(localized: "away from \(homeCity)")
         }
-        let meters = CLLocation(latitude: here.latitude, longitude: here.longitude)
-            .distance(from: CLLocation(latitude: home.latitude, longitude: home.longitude))
         // Inside the home city the distance is GPS noise ("0.0 mi"): traveling mode was set by hand.
-        guard meters > 1_000 else {
+        guard let distance = TravelingDistance.fromHome(home: home, here: here) else {
             return homeCity.isEmpty ? String(localized: "at home, turned on by hand") : String(localized: "in \(homeCity), turned on by hand")
         }
-        let distance = Self.distanceText(meters)
         return homeCity.isEmpty ? String(localized: "\(distance) from home") : String(localized: "\(distance) from \(homeCity)")
     }
 
@@ -118,12 +414,17 @@ struct TravelingModeBanner: View {
 
     // MARK: - Color
 
-    /// The accent as it resolves here, darkened only as far as white text needs to read at 4.5:1.
+    /// The accent, darkened only as far as white text needs to read at 4.5:1. Worked out where it is drawn:
+    /// a fixed shade took Multicolor's color from the tab the app was on, so a badge drawn while coming from
+    /// Settings stayed green on the gold Adhan tab.
     static func fill(for accent: Color, dark: Bool) -> Color {
-        let shade = AccentContrast.resolved(UIColor(accent), dark: dark)
+        let base = UIColor(accent)
+        let style = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
         let white = AccentContrast.RGB(r: 1, g: 1, b: 1)
-        let ink = AccentContrast.legible(shade, against: white, target: AccentContrast.textRatio)
-        return Color(AccentContrast.uiColor(ink))
+        return Color(UIColor { traits in
+            let shade = AccentContrast.rgb(base.resolvedColor(with: UITraitCollection(traitsFrom: [traits, style])))
+            return AccentContrast.uiColor(AccentContrast.legible(shade, against: white, target: AccentContrast.textRatio))
+        })
     }
 }
 
@@ -131,11 +432,11 @@ struct TravelingModeBanner: View {
 struct QasrHeaderBadge: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.appearance) private var appearance
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let fill = TravelingModeBanner.fill(for: settings.accentColor.color, dark: colorScheme == .dark)
+        let fill = TravelingModeBanner.fill(for: appearance.accent, dark: colorScheme == .dark)
         HStack(spacing: 4) {
             Image(systemName: "airplane")
                 .font(.caption2.weight(.bold))

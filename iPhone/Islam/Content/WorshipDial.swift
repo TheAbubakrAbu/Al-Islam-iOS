@@ -128,7 +128,12 @@ struct WorshipDial: View {
     private func centre(_ angle: Double) -> some View {
         let held = moments.filter { Self.holds($0, angle) }
         let minutes = Int((((angle + 180).truncatingRemainder(dividingBy: 360)) / 360 * 1440).rounded())
-        let time = Calendar.current.startOfDay(for: now).addingTimeInterval(Double(minutes) * 60)
+        // By the hour and minute on the clock: as minutes added to midnight, every time after the change
+        // read an hour off on the day the clocks change (2026-12-25).
+        let clock = min(max(minutes, 0), 1439)
+        let midnight = Calendar.current.startOfDay(for: now)
+        let time = Calendar.current.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: midnight)
+            ?? midnight.addingTimeInterval(Double(clock) * 60)
         return VStack(spacing: 3) {
             Text(chosen == nil ? String(localized: "Now") : Settings.shared.formatDate(time))
                 .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)

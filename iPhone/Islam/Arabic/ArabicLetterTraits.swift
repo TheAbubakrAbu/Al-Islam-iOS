@@ -944,7 +944,7 @@ enum LetterTraits {
         ],
         letters: ["ي", "ن", "م", "و"],
         mnemonic: "يَنۡمُو",
-        mnemonicNote: String(localized: "One word holds all four. With laam and raa they make the six idgham letters: يَرۡمَلُونَ."),
+        mnemonicNote: String(localized: "One word holds all four. With laam and raa they make the six idgham letters: يَرۡمُلُونَ."),
         systemImage: "arrow.triangle.merge", lessonID: "idgham-with-ghunnah", legend: .idghamGhunnah,
         keywords: ["idgham", "idghaam", "merge", "merging", "ghunnah", "bighunnah", "yanmu", "yarmaloon"]
     )

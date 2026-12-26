@@ -24,6 +24,9 @@ struct MapView: View {
     @State private var cityItems: [MKMapItem] = []
     /// The words `cityItems` answers: "No matches found" waits for a search that came back empty.
     @State private var answeredText = ""
+    /// The last search could not be asked at all (no connection): "No matches found" said the place did
+    /// not exist, when nothing had been looked up (2026-12-25).
+    @State private var couldNotAsk = false
     @State private var isSearching = false
     @State private var selectedItem: MKMapItem?
     @State private var showAlert = false
@@ -184,7 +187,9 @@ struct MapView: View {
                 if !cityItems.isEmpty {
                     matches
                 } else if answeredText == searchText {
-                    EmptyStateView("No matches found", symbol: "magnifyingglass")
+                    EmptyStateView(couldNotAsk ? String(localized: "No connection. Try again when you are online.")
+                                               : String(localized: "No matches found"),
+                                   symbol: couldNotAsk ? "wifi.slash" : "magnifyingglass")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding()
                         .mapPanel()
@@ -327,6 +332,9 @@ struct MapView: View {
                 move(to: Self.cityRegion(item.placemark.coordinate))
             }
         }
+
+        // A new home is a new distance from it, which is what Traveling Mode goes by.
+        if choosesHome { settings.fetchPrayerTimes() }
     }
 
     private func move(to newRegion: MKCoordinateRegion) {
@@ -380,22 +388,27 @@ struct MapView: View {
             return
         }
 
+        // "Nothing by that name" is an answer; any other failure (no connection above all) is not one.
+        func ask(_ types: MKLocalSearch.ResultType) async -> (items: [MKMapItem], answered: Bool) {
+            let req = MKLocalSearch.Request()
+            req.naturalLanguageQuery = query
+            req.resultTypes = types
+            do {
+                return (try await MKLocalSearch(request: req).start().mapItems, true)
+            } catch let error as MKError where error.code == .placemarkNotFound {
+                return ([], true)
+            } catch {
+                return ([], false)
+            }
+        }
+
         // Run address + point-of-interest searches in parallel for better city coverage
-        async let addressSearch: [MKMapItem] = {
-            let req = MKLocalSearch.Request()
-            req.naturalLanguageQuery = query
-            req.resultTypes = .address
-            return (try? await MKLocalSearch(request: req).start())?.mapItems ?? []
-        }()
+        async let addressSearch = ask(.address)
+        async let poiSearch = ask(.pointOfInterest)
 
-        async let poiSearch: [MKMapItem] = {
-            let req = MKLocalSearch.Request()
-            req.naturalLanguageQuery = query
-            req.resultTypes = .pointOfInterest
-            return (try? await MKLocalSearch(request: req).start())?.mapItems ?? []
-        }()
-
-        let (addressItems, poiItems) = await (addressSearch, poiSearch)
+        let (address, poi) = await (addressSearch, poiSearch)
+        let addressItems = address.items, poiItems = poi.items
+        let unanswered = !address.answered && !poi.answered
 
         // Merge: prefer items that have a locality (city) set, deduplicate by name
         let combined = (addressItems + poiItems)
@@ -419,6 +432,7 @@ struct MapView: View {
             guard !Task.isCancelled else { return }
             cityItems = Array(uniqueItems.prefix(10))
             answeredText = text
+            couldNotAsk = unanswered
         }
     }
 

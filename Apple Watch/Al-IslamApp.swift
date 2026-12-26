@@ -25,6 +25,8 @@ struct AlIslamApp: App {
         // this the watch never set the mirror, so `appRevealed` read its default (true) and the two
         // system prompts rose over the launch animation.
         AppReveal.revealed = false
+        // For a Transliteration Marks choice that came from the phone while the app was closed.
+        AppLanguage.applyMarksChoice()
         // Activate WatchConnectivity early so we can tell whether the iPhone app is installed
         // (used to decide if the watch should schedule prayer notifications itself).
         _ = WatchConnectivityManager.shared

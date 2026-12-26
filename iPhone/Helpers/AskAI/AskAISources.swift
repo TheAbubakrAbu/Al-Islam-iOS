@@ -631,14 +631,25 @@ enum AskAISourceFactory {
         }
 
         let now = Date()
-        let day = request.day ?? now
         let topics = request.topics
+        // Between midnight and Fajr the Prayer Tracker's day is still yesterday's, as its own page shows
+        // it: "Did I pray Isha?" at one in the morning is about the Isha just gone, and was answered
+        // with tonight's, "its time has not come yet" (2026-12-25). Only for the reader's own place and
+        // with no day named.
+        let day = request.day ?? (topics.contains(.tracker) && place.isHere ? settings.currentTrackerDay(now: now) : now)
         // The reader's own method where the reader is; the country's own method elsewhere (the City
         // Prayer Times rule), so Makkah reads Umm al-Qura and London the method used in Britain.
         let method = place.isHere ? nil : place.countryCode.map { settings.recommendedCalculationMethod(forCountryCode: $0) }
         let methodName = method ?? settings.prayerCalculation
+        // The times are worked out for a calendar day, and the day is read off the PHONE's clock. For a
+        // city whose date is not the phone's (Tokyo asked about from California in the evening) that was
+        // yesterday's list under today's date there, every prayer already past, so "the next prayer" was
+        // wrong too (2026-12-25). This is the moment whose day on the phone is the city's own day.
+        func placeDay(_ date: Date) -> Date {
+            date.addingTimeInterval(TimeInterval(place.timeZone.secondsFromGMT(for: date) - TimeZone.current.secondsFromGMT(for: date)))
+        }
         func times(on date: Date) -> [Prayer] {
-            settings.getPrayerTimes(for: date, at: place.location, fullPrayers: true, calculationOverride: method) ?? []
+            settings.getPrayerTimes(for: placeDay(date), at: place.location, fullPrayers: true, calculationOverride: method) ?? []
         }
         let prayers = times(on: day)
         guard !prayers.isEmpty else { return nil }
@@ -793,7 +804,7 @@ enum AskAISourceFactory {
         }
 
         if topics.contains(.night) || topics.contains(.duha) {
-            let extra = settings.optionalPrayers(for: day, at: place.location, calculationOverride: method,
+            let extra = settings.optionalPrayers(for: placeDay(day), at: place.location, calculationOverride: method,
                                                  duha: true, islamicMidnight: true, lastThird: true)
             if topics.contains(.night), let midnight = time("Islamic Midnight", in: extra), let third = time("Last Third", in: extra) {
                 text += "\nThe night: the preferred time of Isha ends at Islamic midnight, \(clock.string(from: midnight)). The last third of the night, the best time for Tahajjud and the night prayer, begins at \(clock.string(from: third))"
@@ -898,7 +909,10 @@ enum AskAISourceFactory {
     private static func comingEvents(matching words: [String], after now: Date, year civilYear: Int?) -> [String] {
         let settings = Settings.shared
         let hijri = settings.hijriCalendar
-        let civil = Calendar.current
+        // Gregorian by name: the year asked about ("Ramadan in 2028") is a Gregorian one, and a phone on the
+        // Umm al-Qura, Persian or Buddhist calendar answered 1449, 1406 or 2571, so nothing matched (2026-12-25).
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = .autoupdatingCurrent
         let today = civil.startOfDay(for: now)
         let adjusted = hijri.date(byAdding: .day, value: settings.hijriOffset, to: now) ?? now
         let year = hijri.component(.year, from: adjusted)

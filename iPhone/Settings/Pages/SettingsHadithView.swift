@@ -348,6 +348,11 @@ struct SettingsHadithView: View {
                         case .hidden: HadithChainPicture(place: .hidden)
                         }
                     }
+
+                    if !hadithSettings.hadithChainHidden {
+                        SettingsToggle(String(localized: "One-Line Chains"), caption: String(localized: "Only the start of each chain; a tap opens all of it"),
+                                       isOn: $hadithSettings.hadithChainOneLine)
+                    }
                 }
 
                 if settings.showHadithArabic {
@@ -373,7 +378,7 @@ struct SettingsHadithView: View {
                             HadithReadingPreview(arabicSize: liveArabicSize)
                                 .onChange(of: hadithSettings.hadithArabicFontSize) { _ in liveArabicSize = nil }
 
-                            FontSizeSlider(String(localized: "Arabic Font Size"), value: $hadithSettings.hadithArabicFontSize, in: 15...40,
+                            FontSizeSlider(String(localized: "Arabic Font Size"), value: $hadithSettings.hadithArabicFontSize, in: Settings.hadithArabicSizeRange,
                                            sample: nil,
                                            fontName: settings.hadithArabicWantsCustomFace ? settings.nonQuranArabicFontName : nil,
                                            glyph: "ب",
@@ -463,7 +468,7 @@ struct SettingsHadithView: View {
                             HadithReadingPreview(englishSize: liveEnglishSize)
                                 .onChange(of: hadithSettings.hadithEnglishFontSize) { _ in liveEnglishSize = nil }
 
-                            FontSizeSlider(String(localized: "English Font Size"), value: $hadithSettings.hadithEnglishFontSize, in: 10...32,
+                            FontSizeSlider(String(localized: "English Font Size"), value: $hadithSettings.hadithEnglishFontSize, in: Settings.hadithEnglishSizeRange,
                                            sample: nil,
                                            onLiveChange: { liveEnglishSize = $0 })
 
@@ -497,6 +502,7 @@ enum HadithFavoriteType: Identifiable {
 /// (`RemovalConfirmation`, `holdToConfirm`).
 struct HadithFavoritesView: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var userData = HadithUserData.shared
     @State private var editMode: EditMode = .inactive
     @State private var confirmingDeleteAll = false
@@ -614,7 +620,7 @@ struct HadithFavoritesView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(titleIsAccent ? settings.accentColor.color : .primary)
             if let detail, !detail.isEmpty {
-                Text(verbatim: detail)
+                Text(verbatim: HadithTashkeel.name(detail))
                     .font(detailIsArabic ? .subheadline : .footnote)
                     .foregroundStyle(detailIsArabic ? AnyShapeStyle(settings.accentColor.color) : AnyShapeStyle(.secondary))
                     .lineLimit(2)

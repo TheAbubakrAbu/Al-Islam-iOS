@@ -4,7 +4,7 @@ import SwiftUI
 // Tajweed Course lesson's frame with the grammar course's cards. Hero, New Words, The Idea, numbered
 // steps (each with its cards and one check), Remember, Mark as Done and Next Lesson. Previous | Next in
 // the bar replace the lesson in place, so the back button goes to the course; Builds On pushes the
-// earlier lesson over this one. The watch draws the same lesson without its figures.
+// earlier lesson over this one. The watch draws the same lesson with only its tables.
 
 #if os(iOS)
 
@@ -43,10 +43,13 @@ struct GrammarLessonView: View {
         }
         .navigationTitle(topic.title)
         .navigationBarTitleDisplayMode(.inline)
+        // An example being read aloud stops with its page, as on the alphabet and practice pages
+        // (2026-12-25: it carried on over the next screen until it ended).
+        .onDisappear { ArabicSpeech.shared.stop() }
         .toolbar {
             ToolbarItem(placement: .principal) {
                 if let number = topic.number {
-                    // With Previous | Next in the bar too, a narrow phone may have room for the numbers alone.
+                    // Between Back and the AI's button and gear, a narrow phone may have room for the numbers alone.
                     ViewThatFits(in: .horizontal) {
                         Text("Lesson \(number) of \(ArabicGrammarTopic.lessons.count)")
                         Text("\(number) of \(ArabicGrammarTopic.lessons.count)")
@@ -56,24 +59,6 @@ struct GrammarLessonView: View {
                     .monospacedDigit()
                     .lineLimit(1)
                 }
-            }
-            ToolbarItemGroup(placement: .navigationBarTrailing) {
-                let neighbors = topic.neighbors
-                Button {
-                    step(to: neighbors.previous)
-                } label: {
-                    Image(systemName: "chevron.backward")
-                }
-                .disabled(neighbors.previous == nil)
-                .accessibilityLabel("Previous lesson")
-
-                Button {
-                    step(to: neighbors.next)
-                } label: {
-                    Image(systemName: "chevron.forward")
-                }
-                .disabled(neighbors.next == nil)
-                .accessibilityLabel("Next lesson")
             }
         }
     }
@@ -107,7 +92,7 @@ struct GrammarLessonView: View {
                             share: PageShare(link: .grammar(topic.linkKey), title: topic.title),
                             page: { lesson.searchPage() },
                             ai: { lesson.aiArticle },
-                            disableNowPlayingInset: true)
+                            disableNowPlayingInset: true, steps: steps)
             .onChange(of: topic) { _ in
                 withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.25)) {
                     proxy.scrollTo(topID, anchor: .top)
@@ -130,8 +115,16 @@ struct GrammarLessonView: View {
 
     private func step(to other: ArabicGrammarTopic?) {
         guard let other else { return }
-        Settings.shared.hapticFeedback()
         topic = other
+    }
+
+    /// Previous and Next at the ends of the bottom bar, as on a letter's page.
+    private var steps: PageSteps {
+        let neighbors = topic.neighbors
+        return PageSteps(
+            previous: .init(label: String(localized: "Previous lesson"), go: neighbors.previous.map { other in { step(to: other) } }),
+            next: .init(label: String(localized: "Next lesson"), go: neighbors.next.map { other in { step(to: other) } })
+        )
     }
 
     #if DEBUG
@@ -157,7 +150,7 @@ struct GrammarLessonView: View {
     private func heroSection(_ lesson: GrammarLesson) -> some View {
         let done = progress.isDone(topic.rawValue)
         let eyebrow: String = {
-            guard let chapter = topic.chapter else { return String(localized: "Arabic Grammar") }
+            guard let chapter = topic.chapter else { return String(localized: "Grammar Course") }
             return String(localized: "Chapter \(chapter.rawValue) \u{00B7} \(chapter.title)", comment: "Grammar lesson eyebrow")
         }()
         return Section {
@@ -319,19 +312,8 @@ struct GrammarLessonView: View {
     private func rememberSection(_ lesson: GrammarLesson) -> some View {
         Section(header: TajweedLessonHeader(systemImage: "checkmark.circle", title: String(localized: "Remember"), accent: accent)
                     .articleAnchor(GrammarLesson.anchor(topic, "remember"))) {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(lesson.remember.enumerated()), id: \.offset) { _, line in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Image(systemName: "circle.fill")
-                            .font(.system(size: 6))
-                            .foregroundColor(accent)
-                            .accessibilityHidden(true)
-                        QuotedArabicText(GrammarPaint.translation(line, highlightAllah: appearance.highlightAllahIslam), .subheadline)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .padding(.vertical, 6)
+            GrammarRememberLines(lines: lesson.remember)
+                .padding(.vertical, 6)
         }
     }
 
@@ -353,6 +335,15 @@ struct GrammarLessonView: View {
                 }
             }
             .foregroundColor(accent)
+
+            // The chapter's scored test (GrammarTestViews.swift), as every Tajweed Course lesson offers.
+            if let tier = topic.chapter.map(GrammarTestTier.init) {
+                NavigationLink(destination: LazyDestination { GrammarTestTierView(tier: tier) }) {
+                    SettingsRowLabel(title: String(localized: "Test This Chapter"), systemImage: "checkmark.seal.fill",
+                                     subtitle: String(localized: "A scored test on \(tier.title): \(tier.topics.count) lessons"),
+                                     tint: accent, subtitleLineLimit: 2)
+                }
+            }
         }
     }
 
@@ -412,7 +403,7 @@ struct GrammarTermCard: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(term.reading)
+            Text(marked: term.reading)
                 .font(.caption2.italic())
                 .foregroundStyle(.tertiary)
         }
@@ -592,7 +583,7 @@ struct GrammarQuranCard: View {
 
             WrappingHStack(spacing: 8, lineSpacing: 12, alignment: .center) {
                 ForEach(Array(example.parts.enumerated()), id: \.offset) { _, part in
-                    block(part)
+                    GrammarPartBlock(part: part, hasJobs: example.hasJobs, font: arabicFont, customFace: customFace, accent: accent)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -606,9 +597,9 @@ struct GrammarQuranCard: View {
                 QuotedArabicText(GrammarPaint.translation(example.translation, highlightAllah: appearance.highlightAllahIslam), .subheadline)
                     .fixedSize(horizontal: false, vertical: true)
                 if !example.reading.isEmpty {
-                    Text(example.reading)
+                    Text(marked: example.reading)
                         .font(.caption.italic())
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -662,39 +653,6 @@ struct GrammarQuranCard: View {
         return reference
     }
 
-    /// A job's block: its Arabic tinted, the English job over the Arabic term under it. A plain part is
-    /// laid out the same with no tint and no names, so every part's Arabic sits on one line.
-    private var hasJobs: Bool { example.parts.contains { $0.role != nil } }
-
-    /// A focus part (a word whose shape is the point) is tinted in the accent with no names under it.
-    private func block(_ part: GrammarPart) -> some View {
-        let tint: Color? = part.role?.color ?? (part.focus ? accent : nil)
-        return VStack(spacing: 4) {
-            Text(GrammarPaint.part(part, highlightAllah: appearance.highlightAllahIslam, focus: accent))
-                .font(arabicFont)
-                .arabicFontDesign(custom: customFace)
-                // A block wider than the card wraps (WrappingHStack); its lines stay centred.
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, tint == nil ? 2 : 12)
-                .padding(.vertical, 2)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(tint?.opacity(0.13) ?? .clear))
-            // A card with no job in it (a sign, a root) has no names to line up, so no empty rows.
-            if hasJobs {
-                VStack(spacing: 0) {
-                    Text(part.role?.english ?? " ")
-                        .font(.caption.weight(.bold))
-                        .foregroundColor(part.role?.color ?? .clear)
-                    Text(part.role?.arabic ?? " ")
-                        .arabicName(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                .opacity(part.role == nil ? 0 : 1)
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-    }
-
     private func togglePlayback() {
         Settings.shared.hapticFeedback()
         #if HAS_QURAN
@@ -711,6 +669,49 @@ struct GrammarQuranCard: View {
         }
         #endif
         ArabicSpeech.shared.speak(example.arabic)
+    }
+}
+
+/// One part of an example (`GrammarQuranCard`, `GrammarPairFigure`): its Arabic tinted, the English job
+/// over the Arabic term under it. A plain part is laid out the same with no tint and no names, so every
+/// part's Arabic sits on one line. A focus part (a word whose shape is the point) is tinted in the accent
+/// with no names under it.
+struct GrammarPartBlock: View {
+    @Environment(\.appearance) private var appearance
+
+    let part: GrammarPart
+    /// Whether any part of the phrase has a job. A phrase with none (a sign, a root) has no names to line
+    /// up, so no empty rows.
+    let hasJobs: Bool
+    let font: Font
+    let customFace: Bool
+    let accent: Color
+
+    var body: some View {
+        let tint: Color? = part.role?.color ?? (part.focus ? accent : nil)
+        VStack(spacing: 4) {
+            Text(GrammarPaint.part(part, highlightAllah: appearance.highlightAllahIslam, focus: accent))
+                .font(font)
+                .arabicFontDesign(custom: customFace)
+                // A block wider than the card wraps (WrappingHStack); its lines stay centred.
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, tint == nil ? 2 : 12)
+                .padding(.vertical, 2)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(tint?.opacity(0.13) ?? .clear))
+            if hasJobs {
+                VStack(spacing: 0) {
+                    Text(part.role?.english ?? " ")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(part.role?.color ?? .clear)
+                    Text(part.role?.arabic ?? " ")
+                        .arabicName(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                .opacity(part.role == nil ? 0 : 1)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -741,7 +742,7 @@ struct GrammarWordRows: View {
                 Text(painted(word))
                     .font(appearance.islamArabicFont(base: 24, relativeTo: .title2))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                Text(word.reading)
+                Text(marked: word.reading)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -1175,12 +1176,58 @@ struct WatchLessonFoot: View {
     }
 }
 
+/// An example on the watch (a lesson's, a Foundations page's): the sentence in the colours of its jobs, its
+/// meaning in the same colours, and why.
+struct WatchGrammarExample: View {
+    @Environment(\.appearance) private var appearance
+
+    let example: GrammarExample
+
+    private var arabic: AttributedString {
+        var arabic = AttributedString()
+        for (index, part) in example.parts.enumerated() {
+            if index > 0 { arabic += AttributedString(" ") }
+            arabic += GrammarPaint.part(part, highlightAllah: appearance.highlightAllahIslam, focus: appearance.accent)
+        }
+        return arabic
+    }
+
+    private func painted(_ text: String) -> AttributedString {
+        GrammarPaint.translation(text, highlightAllah: appearance.highlightAllahIslam)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            WatchLessonArabic(text: arabic, isQuran: example.reference != nil, size: 21)
+                .accessibilityLabel(example.arabic)
+            QuotedArabicText(painted(example.translation), .caption2)
+                .fixedSize(horizontal: false, vertical: true)
+            if let reference = example.reference {
+                Text(QuranSurahNames.naming(String(localized: "Quran \(reference)")).articleDisplayDigits)
+                    .font(.footnote)
+                    .foregroundColor(appearance.accent)
+            }
+            if let why = example.why, !why.isEmpty {
+                QuotedArabicText(painted(why), .footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
 /// A lesson on the watch, in the order of the phone's: what it teaches, its words, the idea, the steps
-/// with their examples in the colours of their jobs and a question each, what to remember. The figures
-/// stay on the phone. The next lesson opens in place, so Back goes to the course.
+/// with their examples in the colours of their jobs and a question each, what to remember. Of the
+/// figures only the tables are drawn. The next lesson opens in place, so Back goes to the course.
 struct GrammarLessonWatchView: View {
     @Environment(\.appearance) private var appearance
     @ObservedObject private var progress = GrammarLessonProgress.shared
+    // The tables below take the Arabic size, the Arabic face and Hide English as they are built
+    // (`GrammarTableView`), so the lesson that builds them has to hear of a change: a size sent over
+    // from the phone left an open lesson's tables at the old one (2026-12-25).
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     @State private var topic: ArabicGrammarTopic
 
@@ -1252,6 +1299,7 @@ struct GrammarLessonWatchView: View {
                 .applyConditionalListStyle()
             }
             .navigationTitle(topic.title)
+            .onDisappear { ArabicSpeech.shared.stop() }
         }
     }
 
@@ -1276,8 +1324,11 @@ struct GrammarLessonWatchView: View {
     @ViewBuilder
     private func ideaSection(_ lesson: GrammarLesson) -> some View {
         let idea = lesson.idea.filter { block in
-            if case .figure = block { return false }
-            return true
+            switch block {
+            case .figure(.table): return true
+            case .figure: return false
+            default: return true
+            }
         }
         if !idea.isEmpty {
             Section(header: WatchLessonHeader(title: String(localized: "The Idea"), systemImage: "lightbulb")) {
@@ -1289,6 +1340,8 @@ struct GrammarLessonWatchView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         case .formula(let roles):
                             formula(roles)
+                        case .figure(.table(let table)):
+                            GrammarTableView(table: table)
                         case .figure:
                             EmptyView()
                         }
@@ -1348,13 +1401,15 @@ struct GrammarLessonWatchView: View {
             ForEach(Array(step.items.enumerated()), id: \.offset) { _, item in
                 switch item {
                 case .example(let example):
-                    self.example(example)
+                    WatchGrammarExample(example: example)
                 case .words(let words):
                     ForEach(words) { word($0) }
                 case .text(let text):
                     QuotedArabicText(painted(text), .caption2)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 2)
+                case .figure(.table(let table)):
+                    GrammarTableView(table: table)
                 case .figure:
                     EmptyView()
                 }
@@ -1364,32 +1419,6 @@ struct GrammarLessonWatchView: View {
                           arabicIsQuran: step.check.reference != nil, choices: step.check.choices,
                           answer: step.check.answer, explain: painted(step.check.explain))
         }
-    }
-
-    /// The sentence in the colours of its jobs, its meaning in the same colours, and why.
-    private func example(_ example: GrammarExample) -> some View {
-        var arabic = AttributedString()
-        for (index, part) in example.parts.enumerated() {
-            if index > 0 { arabic += AttributedString(" ") }
-            arabic += GrammarPaint.part(part, highlightAllah: appearance.highlightAllahIslam, focus: appearance.accent)
-        }
-        return VStack(alignment: .leading, spacing: 3) {
-            WatchLessonArabic(text: arabic, isQuran: example.reference != nil, size: 21)
-                .accessibilityLabel(example.arabic)
-            QuotedArabicText(painted(example.translation), .caption2)
-                .fixedSize(horizontal: false, vertical: true)
-            if let reference = example.reference {
-                Text(QuranSurahNames.naming("Quran \(reference)").articleDisplayDigits)
-                    .font(.footnote)
-                    .foregroundColor(appearance.accent)
-            }
-            if let why = example.why, !why.isEmpty {
-                QuotedArabicText(painted(why), .footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.vertical, 2)
     }
 
     /// Tap to hear it, as on the phone.
@@ -1403,7 +1432,7 @@ struct GrammarLessonWatchView: View {
                     Text(word.english)
                         .font(.caption2)
                         .foregroundColor(.primary)
-                    Text(word.reading)
+                    Text(marked: word.reading)
                         .font(.footnote)
                         .foregroundColor(.secondary)
                 }

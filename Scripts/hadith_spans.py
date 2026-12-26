@@ -25,6 +25,7 @@ the rendered slice is the row's text verbatim.
 from __future__ import annotations
 
 import re
+import unicodedata
 import sys
 from pathlib import Path
 
@@ -139,7 +140,9 @@ def arabic_key(token: str) -> str:
 
 
 def english_key(token: str) -> str:
-    return _EN_KEY.sub("", token.replace("’", "'").replace("‘", "'").lower())
+    # the marks of an Arabic name go, its letters stay: "Khudrī" and "Khudri" are one word
+    letters = "".join(c for c in unicodedata.normalize("NFD", token) if unicodedata.category(c) != "Mn")
+    return _EN_KEY.sub("", letters.lower())
 
 
 def _keyed(tokens: list[str], key) -> list[tuple[int, str]]:

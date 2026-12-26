@@ -25,7 +25,8 @@ struct CustomReminder: Codable, Identifiable, Equatable {
 
     var target: QuranOpenTarget {
         if let surah {
-            if let ayah { return .ayah(surah, ayah) }
+            // Picked out of the Hafs count (`CustomReminderEditor.ayahCount`).
+            if let ayah { return .hafsAyah(surah, ayah) }
             return .surah(surah)
         }
         return .tab
@@ -307,6 +308,16 @@ final class ExtraRemindersStore: ObservableObject {
         let surahNames: [Int: SurahName]
         let dayKey: String
         let now: Date
+        /// When the day that `readToday`, `hadithReadToday` and the streak speak of turns over: Fajr, or
+        /// midnight with that setting off (nil: midnight). Counted from midnight always, reading at half past
+        /// twelve silenced the reminders of the evening ahead, a day nothing had been read on yet.
+        var dayEnds: Date?
+
+        /// The end of the day in progress, or of one `days` after it.
+        func dayEnd(after days: Int = 0, calendar: Calendar) -> Date {
+            let end = dayEnds ?? calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
+            return calendar.date(byAdding: .day, value: days, to: end) ?? end
+        }
     }
 
     /// Reads the inputs of a pass, on the main actor.
@@ -338,7 +349,7 @@ final class ExtraRemindersStore: ObservableObject {
         var names: [Int: BuildInputs.SurahName] = [:]
         for reminder in custom where reminder.enabled {
             if let id = reminder.surah, names[id] == nil, let surah = data.surah(id) {
-                names[id] = BuildInputs.SurahName(transliteration: surah.nameTransliteration, arabic: surah.nameArabic,
+                names[id] = BuildInputs.SurahName(transliteration: surah.nameTransliteration, arabic: Surah.arabicLabel(surah.nameArabic),
                                                   display: surah.displayName)
             }
         }
@@ -352,7 +363,8 @@ final class ExtraRemindersStore: ObservableObject {
         return BuildInputs(custom: custom, config: config, lastRead: lastRead, readToday: readToday,
                            hadithLastRead: hadithLastRead, hadithReadToday: hadithReadToday,
                            streak: config.streakEnabled ? log.summary.streak : ActivityLog.Streak(),
-                           corpus: corpus, surahNames: names, dayKey: dayKey, now: Date())
+                           corpus: corpus, surahNames: names, dayKey: dayKey, now: Date(),
+                           dayEnds: settings.nextDailyRollover())
     }
 
     /// What a pass depends on, as one string: the day, the reader's own reminders, the config, the
@@ -377,7 +389,11 @@ final class ExtraRemindersStore: ObservableObject {
         // device keeps its armed queue across this update.
         let language = AppLanguage.code
         let languagePart = language.hasPrefix("en") ? [] : [language]
-        return ([inputs.dayKey, custom, configPart, readPart, streakPart] + languagePart).joined(separator: "|")
+        // The same for how they are written, without tashkeel or transliteration marks: as written adds nothing.
+        let settings = Settings.shared
+        let writing = (settings.cleanArabicText ? "q" : "") + (settings.hideIslamTashkeel ? "i" : "") + (LatinMarks.hidden ? "m" : "")
+        return ([inputs.dayKey, custom, configPart, readPart, streakPart] + languagePart + (writing.isEmpty ? [] : [writing]))
+            .joined(separator: "|")
     }
 
     private static let signatureKey = "extraRemindersArmedSignature"
@@ -392,15 +408,37 @@ final class ExtraRemindersStore: ObservableObject {
     /// the queue is rebuilt when an input changed since the last arm (the day, the position, the
     /// config, the streak) and left alone otherwise. Under the launch cover the launch pass
     /// (`ReminderScheduler.rearmAfterLaunch`) owns it.
-    func rearmIfNeeded() {
+    ///
+    /// `leaving`: on the way out too, with time asked for to finish. The queue used to be the one made as the
+    /// app opened, so whoever read and closed it was still told that evening to pick up where they had
+    /// stopped before reading (2026-12-25).
+    func rearmIfNeeded(leaving: Bool = false) {
         guard anythingOn, AppReveal.revealed else { return }
-        Task { @MainActor in
+        #if os(iOS)
+        var ticket = UIBackgroundTaskIdentifier.invalid
+        func finish() {
+            guard ticket != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(ticket)
+            ticket = .invalid
+        }
+        if leaving { ticket = UIApplication.shared.beginBackgroundTask(withName: "reminders") { finish() } }
+        #else
+        func finish() {}
+        #endif
+        // One at a time: out and straight back in would otherwise leave the queue as the older pass wrote it.
+        let earlier = settlingPass
+        settlingPass = Task { @MainActor in
+            await earlier?.value
             await self.waitForDuaCorpus()
             let inputs = self.buildInputs()
-            guard Self.signature(of: inputs) != self.persistedSignature else { return }
-            await self.rebuild(inputs: inputs, reschedulePrayers: false, reason: "foreground")
+            if Self.signature(of: inputs) != self.persistedSignature {
+                await self.rebuild(inputs: inputs, reschedulePrayers: false, reason: leaving ? "leaving" : "foreground")
+            }
+            finish()
         }
     }
+
+    private var settlingPass: Task<Void, Never>?
 
     /// `buildInputs` reads `DailyReminderStore.entries`, which blocks its caller (here the main thread)
     /// on the corpus parse while it is still running; every pass awaits the parse here first instead.
@@ -486,9 +524,9 @@ final class ExtraRemindersStore: ObservableObject {
 
         if config.lastReadEnabled, let lastRead = inputs.lastRead {
             for offset in 0..<nudgeDays {
-                if offset == 0, inputs.readToday { continue }
                 guard let fireAt = fireDate(dayOffset: offset, minutes: config.lastReadMinutes, now: now, calendar: calendar),
-                      fireAt > now.addingTimeInterval(30) else { continue }
+                      fireAt > now.addingTimeInterval(30),
+                      !(inputs.readToday && fireAt < inputs.dayEnd(calendar: calendar)) else { continue }
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "Pick up where you left off")
                 content.body = String(localized: "You stopped at \(lastRead.name) \(lastRead.surah):\(lastRead.ayah). A few ayahs?")
@@ -504,9 +542,9 @@ final class ExtraRemindersStore: ObservableObject {
         // The Quran nudge's twin: the hadith last read, quiet on a day a hadith was read.
         if config.hadithLastReadEnabled, let last = inputs.hadithLastRead {
             for offset in 0..<nudgeDays {
-                if offset == 0, inputs.hadithReadToday { continue }
                 guard let fireAt = fireDate(dayOffset: offset, minutes: config.hadithLastReadMinutes, now: now, calendar: calendar),
-                      fireAt > now.addingTimeInterval(30) else { continue }
+                      fireAt > now.addingTimeInterval(30),
+                      !(inputs.hadithReadToday && fireAt < inputs.dayEnd(calendar: calendar)) else { continue }
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "Pick up where you left off")
                 content.body = String(localized: "You stopped at \(last.reference). One more hadith?")
@@ -522,11 +560,16 @@ final class ExtraRemindersStore: ObservableObject {
         if config.streakEnabled {
             let streak = inputs.streak
             if streak.current > 0 {
+                // Only for the evenings the streak can still be alive on without another visit: tonight, tomorrow
+                // once today has counted, and one more while this month's freeze is unspent. It is named by the
+                // days it has: "Streak day 6" went out the day after a missed one.
+                let reach = (streak.activeToday ? 1 : 0) + (streak.freezeUsed ? 0 : 1)
                 for offset in 0..<nudgeDays {
-                    if offset == 0, streak.activeToday { continue }
                     guard let fireAt = fireDate(dayOffset: offset, minutes: config.streakMinutes, now: now, calendar: calendar),
-                          fireAt > now.addingTimeInterval(30) else { continue }
-                    let projected = streak.current + offset
+                          fireAt > now.addingTimeInterval(30),
+                          !(streak.activeToday && fireAt < inputs.dayEnd(calendar: calendar)),
+                          fireAt < inputs.dayEnd(after: reach, calendar: calendar) else { continue }
+                    let projected = streak.current
                     let content = UNMutableNotificationContent()
                     content.title = String(localized: "Keep the chain going")
                     content.body = projected >= 30
@@ -574,11 +617,12 @@ final class ExtraRemindersStore: ObservableObject {
                 guard let dua = corpus.randomElement(using: &generator) else { continue }
                 let content = UNMutableNotificationContent()
                 content.title = dua.isDhikr ? String(localized: "A dhikr from the Sunnah") : String(localized: "A dua from the Sunnah")
-                var lines = [dua.arabic]
+                // A notification is no `Text`: it takes the reader's tashkeel and transliteration marks here.
+                var lines = [dua.arabic.sentTashkeel]
                 if let transliteration = dua.transliteration, !transliteration.isEmpty { lines.append(transliteration) }
                 if !dua.english.isEmpty { lines.append(dua.english) }
                 if !dua.source.isEmpty { lines.append(dua.source) }
-                content.body = lines.joined(separator: "\n")
+                content.body = lines.map(\.sentText).joined(separator: "\n")
                 content.sound = .default
                 content.threadIdentifier = threadIdentifier
                 let trigger = UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireAt), repeats: false)
@@ -610,10 +654,13 @@ final class ExtraRemindersStore: ObservableObject {
     }
     #endif
 
-    nonisolated private static func fireDate(dayOffset: Int, minutes: Int, now: Date, calendar: Calendar) -> Date? {
+    /// `minutes` is a time on the clock (8:00 PM is 1,200), asked for as one: added to midnight, it came an
+    /// hour off on the two days a year the clocks change.
+    nonisolated static func fireDate(dayOffset: Int, minutes: Int, now: Date, calendar: Calendar) -> Date? {
         let today = calendar.startOfDay(for: now)
         guard let day = calendar.date(byAdding: .day, value: dayOffset, to: today) else { return nil }
-        return calendar.date(byAdding: .minute, value: max(0, min(24 * 60 - 1, minutes)), to: day)
+        let clock = max(0, min(24 * 60 - 1, minutes))
+        return calendar.date(bySettingHour: clock / 60, minute: clock % 60, second: 0, of: day)
     }
 
     /// "2026-09-08" for the calendar day `dayOffset` days from now: the seed of that day's slots,
@@ -688,7 +735,7 @@ final class ExtraRemindersStore: ObservableObject {
     /// One copy of a custom reminder, five seconds from now.
     func preview(_ reminder: CustomReminder) {
         let surah = reminder.surah.flatMap { QuranData.shared.surah($0) }
-            .map { BuildInputs.SurahName(transliteration: $0.nameTransliteration, arabic: $0.nameArabic, display: $0.displayName) }
+            .map { BuildInputs.SurahName(transliteration: $0.nameTransliteration, arabic: Surah.arabicLabel($0.nameArabic), display: $0.displayName) }
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5, repeats: false)
         let request = UNNotificationRequest(identifier: SunnahReminderStore.previewIdentifier,
                                             content: Self.content(for: reminder, surah: surah), trigger: trigger)
@@ -714,11 +761,39 @@ final class ExtraRemindersStore: ObservableObject {
 /// lost them, so a relaunch the same day keeps the dua times the reader may have seen.
 @MainActor
 enum ReminderScheduler {
+    private static var isRunning = false
+    private static var askedAgain = false
+
+    /// One pass at a time: a second one asked for meanwhile (a switch moved twice) runs after the first, so the
+    /// queue is never left as the older of the two wrote it.
     static func rearmAfterLaunch() async {
+        guard !isRunning else {
+            askedAgain = true
+            return
+        }
+        isRunning = true
+        defer { isRunning = false }
+        repeat {
+            askedAgain = false
+            await rearmOnce()
+        } while askedAgain
+    }
+
+    private static func rearmOnce() async {
         let sunnah = SunnahReminderStore.shared
         let extra = ExtraRemindersStore.shared
-        guard sunnah.enabledCount > 0 || extra.anythingOn else { return }
         let center = UNUserNotificationCenter.current()
+        guard sunnah.enabledCount > 0 || extra.anythingOn else {
+            // Everything off: whatever of these kinds still waits is a leftover. The last reminder
+            // switched off and the app closed within the moment its own clearing takes left the
+            // request in the queue, and with nothing on no later pass ever looked: it rang every
+            // day until a reminder was switched on again (2026-12-25).
+            let leftovers = await center.pendingNotificationRequests().map(\.identifier).filter { id in
+                id.hasPrefix(SunnahReminderStore.identifierPrefix) || ExtraRemindersStore.prefixes.contains { id.hasPrefix($0) }
+            }
+            if !leftovers.isEmpty { center.removePendingNotificationRequests(withIdentifiers: leftovers) }
+            return
+        }
         let pendingIDs = await center.pendingNotificationRequests().map(\.identifier)
         if sunnah.enabledCount > 0 {
             await sunnah.rearm(pendingIDs: pendingIDs, reason: "launch")

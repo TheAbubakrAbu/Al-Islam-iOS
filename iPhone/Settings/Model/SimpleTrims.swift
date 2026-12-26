@@ -29,9 +29,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case calendarFootStepper
     case lastListenedTiles
     case juzRail
-    case globalSearch
     case legendPill
-    case mushafMeters
     case findWholeQuran
     case playRandomAyah
     case playOtherOptions
@@ -39,7 +37,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case hadithGrades
     case bookStats
     case chapterStats
-    case topChapterPair
     case foldedGroups
     case prophetQuote
     case appsSection
@@ -54,7 +51,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     /// The screens the Simple Mode page groups trims under, in the order it lists them.
     enum Surface: String, CaseIterable, Identifiable {
         case everywhere, adhan, quran, listReader, pageReader, playback
-        case hadith, hadithBook, hadithReader, islam, destinations, settings
+        case hadith, hadithBook, islam, destinations, settings
 
         var id: String { rawValue }
 
@@ -68,7 +65,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
             case .playback: return String(localized: "Play menus")
             case .hadith: return String(localized: "Hadith tab")
             case .hadithBook: return String(localized: "Hadith book")
-            case .hadithReader: return String(localized: "Hadith reader")
             case .islam: return String(localized: "Islam tab")
             case .destinations: return String(localized: "Islam destinations")
             case .settings: return String(localized: "Settings")
@@ -85,7 +81,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
             case .playback: return "play.circle"
             case .hadith: return "text.book.closed.fill"
             case .hadithBook: return "books.vertical.fill"
-            case .hadithReader: return "text.alignright"
             case .islam: return "moon.stars.fill"
             case .destinations: return "rectangle.grid.2x2"
             case .settings: return "gearshape.fill"
@@ -150,17 +145,14 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.calendarFootStepper, surface: .adhan, title: "The Hijri Calendar's second year stepper", door: .elsewhere("the stepper at the top of IMPORTANT ISLAMIC DATES")),
         Entry(.lastListenedTiles, surface: .quran, title: "The Last Listened Ayah and Surah tiles", door: .elsewhere("the play menu's Play Last Listened Surah")),
         Entry(.juzRail, surface: .quran, title: "The 1 to 30 juz index down the edge, outside the Juz sorts", door: .elsewhere("the Juz and Simple Juz sorts, in the sort menu beside SURAHS")),
-        Entry(.globalSearch, surface: .listReader, title: "Search the Whole Quran, while searching a surah", door: .elsewhere("the Quran tab's search")),
         Entry(.legendPill, surface: .listReader, title: "The Legend pill while nothing on the page is coloured (both readers)", door: .settings("Quran Settings › Arabic Text for tajweed, Highlight Themes for themes")),
-        Entry(.mushafMeters, surface: .pageReader, title: "The page reader's progress bar", door: .dropped()),
-        Entry(.findWholeQuran, surface: .pageReader, title: "Search the whole Quran in the find bar", door: .elsewhere("the Quran tab's search")),
+        Entry(.findWholeQuran, surface: .pageReader, title: "The Quran side of a search inside the reader (list and pages)", door: .elsewhere("the Quran tab's search")),
         Entry(.playRandomAyah, surface: .playback, title: "Play Random Ayah in the Quran tab's play menu", door: .dropped()),
         Entry(.playOtherOptions, surface: .playback, title: "Custom Range, the repeats and the random picks in the readers' play menus", door: .elsewhere("Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped")),
         Entry(.hadithNarrators, surface: .hadith, title: "The Narrators capsule under the Hadith tab's summary", door: .elsewhere("a narrator's name in any chain of narrators")),
         Entry(.hadithGrades, surface: .hadith, title: "GRADES under the Hadith tab's books, until it is turned on", door: .settings("Hadith Settings › On the Hadith Tab › Grades Chart")),
-        Entry(.bookStats, surface: .hadith, title: "A book's stats and era lines on the tab", door: .elsewhere("the book's own screen")),
-        Entry(.chapterStats, surface: .hadithBook, title: "The CHAPTERS header's pills, each chapter's count and range", door: .elsewhere("the reading screen's chapter header")),
-        Entry(.topChapterPair, surface: .hadithReader, title: "The top Previous/Next chapter pair", door: .elsewhere("the bottom pair")),
+        Entry(.bookStats, surface: .hadith, title: "A book's count and era lines on the tab", door: .elsewhere("the book's own screen")),
+        Entry(.chapterStats, surface: .hadithBook, title: "Each chapter's count and range", door: .elsewhere("the reading screen's chapter header")),
         Entry(.foldedGroups, surface: .islam, title: "TOOLS and ASK AI", door: .elsewhere("the More Resources row")),
         Entry(.prophetQuote, surface: .islam, title: "The Prophet Muhammad ﷺ quote card", door: .dropped()),
         Entry(.appsSection, surface: .islam, title: "AL-ISLAMIC APPS", door: .settings("the Settings tab's copy")),

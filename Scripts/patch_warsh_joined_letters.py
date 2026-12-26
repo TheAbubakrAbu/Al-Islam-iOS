@@ -20,27 +20,28 @@ the laam's fatha hangs over the left arm, and the hamza of لأ stands by the ri
 with the crossing and the foot, and .alif the right arm.
 
 THE WHOLE WORDS (`WORDS`): a few words, or parts of one, are one glyph with their marks (وَإِ, أَئِ, لِأٓ). They
-are cut as patch_word_ligature_colors.py cuts them.
+are cut as patch_word_ligature_colors.py cuts them. The second half of that list came later the same day, when
+every reading was measured in this face and not only Warsh and Qaloon: Hafs in the Maghribi style spilled 1,115
+colours (the small alif of وَلَٰكِن onto its laam, the iqlab meem of أَنۢبِـُٔونِي onto its noon) and Khalaf 164 (وَّإِن).
 
-Left as they are: ٱلرَّحۡمَٰنِ's حمن, حَيِيَ, and the one-word glyphs nothing colours in part.
+Left as they are: the one-word glyphs nothing colours in part.
 
 Idempotent. Run:  python3 Scripts/patch_warsh_joined_letters.py [--check]
 `--check` draws every distinct word of every Quran text with CoreText before and after, and fails on any that
 moved. REBOOT the simulator before looking (in-place ttf edits poison its font cache).
 """
-import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables import otTables as ot
 
-from patch_iqlab_meem_glyphs import ROOT, chained, coverage, lookup, quran_words, shift_lookup_records, single
-from patch_word_ligature_colors import contours, glyph, split
+from joined_letters import OVERLAP, check, contours, cut, cut_across, cut_pair, kept, points, segments, size, split_pairs
+from patch_iqlab_meem_glyphs import ROOT
+from patch_word_ligature_colors import split
 
 FONT = ROOT / "Resources/Fonts/Warsh.ttf"
-OVERLAP = 40
+# The last commit with the face as KFGQPC drew it: every cut is made in one run, from there.
+UNCUT = "da27be45"
 
 # One pair for each joined stroke, and where it is cut: (x, a height inside the stroke there), right to left.
 # The other pairs drawn with the same stroke (ير, بر, تر, نر ...) are cut in the same place.
@@ -78,115 +79,12 @@ STROKES = {
     "_.015": [(600, 110)],                      # له
     "afii62965_uniFEA8": [(390, 130)],          # عا
     "uniFDF2": [(1200, 180), (700, 50)],         # لله
+    "uniFEA3_uni06E1_uniFEE4_afii57454_uni0670_uniFEE6_afii57456": [(1800, 540), (1200, 90)],  # ٱلرَّحۡمَٰنِ's حمن
 }
 # The laam alifs: how many points the stroke and the triangle inside it have, and the corners named in `laam_alif`.
-LAAM_ALIF_PAIRS = ("uniFEF5", "uniFEF6", "uniFEF7", "uniFEF8", "uniFEF9", "uniFEFA", "uniFEFB", "uniFEFC")
+LAAM_ALIF_PAIRS = ("uniFEF5", "uniFEF6", "uniFEF7", "uniFEF8", "uniFEF9", "uniFEFA", "uniFEFB", "uniFEFC",
+                    "uniFEFB.wasl", "uniFEFC.wasl")
 LAAM_ALIFS = {75: (0, 21, 43, 48), 93: (82, 11, 48, 55)}
-
-
-def segments(points):
-    """A TrueType outline as its lines (p, None, q) and curves (p, control, q), in order."""
-    full = []
-    for i, (p, on) in enumerate(points):
-        q, next_on = points[(i + 1) % len(points)]
-        full.append((p, on))
-        if not on and not next_on:
-            full.append((((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), 1))
-    start = next(i for i, (_, on) in enumerate(full) if on)
-    full = full[start:] + full[:start] + [full[start]]
-    out, i = [], 0
-    while i < len(full) - 1:
-        if full[i + 1][1]:
-            out.append((full[i][0], None, full[i + 1][0]))
-            i += 1
-        else:
-            out.append((full[i][0], full[i + 1][0], full[i + 2][0]))
-            i += 2
-    return out
-
-
-def between(p, q, t):
-    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
-
-
-def at(segment, t):
-    p, c, q = segment
-    return between(p, q, t) if c is None else between(between(p, c, t), between(c, q, t), t)
-
-
-def piece(segment, t, u):
-    p, c, q = segment
-    if c is None:
-        return (at(segment, t), None, at(segment, u))
-    return (at(segment, t), between(between(p, c, t), between(c, q, t), u), at(segment, u))
-
-
-def crossings(outline, x):
-    """Where the outline crosses the upright line at x: (height, segment, how far along it)."""
-    out = []
-    for i, (p, c, q) in enumerate(outline):
-        a, b, d = p[0] - x, (p[0] if c is None else c[0]) - x, q[0] - x
-        if c is None:
-            found = [a / (a - d)] if (a < 0) != (d < 0) else []
-        else:
-            k, m = a - 2 * b + d, 2 * (b - a)
-            if abs(k) < 1e-9:
-                found = [-a / m] if abs(m) > 1e-9 else []
-            else:
-                root = m * m - 4 * k * a
-                found = [(-m + sign * root ** 0.5) / (2 * k) for sign in (-1, 1)] if root > 0 else []
-        out += [(at((p, c, q), t)[1], i, t) for t in found if 0 < t <= 1]
-    return sorted(out)
-
-
-def cut(outline, x, y, left):
-    """The part of the outline on one side of an upright cut through the stroke that covers (x, y)."""
-    heights = crossings(outline, x)
-    below, above = [c for c in heights if c[0] <= y], [c for c in heights if c[0] > y]
-    assert below and above and len(below) % 2 == 1, f"no stroke at {x}, {y}: {[round(c[0]) for c in heights]}"
-    (_, i, t), (_, j, u) = sorted((below[-1], above[0]), key=lambda c: (c[1], c[2]))
-    if i == j:
-        one = [piece(outline[i], t, u)]
-        two = [piece(outline[i], u, 1)] + outline[i + 1:] + outline[:i] + [piece(outline[i], 0, t)]
-    else:
-        one = [piece(outline[i], t, 1)] + outline[i + 1:j] + [piece(outline[j], 0, u)]
-        two = [piece(outline[j], u, 1)] + outline[j + 1:] + outline[:i] + [piece(outline[i], 0, t)]
-    # The first piece leaves the cut to one side or the other.
-    return one if (at(one[0], 0.01)[0] < x) == left else two
-
-
-def points(outline):
-    """The TrueType points of an outline. A point halfway between two controls is left out, as in the face: rounded
-    to whole units it would move the curve."""
-    out = []
-    for i, (p, c, q) in enumerate(outline):
-        before = outline[i - 1][1]
-        halfway = c and before and outline[i - 1][2] == p and between(before, c, 0.5) == p
-        out += ([] if halfway else [(p, 1)]) + ([] if c is None else [(c, 0)])
-    out.append((outline[-1][2], 1))
-    out = [((round(x), round(y)), on) for (x, y), on in out]
-    out = [p for i, p in enumerate(out) if i == 0 or p != out[i - 1]]
-    return out[:-1] if out[0] == out[-1] else out
-
-
-def size(outline):
-    ring = [p for p, _ in outline]
-    return abs(sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(ring, ring[1:] + ring[:1])))
-
-
-def cut_pair(glyf, name, cuts):
-    """The outlines of each letter, right to left."""
-    lines = contours(glyf, name)
-    lines.sort(key=size, reverse=True)
-    rest, parts = segments(lines[0]), []
-    for x, y in cuts:
-        parts.append([points(cut(rest, x - OVERLAP, y, left=False))])
-        rest = cut(rest, x, y, left=True)
-    parts.append([points(rest)])
-    for line in lines[1:]:
-        middle = (min(x for (x, _), _ in line) + max(x for (x, _), _ in line)) / 2
-        parts[sum(middle < x for x, _ in cuts)].append(line)
-    return parts
 
 
 def laam_alif(lines):
@@ -215,126 +113,15 @@ def same_stroke(glyf, name):
     return next((pair for pair in STROKES if max(contours(glyf, pair), key=size) == stroke), None)
 
 
-def split_pairs(font):
-    glyf, hmtx = font["glyf"], font["hmtx"]
-    gdef = font["GDEF"].table.GlyphClassDef.classDefs
-    gsub, gpos = font["GSUB"].table, font["GPOS"].table
-    lookups = gsub.LookupList.Lookup
-    parts = {}
-
+def pair_outlines(glyf):
+    """The outlines of each letter of a pair, for `split_pairs`."""
     def outlines(name):
         if name in LAAM_ALIF_PAIRS:
             laam, alif, rest = laam_alif(contours(glyf, name))
             return [[laam], [alif] + rest]
         pair = same_stroke(glyf, name)
         return cut_pair(glyf, name, STROKES[pair]) if pair else None
-
-    # The glyphs.
-    order = font.getGlyphOrder()
-    for made in lookups:
-        for sub in made.SubTable if made.LookupType == 4 and made.LookupFlag & 8 else []:
-            for first, ligatures in sub.ligatures.items():
-                for lig in ligatures:
-                    name, letters = lig.LigGlyph, 1 + len(lig.Component)
-                    if name in parts:
-                        continue
-                    cuts = outlines(name)
-                    if not cuts or len(cuts) != letters:
-                        continue
-                    parts[name] = [f"{name}.{i + 1}" for i in range(letters)]
-                    for i, (part, lines) in enumerate(zip(parts[name], cuts)):
-                        outline = glyph(glyf, lines)
-                        glyf.glyphs[part], gdef[part] = outline, 1
-                        hmtx.metrics[part] = (hmtx[name][0] if i == 0 else 0, outline.xMin)
-                        order = order + [part]
-    font.setGlyphOrder(order)
-    glyf.glyphOrder = order
-
-    # A later lookup that looked for a pair beside a letter now looks for the part that stands there.
-    for made in lookups:
-        for sub in made.SubTable if made.LookupType == 6 else []:
-            for covers, which in ((sub.BacktrackCoverage, -1), (sub.LookAheadCoverage, 0)):
-                for cover in covers:
-                    extra = [parts[g][which] for g in cover.glyphs if g in parts]
-                    if extra:
-                        cover.glyphs = sorted(set(cover.glyphs) | set(extra), key=font.getGlyphID)
-
-    # GSUB: in front of each lookup that made pairs, one chained lookup for each letter of them.
-    for index in range(len(lookups) - 1, -1, -1):
-        made, rows = lookups[index], []
-        if made.LookupType != 4 or not made.LookupFlag & 8:
-            continue
-        for sub in made.SubTable:
-            for first, ligatures in list(sub.ligatures.items()):
-                rows += [([first] + list(lig.Component), parts[lig.LigGlyph]) for lig in ligatures if lig.LigGlyph in parts]
-                sub.ligatures[first] = [lig for lig in ligatures if lig.LigGlyph not in parts]
-                if not sub.ligatures[first]:
-                    del sub.ligatures[first]
-        if not rows:
-            continue
-        count, flag = max(len(letters) for letters, _ in rows), made.LookupFlag
-        shift_lookup_records(lookups, index, count)
-        chains = []
-        for k in range(count):
-            rules = []
-            for letters, names in rows:
-                if k < len(letters):
-                    lookups.append(lookup(1, flag, [single({letters[k]: names[k]})]))
-                    rules.append(chained(names[:k][::-1], [letters[k]], letters[k + 1:], len(lookups) - 1 + count))
-            chains.append(lookup(6, flag, rules))
-        lookups[index:index] = chains
-        for record in gsub.FeatureList.FeatureRecord:
-            old = record.Feature.LookupListIndex
-            new = [i + count if i >= index else i for i in old]
-            record.Feature.LookupListIndex = sorted(new + (list(range(index, index + count)) if index in old else []))
-            record.Feature.LookupCount = len(record.Feature.LookupListIndex)
-        # An emptied lookup stays: other lookups are named by their place.
-    gsub.LookupList.LookupCount = len(lookups)
-
-    # GPOS: the marks of each letter, where the pair held them.
-    positions, index = gpos.LookupList.Lookup, 0
-    while index < len(positions):
-        made = positions[index]
-        if made.LookupType == 5:
-            tables = []
-            for sub in made.SubTable:
-                rows = {}
-                for name, attach in zip(sub.LigatureCoverage.glyphs, sub.LigatureArray.LigatureAttach):
-                    for part, component in zip(parts.get(name, []), attach.ComponentRecord):
-                        rows[part] = ot.BaseRecord()
-                        rows[part].BaseAnchor = component.LigatureAnchor
-                if rows:
-                    hang = ot.MarkBasePos()
-                    hang.Format, hang.ClassCount = 1, sub.ClassCount
-                    hang.MarkCoverage, hang.MarkArray = sub.MarkCoverage, sub.MarkArray
-                    hang.BaseCoverage = coverage(sorted(rows, key=font.getGlyphID))
-                    hang.BaseArray = ot.BaseArray()
-                    hang.BaseArray.BaseRecord = [rows[name] for name in hang.BaseCoverage.glyphs]
-                    hang.BaseArray.BaseCount = len(rows)
-                    tables.append(hang)
-            if tables:
-                index += 1
-                assert all(other.LookupType not in (7, 8) for other in positions), "a contextual lookup names others"
-                positions.insert(index, lookup(4, made.LookupFlag, tables))
-                for record in gpos.FeatureList.FeatureRecord:
-                    old = record.Feature.LookupListIndex
-                    new = [i + 1 if i >= index else i for i in old] + ([index] if index - 1 in old else [])
-                    record.Feature.LookupListIndex, record.Feature.LookupCount = sorted(new), len(new)
-        elif made.LookupType == 3:
-            for sub in made.SubTable:
-                rows = dict(zip(sub.Coverage.glyphs, sub.EntryExitRecord))
-                for name, record in list(rows.items()):
-                    for part, kind in ((parts[name][0], "EntryAnchor"), (parts[name][-1], "ExitAnchor")) if name in parts else ():
-                        if getattr(record, kind) is not None:
-                            rows[part] = ot.EntryExitRecord()
-                            rows[part].EntryAnchor = rows[part].ExitAnchor = None
-                            setattr(rows[part], kind, getattr(record, kind))
-                sub.Coverage.glyphs = sorted(rows, key=font.getGlyphID)
-                sub.EntryExitRecord = [rows[name] for name in sub.Coverage.glyphs]
-                sub.EntryExitCount = len(rows)
-        index += 1
-    gpos.LookupList.LookupCount = len(positions)
-    print(f"  {len(parts)} joined pairs cut: {' '.join(sorted(parts))}")
+    return outlines
 
 
 def pick(name, sizes, *parts):
@@ -347,13 +134,15 @@ def pick(name, sizes, *parts):
 
 
 def cut_laam_hamza_alif(name, letters):
-    """لَأٓ and its like: the laam with its mark, then the hamza with its fatha and the alif."""
+    """لَأٓ and its like: the laam with its mark, the hamza with its fatha (on the أ), and the alif (on the madd sign),
+    as in Uthmani.ttf, so a madd shows on the alif alone."""
     def share(glyf):
         laam, alif, rest = laam_alif(contours(glyf, name))
         # The hamza and its fatha stand to the right of the alif, the laam's marks over or under the left arm.
         beside = [line for line in rest if min(x for (x, _), _ in line) > 960]
         assert len(beside) == 2, f"{name} changed"
-        return [(".laam", letters, [laam] + [line for line in rest if line not in beside], 1), (".alif", 2, [alif] + beside, 1)]
+        return [(".laam", letters, [laam] + [line for line in rest if line not in beside], 1),
+                (".hamza", 1, beside, 3), (".alif", 1, [alif], 1)]
     return share
 
 
@@ -376,6 +165,31 @@ def cut_nzi(name):
     return share
 
 
+def cut_laam_alif_word(name, letters):
+    """لِاَ۬ (19:18): the laam and its kasra, then the alif and every mark over it."""
+    def share(glyf):
+        laam, alif, rest = laam_alif(contours(glyf, name))
+        under = [line for line in rest if max(y for (_, y), _ in line) < 0]
+        return [(".laam", letters, [laam] + under, 1), (".alif", 2, [alif] + [line for line in rest if line not in under], 1)]
+    return share
+
+
+def cut_word(name, sizes, cuts, *parts):
+    """A word whose letters are one stroke: `cuts` part the largest outline, right to left (`cut_across`), and the
+    piece that makes each letter's stroke is named "stroke" among its outlines."""
+    def share(glyf):
+        lines = contours(glyf, name)
+        assert [len(line) for line in lines] == sizes, f"{name} changed: {[len(line) for line in lines]}"
+        rest, strokes = segments(max(lines, key=size)), []
+        for x, y, towards in cuts:
+            strokes.append(points(cut_across(rest, x, y, towards, False, run=OVERLAP)))
+            rest = cut_across(rest, x, y, towards, True)
+        strokes.append(points(rest))
+        return [(suffix, count, [strokes.pop(0) if i == "stroke" else lines[i] for i in which], kind)
+                for suffix, count, which, kind in parts]
+    return share
+
+
 WORDS = {name: make(name) for name, make in {
     "alefwithhamzaabove_afii57455": lambda n: pick(n, [16, 49, 60, 25, 20, 34], (".waw", 2, [0, 1, 4], 1), (".alif", 2, [2, 3, 5], 1)),
     "uniFEDF_uniFB51": lambda n: pick(n, [42, 12, 12, 33, 45, 13, 16], (".alif", 2, [3, 4, 5], 1), (".yaa", 2, [0, 1, 2, 6], 1)),
@@ -391,28 +205,59 @@ WORDS = {name: make(name) for name, make in {
     "_936": lambda n: cut_laam_hamza_alif(n, 2),
     "_939": lambda n: cut_laam_hamza_alif(n, 3),
     "uniFEDF_afii57456_uniFEF4_afii57454_uniFEB4_afii57455_zerojoin__.011_afii57455_uniFEEE": cut_liyasuuu,
+    # A laam with a small alif over it (وَلَٰكِن, أُوْلَٰٓئِكَ, وَٱلَّٰتِي): the alif, and its madd sign, on their own.
+    # Here and below, a longer run comes before a shorter one that begins it: the glyph cut first is looked for first.
+    "uniFEDF_afii57457_afii57454_uni0670": lambda n: pick(n, [54, 15, 13, 34], (".laam", 2, [0, 2], 1), (".alif", 2, [1, 3], 3)),
+    "uniFEE0_afii57454_uni0670_uni0653": lambda n: pick(n, [57, 15, 13, 34], (".laam", 2, [0, 2], 1), (".alif", 2, [1, 3], 3)),
+    "uniFEDF_uni0670_uni0653": lambda n: pick(n, [54, 15, 13], (".laam", 2, [0, 2], 1), (".alif", 1, [1], 3)),
+    "uniFEE0_uni0670_uni0653": lambda n: pick(n, [57, 15, 13], (".laam", 2, [0, 2], 1), (".alif", 1, [1], 3)),
+    "uniFEDF_afii57454_uni0670": lambda n: pick(n, [54, 15, 63, 13], (".laam", 3, [0, 2, 3], 1), (".alif", 1, [1], 3)),
+    "uniFEE0_afii57454_uni0670": lambda n: pick(n, [57, 15, 63, 13], (".laam", 3, [0, 2, 3], 1), (".alif", 1, [1], 3)),
+    # ءَٰٓ and ءَٰ
+    "hamza_afii57454_uni0670": lambda n: pick(n, [62, 24, 25, 33], (".hamza", 2, [0, 1], 1), (".alif", 2, [2, 3], 3)),
+    "_880": lambda n: pick(n, [62, 24, 25], (".hamza", 2, [0, 1], 1), (".alif", 1, [2], 3)),
+    # وَّإِ
+    "arabicalef_uni06EC_afii57455": lambda n: pick(n, [63, 21, 16, 49, 60, 25, 34], (".waw", 3, [0, 1, 2, 3], 1), (".alif", 2, [4, 5, 6], 1)),
+    # The small meem of an iqlab, and the tanween of أَيَّامٖ, off their letters.
+    "uniFEE7_uni06E2": lambda n: pick(n, [49, 40, 13], (".noon", 1, [1, 2], 1), (".meem", 1, [0], 3)),
+    "uniFEE8_uni06E2": lambda n: pick(n, [53, 13, 49], (".noon", 1, [0, 1], 1), (".meem", 1, [2], 3)),
+    "uniFE94_afii57455_uni06E2_uni06DA": lambda n: pick(n, [13, 54, 25, 49, 18], (".taa", 2, [0, 1, 2, 4], 1), (".meem", 1, [3], 3)),
+    "uniFE8B_afii57456_uniFECE_uni065E": lambda n: pick(n, [13, 54, 25, 49, 20], (".taa", 2, [0, 1, 2, 4], 1), (".meem", 1, [3], 3)),
+    "uniFEC2_afii57455_uni06E2": lambda n: pick(n, [71, 16, 49, 19], (".taa", 2, [0, 1, 3], 1), (".meem", 1, [2], 3)),
+    "uniFEC6_afii57455_uni06E2": lambda n: pick(n, [80, 15, 13, 49, 19], (".zaa", 2, [0, 1, 2, 4], 1), (".meem", 1, [3], 3)),
+    "uniFEDE_afii57457_afii57455_uni06E2": lambda n: pick(n, [77, 68, 56, 18], (".laam", 3, [0, 1, 3], 1), (".meem", 1, [2], 3)),
+    "_897": lambda n: pick(n, [66, 13, 13], (".meem", 1, [0], 1), (".tanween", 1, [1, 2], 3)),
+    # Words that are one glyph from end to end: نِۦَ (27:36), سَآئِغٞ (35:12), كُلَّۢا (7:46), لِاَ۬هَبَ (19:18), حَيِيَ (8:43).
+    "_959": lambda n: pick(n, [62, 13, 85, 13], (".noon", 2, [0, 1], 1), (".yaa", 2, [2, 3], 3)),
+    "uniFEF4_afii57457_afii57456_uniFEF0_uni0655_afii57456":
+        lambda n: cut_word(n, [117, 60, 25, 13, 22, 20, 20], [(880, 80, 0)],
+                           (".yaa", 2, ["stroke", 1, 2], 1), (".ghayn", 2, ["stroke", 3, 4, 5, 6], 1)),
+    "uniFEDB_afii57455_uniFEE0_afii57457_afii57454_uni06E2_uniFE8E":
+        lambda n: cut_word(n, [163, 63, 23, 49, 48, 14], [(1150, 80, 0), (728, 420, -60)],
+                           (".kaf", 2, ["stroke", 4, 5], 1), (".laam", 3, ["stroke", 1, 2], 1), (".meem", 1, [3], 3), (".alif", 1, ["stroke"], 1)),
+    "uniFEDF_afii57456_uniFE8E_afii57454": lambda n: cut_laam_alif_word(n, 2),
+    "uniFE97_afii57454_uniFE8E__.011_uni06E1_uniFEE3_afii57454_uniFEE8_afii57457_afii57454_uniFE8E":
+        lambda n: cut_word(n, [124, 22, 13, 13, 13], [(1620, 330, 0), (1250, 270, 0)],
+                           (".haa", 2, ["stroke", 4], 1), (".yaa", 2, ["stroke", 1, 2], 1), (".end", 2, ["stroke", 3], 1)),
 }.items()}
 
 
 def patch(path=FONT):
     font = TTFont(path, lazy=False)
-    if "uniFEFB.1" in font.getGlyphOrder():
+    if "_880.alif" in font.getGlyphOrder():
         print(f"{path.name}: the joined letters are already cut - already patched")
         return False
+    assert "uniFEFB.1" not in font.getGlyphOrder(), f"start from the uncut face: git show {UNCUT}:Resources/Fonts/Warsh.ttf"
     for name, share in WORDS.items():
         split(font, name, share)
-    split_pairs(font)
+    split_pairs(font, pair_outlines(font["glyf"]))
     font.save(path)
     return True
 
 
 if __name__ == "__main__":
     path = Path(sys.argv[sys.argv.index("--font") + 1]) if "--font" in sys.argv else FONT
-    before = Path(tempfile.mkdtemp()) / "Warsh-before.ttf"
-    before.write_bytes(path.read_bytes())
+    before = kept(path)
     patch(path)
     if "--check" in sys.argv:
-        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
-            f.write("\n".join(quran_words()))
-        sys.exit(subprocess.call(["swift", str(ROOT / "Scripts/check_iqlab_meem_glyphs.swift"),
-                                  str(before), str(path), f.name, "--meems-as-before"]))
+        sys.exit(check(before, path, "--meems-as-before"))

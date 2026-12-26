@@ -386,6 +386,20 @@ enum MushafPagination {
                            juz: juz, pageInJuz: min(max(page - juzRange.start + 1, 1), juzRange.count), juzPages: juzRange.count)
     }
 
+    /// Every ayah that opens on a page, by `QuranSearchScope.key(surah:ayah:)` and the numbers of the riwayah being
+    /// read: what the list's search looks in under Page.
+    static func ayahKeys(onPage page: Int, quran: [Surah], qiraah: String?) -> Set<Int> {
+        var keys: Set<Int> = []
+        for surah in quran {
+            guard let start = surah.pageStart, page >= start, page <= start + max(surah.pageCount, 1) else { continue }
+            for ayah in surah.ayahs where ayah.existsInQiraah(qiraah, surahID: surah.id)
+                && place(of: ayah, in: surah, quran: quran, qiraah: qiraah)?.page == page {
+                keys.insert(QuranSearchScope.key(surah: surah.id, ayah: ayah.id))
+            }
+        }
+        return keys
+    }
+
     /// The first ayah printed on a page, by the numbers of the riwayah being read.
     static func firstAyah(onPage page: Int, quran: [Surah], qiraah: String?) -> (surah: Surah, ayahID: Int)? {
         firstAyah(quran: quran, qiraah: qiraah) { $0.page == page }
@@ -440,46 +454,8 @@ struct MushafFindMatch {
 }
 
 /// The live find, as the pages paint it: every matching ayah, the typed term, the Match rule the
-/// paint follows, and under Root each ayah's own words by place (`MushafWideFind.words`).
+/// paint follows, and under Root each ayah's own words by place (`ReaderWideFind.words`).
 typealias MushafLiveSearch = (matches: [HighlightedAyahRef], term: String, rule: SearchWordRule, words: [Int: [Int]])
-
-/// How far the find reaches: the page on screen, the surah it shows, or the whole Quran (Abu,
-/// 2026-12-21: "make mushaf search better whether searching on page or surah or global"). One
-/// switch in the find's card names all three, each with its count, and all three are stepped
-/// through in place with the same arrows.
-enum MushafFindScope: Hashable {
-    case page, surah, quran
-}
-
-/// What the find asks the whole-Quran engines (`ReaderQuranSearch`), as one value for `.task(id:)`:
-/// the root search when the switch is on Root, else the exact scan for the Quran scope, and the
-/// typed words' roots for offering the switch at all. Empty = nothing to ask.
-struct MushafWideAsk: Equatable {
-    /// The typed Arabic words, for their roots.
-    var words = ""
-    var byRoot = false
-    /// The exact scan's term (the filters folded in), or empty when no scan is wanted.
-    var term = ""
-    var lane = QuranSearchFilters.Lane.all
-    var letters: SearchLetters?
-    var anyWord = false
-    var without = ""
-    var riwayah = ""
-
-    var isEmpty: Bool { words.isEmpty && term.isEmpty }
-}
-
-/// The engines' answer: every match in the Quran, in the mushaf's order. Under Root each ayah
-/// also names the words that answered, by their place in it (`Outcome.rowWords`), which the page
-/// lights where they stand.
-struct MushafWideFind {
-    var ask = MushafWideAsk()
-    var refs: [HighlightedAyahRef] = []
-    /// By `QuranSearchScope.key(surah:ayah:)`.
-    var words: [Int: [Int]] = [:]
-    /// Counts the answers that have landed: the memo's key, cheaper than comparing the lists.
-    var stamp = 0
-}
 
 /// The find fold's memo (file-scope: `SurahPageReader` is generic, and generic types can't hold static
 /// stored state). A few slots, by (scope, page, query): the card counts all three scopes on every
@@ -543,29 +519,6 @@ private struct MushafPageLanding {
     var opensSurah = false
 }
 
-/// The stored fold: whether page mode was left with its bars folded away. Written only by the reader's own
-/// chevron (`setBarsCollapsed`) and read as the reader opens, so the page comes back the way it was left
-/// (Abu, 2026-12-21: "Make collapse page app storage dont have it reset every time").
-///
-/// It was stored once before (2026-09-19) and stopped being on 2026-10-07, because a fold hid the shared
-/// tab bar and the navigation bar then, so a reader mounted folded could hide the tab bar in other tabs.
-/// The fold touches neither bar now, only the reader's own header and controls, and its chevron is always
-/// on the page. File scope: the reader is generic and cannot hold a static stored constant.
-private let mushafBarsCollapsedKey = "mushafBottomBarsCollapsed"
-
-/// Whether the reader opens folded: as it was left, or `-mushafCollapseBars` (DEBUG screenshots, which
-/// fold without storing it).
-private var mushafOpensCollapsed: Bool {
-    #if DEBUG
-    if ProcessInfo.processInfo.arguments.contains("-mushafCollapseBars") { return true }
-    #endif
-    return UserDefaults.standard.bool(forKey: mushafBarsCollapsedKey)
-}
-
-/// The fold itself, as one modifier: height to nothing, clipped, faded, and untappable - with the view
-/// still MOUNTED. An `if` removal snapshots a Liquid Glass background as a hard black box on the way out
-/// (Liquid Glass cannot participate in a removal transition), which is the artifact SurahView's list bars
-/// hit. Used by the top surah header and by the bottom CONTROLS; the footer row never folds.
 /// Where the page reader's controls row sits, for the find bar drawn over it (`findBarOverlay`).
 private struct FindBarSlotKey: PreferenceKey {
     static var defaultValue: Anchor<CGRect>? = nil
@@ -574,46 +527,11 @@ private struct FindBarSlotKey: PreferenceKey {
     }
 }
 
-private struct MushafFoldedChrome: ViewModifier {
-    let folded: Bool
-    let faded: Bool
-
-    func body(content: Content) -> some View {
-        content
-            // `maxHeight`, not `height`. A plain `.frame(height: 0)` only PROPOSES zero, and a child
-            // that refuses the proposal still lays out at its own size - which is what the injected
-            // controls do: `ReaderLegendMenu` and `ArabicTextRiwayahPicker` both carry
-            // `.layoutPriority(1)` (SurahView's `pageBottomControlsBar`), so the row resolved at its
-            // natural height and `.clipped()`, which clips to the RESOLVED frame, had nothing to take
-            // away. The legend, search and riwayah controls stayed on screen through a collapse while
-            // the rest of the chrome went (Abu, 2026-10-06, with the folded screenshot). A `maxHeight`
-            // clamp is a limit rather than a suggestion, so a high-priority child cannot grow past it.
-            .frame(maxHeight: folded ? 0 : nil)
-            .clipped()
-            // ...and then pin the RESULT to zero too. The clamp above limits the content, but the row
-            // it is applied to carries its own `.padding(.top/.bottom, 8)` (SurahView's
-            // `bottomControls`), and padding sits OUTSIDE a child's frame where no `maxHeight` on
-            // that child can reach it. Folded, the row measured zero and still reserved 16pt, which
-            // stacked under the page as a band of dead space above the footer: the "so much extra
-            // space when collapsed" that the page's own centering could never account for, because it
-            // was never inside the page at all (Abu, 2026-10-07).
-            //
-            // A fixed `height: 0` rather than another clamp: this outer frame must CONTRIBUTE nothing
-            // to the VStack, not merely permit zero.
-            .frame(height: folded ? 0 : nil)
-            .clipped()
-            .opacity(faded ? 0 : 1)
-            .allowsHitTesting(!faded)
-    }
-}
-
-/// THE PAGE READER NO LONGER TOUCHES THE ROOT TAB BAR. Reverted 2026-10-07 to the Save 1 behaviour
-/// (Abu: revert the collapse "from like save 1 of version 4.6.5"), where collapsing folded the reader's
-/// OWN chrome and left the shared Adhan / Quran / Hadith / Islam / Settings bar alone.
+/// THE PAGE READER NEVER TOUCHES THE ROOT TAB BAR.
 ///
 /// DO NOT REINTRODUCE IT WITHOUT READING THIS. `.toolbar(.hidden, for: .tabBar)` addresses the ENCLOSING
 /// TabView that all five tabs share, so a stale `true` leaking out of this reader strands the user in the
-/// Quran tab. That happened three times in three days:
+/// Quran tab. That happened three times in three days while the reader could fold its bars away:
 /// - 2026-10-05: "bring back the bottom bar always cause it gets stuck and i cant switch outside of
 ///   quran" - keyed to `isQuranTabActive`, which defaults to TRUE, so any path that mounted the reader
 ///   without `MainTabView` feeding a live value hid the bar with no way out.
@@ -621,12 +539,10 @@ private struct MushafFoldedChrome: ViewModifier {
 ///   warm (`MainTabView.warmUnderCover`) selects the Quran tab for a few frames, which mounted this
 ///   reader and hid the shared bar before the app revealed on Adhan.
 /// - 2026-10-07: "after leaving the Quran reader it sometimes glitches even in other tabs" - the fold was
-///   seeded from PERSISTED defaults, so a reader left folded mounted FOLDED and hid the bar with no
-///   chevron on screen to reverse it.
+///   seeded from PERSISTED defaults, so a reader left folded mounted FOLDED and hid the bar.
 ///
-/// All three are about the shared bar being this reader's to hide at all. It is not. Collapsing now buys
-/// the page the reader's own bands only, which is what lets the fold be remembered again (2026-12-21,
-/// `mushafBarsCollapsedKey`): a reader that opens folded takes nothing from any other tab.
+/// The fold itself went on 2026-12-24 (Abu: "Yes remove collapsed mode"): since the place, the Legend and
+/// play share one row, it bought the page about 7% and took the search away.
 
 /// The pager's last measured band (`SurahPageReader.updatePagerSize`). A class so writing it is not a
 /// state change: nothing in the reader's body reads the band itself.
@@ -832,11 +748,11 @@ private struct SidebarClearanceProbe: UIViewRepresentable {
 
 private final class MushafPagerBandBox {
     var size: CGSize = .zero
-    /// The band the pager had just before a chrome change it takes in ONE step (the fold, the find bar,
-    /// the mini player, select mode), which change it was, and when, until the pager reports the band it
+    /// The band the pager had just before a chrome change it takes in ONE step (the mini
+    /// player, its size), which change it was, and when, until the pager reports the band it
     /// lands on (`updatePagerSize`). Nil otherwise. The time is what lets a report tell a landing from an
-    /// unrelated size change that arrives long after: a change whose room sat inside a FOLDED band moved
-    /// nothing, so its note would otherwise wait here for the next rotation or unfold and teach that pair.
+    /// unrelated size change that arrives long after: a change that moved nothing would
+    /// otherwise leave its note waiting here for the next rotation, and teach that pair.
     var bandBeforeJump: (size: CGSize, kind: MushafChromeJump, at: CFTimeInterval)?
     /// The last such change, for a moment after it lands: a change can settle a point further on its
     /// next report, and that second report is where the page actually rests, so it is the twin that has
@@ -844,9 +760,8 @@ private final class MushafPagerBandBox {
     /// point taller) until its height was fixed (`findFieldHeight`); this keeps any other such settle
     /// from teaching a twin the page never rests at.
     var recentJump: (from: CGSize, kind: MushafChromeJump, at: CFTimeInterval)?
-    /// Bumped by every fold and every find-bar open or close: a change's delayed second half (the room
-    /// going once the chrome has faded) checks it, so a quicker tap that overtook it wins.
-    var foldGeneration = 0
+    /// Bumped by every find-bar open or close: a change's delayed second half (the room going once the chrome
+    /// has faded) checks it, so a quicker tap that overtook it wins.
     var findGeneration = 0
     /// The mini player's changes (mounting, leaving, small / big) share one counter: a stop that lands
     /// mid-expand must win over the expand's delayed half, and the other way round.
@@ -868,18 +783,17 @@ private final class MushafPagerBandBox {
 }
 
 /// The chrome changes the pager takes in one step, each with its own learned twin geometry
-/// (`MushafPageRenderCache.noteTwins`): the fold, the find bar, the mini player mounting or leaving
+/// (`MushafPageRenderCache.noteTwins`): the find bar, the mini player mounting or leaving
 /// (`player`), the mini player switching between its small and big card (`playerSize`). `select` was
 /// select mode's bulk-action bar replacing the controls row; since 2026-11-25 that swap keeps the band
 /// (`SurahPageReader.applySelecting`), so nothing notes it any more. The case stays for the twins it
 /// stored on devices before that.
 enum MushafChromeJump: CaseIterable {
-    case fold, find, player, playerSize, select
+    case find, player, playerSize, select
 
     /// For the fit trace and the twin stores' defaults keys.
     var label: String {
         switch self {
-        case .fold: return "fold"
         case .find: return "find"
         case .player: return "player"
         case .playerSize: return "playerSize"
@@ -887,7 +801,7 @@ enum MushafChromeJump: CaseIterable {
         }
     }
 
-    /// `mushaf.foldTwins`, `mushaf.findTwins`, ... (device-only in `CloudManifest`: this screen's geometry).
+    /// `mushaf.findTwins`, `mushaf.playerTwins`, ... (device-only in `CloudManifest`: this screen's geometry).
     var twinsDefaultsKey: String { "mushaf.\(label)Twins" }
 
     /// Whether `MushafPageRenderCache.prewarm` fits the visible page for this change's twin ahead of
@@ -897,7 +811,7 @@ enum MushafChromeJump: CaseIterable {
 }
 
 /// Page-mode chrome that LEAVES fades out where it stands before its room goes; chrome that ARRIVES
-/// fades into a room the page has already left (`SurahPageReader.applyBarsCollapsed`, `showFindBar`).
+/// fades into a room the page has already left (`SurahPageReader.showFindBar`, `applyPlayerRoom`).
 /// File scope: the reader is generic and cannot hold static stored constants.
 private let mushafChromeFadeOut: Double = 0.14
 private let mushafChromeFadeIn: Double = 0.2
@@ -954,20 +868,6 @@ struct SurahPageReader<Controls: View>: View {
     @Binding var highlightedAyah: HighlightedAyahRef?
     /// Whether the in-page find bar is open (toggled by the search button in the parent's bottom bar).
     @Binding var searchActive: Bool
-    /// Mirrors the fold out to the host, which owns the navigation bar.
-    ///
-    /// HELD FALSE since 2026-10-05: the navigation bar NEVER folds. It carries the surah name, the
-    /// settings gear and - the reason this changed - the BACK BUTTON, which folded was the only way out
-    /// of the reader ("also show the top wht the surah name and the butotns and the back button cause
-    /// tahts the only way to get out"). Folding it left unfolding as the single escape from a screen whose
-    /// only other gesture, a tap on the page, is already the ayah mark. That is the same stranding the
-    /// root tab bar was fixed for twice (see `MushafRootTabBarHidden`), one layer up.
-    ///
-    /// Kept as a binding rather than deleted: the host still owns the bar, and the reader's `.onDisappear`
-    /// safety net that clears it is what stops the bars arriving "chopped" on a swipe-back. Supersedes the
-    /// same morning's "it gets rid of the top bar and the liquid glass tab bar" for the TOP bar only; the
-    /// tab bar still folds, because the chevron that hid it stays on screen to bring it back.
-    @Binding var chromeCollapsed: Bool
     /// The search-arrival snippet: the ayah the navigation targeted plus the term that matched it. The
     /// page colors the matched substring in accent until the reader's first touch clears it.
     var arrivalHighlight: (ref: HighlightedAyahRef, term: String, words: [Int])? = nil
@@ -1032,14 +932,17 @@ struct SurahPageReader<Controls: View>: View {
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// Whether the band the PAGER gets (the reader minus every bar) is wide enough for two pages side by
     /// side (`spreadActive`). The ONLY part of that band the body reads, so it is the only part held as
-    /// state: the band itself moves on every frame of an animated chrome change (the bars folding, the
+    /// state: the band itself moves on every frame of an animated chrome change (the
     /// mini player mounting), and holding it in state re-ran this whole reader once per frame.
     @State private var spreadRuleMet = false
     /// The pager's band as last measured, for `updatePagerSize` to drop repeats. A reference, so the
-    /// per-frame writes during a fold re-render nothing.
+    /// writes re-render nothing.
     @State private var pagerBand = MushafPagerBandBox()
     /// The page the last turn LEFT, so the ring can be ordered ahead of the direction of travel.
     @State private var previousPageIndex = -1
+    /// The ayah the recitation was on last stood on the pages on screen: the reader is following it.
+    /// Never read by the body.
+    @State private var followsRecitation = false
     /// The surah named by the pinned header at the top of the reader, and the ONLY thing that decides when
     /// the header (and the parent's toolbar title) re-renders. It is written by `reportSurah` and only when
     /// the position's surah actually changes, so paging within one surah leaves it - and the header - alone.
@@ -1084,31 +987,6 @@ struct SurahPageReader<Controls: View>: View {
     /// then a 1-to-604 row rebuild: the very mismatch the pin exists to avoid).
     private func pickerRowCount(_ pages: [MushafPage]) -> Int { pickerPageCount > 0 ? pickerPageCount : max(pages.count, 1) }
     @State private var juzPickerSelection = 1
-    /// Bottom chrome folded away for a taller page (task: "collapse the bottom and bring it back").
-    /// It folds the pinned surah header too - collapsed means the PAGE, nothing else.
-    ///
-    /// PERSISTED (Abu, 2026-09-19: "for collapsed in page make that app storage dont always reset", and
-    /// again on 2026-12-21, after it had been session state from 2026-10-07): a reader who wants the
-    /// whole screen for the mushaf should not have to fold it on every open. It is stored like any
-    /// standing preference: read here when the reader opens, written back by `setBarsCollapsed`.
-    ///
-    /// Plain state that SEEDS from the stored preference, not the `@AppStorage` value itself
-    /// (2026-09-23). Folded straight off `@AppStorage`, the fold never animated: the bars popped in one
-    /// frame. On state the header and bars animate; the pager itself deliberately does not (it takes
-    /// the new band in one step, see `applyBarsCollapsed`).
-    ///
-    /// `-mushafCollapseBars` (DEBUG) forces it collapsed for headless screenshots on the state alone, so a
-    /// screenshot run never writes the user's real preference.
-    @State private var bottomBarsCollapsed = mushafOpensCollapsed
-    /// The header and bars' OPACITY, held apart from their room (`bottomBarsCollapsed` is the room): a
-    /// fold fades the chrome out first and only then takes its room away, an unfold gives the room back
-    /// first and then fades the chrome into it (`applyBarsCollapsed`). It flips at the tap, so it is
-    /// also the fold's intent, which the chevron shows.
-    ///
-    /// Kept as a SEPARATE state from the room even though Save 1 had only one: the split is what makes a
-    /// fold one ordered band change instead of a pop, and collapsing the two back together would undo
-    /// the page-refit work it was introduced for ([[page-mode-chrome-bands]]).
-    @State private var barsFaded = mushafOpensCollapsed
     /// The typed-number fast path: a number pad in a popover at the button that asked for it
     /// (`TypedJumpCard`), for jumping without scrolling the wheel. Not an inline field, because the whole
     /// reader ignores the keyboard inset by design (the page must never resize), so a field at the bottom
@@ -1133,27 +1011,26 @@ struct SurahPageReader<Controls: View>: View {
     /// The find field has the keyboard, as the field itself reports it (`SearchBar`), and each ask for it.
     @State private var pageSearchFocused = false
     @State private var findFocusRequest = 0
-    /// The find bar's room at the top (layout) and its opacity, split like the fold's (`barsFaded`):
-    /// opening gives the page its band in one step and then fades the bar in, closing fades the bar out
-    /// and then takes its room away (`showFindBar`, `hideFindBar`). `searchActive` is the intent.
+    /// The find bar's room (layout) and its opacity, held apart: opening mounts it in one step and then
+    /// fades it in, closing fades it out and then takes it away (`showFindBar`, `hideFindBar`). `searchActive` is the intent.
     @State private var findBarRoom = false
     @State private var findBarVisible = false
     /// Non-nil when the find has been widened from THIS PAGE to a whole surah - it holds which surah, captured
     /// when the reader asked for it. Captured rather than re-read from the visible page, because widening then
     /// stepping through the matches turns pages, which would otherwise keep moving the target underfoot.
     @State private var findSurahID: Int?
-    /// The find reaches the whole Quran (`MushafFindScope.quran`): every match in the mushaf, stepped
+    /// The find reaches the whole Quran (`ReaderFindScope.quran`): every match in the mushaf, stepped
     /// through in place as a surah's are. Like the surah scope it is this search's alone, and the
     /// find reopens on the page.
     @State private var findWide = false
     /// What the whole-Quran engines last answered for the find (`landWideFind`): the Quran scope's
     /// matches, or under Root every scope's.
-    @State private var wideFind = MushafWideFind()
+    @State private var wideFind = ReaderWideFind()
     /// What the corpus knows of the typed Arabic words' roots: the Word | Root switch is offered on them.
     @State private var findRoots: QuranRankedSearch.Outcome?
 
-    /// The mini player's ROOM in the bottom band and its OPACITY, split like the fold's and the find bar's
-    /// (`barsFaded`, `findBarVisible`), with playback itself (`playerActive`) as the intent. Playback
+    /// The mini player's ROOM in the bottom band and its OPACITY, split like the find bar's
+    /// (`findBarVisible`), with playback itself (`playerActive`) as the intent. Playback
     /// starting gives the bar its room in one step - the page switches to its layout for the shorter band
     /// at once, normally fitted already (`MushafPageRenderCache.noteTwins`, kind `.player`) - and then
     /// fades the bar into it; playback stopping fades the bar out where it stands and only then takes its
@@ -1197,8 +1074,8 @@ struct SurahPageReader<Controls: View>: View {
     /// four lines into the two-line card's room (2026-11-21).
     @State private var playerLines = NowPlayingView.titleLines(QuranPlayer.shared.nowPlaying)
 
-    /// How far the find reaches now (`MushafFindScope`).
-    private var findScope: MushafFindScope {
+    /// How far the find reaches now (`ReaderFindScope`).
+    private var findScope: ReaderFindScope {
         findWide ? .quran : (findSurahID != nil ? .surah : .page)
     }
 
@@ -1210,7 +1087,7 @@ struct SurahPageReader<Controls: View>: View {
     /// The same for any scope, which is how the card counts all three. The page and the surah are
     /// folded here, from the text on screen (`scannedMatches`). The whole Quran, and every scope of
     /// a Root search, come from the engines the Quran tab runs (`wideMatches`).
-    private func matches(in pages: [MushafPage], scope: MushafFindScope, surahID: Int?) -> [MushafFindMatch] {
+    private func matches(in pages: [MushafPage], scope: ReaderFindScope, surahID: Int?) -> [MushafFindMatch] {
         guard pages.indices.contains(pageIndex) else { return [] }
         let compiled = findFilters.compile(pageSearchText)
         if compiled.root != nil || scope == .quran {
@@ -1219,30 +1096,12 @@ struct SurahPageReader<Controls: View>: View {
         return scannedMatches(in: pages, compiled: compiled, surahID: scope == .surah ? surahID : nil)
     }
 
-    /// What the find asks the whole-Quran engines for the text and filters in hand.
-    private func wideFindAsk() -> MushafWideAsk {
-        guard searchActive || findBarRoom else { return MushafWideAsk() }
-        let compiled = findFilters.compile(pageSearchText)
-        guard !compiled.navigation.isEmpty else { return MushafWideAsk() }
-        let arabic = compiled.semantic.containsArabicLetters
-        var ask = MushafWideAsk()
-        ask.riwayah = settings.displayQiraahForArabic ?? ""
-        if let root = compiled.root {
-            ask.words = root
-            ask.byRoot = true
-            ask.anyWord = findFilters.combine == .anyWord
-            ask.without = findFilters.excluded
-        } else {
-            ask.words = arabic ? compiled.semantic : ""
-            // The Quran scope's matches, and its count on the switch. Simple Mode has no Quran
-            // scope (`.findWholeQuran`), so it asks for no scan.
-            if !settings.hides(.findWholeQuran) {
-                ask.term = compiled.exact
-                ask.lane = arabic ? .all : findFilters.lane
-                ask.letters = findFilters.letters(for: pageSearchText)
-            }
-        }
-        return ask
+    /// What the find asks the whole-Quran engines for the text and filters in hand. Simple Mode has no
+    /// Quran scope (`.findWholeQuran`), so it asks for no scan.
+    private func wideFindAsk() -> ReaderWideAsk {
+        guard searchActive || findBarRoom else { return ReaderWideAsk() }
+        return ReaderWideAsk(text: pageSearchText, filters: findFilters, riwayah: settings.displayQiraahForArabic,
+                             scans: !settings.hides(.findWholeQuran))
     }
 
     /// True while the scope in force waits on the engines for the text now in the field: the list
@@ -1257,35 +1116,19 @@ struct SurahPageReader<Controls: View>: View {
     /// Debounced like the Quran tab's own search. When the scope in force reads the answer, the
     /// find takes its first match from it, as it does for newly typed text.
     @MainActor
-    private func landWideFind(_ ask: MushafWideAsk, pages: [MushafPage]) async {
+    private func landWideFind(_ ask: ReaderWideAsk, pages: [MushafPage]) async {
         guard !ask.isEmpty else {
             if findRoots != nil { findRoots = nil }
-            if !wideFind.ask.isEmpty || !wideFind.refs.isEmpty { wideFind = MushafWideFind(stamp: wideFind.stamp + 1) }
+            if !wideFind.ask.isEmpty || !wideFind.refs.isEmpty { wideFind = ReaderWideFind(stamp: wideFind.stamp + 1) }
             return
         }
         try? await Task.sleep(nanoseconds: 150_000_000)
         guard !Task.isCancelled else { return }
-        var answer = MushafWideFind(ask: ask, stamp: wideFind.stamp + 1)
-        var roots: QuranRankedSearch.Outcome?
-        if ask.byRoot {
-            guard let outcome = await ReaderQuranSearch.roots(ask.words, filters: findFilters) else { return }
-            answer.refs = outcome.hits.map { HighlightedAyahRef(surahID: $0.surah, ayahID: $0.ayah) }
-            for hit in outcome.hits {
-                if let places = outcome.rowWords[hit.id] {
-                    answer.words[QuranSearchScope.key(surah: hit.surah, ayah: hit.ayah)] = places
-                }
-            }
-            roots = outcome
-        } else {
-            if !ask.term.isEmpty {
-                answer.refs = await ReaderQuranSearch.scan(ask.term, lane: ask.lane, letters: ask.letters)
-                    .map { HighlightedAyahRef(surahID: $0.surah, ayahID: $0.ayah) }
-            }
-            if !ask.words.isEmpty { roots = await ReaderQuranSearch.typedRoots(ask.words) }
-        }
-        guard !Task.isCancelled, ask == wideFindAsk() else { return }
+        guard let answered = await ReaderWideFind.answer(to: ask, filters: findFilters),
+              !Task.isCancelled, ask == wideFindAsk() else { return }
+        var answer = answered.find
         answer.stamp = wideFind.stamp + 1
-        findRoots = roots
+        findRoots = answered.roots
         wideFind = answer
         if ask.byRoot || findScope == .quran {
             // After this update: the match list reads the answer just stored.
@@ -1295,7 +1138,7 @@ struct SurahPageReader<Controls: View>: View {
 
     /// The engines' matches (`wideFind`), cut to the scope: the whole Quran as it stands, the surah
     /// by its number, the page by the pages on screen. Each carries the page it starts on.
-    private func wideMatches(in pages: [MushafPage], scope: MushafFindScope, surahID: Int?) -> [MushafFindMatch] {
+    private func wideMatches(in pages: [MushafPage], scope: ReaderFindScope, surahID: Int?) -> [MushafFindMatch] {
         guard !wideFind.refs.isEmpty else { return [] }
         let onScreen = visiblePageIndices(around: pageIndex, in: pages)
         let scopeKey: String
@@ -1390,11 +1233,15 @@ struct SurahPageReader<Controls: View>: View {
                     rawArabic.removingDaggerAlifForSearch,
                     ayah.displayArabicText(surahId: segment.surah.id, clean: true, qiraahOverride: settings.displayQiraahForArabic)
                 ]
+                // The meaning and the transliteration are of the Hafs ayahs this one holds.
+                let latin = QuranData.latinAyahs(for: ayah, surahID: segment.surah.id, displayQiraah: settings.displayQiraahForArabic)
+                let transliteration = latin.map(\.textTransliteration).joined(separator: " ")
+                let english = [latin.map(\.textEnglishSaheeh).joined(separator: " "), latin.map(\.textEnglishMustafa).joined(separator: " ")]
                 let sources: [String]
                 switch lane {
-                case .all: sources = arabicSources + [settings.transliterationSearchLanes(ayah.textTransliteration), ayah.textEnglishSaheeh, ayah.textEnglishMustafa] + otherMeaning(segment.surah, ayah)
-                case .translation: sources = [ayah.textEnglishSaheeh, ayah.textEnglishMustafa] + otherMeaning(segment.surah, ayah)
-                case .transliteration: sources = [settings.transliterationSearchLanes(ayah.textTransliteration)]
+                case .all: sources = arabicSources + [settings.transliterationSearchLanes(transliteration)] + english + latin.flatMap { otherMeaning(segment.surah, $0) }
+                case .translation: sources = english + latin.flatMap { otherMeaning(segment.surah, $0) }
+                case .transliteration: sources = [settings.transliterationSearchLanes(transliteration)]
                 }
                 let foldedSources = sources.map { settings.cleanSearch($0, whitespace: true).removingArabicDiacriticsAndSigns }
                 let matched: Bool
@@ -1408,7 +1255,7 @@ struct SurahPageReader<Controls: View>: View {
                         hamzaLanes: { Settings.HamzaPrecisionFilter.corpusLanes(for: [rawArabic]) },
                         tashkeel: { QuranBooleanQuery.tashkeelBlob(rawArabic) },
                         exactEnglish: {
-                            QuranBooleanQuery.exactPhraseBlob([ayah.textTransliteration, LatinSpelling.recited(ayah.textTransliteration), ayah.textEnglishSaheeh, ayah.textEnglishMustafa].joined(separator: " "))
+                            QuranBooleanQuery.exactPhraseBlob(([transliteration, LatinSpelling.recited(transliteration)] + english).joined(separator: " "))
                         }
                     )
                 } else {
@@ -1638,7 +1485,6 @@ struct SurahPageReader<Controls: View>: View {
                     selectedAyahs: selectedAyahs,
                     onToggleSelection: onToggleSelection,
                     onExtendSelection: onExtendSelection,
-                    bottomBarsCollapsed: bottomBarsCollapsed,
                     // In a spread the ONE spine is the gutter between the pages (`spreadSpine`).
                     showsSpine: !spreadActive,
                     // The page the reader opened on, or with the book open either page of that spread.
@@ -1718,20 +1564,13 @@ struct SurahPageReader<Controls: View>: View {
         let pageBand = onePageBand(in: rounded, ruleMet: ruleMet)
         // PLAIN: no transient chrome in the band. Only a plain band is persisted for the next launch's
         // prewarm (see `noteVisibleGeometry`): a session that ended with the mini player up, the find
-        // bar open, the bars folded or select mode on persisted THAT band, the next launch fitted the
+        // bar open or select mode on persisted THAT band, the next launch fitted the
         // last-read pages for it, and the first open showed one of them scaled into the real band
         // until the exact fit replaced it (Abu, 2026-10-20: "the first time i open it weird refitting").
         // (The find bar is not in the list since 2026-11-29: it takes no room of the band.)
-        // The fold is `bottomBarsCollapsed`. This read `chromeCollapsed` until 2026-12-12, which has
-        // been held false since the navigation bar stopped folding (2026-10-07): every folded band
-        // counted as plain, a session that ended folded persisted it, and the next launch fitted the
-        // last-read pages for a band the reader does not open in.
-        // Since 2026-12-21 the reader opens as it was left, so the band the next launch opens in is the
-        // one with the bars as they are STORED: folded for a reader left folded, whole for the others.
-        let opensAsNow = bottomBarsCollapsed == mushafOpensCollapsed
-        let plain = !playerActive && opensAsNow && !chromeCollapsed && !isSelecting
+        let plain = !playerActive && !isSelecting
         MushafPageRenderCache.noteVisibleGeometry(band: pageBand, plain: plain)
-        // The band a fold (or the find bar) lands on. The pager takes either change in one step (see
+        // The band a change of the bars lands on. The pager takes it in one step (see
         // its `.animation(nil, value:)` pair), so this one report is the whole change, and the page band
         // it came from is its twin across that change.
         var jump = beforeJump
@@ -1757,8 +1596,6 @@ struct SurahPageReader<Controls: View>: View {
 
     /// Notes the band the pager has right now as the one a one-step chrome change of `kind` is about to
     /// leave, for `updatePagerSize` to pair with the band it lands on (`MushafPageRenderCache.noteTwins`).
-    /// Callers skip it while the bottom chrome is FOLDED: a change whose room is inside the folded band
-    /// (the mini player, select mode) moves nothing, and there is no pair to learn.
     private func noteJump(_ kind: MushafChromeJump, from band: CGSize? = nil) {
         pagerBand.bandBeforeJump = (band ?? pagerBand.size, kind, CACurrentMediaTime())
     }
@@ -1767,74 +1604,6 @@ struct SurahPageReader<Controls: View>: View {
     private func onePageBand(in band: CGSize, ruleMet: Bool) -> CGSize {
         let opens = settings.mushafTwoPageSpread && ruleMet
         return opens ? CGSize(width: band.width / 2, height: band.height) : band
-    }
-
-    /// Folds the bottom chrome (and the pinned header) away, or brings it back.
-    ///
-    /// The chevron's own path, and the one place the fold is stored, so the next open starts as this one
-    /// was left. `applyBarsCollapsed` never stores it: the DEBUG `-pageTurnScript` "collapse" step uses
-    /// that alone.
-    private func setBarsCollapsed(_ collapsed: Bool) {
-        // The find bar sits over the controls row, which the fold takes away: folding ends the find.
-        if collapsed, searchActive {
-            endFindTyping()
-            searchActive = false
-        }
-        UserDefaults.standard.set(collapsed, forKey: mushafBarsCollapsedKey)
-        applyBarsCollapsed(collapsed)
-    }
-
-    /// The fold itself, without the stored preference (the DEBUG `-pageTurnScript` "collapse" step
-    /// uses it too, and must never write the user's real setting).
-    ///
-    /// Only the CHROME animates, and never over the text. The page takes its new band in ONE step, so it
-    /// switches layout once and never rides a sweep: the fold used to sweep the pager through every height
-    /// between the two bands, and the page, kept at its old layout, sat small over an empty strip for half a
-    /// second on a fold and shrank into a narrow column on an unfold before jumping. The two layouts have
-    /// different line breaks, so no scale of one ever matches the other (Abu, 2026-09-23: "collapsing and
-    /// uncollapsing the animation is horrible").
-    ///
-    /// Since 2026-09-25 the room and the chrome move in ORDER (Abu: "When I collapse and uncollapse it's
-    /// okay but it can be better"). Recorded at 60 fps, the one-step fold switched the page on its first
-    /// frame while the bars were still fading, so for five frames the bars' glass faded over the new
-    /// layout's last lines. Now a fold fades the header and bars out where they stand, over a page that
-    /// has not moved (`mushafChromeFadeOut`), and only then takes their room, the page switching once into
-    /// the whole band; an unfold gives the room back first (the page switches to its smaller layout at the
-    /// tap) and the chrome then fades into the room the page has left (`mushafChromeFadeIn`). Nothing
-    /// ever draws over the text, and nothing ever squeezes it.
-    ///
-    /// The layout for the new band is normally fitted already: `MushafPageRenderCache` learns each fold's
-    /// band pair (`noteTwins`) and fits the visible page for its twin while the reader rests.
-    private func applyBarsCollapsed(_ collapsed: Bool) {
-        guard collapsed != barsFaded else { return }
-        pagerBand.foldGeneration &+= 1
-        let generation = pagerBand.foldGeneration
-        // The navigation bar does NOT fold (see `chromeCollapsed`): it carries the Back button, the only
-        // way out of the reader. Held false so a reader that opened folded from a previous session, or
-        // one whose host still has a stale true, gets its bar back on the first fold either way.
-        if chromeCollapsed { chromeCollapsed = false }
-        if collapsed {
-            withAnimation(.easeIn(duration: mushafChromeFadeOut)) {
-                barsFaded = true
-                // The wheel hangs off the footer being folded away; it goes with it.
-                activePicker = nil
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + mushafChromeFadeOut) {
-                // A quicker unfold overtook this fold before its room went: nothing to take away.
-                guard pagerBand.foldGeneration == generation else { return }
-                noteJump(.fold)
-                withTransaction(mushafStillTransaction) { bottomBarsCollapsed = true }
-            }
-        } else {
-            // A folded page's wheel hangs off the strip's folded controls, which leave with the fold.
-            if activePicker != nil { withAnimation(.easeOut(duration: mushafChromeFadeIn)) { activePicker = nil } }
-            // Still folded (not an unfold that overtook a fold mid-fade): the room comes back first.
-            if bottomBarsCollapsed {
-                noteJump(.fold)
-                withTransaction(mushafStillTransaction) { bottomBarsCollapsed = false }
-            }
-            withAnimation(.easeOut(duration: mushafChromeFadeIn)) { barsFaded = false }
-        }
     }
 
     /// Opens the find bar over the controls row (`findBarOverlay`): mounted in one step, then faded in as
@@ -1893,12 +1662,10 @@ struct SurahPageReader<Controls: View>: View {
     /// The lines the card stacks right now (`NowPlayingView.TitleLines`).
     private var liveLines: NowPlayingView.TitleLines { NowPlayingView.titleLines(nowPlaying) }
 
-    /// Mounts the mini player the way an unfold brings the bars back (its room first, in one step, then
-    /// the bar fades into it), and removes it the way a fold clears them (the bar fades out where it
-    /// stands, then its room goes). The page switches ONCE either way, to a layout normally fitted
-    /// already (`MushafPageRenderCache.noteTwins`, kind `.player`); the first time ever at a geometry it
-    /// shows the clipped fallback for one fit. The bar stays out of the fold (`bottomBars`, 2026-12-12),
-    /// so its room moves the page folded or not, and the pair is noted either way.
+    /// Mounts the mini player (its room first, in one step, then the bar fades into it) and removes it (the
+    /// bar fades out where it stands, then its room goes), so nothing is drawn over the text or squeezes it.
+    /// The page switches ONCE either way, to a layout normally fitted already (`MushafPageRenderCache.noteTwins`,
+    /// kind `.player`); the first time ever at a geometry it shows the clipped fallback for one fit.
     private func applyPlayerRoom(_ active: Bool) {
         pagerBand.playerGeneration &+= 1
         let generation = pagerBand.playerGeneration
@@ -2051,7 +1818,7 @@ struct SurahPageReader<Controls: View>: View {
             // whole Quran's can be thousands) is cut to the pages around the one on screen, which is
             // every page that is mounted: each page keys its repaint on the list it is handed.
             let near = findMatches.count > 60 ? findMatches.filter { abs($0.pageIndex - pageIndex) <= 16 } : findMatches
-            // Root: each match's own words, by place (`MushafWideFind.words`).
+            // Root: each match's own words, by place (`ReaderWideFind.words`).
             var words: [Int: [Int]] = [:]
             if !wideFind.words.isEmpty, findFilters.compile(pageSearchText).root != nil {
                 for match in near {
@@ -2097,10 +1864,8 @@ struct SurahPageReader<Controls: View>: View {
                 // safe area, so its frame is already the region between the bars that a page gets
                 // (the proxy's safe-area insets describe the bars around it, not a slice of it).
                 .modifier(MushafPagerSizeReader { updatePagerSize($0) })
-                // A fold moves the chrome, never the page: the pager (and every page in it) takes the
-                // new band in one step while the header and bars animate. See `applyBarsCollapsed`. The
-                // find bar's room the same way (`showFindBar`).
-                .animation(nil, value: bottomBarsCollapsed)
+                // The bars animate, never the page: the pager (and every page in it) takes a new band in one
+                // step. The find bar's room (`showFindBar`).
                 .animation(nil, value: findBarRoom)
                 // The mini player's room and size, and select mode's bar, the same way (`applyPlayerRoom`,
                 // `applyPlayerExpanded`, `applySelecting`).
@@ -2128,65 +1893,18 @@ struct SurahPageReader<Controls: View>: View {
         .modifier(ReaderSidebarClearance())
         // Over the PAGE only (before the insets), so the bars and the wheel itself stay tappable.
         .overlay { jumpPickerDismissScrim }
-        // The surah header, PINNED AT THE TOP again (user rule, final position) - but tiny: caption2
-        // text (`micro`), clamped dynamic type, and almost no air above or below, so the page loses as
-        // little height as possible. One header for the whole pager (it only re-renders when
-        // `headerSurah` names a different surah).
-        //
-        // It does NOT fold any more (Abu, 2026-11-30: "Should collapse stop collapsing the top bar and
-        // only the bottom?"): a folded page keeps it, and it becomes the reader's one bar, with where you
-        // are, the jump menu and play on its right (`topSurahHeader`), so reading folded never means
-        // unfolding to play or to turn somewhere and folding again.
-        //
-        // Over it, as wide as the strip, the progress bar the footer used to hold (`mushafProgressBar`).
-        // It floats in the gap above the strip and takes no height (`topSurahHeader`), so the strip
-        // sits exactly where it sat before the bar came (Abu, 2026-11-30: "make sure the banner didn't
-        // move at all so the height never changed cause of the progress view"). Only where it cannot
-        // float (`progressBarFloats`) is it a row of its own, at the strip's width all the same.
-        .safeAreaInset(edge: .top, spacing: 0) {
-            VStack(spacing: 0) {
-                // With the search at the top nothing stands under the title: the place is in the bottom row, with
-                // rings of its own (Abu, 2026-12-23: "get rid of the whole top banner in general").
-                if !progressBarFloats, !searchOnTop || bottomBarsCollapsed {
-                    mushafProgressBar(pages: pages)
-                        .padding(.horizontal, settings.defaultView ? 20 : 16)
-                        .padding(.bottom, verticalSizeClass == .compact ? 0 : TopProgressBar.readerExtra)
-                }
-                topSurahHeader(pages: pages)
-            }
-            // A folded page's Go to Page wheel hangs under the strip, over the page: downward from
-            // a line of no height along the strip's bottom edge. (An alignment guide on the card
-            // was not honoured through the overlay's `if`, and the card hung UPWARD over the
-            // navigation bar and the clock; 2026-12-12.)
-            .overlay(alignment: .bottom) {
-                Color.clear
-                    .frame(height: 0)
-                    .overlay(alignment: .topTrailing) { foldedJumpPickerOverlay(pages: pages) }
-            }
-        }
-        // The fold takes the WHOLE band - controls row AND footer, so the surah/juz pill and the play
-        // button go with it (Abu, 2026-10-07: revert the collapse to "save 1 of version 4.6.5", where
-        // collapsed meant the PAGE and nothing else). That supersedes 2026-10-05's "for collapse it
-        // shouldnt collapse the play button": the chevron strip below is what a folded page keeps, and
-        // it is the way back, so nothing is stranded by this.
-        // The page does not ride the fold: it is already at its new band, underneath
-        // (`applyBarsCollapsed`).
-        // The mini player is the one exception, since 2026-12-12: it stays up through the fold
-        // (`bottomBars`).
+        // Nothing stands under the title: the place is in the bottom row, with rings of its own (Abu, 2026-12-23:
+        // "get rid of the whole top banner in general").
+        // The controls, always there: folding them away went on 2026-12-24 (see the note over
+        // `MushafPagerSizeReader`), and the chevron strip under them with it.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             bottomBars(pages: pages)
                 // The page / juz wheel floats up from the footer instead of sitting in this inset,
-                // so the page is never re-fit around it. Outside the fold's clip on purpose.
+                // so the page is never re-fit around it.
                 .overlay(alignment: .bottom) {
                     jumpPickerOverlay(pages: pages)
                 }
         }
-        // The collapse / restore strip: ALWAYS mounted, always visible, below everything else at the
-        // screen's bottom edge - the Save 1 arrangement Abu asked for again on 2026-10-07 ("put collapse
-        // at the bottom rather than at the right, the same as it is when collapsed"). Because the band
-        // above it folds completely (but for the mini player while a recitation is up), this strip IS
-        // the whole bottom chrome of a collapsed page, and the one control that brings the rest back ("if you dont do chevron how do i bring it back??").
-        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBarsToggleStrip }
         // The reader's width decides whether the two bottom bars share a row (`bottomBars`).
         .background(
             GeometryReader { proxy in
@@ -2196,8 +1914,7 @@ struct SurahPageReader<Controls: View>: View {
             }
         )
         // Page mode turns the page itself to follow the reciter, so the display must stay up for the
-        // same reason the list reader's does (Abu, 2026-10-07) - more so here, where the chrome can be
-        // folded away and there is nothing on screen to touch. Any tracked, playing ayah counts: unlike
+        // same reason the list reader's does (Abu, 2026-10-07). Any tracked, playing ayah counts: unlike
         // the list this view is not scoped to one surah, and playback rolling into the next one is still
         // the highlight moving on screen. See `ScreenWakeLock`.
         .keepScreenAwake(while: nowPlaying.isPlaying && nowPlaying.currentAyahNumber != nil)
@@ -2246,10 +1963,6 @@ struct SurahPageReader<Controls: View>: View {
             // Page mode's launch readiness: the Quran tab auto-pushes this reader behind the launch cover,
             // and the under-cover warm waits for the pager to exist rather than for a fixed settle.
             LaunchWarmup.shared.markQuranTabLaidOut()
-            // The fold is a STANDING preference, so a reader opened while it is on starts folded - but
-            // the navigation bar is NOT part of the fold any more (see `chromeCollapsed`): it carries the
-            // Back button. Seeded false so a reader opening folded still shows its bar.
-            if chromeCollapsed { chromeCollapsed = false }
             // The rooms the reader owns match their intents from the first frame (the player seeded its
             // own; select mode can only be entered with a reader up, but a mode switch mid-selection
             // mounts one selecting).
@@ -2259,17 +1972,8 @@ struct SurahPageReader<Controls: View>: View {
             }
             if selectRoom != isSelecting { selectRoom = isSelecting }
             #if DEBUG
-            // "-mushafCollapseBars": start collapsed for a headless screenshot. Applied here rather than
-            // as the @AppStorage default, so a screenshot run cannot leave the flag written into a real
-            // preference the way a default-value read would.
-            if ProcessInfo.processInfo.arguments.contains("-mushafCollapseBars"), !bottomBarsCollapsed {
-                bottomBarsCollapsed = true
-                barsFaded = true
-                // Not `chromeCollapsed`: the navigation bar no longer folds.
-            }
             // "-mushafTypedJump": the page wheel, 4 s in, and a second later the typed Go to Page
-            // popover at its keyboard button, for a headless screenshot. The footer's wheel, or with
-            // -mushafCollapseBars the folded strip's.
+            // popover at its keyboard button, for a headless screenshot.
             if ProcessInfo.processInfo.arguments.contains("-mushafTypedJump") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
                     typedJumpText = ""
@@ -2297,7 +2001,7 @@ struct SurahPageReader<Controls: View>: View {
             // "<action>@<seconds>": "+n" / "-n" turn n pages like a swipe (the animated selection write),
             // "=i" turns to page INDEX i through `turnPage` (the picker's path), "picker" opens the page
             // wheel exactly as the jump button does (seeding `pickerBaseGeometry`), "pick=i" moves the
-            // wheel to index i, "confirm" is the wheel's checkmark, "collapse" toggles the bottom chrome,
+            // wheel to index i, "confirm" is the wheel's checkmark,
             // "play" / "stop" start (the visible page's first ayah, repeated forever) and stop playback so
             // the Now Playing bar mounts and leaves, "expand" toggles the small / big player, "search" /
             // "unsearch" open and close the find bar the way its button and X do, "left" / "right"
@@ -2325,13 +2029,11 @@ struct SurahPageReader<Controls: View>: View {
                             withAnimation(.easeInOut) { activePicker = nil }
                         } else if action.hasPrefix("type="), Int(action.dropFirst(5)) != nil {
                             // "type=N": the typed Go to Page card's commit for page NUMBER N (the card
-                            // at the wheel's keyboard button, over the footer or under the folded strip).
+                            // at the wheel's keyboard button).
                             typedJumpText = String(action.dropFirst(5))
                             commitTypedJump(target: .page, pages: pages)
                         } else if action == "memwarn" {
                             MushafPageRenderCache.debugSimulateMemoryPressure()
-                        } else if action == "collapse" {
-                            applyBarsCollapsed(!barsFaded)
                         } else if action == "play" {
                             // The visible page's first ayah, repeated forever: what the recording wants is
                             // the Now Playing bar mounting, not the audio.
@@ -2371,7 +2073,7 @@ struct SurahPageReader<Controls: View>: View {
                 if ProcessInfo.processInfo.arguments.contains("-mushafFindJump") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                         let scopeSurah = pages.indices.contains(pageIndex) ? pages[pageIndex].displayedSurah : nil
-                        if let target = referenceJumpTargets(scope: scopeSurah).first {
+                        if let target = findReferences(scope: scopeSurah).first {
                             NSLog("FINDJUMP to %d:%d from page %d", target.surah.id, target.ayahID ?? -1, pageIndex)
                             jumpToReference(target, pages: pages)
                         }
@@ -2460,7 +2162,20 @@ struct SurahPageReader<Controls: View>: View {
             // Which way the reader is moving, for the ring's order: a run of swipes keeps the pages
             // AHEAD of it warm first. A seed or a far jump (no previous page yet) stays symmetric.
             let direction = previousPageIndex >= 0 ? (index - previousPageIndex).signum() : 0
+            // The pages on screen before this change, for the page find below.
+            let shownBefore = visiblePageIndices(around: previousPageIndex, in: pages)
             previousPageIndex = index
+            // The reader left the page being recited (2026-12-26): a playing range that was being followed
+            // does not pull them back to it at every ayah. The recitation's own turn lands on a page that
+            // holds the ayah, so a range starting over is still followed.
+            if followsRecitation, let surahID = nowPlaying.currentSurahNumber, let playing = nowPlaying.currentAyahNumber {
+                let ayahID = QiraahComparison.readerNumber(forHafs: playing, surahID: surahID)
+                followsRecitation = visiblePageIndices(around: index, in: pages).contains { shown in
+                    pages[shown].segments.contains { segment in
+                        segment.surah.id == surahID && segment.ayahs.contains { $0.id == ayahID }
+                    }
+                }
+            }
             // Leaving a page resets its pinch zoom to the fitted view (user rule: same as the PDF) -
             // otherwise the adjacent page stays mounted zoomed-in and greets you magnified on return.
             NotificationCenter.default.post(name: PageZoomScrollView.resetZoomNotification, object: nil)
@@ -2499,7 +2214,14 @@ struct SurahPageReader<Controls: View>: View {
             // Page-scoped matches are per-page, so turning the page re-runs the find against the new one. A
             // surah-wide find already holds every match and turning pages is how you STEP through it -
             // resyncing there would throw the position back to the first match on every step.
-            if searchActive, findScope == .page { syncMatch(pages: pages, resetIndex: true) }
+            //
+            // Only when the pages on screen changed. In the open spread a page find holds both pages'
+            // matches, and stepping to one on the facing page moves `pageIndex` there with nothing
+            // turning: taken for a turn, it set the find back to its first match, so 2 of 4 was followed
+            // by 1 of 4 and the facing page's matches could never be reached (2026-12-26).
+            if searchActive, findScope == .page, shownBefore != visiblePageIndices(around: index, in: pages) {
+                syncMatch(pages: pages, resetIndex: true)
+            }
             // The last read is the position too: picking al-Falaq used to record al-Ikhlas.
             guard let position = readingPosition(on: index, in: pages, landing: landing) else { return }
             saveLastRead(surahID: position.surah.id, ayahID: position.ayah.id)
@@ -2518,12 +2240,14 @@ struct SurahPageReader<Controls: View>: View {
         // It does hold while ayahs are being selected (2026-11-19): the page turning itself between two
         // taps took the ayahs being picked away. The selection is kept either way; the reader follows
         // again from the next boundary after Done.
-        .onChange(of: nowPlaying.currentAyahNumber) { ayahID in
+        .onChange(of: nowPlaying.currentAyahNumber) { playing in
             guard didSetInitialPage,
                   !isSelecting,
-                  let ayahID,
+                  let playing,
                   let surahID = nowPlaying.currentSurahNumber,
                   pages.indices.contains(pageIndex) else { return }
+            // The pages count as the reader does, the player by Hafs (`NowPlayingState.readerAyahNumber`).
+            let ayahID = QiraahComparison.readerNumber(forHafs: playing, surahID: surahID)
             func contains(_ page: MushafPage) -> Bool {
                 page.segments.contains { segment in
                     segment.surah.id == surahID && segment.ayahs.contains { $0.id == ayahID }
@@ -2532,13 +2256,21 @@ struct SurahPageReader<Controls: View>: View {
             // "On screen" is both pages of an open spread: the recitation crossing from the right
             // page to the left one is not a page turn.
             let onScreen = visiblePageIndices(around: pageIndex, in: pages)
-            guard !onScreen.contains(where: { contains(pages[$0]) }) else { return }
+            let wasFollowing = followsRecitation
+            guard !onScreen.contains(where: { contains(pages[$0]) }) else { followsRecitation = true; return }
+            followsRecitation = false
             guard let target = pages.firstIndex(where: contains), !onScreen.contains(target) else { return }
             // Only follow a NATURAL progression: the next/previous physical page, or a jump within a
             // surah this page already shows. Listening to some unrelated far-away surah from the mini
             // player must not yank the reader across the book.
             let showsPlayingSurah = onScreen.contains { pages[$0].segments.contains { $0.surah.id == surahID } }
-            guard isNextToScreen(target, onScreen: onScreen) || showsPlayingSurah else { return }
+            //
+            // And a range the reader has been following, when it starts over: juz 30 on repeat ends on
+            // page 604 and begins again on 582, which is neither the next page nor a surah page 604
+            // shows, so the reader sat on 604 through nearly the whole second pass (2026-12-26).
+            let rangeStartsOver = wasFollowing && nowPlaying.isPlayingCustomRange
+            guard isNextToScreen(target, onScreen: onScreen) || showsPlayingSurah || rangeStartsOver else { return }
+            followsRecitation = true
             // Recitation crossing a page boundary TURNS the page, it doesn't cut to it.
             turnPage(to: target, in: pages)
         }
@@ -2580,8 +2312,6 @@ struct SurahPageReader<Controls: View>: View {
         }
         .onChange(of: searchActive) { active in
             if active {
-                // A folded page has no row for the find to stand over.
-                if barsFaded { applyBarsCollapsed(false) }
                 showFindBar()
                 findFocusRequest += 1
             } else {
@@ -2594,21 +2324,13 @@ struct SurahPageReader<Controls: View>: View {
             }
         }
         // The mini player, its size and select mode's bar are one-step band changes too, ordered the
-        // same way as the fold and the find bar (room before an arrival's fade, a departure's fade
+        // same way as the find bar (room before an arrival's fade, a departure's fade
         // before its room goes). The intents live elsewhere (the player, `settings`, the host); the
         // reader owns their ROOM so the pager can take each change in one step.
         .onChange(of: playerActive) { applyPlayerRoom($0) }
         .onChange(of: settings.nowPlayingExpanded) { applyPlayerExpanded($0) }
         .onChange(of: liveLines) { applyPlayerLines($0) }
         .onChange(of: isSelecting) { applySelecting($0) }
-        // Folding (or restoring) the bottom bars changes every page's height budget. No handling here:
-        // the fold animates the visible page's geometry, and `lastGeometry`'s debounced settle sweep
-        // re-warms the ring at the height the pages come to rest at - the same path that covers
-        // every bottom-inset change the reader does not take in one step (the mini player's room
-        // is one of its own since 2026-10-11, `applyPlayerRoom`). (A fixed post-toggle delay lived
-        // here before, and it raced the fold: transient-height fits started mid-animation overwrote
-        // the neighbours' fallback renders, which is exactly the "page shows up uncollapsed for a
-        // beat" flash it was meant to fix.)
         // Warm the wheel's CANDIDATE while the user is still scrolling it: by the time they tap the
         // checkmark, the page they settled on is usually already composed and the jump lands instantly.
         // Radius 1 keeps each detent to the candidate and its neighbours, and the generation bump inside
@@ -2851,7 +2573,7 @@ struct SurahPageReader<Controls: View>: View {
     /// Changes how far the find reaches, and takes its first match there. The surah is the one on
     /// screen, captured (see `findSurahID`). Not animated: an animated selection makes a segmented
     /// control's indicator slide, snap back and slide again.
-    private func setFindScope(_ scope: MushafFindScope, pages: [MushafPage]) {
+    private func setFindScope(_ scope: ReaderFindScope, pages: [MushafPage]) {
         guard scope != findScope else { return }
         settings.hapticFeedback()
         findWide = scope == .quran
@@ -2880,76 +2602,9 @@ struct SurahPageReader<Controls: View>: View {
         }
     }
 
-    /// The typed query understood as a REFERENCE rather than text - the list search's `getSurahAndAyah`
-    /// lanes, brought to page mode: "2:255", "Baqarah:255", "Baqarah 255", Arabic numerals, and every
-    /// English surah spelling `resolveSurahIdentifier` knows. A bare surah name resolves to the surah
-    /// alone (ayah nil = its first page); a bare NUMBER offers the ayah in the surah on screen first
-    /// ("255" while reading al-Baqarah) and the surah with that number second - both rows when both
-    /// parse, so "2" can mean 2:2 here or Surah al-Baqarah without the reader losing either. Additive:
-    /// the text matches below keep working - this only decides which "Go to" rows are offered above them.
-    private func referenceJumpTargets(scope: Surah?) -> [(surah: Surah, ayahID: Int?)] {
-        let raw = pageSearchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !raw.isEmpty else { return [] }
-
-        // An ayah the DISPLAYED riwayah numbers: checked against Hafs, "2:286" passed in Warsh (285
-        // ayahs in al-Baqarah) and landed on the surah's first page with a non-existent ayah marked
-        // (Quality Guide A6).
-        let qiraah = settings.displayQiraahForArabic
-        func exists(_ surahID: Int, _ ayahID: Int) -> Bool {
-            quranData.ayah(surah: surahID, ayah: ayahID)?.existsInQiraah(qiraah, surahID: surahID) ?? false
-        }
-
-        // Western AND Arabic-Indic/Eastern digits - `applyingTransform(.toLatin)` does not touch
-        // digits, so the mapping is explicit (the same lane the list's `arabicToEnglishNumber` covers).
-        func number(_ token: String) -> Int? {
-            if let n = Int(token) { return n }
-            let digitMap: [Character: Character] = [
-                "٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
-                "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
-                "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
-                "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9"
-            ]
-            guard token.contains(where: { digitMap[$0] != nil }) else { return nil }
-            return Int(String(token.map { digitMap[$0] ?? $0 }))
-        }
-
-        // "S:A" - surah by name or number before the colon, ayah number after it.
-        let colonParts = raw.split(separator: ":").map { String($0).trimmingCharacters(in: .whitespaces) }
-        if colonParts.count == 2 {
-            guard let surah = quranData.resolveSurahIdentifier(colonParts[0]),
-                  let ayah = number(colonParts[1]),
-                  exists(surah.id, ayah) else { return [] }
-            return [(surah, ayah)]
-        }
-        guard colonParts.count == 1 else { return [] }
-
-        // A bare number: this surah's ayah first, the surah with that number second.
-        if let n = number(raw) {
-            var targets: [(surah: Surah, ayahID: Int?)] = []
-            if let scope, exists(scope.id, n) {
-                targets.append((scope, n))
-            }
-            if (1...114).contains(n), let surah = quranData.surah(n) {
-                targets.append((surah, nil))
-            }
-            return targets
-        }
-
-        // "Baqarah 255" - the colon form with a space, since that's how it gets typed half the time.
-        let words = raw.split(separator: " ").map(String.init)
-        if words.count >= 2, let ayah = number(words[words.count - 1]),
-           let surah = quranData.resolveSurahIdentifier(words.dropLast().joined(separator: " ")),
-           exists(surah.id, ayah) {
-            return [(surah, ayah)]
-        }
-
-        // A bare surah name: offer the surah itself. Requiring a resolvable name keeps ordinary
-        // word searches from sprouting a bogus jump row. PLAINLY named: the resolver alone accepts any
-        // run of letters inside any alias, which offered al-Hijr (also called ربما) for the word رب.
-        if let surah = quranData.resolveSurahIdentifier(raw), quranData.plainlyNames(raw, surah: surah) {
-            return [(surah, nil)]
-        }
-        return []
+    /// The places the typed text can mean (`ReaderReference.places`), offered as "Go to" rows over the matches.
+    private func findReferences(scope: Surah?) -> [ReaderReference] {
+        ReaderReference.places(in: pageSearchText, reading: scope, qiraah: settings.displayQiraahForArabic, quranData: quranData)
     }
 
     /// Take the reader to a typed reference: the same move a search hit makes - turn to the page,
@@ -2965,7 +2620,7 @@ struct SurahPageReader<Controls: View>: View {
     /// on the 17 Pro simulator, `sample` showed one `_UIHostingView.layoutSubviews` that never
     /// returned). `turnPage` mounts the destination first and animates the selection on the next
     /// tick, with the mounted set held still through the slide.
-    private func jumpToReference(_ target: (surah: Surah, ayahID: Int?), pages: [MushafPage]) {
+    private func jumpToReference(_ target: ReaderReference, pages: [MushafPage]) {
         guard let index = MushafPagination.pageIndex(surahID: target.surah.id, ayahID: target.ayahID, in: pages) else { return }
         settings.hapticFeedback()
         // The keyboard goes first, on its own: the field resigns before the bar that holds it leaves.
@@ -3004,22 +2659,20 @@ struct SurahPageReader<Controls: View>: View {
     /// 2026-12-23: "Search for page looks hideous it should still match the same search bar"), and once the
     /// keyboard is down, the match counter with up/down between them. How far
     /// it reaches (this page, the surah, the whole Quran) is one switch in the card that hangs over
-    /// it while the field is focused (`findCard`), each scope with its count, so a page with nothing
+    /// it while the field is focused (`ReaderFindCard`), each scope with its count, so a page with nothing
     /// on it is never a dead end: the switch says where the matches are.
     /// `matches` comes from the body's shared fold, so it runs once per keystroke.
     private func pageFindBar(pages: [MushafPage], matches: [MushafFindMatch]) -> some View {
         let hasQuery = !pageSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         // The surah to widen INTO: the one the page on screen is showing.
         let scopeSurah = pages.indices.contains(pageIndex) ? pages[pageIndex].displayedSurah : nil
-        let refTargets = hasQuery ? referenceJumpTargets(scope: scopeSurah) : []
+        let refTargets = hasQuery ? findReferences(scope: scopeSurah) : []
         let scope = findScope
         // A phone in landscape has no height to spare (the page band under the bars is about 150 pt,
         // and the full three-row bar took 120 of it, leaving the pages on their spinners): the card
-        // goes, and its choices join the field's row as one chip with a menu (`findScopeMenu`), so
+        // goes, and its choices join the field's row as one chip with a menu (`ReaderFindMenu`), so
         // the bar is one row there.
         let compact = verticalSizeClass == .compact
-        let placeholder = scope == .quran ? String(localized: "Search the whole Quran")
-            : scope == .surah ? String(localized: "Search this surah") : String(localized: "Search this page")
 
         // ONE row, drawn over the controls row (`findBarOverlay`). The card HANGS above it, over the page,
         // while the field is focused (`findHangingRows`); once the keyboard goes, this row alone stays, with
@@ -3028,10 +2681,14 @@ struct SurahPageReader<Controls: View>: View {
         return SearchBar(
             text: $pageSearchText,
             focusRequestID: findFocusRequest,
-            placeholder: placeholder,
+            placeholder: scope.placeholder,
             keepsCancel: true,
             accessory: steps || compact ? AnyView(HStack(spacing: 8) {
-                if compact { findScopeMenu(pages: pages, scopeSurah: scopeSurah, hasQuery: hasQuery) }
+                if compact {
+                    ReaderFindMenu(filters: $findFilters, text: pageSearchText, scopes: findScopes(scopeSurah), scope: scope,
+                                   counts: { hasQuery ? findCounts(in: pages, scopeSurah: scopeSurah) : nil },
+                                   openFilters: { showFindFilterSheet = true }) { setFindScope($0, pages: pages) }
+                }
                 if steps { findStepper(pages: pages, matches: matches) }
             }) : nil,
             fieldID: "pageFindField",
@@ -3097,13 +2754,13 @@ struct SurahPageReader<Controls: View>: View {
     /// How many matches each scope holds, for the switch: the page, the surah on screen (the one the
     /// find was widened into, once it was), and the whole Quran. Nil where there is nothing to say
     /// yet (the engines' answer for this text still on its way) or no such scope.
-    private func findCounts(in pages: [MushafPage], scopeSurah: Surah?) -> (page: Int?, surah: Int?, quran: Int?) {
+    private func findCounts(in pages: [MushafPage], scopeSurah: Surah?) -> ReaderFindCounts {
         let ask = wideFindAsk()
         let answered = !ask.isEmpty && wideFind.ask == ask
         // Under Root every scope reads the engines' answer.
         let local = !ask.byRoot || answered
         let surahID = findSurahID ?? scopeSurah?.id
-        return (
+        return ReaderFindCounts(
             page: local ? matches(in: pages, scope: .page, surahID: nil).count : nil,
             surah: local && surahID != nil ? matches(in: pages, scope: .surah, surahID: surahID).count : nil,
             quran: answered && (ask.byRoot || !ask.term.isEmpty) ? wideMatches(in: pages, scope: .quran, surahID: nil).count : nil
@@ -3112,11 +2769,11 @@ struct SurahPageReader<Controls: View>: View {
 
     /// Everything that hangs over the find bar, over the page, never growing the bar's room. Always:
     /// the typed-reference "Go to" rows and the no-matches note (`findResultRows`). While the field
-    /// is focused: the card (`findCard`), the typing-time choices. In compact height the choices
-    /// ride in the field's row as one menu (`findScopeMenu`) and there is no card.
+    /// is focused: the card (`ReaderFindCard`), the typing-time choices. In compact height the choices
+    /// ride in the field's row as one menu (`ReaderFindMenu`) and there is no card.
     @ViewBuilder
     private func findHangingRows(pages: [MushafPage], scopeSurah: Surah?, matches: [MushafFindMatch],
-                                 targets: [(surah: Surah, ayahID: Int?)], hasQuery: Bool,
+                                 targets: [ReaderReference], hasQuery: Bool,
                                  compact: Bool) -> some View {
         let showsCard = !compact && pageSearchFocused
         let counts = hasQuery && (showsCard || matches.isEmpty) ? findCounts(in: pages, scopeSurah: scopeSurah) : nil
@@ -3135,7 +2792,11 @@ struct SurahPageReader<Controls: View>: View {
                            showsList: showsCard && findScope == .quran && !matches.isEmpty)
 
             if showsCard {
-                findCard(pages: pages, scopeSurah: scopeSurah, counts: counts)
+                ReaderFindCard(filters: $findFilters, text: pageSearchText,
+                               roots: findRoots?.asked == wideFindAsk().words ? findRoots : nil,
+                               scopes: findScopes(scopeSurah), scope: findScope, counts: counts,
+                               openFilters: { showFindFilterSheet = true }) { setFindScope($0, pages: pages) }
+                    .padding(.horizontal, Self.findBarSideMargin)
             }
         }
         // The rows come and go with the keyboard on a fade of their own: the focus writes around them
@@ -3144,126 +2805,10 @@ struct SurahPageReader<Controls: View>: View {
         .animation(.easeInOut(duration: 0.15), value: pageSearchFocused)
     }
 
-    /// The find's choices, in ONE card over the bar (Abu, 2026-12-21: "make mushaf search better
-    /// whether searching on page or surah or global"). Where: the scope switch, with the filters
-    /// button that opens the Search Filters sheet. What: Word or Root, when the typed Arabic word
-    /// has a root. It replaced two scope buttons that named the OTHER state ("Search this Surah"
-    /// while on the page), a button that left the reader for the Quran tab, and a row of filter
-    /// chips: four separate pieces of glass with the page showing between them.
-    private func findCard(pages: [MushafPage], scopeSurah: Surah?, counts: (page: Int?, surah: Int?, quran: Int?)?) -> some View {
-        let known = findRoots?.asked == wideFindAsk().words ? findRoots : nil
-        // As soon as Arabic is typed, never waiting on the roots: a row that arrives late grows
-        // the card under the finger (`QuranWordRootSwitch.offered`).
-        let offersRoot = QuranWordRootSwitch.offered(for: pageSearchText)
-        return VStack(spacing: 8) {
-            HStack(spacing: 8) {
-                findFiltersButton
-                findScopeSwitch(pages: pages, scopeSurah: scopeSurah, counts: counts)
-            }
-            if offersRoot {
-                QuranWordRootSwitch(filters: $findFilters, known: known,
-                                    typedWords: QuranWordRootSwitch.wordCount(pageSearchText), drawn: true)
-            }
-        }
-        .padding(8)
-        .conditionalGlassEffect(rectangle: true)
-        .padding(.horizontal, Self.findBarSideMargin)
-    }
-
-    /// Where the find looks: Page, Surah, Quran, each with how many matches it holds. A state, shown
-    /// (`searching.md`: "Clearly display the current scope of a search"), where the old buttons
-    /// were actions named for the scope you were NOT in. Surah needs a surah on screen; Simple Mode
-    /// leaves the whole Quran to the Quran tab's own search (`.findWholeQuran`).
-    private func findScopeSwitch(pages: [MushafPage], scopeSurah: Surah?,
-                                 counts: (page: Int?, surah: Int?, quran: Int?)?) -> some View {
-        var segments: [DrawnSegmentedSwitch<MushafFindScope>.Segment] = [
-            .init(value: .page, title: String(localized: "Page"), count: counts?.page)
-        ]
-        if scopeSurah != nil || findSurahID != nil {
-            segments.append(.init(value: .surah, title: String(localized: "Surah"), count: counts?.surah))
-        }
-        if !settings.hides(.findWholeQuran) {
-            segments.append(.init(value: .quran, title: String(localized: "Quran"), count: counts?.quran))
-        }
-        // Drawn, not a native segmented `Picker`: the card hangs over the page, outside the bar,
-        // and a native one took no touches there (`DrawnSegmentedSwitch`).
-        return DrawnSegmentedSwitch(label: "Where to Search", segments: segments, selection: findScope) {
-            setFindScope($0, pages: pages)
-        }
-    }
-
-    /// A phone in landscape: the find's choices in ONE chip, a menu (`pop-up-buttons.md`: a
-    /// pop-up button "when space is limited"). The bar's row there is about 240 pt, and the switch,
-    /// the filters button and the field did not fit it together: the field was squeezed to nothing
-    /// and the bar ran off the screen (measured 2026-12-21). The chip is the scope's own symbol
-    /// (its name would cost the field a third of what is left); its menu holds the three scopes by
-    /// name with their counts, Word or Root, and the door to the filters.
-    private func findScopeMenu(pages: [MushafPage], scopeSurah: Surah?, hasQuery: Bool) -> some View {
-        let scope = findScope
-        let name = scope == .quran ? String(localized: "Quran")
-            : scope == .surah ? String(localized: "Surah") : String(localized: "Page")
-        func title(_ name: String, _ count: Int?) -> String {
-            count.map { "\(name) (\($0))".localizedDigits } ?? name
-        }
-        return Menu {
-            let counts = hasQuery ? findCounts(in: pages, scopeSurah: scopeSurah) : nil
-            MenuChoiceRows(
-                String(localized: "Where to Search"),
-                choices: [
-                    MenuChoice(MushafFindScope.page, title(String(localized: "Page"), counts?.page), systemImage: "doc"),
-                ] + (scopeSurah != nil || findSurahID != nil
-                     ? [MenuChoice(.surah, title(String(localized: "Surah"), counts?.surah), systemImage: "book.closed")] : [])
-                  + (settings.hides(.findWholeQuran)
-                     ? [] : [MenuChoice(.quran, title(String(localized: "Quran"), counts?.quran), systemImage: "books.vertical")]),
-                selection: findScope
-            ) { setFindScope($0, pages: pages) }
-            if QuranWordRootSwitch.offered(for: pageSearchText) {
-                MenuChoiceRows(String(localized: "Word or Root"), choices: [
-                    MenuChoice(false, String(localized: "Word"), systemImage: "character.ar"),
-                    MenuChoice(true, String(localized: "Root"), systemImage: "arrow.branch"),
-                ], selection: findFilters.byRoot) { findFilters.byRoot = $0 }
-            }
-            Button { showFindFilterSheet = true } label: {
-                Label("Search Filters", systemImage: "slider.horizontal.3")
-            }
-        } label: {
-            Image(systemName: scope == .quran ? "books.vertical" : scope == .surah ? "book.closed" : "doc.text")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(settings.accentColor.color)
-                .frame(width: 50, height: 50)
-                .contentShape(Circle())
-                .conditionalGlassEffect(circle: true)
-        }
-        // The keyboard first: a menu whose label changes over a live keyboard aborted (`endsEditingOnTouch`).
-        .endsEditingOnTouch()
-        .accessibilityLabel("Where to Search")
-        .accessibilityValue(name)
-    }
-
-    /// The door to the find's Search Filters sheet (Match, Several Words, Without, Search In, and
-    /// Word or Root): the filter row's own first button, with how many filters are set.
-    private var findFiltersButton: some View {
-        let active = findFilters.activeCount
-        return Button {
-            settings.hapticFeedback()
-            showFindFilterSheet = true
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: "slider.horizontal.3")
-                if active > 0 {
-                    Text("\(active)")
-                        .monospacedDigit()
-                }
-            }
-            .font(.caption.weight(.semibold))
-            .padding(.horizontal, 12)
-            .frame(height: 32)
-            .foregroundStyle(active > 0 ? Color.white : settings.accentColor.color)
-            .background(Capsule().fill(active > 0 ? settings.accentColor.color : settings.accentColor.color.opacity(0.14)))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("All search filters")
+    /// Surah needs a surah on screen; Simple Mode leaves the whole Quran to the Quran tab's own search
+    /// (`.findWholeQuran`).
+    private func findScopes(_ scopeSurah: Surah?) -> [ReaderFindScope] {
+        [.page] + (scopeSurah != nil || findSurahID != nil ? [.surah] : []) + (settings.hides(.findWholeQuran) ? [] : [.quran])
     }
 
     /// The find bar's transient rows, hung over it (`pageFindBar`). The typed-reference rows: "2:255" /
@@ -3275,9 +2820,9 @@ struct SurahPageReader<Controls: View>: View {
     /// scope that does hold a match. `showsList`: the whole Quran's matches, as the Quran tab's list.
     /// On glass, since they sit over the page's text.
     @ViewBuilder
-    private func findResultRows(pages: [MushafPage], targets: [(surah: Surah, ayahID: Int?)],
+    private func findResultRows(pages: [MushafPage], targets: [ReaderReference],
                                 showsNoMatches: Bool, offersWiden: Bool,
-                                counts: (page: Int?, surah: Int?, quran: Int?)?,
+                                counts: ReaderFindCounts?,
                                 showsList: Bool) -> some View {
         let scope = findScope
         // The nearest wider scope that holds a match, one tap away.
@@ -3286,23 +2831,15 @@ struct SurahPageReader<Controls: View>: View {
             ? counts?.quran.flatMap { $0 > 0 ? $0 : nil } : nil
         if !targets.isEmpty || showsNoMatches || showsList || widenToSurah != nil || widenToQuran != nil {
             VStack(spacing: 5) {
-                ForEach(Array(targets.enumerated()), id: \.offset) { _, target in
-                    Button {
+                ForEach(targets) { target in
+                    ReaderFindLink(title: target.title, systemImage: "arrow.turn.down.right") {
                         jumpToReference(target, pages: pages)
-                    } label: {
-                        scopeButtonLabel(
-                            target.ayahID.map { String(localized: "Go to \(target.surah.displayName) \(target.surah.id):\($0)") }
-                                ?? String(localized: "Go to Surah \(target.surah.displayName)"),
-                            systemImage: "arrow.turn.down.right",
-                            color: settings.accentColor.color
-                        )
                     }
-                    .buttonStyle(.plain)
                 }
 
                 if showsList {
                     // Every match as a list: the Quran tab's own search, with the text handed over.
-                    Button {
+                    ReaderFindLink(title: String(localized: "See All as a List"), systemImage: "list.bullet") {
                         settings.hapticFeedback()
                         let query = pageSearchText
                         endFindTyping()
@@ -3312,11 +2849,7 @@ struct SurahPageReader<Controls: View>: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                             withAnimation(.easeInOut) { searchActive = false }
                         }
-                    } label: {
-                        scopeButtonLabel(String(localized: "See All as a List"), systemImage: "list.bullet",
-                                         color: settings.accentColor.color)
                     }
-                    .buttonStyle(.plain)
                 }
 
                 if showsNoMatches {
@@ -3330,40 +2863,15 @@ struct SurahPageReader<Controls: View>: View {
                 }
 
                 if let found = widenToSurah {
-                    Button { setFindScope(.surah, pages: pages) } label: {
-                        scopeButtonLabel("\(String(localized: "Search this Surah")) (\(found))".localizedDigits,
-                                         systemImage: "book.closed", color: settings.accentColor.color)
-                    }
-                    .buttonStyle(.plain)
+                    ReaderFindLink(title: "\(String(localized: "Search this Surah")) (\(found))".localizedDigits,
+                                   systemImage: "book.closed") { setFindScope(.surah, pages: pages) }
                 } else if let found = widenToQuran {
-                    Button { setFindScope(.quran, pages: pages) } label: {
-                        scopeButtonLabel("\(String(localized: "Search the whole Quran")) (\(found))".localizedDigits,
-                                         systemImage: "text.magnifyingglass", color: settings.accentColor.color)
-                    }
-                    .buttonStyle(.plain)
+                    ReaderFindLink(title: "\(String(localized: "Search the whole Quran")) (\(found))".localizedDigits,
+                                   systemImage: "text.magnifyingglass") { setFindScope(.quran, pages: pages) }
                 }
             }
             .padding(.horizontal, Self.findBarSideMargin)
         }
-    }
-
-    /// `fillsRowHeight`: the scope row's pair, one height when either title wraps.
-    private func scopeButtonLabel(_ title: String, systemImage: String, color: Color,
-                                  maxWidth: CGFloat = .infinity, fillsRowHeight: Bool = false) -> some View {
-        let capped = maxWidth != .infinity
-        return Label(title, systemImage: systemImage)
-            .font(.caption)
-            // Capped beside the field (a compact height) the bar holds one line, so the title shrinks
-            // there. At full width it takes a second line instead, the pair never at two sizes (Abu,
-            // 2026-12-10: "it's chopped").
-            .lineLimit(capped ? 1 : 2)
-            .minimumScaleFactor(capped ? 0.6 : 1)
-            .multilineTextAlignment(.center)
-            .foregroundColor(color)
-            .frame(maxWidth: maxWidth, maxHeight: fillsRowHeight ? .infinity : nil)
-            .padding(.vertical, 7)
-            .padding(.horizontal, maxWidth == .infinity ? 0 : 10)
-            .conditionalGlassEffect(rectangle: true)
     }
 
     /// The single gate on "which surah am I in": the position's surah (`MushafPagination.readingPosition`).
@@ -3403,228 +2911,6 @@ struct SurahPageReader<Controls: View>: View {
         reportAnchor(surah: position.surah, ayah: position.ayah, page: pages[index])
     }
 
-    /// The reader's pinned surah header, in its smallest form: revelation symbol, ayah/page summary at
-    /// caption2, favourite star - hugging the navigation bar with a hair of padding. Tap for the surah
-    /// info sheet; the star keeps its own tap.
-    ///
-    /// Folded, it is the reader's only bar, so it carries what the folded-away footer did (Abu,
-    /// 2026-11-30): the summary and the star move left, and on the right sit the page (the footer's page
-    /// line) as a jump menu (Choose Surah, Go to Page, Go to Juz), then the play button with the footer's
-    /// menu, last. It changes with the fold's ROOM (`bottomBarsCollapsed`), never its fade. Folded or not it
-    /// is ONE height: the controls are drawn at the strip's line size, so the fold never moves it.
-    ///
-    /// Unfolded, the strip is the place (`ReaderPlaceBar`), where the list reader has it, and only with the search
-    /// kept at the bottom. With the search at the top (the default) the place is in the bottom row and nothing is here.
-    @ViewBuilder
-    private func topSurahHeader(pages: [MushafPage]) -> some View {
-        if !bottomBarsCollapsed {
-            if !placeInRow, pages.indices.contains(pageIndex) {
-                placeBar(pages: pages, style: .strip)
-                    .frame(maxWidth: SurahView.widestBar)
-                    .padding(.horizontal, settings.defaultView ? 20 : 16)
-                    .padding(.top, SurahView.stripAir)
-                    .padding(.bottom, 3)
-                    // It goes with the bars at the bottom, and the fold's own strip takes its place.
-                    .opacity(barsFaded ? 0 : 1)
-                    .allowsHitTesting(!barsFaded)
-            }
-        } else if let surah = headerSurah {
-            let folded = pages.indices.contains(pageIndex)
-            SurahSectionHeader(surah: surah, compact: true, micro: true,
-                               trailingControls: folded ? AnyView(foldedStripControls(surah: surah, pages: pages)) : nil)
-                .padding(.horizontal, folded ? 8 : 10)
-                // The same 1 pt folded or not: the strip keeps one height (Abu, 2026-11-30: "make sure
-                // the height is the same before and after"), its controls drawn at the line's size.
-                .padding(.vertical, 1)
-                // Keep the tapped header lit while its info sheet is open; the accent tint marks the
-                // surah loaded in the player.
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(headerInfoSurah?.id == surah.id
-                              ? Color.secondary.opacity(0.18)
-                              : nowPlaying.currentSurahNumber == surah.id
-                                ? settings.accentColor.color.opacity(0.18)
-                                : .clear)
-                )
-                .conditionalGlassEffect(rectangle: true)
-                // The progress bar, exactly as wide as the strip, centred in the air between the strip
-                // and the title pill above it: 4 pt over the glass, about 3.7 under the pill (measured
-                // on the iPhone 17 Pro). An overlay, so it adds no height (see the top inset in `body`).
-                .overlay(alignment: .top) {
-                    if progressBarFloats {
-                        mushafProgressBar(pages: pages)
-                            .offset(y: -(3 + 4))
-                    }
-                }
-                // SYMMETRIC air, and always positive: the collapse wrapper clips this inset, and
-                // pre-iOS-26 the safe area starts flush at the navigation bar's bottom edge - so a
-                // negative pull (or the emoji's ink overshooting its line box) was SHEARED there
-                // ("top is cut off"), and 1pt read as the strip being glued to the bar. 3pt above =
-                // 3pt below (user rule: "spacing between the top and bottom even"); the strip stays
-                // small through its micro fonts, not by starving its margins.
-                .padding(.top, 3)
-                .padding(.bottom, 3)
-                .padding(.horizontal, settings.defaultView ? 20 : 16)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    settings.hapticFeedback()
-                    headerInfoSurah = surah
-                }
-                .animation(.easeInOut(duration: 0.15), value: headerInfoSurah?.id == surah.id)
-                .dynamicTypeSize(.small)
-        }
-    }
-
-    /// The folded strip's right side (`topSurahHeader`): the jump menu, then play.
-    @ViewBuilder
-    private func foldedStripControls(surah: Surah, pages: [MushafPage]) -> some View {
-        let page = pages[pageIndex]
-        // The surah play acts on: the header's while the page holds it, else the page's top surah (the
-        // footer's rule, `pageFooter`).
-        let playSurah = page.segments.contains { $0.surah.id == surah.id } ? surah : (page.displayedSurah ?? surah)
-        HStack(spacing: 6) {
-            foldedJumpMenu(page: page, pages: pages)
-
-            pagePlayControl(surah: playSurah, onScreen: surahsOnScreen(pages: pages)) {
-                foldedPlayLabel
-            }
-            // The label's finger-sized target, taken back out of the row (`foldedPlayLabel`).
-            .padding(.vertical, -Self.foldedHitOutset)
-            .padding(.horizontal, -3)
-        }
-    }
-
-    /// How far the folded strip's controls reach past their frames, above and below: they are drawn at
-    /// the strip's 10 pt line so the strip keeps its height, and a 12 pt target would be a speck.
-    private static var foldedHitOutset: CGFloat { 8 }
-
-    /// Where the page sits, as the footer's page line says it ("Page 42 / 604  7%"), and the way to go
-    /// somewhere else: Choose Surah, Go to Page (the wheel, `foldedJumpPickerOverlay`), and every juz. The page alone: the juz line
-    /// under it made the strip twice as tall (Abu, 2026-11-30: "remove juz just keep it page and make
-    /// sure the height is the same before and after"). Go to Juz stays in the menu.
-    private func foldedJumpMenu(page: MushafPage, pages: [MushafPage]) -> some View {
-        let ranges = MushafPagination.juzRanges(pages, qiraah: settings.displayQiraahForArabic)
-        let juz = page.juz ?? 1
-
-        return Menu {
-            MenuRow {
-                if let onChooseSurah {
-                    MenuRowButton(String(localized: "Choose Surah"), systemImage: "list.bullet", columns: 2) { onChooseSurah() }
-                }
-
-                MenuRowButton(String(localized: "Go to Page"), systemImage: "number", columns: 2) {
-                    // The footer's wheel, hung under this strip (`foldedJumpPickerOverlay`) and seeded
-                    // where the reader stands, as the footer's page pill seeds it.
-                    pagePickerSelection = pageIndex
-                    pickerBaseGeometry = MushafPageRenderCache.currentGeometry
-                    pickerPageCount = max(pages.count, 1)
-                    withAnimation(.easeInOut) { activePicker = .page }
-                }
-            }
-
-            Menu {
-                ForEach(ranges.keys.sorted(), id: \.self) { number in
-                    Button {
-                        settings.hapticFeedback()
-                        if let start = ranges[number]?.start {
-                            turnPage(to: start, in: pages, suppressClear: false)
-                        }
-                    } label: {
-                        let title = String(localized: "Juz \(number)").localizedDigits
-                        if number == juz {
-                            Label(title, systemImage: "checkmark")
-                        } else {
-                            Text(title)
-                        }
-                    }
-                }
-            } label: {
-                Label("Go to Juz", systemImage: "square.stack.3d.up")
-            }
-        } label: {
-            HStack(spacing: 3) {
-                Text(pageLine(for: page, in: pages).localizedDigits)
-                    .foregroundStyle(settings.accentColor.accent1)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 7, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .font(.system(size: 10, weight: .semibold))
-            .monospacedDigit()
-            .lineLimit(1)
-            .padding(.horizontal, 6)
-            // The tint stands 1 pt above and below the line, inside the strip's glass, without making
-            // the line (and so the strip) any taller: a background never sizes its view.
-            .background(
-                RoundedRectangle(cornerRadius: 5, style: .continuous)
-                    // Deeper while its wheel is open, as the footer's page pill is (`jumpButton`).
-                    .fill(settings.accentColor.accent1.opacity(activePicker == .page ? 0.22 : 0.12))
-                    .padding(.vertical, -1)
-            )
-            // Never truncated ("Page 42 / 604..." lost its percentage): the summary on the left is the
-            // one that gives way, scaling down as it already does in a tight strip.
-            .fixedSize()
-            .padding(.vertical, Self.foldedHitOutset)
-            .contentShape(Rectangle())
-        }
-        .fixedMenuOrder()
-        // The finger-sized target above, taken back out of the row.
-        .padding(.vertical, -Self.foldedHitOutset)
-        // The jump buttons' own label ("%@. Jump to").
-        .accessibilityLabel("\(pageLine(for: page, in: pages)). Jump to")
-    }
-
-    /// The page wheel of a FOLDED page, hanging under the top strip whose Go to Page opened it, the
-    /// way the footer's floats above the footer (`jumpPickerOverlay`): over the page, which is never
-    /// re-fit around it. The same card, so the keyboard button for typing a number comes with it.
-    ///
-    /// Until 2026-12-12 the folded strip's Go to Page was the typed card alone, the wheel having gone
-    /// with the footer it hung from (Abu: "for the top page it only has keyboard", then "yes add the
-    /// wheel to the top page menu too").
-    ///
-    /// Hung from the strip's bottom edge by the top inset (`body`), 8 pt under it whatever the
-    /// strip's height. On the trailing side, under the page line, and no wider than a phone's page
-    /// where the strip is (iPad, landscape).
-    @ViewBuilder
-    private func foldedJumpPickerOverlay(pages: [MushafPage]) -> some View {
-        if let target = activePicker, bottomBarsCollapsed || !placeInRow {
-            inlinePicker(target: target, pages: pages, from: bottomBarsCollapsed ? .topTrailing : .top)
-                .frame(maxWidth: 420)
-                // Its own height, not the zero-height line it hangs from.
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, settings.defaultView ? 20 : 16)
-                .padding(.top, 8)
-                // Under the page line at the folded strip's trailing end; under the middle of the open one.
-                .frame(maxWidth: .infinity, alignment: bottomBarsCollapsed ? .trailing : .center)
-        }
-    }
-
-    /// The folded strip's play glyph: the footer's play / stop / loading states, small, in a tinted
-    /// circle no taller than the strip's line (the circle stands 1 pt past its frame, as the jump
-    /// menu's tint does). Its target reaches `foldedHitOutset` above and below and 3 pt to the sides,
-    /// which `foldedStripControls` takes back out of the row.
-    private var foldedPlayLabel: some View {
-        Group {
-            if nowPlaying.isLoading {
-                RotatingGearView()
-                    .transition(.opacity)
-            } else {
-                Image(systemName: nowPlaying.isPlaying || nowPlaying.isPaused ? "stop.fill" : "play.fill")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .foregroundColor(settings.accentColor.accent2)
-                    .transition(.opacity)
-            }
-        }
-        .frame(width: 7, height: 7)
-        .frame(width: 12, height: 12)
-        .background(Circle().fill(settings.accentColor.accent2.opacity(0.12)).padding(-1))
-        .padding(.vertical, Self.foldedHitOutset)
-        .padding(.horizontal, 3)
-        .contentShape(Rectangle())
-        .accessibilityLabel(nowPlaying.isPlaying || nowPlaying.isPaused ? "Stop" : "Play")
-    }
-
     /// The home indicator's bottom inset for the window this reader is in, or 0 where there is none
     /// (an older phone, the iPad in some presentations).
     ///
@@ -3641,51 +2927,6 @@ struct SurahPageReader<Controls: View>: View {
         #else
         0
         #endif
-    }
-
-    /// The collapse / restore strip: a full-width chevron row at the very bottom of the screen, below
-    /// everything - ordinary layout, nothing floating over the page. One control for both directions, so
-    /// collapsing and restoring happen in the same place (the chevron just turns over).
-    ///
-    /// Restored 2026-10-07 to the Save 1 arrangement (Abu: revert the collapse "from like save 1 of
-    /// version 4.6.5"). Between 2026-10-04 and then it was a small button inside the footer row instead,
-    /// which only worked while that row stayed up through a fold; now the whole band folds, so the
-    /// control has to live outside it. It is ALWAYS mounted and ALWAYS visible - it is the single way
-    /// back from a collapsed page ("if you dont do chevron how do i bring it back??").
-    private var bottomBarsToggleStrip: some View {
-        // Collapsed, the tap target grows UPWARD toward the Arabic - without moving the chevron or any
-        // spacing: the extra height is added INSIDE the label and cancelled by the outer negative
-        // padding, so the button's frame (and its full-width contentShape) reaches ~18pt into the
-        // page's bottom air while everything draws exactly where it did (user rule: keep the chevron
-        // small, make the clickable height bigger). Expanded keeps the plain target - reaching up
-        // there would steal taps from the bottom row's lower edge.
-        let hitExtension: CGFloat = barsFaded ? 18 : 0
-
-        return Button {
-            settings.hapticFeedback()
-            setBarsCollapsed(!barsFaded)
-        } label: {
-            // The intent (`barsFaded`), from the tap on: the room follows a beat later on a fold.
-            Image(systemName: barsFaded ? "chevron.up" : "chevron.down")
-                .font(.caption.weight(.bold))
-                .foregroundColor(settings.accentColor.color)
-                // Asymmetric on purpose: the tap target keeps its height, but almost all of it hangs
-                // BELOW the glyph, so the chevron sits tight under the bar above it instead of floating
-                // in a band of its own (user: "the chevron has too much spacing above it").
-                .padding(.top, 1 + hitExtension)
-                // Collapsed, the strip is the screen's last band - a tighter cushion gives the page the
-                // difference (user: "still some more space at the bottom" when collapsed).
-                .padding(.bottom, barsFaded ? 3 : 7)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        // Pulls the strip up into the padding the footer above it already leaves - but only while the
-        // footer is there. Collapsed, the base -2 keeps the drawn strip where it was and the extra
-        // `hitExtension` cancels the invisible tap-target growth above.
-        .padding(.top, (barsFaded ? -2 : -8) - hitExtension)
-        .accessibilityLabel(barsFaded ? "Show the reader controls and surah header"
-                                      : "Hide the reader controls and surah header")
     }
 
     private func reportAnchor(surah: Surah, ayah: Ayah, page: MushafPage) {
@@ -3741,18 +2982,8 @@ struct SurahPageReader<Controls: View>: View {
         readerWidth >= 640
     }
 
-    /// The row of controls on a wide reader, the list's width (`SurahView.widestBar`). A phone held sideways has
-    /// the place in the row too (`placeInRow`), so there it takes all the room between the rounded corners.
-    private var wideFooterWidth: CGFloat {
-        min(readerWidth, verticalSizeClass == .compact && !searchOnTop ? 750 : SurahView.widestBar)
-    }
-
-    /// Where the search is, the list reader's rule (`Settings.readerSearchOnTop`).
-    private var searchOnTop: Bool { quranDisplay.readerSearchOnTop }
-
-    /// The place stands in the bottom row: where the search is a button at the top and leaves the row to it, and on a
-    /// phone held sideways, whose row has the width and whose page keeps its height.
-    private var placeInRow: Bool { searchOnTop || verticalSizeClass == .compact }
+    /// The row of controls on a wide reader (`SurahView.widestBar`).
+    private var wideFooterWidth: CGFloat { min(readerWidth, SurahView.widestBar) }
 
     /// Wide, the mini player takes the reader's whole width above the bottom row, as one horizontal bar
     /// (Abu, 2026-09-29, of the two-page spread: "now playing view should be all horizontal and take up
@@ -3760,28 +2991,18 @@ struct SurahPageReader<Controls: View>: View {
     /// pt of a 1,000 pt spread, where its title cut to "Surah 2: Al..." and the big player stacked three
     /// rows high.
     @ViewBuilder
-    /// The bottom band: the controls row (legend / search / riwayah, and the mini player on a wide
-    /// layout) above the footer (the surah/juz pill and the play button).
-    ///
-    /// The fold takes everything under the mini player: the controls row and the footer, the surah/juz
-    /// pill and the play button with them (the Save 1 arrangement restored on 2026-10-07, where a folded
-    /// page kept nothing but itself and the chevron strip). The mini player stays while a recitation is
-    /// up (Abu, 2026-12-12: "Should now playing view show up even when page is compact?"): it is the one
-    /// control a reader listening along still needs, and it shows only while something plays. Until
-    /// then the fold took it too, and a folded page could only stop, from its top strip.
+    /// The bottom band: the mini player while a recitation is up, over the one row of controls.
     private func bottomBars(pages: [MushafPage]) -> some View {
         if wideBottomBars {
             VStack(spacing: 0) {
                 playerBand(singleRow: true)
                 oneRowFooter(pages: pages)
                     .frame(maxWidth: wideFooterWidth)
-                    .modifier(MushafFoldedChrome(folded: bottomBarsCollapsed, faded: barsFaded))
             }
         } else {
             VStack(spacing: 0) {
                 playerBand(singleRow: false)
                 oneRowFooter(pages: pages)
-                    .modifier(MushafFoldedChrome(folded: bottomBarsCollapsed, faded: barsFaded))
             }
         }
     }
@@ -3824,9 +3045,9 @@ struct SurahPageReader<Controls: View>: View {
         }
     }
 
-    /// The one row of controls (2026-12-23; it was two): the Legend, the search field and play, the list reader's
+    /// The one row of controls (2026-12-23; it was two): the search button, the place and play, the list reader's
     /// row to the point, so one button stands on each side (Abu: "it's uneven one button on right two in left").
-    /// The place is under the title. The find bar and select mode's bar take the row's place at its own size, so
+    /// The find bar and select mode's bar take the row's place at its own size, so
     /// the page never moves for them.
     private func oneRowFooter(pages: [MushafPage]) -> some View {
         pageFooter(pages: pages)
@@ -3846,7 +3067,7 @@ struct SurahPageReader<Controls: View>: View {
     }
 
     /// The page and the juz, each with how far into the surah and into the juz this page is (`ReaderPlaceBar`).
-    private func placeBar(pages: [MushafPage], style: ReaderPlaceStyle) -> some View {
+    private func placeBar(pages: [MushafPage]) -> some View {
         let page = pages[pageIndex]
         let juzRange = page.juz.flatMap { MushafPagination.juzRanges(pages, qiraah: settings.displayQiraahForArabic)[$0] }
         let surah = footerSurah(of: page)
@@ -3854,7 +3075,6 @@ struct SurahPageReader<Controls: View>: View {
         let onScreen = visiblePageIndices(around: pageIndex, in: pages)
         let spread = onScreen.count == 2 ? onScreen : []
         return ReaderPlaceBar(
-            style: style,
             place: ReaderPlace(page: spread.first.map { pages[$0].page } ?? page.page, lastPage: spread.last.map { pages[$0].page },
                                pageInSurah: min(max((page.page - (surah?.pageStart ?? page.page)) + 1, 1), surahPages),
                                surahPages: surahPages, juz: page.juz ?? 1,
@@ -3876,7 +3096,7 @@ struct SurahPageReader<Controls: View>: View {
         } onHold: {
             onChooseSurah?()
         } qiraah: {
-            bottomControls(.qiraah(style))
+            bottomControls(.qiraah)
         }
     }
 
@@ -3889,33 +3109,13 @@ struct SurahPageReader<Controls: View>: View {
         } ?? page.displayedSurah
     }
 
-    /// The list reader's search field at rest, drawn by the field itself. A tap opens the find bar, which takes the
-    /// whole row's place (`findBarOverlay`).
-    private var pageSearchField: some View {
-        Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) { searchActive = true }
-        } label: {
-            SearchBar(text: .constant(""), placeholder: String(localized: "Search this page"), isPicture: true)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Search this page")
-        .accessibilityIdentifier("readerSearch")
-    }
-
     @ViewBuilder
     private func pageFooter(pages: [MushafPage]) -> some View {
         if pages.indices.contains(pageIndex) {
             HStack(spacing: 8) {
-                bottomControls(.legend)
-                if placeInRow {
-                    placeBar(pages: pages, style: .pill)
-                        .frame(maxWidth: searchOnTop ? .infinity : 320)
-                }
-                if !searchOnTop { pageSearchField }
+                bottomControls(.search)
+                placeBar(pages: pages)
+                    .frame(maxWidth: .infinity)
                 if let surah = footerSurah(of: pages[pageIndex]) {
                     pageFooterPlayButton(surah: surah, onScreen: surahsOnScreen(pages: pages))
                 }
@@ -3928,30 +3128,20 @@ struct SurahPageReader<Controls: View>: View {
             // share one side margin or neither looks deliberate.
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
-            // No fold offset any more: the reader stopped hiding the root tab bar on 2026-10-07 (see the
-            // note where `MushafRootTabBarHidden` used to be), so the tab bar always absorbs the home
-            // indicator's safe area and this row sits on the app's standard 25.5pt ground in both
-            // states. The offset existed only to undo the inset a hidden tab bar handed back
-            // ([[floating-glass-bar-ground]]); with the bar always present it would push the footer
-            // DOWN off its ground.
         }
     }
 
-    /// The page / juz wheel on a phone held sideways, floating just above the pill in the bottom row that opened it
-    /// (Abu, 2026-09-20: "make it take over an overlay rather than shrinking the quran like for page/juz"). Upright
-    /// it hangs under the strip instead (`foldedJumpPickerOverlay`).
+    /// The page / juz wheel, floating just above the pill in the bottom row that opened it
+    /// (Abu, 2026-09-20: "make it take over an overlay rather than shrinking the quran like for page/juz").
     ///
     /// It used to sit INSIDE the bottom inset, above the pill. A mushaf page is typeset to the height
     /// it is given, so unfolding ~150 pt of picker there re-fit the whole page smaller, and closing it
     /// grew it back. As an overlay it covers the row above the footer (legend / search / riwayah, and
     /// the mini player when one is up) and the bottom of the page for as long as it is open, and the
     /// page underneath never moves.
-    ///
-    /// Attached to the bottom bars OUTSIDE their `.clipped()`: the wheel is taller than the bars, and
-    /// the fold's clip would cut it off at their top edge.
     @ViewBuilder
     private func jumpPickerOverlay(pages: [MushafPage]) -> some View {
-        if let target = activePicker, !bottomBarsCollapsed, placeInRow {
+        if let target = activePicker {
             inlinePicker(target: target, pages: pages)
                 .frame(maxWidth: wideBottomBars ? max(wideFooterWidth - 48, 0) : .infinity)
                 .padding(.horizontal, 24)
@@ -3965,7 +3155,6 @@ struct SurahPageReader<Controls: View>: View {
     /// screen, and a swipe underneath would leave it pointing at a page the reader has left.
     @ViewBuilder
     private var jumpPickerDismissScrim: some View {
-        // Folded too: the wheel then hangs under the top strip (`foldedJumpPickerOverlay`).
         if activePicker != nil {
             Color.clear
                 .contentShape(Rectangle())
@@ -4003,68 +3192,22 @@ struct SurahPageReader<Controls: View>: View {
     /// "43%" - how far through the mushaf (or through the 30 juz) this page sits.
     private func percent(_ position: Int, of total: Int) -> String {
         guard total > 0 else { return "" }
-        let whole = Int((Double(position) / Double(total) * 100).rounded())
+        let whole = QuranData.wholePercent(position, of: total)
         if AppLanguage.isArabicScript, let localized = mushafPercentFormatter.string(from: NSNumber(value: Double(whole) / 100)) {
             return localized
         }
         return "\(whole)%"
     }
 
-    /// A fill over a visible track, so a low value still reads as "a little way in" rather than as nothing.
-    /// Always right-to-left here: a mushaf is read - and paged - from right to left, so a fill that grew
-    /// leftward-to-rightward was progress running backwards against everything else on the screen.
-    private func trackedBar(fraction: CGFloat, height: CGFloat, color: Color) -> some View {
-        TrackedBar(fraction: fraction, height: height, color: color, rightToLeft: true)
-    }
-
-    /// How far through the whole mushaf the page sits, as a 3 pt bar across the top of the reader under
-    /// the navigation bar: the list reader's bar, in its place and at its size (Abu, 2026-11-30: "Should
-    /// progress view at the bottom for page be taken to the top so it can shrink and be same size as
-    /// list and also make more room for page?"). It was a 5 pt bar inside the footer, which made the
-    /// footer 12 pt taller than the list's bottom row (`footerHeight`).
-    ///
-    /// Each reader's bar measures what that reader holds: the list one surah, this one the mushaf (it
-    /// pages on past the surah's end). It fills right to left like every bar on this screen (`trackedBar`).
-    /// It stays when the bars fold, as the header under it does; Simple Mode drops it with the meters
-    /// (`.mushafMeters`).
-    ///
-    /// As wide as the strip under it, with its round ends showing, and no height of its own: it floats
-    /// in the air above the strip (Abu, 2026-11-30: "instead of taking up whole row should it be the
-    /// same as the actual top banner and make sure it's round also make sure the banner didn't move at
-    /// all"). The callers place it (`progressBarFloats`).
-    @ViewBuilder
-    private func mushafProgressBar(pages: [MushafPage]) -> some View {
-        if !settings.hides(.mushafMeters), pages.indices.contains(pageIndex) {
-            trackedBar(
-                fraction: CGFloat(pages[pageIndex].page) / CGFloat(max(pages.count, 1)),
-                height: 3,
-                color: settings.accentColor.color
-            )
-            .accessibilityHidden(true)
-        }
-    }
-
-    /// Whether the progress bar floats in the air above the strip (an overlay of `topSurahHeader`) or
-    /// takes a row of its own over it. It floats on iOS 26 in portrait, where the strip has 14 pt
-    /// between it and the title pill. Not on a phone in landscape, whose shorter navigation bar leaves
-    /// no such gap, nor before iOS 26, where the safe area starts flush at the navigation bar's bottom
-    /// edge and that air belongs to the bar's own background.
-    private var progressBarFloats: Bool {
-        guard verticalSizeClass != .compact, bottomBarsCollapsed else { return false }
-        if #available(iOS 26.0, *) { return true }
-        return false
-    }
-
     /// The page and juz pickers, in place rather than as a sheet - jumping somewhere shouldn't cost a modal.
     /// Both use the same chrome; only what's being picked differs.
-    /// `from`: what it grows out of, the strip it hangs under (`foldedJumpPickerOverlay`) or the row it stands over.
-    private func inlinePicker(target: PickerTarget, pages: [MushafPage], from: UnitPoint = .bottom) -> some View {
+    private func inlinePicker(target: PickerTarget, pages: [MushafPage]) -> some View {
         ReaderJumpWheel(
             target: target, pageRows: pickerRowCount(pages),
             pageNumber: { pages.indices.contains($0) ? pages[$0].page : $0 + 1 },
             juzList: MushafPagination.juzRanges(pages, qiraah: settings.displayQiraahForArabic).keys.sorted(),
             pageSelection: $pagePickerSelection, juzSelection: $juzPickerSelection,
-            typedText: $typedJumpText, showsTyped: $showTypedJump, from: from
+            typedText: $typedJumpText, showsTyped: $showTypedJump
         ) {
             withAnimation(.easeInOut) { activePicker = nil }
         } go: {
@@ -4098,8 +3241,8 @@ struct SurahPageReader<Controls: View>: View {
         switch target {
         // Turned, as the wheel's checkmark turns (`turnPage`): the landing page is composed first and
         // then slides in. Until 2026-12-12 a typed number moved the index at once, onto a page nothing
-        // had composed, and every typed jump landed on the loading placeholder (Abu: the folded strip's
-        // Go to Page "always has progress view whenever I jump", while the wheel showed none).
+        // had composed, and every typed jump landed on the loading placeholder (Abu: Go to Page
+        // "always has progress view whenever I jump", while the wheel showed none).
         case .page:
             // `max(n, 1) - 1`, not `n - 1`: a typed "-9223372036854775808" (Mac or iPad keyboard) overflowed.
             turnPage(to: pages.firstIndex { $0.page == n } ?? min(max(n, 1) - 1, pages.count - 1), in: pages,
@@ -4136,8 +3279,7 @@ struct SurahPageReader<Controls: View>: View {
         pagePlayControl(surah: surah, onScreen: onScreen) { playControlLabel }
     }
 
-    /// The page reader's play control with any label: the footer's square, or the folded top strip's
-    /// small glyph (`foldedStrip`). One menu for both, so a folded page plays exactly as an open one.
+    /// The page reader's play control with any label.
     /// A tap opens the menu at once: no double-tap shortcut since 2026-11-01 (it made every tap wait,
     /// see `ShortcutMenu`); the hold is the one shortcut.
     private func pagePlayControl<PlayLabel: View>(surah: Surah, onScreen: [Surah],
@@ -4168,8 +3310,7 @@ struct SurahPageReader<Controls: View>: View {
                 } label: {
                     label()
                 }
-                // Declared order is visual order, whichever way the menu opens: up from the footer,
-                // down from the folded strip.
+                // Declared order is visual order, whichever way the menu opens.
                 .fixedMenuOrder()
             } else {
                 Button {
@@ -4178,6 +3319,7 @@ struct SurahPageReader<Controls: View>: View {
                 } label: {
                     label()
                 }
+                .accessibilityLabel(Text("Stop Playing"))
             }
         }
         .animation(.easeInOut, value: nowPlaying.isPlaying)
@@ -4223,10 +3365,10 @@ enum PageReaderControlsPart {
     /// The mini player: one row across a wide reader's whole width (`singleRow`), the stacked card over
     /// the controls row on a narrow one. `expanded` is the size the reader has given it room for.
     case nowPlaying(singleRow: Bool, expanded: Bool)
-    /// The Legend, and select mode's bar in the row's place.
-    case legend, selection
+    /// The search button, and select mode's bar in the row's place.
+    case search, selection
     /// The qiraah, as a part of the place (`ReaderPlaceBar`).
-    case qiraah(ReaderPlaceStyle)
+    case qiraah
 }
 
 /// One page of the mushaf. Its body is only built when the page scrolls into view.
@@ -4283,10 +3425,6 @@ private struct MushafPageContent: View {
     var selectedAyahs: Set<HighlightedAyahRef> = []
     var onToggleSelection: ((Int, Int) -> Void)? = nil
     var onExtendSelection: ((Int, Int) -> Void)? = nil
-    /// Whether the reader's chrome is folded away - the fitted page's centering nudge applies only
-    /// then (collapsed, the visible band's top edge hides navigation-bar dead space; uncollapsed,
-    /// both edges are real chrome and plain centering is already visually even).
-    var bottomBarsCollapsed: Bool = false
     /// Off inside a two-page spread, where the reader draws one spine down the gutter instead.
     var showsSpine: Bool = true
     /// This is the page the reader OPENED on and has not turned away from: with nothing composed for
@@ -4352,7 +3490,7 @@ private struct MushafPageContent: View {
             return (words.surah, words.ayah)
         }
         guard let surahID = nowPlaying.currentSurahNumber,
-              let ayahID = nowPlaying.currentAyahNumber,
+              let ayahID = nowPlaying.readerAyahNumber,
               ayahRef(surahID: surahID, ayahID: ayahID) != nil else { return nil }
         return (surahID, ayahID)
     }
@@ -4600,10 +3738,8 @@ private struct MushafPageContent: View {
         // taps off the same way). The double tap cancels the single tap's reveal, so this does nothing.
         guard !(testMode.hides(pageLanguage: settings.resolvedMushafPageLanguage)
                 && testMode.isHidden(surah: surahID, ayah: ayahID)) else { return }
-        // The ayah's own pins shape the composed text the tap landed on; beginner spacing splits every
-        // letter into a token, so no word index can be trusted there (the list rows opt out the same way).
+        // The ayah's own pins shape the composed text the tap landed on.
         let choices = displayOverrides.choices(surah: surah.id, ayah: ayah.id, settings: settings)
-        guard !choices.beginner else { return }
         let displayText = ayah.displayArabicText(
             surahId: surah.id,
             clean: choices.hideTashkeel,
@@ -4611,6 +3747,14 @@ private struct MushafPageContent: View {
             qiraahOverride: settings.displayQiraahForArabic
         )
         let tokens = WordTokens.tokens(in: displayText)
+        var wordIndex = wordIndex
+        if choices.beginner {
+            // Beginner Mode's page is spaced letter by letter, so what was tapped is a letter: the word that holds
+            // it (2026-12-26: a double tap did nothing here, while the list opened the card).
+            guard let word = WordTokens.wordIndex(ofSpacedToken: wordIndex, in: displayText.beginnerSpaced),
+                  word < tokens.count else { return }
+            wordIndex = word
+        }
         guard tokens.indices.contains(wordIndex) else { return }
 
         if settings.isHafsDisplay {
@@ -4659,7 +3803,9 @@ private struct MushafPageContent: View {
     private var themeWashesOnPage: [(surahID: Int, ayahID: Int, color: ThemeWashColor)] {
         guard !themeHighlights.isEmpty else { return [] }
         return page.ayahRefs.compactMap { ref in
-            themeHighlights.wash(surah: ref.surahID, ayah: ref.ayahID).map { (ref.surahID, ref.ayahID, $0) }
+            // The themes number by Hafs.
+            themeHighlights.wash(surah: ref.surahID, ayah: QiraahComparison.hafsSpan(forReader: ref.ayahID, surahID: ref.surahID).lowerBound)
+                .map { (ref.surahID, ref.ayahID, $0) }
         }
     }
 
@@ -4702,7 +3848,6 @@ private struct MushafPageContent: View {
                                   layoutWidth: CGFloat? = nil) -> some View {
         #if DEBUG
         let _ = Self.logFit(page: page.page, rendered: rendered, width: width, visibleHeight: visibleHeight,
-                            collapsed: bottomBarsCollapsed,
                             scales: settings.mushafFitPage && Self.composerShrinksPages(settings))
         #endif
         // The 1pt tolerance absorbs layout-height ceil rounding: a page fitted flush to its budget
@@ -4730,7 +3875,7 @@ private struct MushafPageContent: View {
             // and the exact refit replaces it the moment it lands.
             //
             // One branch for both (2026-09-23): an animated band sweeps across the render's own height
-            // (the bars folding back, the mini player mounting), and two branches swapped the page's
+            // (the mini player mounting), and two branches swapped the page's
             // view for a new one right there, mid-animation. Here the scale just follows the band.
             //
             // Except on a band the reader is KNOWN to rest at (`hasSettledRender`: the landing of a
@@ -4779,13 +3924,13 @@ private struct MushafPageContent: View {
     }
 
     private static func logFit(page: Int, rendered: MushafRenderedPage, width: CGFloat, visibleHeight: CGFloat,
-                               collapsed: Bool, scales: Bool) {
+                               scales: Bool) {
         guard pageFitLogEnabled else { return }
         let fits = rendered.height + verticalPadding * 2 <= visibleHeight + 1
         let branch = fits ? "FITTED" : (scales ? "SCALED-TO-BAND" : "OVERFLOW-SCROLL")
-        NSLog("PAGEFIT page=%d rendered=%.1f visible=%.1f width=%.1f font=%.2f print=%d collapsed=%d %@",
+        NSLog("PAGEFIT page=%d rendered=%.1f visible=%.1f width=%.1f font=%.2f print=%d %@",
               page, rendered.height, visibleHeight, width, rendered.fontSize,
-              rendered.printMatched ? 1 : 0, collapsed ? 1 : 0, branch)
+              rendered.printMatched ? 1 : 0, branch)
     }
     #endif
 
@@ -4898,29 +4043,18 @@ private struct MushafPageContent: View {
                 //
                 // A print-matched page is CENTERED once the spread has taken what it can and a real
                 // band is still left over (`printMatchedCentres`). Pinned to the top, all of that
-                // surplus fell below the last line, and a FOLDED page - which hands back the whole
-                // controls row - showed it as a hole under the text while the top sat tight against
+                // surplus fell below the last line as a hole under the text while the top sat tight against
                 // the pill (Abu, 2026-10-07: "so much extra space... make it the same top and
-                // bottom"). Centering splits it, so the page reads the same way folded or not. A page
+                // bottom"). Centering splits it. A page
                 // that only just fits keeps the top pin, where the print's own look is right.
                 .frame(maxWidth: .infinity, minHeight: visibleHeight,
                        alignment: rendered.printMatched && !Self.printMatchedCentres(rendered: rendered,
                                                                                      visibleHeight: visibleHeight)
                            ? .top : .center)
-                // No nudge, folded or not: plain centering is what evens the air above the first line
-                // and below the last (user rule both times: make the two gaps look the same; fit-only,
-                // a scrolling page has no centering to bias).
-                //
-                // A folded page rode up 4 pt until 2026-12-12. That dated from when the fold took the
-                // top strip as well (2026-10-07): the band's top edge then hid 7 to 8 pt of
-                // navigation-bar dead space under the title pill while its bottom edge was real chrome,
-                // and the nudge split the difference. Since 2026-11-30 the strip stays through the
-                // fold, so a folded band starts 3 pt under the strip exactly as an unfolded one does,
-                // and the nudge only pushed a page that fills its band PAST the band's top, where the
-                // clip below sheared the top of the first line's box and every mark over it (Abu,
-                // 2026-12-12: "top left got cut off I thought we fixed that": the pause sign over
-                // the first line of page 6, a 638 pt page in a 642.7 pt band, its top 1.65 pt above
-                // the band; 3 pt of air above the first ink against 9.7 pt under the last).
+                // No nudge: plain centering is what evens the air above the first line and below the last (user
+                // rule both times: make the two gaps look the same; fit-only, a scrolling page has no centering to
+                // bias). A 4 pt one pushed a page that fills its band past the band's top, where the clip below
+                // sheared every mark over the first line (Abu, 2026-12-12: "top left got cut off").
                 // The 2 pt of `verticalPadding` is the first line's room for its marks: they rise
                 // about 0.03 of the font size past the squeezed line box (1.7 pt at 60 pt, see
                 // `ArabicInkBleedHost.verticalBleed`), so do not bring a negative offset back here.
@@ -4935,7 +4069,7 @@ private struct MushafPageContent: View {
     /// to the top. The spread (`fitMetrics`) already pours what it can into the line gaps up to the print
     /// pitch; what survives that is surplus the width-bound font can never take. Below the threshold the
     /// page keeps the print's own look, room left under the last line; above it the leftover is a visible
-    /// band, and splitting it top and bottom is what makes a folded page match an unfolded one.
+    /// band, and splitting it top and bottom is what evens the page's air.
     ///
     /// 24pt: under a full line's worth of slack reads as the print's natural bottom margin, so only a gap
     /// bigger than that gets split.
@@ -4962,6 +4096,17 @@ private struct MushafPageContent: View {
 }
 
 // MARK: - Page mode: tappable text rendering + per-ayah actions
+
+/// The page's text. A hold answers for the ayah under the finger, and VoiceOver's always lands in the middle of
+/// the page (2026-12-26), so each ayah's actions are also an action of the page's. Built only when asked for.
+private final class MushafPageUITextView: UITextView {
+    var ayahActions: (() -> [UIAccessibilityCustomAction])?
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get { ayahActions?() ?? super.accessibilityCustomActions }
+        set { super.accessibilityCustomActions = newValue }
+    }
+}
 
 /// A single ayah's character range within the composed page text, so a tap can be mapped back to an ayah.
 /// `ayahID == 0` is the surah HEADING (name/basmala) rather than an ayah - tapping it opens the surah info
@@ -5111,6 +4256,9 @@ struct MushafComposeConfig {
     let khilafMarkerTag: String?
     /// Rule keys the reader has hidden in the riwayah legend.
     let riwayahHiddenRules: Set<String>
+    /// The riwayah's reading rules to draw under its print's colors, and how strongly; nil while that
+    /// switch is off.
+    let riwayahReadingRules: QiraahReadingLayer?
     /// "Highlight Allah" - the composed page paints the divine name red, exactly like the list rows
     /// (English pages included: the list highlights "Allah" in translations too).
     let highlightAllahNames: Bool
@@ -5136,7 +4284,8 @@ struct MushafComposeConfig {
         let language = s.resolvedMushafPageLanguage
         // Read once: it resolves the tag and asks the tajweed store whether a pack exists.
         let packTag = s.riwayahTajweedPackTag
-        let riwayahTajweedTag: String? = (s.showArabicText && language == .arabic) ? packTag : nil
+        // Whatever Show Arabic says (2026-12-26): it is the list's switch, and an Arabic page always shows its text.
+        let riwayahTajweedTag: String? = language == .arabic ? packTag : nil
         let other = language == .translation ? s.otherTranslation : nil
         return MushafComposeConfig(
             pageLanguage: language,
@@ -5153,10 +4302,11 @@ struct MushafComposeConfig {
             beginnerMode: s.beginnerMode,
             ayahOverrides: AyahDisplayOverrides.shared.overrides,
             showTajweed: s.showTajweedColors,
-            tajweedAvailable: s.showArabicText && s.isHafsDisplay && language == .arabic,
+            tajweedAvailable: s.isHafsDisplay && language == .arabic,
             riwayahTajweedTag: riwayahTajweedTag,
             khilafMarkerTag: packTag,
             riwayahHiddenRules: s.riwayahTajweedHiddenRuleSet,
+            riwayahReadingRules: s.riwayahReadingRules,
             highlightAllahNames: s.highlightAllahNames,
             fontSize: CGFloat(s.fontArabicSize),
             fitPage: s.mushafFitPage,
@@ -5354,19 +4504,31 @@ struct MushafPageComposer {
 
     /// The English body text for an ayah under the current page language.
     private func englishText(for ayah: Ayah, surah: Surah) -> String {
+        // The translations and the transliteration are of Hafs's ayahs: another riwayah's ayah takes the ones
+        // its words are in, as the page find does. By number alone, a Warsh page printed Ayat al-Kursi under
+        // Warsh's 2:255, which is Hafs's 2:256 (2026-12-26). Under Hafs this is the ayah itself.
+        let hafs = QuranData.latinAyahs(for: ayah, surahID: surah.id, displayQiraah: config.displayQiraah)
         switch config.pageLanguage {
-        case .translation:     return config.translation?.text(surah: surah.id, ayah: ayah.id) ?? ""
-        case .transliteration: return ayah.textTransliteration
-        case .clearQuran:      return ayah.textEnglishMustafa
-        case .saheeh:          return ayah.textEnglishSaheeh
+        case .translation:     return hafs.compactMap { config.translation?.text(surah: surah.id, ayah: $0.id) }.joined(separator: " ")
+        case .transliteration: return hafs.map(\.textTransliteration).joined(separator: " ").shownMarks
+        case .clearQuran:      return hafs.map(\.textEnglishMustafa).joined(separator: " ")
+        case .saheeh:          return hafs.map(\.textEnglishSaheeh).joined(separator: " ")
         // Neither composes English body text: Arabic draws the mushaf itself, and the PDF is a page image
         // that never reaches this composer at all (`SurahView` swaps in the facsimile reader instead).
         case .arabic, .pdf:    return ""
         }
     }
 
+    /// An ayah's text as the page draws it. In Basic, the system's face, with the open tanweens that face knows
+    /// (`QuranSigns`): after everything that compares the text with the stored one, and as long as it was.
     private func ayahText(_ ayah: Ayah, surah: Surah, size: CGFloat, colored: Bool,
                           extraLineSpacing: CGFloat = 0) -> NSAttributedString {
+        let text = composedAyahText(ayah, surah: surah, size: size, colored: colored, extraLineSpacing: extraLineSpacing)
+        return config.quranUsesSystemArabicFont && !isEnglish ? QuranSigns.standard(text, asRead: true) : text
+    }
+
+    private func composedAyahText(_ ayah: Ayah, surah: Surah, size: CGFloat, colored: Bool,
+                                  extraLineSpacing: CGFloat) -> NSAttributedString {
         let para = paragraph(size, extraLineSpacing: extraLineSpacing)
         // The global toggles, or this one ayah's own pins (the per-ayah "Apply Settings" menu and the
         // multi-select bulk menu) - so a pinned ayah reads exactly as pinned, on the page as in the list.
@@ -5425,11 +4587,13 @@ struct MushafPageComposer {
                // "Hide Tashkeel and Signs": the store paints the FULL text and projects the runs
                // onto the stripped page, so the print's coloring survives the strip here too.
                // The full text is the vocalized, DOTTED one: the store strips (and un-dots) it itself.
-               fullText: clean
+               // Under Hide Dots alone the reading rules read the same dotted text.
+               fullText: clean || (choice.dots && config.riwayahReadingRules != nil)
                    ? (beginner
                       ? ayah.displayArabicText(surahId: surah.id, clean: false, removeDots: false, qiraahOverride: qiraahOverride, waslSign: config.waslSign).beginnerSpaced
                       : ayah.displayArabicText(surahId: surah.id, clean: false, removeDots: false, qiraahOverride: qiraahOverride, waslSign: config.waslSign))
-                   : nil
+                   : nil,
+               reading: config.riwayahReadingRules
            ) {
             let ns = NSMutableAttributedString(attributedString: NSAttributedString(styled))
             ns.addAttributes([.font: font, .paragraphStyle: para], range: NSRange(location: 0, length: ns.length))
@@ -5449,18 +4613,14 @@ struct MushafPageComposer {
     /// Painted AFTER the tajweed/riwayah colors, and only on the letters no rule colored, exactly like
     /// the list (`HighlightedSnippet` and `AllahNameInk`): the name's heavy laam keeps its tajweed color.
     /// Arabic goes through the SAME shared scanner the list and word-by-word renderers use - one detector, and it already
-    /// stops the red before a trailing stop-sign ornament; English matches "Allah" case-insensitively.
+    /// stops the red before a trailing stop-sign ornament; Latin letters go through theirs (`latinAllahRanges`).
     /// A foreground color never moves a glyph, so the fitted layout is untouched.
     private func paintAllahNames(in ns: NSMutableAttributedString, enabled: Bool) {
         guard enabled else { return }
         let text = ns.string
         if isEnglish {
-            var searchStart = text.startIndex
-            while searchStart < text.endIndex,
-                  let match = text.range(of: "Allah", options: [.caseInsensitive, .diacriticInsensitive],
-                                         range: searchStart..<text.endIndex) {
-                ns.addAttribute(.foregroundColor, value: UIColor.systemRed, range: NSRange(match, in: text))
-                searchStart = match.upperBound
+            for range in HighlightedSnippet.latinAllahRanges(in: text) {
+                ns.addAttribute(.foregroundColor, value: UIColor.systemRed, range: NSRange(range, in: text))
             }
             return
         }
@@ -5536,7 +4696,7 @@ struct MushafPageComposer {
             // English headings: number, transliterated name, and its meaning. No ornate brackets - those are
             // Arabic typography and read as debris around Latin text.
             heading.append(NSAttributedString(
-                string: "\(surah.id). \(surah.nameTransliteration) - \(surah.nameEnglish)",
+                string: "\(surah.id). \(surah.nameTransliteration) - \(surah.nameEnglish)".shownMarks,
                 attributes: [
                     .font: UIFont.systemFont(ofSize: nameSize * 0.62, weight: .semibold),
                     .foregroundColor: accent,
@@ -5622,7 +4782,7 @@ struct MushafPageComposer {
 
     /// The isti'adhah, shown in place of the basmala for al-Fatihah and at-Tawbah (the same text the list
     /// reader's header row shows).
-    private static let taawwudhText = "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَانِ ٱلرَّجِيمِ"
+    private static let taawwudhText = "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ"
 
     /// What ties an ayah's number ornament to the ayah's last word, so a line can never OPEN with the
     /// number (Abu, 2026-11-30: "Never let an ayah number be the first thing on the next line. Either
@@ -5707,14 +4867,14 @@ struct MushafPageComposer {
             } else if i > 0 {
                 // The Arabic interface names the continuing surah in Arabic on the Arabic page, cleaned
                 // through the config snapshot like the opening heading (the composer runs off-main).
-                var continuingName = segment.surah.nameTransliteration
+                var continuingName = segment.surah.nameTransliteration.shownMarks
                 if !isEnglish && AppLanguage.isArabicScript {
                     continuingName = segment.surah.nameArabic
                     if config.cleanArabicText { continuingName = continuingName.removingArabicDiacriticsAndSigns }
                     if config.removeArabicDots { continuingName = continuingName.removingArabicDots }
                 }
                 let name = isEnglish
-                    ? "\n\(segment.surah.id). \(segment.surah.nameTransliteration)\n"
+                    ? "\n\(segment.surah.id). \(segment.surah.nameTransliteration.shownMarks)\n"
                     : "\n﴿ \(continuingName) ﴾\n"
                 let headingStart = result.length
                 result.append(NSAttributedString(string: name, attributes: [
@@ -7603,7 +6763,7 @@ enum MushafPageRenderCache {
     /// The geometry the visible page was last laid out at, so neighbouring pages can be composed ahead of time
     /// without a `GeometryReader` of their own. Persisted so the NEXT launch can prewarm the last-read pages
     /// before the reader has ever been on screen - but only while it is a PLAIN band (`lastGeometryIsPlain`):
-    /// the reader opens plain, so a band the mini player, the find bar, a fold or select mode had shrunk
+    /// the reader opens plain, so a band the mini player, the find bar or select mode had shrunk
     /// is exactly what the first render will NOT ask for, and a prewarm fitted to it stood in for the
     /// first page at the wrong size (2026-10-20). Geometry otherwise only changes on rotation or a new
     /// device, so the persisted value is almost always exactly what the first render asks for (and when
@@ -7613,15 +6773,14 @@ enum MushafPageRenderCache {
         didSet {
             guard let g = lastGeometry, g != (oldValue ?? (0, 0)) else { return }
             fitTrace("GEO \(Int(g.width.rounded()))x\(Int(g.height.rounded())) was \(oldValue.map { "\(Int($0.width.rounded()))x\(Int($0.height.rounded()))" } ?? "nil") plain=\(lastGeometryIsPlain ? 1 : 0)")
-            // Rotation / iPad split-resize / the bottom bars folding: every page in the prewarm ring
+            // Rotation / iPad split-resize: every page in the prewarm ring
             // was fitted for the OLD geometry, so the first swipe in each direction landed on a cold
             // spinner (or the stale fallback). Re-warm the ring - but DEBOUNCED to the value that holds
-            // still. An animated chrome fold sweeps the height through transient values frame by frame,
+            // still. An animated change of the bars sweeps the height through transient values frame by frame,
             // and sweeping the ring per transient didn't just churn the generation counter: a transient
             // fit that had already STARTED ran to completion and overwrote `latestByPage` with a render
             // fitted to a height the page never rests at, and THAT is what `nearestRendered` served on
-            // the next swipe - the "bars are collapsed but the incoming page shows up sized for
-            // uncollapsed, then grows" flash. Only a geometry that has held still for a beat may sweep.
+            // the next swipe, a page that shows up at the wrong size and then grows. Only a geometry that has held still for a beat may sweep.
             //
             // The persisted copy is written from the SAME settled beat, never here. This setter used to
             // run inside a page's body (`renderedIfAvailable`), and a UserDefaults write inside a render
@@ -7643,7 +6802,7 @@ enum MushafPageRenderCache {
             geometrySettleWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
             // And the book's fit numbers for this band, once the reader has stayed in it a while
-            // (`prewarmBookMetrics`): reading folded, or under the mini player, is a band of its own.
+            // (`prewarmBookMetrics`): reading under the mini player is a band of its own.
             bookSweepWork?.cancel()
             let sweep = DispatchWorkItem {
                 guard hadPrevious else { return }
@@ -7799,7 +6958,7 @@ enum MushafPageRenderCache {
     // it). The components are 1946 units against the bake's 1746, so every word carrying the name got
     // wider and every page holding one fits differently.
     // 14: the print-matched spread cap went from 2.6x to 3.2x the size, so every print-matched page
-    // short of its band takes more of the leftover into its line gaps (the folded page's dead band).
+    // short of its band takes more of the leftover into its line gaps (the dead band of a page with few lines).
     // 15: the baked بِـَٔا ligature (gly025) was removed from Uthmani.ttf, so the baa stays plain and
     // only the hamza and alif carry the madd (`Scripts/patch_bi_hamza_alif_ligature.py`). The unmerged
     // بِـَٔايَٰتِ is 4223 units against the bake's 3820, so every page holding one of its 119 words fits differently.
@@ -8035,10 +7194,9 @@ enum MushafPageRenderCache {
         var jobs: [(index: Int, width: CGFloat, height: CGFloat, twin: MushafChromeJump?)] =
             ordered.map { ($0, geometry.width, geometry.height, nil) }
         // The page on screen fitted for the other side of each one-step chrome change it has a twin
-        // for (`twinStores`: the fold, the find bar, the mini player mounting or leaving, its small / big
+        // for (`twinStores`: the find bar, the mini player mounting or leaving, its small / big
         // switch), so any of them shows its new layout on its first frame. After the two nearest
-        // neighbours, which a swipe needs sooner, in `MushafChromeJump`'s order (the fold first, the more
-        // frequent tap). A geometry only ever has the twins of the changes that can happen from it: the
+        // neighbours, which a swipe needs sooner, in `MushafChromeJump`'s order. A geometry only ever has the twins of the changes that can happen from it: the
         // plain page has no size twin, the page under a big player no mount twin. The regular ring only
         // (a predictive warm at an override geometry has no twin), and not in Low Power Mode, where a
         // change may simply show its fit a beat late.
@@ -8214,10 +7372,8 @@ enum MushafPageRenderCache {
                 // A print-matched page is sized by its widest printed LINE - a WIDTH bound - so on a
                 // phone it is far shorter than the screen and the surplus height cannot be turned into
                 // font. Spreading all of it would float ten lines across the page, so the pitch is
-                // capped; but at the print's own 2.6x the leftover pooled as one dead band, which is
-                // what a FOLDED page shows most (the fold hands back ~100pt that the width-bound font
-                // cannot absorb - Abu, 2026-10-07: "when collapsed the space from surah/juz there's so
-                // much extra space... at least up the space between each line"). 3.2x keeps the lines
+                // capped; but at the print's own 2.6x the leftover pooled as one dead band
+                // (Abu, 2026-10-07: "so much extra space... at least up the space between each line"). 3.2x keeps the lines
                 // reading as set text while taking enough of the surplus that the band stops being a
                 // hole; whatever is still left over is split evenly above and below by the centered
                 // layout, so the page's top and bottom air stay equal.
@@ -8243,7 +7399,7 @@ enum MushafPageRenderCache {
         // helping moved the page says how many gaps carry the spacing, and so how much of it fills
         // the page. Worked out on the unrounded heights: on a page of headings the first helping
         // can be half a point a line, and whole points then misjudge the count by enough to
-        // overshoot and be turned down (page 604 with its bars folded kept 6 points that way).
+        // overshoot and be turned down (page 604 in a tall band kept 6 points that way).
         // Never a print-matched page, whose pitch is capped on purpose (above).
         let taken = spacedExtent - bareExtent
         if composer.config.fitPage, !composer.usesPrintLines, extraSpacing > 0, taken > 0.25,
@@ -8345,7 +7501,7 @@ enum MushafPageRenderCache {
     /// typesettings of different sizes over each other: the page changed size before the bars had moved,
     /// through a double image, plus the extra fits' CPU. Abu, comparing with Al-Quran's reader (this
     /// logic): "less laggy and less weird like where it has to keep resizing". The exceptions since are
-    /// the chrome twins (`twinStores`: fold, find bar, mini player, its size, select mode): cache only, never
+    /// the chrome twins (`twinStores`: find bar, mini player, its size, select mode): cache only, never
     /// recorded here.
     private static var latestByPage: [Int: (width: CGFloat, budget: CGFloat, signature: String, span: String, key: NSString, rendered: MushafRenderedPage)] = [:]
     /// Insertion order for eviction, oldest first.
@@ -8430,8 +7586,8 @@ enum MushafPageRenderCache {
     }
 
     /// Geometries (width x height, rounded like the cache key) at which at least one fit has COMPLETED.
-    /// A completed fit proves the frame is one the reader actually rests at, not a transient of a chrome
-    /// fold or a launch layout pass - so a page asking for a proven geometry can skip the settle debounce
+    /// A completed fit proves the frame is one the reader actually rests at, not a transient of a change
+    /// of the bars or a launch layout pass - so a page asking for a proven geometry can skip the settle debounce
     /// (`MushafPageContent`) and go straight to the fit lane. Main-confined, like the cache bookkeeping.
     private static var settledGeometries: Set<String> = []
 
@@ -8458,19 +7614,18 @@ enum MushafPageRenderCache {
         "\(Int(width.rounded()))x\(Int(height.rounded()))"
     }
 
-    /// Each page geometry the reader rests at, mapped to the one the bottom-chrome fold takes it to (and
-    /// back), as `[width, height]` keyed like `geometryToken`. Learned from real folds (`noteTwins`)
-    /// and persisted, so `prewarm` can fit the visible page for the other side of the fold while the user
-    /// reads, and a fold shows the page's new layout on its first frame.
+    /// Each page geometry the reader rests at, mapped to the one a change of the bars takes it to (and back), as
+    /// `[width, height]` keyed like `geometryToken`. Learned from real changes (`noteTwins`) and persisted, so
+    /// `prewarm` can fit the visible page for the other side of the change while the user reads, and the page
+    /// shows its new layout on the change's first frame.
     ///
-    /// Not the 2026-09-21 "chrome twins": one extra fit, for the page on screen and the fold only, kept
-    /// in the cache and never in `latestByPage`, and shown only once the fold has actually happened (the
-    /// pager takes its new band in one step, so there is no sweep for it to stand in during).
+    /// One extra fit per change, for the page on screen only, kept in the cache and never in `latestByPage`, and
+    /// shown only once the change has actually happened (the pager takes its new band in one step, so there is no
+    /// sweep for it to stand in during).
     ///
-    /// One store per change (`MushafChromeJump.twinsDefaultsKey`): the find bar since 2026-09-25, the
-    /// mini player (mounting / leaving, and small / big) and select mode since 2026-10-11. Separate
-    /// stores because one geometry has a twin across EACH of them: the plain page's fold twin, find twin
-    /// and player twin are three different bands.
+    /// One store per change (`MushafChromeJump.twinsDefaultsKey`): the find bar since 2026-09-25, the mini player
+    /// (mounting / leaving, and small / big) and select mode since 2026-10-11. The fold had one until it was
+    /// removed (2026-12-24). Separate stores because one geometry has a twin across EACH of them.
     private static var twinStores: [MushafChromeJump: [String: [Double]]] = {
         var stores: [MushafChromeJump: [String: [Double]]] = [:]
         for kind in MushafChromeJump.allCases { stores[kind] = storedTwins(forKey: kind.twinsDefaultsKey) }
@@ -8479,7 +7634,7 @@ enum MushafPageRenderCache {
 
     private static func storedTwins(forKey key: String) -> [String: [Double]] {
         #if DEBUG
-        // `-resetChromeTwins`: start with nothing learned, for recording a first-ever fold or find.
+        // `-resetChromeTwins`: start with nothing learned, for recording a first-ever change.
         if ProcessInfo.processInfo.arguments.contains("-resetChromeTwins") { return [:] }
         #endif
         return (UserDefaults.standard.dictionary(forKey: key) as? [String: [Double]]) ?? [:]
@@ -8620,7 +7775,7 @@ enum MushafPageRenderCache {
     /// phone under load): a typed Go to Page, which moved the index onto a page nothing had composed
     /// (every time; `commitTypedJump` turns the page now); a run of turns quicker than the ring's
     /// fits (11 placeholder pages in 20 turns at 0.35 s with 350 ms fits); and any pass over a page
-    /// after memory pressure had emptied the cache and the fallback renders, a fold included (the
+    /// after memory pressure had emptied the cache and the fallback renders (the
     /// page being read dropped to the placeholder; `purgeFallbackRenders` keeps the newest now).
     ///
     /// And the placeholder on an open was never a slow fit. The reader's seed queues the landing
@@ -8721,7 +7876,7 @@ enum MushafPageRenderCache {
         return landingSweepGeneration
     }
 
-    /// The sweep for a band the reader has come to rest in (a fold, the mini player): started once
+    /// The sweep for a band the reader has come to rest in (the mini player's, say): started once
     /// the band has held a few seconds, so a band only passed through is never searched.
     private static var bookSweepWork: DispatchWorkItem?
 
@@ -9609,7 +8764,7 @@ private extension UIResponder {
 
 /// The scroll view hosting a composed mushaf page. UIScrollView never lays out its content on its own, so
 /// this keeps the text view pinned to the box SwiftUI gives the page - and resets the zoom whenever that
-/// box changes size (a rotation, a bars-fold): the page refits to the new box anyway, so a held-over
+/// box changes size (a rotation, the mini player mounting): the page refits to the new box anyway, so a held-over
 /// magnification would be anchored to a layout that no longer exists.
 // MARK: - Page mode: the pager's rest state
 
@@ -10684,8 +9839,9 @@ struct MushafPageTextView: UIViewRepresentable {
         return merged
     }
 
-    /// The page with its momentary tints, plus every range the pass painted (for the in-place edit).
-    private func highlighted(_ text: NSAttributedString) -> (NSAttributedString, [NSRange]) {
+    /// The page with its momentary tints, every range the pass painted (for the in-place edit), and the recited
+    /// word's own runs, which lie inside the painted ranges and are all a word's step can change.
+    private func highlighted(_ text: NSAttributedString) -> (NSAttributedString, [NSRange], word: [NSRange]) {
         var tints: [(NSRange, Color)] = [
             (range(of: mark), Color.secondary),
             (range(of: highlight), highlightColor),
@@ -10787,7 +9943,7 @@ struct MushafPageTextView: UIViewRepresentable {
         } ?? []
 
         guard !tints.isEmpty || !highlightWashes.isEmpty || termTarget != nil || searchIsActive
-                || !hidden.isEmpty || !wordTints.isEmpty else { return (text, []) }
+                || !hidden.isEmpty || !wordTints.isEmpty else { return (text, [], word: []) }
 
         var touched: [NSRange] = []
         let mutable = NSMutableAttributedString(attributedString: text)
@@ -10866,7 +10022,7 @@ struct MushafPageTextView: UIViewRepresentable {
                 }
             }
         }
-        return (mutable, touched)
+        return (mutable, touched, word: wordTints)
     }
 
     /// Lays the standing washes, then the momentary tints over them, then the recited word.
@@ -10891,8 +10047,8 @@ struct MushafPageTextView: UIViewRepresentable {
                                                                transliteration: true) else { return [] }
         for (line, lit) in [(ayah.textEnglishSaheeh, spans.saheeh), (ayah.textEnglishMustafa, spans.mustafa),
                             (ayah.textTransliteration, spans.transliteration)] where !line.isEmpty {
-            let run = page.range(of: line, options: [], range: ayahRange)
-            if run.location != NSNotFound { return lit.map { NSRange(location: run.location + $0.location, length: $0.length) } }
+            let run = page.range(of: line.shownMarks, options: [], range: ayahRange)
+            if run.location != NSNotFound { return LatinMarks.shown(lit, of: line).map { NSRange(location: run.location + $0.location, length: $0.length) } }
         }
         return []
     }
@@ -11032,7 +10188,16 @@ struct MushafPageTextView: UIViewRepresentable {
         storage.addLayoutManager(manager)
         // NSLayoutManager does not retain its NSTextStorage; the coordinator lives as long as the view.
         context.coordinator.textStorage = storage
-        let tv = UITextView(frame: .zero, textContainer: container)
+        let tv = MushafPageUITextView(frame: .zero, textContainer: container)
+        tv.ayahActions = { [weak coordinator = context.coordinator] in
+            (coordinator?.ranges ?? []).filter { $0.ayahID > 0 }.map { ayah in
+                let place = "\(ayah.surahID):\(ayah.ayahID)".localizedDigits
+                return UIAccessibilityCustomAction(name: String(localized: "Ayah Actions") + " " + place) { _ in
+                    coordinator?.onLongPressAyah?(ayah.surahID, ayah.ayahID)
+                    return true
+                }
+            }
+        }
         tv.isEditable = false
         tv.isSelectable = false
         tv.isScrollEnabled = false
@@ -11195,25 +10360,39 @@ struct MushafPageTextView: UIViewRepresentable {
         let testKey = testHidden.map { "\($0.surahID):\($0.ayahID)" }.joined(separator: ",")
         // The recited word moves a few times a second; its key change takes the in-place edit path below.
         let wordKey = playingWord.map { "\($0.surahID):\($0.ayahID):\($0.index)/\($0.count)" } ?? ""
-        let highlightKey = "\(key(highlight))|\(playingSurahID.map(String.init) ?? "")|\(key(mark))|\(termKey)|\(selectedKey)|\(searchKey)|\(bookmarkKey)|\(themeKey)|\(groundKey)|\(testKey)|\(wordKey)"
+        // Everything but the recited word, so a pass in which only the word moved can be told from the rest.
+        let standingKey = "\(key(highlight))|\(playingSurahID.map(String.init) ?? "")|\(key(mark))|\(termKey)|\(selectedKey)|\(searchKey)|\(bookmarkKey)|\(themeKey)|\(groundKey)|\(testKey)"
+        let highlightKey = "\(standingKey)|\(wordKey)"
         let sameText = context.coordinator.lastAssignedText === attributed
             && context.coordinator.lastWidth == width
             && context.coordinator.lastHeight == height
         if sameText, context.coordinator.lastHighlightKey == highlightKey {
             return
         }
+        let standingIsTheSame = sameText && context.coordinator.lastStandingKey == standingKey
         context.coordinator.lastAssignedText = attributed
         context.coordinator.lastHighlightKey = highlightKey
+        context.coordinator.lastStandingKey = standingKey
         context.coordinator.lastWidth = width
         context.coordinator.lastHeight = height
 
-        let (tinted, touched) = highlighted(attributed)
-        if sameText, tv.attributedText.length == tinted.length {
+        let (tinted, touched, wordRanges) = highlighted(attributed)
+        // The storage's own length: `attributedText` hands back a copy of the whole page to be measured.
+        let editsInPlace = sameText && tv.textStorage.length == tinted.length
+        // Only the recited word moved (2026-12-26): the word is painted last and only inside its own runs
+        // (`layPaint`), so the page differs from the last pass in the word's old runs and its new ones and
+        // nowhere else. Every painted range was written again for each word, a few times a second: the whole
+        // recited ayah, every bookmark's wash and every lit theme, with the lines they are on set again, and
+        // every bookmark badge taken down and put back.
+        let onlyTheWordMoved = editsInPlace && standingIsTheSame
+        if editsInPlace {
             // Only the tints moved (a recitation advance, a tap-mark, a selection): edit the attributes
             // of the ranges that changed IN PLACE, on the existing storage, instead of reassigning the
             // page (Phase 5 step 5). A reassignment regenerated every glyph on the page and re-laid it
             // out on every ayah advance; an attribute edit invalidates the touched lines only.
-            let ranges = Self.mergedRanges(context.coordinator.lastTouchedRanges + touched, limit: tinted.length)
+            let ranges = Self.mergedRanges(onlyTheWordMoved ? context.coordinator.lastWordRanges + wordRanges
+                                                            : context.coordinator.lastTouchedRanges + touched,
+                                           limit: tinted.length)
             let storage = tv.textStorage
             storage.beginEditing()
             for range in ranges {
@@ -11262,7 +10441,9 @@ struct MushafPageTextView: UIViewRepresentable {
             tv.attributedText = tinted
         }
         context.coordinator.lastTouchedRanges = touched
-        context.coordinator.updateBookmarkBadges(bookmarked, color: UIColor(highlightColor))
+        context.coordinator.lastWordRanges = wordRanges
+        // The badges sit on the ayah numbers, which a word's step neither moves nor recolours.
+        if !onlyTheWordMoved { context.coordinator.updateBookmarkBadges(bookmarked, color: UIColor(highlightColor)) }
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -11359,10 +10540,14 @@ struct MushafPageTextView: UIViewRepresentable {
         // nothing visible changed (see the note there).
         var lastAssignedText: NSAttributedString?
         var lastHighlightKey = ""
+        /// `lastHighlightKey` without the recited word; nil until the first pass.
+        var lastStandingKey: String?
         var lastWidth: CGFloat = 0
         var lastHeight: CGFloat = 0
         /// The ranges the last tint pass painted, so the next in-place pass can restore them.
         var lastTouchedRanges: [NSRange] = []
+        /// The recited word's runs in the last pass (a subset of `lastTouchedRanges`).
+        var lastWordRanges: [NSRange] = []
 
         /// The bookmark glyphs currently drawn over the page, so each update can clear the previous set.
         private var bookmarkBadges: [UIImageView] = []
@@ -11882,13 +11067,10 @@ extension MushafPageRenderCache {
 /// `-pageFitLog` is the companion to these: the numbers (rendered height vs visible band, font size,
 /// FITTED / SCALED-TO-BAND / OVERFLOW-SCROLL) print to the console in a simulator run.
 private struct MushafReaderPreviewHost: View {
-    /// Starts folded, which is the state the 2026-10-07 spacing work was about.
-    var collapsed: Bool
     var fitPage: Bool = true
 
     @State private var highlighted: HighlightedAyahRef?
     @State private var searchActive = false
-    @State private var chromeCollapsed = false
 
     var body: some View {
         let surah = AlIslamPreviewData.quranData.quran.first(where: { $0.id == 18 })
@@ -11897,45 +11079,33 @@ private struct MushafReaderPreviewHost: View {
             surah: surah,
             initialAyah: 1,
             highlightedAyah: $highlighted,
-            searchActive: $searchActive,
-            chromeCollapsed: $chromeCollapsed
+            searchActive: $searchActive
         ) { part in
             // The host owns the bottom controls. A stand-in row of the right HEIGHT is what matters
             // for a fit preview: the band it leaves is what the page is typeset into.
             switch part {
-            case .legend:
-                ReaderBarCell { Image(systemName: "list.bullet.rectangle") }
+            case .search:
+                ReaderBarCell { Image(systemName: "magnifyingglass") }
             case .nowPlaying, .qiraah, .selection:
                 EmptyView()
             }
         }
         // Seeded through `seedPersisted` (restored on disappear), NOT written directly: the canvas
         // shares its defaults with ordinary runs of the app on the same simulator, and a `quranPageMode`
-        // or fold flag left behind by a preview is a real state change to the installed app.
+        // flag left behind by a preview is a real state change to the installed app.
         .onAppear {
             AlIslamPreviewData.seedPersisted("quranPageMode", true)
             AlIslamPreviewData.seedPersisted("mushafFitPage", fitPage)
-            AlIslamPreviewData.seedPersisted(mushafBarsCollapsedKey, collapsed)
         }
         .onDisappear { AlIslamPreviewData.restoreSeededDefaults() }
     }
 }
 
-/// FOLDED. The fold hands back the controls row, and because an ordinary Hafs page is print-matched it
-/// is WIDTH-bound - the font cannot grow into that height. Before 2026-10-07 the surplus pooled under
-/// the last line while the top sat tight against the pill. Check here that the air above the first
-/// line and below the last now match (`printMatchedCentres` + the -4 nudge).
-#Preview("Mushaf - folded (even top/bottom air)") {
+/// An ordinary Hafs page is print-matched and WIDTH-bound: check that the air above the first line and below the
+/// last match (`printMatchedCentres`).
+#Preview("Mushaf") {
     AlIslamPreviewContainer {
-        MushafReaderPreviewHost(collapsed: true)
-    }
-}
-
-/// UNFOLDED, the same page. The two previews side by side are the real test of the 10-07 change: the
-/// page should read the same way in both, not tight-top-with-a-hole-below in one of them.
-#Preview("Mushaf - unfolded") {
-    AlIslamPreviewContainer {
-        MushafReaderPreviewHost(collapsed: false)
+        MushafReaderPreviewHost()
     }
 }
 
@@ -11943,7 +11113,7 @@ private struct MushafReaderPreviewHost: View {
 /// exists on this path - a fitted page must never scroll or rubber-band - so it is worth seeing.
 #Preview("Mushaf - fit off (scrolls)") {
     AlIslamPreviewContainer {
-        MushafReaderPreviewHost(collapsed: false, fitPage: false)
+        MushafReaderPreviewHost(fitPage: false)
     }
 }
 #endif

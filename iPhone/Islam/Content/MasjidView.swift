@@ -339,6 +339,12 @@ struct PlaceLocatorView: View {
     @State private var results = [MKMapItem]()
     @State private var selectedItem: MKMapItem?
     @State private var isSearching = false
+    /// The last search could not be asked at all (no connection). With nothing on screen to keep, the
+    /// page said "No masaajid found in this area", which nobody had looked for (2026-12-25).
+    @State private var couldNotAsk = false
+    /// The map has been centred and the first search made: coming back from another tab or page did both
+    /// again, over whatever was typed and wherever the map had been moved.
+    @State private var isSetUp = false
     @State private var searchTask: Task<Void, Never>?
     /// The panel shows the whole list, rather than the chosen place's card.
     @State private var panelExpanded = false
@@ -435,11 +441,17 @@ struct PlaceLocatorView: View {
     private func distanceText(_ meters: CLLocationDistance) -> String {
         let unit: UnitLength = usesMiles ? .miles : .kilometers
         let value = Measurement(value: meters, unit: UnitLength.meters).converted(to: unit)
+        return Self.distanceFormatters[value.value < 10 ? 1 : 0].string(from: value)
+    }
+
+    /// Whole numbers, and one decimal for what is nearer than ten. Kept (2026-12-26): the panel asks for
+    /// five distances on every pass and one for each row drawn, and each made a formatter of its own.
+    private static let distanceFormatters: [MeasurementFormatter] = [0, 1].map { digits in
         let formatter = MeasurementFormatter()
         formatter.unitOptions = .providedUnit
         formatter.unitStyle = .medium
-        formatter.numberFormatter.maximumFractionDigits = value.value < 10 ? 1 : 0
-        return formatter.string(from: value)
+        formatter.numberFormatter.maximumFractionDigits = digits
+        return formatter
     }
 
     private func radiusTitle(_ step: Double) -> String {
@@ -617,6 +629,7 @@ struct PlaceLocatorView: View {
             .adaptiveSafeArea(edge: .bottom, groundsBar: false) {
                 bottomStack
             }
+            .islamPageBar()
             .navigationTitle(profile.title)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
@@ -628,6 +641,12 @@ struct PlaceLocatorView: View {
                 // deprecated `coordinateRegion` binding writes back ("Modifying state during view
                 // update" in the log).
                 DispatchQueue.main.async {
+                    guard !isSetUp else {
+                        // Only the search the way out cut off.
+                        if isSearching { scheduleSearch(for: searchText, force: true) }
+                        return
+                    }
+                    isSetUp = true
                     awaitingFirstFix = !hasRealLocation
                     configureInitialRegion()
                     loadCachedHomeResultsIfPossible()
@@ -874,7 +893,13 @@ struct PlaceLocatorView: View {
                     } else {
                         // Nothing to center on: ask (again) rather than silently doing nothing, and let the
                         // first-fix hook above finish the job when a location arrives.
-                        settings.requestLocationAuthorization()
+                        let status = Settings.locationManager.authorizationStatus
+                        if status == .denied || status == .restricted {
+                            // iOS will not ask twice (2026-12-26): the app's page in Settings is the only door left.
+                            PermissionAsker.openAppSettings()
+                        } else {
+                            settings.requestLocationAuthorization()
+                        }
                         awaitingFirstFix = true
                     }
                 } label: {
@@ -1019,7 +1044,8 @@ struct PlaceLocatorView: View {
 
     private var headerTitle: String {
         if isSearching && results.isEmpty { return profile.loadingText }
-        if results.isEmpty { return profile.emptyText }
+        // Offline, nobody looked: the title said there was no masjid here, above the line that said why (2026-12-26).
+        if results.isEmpty { return couldNotAsk ? String(localized: "No Internet Connection") : profile.emptyText }
         return results.count == 1 ? String(localized: "\(results.count) match found") : String(localized: "\(results.count) matches found")
     }
 
@@ -1079,6 +1105,19 @@ struct PlaceLocatorView: View {
     private var statusContent: some View {
         if isSearching {
             LoadingStateView(profile.searchingText, symbol: profile.markerSymbol)
+        } else if couldNotAsk {
+            VStack(alignment: .leading, spacing: 10) {
+                EmptyStateView(String(localized: "No connection. Try again when you are online."), symbol: "wifi.slash")
+                Button {
+                    settings.hapticFeedback()
+                    scheduleSearch(for: searchText, force: true)
+                } label: {
+                    Label("Try Again", systemImage: "arrow.clockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(accent)
+                }
+                .buttonStyle(.plain)
+            }
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 EmptyStateView(placeNotFound.map { String(localized: "Couldn’t find “\($0)” on the map.") } ?? profile.emptyText,
@@ -1251,8 +1290,8 @@ struct PlaceLocatorView: View {
                 // The neighbours, without opening the list.
                 if results.count > 1 {
                     HStack(spacing: 0) {
-                        stepButton(by: -1, systemImage: "chevron.left", label: "Previous place")
-                        stepButton(by: 1, systemImage: "chevron.right", label: "Next place")
+                        stepButton(by: -1, systemImage: "chevron.backward", label: "Previous place")
+                        stepButton(by: 1, systemImage: "chevron.forward", label: "Next place")
                     }
                 }
             }
@@ -1522,7 +1561,10 @@ struct PlaceLocatorView: View {
     /// The results held to the chosen distance and put in the chosen order.
     private func arranged(_ items: [MKMapItem]) -> [MKMapItem] {
         var kept = items
-        if let radiusMeters, origin != nil {
+        // The circle is round the reader, so it says nothing of a map moved to another city: held to it there,
+        // every search answered that nothing was found (2026-12-26).
+        if let radiusMeters, let origin,
+           origin.distance(from: CLLocation(latitude: region.center.latitude, longitude: region.center.longitude)) <= radiusMeters {
             kept = kept.filter { (distance(to: $0) ?? 0) <= radiusMeters }
         }
         switch sortOrder {
@@ -1564,11 +1606,18 @@ struct PlaceLocatorView: View {
         )
 
         guard !Task.isCancelled else { return }
+        // Nothing was asked (no connection): the places on screen stay, and so do the saved ones. An empty
+        // list used to take the place of both, and the next visit offline had none (2026-12-25).
+        guard let items else {
+            withAnimation { isSearching = false; couldNotAsk = true }
+            return
+        }
 
         let shown = arranged(items.withoutDuplicatePlaces())
         withAnimation {
             results = shown
             isSearching = false
+            couldNotAsk = false
             lastSearchCenter = searchRegion.center
             // The place the reader had picked stays picked, as the object in the NEW list:
             // `collapsedContent` finds the selection by identity, and a cached place matched by a fresh
@@ -1625,6 +1674,10 @@ struct PlaceLocatorView: View {
         // identical five-query fan-out would just double the MKLocalSearch traffic. Warm only when the
         // map opened somewhere else, so the cache is still fresh for the next open at home.
         guard !isRegionNearHome(region) else { return }
+        // A day-old answer is new enough (2026-12-26): it only stands in until the live search at home lands,
+        // and every opening away from home asked for the home area's places again.
+        if let cache = decodeHomeCache(), !cache.items.isEmpty, isSameHome(cache.homeLocation, home),
+           abs(Date().timeIntervalSince(cache.savedAt)) < 24 * 60 * 60 { return }
 
         let base = profile.kinds[0]
         Task(priority: .utility) {
@@ -1641,7 +1694,7 @@ struct PlaceLocatorView: View {
                 sortOrigin: nil,
                 limit: 25
             )
-            guard !items.isEmpty else { return }
+            guard let items, !items.isEmpty else { return }
 
             let cache = CachedPlaceHomeResults(
                 homeLocation: home,
@@ -1708,7 +1761,8 @@ struct PlaceLocatorView: View {
 /// The shared search core for the live search and the home-cache warmer. Top-level (not a `View` member,
 /// which would pin it to the main actor): the queries fan out concurrently instead of serially - the
 /// wall-clock cost is one round-trip, not five to seven - and the filter/dedup/sort never touch the main
-/// thread. Result order is kept deterministic by reassembling buckets in query order.
+/// thread. Result order is kept deterministic by reassembling buckets in query order. Nil when not one of
+/// the queries could be asked (no connection), which is not the same as finding nothing.
 private func performPlaceSearch(
     queries: [String],
     nameKeywords: [String],
@@ -1717,13 +1771,13 @@ private func performPlaceSearch(
     in searchRegion: MKCoordinateRegion,
     sortOrigin: CLLocationCoordinate2D?,
     limit: Int = 12
-) async -> [MKMapItem] {
-    var buckets = [[MKMapItem]](repeating: [], count: queries.count)
+) async -> [MKMapItem]? {
+    var buckets = [[MKMapItem]?](repeating: nil, count: queries.count)
     // Five or six MKLocalSearch requests in flight at once on the full tier; two at a time on the
     // reduced tier, where the radio and the CPU are what Low Power Mode is rationing.
     let maxInFlight = AppPerformance.shouldAvoidBroadPrewarm ? 2 : queries.count
 
-    await withTaskGroup(of: (Int, [MKMapItem]).self) { group in
+    await withTaskGroup(of: (Int, [MKMapItem]?).self) { group in
         var inFlight = 0
         for (index, query) in queries.enumerated() {
             if inFlight >= maxInFlight, let (doneIndex, items) = await group.next() {
@@ -1739,8 +1793,13 @@ private func performPlaceSearch(
                     request.pointOfInterestFilter = poiFilter
                 }
 
-                let response = try? await MKLocalSearch(request: request).start()
-                return (index, response?.mapItems ?? [])
+                do {
+                    return (index, try await MKLocalSearch(request: request).start().mapItems)
+                } catch let error as MKError where error.code == .placemarkNotFound {
+                    return (index, [])
+                } catch {
+                    return (index, nil)
+                }
             }
             inFlight += 1
         }
@@ -1750,8 +1809,9 @@ private func performPlaceSearch(
     }
 
     guard !Task.isCancelled else { return [] }
+    guard queries.isEmpty || buckets.contains(where: { $0 != nil }) else { return nil }
 
-    let matching = buckets.joined().filter { item in
+    let matching = buckets.compactMap { $0 }.joined().filter { item in
         if exclusion.excludes(name: item.name, website: item.url) { return false }
         guard !nameKeywords.isEmpty else { return true }
         let name = (item.name ?? "").lowercased()

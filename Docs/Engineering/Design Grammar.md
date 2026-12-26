@@ -25,8 +25,11 @@ Rules:
 - Icon headers belong to tab roots and to an Islam tab resource's own screen (Abu, 2026-12-13, section 9). A
   settings page or a page opened FROM a resource (an article, a lesson, a letter) never puts a symbol on its header.
 - **Multicolor is the default accent** (2026-12-22): the accent answers with the tab it is drawn in (`AccentPlace`: Adhan
-  gold, Quran green, Hadith blue, Islam and Settings green). Read the accent as always and it is right, sheets included. Color
-  drawn for another place (CarPlay, a shared picture) names its place: `accentColor.fixedColor(at:with:)`. A second color inside
+  gold, Quran green, Hadith blue, Islam red, Settings green). Read the accent as always and it is right, sheets included. Color
+  drawn for another place (CarPlay, a shared picture) names its place: `accentColor.fixedColor(at:with:)`. Each tab's root says its
+  place once (`.environment(\.accentPlace, …)`), and nothing above the tabs does. An environment key bridged to a UIKit trait has
+  to be read and written inside `if #available(iOS 17.0, *)`: outside it Swift takes the plain subscript, the trait is never
+  set, and no color hears the place. That was Multicolor's state until 2026-12-25. A second color inside
   a tab comes from `adhanInk`, on symbols, bars and outlines and never on words; help and resources wear `quietInk`. Never wash
   a colored ground in gold.
 - Accent title and icon only for a section that is YOURS (Your Summary, Favorites, Bookmarks, Saved Reflections,
@@ -102,9 +105,9 @@ as one app:
 
 | Part | List row | Grid tile |
 | --- | --- | --- |
-| Number | A pill the row's height, caption bold on the accent, tinted when favorited; the star in its corner | The tile's corner star |
+| Number | A pill the row's height, caption bold on the accent, tinted when favorited; the star in its corner | A favorite's star in the tile's corner |
 | Title | `.subheadline.weight(.semibold)` primary (two lines for a book) | "1: Title", the number `.subheadline` bold on the accent |
-| Captions | `.caption2` in `.secondaryOnGlass`: "286 Ayahs", "97 Chapters • 7,277 Hadiths", the era | The same lines, centered |
+| Captions | `.caption2` in `.secondaryOnGlass`: "286 Ayahs", "97 Chapters • 7,277 Hadiths", the era | The same lines, centered; a book's tile gives its chapters and its hadiths a line each |
 | Arabic name | At the trailing edge, `.title3` in the primary colour, its number beside it in the accent (the Arabic face draws the digits in the ayah ring) | The top line, number first |
 | Counts of the thing's own children | `CountPill` at the trailing edge (a chapter's hadiths) | "Hadiths 1-7 • 7" as a caption |
 
@@ -133,16 +136,28 @@ with the magnifier, and a section the other tab lacks (ABOUT HADITH & THE SUNNAH
 over door rows with a footer, never a card of its own. The sub-screens pair the same way: both History
 screens open with the article kit's lead card, Browse by Theme and Browse by Topic with a `ResourceHero`.
 
-**The summary is one part for both** (`SummaryItem`, 2026-12-23): a tap on a line gives it the focus where it is, and the
-item in focus has its text and three small pills under it, Open, Play and ⋯ (`SectionHeaderPillLabel`, the pills of the
-section headers; wide buttons were "wayyy too big"). A second tap opens it, a hold is its ⋯ menu. The day's ayah or
-hadith keeps its text without the focus. A line's own height never changes, only what is under it: padding that grew with
-the focus stuck half way inside the List row.
+**The summary is one row shape for both** (`SummaryRow`, 2026-12-24, started over after "the play and open buttons it's
+just all horrible"): a colored tile, the name of the ayah or hadith, under it what the row is ("Continue Reading • Page 6"),
+and one round ▶ at the end. **One tap opens it, ▶ plays it, a hold has the rest.** No Open button, no ⋯, no focus and no
+unfolding: each was a second thing to learn for a row that has one obvious use. The first row, where the reader left off, is the lead:
+a wash of the tab's own color, ▶ filled in it, two lines of the text and a thin bar for how far along they are (no words
+under it, the line above already says the page). The day's ayah or hadith shows its text too; what was last listened to is
+the name and the reciter. ▶ turns into a pause for the Quran and a stop for the read-aloud hadith (`SummaryPlayGlyph`),
+34 pt drawn in a 44 pt touch area. Each row is a List row of its own, so the system draws the press and the hold.
 
-The Quran tab took the calmer form first (2026-12-22, Docs/Product/Motto Redesign Research.md), and the rest of the
-Hadith tab follows when it has its turn; until then it still has the outline stars and the count. The form: a list's sort is a pill beside the title of the list it orders, never a row at the
+Both have the calmer form (the Quran tab 2026-12-22, the Hadith tab 2026-12-24, Docs/Product/Motto Redesign
+Research.md): a list's sort is a pill beside the title of the list it orders, never a row at the
 bottom, and the arrow lit on the pill is the order in use (`SortOrderSymbol`; one arrow alone read as "scroll up"). A star marks a favorite and nothing else
-(`gridFavoriteStar(showsOutline: false)`). What a door already holds is not unfolded in the summary as well.
+(`gridFavoriteStar(showsOutline: false)`), on books, chapters, letters, names and the Islam tab's resources too. A header is the name of what is under it: how many there are is
+in plain sight or on the page's own card, and opening one at random is in the ⋯ menu (Random Surah, Random Hadith). What a door already holds is not unfolded in the summary as well.
+
+**The Islam tab is the third of the same family** (2026-12-26): its subject headers count nothing, a star marks a favorite
+alone, and the bar's two buttons are in the neutral ink.
+
+**One grid or list choice for a tab** (Abu, 2026-12-26: "just follow books so if books are grid chapters are grid"): it is in the
+tab's ⋯ menu, and every page inside the tab follows it. The Hadith books' choice is their chapters' (`hadithGridMode`), the
+Islam tab's is the Alphabet's, the 99 Names', Dua's and Hisn al-Muslim's (`Settings.islamGridKey`). A page never has a grid
+button of its own.
 
 ## 4. Buttons and chips
 
@@ -175,7 +190,8 @@ Every shape the app draws behind something takes one of two modifiers, both in `
 
 | The shape | Modifier | With Liquid Glass on |
 | --- | --- | --- |
-| Floats over the page: a bottom or top bar and the controls in it, a floating or pinned header, the title pill, an overlay (the search help card, a map's panels, the focus overlay), the Now Playing bar | `conditionalGlassEffect(...)` | Liquid Glass |
+| Floats over the page: a bottom or top bar and the controls in it, a floating or pinned header, an overlay (the search help card, a map's panels, the focus overlay), the Now Playing bar | `conditionalGlassEffect(...)` | Liquid Glass |
+| A title in the navigation bar that opens a menu (the surah's, the hadith book's) | `barTitleGlass()` | Liquid Glass in the exact color of the system's round buttons beside it, in every theme and in the Classic Look (2026-12-25) |
 | A button that acts and stands alone: a call to action, an action tile, a share or play button, the location pill, a prayer bell, Next Question | `conditionalGlassEffect(...)` | Liquid Glass |
 | Holds content: a card, a tile (even one that opens something), a banner, a stat, a picker's backing | `contentSurface(...)` | The Classic Look's fill and hairline |
 | A read-only badge: a count, a number pill, an ayah or hadith reference | `contentSurface(...)` | The same |
@@ -190,6 +206,10 @@ its row is built. Before that day all ~250 shapes were glass.
 - Under the Adhan tab's whole-tab sky every surface is clear glass again: there the page is a picture.
 - The Classic Look and iOS 18 draw both modifiers the same way, so a surface looks the same in both looks.
 - The watch keeps glass on its surfaces.
+- A header pinned under the title is a button when it names a place: the hadith chapter opens Choose Chapter
+  (Abu, 2026-12-25), with small up and down arrows to say so. It is one piece of glass with nothing glass inside it: the
+  number in the readers' small ring, which fills as the chapter is read (`ChapterNumberRing`, in place of a line across the
+  screen), the name over "8-58 • 51 Hadiths", and the Arabic name across from them at a title's size.
 - **Liquid Glass Everywhere** (Appearance › Look and Feel, under Show Liquid Glass; `Settings.liquidGlassEverywhere`, OFF by default) draws the surfaces as glass again, the look before 2026-11-22, for anyone who preferred it (Abu, 2026-11-22: "have an option ... to have liquid glass everywhere like the old stuff ... but default off"). It changes only the surfaces: the bars keep their ground, and a hot or 3 GB-class phone still draws the shapes in list rows in the fill. The DEBUG `-contentGlass` argument turns it on without touching the stored setting, for a before and after from one build.
 
 The bars got the other half of what the Classic Look did better. Left to `.automatic`, iOS 26 draws a blurred
@@ -230,7 +250,18 @@ row sets the row, its neighbours fill it, and the words line up at the top.
 - Semantic colours mean one thing each: red is destructive or wrong, green is right or done, orange is beta or a
   warning (`BetaBadge`), the tajweed and theme colours are their rule's or their meaning's. Nothing else is a
   literal system colour.
+- **Each tab has a color of its own in Multicolor**: Adhan gold, Quran green, Hadith blue, Islam red (2026-12-26, Abu:
+  "Make Islam tab red?"), and its Settings chip, tips and tutorial wear the same (`SettingsTint`). The Islam red is a
+  deep crimson (215, 38, 61), not the system red that means delete and wrong, and it is the red that stays furthest from
+  the Quran's green for a color-blind reader while white still reads on it. So on the Islam tab nothing says "wrong" by
+  color alone: it has a border, a cross and a word, and **an answer nobody has tapped yet is gray** (`StudyMotion.idleFill`).
+- Yellow into green (`SettingsTint.brand`) is the whole app's, never a tab's: About You, the launch cover, the glow.
 - Glass tints follow the reading theme at a quarter strength or less (`Settings.themeGlassTint`).
+- In Multicolor the launch cover has a yellow light in the top left corner and a green one in the bottom right,
+  whichever tab opens (Abu, 2026-12-25). With one accent it is that accent, over the whole screen.
+- Yellow and green never blend into each other over a large area: the middle is lime, and Abu called it "hideous".
+  Keep them in separate places with plain ground between them, and let yellow fade through gold in the dark, where a
+  yellow that only dims turns olive.
 
 ## 6. Sheets and screens
 
@@ -411,6 +442,8 @@ A page leaves out what it does not have; it never reorders.
 - **The same switch has the same name on every page:** Show Arabic, Show English, Highlight Allah, Use Device
   Text Size, and SIZE over every size block. A switch the reader's own menus also offer takes their name (Hide
   Tashkeel and Signs, Hide Dots). Row titles are in Title Case.
+- **Tashkeel and Marks says what shows, not what is hidden** (2026-12-24). It is the one page over the three areas'
+  Hide Tashkeel and Signs, so its switches read as the places the marks are on (Quran, Hadith, Everything Else).
 
 ### 8c. Words
 
@@ -508,6 +541,7 @@ where the section lists things you open, none for controls or prose; `accentTitl
 (Abu, 2026-12-19). A header with a control (a shuffle, a fold) is a `SectionPillHeader` with
 the same title, symbol and count. Search results use `magnifyingglass`. A section of one (ASK AI's banner on the
 root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE never have one.
+Dua, Dhikr and Hisn al-Muslim follow it since 2026-12-26: a bare `Text` is never a header.
 
 ### 9c. Rows
 
@@ -526,34 +560,64 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
 ### 9d. Controls
 
 - **One "show more"**: `ShowMoreRow`, "Show All 12 Prophecies" and "Show Fewer", the arrow leading.
-- **Share beside the search field** (`SearchBarWithShare` with the resource's `PageShare`), never a grid toggle or
-  a menu there; ways to lay the page out (grid or list, the Alphabet's grouping) are toolbar items.
+- **One top bar on every page of the Islam tab** (Abu, 2026-12-26: "consistency everywhere whether top bar bottom bar
+  everywhere articles foundations courses practices"): back, the title in the middle, and at the right the page's own
+  button if it has one (the AI's sparkles, the eye that hides the English, Reset, the Journal's ⋯) and then the Islam Settings gear, always
+  last, all in one glass. An article gets it from `selectableArticleList` or `searchablePage`; any other page writes
+  `.islamPageBar()` before its title, and its own `.toolbar` after it. A sheet has no gear.
+- **One bottom bar**: the page's main tool in the middle and Share beside it. The tool is a search field on everything with
+  something to look for (the libraries, foundations, courses, practices, the Alphabet, the 99 Names, Dua, Dhikr, Hisn, and
+  "Search this page" on whatever you read: `SearchBarWithShare`, or `pageFindBar` on a page that lists its parts itself),
+  and the letter size on an Arabic study page (`ArabicSizeBar`). **Previous and Next stand at the two ends** of it, on a lesson as on
+  a letter (`PageSteps`, `PageStepButton`), never at the top. They and Share step aside while something is typed.
+  A test in progress, a calculator, a map and a page of pictures have nothing to look for, and no bottom bar.
+- **How a list is ordered is a pill beside its title** (`ListSortPill`): the Quran's surahs, the Alphabet's letters
+  (Alphabetical, Similar Shapes, or by tajweed) and the 99 Names (By Number, Alphabetical, By Theme). It says the order in use,
+  and its menu has the others. Never a toolbar button, never beside the search field.
 - **A toolbar menu** of options is `slider.horizontal.3`; a menu of actions (the Journal's New Entry and Export)
   is `ellipsis.circle`.
-- **The Quran reader's bar** (Abu, 2026-12-23): the back button, the title beside it, then search and the gear, each in
-  glass of its own ("make the buttons separate instead of one"), and no book ("no book"). Nothing stands under the bar.
-  The title's second line is what the name means, the length and the city's sign; a line too long for the room gives up
-  the meaning, then the Arabic name (`titleRoom`). The small arrow at its end says it opens a menu, which holds
+- **The Quran reader's bar**: the back button, the title beside it, then the Legend, the list and pages button and the gear,
+  the three in one glass (Abu, 2026-12-26: "put all three together"; from 2026-12-23 each had its own, "make the buttons
+  separate instead of one"). They are ONE toolbar item, 42 pt a button: as three items iOS spreads them so wide that the
+  shared glass takes more of the surah's name than three separate ones. The middle one wears the symbol of the
+  layout it goes to and switches in one tap (Abu, 2026-12-25: "maybe add the book icon too next to settings"; the `book` that
+  went on 2026-12-23 was a menu, which is the title's now). Nothing stands under the bar.
+  The title always says six things (Abu, 2026-12-24: "it must always have English transliteration Arabic revelation and
+  #ayahs"): the number, the name and the Arabic name, then what it means, how many ayahs, and the city's sign. A long one
+  gets narrower letters, then both lines a little smaller together (`TitleFit`); nothing is left out. The revelation
+  number joins the sign when its switch is on and there is room. It opens a menu, with no arrow to say so, which holds
   everything about the surah and how it is read: All Surahs, Surah Info and Select in one row, List, Pages and
   Printed PDF in the next, then Reading Options (the list's text sizes and Compact, a page's Language, the print's
   Appearance), Test Mode ("shouldn't be hidden"), then the star. A finer option goes in Reading Options, so the menu stays short; it
   was a `book` button of its own from 2026-12-21 because the menu had grown too long.
 - **The Quran reader's chrome** (2026-12-23): the list and the pages have one layout, point for point. At the bottom, one
-  row: the Legend, the place, play. The place (`ReaderPlaceBar`) is the page and how much of the surah is read, the juz
+  row: search, the place, play (search took the Legend's seat on 2026-12-24, "could we find a way to put the search button at
+  the bottom"; the Legend is a tap for its sheet and a hold for a peek, in the title bar). The place (`ReaderPlaceBar`) is the page and how much of the surah is read, the juz
   and how much of it is, each with a small ring, and the qiraah as a third part when another one is being read or
   comparison is on. A tap opens the page and juz wheel over it (`ReaderJumpWheel`), a hold opens Choose Surah, and one
   touch never does both. The search button opens the same `SearchBar` in both, over the keyboard, with the row to itself
   until its ✕.
-- **The other place for the search** (`readerSearchOnTop` off; Reading Options, Search Button, while Abu tries both): the
-  field is always in the bottom row and the place is a strip under the title. In the list the strip has a thin
-  material of its own (`readerTopBar`), so no row shows between the bars; iOS 26's `safeAreaBar` left its buttons dead,
-  so a change to its ground is checked with a tap (`testReaderPlaceTapAndHold`), not a picture. A phone held sideways has the place in the bottom row either way, since its page has
-  no height to give. Round controls hold a symbol alone, as large as the play triangle: a word under it was cut by the
+- **The page has one size.** The arrow that folded the page's controls away went on 2026-12-24 with everything it did:
+  it hid search, the Legend and play for letters 7% larger.
+- **A page or a juz that begins shows its divider**, the first ayah of a surah too, in the color of the side it is on
+  (Abu, 2026-12-24: "Bring back Surah beginning juz/page divider with the color"). A tap opens `BoundaryDividerCard`: what began here, which page and
+  juz of the surah this is, and Previous Page and Next Page. The previous and next surah stand over the first ayah as well as
+  after the last one; a hadith chapter has the same pair in both places.
+- **Two texts side by side can step** (Abu, 2026-12-24): both comparison sheets end in `AyahStepRow`, the previous and
+  next ayah with the place between them. It stops at the surah's ends.
+- **What a change must never drop**: counts and the ways to the next and previous thing. Chapters and hadiths on a book, the
+  pair around a chapter, the opening divider and the qiraah comparison were each taken out for calm and each asked back.
+- **The bottom row's rules**: a change to a bar's ground is checked with a tap (`testReaderPlaceTapAndHold`), not a picture:
+  iOS 26's `safeAreaBar` once left its buttons dead.
+  Round controls hold a symbol alone, as large as the play triangle: a word under it was cut by the
   circle. Controls beside the text wear `readerControlInk`, so the text keeps the color. Two buttons on each ayah of the list, ▶ and ⋯
   ("we should bring back the play button for list mode").
   A new reader control goes into one of the menus, not into a second row.
-- **An ayah's menu plays it** (Abu, 2026-12-23): Play This, Range and By Word in one row
-  (`AyahPlayMenuRow`), in every ayah menu.
+- **An ayah's ▶ plays it, its ⋯ does the rest** (Abu, 2026-12-25: "that's all for the play button and in the play button I
+  want play from here"). ▶ (`AyahPlaybackMenuItems`): Play This, Range and By Word in one row (`AyahPlayMenuRow`), Play From
+  Ayah open under them, then the reciter and Repeat. ⋯ (`AyahRow.menuBlock`): Bookmark, Copy, Share, the six colors, the
+  note, See Tafsir, Study Ayah, More Actions. Where no ▶ stands beside the ayah (the Quran tab's hold menu, the history
+  rows), the one menu has both. The two sizes tried before were ten lines and, from 2026-12-23, two rows and See Tafsir.
 - **The play menu is one flat list** (`SurahPlaybackMenuItems`): Choose Reciter, the special ways, then the plain ones
   nearest the thumb. Two rows that look alike say in a few words how they differ (Play Ayah by Ayah "Follows along on the
   page", Play Surah "One full recording"). Nothing sits under a door called Other Options, which says nothing.
@@ -729,6 +793,30 @@ The pages where a reader does something, not only the ones where they look at fi
   earned. The accent stays on the ring and the bar round it.
 - **A tip shows where it is** (`PlacePicture`), read off its own place line. A place that is no screen has no picture.
 
+### 9j. Foundations, Course, Practice (2026-12-24)
+
+Letters, grammar and tajweed each come in three resources, and each resource does one thing (the whole design:
+`Docs/Product/Foundations Course Practice Design.md`).
+
+| | Explains | Teaches | Asks |
+|---|---|---|---|
+| Letters | Arabic Alphabet | Quran Words | Arabic Practice |
+| Grammar | Grammar Foundations | Grammar Course | Grammar Practice |
+| Tajweed | Tajweed Foundations | Tajweed Course | Tajweed Practice |
+
+- **Foundations** is one idea to a page, in any order: the idea in a sentence, one picture, a few ayahs, what to watch for.
+  No quiz, no progress, no lesson number. If a page needs a second idea, that is a second page or a lesson.
+- **The Course** is the same ideas in order and in full, with START HERE or CONTINUE, a check after each step, and one row at
+  the foot of each lesson to test the chapter.
+- **Practice** only asks: the scored test under START HERE, then DRILLS (one skill over every chapter), nothing to read.
+  Its search finds the test, its chapters and the drills.
+- Each page's ALSO IN THE APP opens with its other two. A new subject takes the same three names.
+- **Show as Slides** (`.lessonSlides`, `LessonSlides.swift`) is on every Foundations page: one picture or ayah to a slide, in
+  larger type, to show a student. A slide is made from what the page already has and never adds anything of its own.
+- **A test never marks a right answer wrong.** Wrong answers in the Grammar Test come from a list written for each job
+  (`GrammarRole.testRivals`), which leaves out every job the word could also be said to do. A new lesson's parts are held to it
+  by `GrammarTestTests`.
+
 ## 10. The watch (2026-12-15)
 
 The watch app is the phone's own files compiled for watchOS, so a page is designed twice: once for each. The
@@ -849,6 +937,27 @@ not on the device yet. `Settings.oneMeaning(of:surah:)` is the single meaning to
   English.
 - **The words are shown exactly as published**, their `[1]` marks included: it is what QuranEnc's terms ask. The
   notes open under the ayah in the full row (`OtherTranslationLine`). Search alone leaves the marks out.
+- **Footnotes have one look** (2026-12-25, `iPhone/Helpers/UI/Footnotes.swift`): a small raised number in the accent
+  color where the mark stood, and a "Footnotes" button (`FootnotesDisclosure`) that opens the notes beneath
+  (`FootnoteList`), 0.82 of the text's size and secondary. The same for Saheeh International and the Clear Quran in a full
+  ayah row and on the ayah sheet's card, a downloaded translation, the English hadiths, and Bulugh al-Maram's Arabic. Never in a compact
+  row, a search result, a widget, a shared picture or on the watch, and never in what is copied. The notes open by
+  themselves in two cases only: a search found its words in them, or the note is a caution (the hadiths on contagion).
+- **Saheeh International's notes** are `SaheehNotes.bin` (`Scripts/build_translation_notes.py`, 1,901 on 1,610 ayahs), from
+  QuranEnc.com, behind Quran Settings › English Text › Footnotes (`showTranslationFootnotes`, on). The words are as
+  published, numbered from 1 in each ayah, which Credits says. QuranEnc wants its latest version shown:
+  `Scripts/qa/quran_translations_check.py --texts` says when there is a newer one.
+- **The Clear Quran's notes** are `ClearQuranNotes.bin` (`Scripts/build_clear_quran.py`, 1,334 on 1,148 ayahs), with
+  permission (Abu, 2026-12-25), behind the same switch. 64 of them are the book's notes on a passage's heading, which the
+  app does not show: they come first under the passage's first ayah, led in by "On the passage “…”:", with no number in
+  the text and none in the list, so the ayah's own notes still count from 1. Their words, and the few additions in square
+  brackets, are in `Scripts/clear_quran_passages.json`. The same script keeps the translation's text in `quran.qpk` to the
+  words of the publisher's ebook and stops if one letter differs. After it changes the text, run
+  `Scripts/build_word_alignment.py` and `Scripts/export_precomputed_packs.sh`.
+- **The hadiths' notes** are `HadithNotes.json` (`Scripts/build_hadith_notes.py`, read by `EnglishHadithNotes`): places only,
+  counted in words. After any change to the hadiths' English run it with `--check`; an entry whose word counts no longer
+  fit is ignored, and that hadith shows its notes run in, as it is stored. A mark can stand in the chapter's heading
+  instead (an-Nasa'i's "[1]"): `HeadingNoteMarks` raises it there, and hides the marks whose note the source lost.
 - **Search reads a copy of its own** (`QuranTranslationText.foldedForSearch`): folded like a typed query, made once as
   the text arrives, kept beside it as a mapped file and compared as bytes. It is made again by itself when the text or
   the folding rules change. Never fold the translation in a search's loop or hold it in an array.
@@ -995,7 +1104,7 @@ A search inside one surah, page or article shows the WORDS card and Reset only (
   (`SearchSettingsWordsFooter`); it never lists every choice. The line for each choice lives on the page behind the
   door, or in the menu's own names.
 - **Headers are plain gray**, as on every sheet (section 1). Chips wear the tab's colour: `SettingsTint.quran`,
-  `.hadith`, `.islam` with `.islamSecondary`.
+  `.hadith`, `.islam`.
 - **A page behind a door** is a `SearchSettingsPage` titled with the row's own name, so the back button and the
   title say where the reader is. A list that can be emptied carries "Clear N Chosen".
 - **The row of buttons over the results is unchanged**: it is the shortcut, the sheet is the full set.
@@ -1029,8 +1138,11 @@ whether searching on page or surah or global?"
   button that changes nothing is worse than none. Back on Word they return as they were left.
 - **Root lights words by place wherever it lists them**: the Quran tab, the surah search (`AyahRow.searchWords`,
   `AyahSearchRow.litWords`) and the page (`MushafLiveSearch.words`, painted by `placeRanges`).
-- **The page find says where it looks, as a state.** One switch, Page | Surah | Quran, each segment carrying its
-  match count (`findScopeSwitch`), in one glass card with the filters button and Word | Root (`findCard`).
+- **The reader's search says where it looks, as a state**, and it is one search for the list and the pages
+  (`ReaderFind.swift`; Abu, 2026-12-24: "For list search have it be the same as page"). One switch, Page | Surah | Quran,
+  each segment carrying its match count, in one glass card over the field with the filters button and Word | Root
+  (`ReaderFindCard`). The pages open on Page and turn to a match; the list opens on Surah and lists them, with the
+  surah named on each row under Quran. What a typed place means ("2:255") is one rule too (`ReaderReference`).
   Both switches in the card are `DrawnSegmentedSwitch`, a SwiftUI drawing of the native control: the card hangs
   over the page, outside the bar it belongs to, and a native segmented `Picker` took no touches there (the
   SwiftUI button beside it did). Everywhere a native one works, use the native one.
@@ -1042,7 +1154,7 @@ whether searching on page or surah or global?"
   `segmented-controls.md`: "Don't assign actions to segments in a control that otherwise represents selection
   state", which is why Quran is a scope and not a hand-off; "See All as a List" is the separate, named way to the
   Quran tab's list.
-- **The find opens on Page.** The HIG's "Default to a broader scope and let people refine it" is not followed here on
+- **The find opens on Page, in the page reader.** The HIG's "Default to a broader scope and let people refine it" is not followed here on
   purpose: a wider scope turns the page under the reader while they type. The counts on the other two segments give
   the broader picture without moving anything.
 - **With the keyboard down the card is away**, and the bar alone stays. A scope that came up empty then shows one
@@ -1050,7 +1162,7 @@ whether searching on page or surah or global?"
   beside a "Go to" row too (`offersWiden`): رحم on a page without it offers both Surah Ar-Rahman and the surah's
   seven matches. The "No matches" note shows only when no "Go to" row stands in for it. With the card up there is
   neither: "Page 0" on the switch already says it and the switch is the way to widen.
-- **A phone in landscape gets one chip, not the card** (`findScopeMenu`): the bar's row there is about 240 pt, and
+- **A phone in landscape gets one chip, not the card** (`ReaderFindMenu`): the bar's row there is about 240 pt, and
   the switch, the filters button and the field do not fit it together. The chip is the scope's own symbol (its
   name would cost the field a third of what is left), the row loses its magnifier, and the chip's menu holds the
   three scopes by name with their counts, Word or Root, and Search Filters. `pop-up-buttons.md`: "Consider
@@ -1163,6 +1275,15 @@ search and be read in its place, among its neighbours.
   are listed they stand in one row: low in the ⋯ menu, under Prayer Times Layout (never at its top), and three tiles under Layout in Settings. None is
   `showSkyView` turned off, not a stored value of its own, so Show Sky brings back the look that was on.
 - **A handful of choices people switch between often is one row of a menu, not a submenu**: section 16.
+- **A notice about a journey is a `JourneyCard`** (2026-12-24, Abu: the Flight Mode section "lowkey doesn't match the rest
+  of the app"): an ordinary row under the countdown, never a slab of accent. Icon chip, a title, one line on what it
+  changes, the way between the two places (`JourneyRoute`), then small buttons, the one that turns the mode on filled.
+  On, the whole card opens its settings page; asking, it has an X.
+- **Asking is not doing.** The Automatic switches of Traveling Mode and Flight Mode decide what happens unasked (the mode
+  turning on, a notification). With them off the tab still asks, and the card offers the switch. What takes the card off
+  the tab is its own "Show on the Adhan Tab" (`TabSection.adhanTraveling`, `.adhanFlight`), also behind the X on Traveling's.
+- **An accent darkened for white text is worked out where it is drawn** (`TravelingModeBanner.fill`, a dynamic color).
+  Resolved once, Multicolor answers with the tab the app was on, and a badge came out green on the gold tab.
 
 ## 16. Menus (2026-12-21)
 
@@ -1208,9 +1329,16 @@ important actions, "use the same layout for the same kind of thing").
 Abu: "tajweed legend and the other legends are chopped ... whether it's grid or not it's chopped and ugly". The parts
 are in `iPhone/Quran/Tajweed/LegendKit.swift`; Tajweed, Signs and Themes are built from them and nothing else.
 
-- **One surface each.** A tile is one plain surface, a card is one plain page, and nothing in either has a box of its
+- **One surface each.** A tile is one surface, a card is one plain page, and nothing in either has a box of its
   own: no plate under a letter, no capsule round a number, no wash behind an example. Rows of a card are parted by a
   hairline. (Letters in a plate in a card in a sheet came to ten boxes on one rule.)
+- **A tile wears its color (2026-12-25).** Abu: "make tajweed legend and stop sign and theme legend look better and
+  prettier". The tile's own surface takes the color of its rule, sign or theme (`LegendWash`, `LegendTint`), strongest at
+  the edge its mark stands at and fading to the plain tile at the far one. It is still one surface: the color is the
+  tile, not a box inside it. **The color is taken at the tile's own lightness**, never laid over it as a tint: a plain
+  26% tint took a letter from 4.8:1 to 3.2:1 and a blue one under 3:1, and at the tile's lightness every letter, name
+  and count measures what it did on the plain tile. A tile with no color of its own stays plain: a rule the mushaf
+  leaves black, a grey one (silent letters), one whose color is switched off, and every tile under Increase Contrast.
 - **Two pages, both kept** (`LegendPages`): the short one is every color on one screen (`LegendKeyTile`), the full one is
   every rule in its group (`LegendWordTile`, two a row). A switch is one fade out and one fade in, never a page sliding
   under another, and each page stays where it was left. The switch's binding is never animated.
@@ -1230,3 +1358,25 @@ are in `iPhone/Quran/Tajweed/LegendKit.swift`; Tajweed, Signs and Themes are bui
   other half is the example").
 - **What acts on the whole page is one ⋯ menu** on its first card (compare, show all, hide all, reset), and the riwayah is
   picked on that card too. No rows of buttons over the rules.
+- **A switch that is still in beta says so beside its name (2026-12-26).** `LegendLeadRow(beta: true)` sets the app's
+  `BetaBadge` after the row's name, and the row's line says in plain words what may be wrong ("They are worked out
+  from the spelling instead of taken from a print, so they may have mistakes."). The matching heading on a word's card
+  wears the same badge. Reading Rules is the one such row; the print's own colors are not beta and carry no mark.
+
+## 18. Letters: heard and written (2026-12-24)
+
+Abu picked both from a list of ideas: letters from a reciter, and tracing them with a finger.
+
+- **A word of the Quran is heard from the reciter, never from the iPhone's voice.** Give `PracticeListenButton` the place
+  (`RecitedPlace`: surah, ayah, words). Words nobody recites, such as drills and made-up syllables, keep the voice.
+- **Files are named by the word's position in the ayah, pause signs not counted.** The Quran.com API's own `audio_url`
+  counts them and points at the wrong word after one.
+- **A letter's page opens with six recited words** (`LetterRecitedSection`), one for each vowel, the sukoon, the shaddah
+  and the long aa. A form the Quran does not have for a letter has no tile.
+- **Tracing is one page with one canvas** (`LetterTracingView`). Forms of the letter over it, Show Me, Start Over and Hide
+  Letter under it, previous and next at the bottom. The canvas owns every touch inside it: a stroke never scrolls the page
+  or goes back.
+- **The judge is forgiving**: the pen may lift and go on from where it stopped, and only the start, the way round and the
+  order (body first, then dots) are asked for. A hint says what to do next, and nothing is ever marked as wrong.
+- **The strokes are made by `Scripts/build_letter_strokes.py`** from the app's own Quran font, so the letter traced is the
+  letter read. Do not draw one by hand.

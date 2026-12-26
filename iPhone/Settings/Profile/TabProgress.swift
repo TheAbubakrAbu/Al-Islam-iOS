@@ -591,6 +591,7 @@ struct StatsNextSection<Topic: StatsTopic>: View {
 /// offering Your Stats, and Quran Stats offering Qiraat Stats, two hosts could otherwise walk into each
 /// other forever (the no-infinite-chains rule).
 struct StatsHost: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @State private var page: StatsPage
     /// The page it opened on: Qiraat Stats stays in the menu after a switch away from it, even while
     /// Show Riwayah / Qiraah is off.

@@ -222,7 +222,9 @@ enum QiraatLetters {
 
     /// A sound the letters do not show: the print writes the word as Hafs does and colours it.
     enum Unwritten: String {
-        /// The first letter's kasrah begun with a touch of dammah: قِيلَ and its sisters.
+        /// The first letter's kasrah begun with a touch of dammah: قِيلَ and its sisters. The texts type the
+        /// print's own dot for it (ق۬يلَ, read by `dot`) since 2026-12-25, so this answers only for a word that is
+        /// still written with its kasrah.
         case ishmam = "unwritten_ishmam"
         /// The second of two hamzahs softened: أَئِمَّةٗ, أَئِنَّكُمۡ.
         case softened = "unwritten_softened"

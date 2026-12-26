@@ -115,13 +115,14 @@ struct ContentCategory: Identifiable {
             id: "learning", title: String(localized: "Learning Progress"), systemImage: "graduationcap.fill",
             keys: ["readingTestProgress", "readingTestPlacement", "readingTestMissed", "readingTestSpeedBest",
                    "tajweedTestProgress", "tajweedTestPlacement", "tajweedTestMissed", "tajweedTestSpeedBest",
+                   "grammarTestProgress", "grammarTestPlacement", "grammarTestMissed", "grammarTestSpeedBest",
                    "quranWordsProgress", "quranWordsPlacement", "quranWordsMissed", "quranWordsSpeedBest", "quranWordsKnown",
-                   "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak", "letterQuizTallyData",
+                   "tajweedLessonsDone", "grammarLessonsDone", "letterTracingDone", "letterQuizBestStreak", "letterQuizTallyData",
                    "duaSessionProgressData"],
             files: [], summaryRank: 8,
             measure: { snapshot in
                 let lessons = snapshot.counted("tajweedLessonsDone") + snapshot.counted("grammarLessonsDone")
-                let tiers = ["readingTestProgress", "tajweedTestProgress", "quranWordsProgress"].reduce(0) { sum, key in
+                let tiers = ["readingTestProgress", "tajweedTestProgress", "grammarTestProgress", "quranWordsProgress"].reduce(0) { sum, key in
                     sum + (CloudJSON.dictionary(snapshot.defaults[key])?.values
                         .filter { (($0 as? [String: Any])?["mastered"] as? Bool) == true }.count ?? 0)
                 }
@@ -175,7 +176,7 @@ struct ContentCategory: Identifiable {
         (String(localized: "Downloaded recitations"), String(localized: "Audio you downloaded can be downloaded again, so it stays out of the backup."), "arrow.down.circle"),
         (String(localized: "Notifications scheduled here"), String(localized: "Each device schedules its own adhans and reminders from your settings; the schedule itself is not copied."), "bell.slash.fill"),
         (String(localized: "Prompts you have answered"), String(localized: "Which permissions and welcome screens this device has shown. A restored device is asked again where it needs to be."), "questionmark.circle"),
-        (String(localized: "Ask AI conversations"), String(localized: "They are never saved, on the device or anywhere else."), "sparkles"),
+        (String(localized: "Ask AI conversations"), String(localized: "They stay on this device and are never part of this backup."), "sparkles"),
         (String(localized: "Your Apple Watch's own copy"), String(localized: "The watch keeps its settings in step with this device on its own, and its reading days are counted through this device. It is not backed up separately."), "applewatch"),
     ]
 }
@@ -208,8 +209,11 @@ struct ContentInventory {
 
     /// This device, right now (pending writes flushed first, like a real capture).
     @MainActor
-    static func current() -> ContentInventory {
-        ContentInventory(CloudSnapshot.capture(deviceID: "inventory"))
+    /// `measuringSize: false` for a page that shows the counts and never the size: measuring it compresses the
+    /// whole backup on the main thread, and the Reset page and the restore sheet did that for a number they
+    /// do not print (2026-12-26). `bytes` and `sizeLine` are then zero and must not be shown.
+    static func current(measuringSize: Bool = true) -> ContentInventory {
+        ContentInventory(CloudSnapshot.capture(deviceID: "inventory"), bytes: measuringSize ? nil : 0)
     }
 
     var sizeLine: String { ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }

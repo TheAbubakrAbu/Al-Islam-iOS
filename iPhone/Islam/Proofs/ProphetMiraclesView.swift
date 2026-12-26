@@ -223,6 +223,7 @@ struct ProphetMiracleArticleView: View {
 /// One page of `ProphetMiracleArticleView`.
 struct ProphetMiracleArticlePage: View {
     private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     let entry: ProphetMiraclesView.Entry
@@ -301,7 +302,7 @@ struct ProphetMiracleArticlePage: View {
 
                             Spacer(minLength: 8)
 
-                            Text(prophet.arabic)
+                            Text(appearance.tashkeel(prophet.arabic))
                                 .arabicName(.body)
                                 .foregroundColor(settings.accentColor.color)
 

@@ -14,7 +14,7 @@ then:               python3 Scripts/build_solidpacks.py
 Validation report prints either way; --write also replaces
 Resources/Data/Quran/Tajweed<Name>.json.deflate.
 """
-import json, zlib, sys, os, struct, lzma
+import json, zlib, sys, os, re, struct, lzma
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 
@@ -1315,6 +1315,41 @@ def legend_entry(c, k):
     ar, en = LGD[k]
     return {"c": c, "k": k, "ar": ar, "en": en}
 
+_VOWEL_MARKS = re.compile("[\u064B-\u0652\u0670]")
+
+def shipped_pack(key):
+    """The pack this build replaces, or {} when there is none yet."""
+    path = os.path.join(ROOT, "Resources", "Data", "Quran", f"{PACK_NAME[key]}.json.deflate")
+    if not os.path.exists(path):
+        return {}
+    with open(path, "rb") as f:
+        return json.loads(zlib.decompress(f.read(), -15))
+
+def keep_shipped_vowels(key, legend):
+    """The Arabic colour names with the vowel marks the shipped pack writes on them.
+
+    LGD above holds the names bare; Scripts/transliteration_packs.py (its `legend` step) vowels them
+    in the shipped packs after a build. A rebuild that only moves rules must not undo that, so a
+    name is carried over whenever the shipped one is the same letters with marks added. A name
+    whose letters changed here stays as LGD has it until that step runs again.
+    """
+    shipped = {(e.get("c"), e.get("k")): e.get("ar", "") for e in shipped_pack(key).get("legend", [])}
+    for entry in legend:
+        voweled = shipped.get((entry["c"], entry["k"]), "")
+        if voweled and _VOWEL_MARKS.sub("", voweled) == _VOWEL_MARKS.sub("", entry["ar"]):
+            entry["ar"] = voweled
+    return legend
+
+def changed_ayahs(key, pack):
+    """The ayahs whose colours differ from the shipped pack's, and whether anything else does."""
+    shipped = shipped_pack(key)
+    old, new = shipped.get("rules", {}), pack["rules"]
+    ayahs = sorted((int(s), int(a)) for s in set(old) | set(new)
+                   for a in set(old.get(s, {})) | set(new.get(s, {}))
+                   if old.get(s, {}).get(a) != new.get(s, {}).get(a))
+    other = [k for k in ("v", "legend", "pages", "khilafMarkers") if shipped.get(k) != pack.get(k)]
+    return ayahs, other
+
 # ================= the print's own colour layer =========================================
 # Every one of the nineteen volumes draws its tajweed colouring as ordinary coloured text
 # in the PDF content stream - one RGB fill per glyph, no raster anywhere. So the rules are
@@ -1396,16 +1431,72 @@ def _pairs(rw, sw):
     by id put 26% of Susi's colour on the wrong ayah entirely. Aligning the surah's WORD
     stream instead makes the numbering irrelevant. Words the alignment marks as replaced
     are exactly the khilaf words - the ones that matter most - so they are paired
-    positionally inside the replaced block rather than dropped.
+    positionally inside the replaced block rather than dropped. A replaced block that holds
+    the same letters in a different number of words is a re-cut, not a khilaf (`_recut`).
+
+    Returns [(rendered letters, their colours, shipped word index)].
     """
     sm = SequenceMatcher(None, [_wskel(w[0]) for w in rw], [_wskel(w[0]) for w in sw],
                          autojunk=False)
     out = []
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag in ("equal", "replace"):
+            recut = _recut(rw[i1:i2], [w[0] for w in sw[j1:j2]]) if i2 - i1 != j2 - j1 else None
+            if recut is not None:
+                out += [(word, col, j1 + k) for k, (word, col) in enumerate(recut)]
+                continue
             n = min(i2 - i1, j2 - j1)
-            out += [(i1 + k, j1 + k) for k in range(n)]
+            out += [(rw[i1 + k][0], rw[i1 + k][1], j1 + k) for k in range(n)]
     return out
+
+
+def _rewritten_words(key):
+    """{(surah, ayah, word index)}: the words Scripts/riwayah_errata.json rewrote in this text."""
+    path = os.path.join(ROOT, "Scripts", "riwayah_errata.json")
+    if not os.path.exists(path):
+        return set()
+    with open(path, encoding="utf-8") as f:
+        errata = json.load(f)
+    name = {"TajweedBazzi": "QiraahBuzzi"}.get(PACK_NAME[key], "Qiraah" + PACK_NAME[key][7:])
+    return {(row[0], row[1], row[2])
+            for section in (errata.get("texts", {}), errata.get("verified", {}).get("texts", {}))
+            for row in section.get(name, [])}
+
+
+def _spine(w):
+    return "".join(_FOLD.get(c, c) for c in w if is_base(ord(c)) and c not in _OFFSPINE)
+
+
+def _recut(rendered, shipped):
+    """The same letters cut into words differently: the render's letters dealt out to the shipped
+    words, [(letters, their colours)] one per shipped word, or None when the letters differ.
+
+    The render's words are the lift's. A correction that sets apart two words the lift ran
+    together (لَايَحۡسَبَنَّ -> لَا يَحۡسَبَنَّ), or joins two halves it cut (وَ جِاْيٓءَ -> وَجِاْيٓءَ),
+    leaves the letters as they were, so the ink still belongs to the same letter: it only sits
+    in another word now. Paired word for word, the second half lost its colour.
+    """
+    if not rendered or not shipped:
+        return None
+    if "".join(_spine(w) for w, _c in rendered) != "".join(_spine(w) for w in shipped):
+        return None
+    chars = "".join(w for w, _c in rendered)
+    cols = [c for _w, col in rendered for c in col]
+    units = _units(chars)
+    out, u = [], 0
+    for w in shipped:
+        need = len(_spine(w))
+        if not need:
+            return None            # a sign-only token inside the block: not a plain re-cut
+        first = u
+        while u < len(units) and need:
+            need -= 1 if units[u][0] else 0
+            u += 1
+        while u < len(units) and not units[u][0]:
+            u += 1                 # a kashida stays with the letter it follows
+        lo, hi = units[first][1], units[u - 1][2]
+        out.append((chars[lo:hi + 1], cols[lo:hi + 1]))
+    return out if u == len(units) else None
 
 
 # The whole-word prints whose khilaf the pack narrows to letters (Abu, 2026-11-02: the "differs
@@ -1449,6 +1540,7 @@ def print_rules(key, rules):
     spec = _LEGEND_JSON[slug]
     keys = {int(c[1:], 16): v["rule"] for c, v in spec["keys"].items()}
     word_unit = spec["unit"] == "word"
+    rewritten = _rewritten_words(key)
     st = Counter()
     for s in sorted(TOKS[key]):
         rt_s = cl["text"].get(str(s))
@@ -1476,8 +1568,7 @@ def print_rules(key, rules):
         for _w, c in rw:
             st["letters-inked"] += sum(1 for _b, lo, hi in _units(_w)
                                        if any(c[lo:hi + 1]))
-        for ri, si in _pairs(rw, sw):
-            rword, rcol = rw[ri]
+        for rword, rcol, si in _pairs(rw, sw):
             if not any(rcol):
                 continue
             tok, a, wi = sw[si]
@@ -1503,6 +1594,27 @@ def print_rules(key, rules):
                         st["unlisted-colour"] += 1
                         continue
                     hits[(PACK_LETTER[kc], keys[kc])].add(sci[j + k])
+            if (s, a, wi) in rewritten:
+                # A word the errata rewrote: the render still spells it as the lift did. An inked
+                # letter the correction REPLACED (the أۡ the lift read where the page sets a small
+                # alif, فَادَّٰرَٰتُمُۥ 2:71) inks what stands in its place; an inked letter the
+                # correction only removed inks nothing, as before.
+                placed = {i + k for i, _j, n in m.get_matching_blocks() for k in range(n)}
+                unit_at = {x: ui for ui, (_b, lo, hi) in enumerate(pu) for x in range(lo, hi + 1)}
+                cluster_at = {x: sci[uj] for uj, (_b, lo, hi) in enumerate(su) for x in range(lo, hi + 1)}
+                chars = SequenceMatcher(None, rword, tok, autojunk=False)
+                for tag, i1, i2, j1, j2 in chars.get_opcodes():
+                    if tag != "replace":
+                        continue
+                    for ui in sorted({unit_at[x] for x in range(i1, i2) if x in unit_at}):
+                        if ui in placed or not pcol[ui]:
+                            continue
+                        kc = _nearest_key(pcol[ui], keys)
+                        if kc is None:
+                            continue
+                        for ci in {cluster_at[y] for y in range(j1, j2) if y in cluster_at}:
+                            hits[(PACK_LETTER[kc], keys[kc])].add(ci)
+                            st["letters-through-errata"] += 1
             for (letter, rule), cis in sorted(hits.items()):
                 if word_unit and rule == "khilaf-word":
                     runs = narrowed_khilaf_runs(key, s, a, wi) if key in NARROWED_WORD_PRINTS else None
@@ -1603,7 +1715,7 @@ def build(key, name):
     # inks it. The per-riwayah extractor lists that used to sit here (text patterns for
     # idgham/imalah/taqlil/badal/raa/lam/leen/silah/sakt/ishmam plus `merge_khilaf`) were
     # each a reconstruction of a rule the page already states in colour.
-    legend = print_legend(key)
+    legend = keep_shipped_vowels(key, print_legend(key))
     rep["print"] = dict(print_rules(key, rules))
     rep["text-imalah-fallback"] = text_imalah_fallback(key, rules, legend)
 
@@ -1625,7 +1737,10 @@ def build(key, name):
 
     pack = {"v": 2, "legend": legend, "rules": out_rules,
             "pages": shipped_pages(key), "khilafMarkers": derive_khilaf_markers(key)}
-    if WRITE:
+    ayahs, other = changed_ayahs(key, pack)
+    rep["against-shipped"] = {"ayahs": len(ayahs), "first": [f"{s}:{a}" for s, a in ayahs[:40]], "also": other}
+    # The same pack: the shipped file's bytes are left alone (another zlib packs them differently).
+    if WRITE and (ayahs or other):
         raw = json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode()
         co = zlib.compressobj(9, zlib.DEFLATED, -15)
         blob = co.compress(raw) + co.flush()

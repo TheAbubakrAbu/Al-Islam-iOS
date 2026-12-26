@@ -4,17 +4,24 @@ import SwiftUI
 // MARK: - Where a reminder opens
 
 /// Where a tap on a reminder (or its "Open" row) lands in the Quran tab. Encoded into the
-/// notification's userInfo as "open", "surah:67" or "ayah:2:285".
+/// notification's userInfo as "open", "surah:67", "ayah:2:285" or "hafs:2:285".
 enum QuranOpenTarget: Equatable {
     case tab
     case surah(Int)
+    /// By the reader's own count: a place the reader left.
     case ayah(Int, Int)
+    /// By the Hafs count, as links, themes, articles and the Sunnah's reminders name an ayah, with the last ayah of
+    /// a run when it is one. Turned into the reader's number only as it opens (`QuranView.openPendingQuranTarget`): a
+    /// link that launches the app comes before the Quran has loaded, when no other count is known yet, and under
+    /// Warsh it opened 2:255 for Ayat al-Kursi, two ayahs late (2026-12-25).
+    case hafsAyah(Int, Int, through: Int? = nil)
 
     var encoded: String {
         switch self {
         case .tab: return "open"
         case .surah(let surah): return "surah:\(surah)"
         case .ayah(let surah, let ayah): return "ayah:\(surah):\(ayah)"
+        case .hafsAyah(let surah, let ayah, let last): return "hafs:\(surah):\(ayah)" + (last.map { ":\($0)" } ?? "")
         }
     }
 
@@ -28,6 +35,10 @@ enum QuranOpenTarget: Equatable {
         case "ayah" where parts.count == 3:
             guard let surah = Int(parts[1]), let ayah = Int(parts[2]) else { return nil }
             self = .ayah(surah, ayah)
+        case "hafs" where parts.count == 3 || parts.count == 4:
+            let numbers = parts.dropFirst().compactMap { Int($0) }
+            guard numbers.count == parts.count - 1 else { return nil }
+            self = .hafsAyah(numbers[0], numbers[1], through: numbers.count > 2 ? numbers[2] : nil)
         default: return nil
         }
     }
@@ -78,8 +89,10 @@ enum IslamLinkedPage: Hashable {
     case tajweed(String)
     /// A lesson of the Tajweed Course, by its id.
     case lesson(String)
-    /// A page of Arabic Grammar, by its `ArabicGrammarTopic` raw value.
+    /// A lesson of the Grammar Course, by its `ArabicGrammarTopic` raw value.
     case grammar(String)
+    /// A page of Grammar Foundations, by its `GrammarFoundation` raw value.
+    case foundation(String)
     /// A letter's page in the Arabic Alphabet, by `LetterData.id`.
     case letter(Int)
     /// A page of the Arabic Alphabet or Arabic Practice, by its `ArabicTopic.id`.
@@ -131,6 +144,12 @@ final class AppNavigation: ObservableObject {
     /// to the tab itself. MainTabView selects it and clears it.
     @Published var pendingTab: String?
 
+    /// Opens an ayah known by its Hafs number (a link, an article, a theme, a corpus) at the reader's own
+    /// number for it, once the Quran is there to say which that is (`QuranOpenTarget.hafsAyah`).
+    func openHafsAyah(_ surah: Int, _ ayah: Int, through last: Int? = nil) {
+        open(.hafsAyah(surah, ayah, through: last))
+    }
+
     func open(_ target: QuranOpenTarget) {
         pendingQuran = target
     }
@@ -176,7 +195,7 @@ struct SunnahReminderPreset: Identifiable {
     var openLabel: String {
         switch target {
         case .tab: return String(localized: "Open the Quran")
-        case .surah, .ayah: return OpenInTab.quranTitle
+        case .surah, .ayah, .hafsAyah: return OpenInTab.quranTitle
         }
     }
 
@@ -234,7 +253,7 @@ struct SunnahReminderPreset: Identifiable {
             grading: "Ṣaḥīḥ",
             link: HadithLink(slug: "bukhari", number: 5009),
             defaultMinutes: 22 * 60, defaultWeekday: nil,
-            target: .ayah(2, 285),
+            target: .hafsAyah(2, 285),
             symbol: "moon"
         ),
         SunnahReminderPreset(
@@ -290,7 +309,7 @@ struct SunnahReminderPreset: Identifiable {
             grading: "Ṣaḥīḥ",
             link: HadithLink(slug: "bukhari", number: 4569),
             defaultMinutes: 3 * 60 + 30, defaultWeekday: nil,
-            target: .ayah(3, 190),
+            target: .hafsAyah(3, 190),
             symbol: "moon.zzz"
         ),
     ]
@@ -517,8 +536,8 @@ final class SunnahReminderStore: ObservableObject {
             content.title = preset.title
             content.body = preset.body
         } else {
-            content.title = preset.arabicTitle.map { "\(preset.title) · \($0)" } ?? preset.title
-            content.body = preset.transliteration.map { "\(preset.body)\n\($0)" } ?? preset.body
+            content.title = preset.arabicTitle.map { "\(preset.title) · \(Surah.arabicLabel($0))" } ?? preset.title
+            content.body = preset.transliteration.map { "\(preset.body)\n\($0.shownMarks)" } ?? preset.body
         }
         content.sound = .default
         content.threadIdentifier = threadIdentifier
@@ -585,6 +604,12 @@ struct SunnahRemindersView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    } label: {
+                        SettingsActionLabel(title: String(localized: "Open Settings"), systemImage: "gearshape")
+                    }
                 }
                 if !adhanSettings.notificationsEnabled {
                     Label("Allow Notifications is off in Notification Settings, so these reminders cannot arrive until it is on.", systemImage: "bell.slash")
@@ -618,10 +643,17 @@ struct SunnahRemindersView: View {
         .sheet(item: $hadithLink) { link in
             SunnahHadithSheet(link: link)
         }
-        .task {
-            let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
-            permissionDenied = status == .denied
+        .task { await readPermission() }
+        // Answered at a switch below, or changed in the Settings app (2026-12-26): the note was read once, as
+        // the page opened, so a reminder switched on after Don't Allow looked as if it would arrive.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            Task { await readPermission() }
         }
+    }
+
+    private func readPermission() async {
+        let status = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+        permissionDenied = status == .denied
     }
 }
 
@@ -726,14 +758,14 @@ private struct SunnahReminderRow: View {
                             Settings.shared.hapticFeedback()
                             onShowHadith(link)
                         } label: {
-                            Label("\(preset.source) · \(preset.grading)", systemImage: "text.book.closed")
+                            Label("\(preset.source.shownMarks) · \(preset.grading)", systemImage: "text.book.closed")
                                 .font(.caption)
                                 .foregroundColor(appearance.accent)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .buttonStyle(.plain)
                     } else {
-                        Label("\(preset.source) · \(preset.grading)", systemImage: "text.book.closed")
+                        Label("\(preset.source.shownMarks) · \(preset.grading)", systemImage: "text.book.closed")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

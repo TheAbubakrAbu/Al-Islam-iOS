@@ -305,7 +305,7 @@ struct SettingsQuranView: View {
     /// Whether the text on screen can carry tajweed colors: Hafs paints them from its rule tree, any
     /// other riwayah from its own printed mushaf's pack (the Arabic Text page's rule).
     private var tajweedCanRenderNow: Bool {
-        settings.showArabicText && (settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
+        arabicIsRead && (settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
     }
 
     private var tajweedColorsShown: Binding<Bool> {
@@ -425,9 +425,9 @@ struct SettingsQuranView: View {
             MoreOptionsSection(caption: SettingsQuranPage.readingViewMore.caption, tint: SettingsTint.quran) {
                 readingViewMoreDestination
             }
-            #else
-            ayahActionsSection
             #endif
+            // No Ayah Actions section on the Watch: its one switch there, Keep Sheet Open, is about a sheet
+            // the Watch does not have, so it did nothing (2026-12-25).
         }
     }
 
@@ -482,7 +482,7 @@ struct SettingsQuranView: View {
 
     @ViewBuilder
     private var arabicTextMoreSections: some View {
-        if settings.showArabicText {
+        if arabicIsRead {
             // The refinements of the face chosen on Arabic Text, each drawn only under its own face.
             if Settings.isUthmaniArabicFont(settings.fontArabic) || Settings.isHijaziFontName(settings.fontArabic)
                 || settings.usesUthmaniArabicFont {
@@ -524,15 +524,21 @@ struct SettingsQuranView: View {
         // plays (Abu, 2026-12-20: "when is that used? when play word by word?"). It follows quran.com's word
         // timings, which match the streamed ayah files and the downloaded surahs, never the mp3quran
         // stream a whole surah plays from before it is downloaded: the footer says so.
+        // Phone only: no word lights up on the Watch, so there the switch and its footer did nothing
+        // (2026-12-25).
         Section {
             recitationEndingPicker
+            #if os(iOS)
             SettingsPictureToggle(String(localized: "Highlight Words While Playing"),
                                   caption: String(localized: "Each word lights up as the reciter says it"),
                                   isOn: $quranDisplay.highlightPlayingWords, picture: .wordHighlight)
+            #endif
         } header: {
             Text("RECITATION").phoneHeader()
         } footer: {
+            #if os(iOS)
             Text("Words light up for reciters with word timings, ayah by ayah, or a whole surah once it is downloaded. Play Word by Word lights its words either way.")
+            #endif
         }
     }
 
@@ -579,6 +585,7 @@ struct SettingsQuranView: View {
             VStack(alignment: .leading, spacing: 8) {
                 SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Adds each surah's ayah count, pages and more to the surah list, not just its name."), isOn: $quranDisplay.showFullSurahRow)
                 #if os(iOS)
+                SettingsToggle(String(localized: "Show Revelation Number"), caption: String(localized: "Adds where each surah came in the order of revelation, such as #87, beside its Makkah or Madinah sign."), isOn: $quranDisplay.showRevelationNumber)
                 SurahDetailsPreview()
                 #endif
             }
@@ -646,11 +653,12 @@ struct SettingsQuranView: View {
     private var similarAyahCountsGroup: some View {
         let inList = ReaderLayout.list.isOnScreen(settings)
         return SettingsPictureToggle(String(localized: "Show Similar Ayah Counts"),
-                                     caption: inList
+                                     caption: !inList ? ReaderLayout.list.elsewhereCaption
+                                         : settings.isHafsDisplay
                                          ? String(localized: "Shows beside each ayah how many ayahs are worded like it, and in how many surahs.")
-                                         : ReaderLayout.list.elsewhereCaption,
+                                         : String(localized: "Hafs an Asim only"),
                                      isOn: $quranDisplay.showSimilarAyahCounts, picture: .similarCounts)
-            .disabled(!inList)
+            .disabled(!inList || !settings.isHafsDisplay)
     }
     #endif
 
@@ -711,7 +719,7 @@ struct SettingsQuranView: View {
             }
         }
 
-        if settings.showArabicText {
+        if arabicIsRead {
             Section(header: Text("FONT")) {
                 arabicFontPicker
                 #if os(iOS)
@@ -761,7 +769,7 @@ struct SettingsQuranView: View {
     /// mutually exclusive"): the spaced text still parts into its words (`WordTokens.ranges(in:
     /// beginnerSpaced:)`), so each word keeps its meaning, its card and its light while recited.
     private var wordFeaturesAvailable: Bool {
-        settings.showArabicText && settings.isHafsDisplay && WordByWordStore.isBundled
+        arabicIsRead && settings.isHafsDisplay && WordByWordStore.isBundled
     }
 
     /// Tap a word to open its card. Its own row: it shares the gloss pack with the study layout
@@ -777,7 +785,7 @@ struct SettingsQuranView: View {
 
             SettingsToggle(String(localized: "Tap a Word for Its Meaning"),
                            caption: canRenderNow || !settings.showArabicText
-                               ? String(localized: "Tap a word to see what it means. Tap it twice for its study card. Works offline.")
+                               ? String(localized: "Tap a word twice for its meaning, grammar, root, and themes.")
                                : String(localized: "Hafs an Asim only"),
                            isOn: binding)
                 .disabled(!canRenderNow)
@@ -831,6 +839,17 @@ struct SettingsQuranView: View {
     }
     #endif
 
+    /// Whether the Arabic these settings dress is on screen: the rows', or a page set in Arabic, which shows its
+    /// text whatever Show Arabic says (2026-12-26: with it off, everything that shapes the page went away or
+    /// locked, while the page went on following it).
+    private var arabicIsRead: Bool {
+        #if os(iOS)
+        settings.showArabicText || (settings.quranPageMode && settings.resolvedMushafPageLanguage == .arabic)
+        #else
+        settings.showArabicText
+        #endif
+    }
+
     private var arabicVisibilityToggle: some View {
         SettingsToggle(String(localized: "Show Arabic"), isOn: $quranDisplay.showArabicText)
             .disabled(!quranDisplay.showsAnyEnglish && quranDisplay.quranTranslationID.isEmpty)
@@ -845,11 +864,10 @@ struct SettingsQuranView: View {
                               offAttributed: readerSample(1, 1, .first(2), fallback: Self.tashkeelSample, allah: false),
                               onAttributed: readerSample(1, 1, .first(2), fallback: Self.tashkeelSample, allah: true),
                               fontName: previewQuranFace, size: previewArabicSize)
-            .disabled(!settings.showArabicText)
         #else
         SettingsToggle(String(localized: "Highlight Allah"), isOn: $quranDisplay.highlightAllahNames)
-            .disabled(!settings.showArabicText)
         #endif
+        // Never locked (2026-12-26): it paints the name in the transliteration and the translations too.
     }
 
     /// The switch, then the door to its colors, a row each (2026-11-25: they shared one row, so the
@@ -858,7 +876,7 @@ struct SettingsQuranView: View {
     private var tajweedSettingsGroup: some View {
         // Hafs paints from the computed rule tree; every other riwayah paints the
         // word colors of its own printed mushaf (QiraahTajweedStore pack).
-        let tajweedCanRenderNow = settings.showArabicText
+        let tajweedCanRenderNow = arabicIsRead
             && (settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
         let tajweedToggleBinding = Binding<Bool>(
             get: { settings.showTajweedColors && tajweedCanRenderNow },
@@ -996,7 +1014,7 @@ struct SettingsQuranView: View {
                                     (Settings.systemArabicFontName, String(localized: "Basic"), Settings.systemArabicFontName)],
                             selected: Settings.pickerFaceName(for: settings.fontArabic),
                             choose: { settings.fontArabic = $0 })
-                .disabled(!settings.showArabicText)
+                .disabled(!arabicIsRead)
                 .rowSeparatorAtTitle(inset: 0)
             #else
             Picker("Arabic Font", selection: Binding(
@@ -1063,7 +1081,7 @@ struct SettingsQuranView: View {
                                           fontName: style.fontName)
                 }, selected: settings.fontArabic, size: previewArabicSize) { settings.fontArabic = $0 }
             }
-            .disabled(!settings.showArabicText)
+            .disabled(!arabicIsRead)
             #else
             Picker("Hijazi Marks", selection: $quranDisplay.fontArabic) {
                 ForEach(Settings.HijaziMarkStyle.allCases) { style in
@@ -1215,7 +1233,7 @@ struct SettingsQuranView: View {
             SettingsCaption(settings.waslSignStyle.detail)
             #endif
         }
-        .disabled(!settings.showArabicText)
+        .disabled(!arabicIsRead)
     }
 
     /// ٱللَّهِ with the saad on its alef, and the Maghribi spelling: a bare alef carrying the kasra you
@@ -1276,7 +1294,7 @@ struct SettingsQuranView: View {
         var attributed = AttributedString(display)
         var painted = false
         #if os(iOS)
-        if tajweed ?? (settings.showTajweedColors && settings.showArabicText),
+        if tajweed ?? (settings.showTajweedColors && arabicIsRead),
            let styled = TajweedStore.shared.attributedText(
                surah: surah, ayah: ayah, text: verse.rawArabicText(surahId: surah, qiraahOverride: ""),
                displayText: display, cleanDisplayText: clean, beginnerSpacing: spaced,
@@ -1383,7 +1401,7 @@ struct SettingsQuranView: View {
                               offAttributed: readerSample(1, 3, .first(1), fallback: Self.beginnerSample, beginner: false),
                               onAttributed: readerSample(1, 3, .first(1), fallback: Self.beginnerSample.beginnerSpaced, beginner: true),
                               fontName: previewQuranFace, size: previewArabicSize)
-            .disabled(!settings.showArabicText)
+            .disabled(!arabicIsRead)
     }
 
     /// The page in two sections (2026-10-25): what shows, then how large. The size section exists only
@@ -1477,6 +1495,16 @@ struct SettingsQuranView: View {
             }
             .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishSaheeh && quranDisplay.quranTranslationID.isEmpty)
             .settingsDependent()
+
+            // For both of them. On the phone alone: the watch's rows have no room for a note.
+            #if os(iOS)
+            if quranDisplay.showEnglishSaheeh || quranDisplay.showEnglishMustafa {
+                SettingsToggle(String(localized: "Footnotes"),
+                               caption: String(localized: "The translators\u{2019} own notes, behind small numbers in the text."),
+                               isOn: $quranDisplay.showTranslationFootnotes)
+                    .settingsDependent()
+            }
+            #endif
         }
     }
 
@@ -1680,7 +1708,8 @@ struct SettingsQuranView: View {
     }
 
     private var comparisonModeGroup: some View {
-        SettingsToggle(String(localized: "Comparison Mode"), caption: String(localized: "The riwayah picker above search, on Hafs too"), isOn: $quranDisplay.qiraatComparisonMode)
+        SettingsPictureToggle(String(localized: "Comparison Mode"), caption: String(localized: "Always shows the qiraah, on Hafs too"),
+                              isOn: $quranDisplay.qiraatComparisonMode, picture: .qiraahComparison)
     }
 
 }
@@ -1762,6 +1791,11 @@ struct FavoritesView: View {
             case .khatm:
                 if settings.khatmCompletedAyahCount == 0 {
                     EmptyStateView("No khatm progress yet. Open a surah while Khatm mode is selected to mark ayahs as viewed.", symbol: "checkmark.circle", size: .page)
+                } else if !settings.isHafsDisplay {
+                    // The marks are Hafs's and count as nothing under another riwayah, so every row below was
+                    // dropped: the page was blank but for a Delete All that erased progress it never showed
+                    // (2026-12-25). It says why instead, and `isListEmpty` hides the button.
+                    EmptyStateView("Khatm progress is only tracked on Hafs an Asim. Switch back to the default riwayah in Quran settings to track your reading.", symbol: "checkmark.circle", size: .page)
                 } else {
                     ForEach(quranData.quran.filter { settings.khatmCompletedCount(for: $0) > 0 }, id: \.id) { surah in
                         SurahRow(
@@ -1825,7 +1859,7 @@ struct FavoritesView: View {
         case .surah: return settings.favoriteSurahs.isEmpty
         case .ayah: return settings.bookmarkedAyahs.isEmpty
         case .letter: return settings.favoriteLetters.isEmpty
-        case .khatm: return settings.khatmCompletedAyahCount == 0
+        case .khatm: return settings.khatmCompletedAyahCount == 0 || !settings.isHafsDisplay
         }
     }
 
@@ -1839,7 +1873,7 @@ struct FavoritesView: View {
         case .surah:
             settings.favoriteSurahs.removeAll()
         case .ayah:
-            settings.bookmarkedAyahs.removeAll()
+            settings.removeAllBookmarks()
         case .letter:
             settings.favoriteLetters.removeAll()
         case .khatm:
@@ -1852,7 +1886,7 @@ struct FavoritesView: View {
     }
 
     private func removeAyahs(_ idsToRemove: Set<String>) {
-        settings.bookmarkedAyahs.removeAll { idsToRemove.contains($0.id) }
+        settings.removeBookmarks(idsToRemove)
     }
 
     private func removeLetters(at offsets: IndexSet) {
@@ -1892,10 +1926,11 @@ extension SettingsSearchEntry {
         .init(title: "Your Summary on the Quran Tab", path: "Quran Settings", keywords: "your summary show hide remove collapse fold put away ayah of the day last read last listened today quran tab", destination: .quranSettings),
         .init(title: "Need a Hand? on the Quran Tab", path: "Quran Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide quran tab need help reading beginner transliteration kahf friday", destination: .helpAndTips(.quran), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Reciter", path: "Quran Settings → Recitation", keywords: "reciters audio download favorite minshawi husary sudais qari listen", destination: .reciters),
-        .init(title: "Recitation Type & Random Reciter", path: "Quran Settings → Recitation", keywords: "murattal mujawwad muallim random ayah recitation", destination: .quranPage(.recitation)),
+        .init(title: "Recitation Type & Random Reciter", path: "Quran Settings → Recitation", keywords: "murattal mujawwad muallim random ayah recitation", destination: .reciters),
         .init(title: "After Surah Recitation Ends", path: "Quran Settings → Recitation", keywords: "next surah previous end stop continue autoplay recitation end", destination: .quranPage(.recitation)),
         .init(title: "Reading View (Text List / Mushaf Pages)", path: "Quran Settings", keywords: "page mode mushaf pages text list mode grid last read layout read as", destination: .quranSettings),
         .init(title: "Show Full Surah Details", path: "Quran Settings → Reading View", keywords: "revelation type ayah count page count surah list details", destination: .quranPage(.readingView)),
+        .init(title: "Show Revelation Number", path: "Quran Settings → Reading View", keywords: "revelation order number makkah madinah makki madani surah list", destination: .quranPage(.readingView)),
         .init(title: "Show Ayah of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah quran tab summary hide shuffle", destination: .quranPage(.readingView)),
         .init(title: "Daily Cards Turn Over at Fajr", path: "Quran Settings → Reading View → More Options", keywords: "midnight fajr rollover day change hadith dua reminder name", destination: .quranPage(.readingViewMore)),
         .init(title: "Page and Juz Dividers", path: "Quran Settings → Reading View", keywords: "divider juz page label floating reading", destination: .quranPage(.readingView)),
@@ -1909,7 +1944,7 @@ extension SettingsSearchEntry {
         .init(title: "Highlight Allah (Quran)", path: "Quran Settings → Reading View", keywords: "highlight name of allah red color quran", destination: .quranPage(.readingView)),
         .init(title: "Riwayah & Qiraat", path: "Quran Settings → Arabic Text → More Options", keywords: "hafs warsh qaloon riwayah qiraat ahruf readings", destination: .quranPage(.arabicTextMore)),
         .init(title: "Test Mode", path: "Quran Settings → Test Mode", keywords: "test memorize memorization hifz hide text recite from memory quiz check reveal tap ayah", destination: .quranPage(.testMode)),
-        .init(title: "Transliteration & English Translations", path: "Quran Settings → English Text", keywords: "saheeh international mustafa khattab translation english transliteration", destination: .quranPage(.englishText)),
+        .init(title: "Transliteration & English Translations", path: "Quran Settings → English Text", keywords: "saheeh international mustafa khattab translation english transliteration footnotes notes numbers", destination: .quranPage(.englishText)),
         .init(title: "More English Translations", path: "Quran Settings → English Text", keywords: "english translation download fetch online hilali khan noble quran yusuf ali pickthall rowwad mubarakpuri literal recommended footnotes", destination: .quranPage(.englishTranslations)),
         .init(title: "Quran in Other Languages", path: "Quran Settings → Other Languages", keywords: "translation language languages urdu french turkish indonesian bangla bengali spanish german russian persian farsi hindi tamil malay chinese somali swahili hausa bosnian albanian uzbek kurdish pashto tafsir meaning quranenc", destination: .quranPage(.otherLanguages)),
         .init(title: "Translation Audio", path: "Quran Settings → Reciters", keywords: "translation audio voice read aloud listen language urdu french english spoken meaning reciter arabic first", destination: .reciters),
@@ -1971,7 +2006,7 @@ private struct QiraahReciterSectionHeader: View {
     private var arabicTitle: Bool { AppLanguage.isArabicScript && !arabic.isEmpty }
 
     private var arabicLine: some View {
-        Text(verbatim: arabic)
+        Text(verbatim: Surah.arabicLabel(arabic))
             .arabicName(WatchMetric.pick(.caption, watch: .footnote))
             .foregroundStyle(.secondary)
             .padding(.vertical, 2)
@@ -1993,12 +2028,12 @@ private struct QiraahGroupSectionHeader: View {
     private var arabicTitle: Bool { AppLanguage.isArabicScript && !teacherArabic.isEmpty }
 
     private var title: some View {
-        Text("QIRAAH OF \(arabicTitle ? teacherArabic : teacher.localizedUppercase)")
+        Text("QIRAAH OF \(arabicTitle ? teacherArabic : teacher.shownMarks.localizedUppercase)")
             .foregroundStyle(settings.accentColor.color)
     }
 
     private var arabicLine: some View {
-        Text(verbatim: teacherArabic)
+        Text(verbatim: Surah.arabicLabel(teacherArabic))
             .arabicName(WatchMetric.pick(.caption, watch: .footnote))
             .foregroundStyle(.secondary)
             .padding(.vertical, 2)
@@ -2139,6 +2174,7 @@ struct ReciterListView: View {
     @State private var pendingMinshawiReciter: Reciter?
     @State private var pendingMurattalStyleReciter: Reciter?
     @State private var pendingScrollToReciterID: String? = nil
+    @State private var confirmDeleteAllDownloads = false
     @State private var confirmHideQiraahDetails = false
     #if os(iOS)
     @StateObject private var downloadManager = ReciterDownloadManager.shared
@@ -2339,7 +2375,11 @@ struct ReciterListView: View {
     }
 
     private var favoriteReciters: [Reciter] {
-        orderedUniqueReciters.filter { settings.isReciterFavorite(reciterID: $0.id) }
+        let memo = memoizedSections()
+        if let held = memo.favorites { return held }
+        let favorites = orderedUniqueReciters.filter { settings.isReciterFavorite(reciterID: $0.id) }
+        memo.favorites = favorites
+        return favorites
     }
 
     private static let favoriteRowIDPrefix = "favorite"
@@ -2548,7 +2588,10 @@ struct ReciterListView: View {
         return sections
     }
 
-    private var categorizedReciterIDs: Set<String> {
+    /// Made once: the lists are constants, and the filter below asks once per reciter. As a computed property
+    /// it joined the 23 lists and built their 98 ids again for each of about 94 reciters, on every pass of the
+    /// list, and the list is drawn again several times a second while a download reports its progress (2026-12-26).
+    private static let categorizedReciterIDs: Set<String> = {
         Set((
             recitersMinshawi +
             recitersMurattal +
@@ -2574,11 +2617,11 @@ struct ReciterListView: View {
             recitersIshaq +
             recitersIdris
         ).map(\.id))
-    }
+    }()
 
     private var uncategorizedReciterSection: ReciterSectionGroup? {
         let unmatched = filteredReciters(reciters)
-            .filter { !categorizedReciterIDs.contains($0.id) }
+            .filter { !Self.categorizedReciterIDs.contains($0.id) }
 
         guard !unmatched.isEmpty else { return nil }
         return ReciterSectionGroup(
@@ -2626,6 +2669,8 @@ struct ReciterListView: View {
         var search: [ReciterSectionGroup] = []
         var murattal: [MurattalReciterGroup] = []
         var qiraah: [QiraahSectionCluster] = []
+        /// The favorites row, made when first asked for under this key (the key holds the favorite ids).
+        var favorites: [Reciter]?
     }
     @State private var sectionMemo = SectionMemo()
 
@@ -2653,6 +2698,7 @@ struct ReciterListView: View {
         let key = sectionMemoKey
         if sectionMemo.key != key {
             sectionMemo.key = key
+            sectionMemo.favorites = nil
             sectionMemo.search = computeSearchResultSections()
             sectionMemo.murattal = computeMurattalGroupedSections()
             sectionMemo.qiraah = computeQiraahGroupedSections()
@@ -3219,9 +3265,7 @@ struct ReciterListView: View {
                         if downloadedCount > 0 {
                             Button(role: .destructive) {
                                 settings.hapticFeedback()
-                                withAnimation(.easeInOut) {
-                                    downloadManager.deleteAllDownloads()
-                                }
+                                confirmDeleteAllDownloads = true
                             } label: {
                                 Label("Delete All Downloads", systemImage: "trash.fill")
                                     .frame(maxWidth: .infinity)
@@ -3230,6 +3274,14 @@ struct ReciterListView: View {
                             }
                             .buttonStyle(.borderless)
                             .font(.caption.weight(.semibold))
+                            .confirmationDialog("Delete All Downloads", isPresented: $confirmDeleteAllDownloads, titleVisibility: .visible) {
+                                Button("Remove Downloads", role: .destructive) {
+                                    settings.hapticFeedback()
+                                    withAnimation(.easeInOut) { downloadManager.deleteAllDownloads() }
+                                }
+                            } message: {
+                                Text("Every downloaded recitation is removed. You can still stream them, or download again at any time.")
+                            }
                         }
                     }
                     #endif
@@ -3339,6 +3391,11 @@ struct ReciterListView: View {
                                 }
                             }
                         }
+                    } else {
+                        // Downloaded Only: the downloaded reciters of the other riwayat too, without the
+                        // page's words about the qiraat. The whole block was left out, so the page said
+                        // "1 downloaded reciter" over a list with none (2026-12-26).
+                        qiraahGroupedReciterSections
                     }
                     #else
                     // The readings' own story is the two pages these rows open. Told here it was four
@@ -3478,8 +3535,11 @@ struct ReciterListView: View {
                 }
 
                 #if os(iOS)
-                downloadManager.ensureStatesLoaded(for: reciters)
+                // In this order each reciter's folder is read once: the first refreshes the reciters already
+                // known, the second loads the ones that are not. The other way round, a first opening read
+                // every folder twice (2026-12-26).
                 downloadManager.purgeIncompleteReciterDownloads()
+                downloadManager.ensureStatesLoaded(for: reciters)
                 #endif
 
                 if autoScrollToInitialSelection && !didAutoScrollToSelection {
@@ -3581,7 +3641,7 @@ struct ReciterListView: View {
         } label: {
             VStack(alignment: .leading) {
                 HStack {
-                    Label(Settings.randomReciterName, systemImage: "shuffle")
+                    Label(Settings.randomReciterDisplayName, systemImage: "shuffle")
                         .foregroundColor(settings.reciter == Settings.randomReciterName ? settings.accentColor.color : .primary)
                     
                     Spacer()
@@ -3694,6 +3754,7 @@ private struct ReciterRow: View, Equatable {
     let onScrollToReciter: () -> Void
 
     @State private var confirmDownload = false
+    @State private var confirmRemoval = false
     /// The limit whose explanation is up, from the row's menu.
     @State private var explainedLimit: ReciterLimit?
 
@@ -3738,6 +3799,8 @@ private struct ReciterRow: View, Equatable {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 12) {
                 Image(systemName: isFavorite ? "star.fill" : "star")
+                    .accessibilityLabel(isFavorite ? Text("Unfavorite") : Text("Favorite"))
+                    .accessibilityAddTraits(.isButton)
                     .font(.body.weight(.semibold))
                     .foregroundColor(accentColor.color)
                     .onTapGesture {
@@ -3791,46 +3854,20 @@ private struct ReciterRow: View, Equatable {
                             .opacity(isSelected ? 1 : 0)
 
                         if isDownloading {
+                            // Stops, and keeps every surah that has landed: it used to delete them too.
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundColor(.red)
                                 .onTapGesture {
                                     settings.hapticFeedback()
-                                    withAnimation {
-                                        downloadManager.cancelDownload(for: reciter)
-                                        downloadManager.deleteDownloads(for: reciter)
-                                    }
+                                    withAnimation { downloadManager.cancelDownload(for: reciter) }
                                 }
-                        } else if hasDownloads {
-                            Image(systemName: "minus.circle")
-                                .foregroundColor(.red)
-                                .onTapGesture {
-                                    settings.hapticFeedback()
-                                    withAnimation {
-                                        downloadManager.deleteDownloads(for: reciter)
-                                    }
-                                }
+                                .accessibilityLabel(Text("Stop"))
+                                .accessibilityAddTraits(.isButton)
                         } else {
-                            Image(systemName: "icloud.and.arrow.down")
-                                .foregroundColor(.secondary)
-                                .onTapGesture {
-                                    settings.hapticFeedback()
-                                    confirmDownload = true
-                                }
-                                // On the download button that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                                .confirmationDialog("Download \(reciter.displayName)?", isPresented: $confirmDownload, titleVisibility: .visible) {
-                                    Button("Download All \(reciter.carriedSurahCount) Surahs") {
-                                        settings.hapticFeedback()
-                                        withAnimation {
-                                            downloadManager.beginDownloadAll(for: reciter)
-                                        }
-                                    }
-
-                                    Button("Cancel") {}
-                                } message: {
-                                    Text(reciter.supportsAyahSegments
-                                        ? String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback. This reciter also supports ayah segments, so individual ayahs and custom ranges then play offline too, cut from the downloaded surah. It runs in the background and may use significant data and storage.")
-                                        : String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback; it does not download ayah-by-ayah audio. It runs in the background and may use significant data and storage."))
-                                }
+                            // The surahs still missing, whether or not some are here: a download stopped halfway
+                            // had only the red button, and starting over was the way to finish it.
+                            if missingSurahs > 0 { downloadButton }
+                            if hasDownloads { removeButton }
                         }
                     }
                 }
@@ -3847,7 +3884,7 @@ private struct ReciterRow: View, Equatable {
                 Button {
                     onScrollToReciter()
                 } label: {
-                    Image(systemName: "arrow.down.circle")
+                    Label("Scroll to Reciter", systemImage: "arrow.down.circle")
                 }
                 .tint(.secondary)
             }
@@ -3881,7 +3918,9 @@ private struct ReciterRow: View, Equatable {
             }
 
             if isDownloading {
-                Text("Downloading surah \(downloadState.currentSurahNumber ?? max(downloadState.completedSurahs + 1, 1)) of \(downloadState.totalSurahs) (\(Int(overallProgress * 100))%)")
+                // The surah's place in this run, never its own number: surah 67 of the 24 still to fetch read
+                // "Downloading surah 67 of 24" (2026-12-25).
+                Text("Downloading surah \(min(max(downloadState.completedSurahs + 1, 1), max(downloadState.totalSurahs, 1))) of \(downloadState.totalSurahs) (\(Int(overallProgress * 100))%)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3889,7 +3928,11 @@ private struct ReciterRow: View, Equatable {
             }
 
             if hasDownloads {
-                Text("Storage used: \(downloadManager.storageText(bytes: downloadState.totalBytes))")
+                Text(verbatim: [
+                    String(localized: "Storage used: \(downloadManager.storageText(bytes: downloadState.totalBytes))"),
+                    isDownloading || missingSurahs == 0 ? nil
+                        : String(localized: "\(downloadState.completedSurahs) of \(reciter.carriedSurahCount) surahs").localizedDigits,
+                ].compactMap { $0 }.joined(separator: JoinSeparator.dot))
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -3906,6 +3949,60 @@ private struct ReciterRow: View, Equatable {
         .onAppear {
             downloadManager.ensureStateLoaded(for: reciter)
         }
+    }
+
+    private var missingSurahs: Int { max(0, reciter.carriedSurahCount - downloadState.completedSurahs) }
+
+    private var downloadButton: some View {
+        Image(systemName: "icloud.and.arrow.down")
+            .foregroundColor(.secondary)
+            .padding(.trailing, downloadState.completedSurahs > 0 ? 6 : 0)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                settings.hapticFeedback()
+                confirmDownload = true
+            }
+            .accessibilityLabel(Text("Download \(reciter.displayName)"))
+            .accessibilityAddTraits(.isButton)
+            // On the download button that asks, so the dialog comes out of it (Abu, 2026-12-12).
+            .confirmationDialog("Download \(reciter.displayName)?", isPresented: $confirmDownload, titleVisibility: .visible) {
+                Button(downloadState.completedSurahs > 0
+                    ? String(localized: "Download the Other \(missingSurahs) Surahs")
+                    : String(localized: "Download All \(reciter.carriedSurahCount) Surahs")) {
+                    settings.hapticFeedback()
+                    withAnimation {
+                        downloadManager.beginDownloadAll(for: reciter)
+                    }
+                }
+
+                Button("Cancel") {}
+            } message: {
+                Text(downloadState.completedSurahs > 0
+                    ? String(localized: "\(downloadState.completedSurahs) of \(reciter.carriedSurahCount) surahs are already here. The rest download in the background and may use significant data and storage.")
+                    : reciter.supportsAyahSegments
+                    ? String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback. This reciter also supports ayah segments, so individual ayahs and custom ranges then play offline too, cut from the downloaded surah. It runs in the background and may use significant data and storage.")
+                    : String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback; it does not download ayah-by-ayah audio. It runs in the background and may use significant data and storage."))
+            }
+    }
+
+    /// Asks first, in the Storage page's words: a gigabyte that took an evening to download went at one tap.
+    private var removeButton: some View {
+        Image(systemName: "minus.circle")
+            .foregroundColor(.red)
+            .onTapGesture {
+                settings.hapticFeedback()
+                confirmRemoval = true
+            }
+            .accessibilityLabel(Text("Remove \(reciter.displayName)"))
+            .accessibilityAddTraits(.isButton)
+            .confirmationDialog("Remove \(reciter.displayName)?", isPresented: $confirmRemoval, titleVisibility: .visible) {
+                Button("Remove Downloads", role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation { downloadManager.deleteDownloads(for: reciter) }
+                }
+            } message: {
+                Text("This frees \(downloadManager.storageText(bytes: downloadState.totalBytes)). You can still stream the reciter, or download again at any time.")
+            }
     }
 
     /// What this reciter cannot do, a short line each under the name. A reciter whose surahs and single

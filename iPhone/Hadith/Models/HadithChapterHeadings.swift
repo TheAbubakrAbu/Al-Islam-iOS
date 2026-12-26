@@ -130,7 +130,9 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
 
     /// Every row in `rows` that has a heading above it or a note after it, with what stands there.
     /// Built once per range and kept: the reader asks for its chapter on every pass of its body.
-    func placements(slug: String, rows: Range<Int>) -> [Int: Placement] {
+    /// `keeps: false` for a whole book asked once (the book search's folds): kept, every heading of al-Bukhari
+    /// stayed twice, here and folded, until twelve chapters pushed it out (2026-12-26).
+    func placements(slug: String, rows: Range<Int>, keeps: Bool = true) -> [Int: Placement] {
         guard let data, let book = books[slug], !rows.isEmpty else { return [:] }
         let key = "\(slug):\(rows.lowerBound):\(rows.upperBound)"
         lock.lock()
@@ -178,6 +180,7 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
                 index += 1
             }
         }
+        guard keeps else { return result }
         lock.lock()
         // A reader holds one chapter at a time; a few are kept for a swap back and forth.
         if placementCache.count > 12 { placementCache.removeAll() }
@@ -190,10 +193,13 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
     /// follows), in the book's order: what the book search looks through.
     func allHeadings(slug: String) -> [(heading: Heading, row: Int)] {
         guard let book = books[slug] else { return [] }
-        return placements(slug: slug, rows: 0..<book.rows)
+        return placements(slug: slug, rows: 0..<book.rows, keeps: false)
             .sorted { $0.key < $1.key }
             .flatMap { row, placement in (placement.above + placement.trailing).map { (heading: $0, row: row) } }
     }
+
+    /// A memory warning: the next search of a book folds its titles again, off the main thread.
+    func purgeFolds() { lock.lock(); foldCache.removeAll(); lock.unlock() }
 
     /// A heading the book search found, with the row it stands above.
     struct Match: Identifiable, Equatable {
@@ -226,7 +232,8 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
         }
         var matches: [Match] = []
         var total = 0
-        for entry in folded ?? [] where (query.isArabic ? entry.arabic : entry.english).contains(query.folded) {
+        let spellings = query.spellings
+        for entry in folded ?? [] where (query.isArabic ? entry.arabic : entry.english).containsAny(of: spellings) {
             if let letters {
                 guard let title = heading(slug: slug, index: entry.index),
                       letters.hold(in: query.isArabic ? title.arabic : title.english) else { continue }
@@ -363,7 +370,7 @@ struct HadithChapterHeadingView: View {
 
     private func english(_ text: String, ink: Color) -> some View {
         BalancedLines {
-            Text(text)
+            HeadingNoteMarks.text(text, accent: appearance.accent)
                 .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.78 * scale, weight: .medium))
                 .foregroundStyle(ink)
                 .multilineTextAlignment(.center)
@@ -434,6 +441,37 @@ struct HeadingDividerLine: View {
     }
 }
 
+/// The note marks printed in a heading's English. Sunan an-Nasa'i's "[1]" leads to a note under the hadith below
+/// (`EnglishHadithNotes`), so it is raised like that note's own number. Those whose note the source lost, all of
+/// al-Bukhari's "(1)" and three more, lead nowhere and are not drawn.
+enum HeadingNoteMarks {
+    private static let sign = try! NSRegularExpression(pattern: #"[ \t]*(?:\[(\d)\]|\(\d\))"#)
+    private static let lost = ["Charity From Ghul", "Concerning That[2]", "Years Ahead [1]"]
+
+    static func split(_ text: String) -> (text: String, marks: [FootnoteMark]) {
+        guard text.utf8.contains(where: { $0 == UInt8(ascii: "[") || $0 == UInt8(ascii: "(") }) else { return (text, []) }
+        let stored = text as NSString
+        let signs = sign.matches(in: text, range: NSRange(location: 0, length: stored.length))
+        guard !signs.isEmpty else { return (text, []) }
+        let leadsNowhere = lost.contains { text.contains($0) }
+        var out = "", from = 0, marks: [FootnoteMark] = []
+        for found in signs {
+            out += stored.substring(with: NSRange(location: from, length: found.range.location - from))
+            from = NSMaxRange(found.range)
+            if !leadsNowhere, found.range(at: 1).location != NSNotFound, let number = Int(stored.substring(with: found.range(at: 1))) {
+                marks.append(FootnoteMark(offset: out.utf16.count, number: number))
+            }
+        }
+        return (out + stored.substring(from: from), marks)
+    }
+
+    static func text(_ text: String, accent: Color) -> Text {
+        let shown = split(text)
+        guard !shown.marks.isEmpty else { return Text(verbatim: shown.text) }
+        return Text(FootnoteStyle.marked(AttributedString(shown.text), source: shown.text, marks: shown.marks, accent: accent))
+    }
+}
+
 /// The headings' ink under the accent of the title: steps of the label colour, stated outright. The
 /// headings stand in a List's section header or a row dressed as one, where `.secondary` is a step down
 /// from a colour that is already secondary: that is how they came out at 2.3:1 on black (measured
@@ -493,6 +531,9 @@ struct BalancedLines: Layout {
 /// note) or centred (a heading's title), in the hadith reader's face, with its marks shown or hidden as
 /// the hadiths' are.
 struct HadithChapterHeadingArabic: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let text: String
     let size: CGFloat
     var weight: Font.Weight = .regular
@@ -535,6 +576,7 @@ struct HadithChapterNote: View {
     let arabic: String
     let english: String
     var dense: Bool = false
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var hadithSettings = HadithSettings.shared
 
     private var scale: CGFloat { dense ? 0.76 : 1 }
@@ -545,7 +587,7 @@ struct HadithChapterNote: View {
                 HadithChapterHeadingArabic(text: arabic, size: hadithSettings.hadithArabicFontSize * 0.72 * scale)
             }
             if !english.isEmpty {
-                Text(english)
+                HeadingNoteMarks.text(english, accent: appearance.accent)
                     .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.82 * scale))
                     .foregroundStyle(HeadingInk.note)
                     .fixedSize(horizontal: false, vertical: true)

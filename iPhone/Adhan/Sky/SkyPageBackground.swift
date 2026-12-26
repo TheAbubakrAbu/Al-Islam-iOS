@@ -122,8 +122,16 @@ struct SkyPageBackground: View {
             StarFieldView(opacity: starOpacity, moment: moment, paused: paused)
         }
         .onAppear { SkyPageTone.shared.wear(Self.card(colors)) }
-        .onChange(of: tintKey) { _ in SkyPageTone.shared.wear(Self.card(self.colors(at: scrubber.scrubbedDate ?? now))) }
-        .onChange(of: settings.skyGradientsJSON) { _ in SkyPageTone.shared.wear(Self.card(self.colors(at: now))) }
+        // The moment is read here, not taken from `now`: these closures are the ones made at the tick BEFORE
+        // the change, and their `now` is that tick's. When the period turned over with the clock, the old
+        // minute was still in the old period, so the cards kept its colour until the tab next appeared
+        // (found 2026-12-24).
+        .onChange(of: tintKey) { _ in
+            SkyPageTone.shared.wear(Self.card(self.colors(at: scrubber.scrubbedDate ?? SkyView.effectiveNow(Date()))))
+        }
+        .onChange(of: settings.skyGradientsJSON) { _ in
+            SkyPageTone.shared.wear(Self.card(self.colors(at: scrubber.scrubbedDate ?? SkyView.effectiveNow(Date()))))
+        }
     }
 }
 

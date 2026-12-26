@@ -21,6 +21,7 @@ Run it after any rebuild of the .hpk packs.
 """
 import struct
 import sys
+import unicodedata
 from collections import Counter
 from pathlib import Path
 
@@ -38,6 +39,12 @@ BOOKS = ["bukhari", "muslim", "nawawi40", "riyad_assalihin", "tirmidhi", "abudaw
 KEEP = 160
 
 
+def unmarked(text):
+    """The text without the marks of its Arabic names (Scripts/hadith_english_marks.py): "Khudrī" and "ʿĀʾisha" are
+    looked for as "khudri" and "aisha", which is how `AskAIPassageSearch.words` reads what is typed."""
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn" and c not in "\u02bf\u02be\u02bb")
+
+
 def build() -> bytes:
     vocabulary = {}
     books = []
@@ -46,7 +53,7 @@ def build() -> bytes:
         rows = []
         for texts in pack.text_rows():
             # The narrator line and the narration: who told it is part of how a reader remembers it.
-            counts = Counter(words(texts[1].decode("utf-8") + " " + texts[2].decode("utf-8")))
+            counts = Counter(words(unmarked(texts[1].decode("utf-8") + " " + texts[2].decode("utf-8"))))
             top = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:KEEP]
             rows.append((min(sum(counts.values()), 65535),
                          [(vocabulary.setdefault(word, len(vocabulary)), min(tf, 255)) for word, tf in top]))

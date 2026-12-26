@@ -67,6 +67,23 @@ final class HadithRankedSearchTests: XCTestCase {
         }
     }
 
+    /// "abu" in "The Musnad of Abu Bakr" is not a reason for its narrations to lead a search for Abu
+    /// Hurayrah. Once every book spelled the name alike, the first five were all that chapter's.
+    func testPartOfANameInAChapterNameEarnsNothing() async throws {
+        let books = try await openedShelf()
+        for query in ["abu huraira", "abu hurairah", "Abū Hurayrah", "أبي هريرة", "abu dharr", "ibn abbas", "anas bin malik", "umm salama"] {
+            let found = try search(query, in: books, cap: 8)
+            XCTAssertFalse(found.outcome.relaxed, query)
+            print("NAMEPARTS \(query): \(found.rows.map(\.reference).joined(separator: " "))")
+            let chapters = found.outcome.top.compactMap { hit -> String? in
+                let data = books[hit.bookIndex].data
+                let id = data.hadiths[hit.row].chapterId
+                return data.chapters.first { $0.id == id }.map { "\(books[hit.bookIndex].book.slug) \($0.english)" }
+            }
+            XCTAssertFalse(chapters.allSatisfy { $0.hasPrefix("ahmed ") }, "\(query): \(chapters)")
+        }
+    }
+
     /// A chapter whose name IS the query still lifts its narrations, but never a stub with no text.
     func testChapterAboutTheQueryLeadsWithoutStubs() async throws {
         let books = try await openedShelf()

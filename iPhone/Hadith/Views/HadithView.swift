@@ -10,58 +10,35 @@ struct HadithTrailingToolbar: ViewModifier {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    @Binding var hadithGridMode: Bool
+    /// The tab root's grid or list, which a hold on its ⋯ switches; a book's screen follows it and has no switch.
+    var hadithGridMode: Binding<Bool> = .constant(true)
     @Binding var showHadithSettings: Bool
     @Environment(\.isSidebarColumn) private var isSidebarColumn
-    /// A jump's one-visit list (`HadithView.listForJump`, `HadithBookView.listForJump`).
+    /// A jump's one-visit list (`HadithView.listForJump`).
     var listForJump: Binding<Bool> = .constant(false)
     /// The tab root's ⋯ More menu items (`HadithView.moreMenuItems`), in both modes since 2026-10-11
     /// (Abu: "for settings and hadith too put it on the left as a menu"); nil on a book's screen, which
-    /// keeps its chapter grid toggle up here. While set, the menu leads and the gear keeps its own slot.
+    /// has the gear alone. While set, the menu leads and the gear keeps its own slot.
     var moreMenuItems: AnyView? = nil
 
     func body(content: Content) -> some View {
         if let moreMenuItems {
             content.toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    TabMoreMenu(hold: MenuShortcut(hadithGridMode && !listForJump.wrappedValue ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
+                    TabMoreMenu(tint: settings.adhanInk(.words), hold: MenuShortcut(hadithGridMode.wrappedValue && !listForJump.wrappedValue ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
                         Settings.shared.hapticFeedback()
                         withAnimation {
-                            if listForJump.wrappedValue { listForJump.wrappedValue = false } else { hadithGridMode.toggle() }
+                            if listForJump.wrappedValue { listForJump.wrappedValue = false } else { hadithGridMode.wrappedValue.toggle() }
                         }
                     }) { moreMenuItems }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) { gearButton }
             }
-        } else if #available(iOS 26.0, *) {
-            content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { gridButton }
-                ToolbarSpacer(.fixed, placement: .navigationBarTrailing)
-                ToolbarItem(placement: .navigationBarTrailing) { gearButton }
-            }
         } else {
             content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { gridButton }
                 ToolbarItem(placement: .navigationBarTrailing) { gearButton }
             }
         }
-    }
-
-    private var gridButton: some View {
-        // What the screen shows, so a jump's one-visit list reads as a list here too.
-        let showsGrid = hadithGridMode && !listForJump.wrappedValue
-        return Button {
-            settings.hapticFeedback()
-            withAnimation {
-                // From a jump's list the button only brings the grid back: the stored choice never
-                // stopped being grid.
-                if listForJump.wrappedValue { listForJump.wrappedValue = false } else { hadithGridMode.toggle() }
-            }
-        } label: {
-            Image(systemName: showsGrid ? "list.bullet" : "square.grid.2x2")
-        }
-        .accessibilityLabel(showsGrid ? "Show list" : "Show grid")
-        .tint(settings.accentColor.accent2)
     }
 
     @ViewBuilder
@@ -76,7 +53,7 @@ struct HadithTrailingToolbar: ViewModifier {
                 Image(systemName: "gear")
             }
             .accessibilityLabel("Hadith settings")
-            .tint(settings.accentColor.accent2)
+            .tint(settings.adhanInk(.words))
         }
     }
 }
@@ -196,6 +173,9 @@ struct HadithView: View {
     /// the exact sweep's first page, on the same settled query.
     @State private var globalRankedHits: [GlobalHadithHit] = []
     @State private var globalRankedTotal = 0
+    /// The query the ranked lane last answered under these filters, "" while it has not: a Load More
+    /// tapped before it lands runs it, having cut off the pass that was going to.
+    @State private var globalRankedRanFor = ""
     @State private var globalRankedRelaxed = false
     @State private var globalRankedCorrections: [HadithRankedSearch.Correction] = []
     @State private var globalRankedHighlight = ""
@@ -334,7 +314,8 @@ struct HadithView: View {
                 guard parts.count >= 2, let idInBook = Int(parts[1]),
                       let book = HadithCatalogBook.bySlug[String(parts[0])], filters.includes(book),
                       let data = store.book(book),
-                      let hadith = data.hadiths.first(where: { $0.idInBook == idInBook }) else { continue }
+                      // By its number first (2026-12-26): a walk over the book, up to 27,529 rows, for each match.
+                      let hadith = data.hadith(numbered: idInBook) else { continue }
                 hits.append(GlobalHadithHit(book: book, data: data, hadith: hadith))
                 if Task.isCancelled { return }
             }
@@ -374,11 +355,6 @@ struct HadithView: View {
     }
     /// "Delete Forever" on the Hadith of the Day asks first, like the ayah card's.
     @State private var confirmDeleteDailyForever = false
-    /// The summary's item with its text and buttons out, for this visit (`SummaryItem`).
-    @State private var summaryFocus: SummaryKind?
-
-    enum SummaryKind: String { case reading, hadithOfTheDay }
-
     /// A hidden push target (shuffled bookmark, summary tiles) - HadithReferenceView by slug+number.
     @State private var pushedReference: HadithBookmark? = nil
 
@@ -589,6 +565,11 @@ struct HadithView: View {
                             HadithColumnSelection.shared.open(slug: slug, chapterID: place.chapterID, hadithID: place.hadithID)
                             return
                         }
+                    } else if case .book(let slug, .some) = bookPath.last {
+                        // A book a bookmark or a link opened still names that hadith on the path. The
+                        // book's screen is built afresh for the columns, and went to it again, over the
+                        // chapter read since (2026-12-26).
+                        bookPath = [.book(slug: slug, autoOpenHadithID: nil)]
                     }
                     // The last place read, not the chapter the column held before the window was narrow.
                     HadithColumnSelection.shared.openLastRead()
@@ -666,7 +647,10 @@ struct HadithView: View {
                 // screen would silently fall back to pushing.
                 if columns {
                     // Two columns: the book swaps the detail column itself, so it pushes nothing here.
+                    // Its identity is the route: with a book already open, one taking its place on the
+                    // path was handed that book's state, its one landing already made (2026-12-25).
                     HadithBookView(book: book, autoOpenHadithID: autoOpenHadithID)
+                        .id(route)
                         .environment(\.hadithUsesColumnNavigation, true)
                         .environment(\.detailColumn, detailColumn)
                         .sidebarColumnContent()
@@ -677,6 +661,7 @@ struct HadithView: View {
                         bookPath.append(.chapter(slug: slug, chapterId: chapter.id, scrollToHadithId: scrollTo))
                     }
                     .equatable()
+                    .id(route)
                     .environment(\.hadithUsesColumnNavigation, false)
                 }
             }
@@ -848,7 +833,7 @@ struct HadithView: View {
                             let books = filteredBooks(in: group)
                             if !books.isEmpty {
                                 boxed(bookSection(title: group.rawValue.localizedDisplay, books: books, icon: group.systemImage,
-                                                  footer: group == lastGroup ? shelfTotalLine : nil))
+                                                  plainHeader: true, footer: group == lastGroup ? shelfTotalLine : nil))
                             }
                         }
 
@@ -1256,81 +1241,22 @@ struct HadithView: View {
 
     // MARK: Summary tiles + last read
 
-    /// The Quran tab's summary, item for item (`SummaryItem`): where the reader left off, then the Hadith of the Day.
+    /// The Quran tab's summary, row for row (`SummaryRow`): where the reader left off, then the Hadith of the Day.
     /// Earlier days and where each other book was left are the History door's page; they unfolded here from a + the
     /// Quran tab had already lost (Abu, 2026-12-23: "Hadith has + but not Quran"). The Today pill beside the title went
     /// the same day, to the More menu, where the Quran tab has it.
     @ViewBuilder
     private var summaryTilesSection: some View {
         let expanded = settings.tabSectionExpanded(.hadithSummary)
-        // The item in focus: the one tapped last while it is still here, else the first.
-        let kinds: [SummaryKind] = [store.lastRead == nil ? nil : .reading, dailyHadith == nil ? nil : .hadithOfTheDay].compactMap { $0 }
-        let focused = summaryFocus.flatMap { kinds.contains($0) ? $0 : nil } ?? kinds.first
+        let shown = expanded && showSummaryTiles
         Section(header: TabSectionHeader(.hadithSummary)) {
-            // ONE List row holding both, with its own hairline between them, in a ForEach of one or none so that a
-            // folded or empty summary is no row at all and the row is never a bare branch (`OneRow`).
-            ForEach(expanded && showSummaryTiles ? ["lines"] : [], id: \.self) { _ in
-                VStack(spacing: 0) {
-                    if let lastRead = store.lastRead {
-                        SummaryItem(
-                            id: "reading",
-                            title: String(localized: "Continue Reading"),
-                            icon: "book.fill",
-                            reference: lastRead.displayReference,
-                            chip: settings.adhanChip(.reading),
-                            isFocused: focused == .reading,
-                            focus: { summaryFocus = .reading },
-                            open: { openSummary(slug: lastRead.slug, idInBook: lastRead.idInBook, reference: lastRead.reference) },
-                            playButton: { SummaryHadithPlayButton(slug: lastRead.slug, idInBook: lastRead.idInBook) },
-                            menu: { lastReadMenuItems(lastRead) },
-                            detail: {
-                                HadithSummaryNarration(arabic: settings.showHadithArabic ? lastRead.arabicPreview : "",
-                                                       english: settings.showHadithEnglish ? lastRead.englishPreview : "")
-                            }
-                        )
-                        .animation(.easeInOut, value: lastRead.reference)
-                    }
+            // Each in a ForEach of one or none, so that no row is ever a bare branch (`OneRow`).
+            ForEach(shown ? [store.lastRead].compactMap { $0 } : [], id: \.slug) { lastRead in
+                summaryRow(lastRead)
+            }
 
-                    if dailyHadith != nil, store.lastRead != nil {
-                        SummaryLineDivider()
-                    }
-
-                    if let dailyHadith {
-                        SummaryItem(
-                            id: "hadithOfTheDay",
-                            title: String(localized: "Hadith of the Day"),
-                            icon: "sparkles",
-                            reference: dailyHadith.book.displayReference(dailyHadith.hadith.displayNumber),
-                            chip: settings.adhanChip(.stats),
-                            isFocused: focused == .hadithOfTheDay,
-                            keepsDetail: true,
-                            focus: { summaryFocus = .hadithOfTheDay },
-                            open: { openSummary(slug: dailyHadith.book.slug, idInBook: dailyHadith.hadith.idInBook, reference: "") },
-                            playButton: { SummaryHadithPlayButton(slug: dailyHadith.book.slug, idInBook: dailyHadith.hadith.idInBook) },
-                            menu: { dailyMenuItems(dailyHadith) },
-                            // The previews were captured when the pick was made: the line never touches a pack.
-                            detail: {
-                                HadithSummaryNarration(arabic: settings.showHadithArabic ? dailyHadith.arabicPreview : "",
-                                                       english: settings.showHadithEnglish ? dailyHadith.englishPreview : "")
-                            }
-                        )
-                        .confirmationDialog("Are you sure?", isPresented: $confirmDeleteDailyForever, titleVisibility: .visible) {
-                            Button("Remove Permanently", role: .destructive) {
-                                settings.hapticFeedback()
-                                withAnimation { settings.showHadithOfTheDay = false }
-                            }
-                            Button("Cancel") {}
-                        } message: {
-                            Text("You can re-enable Hadith of the Day later in Hadith Settings.")
-                        }
-                        .animation(.easeInOut, value: dailyHadith.hadith.idInBook)
-                    }
-                }
-                // A whole number of points tall, hairline and all (`WholePointHeight`): the Quran tab's rule.
-                .modifier(WholePointHeight())
-                .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                // The line that closes the block, over the doors, runs the row's whole width.
-                .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+            ForEach(shown ? [dailyHadith].compactMap { $0 } : [], id: \.hadith.idInBook) { daily in
+                summaryRow(daily, isLead: store.lastRead == nil)
             }
 
             // The tab's doors, under everything else in the section (Abu, 2026-11-24: "put it in
@@ -1339,6 +1265,61 @@ struct HadithView: View {
                 TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, underTiles: true, openResource: raiseResource, openAbout: openAbout)
             }
         }
+    }
+
+    private func summaryRow(_ lastRead: HadithLastRead) -> some View {
+        SummaryRow(
+            id: "reading",
+            name: lastRead.displayReference,
+            kind: String(localized: "Continue Reading"),
+            icon: "book.fill",
+            // The tab's own blue: a green card in the blue tab read as the other tab's (2026-12-24).
+            chip: settings.adhanChip(.hadithReading),
+            isLead: true,
+            open: { openSummary(slug: lastRead.slug, idInBook: lastRead.idInBook, reference: lastRead.reference) },
+            playButton: { SummaryHadithPlayButton(item: "reading", slug: lastRead.slug, idInBook: lastRead.idInBook) },
+            menu: { lastReadMenuItems(lastRead) },
+            detail: {
+                HadithSummaryNarration(arabic: settings.showHadithArabic ? lastRead.arabicPreview : "",
+                                       english: settings.showHadithEnglish ? lastRead.englishPreview : "")
+                // By the book's own order, not the pack's number (`HadithStore.readingPlace`, 2026-12-25).
+                if let total = HadithCatalogBook.bySlug[lastRead.slug].flatMap({ store.counts(for: $0)?.hadiths }),
+                   let place = store.readingPlace(of: lastRead), place >= 1, total >= place {
+                    SummaryProgress(share: Double(place) / Double(total),
+                                    spoken: String(localized: "\(place) of \(total)"))
+                }
+            }
+        )
+        .animation(.easeInOut, value: lastRead.reference)
+    }
+
+    private func summaryRow(_ daily: HadithStore.DailyPick, isLead: Bool) -> some View {
+        SummaryRow(
+            id: "hadithOfTheDay",
+            name: daily.book.displayReference(daily.hadith.displayNumber),
+            kind: String(localized: "Hadith of the Day"),
+            icon: "sparkles",
+            chip: settings.adhanChip(.stats),
+            isLead: isLead,
+            open: { openSummary(slug: daily.book.slug, idInBook: daily.hadith.idInBook, reference: "") },
+            playButton: { SummaryHadithPlayButton(item: "hadithOfTheDay", slug: daily.book.slug, idInBook: daily.hadith.idInBook) },
+            menu: { dailyMenuItems(daily) },
+            // The previews were captured when the pick was made: the row never touches a pack.
+            detail: {
+                HadithSummaryNarration(arabic: settings.showHadithArabic ? daily.arabicPreview : "",
+                                       english: settings.showHadithEnglish ? daily.englishPreview : "")
+            }
+        )
+        .confirmationDialog("Are you sure?", isPresented: $confirmDeleteDailyForever, titleVisibility: .visible) {
+            Button("Remove Permanently", role: .destructive) {
+                settings.hapticFeedback()
+                withAnimation { settings.showHadithOfTheDay = false }
+            }
+            Button("Cancel") {}
+        } message: {
+            Text("You can re-enable Hadith of the Day later in Hadith Settings.")
+        }
+        .animation(.easeInOut, value: daily.hadith.idInBook)
     }
 
     private func openSummary(slug: String, idInBook: Int, reference: String) {
@@ -1376,14 +1357,17 @@ struct HadithView: View {
             return (book, hadith)
         }
         return MenuRow(title) {
+            MenuRowButton(String(localized: "Open"), systemImage: "arrow.up.forward") {
+                openSummary(slug: slug, idInBook: idInBook, reference: title)
+            }
             MenuRowToggle(String(localized: "Bookmark"), systemImage: bookmarked ? "bookmark.fill" : "bookmark",
-                          isOn: bookmarked, columns: 2) {
+                          isOn: bookmarked) {
                 guard let found = resolved() else { return }
                 withAnimation(.easeInOut) {
                     HadithUserData.shared.toggleBookmarkOrConfirm(book: found.book, hadith: found.hadith)
                 }
             }
-            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc", columns: 2) {
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
                 guard let found = resolved() else { return }
                 HadithShareSheet.copyToPasteboard(book: found.book, hadiths: [found.hadith])
             }
@@ -1571,10 +1555,19 @@ struct HadithView: View {
     /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): the tutorial and the grid. Topics, the
     /// Encyclopedia and History left it on 2026-11-24 for the capsules under the summary
     /// (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as possible").
-    /// Today leads, as in the Quran tab's.
+    /// Today leads, as in the Quran tab's, and Random Hadith follows it, for that tab's Random Surah: until
+    /// 2026-12-24 a shuffle on each group's header opened a random book.
     @ViewBuilder
     var moreMenuItems: some View {
         menuDoor(.daily, title: String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill"))
+        TabMoreMenuItem(String(localized: "Random Hadith"), systemImage: "shuffle") {
+            guard !bookPushInFlight else { return }
+            settings.hapticFeedback()
+            Task {
+                guard let pick = await store.randomHadith() else { return }
+                openSummary(slug: pick.book.slug, idInBook: pick.hadith.idInBook, reference: "")
+            }
+        }
         TutorialMenuItem(tab: .hadith)
 
         Divider()
@@ -1620,7 +1613,10 @@ struct HadithView: View {
             HadithColumnSelection.shared.select(book: book, bookData: data, chapter: chapter, userInitiated: true)
             return true
         }, destination: {
-            HadithChapterView(book: book, bookData: data, chapter: chapter)
+            // Equatable, as the other two roads into a chapter are (2026-12-26): the tab observes the
+            // store, which publishes the place a second after a chapter opens, and without this the
+            // chapter a hit had just opened was built a second time.
+            HadithChapterDestination(book: book, bookData: data, chapter: chapter).equatable()
         }, label: label)
     }
 
@@ -1636,7 +1632,8 @@ struct HadithView: View {
             return true
         }, destination: {
             if let chapter = chapter() {
-                HadithChapterView(book: book, bookData: data, chapter: chapter, scrollToHadithId: hadith.idInBook)
+                HadithChapterDestination(book: book, bookData: data, chapter: chapter, scrollToHadithId: hadith.idInBook)
+                    .equatable()
             } else {
                 HadithReferenceView(book: book, resolved: hadith)
             }
@@ -1706,7 +1703,7 @@ struct HadithView: View {
 
                             // The Arabic interface names the book once, in the line above.
                             if !AppLanguage.isArabicScript {
-                                Text(reference.book.arabicTitle)
+                                Text(HadithTashkeel.name(reference.book.arabicTitle))
                                     .arabicName(.caption)
                                     .foregroundColor(settings.accentColor.color)
                             }
@@ -1993,10 +1990,12 @@ struct HadithView: View {
             }
 
             if keywordVisible, !bestMatch, !globalHadithResults.isEmpty {
+                // Grouped once per pass (2026-12-26): the header's count and the list each walked every hit.
+                let resultGroups = globalHadithResultsGroupedByBook
                 // The Quran search's grammar: the TOTAL pill up top, then one section per book with its
                 // own count - so results from different books never read as one undifferentiated list.
                 Section(header: SectionPillHeader(title: String(localized: "MATCHING HADITHS"), count: globalHadithResults.count, icon: "magnifyingglass", overflow: globalHasMoreHadiths,
-                                                  countText: SearchResultCount.grouped(globalHadithResults.count, .hadith, groups: globalHadithResultsGroupedByBook.count, .book, overflow: globalHasMoreHadiths),
+                                                  countText: SearchResultCount.grouped(globalHadithResults.count, .hadith, groups: resultGroups.count, .book, overflow: globalHasMoreHadiths),
                                                   sortMenu: hadithSortMenu)) {
                     // The Search All card at the head of the list; the Load More card under it stays.
                     // The sweep stops one past its page, so the total is unknown until it has run whole.
@@ -2011,7 +2010,7 @@ struct HadithView: View {
                 }
                 .padding(.bottom, globalHasMoreHadiths ? 0 : -12)
 
-                ForEach(globalHadithResultsGroupedByBook, id: \.book.slug) { group in
+                ForEach(resultGroups, id: \.book.slug) { group in
                     Section(header: bookSearchSectionHeader(book: group.book, matchCount: group.hits.count)) {
                         ForEach(group.hits) { hit in
                             hitLink(hit.book, hit.data, hadith: hit.hadith) {
@@ -2180,7 +2179,7 @@ struct HadithView: View {
             } else {
                 Text(book.markedTitle.uppercased())
 
-                Text(book.arabicTitle)
+                Text(HadithTashkeel.name(book.arabicTitle))
                     .arabicName(.caption)
             }
 
@@ -2200,7 +2199,8 @@ struct HadithView: View {
             HighlightedSnippet(
                 source: hit.chapter.displayTitle,
                 term: searchText,
-                font: .subheadline.weight(.semibold),
+                font: hit.chapter.arabicStandsAlone
+                    ? HadithBookView.chapterTitleArabicFont(.subheadline) : .subheadline.weight(.semibold),
                 accent: settings.accentColor.color,
                 fg: .primary,
                 lineLimit: 1
@@ -2215,9 +2215,9 @@ struct HadithView: View {
 
                 Spacer(minLength: 8)
 
-                if !AppLanguage.isArabicScript, !hit.chapter.arabic.isEmpty {
+                if !hit.chapter.titleIsArabic, !hit.chapter.arabic.isEmpty {
                     HighlightedSnippet(
-                        source: hit.chapter.arabic,
+                        source: HadithTashkeel.name(hit.chapter.arabic, term: searchText),
                         term: searchText,
                         font: settings.useFontArabic
                             ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
@@ -2304,6 +2304,7 @@ struct HadithView: View {
         globalHadithResults = []
         globalRankedHits = []
         globalRankedTotal = 0
+        globalRankedRanFor = ""
         globalRankedRelaxed = false
         globalRankedCorrections = []
         globalRankedHighlight = ""
@@ -2349,6 +2350,7 @@ struct HadithView: View {
     /// `immediate` skips the typing debounce: a tap (Search All Matches under Best Match) is not a keystroke.
     private func runGlobalSearch(query: String, loadMore: Bool = false, immediate: Bool = false) {
         globalSearchTask?.cancel()
+        let ranksShelf = !loadMore || globalRankedRanFor != query || isGlobalRankingAll
         isGlobalSearching = true
 
         // "Load all" sets a limit to Int.max - clamped here so the one-past-the-cap arithmetic below
@@ -2503,7 +2505,11 @@ struct HadithView: View {
             // Warm what the result rows are about to read, OFF main: the text blocks behind the
             // shown hits (each a ~130 ms LZMA inflate that used to run inside this task on the main
             // actor), then the highlight folds and the cross-language spans for those texts.
-            let warmHits = shownNew
+            // The first screens before the list is handed over (2026-12-26): after Search All the new hits
+            // are every match on the shelf, and the list waited for each of their blocks to be unpacked.
+            // The next ones are unpacked and folded behind it.
+            let warmHits = Array(shownNew.prefix(20))
+            let foldHits = Array(shownNew.prefix(220))
             await withTaskGroup(of: Void.self) { group in
                 var seen = Set<String>()
                 for hit in warmHits {
@@ -2518,7 +2524,7 @@ struct HadithView: View {
             }
             guard !Task.isCancelled else { return }
             Task.detached(priority: .utility) {
-                for hit in warmHits {
+                for hit in foldHits {
                     let strings = hit.hadith.allText
                     HighlightedSnippet.prewarmNormalization(of: [strings.arabic, strings.text, strings.narrator])
                     HadithRow.prewarmCrossLanguageSpans(query: query, text: strings)
@@ -2555,8 +2561,8 @@ struct HadithView: View {
 
             // The ranked lane, after the exact page has landed so the list never waits on it: every
             // book scored word by word, strict pass then relaxed (see HadithRankedSearch). Skipped on
-            // Load More, which only extends the exact list.
-            guard !loadMore, sweepHadiths else { return }
+            // Load More, which only extends the exact list, once the lane has answered this query.
+            guard ranksShelf, sweepHadiths else { return }
             let books = library.compactMap { $0 }
             // A grading, and a Match rule's word edges, are tested AFTER the ranking (the grading
             // reads text blocks, and the ranking offers thousands of rows): keep a deeper list, then
@@ -2619,7 +2625,10 @@ struct HadithView: View {
             guard !Task.isCancelled else { return }
             guard let ranked = outcome else {
                 // Nothing to rank: the Search All spinner must not wait for a list that never comes.
-                await MainActor.run { isGlobalRankingAll = false }
+                await MainActor.run {
+                    isGlobalRankingAll = false
+                    globalRankedRanFor = query
+                }
                 return
             }
             let parsed = ranked.query
@@ -2658,6 +2667,7 @@ struct HadithView: View {
                 globalRankedHighlight = parsed.highlightQuery
                 globalRankedHasMore = ranked.hasMore
                 globalRankedLead = ranked.lead
+                globalRankedRanFor = query
                 isGlobalRankingAll = false
                 if !rankedHits.isEmpty { persistHadithSearchHistoryIfNeeded(query) }
                 #if DEBUG
@@ -2745,7 +2755,8 @@ struct HadithView: View {
 
     /// A catalog section rendered as a grid of tiles or a list of rows, per the app-wide `gridMode`,
     /// under the shared counted header. Pass `isExpanded` (plus the star icon and accent) for the
-    /// collapsible favorites treatment the Quran tab uses.
+    /// collapsible favorites treatment the Quran tab uses. A group of the shelf is its name alone since 2026-12-24, as
+    /// SURAHS is: how many books it holds is in plain sight under it.
     @ViewBuilder
     private func bookSection(
         title: String,
@@ -2753,10 +2764,11 @@ struct HadithView: View {
         icon: String? = nil,
         accentTitle: Bool = false,
         isExpanded: Binding<Bool>? = nil,
+        plainHeader: Bool = false,
         shuffle: Bool = true,
         footer: String? = nil
     ) -> some View {
-        let header = SectionPillHeader(
+        let header = plainHeader ? AnyView(SectionIconHeader(title, icon: icon ?? "books.vertical")) : AnyView(SectionPillHeader(
             title: title,
             count: books.count,
             icon: icon,
@@ -2769,7 +2781,7 @@ struct HadithView: View {
                 }
             } : nil,
             countText: icon == "magnifyingglass" ? SearchResultCount.text(books.count, .book) : nil
-        )
+        ))
         // The Quran surah list's shape (and the chapter list's): the header stands alone, then each
         // book is its OWN Section - separate glass cards with compact spacing between them.
         Section(header: header) { }
@@ -2812,7 +2824,7 @@ struct HadithView: View {
                                 settings.hapticFeedback()
                                 withAnimation(.easeInOut) { store.toggleFavoriteOrConfirm(book) }
                             } label: {
-                                Image(systemName: store.isFavorite(book.slug) ? "star.fill" : "star")
+                                Label(store.isFavorite(book.slug) ? "Unfavorite Book" : "Favorite Book", systemImage: store.isFavorite(book.slug) ? "star.fill" : "star")
                             }
                             .tint(settings.accentColor.color)
                         }
@@ -2821,7 +2833,7 @@ struct HadithView: View {
                                 settings.hapticFeedback()
                                 pendingScrollToBookSlug = book.slug
                             } label: {
-                                Image(systemName: "arrow.down.circle")
+                                Label("Scroll Down", systemImage: "arrow.down.circle")
                             }
                             .tint(.secondary)
                         }
@@ -2875,14 +2887,15 @@ struct HadithView: View {
     /// Sharing a BOOK sends its identity and story, not megabytes of text.
     private func bookShareText(_ book: HadithCatalogBook) -> String {
         let name = book.name
+        let fullArabic = HadithTashkeel.sentName(name.fullArabic)
         // The Arabic interface shares the book in Arabic: its title, compiler and full title once,
         // without the English meaning and transliteration lines.
         if AppLanguage.isArabicScript {
             return "\(book.displayTitle)\n\n\(book.displayAuthor)\n\(book.eraDisplay)\n\n"
-                + String(localized: "Full title: \(name.fullArabic)") + "\n\n\(book.longDescription)"
+                + String(localized: "Full title: \(fullArabic)") + "\n\n\(book.longDescription)"
         }
-        return "\(book.markedTitle) (\(book.arabicTitle)): “\(name.meaning)”\n\n\(book.markedAuthor) - \(book.era)\n\n"
-            + String(localized: "Full title: \(name.fullArabic)") + "\n\(name.fullTransliteration)\n“\(name.fullMeaning)”\n\n\(book.longDescription)"
+        return "\(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle))): “\(name.meaning)”\n\n\(book.markedAuthor) - \(book.era)\n\n"
+            + String(localized: "Full title: \(fullArabic)") + "\n\(name.fullTransliteration)\n“\(name.fullMeaning)”\n\n\(book.longDescription)"
     }
 
     /// "97 Ch • 7,277 Ha" - the book's SHAPE (chapters and hadiths). The surah rows lead with ayah
@@ -2944,8 +2957,8 @@ struct HadithView: View {
 
     /// The SurahRow number pill's width: enough for a two-digit number in headline type.
     private var bookBadgeWidth: CGFloat {
-        let font = UIFont.preferredFont(forTextStyle: .headline)
-        return ("100" as NSString).size(withAttributes: [.font: font]).width + 8
+        // Measured once per text size, not once per book row (2026-12-26).
+        BadgeWidthCache.width(template: "100")
     }
 
     /// The SurahRow number pill, for a book: full row height, tinted when favorited, and the tap
@@ -3031,7 +3044,7 @@ struct HadithView: View {
             if !AppLanguage.isArabicScript {
                 HStack(spacing: 6) {
                     HighlightedSnippet(
-                        source: book.arabicTitle,
+                        source: HadithTashkeel.name(book.arabicTitle, term: searchText),
                         term: searchText,
                         font: arabicTitleFont(.title3, bump: 0),
                         accent: settings.accentColor.color,
@@ -3088,7 +3101,7 @@ struct HadithView: View {
                     bookArabicNumber(book, style: .subheadline)
 
                     HighlightedSnippet(
-                        source: book.arabicTitle,
+                        source: HadithTashkeel.name(book.arabicTitle, term: searchText),
                         term: searchText,
                         font: arabicTitleFont(.title3, bump: 0),
                         accent: settings.accentColor.color,
@@ -3101,9 +3114,9 @@ struct HadithView: View {
                 // beside full-size neighbours and still cut ("صحيح البخ..."; 2026-12-10).
                 .lineLimit(2)
                 .minimumScaleFactor(0.85)
-                // The star overlay sits in the trailing corner, so this line alone needs room for it,
+                // A favorite's star sits in the trailing corner, so this line alone needs room for it,
                 // taken from both edges to keep it on the tile's true centre.
-                .padding(.horizontal, 20)
+                .padding(.horizontal, store.isFavorite(book.slug) ? 20 : 0)
 
                 if !AppLanguage.isArabicScript {
                     // One run, number and title: a two-line title ("The Forty Hadith of Imam Nawawi")
@@ -3126,8 +3139,9 @@ struct HadithView: View {
                     .minimumScaleFactor(0.85)
                 }
 
-                // Simple Mode leaves the counts and the era to the book's own screen, and the tile
-                // shrinks to what it still holds.
+                // Simple Mode leaves the count and the era to the book's own screen, and the tile
+                // shrinks to what it still holds. Everyone else keeps both numbers, a line each where
+                // the tile is too narrow for one (Abu, 2026-12-24).
                 if !settings.hides(.bookStats) {
                     if let counts = store.counts(for: book) {
                         bookCountsLabel(counts, alignment: .center)
@@ -3161,7 +3175,8 @@ struct HadithView: View {
         .gridFavoriteStar(
             isFavorite: store.isFavorite(book.slug),
             accent: settings.accentColor.color,
-            accessibilityName: book.displayTitle
+            accessibilityName: book.displayTitle,
+            showsOutline: false
         ) {
             store.toggleFavoriteOrConfirm(book)
         }

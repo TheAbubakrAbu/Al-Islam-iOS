@@ -482,7 +482,13 @@ struct GlanceCard: View {
     /// and Dhuhr (no prayer under way) it is Dhuhr's, the one to get ready for. While traveling the
     /// joined rows read "Dhuhr/Asr: 2 and 2", and the sunnah is left, as the Rakaah Guide says.
     private var rakahsSummary: String? {
-        rakahsSummary(of: [live.currentPrayer, live.nextPrayer].compactMap { $0 })
+        // With the optional times shown, the prayer under way and the next one can both be optional
+        // (Shurooq then Duhaa; Islamic Midnight then the Last Third), and the tile left the grid for
+        // those hours (2026-12-26): the next prayer of the day with rakahs of its own follows them.
+        let now = Date()
+        let coming = live.prayers?.prayers.first { $0.time > now && $0.rakah != "0"
+            && !Settings.optionalPrayerNames.contains($0.nameTransliteration) }
+        return rakahsSummary(of: [live.currentPrayer, live.nextPrayer, coming].compactMap { $0 })
     }
 
     /// `shortened`: prayers written at their full length, for a traveler: four rakahs are two, and of
@@ -533,7 +539,7 @@ struct GlanceCard: View {
     /// year roll-over retries), and this card rebuilds on every Settings publish; the answer only
     /// changes when the day (or the hijri reference year, at Maghrib near a year boundary, or the
     /// adjustment) does.
-    private static var nextEventCache: (day: Date, hijriYear: Int, offset: Int, best: (name: String, date: Date)?)?
+    private static var nextEventCache: (day: Date, nightOn: Bool, hijriYear: Int, offset: Int, best: (name: String, date: Date)?)?
 
     /// The soonest upcoming entry from the app's Islamic-date list, rolled into next Hijri year if this
     /// year's occurrence has already passed.
@@ -543,9 +549,15 @@ struct GlanceCard: View {
         let hijri = settings.hijriCalendar
         let offset = settings.hijriOffset
         let hijriYear = hijri.component(.year, from: settings.effectiveHijriReferenceDate())
+        // From midnight to Fajr the night under way is the one that began yesterday evening: a night
+        // event is counted from that evening until Fajr. The 27th night left the tile at midnight, for
+        // Eid, with the night half over (2026-12-26).
+        let nightOn = !calendar.isDate(settings.currentTrackerDay(), inSameDayAs: today)
+        let nightToday = nightOn ? calendar.date(byAdding: .day, value: -1, to: today) ?? today : today
 
         let best: (name: String, date: Date)?
-        if let cached = Self.nextEventCache, cached.day == today, cached.hijriYear == hijriYear, cached.offset == offset {
+        if let cached = Self.nextEventCache, cached.day == today, cached.nightOn == nightOn,
+           cached.hijriYear == hijriYear, cached.offset == offset {
             best = cached.best
         } else {
             var found: (name: String, date: Date)?
@@ -557,21 +569,28 @@ struct GlanceCard: View {
                     // Hijri adjustment, as the Hijri calendar, the event banner and the reminders place
                     // it. Unreversed, an adjusted reader's tile said "Today" a day off from all three.
                     let date = hijri.date(byAdding: .day, value: -offset, to: unadjusted) ?? unadjusted
-                    let day = calendar.startOfDay(for: date)
-                    if day >= today {
+                    // A night begins the evening before the date it is listed under, as the event banner
+                    // counts it: the 27th night read "Tomorrow" on its own evening and "Today" once over.
+                    let listed = calendar.startOfDay(for: date)
+                    let isNight = Settings.nightEventTitles.contains(name)
+                    let day = isNight ? calendar.date(byAdding: .day, value: -1, to: listed) ?? listed : listed
+                    if day >= (isNight ? nightToday : today) {
                         if found == nil || day < found!.date { found = (name, day) }
                         break
                     }
                     components.year = (components.year ?? hijriYear) + 1
                 }
             }
-            Self.nextEventCache = (today, hijriYear, offset, found)
+            Self.nextEventCache = (today, nightOn, hijriYear, offset, found)
             best = found
         }
 
         guard let best else { return nil }
-        let days = calendar.dateComponents([.day], from: today, to: best.date).day ?? 0
-        let when = days == 0 ? String(localized: "Today") : (days == 1 ? String(localized: "Tomorrow") : String(localized: "in \(days) days"))
+        let isNight = Settings.nightEventTitles.contains(best.name)
+        let days = calendar.dateComponents([.day], from: isNight ? nightToday : today, to: best.date).day ?? 0
+        let when = days == 0 ? (isNight ? String(localized: "Tonight") : String(localized: "Today"))
+            : days == 1 ? (isNight ? String(localized: "Tomorrow night") : String(localized: "Tomorrow"))
+            : String(localized: "in \(days) days")
         return "\(best.name.localizedDisplay)\n\(when)"
     }
 
@@ -993,6 +1012,8 @@ private struct GlanceChevron: View {
 /// glance tile's eyebrow and chevron, a square picture as wide as the tile allows up to 156 points,
 /// and a caption under it. As tall as its neighbour, like every tile in a row.
 private struct GlanceGlobeTileFrame<Icon: View, Picture: View>: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let title: String
     /// Two short lines under the picture, as a tile's value: the headline, then a word or two of
     /// context (Abu, 2026-12-14: "keep them short and concise and make sure it's not ugly").

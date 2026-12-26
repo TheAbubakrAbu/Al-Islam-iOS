@@ -83,6 +83,8 @@ private struct DuaHours: View {
 /// The surah Allah divided between Himself and His servant: each ayah beside what He answers to it, the
 /// praise in one color, the asking in another, and the ayah between them in both.
 private struct FatihahAnswered: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     private static let answers: [(ayahs: ClosedRange<Int>, said: String)] = [
         (2 ... 2, String(localized: "My servant has praised Me.")),
         (3 ... 3, String(localized: "My servant has extolled Me.")),
@@ -414,6 +416,7 @@ struct DuaPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(String(localized: "Duas in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $opened) { DuaCollectionView(collection: $0) }

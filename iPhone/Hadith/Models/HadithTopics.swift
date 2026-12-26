@@ -539,7 +539,7 @@ struct HadithHistoryView: View {
                 // (Abu, 2026-09-07). The article kit's lead card since 2026-10-03, the way the Pillars
                 // & Beliefs pages open.
                 Section {
-                    ArticleLead(String(localized: "Everything this tab remembers: the hadiths you opened, the daily hadith of earlier days, where you left each book, and your recent searches. Tap any of them to open it. It never leaves this device."),
+                    ArticleLead(String(localized: "Everything this tab remembers: the hadiths you opened, the daily hadith of earlier days, where you left each book, and your recent searches. Tap any of them to open it."),
                                 eyebrow: String(localized: "IN SHORT"))
                 }
 
@@ -620,8 +620,10 @@ struct HadithHistoryView: View {
         .applyConditionalListStyle()
         .navigationTitle("History")
         .navigationBarTitleDisplayMode(.inline)
-        .onReceive(viewedLog.$entries) { _ in refresh() }
-        .onReceive(HadithStore.shared.$lastReadByBook) { _ in refresh() }
+        // Both arrive BEFORE the value they announce is stored, and `refresh` reads the stored one: the
+        // page ran one change behind, a cleared history still listing its rows (2026-12-25).
+        .onReceive(viewedLog.$entries) { _ in DispatchQueue.main.async { refresh() } }
+        .onReceive(HadithStore.shared.$lastReadByBook) { _ in DispatchQueue.main.async { refresh() } }
     }
 
     /// Each entry beside its book, an entry of a book the catalog no longer carries left out. Found
@@ -678,7 +680,7 @@ struct HadithHistoryView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundColor(settings.accentColor.color)
                 if settings.showHadithArabic, !arabic.isEmpty {
-                    Text(arabic)
+                    Text(HadithTashkeel.name(arabic))
                         .font(settings.useFontArabic ? Font.arabic(settings.nonQuranArabicFontName, size: 17) : .body)
                         .arabicFontDesign(custom: settings.useFontArabic && settings.nonQuranArabicFontName != Settings.systemArabicFontName)
                         .lineLimit(2)
@@ -717,7 +719,7 @@ private struct HadithHistoryDestination: View {
                let chapter = data.chapters.first(where: { $0.id == (chapterId ?? hadith.chapterId) }) {
                 HadithChapterView(book: book, bookData: data, chapter: chapter, scrollToHadithId: idInBook)
             } else if data != nil {
-                HadithReferenceView(book: book, chapter: nil, hadith: idInBook, suffix: nil)
+                HadithReferenceView(book: book, chapter: nil, hadith: idInBook, suffix: nil, byRowNumber: true)
             } else {
                 LoadingStateView(message: nil, symbol: "book.closed", size: .page)
             }

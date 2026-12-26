@@ -116,91 +116,91 @@
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "لا يستخدم الكاميرا إلا عدّاد الركعات، وأثناء صلاتك فقط: يقيس المسافة وشدة الضوء ليلاحظ كل سجدة. لا تُحفظ أي صورة ولا تُرسل."
+            "value" : "يستخدم عدّاد الركعات الكاميرا ليلاحظ كل سجدة أثناء صلاتك، وتستخدمها مشاهد الواقع المعزَّز لتُريك القبلة والسماء والكعبة في المكان من حولك. لا تُحفظ أي صورة ولا تُرسل."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "শুধু রাকাত কাউন্টার ক্যামেরা ব্যবহার করে, তাও কেবল নামাজের সময়: প্রতিটি সিজদা টের পেতে এটি দূরত্ব ও আলোর পরিমাণ মাপে। কোনো ছবি সংরক্ষণ বা পাঠানো হয় না।"
+            "value" : "রাকাত কাউন্টার নামাজের সময় প্রতিটি সিজদা টের পেতে ক্যামেরা ব্যবহার করে, আর এআর ভিউগুলো আপনার চারপাশের জায়গায় কিবলা, আকাশ ও কাবা দেখাতে এটি ব্যবহার করে। কোনো ছবি সংরক্ষণ বা পাঠানো হয় না।"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nur der Rakat-Zähler nutzt die Kamera, und nur während du betest: Er misst Abstand und Helligkeit, um jede Niederwerfung (Sudschud) zu erkennen. Es wird kein Bild gespeichert oder gesendet."
+            "value" : "Der Rakat-Zähler nutzt die Kamera, um während deines Gebets jede Niederwerfung (Sudschud) zu erkennen, und die AR-Ansichten nutzen sie, um dir die Qibla, den Himmel und die Kaaba in deiner Umgebung zu zeigen. Es wird kein Bild gespeichert oder gesendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Only the Rakʿah Counter uses the camera, and only while you pray: it measures distance and brightness to notice each sujūd. No picture is saved or sent."
+            "value" : "The Rakʿah Counter uses the camera to notice each sujūd while you pray, and the AR views use it to show the Qiblah, the sky and the Kaʿbah in the room around you. No picture is saved or sent."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Solo el contador de rakats usa la cámara, y solo mientras rezas: mide la distancia y la luz para notar cada suyud. No se guarda ni se envía ninguna imagen."
+            "value" : "El contador de rak’at usa la cámara para notar cada suyud mientras rezas, y las vistas de RA la usan para mostrarte la Qibla, el cielo y la Kaaba en el espacio que te rodea. No se guarda ni se envía ninguna imagen."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seul le compteur de rakats utilise l’appareil photo, et seulement pendant votre prière : il mesure la distance et la luminosité pour repérer chaque sujood. Aucune image n’est enregistrée ni envoyée."
+            "value" : "Le compteur de rak’ats utilise l’appareil photo pour repérer chaque sujood pendant votre prière, et les vues en RA l’utilisent pour vous montrer la Qibla, le ciel et la Kaaba dans la pièce qui vous entoure. Aucune image n’est enregistrée ni envoyée."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "कैमरा सिर्फ़ रकअत काउंटर इस्तेमाल करता है, और सिर्फ़ नमाज़ के दौरान: वह दूरी और रोशनी नापता है, ताकि हर सजदा पहचाना जा सके। कोई तस्वीर न सहेजी जाती है, न भेजी जाती है।"
+            "value" : "रकअत काउंटर नमाज़ के दौरान हर सजदा पहचानने के लिए कैमरा इस्तेमाल करता है, और AR दृश्य आपके आस-पास की जगह में क़िबला, आसमान और काबा दिखाने के लिए इसे इस्तेमाल करते हैं। कोई तस्वीर न सहेजी जाती है, न भेजी जाती है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hanya Penghitung Rakaat yang memakai kamera, dan hanya selama Anda salat: kamera mengukur jarak dan kecerahan untuk mengenali setiap sujud. Tidak ada gambar yang disimpan atau dikirim."
+            "value" : "Penghitung Rakaat memakai kamera untuk mengenali setiap sujud selama Anda salat, dan tampilan AR memakainya untuk menampilkan kiblat, langit, dan Ka'bah di ruangan sekitar Anda. Tidak ada gambar yang disimpan atau dikirim."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "റക്അത്ത് കൗണ്ടർ മാത്രമേ ക്യാമറ ഉപയോഗിക്കൂ, അതും നമസ്കരിക്കുമ്പോൾ മാത്രം: ഓരോ സുജൂദും തിരിച്ചറിയാൻ അത് ദൂരവും വെളിച്ചവും അളക്കുന്നു. ഒരു ചിത്രവും സൂക്ഷിക്കുകയോ അയയ്ക്കുകയോ ചെയ്യില്ല."
+            "value" : "നമസ്കരിക്കുമ്പോൾ ഓരോ സുജൂദും തിരിച്ചറിയാൻ റക്അത്ത് കൗണ്ടർ ക്യാമറ ഉപയോഗിക്കുന്നു; നിങ്ങളുടെ ചുറ്റുമുള്ള ഇടത്ത് ഖിബ്ലയും ആകാശവും കഅ്ബയും കാണിക്കാൻ AR കാഴ്ചകളും അത് ഉപയോഗിക്കുന്നു. ഒരു ചിത്രവും സൂക്ഷിക്കുകയോ അയയ്ക്കുകയോ ചെയ്യില്ല."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hanya Pengira Rakaat yang menggunakan kamera, dan hanya semasa anda solat: kamera mengukur jarak dan kecerahan untuk mengesan setiap sujud. Tiada gambar disimpan atau dihantar."
+            "value" : "Pengira Rakaat menggunakan kamera untuk mengesan setiap sujud semasa anda solat, dan paparan AR menggunakannya untuk menunjukkan kiblat, langit dan Kaabah di ruang sekeliling anda. Tiada gambar disimpan atau dihantar."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alleen de Rakat-teller gebruikt de camera, en alleen terwijl je bidt: hij meet afstand en helderheid om elke sujood op te merken. Er wordt geen beeld bewaard of verstuurd."
+            "value" : "De Rakat-teller gebruikt de camera om elke sujood op te merken terwijl je bidt, en de AR-weergaven gebruiken hem om de Qibla, de lucht en de Kaaba in de ruimte om je heen te tonen. Er wordt geen beeld bewaard of verstuurd."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Камерой пользуется только счетчик ракатов, и только во время намаза: он измеряет расстояние и освещенность, чтобы замечать каждый суджуд. Снимки не сохраняются и никуда не отправляются."
+            "value" : "Счетчик ракатов использует камеру, чтобы замечать каждый суджуд во время намаза, а AR-режимы используют ее, чтобы показывать киблу, небо и Каабу в пространстве вокруг вас. Снимки не сохраняются и никуда не отправляются."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ரக்அத் கவுண்டர் மட்டுமே கேமராவைப் பயன்படுத்துகிறது, அதுவும் நீங்கள் தொழும்போது மட்டுமே: ஒவ்வொரு ஸஜ்தாவையும் அறிய அது தூரத்தையும் வெளிச்சத்தையும் அளக்கிறது. எந்தப் படமும் சேமிக்கப்படுவதோ, அனுப்பப்படுவதோ இல்லை."
+            "value" : "நீங்கள் தொழும்போது ஒவ்வொரு ஸஜ்தாவையும் அறிய ரக்அத் கவுண்டர் கேமராவைப் பயன்படுத்துகிறது; உங்களைச் சுற்றியுள்ள இடத்தில் கிப்லா, வானம், கஅபா ஆகியவற்றைக் காட்ட AR காட்சிகளும் அதைப் பயன்படுத்துகின்றன. எந்தப் படமும் சேமிக்கப்படுவதோ, அனுப்பப்படுவதோ இல்லை."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kamerayı yalnızca Rekât Sayacı kullanır, o da yalnızca namaz kılarken: her secdeyi fark etmek için mesafeyi ve ışığı ölçer. Hiçbir fotoğraf kaydedilmez veya gönderilmez."
+            "value" : "Rekât Sayacı, namaz kılarken her secdeyi fark etmek için kamerayı kullanır; AR görünümleri de kıbleyi, gökyüzünü ve Kâbe'yi çevrenizdeki mekânda göstermek için kullanır. Hiçbir fotoğraf kaydedilmez veya gönderilmez."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "کیمرا صرف رکعت کاؤنٹر استعمال کرتا ہے، اور صرف نماز کے دوران: وہ فاصلہ اور روشنی ناپتا ہے، تاکہ ہر سجدہ پہچانا جا سکے۔ کوئی تصویر نہ محفوظ کی جاتی ہے، نہ بھیجی جاتی ہے۔"
+            "value" : "رکعت کاؤنٹر نماز کے دوران ہر سجدہ پہچاننے کے لیے کیمرا استعمال کرتا ہے، اور اے آر مناظر آپ کے اردگرد کی جگہ میں قبلہ، آسمان اور خانہ کعبہ دکھانے کے لیے اسے استعمال کرتے ہیں۔ کوئی تصویر نہ محفوظ کی جاتی ہے، نہ بھیجی جاتی ہے۔"
           }
         }
       }

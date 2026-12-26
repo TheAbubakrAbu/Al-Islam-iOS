@@ -48,33 +48,61 @@ KEEP = (
 )
 # Texts that show the round mark: it stays where it stands alone or on a letter standing for any letter.
 ROUND = (
-    "Its mark is a small round circle", "A letter written with ـۡ", "The second is a small round zero", "This mark is also called",
+    "Its mark is a small round circle", "A letter written with ", "The second is a small round zero", "This mark is also called",
     "This mushaf writes it as", "Writes the practice syllables", "A haraka tells you to move",
 )
 SHOWN = {"\u0652", "\u0640\u0652", "\u0628\u0652"}
-# Everyday words in the Arabic and Urdu translations' own sentences, in the face of the sentence around them.
-PROSE = set("العلييْن العُرْي القَصْر الكِبْر ودَعْ جِرْمه جِرْمها وترْكهما ووِرْدٌ مُمْتَنِعًا صِلْ".split())
+# The course's table of the four marks: the cell of the round one, the yaa of بِأَيۡيْدٖ.
+SILENT_CELLS = {"\u064A\u0652"}
+# Everyday words in the Arabic translation's own sentences, some with only the one mark that helps the reader.
+PROSE = set("""العلييْن العُرْي القَصْر الكِبْر ودَعْ جِرْمه جِرْمها وترْكهما ووِرْدٌ مُمْتَنِعًا صِلْ
+    اكتبْ افعلْ كتبتْ إنْ الجنّهْ الجنّيهْ كتابُنْ كتابَنْ كتابِنْ""".split())
+URDU = re.compile("[\u06CC\u06A9\u06C1\u06BE\u06D2\u06BA]")
+# An alif that opens a word and is not said when reading on: ٱسۡتَغۡفَرَ, ٱلۡكِتَابُ, ٱلشَّمۡس, as the grammar course writes it.
+OPENING = re.compile("^\u0627(?=[\u0621-\u064A]\u06E1|\u0644[\u0621-\u064A]\u0651|\u0644\u0644)")
+
+# Words of the Quran, and the verb forms the word card names, that a text spells in the everyday way:
+# (how the text's key starts, or "" for any text, what it has, what the mushaf or the grammar course has).
+SPELLED = (
+    ("A hamzah followed by a long vowel (like", "آمَنُوا", "ءَامَنُواْ"),
+    ("Double-tap a word and open Root", "آخِرَة", "ءَاخِرَة"),
+    ("A tenth of what rain", "وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ", "وَءَاتُواْ حَقَّهُۥ يَوۡمَ حَصَادِهِۦ"),
+    ("The shares are fixed by Allah", "يُوصِيكُمُ ٱللَّهُ فِىٓ أَولَـٰدِكُم", "يُوصِيكُمُ ٱللَّهُ فِيٓ أَوۡلَٰدِكُمۡ"),
+    ("", "تِلكَ حُدُودُ ٱللَّهِ", "تِلۡكَ حُدُودُ ٱللَّهِ"),
+    ("", "وَأَقِيمُوا ٱلصَّلَوٰةَ وَءَاتُوا ٱلزَّكَوٰةَ", "وَأَقِيمُواْ ٱلصَّلَوٰةَ وَءَاتُواْ ٱلزَّكَوٰةَ"),
+    ("", "ذَلِكَ الْكِتَابُ", "ذَٰلِكَ ٱلۡكِتَٰبُ"),
+    ("Form ", "إِنْفَعَلَ", "ٱنفَعَلَ"), ("Form ", "إِفْتَعَلَ", "ٱفۡتَعَلَ"), ("Form ", "إِفْعَلَّ", "ٱفۡعَلَّ"),
+    ("Form ", "إِسْتَفْعَلَ", "ٱسۡتَفۡعَلَ"), ("Form ", "إِفْعَالَّ", "ٱفۡعَالَّ"), ("Form ", "إِفْعَوْعَلَ", "ٱفۡعَوۡعَلَ"),
+    # A hadith, half in the mushaf's letters.
+    ("A fifth, straight away: ", "وَفِى ٱلرِّكَازِ ٱلخُمُسُ", "وَفِي الرِّكَازِ الْخُمُسُ"),
+)
 
 
 def teach(text: str, key: str = "", shows_round: bool = False) -> str:
     """The text with ۡ on every read letter that carries ْ."""
-    if ROUND_MARK not in text or key.startswith(KEEP):
+    if ROUND_MARK not in text or text in SILENT_CELLS or key.startswith(KEEP):
         return text
     shows_round = shows_round or key.startswith(ROUND)
 
     def word(match: re.Match) -> str:
         found = match.group(0)
-        if ROUND_MARK not in found or found in PROSE or shows_round and found in SHOWN:
+        if ROUND_MARK not in found or found in PROSE or URDU.search(found) or shows_round and found in SHOWN:
             return found
         silent = {m.end() - 1 for m in SILENT.finditer(found)}
-        return "".join(SUKOON if c == ROUND_MARK and i not in silent else c for i, c in enumerate(found))
+        taught = "".join(SUKOON if c == ROUND_MARK and i not in silent else c for i, c in enumerate(found))
+        return OPENING.sub("\u0671", taught) if taught != found else found
 
     return WORD.sub(word, text)
 
 
+# Two words of the Quran the course typed without the circle on their silent alif.
+SILENT_ALIF = re.compile("(?:رُزِقُوا|ٱسۡجُدُوا)(?![\u0621-\u06ED])")
+
+
 def lesson(text: str) -> str:
     """A text of the tajweed course; one that compares the two marks says so in its own words."""
-    return teach(text, text, shows_round=bool(re.search("small circle|round zero|rounded zero", text)))
+    text = teach(text, text, shows_round=bool(re.search("small circle|round zero|rounded zero", text)))
+    return SILENT_ALIF.sub("\\g<0>\u0652", text)
 
 
 # ------------------------------------------------------------------------------------------ ayahs inside ﴿ ﴾
@@ -88,6 +116,11 @@ CONSONANT = re.compile("[\u0628-\u063A\u0641-\u0647]")
 
 def consonants(word: str) -> str:
     return "".join(CONSONANT.findall(word)).replace("للل", "لل")
+
+
+def opens(text: str) -> str:
+    letter = re.search("[\u0621-\u064A\u0671]", text).group(0)
+    return "\u0627" if letter in "\u0621\u0622\u0623\u0625\u0671" else letter
 
 
 @functools.cache
@@ -115,7 +148,8 @@ def ayah_quote(match: re.Match) -> str:
         while rest and at < len(words) and rest.startswith(words[at][1]):
             rest = rest[len(words[at][1]):]
             at += 1
-        if not rest:
+        # و is no consonant here, so وَتِلۡكَ answers to تلك: the first letter tells them apart.
+        if not rest and opens(words[start][0]) == opens(match.group(1)):
             found.add(" ".join(word for word, _ in words[start:at]))
     return f"﴿{found.pop()}﴾" if len(found) == 1 else match.group(0)
 
@@ -133,25 +167,31 @@ def units(node: dict):
         yield from units(part)
 
 
+def shown(text: str, key: str) -> str:
+    """What the app shows for one value of the catalog."""
+    for start, everyday, quran in SPELLED:
+        if key.startswith(start):
+            text = re.sub(f"(?<![\u0621-\u06ED]){re.escape(everyday)}(?![\u0621-\u06ED])", quran, text)
+    return teach(QUOTE.sub(ayah_quote, text), key)
+
+
 def catalog(strings: dict) -> list[tuple[str, str, str, str]]:
     """Sets the values, and returns (key, language, old, new) for each one changed."""
     changed = []
     for key, entry in strings.items():
-        languages = entry.setdefault("localizations", {}) if ROUND_MARK in key else entry.get("localizations", {})
+        languages = entry.get("localizations", {})
         for language, node in languages.items():
             for unit in units(node):
                 old = unit.get("value", "")
-                new = teach(QUOTE.sub(ayah_quote, old), key)
+                new = shown(old, key)
                 if new != old:
                     unit["value"] = new
                     changed.append((key, language, old, new))
-        if "en" not in languages and (new := teach(key, key)) != key:
+        if "en" not in languages and (new := shown(key, key)) != key:
             rest = list(languages.items())
             at = next((i for i, (code, _) in enumerate(rest) if code > "en"), len(rest))
             entry["localizations"] = dict(rest[:at] + [("en", {"stringUnit": {"state": "translated", "value": new}})] + rest[at:])
             changed.append((key, "en", key, new))
-        if not entry.get("localizations", True):
-            del entry["localizations"]
     return changed
 
 

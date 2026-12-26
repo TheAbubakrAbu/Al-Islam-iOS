@@ -431,11 +431,31 @@ struct RootOccurrencesView: View {
         let surah: Surah
         let ayah: Ayah
         let tokens: [Int]
-        var id: String { "\(surah.id):\(ayah.id)" }
+        let id: String
+    }
+
+    /// The rows, and what each says folded for the search, made once: the root of the Name of Allah has 1,879
+    /// ayahs, and every letter typed read, folded and searched the whole text of all of them.
+    private final class Shelf: ObservableObject {
+        var rows: [Row] = []
+        var keys: [(surah: String, text: String)] = []
+        /// What the rows were made for: another riwayah on screen, or other words, makes them again.
+        var source = ""
+    }
+    @StateObject private var shelf = Shelf()
+
+    private func rows() -> [Row] {
+        let source = "\(settings.displayQiraah)|\(locations.count)"
+        if shelf.rows.isEmpty || shelf.source != source {
+            shelf.rows = makeRows()
+            shelf.keys = []
+            shelf.source = source
+        }
+        return shelf.rows
     }
 
     /// One row per ayah (a root can occur twice in an ayah), in mushaf order.
-    private var rows: [Row] {
+    private func makeRows() -> [Row] {
         var order: [String] = []
         var tokens: [String: [Int]] = [:]
         for location in locations {
@@ -446,25 +466,29 @@ struct RootOccurrencesView: View {
             let parts = key.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2, let surah = quranData.surah(parts[0]),
                   let ayah = quranData.ayah(surah: parts[0], ayah: parts[1]) else { return nil }
-            return Row(surah: surah, ayah: ayah, tokens: tokens[key] ?? [])
+            return Row(surah: surah, ayah: ayah, tokens: tokens[key] ?? [], id: key)
         }
     }
 
-    private var filteredRows: [Row] {
+    private func filtered(_ all: [Row]) -> [Row] {
         let query = settings.cleanSearch(searchText, whitespace: true)
-        let all = rows
         guard !query.isEmpty else { return all }
-        return all.filter { row in
-            settings.cleanSearch(row.surah.nameTransliteration).containsAny(of: LatinSpelling.alternatives(of: query))
-                || "\(row.surah.id):\(row.ayah.id)".contains(query)
-                || settings.cleanSearch(row.ayah.textEnglishSaheeh).contains(query)
-                || settings.cleanSearch(row.ayah.textHafs).contains(query)
+        if shelf.keys.count != all.count {
+            shelf.keys = all.map { row in
+                (settings.cleanSearch(row.surah.nameTransliteration),
+                 settings.cleanSearch(row.ayah.textEnglishSaheeh) + "\n" + settings.cleanSearch(row.ayah.textHafs))
+            }
         }
+        let names = LatinSpelling.alternatives(of: query)
+        return zip(all, shelf.keys).filter { row, key in
+            key.surah.containsAny(of: names) || row.id.contains(query) || key.text.contains(query)
+        }.map(\.0)
     }
 
     var body: some View {
-        let shown = filteredRows
-        let ayahCount = rows.count
+        let all = rows()
+        let shown = filtered(all)
+        let ayahCount = all.count
         let counts = Dictionary(grouping: locations, by: \.surah).mapValues(\.count)
 
         ScrollViewReader { proxy in

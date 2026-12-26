@@ -24,7 +24,10 @@ import arabic_translit as ARABIC  # noqa: E402
 import arabic_translit_marks as NAMES  # noqa: E402
 import build_solidpacks  # noqa: E402
 import compress_shipped as SHIPPED  # noqa: E402
+import hadith_english_signs as SIGNS  # noqa: E402
+import hadith_english_names as ENGLISH  # noqa: E402
 import hadith_vowels as VOWELS  # noqa: E402
+import hisn_quran_words as QUOTED  # noqa: E402
 import reblock_packs as PACKS  # noqa: E402
 import teaching_sukoon as SUKOON  # noqa: E402
 import transliteration_marks as M  # noqa: E402
@@ -196,6 +199,7 @@ def reference(text):
 
 # Hisn al-Muslim: Latin whose joins the general rules cannot read, by what it is, and vowels its print has wrong.
 HISN_LATIN = {
+    "As-Salaamu ʿalaykum": "as-Salāmu ʿalaykum", "the Torah and the Injeel": "the Torah and the Injīl", "And upon you .": "And upon you.",
     "ahlad-diyāri minal-muʾminīna wa-l-muslimīn, wa inna in shāʾ Allāhu bikum": "ahla d-diyāri mina l-muʾminīna wa-l-muslimīn, wa-innā in shāʾa llāhu bikum",
     "[wa-yarḥamullahul-mustaqdimīna minnā": "[wa-yarḥamu llāhu l-mustaqdimīna minnā",
     "nasʾalullaha lana wa lakumul-ʿāfiyah": "nasʾalu llāha lanā wa-lakumu l-ʿāfiyah",
@@ -273,21 +277,50 @@ def dua_spelled(number, text):
     return text
 
 
+# The captions under the dua collections are drawn in the reader's language, so each is a key of the catalog, plain, letter for
+# letter: the source's "tawHeed" and "Salaah" were found in no language and showed as they stand (2026-12-25).
+HISN_CAPTIONS = {
+    'Begin again with praise, tawHeed, and forgiveness.': 'Begin again with praise, tawhid, and forgiveness.',
+    'Duas connected to wuDu, Salaah, tashahhud, and tasleem.': 'Duas connected to wudu, salah, tashahhud, and tasleem.',
+    'Refuge from harm, evil, envy, and ShayTaan.': 'Refuge from harm, evil, envy, and Shaytan.',
+    'Istighfaar, repentance, mercy, and a clean return.': 'Istighfar, repentance, mercy, and a clean return.',
+}
+# Slips of the source in its chapters' titles.
+HISN_LABELS = {'childen': 'children', 'Takbîr': 'Takbīr', 'Muzdalifa': 'Muzdalifah', '(or mean of transport)': '(or means of transport)',
+               'that have been praised': 'that has been praised'}
+
+
 def hisn(value, note):
     for shelf in value['categories'] + value['collections']:
         marked(note, shelf, 'arabic', by=AR.title)
+    for shelf in value['collections']:
+        shelf['subtitle'] = note(shelf['subtitle'], HISN_CAPTIONS.get(shelf['subtitle'], shelf['subtitle']))
+    for shelf in value['categories']:
+        shelf['label'] = note(shelf['label'], re.sub('|'.join(rf'{re.escape(w)}(?!\w)' for w in HISN_LABELS), lambda m: HISN_LABELS[m[0]], shelf['label']))
     for category in value['categories']:
         marked(note, category, 'label')
+    quran = None
     for entry in value['entries']:
-        if entry.get('duaArabic'):
-            entry['duaArabic'] = note(entry['duaArabic'], AR.dua(entry['number'], entry['arabic'], entry['duaArabic']))
-        entry['arabic'] = note(entry['arabic'], AR.dua(entry['number'], entry['arabic']))
+        if 'typed' in entry:
+            # Its ayahs are the mushaf's already; what is left to vowel is the spelling its search reads.
+            entry['typed'] = note(entry['typed'], AR.dua(entry['number'], entry['typed']))
+        else:
+            if entry.get('duaArabic'):
+                entry['duaArabic'] = note(entry['duaArabic'], AR.dua(entry['number'], entry['arabic'], entry['duaArabic']))
+            entry['arabic'] = note(entry['arabic'], AR.dua(entry['number'], entry['arabic']))
         marked(note, entry, 'title', 'notes', 'benefits')
         marked(note, entry, 'reference', by=reference)
         marked(note, entry, 'transliteration', 'duaTransliteration', by=M.mark_label)
         replaced(note, entry, HISN_LATIN, 'transliteration', 'duaTransliteration', 'translation', 'reference')
         marked(note, entry, 'transliteration', 'duaTransliteration', by=corrected('HisnDuas', str))
-        marked(note, entry, 'arabic', 'duaArabic', by=lambda text: dua_spelled(entry['number'], text))
+        marked(note, entry, 'translation', by=lambda text: SIGNS.fixed('hisn_almuslim', text))
+        if 'typed' not in entry:
+            marked(note, entry, 'arabic', 'duaArabic', by=lambda text: dua_spelled(entry['number'], text))
+            if entry['id'] in QUOTED.QURAN:
+                quran = quran or QUOTED.mushaf()
+                before = entry['arabic']
+                QUOTED.quote(entry, quran)
+                note(before, entry['arabic'])
         if entry['number'] == '18':
             marked(note, entry, 'transliteration', by=lambda text: re.sub('tawakkaln$', 'tawakkalnā', text.strip()))
 
@@ -465,11 +498,11 @@ VARIANT_SPELLED = {
     '5:112': {'طِِيعُ': 'طِيعُ'}, '6:27': {'ونَكُونَ': 'وَنَكُونَ', 'ونَكُونُ': 'وَنَكُونُ'}, '6:119': {'fuṣṣala': 'fuṣṣila'}, '6:137': {'shurakāʾihum': 'shurakāʾihim'},
     '8:50': {'وَفَّي |': 'وَفَّى |'}, '8:66': {'ضُعَفًاء': 'ضُعَفَاءَ'}, '9:19': {'ʿwa-imārata': 'wa-ʿimārata'}, '9:30': {'يُضَـٰهِـُٔونَ | yuḍāhūna': 'يُضَـٰهُونَ | yuḍāhūna'},
     '9:66': {'تٌعَذَّبۡ': 'تُعَذَّبۡ'}, '10:44': {'ولكِنَّ': 'وَلكِنَّ'}, '11:41': {'mujrāha*': 'mujrāhā*'}, '11:46': {'ṣaliḥin': 'ṣāliḥin'}, '11:111': {'وَإِِن': 'وَإِن'},
-    '12:90': {'qalū': 'qālū'}, '13:5': {'ءَإِنَّا | a-idhā kunnā turāban a-inna': 'ءَإِنَّا | a-idhā kunnā turāban a-innā'}, '15:40': {'mukhlaṣina': 'mukhlaṣīna', 'mukhliṣina': 'mukhliṣīna'},
+    '12:90': {'qalū': 'qālū'}, '13:5': {'أَءِنَّا | a-idhā kunnā turāban a-inna': 'أَءِنَّا | a-idhā kunnā turāban a-innā'}, '15:40': {'mukhlaṣina': 'mukhlaṣīna', 'mukhliṣina': 'mukhliṣīna'},
     '16:17': {'تَذَّّ': 'تَذَّ'}, '16:90': {'تَذَّّ': 'تَذَّ'}, '17:23': {'اُفَّّ': 'اُفَّ'}, '19:2': {'زَكَرِيَّاءُ': 'زَكَرِيَّاءَ'}, '20:135': {'الصِرَاطِ': 'الصِّرَاطِ', 'السِرَاطِ': 'السِّرَاطِ'},
     '21:67': {'اُفَّّ': 'اُفَّ'}, '21:96': {'فُتِّحَتۡ يَأۡجُوجُ وَمَأۡجُوجُ': 'فُتِّحَتۡ يَاجُوجُ وَمَاجُوجُ'}, '23:14': {'| iẓāman': '| ʿiẓāman'},
     '23:44': {'رُسُلُنَا': 'رُسُلَنَا', 'رُسۡلُنَا': 'رُسۡلَنَا'}, '26:176': {'asḥābu': 'aṣḥābu'}, '28:6': {'wa-junūdahuma': 'wa-junūdahumā', 'wa junūduhuma': 'wa-junūduhumā'},
-    '29:25': {'مَوَدَّةُ بَيۡنَكُمۡ': 'مَوَدَّةُ بَيۡنِكُمۡ'}, '29:66': {'ولِيَ': 'وَلِيَ', 'ولۡيَ': 'وَلۡيَ'}, '33:26': {'ٱلرُّعۡبَ': 'الرُّعُبَ'}, '34:19': {'baʿada': 'bāʿada'},
+    '29:25': {'مَوَدَّةُ بَيۡنَكُمۡ': 'مَوَدَّةُ بَيۡنِكُمۡ'}, '29:66': {'ولِيَ': 'وَلِيَ', 'ولۡيَ': 'وَلۡيَ'}, '34:19': {'baʿada': 'bāʿada'},
     '38:13': {'asḥābu': 'aṣḥābu'}, '40:51': {'رُسُلُنَا': 'رُسُلَنَا', 'رُسۡلُنَا': 'رُسۡلَنَا'}, '40:70': {'رُسُلُنَا': 'رُسُلَنَا', 'رُسۡلُنَا': 'رُسۡلَنَا'},
     '40:77': {'تُرۡجَعُونَ': 'يُرۡجَعُونَ', 'تَرۡجِعُونَ': 'يَرۡجِعُونَ'}, '42:33': {'الرِّيحِ': 'الرِّيحَ', 'الرِّيَاحِ': 'الرِّيَاحَ'}, '46:13': {'| lā khawf': '| fa-lā khawf'},
     '46:17': {'اُفَّّ': 'اُفَّ'}, '48:6': {'s-suʾ': 's-sūʾ'}, '52:21': {'| wa-ttabaʿt': '| wa-ttabaʿat', '| wattabaʿt': '| wa-ttabaʿat'},
@@ -547,7 +580,7 @@ NOTE_WORDS = [('Madinan sura', 'Madinan surah'), ('Hijra', 'Hijrah'), ('Hijrahh'
 # Meanings whose English is the name itself keep the mark; the rest are English words.
 GLOSSES = {
     'and the seen': 'and the seen', 'and seen': 'and seen', 'and (greedier) than': 'and (greedier) than', 'Ta Seem Meem': 'Ṭā Sīn Mīm',
-    '(of) Ar-Raas': '(of) Ar-Rass', 'and Nasr': 'and Nasr', 'and Meekael': 'and Mīkāl',
+    '(of) Ar-Raas': '(of) Ar-Rass', 'and Nasr': 'and Nasr', 'and Meekael': 'and Mīkāl', '(of) Hunain': '(of) Ḥunayn',
 }
 
 
@@ -655,7 +688,10 @@ def word_of_day(cards):
 # ------------------------------------------------------------------------------------------ hadith
 
 def hadith_books(write):
-    """The chapters' titles, and the vowels of the hadiths' Arabic (Scripts/hadith_vowels.py)."""
+    """The chapters' titles, the vowels of the hadiths' Arabic (Scripts/hadith_vowels.py) and the signs of their English
+    (Scripts/hadith_english_signs.py), and one spelling, with its marks, of every name in it
+    (Scripts/hadith_english_names.py, which writes the marks of Scripts/hadith_english_marks.py). That changes letters
+    and moves words, so the search text is written again and `MOVED_WORDS` says where the words went."""
     steps, moved = [], {}
     for path in sorted((DATA / 'Hadith').glob('*.hpk')):
         step = Step(path.relative_to(DATA))
@@ -663,15 +699,19 @@ def hadith_books(write):
         yield_book(step, pack)
         was_texts = [bytes(row[0]) for row in pack.text_rows()]
         texts = hadith_arabic(step, pack, path.stem)
+        english, folds = hadith_english(step, pack, path.stem)
         moved.update({(path.stem, row[1]): (old.decode('utf-8'), new.decode('utf-8'))
                       for row, old, new in zip(pack.rows, was_texts, texts) if old != new})
         if step.changes and write:
             pack.eager = rebuilt_eager(pack)
             data = pack.serialize()
             was, again = PACKS.Hpk(path.read_bytes()), PACKS.Hpk(data)
-            assert again.titles == pack.titles and again.chapters == pack.chapters and again.search_rows() == was.search_rows()
+            assert again.titles == pack.titles and again.chapters == pack.chapters
+            assert [bytes(row[0]) for row in again.search_rows()] == [bytes(row[0]) for row in was.search_rows()]
+            assert [bytes(row[1]) for row in again.search_rows()] == folds
             assert [bytes(row[0]) for row in again.text_rows()] == texts
-            assert [[bytes(field) for field in row[1:]] for row in again.text_rows()] == [[bytes(field) for field in row[1:]] for row in was.text_rows()]
+            assert [[bytes(field) for field in row[1:3]] for row in again.text_rows()] == english
+            assert [bytes(row[3]) for row in again.text_rows()] == [bytes(row[3]) for row in was.text_rows()]
             path.write_bytes(data)
             PACKS.update_manifest(path, data, len(pack.blocks), json.loads((path.parent / 'manifest.json').read_text()).get('blockTargetBytes', 0))
         steps.append(step)
@@ -748,6 +788,48 @@ def hadith_arabic(step, pack, slug):
     return texts
 
 
+# (slug, idInBook) -> for the narrator line and for the text, the new number of every old word, or None: nothing moved.
+MOVED_WORDS = {}
+
+
+def hadith_english(step, pack, slug):
+    """Writes the backticks of every row's narrator line and text as the signs they stand for, and the names in them as
+    the app spells them (Scripts/hadith_english_names.py); returns the two of every row, and its new search text."""
+    fields, texts, unknown, signed = [[] for _ in pack.blocks], [], [], []
+    for arabic, *english, _ in pack.text_rows():
+        signed.append([bytes(arabic).decode('utf-8')])
+        for raw in english:
+            text = bytes(raw).decode('utf-8')
+            signed[-1].append(SIGNS.fixed(slug, text, unknown))
+            if signed[-1][-1] != text:
+                SIGNS.check(text, signed[-1][-1])
+    if unknown:
+        sys.exit(f'{slug}: words hadith_english_signs.py does not know: {sorted(set(unknown))}')
+    named, _ = ENGLISH.book([tuple(row) for row in signed])
+    folds, searches = [], [([], []) for _ in pack.blocks]
+    for row, (arabic, *english, grades), old, (narrator, text, *places) in zip(pack.rows, pack.text_rows(), pack.search_rows(), named):
+        written = [step.note(bytes(raw).decode('utf-8'), new).encode('utf-8') for raw, new in zip(english, (narrator, text))]
+        texts.append(written)
+        fields[row[5]] += [bytes(arabic), *written, bytes(grades)]
+        if any(places):
+            assert (slug, row[1]) not in MOVED_WORDS
+            MOVED_WORDS[slug, row[1]] = places
+        folds.append(ENGLISH.search_text(narrator, text).encode('utf-8'))
+        searches[row[5]][0].append(bytes(old[0]))
+        searches[row[5]][1].append(folds[-1])
+    for block, own, (arabic, english) in zip(pack.blocks, fields, searches):
+        block['text'] = b''.join(PACKS.string_field(field) for field in own)
+        block['search'] = search_payload(arabic, english)
+    return texts, folds
+
+
+def search_payload(arabic, english):
+    """A search block's bytes, as `reblock_packs.merge_search` lays them out."""
+    first = b''.join(fold + b'\0' for fold in arabic)
+    lengths = [struct.pack('<I', len(fold)) for fold in arabic + english]
+    return struct.pack('<II', len(arabic), len(first)) + b''.join(lengths) + first + b''.join(fold + b'\0' for fold in english)
+
+
 # The words of a grading formula. A verdict written as a sentence is a scholar's own text and stays as he wrote it.
 GRADE_WORDS = {
     'صحيح': 'صَحِيح', 'حسن': 'حَسَن', 'ضعيف': 'ضَعِيف', 'منكر': 'مُنكَر', 'موضوع': 'مَوضُوع', 'شاذ': 'شَاذّ', 'مرسل': 'مُرسَل',
@@ -812,8 +894,8 @@ def arabic_grades(step, write):
 
 
 def chapter_headings(step, write):
-    """HadithChapterHeadings.bin: the Arabic title of every heading with its marks. The English and the opening and
-    closing words are the published books'."""
+    """HadithChapterHeadings.bin: the Arabic title of every heading with its marks, and the marks of the Arabic names and
+    words in its English, spelled as in the hadiths (Scripts/hadith_english_names.py). The opening and closing Arabic are the published books'."""
     data = SHIPPED.read_shipped(step.path)
     assert data[:4] == b'HCH1'
     at, books = 5, []
@@ -830,11 +912,16 @@ def chapter_headings(step, write):
         texts, places = bytearray(), []
         for index in range(count):
             spot, end = texts_at + offsets[index], texts_at + offsets[index + 1]
-            size = struct.unpack_from('<H', data, spot)[0]
-            text = data[spot + 2:spot + 2 + size].decode('utf-8')
-            new = step.note(text, AR.heading(text)).encode('utf-8')
+            fields = []
+            while spot < end:
+                size = struct.unpack_from('<H', data, spot)[0]
+                fields.append(data[spot + 2:spot + 2 + size].decode('utf-8'))
+                spot += 2 + size
+            assert len(fields) == 6
             places.append(len(texts))
-            texts += struct.pack('<H', len(new)) + new + data[spot + 2 + size:end]
+            for text, new in zip(fields, ENGLISH.heading([AR.heading(fields[0]), *fields[1:]])):
+                new = step.note(text, new).encode('utf-8')
+                texts += struct.pack('<H', len(new)) + new
         places.append(len(texts))
         table += name + struct.pack('<5I', rows, count, anchors, footers, at + len(body))
         body += data[start:offsets_at] + struct.pack(f'<{count + 1}I', *places) + texts
@@ -860,6 +947,36 @@ def text_of(raw):
 # "as-salam" the sale is not "as-salām" the greeting; one chapter keeps a Persian word for the Ḍuḥā prayer.
 BOOK_LINES = [('Delivered Later (As-Salām)', 'Delivered Later (As-Salam)'), ('Salaatut Duha (Chaast Prayers)', 'Ṣalāt aḍ-Ḍuḥā (Chāsht Prayers)')]
 
+# Chapters whose English the source has misspelled, by book and chapter number: the name as it should stand.
+CHAPTERS = {
+    'abudawud': {25: 'The Office of the Judge (Kitāb Al-Aqḍiyah)'},
+    'bukhari': {36: 'Shufʿah', 38: 'Transference of a Debt from One Person to Another (Al-Ḥawālah)', 50: 'Mukātab'},
+    'hisn_almuslim': {23: 'Prayers upon the Prophet (ﷺ) after the tashahhud', 48: "Placing children under Allah's protection",
+                      73: "When breaking fast in someone's home", 89: "To one who pronounces his love for you, for Allah's sake",
+                      116: 'The Takbīr passing the black stone', 120: 'Remembrance at Muzdalifah', 131: 'How the Prophet (ﷺ) made tasbīḥ'},
+    'malik': {32: 'Qirāḍ', 39: 'The Mukātab', 44: 'The Oath of Qasāmah', 45: 'Madinah'},
+    'muslim': {22: 'The Book of Musāqāh'},
+    'nasai': {3: 'The Book of Menstruation and Istiḥāḍah', 12: "The Book of At-Taṭbīq (Clasping One's Hands Together)", 33: 'The Book of ar-Ruqbā',
+              34: 'The Book of al-ʿUmrā', 45: 'The Book of Oaths (Qasāmah), Retaliation and Blood Money'},
+    'riyad_assalihin': {18: 'The Book of Miscellaneous Aḥādīth of Significant Values'},
+    'shahwaliullah40': {0: 'Forty Hadith of Shāh Waliyyullāh Dehlawī'},
+    'shamail_muhammadiyah': {27: 'The Words That Rasūlullāh Said Before and After Eating', 33: 'The Speech Of Rasūlullāh'},
+    'thulathiyyat': {1: 'Musnad of Abū ʿAbd ar-Raḥmān ʿAbdullāh ibn ʿUmar (may Allah be pleased with them both)',
+                     2: 'Musnad of Jābir ibn ʿAbdillāh al-Anṣārī (may Allah be pleased with him)',
+                     3: 'Musnad of Abū Ḥamzah Anas ibn Mālik al-Anṣārī, the Servant of the Messenger of Allah (ﷺ)',
+                     16: 'Musnad as-Sāʾib ibn Yazīd, of Kūfah and Madinah (may Allah be pleased with him)',
+                     18: 'Musnad ʿĀmir al-Muzanī, of Makkah and Madinah (may Allah be pleased with him)',
+                     28: 'Musnad Abī ʿAsīb, freedman of the Messenger of Allah (ﷺ) (may Allah be pleased with him)'},
+    'tirmidhi': {10: 'The Book on Janāʾiz (Funerals)'},
+    'virtues_quran': {18: 'The āyāt the Prophet (ﷺ) recited as reminders for a great need',
+                      26: 'The Messenger of Allah (ﷺ) would not sleep until he recited this sūrah',
+                      28: 'The Messenger of Allah (ﷺ) did not sleep until he recited this sūrah',
+                      38: 'The Messenger of Allah (ﷺ) would not sleep until he recited this sūrah',
+                      49: 'It is equivalent to one-fourth of the Quran', 53: 'This sūrah is equivalent to one-third of the Quran'},
+}
+# an-Nasa'i's chapter on the lifelong gift (العمرى) was named for the pilgrimage (العمرة): a search for that must not find it.
+MISNAMED = {('nasai', 34)}
+
 
 def arabic_title(raw):
     """A book's or chapter's Arabic title with its marks, and none of the sukoons a few of them carry."""
@@ -875,11 +992,14 @@ def searched(title):
 
 
 def yield_book(step, pack):
-    def new(raw):
+    def new(raw, arabic=''):
         old = out = text_of(raw)
         for a, b in BOOK_LINES[1:]:
             out = out.replace(a, b)
-        out = step.note(old, M.mark(out).replace(*BOOK_LINES[0]))
+        out = M.mark(out)
+        if arabic:                                             # a chapter; a book's title and its author stand as they are
+            out = ENGLISH.spelled(arabic, out).now
+        out = step.note(old, out.replace(*BOOK_LINES[0]))
         return out.encode('utf-8') if isinstance(raw, (bytes, bytearray)) else out
     def arabic(raw):
         out = step.note(text_of(raw), arabic_title(raw))
@@ -888,13 +1008,15 @@ def yield_book(step, pack):
         pack.titles[at] = arabic(pack.titles[at])
     for at in (2, 3):
         pack.titles[at] = new(pack.titles[at])
+    slug = step.path.stem
     for chapter in pack.chapters:
         chapter[3][0] = arabic(chapter[3][0])
-        chapter[3][1] = new(chapter[3][1])
+        named = CHAPTERS.get(slug, {}).get(chapter[0])
+        chapter[3][1] = step.note(text_of(chapter[3][1]), named).encode('utf-8') if named else new(chapter[3][1], text_of(chapter[3][0]))
         # what the searches read: the name as it is written now, and as the source spelled it ("salat")
         now, before = searched(text_of(chapter[3][1])), text_of(chapter[3][3])
-        if not before.startswith(now):
-            both = step.note(before, f'{now} {before}')
+        if not before.startswith(now) or (slug, chapter[0]) in MISNAMED and before != now:
+            both = step.note(before, now if (slug, chapter[0]) in MISNAMED else f'{now} {before}')
             chapter[3][3] = both.encode('utf-8') if isinstance(chapter[3][3], (bytes, bytearray)) else both
 
 

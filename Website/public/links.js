@@ -19,7 +19,9 @@
     mishkat_almasabih: "Mishkat al-Masabih", bulugh_almaram: "Bulugh al-Maram"
   };
   var RESOURCES = {
-    arabicalphabet: "Arabic Alphabet", tajweedfoundations: "Tajweed Foundations", tajweedcourse: "Tajweed Course",
+    arabicalphabet: "Arabic Alphabet", quranwords: "Quran Words", arabicpractice: "Arabic Practice",
+    grammarfoundations: "Grammar Foundations", arabicgrammar: "Grammar Course", grammarpractice: "Grammar Practice",
+    tajweedfoundations: "Tajweed Foundations", tajweedcourse: "Tajweed Course", tajweedpractice: "Tajweed Practice",
     commonadhkar: "Dhikr & Remembrances", commonduas: "Dua & Supplications", tasbihcounter: "Tasbih Counter",
     namesofallah: "99 Names of Allah", zakahcalculator: "Zakah Calculator",
     inheritancecalculator: "Inheritance Calculator", hijricalendarconverter: "Hijri Date Converter",
@@ -37,7 +39,15 @@
     "mushaf-hints": "Tajweed Hints in the Mushaf", sukoon: "The 4 Sukoon", "hamzatul-wasl": "Hamzatul Wasl",
     waqf: "Waqf (Stopping)"
   };
-  // The lessons of the Arabic Grammar course, by the key a link carries (`ArabicGrammarTopic.linkKey`
+  // The pages of Grammar Foundations, by the key a link carries (`GrammarFoundation.linkKey` in the app).
+  var FOUNDATIONS = {
+    overview: "Grammar Foundations", "word-kinds": "Noun, Verb or Harf", roots: "Roots and Patterns",
+    "three-cases": "The Three Cases", "gender-number": "Gender and Number", "the-and-a": "The and A",
+    pronouns: "Pronouns", tenses: "The Verb Tenses", "verb-forms": "The Verb Forms",
+    "two-sentences": "The Two Sentences", "idaafah-adjectives": "IDaafah and Adjectives",
+    "little-words": "Little Words", numbers: "Numbers"
+  };
+  // The lessons of the Grammar Course, by the key a link carries (`ArabicGrammarTopic.linkKey`
   // in the app). `basics`, Basic Grammar's key before the course, opens The Last Mark.
   var GRAMMAR = {
     overview: "What Grammar Is", "word-kinds": "Noun, Verb or Harf", roots: "Roots and Patterns",
@@ -46,16 +56,16 @@
     definite: "Definite and Indefinite", noun: "The Three Cases", diptotes: "Nouns Without Tanween",
     "five-nouns": "The Five Nouns", pronouns: "I, You, He", "attached-pronouns": "My, Your, His",
     pointing: "This, That and Who", harf: "In, From, To", "and-then-not": "And, Then, Not",
-    verb: "The Past", present: "The Present and the Command", moods: "The Present’s Three Moods",
+    verb: "The Past", present: "The Present and the Command", moods: "The Present’s Three Moods", "five-verbs": "The Five Verbs",
     "verb-forms": "The Verb Forms", "weak-verbs": "Weak Verbs", derived: "Nouns Made from Verbs",
     nominal: "The Nominal Sentence", verbal: "The Verbal Sentence", idaafah: "IDaafah", adjectives: "Adjectives",
     kaana: "Kaana and Its Sisters", inna: "Inna and Its Sisters", objects: "The Five Objects",
     "haal-tamyeez": "Haal and Tamyeez", exception: "Exception with Illaa", negation: "Negation and Questions",
-    conditional: "If and Then", faatiha: "Al-Faatiha, Word by Word", "in-numbers": "Grammar in Numbers",
+    conditional: "If and Then", faatiha: "Al-Faatiha, Word by Word", "in-numbers": "Grammar Stats",
     terms: "Grammar Terms"
   };
   var KINDS = ["quran", "hadith", "article", "sunnah", "prophecy", "sign", "miracle", "name", "islam", "tajweed",
-               "lesson", "grammar", "tafsir", "translations", "qiraah", "explanation", "dua", "dhikr", "letter", "arabic", "tab"];
+               "lesson", "grammar", "foundation", "tafsir", "translations", "qiraah", "explanation", "dua", "dhikr", "letter", "arabic", "tab"];
   var SAFE = /^[A-Za-z0-9._:\-]{1,96}$/;
 
   // The link is one key=value pair. An older or hand-made link may carry it as a path
@@ -116,7 +126,8 @@
     if (kind === "miracle") return ["A miracle of the Quran", "From Miracles of the Quran."];
     if (kind === "tajweed") return [TAJWEED[lower] || "Tajweed Foundations", "A page of Tajweed Foundations."];
     if (kind === "lesson") return ["A tajweed lesson", "A lesson of the Tajweed Course."];
-    if (kind === "grammar") return [GRAMMAR[lower] || "Arabic Grammar", "A lesson of Arabic Grammar."];
+    if (kind === "grammar") return [GRAMMAR[lower] || "Grammar Course", "A lesson of the Grammar Course."];
+    if (kind === "foundation") return [FOUNDATIONS[lower] || "Grammar Foundations", "A page of Grammar Foundations."];
     if (kind === "tafsir" || kind === "translations" || kind === "qiraah") {
       var a = value.split(/[:.\-]/);
       var where = "Quran " + a[0] + ":" + (a[1] || "");

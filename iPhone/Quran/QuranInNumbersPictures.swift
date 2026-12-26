@@ -210,7 +210,7 @@ struct ManzilWeek: View {
 
             if nights.count == 7, nights.allSatisfy({ $0.letter != nil }) {
                 VStack(spacing: 2) {
-                    Text(verbatim: "فَمِي بِشَوْقٍ")
+                    Text(verbatim: appearance.tashkeel("فَمِي بِشَوقٍ"))
                         .font(Font.arabic(dottedArabicFace(appearance.islamArabicFontName), size: 30, relativeTo: .title))
                         .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                         .foregroundStyle(accent)

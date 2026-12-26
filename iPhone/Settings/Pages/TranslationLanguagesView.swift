@@ -58,6 +58,9 @@ struct TranslationLanguagesView: View {
 
     private static let languages = directory.map(\.language)
 
+    /// Each name made once: a row asked the system for it twice on every pass (2026-12-26).
+    private static let names = Dictionary(languages.map { ($0.code, $0.displayName) }, uniquingKeysWith: { first, _ in first })
+
     var body: some View {
         List {
             Group {
@@ -173,8 +176,9 @@ struct TranslationLanguagesView: View {
         let isChosen = chosen?.language == language.code
         let phase = isChosen ? chosen.flatMap { store.phases[$0.id] } : nil
 
-        return TranslationChoiceRow(title: language.displayName,
-                                    caption: language.ownName == language.displayName ? nil : language.ownName,
+        let name = Self.names[language.code] ?? language.displayName
+        return TranslationChoiceRow(title: name,
+                                    caption: language.ownName == name ? nil : language.ownName,
                                     isChosen: isChosen, phase: phase) {
             if isChosen {
                 // Only a fetch that failed has anything to do again.
@@ -377,9 +381,9 @@ private struct TranslationSourceNote: View {
         VStack(alignment: .leading, spacing: 6) {
             // Al Quran Cloud gives its texts no version.
             if let version, !version.isEmpty {
-                Text("\(translation.translator). Source: \(translation.source.name), version \(version).")
+                Text("\(translation.translator.shownMarks). Source: \(translation.source.name), version \(version).")
             } else {
-                Text("\(translation.translator). Source: \(translation.source.name).")
+                Text("\(translation.translator.shownMarks). Source: \(translation.source.name).")
             }
             if isHidden {
                 Text("Translations follow the ayah numbers of Hafs an Asim, so they are hidden while another riwayah is on screen.")
@@ -483,7 +487,12 @@ extension QuranDisplay {
                 showTransliteration = false
                 showEnglishSaheeh = false
                 showEnglishMustafa = false
-                if readsFetchedEnglish { QuranTranslationStore.shared.choose(nil) }
+                if readsFetchedEnglish {
+                    QuranTranslationStore.shared.choose(nil)
+                } else if quranTranslationID.isEmpty {
+                    // As `choose(nil)` does (2026-12-26): the last line taken off the rows brings the Arabic back.
+                    showArabicText = true
+                }
             }
         }
     }

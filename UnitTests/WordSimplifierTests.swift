@@ -14,6 +14,33 @@ final class WordSimplifierTests: XCTestCase {
         WordSimplifier.simplify(word, options: options ?? all).text
     }
 
+    /// The letters Simple writes another way, for the underline (Abu, 2026-12-25): in رَبِّ both baas are new
+    /// (one letter became two), and the raa is as written.
+    func testChangedLettersMarkOnlyWhatSimpleRespells() {
+        let rabbi = "\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}"
+        let written = WordSimplifier.simplify(rabbi, options: .asWritten)
+        let simple = WordSimplifier.simplify(rabbi, options: all)
+        XCTAssertEqual(WordSimplifier.changedLetters(in: simple, from: written), [false, true, true])
+        XCTAssertEqual(WordSimplifier.changedLetters(in: written, from: written), [false, false])
+        XCTAssertEqual(WordSimplifier.letterRanges(in: simple.text).count, 3)
+    }
+
+    /// A run of words as read: مِن رَّبِّهِمۡ loses the merged noon's shaddah work, and says it differs.
+    func testPhraseRespellsARunOfWords() throws {
+        // مِن رَّبِّهِمۡ
+        let tokens = ["\u{0645}\u{0650}\u{0646}", "\u{0631}\u{0651}\u{064E}\u{0628}\u{0651}\u{0650}\u{0647}\u{0650}\u{0645}\u{06E1}"]
+        let phrase = try XCTUnwrap(WordSimplifier.phrase(tokens, span: 0...1, options: all))
+        XCTAssertTrue(phrase.differs)
+        XCTAssertFalse(phrase.changed.isEmpty)
+        XCTAssertEqual(phrase.text.split(separator: " ").count, 2)
+        for range in phrase.changed {
+            XCTAssertLessThanOrEqual(range.location + range.length, (phrase.text as NSString).length)
+        }
+        // Out of range, and a word with a sign Simple cannot spell (imaalah, 11:41).
+        XCTAssertNil(WordSimplifier.phrase(tokens, span: 1...2, options: all))
+        XCTAssertNil(WordSimplifier.phrase(["\u{0645}\u{064E}\u{062C}\u{06E1}\u{0631}\u{06EA}\u{0649}\u{0670}\u{0647}\u{064E}\u{0627}"], span: 0...0, options: all))
+    }
+
     /// رَبِّ: the shaddah as the letter twice, the first with a sukoon.
     func testShaddahWrittenOut() {
         XCTAssertEqual(simple("\u{0631}\u{064E}\u{0628}\u{0651}\u{0650}"),
@@ -109,9 +136,9 @@ final class WordSimplifierTests: XCTestCase {
                        "\u{0648}\u{064E}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}")
     }
 
-    /// ٱلصَّلَوٰةَ on its own, a beat at a time: aS · Sa · laah.
+    /// ٱلصَّلَوٰةَ on its own, a beat at a time: aṣ · ṣa · lāh.
     func testBeats() {
-        XCTAssertEqual(WordSimplifier.beats(salaah, startVowel: 0x064E).map(\.latin), ["aS", "Sa", "laah"])
+        XCTAssertEqual(WordSimplifier.beats(salaah, startVowel: 0x064E).map(\.latin), ["aṣ", "ṣa", "lāh"])
         // بِسۡمِ stopped on: bis · m.
         XCTAssertEqual(WordSimplifier.beats("\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650}", startVowel: nil).map(\.latin),
                        ["bism"])
@@ -121,10 +148,10 @@ final class WordSimplifierTests: XCTestCase {
     /// such aa.
     func testBeatsOfAllahsName() {
         let laah = "\u{0644}\u{0651}\u{064E}\u{0647}"
-        XCTAssertEqual(WordSimplifier.beats("\u{0671}\u{0644}" + laah + "\u{0650}", startVowel: 0x064E).map(\.latin), ["al", "laah"])
-        XCTAssertEqual(WordSimplifier.beats("\u{0644}\u{0650}" + laah + "\u{0650}", startVowel: nil).map(\.latin), ["lil", "laah"])
+        XCTAssertEqual(WordSimplifier.beats("\u{0671}\u{0644}" + laah + "\u{0650}", startVowel: 0x064E).map(\.latin), ["al", "lāh"])
+        XCTAssertEqual(WordSimplifier.beats("\u{0644}\u{0650}" + laah + "\u{0650}", startVowel: nil).map(\.latin), ["lil", "lāh"])
         XCTAssertEqual(WordSimplifier.beats("\u{0671}\u{0644}" + laah + "\u{064F}\u{0645}\u{0651}\u{064E}", startVowel: 0x064E).map(\.latin),
-                       ["al", "laa", "humm"])
+                       ["al", "lā", "humm"])
         XCTAssertEqual(WordSimplifier.beats("\u{0671}\u{0644}" + laah + "\u{06E1}\u{0648}\u{0650}", startVowel: 0x064E).map(\.latin),
                        ["al", "lahw"])
     }
@@ -415,7 +442,7 @@ final class WordSimplifierTests: XCTestCase {
         let yuhyi = "\u{064A}\u{064F}\u{062D}\u{06E1}\u{064A}\u{0650}"
         XCTAssertEqual(stopped(yuhyi + "\u{06E6}"), yuhyi + "\u{064A}")
         XCTAssertEqual(stopped(yuhyi), yuhyi + "\u{064A}")
-        XCTAssertEqual(WordSimplifier.beats(yuhyi, startVowel: nil).map(\.latin), ["yuH", "yii"])
+        XCTAssertEqual(WordSimplifier.beats(yuhyi, startVowel: nil).map(\.latin), ["yuḥ", "yī"])
         // يُؤۡتِ ٱللَّهُ and ٱلۡوَحۡيِ keep to their spelling.
         XCTAssertEqual(stopped("\u{0624}\u{06E1}\u{062A}\u{0650}"), "\u{0624}\u{06E1}\u{062A}\u{06E1}")
         XCTAssertEqual(stopped("\u{0648}\u{064E}\u{062D}\u{06E1}\u{064A}\u{0650}"), "\u{0648}\u{064E}\u{062D}\u{06E1}\u{064A}\u{06E1}")
@@ -516,16 +543,16 @@ final class WordSimplifierTests: XCTestCase {
         XCTAssertEqual(WordSimplifier.simplify(lakum, options: all, context: .readInto(.merged)).text, "\u{0644}\u{064E}\u{0643}\u{064F}\u{0645}\u{06E1}")
         XCTAssertEqual(WordSimplifier.latin(lakum, context: .readInto(.merged)), "lakum")
 
-        // فِي ٱلۡأَرۡضِ: fii, fi lʾarDi.
+        // فِي ٱلۡأَرۡضِ: fī, fi lʾarḍi.
         let fii = "\u{0641}\u{0650}\u{064A}", ard = "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"
-        XCTAssertEqual(latins(fii, into: ard), ["fii", "fi", "fii"])
-        XCTAssertEqual(WordSimplifier.latin(ard, context: .readInto(.joined)), "lʾarDi")
+        XCTAssertEqual(latins(fii, into: ard), ["fī", "fi", "fī"])
+        XCTAssertEqual(WordSimplifier.latin(ard, context: .readInto(.joined)), "lʾarḍi")
 
         // مِنۢ بَعۡدِ: min, mim, min. And عَوَانُۢ بَيۡنَ (2:68), a tanween on a noon.
         let minn = "\u{0645}\u{0650}\u{0646}\u{06E2}", ba = "\u{0628}\u{064E}\u{0639}\u{06E1}\u{062F}\u{0650}"
         XCTAssertEqual(latins(minn, into: ba), ["min", "mim", "min"])
         let awaan = "\u{0639}\u{064E}\u{0648}\u{064E}\u{0627}\u{0646}\u{064F}\u{06E2}"
-        XCTAssertEqual(latins(awaan, into: ba), ["ʿawaanun", "ʿawaanum", "ʿawaan"])
+        XCTAssertEqual(latins(awaan, into: ba), ["ʿawānun", "ʿawānum", "ʿawān"])
         XCTAssertEqual(WordSimplifier.simplify(awaan, options: .asWritten, context: .stop()).text,
                        "\u{0639}\u{064E}\u{0648}\u{064E}\u{0627}\u{0646}\u{06E1}")
 
@@ -548,16 +575,16 @@ final class WordSimplifierTests: XCTestCase {
         let word = "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"
         let result = WordSimplifier.simplify(word, options: all, context: .stop(0x064E))
         XCTAssertTrue(result.text.contains("\u{0621}\u{064E}\u{0627}"), result.text)
-        XCTAssertEqual(WordSimplifier.latin(word, context: .stop(0x064E)), "alʾaakhirah")
-        XCTAssertEqual(WordSimplifier.beats(word, startVowel: 0x064E).map(\.latin), ["al", "ʾaa", "khi", "rah"])
+        XCTAssertEqual(WordSimplifier.latin(word, context: .stop(0x064E)), "alʾākhirah")
+        XCTAssertEqual(WordSimplifier.beats(word, startVowel: 0x064E).map(\.latin), ["al", "ʾā", "khi", "rah"])
         // شَيۡءٌ: the hamza joins to nothing, so no line is drawn to it.
         XCTAssertFalse(WordSimplifier.beats("\u{0634}\u{064E}\u{064A}\u{06E1}\u{0621}\u{064E}\u{0644}\u{064E}", startVowel: nil).contains { $0.arabic.contains("\u{0640}\u{0621}") || $0.arabic.hasSuffix("\u{06E1}\u{0640}") })
         // ٱلۡـَٰٔنَ and يَسۡـَٔلُونَ: a hamza on the line is read.
-        XCTAssertEqual(WordSimplifier.latin("\u{0671}\u{0644}\u{06E1}\u{0640}\u{064E}\u{0670}\u{0654}\u{0646}\u{064E}", context: .keepGoing(0x064E)), "alʾaana")
-        XCTAssertEqual(WordSimplifier.latin("\u{064A}\u{064E}\u{0633}\u{06E1}\u{0640}\u{064E}\u{0654}\u{0644}\u{064F}\u{0648}\u{0646}\u{064E}", context: .keepGoing()), "yasʾaluuna")
+        XCTAssertEqual(WordSimplifier.latin("\u{0671}\u{0644}\u{06E1}\u{0640}\u{064E}\u{0670}\u{0654}\u{0646}\u{064E}", context: .keepGoing(0x064E)), "alʾāna")
+        XCTAssertEqual(WordSimplifier.latin("\u{064A}\u{064E}\u{0633}\u{06E1}\u{0640}\u{064E}\u{0654}\u{0644}\u{064F}\u{0648}\u{0646}\u{064E}", context: .keepGoing()), "yasʾalūna")
         // Four words written their own way: مَجۡر۪ىٰهَا, نُـۨجِي, فَٱدَّٰرَٰءۡتُمۡ and لِيَسُـُٔواْ.
-        for (surah, ayah, start, latin) in [(11, 41, "\u{0645}\u{064E}\u{062C}\u{06E1}\u{0631}", "majreehaa"), (21, 88, "\u{0646}\u{064F}\u{0640}", "nunjii"),
-                                            (2, 72, "\u{0641}\u{064E}\u{0671}\u{062F}", "faddaaraʾtum"), (17, 7, "\u{0644}\u{0650}\u{064A}\u{064E}\u{0633}\u{064F}", "liyasuuʾuu")] {
+        for (surah, ayah, start, latin) in [(11, 41, "\u{0645}\u{064E}\u{062C}\u{06E1}\u{0631}", "majrēhā"), (21, 88, "\u{0646}\u{064F}\u{0640}", "nunjī"),
+                                            (2, 72, "\u{0641}\u{064E}\u{0671}\u{062F}", "faddāraʾtum"), (17, 7, "\u{0644}\u{0650}\u{064A}\u{064E}\u{0633}\u{064F}", "liyasūʾū")] {
             let (text, ranges) = try tokens(surah, ayah)
             let word = (text as NSString).substring(with: ranges[try token(surah, ayah, start)])
             XCTAssertEqual(WordSimplifier.latin(word, context: .keepGoing()), latin, WordSimplifier.simplify(word, options: all).text)
@@ -634,7 +661,7 @@ final class WordSimplifierTests: XCTestCase {
                     }
                     if juncture == .merges, let own = WordSimplifier.latin(word, context: .keepGoing(into: next)),
                        let into = WordSimplifier.latin(next, context: .readInto(.merged)), own.last != into.first,
-                       !["th", "sh", "dh", "kh", "gh", "Dh"].contains(where: into.hasPrefix) {
+                       !["th", "sh", "dh", "kh", "gh"].contains(where: into.hasPrefix) {
                         faults["merged into another letter", default: []].append(place + " \(own) \(into)")
                     }
                 }

@@ -239,6 +239,15 @@ struct TajweedTestSources {
     /// The hold labels a count question chooses between: the course's own, the ones with a figure in.
     static let countLabels = ["2 counts", "4-5 counts", "6 counts", "2, 4 or 6 counts", "2-count ghunnah", "2, or 4-5 before a hamzah"]
 
+    /// The labels that could also be called right beside a given one: "2 counts" and "2-count ghunnah" are
+    /// the same hold, and a madd before a hamzah is "4-5 counts" and "2, or 4-5 before a hamzah" both.
+    static let countClashes: [String: Set<String>] = [
+        "2 counts": ["2-count ghunnah", "2, or 4-5 before a hamzah"],
+        "2-count ghunnah": ["2 counts"],
+        "4-5 counts": ["2, or 4-5 before a hamzah"],
+        "2, or 4-5 before a hamzah": ["2 counts", "4-5 counts"],
+    ]
+
     /// The rules whose examples the painter can grade word by word: the rule's own colours, and the
     /// alias when the colour is another rule's. Rules the painter spreads wider than the lesson (every
     /// heavy letter is painted tafkhim, a raa lesson is about the raa alone) are left out, so a learner
@@ -300,6 +309,81 @@ struct TajweedTestSources {
         }
         mistakes = lesson.mistakes.filter { !$0.wrong.isEmpty && !$0.right.isEmpty }
         definition = lesson.definition
+    }
+}
+
+// MARK: - Overlap
+
+/// Whether a lesson's rule could also be at work in the words a "Name the Rule" question shows. One word
+/// often holds several rules (every word has a short vowel, most have a natural madd), and the test used to
+/// offer them as wrong answers. Read off the letters alone and generous on purpose: a rule that MIGHT be
+/// there is left out of the wrong answers, and the course has plenty of others.
+enum TajweedTestOverlap {
+    private static let shortVowels: Set<UInt32> = [0x064B, 0x064C, 0x064D, 0x064E, 0x064F, 0x0650, 0x0651,
+                                                   0x0656, 0x0657, 0x065E, 0x08F0, 0x08F1, 0x08F2]
+    private static let tanween: Set<UInt32> = [0x064B, 0x064C, 0x064D, 0x0656, 0x0657, 0x065E, 0x08F0, 0x08F1, 0x08F2]
+    private static let sukoon: Set<UInt32> = [0x0652, 0x06E1]
+    private static let hamzas: Set<UInt32> = [0x0621, 0x0622, 0x0623, 0x0624, 0x0625, 0x0626, 0x0654, 0x0655]
+    private static let maddLetters: Set<UInt32> = [0x0627, 0x0648, 0x064A, 0x0649, 0x0670, 0x06E5, 0x06E6, 0x0622]
+    private static let noonFamily: Set<String> = ["idhhar", "idgham-with-ghunnah", "idgham-without-ghunnah", "iqlab", "ikhfa"]
+    private static let longMadds: Set<String> = ["madd-muttasil", "madd-munfasil", "madd-lazim"]
+
+    static func mayHold(_ lesson: String, in arabic: String, asking own: String) -> Bool {
+        let scalars = arabic.unicodeScalars.map(\.value)
+        func has(_ values: Set<UInt32>) -> Bool { scalars.contains(where: values.contains) }
+        /// Each letter with the marks written on it.
+        var letters: [(base: UInt32, marks: Set<UInt32>)] = []
+        for value in scalars {
+            if (0x0621...0x064A).contains(value) || value == 0x0671 {
+                if value != 0x0640 { letters.append((value, [])) }
+            } else if !letters.isEmpty {
+                letters[letters.count - 1].marks.insert(value)
+            }
+        }
+
+        switch lesson {
+        // Every word has these: what they teach is a way of reading, not one rule at one place.
+        case "harakat", "heavy-light-letters", "waqf-changes", "mim-sakin-rules", "ghunnah", "ghunnah-ranks":
+            return true
+        case "sukoon": return has(sukoon)
+        case "shaddah", "idgham-mutamathilayn": return has([0x0651])
+        case "tanween": return has(tanween)
+        case "madd-letters", "madd-tabii", "madd-badal": return has(maddLetters)
+        case "ra-tafkheem-tarqeeq": return has([0x0631])
+        case "lafz-al-jalalah": return letters.indices.contains { letters[$0].base == 0x0644 && letters[$0].marks.contains(0x0651) }
+        case "hamzat-al-wasl": return has([0x0671])
+        case "lam-shamsiyyah-qamariyyah":
+            return letters.indices.dropFirst().contains { letters[$0].base == 0x0644 && [0x0671, 0x0627].contains(letters[$0 - 1].base) }
+        case "noon-mim-mushaddad":
+            return letters.contains { [0x0646, 0x0645].contains($0.base) && $0.marks.contains(0x0651) }
+        case "qalqalah":
+            let bouncing: Set<UInt32> = [0x0642, 0x0637, 0x0628, 0x062C, 0x062F]
+            return letters.indices.contains { index in
+                bouncing.contains(letters[index].base)
+                    && (index == letters.count - 1 || letters[index].marks.isDisjoint(with: shortVowels))
+            }
+        case let noon where noonFamily.contains(noon):
+            // A noon at rest or a tanween obeys one of the five: with a single such place in the words, and
+            // the question about that family, the other four are the honest wrong answers.
+            let places = letters.filter {
+                !$0.marks.isDisjoint(with: tanween) || ($0.base == 0x0646 && $0.marks.isDisjoint(with: shortVowels))
+            }.count
+            return noonFamily.contains(own) ? places > 1 : places > 0
+        case let madd where longMadds.contains(madd):
+            // The same with the madd sign, which one madd wears for one reason.
+            let signs = scalars.filter { $0 == 0x0653 || $0 == 0x0622 }.count
+            if madd == "madd-munfasil", has([0x06E5, 0x06E6]) { return signs > 0 }
+            return longMadds.contains(own) ? signs > 1 : signs > 0
+        case "madd-silah": return has([0x06E5, 0x06E6]) || letters.last?.base == 0x0647
+        case "madd-iwad": return has([0x064B, 0x0657, 0x08F0])
+        case "madd-arid", "madd-leen":
+            // Stopping on the word makes one of these wherever the letter before the last is a soft one.
+            guard letters.count >= 2 else { return false }
+            let before = letters[letters.count - 2]
+            return maddLetters.contains(before.base) || before.marks.contains(0x0670)
+        case "sakta-hafs": return has([0x06DC])
+        default: return false
+        }
     }
 }
 
@@ -442,6 +526,37 @@ struct TajweedTestFactory {
         return out
     }
 
+    /// The skills the course can ask anywhere on the ladder, in the enum's order: Tajweed Practice's drills.
+    var drillSkills: [TajweedTestSkill] {
+        TajweedTestSkill.allCases.filter { skill in
+            tiers.contains { tier in tier.lessons.contains { lessonSupports($0, skill) } }
+        }
+    }
+
+    /// One skill over the whole course (Tajweed Practice, 2026-12-24): each question from the chapter
+    /// asked least so far, so ten questions are ten chapters and not one chapter ten times.
+    mutating func drill(_ skill: TajweedTestSkill, length: Int = 10) -> [TajweedTestQuestion] {
+        var out: [TajweedTestQuestion] = []
+        var used: Set<String> = []
+        var asked: [String: Int] = [:]
+        var able = tiers.filter { tier in tier.lessons.contains { lessonSupports($0, skill) } }
+        while out.count < length, !able.isEmpty {
+            let tier = shuffled(able).min { asked[$0.id, default: 0] < asked[$1.id, default: 0] }!
+            var placed = false
+            for lesson in shuffled(tier.lessons.filter { lessonSupports($0, skill) }) {
+                guard let question = question(for: lesson, in: tier, skill: skill, avoiding: used) else { continue }
+                used.insert(question.sourceKey)
+                asked[tier.id, default: 0] += 1
+                out.append(question)
+                placed = true
+                break
+            }
+            // The chapter has nothing new left to ask.
+            if !placed { able.removeAll { $0.id == tier.id } }
+        }
+        return out
+    }
+
     /// The missed bank asked again, each source once, in a fresh shuffle of its wrong answers.
     /// A key that cannot be rebuilt now (its rule switched off) does not cost the round a place.
     mutating func review(ofMissed keys: [(key: String, tier: String)], length: Int = 15) -> [TajweedTestQuestion] {
@@ -557,7 +672,10 @@ struct TajweedTestFactory {
         let arabic = source.arabic(in: quran)
         guard !arabic.isEmpty else { return nil }
         let right = lesson.titleEn.localizedDisplay
-        let pools = titlePools(for: lesson, in: tier, title: { $0.titleEn.localizedDisplay }, eligible: { self.sources(for: $0).namesARule })
+        // Never a rule the same words also show: "Name the Rule" has one right answer.
+        let pools = titlePools(for: lesson, in: tier, title: { $0.titleEn.localizedDisplay }, eligible: {
+            self.sources(for: $0).namesARule && !TajweedTestOverlap.mayHold($0.id, in: arabic, asking: lesson.id)
+        })
         let wrong = pick(3, from: pools)
         guard wrong.count == 3 else { return nil }
         let (choices, answer) = arrange(right: right, wrong: wrong, arabic: false)
@@ -638,7 +756,10 @@ struct TajweedTestFactory {
         guard sets.indices.contains(setIndex) else { return nil }
         let set = sets[setIndex]
         let inside = Array(Set(set.letters))
-        let outside = LetterTraits.alphabet.filter { !inside.contains($0) }
+        // The hamza never joins the letter after it either: it has no place of its own on the line, so the
+        // set of the letters that do not join leaves it out, and it is no wrong answer there.
+        let hamzaBelongsToo = Set(inside) == ["ا", "د", "ذ", "ر", "ز", "و"]
+        let outside = LetterTraits.alphabet.filter { !inside.contains($0) && !($0 == "ء" && hamzaBelongsToo) }
         let label = set.label.localizedDisplay
         let ask: String
         let right: String
@@ -674,7 +795,8 @@ struct TajweedTestFactory {
         let fragment = sources.countFragments[index]
         let arabic = fragment.arabic(in: quran)
         guard !arabic.isEmpty else { return nil }
-        let wrong = Array(shuffled(TajweedTestSources.countLabels.filter { $0 != label }).prefix(3))
+        let clashes = TajweedTestSources.countClashes[label] ?? []
+        let wrong = Array(shuffled(TajweedTestSources.countLabels.filter { $0 != label && !clashes.contains($0) }).prefix(3))
         guard wrong.count == 3 else { return nil }
         let (choices, answer) = arrange(right: label.localizedDisplay, wrong: wrong.map(\.localizedDisplay), arabic: false)
         let hold = lesson.ruleCard?.hold ?? ""
@@ -813,6 +935,17 @@ final class TajweedTestProgress: StudyLadderProgress {
     func recordPractice(_ tier: TajweedTestTier, skill: TajweedTestSkill, right: Int, of total: Int) {
         recordPractice(id: tier.id, skill: skill.rawValue, right: right, of: total)
     }
+
+    /// Where a whole-course drill keeps its best round: beside the chapters' records, under an id no
+    /// chapter has, so the ladder's counts never see it.
+    static let drillID = "every-chapter"
+
+    func recordDrill(_ skill: TajweedTestSkill, right: Int, of total: Int) {
+        recordPractice(id: Self.drillID, skill: skill.rawValue, right: right, of: total)
+    }
+
+    /// The best round of a drill, out of a hundred; nil before the first.
+    func drillBest(_ skill: TajweedTestSkill) -> Int? { record(id: Self.drillID).skillBest[skill.rawValue] }
 
     /// The missed questions `factory` can ask again now, newest first: what Practice Missed Questions
     /// counts and opens. A Find It whose rule is switched off stays in the bank, out of the count,

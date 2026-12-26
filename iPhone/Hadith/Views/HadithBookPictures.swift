@@ -905,7 +905,7 @@ struct HadithBookNumbersView: View {
             eyebrow: String(localized: "STATS"),
             systemImage: "chart.bar.xaxis",
             headline: book.displayTitle,
-            arabic: AppLanguage.isArabicScript ? nil : book.arabicTitle,
+            arabic: AppLanguage.isArabicScript ? nil : HadithTashkeel.name(book.arabicTitle),
             message: String(localized: "Slide a finger across any picture to read it, and tap to open what it shows."),
             stats: stats
         ))

@@ -99,7 +99,9 @@ enum QuickAction: String, CaseIterable {
             #if HAS_QURAN
             let settings = Settings.shared
             if settings.lastReadSurah > 0 {
-                AppLinkRouter.open(.ayah(surah: settings.lastReadSurah, ayah: max(1, settings.lastReadAyah)))
+                // The reader's own number for it, not a link's Hafs number.
+                AppLinkRouter.closeWhatIsOpen()
+                AppNavigation.shared.open(.ayah(settings.lastReadSurah, max(1, settings.lastReadAyah)))
             } else {
                 AppLinkRouter.open(.tab("quran"))
             }

@@ -69,8 +69,17 @@ enum DataPalette {
 enum DataChartFormat {
     /// "23K", "1,053": short enough for an axis or a bar's end.
     static func short(_ value: Double) -> String {
-        let whole = Int(value.rounded())
-        return whole >= 10_000 ? whole.formatted(.number.notation(.compactName)) : whole.formatted()
+        let figure = whole(value)
+        return figure >= 10_000 ? figure.formatted(.number.notation(.compactName)) : figure.formatted()
+    }
+
+    /// A chart's figure as a whole number, for every label here. `Int(_:)` of a value too large for one,
+    /// or of one that is not a number, stops the app: a twenty-digit number pasted into a money field of
+    /// the Zakah Calculator did, and since the field is remembered, did again each time the page was
+    /// opened (2026-12-25). Such a figure is held at the largest whole number instead.
+    static func whole(_ value: Double) -> Int {
+        guard value.isFinite else { return 0 }
+        return Int(min(max(value.rounded(), -9e18), 9e18))
     }
 
     static func percent(_ value: Double, digits: Int = 1) -> String {
@@ -230,7 +239,7 @@ struct DataRowChart: View {
     var rowHeight: CGFloat = 26
     var labelFont: Font = .caption
     /// A ranked bar has room for the whole number: "10,231", never "10K" beside "6,689".
-    var figure: (DataBar) -> String = { Int($0.value.rounded()).formatted() }
+    var figure: (DataBar) -> String = { DataChartFormat.whole($0.value).formatted() }
     /// Bars beyond the first `emphasized` fade: the point is the first few.
     var emphasized: Int? = nil
     /// The widest the name column grows.
@@ -338,7 +347,7 @@ struct DataDotRowChart: View {
     let domain: ClosedRange<Double>
     /// Where the scale is named: each value and what it says ("200 AH").
     var ticks: [(value: Double, label: String)] = []
-    var figure: (DataBar) -> String = { Int($0.value.rounded()).formatted() }
+    var figure: (DataBar) -> String = { DataChartFormat.whole($0.value).formatted() }
     /// A dot to set apart from the rest (the one the page is about), drawn larger in full ink.
     var highlighted: String? = nil
     var rowHeight: CGFloat = 26
@@ -572,7 +581,7 @@ struct DataDayColumnChart: View {
     var goalLabel: String? = nil
     var height: CGFloat = 140
     /// What VoiceOver says for a day's value ("4 made up").
-    var spoken: (DataDayColumn) -> String = { Int($0.value.rounded()).formatted() }
+    var spoken: (DataDayColumn) -> String = { DataChartFormat.whole($0.value).formatted() }
 
     var body: some View {
         let accent = appearance.accent
@@ -694,7 +703,7 @@ struct DataStackedRowChart: View {
                 let row = rows[index]
                 return DataCallout(row.label, lines: row.parts.indices.map { part in
                     DataCallout.Line(label: partNames.indices.contains(part) ? partNames[part] : nil,
-                                     value: Int(row.parts[part].rounded()).formatted(),
+                                     value: DataChartFormat.whole(row.parts[part]).formatted(),
                                      color: steps[min(part, steps.count - 1)])
                 })
             }

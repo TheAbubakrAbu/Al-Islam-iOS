@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The Arabic Grammar course (Docs/Product/Grammar Course Design.md, 2026-12-12): 35 lessons in 8
+// The Arabic Grammar course (Docs/Product/Grammar Course Design.md, 2026-12-12): 36 lessons in 8
 // chapters, in teaching order, then Grammar Terms. `ArabicGrammarTopic` stays the id every link, the
 // alphabet's shelf, reminders and favorites use; each old page id maps to its lesson (`named(_:)`).
 // A lesson's content is data in its chapter's file (GrammarCh1FirstSteps.swift to GrammarCh8Quran.swift).
@@ -17,7 +17,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
     // 4 Little Words
     case harf, andThenNot
     // 5 The Verb
-    case verb, present, moods, verbForms, weakVerbs, derived
+    case verb, present, moods, fiveVerbs, verbForms, weakVerbs, derived
     // 6 The Sentence
     case nominal, verbal, idaafah, adjectives, kaana, inna
     // 7 Saying More
@@ -30,7 +30,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The 35 lessons in teaching order (everything but Grammar Terms).
+    /// The 36 lessons in teaching order (everything but Grammar Terms).
     static let lessons: [ArabicGrammarTopic] = allCases.filter { $0 != .terms }
 
     /// The chapter the lesson sits in; nil for Grammar Terms.
@@ -40,7 +40,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .gender, .plurals, .brokenPlurals, .definite, .noun, .diptotes, .fiveNouns: return .noun
         case .pronouns, .attachedPronouns, .pointing: return .pronouns
         case .harf, .andThenNot: return .littleWords
-        case .verb, .present, .moods, .verbForms, .weakVerbs, .derived: return .verb
+        case .verb, .present, .moods, .fiveVerbs, .verbForms, .weakVerbs, .derived: return .verb
         case .nominal, .verbal, .idaafah, .adjectives, .kaana, .inna: return .sentence
         case .objects, .haalTamyeez, .exception, .negation, .conditional: return .sayingMore
         case .faatiha, .inNumbers: return .quran
@@ -48,7 +48,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The lesson's place in the course, 1 to 35; nil for Grammar Terms.
+    /// The lesson's place in the course, 1 to 36; nil for Grammar Terms.
     var number: Int? { Self.lessons.firstIndex(of: self).map { $0 + 1 } }
 
     /// The lesson's content, from its chapter's file; nil only for Grammar Terms, which is not a lesson.
@@ -112,6 +112,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return String(localized: "The Verb Forms")
         case .weakVerbs: return String(localized: "Weak Verbs")
         case .moods: return String(localized: "The Present\u{2019}s Three Moods")
+        case .fiveVerbs: return String(localized: "The Five Verbs")
         case .nominal: return String(localized: "The Nominal Sentence")
         case .verbal: return String(localized: "The Verbal Sentence")
         case .kaana: return String(localized: "Kaana and Its Sisters")
@@ -153,6 +154,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return String(localized: "How added letters change what a verb means")
         case .weakVerbs: return String(localized: "Roots with a waaw, a yaa or a hamzah, and doubled roots")
         case .moods: return String(localized: "The u-case, the a-case and the stop, and the words that cause them")
+        case .fiveVerbs: return String(localized: "The noon that stays, the noon that drops")
         case .nominal: return String(localized: "Subject and predicate: a sentence with no verb")
         case .verbal: return String(localized: "The verb, its doer, and what it is done to")
         case .kaana: return String(localized: "Was, became, remained: the predicate turns to the a-case")
@@ -196,6 +198,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return "أَوزَانُ الفِعل"
         case .weakVerbs: return "الفِعلُ المُعتَلّ"
         case .moods: return "إِعرَابُ المُضَارِع"
+        case .fiveVerbs: return "الأَفعَالُ الخَمسَة"
         case .nominal: return "الجُملَةُ الِاسمِيَّة"
         case .verbal: return "الجُملَةُ الفِعلِيَّة"
         case .kaana: return "كَانَ وَأَخَوَاتُهَا"
@@ -235,6 +238,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verb: return "al-fiʿlu l-māḍī"
         case .present: return "al-muḍāriʿu wa-l-amr"
         case .moods: return "iʿrābu l-muḍāriʿ"
+        case .fiveVerbs: return "al-afʿālu l-khamsah"
         case .verbForms: return "awzānu l-fiʿl"
         case .weakVerbs: return "al-fiʿlu l-muʿtall"
         case .derived: return "al-mushtaqqaat"
@@ -280,6 +284,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return "ٱسۡتَفۡعَلَ"
         case .weakVerbs: return "قَالَ"
         case .moods: return "لَمۡ"
+        case .fiveVerbs: return "يَفۡعَلُونَ"
         case .nominal: return "مُبۡتَدَأٌ"
         case .verbal: return "فَاعِلٌ"
         case .kaana: return "كَانَ"
@@ -322,6 +327,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return "10.circle"
         case .weakVerbs: return "bandage"
         case .moods: return "slider.horizontal.3"
+        case .fiveVerbs: return "5.square"
         case .nominal: return "text.alignright"
         case .verbal: return "figure.walk"
         case .kaana: return "hourglass"
@@ -365,6 +371,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return ["forms", "measures", "awzan", "form ii", "form x", "derived verbs", "mazeed", "mazid", "if'aal", "istif'aal", "tafa''ala", "أوزان", "مزيد", "form i", "abwab", "abwaab", "nasara", "daraba", "fataha", "sami'a", "karuma", "hasiba", "quadriliteral", "four-letter", "ruba'i", "form xi", "أبواب", "رباعي"]
         case .weakVerbs: return ["weak", "mu'tall", "hollow", "ajwaf", "defective", "naqis", "assimilated", "mithaal", "doubled", "mudaa'af", "hamzated", "mahmooz", "معتل", "أجوف", "ناقص", "مثال"]
         case .moods: return ["mood", "subjunctive", "jussive", "indicative", "nasb", "jazm", "lan", "lam", "an", "kay", "laa an-naahiyah", "لن", "لم", "جزم", "نصب"]
+        case .fiveVerbs: return ["five verbs", "af'aal khamsah", "afal khamsa", "noon", "nun", "dropped noon", "thuboot an-noon", "hadhf an-noon", "waaw al-jamaa'ah", "alif faariqah", "noon an-niswah", "laa an-naahiyah", "laa an-naafiyah", "yaf'aloona", "الأفعال الخمسة", "ثبوت النون", "حذف النون", "واو الجماعة", "نون النسوة"]
         case .nominal: return ["mubtada", "khabar", "subject", "predicate", "jumlah ismiyyah", "nominal sentence", "مبتدأ", "خبر", "جملة اسمية"]
         case .verbal: return ["faa'il", "fa'il", "doer", "subject", "maf'ool bihi", "object", "jumlah fi'liyyah", "word order", "naa'ib al-faa'il", "فاعل", "مفعول به", "جملة فعلية"]
         case .kaana: return ["kana", "kaana", "was", "asbaha", "laysa", "zaala", "sisters", "naaqis", "كان", "ليس", "أصبح"]
@@ -392,6 +399,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .attachedPronouns: return "attached-pronouns"
         case .andThenNot: return "and-then-not"
         case .fiveNouns: return "five-nouns"
+        case .fiveVerbs: return "five-verbs"
         case .verbForms: return "verb-forms"
         case .weakVerbs: return "weak-verbs"
         case .haalTamyeez: return "haal-tamyeez"

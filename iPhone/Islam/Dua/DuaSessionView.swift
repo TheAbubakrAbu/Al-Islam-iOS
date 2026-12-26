@@ -6,11 +6,11 @@ import SwiftUI
 // something up and wrong for actually SAYING them. A session takes one collection and walks it a
 // supplication at a time, full screen, with a tally for the ones meant to be repeated.
 //
-// What this deliberately does NOT do: invent repeat counts. Al-Islam's dua corpus carries the Arabic,
-// the transliteration, the translation, and the source - no authored "say this 33 times", because that
-// number belongs to the narration and is not recorded per-item here. So the target is the user's to
-// set (1 by default, with the counts the Sunnah actually uses as quick picks), and the app never
-// asserts a number the source didn't give it.
+// What this deliberately does NOT do: invent repeat counts. A dua starts at the count its source gives
+// (Hisn al-Muslim records "Recite 3x" and the like, `DuaItem.repeatCount`; until 2026-12-26 the session
+// never read it, and a dua said three times asked for one tap), and at 1 where the source gives none.
+// The target stays the user's to change, with the counts the Sunnah actually uses as quick picks, and
+// the app never asserts a number the source didn't give it.
 
 // MARK: - Resume state
 
@@ -97,14 +97,17 @@ struct DuaSessionStartButton: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.primary)
 
-                    Text(resuming
-                         ? String(localized: "Continue at \(resumeIndex + 1) of \(collection.items.count)")
-                         : String(localized: "Go through all \(collection.items.count) one at a time"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        // Wraps at the larger text sizes rather than shrinking, then cutting.
-                        .lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // A chapter of one dua has nothing to go through ("Go through all 1 one at a time").
+                    if collection.items.count > 1 {
+                        Text(resuming
+                             ? String(localized: "Continue at \(resumeIndex + 1) of \(collection.items.count)")
+                             : String(localized: "Go through all \(collection.items.count) one at a time"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            // Wraps at the larger text sizes rather than shrinking, then cutting.
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
 
                 Spacer()
@@ -159,6 +162,11 @@ struct DuaSessionView: View {
 
     private var isLast: Bool { index >= collection.items.count - 1 }
 
+    /// How many times the source says the dua at `place` is said: Hisn al-Muslim's own count, one elsewhere.
+    private func written(at place: Int) -> Int {
+        collection.items.indices.contains(place) ? max(1, collection.items[place].repeatCount) : 1
+    }
+
     // MARK: Movement
 
     private func advance() {
@@ -178,7 +186,7 @@ struct DuaSessionView: View {
         withAnimation(.easeInOut) {
             index += 1
             count = 0
-            target = 1
+            target = written(at: index)
         }
         progress.record(index, for: collection)
     }
@@ -191,7 +199,7 @@ struct DuaSessionView: View {
         withAnimation(.easeInOut) {
             index -= 1
             count = 0
-            target = 1
+            target = written(at: index)
         }
         progress.record(index, for: collection)
     }
@@ -256,6 +264,7 @@ struct DuaSessionView: View {
         .navigationViewStyle(.stack)
         .onAppear {
             index = progress.position(for: collection)
+            target = written(at: index)
         }
         .onDisappear {
             speech.stop()
@@ -293,11 +302,12 @@ struct DuaSessionView: View {
                 if index > 0 {
                     Button {
                         settings.hapticFeedback()
+                        speech.stop()
                         advanceGeneration += 1
                         withAnimation(.easeInOut) {
                             index = 0
                             count = 0
-                            target = 1
+                            target = written(at: 0)
                         }
                         progress.clear(collection)
                     } label: {
@@ -411,10 +421,10 @@ struct DuaSessionView: View {
                 Button {
                     settings.hapticFeedback()
                     withAnimation(.easeInOut) {
+                        // Lowering the target to what is already counted, or below it, would strand the
+                        // ring full, with every tap ignored; the tally restarts against the new intention.
+                        if choice != target, count >= choice { count = 0 }
                         target = choice
-                        // Lowering the target below what is already counted would strand the ring past
-                        // full; the tally restarts against the new intention instead.
-                        if count > choice { count = 0 }
                     }
                 } label: {
                     Text("\(choice)×")
@@ -523,7 +533,7 @@ struct DuaSessionView: View {
                         finished = false
                         index = 0
                         count = 0
-                        target = 1
+                        target = written(at: 0)
                     }
                 } label: {
                     Text("Go Again")

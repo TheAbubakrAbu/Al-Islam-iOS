@@ -55,7 +55,7 @@ struct ArabicView: View {
     /// screen has always written, so an existing choice survives; an axis stores its own raw value
     /// ("qalqalah" among them: it was a grouping of its own for a day, 2026-10-22, and is now the
     /// first axis of the Tajweed Rules shelf, so a saved choice lands on the same letters).
-    private enum Grouping: Equatable {
+    private enum Grouping: Hashable {
         case alphabetical
         case shape
         case axis(LetterAxis)
@@ -76,11 +76,12 @@ struct ArabicView: View {
             }
         }
 
+        /// The pill's words, so an axis goes by its chip name: "Sun and Moon Letters" is two lines in a menu.
         var title: String {
             switch self {
-            case .alphabetical: return String(localized: "Alphabetical Order")
+            case .alphabetical: return String(localized: "Alphabetical")
             case .shape: return String(localized: "Similar Shapes")
-            case .axis(let axis): return axis.title
+            case .axis(let axis): return axis.shortTitle
             }
         }
 
@@ -592,8 +593,9 @@ struct ArabicView: View {
                 // screens, all writing one `settings.islamArabicFace`, is a SETTING. It lives once now, in
                 // Settings -> Islam Settings -> Arabic Text. The watch keeps its own in-list section
                 // (`arabicFontPickerSection`, above) - it has no Settings page to move it to.
-                // Share beside the search field, as on every resource (Design Grammar section 9); the
-                // grouping menu that sat here is in the toolbar, with the other ways to lay the page out.
+                // Share beside the search field, as on every resource (Design Grammar section 9). The
+                // grouping sat here too, then in the toolbar; since 2026-12-26 it stands beside the letters'
+                // own title (`groupingPill`), as the Quran's sort stands beside its surahs.
                 SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
                                    placeholder: String(localized: "Search letters"),
                                    share: PageShare(link: .resource("arabicAlphabet"), title: String(localized: "Arabic Alphabet")))
@@ -620,6 +622,8 @@ struct ArabicView: View {
             // The result rows are still animating out; scroll once the alphabet is back.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 withAnimation { proxy.scrollTo(target, anchor: .top) }
+                // Spent, so asking for the same one again scrolls again.
+                scrollTarget = nil
             }
         }
         #if os(iOS)
@@ -638,34 +642,7 @@ struct ArabicView: View {
             guard ready.contains(Self.semanticCorpusID) else { return }
             runAISearch(query: searchText)
         }
-        // The grouping menu and the grid toggle, then the Islam Settings gear at the far right, in ONE
-        // toolbar (see `IslamSettingsToolbar` for why this screen places the gear itself). The two
-        // share one item, in an HStack: a toolbar item draws only the first view it is given.
-        .islamSettingsToolbar {
-            HStack(spacing: 18) {
-                // How the letters are grouped: in order, by shape, or by a tajweed axis. The symbol of a
-                // toolbar menu of options (Design Grammar 9d), not the grouping's own: "in order" is a grid
-                // icon, which beside the grid toggle would read as two of the same button. The menu
-                // marks the current grouping.
-                Menu {
-                    groupingMenuItems
-                } label: {
-                    Image(systemName: "slider.horizontal.3")
-                }
-                .fixedMenuOrder()
-                .accessibilityLabel("Group the alphabet")
-
-                // The one app-wide grid toggle - flipping it here flips Quran, Names, and Islam too.
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation { settings.arabicGridMode.toggle() }
-                } label: {
-                    Image(systemName: isGridMode ? "list.bullet" : "square.grid.2x2")
-                }
-                .accessibilityLabel(isGridMode ? String(localized: "Show list") : String(localized: "Show grid"))
-            }
-            .tint(settings.accentColor.accent2)
-        }
+        .islamSettingsToolbar()
         #endif
         }
     }
@@ -674,7 +651,7 @@ struct ArabicView: View {
     /// it pushes through the grid's hidden navigation link, which the watch list doesn't have).
     @ViewBuilder
     private func countedLetterSection(_ title: String, _ letters: [LetterData], icon: String = HeaderSymbol.arabicLetters,
-                                      shuffle: Bool = false, footer: String? = nil) -> some View {
+                                      shuffle: Bool = false, sorts: Bool = false, footer: String? = nil) -> some View {
         #if os(iOS)
         Section {
             letterCollection(letters)
@@ -683,7 +660,8 @@ struct ArabicView: View {
                 title: title,
                 count: letters.count,
                 icon: icon,
-                onShuffle: shuffle ? { openDoor { if let letter = letters.randomElement() { gridSelection = letter } } } : nil
+                onShuffle: shuffle ? { openDoor { if let letter = letters.randomElement() { gridSelection = letter } } } : nil,
+                sortPill: sorts ? AnyView(groupingPill) : nil
             )
         } footer: {
             if let footer { Text(footer) }
@@ -699,10 +677,13 @@ struct ArabicView: View {
         #endif
     }
 
-    /// Which languages the six letters belong to, right under them: "non-Arabic" alone named nobody (user
-    /// rule, 2026-09-15). Each letter's page says the same in full (`nonArabicLetterOrigins`).
+    /// Which languages the letters belong to, right under them: "non-Arabic" alone named nobody (user
+    /// rule, 2026-09-15). Each letter's page says the same in full (`nonArabicLetterOrigins`). Urdu's six
+    /// (2026-12-25) are a paragraph of their own, so the first one keeps its translations.
     static let nonArabicLettersFooter =
         String(localized: "Not Arabic letters: other languages added them to the Arabic script for sounds Arabic does not have. پ, چ, گ and ژ come from Persian, Urdu, Kurdish and Pashto (p, ch, g, zh); ڤ from Kurdish and Arabic dialect writing (v); ڭ from Uyghur, Kazakh and Ottoman Turkish (ng). Open a letter for where it is used.")
+        + "\n\n"
+        + String(localized: "Urdu added six more. The small ط over ٹ, ڈ and ڑ marks a t, d and r said with the tongue curled back; ں makes the vowel before it nasal; ھ adds a puff of breath to the letter before it; and ے is the long e that ends a word.")
 
     @ViewBuilder
     private var favoriteLettersSection: some View {
@@ -758,7 +739,7 @@ struct ArabicView: View {
 
     private var isGridMode: Bool {
         #if os(iOS)
-        return settings.arabicGridMode
+        return settings.islamGridMode
         #else
         return false
         #endif
@@ -1063,8 +1044,13 @@ struct ArabicView: View {
     private var standardLetterSections: some View {
         switch grouping {
         case .alphabetical:
-            countedLetterSection(String(localized: "STANDARD ARABIC LETTERS"), standardArabicLetters, shuffle: true)
+            countedLetterSection(String(localized: "LETTERS"), standardArabicLetters, shuffle: true, sorts: true)
         case .shape:
+            // The families have titles of their own: the letters' title stays over them, for the pill.
+            #if os(iOS)
+            Section(header: SectionPillHeader(title: String(localized: "LETTERS"), count: standardArabicLetters.count,
+                                              icon: HeaderSymbol.arabicLetters, sortPill: AnyView(groupingPill))) { }
+            #endif
             ForEach(similarityGroups.indices, id: \.self) { idx in
                 let group = similarityGroups[idx]
                 let header = idx == 0 ? String(localized: "VOWEL LETTERS") : Self.similarityHeader(for: group)
@@ -1199,11 +1185,16 @@ struct ArabicView: View {
             .padding(.vertical, 4)
             .id(Self.groupingTopID)
         } header: {
-            // The shelf's name joins the heading when the banner carries its chips ("GROUPED BY ·
-            // TAJWEED RULES"); a lone axis keeps the plain heading.
-            Text(axis.shelf.axes.count > 1
-                 ? String(localized: "GROUPED BY \u{00B7} \(axis.shelf.transliteration.localizedUppercase)")
-                 : String(localized: "GROUPED BY"))
+            // The pill says what they are grouped by; the shelf's name joins it while the banner carries
+            // the shelf's chips ("GROUPED BY · TAJWEED RULES").
+            SectionHeaderLine(axis.shelf.axes.count > 1
+                              ? String(localized: "GROUPED BY \u{00B7} \(axis.shelf.transliteration.localizedUppercase)")
+                              : String(localized: "GROUPED BY"),
+                              icon: "rectangle.3.group") {
+                #if os(iOS)
+                groupingPill
+                #endif
+            }
         }
     }
 
@@ -1356,6 +1347,12 @@ struct ArabicView: View {
     }
 
     #if os(iOS)
+    /// How the letters are ordered, beside their title (Abu, 2026-12-26: "bring back the sort ... or let's do it
+    /// similar to how Quran sort works").
+    private var groupingPill: some View {
+        ListSortPill(grouping.title) { groupingMenuItems }
+    }
+
     /// The grouping menu, FLAT (Abu, 2026-09-22: "don't make them a menu in a menu"): the quick
     /// groupings, alphabetical, similar shapes, heavy or light and (since 2026-11-30) sun and moon
     /// letters, then one button per tajweed shelf (Makharij, Sifaat, Tajweed Rules). A shelf button lands on the
@@ -1369,19 +1366,16 @@ struct ArabicView: View {
     /// instead, which is the Tajweed Rules shelf with Qalqalah as its first axis.
     @ViewBuilder
     private var groupingMenuItems: some View {
-        Text("Group the Alphabet")
-            .foregroundStyle(.secondary)
+        MenuChoiceRows(String(localized: "Order"),
+                       choices: ([.alphabetical, .shape] + Self.quickAxes.map(Grouping.axis)).map {
+                           MenuChoice($0, $0.title, systemImage: $0.icon)
+                       },
+                       selection: grouping, choose: setGrouping)
 
-        groupingButton(.alphabetical)
-        groupingButton(.shape)
-        ForEach(Self.quickAxes) { axis in
-            groupingButton(.axis(axis))
-        }
-
-        Divider()
-
-        ForEach(LetterAxis.Shelf.allCases) { shelf in
-            shelfButton(shelf)
+        Section(String(localized: "Tajweed")) {
+            ForEach(LetterAxis.Shelf.allCases) { shelf in
+                shelfButton(shelf)
+            }
         }
     }
 
@@ -1389,7 +1383,7 @@ struct ArabicView: View {
         Button {
             setGrouping(.axis(preferredAxis(of: shelf)))
         } label: {
-            Label("\(shelf.transliteration) \u{00B7} \(shelf.arabic)",
+            Label("\(shelf.transliteration.shownMarks) \u{00B7} \(shelf.arabic)",
                   systemImage: isOnShelf(shelf) ? "checkmark" : shelfIcon(shelf))
         }
     }
@@ -1402,22 +1396,6 @@ struct ArabicView: View {
         }
     }
 
-    /// The groupings above the divider read in ENGLISH ALONE (Abu, 2026-09-22: "for arabic
-    /// heavy versus light dont include arabic for just the menu there, keep it everywhere else"):
-    /// they sit beside Alphabetical Order and Similar Shapes, which have no Arabic term, and the one
-    /// Arabic name in the group read as a fourth kind of entry. The Arabic is still on the banner,
-    /// the family header, the axis page and every shelf button below the divider. An axis goes by its
-    /// chip name: "Sun and Moon Letters" took two lines beside the one-line rest.
-    private func groupingButton(_ option: Grouping) -> some View {
-        Button {
-            setGrouping(option)
-        } label: {
-            Label(
-                option.axis?.shortTitle ?? option.title,
-                systemImage: option == grouping ? "checkmark" : option.icon
-            )
-        }
-    }
     #endif
 
     @ViewBuilder
@@ -1480,6 +1458,28 @@ struct ArabicView: View {
         standardArabicLetters.first { $0.letter == glyph }
             ?? otherArabicLetters.first { $0.letter == glyph }
             ?? nonArabicArabicScriptLetters.first { $0.letter == glyph }
+    }
+}
+
+/// The bottom bar of an Arabic study page: the letters' size, and the page's Share beside it, where every
+/// page's Share stands (`SearchBarWithShare`).
+struct ArabicSizeBar: View {
+    /// The page's topic (`ArabicTopicCatalog`), whose link Share sends.
+    let topicID: String
+
+    /// The slider's height, so what stands beside it is as tall.
+    static let height: CGFloat = 42
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ArabicSizeSlider()
+
+            #if os(iOS)
+            if let topic = ArabicTopicCatalog.topic(id: topicID), let link = AppLink(key: "arabic", value: topicID) {
+                ShareCircleButton(share: PageShare(link: link, title: topic.title), side: Self.height)
+            }
+            #endif
+        }
     }
 }
 
@@ -1835,26 +1835,125 @@ struct ArabicTopicPill: View {
 /// section under the special letters again since 2026-12-01. Rows or tiles, as the alphabet is.
 struct ArabicNumbersView: View {
     private let settings = Settings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     var body: some View {
         List {
             Section {
-                ArabicNumberCollection(gridMode: settings.arabicGridMode)
+                ArabicNumberCollection(gridMode: settings.islamGridMode)
+            } header: {
+                ResourceSectionHeader(String(localized: "ZERO TO TEN"), icon: HeaderSymbol.arabicNumbers)
             }
             .themedListRowBackground()
+
+            // Past ten (Abu, 2026-12-25: "add Arabic numbers in Arabic alphabet"): the same rows and tiles,
+            // then how a number is put together, and numbers as the Quran says them.
+            Section {
+                ArabicNumberCollection(gridMode: settings.islamGridMode, items: largerNumbers)
+            } header: {
+                ResourceSectionHeader(String(localized: "ELEVEN AND BEYOND"), icon: "plus.circle")
+            } footer: {
+                Text("Thirteen to nineteen are a unit and then ten: thalāthata ʿashar, thirteen. The tens end in -ūn, which becomes -īn in the a-case and the i-case: ʿishrūn, ʿishrīn.")
+            }
+            .themedListRowBackground()
+
+            writtenAndSaidSection
+                .themedListRowBackground()
+
+            inTheQuranSection
+                .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Arabic Numbers")
+    }
+
+    /// How a number is written (digits left to right) and said (units before tens).
+    private var writtenAndSaidSection: some View {
+        Section {
+            ArabicExampleRow(arabic: "١٤٤٧", transliteration: "1447",
+                             note: String(localized: "The digits run left to right, thousands first, even in the middle of a line that runs right to left"))
+            ArabicExampleRow(arabic: "خَمسَةٌ وَعِشرُون", transliteration: "khamsatun wa-ʿishrūn",
+                             note: String(localized: "Twenty-five is said five and twenty: the unit comes before the ten"))
+            ArabicExampleRow(arabic: "مِئَةٌ وَخَمسَةٌ وَعِشرُون", transliteration: "miʾatun wa-khamsatun wa-ʿishrūn",
+                             note: String(localized: "One hundred and twenty-five: the hundred first, then the unit, then the ten"))
+
+            VStack(alignment: .leading, spacing: 6) {
+                ArticleBullet(String(localized: "- **One and two** follow the noun like an adjective, and the noun alone is usually enough: kitāb is one book, and kitābān is two."))
+                ArticleBullet(String(localized: "- **Three to ten** go before a plural: thalāthatu kutub, three books."))
+                ArticleBullet(String(localized: "- **Eleven and up** go before a singular: ʿishrūna kitāban, twenty books."))
+            }
+            .font(.prose)
+        } header: {
+            ResourceSectionHeader(String(localized: "WRITTEN AND SAID"), icon: "pencil.line")
+        } footer: {
+            Text("These digits are the ones the Arab East writes. Persian and Urdu draw four, five and six differently (۴ ۵ ۶), and the Arab West writes 1 2 3, the shapes Europe learned from it.")
+        }
+    }
+
+    /// Numbers the way the Quran says them, each the Hafs text's own letters.
+    private var inTheQuranSection: some View {
+        Section {
+            quranNumber("\u{0633}\u{064E}\u{0628}\u{06E1}\u{0639}\u{064E} \u{0644}\u{064E}\u{064A}\u{064E}\u{0627}\u{0644}\u{0656} \u{0648}\u{064E}\u{062B}\u{064E}\u{0645}\u{064E}\u{0670}\u{0646}\u{0650}\u{064A}\u{064E}\u{0629}\u{064E} \u{0623}\u{064E}\u{064A}\u{0651}\u{064E}\u{0627}\u{0645}\u{064D}",
+                        reading: "sabʿa layālin wa-thamāniyata ayyām",
+                        note: String(localized: "Seven nights and eight days (69:7): three to ten take the opposite gender, so the number has no ة before a feminine word and has one before a masculine word"),
+                        surah: 69, ayah: 7)
+            quranNumber("\u{0623}\u{064E}\u{062D}\u{064E}\u{062F}\u{064E} \u{0639}\u{064E}\u{0634}\u{064E}\u{0631}\u{064E} \u{0643}\u{064E}\u{0648}\u{06E1}\u{0643}\u{064E}\u{0628}\u{0657}\u{0627}",
+                        reading: "aḥada ʿashara kawkabā",
+                        note: String(localized: "Eleven stars (12:4): after eleven to ninety-nine the counted word is singular, with the fatḥah tanwīn"),
+                        surah: 12, ayah: 4)
+            quranNumber("\u{0671}\u{062B}\u{06E1}\u{0646}\u{064E}\u{0627} \u{0639}\u{064E}\u{0634}\u{064E}\u{0631}\u{064E} \u{0634}\u{064E}\u{0647}\u{06E1}\u{0631}\u{0657}\u{0627}",
+                        reading: "ithnā ʿashara shahrā",
+                        note: String(localized: "Twelve months (9:36)"),
+                        surah: 9, ayah: 36)
+            quranNumber("\u{062A}\u{0650}\u{0633}\u{06E1}\u{0639}\u{064E}\u{0629}\u{064E} \u{0639}\u{064E}\u{0634}\u{064E}\u{0631}\u{064E}",
+                        reading: "tisʿata ʿashar",
+                        note: String(localized: "Nineteen (74:30): nine, then ten"),
+                        surah: 74, ayah: 30)
+            quranNumber("\u{0623}\u{064E}\u{0631}\u{06E1}\u{0628}\u{064E}\u{0639}\u{0650}\u{064A}\u{0646}\u{064E} \u{0644}\u{064E}\u{064A}\u{06E1}\u{0644}\u{064E}\u{0629}\u{0657}",
+                        reading: "arbaʿīna laylah",
+                        note: String(localized: "Forty nights (7:142): a ten in the a-case ends in -īn"),
+                        surah: 7, ayah: 142)
+            quranNumber("\u{062B}\u{064E}\u{0644}\u{064E}\u{0670}\u{062B}\u{064E} \u{0645}\u{0650}\u{0627}\u{0652}\u{0626}\u{064E}\u{0629}\u{0656} \u{0633}\u{0650}\u{0646}\u{0650}\u{064A}\u{0646}\u{064E}",
+                        reading: "thalātha miʾatin sinīn",
+                        note: String(localized: "Three hundred years (18:25): the muṣḥaf writes a hundred with an alif that is not read"),
+                        surah: 18, ayah: 25)
+            quranNumber("\u{0623}\u{064E}\u{0644}\u{06E1}\u{0641}\u{064E} \u{0633}\u{064E}\u{0646}\u{064E}\u{0629}\u{064D} \u{0625}\u{0650}\u{0644}\u{0651}\u{064E}\u{0627} \u{062E}\u{064E}\u{0645}\u{06E1}\u{0633}\u{0650}\u{064A}\u{0646}\u{064E} \u{0639}\u{064E}\u{0627}\u{0645}\u{0657}\u{0627}",
+                        reading: "alfa sanatin illā khamsīna ʿāmā",
+                        note: String(localized: "A thousand years less fifty (29:14): after a thousand the counted word is singular, with a kasrah"),
+                        surah: 29, ayah: 14)
+
+            // The grammar behind the rows above, one page of Grammar Foundations. A row of its own (one link a row).
+            NavigationLink(destination: LazyDestination { GrammarFoundationPageView(topic: .numbers) }) {
+                Label("Why the Counted Word Changes", systemImage: "book")
+                    .font(.prose)
+                    .foregroundColor(settings.accentColor.color)
+            }
+        } header: {
+            ResourceSectionHeader(String(localized: "NUMBERS IN THE QURAN"), icon: "book.closed")
+        }
+    }
+
+    /// One counted phrase from the Quran in the mushaf's hand, said by the reciter.
+    private func quranNumber(_ arabic: String, reading: String, note: String, surah: Int, ayah: Int) -> some View {
+        ArabicExampleRow(arabic: arabic, transliteration: reading, note: note,
+                         fontName: Settings.hafsUthmaniFontName,
+                         recited: RecitedPlace(surah: surah, ayah: ayah, words: arabic))
     }
 }
 
 /// The eleven numerals: the Arabic Numbers page's one section and the alphabet's ARABIC NUMBERS
 /// section, one view so the two never disagree.
 struct ArabicNumberCollection: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     /// The alphabet's grid toggle, passed in rather than read here: a view with no input that changes
     /// would keep its old layout when the toggle flips.
     let gridMode: Bool
+    /// Which numbers: the eleven numerals, or the page's eleven and beyond.
+    var items = numbers
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Tiles in the alphabet's grid mode, rows otherwise.
@@ -1865,9 +1964,9 @@ struct ArabicNumberCollection: View {
             // each self-sizing pass, which iOS 26 traps on. Eleven numerals, right to left like the
             // letters.
             SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4,
-                            wide: dynamicTypeSize.isAccessibilitySize ? WideColumns(4, tile: 150) : .letters(numbers.count),
+                            wide: dynamicTypeSize.isAccessibilitySize ? WideColumns(4, tile: 150) : .letters(items.count),
                             spacing: 6, rightToLeft: true) {
-                ForEach(numbers, id: \.number) { ArabicNumberGridTile(numberData: $0) }
+                ForEach(items, id: \.number) { ArabicNumberGridTile(numberData: $0) }
             }
             .padding(.horizontal, -8)
             // Negative for the same reason the horizontal inset is: the row's own vertical inset
@@ -1875,12 +1974,12 @@ struct ArabicNumberCollection: View {
             // the -8 leaves at the sides. -6 squares all four up at 9pt.
             .padding(.vertical, -6)
         } else {
-            ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
+            ForEach(items, id: \.number) { ArabicNumberRow(numberData: $0) }
         }
         #else
         // Tiles like the letters', the numeral and its value over its name ("thamaaniyah" needs the width).
         SummaryTileGrid(columns: WatchScreen.isNarrow ? 2 : 3, spacing: 4, rightToLeft: true) {
-            ForEach(numbers, id: \.number) { WatchNumberTile(numberData: $0) }
+            ForEach(items, id: \.number) { WatchNumberTile(numberData: $0) }
         }
         .watchBareRow()
         #endif
@@ -1933,15 +2032,19 @@ struct QuranSignsView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Quran Signs")
     }
 }
 
-/// The six letters other languages added to the script, a page of their own since 2026-12-01 (the
+/// The letters other languages added to the script, a page of their own since 2026-12-01 (the
 /// NUMBERS & SIGNS shelf opens it; Abu: "For numbers and signs also put non Arabic letters"). The same
 /// rows or tiles as the alphabet's NON-ARABIC LETTERS section, with the same footer naming the languages.
 struct NonArabicLettersView: View {
     private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// The tile a grid tap asked to open: one push on the List, as on the alphabet (a lazy row's
@@ -1958,6 +2061,7 @@ struct NonArabicLettersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("Non-Arabic Letters")
         .pushDestination(isPresented: Binding(
             get: { gridSelection != nil },
@@ -1972,7 +2076,7 @@ struct NonArabicLettersView: View {
     @ViewBuilder
     private var letters: some View {
         #if os(iOS)
-        if settings.arabicGridMode {
+        if settings.islamGridMode {
             // Right to left, as every Arabic grid in the alphabet runs.
             SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4,
                             wide: dynamicTypeSize.isAccessibilitySize ? WideColumns(4, tile: 150) : .letters(nonArabicArabicScriptLetters.count),

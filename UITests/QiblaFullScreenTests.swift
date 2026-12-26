@@ -51,7 +51,9 @@ final class QiblaFullScreenTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         XCTAssertTrue(hint.exists, "a tap on the dial or the panel closed the compass")
 
-        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.10)).tap()
+        // Between the buttons at the two top corners (2026-12-26): the left corner holds the AR button now,
+        // and a tap there opens Qiblah in AR.
+        screen.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.10)).tap()
         XCTAssertTrue(hint.waitForNonExistence(timeout: 5), "a tap on the background did not close the compass")
     }
 
@@ -89,9 +91,9 @@ final class QiblaFullScreenTests: XCTestCase {
         Thread.sleep(forTimeInterval: 1)
         XCTAssertTrue(share.exists, "a tap on the words closed the Name")
 
-        // Beside the words, in line with them.
+        // Beside the words, in line with them: the page's margin, since the Name stands on a card of its own.
         let row = title.frame, screen = app.windows.firstMatch
-        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 40, dy: row.midY)).tap()
+        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: row.midY)).tap()
         XCTAssertTrue(share.waitForNonExistence(timeout: 5), "a tap beside the words did not close the Name")
     }
 

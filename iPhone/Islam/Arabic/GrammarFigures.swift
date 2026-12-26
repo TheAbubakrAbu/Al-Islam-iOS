@@ -6,9 +6,12 @@ import SwiftUI
 
 // MARK: - The figure a lesson names
 
-/// Draws a `GrammarFigure`. Phone only: the watch's compact lesson leaves figures out.
+/// Draws a `GrammarFigure`. Phone only: the watch's compact lesson leaves every figure out but the table.
 #if os(iOS)
 struct GrammarFigureView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let figure: GrammarFigure
 
     /// The line under a drawing starts at the card's edge, as it does under a paragraph: left alone, a list
@@ -62,6 +65,18 @@ struct GrammarFigureView: View {
             IraabGrid(words: words)
         case .countChart(let title, let note, let rows, let total, let emphasized):
             GrammarCountChart(title: title, note: note, rows: rows, total: total, emphasized: emphasized)
+        case .pair(let first, let second):
+            GrammarPairFigure(first: first, second: second)
+        case .rootFamily:
+            RootFamilyDiagram()
+        case .verbTimeline:
+            VerbTimeline()
+        case .rootForms:
+            RootFormsFigure()
+        case .wordPowers:
+            WordPowersFigure()
+        case .table(let table):
+            GrammarTableView(table: table)
         }
     }
 
@@ -224,7 +239,7 @@ struct PronounRow: View {
 
             // The two columns' readings are equals: they wrap, never shrink one by one (Abu, 2026-12-10).
             if !hideEnglish {
-                Text(reading)
+                Text(marked: reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -286,7 +301,7 @@ struct EndingTrio: View {
                         .minimumScaleFactor(0.4)
 
                     if !hideEnglish {
-                        Text(ending.reading)
+                        Text(marked: ending.reading)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -303,6 +318,7 @@ struct EndingTrio: View {
                         .foregroundColor(.secondary)
                 }
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding(.vertical, 10)
                 .padding(.horizontal, 6)
@@ -313,6 +329,9 @@ struct EndingTrio: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+        // The columns share the width, so past this size "dammah" is cut short in its pill. One limit for all of
+        // them keeps the three the same size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Right to left, like the script: raf\u{2018} first, on the right, as in the six endings above.
         .environment(\.layoutDirection, .rightToLeft)
         .padding(.vertical, 4)
@@ -393,7 +412,7 @@ struct CaseGrid: View {
                 .minimumScaleFactor(0.4)
 
             if !hideEnglish {
-                Text(reading)
+                Text(marked: reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -456,7 +475,7 @@ struct PluralCountLadder: View {
     private var lines: [Line] {
         [
             Line(title: String(localized: "Masculine"), arabicTitle: "مُذَكَّر", steps: [
-                Step(word: "مُسۡلِمٌ", ending: "", reading: "muslimūn", count: String(localized: "one")),
+                Step(word: "مُسۡلِمٌ", ending: "", reading: "muslimun", count: String(localized: "one")),
                 Step(word: "مُسۡلِمَانِ", ending: "انِ", reading: "muslimāni", count: String(localized: "two")),
                 Step(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimūna", count: String(localized: "three or more")),
             ]),
@@ -513,7 +532,7 @@ struct PluralCountLadder: View {
                 .minimumScaleFactor(0.4)
 
             if !hideEnglish {
-                Text(verbatim: step.reading)
+                Text(marked: step.reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -737,7 +756,7 @@ struct PluralCaseTable: View {
                 .minimumScaleFactor(0.4)
 
             if !hideEnglish {
-                Text(verbatim: item.reading)
+                Text(marked: item.reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -758,6 +777,119 @@ struct PluralCaseTable: View {
                 .fill(appearance.accent.opacity(0.08))
         )
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A lesson's table: the columns named once along the top, then a row of cells for each name down the
+/// side, in the interface's own order. A row's cells are one height whatever is in them. At the
+/// accessibility text sizes, and on the watch, the name moves to a line of its own above its cells, so the
+/// Arabic has the whole width.
+struct GrammarTableView: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    let table: GrammarTable
+
+    private var stacked: Bool { WatchMetric.pick(dynamicTypeSize.isAccessibilitySize, watch: true) }
+    private var gap: CGFloat { WatchMetric.pick(6, watch: 3) }
+
+    var body: some View {
+        Grid(horizontalSpacing: gap, verticalSpacing: gap) {
+            GridRow(alignment: .bottom) {
+                if !stacked { Color.clear.frame(width: 0, height: 0) }
+                ForEach(Array(table.columns.enumerated()), id: \.offset) { _, name in
+                    Text(name)
+                        .font(WatchMetric.pick(.caption.weight(.semibold), watch: .footnote.weight(.semibold)))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            // Every row reads its columns' names itself.
+            .accessibilityHidden(true)
+
+            ForEach(Array(table.rows.enumerated()), id: \.offset) { _, row in
+                if stacked {
+                    label(row)
+                        .padding(.top, 4)
+                        .accessibilityLabel(spoken(row))
+                }
+                GridRow {
+                    if !stacked {
+                        label(row)
+                            .gridColumnAlignment(.leading)
+                            .accessibilityLabel(spoken(row))
+                    }
+                    ForEach(Array(row.cells.enumerated()), id: \.offset) { _, item in
+                        cell(item).accessibilityHidden(true)
+                    }
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 4)
+    }
+
+    private func label(_ row: GrammarTable.Row) -> some View {
+        Text(row.label)
+            .font(WatchMetric.pick(.subheadline.weight(.semibold), watch: .caption2.weight(.semibold)))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: stacked ? .infinity : nil, alignment: .leading)
+    }
+
+    private func spoken(_ row: GrammarTable.Row) -> String {
+        let cells = zip(table.columns, row.cells).map { "\($0): \($1.plainText)" }
+        return ([row.label] + cells).joined(separator: ", ")
+    }
+
+    @ViewBuilder
+    private func content(_ item: GrammarTable.Cell) -> some View {
+        switch item {
+        case .arabic(let word, let reading, let ending):
+            Text(GrammarTint.attributed(word, ranges: ending.map { GrammarTint.ranges(of: [$0], in: word) } ?? [],
+                                        color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: WatchMetric.pick(22, watch: 17), relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+            if let reading, !hideEnglish {
+                Text(marked: reading)
+                    .font(WatchMetric.pick(.caption2, watch: .system(size: 10)))
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        case .text(let text):
+            QuotedArabicText(text, WatchMetric.pick(.footnote, watch: .footnote))
+                .fixedSize(horizontal: false, vertical: true)
+        case .yes:
+            mark("checkmark", appearance.accent)
+        case .no:
+            mark("xmark", .secondary)
+        }
+    }
+
+    private func mark(_ symbol: String, _ color: Color) -> some View {
+        Image(systemName: symbol)
+            .font(WatchMetric.pick(.body.weight(.semibold), watch: .caption2.weight(.semibold)))
+            .foregroundColor(color)
+    }
+
+    private func cell(_ item: GrammarTable.Cell) -> some View {
+        VStack(spacing: 1) { content(item) }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, WatchMetric.pick(8, watch: 4))
+            .padding(.horizontal, 4)
+            .background(
+                RoundedRectangle(cornerRadius: WatchMetric.pick(12, watch: 8), style: .continuous)
+                    .fill(appearance.accent.opacity(0.08))
+            )
     }
 }
 
@@ -927,7 +1059,7 @@ struct GrammarCard: View {
                 .minimumScaleFactor(0.4)
 
             if !hideEnglish {
-                Text(reading)
+                Text(marked: reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }
@@ -1227,7 +1359,7 @@ struct GrammarTermsView: View {
         List {
             Group {
                 Section {
-                    ResourceHero(eyebrow: String(localized: "Arabic Grammar").localizedUppercase, systemImage: page.systemImage,
+                    ResourceHero(eyebrow: String(localized: "Grammar Course").localizedUppercase, systemImage: page.systemImage,
                                  headline: page.title, arabic: page.arabic, source: page.reading,
                                  message: String(localized: "Every term the course teaches, in English and Arabic, in the order the lessons meet them. Tap one to open the lesson that teaches it."),
                                  stats: [ResourceHeroStat(all.count.formatted(), String(localized: "terms")),
@@ -1249,6 +1381,7 @@ struct GrammarTermsView: View {
             }
             .themedListRowBackground()
         }
+        .islamPageBar()
         .navigationTitle(page.title)
         .openScreen(.arabicGrammar, id: page.rawValue)
     }

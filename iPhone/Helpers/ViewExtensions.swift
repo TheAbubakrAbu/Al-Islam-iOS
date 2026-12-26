@@ -103,6 +103,11 @@ struct AppearanceEnvironment: Equatable {
     var englishFontSize: Double
     var hadithArabicWantsCustomFace: Bool
     var cleanArabicText: Bool
+    /// `Settings.hideIslamTashkeel`, here so that a change redraws every page showing Arabic, and so that a page
+    /// teaching the marks can keep them (`keepsTashkeel()`).
+    var hidesTashkeel: Bool
+    /// `Settings.arabicWriting`: the mushaf's sukoon and madd, which a page teaching the marks does without too.
+    var arabicWriting: ArabicWriting.Style
 
     /// `Settings.scalableIslamArabicFont(base:relativeTo:)` off the snapshot.
     func islamArabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
@@ -181,8 +186,24 @@ struct AppearanceEnvironment: Equatable {
             hadithArabicFontSize: settings.hadithArabicFontSize,
             englishFontSize: settings.englishFontSize,
             hadithArabicWantsCustomFace: settings.hadithArabicWantsCustomFace,
-            cleanArabicText: settings.cleanArabicText
+            cleanArabicText: settings.cleanArabicText,
+            hidesTashkeel: settings.hideIslamTashkeel,
+            arabicWriting: settings.arabicWriting
         )
+    }
+
+    /// `arabic` with its vowel marks or without them, as this page has them (`keepsTashkeel()`), and written as the
+    /// reader has the Arabic outside the Quran (`ArabicWriting`). `searched`: a search paints its term on this text,
+    /// which finds a word by its letters, so the letters stay as they are typed.
+    func tashkeel(_ arabic: String, searched: Bool = false) -> String {
+        hidesTashkeel ? ArabicWriting.written(arabic, arabicWriting.intersection(.always)).removingArabicDiacriticsAndSigns
+            : ArabicWriting.written(arabic, searched ? arabicWriting.subtracting(.madd) : arabicWriting)
+    }
+
+    /// The same for an English sentence with Arabic words in it (`IslamTashkeel.bareProse`).
+    func proseTashkeel(_ text: String, searched: Bool = false) -> String {
+        hidesTashkeel ? IslamTashkeel.bareProse(text)
+            : ArabicWriting.written(text, arabicWriting.subtracting(searched ? [.signs, .madd] : .signs))
     }
 }
 
@@ -277,6 +298,18 @@ extension View {
     }
 }
 
+extension View {
+    /// A page that teaches the vowel marks shows them whatever the reader chose for the rest of the app, each as the
+    /// lesson typed it: ْ and ۡ are two signs there. `asTyped` false is for a page that sets no ْ beside a ۡ: its
+    /// quotations are then written as every other page writes them.
+    func keepsTashkeel(asTyped: Bool = true) -> some View {
+        transformEnvironment(\.appearance) {
+            $0.hidesTashkeel = false
+            if asTyped { $0.arabicWriting = [] }
+        }
+    }
+}
+
 /// "HAFS \u{00B7} حَفْصٌ" on one line: the English in the app's rounded face and the Arabic in the reader's, one
 /// `Text`, so the pair wraps and shrinks together. For a header, whose English and Arabic are one title.
 struct PairedName: View {
@@ -290,6 +323,8 @@ struct PairedName: View {
 
     var body: some View {
         let latin = Text(verbatim: english + " \u{00B7} ").font(.system(style, design: .rounded).weight(weight))
+        // A surah's name comes as the Quran's own switch has it.
+        let arabic = face == .islam ? appearance.tashkeel(arabic) : arabic
         if let name = ArabicNameMetrics.fontName(face, in: appearance) {
             let size = ArabicNameMetrics.size(style, in: name)
             (latin + Text(verbatim: arabic).font(Font.arabic(name, size: size, relativeTo: style)))
@@ -338,10 +373,10 @@ struct ArabicSegmentLabel: View {
 
     var body: some View {
         if !AppLanguage.isArabicScript, let name = ArabicNameMetrics.fontName(.islam, in: appearance),
-           let image = Self.image(of: word, face: name) {
+           let image = Self.image(of: appearance.tashkeel(word), face: name) {
             Image(uiImage: image).accessibilityLabel(Text(verbatim: word))
         } else {
-            Text(word)
+            Text(appearance.tashkeel(word))
         }
     }
 
@@ -1412,16 +1447,19 @@ struct SheetBottomBarPlayer<Bar: View>: View {
             .animation(.easeInOut, value: playback.showsNowPlaying)
             .onAppear {
                 isVisible = true
-                update()
+                update(standsDown: standsDown)
             }
             .onDisappear {
                 isVisible = false
                 claims.release(id)
             }
-            .onChange(of: standsDown) { _ in update() }
+            // The new value is the parameter. The closure is the one made BEFORE the change, so `standsDown`
+            // read off the view inside it is the old one: until 2026-12-24 this bar claimed the player at
+            // the moment a bar further in took it, and let go of it when that bar went.
+            .onChange(of: standsDown) { update(standsDown: $0) }
         }
 
-        private func update() {
+        private func update(standsDown: Bool) {
             if isVisible, !standsDown {
                 claims.claim(id)
             } else {
@@ -1782,14 +1820,31 @@ extension View {
     ///
     /// `visuals` is how many diagrams and key terms the page draws, for a page that has a Diagrams
     /// version of its own (a Miracles of the Quran article, `MiracleCard`): it gives the page its switch.
+    ///
+    /// `steps` are the pages before and after this one, at the two ends of the bar (a lesson). `settingsGear`
+    /// false leaves the Islam Settings gear off, for a page of another tab.
     func searchablePage(id: String, kind: ArticleSearchKind = .page, share: PageShare?,
                         page: @escaping () -> IslamArticle?, ai: @escaping () -> IslamArticle?,
-                        disableNowPlayingInset: Bool = false, visuals: Int = 0) -> some View {
+                        disableNowPlayingInset: Bool = false, visuals: Int = 0,
+                        steps: PageSteps? = nil, settingsGear: Bool = true) -> some View {
         modifier(SelectableArticleList(article: id, fallback: nil, disableNowPlayingInset: disableNowPlayingInset,
                                        topContentMargin: 0, pageSearch: true, kind: kind,
-                                       page: page, ai: ai, share: share, visuals: visuals))
+                                       page: page, ai: ai, share: share, steps: steps, settingsGear: settingsGear,
+                                       visuals: visuals))
     }
     #endif
+
+    /// The Islam Settings gear at the right end of the bar, for a page that is not an article's
+    /// (`IslamSettingsToolbar`). Before the page's own `.toolbar`, whose button then stands left of it. Nothing on
+    /// the watch.
+    @ViewBuilder
+    func islamPageBar() -> some View {
+        #if os(iOS)
+        islamSettingsToolbar()
+        #else
+        self
+        #endif
+    }
 
     /// An article page's Share button in the navigation bar, for a page with no search bar to share
     /// from beside: the Arabic Grammar pages (`ArabicGrammarTopic.pageID`). `article` is the id
@@ -2117,8 +2172,8 @@ extension EnvironmentValues {
 /// pair for the Al-Islam glow, the app icon's palette split across the top corners. Everything
 /// collapses to invisible when the glow is off or a custom reading theme owns the background.
 ///
-/// Under Multicolor each tab washes in its own color, and the yellow and green stay with the Islam tab
-/// (gold and green are its colors) and the app's own pages, unless Al-Islam Glow puts them on every tab.
+/// Under Multicolor each tab washes in its own color, and the yellow and green stay with the app's own
+/// pages, unless Al-Islam Glow puts them on every tab.
 struct AccentGlowOverlay: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.accentPlace) private var accentPlace
@@ -2143,8 +2198,7 @@ struct AccentGlowOverlay: View {
     @ViewBuilder
     var body: some View {
         let strength = resolvedStrength
-        let place = accentPlace.resolved
-        let brand = appearance.alIslamGlow || (appearance.multicolor && (place == .islam || place == .app))
+        let brand = appearance.alIslamGlow || (appearance.multicolor && accentPlace.resolved == .app)
 
         // Nothing to draw: skip the GeometryReader and the three zero-opacity gradients rather than
         // composing (and compositing) invisible layers behind ~90 screens. The wash lives inside a
@@ -2593,6 +2647,10 @@ private struct SelectableArticleList: ViewModifier {
     #if os(iOS)
     /// The share circle beside the bar, for a page `AppLink.articlePage(id:)` does not know.
     var share: PageShare? = nil
+    /// The pages before and after this one, at the ends of the bar.
+    var steps: PageSteps? = nil
+    /// The Islam Settings gear, on every article but another tab's.
+    var settingsGear = true
     #endif
     /// The cards of a page that counts its own (`searchablePage(visuals:)`).
     var visuals = 0
@@ -2615,6 +2673,10 @@ private struct SelectableArticleList: ViewModifier {
                 // A page with its search bar shares from beside the bar (Abu, 2026-11-24: "top right
                 // is always ai and to the right of search bar ... is share"); one without keeps the
                 // button in the bar, beside the AI's.
+                // The gear first, so the AI's button lands left of it and the gear keeps the corner: an outer
+                // toolbar's items come before an inner one's (`IslamSettingsToolbar`). All of them are
+                // `.topBarTrailing`; a `.primaryAction` takes the corner whatever the order.
+                .modifier(ArticleSettingsGear(isShown: settingsGear))
                 .modifier(ArticleShareLink(articleID: sharesFromSearchBar ? nil : article))
                 .modifier(ArticleAskAI(articleID: article, fallback: fallback, makeFallback: ai))
                 #endif
@@ -2649,7 +2711,8 @@ private struct SelectableArticleList: ViewModifier {
                                                  disableNowPlayingInset: disableNowPlayingInset,
                                                  topContentMargin: topContentMargin, veiled: veiled,
                                                  fallback: fallback, page: searchedPage(article), kind: kind,
-                                                 share: share ?? AppLink.articlePage(id: article).map { PageShare(link: $0.link, title: $0.title) }))
+                                                 share: share ?? AppLink.articlePage(id: article).map { PageShare(link: $0.link, title: $0.title) },
+                                                 steps: steps))
         } else {
             veiledPage(content)
                 .articleListStyle(disableNowPlayingInset: disableNowPlayingInset, topContentMargin: topContentMargin)
@@ -2668,6 +2731,15 @@ private struct SelectableArticleList: ViewModifier {
 }
 
 #if os(iOS)
+/// The Islam Settings gear of an article page. Constant for a page, so the branch never swaps under it.
+private struct ArticleSettingsGear: ViewModifier {
+    let isShown: Bool
+
+    func body(content: Content) -> some View {
+        if isShown { content.islamSettingsToolbar() } else { content }
+    }
+}
+
 /// Every article page's link (Abu, 2026-11-15: "share links for specific thing in Al Islam like an
 /// article where it opens the article on their Al Islam app"): a share button in the navigation bar
 /// that hands the system share sheet the page's link (AppLink.swift). It opens this article in the
@@ -2680,7 +2752,7 @@ private struct ArticleShareLink: ViewModifier {
     func body(content: Content) -> some View {
         if let articleID, let page = AppLink.articlePage(id: articleID) {
             content.toolbar {
-                ToolbarItem(placement: .primaryAction) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         AppLinkShare.share(page.link, title: page.title)
                     } label: {
@@ -2729,7 +2801,7 @@ private struct ArticleAskAI: ViewModifier {
         if let articleID, OnDeviceAsk.isAvailable {
             content
                 .toolbar {
-                    ToolbarItem(placement: .primaryAction) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         // A plain Menu: it opens on the tap (no double-tap shortcut to wait out).
                         Menu {
                             MenuRow {
@@ -3379,6 +3451,71 @@ struct GridTileMenu<Label: View, Menu: View>: View {
     }
 }
 
+#if os(iOS)
+/// Hands a reader's title pill (a surah's, a chapter's) the text size it is laid out at: all of it is sized by number
+/// (`NavigationTitlePill.pointSize`), which only follows the reader's size if it is read here, under the bar's ceiling.
+struct TitlePillText<Content: View>: View {
+    @ViewBuilder let content: (DynamicTypeSize) -> Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View { content(typeSize) }
+}
+
+/// Offers the title pill a width of its own choosing. A `Menu` in the bar's title place asks its label only
+/// for the size it would like, never saying how much room there is, so a long name was drawn over the
+/// buttons on either side.
+///
+/// The room is taken whole and the pill centred in it, so every surah's title keeps one centre, midway
+/// between the back button and the pair on the other side. Left to the bar, a name that no longer fitted the
+/// middle of the screen went hard against the back button, and a short one did not: the title jumped from
+/// surah to surah as the pages turned.
+struct TitlePillRoom: Layout {
+    let width: CGFloat
+    /// The pill stands at the start of the room, beside the back button.
+    var leading = false
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let pill = subviews.first?.sizeThatFits(offer) else { return .zero }
+        return CGSize(width: width.isFinite ? width : pill.width, height: pill.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: CGPoint(x: leading ? bounds.minX : bounds.midX, y: bounds.midY),
+                              anchor: leading ? .leading : .center, proposal: offer)
+    }
+
+    private var offer: ProposedViewSize { ProposedViewSize(width: width, height: nil) }
+}
+#endif
+
+/// The round button of a card's or a line's header: ▶ and ⋯ on every ayah, hadith and summary line. The glass is the
+/// 28 pt slot, the height of the reference pill beside it, not the glyph's 25: hugging the glyph, the button read 3 pt
+/// shorter than the pill (Abu, 2026-11-16: "make sure the ellipses button height" matches, in every ayah and hadith row).
+struct RowCircleIcon: View {
+    static let side: CGFloat = 28
+
+    private let systemName: String
+    private let tint: Color
+    private let small: Bool
+
+    init(_ systemName: String, tint: Color, small: Bool = false) {
+        self.systemName = systemName
+        self.tint = tint
+        self.small = small
+    }
+
+    var body: some View {
+        Image(systemName: systemName)
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: small ? 19 : 25, height: small ? 19 : 25)
+            .foregroundColor(tint)
+            .frame(width: small ? 22 : Self.side, height: small ? 22 : Self.side)
+            .contentSurface(inRow: true)
+            .contentShape(Rectangle())
+    }
+}
+
 /// A menu with optional, explicitly named shortcuts. Single tap always opens the original menu.
 /// VoiceOver keeps native menu activation; shortcuts are also exposed as named accessibility actions.
 ///
@@ -3851,7 +3988,7 @@ struct HeaderLineLayout: Layout {
 ///
 /// A `Layout`, not a `ViewThatFits`: it answers one size for one width, so a List row measures the
 /// form it draws (`ViewThatFits` in a List row measured the taller form while the shorter one drew,
-/// `SummaryLineLabel`). Before iOS 16 it is the one line it always was.
+/// `SummaryRow`). Before iOS 16 it is the one line it always was.
 struct BesideOrBelow<Name: View, Value: View>: View {
     /// Between the name and the value on one line.
     var spacing: CGFloat = 8
@@ -4817,7 +4954,7 @@ private struct GridFavoriteStar: View {
             }
             .padding(.top, 1)
             .padding(.trailing, 2)
-            .accessibilityLabel(isFavorite ? String(localized: "Unfavorite \(accessibilityName)") : String(localized: "Favorite \(accessibilityName)"))
+            .accessibilityLabel(isFavorite ? String(localized: "Unfavorite \(accessibilityName.shownMarks)") : String(localized: "Favorite \(accessibilityName.shownMarks)"))
             // A tap-gesture image: VoiceOver announced it as an image, not something to press.
             .accessibilityRemoveTraits(.isImage)
             .accessibilityAddTraits(.isButton)
@@ -4934,6 +5071,8 @@ extension Color {
 /// on each result with the id its row has in the full list (the `ForEach`'s, which is the one a List
 /// scrolls by). A list that already had one puts `ScrollDownButton` first in its leading swipe.
 struct ScrollDownButton: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
     let action: () -> Void
 
     var body: some View {
@@ -5042,7 +5181,7 @@ extension View {
 /// a lower bound when more matches have yet to be retrieved.
 enum SearchResultCount {
     enum Unit {
-        case ayah, surah, hadith, book, chapter, heading, resource, article, passage, page, juz
+        case ayah, surah, hadith, book, chapter, heading, resource, article, passage, dua, page, juz
     }
 
     static func text(_ count: Int, _ unit: Unit, overflow: Bool = false, total: Int? = nil) -> String {
@@ -5063,6 +5202,7 @@ enum SearchResultCount {
         case .resource: return singular ? String(localized: "\(number) Resource") : String(localized: "\(number) Resources")
         case .article: return singular ? String(localized: "\(number) Article") : String(localized: "\(number) Articles")
         case .passage: return singular ? String(localized: "\(number) Passage") : String(localized: "\(number) Passages")
+        case .dua: return singular ? String(localized: "\(number) Dua") : String(localized: "\(number) Duas")
         }
     }
 
@@ -5498,10 +5638,8 @@ struct AccentIconChip: View {
     let systemImage: String
     var tint: Color? = nil
     /// A SECOND colour, so the chip can carry two: it then runs from `tint` at the top-leading corner
-    /// to this at the bottom-trailing, in place of the one-colour light-to-dark ramp. Islam Settings is
-    /// the reason it exists (Abu, 2026-09-19): that section covers the whole app rather than one tab, so
-    /// its row wears BOTH of Al-Islam's colours, yellow into green, where Prayer/Quran/Hadith each wear
-    /// their own single one.
+    /// to this at the bottom-trailing, in place of the one-colour light-to-dark ramp. For what belongs to the
+    /// whole app and no tab (About You): BOTH of Al-Islam's colours, yellow into green (`SettingsTint.brand`).
     var secondaryTint: Color? = nil
     var size: CGFloat = 29
     /// The symbol on it: white, unless the ground is too pale to carry white.
@@ -5706,6 +5844,8 @@ struct SectionPillHeader: View {
     var compactToggle: Binding<Bool>? = nil
     /// A search's order, just left of the count, or under it where the line is full (`listHeader`).
     var sortMenu: ResultsSortMenu? = nil
+    /// How the page's own list is ordered (`ListSortPill`), in the same place.
+    var sortPill: AnyView? = nil
 
     /// The count pill's rendered height (caption line height + 2 x 4pt padding) - the shuffle circle
     /// matches it so the two controls read as one family.
@@ -5742,7 +5882,7 @@ struct SectionPillHeader: View {
         SectionIconHeader(title, icon: icon, accentTitle: accentTitle)
     }
 
-    private var hasListControls: Bool { sortMenu != nil || compactToggle != nil }
+    private var hasListControls: Bool { sortMenu != nil || sortPill != nil || compactToggle != nil }
 
     #if os(iOS)
     /// A list's header with its order or Compact: one line while it all fits. Where it does not, the
@@ -5798,6 +5938,9 @@ struct SectionPillHeader: View {
     private var listControls: some View {
         if let sortMenu {
             sortMenu
+        }
+        if let sortPill {
+            sortPill
         }
         if let compactToggle {
             CompactResultsToggle(isOn: compactToggle)
@@ -6181,7 +6324,7 @@ struct WatchIndexRow<Mark: View>: View {
                     BesideOrBelow(spacing: 6, lineSpacing: 0) {
                         name
                     } value: {
-                        Text(arabic)
+                        Text(appearance.tashkeel(arabic))
                             .font(appearance.islamArabicFont(base: 13, relativeTo: .footnote))
                             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                             .foregroundColor(appearance.accent)
@@ -6357,6 +6500,32 @@ extension SectionHeaderPillLabel where Symbol == Image? {
         self.init(title) { systemImage.map { Image(systemName: $0) } }
     }
 }
+
+#if os(iOS)
+/// How a page's list is ordered or grouped, as a pill beside the list's title: the order in use on it, the
+/// others in its menu. The Quran tab's sort (2026-12-22), and since 2026-12-26 the Arabic Alphabet's and the
+/// 99 Names' too, so a list says how it is ordered in one place on every page.
+struct ListSortPill<Choices: View>: View {
+    let title: String
+    @ViewBuilder let choices: () -> Choices
+
+    init(_ title: String, @ViewBuilder choices: @escaping () -> Choices) {
+        self.title = title
+        self.choices = choices
+    }
+
+    var body: some View {
+        Menu {
+            choices()
+        } label: {
+            SectionHeaderPillLabel(title, systemImage: "arrow.up.arrow.down")
+        }
+        .fixedMenuOrder()
+        .accessibilityLabel(Text("Sort"))
+        .accessibilityValue(Text(title))
+    }
+}
+#endif
 
 /// The sort symbol with the order in use lit: up for ascending, down for descending. The two arrows
 /// together say "sort"; one arrow alone read as "scroll up" (2026-12-22).
@@ -6622,9 +6791,8 @@ extension View {
 /// the iPhone 17 Pro it went missing at the Extra Small text size, with the hairline after it two
 /// pixels thick.
 ///
-/// Used twice on a summary: on each line (`SummaryLineLabel`), so the first hairline starts on a
-/// pixel under text of any height, and on the whole block of lines, whose hairlines add a pixel
-/// each, so the row is exactly its cell's height and nothing in it is shifted. The Islam tab's
+/// Used on each row of a summary (`SummaryRow`), so the hairline under it starts on a pixel under
+/// text of any height. The Islam tab's
 /// TODAY row does the same round its one line (`IslamTodaySection`), which is why this lives here
 /// and not with the summary's rows: the siblings without the Quran folder compile that section.
 /// `SummaryHairlineTests` pins the rounding. (Before iOS 16 there is no `Layout`, and the text

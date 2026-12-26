@@ -38,6 +38,22 @@ final class QiraatMaddTests: XCTestCase {
         (spots ?? []).filter { $0.kind == kind }.map(\.text)
     }
 
+    // MARK: The dot of ishmam
+
+    /// The texts type the print's dot in place of the kasrah where a reader begins it with the lips rounded
+    /// (ق۬يلَ, س۬يٓءَ). The ya after that letter is as long as after any kasrah, so its joined madd is counted;
+    /// the dot of an eased hamzah and a dotted letter that keeps its vowel make no long ya.
+    func testTheYaAfterTheDotOfIshmamIsLong() {
+        func kinds(_ words: [String]) -> [QiraatMaddKind] { QiraatMaddFinder.madds(in: words).map(\.kind) }
+        // س۬يٓءَ, س۬يٓـَٔتۡ, وَج۬اْيٓءَ: one joined madd each, as with the kasrah (سِيٓءَ).
+        XCTAssertEqual(kinds(["\u{0633}\u{06EC}\u{064A}\u{0653}\u{0621}\u{064E}"]), [.muttasil])
+        XCTAssertEqual(kinds(["\u{0633}\u{06EC}\u{064A}\u{0653}\u{0640}\u{0654}\u{064E}\u{062A}\u{06E1}"]), [.muttasil])
+        XCTAssertEqual(kinds(["\u{0648}\u{064E}\u{062C}\u{06EC}\u{0627}\u{0652}\u{064A}\u{0653}\u{0621}\u{064E}"]), [.muttasil])
+        XCTAssertEqual(kinds(["\u{0633}\u{0650}\u{064A}\u{0653}\u{0621}\u{064E}"]), [.muttasil])
+        // ق۬يلَ before a hamzah is no madd of two words: its long ya is inside the word.
+        XCTAssertEqual(kinds(["\u{0642}\u{06EC}\u{064A}\u{0644}\u{064E}", "\u{0623}\u{064E}\u{0646}"]), [])
+    }
+
     // MARK: The lengths
 
     /// Ash-Shatibi's measure and ad-Durrah's, as al-Qadi gives them (al-Wafi 73 to 83, al-Budur 1/16 to 20).

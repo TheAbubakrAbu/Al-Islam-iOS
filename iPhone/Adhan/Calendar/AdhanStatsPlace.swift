@@ -80,6 +80,7 @@ struct StatsPlace: Equatable {
 /// The page's two choices, a row each: whose day it is, and what it is set beside.
 struct StatsPlaceSection: View {
     private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var live = LiveState.shared
     @Environment(\.appearance) private var appearance
     @Environment(\.colorScheme) private var colorScheme

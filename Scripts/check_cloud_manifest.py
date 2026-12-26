@@ -46,7 +46,7 @@ APPSTORAGE = re.compile(r'@(?:AppStorage|Setting)\(\s*"([^"\\]+)"')
 FORKEY = re.compile(r'forKey:\s*"([^"\\]+)"')
 CONSTANT = re.compile(r'\blet\s+\w*(?:[Kk]ey|[Ff]lag)\w*\s*(?::\s*String\s*)?=\s*"([^"\\]+)"')
 # A key handed over as an argument: `homeCacheKey: "masjidLocatorHomeCacheData"`.
-ARGUMENT = re.compile(r'\b(?!forInfoDictionaryKey\b)\w*Key:\s*"([^"\\]+)"')
+ARGUMENT = re.compile(r'\b(?!(?:forInfoDictionaryKey|forPrayerKey)\b)\w*Key:\s*"([^"\\]+)"')
 
 # The constants of an `enum Key { ... }`, whatever each one is called.
 KEY_ENUM = re.compile(r'\benum Key\s*\{(.*?)\n\s*\}', re.S)
@@ -147,6 +147,19 @@ def swift_string_array(text, declaration):
 PRAYER_OFFSET_KEYS = ["offsetFajr", "offsetSunrise", "offsetDhuhr", "offsetAsr", "offsetMaghrib", "offsetIsha"]
 
 
+def type_constant(owner, name):
+    """The string of `static let <name> = "..."` in the type `owner`, wherever the app declares it."""
+    declaration = re.compile(r'\b(?:enum|struct|class)\s+' + owner + r'\b[^{]*\{.*?\bstatic let ' + name + r'\s*=\s*"([^"\\]+)"', re.S)
+    for folder, _, files in os.walk(os.path.join(ROOT, "iPhone")):
+        for file in files:
+            if file.endswith(".swift"):
+                text = open(os.path.join(folder, file), encoding="utf-8", errors="replace").read()
+                match = f" {owner} {{" in text and declaration.search(text)
+                if match:
+                    return match.group(1)
+    sys.exit(f"cannot find `{owner}.{name}`")
+
+
 def app_group_preferences(settings):
     """The rows of `Settings.appGroupPreferences`: key -> backed up (True/False).
 
@@ -160,6 +173,9 @@ def app_group_preferences(settings):
     for match in re.finditer(r"static let \w*[aA]ppGroupPreferences: \[AppGroupPreference\] = \[", settings):
         end = settings.index("\n    ]", match.end() - 1) if settings[match.end():match.end() + 1] != "]" else match.end()
         rows += re.findall(r'key:\s*"([^"]+)",\s*backedUp:\s*(true|false)', settings[match.end():end])
+        # A row whose key is a type's own constant (`key: LatinMarks.storageKey`).
+        rows += [(type_constant(owner, name), backed) for owner, name, backed in
+                 re.findall(r'key:\s*(\w+)\.(\w+),\s*backedUp:\s*(true|false)', settings[match.end():end])]
     if not rows:
         sys.exit("no rows found in `appGroupPreferences`")
     return {key: backed == "true" for key, backed in rows}

@@ -120,7 +120,7 @@ struct QuranWidgetProvider: TimelineProvider {
                 kind: kind,
                 title: kind.title,
                 icon: kind.icon,
-                primaryText: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                primaryText: "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
                 secondaryText: String(localized: "Surah 1:1 • Al-Fatihah").localizedDigits,
                 tertiaryText: "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
                 accentColor: accent
@@ -140,14 +140,11 @@ struct QuranWidgetProvider: TimelineProvider {
         case .lastListenedAyah:
             return makeAyahEntry(accent: accent, card: snapshot?.lastListenedAyah)
         case .ayahOfTheDay:
-            // The app's card only counts if it was built for today - otherwise (app not opened since
-            // yesterday, or an old snapshot without the day stamp) rotate through the pool ourselves so
-            // the "Ayah of the Day" actually changes daily.
-            let appCard: QuranWidgetSnapshot.AyahCard? = {
-                guard let snapshot,
-                      snapshot.ayahOfTheDayDay == QuranWidgetSnapshot.dailyDayIndex(fajrByDay: snapshot.fajrByDay) else { return nil }
-                return snapshot.ayahOfTheDay
-            }()
+            // The app's card for today, written today or in the week before. Past that (the app not opened
+            // for longer) rotate through the pool ourselves so the "Ayah of the Day" still changes daily.
+            let appCard = snapshot.flatMap {
+                $0.ayahOfTheDayCard(on: QuranWidgetSnapshot.dailyDayIndex(fajrByDay: $0.fajrByDay))
+            }
             return makeAyahEntry(accent: accent, card: appCard ?? ayahOfTheDayCard(from: snapshot))
         case .chosenAyah:
             // Never built here: the Chosen Ayah widget has its own configurable provider.
@@ -311,7 +308,7 @@ struct QuranWidgetEntryView: View {
     @ViewBuilder
     private func primaryText(arabicSize: CGFloat, lineLimit: Int) -> some View {
         if let fontName = entry.arabicFontName, !fontName.isEmpty {
-            Text(Self.arabicAttributed(entry.primaryText, runs: entry.arabicColorRuns))
+            Text(Self.arabicAttributed(QuranSigns.standard(entry.primaryText, in: fontName), runs: entry.arabicColorRuns))
                 .font(.custom(Settings.drawableArabicFontName(fontName), size: arabicSize))
                 .arabicFontDesign(custom: fontName != Settings.systemArabicFontName)
                 .foregroundColor(.primary)
@@ -374,7 +371,9 @@ struct QuranWidgetEntryView: View {
 
     private var regularBody: some View {
         VStack(alignment: .leading, spacing: 5) {
+            // The Arabic first to its room, as in the Reminder of the Day: the lines under it keep one each.
             primaryText(arabicSize: 22, lineLimit: 3)
+                .layoutPriority(1)
 
             if let secondary = entry.secondaryText {
                 Text(secondary)

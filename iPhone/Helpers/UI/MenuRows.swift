@@ -196,7 +196,8 @@ struct MenuChoiceRows<Value: Hashable>: View {
             .id(selection)
         } else {
             Picker(title, selection: Binding(get: { selection }, set: { pick($0) })) {
-                ForEach(choices) { choice in
+                // A picker's row cannot be greyed here, so one that may not be chosen is left out (2026-12-26).
+                ForEach(choices.filter { $0.isEnabled || $0.value == selection }) { choice in
                     Label(choice.title, systemImage: choice.systemImage).tag(choice.value)
                 }
             }
@@ -308,7 +309,7 @@ struct MenuTextSizeRow: View {
     }
 
     private func button(_ title: String, systemImage: String, size: Size, by step: Double) -> some View {
-        let next = min(max(size.value.wrappedValue + step, size.range.lowerBound), size.range.upperBound)
+        let next = Settings.steppedTextSize(size.value.wrappedValue, by: step, in: size.range)
         return Button {
             Settings.shared.hapticFeedback()
             CompactSwitch.keepingPlace { size.value.wrappedValue = next }
@@ -352,7 +353,9 @@ struct CopyPartsMenuRow: View {
 
     var body: some View {
         MenuRow(String(localized: "Copy")) {
-            MenuRowButton(String(localized: "Arabic"), systemImage: "character.ar") { AppClipboard.copy(arabic) }
+            MenuRowButton(String(localized: "Arabic"), systemImage: "character.ar") {
+                AppClipboard.copy(arabic.sentTashkeel)
+            }
             MenuRowButton(String(localized: "Transliteration"), systemImage: "character.textbox") {
                 AppClipboard.copy(transliteration)
             }

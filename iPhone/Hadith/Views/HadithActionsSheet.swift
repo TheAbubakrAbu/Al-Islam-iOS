@@ -13,6 +13,9 @@ import SwiftUI
 /// sheets are asked of the row (`onRequest`), which closes this one and opens the next once it is
 /// down, so a sheet is never stacked on a sheet (the ayah sheet's rule).
 struct HadithActionsSheet: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     enum Request: Equatable {
         case note, share, selectText, explanation, chain, tree, similar, summarize
     }
@@ -378,7 +381,7 @@ struct HadithActionsSheet: View {
         return VStack(alignment: .leading, spacing: 10) {
             if !arabic.isEmpty {
                 if folds {
-                    HighlightedSnippet(source: HadithTashkeel.shown(HadithArabicChunks.preview(arabic)), term: "",
+                    HighlightedSnippet(source: HadithTashkeel.preview(arabic), term: "",
                                        font: arabicFont, accent: settings.accentColor.color, fg: .primary,
                                        lineLimit: 3, highlightAllahNames: settings.highlightAllahNamesHadith)
                         .arabicFontDesign(custom: customFace)

@@ -188,7 +188,8 @@ def duas():
                 for said, phrase in phrases(bytes(arabic_text).decode("utf-8")):
                     books[phrase][said] += 1
     for entry in PACKS.read_json(PACKS.DATA / "Islam/HisnDuas.json.xz")["entries"]:
-        for said, phrase in phrases(entry["arabic"]):
+        # An ayah it quotes is spelled as the mushaf spells it (hisn_quran_words.py); the hadith books are not.
+        for said, phrase in phrases(entry.get("typed", entry["arabic"])):
             known = books.get(phrase)
             if known:
                 agrees = marks(said) in map(marks, BOTH_READ) or phrase[1][:1] == "ل" or any(same_marks(marks(said), marks(other)) for other in known)
@@ -198,7 +199,8 @@ def duas():
                 yield f"dua {entry['number']}", slip, "itself", "one mark"
     for ayah, rows in PACKS.read_json(PACKS.DATA / "Quran/QiraatVariants.json.xz")["ayahs"].items():
         for reading in (reading for row in rows for reading in row["readings"]):
-            for slip in SEVERAL.findall(reading["t"]):
+            # In the mushaf an alif with a round sukoon is a letter that is not read (تَاْيۡـَٔسُواْ, مِاْئَةٖ), not a slip.
+            for slip in SEVERAL.findall(reading["t"].replace("\u0627\u0652", "\u0627")):
                 yield f"qiraat {ayah}", slip, "itself", "one mark"
 
 

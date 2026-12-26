@@ -170,6 +170,10 @@ struct QiraatQuilt: View {
         let column: Int
     }
 
+    /// Measured once (2026-12-26): every step of a finger here and on the strips measured all the names again.
+    /// The names are the roster's, fixed for the run, and the size does not follow the text size.
+    fileprivate static let nameWidth = DataTextWidth.widest(QiraatRoster.voices.map(\.name), size: 9.5, weight: .medium)
+
     fileprivate struct Plot: Equatable {
         let names: CGFloat
         let cell: CGFloat
@@ -177,7 +181,7 @@ struct QiraatQuilt: View {
 
         init(_ width: CGFloat) {
             self.width = width
-            names = min(DataTextWidth.widest(QiraatRoster.voices.map(\.name), size: 9.5, weight: .medium) + 8, width * 0.3)
+            names = min(QiraatQuilt.nameWidth + 8, width * 0.3)
             cell = (width - names - 9 * 2) / 20
         }
 
@@ -805,7 +809,7 @@ struct QiraatStrips: View {
 
         init(_ width: CGFloat) {
             self.width = width
-            names = min(DataTextWidth.widest(QiraatRoster.voices.map(\.name), size: 9.5, weight: .medium) + 8, width * 0.3)
+            names = min(QiraatQuilt.nameWidth + 8, width * 0.3)
         }
 
         func x(_ ayah: Double) -> CGFloat {

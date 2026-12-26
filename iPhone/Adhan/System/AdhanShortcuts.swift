@@ -41,7 +41,18 @@ enum PrayerKind: String, AppEnum, CaseIterable {
 @available(iOS 16.0, watchOS 9.0, *)
 private extension Settings {
     func todayFullPrayerList() -> [Prayer]? {
-        getPrayerTimes(for: Date(), fullPrayers: true)
+        flightPrayers?.prayers ?? getPrayerTimes(for: Date(), fullPrayers: true)
+    }
+
+    /// The flight's own prayers while Flight Mode follows one in the air: what the app and its widgets show.
+    var flightPrayers: (prayers: [Prayer], current: Prayer?, next: Prayer?)? {
+        #if os(iOS)
+        FlightWidgetFeed.timeline(in: UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName), settings: self)?
+            .widgetDay(at: Date(), settings: self)
+            .map { ($0.prayers, $0.current, $0.next) }
+        #else
+        nil
+        #endif
     }
 
     func spokenPrayerName(for prayer: Prayer) -> String {
@@ -96,7 +107,7 @@ struct CurrentPrayerIntent: AppIntent {
         let settings = Settings.shared
         settings.fetchPrayerTimes()
 
-        if let currentPrayer = settings.currentPrayer {
+        if let currentPrayer = settings.flightPrayers?.current ?? settings.currentPrayer {
             let message = String(localized: "Current prayer: \(settings.spokenPrayerName(for: currentPrayer)) (\(ClockFormat.spoken(currentPrayer.time))).")
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }
@@ -123,7 +134,7 @@ struct NextPrayerIntent: AppIntent {
         let settings = Settings.shared
         settings.fetchPrayerTimes()
 
-        if let nextPrayer = settings.nextPrayer {
+        if let nextPrayer = settings.flightPrayers?.next ?? settings.nextPrayer {
             let message = settings.prayerTimeMessage(prefix: String(localized: "Next prayer"), prayer: nextPrayer)
             return .result(value: message, dialog: IntentDialog(stringLiteral: message))
         }

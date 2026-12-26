@@ -100,6 +100,16 @@ final class NowPlayingState: ObservableObject {
 
     init() { ObjectPublishCounter.attach(self, label: "NowPlaying") }
 
+    /// The playing ayah as the reader on screen counts it. The player counts by Hafs and a reader by the
+    /// riwayah it shows, so a reader compares its ayahs with THIS: a riwayah changed while single ayahs
+    /// play, or an ayah started from CarPlay under Warsh, left the lit ayah one off the voice (2026-12-25).
+    /// Under Hafs it is the same number.
+    var readerAyahNumber: Int? {
+        guard let ayah = snapshot.currentAyahNumber else { return nil }
+        guard let surah = snapshot.currentSurahNumber else { return ayah }
+        return QiraahComparison.readerNumber(forHafs: ayah, surahID: surah)
+    }
+
     var isPlaying: Bool { snapshot.isPlaying }
     var isPaused: Bool { snapshot.isPaused }
     var isLoading: Bool { snapshot.isLoading }
@@ -210,7 +220,17 @@ final class QuranPlayer: ObservableObject {
             // The Control Center toggle lives in another process and cannot see this object, so the
             // flag it reads is mirrored to the App Group here - on the one didSet every transport path
             // already funnels through, rather than on each of play/pause/resume/stop.
-            mirrorPlaybackStateForControls()
+            // Not when playing is written over playing: every pass of a repeated ayah, a repeated surah and
+            // each new item ready wrote the same flag and asked Control Center to reload its control
+            // (another process woken) with nothing changed. A stop written over a stop still goes through:
+            // that is how a play asked from the control and failed puts the control back (2026-12-26).
+            if !(isPlaying && oldValue) { mirrorPlaybackStateForControls() }
+            if isPlaying, !oldValue {
+                ArabicSpeech.giveWay()
+                #if os(iOS) && HAS_ADHAN
+                ForegroundAdhanPlayer.giveWay()
+                #endif
+            }
         }
     }
     @Published private(set) var isPaused = false {
@@ -420,20 +440,35 @@ final class QuranPlayer: ObservableObject {
             guard let self else { return }
             self.nowPlaying.scheduleRefresh(from: self)
         }
-        history.didChangeListening = { [weak self] in self?.persistListeningHistory() }
-        history.didChangeReading = { [weak self] in self?.persistReadingHistory() }
-        history.didChangeAyahListening = { [weak self] in self?.persistAyahListeningHistory() }
+        // The history's save hooks are set after the load below (2026-12-26): set before it, every launch
+        // encoded the three lists it had just read and wrote them straight back, before the first frame.
         // Self-registration into shared chrome (see the note above the class): the bar the now-playing
         // inset renders, and the speech engine's "does recitation still own the audio session?" probe.
         // Both closures resolve `.shared` lazily at CALL time - never during this init - and both stay
         // nil in sibling apps that don't compile this module.
         PlaybackVisibility.shared.barContent = { AnyView(NowPlayingView()) }
-        ArabicSpeech.recitationOwnsSession = { QuranPlayer.shared.isPlaying || QuranPlayer.shared.isPaused }
+        ArabicSpeech.recitationOwnsSession = {
+            if QuranPlayer.shared.isPlaying || QuranPlayer.shared.isPaused { return true }
+            #if os(iOS)
+            return MainActor.assumeIsolated { AuxiliaryAudio.isPlaying }
+            #else
+            return false
+            #endif
+        }
+        // Read aloud and recited at once were two voices over each other: the speech pauses the
+        // recitation (not resumed after it, the short clips' rule) and stops a clip or a dua's recording.
+        ArabicSpeech.quietOtherAudio = {
+            #if os(iOS)
+            MainActor.assumeIsolated { AuxiliaryAudio.stopAll() }
+            #endif
+            if QuranPlayer.shared.isPlaying || QuranPlayer.shared.isLoading { QuranPlayer.shared.pause() }
+        }
         #if os(iOS) && HAS_ADHAN
         // The foreground adhan pauses recitation while it plays; installed here (same seam) so its file in
         // the Adhan module names no Quran type. iOS only - the watch has no foreground adhan player.
         ForegroundAdhanPlayer.pauseRecitationIfPlaying = {
-            guard QuranPlayer.shared.isPlaying else { return false }
+            // One still loading too: it began a moment into the adhan and ended it.
+            guard QuranPlayer.shared.isPlaying || QuranPlayer.shared.isLoading, !QuranPlayer.shared.isPaused else { return false }
             QuranPlayer.shared.pause(saveInfo: false)
             return true
         }
@@ -441,11 +476,45 @@ final class QuranPlayer: ObservableObject {
         #endif
 
         loadHistoryFromDefaults()
+        history.didChangeListening = { [weak self] in self?.persistListeningHistory() }
+        history.didChangeReading = { [weak self] in self?.persistReadingHistory() }
+        history.didChangeAyahListening = { [weak self] in self?.persistAyahListeningHistory() }
         isReadyForUI = true
+        #if os(iOS)
+        // The Control Center toggle reads this flag from the App Group, and nothing is playing yet: a
+        // process that was closed in the middle of a recitation left it on, and the toggle with it.
+        if Settings.isAppProcess,
+           UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)?.bool(forKey: AppIdentifiers.widgetIsPlayingKey) == true {
+            mirrorPlaybackStateForControls()
+        }
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.willTerminateNotification, object: nil, queue: nil
+        ) { _ in
+            UserDefaults(suiteName: AppIdentifiers.appGroupSuiteName)?
+                .set(false, forKey: AppIdentifiers.widgetIsPlayingKey)
+            if #available(iOS 18.0, *) {
+                ControlCenter.shared.reloadControls(ofKind: ControlWidgetKind.resumeRecitation)
+            }
+        }
+        #endif
         storageObserver = StoredContentObserver(
             flush: { QuranPlayer.shared.flushPendingLastListenedAyah() },
             reload: { QuranPlayer.shared.reloadHistoryFromStorage() }
         )
+        if Settings.isAppProcess {
+            NotificationCenter.default.addObserver(
+                forName: Settings.numberingChangedNotification, object: nil, queue: nil
+            ) { note in
+                guard let riwayah = note.object as? String else { return }
+                QuranPlayer.shared.carryReadingPlaces(from: riwayah)
+            }
+            NotificationCenter.default.addObserver(
+                forName: Settings.lastReadLeftSurahNotification, object: nil, queue: nil
+            ) { note in
+                guard let surah = note.userInfo?["surah"] as? Int, let ayah = note.userInfo?["ayah"] as? Int else { return }
+                QuranPlayer.shared.fileReadingPlaceLeft(surahNumber: surah, ayahNumber: ayah)
+            }
+        }
 
         // The audio session observers, the path monitor and the remote-command centre are installed
         // AFTER the launch cover lifts (or on the first play, whichever is first): `AVAudioSession
@@ -772,17 +841,28 @@ final class QuranPlayer: ObservableObject {
     /// is active. Started directly, `resumeAfterAdhan` resumed under the adhan's `.ambient` (ringer-muted,
     /// stopped by the lock) for the tens of milliseconds the activation still took. With nothing pending
     /// the round trip is one dispatch each way.
-    private func whenAudioSessionReady(_ start: @escaping () -> Void) {
+    ///
+    /// `ifStillPlaying`: the start is dropped when a Pause or a Stop got in while it waited. The four "item is
+    /// ready" paths ask for it: their start waits behind a `setActive(true)` that takes tens to hundreds of
+    /// milliseconds, and a Pause tapped in that gap (as the spinner turns into the pause button) was undone
+    /// by the start landing after it, a recitation under a bar that said paused (2026-12-25). The callers set
+    /// `isPlaying` right after this call, so it is only read where the start runs later, never on the watch's
+    /// path that starts at once.
+    private func whenAudioSessionReady(ifStillPlaying: Bool = false, _ start: @escaping () -> Void) {
         #if os(watchOS)
         if audioSessionActivated {
             start()
         } else {
-            pendingSessionStarts.append(start)
+            pendingSessionStarts.append { [weak self] in
+                if ifStillPlaying, self?.isPlaying != true { return }
+                start()
+            }
             setupAudioSession()
         }
         #else
-        AudioSessionLane.queue.async {
+        AudioSessionLane.queue.async { [weak self] in
             DispatchQueue.main.async {
+                if ifStillPlaying, self?.isPlaying != true { return }
                 // Normal recitation (including an ayah double tap) owns the audio now.
                 // Word clips have a separate player and otherwise keep sounding over it.
                 MainActor.assumeIsolated { AuxiliaryAudio.stopAll() }
@@ -1078,8 +1158,10 @@ final class QuranPlayer: ObservableObject {
                 // carries the adhan player, its preview, the qiraat variants and the letter voice, and
                 // their interruptions set `isPaused` with no player loaded (the bar came back over silence),
                 // while a recitation the reader had PAUSED started by itself after a call (R2).
-                self.resumeAfterInterruption = (self.player != nil || self.queuePlayer != nil)
-                    && self.isPlaying && !self.isPaused
+                // A recitation still loading counts: it became ready in the middle of the call, and the
+                // bar said playing over silence once the call ended.
+                self.resumeAfterInterruption = (self.player != nil || self.queuePlayer != nil || self.pendingRepeatFetch != nil)
+                    && (self.isPlaying || self.isAwaitingFirstSound) && !self.isPaused
                 guard self.resumeAfterInterruption else { return }
                 self.pause()
                 self.idleTimerSet(false)
@@ -1089,13 +1171,7 @@ final class QuranPlayer: ObservableObject {
                 self.resumeAfterInterruption = false
                 if let opts = user[AVAudioSessionInterruptionOptionKey] as? UInt,
                    AVAudioSession.InterruptionOptions(rawValue: opts).contains(.shouldResume) {
-                    self.whenAudioSessionReady {
-                        guard self.isPlaying else { return }   // a pause or stop got in first
-                        self.playAtSpeed(self.player)
-                    }
-                    self.isPlaying = true
-                    self.isPaused = false
-                    self.idleTimerSet(true)
+                    self.resume()
                 }
 
             @unknown default:
@@ -1118,7 +1194,17 @@ final class QuranPlayer: ObservableObject {
         // Route notifications arrive on the session's queue; @Published mutations hop to main, same as
         // the interruption handler above.
         DispatchQueue.main.async { [weak self] in
-            guard let self, self.isPlaying else { return }
+            guard let self else { return }
+            #if os(watchOS)
+            // The headphones are gone, and with them the only route a long-form session can use. The
+            // session is chosen again at the next Play, which finds no headphones and takes the Watch's
+            // own speaker. Kept, Play after the AirPods went back in their case reused the long-form
+            // session and was silent until Stop (2026-12-25). Paused or playing alike, so before the guard.
+            self.audioSessionActivated = false
+            #endif
+            // A recitation still loading counts: unplugged in that moment, it began out loud a few
+            // seconds later.
+            guard self.isPlaying || self.isAwaitingFirstSound else { return }
             self.pause()
             self.updateNowPlayingInfo()
         }
@@ -1148,16 +1234,9 @@ final class QuranPlayer: ObservableObject {
             // Nothing loaded (after a stop, or a bar left over from another player's interruption): a
             // Play here set `isPlaying` over silence (R2).
             guard !isPlaying, player != nil || queuePlayer != nil else { return .commandFailed }
-            DispatchQueue.main.async {
-                self.whenAudioSessionReady {
-                    guard self.isPlaying else { return }   // a pause or stop got in first
-                    self.playAtSpeed(self.player)
-                }
-                self.isPlaying = true
-                self.isPaused = false
-                self.idleTimerSet(true)
-                self.updateNowPlayingInfo()
-            }
+            // The bar's own Play: a copy of it here left a Pause asked for while the surah loaded
+            // standing, so Play from the lock screen was undone the moment the surah arrived.
+            DispatchQueue.main.async { self.resume() }
             return .success
         }
 
@@ -1352,8 +1431,10 @@ final class QuranPlayer: ObservableObject {
         if saveInfo { saveLastListenedSurah(); saveLastListenedAyah(immediate: true) }
         player?.pause()
         // Nothing is loaded yet while a repeat's first file downloads: remember the pause for the
-        // item that is about to arrive (see `pausedDuringRepeatFetch`).
-        if pendingRepeatFetch != nil { pausedDuringRepeatFetch = true }
+        // item that is about to arrive (see `pausedDuringRepeatFetch`). The same while the item itself is
+        // loading: a surah's Pause between a tap on Next and its first sound was forgotten, and it began
+        // playing anyway (2026-12-25).
+        if isAwaitingFirstSound { pausedDuringRepeatFetch = true }
         // No withAnimation: the now-playing inset animates its own appearance via `.animation(value:)`, and
         // isPlaying||isPaused stays true across pause/resume so nothing should move. A global withAnimation
         // here also sweeps the player's follow-up KVO/time updates into the same transaction (the weird
@@ -1365,13 +1446,23 @@ final class QuranPlayer: ObservableObject {
     func resume() {
         installAudioInfrastructureIfNeeded()
         pausedDuringRepeatFetch = false
+        #if os(iOS)
+        // On a session set up for playback, whoever last had it. Play tapped while the in-app adhan sounded
+        // stopped the adhan and went on under the adhan's `.ambient`: muted by the ringer switch and stopped
+        // when the phone locked, with the bar still saying playing (2026-12-25). `resumeAfterAdhan` always
+        // did this; a tap did not. On the serial lane, so the start below queues behind it.
+        setupAudioSession()
+        #endif
+        // The flags first: on the watch a session already up runs the start at once, inside this call, and
+        // it used to find `isPlaying` still false from the pause and give up. Pause, then Play, showed
+        // playing over silence (2026-12-25).
+        isPlaying = true; isPaused = false
         whenAudioSessionReady { [weak self] in
-            // The start lands a lane round trip later: a pause or a stop that got in first wins, or
-            // the bar would read paused over audio (the flags below are set before this runs).
+            // On iOS the start lands a lane round trip later: a pause or a stop that got in first wins, or
+            // the bar would read paused over audio.
             guard let self, self.isPlaying else { return }
             self.playAtSpeed(self.player)
         }
-        isPlaying = true; isPaused = false
         updateNowPlayingInfo()
         idleTimerSet(true)
     }
@@ -1630,6 +1721,12 @@ final class QuranPlayer: ObservableObject {
     /// callback (`takePauseRequestedWhileFetching`).
     private var pausedDuringRepeatFetch = false
 
+    /// A recitation was asked for and nothing of it can sound yet: its file is being fetched, or its item
+    /// is loading. Not a stall, which raises `isLoading` too, over an item that is ready.
+    private var isAwaitingFirstSound: Bool {
+        pendingRepeatFetch != nil || (isLoading && player?.currentItem.map { $0.status != .readyToPlay } ?? false)
+    }
+
     private func takePauseRequestedWhileFetching() -> Bool {
         guard pausedDuringRepeatFetch else { return false }
         pausedDuringRepeatFetch = false
@@ -1712,7 +1809,8 @@ final class QuranPlayer: ObservableObject {
         surahName: String,
         certainReciter: Bool = false,
         skipSurah: Bool = false,
-        repeatCount: Int = 1
+        repeatCount: Int = 1,
+        fromHistory: Bool = false
     ) -> Bool {
         installAudioInfrastructureIfNeeded()
         pendingRepeatFetch = nil
@@ -1767,6 +1865,12 @@ final class QuranPlayer: ObservableObject {
             return false
         }
 
+        // Not over a resume, where Last Listened is the place being resumed; unless it is the very surah that is
+        // playing, whose place there is as old as its last pause: Play Last Listened took it back to its start.
+        let last = settings.lastListenedSurah
+        let resumesWhatPlays = !fromHistory && last?.surahNumber == currentSurahNumber && last?.reciter.id == playbackReciter?.id
+        if !certainReciter || skipSurah || resumesWhatPlays { keepPlaceBeforeReplacing() }
+
         self.repeatCount = max(1, repeatCount)
         self.repeatRemaining = self.repeatCount
 
@@ -1778,6 +1882,7 @@ final class QuranPlayer: ObservableObject {
         currentAyahNumber = nil
         surahPassesLeft = 0
         isPlayingSurah = true
+        resumedReciterChoice = certainReciter ? settings.reciter : nil
         isPlayingBismillah = false
         // A range this surah replaces is over (see `resetCustomRangeState`).
         resetCustomRangeState()
@@ -1815,7 +1920,9 @@ final class QuranPlayer: ObservableObject {
 
         // Adopt a matching prewarmed (already-buffering) player for a gapless hand-off; otherwise build fresh.
         let item: AVPlayerItem
-        if let pre = prewarmedSurah, pre.surahNumber == surahNumber, pre.url == url {
+        // Not one that failed while it waited (the connection dropped near the end of the last surah): its
+        // failure is never announced again, so the surah sat under the spinner for good.
+        if let pre = prewarmedSurah, pre.surahNumber == surahNumber, pre.url == url, pre.item.status != .failed {
             prewarmedSurah = nil
             item = pre.item
             configureFastStartPlayer(pre.player, bufferDuration: startupBuffer)
@@ -1847,17 +1954,21 @@ final class QuranPlayer: ObservableObject {
     /// Applies the "ready to play" transition for a surah item (used by the status observer and, when a
     /// prewarmed item is already ready, invoked directly since KVO doesn't fire for the current value).
     private func onSurahItemReady(surahNumber: Int, surahName: String, reciter: Reciter, certainReciter: Bool, skipSurah: Bool) {
-        whenAudioSessionReady { [weak self] in
-            guard let self else { return }
-            self.player?.playImmediately(atRate: self.recitationRate)
+        // Paused while it loaded: ready, and waiting for Play.
+        let held = takePauseRequestedWhileFetching()
+        if !held {
+            whenAudioSessionReady(ifStillPlaying: true) { [weak self] in
+                guard let self else { return }
+                self.player?.playImmediately(atRate: self.recitationRate)
+            }
         }
         // A repeat that moved onto its downloaded copy: the same playback continuing, so no second
         // history entry, no last-listened save and no resume seek.
         if surahRepeatSwapPending {
             surahRepeatSwapPending = false
             isLoading = false
-            isPlaying = true
-            isPaused = false
+            isPlaying = !held
+            isPaused = held
             updateNowPlayingInfo()
             return
         }
@@ -1866,8 +1977,8 @@ final class QuranPlayer: ObservableObject {
         // @Published writes already coalesce into one view update, so no withAnimation is needed (it animated
         // the whole observing List); the inset's own `.animation(value:)` handles its appearance.
         isLoading = false
-        isPlaying = true
-        isPaused = false
+        isPlaying = !held
+        isPaused = held
         // Words follow only a downloaded quran.com file (the tracker checks the item's URL).
         if let p = player, let item = p.currentItem {
             withWordTracker { $0.trackSurah(player: p, item: item, surah: surahNumber, reciter: reciter) }
@@ -1878,12 +1989,15 @@ final class QuranPlayer: ObservableObject {
         updateNowPlayingInfo()
         recordListeningHistory(surahNumber: surahNumber, surahName: surahName, reciter: reciter.displayNameWithEnglishQiraah)
 
-        idleTimerSet(true)
+        idleTimerSet(!held)
 
         var didResume = false
         // Not within a second of the end: a position an earlier build saved at the surah's full
         // length (see `saveLastListenedSurah`) plays from the start instead of ending at once.
-        if certainReciter,
+        // Only a resume the listener asked for. A surah reached by the queue or by itself (`skipSurah`)
+        // starts at its start: one queued behind itself began at the place the first copy was resumed
+        // from, or, after Next, exactly where it had been (2026-12-26).
+        if certainReciter, !skipSurah,
            let last = settings.lastListenedSurah,
            last.surahNumber == surahNumber,
            last.currentDuration > 1,
@@ -1992,22 +2106,35 @@ final class QuranPlayer: ObservableObject {
         // to continue to. playNext/PreviousSurah just return there, which left the player sitting at
         // the end of the item with `isPlaying` still true - a stuck now-playing bar and a disabled idle
         // timer. Recitation is over: stop properly.
+        let next: Surah?
         switch settings.reciteType {
-        case "Continue to Previous":
-            if let number, number > 1 {
-                playPreviousSurah(certainReciter: certainReciter)
-            } else {
-                stop()
-            }
-        case "End Recitation":
-            stop()
-        default:
-            if let number, number < 114 {
-                playNextSurah(certainReciter: certainReciter)
-            } else {
-                stop()
-            }
+        case "Continue to Previous": next = number.flatMap { recordedSurah(from: $0, step: -1, certainReciter: certainReciter) }
+        case "End Recitation": next = nil
+        default: next = number.flatMap { recordedSurah(from: $0, step: 1, certainReciter: certainReciter) }
         }
+        guard let next else {
+            stop()
+            return
+        }
+        playSurah(surahNumber: next.id, surahName: next.nameTransliteration, certainReciter: certainReciter, skipSurah: true)
+    }
+
+    /// The surah a recitation goes on to by itself: the nearest one ahead (`step` 1) or behind (-1) that
+    /// the reciter recorded, nil past the last. A partial reciter's surah used to end in "has not recorded
+    /// this surah" with nobody having asked for one (2026-12-25).
+    private func recordedSurah(from number: Int, step: Int, certainReciter: Bool) -> Surah? {
+        let reciter = certainReciter ? settings.lastListenedSurah?.reciter
+            : settings.reciter == Settings.randomReciterName ? nil : settings.resolvedSelectedReciterIgnoringRandom()
+        return Self.recordedSurah(from: number, step: step) { reciter?.carriesSurah($0) ?? true }.flatMap(quranData.surah)
+    }
+
+    static func recordedSurah(from number: Int, step: Int, carries: (Int) -> Bool) -> Int? {
+        var next = number + step
+        while (1...114).contains(next) {
+            if carries(next) { return next }
+            next += step
+        }
+        return nil
     }
 
     /// True between swapping a repeating surah onto its cached copy and that item becoming ready.
@@ -2029,21 +2156,14 @@ final class QuranPlayer: ObservableObject {
 
     /// The surah that will play after the current one ends - mirrors the end-of-item branch (queue first,
     /// then `reciteType`), excluding the repeat case (which replays the same surah).
-    private func nextSurahDescriptor() -> (number: Int, name: String)? {
+    private func nextSurahDescriptor(certainReciter: Bool) -> (number: Int, name: String)? {
         if let queued = surahQueue.first {
             return (queued.surahNumber, queued.surahName)
         }
-        guard let n = currentSurahNumber else { return nil }
-        switch settings.reciteType {
-        case "Continue to Previous":
-            guard n > 1, let s = quranData.surah(n - 1) else { return nil }
-            return (s.id, s.nameTransliteration)
-        case "End Recitation":
-            return nil
-        default:
-            guard n < 114, let s = quranData.surah(n + 1) else { return nil }
-            return (s.id, s.nameTransliteration)
-        }
+        guard let n = currentSurahNumber, settings.reciteType != "End Recitation",
+              let s = recordedSurah(from: n, step: settings.reciteType == "Continue to Previous" ? -1 : 1,
+                                    certainReciter: certainReciter) else { return nil }
+        return (s.id, s.nameTransliteration)
     }
 
     /// Called from the surah time observer: once the current surah is within `surahPrewarmLeadTime` of the
@@ -2057,7 +2177,7 @@ final class QuranPlayer: ObservableObject {
         let remaining = dur - cur
         guard remaining > 0, remaining <= Self.prewarmLead(surahPrewarmLeadTime, rate: recitationRate) else { return }
 
-        guard let next = nextSurahDescriptor() else { return }
+        guard let next = nextSurahDescriptor(certainReciter: certainReciter) else { return }
         if prewarmedSurah?.surahNumber == next.number { return }   // already prewarmed
         prewarmNextSurah(number: next.number, name: next.name)
     }
@@ -2135,11 +2255,14 @@ final class QuranPlayer: ObservableObject {
         return true
     }
     
+    // The surah's repeat ends with the surah (`playSurah` sets the next one's), so Next on An-Nas and Back
+    // on Al-Fatihah, which go nowhere, leave it: they used to cancel it and do nothing else.
+    //
+    // To the nearest surah the reciter recorded, as a surah that ends by itself goes (`moveOn`): Next
+    // during Ya-Sin under a reciter with no 37 stopped the recitation with "has not recorded this surah"
+    // (2026-12-26).
     private func playNextSurah(certainReciter: Bool = false) {
-        repeatCount = 1
-        repeatRemaining = 1
-        
-        guard let n = currentSurahNumber, n < 114, let next = quranData.quran.first(where: { $0.id == n + 1 })
+        guard let n = currentSurahNumber, n < 114, let next = recordedSurah(from: n, step: 1, certainReciter: certainReciter)
         else { return }
         playSurah(surahNumber: next.id,
                   surahName: next.nameTransliteration,
@@ -2148,10 +2271,7 @@ final class QuranPlayer: ObservableObject {
     }
     
     private func playPreviousSurah(certainReciter: Bool = false) {
-        repeatCount = 1
-        repeatRemaining = 1
-        
-        guard let n = currentSurahNumber, n > 1, let prev = quranData.quran.first(where: { $0.id == n - 1 })
+        guard let n = currentSurahNumber, n > 1, let prev = recordedSurah(from: n, step: -1, certainReciter: certainReciter)
         else { return }
         playSurah(surahNumber: prev.id,
                   surahName: prev.nameTransliteration,
@@ -2164,12 +2284,23 @@ final class QuranPlayer: ObservableObject {
     private func surahSkipBackward() {
         guard currentSurahNumber != nil else { return }
         if consumeBackTap() {
-            playPreviousSurah()
+            playPreviousSurah(certainReciter: keepsResumedReciter)
         } else {
             restartCurrentItem()
         }
     }
-    private func surahSkipForward() { playNextSurah() }
+    /// Next plays what would have played next: a surah waiting in the queue first, as at the end of this one.
+    private func surahSkipForward() {
+        let keepsReciter = keepsResumedReciter
+        if playNextQueuedSurahIfAvailable(certainReciter: keepsReciter) { return }
+        playNextSurah(certainReciter: keepsReciter)
+    }
+
+    /// The reciter chosen in Settings when this surah was resumed in the voice it was left in; nil for any
+    /// other play. Next and Back stay with that voice, as the end of the surah does, until the listener
+    /// chooses another.
+    private var resumedReciterChoice: String?
+    private var keepsResumedReciter: Bool { resumedReciterChoice != nil && resumedReciterChoice == settings.reciter }
     
     private var ayahRepeatCount: Int = 1
     private var ayahRepeatRemaining: Int = 1
@@ -2250,6 +2381,7 @@ final class QuranPlayer: ObservableObject {
         repeatCount: Int,
         reciter: Reciter
     ) {
+        keepPlaceBeforeReplacing()
         playbackReciter = reciter
 
         self.ayahRepeatCount      = max(1, repeatCount)
@@ -2333,7 +2465,8 @@ final class QuranPlayer: ObservableObject {
         repeatSection: Int,
         initialSequenceIndex: Int = 0,
         initialPass: Int = 0,
-        streamIfUncached: Bool = false
+        streamIfUncached: Bool = false,
+        reciter settled: Reciter? = nil
     ) {
         installAudioInfrastructureIfNeeded()
         pendingRepeatFetch = nil
@@ -2357,10 +2490,16 @@ final class QuranPlayer: ObservableObject {
             presentPlaybackFailure(String(localized: "The range start cannot be after the range end."))
             return
         }
-        guard let reciter = resolvedSelectedReciter() else {
+        // `settled`: the voice this range already has (its own re-entry once the first file is down, a
+        // skip, a restart, a jump). Under Random Reciter each of those drew a new one: a repeating range
+        // fetched its first ayah for one reciter, came back here, drew another whose file was not on
+        // disk, and fetched again, a long spinner and files downloaded for nothing; and Next or Back
+        // inside any range changed the voice (2026-12-26).
+        guard let reciter = settled ?? resolvedSelectedReciter() else {
             presentPlaybackFailure(String(localized: "The selected reciter could not be found. Please choose another reciter in settings."))
             return
         }
+        keepPlaceBeforeReplacing()
         playbackReciter = reciter
         surahPassesLeft = 0
 
@@ -2434,7 +2573,7 @@ final class QuranPlayer: ObservableObject {
                 self.playCustomRange(surahNumber: surahNumber, surahName: surahName, startAyah: startAyah,
                                      endAyah: endAyah, endSurahNumber: endSurah, repeatPerAyah: perAyah, repeatSection: repeatSection,
                                      initialSequenceIndex: initialIndex, initialPass: initialPass,
-                                     streamIfUncached: !arrived)
+                                     streamIfUncached: !arrived, reciter: reciter)
                 self.pausedDuringRepeatFetch = pauseRequested
             }
             return
@@ -2442,6 +2581,10 @@ final class QuranPlayer: ObservableObject {
 
         removeAllObservers()
         discardPrewarm()
+        // The range before this one stops downloading: a play-once range started over a repeating one
+        // never went through `resetCustomRangeState`, and the first went on fetching every ayah it had
+        // left (2026-12-26). A repeating range starts its own chain below.
+        PlaybackAudioCache.shared.cancelPrefetch()
         customRangeToken = UUID()
         // Another range starts its recovery count afresh; a rebuild of this one (a skip, a jump, a
         // recovery, the fetch-first re-entry) keeps it.
@@ -2534,7 +2677,7 @@ final class QuranPlayer: ObservableObject {
                     // Paused while its first file downloaded: loaded, and waiting for Play.
                     let held = self.takePauseRequestedWhileFetching()
                     if !held {
-                        self.whenAudioSessionReady {
+                        self.whenAudioSessionReady(ifStillPlaying: true) {
                             self.queuePlayer?.playImmediately(atRate: self.recitationRate)
                         }
                     }
@@ -2786,7 +2929,8 @@ final class QuranPlayer: ObservableObject {
             repeatPerAyah: perAyah,
             repeatSection: customRangeRepeatSection,
             initialSequenceIndex: targetSequenceIndex,
-            initialPass: customRangeCurrentPass
+            initialPass: customRangeCurrentPass,
+            reciter: playbackReciter
         )
     }
 
@@ -2834,7 +2978,8 @@ final class QuranPlayer: ObservableObject {
             repeatPerAyah: perAyah,
             repeatSection: customRangeRepeatSection,
             initialSequenceIndex: firstPlayIndex,
-            initialPass: customRangeCurrentPass
+            initialPass: customRangeCurrentPass,
+            reciter: playbackReciter
         )
     }
 
@@ -2872,7 +3017,8 @@ final class QuranPlayer: ObservableObject {
             repeatPerAyah: perAyah,
             repeatSection: customRangeRepeatSection,
             initialSequenceIndex: targetSequenceIndex,
-            initialPass: customRangeCurrentPass
+            initialPass: customRangeCurrentPass,
+            reciter: playbackReciter
         )
     }
 
@@ -3061,7 +3207,7 @@ final class QuranPlayer: ObservableObject {
                         // Paused while its file downloaded: loaded, and waiting for Play.
                         let held = self.takePauseRequestedWhileFetching()
                         if !held {
-                            self.whenAudioSessionReady {
+                            self.whenAudioSessionReady(ifStillPlaying: true) {
                                 self.player?.playImmediately(atRate: self.recitationRate)
                             }
                         }
@@ -3165,7 +3311,7 @@ final class QuranPlayer: ObservableObject {
                     // Paused while the ayah and its meaning downloaded: loaded, and waiting for Play.
                     let held = self.takePauseRequestedWhileFetching()
                     if !held {
-                        self.whenAudioSessionReady {
+                        self.whenAudioSessionReady(ifStillPlaying: true) {
                             self.queuePlayer?.playImmediately(atRate: self.recitationRate)
                         }
                     }
@@ -3869,6 +4015,17 @@ final class QuranPlayer: ObservableObject {
         return MPMediaItemArtwork(boundsSize: img.size) { _ in img }
     }()
 
+    /// Saves where a surah was left when another recitation takes over from it. Only a pause, a stop, a seek
+    /// and leaving the app saved the place, so an hour into al-Baqarah a tap on another surah filed it in the
+    /// history at its first second (2026-12-25). Not at the surah's end, where `saveLastListenedSurah` names
+    /// what comes next, and not over one that has not sounded yet.
+    private func keepPlaceBeforeReplacing() {
+        guard isPlayingSurah, !isAwaitingFirstSound, lastKnownSeconds > 1, let player else { return }
+        let length = CMTimeGetSeconds(player.currentItem?.duration ?? .zero)
+        guard !(length > 0 && length - lastKnownSeconds < 1.5) else { return }
+        saveLastListenedSurah()
+    }
+
     func saveLastListenedSurah() {
         guard settings.saveLastListenedSurah else { return }
         guard
@@ -3880,7 +4037,12 @@ final class QuranPlayer: ObservableObject {
         guard let rec else { return }
 
         let currDur = lastKnownSeconds   // never `currentTime()` on main (see `lastKnownSeconds`)
-        let fullDur = CMTimeGetSeconds(p.currentItem?.duration ?? .zero)
+        // A stream whose length is not known yet answers "indefinite", which is not a number in seconds,
+        // and a place holding one cannot be written down (JSON has no such number): the save failed and the
+        // place a surah was left at in its first second or two was lost (2026-12-25). 0 means "not known
+        // yet" everywhere this is read, and it is filled in once the length arrives.
+        let rawFullDur = CMTimeGetSeconds(p.currentItem?.duration ?? .zero)
+        let fullDur = rawFullDur.isFinite ? rawFullDur : 0
 
         if isPlayingSurah, let sur = quranData.quran.first(where: { $0.id == num }) {
             let previous = settings.lastListenedSurah
@@ -3897,11 +4059,10 @@ final class QuranPlayer: ObservableObject {
             // are almost never bit-identical, so exact equality made the "advance to the next surah" record
             // essentially unreachable.
             let endReached = fullDur > 0 && fullDur.isFinite && (fullDur - currDur) < 0.5
-            let nextSurahNumber: Int? = endReached
-                ? (settings.reciteType == "Continue to Previous" ? (num > 1 ? num - 1 : nil)
-                   : settings.reciteType == "End Recitation"     ? nil
-                   : (num < 114 ? num + 1 : nil))
-                : nil
+            // The next one this reciter recorded: a partial reciter's last surah left a place that could
+            // only say "has not recorded this surah".
+            let nextSurahNumber: Int? = !endReached || settings.reciteType == "End Recitation" ? nil
+                : Self.recordedSurah(from: num, step: settings.reciteType == "Continue to Previous" ? -1 : 1) { rec.carriesSurah($0) }
 
             if let nxt = nextSurahNumber, let nSur = quranData.quran.first(where: { $0.id == nxt }) {
                 // No withAnimation: this republishes observing screens (e.g. SurahView); animating it
@@ -3956,6 +4117,12 @@ final class QuranPlayer: ObservableObject {
         else { return }
         let rec = playbackReciter ?? settings.resolvedSelectedReciterIgnoringRandom()
         guard let rec else { return }
+        // Another pass of the ayah already saved (one ayah on repeat, a range that repeats each ayah): the
+        // place is the same, only its stamp would move, and each pass encoded it and wrote it to both stores
+        // again, the phone locked or not. A pause, a stop and leaving the app all save with `immediate` and
+        // stamp it afresh (2026-12-26).
+        if !immediate, pendingLastListenedAyahWork == nil, let stored = settings.lastListenedAyah,
+           stored.surahNumber == surahNum, stored.ayahNumber == ayahNum, stored.reciter == rec { return }
         let record = LastListenedAyah(
             surahNumber: surahNum,
             surahName: surah.nameTransliteration,
@@ -3988,6 +4155,67 @@ final class QuranPlayer: ObservableObject {
         commitLastListenedAyah(record, publish: false)
     }
 
+    /// The count the reading places are still in, while a move of them waits for the new riwayah's text.
+    private var placesCount: String?
+    private var placesTask: Task<Void, Never>?
+
+    /// Where the reader left off, the page reader's own place and the reading history are a surah and an ayah
+    /// number in the count of the riwayah on screen. When that changes they move to the number the same words have
+    /// in the new count: "Last Read 2:255" read in Hafs opened Warsh two ayahs further on. The texts are aligned
+    /// off the main thread (a riwayah's first use loads its text), and a place written meanwhile is already in the
+    /// new count, so only what still stands as it did is moved.
+    private func carryReadingPlaces(from riwayah: String) {
+        settings.flushPendingLastRead()
+        let from = placesCount ?? Settings.numberingTag(for: riwayah)
+        let to = settings.numberingTag
+        placesTask?.cancel()
+        placesCount = nil
+        guard from != to else { return }
+        placesCount = from
+
+        let lastRead = (surah: settings.lastReadSurah, ayah: settings.lastReadAyah, stamp: ReadingState.shared.lastReadTimestampRaw)
+        #if os(iOS)
+        let page = MushafResumePosition.load()
+        #else
+        let page: (surah: Int, ayah: Int)? = nil
+        #endif
+        let history = readingHistory
+        let quranData = quranData
+        placesTask = Task { [weak self] in
+            while quranData.quran.count < 114 {
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard !Task.isCancelled else { return }
+            }
+            let moved = await Task.detached(priority: .userInitiated) { () -> (lastRead: Int, page: Int, history: [UUID: Int]) in
+                func number(_ surah: Int, _ ayah: Int) -> Int {
+                    guard surah > 0, ayah > 0 else { return ayah }
+                    return QiraahComparison.number(ayah, surahID: surah, from: from, to: to, quranData: quranData)
+                }
+                return (number(lastRead.surah, lastRead.ayah), page.map { number($0.surah, $0.ayah) } ?? 0,
+                        Dictionary(history.map { ($0.id, number($0.surahNumber, $0.ayahNumber)) }, uniquingKeysWith: { first, _ in first }))
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.placesCount = nil
+            self.placesTask = nil
+            if self.settings.lastReadSurah == lastRead.surah, self.settings.lastReadAyah == lastRead.ayah,
+               ReadingState.shared.lastReadTimestampRaw == lastRead.stamp, moved.lastRead != lastRead.ayah {
+                ReadingState.shared.record(surah: lastRead.surah, ayah: moved.lastRead, at: lastRead.stamp)
+                self.settings.refreshQuranWidgets(.lastRead)
+            }
+            #if os(iOS)
+            if let page, let now = MushafResumePosition.load(), now == page, moved.page != page.ayah {
+                MushafResumePosition.save(surah: page.surah, ayah: moved.page)
+            }
+            #endif
+            guard history.contains(where: { moved.history[$0.id] != $0.ayahNumber }) else { return }
+            self.readingHistory = self.normalizeReadingHistory(self.readingHistory.map { item in
+                ReadingHistoryItem(id: item.id, surahNumber: item.surahNumber, surahName: item.surahName,
+                                   ayahNumber: moved.history[item.id] ?? item.ayahNumber, timestamp: item.timestamp)
+            })
+            self.lastSavedReadingPosition = self.readingHistory.first.map { ($0.surahNumber, $0.ayahNumber) }
+        }
+    }
+
     /// The three histories on disk changed underneath this object (a restore, an erase). Read
     /// FIRST, assign after: each list persists itself on assignment, so emptying one before
     /// reading it would write the empty list over the restored one.
@@ -4017,14 +4245,25 @@ final class QuranPlayer: ObservableObject {
         pendingLastListenedAyahRecord = nil
         let previous = settings.lastListenedAyah
         let moved = previous?.surahNumber != record.surahNumber || previous?.ayahNumber != record.ayahNumber
-        // When moving to a new ayah, push the previous one into the listening history below the row.
-        if let previous, moved {
+        // When moving to a new ayah, push the previous one into the listening history below the row. Not
+        // the ayahs one recitation runs through: a page of them pushed out all ten entries kept
+        // (2026-12-25). The last of them goes in when something else is played.
+        if let previous, moved,
+           !Self.runsOn(from: previous, to: record, recitingOn: continueRecitationFromAyah || isPlayingCustomRange) {
             recordAyahListeningHistory(previous)
         }
         settings.setLastListenedAyah(record, publish: publish)
         if publish {
             settings.refreshQuranWidgets(.lastListenedAyah)
         }
+    }
+
+    /// Whether `record` is only the next step of the recitation `previous` belongs to: the same voice, a
+    /// moment on (the ayah after, or the first of the surah after).
+    static func runsOn(from previous: LastListenedAyah, to record: LastListenedAyah, recitingOn: Bool) -> Bool {
+        guard recitingOn, previous.reciter.name == record.reciter.name else { return false }
+        if previous.surahNumber == record.surahNumber { return abs(record.ayahNumber - previous.ayahNumber) < 5 }
+        return record.surahNumber == previous.surahNumber + 1 && record.ayahNumber <= 1
     }
 
     /// Adds a previously listened ayah to the history. Deduped by surah:ayah AND reciter: replaying the
@@ -4115,6 +4354,7 @@ final class QuranPlayer: ObservableObject {
     /// the phone's history rows and CarPlay's Recently Played.
     @discardableResult
     func resumeHistoryItem(_ item: ListeningHistoryItem) -> Bool {
+        keepPlaceBeforeReplacing()
         recordListeningHistory(surahNumber: item.surahNumber, surahName: item.surahName,
                                reciter: item.reciter.displayNameWithEnglishQiraah)
         settings.lastListenedSurah = LastListenedSurah(
@@ -4124,7 +4364,7 @@ final class QuranPlayer: ObservableObject {
             currentDuration: item.currentDuration ?? 0,
             fullDuration: item.fullDuration ?? 0
         )
-        return playSurah(surahNumber: item.surahNumber, surahName: item.surahName, certainReciter: true)
+        return playSurah(surahNumber: item.surahNumber, surahName: item.surahName, certainReciter: true, fromHistory: true)
     }
 
     /// A surah the chosen reciter recorded, at random (R3: Dibirov carries 24, Minshawi 1387 26); the
@@ -4187,6 +4427,18 @@ final class QuranPlayer: ObservableObject {
 
             lastSavedReadingPosition = (surahNumber, normalizedAyah)
         }
+    }
+
+    /// The place Last Read has just left for another surah (`Settings.lastReadLeftSurahNotification`), put at
+    /// the top of the reading history. Not through `recordReadingHistory`: its checks are for a reader being
+    /// opened, and would drop a place within four ayahs of the one filed when this surah was opened.
+    func fileReadingPlaceLeft(surahNumber: Int, ayahNumber: Int) {
+        guard let surah = quranData.surah(surahNumber) else { return }
+        let ayah = max(1, ayahNumber)
+        var updated = readingHistory.filter { !($0.surahNumber == surahNumber && $0.ayahNumber == ayah) }
+        updated.insert(ReadingHistoryItem(surahNumber: surahNumber, surahName: surah.nameTransliteration, ayahNumber: ayah), at: 0)
+        readingHistory = normalizeReadingHistory(updated)
+        lastSavedReadingPosition = (surahNumber, ayah)
     }
 
     private func normalizeListeningHistory(_ items: [ListeningHistoryItem]) -> [ListeningHistoryItem] {
@@ -4346,6 +4598,20 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     /// asynchronously first), so a refill pass does not enqueue the same surah twice.
     private var reservedSurahs: [String: Set<Int>] = [:]
     private let maxConcurrentSurahDownloads = 4
+    /// The reciters whose Download All is not finished, kept on this device. iOS may end the app while the
+    /// four surahs in flight go on without it; what came after them was known only to the app that was
+    /// ended, so the download stopped there for good (2026-12-25). Main thread only.
+    private static let runsKey = "reciterDownloadAllRuns"
+    private var runs: Set<String> = Set(UserDefaults.standard.stringArray(forKey: ReciterDownloadManager.runsKey) ?? []) {
+        didSet {
+            guard runs != oldValue else { return }
+            if runs.isEmpty {
+                UserDefaults.standard.removeObject(forKey: Self.runsKey)
+            } else {
+                UserDefaults.standard.set(runs.sorted(), forKey: Self.runsKey)
+            }
+        }
+    }
     /// When each reciter's progress bar last published (`didWriteData`'s throttle).
     private var lastProgressPublish: [String: TimeInterval] = [:]
     private var backgroundCompletionHandler: (() -> Void)?
@@ -4358,13 +4624,15 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         configuration.waitsForConnectivity = true
         // A stalled transfer must eventually FAIL (and enter the per-surah retry path) rather than sit
         // in the background-session default of 7 days while the UI shows a frozen progress bar.
-        configuration.timeoutIntervalForResource = 60 * 60
+        // Two hours, not one: a long surah on a slow connection (280 MB at half a megabit is over an
+        // hour) reached the cap every time, and each of its three tries began again at zero
+        // (2026-12-25). What a broken try had fetched is kept now as well (`resumeDataByKey`).
+        configuration.timeoutIntervalForResource = 2 * 60 * 60
         return URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
     }()
 
     private override init() {
         super.init()
-        configureBaseDirectory()
         // The background `URLSession` (a process-wide service, tens of milliseconds to create) and its
         // task query used to run right here, inside `QuranPlayer.init`, inside `AlIslamApp.init`: part
         // of every cold launch's first frame for a download nobody may have. Past the reveal instead;
@@ -4377,6 +4645,9 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             self?.restoreOngoingDownloads()
         }
         dedupeQueue.async {
+            // The folder's keep-out-of-the-backup mark, off the main thread (2026-12-26): it was disk work
+            // inside every launch's first frame.
+            self.configureBaseDirectory()
             self.deduplicateExistingDownloadsIfNeeded()
             // The shared copies no reciter's folder holds any more: every recitation removed before
             // 2026-12-23 left its audio behind here (see `pruneUnusedSharedAudioFiles`).
@@ -4385,7 +4656,13 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     }
 
     func state(for reciter: Reciter) -> DownloadState {
-        return statesByReciterID[reciter.id] ?? DownloadState()
+        return statesByReciterID[reciter.id] ?? blankState(for: reciter.id)
+    }
+
+    /// Nothing downloaded yet, out of the surahs this reciter recorded: `DownloadState()` alone counts to 114,
+    /// and a partial reciter's finished download then stopped short of 100%.
+    private func blankState(for reciterID: String) -> DownloadState {
+        DownloadState(totalSurahs: reciters.first { $0.id == reciterID }?.carriedSurahCount ?? 114)
     }
 
     /// Read-only snapshot for SwiftUI rendering. Does not publish any state changes.
@@ -4475,8 +4752,9 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         failedSurahsByReciterID[reciterID] = nil
         lastFailureMessageByReciterID[reciterID] = nil
         retryAttempts = retryAttempts.filter { !$0.key.hasPrefix("\(reciterID)#") }
+        runs.insert(reciterID)
 
-        var nextState = statesByReciterID[reciterID] ?? DownloadState()
+        var nextState = statesByReciterID[reciterID] ?? blankState(for: reciterID)
         nextState.isDownloading = true
         nextState.errorMessage = nil
         nextState.currentSurahProgress = 0
@@ -4489,9 +4767,11 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         activeTasks[reciterID]?.values.forEach { $0.cancel() }
         activeTasks[reciterID] = nil
         reservedSurahs[reciterID] = nil
+        runs.remove(reciterID)
 
         // Drop this run's retry bookkeeping; any backoff timer still pending checks `isDownloading`
         // before re-enqueueing and finds it false.
+        forgetResumeData(for: reciterID)
         failedSurahsByReciterID[reciterID] = nil
         lastFailureMessageByReciterID[reciterID] = nil
         retryAttempts = retryAttempts.filter { !$0.key.hasPrefix("\(reciterID)#") }
@@ -4536,6 +4816,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
         activeTasks.removeAll()
         reservedSurahs.removeAll()
+        runs.removeAll()
+        resumeDataByKey.removeAll()
 
         do {
             let root = baseDirectoryURL()
@@ -4556,10 +4838,17 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     /// (the finished background task's temp file is moved into place atomically), so a partial set is
     /// valid, playable, and resumable - keep it and just refresh the counts.
     func purgeIncompleteReciterDownloads() {
+        // One publish for the whole list, and none when the disk agrees with what is shown: `refreshState`
+        // queued a write of the published table per reciter, about 94 on every opening of the list (2026-12-26).
+        var updated = statesByReciterID
         for reciter in reciters {
-            guard let state = statesByReciterID[reciter.id], !state.isDownloading else { continue }
-            refreshState(for: reciter)
+            guard var state = updated[reciter.id], !state.isDownloading else { continue }
+            let (count, bytes) = downloadedStats(for: reciter)
+            state.completedSurahs = count
+            state.totalBytes = bytes
+            updated[reciter.id] = state
         }
+        if updated != statesByReciterID { statesByReciterID = updated }
     }
 
     func storageText(for reciter: Reciter) -> String {
@@ -4582,7 +4871,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         refreshState(for: reciter)
         DispatchQueue.main.async {
             self.activeTasks[reciter.id] = nil
-            var state = self.statesByReciterID[reciter.id] ?? DownloadState()
+            self.runs.remove(reciter.id)
+            var state = self.statesByReciterID[reciter.id] ?? self.blankState(for: reciter.id)
             state.isDownloading = false
             state.currentSurahNumber = nil
             state.currentSurahProgress = 0
@@ -4598,7 +4888,9 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             self.activeTasks[reciterID]?.values.forEach { $0.cancel() }
             self.activeTasks[reciterID] = nil
             self.reservedSurahs[reciterID] = nil
-            var state = self.statesByReciterID[reciterID] ?? DownloadState()
+            self.runs.remove(reciterID)
+            self.forgetResumeData(for: reciterID)
+            var state = self.statesByReciterID[reciterID] ?? self.blankState(for: reciterID)
             state.isDownloading = false
             state.currentSurahNumber = nil
             state.currentSurahProgress = 0
@@ -4615,7 +4907,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     private func finishCancellation(for reciterID: String) {
         DispatchQueue.main.async {
             self.activeTasks[reciterID] = nil
-            var state = self.statesByReciterID[reciterID] ?? DownloadState()
+            self.runs.remove(reciterID)
+            var state = self.statesByReciterID[reciterID] ?? self.blankState(for: reciterID)
             state.isDownloading = false
             state.currentSurahNumber = nil
             state.currentSurahProgress = 0
@@ -4627,7 +4920,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     private func refreshState(for reciter: Reciter) {
         let (count, bytes) = downloadedStats(for: reciter)
         DispatchQueue.main.async {
-            var state = self.statesByReciterID[reciter.id] ?? DownloadState()
+            var state = self.statesByReciterID[reciter.id] ?? self.blankState(for: reciter.id)
             state.completedSurahs = count
             state.totalBytes = bytes
             self.statesByReciterID[reciter.id] = state
@@ -4655,6 +4948,26 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
                     self.statesByReciterID[reciter.id] = nextState
                 }
             }
+            // After the tasks above are known, so nothing already on its way is asked for twice.
+            DispatchQueue.main.async { self.resumeRuns() }
+        }
+    }
+
+    /// Carries on every Download All this device began and has not finished: the next surahs take the
+    /// places of the ones that landed while the app was away. Main thread only.
+    private func resumeRuns() {
+        for reciterID in runs {
+            guard let reciter = reciters.first(where: { $0.id == reciterID }), !reciter.surahLink.isEmpty else {
+                runs.remove(reciterID)
+                continue
+            }
+            ensureStateLoaded(for: reciter)
+            var state = statesByReciterID[reciterID] ?? stateSnapshot(for: reciter)
+            state.isDownloading = true
+            state.errorMessage = nil
+            statesByReciterID[reciterID] = state
+            refreshState(for: reciter)
+            scheduleNextDownload(for: reciter)
         }
     }
 
@@ -4740,20 +5053,47 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     private var lastFailureMessageByReciterID: [String: String] = [:]
     private let maxAttemptsPerSurah = 3
 
+    /// What iOS kept of a surah whose transfer broke off (the connection dropped, the cap ran out), by
+    /// `retryKey`: the next try for that surah carries on from it instead of fetching the file again
+    /// from its first byte (2026-12-25). Used once, and dropped when the surah lands or its run ends.
+    private var resumeDataByKey: [String: Data] = [:]
+
     /// "#" never appears in a reciter ID (name|qiraah|surahLink), so the key parses unambiguously.
     private func retryKey(_ reciterID: String, _ surahNumber: Int) -> String { "\(reciterID)#\(surahNumber)" }
 
+    private func forgetResumeData(for reciterID: String) {
+        resumeDataByKey = resumeDataByKey.filter { !$0.key.hasPrefix("\(reciterID)#") }
+    }
+
+    /// An error that says the device is out of room, or that the file cannot be written at all: every
+    /// other surah of the run would end the same way.
+    private static func saysNothingCanBeWritten(_ error: NSError) -> Bool {
+        var next: NSError? = error
+        var depth = 0
+        while let current = next, depth < 4 {
+            if current.domain == NSCocoaErrorDomain, current.code == NSFileWriteOutOfSpaceError { return true }
+            if current.domain == NSPOSIXErrorDomain, current.code == Int(ENOSPC) { return true }
+            if current.domain == NSURLErrorDomain,
+               current.code == NSURLErrorCannotWriteToFile || current.code == NSURLErrorCannotCreateFile { return true }
+            next = current.userInfo[NSUnderlyingErrorKey] as? NSError
+            depth += 1
+        }
+        return false
+    }
+
     /// One surah's task failed: retry it with backoff (up to `maxAttemptsPerSurah` total tries), then
     /// give up on JUST that surah and let the queue continue. Main thread only.
-    private func handleSurahFailure(reciter: Reciter, surahNumber: Int, message: String) {
+    /// `isFinal`: another try would end the same way, so none is made.
+    private func handleSurahFailure(reciter: Reciter, surahNumber: Int, message: String, isFinal: Bool = false) {
         lastFailureMessageByReciterID[reciter.id] = message
 
         let key = retryKey(reciter.id, surahNumber)
         let attempts = (retryAttempts[key] ?? 0) + 1
         retryAttempts[key] = attempts
 
-        guard attempts < maxAttemptsPerSurah else {
+        guard attempts < maxAttemptsPerSurah, !isFinal else {
             retryAttempts[key] = nil
+            resumeDataByKey[key] = nil
             failedSurahsByReciterID[reciter.id, default: []].insert(surahNumber)
             scheduleNextDownload(for: reciter)
             return
@@ -4788,8 +5128,11 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             remoteURL = url
         }
 
+        // From where an earlier try broke off, when iOS kept that (`resumeDataByKey`, main thread only).
+        let resumeData = Thread.isMainThread ? resumeDataByKey.removeValue(forKey: retryKey(reciter.id, surahNumber)) : nil
         // Request (not bare URL) so islamweb-hosted feeds get their required Referer header.
-        let task = session.downloadTask(with: ReciterAudioHosting.request(for: remoteURL))
+        let task = resumeData.map { session.downloadTask(withResumeData: $0) }
+            ?? session.downloadTask(with: ReciterAudioHosting.request(for: remoteURL))
         task.taskDescription = taskDescription(for: reciter, surahNumber: surahNumber)
 
         DispatchQueue.main.async {
@@ -4838,10 +5181,14 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     }
 
     private func completeBackgroundEventsIfPossible() {
-        guard let handler = backgroundCompletionHandler else { return }
+        guard backgroundCompletionHandler != nil else { return }
         session.getAllTasks { tasks in
             guard tasks.isEmpty else { return }
             DispatchQueue.main.async {
+                // Taken here, on main, not captured above: two calls in a row (a cancel and the run's last
+                // surah) each held the same handler and both called it, and iOS ends an app that calls a
+                // background handler twice (2026-12-25).
+                guard let handler = self.backgroundCompletionHandler else { return }
                 self.backgroundCompletionHandler = nil
                 handler()
             }
@@ -4886,11 +5233,20 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         // A non-2xx response is a FAILED download, whatever the transport says: a 404 error page used
         // to be installed as "NNN.mp3", counted as downloaded, and then played as a corrupt local file.
         if let http = downloadTask.response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-            installFailedReciterIDs.insert(context.reciter.id)
             let message = http.statusCode == 404
                 ? String(localized: "The server has no audio file for surah \(context.surahNumber) from this reciter.")
                 : String(localized: "The server refused surah \(context.surahNumber) (HTTP \(http.statusCode)).")
-            finishWithError(for: context.reciter.id, message: message)
+            // That surah's failure, not the run's: it used to cancel every other transfer and end the
+            // download, and a file the server does not have ended it again on every try (2026-12-25).
+            refusedTasks[downloadTask.taskIdentifier] = (message, http.statusCode == 404 || http.statusCode == 410)
+            return
+        }
+        // A page answered in place of the audio, with a status that says all is well (a hotel or airport
+        // sign-in page, a host's landing page): it was kept as the surah and played as a broken file
+        // until the reciter was deleted. The streaming cache already refuses these (2026-12-25).
+        if !PlaybackAudioCache.isAudio(downloadTask.response) {
+            refusedTasks[downloadTask.taskIdentifier] = (
+                String(localized: "The server has no audio file for surah \(context.surahNumber) from this reciter."), false)
             return
         }
 
@@ -4919,22 +5275,61 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     /// serial delegate queue.
     private var installFailedReciterIDs: Set<String> = []
 
+    /// Tasks the server answered with an error page, by task: what to say, and whether asking again is
+    /// pointless (the file is not there). Touched only on the session's serial delegate queue.
+    private var refusedTasks: [Int: (message: String, isFinal: Bool)] = [:]
+
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         guard let context = taskContext(for: task) else { return }
         // Read on the delegate queue BEFORE hopping to main: didFinishDownloadingTo runs on the same
         // serial queue and has already recorded any install failure for this task.
         let installFailed = error == nil && installFailedReciterIDs.remove(context.reciter.id) != nil
+        let refusal = refusedTasks.removeValue(forKey: task.taskIdentifier)
 
         DispatchQueue.main.async {
-            self.activeTasks[context.reciter.id]?[context.surahNumber] = nil
+            // Only this very task leaves the table. Cancel and then Download right away: the cancelled
+            // task reports here AFTER the new run has put its own task in for the same surah, and it used
+            // to take that one out (a second download of the surah followed) and, finding the table empty,
+            // end the new run on screen while it went on underneath (2026-12-25).
+            let registered = self.activeTasks[context.reciter.id]?[context.surahNumber]
+            let isFromAnOlderRun = registered.map { $0.taskIdentifier != task.taskIdentifier } ?? false
+            if !isFromAnOlderRun { self.activeTasks[context.reciter.id]?[context.surahNumber] = nil }
 
             if let nsError = error as NSError? {
+                // An older run's task that failed or was cancelled: the new run owns this surah now.
+                if isFromAnOlderRun { return }
+                if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled,
+                   nsError.userInfo[NSURLErrorBackgroundTaskCancelledReasonKey] != nil,
+                   self.runs.contains(context.reciter.id) {
+                    // Cancelled by iOS, not by the reader: the app was swiped away, or the system was
+                    // short of room. A Download All nobody cancelled is still wanted. It used to end
+                    // here like a cancel, so a run under way when the app was closed by hand never came
+                    // back (2026-12-25). With the run already going again this is one failed try of that
+                    // surah (three tries, so iOS cancelling over and over cannot loop); before that,
+                    // `resumeRuns` picks the surah up with the rest.
+                    if self.statesByReciterID[context.reciter.id]?.isDownloading == true {
+                        self.handleSurahFailure(reciter: context.reciter, surahNumber: context.surahNumber,
+                                                message: nsError.localizedDescription)
+                    }
+                    return
+                }
                 if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
-                    // One cancelled task of several: the others report their own cancellation.
-                    if self.activeTasks[context.reciter.id]?.isEmpty ?? true {
+                    // One cancelled task of several: the others report their own cancellation. A surah
+                    // still reserved is a new run looking up its first file: that run is not over.
+                    if self.activeTasks[context.reciter.id]?.isEmpty ?? true,
+                       self.reservedSurahs[context.reciter.id]?.isEmpty ?? true {
                         self.finishCancellation(for: context.reciter.id)
                     }
+                } else if Self.saysNothingCanBeWritten(nsError) {
+                    // Out of room: the run ends here and says so. As one surah's failure it was tried
+                    // three times, and then so was every other surah of the run, each fetched and thrown
+                    // away, before a summary that named a count and not the cause (2026-12-25).
+                    self.finishWithError(for: context.reciter.id, message: nsError.localizedDescription)
                 } else {
+                    // What iOS kept of the broken transfer: the next try carries on from it.
+                    if let kept = nsError.userInfo[NSURLSessionDownloadTaskResumeData] as? Data {
+                        self.resumeDataByKey[self.retryKey(context.reciter.id, context.surahNumber)] = kept
+                    }
                     // Transient failures (offline, timeout, server hiccup) retry with backoff; a surah
                     // that keeps failing is skipped so the rest of the queue still completes.
                     self.handleSurahFailure(
@@ -4949,10 +5344,20 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             // A failed install already surfaced its error; scheduling the next download would pick the
             // still-missing surah again, forever. Stop the chain - the user retries explicitly.
             if installFailed { return }
-            // The run ended (an error summary, a cancel) while this task was finishing: do not refill.
-            guard self.statesByReciterID[context.reciter.id]?.isDownloading == true else { return }
+            // The run ended (an error summary, a cancel) while this task was finishing: do not refill. A
+            // run begun before iOS ended the app is picked up again instead (`resumeRuns`).
+            guard self.statesByReciterID[context.reciter.id]?.isDownloading == true else {
+                if self.runs.contains(context.reciter.id) { self.restoreOngoingDownloads() }
+                return
+            }
+            if let refusal {
+                self.handleSurahFailure(reciter: context.reciter, surahNumber: context.surahNumber,
+                                        message: refusal.message, isFinal: refusal.isFinal)
+                return
+            }
 
             self.retryAttempts[self.retryKey(context.reciter.id, context.surahNumber)] = nil
+            self.resumeDataByKey[self.retryKey(context.reciter.id, context.surahNumber)] = nil
             self.refreshState(for: context.reciter)
             self.scheduleNextDownload(for: context.reciter)
         }
@@ -4962,7 +5367,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         DispatchQueue.main.async {
             guard let handler = self.backgroundCompletionHandler else { return }
             self.backgroundCompletionHandler = nil
-            handler()
+            // The app may be suspended as this returns: a run gets a moment to line up its next surahs.
+            DispatchQueue.main.asyncAfter(deadline: .now() + (self.runs.isEmpty ? 0 : 6)) { handler() }
         }
     }
 
@@ -5152,6 +5558,13 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         let root = appSupport.appendingPathComponent("ReciterDownloads", isDirectory: true)
         if !fileManager.fileExists(atPath: root.path) {
             try? fileManager.createDirectory(at: root, withIntermediateDirectories: true)
+            // Kept out of the backup wherever the folder is made. It was marked once, at launch, so after
+            // Delete All Downloads the folder made for the next download was backed up to iCloud, gigabytes
+            // of recitations that can be fetched again (2026-12-25).
+            var made = root
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? made.setResourceValues(values)
         }
         return root
     }
@@ -5476,7 +5889,7 @@ final class PlaybackAudioCache: @unchecked Sendable {
                 self.tasks.removeValue(forKey: remote)
                 let callbacks = self.waiting.removeValue(forKey: remote) ?? []
                 callbacks.forEach { $0(stored) }
-                if stored != nil { self.trimIfNeeded() }
+                if let stored { self.trimIfNeeded(landed: stored) }
             }
         }
         tasks[remote] = task
@@ -5504,7 +5917,7 @@ final class PlaybackAudioCache: @unchecked Sendable {
     /// pages and must not be kept as a recitation. Every other type passes, the unusual ones file
     /// hosts send for an mp3 included, and so does a response that declares none (the status check
     /// then stands alone, as it always did).
-    private static func isAudio(_ response: URLResponse?) -> Bool {
+    fileprivate static func isAudio(_ response: URLResponse?) -> Bool {
         guard let type = response?.mimeType?.lowercased(), !type.isEmpty else { return true }
         return !(type.hasPrefix("text/") || type.contains("html") || type.contains("json") || type.contains("xml"))
     }
@@ -5551,9 +5964,19 @@ final class PlaybackAudioCache: @unchecked Sendable {
 
     private var prefetchGeneration = 0
 
+    /// A loop over what is already on disk, and one hop for the first file that has to come down. `fetch`
+    /// answers a stored file at once, on the caller's stack, so this used to go one level deeper for every
+    /// stored ayah and copy the rest of the list each time: a repeating range of some 1,500 ayahs that had all
+    /// been heard overflowed the main thread's stack at the next skip (every skip prefetches the range again),
+    /// and a shorter one copied its list once per ayah (2026-12-25). A stored file is still marked as just
+    /// played (`localURL`), as before, so the trim keeps a looping range.
     private func prefetchChain(_ remotes: [URL], generation: Int) {
-        guard generation == prefetchGeneration, let first = remotes.first else { return }
-        fetch(first) { [weak self] _ in self?.prefetchChain(Array(remotes.dropFirst()), generation: generation) }
+        guard generation == prefetchGeneration else { return }
+        var next = 0
+        while next < remotes.count, localURL(for: remotes[next]) != nil { next += 1 }
+        guard next < remotes.count else { return }
+        let rest = Array(remotes[(next + 1)...])
+        fetch(remotes[next]) { [weak self] _ in self?.prefetchChain(rest, generation: generation) }
     }
 
     /// Keeps the folder under `maxBytes`, least recently played first. Runs on its own serial utility
@@ -5562,9 +5985,20 @@ final class PlaybackAudioCache: @unchecked Sendable {
     /// thousand clips cost tens of milliseconds per ayah while the recitation played. It touches only
     /// the file system and the immutable `directory`; the serial queue keeps two trims from racing.
     private static let trimQueue = DispatchQueue(label: "playback.audio.cache.trim", qos: .utility)
-    private func trimIfNeeded() {
+    /// What the folder holds, counted once from the disk and added to as files land (`trimQueue` only). Never
+    /// too low: a file removed elsewhere, or one counted twice, only brings the next look at the folder sooner.
+    nonisolated(unsafe) private static var knownBytes: Int64?
+    private func trimIfNeeded(landed: URL) {
         let directory = self.directory
         Self.trimQueue.async {
+            // Under the limit by the running count: nothing to trim, so the folder is not listed. It was listed,
+            // and every file in it examined, after each ayah that landed, every few seconds of a recitation
+            // streamed ayah by ayah, the phone locked or not (2026-12-26).
+            if let known = Self.knownBytes {
+                let size = Int64((try? landed.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+                Self.knownBytes = known + size
+                if known + size <= Self.maxBytes { return }
+            }
             let keys: [URLResourceKey] = [.fileSizeKey, .contentModificationDateKey]
             guard let files = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: keys) else { return }
             let entries = files.compactMap { url -> (url: URL, size: Int64, date: Date)? in
@@ -5572,6 +6006,7 @@ final class PlaybackAudioCache: @unchecked Sendable {
                 return (url, Int64(values.fileSize ?? 0), values.contentModificationDate ?? .distantPast)
             }
             var total = entries.reduce(Int64(0)) { $0 + $1.size }
+            Self.knownBytes = total
             guard total > Self.maxBytes else { return }
             var victims: [(url: URL, date: Date)] = []
             for entry in entries.sorted(by: { $0.date < $1.date }) {

@@ -359,6 +359,15 @@ enum ClockFormat {
         formatter(style, .whole, zone).string(from: date)
     }
 
+    /// "Dec 27, 2026 at 5:31 PM"; with AM and PM left out, "Dec 27, 2026 · 5:31" (2026-12-26: a date's own
+    /// format carries the 12 or 24 hours and always says AM or PM).
+    static func dayAndTime(_ date: Date) -> String {
+        guard !style.showsPeriod else {
+            return date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale))
+        }
+        return date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)) + JoinSeparator.dot + string(date)
+    }
+
     /// The reader's clock as a formatter, for a caller that has to change its time zone first.
     static var formatter: DateFormatter { formatter(style, .whole, nil) }
 

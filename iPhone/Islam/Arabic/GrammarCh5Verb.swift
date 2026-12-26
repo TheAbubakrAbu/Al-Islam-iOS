@@ -5,7 +5,8 @@ import SwiftUI
 //
 // The six lessons are the old verb pages rewritten (2026-12-13): the verb page split into the past and
 // the present, then the moods, the ten forms, weak verbs and the derived nouns. Every Quran quote is the
-// Hafs text at its reference (Scripts/verify_grammar_quotes.py).
+// Hafs text at its reference (Scripts/verify_grammar_quotes.py). The Five Verbs is a lesson of its own
+// since 2026-12-25: the moods lesson only names them.
 //
 // A word drawn as one glyph is tinted whole, never with `ending`: the Uthmani face joins لم and لد,
 // and the whole of بسم, into one glyph, and a glyph takes one colour.
@@ -16,6 +17,7 @@ extension ArabicGrammarTopic {
         case .verb: return GrammarCh5.past
         case .present: return GrammarCh5.present
         case .moods: return GrammarCh5.moods
+        case .fiveVerbs: return GrammarCh5.fiveVerbs
         case .verbForms: return GrammarCh5.verbForms
         case .weakVerbs: return GrammarCh5.weakVerbs
         case .derived: return GrammarCh5.derived
@@ -277,6 +279,14 @@ private enum GrammarCh5 {
         idea: [
             .text(String(localized: "Of all verbs, only the present changes its ending, and it has three states: the u-case (مَرۡفُوع) on its own, the a-case (مَنۡصُوب) after a handful of words like an and lan, and the stop (مَجۡزُوم) after lam, the laa that forbids, the li- of command, and in an if-sentence.")),
             .text(String(localized: "The past and the command never change: they are fixed (مَبۡنِيّ). A verb is never in the i-case, and a noun never takes the stop: the i-case is the noun\u{2019}s alone, the stop the verb\u{2019}s.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "Nouns"), String(localized: "Present Verbs")],
+                rows: [
+                    GrammarTable.Row(String(localized: "The u-case"), [.yes, .yes]),
+                    GrammarTable.Row(String(localized: "The a-case"), [.yes, .yes]),
+                    GrammarTable.Row(String(localized: "The i-case"), [.yes, .no]),
+                    GrammarTable.Row(String(localized: "The stop"), [.no, .yes]),
+                ]))),
         ],
         steps: [
             GrammarStep(
@@ -455,6 +465,201 @@ private enum GrammarCh5 {
             String(localized: "The u-case on its own, the a-case after an, lan, kay and li-, the stop after lam, lammaa, the laa that forbids and the laam of command."),
             String(localized: "The five verbs keep their noon for the u-case and drop it for the other two."),
             String(localized: "A verb is never in the i-case, and a noun never takes the stop."),
+        ])
+
+    // MARK: - The Five Verbs
+
+    static let fiveVerbs = GrammarLesson(
+        topic: .fiveVerbs,
+        summary: String(localized: "Five shapes of the present end in a noon. The noon stays for the u-case and drops for the other two."),
+        buildsOn: [.attachedPronouns, .moods],
+        terms: [
+            GrammarTerm(id: "waaw-jamaaah", arabic: "وَاوُ ٱلۡجَمَاعَةِ", english: String(localized: "The waaw of the group"),
+                        gloss: String(localized: "the -oo in yaf\u{2018}aloona: it means they or you all, and it is the doer"), reading: "wāw al-jamāʿah", role: .doer),
+            GrammarTerm(id: "thuboot-noon", arabic: "ثُبُوتُ ٱلنُّونِ", english: String(localized: "The noon kept"),
+                        gloss: String(localized: "how the five verbs show the u-case"), reading: "thubūt an-nūn"),
+            GrammarTerm(id: "hadhf-noon", arabic: "حَذۡفُ ٱلنُّونِ", english: String(localized: "The noon dropped"),
+                        gloss: String(localized: "how the five verbs show the a-case and the stop"), reading: "ḥadhf an-nūn"),
+            GrammarTerm(id: "alif-faariqah", arabic: "ٱلۡأَلِفُ ٱلۡفَارِقَةُ", english: String(localized: "The separating alif"),
+                        gloss: String(localized: "the silent alif written after the waaw of the group when nothing follows it"), reading: "al-alif al-fāriqah"),
+            GrammarTerm(id: "noon-niswah", arabic: "نُونُ ٱلنِّسۡوَةِ", english: String(localized: "The noon of the women"),
+                        gloss: String(localized: "the -na in yaktubna: it means they, the women, and it never drops"), reading: "nūn an-niswah", role: .doer),
+        ],
+        alsoUsed: ["five-verbs", "raf", "nasb", "jazm", "mudaari", "muttasil"],
+        idea: [
+            .text(String(localized: "Most present verbs show their state on the last letter: yaktubu, yaktuba, yaktub. Five shapes cannot, because a pronoun already sits at the end: the -oo of they, the -aa of the two, the -ee of one woman. So they carry a noon after the pronoun, and the noon does the job of the vowel.")),
+            .text(String(localized: "Noon there, the u-case (ثُبُوتُ ٱلنُّونِ). Noon gone, the a-case or the stop (حَذۡفُ ٱلنُّونِ). Those two look the same, so the word in front tells you which one it is.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "On Its Own"), String(localized: "After Lan or Lam")],
+                rows: [
+                    GrammarTable.Row(String(localized: "They"), [.arabic("يَفۡعَلُونَ", reading: "yafʿalūna", ending: "نَ"), .arabic("يَفۡعَلُواْ", reading: "yafʿalū")]),
+                    GrammarTable.Row(String(localized: "You all"), [.arabic("تَفۡعَلُونَ", reading: "tafʿalūna", ending: "نَ"), .arabic("تَفۡعَلُواْ", reading: "tafʿalū")]),
+                    GrammarTable.Row(String(localized: "The two"), [.arabic("يَفۡعَلَانِ", reading: "yafʿalāni", ending: "نِ"), .arabic("يَفۡعَلَا", reading: "yafʿalā")]),
+                    GrammarTable.Row(String(localized: "You two"), [.arabic("تَفۡعَلَانِ", reading: "tafʿalāni", ending: "نِ"), .arabic("تَفۡعَلَا", reading: "tafʿalā")]),
+                    GrammarTable.Row(String(localized: "You, one woman"), [.arabic("تَفۡعَلِينَ", reading: "tafʿalīna", ending: "نَ"), .arabic("تَفۡعَلِي", reading: "tafʿalī")]),
+                ]))),
+        ],
+        steps: [
+            GrammarStep(
+                title: String(localized: "Five shapes, six pronouns"),
+                look: String(localized: "Find the pronoun inside each verb, then the noon behind it."),
+                items: [
+                    .words([
+                        GrammarWord(arabic: "يَكۡتُبُونَ", reading: "yaktubūna", english: String(localized: "They write (hum)"), ending: "نَ", role: .verb),
+                        GrammarWord(arabic: "تَكۡتُبُونَ", reading: "taktubūna", english: String(localized: "You all write (antum)"), ending: "نَ", role: .verb),
+                        GrammarWord(arabic: "يَكۡتُبَانِ", reading: "yaktubāni", english: String(localized: "The two of them write (humaa)"), ending: "نِ", role: .verb),
+                        GrammarWord(arabic: "تَكۡتُبَانِ", reading: "taktubāni", english: String(localized: "You two write (antumaa), or two women write (humaa)"), ending: "نِ", role: .verb),
+                        GrammarWord(arabic: "تَكۡتُبِينَ", reading: "taktubīna", english: String(localized: "You write, one woman (anti)"), ending: "نَ", role: .verb),
+                    ]),
+                    .text(String(localized: "There are six pronouns and only five shapes, because taktubaani does two jobs: you two, and the two of them when both are women. The sentence around it tells you which.")),
+                    .example(.quran(arabic: "ٱلَّذِينَ يُؤۡمِنُونَ بِٱلۡغَيۡبِ", reference: "2:3",
+                                    parts: [.plain("ٱلَّذِينَ"), .job("يُؤۡمِنُونَ", .verb, ending: "نَ"), .plain("بِٱلۡغَيۡبِ")],
+                                    translation: String(localized: "Who {verb|believe} in the unseen."),
+                                    reading: "alladhīna yuʾminūna bi-l-ghayb",
+                                    why: String(localized: "They: the -oo is the doer, and the noon shows the u-case."))),
+                    .example(.quran(arabic: "وَٱلنَّجۡمُ وَٱلشَّجَرُ يَسۡجُدَانِ", reference: "55:6",
+                                    parts: [.job("وَٱلنَّجۡمُ", .subject), .plain("وَٱلشَّجَرُ"), .job("يَسۡجُدَانِ", .verb, ending: "نِ")],
+                                    translation: String(localized: "And {subject|the stars} and trees {verb|prostrate}."),
+                                    reading: "wa-n-najmu wa-sh-shajaru yasjudān",
+                                    why: String(localized: "Two kinds of thing, so the verb is for two."))),
+                    .example(.quran(arabic: "أَتَعۡجَبِينَ مِنۡ أَمۡرِ ٱللَّهِ", reference: "11:73",
+                                    parts: [.job("أَتَعۡجَبِينَ", .verb, ending: "نَ"), .plain("مِنۡ"), .plain("أَمۡرِ"), .plain("ٱللَّهِ")],
+                                    translation: String(localized: "Are you {verb|amazed} at the decree of Allah?"),
+                                    reading: "a-taʿjabīna min amri llāh",
+                                    why: String(localized: "The angels are speaking to one woman, the wife of Ibraaheem."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Which of these is one of the five verbs?"),
+                                    choices: [String(localized: "Yaktubu, he writes"), String(localized: "Yaktubaani, the two write"), String(localized: "Naktubu, we write")],
+                                    answer: 1,
+                                    explain: String(localized: "Yaktubaani ends in a pronoun and a noon. Yaktubu and naktubu end on their own last letter, so they take a damma."))),
+            GrammarStep(
+                title: String(localized: "What the noon does"),
+                look: String(localized: "Take taktuboona apart: every piece says one thing."),
+                items: [
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "Piece"), String(localized: "What It Says")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "The start"), [.arabic("تَـ", reading: "ta-"), .text(String(localized: "The present, said to you"))]),
+                            GrammarTable.Row(String(localized: "The root"), [.arabic("ـكۡتُبُـ", reading: "-ktub-"), .text(String(localized: "Writing"))]),
+                            GrammarTable.Row(String(localized: "The waaw"), [.arabic("ـو", reading: "-ū"), .text(String(localized: "You all, the doer"))]),
+                            GrammarTable.Row(String(localized: "The noon"), [.arabic("نَ", reading: "-na"), .text(String(localized: "The u-case"))]),
+                        ]))),
+                    .text(String(localized: "The noon adds nothing to who is writing: the waaw has already said that. It is only the sign of the u-case, so when the u-case goes, it goes.")),
+                    .words([
+                        GrammarWord(arabic: "تَكۡتُبُونَ", reading: "taktubūna", english: String(localized: "You all write: the noon kept"), ending: "نَ", role: .verb),
+                        GrammarWord(arabic: "لَن تَكۡتُبُواْ", reading: "lan taktubū", english: String(localized: "You all will never write: dropped for the a-case"), role: .verb),
+                        GrammarWord(arabic: "لَمۡ تَكۡتُبُواْ", reading: "lam taktubū", english: String(localized: "You all did not write: dropped for the stop"), role: .verb),
+                    ]),
+                    .example(.quran(arabic: "يُرِيدُونَ أَن يُبَدِّلُواْ كَلَٰمَ ٱللَّهِ", reference: "48:15",
+                                    parts: [.job("يُرِيدُونَ", .verb, ending: "نَ"), .plain("أَن"), .job("يُبَدِّلُواْ", .verb), .job("كَلَٰمَ", .object), .plain("ٱللَّهِ")],
+                                    translation: String(localized: "They {verb|wish} to {verb|change} {object|the words} of Allah."),
+                                    reading: "yurīdūna an yubaddilū kalāma llāh",
+                                    why: String(localized: "Two of the five verbs side by side. Nothing works on the first, so it keeps its noon. An comes before the second, so its noon drops."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Yureedoona kept its noon and yubaddiloo lost it. Why?"),
+                                    arabic: "يُرِيدُونَ أَن يُبَدِّلُواْ كَلَٰمَ ٱللَّهِ", reference: "48:15",
+                                    choices: [String(localized: "One is past and one is present"), String(localized: "One is about men and one about women"), String(localized: "An comes before the second one")],
+                                    answer: 2,
+                                    explain: String(localized: "An puts the present in the a-case, and the five verbs show the a-case by dropping the noon."))),
+            GrammarStep(
+                title: String(localized: "When a pronoun follows"),
+                look: String(localized: "The noon keeps its place in the middle of the word, and drops from there too."),
+                items: [
+                    .text(String(localized: "A pronoun like -haa or -hu joins after the noon, so the noon is no longer the last letter. It is still the sign: look for it just before the pronoun.")),
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "On Its Own"), String(localized: "After Lan or Lam")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "You take it"), [.arabic("تَأۡخُذُونَهَا", reading: "taʾkhudhūnahā", ending: "نَهَا"), .arabic("تَأۡخُذُوهَا", reading: "taʾkhudhūhā", ending: "هَا")]),
+                            GrammarTable.Row(String(localized: "You know him"), [.arabic("تَعۡرِفُونَهُ", reading: "taʿrifūnahu", ending: "نَهُ"), .arabic("تَعۡرِفُوهُ", reading: "taʿrifūhu", ending: "هُ")]),
+                            GrammarTable.Row(String(localized: "You love them"), [.arabic("تُحِبُّونَهُمۡ", reading: "tuḥibbūnahum", ending: "نَهُمۡ"), .arabic("تُحِبُّوهُمۡ", reading: "tuḥibbūhum", ending: "هُمۡ")]),
+                            GrammarTable.Row(String(localized: "You see it"), [.arabic("تَرَوۡنَهَا", reading: "tarawnahā", ending: "نَهَا"), .arabic("تَرَوۡهَا", reading: "tarawhā", ending: "هَا")]),
+                        ]))),
+                    .example(.quran(arabic: "وَعَدَكُمُ ٱللَّهُ مَغَانِمَ كَثِيرَةٗ تَأۡخُذُونَهَا", reference: "48:20",
+                                    parts: [.job("وَعَدَكُمُ", .verb), .job("ٱللَّهُ", .doer), .job("مَغَانِمَ", .object), .job("كَثِيرَةٗ", .adjective), .job("تَأۡخُذُونَهَا", .verb, ending: "نَهَا")],
+                                    translation: String(localized: "{doer|Allah} {verb|has promised you} {adjective|much} {object|booty} that {verb|you will take}."),
+                                    reading: "waʿadakumu llāhu maghānima kathīratan taʾkhudhūnahā",
+                                    why: String(localized: "Nothing works on it: the noon is kept, then -haa."))),
+                    .example(.quran(arabic: "إِذَا ٱنطَلَقۡتُمۡ إِلَىٰ مَغَانِمَ لِتَأۡخُذُوهَا", reference: "48:15",
+                                    parts: [.plain("إِذَا"), .plain("ٱنطَلَقۡتُمۡ"), .plain("إِلَىٰ"), .plain("مَغَانِمَ"), .job("لِتَأۡخُذُوهَا", .verb, ending: "هَا")],
+                                    translation: String(localized: "When you set out toward the war booty to {verb|take it}."),
+                                    reading: "idhā nṭalaqtum ilā maghānima li-taʾkhudhūhā",
+                                    why: String(localized: "The same verb and the same -haa. Li-, so that, takes the noon away."))),
+                    .text(String(localized: "When the noon drops from the end of a word, a silent alif is written after the waaw: lam taktuboo (لَمۡ تَكۡتُبُواْ). It is the separating alif, and it is never said. Add a pronoun and it goes: ta\u{2019}khudhoohaa has no alif between the waaw and the haa. The mushaf also writes one after some waaws that are part of the root, as in lan nad\u{2018}uwa (18:14).")),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Put lam before ta\u{2019}khudhoonahaa. What do you get?"),
+                                    choices: [String(localized: "Lam ta\u{2019}khudhoohaa"), String(localized: "Lam ta\u{2019}khudhoonahaa"), String(localized: "Lam ta\u{2019}khudh")],
+                                    answer: 0,
+                                    explain: String(localized: "Lam brings the stop, so the noon drops from the middle of the word. The waaw stays, because it is the doer."))),
+            GrammarStep(
+                title: String(localized: "A noon that is not the sign"),
+                look: String(localized: "Two other noons can sit at the end, and neither one drops."),
+                items: [
+                    .example(.quran(arabic: "قُل لَّن تَتَّبِعُونَا", reference: "48:15",
+                                    parts: [.plain("قُل"), .plain("لَّن"), .job("تَتَّبِعُونَا", .verb, ending: "نَا")],
+                                    translation: String(localized: "Say, Never will you {verb|follow us}."),
+                                    reading: "qul lan tattabiʿūnā",
+                                    why: String(localized: "One noon, and it belongs to -naa, us. The noon of the u-case dropped after lan."))),
+                    .example(.quran(arabic: "فَسَيَقُولُونَ بَلۡ تَحۡسُدُونَنَا", reference: "48:15",
+                                    parts: [.job("فَسَيَقُولُونَ", .verb, ending: "نَ"), .plain("بَلۡ"), .job("تَحۡسُدُونَنَا", .verb, ending: "نَنَا")],
+                                    translation: String(localized: "So they will {verb|say}, Rather, you {verb|envy us}."),
+                                    reading: "fa-sa-yaqūlūna bal taḥsudūnanā",
+                                    why: String(localized: "Two noons, one after the other: the sign of the u-case, then the noon of -naa."))),
+                    .text(String(localized: "The other is the noon of the women: yaktubna, they write, said of women. It is a pronoun, the doer itself, so an, lan and lam cannot take it away: lan yaktubna, lam yaktubna. These verbs are fixed and are not among the five.")),
+                    .example(.quran(arabic: "إِلَّآ أَن يَعۡفُونَ", reference: "2:237",
+                                    parts: [.plain("إِلَّآ"), .plain("أَن"), .job("يَعۡفُونَ", .verb, ending: "نَ")],
+                                    translation: String(localized: "Unless they {verb|forgo it}."),
+                                    reading: "illā an yaʿfūn",
+                                    why: String(localized: "An is there and the noon still stands, because they are the women. The waaw here is the last letter of the root."))),
+                    .example(.quran(arabic: "وَأَن تَعۡفُوٓاْ أَقۡرَبُ لِلتَّقۡوَىٰ", reference: "2:237",
+                                    parts: [.plain("وَأَن"), .job("تَعۡفُوٓاْ", .verb), .job("أَقۡرَبُ", .predicate), .plain("لِلتَّقۡوَىٰ")],
+                                    translation: String(localized: "And {verb|to forgo it} is {predicate|nearer} to righteousness."),
+                                    reading: "wa-an taʿfū aqrabu li-t-taqwā",
+                                    why: String(localized: "The same ayah and the same verb, now to you all: one of the five, so the noon drops after an."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Lan came before tattabi\u{2018}oonaa, yet you see a noon. Which noon is it?"),
+                                    arabic: "قُل لَّن تَتَّبِعُونَا", reference: "48:15",
+                                    choices: [String(localized: "The sign of the u-case"), String(localized: "The noon of -naa, us"), String(localized: "The noon of the women")],
+                                    answer: 1,
+                                    explain: String(localized: "Tattabi\u{2018}oona and -naa together have two noons, as taHsudoonanaa does. Lan took the first and left the noon of us."))),
+            GrammarStep(
+                title: String(localized: "Two laas in one ayah"),
+                look: String(localized: "The laa looks the same. The noon tells you which one it is."),
+                items: [
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "It Denies"), String(localized: "It Forbids")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "Name"), [.arabic("لَا ٱلنَّافِيَة", reading: "lā an-nāfiyah"), .arabic("لَا ٱلنَّاهِيَة", reading: "lā an-nāhiyah")]),
+                            GrammarTable.Row(String(localized: "The noon"), [.text(String(localized: "Kept")), .text(String(localized: "Dropped"))]),
+                            GrammarTable.Row(String(localized: "Example"), [.arabic("لَا تَكۡذِبُونَ", reading: "lā takdhibūna", ending: "نَ"), .arabic("لَا تَكۡذِبُواْ", reading: "lā takdhibū")]),
+                            GrammarTable.Row(String(localized: "Meaning"), [.text(String(localized: "You do not lie")), .text(String(localized: "Do not lie!"))]),
+                        ]))),
+                    .example(.quran(arabic: "لَا تَرۡفَعُوٓاْ أَصۡوَٰتَكُمۡ فَوۡقَ صَوۡتِ ٱلنَّبِيِّ", reference: "49:2",
+                                    parts: [.plain("لَا"), .job("تَرۡفَعُوٓاْ", .verb), .job("أَصۡوَٰتَكُمۡ", .object), .plain("فَوۡقَ"), .plain("صَوۡتِ"), .plain("ٱلنَّبِيِّ")],
+                                    translation: String(localized: "Do not {verb|raise} {object|your voices} above the voice of the Prophet."),
+                                    reading: "lā tarfaʿū aṣwātakum fawqa ṣawti n-nabiyy",
+                                    why: String(localized: "No noon: this laa forbids."))),
+                    .example(.quran(arabic: "وَلَا تَجۡهَرُواْ لَهُۥ بِٱلۡقَوۡلِ", reference: "49:2",
+                                    parts: [.plain("وَلَا"), .job("تَجۡهَرُواْ", .verb), .plain("لَهُۥ"), .plain("بِٱلۡقَوۡلِ")],
+                                    translation: String(localized: "Or {verb|be loud} to him in speech."),
+                                    reading: "wa-lā tajharū lahu bi-l-qawl",
+                                    why: String(localized: "No noon again: a second ban."))),
+                    .example(.quran(arabic: "وَأَنتُمۡ لَا تَشۡعُرُونَ", reference: "49:2",
+                                    parts: [.job("وَأَنتُمۡ", .subject), .plain("لَا"), .job("تَشۡعُرُونَ", .verb, ending: "نَ")],
+                                    translation: String(localized: "While {subject|you} {verb|perceive} not."),
+                                    reading: "wa-antum lā tashʿurūn",
+                                    why: String(localized: "The noon is back: this laa only says not."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "In laa tash\u{2018}uroona, which laa is it?"),
+                                    arabic: "وَأَنتُمۡ لَا تَشۡعُرُونَ", reference: "49:2",
+                                    choices: [String(localized: "The one that forbids: do not perceive"), String(localized: "The one that denies: you do not perceive")],
+                                    answer: 1,
+                                    explain: String(localized: "The noon is kept, so the verb is in the u-case and nothing works on it. A laa that forbids would give laa tash\u{2018}uroo."))),
+        ],
+        remember: [
+            String(localized: "Five shapes: yaf\u{2018}aloona, taf\u{2018}aloona, yaf\u{2018}alaani, taf\u{2018}alaani, taf\u{2018}aleena."),
+            String(localized: "The noon kept is the u-case; the noon dropped is the a-case or the stop."),
+            String(localized: "With a pronoun on the end, look for the noon just before it: ta\u{2019}khudhoonahaa, lam ta\u{2019}khudhoohaa."),
+            String(localized: "Laa with the noon says you do not; laa without it says do not."),
         ])
 
     // MARK: - The Verb Forms
@@ -917,7 +1122,7 @@ private enum GrammarCh5 {
             GrammarTerm(id: "ism-makaan", arabic: "ٱسۡمُ ٱلۡمَكَانِ وَٱلزَّمَانِ", english: String(localized: "Place and time"),
                         gloss: String(localized: "where or when it is done: masjid, maTla\u{2018}"),
                         reading: "ism al-makān wa-z-zamān"),
-            GrammarTerm(id: "ism-aalah", arabic: "ٱسۡمُ ٱلۡآلَةِ", english: String(localized: "Tool"),
+            GrammarTerm(id: "ism-aalah", arabic: "ٱسۡمُ ٱلۡأٓلَةِ", english: String(localized: "Tool"),
                         gloss: String(localized: "the tool it is done with: meezaan, miftaaH"),
                         reading: "ism al-ālah"),
             GrammarTerm(id: "mubaalaghah", arabic: "صِيغَةُ ٱلۡمُبَالَغَةِ", english: String(localized: "Much or often"),

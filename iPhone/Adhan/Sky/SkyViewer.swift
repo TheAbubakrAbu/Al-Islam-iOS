@@ -262,6 +262,8 @@ private struct SkyViewerPage: View {
     @State private var showsHint = true
     @State private var moonViewer: MoonViewerRequest?
     @Namespace private var moonZoom
+    /// The sky in AR (iPhone/AR), over this page: the sun's real path where this one is a drawing of it.
+    @State private var showsAR = false
 
     private var moment: Date { dragged ?? now }
 
@@ -273,8 +275,13 @@ private struct SkyViewerPage: View {
                                          safeTop: safe.safeAreaInsets.top)
             ZStack {
                 GeometryReader { whole in
-                    sky(layout)
-                        .frame(width: whole.size.width, height: whole.size.height)
+                    // A screen of no size yet (the first pass as the cover comes up) has a scale of 0. The layers
+                    // that divide by it then asked for frames that are not a number, and the shade's stops ran
+                    // out of order: four faults in the log each time Day Preview opened (2026-12-25).
+                    if layout.scale > 0 {
+                        sky(layout)
+                            .frame(width: whole.size.width, height: whole.size.height)
+                    }
                 }
                 .ignoresSafeArea()
 
@@ -290,6 +297,17 @@ private struct SkyViewerPage: View {
             MoonViewer(date: request.date, isLive: request.isLive)
                 .moonZoomTransition(request.source, in: moonZoom)
         }
+        .fullScreenCover(isPresented: $showsAR) {
+            ARExperienceView(kind: .sky)
+        }
+        #if DEBUG
+        // `-skyAR` (with `-openSkyViewer`): the AR view over this page, once the page is up.
+        .task {
+            guard ProcessInfo.processInfo.arguments.contains("-skyAR") else { return }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            showsAR = true
+        }
+        #endif
         .task {
             try? await Task.sleep(nanoseconds: 6_000_000_000)
             hideHint()
@@ -332,7 +350,7 @@ private struct SkyViewerPage: View {
                              beforeNoon: fraction < curve.solarNoonFraction, day: presence, clarity: clarity)
         let ground = layout.groundY
         let dayShown = max(presence * 2 - 1, 0), nightShown = max(1 - presence * 2, 0)
-        let moves = isInFront && moonViewer == nil && !appearance.reduceAnimations
+        let moves = isInFront && moonViewer == nil && !showsAR && !appearance.reduceAnimations
 
         return ZStack(alignment: .topLeading) {
             SkyGradient.fill(colors, ground: ground / max(size.height, 1))
@@ -576,6 +594,25 @@ private struct SkyViewerPage: View {
                 .accessibilityIdentifier("skyViewerStats")
             }
 
+            if ARExperienceKind.sky.isOffered, live.currentLocation.map({ $0.latitude != 1000 && $0.longitude != 1000 }) == true {
+                Button {
+                    settings.hapticFeedback()
+                    showsAR = true
+                } label: {
+                    Label("AR", systemImage: "arkit")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                        .contentShape(Capsule())
+                        .conditionalGlassEffect()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Sky in AR")
+                .accessibilityIdentifier("skyViewerAR")
+            }
+
             Spacer()
 
             circleButton("eye.slash") { showWords(false) }
@@ -612,7 +649,7 @@ private struct SkyViewerPage: View {
         VStack(spacing: 10) {
             ZStack {
                 VStack(spacing: 8) {
-                    PrayerCountdown(presentation: .skyFooter).equatable()
+                    PrayerCountdown(presentation: .skyFooter, isCovered: moonViewer != nil || showsAR).equatable()
                     if let next = live.nextPrayer {
                         SkyCaption(text: PrayerCountdown.untilLabel(for: next), font: .caption, weight: .semibold, opacity: 0.9)
                             .equatable()

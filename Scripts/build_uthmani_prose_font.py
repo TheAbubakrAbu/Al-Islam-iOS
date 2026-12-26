@@ -21,6 +21,10 @@ WHAT THIS BUILD CHANGES (and nothing else; the Quran keeps Uthmani.ttf):
     they touched the stroke and looked like a smudge or a second kasra (Abu, 2026-12-08, on
     العالي: "what happened with uthmani yaa ... where the two dots are there")
   * the standalone ي (`afii57450`, a copy of the ى glyph) gets the dots under its bowl
+  * a kasra, a kasratayn or a hamza under that ya hangs from the dots, centred below them. The face puts it where
+    the dots now are, and it was drawn over them (Abu, 2026-12-24, on أَيِّ: "yaa with two dots with kasra looks
+    chopped"): 45,000 times in the hadiths, most of them in النَّبِيِّ
+  * the punctuation the mushaf has no use for and prose does: . : ! « » " - { } … and the rest (prose_signs.py)
   * new names, so the app can register both faces: "KFGQPC HAFS Uthmanic Prose",
     PostScript KFGQPCHAFSUthmanicProse-Regular
 
@@ -38,6 +42,8 @@ from pathlib import Path
 from fontTools.ttLib import TTFont, newTable
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
+
+from prose_signs import add_signs
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Resources/Fonts/Uthmani.ttf"
@@ -64,6 +70,9 @@ DOTS_WIDTH, DOTS_HEIGHT, DOTS_GAP, DOTS_SHIFT = 442, 248, 110, 40
 TAIL_DOTS = {name: (x - DOTS_SHIFT - DOTS_WIDTH // 2, y - DOTS_GAP - DOTS_HEIGHT)
              for name, (x, y) in TAIL_LOWEST.items()}
 ISOLATED_DOTS = (471, -560)
+# What is written under a ya, and the air between it and the dots.
+UNDER = ["afii57456", "afii57453", "uni0656", "uni0655", "uni0655_afii57456", "uni0655_uni0656", "uni065C", "uni06EA"]
+UNDER_GAP = 40
 
 
 def component(name: str, x: int, y: int) -> GlyphComponent:
@@ -150,6 +159,9 @@ def build(src: Path = SRC, out: Path = OUT) -> None:
     mark.LookupListIndex = mark.LookupListIndex + [len(gpos.LookupList.Lookup) - 1]
     mark.LookupCount = len(mark.LookupListIndex)
 
+    hang_under_dots(font)
+    print("signs added: " + " ".join(add_signs(font)))
+
     # Names: a face of its own beside Uthmani.ttf.
     for rec in font["name"].names:
         if rec.nameID in (1, 3, 4, 16, 18):
@@ -159,6 +171,62 @@ def build(src: Path = SRC, out: Path = OUT) -> None:
     font["post"].formatType = 2.0
     font.save(out)
     print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size:,} bytes)")
+
+
+def hang_under_dots(font: TTFont) -> None:
+    """The marks under a ya, below its dots. After a tail they hang from `yehdots` (mark to mark, whatever is written
+    over the ya in between); the standalone ya, whose dots are part of the letter, gets a lower place for them."""
+    glyf, gdef, gpos = font["glyf"], font["GDEF"].table, font["GPOS"].table
+    boxes = {}
+    for name in UNDER:
+        glyf[name].recalcBounds(glyf)
+        boxes[name] = glyf[name]
+
+    sets = ot.MarkGlyphSetsDef()
+    sets.MarkSetTableFormat, sets.Coverage = 1, [ot.Coverage()]
+    sets.Coverage[0].glyphs = sorted([DOTS, *UNDER], key=font.getGlyphID)
+    sets.MarkSetCount = 1
+    gdef.Version, gdef.MarkGlyphSetsDef = 0x00010002, sets
+
+    hung = ot.MarkMarkPos()
+    hung.Format, hung.ClassCount = 1, 1
+    hung.Mark1Coverage, hung.Mark2Coverage = ot.Coverage(), ot.Coverage()
+    hung.Mark1Coverage.glyphs, hung.Mark2Coverage.glyphs = sorted(UNDER, key=font.getGlyphID), [DOTS]
+    hung.Mark1Array, hung.Mark2Array = ot.Mark1Array(), ot.Mark2Array()
+    hung.Mark1Array.MarkRecord = []
+    for name in hung.Mark1Coverage.glyphs:
+        record = ot.MarkRecord()
+        record.Class = 0
+        record.MarkAnchor = anchor((boxes[name].xMin + boxes[name].xMax) // 2, boxes[name].yMax)
+        hung.Mark1Array.MarkRecord.append(record)
+    hung.Mark1Array.MarkCount = len(UNDER)
+    under = ot.Mark2Record()
+    under.Mark2Anchor = [anchor(DOTS_WIDTH // 2, -UNDER_GAP)]
+    hung.Mark2Array.Mark2Record, hung.Mark2Array.Mark2Count = [under], 1
+    lookup = ot.Lookup()
+    lookup.LookupType, lookup.LookupFlag, lookup.MarkFilteringSet = 6, 0x10, 0
+    lookup.SubTable, lookup.SubTableCount = [hung], 1
+    lookups = gpos.LookupList.Lookup
+    lookups.append(lookup)
+    gpos.LookupList.LookupCount = len(lookups)
+    mark = next(fr.Feature for fr in gpos.FeatureList.FeatureRecord if fr.FeatureTag == "mark")
+    mark.LookupListIndex = mark.LookupListIndex + [len(lookups) - 1]
+    mark.LookupCount = len(mark.LookupListIndex)
+
+    # One place for all of them here, so it is the highest one, the kasratayn, that keeps the gap.
+    found = 0
+    for held in lookups:
+        for sub in held.SubTable:
+            if type(sub).__name__ != "MarkBasePos" or YEH not in sub.BaseCoverage.glyphs or UNDER[0] not in sub.MarkCoverage.glyphs:
+                continue
+            marks = {name: sub.MarkArray.MarkRecord[sub.MarkCoverage.glyphs.index(name)] for name in UNDER}
+            kind = marks[UNDER[0]].Class
+            kasra = UNDER[0]
+            x = ISOLATED_DOTS[0] + DOTS_WIDTH // 2 - (boxes[kasra].xMin + boxes[kasra].xMax) // 2 + marks[kasra].MarkAnchor.XCoordinate
+            y = ISOLATED_DOTS[1] - UNDER_GAP - max(boxes[name].yMax - marks[name].MarkAnchor.YCoordinate for name in UNDER[:2])
+            sub.BaseArray.BaseRecord[sub.BaseCoverage.glyphs.index(YEH)].BaseAnchor[kind] = anchor(x, y)
+            found += 1
+    assert found == 1, found
 
 
 def anchor(x: int, y: int) -> ot.Anchor:
@@ -182,7 +250,10 @@ def corpus_words() -> list[str]:
 
 
 if __name__ == "__main__":
+    import patch_crowded_marks
     build()
+    # The signs around the ya once it has dots; every other word is as Uthmani.ttf has it.
+    patch_crowded_marks.patch(OUT, [word for word in patch_crowded_marks.every_word() if "ي" in word], patch_crowded_marks.shaper())
     if "--check" in sys.argv:
         import subprocess, tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:

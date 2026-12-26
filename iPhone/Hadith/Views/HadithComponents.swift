@@ -121,10 +121,12 @@ extension Settings {
             showHadithEnglish ? "1" : "0",
             hadithChainFirst ? "1" : "0",
             hadithChainHidden ? "1" : "0",
+            hadithChainOneLine ? "1" : "0",
             showHadithChainCounts ? "1" : "0",
             showHadithArabicGrade ? "1" : "0",
             hadithGrader,
             hideHadithTashkeel ? "1" : "0",
+            "\(arabicWriting.rawValue)",
             hideHadithDots ? "1" : "0",
             hadithBeginnerMode ? "1" : "0",
             highlightAllahNamesHadith ? "1" : "0",
@@ -316,8 +318,9 @@ struct HadithVerdicts: Equatable {
     var agree: Bool { tiers.count == 1 }
 }
 
-/// The sunnah.com grade line ("Grade: Da'if (Al-Albani) · Sahih (Darussalam)"), rendered wherever a
-/// full hadith shows. Verdicts display VERBATIM, each in the colour of the rung it names
+/// The sunnah.com grade line ("Grade: Ḍaʿīf (Al-Albānī) · Ṣaḥīḥ (Darussalam)"), rendered wherever a
+/// full hadith shows. A verdict is never reworded: its words are sunnah.com's, its Arabic ones in the app's
+/// spelling (`HadithGradeSpelling`), each verdict in the colour of the rung it names
 /// (`HadithVerdictTier`: Sahih green, Hasan teal, Da'if orange, MawDoo‘ red); one that names no rung
 /// ("Mauquf") keeps the secondary colour. Until 2026-11-30 every verdict carried the accent, so a weak
 /// grade looked like a strong one. Renders nothing when the hadith carries no grading (Bukhari and
@@ -331,12 +334,15 @@ struct HadithGradeLine: View {
     /// style, so it cannot outgrow the narration.
     var font: Font = .footnote
 
-    /// "Da'if (Al-Albani) · Da'if (Darussalam)" - the parenthetical omitted when the grader is unnamed.
+    /// "Ḍaʿīf (Al-Albānī) · Ḍaʿīf (Darussalam)" - the parenthetical omitted when the grader is unnamed.
     /// Shared with the Share/Copy composition so the row and the shared text always agree: the verdict the
     /// app goes by first in both.
     static func joined(_ grades: [(name: String, grade: String)]) -> String {
         HadithGrader.current.ordered(grades).verdicts
-            .map { $0.name.isEmpty ? $0.grade : "\($0.grade) (\($0.name))" }
+            .map { entry in
+                let verdict = HadithGradeSpelling.verdict(entry.grade)
+                return entry.name.isEmpty ? verdict : "\(verdict) (\(HadithGradeSpelling.grader(entry.name)))"
+            }
             .joined(separator: " · ")
     }
 
@@ -353,9 +359,10 @@ struct HadithGradeLine: View {
             }
             let tier = HadithVerdictTier.of(entry.grade)
             let bold = tier != nil && (!marked || index == 0)
-            result = result + Text(entry.grade).foregroundColor(tier?.color ?? .secondary).fontWeight(bold ? .semibold : nil)
+            result = result + Text(HadithGradeSpelling.verdict(entry.grade))
+                .foregroundColor(tier?.color ?? .secondary).fontWeight(bold ? .semibold : nil)
             if !entry.name.isEmpty {
-                result = result + Text(" (\(entry.name))").foregroundColor(marked && index == 0 ? .primary : .secondary)
+                result = result + Text(" (\(HadithGradeSpelling.grader(entry.name)))").foregroundColor(marked && index == 0 ? .primary : .secondary)
             }
         }
         if let isolate = Self.verdictRunIsolate { result = result + Text(verbatim: isolate.close) }
@@ -493,6 +500,8 @@ struct HadithRow: View, Equatable {
     var match: HadithRowMatch? = nil
     var extraArabicRanges: [NSRange] = []
     var forcesCounts: Bool = false
+    /// What the facts line's door is named by (`HadithReachLine.Door`).
+    var factsDoor: HadithReachLine.Door = .chains
     var onOpen: (() -> Void)? = nil
     var onOpenTree: (() -> Void)? = nil
     /// A search result in the chapter: the jump to the hadith in the whole chapter, also the first
@@ -519,6 +528,7 @@ struct HadithRow: View, Equatable {
         match: HadithRowMatch? = nil,
         extraArabicRanges: [NSRange] = [],
         forcesCounts: Bool = false,
+        factsDoor: HadithReachLine.Door = .chains,
         onOpen: (() -> Void)? = nil,
         onOpenTree: (() -> Void)? = nil,
         onScrollDown: (() -> Void)? = nil,
@@ -538,6 +548,7 @@ struct HadithRow: View, Equatable {
         self.match = match
         self.extraArabicRanges = extraArabicRanges
         self.forcesCounts = forcesCounts
+        self.factsDoor = factsDoor
         self.onOpen = onOpen
         self.onOpenTree = onOpenTree
         self.onScrollDown = onScrollDown
@@ -569,6 +580,7 @@ struct HadithRow: View, Equatable {
         l.match == r.match &&
         l.extraArabicRanges == r.extraArabicRanges &&
         l.forcesCounts == r.forcesCounts &&
+        l.factsDoor == r.factsDoor &&
         (l.onOpen == nil) == (r.onOpen == nil) &&
         (l.onOpenTree == nil) == (r.onOpenTree == nil) &&
         (l.onScrollDown == nil) == (r.onScrollDown == nil) &&
@@ -587,11 +599,14 @@ struct HadithRow: View, Equatable {
     @State private var zoomBase: CGFloat?
     @State private var showNoteSheet = false
     @State private var noteDraft = ""
-    @State private var showRespectAlert = false
     @State private var showSummarize = false
     @State private var showSelectTextSheet = false
     @State private var showChainSheet = false
     @State private var showTreeSheet = false
+    /// Everything the facts line leaves out (`HadithFactsSheet`), and whether its button asked for the
+    /// chains: they open once the sheet is down, so a sheet never stacks on a sheet.
+    @State private var showFacts = false
+    @State private var opensChainsNext = false
     @State private var showSimilarSheet = false
     @State private var showExplanationSheet = false
     #if DEBUG
@@ -733,13 +748,30 @@ struct HadithRow: View, Equatable {
     }
 
     /// The Arabic chain of a row that draws it apart from the hadith: smaller and secondary, in the
-    /// chain card, its head at the right edge.
+    /// chain card, its head at the right edge. Whole by default; folded to its first line with
+    /// `hadithChainOneLine` (never where a search is painted in it), the tap opening all of it.
     private func arabicChainLine(_ parts: HadithChainCut.Parts, term: String, usesCustomFace: Bool) -> some View {
         chainCard(leading: false) {
-            arabicText(parts.chain, spans: parts.chainSpans, term: term,
-                       guarantee: false, font: chainFont,
-                       usesCustomFace: usesCustomFace, color: .secondary,
-                       trailing: chainGlyph(arabic: true, spaceFont: chainFont))
+            if settings.hadithChainOneLine, term.isEmpty, parts.chainSpans.isEmpty {
+                HStack(spacing: 8) {
+                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(settings.accentColor.color)
+                    Text(verbatim: HadithTashkeel.shown(parts.chain, spans: [], dots: true, spacing: true).text)
+                        .font(chainFont)
+                        .arabicFontDesign(custom: usesCustomFace)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .environment(\.layoutDirection, .rightToLeft)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            } else {
+                arabicText(parts.chain, spans: parts.chainSpans, term: term,
+                           guarantee: false, font: chainFont,
+                           usesCustomFace: usesCustomFace, color: .secondary,
+                           trailing: chainGlyph(arabic: true, spaceFont: chainFont))
+            }
         }
         .accessibilityLabel(Text("Chain of Narrators"))
     }
@@ -753,11 +785,21 @@ struct HadithRow: View, Equatable {
     private func englishChainLine(_ line: String) -> some View {
         chainCard(leading: true) {
             let font = Font.system(size: englishFontSize * 0.82)
-            Text("\(Text(verbatim: line).foregroundColor(.secondary))\(chainGlyph(arabic: false, spaceFont: font))\(Text(verbatim: ""))")
-                .font(font)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
+            if settings.hadithChainOneLine {
+                HStack(spacing: 8) {
+                    Text(verbatim: line).font(font).foregroundColor(.secondary).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(settings.accentColor.color)
+                }
+            } else {
+                Text("\(Text(verbatim: line).foregroundColor(.secondary))\(chainGlyph(arabic: false, spaceFont: font))\(Text(verbatim: ""))")
+                    .font(font)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .accessibilityLabel(Text("Chain of Narrators"))
         .accessibilityValue(Text(verbatim: line))
@@ -766,13 +808,45 @@ struct HadithRow: View, Equatable {
     /// The Arabic as the row draws it: the chunked renderer for the longest narrations (the KFGQPC
     /// faces shape only so much at once), the one-Text snippet otherwise. `trailing` closes the
     /// snippet's run (the chain glyph); the chunked renderer, past 4,000 characters, which no chain
-    /// reaches, leaves it off.
+    /// reaches, leaves it off. An editor's notes (Bulugh al-Maram's) wait under the hadith behind the Footnotes
+    /// button, smaller and secondary as its chain is, and open by themselves where a search found them.
     @ViewBuilder
     private func arabicText(_ source: String, spans: [NSRange], term: String, guarantee: Bool,
                             font: Font, usesCustomFace: Bool, color: Color,
                             trailing: Text? = nil) -> some View {
+        if !guarantee, let parts = HadithNotes.split(source, spans: spans) {
+            // The right edge in the Arabic interface too, as the Arabic itself keeps it.
+            let right: HorizontalAlignment = AppLanguage.isRightToLeft ? .leading : .trailing
+            VStack(alignment: right, spacing: dense ? 6 : 12) {
+                arabicRun(parts.body, spans: parts.bodySpans, term: term, guarantee: false, font: font,
+                          usesCustomFace: usesCustomFace, color: color, trailing: trailing, hasNoteNumbers: true)
+                FootnotesDisclosure(alignment: right, size: footnoteSize, accent: settings.accentColor.color,
+                                    startsOpen: !parts.noteSpans.isEmpty || paints(term, in: parts.notes)) {
+                    arabicRun(parts.notes, spans: parts.noteSpans, term: term, guarantee: false, font: chainFont,
+                              usesCustomFace: usesCustomFace, color: .secondary, hasNoteNumbers: true)
+                }
+            }
+        } else {
+            arabicRun(source, spans: spans, term: term, guarantee: guarantee, font: font,
+                      usesCustomFace: usesCustomFace, color: color, trailing: trailing)
+        }
+    }
+
+    /// The Footnotes button and the English notes: under the hadith's own size, as they are under an ayah's.
+    private var footnoteSize: CGFloat { englishFontSize * 0.82 }
+
+    /// Whether the search's own words stand in `text`.
+    private func paints(_ term: String, in text: String) -> Bool {
+        !term.isEmpty && !HighlightedSnippet.matchSpans(in: text, term: term, guaranteeMatch: false, wordRule: wordRule).isEmpty
+    }
+
+    /// `hasNoteNumbers`: its raised numbers lead to notes, and take the accent as the English ones do.
+    @ViewBuilder
+    private func arabicRun(_ source: String, spans: [NSRange], term: String, guarantee: Bool,
+                           font: Font, usesCustomFace: Bool, color: Color,
+                           trailing: Text? = nil, hasNoteNumbers: Bool = false) -> some View {
         if HadithArabicChunks.needed(source) {
-            HadithArabicText(text: source, term: term, font: font, lineSpacing: arabicLineSpacing,
+            HadithArabicText(text: source, term: term, font: font, lineSpacing: arabicLineSpacing, color: color,
                              guaranteeMatch: guarantee, extraHighlightRanges: spans)
         } else {
             // A searched row keeps every dot and joined letter, so its match can be painted.
@@ -787,7 +861,7 @@ struct HadithRow: View, Equatable {
                 trailingText: trailing,
                 highlightAllahNames: settings.highlightAllahNamesHadith,
                 guaranteeMatch: guarantee,
-                extraHighlightRanges: shown.spans
+                extraHighlightRanges: shown.spans + (hasNoteNumbers ? FootnoteStyle.numbers(in: shown.text) : [])
             )
             .arabicFontDesign(custom: usesCustomFace)
             .multilineTextAlignment(.trailing)
@@ -985,16 +1059,7 @@ struct HadithRow: View, Equatable {
             ) {
                 menuContent
             } label: {
-                Image(systemName: "ellipsis.circle")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(width: smallChrome ? 19 : 25, height: smallChrome ? 19 : 25)
-                    .foregroundColor(settings.accentColor.color)
-                    // The glass is the pill's height (22 / 28), not the glyph's: see AyahRow's
-                    // `headerControlIcon` (2026-11-16).
-                    .frame(width: smallChrome ? 22 : 28, height: smallChrome ? 22 : 28)
-                    .contentSurface(inRow: true)
-                    .contentShape(Rectangle())
+                RowCircleIcon("ellipsis.circle", tint: settings.readerControlInk, small: smallChrome)
             }
             .accessibilityLabel("Hadith Actions")
             .accessibilityIdentifier("hadithActionsMenu")
@@ -1087,7 +1152,8 @@ struct HadithRow: View, Equatable {
         guard !normalizedTerm.isEmpty else { return v }
 
         v.mArabic = HighlightedSnippet.foldedSourceMatches(
-            HighlightedSnippet.cachedNormalizedSource(for: text.arabic), normalizedTerm: normalizedTerm
+            HighlightedSnippet.cachedNormalizedSource(for: text.arabic),
+            normalizedTerm: HighlightedSnippet.normalizedTerm(searchText, in: text.arabic)
         )
         v.mNarrator = HighlightedSnippet.foldedSourceMatches(
             HighlightedSnippet.cachedNormalizedSource(for: text.narrator), normalizedTerm: normalizedTerm
@@ -1205,38 +1271,51 @@ struct HadithRow: View, Equatable {
         // The ayah row's spacing (2026-12-13): the header a little closer to the text than the text's
         // parts are to each other, 4 and 4 dense.
         return VStack(alignment: .leading, spacing: smallChrome ? 4 : 8) {
-            // How widely it is carried (Abu, 2026-11-28: "for every Hadith mention how many chains and
-            // book it's in ... whether ahad or Aziz or mutawaatir") and whose words it ends with
-            // (2026-11-29, marfoo‘, mawqoof, maqToo‘), with the reference: a tap on a chip explains it,
-            // and the card leads on to the tree of its chains, or its one chain. Behind Show Chain
-            // Counts; a search result keeps to its match. The citation and the chips are one flow
-            // (2026-11-30, "if we could fit chains and books there could be fire"): the chains and books
-            // follow the citation on its line where it has room, the actions button over its end.
+            // The reference and the actions, and under them one line of facts (Abu, 2026-12-24, "Maybe do B"):
+            // how strong the hadith is and whether both Sahihs have it, then one door to everything else
+            // the app knows of it, its chains and books, its name by the narrowest point, whose words it
+            // ends with, how long its chain is. Until then each was a chip of its own, up to six in three
+            // rows before the hadith's first word. Behind Show Chain Counts; a search result keeps to its match.
             let attributed = self.attribution
             let verdicts = HadithVerdicts(slug: book.slug, grades: grades, chapterId: hadith.chapterId, grader: .current)
             let qudsi = isQudsi, agreed = isAgreedUpon
+            if match == nil {
+                HStack(spacing: 8) {
+                    citationPill
+                    chapterCapsule
+                    Spacer(minLength: 0)
+                    actionsControl
+                }
+            } else {
+                // The badges of a match take a second row where the citation leaves them no room.
+                LeadingChipFlow(spacing: 8, firstRowTrailing: (smallChrome ? 22 : 28) + 8, centersRows: true) {
+                    citationPill
+                    chapterCapsule
+                    matchBadges
+                }
+                .overlay(alignment: .topTrailing) { actionsControl }
+            }
             if !compact, (settings.showHadithChainCounts && !dense) || forcesCounts,
                HadithReachLine.shows(reach, attributed, verdicts: verdicts, qudsi: qudsi, agreed: agreed) {
                 let tree = reach?.hasTree ?? false
                 HadithReachLine(reach: reach, attribution: attributed, verdicts: verdicts, qudsi: qudsi, agreed: agreed,
-                                accent: settings.accentColor.color,
-                                leading: [AnyView(citationPill)] + (showsChapterCapsule ? [AnyView(chapterCapsule)] : [])
-                                    + (match != nil ? [AnyView(matchBadges)] : []),
-                                firstLineTrailing: (smallChrome ? 22 : 28) + 8,
-                                firstLineSpacing: smallChrome ? 5 : 8,
-                                interactive: !isSelecting,
-                                open: isSelecting || !(tree || hasChain) ? nil : {
+                                accent: settings.accentColor.color, interactive: !isSelecting, door: factsDoor) {
+                    settings.hapticFeedback()
+                    showFacts = true
+                }
+                .sheet(isPresented: $showFacts, onDismiss: {
+                    guard opensChainsNext else { return }
+                    opensChainsNext = false
                     // A list that shows trees pushes its own (`onOpenTree`); elsewhere the tree's sheet.
                     if tree, let onOpenTree { onOpenTree() } else if tree { showTreeSheet = true } else { showChainSheet = true }
-                })
-                .overlay(alignment: .topTrailing) { actionsControl }
-            } else {
-                HStack(spacing: 8) {
-                    citationPill
-                    chapterCapsule
-                    matchBadges
-                    Spacer(minLength: 0)
-                    actionsControl
+                }) {
+                    HadithFactsSheet(reference: displayReference, reach: reach, attribution: attributed, verdicts: verdicts,
+                                     qudsi: qudsi, agreed: agreed, accent: settings.accentColor.color,
+                                     open: !(tree || hasChain) ? nil : {
+                        opensChainsNext = true
+                        showFacts = false
+                    })
+                    .smallMediumSheetPresentation()
                 }
             }
 
@@ -1282,17 +1361,9 @@ struct HadithRow: View, Equatable {
                         .fixedSize(horizontal: false, vertical: true)
                     } else {
                     Group {
-                    if !compact, HadithArabicChunks.needed(text.arabic) {
-                        // The longest narrations, in the chosen face: sentence-bounded chunks, each short
-                        // enough for the KFGQPC faces to shape (see `HadithArabicChunks`).
-                        HadithArabicText(
-                            text: text.arabic,
-                            term: paintTerm,
-                            font: arabicFont,
-                            lineSpacing: arabicLineSpacing,
-                            guaranteeMatch: guaranteesArabic,
-                            extraHighlightRanges: arabicPaint
-                        )
+                    if !compact {
+                        arabicText(text.arabic, spans: arabicPaint, term: paintTerm, guarantee: guaranteesArabic,
+                                   font: arabicFont, usesCustomFace: arabicUsesCustomFace, color: .primary)
                     } else {
                     // Hide Tashkeel after the window is chosen: its spans were worked out over the full text.
                     // A searched row keeps every dot and joined letter, so its match can be painted.
@@ -1301,7 +1372,8 @@ struct HadithRow: View, Equatable {
                         // A clamped row shows two lines, so a giant narration's opening is all it needs,
                         // and the opening is short enough for the chosen face.
                         arabicWindow?.text ?? (compact ? HadithArabicChunks.preview(text.arabic) : text.arabic),
-                        spans: arabicWindow?.spans ?? arabicPaint, dots: !searched, spacing: !searched)
+                        spans: arabicWindow?.spans ?? arabicPaint, dots: !searched, spacing: !searched,
+                        extent: arabicWindow != nil ? .passage : compact ? .opening : .whole)
                     HighlightedSnippet(
                         source: shown.text,
                         // A window arrives with its spans already worked out over the whole narration.
@@ -1351,11 +1423,20 @@ struct HadithRow: View, Equatable {
                         englishChainLine(englishChain)
                     }
 
+                    // The translator's notes come out of the text: a reading row has their numbers and the
+                    // notes beneath, a compact one the narration alone. A search result keeps its text whole.
+                    let split = compact && !searchText.isEmpty ? nil
+                        : EnglishHadithNotes.parts(slug: book.slug, idInBook: hadith.idInBook,
+                                                   narrator: text.narrator, text: text.text)
+                    let noteSpans = split?.noteLines.map { $0.spans(englishPaint) } ?? []
+                    let foundInNotes = noteSpans.contains { !$0.isEmpty }
+                        || split?.notes.contains { paints(paintTerm, in: $0.text) } == true
+
                     // The narrator is PART of the English text - it shows whenever English does (there is no
                     // separate toggle; a hadith without its isnad line reads incomplete).
                     if !text.narrator.isEmpty {
                         HighlightedSnippet(
-                            source: text.narrator,
+                            source: split?.narrator.text ?? text.narrator,
                             // The narrator line is the chain: a Text Only search paints nothing in it.
                             term: part == .text ? "" : searchText,
                             font: .system(size: englishFontSize).italic(),
@@ -1365,7 +1446,8 @@ struct HadithRow: View, Equatable {
                             // isnad gets the same red as the body, both scripts, like the Quran.
                             highlightAllahNames: settings.highlightAllahNamesHadith,
                             guaranteeMatch: part != .text && visibility.guaranteeNarrator,
-                            extraHighlightRanges: part == .text ? [] : cross.narrator
+                            extraHighlightRanges: part == .text ? [] : split?.narrator.spans(cross.narrator) ?? cross.narrator,
+                            noteMarks: compact ? [] : split?.narrator.marks ?? []
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1376,17 +1458,28 @@ struct HadithRow: View, Equatable {
 
                     if !text.text.isEmpty {
                         HighlightedSnippet(
-                            source: englishWindow?.text ?? text.text,
+                            source: englishWindow?.text ?? split?.text.text ?? text.text,
                             term: englishWindow == nil ? paintTerm : "",
                             font: .system(size: englishFontSize),
                             accent: settings.accentColor.color,
                             fg: .primary,
                             highlightAllahNames: settings.highlightAllahNamesHadith,
-                            guaranteeMatch: englishWindow == nil && part == .whole && visibility.guaranteeText,
-                            extraHighlightRanges: englishWindow?.spans ?? englishPaint
+                            guaranteeMatch: englishWindow == nil && part == .whole && visibility.guaranteeText && !foundInNotes,
+                            extraHighlightRanges: englishWindow?.spans ?? split?.text.spans(englishPaint) ?? englishPaint,
+                            noteMarks: compact ? [] : split?.text.marks ?? []
                         )
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
+                        .leftToRightContent()
+                    }
+
+                    if !compact, let split, !split.notes.isEmpty {
+                        FootnotesDisclosure(size: footnoteSize, accent: settings.accentColor.color,
+                                            startsOpen: split.startsOpen || foundInNotes) {
+                            FootnoteList(notes: split.notes, size: footnoteSize, accent: settings.accentColor.color,
+                                         term: paintTerm, spans: noteSpans)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .leftToRightContent()
                     }
 
@@ -1400,27 +1493,36 @@ struct HadithRow: View, Equatable {
                 // stood under the reference). Deliberately OUTSIDE the Arabic/English blocks above: the
                 // grading is part of the hadith, not a display preference, so it renders whenever the
                 // hadith has grades, including with both display toggles off.
-                // A tap on the grade opens the chain it rests on (Abu, 2026-10-27: "if I click on the ruling
-                // ... see chain"), marked by the chain glyph at the line's end.
-                if !compact, !grades.isEmpty, hasChain {
-                    Button {
-                        settings.hapticFeedback()
-                        showChainSheet = true
-                    } label: {
-                        VStack(alignment: .leading, spacing: dense ? 3 : 5) {
-                            arabicGradeLine(grades)
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                // A tap on the grade explains its words (Abu, 2026-12-24: "Explain what lighayri means and all
+                // the other terms when I click on it"). Until then it opened the chain the grade rests on
+                // (2026-10-27: "if I click on the ruling ... see chain"), which the glyph at its end still does.
+                if !compact, !grades.isEmpty {
+                    HStack(alignment: .lastTextBaseline, spacing: 6) {
+                        HadithGradeExplainer(grades: grades, verdicts: verdicts, accent: settings.accentColor.color) {
+                            VStack(alignment: .leading, spacing: dense ? 3 : 5) {
+                                arabicGradeLine(grades)
                                 HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
+                            }
+                        }
+                        if hasChain {
+                            Button {
+                                settings.hapticFeedback()
+                                showChainSheet = true
+                            } label: {
                                 Image(systemName: "point.3.connected.trianglepath.dotted")
                                     .font(.system(size: gradeFontSize * 0.9))
                                     .foregroundColor(settings.accentColor.color)
+                                    // A finger's width, laid over the row's own margin so that nothing moves.
+                                    .padding(12)
+                                    .contentShape(Rectangle())
+                                    .padding(-12)
                             }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(Text("Chain of Narrators"))
+                            .accessibilityHint(Text("Shows the chain of narrators"))
                         }
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
                     .allowsHitTesting(!isSelecting)
-                    .accessibilityHint(Text("Shows the chain of narrators"))
                 } else {
                     if !compact { arabicGradeLine(grades) }
                     HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
@@ -1559,7 +1661,6 @@ struct HadithRow: View, Equatable {
                 text: $noteDraft,
                 onAttemptSave: { text in
                     if textContainsProfanity(text) {
-                        showRespectAlert = true
                         return false
                     }
                     withAnimation(.easeInOut) {
@@ -1571,11 +1672,6 @@ struct HadithRow: View, Equatable {
                 onSave: {}
             )
             .smallMediumSheetPresentation()
-        }
-        .confirmationDialog("Note not saved", isPresented: $showRespectAlert, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text("Please keep notes Islamic and respectful.")
         }
     }
 
@@ -2097,6 +2193,8 @@ enum HadithArabicChunks {
     /// Latin full stop, and a line break.
     private static let boundaries: Set<Character> = [".", "\u{06D4}", "\u{060C}", "\u{061B}", "\u{061F}", "\n", "\u{06D6}"]
 
+    private static let closers: Set<Character> = ["\u{00BB}", "\u{201D}", "\"", ")", "]", "}", "\u{200F}"]
+
     static func needed(_ text: String) -> Bool {
         // Beginner Mode draws each letter and a space: twice the characters to shape.
         text.count * (HadithTashkeel.beginner ? 2 : 1) >= Settings.arabicShapingCharacterLimit
@@ -2148,6 +2246,9 @@ enum HadithArabicChunks {
             count += 1
             if boundaries.contains(character) {
                 lastBoundary = text.index(after: index)
+            } else if lastBoundary == index, closers.contains(character) {
+                // The quote or bracket a sentence ends in stays with it, never at the head of the next piece.
+                lastBoundary = text.index(after: index)
             }
             if count >= limit {
                 // Cut at the last sentence end inside the run, else at the last space, else here.
@@ -2187,6 +2288,27 @@ enum HadithArabicChunks {
     }
 }
 
+/// A narration's Arabic and the notes its editor wrote on it, which Bulugh al-Maram stores as one text
+/// (`ArabicWriting.notesStart`). Ran together, the reader could not see where the hadith ends.
+enum HadithNotes {
+    struct Parts {
+        let body: String
+        let notes: String
+        let bodySpans: [NSRange]
+        let noteSpans: [NSRange]
+    }
+
+    /// Nil where there are no notes, and where a span lies across the cut.
+    static func split(_ text: String, spans: [NSRange]) -> Parts? {
+        guard let cut = ArabicWriting.notesStart(in: text), cut > 0 else { return nil }
+        guard !spans.contains(where: { $0.location < cut && NSMaxRange($0) > cut }) else { return nil }
+        let ns = text as NSString
+        return Parts(body: ns.substring(to: cut), notes: ns.substring(from: cut),
+                     bodySpans: spans.filter { $0.location < cut },
+                     noteSpans: spans.filter { $0.location >= cut }.map { NSRange(location: $0.location - cut, length: $0.length) })
+    }
+}
+
 /// Hide Tashkeel and Signs for the hadiths' Arabic (`hideHadithTashkeel`, off by default), the Quran's
 /// switch of the same name for the Hadith tab (Abu, 2026-12-13, the Quran and Hadith consistency
 /// pass). Applied where the Arabic is drawn, after the chain is cut and the search window chosen, so
@@ -2199,20 +2321,53 @@ enum HadithArabicChunks {
 /// spaced apart. Neither runs on text a search paints a term on (`dots`, `spacing` false there): the
 /// snippet folds marks, never dots or the spaces between letters, so the match would go unpainted. The
 /// Quran's search results keep the full letters for the same reason.
+///
+/// Before any of them the text is written as `ArabicWriting` has it (2026-12-25): its punctuation set right, and the
+/// mushaf's sukoon and madd in it. The madd changes letters, so it waits with the dots where a search paints.
 enum HadithTashkeel {
     static var hidden: Bool { Settings.shared.hideHadithTashkeel }
     static var dotsHidden: Bool { Settings.shared.hideHadithDots }
     static var beginner: Bool { Settings.shared.hadithBeginnerMode }
 
-    static func shown(_ text: String, dots: Bool = true, spacing: Bool = true) -> String {
-        var out = hidden ? text.removingArabicDiacriticsAndSigns : text
+    /// How a text is written before its marks and dots are taken off: without its marks, only what everyone gets.
+    private static func writing(letters: Bool) -> ArabicWriting.Style {
+        guard !hidden else { return .always }
+        return letters ? Settings.shared.arabicWriting : Settings.shared.arabicWriting.subtracting(.madd)
+    }
+
+    static func shown(_ text: String, dots: Bool = true, spacing: Bool = true, extent: ArabicWriting.Extent = .whole) -> String {
+        var out = ArabicWriting.written(text, writing(letters: dots), extent: extent)
+        if hidden { out = out.removingArabicDiacriticsAndSigns }
         if dots && dotsHidden { out = out.removingArabicDots }
         if spacing && beginner { out = out.beginnerSpaced }
         return out
     }
 
-    static func shown(_ text: String, spans: [NSRange], dots: Bool = true, spacing: Bool = true) -> (text: String, spans: [NSRange]) {
-        var shown = stripped(text, spans: spans)
+    /// The opening of a narration for a clamped preview (`HadithArabicChunks.preview`), as the reader shows it.
+    static func preview(_ text: String) -> String {
+        shown(HadithArabicChunks.preview(text), extent: .opening)
+    }
+
+    /// A name on the Hadith tab (a book, its author, a narrator, a grade): its marks as the narrations have
+    /// theirs, and its dots always, since a dotless name cannot be read. `term`: what a search paints on it.
+    static func name(_ text: String, term: String = "") -> String {
+        let written = ArabicWriting.written(text, writing(letters: term.isEmpty))
+        return hidden ? written.removingArabicDiacriticsAndSigns : written
+    }
+
+    /// A name in what is copied or shared: in ordinary spelling, as the shared narrations are.
+    static func sentName(_ text: String) -> String { hidden ? text.removingArabicDiacriticsAndSigns : text }
+
+    /// A narration on a shared picture: as the reader shows it, by the sheet's own Hide Tashkeel.
+    static func pictured(_ text: String, hideTashkeel: Bool) -> String {
+        hideTashkeel ? ArabicWriting.written(text, .always).removingArabicDiacriticsAndSigns
+            : ArabicWriting.written(text, Settings.shared.arabicWriting)
+    }
+
+    static func shown(_ text: String, spans: [NSRange], dots: Bool = true, spacing: Bool = true,
+                      extent: ArabicWriting.Extent = .whole) -> (text: String, spans: [NSRange]) {
+        let written = ArabicWriting.written(text, spans: spans, writing(letters: dots), extent: extent)
+        var shown = stripped(written.text, spans: written.spans)
         // The dotless skeleton is swapped scalar for scalar: every span stands.
         if dots && dotsHidden { shown.text = shown.text.removingArabicDots }
         if spacing && beginner { shown = spaced(shown.text, spans: shown.spans) }
@@ -2300,6 +2455,7 @@ struct HadithArabicText: View {
     let term: String
     let font: Font
     let lineSpacing: CGFloat
+    var color: Color = .primary
     var guaranteeMatch: Bool = false
     var extraHighlightRanges: [NSRange] = []
 
@@ -2315,7 +2471,7 @@ struct HadithArabicText: View {
                     term: term,
                     font: font,
                     accent: settings.accentColor.color,
-                    fg: .primary,
+                    fg: color,
                     highlightAllahNames: settings.highlightAllahNamesHadith,
                     // Only the first chunk carries the guarantee: forcing a paint on every piece would
                     // mark a run the term is not in.
@@ -2362,7 +2518,7 @@ struct HadithArabicPreview: View {
     /// Day under its summary line): there is no neighbouring card to line up with.
     var reservesSpace: Bool = true
     /// True where `size` is already the size to draw at (it follows the text size and is capped,
-    /// `SummaryLineMetrics.arabicSize`): the face is then set at exactly that, where a custom face
+    /// `SummaryMetrics.arabicSize`): the face is then set at exactly that, where a custom face
     /// otherwise scales with the text size once more.
     var fixedSize: Bool = false
 
@@ -2381,7 +2537,7 @@ struct HadithArabicPreview: View {
         HighlightedSnippet(
             // A clamped card shows two lines, so a giant narration's opening is all it needs, and the
             // opening is short enough for the chosen face to shape (see `HadithArabicChunks`).
-            source: HadithTashkeel.shown(HadithArabicChunks.preview(text)),
+            source: HadithTashkeel.preview(text),
             term: "",
             font: font,
             accent: settings.accentColor.color,
@@ -2389,7 +2545,9 @@ struct HadithArabicPreview: View {
             // The clamp must ride INSIDE the snippet: it applies `.lineLimit` to its own Text, and the
             // innermost value wins - an outer `.reservedLineLimit` here was silently ignored.
             lineLimit: lineLimit,
-            reservesSpace: reservesSpace
+            reservesSpace: reservesSpace,
+            // As in the reader (2026-12-26).
+            highlightAllahNames: settings.highlightAllahNamesHadith
         )
         .arabicFontDesign(custom: settings.hadithArabicWantsCustomFace)
         .multilineTextAlignment(.trailing)
@@ -2400,7 +2558,7 @@ struct HadithArabicPreview: View {
     }
 }
 
-/// The Hadith of the Day under its summary line (`SummaryLineLabel`): the narration's opening in
+/// A summary row's narration (`SummaryRow`): its opening in
 /// the hadith reader's Arabic face and in translation, up to two lines of each, at reading size
 /// where the summary tile gave it one line of each at caption size. No space reserved: a short
 /// hadith makes a short line. (The stored previews are a narration's first 120 and 140 characters,
@@ -2425,10 +2583,10 @@ struct HadithSummaryNarration: View {
     var body: some View {
         let arabic = Self.oneParagraph(arabic)
         let english = Self.oneParagraph(english)
-        let lines = SummaryLineMetrics.detailLines(at: dynamicTypeSize)
+        let lines = SummaryMetrics.detailLines(at: dynamicTypeSize)
         VStack(alignment: .leading, spacing: 6) {
             if !arabic.isEmpty {
-                HadithArabicPreview(text: arabic, size: SummaryLineMetrics.arabicSize(at: dynamicTypeSize),
+                HadithArabicPreview(text: arabic, size: SummaryMetrics.arabicSize(at: dynamicTypeSize),
                                     lineLimit: lines, reservesSpace: false, fixedSize: true)
             }
 
@@ -2443,30 +2601,45 @@ struct HadithSummaryNarration: View {
                     .leftToRightContent()
             }
         }
+        .padding(.top, arabic.isEmpty && english.isEmpty ? 0 : 8)
     }
 }
 
-/// The Hadith summary's play button: the narration read aloud, in Arabic while the tab shows it, else in English. The
-/// Quran summary's button to look at (`SummaryQuranPlayButton`).
+/// A Hadith item's ▶, the Quran summary's to look at (`SummaryQuranPlayButton`): the narration read aloud, in Arabic
+/// while the tab shows it, else in English.
 struct SummaryHadithPlayButton: View {
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+
+    let item: String
     let slug: String
     let idInBook: Int
     @ObservedObject private var speech = ArabicSpeech.shared
+    @ObservedObject private var playback = SummaryPlayback.shared
 
     private var speaksArabic: Bool { Settings.shared.showHadithArabic && speech.isAvailable }
 
     var body: some View {
-        let isOn = speech.currentText != nil
-        if isOn || speaksArabic || speech.isEnglishAvailable {
+        let isSpeaking = speech.currentText != nil
+        let isOn = isSpeaking && playback.item == item
+        if speaksArabic || speech.isEnglishAvailable {
             Button {
                 Settings.shared.hapticFeedback()
-                isOn ? speech.stop() : speak()
+                if isOn {
+                    speech.stop()
+                } else {
+                    playback.item = item
+                    speak()
+                }
             } label: {
-                SectionHeaderPillLabel(isOn ? String(localized: "Stop") : String(localized: "Play"),
-                                       systemImage: isOn ? "stop.fill" : "play.fill")
+                SummaryPlayGlyph(phase: isOn ? .playing : .idle, pauses: false)
             }
             .buttonStyle(.plain)
-            .accessibilityIdentifier("summaryPlay")
+            .accessibilityLabel(isOn ? Text("Stop") : Text("Play"))
+            .accessibilityIdentifier("summaryPlay.\(item)")
+            // Done speaking: what speaks next may be anything on any page.
+            .onChange(of: isSpeaking) { speaking in
+                if !speaking, playback.item == item { playback.item = nil }
+            }
         }
     }
 
@@ -2585,7 +2758,6 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
 
     @State private var showNoteSheet = false
     @State private var noteDraft = ""
-    @State private var showRespectAlert = false
     @State private var shareHadith: HadithBookData.Hadith? = nil
 
     /// Removal and note-setting only need the identity fields; the store matches on slug + idInBook.
@@ -2667,7 +2839,6 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
                 text: $noteDraft,
                 onAttemptSave: { text in
                     if textContainsProfanity(text) {
-                        showRespectAlert = true
                         return false
                     }
                     withAnimation(.easeInOut) {
@@ -2679,11 +2850,6 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
                 onSave: {}
             )
             .smallMediumSheetPresentation()
-        }
-        .confirmationDialog("Note not saved", isPresented: $showRespectAlert, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text("Please keep notes Islamic and respectful.")
         }
     }
 }
@@ -2864,7 +3030,7 @@ struct HadithBookmarkRow: View, Equatable {
                     settings.hapticFeedback()
                     userData.toggleBookmarkOrConfirm(book: book, hadith: placeholderHadith, reference: bookmark.reference)
                 } label: {
-                    Image(systemName: "bookmark.fill")
+                    Label("Unbookmark Hadith", systemImage: "bookmark.fill")
                 }
                 .tint(settings.accentColor.color)
             }
@@ -3090,25 +3256,27 @@ extension FocusItem {
         if AppLanguage.isArabicScript {
             return FocusItem(
                 id: "hadith-book-\(book.slug)",
-                arabic: book.arabicTitle,
+                arabic: HadithTashkeel.name(book.arabicTitle),
                 title: book.displayAuthor,
                 subtitle: book.eraDisplay,
                 shareLabel: String(localized: "Share Book"),
                 shareText: "\(book.displayTitle)\n\(book.displayAuthor)\n\(book.eraDisplay)"
             )
+            .copying(HadithTashkeel.sentName(book.arabicTitle))
             .linked(to: .hadithBook(slug: book.slug), title: book.displayTitle)
         }
         return FocusItem(
             id: "hadith-book-\(book.slug)",
-            arabic: book.arabicTitle,
+            arabic: HadithTashkeel.name(book.arabicTitle),
             title: "\(book.number) · \(book.markedTitle)",
             subtitle: "\(book.markedAuthor) - \(book.eraDisplay)",
             shareLabel: String(localized: "Share Book"),
             shareText: """
-            \(book.markedTitle) (\(book.arabicTitle))
+            \(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle)))
             \(book.markedAuthor) - \(book.era)
             """
         )
+        .copying(HadithTashkeel.sentName(book.arabicTitle))
         .linked(to: .hadithBook(slug: book.slug), title: book.displayTitle)
     }
 
@@ -3120,26 +3288,30 @@ extension FocusItem {
             let name = chapter.displayTitle(in: book)
             return FocusItem(
                 id: "hadith-chapter-\(book.slug)-\(chapter.id)",
-                arabic: chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic,
+                arabic: HadithTashkeel.name(chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic),
                 title: number,
                 subtitle: chapter.arabic.isEmpty && !chapter.english.isEmpty ? chapter.english : book.displayTitle,
                 footnote: rangeText,
                 shareLabel: String(localized: "Share Chapter"),
                 shareText: "\(book.displayTitle)\n\(name)\(rangeText.map { "\n\($0)" } ?? "")"
             )
+            .copying(HadithTashkeel.sentName(chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic))
             .linked(to: .hadithChapter(slug: book.slug, chapter: chapter.id), title: "\(book.displayTitle) \u{00B7} \(name)")
         }
         return FocusItem(
             id: "hadith-chapter-\(book.slug)-\(chapter.id)",
-            arabic: chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic,
-            title: "\(ordinal) · \(chapter.english.isEmpty ? book.markedTitle : chapter.english)",
+            arabic: HadithTashkeel.name(chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic),
+            // With no English name the Arabic one above is the whole of it: the caption gives the number.
+            title: chapter.titleIsArabic ? String(localized: "Chapter \(ordinal)")
+                : "\(ordinal) · \(chapter.displayTitle(in: book))",
             subtitle: book.markedTitle,
             footnote: rangeText,
             shareLabel: String(localized: "Share Chapter"),
             shareText: """
-            \(book.markedTitle) - \(chapter.english)\(chapter.arabic.isEmpty ? "" : " (\(chapter.arabic))")\(rangeText.map { "\n\($0)" } ?? "")
+            \(book.markedTitle) - \(chapter.titleIsArabic ? HadithTashkeel.sentName(chapter.arabic) : chapter.english)\(chapter.arabic.isEmpty || chapter.titleIsArabic ? "" : " (\(HadithTashkeel.sentName(chapter.arabic)))")\(rangeText.map { "\n\($0)" } ?? "")
             """
         )
+        .copying(HadithTashkeel.sentName(chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic))
         .linked(to: .hadithChapter(slug: book.slug, chapter: chapter.id), title: "\(book.displayTitle) \u{00B7} \(chapter.displayTitle(in: book))")
     }
 }
@@ -3172,6 +3344,7 @@ private struct HadithRowOpenTap: ViewModifier {
 /// `showsHighlight`: the chapter reader's rows also wear the hadith's highlight under all of that,
 /// as the surah reader's ayah rows do (`AyahRow.wash`); listed rows, like listed ayahs, don't.
 struct HadithReadAloudWash: ViewModifier {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var speech = ArabicSpeech.shared
     @ObservedObject private var userData = HadithUserData.shared
     @Environment(\.colorScheme) private var colorScheme
@@ -3323,7 +3496,7 @@ struct SelectHadithTextSheet: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = text
+                    UIPasteboard.general.string = text.sentText
                     withAnimation(.easeInOut) { copiedLabel = title }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                         withAnimation(.easeInOut) {

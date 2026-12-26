@@ -115,9 +115,9 @@ struct QadaLedger: Equatable {
         return orderedEvents.filter { $0.event.date >= setAt }
     }
 
-    /// Ids of the events an undo has cancelled.
+    /// Ids of the events an undo has cancelled, or a correction has taken back (`settleQadaMisses`).
     var undoneIDs: Set<String> {
-        Set(events.values.compactMap { $0.kind == .undo ? $0.undoes : nil })
+        Set(events.values.compactMap(\.undoes))
     }
 
     // MARK: Counts
@@ -126,7 +126,10 @@ struct QadaLedger: Equatable {
 
     /// What has been settled against the baseline for one prayer: made up, undone and corrected.
     func settled(_ prayer: String) -> Int {
-        countedEvents.reduce(0) { $1.event.prayer == prayer ? $0 + $1.event.delta : $0 }
+        // A sum needs no order: `countedEvents` sorts the whole log, and one pass of the Qada page asked for
+        // about fifty of these, so every "+1" sorted the log fifty times (2026-12-26).
+        guard let setAt = baseline?.setAt else { return 0 }
+        return events.values.reduce(0) { $1.prayer == prayer && $1.date >= setAt ? $0 + $1.delta : $0 }
     }
 
     func remaining(_ prayer: String) -> Int { max(0, owed(prayer) - settled(prayer)) }
@@ -145,11 +148,18 @@ struct QadaLedger: Equatable {
 
     // MARK: Days
 
+    /// The moment an event counts on. An undo counts on the day of the entry it takes back: on its own day, a
+    /// mistake undone the next morning stayed in the history and made that morning's count negative.
+    private func countedDate(of event: QadaEvent) -> Date {
+        let undone = event.kind == .undo ? event.undoes.flatMap { events[$0] } : nil
+        return Self.date(of: undone ?? event)
+    }
+
     /// Prayers made up on `day`, net of undos (corrections are not prayers). Every event counts here,
     /// before or after the baseline: a recalculation changes what is owed, not what was prayed.
     func madeUp(on day: Date, calendar: Calendar) -> Int {
         events.values.reduce(0) { total, event in
-            event.isPrayer && calendar.isDate(Self.date(of: event), inSameDayAs: day) ? total + event.delta : total
+            event.isPrayer && calendar.isDate(countedDate(of: event), inSameDayAs: day) ? total + event.delta : total
         }
     }
 
@@ -165,7 +175,7 @@ struct QadaLedger: Equatable {
     func history(calendar: Calendar) -> [Day] {
         var byDay: [Date: [String: Int]] = [:]
         for event in events.values where event.isPrayer {
-            let start = calendar.startOfDay(for: Self.date(of: event))
+            let start = calendar.startOfDay(for: countedDate(of: event))
             byDay[start, default: [:]][event.prayer, default: 0] += event.delta
         }
         return byDay.compactMap { start, counts in
@@ -186,7 +196,7 @@ struct QadaLedger: Equatable {
         let start = max(windowStart, calendar.startOfDay(for: first))
         let days = (calendar.dateComponents([.day], from: start, to: today).day ?? 0) + 1
         let total = prayers.reduce(0) { total, event in
-            let date = Self.date(of: event)
+            let date = countedDate(of: event)
             return date >= start && calendar.startOfDay(for: date) <= today ? total + event.delta : total
         }
         return days > 0 ? max(0, Double(total) / Double(days)) : 0
@@ -213,7 +223,12 @@ struct QadaLedger: Equatable {
     /// The newest made-up event that counts and has not been undone.
     var lastUndoable: (id: String, event: QadaEvent)? {
         let undone = undoneIDs
-        return countedEvents.last { $0.event.kind == .madeUp && $0.event.delta != 0 && !undone.contains($0.id) }
+        // The newest by the same order as `orderedEvents` (date, then id), found without sorting the log.
+        guard let setAt = baseline?.setAt else { return nil }
+        return events
+            .filter { $0.value.date >= setAt && $0.value.kind == .madeUp && $0.value.delta != 0 && !undone.contains($0.key) }
+            .max { $0.value.date != $1.value.date ? $0.value.date < $1.value.date : $0.key < $1.key }
+            .map { (id: $0.key, event: $0.value) }
     }
 
     /// The imported misses an event that still stands has settled.
@@ -231,6 +246,14 @@ struct QadaLedger: Equatable {
         guard let baseline else { return [] }
         let cleared = clearedMisses
         return baseline.importedMisses.filter { !cleared.contains($0) }.sorted()
+    }
+
+    /// The standing event that settled this one imported miss and nothing else.
+    func settlement(of miss: String) -> (id: String, event: QadaEvent)? {
+        let undone = undoneIDs
+        return countedEvents.last {
+            $0.event.kind != .undo && $0.event.delta == 1 && $0.event.clears == [miss] && !undone.contains($0.id)
+        }
     }
 
     // MARK: Building
@@ -257,6 +280,16 @@ struct QadaLedger: Equatable {
         return result
     }
 
+    /// The misses in `keys` whose day is not one of `fromDay ..< toDay` (tracker day keys, "yyyy-MM-dd").
+    /// A count made from a range of days already owes every prayer of those days, so a miss marked in
+    /// the tracker on one of them, added on top, was the same prayer owed twice (2026-12-25).
+    static func misses(_ keys: [String], outsideDaysFrom fromDay: String, to toDay: String) -> [String] {
+        keys.filter { key in
+            let day = String(key.prefix(10))
+            return !(day >= fromDay && day < toDay)
+        }
+    }
+
     /// The misses in `keys` that are for `prayer`, oldest first.
     static func misses(_ keys: [String], for prayer: String) -> [String] {
         keys.filter { $0.hasSuffix("|" + prayer) }.sorted()
@@ -275,14 +308,19 @@ extension Settings {
     }()
 
     /// The ledger as stored, decoded once per tracker write (both keys bump `trackerGeneration`).
+    ///
+    /// Decoded through `UserDataRescue` (2026-12-25): a log this build could not read came back empty, and
+    /// the next prayer made up was then saved as the whole log, over every one before it. The unread bytes
+    /// are kept beside it first ("<key>.corrupt"), like every other store of the reader's own. (The note
+    /// lives up here: `settings_observers.py` reads the words inside a body as the settings it uses.)
     var qadaLedger: QadaLedger {
         let generation = trackerGeneration
         if Thread.isMainThread, let memo = Self.qadaMemo, memo.generation == generation { return memo.ledger }
         let decoder = JSONDecoder()
         let baselineData = qadaBaselineData, logData = qadaLogData
         let ledger = QadaLedger(
-            baseline: baselineData.isEmpty ? nil : try? decoder.decode(QadaBaseline.self, from: baselineData),
-            events: logData.isEmpty ? [:] : (try? decoder.decode([String: QadaEvent].self, from: logData)) ?? [:]
+            baseline: UserDataRescue.decode(QadaBaseline.self, from: baselineData, key: "qadaBaselineData", decoder: decoder),
+            events: UserDataRescue.decode([String: QadaEvent].self, from: logData, key: "qadaLogData", decoder: decoder) ?? [:]
         )
         if Thread.isMainThread { Self.qadaMemo = (generation, ledger) }
         return ledger
@@ -337,15 +375,26 @@ extension Settings {
 
     /// After a tracker mark changes (`recordTrackerMark`): an imported miss on that day that is no
     /// longer marked missed is settled in the count. Prayed late is a prayer made up; on time or
-    /// cleared means it was never missed, a correction.
+    /// cleared means it was never missed, a correction. One marked missed again takes its settlement back:
+    /// a circle tapped by accident and set right again left the count a prayer short for good (2026-12-25).
     @MainActor
     func settleQadaMisses(on date: Date, now: Date = Date()) {
         guard hasQadaLedger else { return }
         let key = trackerDayKey(for: date)
-        let open = qadaLedger.openImportedMisses.filter { $0.hasPrefix(key + "|") }
-        guard !open.isEmpty else { return }
+        let ledger = qadaLedger
+        let imported = (ledger.baseline?.importedMisses ?? []).filter { $0.hasPrefix(key + "|") }
+        guard !imported.isEmpty else { return }
+        let open = ledger.openImportedMisses.filter { $0.hasPrefix(key + "|") }
         let marks = canonicalMarks(forDayKey: key)
         var new: [(id: String, event: QadaEvent)] = []
+        for miss in imported where !open.contains(miss) {
+            let name = String(miss.split(separator: "|").last ?? "")
+            guard marks[name] == .missed, let settled = ledger.settlement(of: miss) else { continue }
+            // Of its own kind: an undone prayer leaves the day's history, a correction was never in it.
+            new.append((QadaLedger.newEventID(),
+                        QadaEvent(date: now.timeIntervalSince1970, prayer: name, delta: -settled.event.delta,
+                                  kind: settled.event.isPrayer ? .undo : .correction, undoes: settled.id)))
+        }
         for miss in open {
             let name = String(miss.split(separator: "|").last ?? "")
             let mark = marks[name]

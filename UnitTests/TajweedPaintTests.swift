@@ -190,9 +190,8 @@ final class TajweedPaintTests: XCTestCase {
 
     /// Iqlab colours the small meem that marks it, above (ۢ U+06E2) or below (ۭ U+06ED), and the letter
     /// carrying it keeps its own rule (Abu, 2026-10-27: "it was just supposed to be bottom and top meem").
-    /// Where KFGQPC HAFS draws the meem inside a bigger glyph, the paint covers that glyph, since a glyph
-    /// takes one colour: the kasra and meem of قِۭ (`tinyMeemPaintRanges`). The meems the face baked into
-    /// the letter (طُۢ, رِۭ, لُّۢ) are glyphs of their own since `Scripts/patch_iqlab_meem_glyphs.py`.
+    /// The meems KFGQPC HAFS drew inside a bigger glyph (طُۢ, رِۭ, لُّۢ, the kasra and meem of قِۭ) are glyphs of
+    /// their own since `Scripts/patch_iqlab_meem_glyphs.py` and `Scripts/patch_word_ligature_colors.py`.
     func testIqlabPaintsTheSmallMeemsGlyph() async throws {
         guard Settings.quranArabicFontName(selectedFontName: Settings.shared.fontArabic, qiraah: nil,
                                            style: Settings.shared.arabicScriptStyle) == Settings.hafsUthmaniFontName else {
@@ -213,10 +212,11 @@ final class TajweedPaintTests: XCTestCase {
         // أَلِيمُۢ: a meem with no shadda, the meem above
         try await check(2, 10, "\u{0623}\u{064E}\u{0644}\u{0650}\u{064A}\u{0645}\u{064F}\u{06E2}", letter: 0x0645, mark: 0x06E2, letterRule: nil)
 
-        // The kasra and the meem below are one glyph: both, and the isti'la letter keeps its weight.
+        // The meem below, and the isti'la letter keeps its weight, its kasra with it: the kasra and the meem were
+        // one glyph, and the kasra took the meem's colour, until 2026-12-24.
         let shiqaq = "\u{0634}\u{0650}\u{0642}\u{064E}\u{0627}\u{0642}\u{0650}\u{06ED}"
         try await check(2, 176, shiqaq, letter: 0x0642, occurrence: 1, mark: 0x06ED, letterRule: .tafkhim)
-        try await assertRule(Site(surah: 2, ayah: 176, word: shiqaq, scalar: 0x0650, occurrence: 1), is: .iqlaab)
+        try await assertRule(Site(surah: 2, ayah: 176, word: shiqaq, scalar: 0x0650, occurrence: 1), is: .tafkhim)
 
         // The face baked these meems into the letter's own glyph, so the whole letter was painted; split
         // now, the meem alone, and the letter keeps its own rule.
@@ -406,6 +406,18 @@ final class TajweedPaintTests: XCTestCase {
         XCTAssertFalse(onFlame.contains(.tafkhim), "77:31: ٱللَّهَبِ is not the name")
     }
 
+    /// The two look-alikes are ordinary words with the article, so their first laam is gray like that of
+    /// ٱللَّغۡوِ; the Name's own first laam stays plain, as the King Fahd Complex prints it.
+    func testTheLookAlikesFirstLaamIsGrayAndTheNamesIsNot() async throws {
+        try await assertRule(Site(surah: 62, ayah: 11, word: "\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{06E1}\u{0648}\u{0650}", scalar: 0x0644), is: .lamShamsiyah)
+        try await assertRule(Site(surah: 77, ayah: 31, word: "\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{064E}\u{0628}\u{0650}", scalar: 0x0644), is: .lamShamsiyah)
+        for (surah, ayah) in [(2, 7), (112, 1), (2, 255)] {
+            let first = try await rules(at: Site(surah: surah, ayah: ayah, word: "\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{064F}", scalar: 0x0644))
+            XCTAssertFalse(first.contains(.lamShamsiyah), "\(surah):\(ayah): the Name's first laam is not grayed")
+            XCTAssertFalse(first.contains(.droppedLetter), "\(surah):\(ayah): the Name's first laam is not grayed")
+        }
+    }
+
     /// When the name OPENS the ayah there is no preceding sound to read. Begun there, the hamzat
     /// wasl takes a fatha, so the laam is heavy: 31 sites, 2:255 among them.
     func testAyahInitialNameIsHeavy() async throws {
@@ -536,7 +548,10 @@ final class TajweedPaintTests: XCTestCase {
             ([Settings.warshUthmaniFontName], "\u{062E}\u{064E}\u{064A}\u{06E1}\u{0631}\u{065E}", [2, 4]),
             ([Settings.warshUthmaniFontName], "\u{0625}\u{0650}\u{0646}\u{0651}\u{0650}\u{064A}\u{064E}", [2, 5]),
             ([Settings.warshUthmaniFontName], "\u{0634}\u{064E}\u{064A}\u{06E1}\u{0621}\u{0656}", [0, 2]),
-            ([Settings.warshUthmaniFontName], "\u{0648}\u{064E}\u{0644}\u{064E}\u{0627}", [2, 4])
+            ([Settings.warshUthmaniFontName], "\u{0648}\u{064E}\u{0644}\u{064E}\u{0627}", [2, 4]),
+            // Hafs's own spelling of the word in the Maghribi, IndoPak and Kufi faces: the laam and its alif.
+            ([Settings.warshUthmaniFontName], "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}", [1, 3, 4]),
+            ([Settings.indopakFontName, Settings.kufiFontName], "\u{0648}\u{064E}\u{0644}\u{064E}\u{0627}", [2, 4])
         ]
         for (fonts, word, wanted) in words {
             for name in fonts {
@@ -2196,6 +2211,46 @@ final class ReadingNoteTests: XCTestCase {
         let found = TajweedReadingNote.Kind.allCases.map { "\($0.rawValue) \(counts[$0] ?? 0)" }
         print("READINGNOTES " + found.joined(separator: ", "))
         XCTAssertEqual(found, Self.expectedCounts)
+    }
+
+    /// The Actual Pronunciation line spells the opening letters out by name (لَآم مِيٓمۡ) and is painted as
+    /// surah 0 ayah 0. Every madd sign on it is the six-count madd laazim (Abu, 2026-12-25: "the meem isn't made
+    /// lazim its madd tabee why??"): the last name's long vowel was taken for a stopping madd, and a name
+    /// ending on a bare noon or meem (سِيٓن before مِيٓمۡ) fell to two counts.
+    func testSpelledOutOpeningLettersAreAllMaddLaazim() throws {
+        guard TajweedLegendCategory.allCases.allSatisfy(Settings.shared.isTajweedCategoryVisible) else {
+            throw XCTSkip("a tajweed category is hidden in this simulator's settings")
+        }
+        var signs = 0
+        for surah in 1...114 {
+            for ayah in 1...2 {
+                guard let said = Muqattaat.pronunciation(surah: surah, ayah: ayah)?.spelledOutArabic else { continue }
+                let units = Array(said.utf16)
+                for index in units.indices where units[index] == 0x0653 {
+                    signs += 1
+                    let rules = TajweedStore.shared.ruleCategories(surah: 0, ayah: 0, text: said, wordRange: NSRange(location: index, length: 1))
+                    XCTAssertEqual(rules, [.maddNecessary], "\(surah):\(ayah) \(said), the madd sign at \(index)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(signs, 40, "the opening letters were not found")
+    }
+
+    /// How each opening letter is held, and what its last letter does before the next name.
+    func testOpeningLettersHeldAndJoined() throws {
+        let alm = try XCTUnwrap(Muqattaat.pronunciation(surah: 2, ayah: 1)).held
+        XCTAssertEqual(alm.map(\.length), ["No madd", "6 counts", "6 counts"])
+        XCTAssertNil(alm[0].then)
+        XCTAssertEqual(alm[1].then, "Then its m joins the next m: a ghunnah of 2 counts")
+        XCTAssertNil(alm[2].then)
+        // طسٓمٓ: the n of Seen merges into the m of Meem. عٓسٓقٓ: both noons are hidden.
+        XCTAssertEqual(try XCTUnwrap(Muqattaat.pronunciation(surah: 26, ayah: 1)).held.map { $0.then != nil }, [false, true, false])
+        let asq = try XCTUnwrap(Muqattaat.pronunciation(surah: 42, ayah: 2)).held
+        XCTAssertEqual(asq.map(\.length), ["4 or 6 counts", "6 counts", "6 counts"])
+        XCTAssertEqual(asq.map { $0.then != nil }, [true, true, false])
+        // الٓر: the m of Laam is read clearly before Raa.
+        XCTAssertEqual(try XCTUnwrap(Muqattaat.pronunciation(surah: 10, ayah: 1)).held.map { $0.then != nil }, [false, false, false])
+        XCTAssertNil(Muqattaat.join(after: "ك", into: "ه"))
     }
 
     private static let expectedCounts: [String] = [

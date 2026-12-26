@@ -1,0 +1,347 @@
+{
+ "about": "What Scripts/build_clear_quran.py adds to the ebook's notes: read its opening lines.",
+ "passages": [
+  {
+   "ayah": "2:178",
+   "passage": "Law of Retaliation",
+   "note": "The closest heirs of the victim of an intentional killing have the right to demand the execution of the killer through legal channels. They also have the right to waive the punishment as an act of charity."
+  },
+  {
+   "ayah": "2:238",
+   "passage": "Observing Prayers",
+   "note": "The passage that discusses prayer falls between the passages that discuss divorce and women’s rights after divorce because it serves as a reminder that prayers should motivate spouses to always be mindful of their Lord during their marriage and also after divorce so no one will be wronged in anyway. As mentioned in several authentic sayings of Prophet Muḥammad (ﷺ), the middle prayer is the afternoon prayer, ’Aṣr."
+  },
+  {
+   "ayah": "3:13",
+   "passage": "Allah’s Help at the Battle of Badr",
+   "note": "Badr is the name of the location where the Muslim army and the pagan army of Mecca fought in 2 A.H./624 C.E. The Muslim army was made up of over 300 soldiers whereas the pagan army was over 1000."
+  },
+  {
+   "ayah": "3:28",
+   "passage": "Taking Disbelievers as Guardians",
+   "note": "Like 4:139 and 4:144, this verse forbids the believers from taking the disbelievers who were at war with Muslims as strategic allies."
+  },
+  {
+   "ayah": "3:121",
+   "passage": "The Battle of Uḥud",
+   "note": "Uḥud is the name of the location where a battle took place in 3 A.H./625 C.E. between 750 Muslims and 3700 Meccans. This battle came only a year after the Meccan army was defeated at the Battle of Badr by the vastly outnumbered Muslim army. Initially, Muslims were winning the second battle. However, events took a different turn when the archers, who had been positioned by the Prophet on the mount of Uḥud, left their strategic position in pursuit of spoils of war—allowing a surprise attack by the Meccan cavalry. Many Muslims were martyred and Prophet Muḥammad himself was injured."
+  },
+  {
+   "ayah": "3:144",
+   "passage": "Believers Disheartened",
+   "note": "The faith of many Muslims was shaken when the pagan army spread rumours that Muḥammad (ﷺ) was killed in the Battle of Uḥud."
+  },
+  {
+   "ayah": "4:7",
+   "passage": "Inheritance Law",
+   "note": "Inheritance entitlements of immediate family members (children, parents, full- and half-brothers and sisters, and spouses) are given in the following verses: 7, 11-13, 32-33, and 176. Shares are determined mainly according to the closeness of the heir to the deceased (i.e., close relatives get more than distant relatives), age (i.e., those who are young get more than those who are old), and—to a lesser degree—gender."
+  },
+  {
+   "ayah": "4:15",
+   "passage": "Illegal Sexual Relationships",
+   "note": "The popular interpretation among Muslim scholars is that verses 15 and 16 refer to male and female premarital/extramarital relations, though the punishment was later abrogated by 24:2. A few scholars maintain that these two verses refer to homosexuality. Their argument is that, unlike other verses in the Quran that talk about illegal relations between males and females, each of these two verses specifies a gender—females in the first and males in the second."
+  },
+  {
+   "ayah": "4:22",
+   "passage": "Unlawful Women to Marry",
+   "note": "Marriage to any of the listed women became null and void with the revelation of these verses."
+  },
+  {
+   "ayah": "4:46",
+   "passage": "Humility with the Prophet",
+   "note": "See footnote for 2:104."
+  },
+  {
+   "ayah": "4:105",
+   "passage": "Justice to a Jew",
+   "note": "Verses 105-112 were revealed in defence of Zaid ibn As-Samîn, a Jewish man, who was falsely accused of theft. A shield was stolen by a Muslim named Ṭu’mah ibn Obairaq and entrusted to Zaid. Ṭu’mah’s family rushed to his defence and accused Zaid of the crime. They also tried to influence Prophet Muḥammad (ﷺ) to make a decision in favour of Ṭu’mah and punish the Jew, but the verses were soon revealed declaring Zaid’s innocence."
+  },
+  {
+   "ayah": "4:176",
+   "passage": "Full Siblings",
+   "note": "This ruling also applies to brothers and sisters from the father’s side—if they are the only heirs."
+  },
+  {
+   "ayah": "5:27",
+   "passage": "Abel and Cain",
+   "note": "Hâbîl and Qâbîl, respectively."
+  },
+  {
+   "ayah": "5:101",
+   "passage": "Unnecessary Questions",
+   "note": "Some Muslims would ask the Prophet (ﷺ) unnecessary and sometimes meaningless questions. For example: who their fathers were, where their lost animals were, what they had in their pockets, etc. Some would even demand new rulings that would probably make things difficult for some Muslims or even themselves."
+  },
+  {
+   "ayah": "6:7",
+   "passage": "Demanding Written Scripture",
+   "note": "Similar to the Tablets of Moses."
+  },
+  {
+   "ayah": "6:52",
+   "passage": "Influential Meccans vs. Poor Believers",
+   "note": "Some of the influential leaders of Mecca asked the Prophet (ﷺ) to send poor Muslims away if he ever wanted these elites to sit and listen to his message. These verses were revealed commanding the Prophet (ﷺ) to keep the company of the poor and not alienate them."
+  },
+  {
+   "ayah": "6:136",
+   "passage": "Unfair Giving",
+   "note": "The pagans used to assign Allah a share of their property (as a charity to the poor) and another to their idols (as a fee to idol keepers). However, Allah’s share always ended up in the pockets of the keepers, whereas the share of false gods was never donated to the poor."
+  },
+  {
+   "ayah": "6:137",
+   "passage": "Self-Destruction",
+   "note": "Some pagan Arabs used to kill their own children (especially females) for fear of poverty. Others would vow to sacrifice a son if blessed with a certain number of sons."
+  },
+  {
+   "ayah": "6:142",
+   "passage": "Four Pairs of Cattle, Male and Female",
+   "note": "These four pairs were the main domesticated cattle in Arabia at the time of revelation."
+  },
+  {
+   "ayah": "7:46",
+   "passage": "People on the Heights",
+   "note": "This is a group of people whose good deeds equal their bad deeds, so they will be held on the heights separating Paradise and Hellfire until their judgment is settled."
+  },
+  {
+   "ayah": "7:175",
+   "passage": "The Deviant Scholar",
+   "note": "Bal’am ibn Ba’ûrâ' was a scholar who lived at the time of Moses but later deviated from the truth."
+  },
+  {
+   "ayah": "8:1",
+   "passage": "Distribution of Spoils of War",
+   "note": "Following the victory of the Muslims over the Meccan army at Badr, some Muslims disagreed on the way the spoils of war should be distributed, so these verses were revealed."
+  },
+  {
+   "ayah": "9:1",
+   "passage": "Declaration to the Polytheists",
+   "note": "This is the only sûrah in the Quran that does not begin with: “In the Name of Allah—the Most Compassionate, Most Merciful.” The reason is that this sûrah is considered to be a continuation of the previous one, and that it begins with an open termination of treaties not fully respected by the polytheists. Since this constitutes a declaration of war, it would not be fitting to open with the mention of Allah’s compassion and mercy."
+  },
+  {
+   "ayah": "9:79",
+   "passage": "Donations Criticized",
+   "note": "Not only did the hypocrites withhold their wealth, but they were also critical of those who donated. If a rich believer gave generously, the hypocrites would say, “He is showing off,” and if a poor believer gave what they could afford, they would say, “This is not good enough.”"
+  },
+  {
+   "ayah": "9:106",
+   "passage": "The Three Who Remained Behind",
+   "note": "This verse refers to Ka’b ibn Mâlik, Murarah ibn Rabi’, and Hilâl ibn Umaiyah, the three companions who remained in Medina with no excuse, but were honest about what they did. They were boycotted by Muslims for about fifty days until verses 118-119 of this sûrah were revealed declaring the acceptance of their repentance."
+  },
+  {
+   "ayah": "9:118",
+   "passage": "The Three",
+   "note": "See footnote for verse 106 of this sûrah."
+  },
+  {
+   "ayah": "9:123",
+   "passage": "Firmness with the Disbelievers",
+   "note": "This verse talks exclusively about the disbelievers at war with Muslims. See 2:190-193 and 60:8-9."
+  },
+  {
+   "ayah": "10:20",
+   "passage": "Demanding a New Miracle",
+   "note": "The pagans of Mecca were not satisfied with the literary miracle of the Quran, so they demanded a tangible miracle such as the staff of Moses."
+  },
+  {
+   "ayah": "12:58",
+   "passage": "Joseph’s Brothers Visit Egypt",
+   "note": "Joseph’s family was affected by famine, so they had to travel to Egypt to buy supplies."
+  },
+  {
+   "ayah": "12:69",
+   "passage": "The Royal Cup",
+   "note": "The King’s cup was also used as the standard measure for grain."
+  },
+  {
+   "ayah": "13:7",
+   "passage": "Demanding a Sign from the Prophet",
+   "note": "Like the staff of Moses."
+  },
+  {
+   "ayah": "14:22",
+   "passage": "Satan’s Talk",
+   "note": "On the Day of Judgment, when the wicked realize that they are doomed, they will blame Satan for their great loss and will plead to him to do whatever he can to rescue them from the Hellfire. Satan will then stand up and deliver the speech quoted in this verse."
+  },
+  {
+   "ayah": "19:64",
+   "passage": "Gabriel’s Response to the Prophet",
+   "note": "This passage is a response to the Prophet’s request to be visited by Gabriel more often."
+  },
+  {
+   "ayah": "22:25",
+   "passage": "Violating the Sacred Mosque",
+   "note": "This was revealed after the pagans of Mecca had refused to let the Prophet (ﷺ) and his companions proceed to the Sacred Mosque to perform the minor pilgrimage (’umrah), although they came all the way from Medina. Eventually, an agreement was made, stipulating that the Muslims return to Medina and come back the following year for ’umrah."
+  },
+  {
+   "ayah": "23:31",
+   "passage": "Prophet Hûd",
+   "note": "Some scholars believe this passage refers to Prophet Ṣâliḥ (ﷺ)."
+  },
+  {
+   "ayah": "24:11",
+   "passage": "Those Who Slandered the Prophet’s Wife",
+   "note": "This is referring to an incident where the Prophet’s wife, ’Ȃishah, was accused of adultery. She was part of a caravan, and when she lost her necklace and went looking for it, the caravan moved on without her. She waited until a man named Ṣafwân ibn Al-Mu’aṭṭal found her and escorted her to the caravan. When they returned, the hypocrites began accusing her of adultery. The rumour spread, and ’Ȃishah defended her innocence, saying “If I told you now I had not done this, you would not believe me. And if I told you that I had done it, you would believe me. I now say what Jacob had once said. He said (12:18): ‘˹I can only endure with˺ beautiful patience! It is Allah’s help that I seek to bear your claims.’” Right after she said this, these verses were revealed to the Prophet (ﷺ), proclaiming her innocence."
+  },
+  {
+   "ayah": "25:27",
+   "passage": "Useless Remorse",
+   "note": "This passage refers to ’Oqbah ibn Abi-Mu’aiṭ who had initially become Muslim, but later left Islam only to please his close friend, Ubai ibn Khalaf."
+  },
+  {
+   "ayah": "27:65",
+   "passage": "Only Allah Knows the Unseen",
+   "note": "This passage was revealed when the polytheists asked the Prophet (ﷺ) about the time of the Final Hour."
+  },
+  {
+   "ayah": "29:50",
+   "passage": "The Pagans Demand Signs",
+   "note": "They were not convinced of the Quran’s literary miracle and, therefore, asked for tangible signs similar to the staff of Moses."
+  },
+  {
+   "ayah": "29:56",
+   "passage": "Advice to Persecuted Believers",
+   "note": "This passage addresses poor Muslims who were subject to persecution in Mecca and had to move elsewhere. Some of them were worried that they would not find provisions if they moved to a new place."
+  },
+  {
+   "ayah": "31:14",
+   "passage": "Honour Your Parents",
+   "note": "The Quran usually combines the command to worship Allah with the order to honour one’s parents (see 6:151 and 17:23). This is why this passage interjects Luqmân’s advice to his son. In some instances, the Quran follows the order to be kind to parents with emphasizing the role of the mother. This is because some of the mother’s sacrifices take place before the child is born and when they are too young. So the Quran brings these sacrifices to the children’s attention."
+  },
+  {
+   "ayah": "31:34",
+   "passage": "The Five Keys of the Unseen",
+   "note": "See footnote for 6:59."
+  },
+  {
+   "ayah": "33:4",
+   "passage": "Rules on Divorce and Adoption",
+   "note": "The passage says that as a person cannot have two hearts, similarly, a man cannot have two real mothers, nor can a child have two real fathers."
+  },
+  {
+   "ayah": "33:72",
+   "passage": "The Trust",
+   "note": "This refers to free choice in shouldering religious commandments. The great majority of Allah’s creation (like angels and animals) do not have free will. Therefore, they are inherently submissive to Allah. As for humans, they rely on their intelligence, and are free to choose between guidance and misguidance, and either to adhere to divine obligations and prohibitions or not."
+  },
+  {
+   "ayah": "42:13",
+   "passage": "One Message, Different Laws",
+   "note": "All prophets came with the same message: have faith in one God and do good. But each faith-community had their own law."
+  },
+  {
+   "ayah": "44:9",
+   "passage": "Meccans Warned of Famine",
+   "note": "One of the major signs of the Day of Judgment, according to authentic narrations from the Prophet (ﷺ), is overwhelming smoke. Some scholars cite 44:10-11 in support of this apocalyptic sign. However, 44:15 supports the understanding of this passage as referring to a drought, simply because once major apocalyptic signs arrive, no second chances will be given."
+  },
+  {
+   "ayah": "47:4",
+   "passage": "Rules of Engagement",
+   "note": "This passage discusses armed combat in the battlefield only."
+  },
+  {
+   "ayah": "48:10",
+   "passage": "Allegiance Under the Tree",
+   "note": "See the introduction of this sûrah."
+  },
+  {
+   "ayah": "48:27",
+   "passage": "The Prophet’s Vision",
+   "note": "The Prophet (ﷺ) had a dream that he and his companions were going to enter the Sacred Mosque in peace."
+  },
+  {
+   "ayah": "53:33",
+   "passage": "The One Who Returned to Disbelief",
+   "note": "This passage refers to Al-Walîd ibn Al-Mughîrah who initially accepted Islam, and then a man persuaded him to leave Islam, promising to be punished in his place in the Hereafter for a small fee in this world. Initially, Al-Walîd paid him some of the amount they had agreed upon then refused to pay the rest."
+  },
+  {
+   "ayah": "55:31",
+   "passage": "Punishment of the People of the Left",
+   "note": "According to the next three passages (as well as the next sûrah), people will be divided into three groups on Judgment Day: 1. The foremost: the righteous who are always ahead of others in faith and goodness. 2. The people of the right: the average believers who will receive their records of deeds with their right hands. 3. The people of the left: the disbelievers who will receive their records with their left hands."
+  },
+  {
+   "ayah": "56:1",
+   "passage": "The Three Groups on Judgment Day",
+   "note": "See footnote for verses 31-45 in the previous sûrah."
+  },
+  {
+   "ayah": "58:12",
+   "passage": "Charity Before Consulting the Prophet",
+   "note": "Some companions used to ask the Prophet (ﷺ) unnecessary and sometimes meaningless questions. For example: who their fathers were, where their lost animals were, and what they had in their pockets. Some would ask for new rulings that would probably make things difficult for some Muslims or even themselves. So this verse was revealed to cut down such practice. Eventually, the ruling was lifted in order not to make it difficult for people with good questions, who could not afford to give a charity."
+  },
+  {
+   "ayah": "59:7",
+   "passage": "Distribution of Future Gains",
+   "note": "The verses here talk about the distribution of gains acquired without fighting. These gains are mostly distributed among the poor and the needy. As for the spoils of war, four-fifths of the spoils are distributed among the fighters. See 8:41."
+  },
+  {
+   "ayah": "59:9",
+   "passage": "Excellence of the People of Medina",
+   "note": "Commonly known as Al-Anṣâr (or the Helpers)."
+  },
+  {
+   "ayah": "61:2",
+   "passage": "Do What You Say",
+   "note": "Some companions desperately asked the Prophet (ﷺ) about the best deeds. When he told them that one of the best deeds is to fight in self-defence, they pledged to do so. But when the order came to fight the Meccan pagans, some either did not comply or fled in battles like Uḥud."
+  },
+  {
+   "ayah": "62:5",
+   "passage": "Unutilized Knowledge",
+   "note": "Some Jews used to boast that they were Allah’s most beloved and that they had been favoured with the Torah and the Sabbath, so the three following passages came in response: 1. What is the benefit of the Torah if it is not followed properly (62:5)? 2. If you are truly Allah’s favourite servants then you should wish to meet Him (62:6-8). 3. Muslims have been blessed with Friday, equivalent to the Sabbath (62:9-10)."
+  },
+  {
+   "ayah": "62:11",
+   "passage": "Leaving the Sermon",
+   "note": "Initially, the Friday congregational prayer was performed first, followed by the sermon. On one occasion, a caravan of food arrived in Medina during a time of hardship while the Prophet (ﷺ) was on the pulpit. Following ancient traditions, the caravan was received with drum-beats. Most congregants rushed to receive the caravan, leaving the Prophet (ﷺ) in the middle of the sermon. Henceforth, the sermon was given first so everyone would stay for the prayer."
+  },
+  {
+   "ayah": "63:5",
+   "passage": "Hypocrites’ Unwillingness to Repent",
+   "note": "This passage and the next refer to ’Abdullâh ibn Ubai, the chief hypocrite in Medina."
+  },
+  {
+   "ayah": "68:17",
+   "passage": "The Test of the Garden Owners",
+   "note": "This is the story of a righteous man who owned a garden and used to give a share of the harvest to the poor. Following his death, his children decided to keep all the produce for themselves and give nothing to the poor."
+  },
+  {
+   "ayah": "71:26",
+   "passage": "Noah’s Prayer Before the Flood",
+   "note": "Noah (ﷺ) prayed for his people’s destruction after Allah revealed to him that no one else was going to believe. See 11:36."
+  },
+  {
+   "ayah": "74:11",
+   "passage": "The Fate of a Denier",
+   "note": "This refers to Al-Walîd ibn Al-Mughîrah, a leader of Meccan opposition against Islam. See footnote for 68:10-16."
+  },
+  {
+   "ayah": "80:1",
+   "passage": "A Lesson to the Prophet",
+   "note": "This passage, along with others that are critical of some things the Prophet (ﷺ) did (such as 66:1), proves that the Prophet (ﷺ) delivered the revelations in all honesty."
+  },
+  {
+   "ayah": "106:1",
+   "passage": "Allah’s Major Favour to the Meccans",
+   "note": "Quraysh is another name for the people of Mecca."
+  }
+ ],
+ "pages": {
+  "2:1": "[There, in the book’s opening pages: “Of the twenty-nine letters of the Arabic alphabet, only fourteen appear in various combinations at the beginning of twenty-nine sûrahs of the Quran. … Although several theories have been suggested by scholars regarding the meaning of these letters, it is commonly believed that these letters are among the miracles of the Quran and, as such, no one knows their actual meaning except Allah.”]",
+  "2:4": "[There, in the book’s opening pages: “… most of the time, the Prophet is addressed in the second person ‘you,’ this is when ‘O Prophet’ will be used between half brackets ˹˺ to indicate that ‘you’ is referring to Muḥammad (ﷺ) and not to the believers or anyone else.”]",
+  "2:62": "[The Introduction of the book, which is not in the app.]",
+  "3:7": "[Stylistic Features is quoted in the note on 2:1.]",
+  "22:67": "[The Introduction of the book, which is not in the app.]",
+  "25:5": "[The Introduction of the book, which is not in the app.]",
+  "48:10": "[There: “The Prophet (ﷺ) and 1400 of his companions travelled to Mecca to perform the minor pilgrimage (’umrah) in 6 A.H./628 C.E. He (ﷺ) sent ’Uthmân ibn ’Affân to let the Meccans know that the Muslims had come in peace, only to visit the Sacred House. When the Meccans delayed ’Uthmân, the Prophet (ﷺ) thought they might have killed his envoy. So he (ﷺ) called upon the faithful to pledge allegiance to him under a tree at Ḥudaibiyah in the outskirts of Mecca. Shortly after, ’Uthmân returned safely and a peace agreement was signed by the Muslims and Meccan pagans, stating in part that the Muslims would have to return to Medina and come back next year for ’umrah.”]"
+ },
+ "lists": {
+  "4:11": [
+   "Less than a male’s share.",
+   "More than a male’s share.",
+   "An equal share."
+  ],
+  "5:33": [
+   "In the case of murder",
+   "In the case of armed robbery",
+   "In the case of terrorizing",
+   "Penalties for lesser"
+  ]
+ }
+}

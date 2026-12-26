@@ -454,6 +454,7 @@ struct SpecialRulesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(ArabicTopic.Section.specialRules.title)
         .arabicDoorDestination($door)
     }
@@ -512,7 +513,7 @@ struct SpecialRuleView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
+                ArabicSizeBar(topicID: rule.topicID)
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
@@ -596,7 +597,7 @@ struct SpecialRuleView: View {
                 .frame(height: 44)
 
             if !settings.hideEnglishInArabicLetters {
-                Text(side.reading.localizedDigits)
+                Text(marked: side.reading.localizedDigits)
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)

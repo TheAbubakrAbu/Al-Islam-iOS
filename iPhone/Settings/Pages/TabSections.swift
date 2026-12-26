@@ -31,6 +31,11 @@ import SwiftUI
 /// No raw type, so an app with none of these tabs still compiles the empty enum.
 enum TabSection: CaseIterable, Identifiable {
     #if HAS_ADHAN
+    /// The Traveling Mode and Flight Mode cards under the countdown, on or asking (Abu, 2026-12-24: "u can
+    /// turn off show me in adhan"). Off, the two modes work as before and only the cards are gone. In the
+    /// air the flight's board stays: it stands where the prayer times would be.
+    case adhanTraveling
+    case adhanFlight
     /// PRAYER TRACKER, under the prayer times.
     case adhanTracker
     /// AT A GLANCE, at the foot of the Adhan tab.
@@ -56,6 +61,8 @@ enum TabSection: CaseIterable, Identifiable {
     var key: String {
         switch self {
         #if HAS_ADHAN
+        case .adhanTraveling: return "adhan.traveling"
+        case .adhanFlight: return "adhan.flight"
         case .adhanTracker: return "adhan.tracker"
         case .adhanGlance: return "adhan.glance"
         #endif
@@ -76,7 +83,7 @@ enum TabSection: CaseIterable, Identifiable {
     var area: HelpDoorArea {
         switch self {
         #if HAS_ADHAN
-        case .adhanTracker, .adhanGlance: return .adhan
+        case .adhanTraveling, .adhanFlight, .adhanTracker, .adhanGlance: return .adhan
         #endif
         #if HAS_QURAN
         case .quranSummary: return .quran
@@ -91,6 +98,8 @@ enum TabSection: CaseIterable, Identifiable {
     var header: String {
         switch self {
         #if HAS_ADHAN
+        case .adhanTraveling: return String(localized: "TRAVELING MODE")
+        case .adhanFlight: return String(localized: "FLIGHT MODE")
         case .adhanTracker: return String(localized: "PRAYER TRACKER")
         case .adhanGlance: return String(localized: "AT A GLANCE")
         #endif
@@ -109,6 +118,8 @@ enum TabSection: CaseIterable, Identifiable {
     var name: String {
         switch self {
         #if HAS_ADHAN
+        case .adhanTraveling: return String(localized: "Traveling Mode")
+        case .adhanFlight: return String(localized: "Flight Mode")
         case .adhanTracker: return String(localized: "Prayer Tracker")
         case .adhanGlance: return String(localized: "At a Glance")
         #endif
@@ -126,6 +137,8 @@ enum TabSection: CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         #if HAS_ADHAN
+        case .adhanTraveling: return "airplane"
+        case .adhanFlight: return "airplane.departure"
         case .adhanTracker: return "checkmark.circle.fill"
         case .adhanGlance: return "rectangle.grid.2x2.fill"
         #endif
@@ -146,7 +159,7 @@ enum TabSection: CaseIterable, Identifiable {
     var accentTitle: Bool {
         switch self {
         #if HAS_ADHAN
-        case .adhanTracker, .adhanGlance: return false
+        case .adhanTraveling, .adhanFlight, .adhanTracker, .adhanGlance: return false
         #endif
         #if HAS_QURAN
         case .quranSummary: return true
@@ -162,6 +175,8 @@ enum TabSection: CaseIterable, Identifiable {
     var picture: SettingsPicture {
         switch self {
         #if HAS_ADHAN
+        case .adhanTraveling: return .travelCard
+        case .adhanFlight: return .flightCard
         case .adhanTracker: return .prayerTracker
         case .adhanGlance: return .glance
         #endif
@@ -180,6 +195,10 @@ enum TabSection: CaseIterable, Identifiable {
     var caption: String {
         switch self {
         #if HAS_ADHAN
+        case .adhanTraveling:
+            return String(localized: "A card under the countdown while you travel, or to ask if you are. Turned off, the mode itself does not change.")
+        case .adhanFlight:
+            return String(localized: "A card under the countdown for your flight, or to ask if you are flying. Turned off, the mode itself does not change.")
         case .adhanTracker:
             return String(localized: "Today's prayers to mark and your streak, under the prayer times. Turned off, a prayer can still be marked from its detail or its notification.")
         case .adhanGlance:
@@ -204,6 +223,9 @@ enum TabSection: CaseIterable, Identifiable {
     func simpleModeHides(_ settings: Settings) -> Bool {
         switch self {
         #if HAS_ADHAN
+        // Neither card is there until there is something to say, in either mode.
+        case .adhanTraveling, .adhanFlight:
+            return false
         // Simple shows the tracker to someone who tracks: any prayer marked in the last
         // `SimpleMode.trackerWindowDays` (Docs/Product/Simple Mode Guide.md). At most fourteen lookups
         // into the cached tracker, so the countdown tick that re-renders the tab can ask.
@@ -338,6 +360,11 @@ extension Settings {
         }
     }
 
+    /// `showsTabSection` as a switch's binding: what it reads is what the tab shows, and moving it is a choice.
+    func tabSectionShown(_ section: TabSection) -> Binding<Bool> {
+        Binding(get: { self.showsTabSection(section) }, set: { self.setTabSectionChoice(section, $0) })
+    }
+
     /// Whether the section's rows are showing under its header, or folded away (the header's arrow).
     func tabSectionExpanded(_ section: TabSection) -> Bool {
         !TabSectionStore.keys(tabSectionsCollapsedRaw).contains(section.key)
@@ -429,6 +456,20 @@ extension TabSectionHeader where Readout == EmptyView {
 
 // MARK: - The switches on the settings page
 
+/// One section's switch on the page of what it shows ("Show on the Adhan Tab", on the Traveling Mode and
+/// Flight Mode pages): the same choice as its switch in the tab's own settings.
+struct TabSectionToggle: View {
+    private let settings = Settings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
+    let section: TabSection
+
+    var body: some View {
+        SettingsPictureToggle(String(localized: "Show on the \(section.area.tabName) Tab"), caption: section.caption,
+                              isOn: settings.tabSectionShown(section), picture: section.picture)
+    }
+}
+
 /// A tab's foldable sections on that tab's own settings page, a switch each. Shown in Simple Mode too:
 /// the switch is how a section Simple Mode leaves out comes back. Each switch reads what the tab shows
 /// right now, so in Simple Mode At a Glance reads off until it is turned on.
@@ -450,10 +491,7 @@ struct TabSectionsSettingsSection: View {
     }
 
     private func shown(_ section: TabSection) -> Binding<Bool> {
-        Binding(
-            get: { settings.showsTabSection(section) },
-            set: { settings.setTabSectionChoice(section, $0) }
-        )
+        settings.tabSectionShown(section)
     }
 
     /// How the tab's own controls work, what is waiting for its first use, and, while Simple Mode is

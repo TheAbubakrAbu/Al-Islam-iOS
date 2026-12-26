@@ -9,7 +9,10 @@ struct AlIslamApp: App {
     // roots. The stores are still handed down as environment objects for the views that want them;
     // what the root itself reads (accent, color scheme, first launch) comes from `RootAppearance`,
     // which publishes only when one of those changes.
-    /// Declared FIRST so it starts first: stored properties are initialized in this order, and
+    /// Before everything, so before any store is read: a run started while the phone has not been
+    /// unlocked since it was switched on ends here (`LockedStores`, AppLifecycle.swift).
+    private let lockedStoresGuard: Void = LockedStores.leaveIfLocked()
+    /// Declared next so it starts next: stored properties are initialized in this order, and
     /// `Settings.shared` below already asks for a string. The interface's strings table is read on a
     /// background thread while the stores come up (`StringsTablePrewarm`).
     private let stringsTablePrewarm: Void = StringsTablePrewarm.start()
@@ -38,6 +41,8 @@ struct AlIslamApp: App {
         #if DEBUG
         LaunchClock.installStallWatch()
         #endif
+        // For a Transliteration Marks choice that came from iCloud, the Watch or a reset while the app was closed.
+        AppLanguage.applyMarksChoice()
         // Activate WatchConnectivity so settings sync (and watch app-installed detection) work both ways.
         _ = WatchConnectivityManager.shared
 
@@ -158,6 +163,8 @@ struct AlIslamApp: App {
             // on the Adhan tab (see `MainTabView`, which sits on Quran while covered then flips to Adhan on
             // reveal). The launch/splash screens overlay on top and fade out to reveal it.
             MainTabView(isCovered: rootStage != .main)
+                // Covered, not gone (2026-12-26): VoiceOver walked into the tabs from the welcome pages.
+                .accessibilityHidden(rootStage != .main)
                 // Always opaque underneath the covers. The launch/splash screens are opaque and simply fade
                 // themselves out (below) to reveal it - a clean single-layer dissolve, no mid-transition dip.
                 .zIndex(1)
@@ -182,6 +189,7 @@ struct AlIslamApp: App {
                 SplashScreen()
                     .opacity(rootStage == .splash ? 1 : 0)
                     .allowsHitTesting(rootStage == .splash)
+                    .accessibilityHidden(rootStage != .splash)
                     .zIndex(2)
             }
 
@@ -193,6 +201,7 @@ struct AlIslamApp: App {
                 AboutYouView(isNewInstall: sawSplashThisLaunch)
                     .opacity(rootStage == .main || rootStage == .cloudOffer ? 0 : 1)
                     .allowsHitTesting(rootStage == .aboutYou)
+                    .accessibilityHidden(rootStage != .aboutYou)
                     .zIndex(1.8)
             }
 
@@ -203,6 +212,7 @@ struct AlIslamApp: App {
                 CloudOfferView(followsWelcome: sawSplashThisLaunch, isShowing: rootStage != .splash)
                     .opacity(rootStage == .main ? 0 : 1)
                     .allowsHitTesting(rootStage == .cloudOffer)
+                    .accessibilityHidden(rootStage != .cloudOffer)
                     .zIndex(1.7)
             }
             #endif
@@ -304,7 +314,8 @@ private struct MainTabView: View {
     /// True while a launch/splash screen still covers the tabs (drives the under-cover warm below).
     let isCovered: Bool
 
-    private enum AppTab: String, Hashable {
+    /// In the bar's order, which `TabBarPlaces` counts on.
+    private enum AppTab: String, Hashable, CaseIterable {
         case adhan, quran, hadith, islam, settings
 
         /// The color the tab wears under the Multicolor accent.
@@ -362,9 +373,10 @@ private struct MainTabView: View {
         #endif
         // Before anything under it is drawn: a sheet and an off-screen picture ask for this one.
         let _ = AccentPlace.current = selectedTab.place
+        // Each tab says its own place on its root, once, and each of the bar's buttons its own (`TabBarPlaces`). None is
+        // set out here: it would change with every switch, and every page of every tab would be colored again.
         tabs
-            // The tab bar's own color; each tab's content says its own below.
-            .environment(\.accentPlace, selectedTab.place)
+            .background(TabBarPlaces(places: AppTab.allCases.map(\.place), selected: selectedTab.place))
             #if DEBUG
             .onAppear { LaunchClock.markOnce("main tab view: on appear") }
             .onReceive(NotificationCenter.default.publisher(for: Self.debugSwitchTabNotification)) { note in
@@ -401,7 +413,12 @@ private struct MainTabView: View {
             }
             .onReceive(AppLinkSheets.shared.$pending) { sheet in
                 guard let sheet else { return }
-                AppLinkSheets.shared.pending = nil
+                // Cleared a turn later: a value is delivered while it is still being stored, so a clear
+                // made inside the delivery is written over by the value itself, and a second window
+                // opened afterwards raised the same sheet again (2026-12-25). The same below.
+                DispatchQueue.main.async {
+                    if AppLinkSheets.shared.pending == sheet { AppLinkSheets.shared.pending = nil }
+                }
                 linkSheet = sheet
             }
             .sheet(item: $linkSheet) { sheet in
@@ -410,7 +427,9 @@ private struct MainTabView: View {
             // A link to a tab itself: nothing to push, so it is selected and cleared here.
             .onReceive(AppNavigation.shared.$pendingTab) { raw in
                 guard let raw else { return }
-                AppNavigation.shared.pendingTab = nil
+                DispatchQueue.main.async {
+                    if AppNavigation.shared.pendingTab == raw { AppNavigation.shared.pendingTab = nil }
+                }
                 if let tab = AppTab(rawValue: raw) { land(on: tab) }
             }
             // A Control Center control lands on the Adhan tab; the glance card's own `.onReceive`
@@ -419,7 +438,11 @@ private struct MainTabView: View {
             .onReceive(AppNavigation.shared.$pendingAdhan) { target in
                 guard let target else { return }
                 land(on: .adhan)
-                if case .tab = target { AppNavigation.shared.pendingAdhan = nil }
+                if case .tab = target {
+                    DispatchQueue.main.async {
+                        if case .tab = AppNavigation.shared.pendingAdhan { AppNavigation.shared.pendingAdhan = nil }
+                    }
+                }
             }
             // iPad: a Dynamic Type change inside the tab bar's selection animation is the UIKit hang
             // DynamicTypeCoalescer.swift describes; the coalescer holds one until the switch settles.
@@ -830,6 +853,7 @@ private struct MainTabView: View {
                 if !AppPerformance.shouldAvoidBroadPrewarm {
                     CrossLanguageWordHighlight.prewarmLexicon()
                 }
+                if #available(iOS 16.0, *) { SurahPhrases.handToSiriIfNeeded() }
                 await TabVisits.waitForVisit(to: [.islam])
                 guard !Task.isCancelled else { return }
                 IslamArticleSearchModel.prewarm()
@@ -883,8 +907,9 @@ private struct MainTabView: View {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 guard !Task.isCancelled else { return }
                 await ReminderScheduler.rearmAfterLaunch()
-                // A planner reminder left pending under a switch a Reset or a restore turned off.
-                QuranPlannerReminder.dropIfSwitchedOff()
+                // The planner's: back if it should be (a restore on a new phone, a permission given since),
+                // gone if a Reset or a restore turned its switch off.
+                QuranPlannerReminder.rearmIfKept()
             }
             // Allow Notifications turned back on (`Settings.notificationsEnabledDidChange`, which cleared
             // every pending request when it went off): the same pass now, plus the planner's kept
@@ -895,6 +920,16 @@ private struct MainTabView: View {
                     await ReminderScheduler.rearmAfterLaunch()
                     QuranPlannerReminder.rearmIfKept()
                 }
+            }
+            // A Reset or a restore writes Keep Screen On without the page that applies it.
+            .onReceive(NotificationCenter.default.publisher(for: Settings.storedContentReplacedNotification)) { _ in
+                DispatchQueue.main.async { ScreenWakeLock.shared.reassert() }
+            }
+            // Hide Tashkeel and Signs, on whichever page it was moved: the daily widgets and the reminders waiting
+            // to be sent follow it.
+            .onReceive(NotificationCenter.default.publisher(for: Settings.tashkeelDidChangeNotification)) { _ in
+                DailyReminderStore.shared.refreshWidgets()
+                Task { @MainActor in await ReminderScheduler.rearmAfterLaunch() }
             }
             #if DEBUG
             // "-simulateReminderTap surah:67" (or "ayah:2:285", "open", "hadith"): what a reminder's
@@ -1174,10 +1209,8 @@ private struct MainTabView: View {
                     HadithTabRoot()
                 }
 
-                Tab(value: AppTab.islam) {
+                Tab("Islam", systemImage: "moon.stars", value: AppTab.islam) {
                     IslamTabRoot()
-                } label: {
-                    IslamTabLabel(isSelected: selectedTab == .islam)
                 }
 
                 // Settings stands alone at the trailing end of the bar. iOS 26 gave that place to the
@@ -1228,39 +1261,120 @@ private struct MainTabView: View {
     }
 }
 
-/// The Islam tab's icon in both of its colors while it is selected under Multicolor: a gold moon and green
-/// stars, painted into the picture itself, since a tab bar tints its icons with one.
-private struct IslamTabLabel: View {
-    let isSelected: Bool
+/// Tells every button of the tab bar which tab it stands for, so that under Multicolor each lights up in its own color.
+///
+/// The bar has one tint, the open tab's. A tap sends the glass bubble on its way at once and the tab changes when it can,
+/// so for that moment the bubble passed over the new tab's icon in the OLD tab's color, and then the whole bar turned:
+/// Hadith to Quran was a blue Quran that went green (Abu, 2026-12-24: "the accent color bleeds half green half blue").
+/// The accent is a color that answers by place (`AccentColor.byPlace`), but SwiftUI hands the bar the one color it came
+/// to, and does so again whenever a page under it refreshes. So the bar is given the accent itself, a small view in it
+/// (`TintKeeper`) puts it back each time, and each button is told its place. The buttons are found by the titles on
+/// them, with public API alone: where a system lays its bar out some other way, nothing is found and the bar is as it was.
+private struct TabBarPlaces: UIViewRepresentable {
+    let places: [AccentPlace]
+    /// Read by no one: a change of tab is when the bar may have made its buttons again.
+    let selected: AccentPlace
 
-    @Environment(\.appearance) private var appearance
-    @Environment(\.colorScheme) private var colorScheme
+    func makeUIView(context: Context) -> Probe { Probe(places: places) }
 
-    /// Drawn into a bitmap: handed the symbol itself, colored, the bar drew it plain white (2026-12-22).
-    private static let duos: [ColorScheme: UIImage] = [.light: duo(.light), .dark: duo(.dark)].compactMapValues { $0 }
-
-    /// Deeper in light mode: a bright gold moon is 1.7:1 on a white bar.
-    private static func duo(_ style: UIUserInterfaceStyle) -> UIImage? {
-        let isDark = style == .dark
-        let gold = isDark ? UIColor(red: 0.98, green: 0.75, blue: 0.18, alpha: 1) : UIColor(red: 0.8, green: 0.56, blue: 0, alpha: 1)
-        let green = UIColor.systemGreen.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
-        let deepGreen = UIColor(red: 0, green: 129 / 255, blue: 47 / 255, alpha: 1)
-        let palette = UIImage.SymbolConfiguration(paletteColors: [gold, isDark ? green : deepGreen])
-        let size = UIImage.SymbolConfiguration(pointSize: 19, weight: .regular, scale: .large)
-        guard let symbol = UIImage(systemName: "moon.stars.fill", withConfiguration: palette.applying(size)) else { return nil }
-        return UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
-            .withRenderingMode(.alwaysOriginal)
+    func updateUIView(_ probe: Probe, context: Context) {
+        probe.accent = UIColor(context.environment.appearance.accent)
+        probe.markSoon()
     }
 
-    var body: some View {
-        Label {
-            Text("Islam")
-        } icon: {
-            if isSelected, appearance.multicolor, let duo = Self.duos[colorScheme] {
-                Image(uiImage: duo).renderingMode(.original)
-            } else {
-                Image(systemName: "moon.stars")
+    final class Probe: UIView {
+        private let places: [AccentPlace]
+        private var isMarking = false
+        var accent: UIColor?
+
+        init(places: [AccentPlace]) {
+            self.places = places
+            super.init(frame: .zero)
+            isUserInteractionEnabled = false
+            isAccessibilityElement = false
+        }
+
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            markSoon()
+        }
+
+        /// A turn of the phone lays the bar out again.
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            markSoon()
+        }
+
+        /// Now, and again once the bar has settled: it makes its buttons a pass or two after this view is in place.
+        func markSoon() {
+            guard #available(iOS 17.0, *), !isMarking, window != nil else { return }
+            isMarking = true
+            DispatchQueue.main.async { [weak self] in self?.mark() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                self?.mark()
+                self?.isMarking = false
             }
+        }
+
+        @available(iOS 17.0, *)
+        private func mark() {
+            guard let bar = window?.rootViewController.flatMap(Self.bar(under:)), let items = bar.items, items.count == places.count else { return }
+            let named = Dictionary(zip(items.compactMap(\.title), places), uniquingKeysWith: { first, _ in first })
+            guard named.count == places.count else { return }
+            Self.labels(in: bar) { label in
+                guard let place = label.text.flatMap({ named[$0] }),
+                      let button = sequence(first: label as UIView, next: \.superview).first(where: { $0 is UIControl }),
+                      button.traitOverrides.contains(AccentPlaceTrait.self) == false || button.traitOverrides[AccentPlaceTrait.self] != place
+                else { return }
+                button.traitOverrides[AccentPlaceTrait.self] = place
+            }
+            let keeper = bar.subviews.lazy.compactMap { $0 as? TintKeeper }.first ?? TintKeeper(in: bar)
+            keeper.accent = accent
+        }
+
+        /// In the bar, unseen: told of every change of its tint, it gives the bar the accent again.
+        private final class TintKeeper: UIView {
+            var accent: UIColor? { didSet { keep() } }
+            private var isKeeping = false
+
+            init(in bar: UITabBar) {
+                super.init(frame: .zero)
+                isHidden = true
+                isUserInteractionEnabled = false
+                bar.addSubview(self)
+            }
+
+            required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+            override func tintColorDidChange() {
+                super.tintColorDidChange()
+                keep()
+            }
+
+            private func keep() {
+                // Gray under an alert, the bar's tint is not the one that was set.
+                guard !isKeeping, let bar = superview as? UITabBar, let accent, bar.tintAdjustmentMode != .dimmed,
+                      bar.tintColor != accent else { return }
+                isKeeping = true
+                bar.tintColor = accent
+                isKeeping = false
+            }
+        }
+
+        private static func bar(under controller: UIViewController) -> UITabBar? {
+            var level = [controller]
+            while !level.isEmpty {
+                if let tabs = level.lazy.compactMap({ $0 as? UITabBarController }).first { return tabs.tabBar }
+                level = level.flatMap(\.children)
+            }
+            return nil
+        }
+
+        private static func labels(in view: UIView, _ found: (UILabel) -> Void) {
+            if let label = view as? UILabel { found(label) }
+            view.subviews.forEach { labels(in: $0, found) }
         }
     }
 }

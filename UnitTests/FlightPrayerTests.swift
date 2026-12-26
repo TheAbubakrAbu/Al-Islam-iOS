@@ -1056,6 +1056,45 @@ final class FlightPrayerTests: XCTestCase {
         }
     }
 
+    /// Abu, 2026-12-24: "So the settings don't send u notifications or automatically turn it on but the
+    /// sections are still there". With Automatic off the card asks at the airport and nothing is sent.
+    func testWithAutomaticOffTheAirportAsksAndSendsNothing() throws {
+        try atHeathrow { flight, heathrow in
+            Settings.shared.flightAutomatic = false
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
+            XCTAssertEqual(flight.offer, .airport(heathrow), "the card is there")
+            XCTAssertNil(flight.airportBannerDue, "and no banner behind it")
+            XCTAssertNil(flight.plan)
+        }
+    }
+
+    /// Turned off while a banner is still waiting out its stay: the banner is taken back, the card stays.
+    func testTurningAutomaticOffTakesTheBannerBack() throws {
+        try atHeathrow { flight, heathrow in
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
+            XCTAssertNotNil(flight.airportBannerDue)
+            Settings.shared.flightAutomatic = false
+            XCTAssertNil(flight.airportBannerDue)
+            XCTAssertEqual(flight.offer, .airport(heathrow))
+        }
+    }
+
+    /// The countdown the Adhan tab leads with in the air runs between the two prayers of the flight's own
+    /// board, and there is none before the first of them or after the last.
+    func testTheCountdownInTheAirRunsOnTheFlightsOwnTimes() throws {
+        let now = Date()
+        let timeline = try timeline(plan("LAX", "JFK", departs: now.addingTimeInterval(-2 * 60 * 60), hours: 5))
+        let events = timeline.events
+        XCTAssertGreaterThan(events.count, 1)
+        for (current, next) in zip(events, events.dropFirst()) {
+            let pair = try XCTUnwrap(FlightCountdown.pair(in: timeline, at: current.time))
+            XCTAssertEqual(pair.current.time, current.time)
+            XCTAssertEqual(pair.next.time, next.time)
+        }
+        XCTAssertNil(FlightCountdown.pair(in: timeline, at: events[0].time.addingTimeInterval(-1)))
+        XCTAssertNil(FlightCountdown.pair(in: timeline, at: events[events.count - 1].time))
+    }
+
     /// Driving on: a fix on the ground well clear of the airport takes the question with it. One
     /// still on the airport's roads does not.
     func testAGroundFixClearOfTheAirportTakesTheQuestionBack() throws {
@@ -1882,6 +1921,57 @@ final class FlightPrayerTests: XCTestCase {
         flight.note(fix: seen(at: try place("LAX"), minutesAgo: 1), accuracy: 20)
         flight.turnOn()
         XCTAssertFalse(settings.travelingMode)
+    }
+
+    /// A flight that ends by the clock, with no fix yet: the app's own place is still home, and the journey
+    /// ended the moment the plane landed in London.
+    func testALandingByTheClockIsStillAJourney() throws {
+        let flight = FlightMode.shared
+        let settings = Settings.shared
+        let saved = (settings.homeLocation, settings.travelAutomatic)
+        defer { (settings.homeLocation, settings.travelAutomatic) = saved }
+        settings.homeLocation = irvine
+        settings.currentLocation = irvine
+        for automatic in [true, false] {
+            settings.travelAutomatic = automatic
+            var flown = try plan("LAX", "LHR", departs: Date().addingTimeInterval(-12 * 3600), hours: 11)
+            flown.everAloft = true
+            flown.turnedTravelOn = true
+            flight.replacePlanForTesting(flown)
+            settings.travelingMode = true
+            flight.end(arrived: true)
+            XCTAssertNil(flight.plan)
+            XCTAssertTrue(settings.travelingMode, "measured from the city left behind")
+        }
+
+        // Never taken: the phone says it is at home, and so the journey is over at once.
+        var untaken = try plan("LAX", "LHR", departs: Date().addingTimeInterval(-12 * 3600), hours: 11)
+        untaken.turnedTravelOn = true
+        flight.replacePlanForTesting(untaken)
+        settings.travelingMode = true
+        note(FlightCoordinate(latitude: irvine.latitude, longitude: irvine.longitude), at: Date())
+        flight.end(arrived: true)
+        XCTAssertFalse(settings.travelingMode)
+    }
+
+    /// Paused on the way and landed: where the phone is decides, not the city it left.
+    func testAPausedFlightLandsWhereThePhoneIs() throws {
+        let flight = FlightMode.shared
+        let settings = Settings.shared
+        let saved = (settings.homeLocation, settings.travelAutomatic)
+        defer { (settings.homeLocation, settings.travelAutomatic) = saved }
+        settings.homeLocation = irvine
+        settings.currentLocation = irvine
+        settings.travelAutomatic = true
+        var flown = try plan("LAX", "LHR", departs: Date().addingTimeInterval(-11 * 3600), hours: 11.5)
+        flown.everAloft = true
+        flown.turnedTravelOn = true
+        flown.pausedAt = Date().addingTimeInterval(-3600)
+        flight.replacePlanForTesting(flown)
+        settings.travelingMode = true
+        flight.note(fix: seen(at: try place("LHR"), minutesAgo: 0), accuracy: 20)
+        XCTAssertNil(flight.plan)
+        XCTAssertTrue(settings.travelingMode)
     }
 
     /// The names on the small Earth never print over each other: "New York, NY" was over "Irvine, CA".

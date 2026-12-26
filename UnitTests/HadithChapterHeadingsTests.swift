@@ -98,4 +98,39 @@ final class HadithChapterHeadingsTests: XCTestCase {
         XCTAssertTrue(index.search(slug: "bukhari", query: HadithFold.query("zzqqxx"), limit: 5).matches.isEmpty)
         XCTAssertTrue(index.search(slug: "nowhere", query: HadithFold.query("prayer"), limit: 5).matches.isEmpty)
     }
+
+    /// ad-Darimi's source names no chapter in English, so the app does (`addedEnglishChapterNames`): each name
+    /// is on the chapter whose Arabic says the same, and a search for it finds that chapter.
+    func testDarimisChaptersHaveEnglishNames() throws {
+        let darimi = try shelf("darimi")
+        XCTAssertEqual(darimi.chapters.count, 24)
+        XCTAssertEqual(Set(darimi.chapters.map(\.id)), Set(try XCTUnwrap(HadithBookData.addedEnglishChapterNames["darimi"]).keys))
+        XCTAssertEqual(darimi.chapters[0].english, "Introduction")
+        XCTAssertEqual(darimi.position(of: darimi.chapters[0]), 0)
+        for (word, name) in [("الطهارة", "Purification"), ("الزكاة", "Zakāt"), ("الصوم", "Fasting"), ("المناسك", "The Rites of Ḥajj"),
+                             ("الرؤيا", "Dreams"), ("السير", "Military Expeditions"), ("الرقاق", "Softening the Heart"),
+                             ("الوصايا", "Wills"), ("القرآن", "Virtues of the Quran")] {
+            let chapter = try XCTUnwrap(darimi.chapters.first { $0.foldArabic.contains(HadithFold.arabic(word)) }, word)
+            XCTAssertEqual(chapter.english, name)
+            XCTAssertEqual(chapter.foldEnglish, HadithFold.english(name))
+        }
+        for chapter in darimi.chapters { XCTAssertFalse(chapter.english.isEmpty, chapter.arabic) }
+    }
+
+    /// A chapter is never called by its book's title: with no English name, the Arabic one is the title.
+    func testAChapterWithNoEnglishNameIsCalledByItsArabicOne() throws {
+        let unnamed = HadithBookData.Chapter(id: 4, arabic: "كِتَابُ الصَّوم", english: "", foldArabic: "", foldEnglish: "",
+                                             firstRow: 0, rowCount: 1)
+        XCTAssertTrue(unnamed.titleIsArabic)
+        XCTAssertEqual(unnamed.displayTitle, unnamed.arabic)
+        for book in HadithCatalogBook.all {
+            let data = try shelf(book.slug)
+            for chapter in data.chapters where data.chapters.count > 1 {
+                XCTAssertFalse(chapter.displayTitle.isEmpty, "\(book.slug) \(chapter.id)")
+                XCTAssertNotEqual(chapter.displayTitle(in: book), book.displayTitle, "\(book.slug) \(chapter.id)")
+            }
+        }
+        let bukhari = try XCTUnwrap(shelf("bukhari").chapters.first)
+        XCTAssertEqual(bukhari.titleIsArabic, AppLanguage.isArabicScript)
+    }
 }

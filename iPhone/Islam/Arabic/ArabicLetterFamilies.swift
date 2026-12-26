@@ -680,6 +680,7 @@ struct LetterFamiliesView: View {
         }
         #endif
         .scrollDownHost($searchText)
+        .islamPageBar()
         .navigationTitle(title)
         .openScreen(.letterFamilies)
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -784,6 +785,7 @@ struct LetterFamilyView: View {
         }
         .applyConditionalListStyle()
         .arabicDoorDestination($door)
+        .islamPageBar()
         .navigationTitle(family.displayName)
         .openScreen(.letterFamily, id: family.id)
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -1420,6 +1422,7 @@ struct SoundAlikeLettersView: View {
         }
         .applyConditionalListStyle()
         .arabicDoorDestination($door)
+        .islamPageBar()
         .navigationTitle("Sound-Alike Letters")
         .openScreen(.soundAlikes)
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -1654,6 +1657,7 @@ struct LetterQuizView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle(mode?.title ?? String(localized: "Letter Quiz"))
         .onDisappear { ArabicSpeech.shared.stop() }
     }
@@ -1838,7 +1842,8 @@ struct LetterQuizView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(choice.caption.map { "\(choice.text), \($0)" } ?? choice.text)
+        // The caption names the choice: VoiceOver hears it once the question is answered, as the eye sees it.
+        .accessibilityLabel(answered ? (choice.caption.map { "\(choice.text), \($0)" } ?? choice.text) : choice.text)
     }
 
     // MARK: Results
@@ -1930,7 +1935,7 @@ struct LetterQuizView: View {
     /// The listening quiz says its letter as the question arrives.
     private func speakCurrent() {
         guard questions.indices.contains(index), let spoken = questions[index].spoken else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { speech.speak(spoken) }
+        speech.speak(spoken, after: 0.35)
     }
 
     // MARK: Building questions

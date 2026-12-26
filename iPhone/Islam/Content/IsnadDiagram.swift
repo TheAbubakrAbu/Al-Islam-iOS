@@ -711,7 +711,7 @@ struct IsnadDiagram: View {
 
         let arabicLine = Group {
             if !node.arabic.isEmpty {
-                (Text(node.arabic)
+                (Text(node.arabic.shownTashkeel)
                     .foregroundColor(filled ? .white : accent)
                  + Text(arabicDetail.map { "  \($0)" } ?? "")
                     .font(appearance.islamArabicFont(base: 14, relativeTo: .footnote))
@@ -789,7 +789,7 @@ struct IsnadDiagram: View {
 
         let large = node.role == .prophet || node.role == .source
         return VStack(spacing: 3) {
-            Text(node.arabic)
+            Text(node.arabic.shownTashkeel)
                 .font(appearance.islamArabicFont(base: large ? 22 : 17, relativeTo: .body))
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                 .foregroundColor(filled ? .white : accent)

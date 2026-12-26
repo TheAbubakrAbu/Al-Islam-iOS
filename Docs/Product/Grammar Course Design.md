@@ -30,7 +30,7 @@ clearer."
 
 ## The course
 
-8 chapters, 35 lessons, in teaching order. Each lesson keeps an old page id where it is the same page, so
+8 chapters, 36 lessons, in teaching order (35 until 2026-12-25, when The Five Verbs got a lesson of its own). Each lesson keeps an old page id where it is the same page, so
 old `grammar=` links keep working (see Links).
 
 | # | Chapter | Lessons (old page it comes from) |
@@ -39,7 +39,7 @@ old `grammar=` links keep working (see Links).
 | 2 | The Noun | Masculine and Feminine (gender) · One, Two, Many (plurals, sound + dual) · Broken Plurals (plurals, broken) · Definite and Indefinite (definite) · The Three Cases (noun) · Nouns Without Tanween (diptotes) · The Five Nouns (fiveNouns) |
 | 3 | Pronouns and Pointing | I, You, He (pronouns, alone) · My, Your, His (pronouns, endings) · This, That and Who (pointing) |
 | 4 | Little Words | In, From, To (harf, jarr) · And, Then, Not (harf, the rest) |
-| 5 | The Verb | The Past (verb) · The Present and the Command (verb) · The Present's Three Moods (moods) · The Verb Forms (verbForms) · Weak Verbs (weakVerbs) · Nouns Made from Verbs (derived) |
+| 5 | The Verb | The Past (verb) · The Present and the Command (verb) · The Present's Three Moods (moods) · The Five Verbs (new, 2026-12-25) · The Verb Forms (verbForms) · Weak Verbs (weakVerbs) · Nouns Made from Verbs (derived) |
 | 6 | The Sentence | The Nominal Sentence · The Verbal Sentence · IDaafah · Adjectives · Kaana and Its Sisters · Inna and Its Sisters |
 | 7 | Saying More | The Five Objects · Haal and Tamyeez · Exception with Illaa · Negation and Questions · If and Then |
 | 8 | Reading the Quran | Al-Faatiha, Word by Word · Grammar Stats |

@@ -799,7 +799,7 @@ struct ArticleTreeCard: View {
                 ArticleNameBesideArabic(gap: 10, centered: true) {
                     trunkText
                 } arabic: {
-                    Text(verbatim: arabic)
+                    Text(verbatim: appearance.tashkeel(arabic))
                         .font(appearance.islamArabicFont(base: WatchMetric.pick(22, watch: 16), relativeTo: .title3))
                         .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                         .foregroundColor(.white.opacity(0.92))
@@ -870,7 +870,7 @@ struct ArticleTreeCard: View {
             if let arabic = branch.arabic, !arabic.isEmpty {
                 // Wraps rather than shrinking: the tiles stand side by side, and one shrunk beside
                 // the others read as chopped (Abu, 2026-12-10).
-                Text(verbatim: arabic)
+                Text(verbatim: appearance.tashkeel(arabic))
                     .font(appearance.islamArabicFont(base: 21, relativeTo: .title3))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(accent)
@@ -919,7 +919,7 @@ struct ArticleTreeCard: View {
                         ArticleNameBesideArabic(gap: 26, firstTextBaseline: true) {
                             name
                         } arabic: {
-                            Text(verbatim: arabic)
+                            Text(verbatim: appearance.tashkeel(arabic))
                                 .font(appearance.islamArabicFont(base: WatchMetric.pick(20, watch: 16), relativeTo: .title3))
                                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                                 .foregroundColor(accent)

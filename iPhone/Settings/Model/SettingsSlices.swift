@@ -56,7 +56,8 @@ final class AppearanceSettings: ObservableObject, SettingsSlice {
     static let keys: Set<String> = [
         "accentColor", "alIslamGlow", "classicLook", "classicLookInLowPower",
         "colorSchemeString", "customAccentColorHex", "customBackgroundColorHex", "defaultView",
-        "liquidGlassEverywhere", "showAccentGlow", "userBackground",
+        "hideTransliterationMarks", "liquidGlassEverywhere", "quranicMadd", "quranicSukoon",
+        "showAccentGlow", "userBackground",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -105,9 +106,24 @@ final class AppearanceSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.defaultView = newValue }
     }
 
+    var hideTransliterationMarks: Bool {
+        get { Settings.shared.hideTransliterationMarks }
+        set { Settings.shared.hideTransliterationMarks = newValue }
+    }
+
     var liquidGlassEverywhere: Bool {
         get { Settings.shared.liquidGlassEverywhere }
         set { Settings.shared.liquidGlassEverywhere = newValue }
+    }
+
+    var quranicMadd: Bool {
+        get { Settings.shared.quranicMadd }
+        set { Settings.shared.quranicMadd = newValue }
+    }
+
+    var quranicSukoon: Bool {
+        get { Settings.shared.quranicSukoon }
+        set { Settings.shared.quranicSukoon = newValue }
     }
 
     var showAccentGlow: Bool {
@@ -132,12 +148,11 @@ final class SystemSettings: ObservableObject, SettingsSlice {
     static let label = "SystemSettings"
     static let keys: Set<String> = [
         "THEfirstLaunch", "aboutYouVersionSeen", "advancedSettings", "cloudBackup.offerVersionSeen",
-        "dailyRolloverAtFajr", "gridModeArabicRaw", "gridModeIslamRaw", "gridModeNamesRaw",
-        "gridModeSettingsRaw", "hapticOn", "helpDoorsCollapsed", "helpDoorsHidden",
-        "keepScreenOn", "launchTab", "launchTabChosen", "needAHandOpened",
-        "quranGridMode", "showJumpRail", "showJuzRail", "simpleMode",
-        "startHereHidden", "startHereVisited", "tabSectionChoices", "tabSectionsCollapsed",
-        "tutorialNudgesSeen",
+        "dailyRolloverAtFajr", "gridModeIslamRaw", "gridModeSettingsRaw", "hapticOn",
+        "helpDoorsCollapsed", "helpDoorsHidden", "keepScreenOn", "launchTab",
+        "launchTabChosen", "needAHandOpened", "quranGridMode", "showJumpRail",
+        "showJuzRail", "simpleMode", "startHereHidden", "startHereVisited",
+        "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -180,19 +195,9 @@ final class SystemSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.gridMode = newValue }
     }
 
-    var gridModeArabicRaw: Int {
-        get { Settings.shared.gridModeArabicRaw }
-        set { Settings.shared.gridModeArabicRaw = newValue }
-    }
-
     var gridModeIslamRaw: Int {
         get { Settings.shared.gridModeIslamRaw }
         set { Settings.shared.gridModeIslamRaw = newValue }
-    }
-
-    var gridModeNamesRaw: Int {
-        get { Settings.shared.gridModeNamesRaw }
-        set { Settings.shared.gridModeNamesRaw = newValue }
     }
 
     var gridModeSettingsRaw: Int {
@@ -1253,20 +1258,21 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "mushafPageLanguage", "mushafTwoPageSpread", "qiraatComparisonMode", "quranArabicScriptStyle",
         "quranPageMode", "quranSortDirection", "quranSortMode", "quranTestModeEndsOnLeave",
         "quranTestModeHides", "quranTestModeOn", "quranTestModeReveals", "quranTestModeRevealsRecited",
-        "quranTranslationID", "quranTranslationStamp", "quranWaslSign", "readerSearchOnTop",
-        "reciteType", "reciter", "reciterId", "removeArabicDots",
+        "quranTranslationID", "quranTranslationStamp", "quranWaslSign", "reciteType",
+        "reciter", "reciterId", "removeArabicDots", "riwayahReadingRulesFullColor",
         "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah", "saveLastReadAyah",
         "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation", "showArabicText",
         "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa", "showEnglishSaheeh",
         "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters",
-        "showPageJuzDividers", "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors",
-        "showTajweedGeneralGhunnah", "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah",
-        "showTajweedIkhfaa", "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246",
-        "showTajweedMaddConnected", "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6",
-        "showTajweedMaddSeparated", "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim",
-        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst",
-        "translationVoiceID", "useFontArabic", "westernAyahNumbers", "wordByWordInline",
-        "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
+        "showPageJuzDividers", "showRevelationNumber", "showRiwayahReadingRules", "showSimilarAyahCounts",
+        "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah", "showTajweedHamzatWaslSilent",
+        "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa", "showTajweedIqlab",
+        "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected", "showTajweedMaddNatural2",
+        "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6", "showTajweedMaddSeparated", "showTajweedQalqalah",
+        "showTajweedSukoonJazm", "showTajweedTafkhim", "showTranslationFootnotes", "showTransliteration",
+        "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst", "translationVoiceID",
+        "useFontArabic", "westernAyahNumbers", "wordByWordInline", "wordByWordInlineTranslation",
+        "wordByWordInlineTransliteration", "wordByWordMeanings",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1483,11 +1489,6 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         set { Settings.shared.quranTranslationStamp = newValue }
     }
 
-    var readerSearchOnTop: Bool {
-        get { Settings.shared.readerSearchOnTop }
-        set { Settings.shared.readerSearchOnTop = newValue }
-    }
-
     var reciteType: String {
         get { Settings.shared.reciteType }
         set { Settings.shared.reciteType = newValue }
@@ -1507,6 +1508,13 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         get { Settings.shared.removeArabicDots }
         set { Settings.shared.removeArabicDots = newValue }
     }
+
+    #if HAS_QURAN
+    var riwayahReadingRulesFullColor: Bool {
+        get { Settings.shared.riwayahReadingRulesFullColor }
+        set { Settings.shared.riwayahReadingRulesFullColor = newValue }
+    }
+    #endif
 
     #if HAS_QURAN
     var riwayahTajweedHiddenRules: String {
@@ -1589,6 +1597,18 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         get { Settings.shared.showPageJuzDividers }
         set { Settings.shared.showPageJuzDividers = newValue }
     }
+
+    var showRevelationNumber: Bool {
+        get { Settings.shared.showRevelationNumber }
+        set { Settings.shared.showRevelationNumber = newValue }
+    }
+
+    #if HAS_QURAN
+    var showRiwayahReadingRules: Bool {
+        get { Settings.shared.showRiwayahReadingRules }
+        set { Settings.shared.showRiwayahReadingRules = newValue }
+    }
+    #endif
 
     var showSimilarAyahCounts: Bool {
         get { Settings.shared.showSimilarAyahCounts }
@@ -1688,6 +1708,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var showTajweedTafkhim: Bool {
         get { Settings.shared.showTajweedTafkhim }
         set { Settings.shared.showTajweedTafkhim = newValue }
+    }
+
+    var showTranslationFootnotes: Bool {
+        get { Settings.shared.showTranslationFootnotes }
+        set { Settings.shared.showTranslationFootnotes = newValue }
     }
 
     var showTransliteration: Bool {
@@ -1836,10 +1861,10 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     static let label = "HadithSettings"
     static let keys: Set<String> = [
         "hadithArabicFontSize", "hadithBeginnerMode", "hadithChainFirst", "hadithChainHidden",
-        "hadithEnglishFontSize", "hadithGrader", "hadithOfTheDayHiddenDate", "hadithSearchHistoryData",
-        "hideHadithDots", "hideHadithTashkeel", "highlightAllahNamesHadith", "showHadithArabic",
-        "showHadithArabicGrade", "showHadithChainCounts", "showHadithChapterHeadings", "showHadithEnglish",
-        "showHadithOfTheDay",
+        "hadithChainOneLine", "hadithEnglishFontSize", "hadithGrader", "hadithOfTheDayHiddenDate",
+        "hadithSearchHistoryData", "hideHadithDots", "hideHadithTashkeel", "highlightAllahNamesHadith",
+        "showHadithArabic", "showHadithArabicGrade", "showHadithChainCounts", "showHadithChapterHeadings",
+        "showHadithEnglish", "showHadithOfTheDay",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1866,6 +1891,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     var hadithChainHidden: Bool {
         get { Settings.shared.hadithChainHidden }
         set { Settings.shared.hadithChainHidden = newValue }
+    }
+
+    var hadithChainOneLine: Bool {
+        get { Settings.shared.hadithChainOneLine }
+        set { Settings.shared.hadithChainOneLine = newValue }
     }
 
     var hadithEnglishFontSize: Double {
@@ -1935,10 +1965,10 @@ final class IslamSettings: ObservableObject, SettingsSlice {
     static let label = "IslamSettings"
     static let keys: Set<String> = [
         "arabicLetterSizeIndex", "favoriteIslamResources", "favoriteLetterData", "favoriteNameNumbersData",
-        "hideEnglishInArabicLetters", "highlightAllahNamesIslam", "islamArabicFontFace", "islamArabicSizeIndex",
-        "islamArticleLength", "islamArticleLengthNoAsk", "islamGroupResources", "oneArabicFont",
-        "ownIslamArabicFontFace", "quotesShowTajweed", "quranicSukoonInLetterPractice", "showDescription",
-        "showTasbihStats",
+        "hideEnglishInArabicLetters", "hideIslamTashkeel", "highlightAllahNamesIslam", "islamArabicFontFace",
+        "islamArabicSizeIndex", "islamArticleLength", "islamArticleLengthNoAsk", "islamGroupResources",
+        "oneArabicFont", "ownIslamArabicFontFace", "quotesShowTajweed", "quranicSukoonInLetterPractice",
+        "showDescription", "showTasbihStats",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1960,6 +1990,11 @@ final class IslamSettings: ObservableObject, SettingsSlice {
     var hideEnglishInArabicLetters: Bool {
         get { Settings.shared.hideEnglishInArabicLetters }
         set { Settings.shared.hideEnglishInArabicLetters = newValue }
+    }
+
+    var hideIslamTashkeel: Bool {
+        get { Settings.shared.hideIslamTashkeel }
+        set { Settings.shared.hideIslamTashkeel = newValue }
     }
 
     var highlightAllahNamesIslam: Bool {

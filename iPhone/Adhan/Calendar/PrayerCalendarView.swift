@@ -15,6 +15,9 @@ struct PrayerCalendarView: View {
     @ObservedObject private var live = LiveState.shared
 
     @State private var months: [MonthModel] = []
+    /// What `months` was worked out from (`Settings.prayerDaysStamp`), and how many of them are.
+    @State private var builtFrom: [String]?
+    @State private var builtCount = 0
     @State private var shareItem: ShareItem?
     @State private var isExporting = false
     /// The calendar opens on today, not on the 1st of the month (Abu, 2026-11-27: "should scroll down
@@ -79,7 +82,7 @@ struct PrayerCalendarView: View {
             exportMenu
         }
         .pushDestination(isPresented: $showsYear) { PrayerYearView() }
-        .task { await buildMonthsIfNeeded() }
+        .task(id: settings.prayerDaysStamp(at: live.currentLocation)) { await buildMonthsIfNeeded() }
         #if DEBUG
         // "-openPrayerYear": the year's chart, pushed as the calendar appears (screenshot runs).
         .onAppear {
@@ -229,20 +232,42 @@ struct PrayerCalendarView: View {
     /// month is ~30 solar solves (a few ms), and yielding between months lets the push animation and
     /// scrolling render in the gaps instead of stalling behind ~400 days built in one blocking pass.
     /// Resumes from wherever it left off if the `.task` was cancelled mid-build (view popped and re-pushed).
+    ///
+    /// Runs again when what the times come from changes: the first location to arrive, another city or method,
+    /// the next day. Each month is replaced where it stands, so the list stays where the reader left it.
     private func buildMonthsIfNeeded() async {
         guard live.currentLocation != nil else { return }
-        while months.count < 13 {
+        let stamp = settings.prayerDaysStamp(at: live.currentLocation)
+        if builtFrom != stamp {
+            builtFrom = stamp
+            builtCount = 0
+        }
+        while builtCount < 13 {
             guard !Task.isCancelled else { return }
             guard let month = PrayerCalendarBuilder.month(
-                offset: months.count, settings: settings, columns: Self.columns
+                offset: builtCount, settings: settings, columns: Self.columns
             ) else { return }
-            months.append(month)
+            if months.indices.contains(builtCount) { months[builtCount] = month } else { months.append(month) }
+            builtCount += 1
             await Task.yield()
         }
     }
 }
 
 // MARK: - Models
+
+extension Settings {
+    /// Everything a page of many days' prayer times is worked out from: the place (to about a kilometer, so a
+    /// phone that is only drifting rebuilds nothing), the clock, the method and its adjustments, and today. A
+    /// page that keeps its own copy of the days builds it again when this changes.
+    func prayerDaysStamp(at place: Location?) -> [String] {
+        let point = place.map { String(format: "%.2f,%.2f", $0.latitude, $0.longitude) } ?? ""
+        let offsets = [offsetFajr, offsetSunrise, offsetDhuhr, offsetAsr, offsetMaghrib, offsetIsha, hijriOffset]
+        return [point, TimeZone.current.identifier, prayerCalculation, "\(hanafiMadhab)", highLatitudeRule,
+                "\(customFajrAngle),\(customIshaAngle)", offsets.map(String.init).joined(separator: ","),
+                "\(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970)"]
+    }
+}
 
 struct DayModel: Identifiable {
     let id: Date

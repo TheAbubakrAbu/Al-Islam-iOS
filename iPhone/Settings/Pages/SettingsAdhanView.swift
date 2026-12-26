@@ -7,6 +7,7 @@ import AVFoundation
 
 struct SettingsAdhanView: View {
     private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -380,8 +381,8 @@ struct SettingsAdhanView: View {
             .tint(settings.accentColor.color)
         }
 
-        // The tab's foldable sections, a switch each (TabSections.swift): PRAYER TRACKER and AT A
-        // GLANCE. In Simple Mode too, where this is the way At a Glance comes back.
+        // The tab's optional sections, a switch each (TabSections.swift): the Traveling Mode and Flight
+        // Mode cards, PRAYER TRACKER and AT A GLANCE. In Simple Mode too, where this is the way At a Glance comes back.
         TabSectionsSettingsSection(area: .adhan)
 
         // No PRAYER TRACKER section here: the tracker's one switch ("Mark Only After the Time
@@ -492,7 +493,7 @@ struct SettingsAdhanView: View {
                     } header: {
                         Text("WEATHER")
                     } footer: {
-                        Text("Clouds, rain, snow and fog on the sky; temperature, UV, humidity and wind on the card and the widgets. Sends your location to Apple Weather about twice an hour while the tab is open; off, it never leaves your device.")
+                        Text("Clouds, rain, snow and fog on the sky; temperature, UV, humidity and wind on the card and the widgets. Sends your location to Apple Weather about twice an hour while the tab is open.")
                     }
                     #endif
                     Section(header: Text("HORIZON"),
@@ -565,6 +566,12 @@ struct SettingsAdhanView: View {
         case .sky:
             #if os(iOS)
             skyDestination
+            #else
+            EmptyView()
+            #endif
+        case .layout:
+            #if os(iOS)
+            prayerLayoutDestination
             #else
             EmptyView()
             #endif
@@ -655,6 +662,7 @@ struct SettingsAdhanView: View {
         Section(header: Text("TRAVELING MODE"), footer: Text(Self.travelingModeFooter.localizedDigits)) {
             automaticTravelToggle
             travelingModeGroup
+            TabSectionToggle(section: .adhanTraveling)
         }
 
         TravelingGuideDoors(explainer: .traveling, footer: Self.travelingFooter)
@@ -803,7 +811,7 @@ struct SettingsAdhanView: View {
             if let hijriDate = settings.hijriDate {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(hijriDate.companionLine)
-                    Text(hijriDate.arabic.localizedDigits)
+                    Text(appearance.tashkeel(hijriDate.arabic.localizedDigits))
                 }
                 .font(.caption2)
                 .foregroundColor(settings.accentColor.color)
@@ -821,7 +829,7 @@ struct SettingsAdhanView: View {
                                            ? nil : hijriOffsetText(plusAtZero: false)) { EmptyView() }
 
                     if let hijriDate = settings.hijriDate {
-                        Text(hijriDate.arabic.localizedDigits)
+                        Text(appearance.tashkeel(hijriDate.arabic.localizedDigits))
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
@@ -1634,6 +1642,8 @@ struct NotificationView: View {
 
     private func requestAuthorizationAndFetchPrayerTimes() {
         settings.requestNotificationAuthorization {
+            // Answered just now, or changed in the Settings app: the card on this page says which (2026-12-26).
+            Task { await refresh() }
             settings.fetchPrayerTimes {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     if settings.showNotificationAlert {
@@ -1681,6 +1691,11 @@ struct NotificationView: View {
         guard let resource,
               let path = Bundle.main.path(forResource: resource, ofType: "caf") else { return }
 
+        // One sound at a time: a recitation pauses, and an adhan or a voice reading aloud ends.
+        ArabicSpeech.quietOtherAudio?()
+        ArabicSpeech.giveWay()
+        ForegroundAdhanPlayer.giveWay()
+
         do {
             // Decoding the file touches no audio hardware, so the player is made here; it is prepared
             // on the lane below, because `prepareToPlay()` activates the session itself when nothing
@@ -1688,6 +1703,7 @@ struct NotificationView: View {
             let player = try AVAudioPlayer(contentsOf: URL(fileURLWithPath: path))
             previewPlayer = player
             isPreviewingAdhan = true
+            ArabicSpeech.sessionHolders.insert("preview")
 
             let duration = player.duration
             DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.25) {
@@ -1724,14 +1740,16 @@ struct NotificationView: View {
     }
 
     private func stopAdhanPreview() {
-        previewPlayer?.stop()
-        previewPlayer = nil
+        // With no preview playing the session is somebody else's: leaving this page or choosing another
+        // sound switched it off under a recitation (2026-12-25).
+        guard let previewPlayer else { return }
+        previewPlayer.stop()
+        self.previewPlayer = nil
         isPreviewingAdhan = false
+        ArabicSpeech.sessionHolders.remove("preview")
         // Same lane as the activation, so a stop that lands while the preview is still activating is
         // applied after it rather than racing ahead of it and leaving the session live.
-        AudioSessionLane.queue.async {
-            try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
-        }
+        ArabicSpeech.handBackSession()
     }
     #endif
 }
@@ -2007,6 +2025,7 @@ struct PrayerNotificationWordingView: View {
 /// names the prayer too, so this applies whatever else is on.
 struct PrayerNotificationWordingSection: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
 
     var body: some View {
@@ -2108,11 +2127,13 @@ struct PrayerNotificationDay: View {
 
     /// The moments of `prayer`, which begins at `begins`, against the times that end it. Pure, so a test can
     /// read the story for any set of choices.
-    static func moments(prayer: String, begins: Date, ends: [(name: String, time: Date)],
+    /// `second`: the prayer a traveler joins to this one. The pair is one prayer, asked about at the second's end.
+    static func moments(prayer: String, pairedWith second: String? = nil, begins: Date, ends: [(name: String, time: Date)],
                         notifies: Bool, lead: Int, settings: Settings) -> [Moment] {
-        let name = prayer.prayerDisplay
+        let asked = second ?? prayer
+        let name = (second.map { "\(prayer)/\($0)" } ?? prayer).prayerDisplay
         var list: [Moment] = []
-        if notifies, lead > 0 {
+        if notifies, lead > 0, settings.pauseEnd(.preNotifications) == nil {
             list.append(Moment(id: "lead", systemImage: "bell.fill", title: String(localized: "Reminder"),
                                detail: String(localized: "\(lead) min before"),
                                time: begins.addingTimeInterval(-Double(lead) * 60), sends: true))
@@ -2122,8 +2143,12 @@ struct PrayerNotificationDay: View {
                            title: String(localized: "\(name) begins"),
                            detail: calls ? String(localized: "Adhan") : (notifies ? String(localized: "Notification") : String(localized: "No notification")),
                            time: begins, sends: notifies))
-        let nags = settings.isNagged(prayer) && settings.naggingPauseEnd == nil
-        if nags, settings.naggingFollowUpMinutes > 0 {
+        let nags = settings.isNagged(asked) && settings.naggingPauseEnd == nil
+        // As the scheduler has it (`Settings.nagFollowUpTime`): none once the closing reminders have begun
+        // (2026-12-26: a long start and a late check-in promised one that never came).
+        let checkIn = begins.addingTimeInterval(Double(settings.naggingFollowUpMinutes) * 60)
+        let closing = ends.map { $0.time.addingTimeInterval(-Double(settings.naggingStart(forPrayer: asked)) * 60) }.min()
+        if nags, settings.naggingFollowUpMinutes > 0, closing.map({ checkIn < $0 }) ?? true {
             let after = settings.naggingFollowUpMinutes
             list.append(Moment(id: "checkin", systemImage: "questionmark.bubble.fill", title: String(localized: "Have you prayed yet?"),
                                detail: String(localized: "\(after) min after"),
@@ -2131,7 +2156,7 @@ struct PrayerNotificationDay: View {
         }
         for end in ends {
             if nags {
-                let start = settings.naggingStart(forPrayer: prayer)
+                let start = settings.naggingStart(forPrayer: asked)
                 list.append(Moment(id: "nag.\(end.name)", systemImage: "exclamationmark.bubble.fill",
                                    title: String(localized: "Did you pray \(name)?"),
                                    detail: settings.naggingScheduleLine(forStart: start),
@@ -2150,10 +2175,14 @@ struct PrayerNotificationDay: View {
               let begins = today.first(where: { $0.nameTransliteration == prayer || (prayer == "Dhuhr" && $0.nameTransliteration == "Jumuah") })?.time
         else { return [] }
         // With nagging off the story still names the end, by the first of the times that could end it.
-        let all = NaggingDeadline.asking(prayer)
-        let asked = settings.isNagged(prayer) ? all.filter { settings[keyPath: $0.key] } : Array(all.prefix(1))
+        // While traveling the second of a pair sends nothing of its own, as the caption under its switch says.
+        if settings.travelingMode, prayer == "Asr" || prayer == "Isha",
+           settings.travelingGapPrayer(now: now)?.gap.nameTransliteration != prayer { return [] }
+        let second = settings.travelingMode ? ["Dhuhr": "Asr", "Maghrib": "Isha"][prayer] : nil
+        let all = NaggingDeadline.asking(second ?? prayer)
+        let asked = settings.isNagged(second ?? prayer) ? all.filter { settings[keyPath: $0.key] } : Array(all.prefix(1))
         let ends = asked.compactMap { deadline in endTime(of: deadline, today: today, now: now).map { (name: deadline.endName, time: $0) } }
-        return Self.moments(prayer: prayer, begins: begins, ends: ends, notifies: notifies, lead: lead, settings: settings)
+        return Self.moments(prayer: prayer, pairedWith: second, begins: begins, ends: ends, notifies: notifies, lead: lead, settings: settings)
     }
 
     private func endTime(of deadline: NaggingDeadline, today: [Prayer], now: Date) -> Date? {
@@ -2246,6 +2275,7 @@ struct NotificationMomentRow: View {
 /// The circle a notification's symbol sits in, in the accent while it sends something.
 struct NotificationMomentSymbol: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let systemImage: String
     let sends: Bool
 
@@ -2285,6 +2315,7 @@ struct NotificationPreviewHeader: View {
 /// column nobody uses is not drawn. The symbol is that prayer's own switch.
 struct PrayerNotificationsPreview: View {
     private let settings = Settings.shared
+    @ObservedObject private var prayerTracker = PrayerTracker.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Room for "Maghrib" and "Shurooq"; a longer name ("Islamic Midnight") takes a second line.
@@ -2681,11 +2712,13 @@ extension SettingsSearchEntry {
 
     static let adhanEntries: [SettingsSearchEntry] = weatherEntries + [
         .init(title: "Prayer Settings", path: "Al-Adhan", keywords: "salah salat times adhan", destination: .prayerSettings),
+        .init(title: "Traveling Mode on the Adhan Tab", path: "Prayer Settings → Traveling Mode", keywords: "traveling travel card show hide remove put away qasr home city ask question adhan tab", destination: .prayerPage(.travelingMode)),
+        .init(title: "Flight Mode on the Adhan Tab", path: "Prayer Settings → Flight Mode", keywords: "flight plane card show hide remove put away airport ask question adhan tab", destination: .prayerPage(.flightMode)),
         .init(title: "Prayer Tracker on the Adhan Tab", path: "Prayer Settings", keywords: "prayer tracker show hide remove collapse fold put away card streak checklist marks adhan tab", destination: .prayerSettings),
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
         .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .helpAndTips(.adhan), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
-        .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles glass filled cards simple grid list split two columns compact rows wrapping layout prayer times view display", destination: .prayerSettings),
-        .init(title: "Countdown Look (Horizon, Dial or None)", path: "Prayer Settings → Layout", keywords: "countdown time left dial ring circle clock solar sun day horizon arc skyline sky plain none look", destination: .prayerSettings),
+        .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles glass filled cards simple grid list split two columns compact rows wrapping layout prayer times view display", destination: .prayerPage(.layout)),
+        .init(title: "Countdown Look (Horizon, Dial or None)", path: "Prayer Settings → Layout", keywords: "countdown time left dial ring circle clock solar sun day horizon arc skyline sky plain none look", destination: .prayerPage(.layout)),
         .init(title: "Time Format", path: "Prayer Settings → Time Format", keywords: "time format clock 12 hour 24 hour military time am pm hide show meridiem", destination: .prayerPage(.timeFormat)),
         .init(title: "Traveling Mode (Qasr)", path: "Prayer Settings → Traveling Mode", keywords: "travel shorten combine journey safar 48 miles automatic", destination: .prayerPage(.travelingMode)),
         .init(title: "Show Full Prayers", path: "Prayer Settings → Traveling Mode", keywords: "full prayers qasr shorten combine traveling travel", destination: .prayerPage(.travelingMode)),

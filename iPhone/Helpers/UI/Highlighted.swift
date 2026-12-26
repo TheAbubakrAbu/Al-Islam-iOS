@@ -112,12 +112,14 @@ struct HighlightedSnippet: View {
     /// tajweed and the rest of the paint stay as they are.
     var washRanges: [NSRange] = []
     var washColor: Color? = nil
+    /// The translator's footnote numbers, raised, at these places in `source` (`FootnoteStyle.marked`).
+    var noteMarks: [FootnoteMark] = []
     var body: some View {
         let resolvedSearchTerm = searchTerm
         let needsSearchHighlight = !resolvedSearchTerm.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || !extraHighlightRanges.isEmpty || !contrastRanges.isEmpty
         let needsAttributedWork = needsSearchHighlight || highlightAllahNames || preStyledSource != nil
-            || !washRanges.isEmpty
+            || !washRanges.isEmpty || !noteMarks.isEmpty
         let plainSuffix = Text(trailingSuffix)
             .font(trailingSuffixFont ?? font)
             .foregroundColor(trailingSuffixColor ?? fg)
@@ -144,7 +146,7 @@ struct HighlightedSnippet: View {
             source: source, term: term, font: font, accent: accent, fg: fg,
             preStyled: preStyledSource, beginner: beginnerMode, allah: highlightAllahNames,
             guarantee: guaranteeMatch, extra: extraHighlightRanges, contrast: contrastRanges, wordRule: wordRule,
-            wash: washRanges, washColor: washColor
+            wash: washRanges, washColor: washColor, marks: noteMarks
         )
         if let hit = Self.memo.object(forKey: memoKey) { return hit.value }
         // When highlighting a search term, base the attributed text on the PLAIN `source` - never a
@@ -154,12 +156,13 @@ struct HighlightedSnippet: View {
         // returns nil) and a real - even exact - match never gets colored. On a matched row the search
         // highlight takes priority over tajweed, matching how text-search results are shown elsewhere.
         let base = needsSearchHighlight ? plainSourceAttributed() : baseAttributedText()
-        let built = applyWashRanges(to: applyExtraRanges(
+        let painted = applyWashRanges(to: applyExtraRanges(
             to: highlightAllahIfNeeded(
                 source: source,
                 baseAttributed: highlight(source: source, baseAttributed: base, term: term)
             )
         ))
+        let built = FootnoteStyle.marked(painted, source: source, marks: noteMarks, accent: accent)
         Self.memo.setObject(SnippetBox(built), forKey: memoKey)
         return built
     }
@@ -181,13 +184,15 @@ struct HighlightedSnippet: View {
     private static func memoKey(source: String, term: String, font: Font, accent: Color, fg: Color,
                                 preStyled: AttributedString?, beginner: Bool, allah: Bool,
                                 guarantee: Bool, extra: [NSRange], contrast: [NSRange], wordRule: SearchWordRule,
-                                wash: [NSRange] = [], washColor: Color? = nil) -> NSString {
+                                wash: [NSRange] = [], washColor: Color? = nil,
+                                marks: [FootnoteMark] = []) -> NSString {
         var parts: [String] = [
             source, term, DescriptionMemo.describe(font), DescriptionMemo.describe(accent), DescriptionMemo.describe(fg),
             beginner ? "b" : "-", allah ? "a" : "-", guarantee ? "g" : "-", wordRule.rawValue,
             extra.map { "\($0.location):\($0.length)" }.joined(separator: ","),
             contrast.map { "\($0.location):\($0.length)" }.joined(separator: ","),
             wash.map { "\($0.location):\($0.length)" }.joined(separator: ",") + (washColor.map { DescriptionMemo.describe($0) } ?? ""),
+            marks.map { "\($0.offset):\($0.number)" }.joined(separator: ","),
         ]
         parts.append(preStyled.map { "\($0.renderDigest)" } ?? "plain")
         return parts.joined(separator: "\u{1F}") as NSString
@@ -400,8 +405,8 @@ struct HighlightedSnippet: View {
         guard !normalizedSource.isEmpty, !normalizedTerm.isEmpty else { return false }
         if normalizedSource.contains(normalizedTerm) { return true }
         if !normalizedTerm.containsArabicLetters {
-            let spellings = LatinSpelling.alternatives(of: normalizedTerm)
-            if spellings.count > 1, normalizedSource.contains(spellings[1]) { return true }
+            let spellings = LatinSpelling.alternatives(of: normalizedTerm, hyphensDropped: true)
+            if spellings.dropFirst().contains(where: { normalizedSource.contains($0) }) { return true }
         }
 
         let queryTokens = normalizedTerm
@@ -450,6 +455,17 @@ struct HighlightedSnippet: View {
             .removingArabicDiacriticsAndSigns
     }
 
+    /// The typed term as this source is matched against it. A ى that may be a yaa without its dots (رضى) is read as the
+    /// source has it: رضا where that stands, else رضي.
+    nonisolated static func normalizedTerm(_ term: String, in source: String) -> String {
+        let typed = normalizeForSearchText(ArabicWriting.dottingYaas(term), trimWhitespace: true)
+        let others = ArabicWriting.yaaSpellings(of: term)
+        guard !others.isEmpty else { return typed }
+        let folded = cachedNormalizedSource(for: source)
+        return folded.contains(typed) ? typed
+            : others.lazy.map { normalizeForSearchText($0, trimWhitespace: true) }.first(where: folded.contains) ?? typed
+    }
+
     private func baseAttributedText() -> AttributedString {
         if let preStyledSource {
             return preStyledSource
@@ -469,7 +485,7 @@ struct HighlightedSnippet: View {
     private func highlight(source: String, baseAttributed: AttributedString, term: String) -> AttributedString {
         var attributed = baseAttributed
 
-        let normalizedTerm = normalizeForSearch(term, trimWhitespace: true)
+        let normalizedTerm = Self.normalizedTerm(term, in: source)
         guard !normalizedTerm.isEmpty else { return attributed }
 
         // --- Steps 1 and 2: the fold and the matched ranges, each through its cache ---
@@ -554,7 +570,7 @@ struct HighlightedSnippet: View {
     /// `wordRule`: the Match button's rule, so the window opens on a hit the paint will accept.
     static func matchSpans(in source: String, term: String, guaranteeMatch: Bool,
                            wordRule: SearchWordRule = .anywhere) -> [NSRange] {
-        let normalizedTerm = normalizeForSearchText(term, trimWhitespace: true)
+        let normalizedTerm = normalizedTerm(term, in: source)
         guard !source.isEmpty, !normalizedTerm.isEmpty else { return [] }
         return matchedRanges(in: source, normalizedTerm: normalizedTerm, guaranteeMatch: guaranteeMatch, wordRule: wordRule)
             .map { NSRange($0, in: source) }
@@ -603,13 +619,13 @@ struct HighlightedSnippet: View {
             if !spelled.isEmpty { return spelled }
         }
         // The same for a word this app writes with marks and the reader typed another way ("saheeh" is
-        // ṣaḥīḥ, "zuhr" is Dhuhr; `LatinSpelling`), and for a recited line typed the way it is said
+        // ṣaḥīḥ, "zuhr" is Dhuhr, "abdur rahman bin auf" is ʿAbd ar-Raḥmān ibn ʿAwf; `LatinSpelling`), and for a recited line typed the way it is said
         // ("bismillahir rahmanir raheem" is bismi llāhi r-raḥmāni r-raḥīm).
         if ranges.isEmpty, !normalizedTerm.containsArabicLetters {
-            let spellings = LatinSpelling.alternatives(of: normalizedTerm)
-            if spellings.count > 1 {
+            for spelling in LatinSpelling.alternatives(of: normalizedTerm, hyphensDropped: true).dropFirst()
+            where normalizedSource.contains(spelling) {
                 let spelled = matchRanges(in: source, normalizedSource: normalizedSource, indexMap: indexMap,
-                                          normalizedTerm: spellings[1], guaranteeMatch: false, wordRule: wordRule)
+                                          normalizedTerm: spelling, guaranteeMatch: false, wordRule: wordRule)
                 if !spelled.isEmpty { return spelled }
             }
             if wordRule == .anywhere || guaranteeMatch,
@@ -630,9 +646,13 @@ struct HighlightedSnippet: View {
             if words.count > 1 {
                 var apart: [Range<String.Index>] = []
                 var missing = false
-                for word in words {
+                for typed in words {
                     var from = normalizedSource.startIndex
                     var foundWord = false
+                    // A name typed another way is painted as it stands here ("bin" among other words is ibn).
+                    let word = normalizedSource.contains(typed) || typed.containsArabicLetters ? typed
+                        : typed == "bin" ? "ibn"
+                        : LatinSpelling.alternatives(of: typed, hyphensDropped: true).dropFirst().first ?? typed
                     while from < normalizedSource.endIndex,
                           let found = normalizedSource.range(of: word, range: from..<normalizedSource.endIndex) {
                         guard wordRule.accepts(found, in: normalizedSource) else {
@@ -740,7 +760,7 @@ struct HighlightedSnippet: View {
         wordRule: SearchWordRule = .anywhere
     ) -> [Range<String.Index>] {
         if let letters = wordRule.letters { return letters.ranges(in: source) }
-        let normalizedTerm = normalizeForSearchText(term, trimWhitespace: true)
+        let normalizedTerm = normalizedTerm(term, in: source)
         guard !normalizedTerm.isEmpty else { return [] }
         let built = normalizedSourceAndMap(for: source)
         guard let indexMap = indices(atUTF16Offsets: built.mapUTF16, in: source) else { return [] }
@@ -1027,20 +1047,39 @@ struct HighlightedSnippet: View {
     }
 
     private func highlightEnglishAllah(source: String, attributed: inout AttributedString) {
-        var searchStart = source.startIndex
-        while searchStart < source.endIndex,
-              let matchRange = source.range(
-                of: "Allah",
-                options: [.caseInsensitive, .diacriticInsensitive],
-                range: searchStart..<source.endIndex
-              ) {
-            if let start = AttributedString.Index(matchRange.lowerBound, within: attributed),
-               let end = AttributedString.Index(matchRange.upperBound, within: attributed) {
+        for name in Self.latinAllahRanges(in: source) {
+            if let start = AttributedString.Index(name.lowerBound, within: attributed),
+               let end = AttributedString.Index(name.upperBound, within: attributed) {
                 attributed[start..<end].foregroundColor = .red
             }
-
-            searchStart = matchRange.upperBound
         }
+    }
+
+    /// Every "Allah" in Latin letters that is the name: a translation's, a narrator's Abdallah, the
+    /// transliteration's Allāhu and Allāhumma. The one scanner for them all, as `arabicAllahRanges` is for the
+    /// Arabic. The letters alone are not enough: "fa-azallahumā" (2:36, "made them both slip") and "aḍallahu"
+    /// ("led him astray") were painted red in the middle of the word (2026-12-25).
+    nonisolated static func latinAllahRanges(in source: String) -> [Range<String.Index>] {
+        var found: [Range<String.Index>] = []
+        var searchStart = source.startIndex
+        while searchStart < source.endIndex,
+              let match = source.range(of: "Allah", options: [.caseInsensitive, .diacriticInsensitive],
+                                       range: searchStart..<source.endIndex) {
+            if nameStartsTheWord(atLatinAlif: match.lowerBound, in: source) { found.append(match) }
+            searchStart = match.upperBound
+        }
+        return found
+    }
+
+    /// At the start of its word, or with a capital of its own (RasulAllah), or behind what is written onto the
+    /// name: the servant of (Abdallah), and an oath's wa and ta (wallahi, tallahi).
+    nonisolated private static func nameStartsTheWord(atLatinAlif alif: String.Index, in source: String) -> Bool {
+        var start = alif
+        while start > source.startIndex, source[source.index(before: start)].isLetter { start = source.index(before: start) }
+        guard start < alif, !source[alif].isUppercase else { return true }
+        let before = source[start..<alif].folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .filter { $0.isASCII }
+        return before.isEmpty || ["abd", "w", "t"].contains(before)
     }
 
     private func highlightArabicAllah(source: String, attributed: inout AttributedString) {
@@ -1204,6 +1243,8 @@ struct HighlightedSnippet: View {
     /// That was the "Arabic highlighting just doesn't work sometimes" bug. Built together, the lengths agree
     /// by construction.
     nonisolated static func normalizedSourceAndMap(for source: String) -> (normalized: String, mapUTF16: [Int]) {
+        // A yaa typed without its dots is a yaa here as in the searches; no position moves.
+        let source = ArabicWriting.dottingYaas(source)
         var normalized = ""
         var map: [Int] = []
         map.reserveCapacity(source.count)
@@ -1342,7 +1383,8 @@ private extension UnicodeScalar {
         case 0x0610...0x061A,
              0x064B...0x065F,
              0x0670,
-             0x06D6...0x06ED:
+             0x06D6...0x06ED,
+             0x08F0...0x08F2:
             return true
         default:
             return false
@@ -1439,14 +1481,7 @@ extension Text {
 
     /// The highlighted form, or nil when the text names Allah nowhere.
     private static func islamAttributed(_ source: String) -> AttributedString? {
-        var ranges = HighlightedSnippet.arabicAllahRanges(in: source)
-        var searchStart = source.startIndex
-        while searchStart < source.endIndex,
-              let match = source.range(of: "Allah", options: [.caseInsensitive, .diacriticInsensitive],
-                                       range: searchStart..<source.endIndex) {
-            ranges.append(match)
-            searchStart = match.upperBound
-        }
+        let ranges = HighlightedSnippet.arabicAllahRanges(in: source) + HighlightedSnippet.latinAllahRanges(in: source)
         guard !ranges.isEmpty else { return nil }
         var attributed = AttributedString(source)
         for range in ranges {
@@ -1455,9 +1490,65 @@ extension Text {
         return attributed
     }
 
-    /// `islamText` under the name the Arabic-only call sites read best with.
+    /// `islamText` for a line of Arabic, with its vowel marks or without them as the reader has it (`IslamTashkeel`).
     static func islamArabic(_ source: String, highlightAllah: Bool) -> Text {
-        islamText(source, highlightAllah: highlightAllah)
+        islamText(source.shownTashkeel, highlightAllah: highlightAllah)
+    }
+}
+
+/// Tashkeel off for the Arabic that is neither Quran nor hadith (`hideIslamTashkeel`; Settings > Tashkeel and
+/// Marks, 2026-12-24): the duas, the dhikr, the Names, the quotes and headings of the articles, the months. The
+/// ayahs have `cleanArabicText` and the narrations `HadithTashkeel`.
+///
+/// The lessons never ask: Arabic letters, grammar, Tajweed and the readings keep every mark, because there the
+/// marks are what is being taught. An article page that teaches them says so with `keepsTashkeel()`.
+///
+/// The same door sets the punctuation right and gives the words the mushaf's sukoon and madd (`ArabicWriting`).
+enum IslamTashkeel {
+    static var hidden: Bool { Settings.shared.hideIslamTashkeel }
+
+    /// English prose with Arabic words in it: the words lose their marks, and a single letter keeps them, since a
+    /// letter with its mark in a sentence is the mark being shown ("بَ").
+    static func bareProse(_ text: String) -> String {
+        guard text.containsArabicLetters else { return text }
+        var out = String.UnicodeScalarView(), word = String.UnicodeScalarView()
+        var letters = 0
+        func close() {
+            guard !word.isEmpty else { return }
+            out.append(contentsOf: letters > 1 ? String(word).removingArabicDiacriticsAndSigns.unicodeScalars : word)
+            word = .init()
+            letters = 0
+        }
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x0621...0x063A, 0x0641...0x064A, 0x066E...0x066F, 0x0671...0x06D3: letters += 1; word.append(scalar)
+            case 0x0640, 0x064B...0x065F, 0x0670, 0x06D6...0x06ED, 0x08D3...0x08FF: word.append(scalar)
+            default: close(); out.append(scalar)
+            }
+        }
+        close()
+        return String(out)
+    }
+}
+
+extension String {
+    /// This Arabic as the reader has its vowel marks outside the Quran and the hadiths (`IslamTashkeel`). DISPLAY only.
+    var shownTashkeel: String { shownTashkeel(searched: false) }
+
+    /// `searched`: a search paints its term on this text, and finds a word by its letters: they stay as typed.
+    func shownTashkeel(searched: Bool) -> String {
+        if IslamTashkeel.hidden { return ArabicWriting.written(self, .always).removingArabicDiacriticsAndSigns }
+        let writing = Settings.shared.arabicWriting
+        return ArabicWriting.written(self, searched ? writing.subtracting(.madd) : writing)
+    }
+
+    /// The same for what leaves the app, copied, shared or in a notification: with its marks or without them, and
+    /// otherwise as it is stored, in ordinary spelling.
+    var sentTashkeel: String { IslamTashkeel.hidden ? removingArabicDiacriticsAndSigns : self }
+
+    /// The same for an English sentence with Arabic words in it: a single letter keeps its marks (`bareProse`).
+    var shownProseTashkeel: String {
+        IslamTashkeel.hidden ? IslamTashkeel.bareProse(self) : ArabicWriting.written(self, Settings.shared.arabicWriting.subtracting(.signs))
     }
 }
 

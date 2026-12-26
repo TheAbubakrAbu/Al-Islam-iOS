@@ -55,6 +55,30 @@ final class PrayerTrackerExtrasTests: XCTestCase {
         try await super.tearDown()
     }
 
+    // MARK: - The streak between midnight and Fajr
+
+    /// Last night is still open until Fajr, so a streak that waits for its Isha has not ended at midnight.
+    func testTheStreakHoldsUntilFajr() throws {
+        let settings = Settings.shared
+        let calendar = Calendar.current
+        let night = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: day))!
+        // A place on the device's own clock, so that Fajr is hours after its midnight.
+        settings.currentLocation = Location(city: "Here", latitude: 30,
+                                            longitude: Double(calendar.timeZone.secondsFromGMT(for: night)) / 240)
+        settings.prayerTrackerData = Data()
+        settings.trackerExemptDaysData = Data()
+        Settings.invalidateTrackerCaches()
+        for back in 1 ... 2 {
+            settings.setWholeDay(.onTime, on: calendar.date(byAdding: .day, value: -back, to: day)!)
+        }
+        for name in ["Fajr", "Dhuhr", "Asr", "Maghrib"] { settings.setPrayerMark(name, on: day, mark: .onTime) }
+
+        let afterMidnight = night.addingTimeInterval(30 * 60)
+        XCTAssertEqual(PrayerTrackerStats.compute(for: settings, now: afterMidnight).currentStreak, 2)
+        settings.setPrayerMark("Isha", on: day, mark: .onTime)
+        XCTAssertEqual(PrayerTrackerStats.compute(for: settings, now: afterMidnight).currentStreak, 3)
+    }
+
     // MARK: - In congregation
 
     func testCongregationNeedsAPrayedMarkAndGoesWithIt() {
@@ -219,6 +243,65 @@ final class PrayerTrackerExtrasTests: XCTestCase {
         let same = CloudMergeRules.merged(local: ["prayerTrackerSunnahData": Settings.encodeDayNameSets(ours)],
                                           incoming: ["prayerTrackerSunnahData": Settings.encodeDayNameSets(["2026-01-02": ["Asr"]])])
         XCTAssertNil(same["prayerTrackerSunnahData"])
+    }
+
+    /// Two devices with a khatm plan each: the ayahs that came from the other were not read today.
+    func testAMergeMovesThePlansStartAndKeepsTheRevisionWhole() throws {
+        func json(_ value: Any) throws -> Data { try JSONSerialization.data(withJSONObject: value) }
+        func dictionary(_ value: Any?) throws -> [String: Any] {
+            try XCTUnwrap(try JSONSerialization.jsonObject(with: try XCTUnwrap(value as? Data)) as? [String: Any])
+        }
+        let plan = try json(["startCompleted": 10, "dayStartCompleted": 12])
+        let read = try json(["1-1", "1-2"]), more = try json(["1-2", "1-3", "1-4"])
+        let merged = CloudMergeRules.merged(local: ["quranPlanData": plan, "khatmCompletedAyahsData": read],
+                                            incoming: ["quranPlanData": plan, "khatmCompletedAyahsData": more])
+        let moved = try dictionary(merged["quranPlanData"])
+        XCTAssertEqual(moved["startCompleted"] as? Int, 12)
+        XCTAssertEqual(moved["dayStartCompleted"] as? Int, 14)
+
+        // Another plan's revised ayahs do not count towards this one's.
+        let ours = try json(["scope": "juz30", "cycleStartDate": 1000]), theirs = try json(["scope": "all", "cycleStartDate": 2000])
+        let sets = CloudMergeRules.merged(local: ["quranRevisionPlanData": ours, "quranRevisionRevisedData": read],
+                                          incoming: ["quranRevisionPlanData": theirs, "quranRevisionRevisedData": more])
+        XCTAssertNil(sets["quranRevisionRevisedData"])
+
+        // The same cycle on both: the ayahs that arrive were not revised here today.
+        let cycle = try json(["scope": "juz30", "cycleStartDate": 1000, "dayStartRevised": 1])
+        let joined = CloudMergeRules.merged(local: ["quranRevisionPlanData": cycle, "quranRevisionRevisedData": read],
+                                            incoming: ["quranRevisionPlanData": cycle, "quranRevisionRevisedData": more])
+        XCTAssertEqual(try dictionary(joined["quranRevisionPlanData"])["dayStartRevised"] as? Int, 3)
+
+        // A lifetime total is at least its days added up.
+        let beads = CloudMergeRules.merged(local: ["tasbihLifetimeCount": 40, "tasbihCountsByDay": ["2026-01-01": 40]],
+                                           incoming: ["tasbihLifetimeCount": 50, "tasbihCountsByDay": ["2026-01-02": 50]])
+        XCTAssertGreaterThanOrEqual((beads["tasbihLifetimeCount"] as? NSNumber)?.intValue ?? 0, 90)
+    }
+
+    /// The note and the color on this device stand over an older backup's.
+    func testAMergeKeepsThisDevicesNotes() throws {
+        func bookmarks(_ note: String?, _ ayah: Int, at created: Date) throws -> Data {
+            try Settings.encoder.encode([BookmarkedAyah(surah: 2, ayah: ayah, note: note, createdAt: created)])
+        }
+        let local = try bookmarks("Mine, edited today", 255, at: Date(timeIntervalSince1970: 100))
+        let incoming = try bookmarks("An older one", 255, at: Date(timeIntervalSince1970: 900))
+        let merged = CloudMergeRules.merged(local: ["bookmarkedAyahsData": local], incoming: ["bookmarkedAyahsData": incoming])
+        let kept = try Settings.decoder.decode([BookmarkedAyah].self, from: (merged["bookmarkedAyahsData"] as? Data) ?? local)
+        XCTAssertEqual(kept.first?.note, "Mine, edited today")
+    }
+
+    /// A new phone set up from the old one is not the old one.
+    func testANewPhoneTakesItsOwnID() throws {
+        let suite = "bughunt.device.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        XCTAssertNil(CloudBackupManager.deviceIDAfterTransfer(hardware: "A", in: defaults), "the first launch only takes note")
+        defaults.set("old", forKey: "cloudBackup.deviceID")
+        XCTAssertNil(CloudBackupManager.deviceIDAfterTransfer(hardware: "A", in: defaults))
+        XCTAssertNil(CloudBackupManager.deviceIDAfterTransfer(hardware: nil, in: defaults))
+        let fresh = try XCTUnwrap(CloudBackupManager.deviceIDAfterTransfer(hardware: "B", in: defaults))
+        XCTAssertNotEqual(fresh, "old")
+        XCTAssertEqual(defaults.string(forKey: "cloudBackup.deviceID"), fresh)
+        XCTAssertNil(CloudBackupManager.deviceIDAfterTransfer(hardware: "B", in: defaults), "once")
     }
     #endif
 }

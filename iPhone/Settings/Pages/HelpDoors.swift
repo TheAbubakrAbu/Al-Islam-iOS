@@ -122,7 +122,6 @@ struct HelpDoor: Identifiable {
     let answerName: String
     let systemImage: String
     let tint: Color
-    var secondaryTint: Color? = nil
     let landing: Landing
     /// The setting's state right now, in the card's pill: "On", "Off", "Paused", "2 on".
     var value: String? = nil
@@ -420,7 +419,6 @@ enum HelpDoorCatalog {
                                   caption: String(localized: "A Start Here guide, tailored to you."),
                                   answerName: String(localized: "About You"),
                                   systemImage: "sparkles", tint: SettingsTint.islam,
-                                  secondaryTint: SettingsTint.islamSecondary,
                                   landing: .screen { AnyView(AboutYouSettingsView()) }))
         }
         // Simple Mode (Abu, 2026-10-10: "its too cluttered and too complex easy to get overwhelemd").
@@ -429,7 +427,6 @@ enum HelpDoorCatalog {
                               caption: String(localized: "Simple Mode keeps each tab to its essentials."),
                               answerName: String(localized: "Simple Mode"),
                               systemImage: "rectangle.compress.vertical", tint: SettingsTint.islam,
-                              secondaryTint: SettingsTint.islamSecondary,
                               landing: .screen { AnyView(SimpleModeSettingsView()) },
                               value: settings.simpleMode ? String(localized: "On") : String(localized: "Off"), isOn: settings.simpleMode,
                               actions: [.toggle(String(localized: "Simple Mode"), isOn: settings.simpleMode,
@@ -442,7 +439,6 @@ enum HelpDoorCatalog {
                               caption: String(localized: "Make the Arabic of the duas, dhikr and Names larger."),
                               answerName: String(localized: "Arabic Text"),
                               systemImage: "textformat.size", tint: SettingsTint.islam,
-                              secondaryTint: SettingsTint.islamSecondary,
                               landing: .page(.islamPage(.arabicText)),
                               value: arabicSized ? Settings.islamArabicSizeName(settings.islamArabicSizeIndex)
                                   : String(localized: "Device"),
@@ -452,7 +448,6 @@ enum HelpDoorCatalog {
                               caption: String(localized: "One Arabic font for the duas, dhikr, Names and letters."),
                               answerName: String(localized: "Arabic Text"),
                               systemImage: NewerSymbol.named("textformat.ar"), tint: SettingsTint.islam,
-                              secondaryTint: SettingsTint.islamSecondary,
                               landing: .page(.islamPage(.arabicText))))
         #if HAS_ADHAN
         let atFajr = settings.dailyRolloverAtFajr
@@ -460,7 +455,6 @@ enum HelpDoorCatalog {
                               caption: String(localized: "Daily cards turn over at Fajr, or midnight."),
                               answerName: String(localized: "Turn Over at Fajr"),
                               systemImage: "sunrise.fill", tint: SettingsTint.islam,
-                              secondaryTint: SettingsTint.islamSecondary,
                               landing: .answer({ AnyView(DayBeginsAnswer()) }, pages: [.islamPage(.libraries)]),
                               value: atFajr ? "Fajr".prayerDisplay : String(localized: "Midnight"), isOn: atFajr,
                               actions: [
@@ -750,7 +744,7 @@ struct HelpDoorsSheet: View {
                     } header: {
                         Text("QUESTIONS")
                     } footer: {
-                        Text("Hold a question for a quick switch. \(area.settingsPageName) can take this button off the \(area.tabName) tab.")
+                        Text("Hold a question for a quick switch. Need a Hand? stays in the ⋯ menu of the \(area.tabName) tab.")
                     }
 
                     ForEach(features, id: \.kind) { section in
@@ -776,7 +770,7 @@ struct HelpDoorsSheet: View {
                             NavigationLink(destination: LazyDestination { TipsView(area: tipArea) }) {
                                 SettingsRowLabel(title: tipArea.listTitle, systemImage: "lightbulb.fill",
                                                  subtitle: String(localized: "\(TipCatalog.tips(in: tipArea).count) things that are easy to miss"),
-                                                 tint: tipArea.tint, secondaryTint: tipArea.secondaryTint)
+                                                 tint: tipArea.tint)
                             }
                             .tint(settings.accentColor.color)
                         }
@@ -831,7 +825,7 @@ private struct HelpFeatureRow: View {
         VStack(alignment: .leading, spacing: 8) {
             Button(action: toggle) {
                 HStack(spacing: 12) {
-                    AccentIconChip(systemImage: tip.systemImage, tint: tip.area.tint, secondaryTint: tip.area.secondaryTint,
+                    AccentIconChip(systemImage: tip.systemImage, tint: tip.area.tint,
                                    size: Self.chipSize)
 
                     VStack(alignment: .leading, spacing: 2) {
@@ -918,7 +912,7 @@ private struct HelpDoorCard: View {
 
     private var card: some View {
         HStack(spacing: 12) {
-            AccentIconChip(systemImage: door.systemImage, tint: door.tint, secondaryTint: door.secondaryTint, size: 32)
+            AccentIconChip(systemImage: door.systemImage, tint: door.tint, size: 32)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(door.title)
@@ -1032,8 +1026,7 @@ private struct HelpDoorAnswerPage: View {
                         NavigationLink(destination: LazyDestination {
                             SettingsSearchDestinationView.view(for: pages[index])
                         }) {
-                            HelpDoorPageLabel(destination: pages[index], tint: door.tint,
-                                              secondaryTint: door.secondaryTint)
+                            HelpDoorPageLabel(destination: pages[index], tint: door.tint)
                         }
                     }
                 }
@@ -1052,12 +1045,11 @@ private struct HelpDoorPageLabel: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let destination: SettingsSearchEntry.Destination
     let tint: Color
-    var secondaryTint: Color? = nil
 
     var body: some View {
         let page = Self.describe(destination)
         SettingsRowLabel(title: page.title, systemImage: page.systemImage, subtitle: page.caption,
-                         tint: tint, secondaryTint: secondaryTint)
+                         tint: tint)
             .tint(settings.accentColor.color)
     }
 
@@ -1102,6 +1094,9 @@ private struct BeginnerModeAnswer: View {
 private struct HadithLanguageAnswer: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    /// The two switches the choice is read from: changed on the page under More Options, the picker
+    /// here went on showing the old answer (2026-12-26).
+    @ObservedObject private var hadithSettings = HadithSettings.shared
     /// Plain, never animated: an animated selection binding makes the segmented indicator slide, snap
     /// back and slide again. The change itself animates inside `apply`.
     private var selection: Binding<HadithReadingLanguage> {
@@ -1141,6 +1136,8 @@ private struct HadithLanguageAnswer: View {
 /// the reader has hidden has no slider here, as its page has none.
 private struct HadithTextSizeAnswer: View {
     private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var hadithSettings = HadithSettings.shared
     /// The sizes while a thumb is down, so the preview follows it.
     @State private var liveArabicSize: Double?
@@ -1153,7 +1150,7 @@ private struct HadithTextSizeAnswer: View {
                 .onChange(of: hadithSettings.hadithEnglishFontSize) { _ in liveEnglishSize = nil }
 
             if settings.showHadithArabic {
-                FontSizeSlider(String(localized: "Arabic Font Size"), value: $hadithSettings.hadithArabicFontSize, in: 15...40,
+                FontSizeSlider(String(localized: "Arabic Font Size"), value: $hadithSettings.hadithArabicFontSize, in: Settings.hadithArabicSizeRange,
                                sample: nil,
                                fontName: settings.hadithArabicWantsCustomFace ? settings.nonQuranArabicFontName : nil,
                                glyph: "ب",
@@ -1161,7 +1158,7 @@ private struct HadithTextSizeAnswer: View {
             }
 
             if settings.showHadithEnglish {
-                FontSizeSlider(String(localized: "English Font Size"), value: $hadithSettings.hadithEnglishFontSize, in: 10...32,
+                FontSizeSlider(String(localized: "English Font Size"), value: $hadithSettings.hadithEnglishFontSize, in: Settings.hadithEnglishSizeRange,
                                sample: nil,
                                onLiveChange: { liveEnglishSize = $0 })
             }
@@ -1237,8 +1234,7 @@ struct HelpDoorsSettingsSection: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(doors) { door in
                         HStack(spacing: 10) {
-                            AccentIconChip(systemImage: door.systemImage, tint: door.tint,
-                                           secondaryTint: door.secondaryTint, size: 22)
+                            AccentIconChip(systemImage: door.systemImage, tint: door.tint, size: 22)
 
                             VStack(alignment: .leading, spacing: 0) {
                                 Text(door.title)

@@ -69,14 +69,10 @@ final class TipsCatalogTests: XCTestCase {
         }
     }
 
-    /// Islam is the one area with two colours, yellow into green, and the spotlight card, the chips
-    /// and the hub rows all read them from here.
-    func testIslamWearsBothColours() {
+    /// The Settings hub, the tips and the tutorials show the Islam area in its tab's own color.
+    func testIslamWearsItsTabsColour() {
         XCTAssertEqual(TipArea.islam.tint, SettingsTint.islam)
-        XCTAssertEqual(TipArea.islam.secondaryTint, SettingsTint.islamSecondary)
-        XCTAssertNil(TipArea.adhan.secondaryTint)
-        XCTAssertNil(TipArea.quran.secondaryTint)
-        XCTAssertNil(TipArea.hadith.secondaryTint)
+        XCTAssertEqual(SettingsTint.islam, AccentColor.placeSwatches.last)
     }
 
     /// The 2026-10-19 audit: the features that had shipped without a tip have one, Test Mode's opens the
@@ -94,6 +90,13 @@ final class TipsCatalogTests: XCTestCase {
         // 172 the same day: Qiraat Stats; 173 the same day: the madds of the ten; 174 on 12-16: the explorer's threads;
         // 178 the same day: the pictures pages, the family tree, the locators' radar and the wallpaper maker;
         // 179 since 2026-12-20: whose grades to go by.
+        // 178 since 2026-12-24: folding the page's controls away is gone, and its tip with it.
+        // 180 the same day: the grammar's three resources, and a Foundations page shown as slides.
+        // 183 since 2026-12-25: the Qiblah and the sky in AR, and the Kaaba in 3D.
+        // 184 since 2026-12-26: the shadow stick in the sky's AR view.
+        // 185 the same day: the stars by their Arabic names.
+        // 186 the same day: the AR button that lists every AR view.
+        // 185 the same day: the bars no longer shrink on a scroll, so their tip is gone.
         XCTAssertNotNil(tip("quran.speed"))
         XCTAssertNotNil(tip("adhan.skyday"))
         XCTAssertNotNil(tip("app.numbers"))
@@ -101,7 +104,10 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertNotNil(tip("quran.madds"))
         for id in ["islam.pictures", "islam.familytree", "islam.radar", "islam.wallpapermaker"] { XCTAssertNotNil(tip(id), id) }
         XCTAssertNotNil(tip("hadith.grader"))
-        XCTAssertEqual(TipCatalog.all.count, 179)
+        for id in ["islam.grammar", "islam.slides"] { XCTAssertNotNil(tip(id), id) }
+        for id in ["adhan.arqibla", "adhan.arsky", "islam.kaaba3d"] { XCTAssertNotNil(tip(id), id) }
+        for id in ["adhan.arshadow", "adhan.arstars", "adhan.arhub"] { XCTAssertNotNil(tip(id), id) }
+        XCTAssertEqual(TipCatalog.all.count, 185)
         for id in ["adhan.trackerweek", "adhan.trackerwholeday", "adhan.trackermakeup", "adhan.trackerextras",
                    "adhan.trackerwidget"] {
             XCTAssertNotNil(tip(id), id)
@@ -120,7 +126,7 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertTrue(spotlight.contains("quran.testmode"))
 
         XCTAssertEqual(tip("quran.planner")?.title, "Plan a khatm, or a revision")
-        XCTAssertEqual(tip("quran.sort")?.title, "Eleven ways to sort")
+        XCTAssertEqual(tip("quran.sort")?.title, "Many ways to sort")
         XCTAssertTrue(tip("quran.range")?.detail.contains("Play Range") == true)
         XCTAssertTrue(tip("quran.nowplaying")?.detail.contains("Range Āyahs") == true)
         XCTAssertTrue(tip("adhan.stopadhan")?.detail.contains("Play Automatically") == true)

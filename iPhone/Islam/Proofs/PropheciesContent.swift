@@ -164,7 +164,7 @@ extension PropheciesView {
                           ArticleMoment("7 AH", "Khaybar falls", "Early in the year"),
                           ArticleMoment("8 AH", "Makkah", "Quraysh’s allies break the truce; he marches with ten thousand men"),
                       ], title: "From the truce to Makkah")),
-                      .hadith("bukhari:4281", cite: "Ṣaḥīḥ al-Bukhārī 4281", arabic: 16...32, english: 0...22),
+                      .hadith("bukhari:4281", cite: "Ṣaḥīḥ al-Bukhārī 4281", arabic: 16...32, english: 0...23),
                       .card(.versus(ArticleVersus.Side("Foretold", arabic: "إِنَّا فَتَحۡنَا لَكَ فَتۡحٗا مُّبِينٗا", caption: "On the road home from a truce that grieved them: “a clear conquest”"), ArticleVersus.Side("Fulfilled", caption: "8 AH: he entered Makkah with ten thousand men, where two years earlier he had come with fourteen hundred"), quranic: true)),
                       .card(.figure("truceBars")),
                   ]),
@@ -176,7 +176,7 @@ extension PropheciesView {
               sections: [
                   SignSection("WHAT THE QURAN SAID", [
                       .text("The Prophet had told his Companions that they would come to the Kaʿbah and circle it, and in 6 AH they set out for Makkah to do so. When they were turned back at al-Ḥudaybiyah, ʿUmar went to him:"),
-                      .hadith("bukhari:2731", cite: "Ṣaḥīḥ al-Bukhārī 2731", arabic: 1214...1233, english: 1982...2018),
+                      .hadith("bukhari:2731", cite: "Ṣaḥīḥ al-Bukhārī 2731", arabic: 1214...1233, english: 1981...2017),
                       .text("He told ʿUmar that he would yet come to it and circle it. The sūrah revealed on the way home confirmed it, and called it a vision he had been shown:"),
                       .quran("48:27"),
                       .card(.timeline([
@@ -292,7 +292,7 @@ extension PropheciesView {
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Soon after the Prophet's death, many of the Companions who knew the Quran by heart were killed fighting at al-Yamāmah. ʿUmar urged Abū Bakr to gather it into one volume, and Abū Bakr gave the task to Zayd ibn Thābit, who had written down revelation for the Prophet. Zayd said:"),
-                      .hadith("bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 131...146, english: 219...247),
+                      .hadith("bukhari:4986", cite: "Ṣaḥīḥ al-Bukhārī 4986", arabic: 131...146, english: 218...246),
                       .text("He gathered it from palm stalks, flat stones and the memories of men. Under ʿUthmān that collection was copied into standard copies, one sent to each province."),
                       .card(.chain([
                           ArticleChainLink("al-Yamāmah", "Many who knew the Quran by heart are killed"),
@@ -697,7 +697,7 @@ extension PropheciesView {
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Years later, on a journey between Makkah and Madinah, ʿUmar told the story to Anas and others, and swore to it:"),
-                      .hadith("muslim:2873", cite: "Ṣaḥīḥ Muslim 2873", arabic: 87...127, english: 89...157),
+                      .hadith("muslim:2873", cite: "Ṣaḥīḥ Muslim 2873", arabic: 87...127, english: 88...156),
                       .card(.chain([
                           ArticleChainLink("Anas ibn Mālik", "Heard ʿUmar tell it on a journey between Makkah and Madinah"),
                           ArticleChainLink("ʿUmar", "Saw it, and swore they did not miss the places marked"),
@@ -715,7 +715,7 @@ extension PropheciesView {
               sections: [
                   SignSection("WHAT HE SAID", [
                       .text("Saʿd ibn Muʿādh, chief of the Aws in Madinah, and Umayyah ibn Khalaf, a chief of Quraysh, were old friends who lodged with each other on their travels. After the Hijrah, Saʿd went to Makkah for ʿumrah and stayed with Umayyah. At the Kaʿbah he quarrelled with Abū Jahl, and Umayyah kept trying to quiet him."),
-                      .hadith("bukhari:3632", cite: "Ṣaḥīḥ al-Bukhārī 3632", arabic: 132...157, english: 183...227),
+                      .hadith("bukhari:3632", cite: "Ṣaḥīḥ al-Bukhārī 3632", arabic: 132...157, english: 184...228),
                       .text("In another narration of the same account in al-Bukhārī, Saʿd's words are 'they will kill you', meaning the Muslims."),
                       .card(.chain([
                           ArticleChainLink("The Prophet", "Says Umayyah will be killed"),
@@ -725,7 +725,7 @@ extension PropheciesView {
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Umayyah swore he would never leave Makkah. When Quraysh marched to Badr in 2 AH, Abū Jahl shamed him into coming, and he agreed to go only a short way. On the march he kept his camel close, ready to turn back:"),
-                      .hadith("bukhari:3950", cite: "Ṣaḥīḥ al-Bukhārī 3950", arabic: 313...331, english: 493...520),
+                      .hadith("bukhari:3950", cite: "Ṣaḥīḥ al-Bukhārī 3950", arabic: 313...331, english: 495...522),
                       .card(.timeline([
                           ArticleMoment("Makkah", "He swears never to leave"),
                           ArticleMoment("2 AH", "Shamed into marching", "Abū Jahl shames him; he agrees to go only a short way"),
@@ -901,7 +901,7 @@ extension PropheciesView {
               aliases: ["tabuk", "wind", "storm", "camels", "tayyi", "expedition"],
               sections: [
                   SignSection("WHAT HE SAID", [
-                      .hadith("bukhari:1481", cite: "Ṣaḥīḥ al-Bukhārī 1481", arabic: 68...81, english: 87...107),
+                      .hadith("bukhari:1481", cite: "Ṣaḥīḥ al-Bukhārī 1481", arabic: 68...81, english: 88...108),
                       .card(.checklist(["A **strong wind** will blow tonight", "**No one should stand**", "Whoever has a camel should **fasten it**"], title: "What he told them", icon: "exclamationmark.triangle.fill")),
                   ]),
                   SignSection("WHAT HAPPENED", [
@@ -923,7 +923,7 @@ extension PropheciesView {
                   SignSection("WHAT HAPPENED", [
                       .text("He returned to Madinah and died in Rabīʿ al-Awwal 11 AH, about three months later. There was no second Ḥajj. Ibn ʿUmar recalls that the name had come before its meaning was clear:"),
                       .card(.versus(ArticleVersus.Side("Said as a possibility", caption: "He might not perform Ḥajj after this one: “I do not know”"), ArticleVersus.Side("Fulfilled", caption: "He died in Rabīʿ al-Awwal 11 AH, about three months later: there was no second Ḥajj"), quranic: false)),
-                      .hadith("bukhari:4402", cite: "Ṣaḥīḥ al-Bukhārī 4402", arabic: 25...40, english: 0...18),
+                      .hadith("bukhari:4402", cite: "Ṣaḥīḥ al-Bukhārī 4402", arabic: 25...40, english: 0...20),
                       .card(.term("The Farewell Ḥajj", arabic: "حَجَّةُ الْوَدَاعِ", meaning: "The Companions spoke of it by this name **before its meaning was clear**.")),
                       .text("He put it as a possibility ('I do not know'), not a certainty. But he said it in public, to the people he was teaching the rites to, and he did not live to see another pilgrimage season."),
                       .card(.figure("farewellDays")),
@@ -1165,7 +1165,7 @@ extension PropheciesView {
               sections: [
                   SignSection("WHAT HE SAID", [
                       .text("A man once told the Prophet to his face to be just, as he was dividing some wealth. When ʿUmar asked permission to kill him, the Prophet refused, and said this of the man's kind:"),
-                      .hadith("bukhari:3610", cite: "Ṣaḥīḥ al-Bukhārī 3610", arabic: 79...90, english: 76...100),
+                      .hadith("bukhari:3610", cite: "Ṣaḥīḥ al-Bukhārī 3610", arabic: 79...90, english: 75...99),
                       .text("Sahl ibn Ḥunayf, asked long afterwards whether he had heard anything about the Khawārij, remembered the direction he pointed in, and the mark he gave them:"),
                       .hadith("bukhari:6934", cite: "Ṣaḥīḥ al-Bukhārī 6934", arabic: 30...54, english: 17...64),
                       .hadith("muslim:1068c", cite: "Ṣaḥīḥ Muslim 1068c", arabic: 44...49, english: 0...10),
@@ -1241,7 +1241,7 @@ extension PropheciesView {
                   ]),
                   SignSection("OTHER WITNESSES", [
                       .text("Abū Saʿīd al-Khudrī had heard the same description from the Prophet decades earlier, and he was at an-Nahrawān:"),
-                      .hadith("bukhari:3610", cite: "Ṣaḥīḥ al-Bukhārī 3610", arabic: 165...203, english: 242...306),
+                      .hadith("bukhari:3610", cite: "Ṣaḥīḥ al-Bukhārī 3610", arabic: 165...203, english: 241...305),
                       .text("ʿUbaydullāh ibn Abī Rāfiʿ, who was also there, adds in Ṣaḥīḥ Muslim that when the first search found nothing, ʿAlī sent them back, saying he had not lied and had not been lied to. He had staked his word, in front of an army, on a detail the field would either confirm or refute."),
                       .card(.chain([
                           ArticleChainLink("Zayd ibn Wahb", "In ʿAlī’s army: heard the sign given before the battle"),
@@ -1376,7 +1376,7 @@ extension PropheciesView {
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Safīnah counted it out for his student Saʿīd ibn Jumhān:"),
-                      .hadith("tirmidhi:2226", cite: "Jāmiʿ at-Tirmidhī 2226", arabic: 40...63, english: 27...72),
+                      .hadith("tirmidhi:2226", cite: "Jāmiʿ at-Tirmidhī 2226", arabic: 40...63, english: 28...73),
                       .text("By the historians' dates, Abū Bakr ruled a little over two years, ʿUmar ten and a half, ʿUthmān twelve and ʿAlī nearly five: about twenty-nine and a half years from the Prophet's death in 11 AH. Al-Ḥasan's six months as caliph complete the thirty, ending in 41 AH when he handed rule to Muʿāwiyah. Scholars such as Ibn Kathīr counted them this way."),
                       .card(.timeline([
                           ArticleMoment("Abū Bakr", "A little over two years", "From the Prophet’s death in 11 AH"),
@@ -1830,7 +1830,7 @@ extension PropheciesView {
               sections: [
                   SignSection("WHAT HE SAID", [
                       .text("Dhul-Khalaṣa was an idol-house in the mountains south of Makkah, called before Islam the Kaʿbah of Yemen. In his own lifetime he sent Jarīr ibn ʿAbdullāh (may Allah be pleased with him) to destroy it:"),
-                      .hadith("bukhari:4355", cite: "Ṣaḥīḥ al-Bukhārī 4355", arabic: 11...47, english: 0...48),
+                      .hadith("bukhari:4355", cite: "Ṣaḥīḥ al-Bukhārī 4355", arabic: 11...47, english: 0...46),
                       .text("With the idol in ruins and Arabia turning to Islam, he said it would be worshipped again:"),
                       .hadith("bukhari:7116", cite: "Ṣaḥīḥ al-Bukhārī 7116", arabic: 30...40, english: 4...25),
                   ]),
@@ -2107,7 +2107,7 @@ extension PropheciesView {
                       .quran("4:159"),
                       .quran("43:61"),
                       .text("The long narration of an-Nawwās ibn Samʿān gives the moment itself: the place he comes down, what he wears, and what he does with Dajjāl:"),
-                      .hadith("muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937a", arabic: 297...364, english: 440...621),
+                      .hadith("muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937a", arabic: 297...364, english: 441...622),
                       .text("Abū Hurayrah also recorded how he is to be recognised, what he does, and how his stay ends:"),
                       .hadith("abudawud:4324", cite: "Sunan Abī Dāwūd 4324; graded Ṣaḥīḥ by al-Albānī", arabic: 27...84, english: 4...107),
                       .card(.checklist(["A man of medium height, reddish fair", "Two light yellow garments", "As if drops were falling from his head, though it is not wet", "He comes down at the white minaret in the eastern side of Damascus", "His hands on the wings of two angels"], title: "How he is recognised", icon: "list.bullet")),
@@ -2150,7 +2150,7 @@ extension PropheciesView {
                       .text("Zaynab bint Jaḥsh, his wife, saw him come in frightened one day:"),
                       .hadith("bukhari:3346", cite: "Ṣaḥīḥ al-Bukhārī 3346", arabic: 46...86, english: 15...86),
                       .text("The narration of an-Nawwās ibn Samʿān, quoted under the descent of ʿĪsā, gives their release after Dajjāl is killed, and their end:"),
-                      .hadith("muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937a", arabic: 404...461, english: 691...803),
+                      .hadith("muslim:2937a", cite: "Ṣaḥīḥ Muslim 2937a", arabic: 404...461, english: 692...804),
                   ]),
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("Ahl as-Sunnah hold that Gog and Magog are real peoples of the children of Adam, shut behind a real barrier, and that their breaking out is one of the ten great signs. Ibn Kathīr in an-Nihāyah and Ibn Ḥajar in Fatḥ al-Bārī gather the texts: they come out after ʿĪsā has killed Dajjāl, in such numbers that the first of them drink Lake Tiberias dry; ʿĪsā and the believers take refuge on aṭ-Ṭūr, and Allah ends them with a worm in their necks in a single night. The Ḥajj continues after them, as Abū Saʿīd's narration quoted under the Kaʿbah says."),
@@ -2299,7 +2299,7 @@ extension PropheciesView {
               sections: [
                   SignSection("WHAT HE SAID", [
                       .text("Abū Hurayrah heard it in a single sentence, which al-Bukhārī records twice and Muslim three times:"),
-                      .hadith("bukhari:1591", cite: "Ṣaḥīḥ al-Bukhārī 1591", arabic: 34...39, english: 3...15),
+                      .hadith("bukhari:1591", cite: "Ṣaḥīḥ al-Bukhārī 1591", arabic: 34...39, english: 4...16),
                       .card(.term("Dhus-Suwayqatayn", arabic: "ذُو السُّوَيْقَتَيْنِ", meaning: "**The man with two thin shanks**: a description. The hadith names him by it and by his land, and by nothing else.")),
                       .text("Ibn ʿAbbās heard him say he could almost see the man at it:"),
                       .hadith("bukhari:1595", cite: "Ṣaḥīḥ al-Bukhārī 1595", arabic: 34...40, english: 4...25),
@@ -2449,7 +2449,7 @@ extension PropheciesView {
                           ArticleBranch("His thigh", "Tells him what his family did after him"),
                       ])),
                       .text("It was not the first time his Companions heard of an animal speaking. One morning after Fajr he told them of a cow and a wolf, and when they were astonished he said he believed it, and so did Abū Bakr and ʿUmar:"),
-                      .hadith("bukhari:3471", cite: "Ṣaḥīḥ al-Bukhārī 3471", arabic: 75...120, english: 81...180),
+                      .hadith("bukhari:3471", cite: "Ṣaḥīḥ al-Bukhārī 3471", arabic: 75...120, english: 81...179),
                   ]),
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("The scholars read the hadith as it stands: a sign in which Allah makes animals and lifeless things speak, as He made the wolf speak to the shepherd and as the stone and the tree will speak on the day of ʿĪsā. Ibn Kathīr lists it in an-Nihāyah among the signs still to come, and the commentators on at-Tirmidhī explain the whip, the strap and the thigh as things of a man's own that will tell him, by Allah's power, what was done in his absence. None of them reads it as a figure of speech."),
@@ -2475,14 +2475,14 @@ extension PropheciesView {
                       .quran("7:187"),
                       .quran("16:77"),
                       .text("Abū Hurayrah heard it in three pictures from ordinary life:"),
-                      .hadith("muslim:2954", cite: "Ṣaḥīḥ Muslim 2954", arabic: 26...52, english: 0...82),
+                      .hadith("muslim:2954", cite: "Ṣaḥīḥ Muslim 2954", arabic: 26...52, english: 0...81),
                       .card(.tree("Before it is finished", note: "Abū Hurayrah’s three pictures from ordinary life (Ṣaḥīḥ Muslim 2954).", branches: [
                           ArticleBranch("Milking", "The milk does not reach the brim of the vessel"),
                           ArticleBranch("A bargain", "Two men selling cloth do not strike it"),
                           ArticleBranch("A tank", "He has hardly set it right"),
                       ])),
                       .text("Anas was there when a man of the desert asked the only question people ever ask about it, and got a different question back:"),
-                      .hadith("bukhari:6167", cite: "Ṣaḥīḥ al-Bukhārī 6167", arabic: 10...49, english: 0...63),
+                      .hadith("bukhari:6167", cite: "Ṣaḥīḥ al-Bukhārī 6167", arabic: 10...49, english: 0...62),
                       .card(.versus(ArticleVersus.Side("The Bedouin asked", caption: "When will the Hour be established?"), ArticleVersus.Side("He asked back", caption: "What have you prepared for it? He had only love of Allah and His Messenger: **you will be with those whom you love**."), quranic: false)),
                       .card(.figure("hourMentions")),
                   ]),
@@ -2733,9 +2733,9 @@ extension PropheciesView {
                           ["Neither approves nor aids", "Of me", "Will meet me"],
                       ], note: "The test is lies and oppression, not attendance.")),
                       .text("Ḥudhayfah, who made a habit of asking about the evil to come, was told what the rulers of that time would be like:"),
-                      .hadith("muslim:1847b", cite: "Ṣaḥīḥ Muslim 1847b", arabic: 92...109, english: 86...123),
+                      .hadith("muslim:1847b", cite: "Ṣaḥīḥ Muslim 1847b", arabic: 92...109, english: 84...121),
                       .text("He asked what to do if he lived to see it:"),
-                      .hadith("muslim:1847b", cite: "Ṣaḥīḥ Muslim 1847b", arabic: 124...133, english: 143...169),
+                      .hadith("muslim:1847b", cite: "Ṣaḥīḥ Muslim 1847b", arabic: 124...133, english: 141...167),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The caliphate of the four lasted thirty years, as he had said it would, and kingship followed; that story is told in the article on the thirty years of caliphate. What this saying foretells is the character of much of the rule that came after: rulers who lied, who oppressed, and who gathered men to their doors to approve of both. The histories of the Umayyads, the Abbasids and the dynasties after them are full of such courts, and of scholars asked to lend them their standing."),
@@ -2819,7 +2819,7 @@ extension PropheciesView {
                       .hadith("tirmidhi:2336", cite: "Jāmiʿ at-Tirmidhī 2336; graded Ṣaḥīḥ by al-Albānī", arabic: 40...46, english: 0...15),
                       .card(.term("Fitnah", arabic: "وَفِتْنَةُ أُمَّتِي الْمَالُ", meaning: "**And the fitnah of my ummah is wealth.** Every ummah has its trial.")),
                       .text("When Abū ʿUbaydah brought the tribute of Baḥrayn, the Anṣār gathered after Fajr in the hope of a share. He smiled at them and said why the money worried him:"),
-                      .hadith("bukhari:6425", cite: "Ṣaḥīḥ al-Bukhārī 6425", arabic: 129...152, english: 148...209),
+                      .hadith("bukhari:6425", cite: "Ṣaḥīḥ al-Bukhārī 6425", arabic: 129...152, english: 147...208),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The Baḥrayn money was the first of it. Within twenty years of his death the treasuries of Persia and the revenues of Syria and Egypt were flowing into Madinah, and ordinary soldiers came home with sums their fathers had never seen. The Companions felt the change in themselves and said so. Qays ibn Abī Ḥāzim found Khabbāb ibn al-Aratt, one of the first Muslims, tortured for his faith in Makkah, building a wall:"),
@@ -2848,19 +2848,19 @@ extension PropheciesView {
               aliases: ["kawthar", "al-kawthar", "surah 108", "abtar", "cut off", "al-as ibn wail", "as ibn wail", "qasim", "sons", "adhan", "renown", "shani"],
               sections: [
                   SignSection("WHAT THE QURAN SAID", [
-                      .text("His sons died in childhood: al-Qāsim and ʿAbdullāh in Makkah, and Ibrāhīm later in Madinah. In Makkah, Quraysh made that a taunt. A man whose sons had died was abtar, cut off: a line that ended with him and a name no one would carry. The commentators report that it was al-As ibn Wāʾil who said it of him. The answer came in the shortest sūrah of the Quran:"),
+                      .text("His sons died in childhood: al-Qāsim and ʿAbdullāh in Makkah, and Ibrāhīm later in Madinah. In Makkah, Quraysh made that a taunt. A man whose sons had died was abtar, cut off: a line that ended with him and a name no one would carry. The commentators report that it was al-ʿĀṣ ibn Wāʾil who said it of him. The answer came in the shortest sūrah of the Quran:"),
                       .quran("108:1-3"),
                       .text("The word is shāniʾ, the one who hates. The sūrah did not name him, and it did not answer the taunt by promising sons. It promised him al-Kawthar, abundance, and turned the word back on the man who had used it: whoever hates you, he is the one cut off."),
                       .card(.term("Abtar", arabic: "إِنَّ شَانِئَكَ هُوَ ٱلۡأَبۡتَرُ", meaning: "**Your enemy is the one cut off.** Abtar: a line that ended with him, a name no one would carry; shāniʾ, the one who hates.")),
                   ]),
                   SignSection("WHAT HAPPENED", [
-                      .text("The men who said it are remembered today, where they are remembered at all, because of him. Al-As ibn Wāʾil's name survives in the books largely as the father of ʿAmr ibn al-ʿĀṣ, who became a Muslim, commanded the Prophet's armies and conquered Egypt: the taunter's line continued inside the religion of the man he had taunted."),
+                      .text("The men who said it are remembered today, where they are remembered at all, because of him. Al-ʿĀṣ ibn Wāʾil's name survives in the books largely as the father of ʿAmr ibn al-ʿĀṣ, who became a Muslim, commanded the Prophet's armies and conquered Egypt: the taunter's line continued inside the religion of the man he had taunted."),
                       .text("The Prophet left no son who lived to manhood, and no man's name is spoken more often. It is called from every minaret in every adhān, five times a day; it is said in every prayer at the tashahhud; and it is answered with blessings wherever it is heard. Another Makkan sūrah had promised exactly that:"),
                       .quran("94:4"),
-                      .card(.table("Who was cut off?", columns: ["", "The Prophet", "Al-As ibn Wāʾil"], rows: [
+                      .card(.table("Who was cut off?", columns: ["", "The Prophet", "Al-ʿĀṣ ibn Wāʾil"], rows: [
                           ["His sons", "None lived to manhood", "Amr, who became a Muslim"],
                           ["His name now", "In every adhān, every prayer", "Remembered because of him"],
-                      ], note: "The commentators report that it was al-As ibn Wāʾil who called him abtar.")),
+                      ], note: "The commentators report that it was al-ʿĀṣ ibn Wāʾil who called him abtar.")),
                       .card(.figure("propheticFamily")),
                   ]),
                   SignSection("WHY IT IS STRIKING", [

@@ -533,8 +533,10 @@ enum AskAIText {
     // MARK: - Recalled references and quotations
 
     private static let ayahRefRegex = try! NSRegularExpression(pattern: #"(?<![\d:])\d{1,3}\s*:\s*\d{1,3}(?![\d:])"#)
+    /// Muslim, Malik and Ahmad are also a person, a king and a name: alone, one is a book only with its number right
+    /// after it ("Muslim, no. 8"), not in "any adult Muslim who owns 85 grams of gold".
     private static let hadithRefRegex = try! NSRegularExpression(
-        pattern: #"(?i)\b(bukhari|bukhaari|muslim|tirmidhi|tirmidhee|nasa'?i|nasaa'?i|abi dawud|abu dawud|abu dawood|ibn majah|ibn maajah|muwatta|malik|musnad|ahmad|darimi|riyad|riyadh|nawawi|qudsi|mishkat|bulugh|shama'?il|adab)\b[^()]{0,40}?\d"#)
+        pattern: #"(?i)\b(?:muslim|malik|ahmad)\b(?:[\s,.:;#-]|\b(?:no|nos|number|hadith|hadeeth|hadiths|book|chapter|vol|volume|introduction)\b)*\d|\b(bukhari|bukhaari|sahih muslim|imam malik|imam ahmad|tirmidhi|tirmidhee|nasa'?i|nasaa'?i|abi dawud|abu dawud|abu dawood|ibn majah|ibn maajah|muwatta|musnad|darimi|riyad|riyadh|nawawi|qudsi|mishkat|bulugh|shama'?il|adab)\b[^()]{0,40}?\d"#)
     private static let parentheticalRegex = try! NSRegularExpression(pattern: #"\s?\(([^()]{1,160})\)"#)
 
     /// A citation as `citedSources` and `policeCitations` compare it: lowercased, commas gone, a
@@ -669,6 +671,7 @@ enum AskAIText {
         let marker: [NSAttributedString.Key: Any] = [.font: markerFont, .foregroundColor: accent, .paragraphStyle: paragraph,
                                                      .baselineOffset: font.pointSize * 0.28]
         let result = NSMutableAttributedString()
+        let text = text.shownMarks
         let ns = text as NSString
         var cursor = 0
         for match in markerRegex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {

@@ -353,7 +353,7 @@ func prayerAbbreviation(_ prayer: Prayer) -> String {
     case "Asr":                     return String(localized: "ASR", comment: "Three-letter prayer abbreviation")
     case "Maghrib", "Maghrib/Isha": return String(localized: "MGB", comment: "Three-letter prayer abbreviation")
     case "Isha":                    return String(localized: "ISH", comment: "Three-letter prayer abbreviation")
-    default:                        return String(prayer.displayName.localizedDisplay.prefix(3)).localizedUppercase
+    default:                        return String(prayer.shortDisplayName.localizedDisplay.prefix(3)).localizedUppercase
     }
 }
 
@@ -422,7 +422,7 @@ struct PrayerCountdownCircularView: View {
                         .font(.system(size: 10))
                 }
 
-                Text(current.displayName.localizedDisplay)
+                Text(current.shortDisplayName.localizedDisplay)
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
 
@@ -500,7 +500,7 @@ struct PrayerWaveView: View {
                 )
 
                 HStack {
-                    Text(current.displayName.localizedDisplay)
+                    Text(current.shortDisplayName.localizedDisplay)
                         .font(.headline)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -612,7 +612,7 @@ struct PrayerDayView: View {
                             Image(systemName: current.image)
                                 .font(.subheadline)
 
-                            Text(current.displayName.localizedDisplay)
+                            Text(current.shortDisplayName.localizedDisplay)
                                 .font(.headline)
                         }
                         .foregroundColor(tint(current))
@@ -663,7 +663,7 @@ struct PrayerDayView: View {
         let current = isCurrent(prayer)
         let accent: Color = skyStyle ? .white : entry.accentColor.color
         return VStack(spacing: 3) {
-            Text(prayer.displayName.localizedDisplay)
+            Text(prayer.shortDisplayName.localizedDisplay)
                 .font(.caption2.weight(current ? .bold : .semibold))
 
             Text(ClockFormat.string(prayer.time))
@@ -729,8 +729,7 @@ struct FastingCountdownView: View {
     }
 
     /// (label, deadline, windowStart): iftar with the Fajr→Maghrib window while fasting, otherwise the
-    /// next Fajr with the Maghrib→Fajr night window. Tomorrow's Fajr is approximated by adding a day -
-    /// the minute or two of seasonal drift doesn't matter to a countdown this long.
+    /// next Fajr with the Maghrib→Fajr night window.
     private var phase: (label: String, deadline: Date, windowStart: Date)? {
         let full = entry.fullPrayers
         guard let fajr = full.first(where: { $0.nameTransliteration == "Fajr" })?.time,
@@ -745,7 +744,7 @@ struct FastingCountdownView: View {
         if now < maghrib {
             return ("Iftar in", maghrib, fajr)
         }
-        let nextFajr = Calendar.current.date(byAdding: .day, value: 1, to: fajr) ?? fajr
+        let nextFajr = entry.nextFajr ?? Calendar.current.date(byAdding: .day, value: 1, to: fajr) ?? fajr
         return ("Suhoor ends in", PrayerMinute.suhoorEnd(forFajr: nextFajr), maghrib)
     }
 
@@ -970,7 +969,7 @@ struct NextPrayerProgressView: View {
                             .padding(.trailing, -4)
                     }
 
-                    Text(current.displayName.localizedDisplay)
+                    Text(current.shortDisplayName.localizedDisplay)
                         .font(.headline)
 
                     Spacer()
@@ -987,7 +986,7 @@ struct NextPrayerProgressView: View {
                     tint: .primary
                 )
 
-                Text("Next: \(next.displayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
+                Text("Next: \(next.shortDisplayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
                     .font(.caption)
             } else {
                 Text("Open app to get prayer times")
@@ -1133,7 +1132,7 @@ struct PrayerRingNameLine: View {
     var timeColor: Color? = nil
 
     var body: some View {
-        Text(next.displayName.localizedDisplay).font(nameFont)
+        Text(next.shortDisplayName.localizedDisplay).font(nameFont)
             + Text(verbatim: " ")
             + Text(ClockFormat.string(next.time)).font(timeFont).foregroundColor(timeColor)
     }
@@ -1171,7 +1170,7 @@ struct PrayerRingLockView: View {
                                      diameter: 40, clock: next.time)
 
                     VStack(alignment: .leading, spacing: -1) {
-                        Text(next.displayName.localizedDisplay)
+                        Text(next.shortDisplayName.localizedDisplay)
                             .font(.headline)
                             // For a name the column cannot hold whole (a traveler's "Maghrib/Isha",
                             // a long translation); every single prayer's name fits at full size.
@@ -1390,7 +1389,7 @@ struct PrayerListSmallView: View {
                 .font(.caption2)
                 .frame(width: 12, alignment: .center)
 
-            Text(prayer.displayName.localizedDisplay)
+            Text(prayer.shortDisplayName.localizedDisplay)
                 .font(.caption.weight(.semibold))
 
             Spacer(minLength: 4)
@@ -1466,7 +1465,7 @@ struct NextPrayerBoardView: View {
                                 .font(.subheadline)
                         }
 
-                        Text(current.displayName.localizedDisplay)
+                        Text(current.shortDisplayName.localizedDisplay)
                             .font(combined ? .subheadline.weight(.semibold) : .headline)
                             .layoutPriority(1)
 
@@ -1479,7 +1478,7 @@ struct NextPrayerBoardView: View {
                     }
                     .foregroundColor(skyStyle ? .white : (current.nameTransliteration == "Shurooq" ? .primary : entry.accentColor.color))
 
-                    Text("Next: \(next.displayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
+                    Text("Next: \(next.shortDisplayName.localizedDisplay) \(Text(ClockFormat.string(next.time)))")
                         .font(.caption)
                         .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
 
@@ -1540,7 +1539,7 @@ struct NextPrayerBoardView: View {
                 .font(.caption2)
                 .frame(width: 12, alignment: .center)
 
-            Text(prayer.displayName.localizedDisplay)
+            Text(prayer.shortDisplayName.localizedDisplay)
                 .font(.caption2.weight(.semibold))
 
             Spacer(minLength: 4)

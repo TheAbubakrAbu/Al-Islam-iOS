@@ -505,8 +505,9 @@ private struct MoonMonthCurve: View {
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
-            // The curve above runs left to right, so its ends do too, in an Arabic app as well.
-            .environment(\.layoutDirection, .leftToRight)
+            // The curve above runs with the reading direction (`point`), so its ends do too. This row was
+            // held left to right: in Arabic and Urdu the date fifteen days back stood under the end
+            // fifteen days on (2026-12-26).
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .ignore)

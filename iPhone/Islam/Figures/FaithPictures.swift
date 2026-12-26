@@ -26,6 +26,7 @@ struct FaithPicturesPage<Content: View>: View {
         }))
         .applyConditionalListStyle()
         .englishArticle()
+        .islamPageBar()
         .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $opened) { page in

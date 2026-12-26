@@ -303,14 +303,17 @@ struct AyahSummarizeSheet: View {
             sourceText: "",
             multiSource: true,
             gatherSource: {
-                let anchor = AyahAISources.hafsAnchor(surahNumber: surahNumber, ayahNumber: ayahNumber)
+                // This sheet is numbered by Hafs already (`ReaderNumbering`): converted again, the summary was
+                // of the verse beside it under another riwayah (2026-12-26).
+                let anchor = ayahNumber
                 let online = await AyahAISources.fetchOnlineTranslations(surahNumber: surahNumber, hafsAyah: anchor)
                 return OnDeviceAsk.combinedSource(
                     AyahAISources.combinedSections(
                         surahNumber: surahNumber,
                         ayahNumber: ayahNumber,
                         emphasis: .tafsir,
-                        onlineTranslations: online
+                        onlineTranslations: online,
+                        hafsNumbered: true
                     )
                 )
             },
@@ -342,7 +345,6 @@ struct AyahNoteSheet: View {
     let ayah: Ayah
 
     @State private var draftNote = ""
-    @State private var showRespectAlert = false
 
     private func isNoteAllowed(_ text: String) -> Bool {
         !textContainsProfanity(text)
@@ -357,7 +359,6 @@ struct AyahNoteSheet: View {
                     settings.setBookmarkNote(surah: surah.id, ayah: ayah.id, note: text)
                     return true
                 } else {
-                    showRespectAlert = true
                     return false
                 }
             },
@@ -365,11 +366,6 @@ struct AyahNoteSheet: View {
             onSave: { settings.setBookmarkNote(surah: surah.id, ayah: ayah.id, note: draftNote) }
         )
         .onAppear { draftNote = settings.bookmarkNoteText(surah: surah.id, ayah: ayah.id) }
-        .confirmationDialog("Note not saved", isPresented: $showRespectAlert, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text("Please keep notes Islamic and respectful.")
-        }
     }
 }
 
@@ -483,6 +479,14 @@ struct AyahPreviewCard: View {
         let hafsTajweed = tajweedOn && showsHafs
         let riwayahTajweedTag = tajweedOn && !drawsHafs ? settings.riwayahTajweedPackTag : nil
 
+        // A riwayah's reading rules, and under Hide Dots alone the dotted text they read.
+        let reading = riwayahTajweedTag == nil ? nil : settings.riwayahReadingRules
+        let dottedTwin: String? = {
+            guard reading != nil, dots, !clean else { return nil }
+            let dotted = ayah.displayArabicText(surahId: surah.id, clean: false, removeDots: false, qiraahOverride: qiraah)
+            return beginner ? dotted.beginnerSpaced : dotted
+        }()
+
         // The tajweed-colored run, when either store paints this ayah.
         let preStyled: AttributedString? = {
             if hafsTajweed,
@@ -497,7 +501,8 @@ struct AyahPreviewCard: View {
                    tag: tag, surah: surah.id, ayah: ayah.id, displayText: display,
                    beginnerSpacing: beginner,
                    hiddenRules: settings.riwayahTajweedHiddenRuleSet,
-                   fullText: clean ? (beginner ? raw.beginnerSpaced : raw) : nil
+                   fullText: clean ? (beginner ? raw.beginnerSpaced : raw) : dottedTwin,
+                   reading: reading
                ) {
                 return styled
             }
@@ -589,6 +594,9 @@ struct AyahPreviewCard: View {
         /// Its line of an ayah and that line's part of what renders a word; nil for another language, which has none.
         var line: ((Ayah) -> String)? = nil
         var lit: ((CrossLanguageWordHighlight.QuranSpans) -> [NSRange])? = nil
+        /// The translators' footnotes and where their numbers stand in `text`.
+        var marks: [FootnoteMark] = []
+        var notes: [Footnote] = []
         var id: String { name }
     }
 
@@ -597,12 +605,34 @@ struct AyahPreviewCard: View {
     /// (`Settings.oneMeaning`). Empty on a non-Hafs display, whose numbering they do not follow.
     private var translationBlocks: [TranslationBlock] {
         guard showsHafs else { return [] }
+        let saheehNotes = footnotes(of: .saheeh, \.textEnglishSaheeh), mustafaNotes = footnotes(of: .clearQuran, \.textEnglishMustafa)
         let saheeh = TranslationBlock(name: "Saheeh International", text: joinedTranslation(\.textEnglishSaheeh),
-                                      line: { $0.textEnglishSaheeh }, lit: { $0.saheeh })
+                                      line: { $0.textEnglishSaheeh }, lit: { $0.saheeh },
+                                      marks: saheehNotes.marks, notes: saheehNotes.notes)
         let mustafa = TranslationBlock(name: "Clear Quran (Mustafa Khattab)", text: joinedTranslation(\.textEnglishMustafa),
-                                       line: { $0.textEnglishMustafa }, lit: { $0.mustafa })
+                                       line: { $0.textEnglishMustafa }, lit: { $0.mustafa },
+                                       marks: mustafaNotes.marks, notes: mustafaNotes.notes)
         let currentIsSaheeh = settings.showEnglishSaheeh || !settings.showEnglishMustafa
         return ([otherBlock].compactMap { $0 } + (currentIsSaheeh ? [saheeh, mustafa] : [mustafa, saheeh])).filter { !$0.text.isEmpty }
+    }
+
+    /// A translation's notes on the card's ayahs, counted through when there are several, with their places in
+    /// the paragraph `joinedTranslation` makes of them.
+    private func footnotes(of translation: TranslationFootnotes, _ line: KeyPath<Ayah, String>) -> (marks: [FootnoteMark], notes: [Footnote]) {
+        guard settings.showTranslationFootnotes, WatchMetric.pick(true, watch: false) else { return ([], []) }
+        let whole = joinedTranslation(line) as NSString
+        var marks: [FootnoteMark] = [], notes: [Footnote] = [], from = 0
+        for ayah in ayahs {
+            let own = ayah[keyPath: line], trimmed = own.trimmingCharacters(in: .whitespacesAndNewlines)
+            let run = whole.range(of: trimmed, range: NSRange(location: from, length: whole.length - from))
+            guard !trimmed.isEmpty, run.location != NSNotFound else { continue }
+            from = NSMaxRange(run)
+            guard let found = translation.notes(surah: surah.id, ayah: ayah.id, text: own) else { continue }
+            let shift = run.location - (own as NSString).range(of: trimmed).location, counted = marks.count
+            marks += found.marks.map { FootnoteMark(offset: $0.offset + shift, number: $0.number + counted) }
+            notes += found.notes.map { Footnote(number: $0.number.map { $0 + counted }, text: $0.text) }
+        }
+        return (marks, notes)
     }
 
     private var otherBlock: TranslationBlock? {
@@ -610,7 +640,14 @@ struct AyahPreviewCard: View {
         guard let name = meanings.first?.1.name else { return nil }
         return TranslationBlock(name: name, text: meanings.map { number, meaning in
             meanings.count > 1 && !meaning.carriesNumber ? "\(meaning.text) (\(number))" : meaning.text
-        }.joined(separator: " "))
+        }.joined(separator: " "),
+        notes: WatchMetric.pick(true, watch: false) ? meanings.compactMap { $0.1.notes.map { Footnote(number: nil, text: $0) } } : [])
+    }
+
+    /// A block's text as the card draws it: the lit words, then the footnotes' numbers, which move the letters after them.
+    private func shownText(_ block: TranslationBlock, playing: WordHighlightState.PlayingWord?) -> AttributedString {
+        FootnoteStyle.marked(litText(block, playing: playing), source: block.text, marks: block.marks,
+                             accent: settings.accentColor.accent1)
     }
 
     /// A block's text with the words that render the recited word, or the one whose card is open, washed as that word
@@ -691,11 +728,18 @@ struct AyahPreviewCard: View {
 
                     // The word lit in the Arabic, recited or tapped, is lit in what renders it too.
                     PlayingWordHost(surah: surah.id, ayahs: ayahs.map(\.id)) { playing in
-                        Text(litText(block, playing: playing))
+                        Text(shownText(block, playing: playing))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if !block.notes.isEmpty {
+                        FootnotesDisclosure(size: Self.captionSize, accent: settings.accentColor.accent1) {
+                            FootnoteList(notes: block.notes, size: Self.captionSize, accent: settings.accentColor.accent1)
+                        }
+                        .padding(.top, 2)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -738,6 +782,8 @@ struct AyahPreviewCard: View {
     private static let verticalPadding: CGFloat = 10
     private static let stepperButtonSize: CGFloat = 26
     private static let captionSpacing: CGFloat = 3
+    /// `.caption2` in points, for the footnotes, which are set by size.
+    private static var captionSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption2).pointSize }
     private static let translationTopPadding: CGFloat = 2
     private static let translationNameSpacing: CGFloat = 1
     private static let noteIconSpacing: CGFloat = 6
@@ -1238,8 +1284,8 @@ struct AyahActionsSheet: View {
                 title: String(localized: "Add Note"),
                 systemImage: "note.text",
                 action: {
+                    // Saving the note bookmarks the ayah: doing it here left a bookmark behind a cancelled note.
                     settings.hapticFeedback()
-                    if !isBookmarked { settings.ensureBookmarkExists(surah: surah.id, ayah: ayah.id) }
                     onRequestSheet?(.note)
                 }
             ))
@@ -1933,7 +1979,10 @@ struct AyahActionsSheet: View {
 
                     // What the ayah is about and where it sits: its passage, hizb / ruku / manzil,
                     // and the topics that annotate it, as the sheet's last sections.
-                    AyahInsightsCard(surah: surah, ayah: ayah, explains: true)
+                    // The passages, topics and divisions number by Hafs.
+                    AyahInsightsCard(surah: surah,
+                                     ayah: QuranData.shared.ayah(surah: surah.id, ayah: QiraahComparison.hafsSpan(forReader: ayah.id, surahID: surah.id).lowerBound) ?? ayah,
+                                     explains: true)
                         .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                         .id(Self.themesAnchor)
                 }
@@ -2200,9 +2249,14 @@ extension View {
     }
 
     /// A strip's one ground: Liquid Glass carrying the accent, at the tiles' corner.
+    ///
+    /// Not interactive: the ground holds several controls and is not one itself, and interactive glass
+    /// kept the touches of a menu that opened over it. Play From and Repeat Ayah open over this panel,
+    /// and every row of theirs that lay on it ignored the tap (2026-12-25; the UI test
+    /// `testActionsSheetPlayFromClosesSheetEvenWhenSwitchOn`). A pill whose own glass opens the menu is fine.
     func actionStripGlass(_ accent: Color) -> some View {
-        conditionalGlassEffect(useColor: AyahActionsSheet.stripTint, customTint: accent, inRow: true,
-                               cornerRadius: AyahActionsSheet.actionTileCornerRadius)
+        conditionalGlassEffect(useColor: AyahActionsSheet.stripTint, customTint: accent, interactive: false,
+                               inRow: true, cornerRadius: AyahActionsSheet.actionTileCornerRadius)
     }
 
     /// Keeps `width` equal to the view's own.

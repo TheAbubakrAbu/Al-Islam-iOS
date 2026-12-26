@@ -91,7 +91,7 @@ struct Tashkeel: Identifiable, Equatable {
 }
 
 /// Hands out the letters' ids. The three tables are lazily built globals, and each later table touches
-/// the one before it first, so the ids are always standard 1-28, other 29-40, non-Arabic 41-46. They
+/// the one before it first, so the ids are always standard 1-28, other 29-40, non-Arabic 41-52. They
 /// used to follow first touch: a launch that opened a non-Arabic letter first numbered those six 1-6
 /// (Quality Guide C8). Favorites no longer depend on ids at all; they match by `letter`.
 private enum LetterID {
@@ -233,7 +233,15 @@ let nonArabicArabicScriptLetters: [LetterData] = {
     LetterData(id: LetterID.next(), letter: "ڤ", forms: ["ـڤ", "ـڤـ", "ڤـ"], name: "ڤے", transliteration: "Ve", showTashkeel: false, sound: ""),
     LetterData(id: LetterID.next(), letter: "گ", forms: ["ـگ", "ـگـ", "گـ"], name: "گَاف", transliteration: "Gāf", showTashkeel: false, sound: ""),
     LetterData(id: LetterID.next(), letter: "ڭ", forms: ["ـڭ", "ـڭـ", "ڭـ"], name: "ڭَاف", transliteration: "Ngāf", showTashkeel: false, sound: ""),
-    LetterData(id: LetterID.next(), letter: "ژ", forms: ["ـژ", "ـژ", "ژ"], name: "ژے", transliteration: "Zhe", showTashkeel: false, sound: "")
+    LetterData(id: LetterID.next(), letter: "ژ", forms: ["ـژ", "ـژ", "ژ"], name: "ژے", transliteration: "Zhe", showTashkeel: false, sound: ""),
+    // Urdu's own six (Abu, 2026-12-25: "some Urdu and Farsi letters that aren't included like a tiny Taa on a
+    // taa"). Added at the END, so the six above keep ids 41-46. ں and ے are written only at a word's end.
+    LetterData(id: LetterID.next(), letter: "ٹ", forms: ["ـٹ", "ـٹـ", "ٹـ"], name: "ٹے", transliteration: "Ṭe", showTashkeel: false, sound: ""),
+    LetterData(id: LetterID.next(), letter: "ڈ", forms: ["ـڈ", "ـڈ", "ڈ"], name: "ڈَال", transliteration: "Ḍāl", showTashkeel: false, sound: ""),
+    LetterData(id: LetterID.next(), letter: "ڑ", forms: ["ـڑ", "ـڑ", "ڑ"], name: "ڑے", transliteration: "Ṛe", showTashkeel: false, sound: ""),
+    LetterData(id: LetterID.next(), letter: "ں", forms: ["ـں", "", ""], name: "نُون غُنَّہ", transliteration: "Nūn Ghunnah", showTashkeel: false, sound: ""),
+    LetterData(id: LetterID.next(), letter: "ھ", forms: ["ـھ", "ـھـ", "ھـ"], name: "دو چَشمی ہے", transliteration: "Do-Chashmī He", showTashkeel: false, sound: ""),
+    LetterData(id: LetterID.next(), letter: "ے", forms: ["ـے", "", ""], name: "بَڑی یے", transliteration: "Baṛī Ye", showTashkeel: false, sound: "")
     ]
 }()
 
@@ -272,6 +280,30 @@ let nonArabicLetterOrigins: [String: NonArabicLetterOrigin] = [
         languages: "Persian, Urdu, Kurdish and Pashto",
         sound: "the \"zh\" sound, the \"s\" of \"measure\""
     ),
+    "ٹ": NonArabicLetterOrigin(
+        languages: "Urdu and Punjabi",
+        sound: "a \"t\" said with the tip of the tongue curled back against the roof of the mouth, close to the English t of \"top\". The small ط written over it marks that curl"
+    ),
+    "ڈ": NonArabicLetterOrigin(
+        languages: "Urdu and Punjabi",
+        sound: "a \"d\" said with the tip of the tongue curled back against the roof of the mouth, close to the English d of \"dog\". The small ط written over it marks that curl"
+    ),
+    "ڑ": NonArabicLetterOrigin(
+        languages: "Urdu and Punjabi",
+        sound: "an \"r\" flapped once with the tongue curled back, as in لڑکا (laṛkā, boy). The small ط written over it marks that curl"
+    ),
+    "ں": NonArabicLetterOrigin(
+        languages: "Urdu and Punjabi",
+        sound: "a nasal ending with no \"n\" in it: the vowel before it is said through the nose, as in ماں (mother). It is a noon without its dot, written only at the end of a word"
+    ),
+    "ھ": NonArabicLetterOrigin(
+        languages: "Urdu and Punjabi",
+        sound: "a puff of breath after the letter before it, which turns b into bh and k into kh, as in بھائی (bhāʾī, brother). Urdu writes its plain \"h\" with another shape, ہ"
+    ),
+    "ے": NonArabicLetterOrigin(
+        languages: "Urdu and Punjabi",
+        sound: "the long \"e\" or \"ai\" that ends a word, as in ہے (hai, is). A yāʾ swept back to the right, written only at the end of a word"
+    ),
 ]
 
 let numbers = [
@@ -286,6 +318,24 @@ let numbers = [
     (number: "٨", name: "ثَمَانِيَة", transliteration: "thamāniyah", englishNumber: "8"),
     (number: "٩", name: "تِسعَة", transliteration: "tisʿah", englishNumber: "9"),
     (number: "١٠", name: "عَشَرَة", transliteration: "ʿasharah", englishNumber: "10")
+]
+
+/// Eleven and up, for the Arabic Numbers page's second section (2026-12-25): the two that are built
+/// differently, the tens, a hundred and a thousand. An array of its own, so the alphabet's section and
+/// everything that counts `numbers` stay the eleven numerals.
+let largerNumbers = [
+    (number: "١١", name: "أَحَدَ عَشَر", transliteration: "aḥada ʿashar", englishNumber: "11"),
+    (number: "١٢", name: "اِثنَا عَشَر", transliteration: "ithnā ʿashar", englishNumber: "12"),
+    (number: "٢٠", name: "عِشرُون", transliteration: "ʿishrūn", englishNumber: "20"),
+    (number: "٣٠", name: "ثَلَاثُون", transliteration: "thalāthūn", englishNumber: "30"),
+    (number: "٤٠", name: "أَربَعُون", transliteration: "arbaʿūn", englishNumber: "40"),
+    (number: "٥٠", name: "خَمسُون", transliteration: "khamsūn", englishNumber: "50"),
+    (number: "٦٠", name: "سِتُّون", transliteration: "sittūn", englishNumber: "60"),
+    (number: "٧٠", name: "سَبعُون", transliteration: "sabʿūn", englishNumber: "70"),
+    (number: "٨٠", name: "ثَمَانُون", transliteration: "thamānūn", englishNumber: "80"),
+    (number: "٩٠", name: "تِسعُون", transliteration: "tisʿūn", englishNumber: "90"),
+    (number: "١٠٠", name: "مِئَة", transliteration: "miʾah", englishNumber: "100"),
+    (number: "١٠٠٠", name: "أَلف", transliteration: "alf", englishNumber: "1000")
 ]
 
 /// Ordered a → i → u (fatha, kasra, damma) - the order these are taught in - and grouped in threes, which is

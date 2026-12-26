@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Two spellings of the riwayah texts that draw or compare wrongly, put right in place.
+"""Three spellings of the riwayah texts that draw or compare wrongly, put right in place.
 
     python3 Scripts/patch_riwayah_marks.py            # patch, rebuild, verify
     python3 Scripts/patch_riwayah_marks.py --check    # fail unless every text is right
@@ -13,6 +13,9 @@
      U+06DB) before the vowel, the tanween, the small waaw or yaa, the sukoon or the madd of the same letter
      (كُلِّهِۦۖ 3:119), and in 12 of them every face then draws the marks in each other's place. The stop sign goes
      after them, as in the other 4,000. The prostration sign (U+06E9) is no mark of the letter and stays last.
+  3. A VOWEL BEFORE ITS SHADDAH. 80 words of the twelve newer texts type the vowel or the tanween first (نُزِّلَ 4:136).
+     Every face draws both orders the same, but they are two different words to anything that compares letters. The
+     shaddah goes first, as in the Quran's other texts.
 
 No letter, vowel or reading changes: only how the same signs are typed. Every other odd order was drawn in both
 orders on 2026-12-24 and comes out the same, so it is left. What is rewritten is what patch_riwayah_sukoon.py
@@ -21,6 +24,7 @@ rewrites: the twelve deflates (then qiraah.solidpack), the seven sources in the 
 from __future__ import annotations
 
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -30,6 +34,7 @@ import patch_riwayah_sukoon as sukoon_pass  # noqa: E402
 from sukoon import RIWAYAH_TEXTS  # noqa: E402
 
 STOPS = set(map(chr, range(0x06D6, 0x06DC)))
+VOWEL_THEN_SHADDAH = re.compile("([\u064B-\u0650\u0656\u0657\u065E])\u0651")
 
 
 def is_letter(c: str) -> bool:
@@ -37,7 +42,7 @@ def is_letter(c: str) -> bool:
 
 
 def normalize_marks(word: str) -> str:
-    word = word.replace("\u0622", "\u0627\u0653")
+    word = VOWEL_THEN_SHADDAH.sub("\u0651\\1", word.replace("\u0622", "\u0627\u0653"))
     out, held = [], []
     for c in word:
         if is_letter(c) or c == "\u06E9":

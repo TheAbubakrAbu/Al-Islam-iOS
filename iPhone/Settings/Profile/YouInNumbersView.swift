@@ -217,6 +217,8 @@ enum YouMetric: String, CaseIterable, Identifiable {
 struct YouRecord {
     var days: [String: YouDay] = [:]
     var today = ""
+    /// The prayer tracker's open day: yesterday until today's Fajr.
+    var prayerDay = ""
     /// The first day with anything but a prayer on it, and the first with a prayer.
     var first: String?
     var firstPrayer: String?
@@ -304,6 +306,9 @@ struct YouRecord {
         let activity = ActivityLog.shared.everyDay()
         let today = Settings.dayKey()
         #if HAS_ADHAN
+        let prayerDay = Settings.dayKey(Settings.shared.currentTrackerDay())
+        #endif
+        #if HAS_ADHAN
         let tracker = Settings.shared.trackerSnapshot()
         let sky = skies()
         #endif
@@ -323,18 +328,26 @@ struct YouRecord {
         #if HAS_HADITH
         let store = HadithStore.shared
         let viewed = store.viewed
-        let books = Set(viewed.map(\.slug)).compactMap { slug -> (HadithCatalogBook, HadithBookData)? in
-            guard let book = HadithCatalogBook.bySlug[slug], let data = store.book(book) else { return nil }
-            return (book, data)
+        // Each book is opened off the main thread, one await apiece (2026-12-26). They used to be opened
+        // here, on it, in one stretch: seven books were 91 ms with no frame between them, a few seconds
+        // after every launch (the Settings tab's Your Stats card starts this gather from the tab walk).
+        var openBooks: [(HadithCatalogBook, HadithBookData)] = []
+        for slug in Set(viewed.map(\.slug)) {
+            guard let book = HadithCatalogBook.bySlug[slug], let data = await store.openOffMain(book) else { continue }
+            openBooks.append((book, data))
         }
+        let books = openBooks
         #endif
         #if DEBUG
-        NSLog("YOU GATHER on main through the hadith books %.0f ms", (CFAbsoluteTimeGetCurrent() - started) * 1000)
+        NSLog("YOU GATHER up to the hadith books being open %.0f ms by the clock (they open off the main thread)", (CFAbsoluteTimeGetCurrent() - started) * 1000)
         #endif
 
         return await Task.detached(priority: .userInitiated) {
             var record = YouRecord()
             record.today = today
+            #if HAS_ADHAN
+            record.prayerDay = prayerDay
+            #endif
             for (key, counts) in usage { record.days[key] = YouDay(counts) }
             for (key, counts) in activity { record.days[key, default: YouDay()].activity = counts }
             record.recordedSince = usage.keys.min()
@@ -347,7 +360,7 @@ struct YouRecord {
             }
             for key in tracker.exemptDays where Settings.isWellFormedTrackerDayKey(key) { record.days[key, default: YouDay()].exempt = true }
             if let paused = tracker.activePauseStartKey {
-                for key in keys(from: paused, to: today, atMost: 60) { record.days[key, default: YouDay()].exempt = true }
+                for key in keys(from: paused, to: today) { record.days[key, default: YouDay()].exempt = true }
             }
             for key in tracker.resumeDays where Settings.isWellFormedTrackerDayKey(key) { record.days[key, default: YouDay()].resumed = true }
             record.firstPrayer = tracker.marks.keys.filter(Settings.isWellFormedTrackerDayKey).min()
@@ -428,7 +441,8 @@ struct YouRecord {
     func isDue(_ prayer: String, on key: String) -> Bool {
         guard let firstPrayer, key >= firstPrayer, key <= today else { return false }
         let day = days[key] ?? YouDay()
-        return !day.exempt && (day.marks[prayer] != nil || !(key == today || day.resumed))
+        let open = prayerDay.isEmpty ? today : prayerDay
+        return !day.exempt && (day.marks[prayer] != nil || !(key >= open || day.resumed))
     }
     #endif
 
@@ -738,8 +752,8 @@ struct YouSpan {
         }
         let every = max((months.count + 12) / 13, 1)
         return months.enumerated().map { index, month in
-            Bin(title: dates[month.at].formatted(.dateTime.month(.wide).year()).localizedDigits,
-                axis: (months.count - 1 - index).isMultiple(of: every) ? dates[month.at].formatted(.dateTime.month(every > 1 ? .abbreviated : .narrow)) : "",
+            Bin(title: dates[month.at].formatted(.civilMonths.month(.wide).year()).localizedDigits,
+                axis: (months.count - 1 - index).isMultiple(of: every) ? dates[month.at].formatted(.civilMonths.month(every > 1 ? .abbreviated : .narrow)) : "",
                 days: month.days)
         }
     }
@@ -835,6 +849,8 @@ enum YouDoor: Hashable {
 }
 
 struct YouInNumbersView: View {
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var prayerTracker = PrayerTracker.shared
     @Environment(\.appearance) private var appearance
     @Environment(\.dynamicTypeSize) private var typeSize
     private let settings = Settings.shared
@@ -1139,7 +1155,9 @@ struct YouInNumbersView: View {
             }
         }
 
-        let start = YouRecord.keys(from: record.first ?? record.today, to: record.today, atMost: max(range.days, 60)).first ?? record.today
+        // Remembered like the runs beside it: each walk made a date and a key for every day back to the start,
+        // twice a pass (up to 1,850 days on All), on every tap of a metric, topic or range (2026-12-26).
+        let start = memo("start.\(range.rawValue)") { YouRecord.keys(from: record.first ?? record.today, to: record.today, atMost: max(range.days, 60)).first ?? record.today }
         let runs = memo("runs.\(start)") { record.runs(from: start, done: { $0.actions > 0 }, forgives: true) }
         Section {
             tiles {
@@ -1149,7 +1167,7 @@ struct YouInNumbersView: View {
             if !runs.isEmpty, let first = ActivityLog.date(fromKey: start) {
                 DataChartBlock(title: String(localized: "Every run of days"),
                                note: String(localized: "Each arch spans a run of active days. One missed day a month is forgiven, and a day counts once you read, listen, make dhikr or open a hadith.")) {
-                    StreakArcs(runs: runs, first: first, days: YouRecord.keys(from: start, to: record.today).count, color: accent)
+                    StreakArcs(runs: runs, first: first, days: memo("days.\(start)") { YouRecord.keys(from: start, to: record.today).count }, color: accent)
                 }
             }
         } header: {
@@ -1563,7 +1581,7 @@ struct YouInNumbersView: View {
                 }
             }
 
-            let start = YouRecord.keys(from: firstPrayer, to: record.today, atMost: max(range.days, 60)).first ?? firstPrayer
+            let start = memo("fiveStart.\(range.rawValue)") { YouRecord.keys(from: firstPrayer, to: record.today, atMost: max(range.days, 60)).first ?? firstPrayer }
             let runs = memo("five.\(start)") {
                 record.runs(from: start, done: { $0.marks.count == 5 && $0.marks.values.allSatisfy(\.isPrayed) }, forgives: false, bridges: { $0.exempt || $0.resumed })
             }
@@ -1574,7 +1592,7 @@ struct YouInNumbersView: View {
                 }
                 if !runs.isEmpty, let first = ActivityLog.date(fromKey: start) {
                     DataChartBlock(title: String(localized: "Days with all five"), note: String(localized: "Each arch spans a run of days with all five prayers prayed.")) {
-                        StreakArcs(runs: runs, first: first, days: YouRecord.keys(from: start, to: record.today).count, color: PrayerMark.onTime.tint)
+                        StreakArcs(runs: runs, first: first, days: memo("days.\(start)") { YouRecord.keys(from: start, to: record.today).count }, color: PrayerMark.onTime.tint)
                     }
                 }
             } header: {
@@ -1665,7 +1683,7 @@ struct YouInNumbersView: View {
                                    : String(localized: "\(pages.formatted()) of \(record.atlas.sheets.count.formatted()) pages read in full."))
                                    + " " + String(localized: "A row for each juz, a square for each page. Tap a page to open it.")) {
                     ReadPages(atlas: record.atlas, read: record.readPages, color: color) { sheet in
-                        AppNavigation.shared.open(.ayah(sheet.firstSurah, sheet.firstAyah))
+                        AppNavigation.shared.openHafsAyah(sheet.firstSurah, sheet.firstAyah)
                     }
                 }
                 if record.readAyahs > 0 {
@@ -1722,7 +1740,7 @@ struct YouInNumbersView: View {
         if !opened.isEmpty {
             Section {
                 ForEach(opened) { entry in
-                    ListedAyahRow(surah: entry.surah, ayah: entry.ayah, caption: times(entry.count), compact: true,
+                    ListedAyahRow(surah: entry.surah, ayah: entry.ayah, readerNumbered: true, caption: times(entry.count), compact: true,
                                   onOpen: { AppNavigation.shared.open(.ayah($0, $1)) }, sheet: $ayahSheet)
                 }
             } header: {

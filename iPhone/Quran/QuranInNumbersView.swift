@@ -188,6 +188,8 @@ struct QuranSurahListView: View {
 }
 
 struct QuranInNumbersView: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     /// Opens a surah (and an ayah in it) in the reader; nil where the page is not on the Quran tab's
     /// stack (About the Quran), and then nothing on it is a door.
     var open: ((Int, Int?) -> Void)? = nil

@@ -1,5 +1,6 @@
 import XCTest
 import Adhan
+import CoreLocation
 @testable import iPhone
 
 /// The prayer-time engine and the method catalog in front of it (Quality Guide, Phase 8).
@@ -333,5 +334,85 @@ final class PrayerTimesTests: XCTestCase {
         XCTAssertEqual(next(at: 0.5, current: maghrib, stops: [prayer("Islamic Midnight", 1)]), "Isha")
         // Traveling: the combined evening prayer runs to midnight too.
         XCTAssertEqual(next(at: 2, current: prayer("Maghrib/Isha", 0)), "Islamic Midnight")
+    }
+
+    /// The night's refresh is set for before the coming Fajr: tonight's, when midnight has already passed.
+    func testTheNightsRefreshIsForTheComingFajr() {
+        func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            utc.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+        }
+        let fajr = at(24, 5, 30)
+        func refresh(_ now: Date) -> Date { AppDelegate.refreshDate(beforeFajr: fajr, now: now, calendar: utc) }
+        XCTAssertEqual(refresh(at(24, 22)), at(25, 4, 55))
+        XCTAssertEqual(refresh(at(25, 1)), at(25, 4, 55))
+        // Too close to it, or past it: the next night's.
+        XCTAssertEqual(refresh(at(25, 4, 50)), at(26, 4, 55))
+        XCTAssertEqual(refresh(at(25, 13)), at(26, 4, 55))
+    }
+
+    /// In the far north's summer Isha comes after midnight, and the year's chart draws it above Maghrib.
+    func testAnEveningPastMidnightStaysAboveTheDay() {
+        let carried = PrayerYear.carryingEveningPastMidnight(["Fajr": 2.5, "Dhuhr": 13.1, "Maghrib": 21.9, "Isha": 0.4])
+        XCTAssertEqual(carried["Isha"] ?? 0, 24.4, accuracy: 1e-9)
+        XCTAssertEqual(carried["Maghrib"], 21.9)
+        XCTAssertEqual(carried["Fajr"], 2.5)
+        let ordinary = ["Fajr": 5.0, "Dhuhr": 12.0, "Maghrib": 17.0, "Isha": 18.5]
+        XCTAssertEqual(PrayerYear.carryingEveningPastMidnight(ordinary), ordinary)
+    }
+
+    /// At home nothing is committed for days, and the city keeps its name as long as fixes still arrive.
+    func testACityKeepsItsNameWhileFixesArrive() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        func ago(_ minutes: Double) -> Date { now.addingTimeInterval(-minutes * 60) }
+        XCTAssertFalse(Settings.cityIsInDoubt(committed: nil, seen: nil, now: now))
+        XCTAssertFalse(Settings.cityIsInDoubt(committed: ago(10), seen: nil, now: now))
+        XCTAssertTrue(Settings.cityIsInDoubt(committed: ago(3 * 24 * 60), seen: nil, now: now))
+        XCTAssertFalse(Settings.cityIsInDoubt(committed: ago(3 * 24 * 60), seen: ago(5), now: now))
+        XCTAssertTrue(Settings.cityIsInDoubt(committed: ago(3 * 24 * 60), seen: ago(45), now: now))
+    }
+
+    /// The name taken off a place for want of a fix comes back with the first one that lands there.
+    func testACityNameSetAsideComesBack() throws {
+        let settings = Settings.shared
+        let saved = (settings.currentLocation, settings.currentCountryCode, settings.travelAutomatic)
+        defer {
+            settings.currentLocation = saved.0
+            settings.currentCountryCode = saved.1
+            settings.travelAutomatic = saved.2
+        }
+        settings.travelAutomatic = false
+        let place = try XCTUnwrap(Airports.airport(code: "KEF")).place
+        settings.adoptFlightDestination(place)
+        let name = settings.currentLocation?.city
+        settings.setCityNameAside()
+        XCTAssertEqual(settings.currentLocation?.city.hasPrefix("("), true)
+        XCTAssertEqual(settings.currentCountryCode, "")
+
+        settings.locationManager(Settings.locationManager, didUpdateLocations: [
+            CLLocation(coordinate: CLLocationCoordinate2D(latitude: place.latitude + 0.0004, longitude: place.longitude), altitude: 0,
+                       horizontalAccuracy: 40, verticalAccuracy: -1, timestamp: Date())
+        ])
+        XCTAssertEqual(settings.currentLocation?.city, name)
+        XCTAssertEqual(settings.currentCountryCode, "IS")
+    }
+
+    /// The night the clocks go back has one hour twice: an alert in the second one is not sent an hour early,
+    /// and every other alert stays a time on the clock.
+    func testAnAlertInTheRepeatedHourKeepsItsMoment() throws {
+        var newYork = Calendar(identifier: .gregorian)
+        newYork.timeZone = try XCTUnwrap(TimeZone(identifier: "America/New_York"))
+        func spec(_ moment: Date) -> Settings.PendingNotificationSpec {
+            var read = newYork.dateComponents([.year, .month, .day, .hour, .minute], from: moment)
+            read.calendar = newYork
+            read.timeZone = newYork.timeZone
+            return .init(identifier: "test", body: "", soundFile: nil, categoryIdentifier: nil, intendedFireDate: moment, trigger: read)
+        }
+        // 1 November 2026: 2:00 in the morning goes back to 1:00 (06:00 GMT).
+        let first = try XCTUnwrap(utc.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 5, minute: 47)))
+        for moment in [first, first.addingTimeInterval(3_600), first.addingTimeInterval(86_400)] {
+            let made = Settings.triggerComponents(for: spec(moment))
+            XCTAssertEqual((made.calendar ?? newYork).date(from: made), moment)
+        }
+        XCTAssertEqual(Settings.triggerComponents(for: spec(first)).timeZone, newYork.timeZone)
     }
 }

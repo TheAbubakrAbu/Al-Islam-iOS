@@ -28,9 +28,9 @@ enum SettingsPicture {
     // Prayer
     case sky, skyFills, weather, traveling, fullPrayers, hijriAtMaghrib
     // The sections of a tab, and the card of the day at the top of one
-    case prayerTracker, glance, summary, dailyCard, grades, shelf
+    case travelCard, flightCard, prayerTracker, glance, summary, dailyCard, grades, shelf
     // Quran
-    case pageDividers, similarCounts, wordHighlight, wordByWord, fitPage, twoPages
+    case pageDividers, similarCounts, wordHighlight, wordByWord, fitPage, twoPages, qiraahComparison
     // Hadith
     case arabicGrading
     // Islam
@@ -74,6 +74,10 @@ struct SettingsPictureToggle: View {
 /// One state of one setting. Everything is drawn at one size, so two tiles side by side line up and
 /// the whole page keeps one rhythm.
 private struct SettingsPictureView: View {
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let picture: SettingsPicture
     let on: Bool
 
@@ -99,10 +103,12 @@ private struct SettingsPictureView: View {
         case .traveling: travelDay(combined: on)
         case .fullPrayers: travelDay(combined: !on)
         case .hijriAtMaghrib: hijriAtMaghrib
+        case .travelCard: journeyCard("airplane")
+        case .flightCard: journeyCard("airplane.departure")
         case .prayerTracker: prayerTracker
         case .glance: glance
         #else
-        case .sky, .skyFills, .weather, .traveling, .fullPrayers, .hijriAtMaghrib, .prayerTracker, .glance: EmptyView()
+        case .sky, .skyFills, .weather, .traveling, .fullPrayers, .hijriAtMaghrib, .travelCard, .flightCard, .prayerTracker, .glance: EmptyView()
         #endif
         case .summary: summary
         case .dailyCard: dailyCard
@@ -113,8 +119,9 @@ private struct SettingsPictureView: View {
         #if HAS_QURAN
         case .wordHighlight: words(highlight: on ? 1 : nil)
         case .wordByWord: wordByWord
+        case .qiraahComparison: qiraahComparison
         #else
-        case .wordHighlight, .wordByWord: EmptyView()
+        case .wordHighlight, .wordByWord, .qiraahComparison: EmptyView()
         #endif
         case .fitPage: fitPage
         case .twoPages: twoPages
@@ -224,17 +231,16 @@ private struct SettingsPictureView: View {
     private static let brand: [Color] = [.yellow, .green]
 
     /// The glow in the reader's own color. Under Multicolor that is a color a tab, so the four tabs stand side
-    /// by side, the Islam tab in its yellow and green.
+    /// by side.
     @ViewBuilder
     private var ownGlow: some View {
         if appearance.multicolor {
             MiniScreen {
                 HStack(spacing: 4) {
-                    ForEach(0..<4, id: \.self) { index in
-                        let colors = index < AccentColor.placeSwatches.count ? [AccentColor.placeSwatches[index]] : Self.brand
+                    ForEach(AccentColor.placeSwatches.indices, id: \.self) { index in
                         ZStack(alignment: .top) {
                             Color.primary.opacity(0.07)
-                            LinearGradient(colors: colors.map { $0.opacity(0.75) }, startPoint: UnitPoint(x: 0, y: 0), endPoint: UnitPoint(x: 1, y: 0))
+                            AccentColor.placeSwatches[index].opacity(0.75)
                                 .mask(LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom))
                                 .frame(height: 38)
                             Capsule().fill(Color.primary.opacity(0.55)).frame(width: 12, height: 3).padding(.top, 8)
@@ -349,6 +355,31 @@ private struct SettingsPictureView: View {
                 .padding(.horizontal, 6)
         }
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    /// The Adhan tab under its countdown: the card of a journey, over the prayer times.
+    private func journeyCard(_ symbol: String) -> some View {
+        MiniScreen {
+            VStack(spacing: 7) {
+                HStack(spacing: 5) {
+                    Image(systemName: symbol)
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(accent)
+                        .frame(width: 14)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Capsule().fill(Color.primary.opacity(0.55)).frame(width: 34, height: 3)
+                        Capsule().fill(Color.primary.opacity(0.28)).frame(width: 50, height: 3)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 5)
+                .frame(height: 22)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.09)))
+                .opacity(on ? 1 : 0)
+                MiniPrayerTimes(layout: .tiles, rows: 1, light: false).frame(height: 27)
+            }
+            .padding(.horizontal, 8)
+        }
     }
 
     /// The Adhan tab under its countdown: the prayer times, and the tracker's five marks below them.
@@ -628,6 +659,45 @@ private struct SettingsPictureView: View {
             }
             .environment(\.layoutDirection, .rightToLeft)
         }
+    }
+
+    /// The bar at the foot of both readers: the page and the juz, and the qiraah beside them once it is on.
+    private var qiraahComparison: some View {
+        MiniScreen {
+            VStack(spacing: 7) {
+                MiniAyah(width: 98, tint: accent)
+                MiniAyah(width: 82, tint: accent)
+                HStack(spacing: 0) {
+                    placePart(String(localized: "Page \(2)"))
+                    placeRule
+                    placePart(String(localized: "Juz \(1)"))
+                    if on {
+                        placeRule
+                        placePart(QiraatProfiles.shortName(of: Settings.Riwayah.hafsTag).localizedDisplay, lit: true)
+                    }
+                }
+                .frame(height: 19)
+                .background(Capsule().fill(Color.primary.opacity(0.10)))
+                .clipShape(Capsule())
+            }
+            // The lines end where the bar does, clear of the screen's edge.
+            .frame(width: 106)
+        }
+    }
+
+    private var placeRule: some View {
+        Rectangle().fill(Color.primary.opacity(0.18)).frame(width: 0.75, height: 10)
+    }
+
+    private func placePart(_ name: String, lit: Bool = false) -> some View {
+        Text(verbatim: name.localizedDigits)
+            .font(.system(size: 7.5, weight: .bold))
+            .foregroundColor(accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 3)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(lit ? accent.opacity(0.22) : .clear)
     }
 
     #endif
@@ -998,6 +1068,8 @@ struct TestModePicture: View {
 /// The surah list's own row for Al-Fatihah, as the list draws it now: with its details, or its name
 /// alone. The row itself and not a drawing of it, so it cannot fall behind the row.
 struct SurahDetailsPreview: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     var body: some View {

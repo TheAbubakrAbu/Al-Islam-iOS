@@ -87,6 +87,7 @@ extension View {
 /// and the facts the page shows under it.
 struct LetterShareSheet: View {
     private let settings = Settings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @Environment(\.presentationMode) private var presentationMode
@@ -558,15 +559,22 @@ struct LetterShareSheet: View {
 
 // MARK: - A topic page's link
 
-/// The share button every page of the Arabic Alphabet carries (its Learn tiles, the Arabic Practice
+/// The share button of an Arabic Alphabet page with no bar at its foot (its Learn tiles, the Arabic Practice
 /// pages): the system share sheet with the `arabic=` link that opens the page in the app. A page
-/// with no link of its own (a Reading Test tier) goes without.
+/// with no link of its own (a Reading Test tier) goes without, and so does one that shares from its foot.
 struct ArabicTopicShareButton: ViewModifier {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let topicID: String
 
+    /// The pages with Share beside their size slider or their search field.
+    private static let sharedFromTheFoot: Set<String> = [
+        "families", "tashkeel", "defaultTashkeel", "baaHaa", "laamAlif", "maqsurahYaa", "wasl", "smallLetters",
+        "vowelLetters", "tanweenShapes", "tongueTwisters", "letterCombinations",
+    ]
+
     func body(content: Content) -> some View {
-        if let topic = ArabicTopicCatalog.topic(id: topicID), let link = AppLink(key: "arabic", value: topicID) {
+        if !Self.sharedFromTheFoot.contains(topicID), SpecialRule(topicID: topicID) == nil,
+           let topic = ArabicTopicCatalog.topic(id: topicID), let link = AppLink(key: "arabic", value: topicID) {
             content.toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {

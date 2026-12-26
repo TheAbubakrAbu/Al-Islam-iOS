@@ -219,6 +219,10 @@ struct RakahDetector {
 
     /// A correction from the screen's minus and plus. The posture is left alone.
     mutating func adjust(by delta: Int) {
+        // The first plus, with nothing counted yet (2026-12-25): the screen shows the rakah being prayed,
+        // which is the first both with none counted and with one counted and the worshipper still down,
+        // so the tap changed nothing to look at. A plus there says one is done and the second has begun.
+        if delta > 0, rakahs == 0, !stoodSinceCount { stoodSinceCount = true }
         rakahs = max(0, rakahs + delta)
     }
 

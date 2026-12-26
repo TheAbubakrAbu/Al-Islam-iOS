@@ -197,6 +197,11 @@ final class AppLinkTests: XCTestCase {
         XCTAssertEqual(AppLink.resolve(reference: "intro-9", in: data)?.isIntroduction, true)
         XCTAssertNil(AppLink.resolve(reference: "99999", in: data))
         XCTAssertNil(AppLink.resolve(reference: "id-999999", in: data))
+        // A number written in Arabic or Persian digits (a reminder set on a phone that writes them) is
+        // the same hadith (2026-12-25).
+        let eight = try XCTUnwrap(AppLink.resolve(reference: "8", in: data))
+        XCTAssertEqual(AppLink.resolve(reference: "\u{0668}", in: data)?.idInBook, eight.idInBook)
+        XCTAssertEqual(AppLink.resolve(reference: "\u{06F8}", in: data)?.idInBook, eight.idInBook)
     }
 
     // MARK: Articles and libraries
@@ -270,6 +275,27 @@ final class AppLinkTests: XCTestCase {
         XCTAssertNil(ArabicGrammarTopic(linkKey: "no-such-page"))
         XCTAssertEqual(AppLink.grammar("verb-forms").url.absoluteString,
                        "https://\(AppIdentifiers.linkHost)\(AppIdentifiers.linkPath)?grammar=verb-forms")
+    }
+
+    /// Every Grammar Foundations page has a key of its own (2026-12-24), the way the course's lessons do, and
+    /// the website names it.
+    func testEveryGrammarFoundationHasALink() throws {
+        let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Website/public/links.js")
+        let website = try String(contentsOf: script, encoding: .utf8)
+        let named = try XCTUnwrap(website.components(separatedBy: "var FOUNDATIONS = {").last?.components(separatedBy: "};").first)
+        XCTAssertTrue(website.contains("\"foundation\""), "links.js does not know the kind")
+        var seen = Set<String>()
+        for topic in GrammarFoundation.allCases {
+            XCTAssertTrue(seen.insert(topic.linkKey).inserted, "\(topic) shares \(topic.linkKey)")
+            XCTAssertEqual(AppLink(key: "foundation", value: topic.linkKey), .foundation(topic.linkKey), topic.linkKey)
+            XCTAssertEqual(GrammarFoundation(linkKey: topic.linkKey.uppercased()), topic)
+            XCTAssertEqual(GrammarFoundation(linkKey: topic.rawValue), topic)
+            XCTAssertEqual(AppLink.articlePage(id: topic.pageID)?.link, .foundation(topic.linkKey), topic.pageID)
+            XCTAssertTrue(named.contains(topic.linkKey.contains("-") ? "\"\(topic.linkKey)\":" : "\(topic.linkKey):"),
+                          "links.js has no \(topic.linkKey)")
+        }
+        XCTAssertNil(GrammarFoundation(linkKey: "no-such-page"))
     }
 
     /// The website names every grammar page a link can carry, by the same key the app writes.

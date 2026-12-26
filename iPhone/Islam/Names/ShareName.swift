@@ -122,7 +122,7 @@ struct NameShareSheet: View {
 
         var parts: [String] = []
         if flag("shareNameArabic", default: true) {
-            parts.append(name.name.removeDiacriticsFromLastLetter())
+            parts.append(name.name.removeDiacriticsFromLastLetter().sentTashkeel)
         }
         if flag("shareNameTransliteration", default: true) {
             parts.append(name.transliteration)
@@ -143,6 +143,7 @@ struct NameShareSheet: View {
         if flag("shareNameDescription", default: false) {
             parts.append(name.desc)
         }
+        if parts.isEmpty { parts.append(name.name.removeDiacriticsFromLastLetter().sentTashkeel) }
         return parts.joined(separator: "\n\n")
     }
 
@@ -220,6 +221,8 @@ struct NameShareSheet: View {
         .onAppear {
             guard !didInit else { return }
             didInit = true
+            // Only Other Names left on, and this Name has none: a card of nothing is not a share (the dua sheet's rule).
+            if enabledPartCount == 0 { includeArabic = true }
 
             withAnimation {
                 actionMode = ActionMode.restored(storedActionModeRaw)
@@ -403,7 +406,7 @@ struct NameShareSheet: View {
     }
 
     private func renderInput() -> RenderInput {
-        let arabicText = includeArabic ? name.name.removeDiacriticsFromLastLetter() : ""
+        let arabicText = includeArabic ? name.name.removeDiacriticsFromLastLetter().shownTashkeel : ""
         // "Basic" is a sentinel with no real UIFont and lands on the rounded-system fallback in
         // `drawImage`, the hadith card's rule.
         let usesCustomFace = shareFace != .basic

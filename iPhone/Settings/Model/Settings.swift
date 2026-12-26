@@ -59,19 +59,29 @@ final class LiveState: ObservableObject {
     /// The encoded `Prayers`; `Settings.prayers` decodes it through its main-thread cache.
     @Published var prayersData = Data()
     @Published var currentLocation: Location?
-    /// The last fix's altitude in METRES above sea level, and how much CoreLocation says that may be
-    /// off by. Nil until a fix reports a usable vertical reading (`verticalAccuracy > 0`): indoors,
-    /// on a Mac, or on a coarse fix there is simply no altitude, and showing 0 m would be a lie.
-    ///
-    /// Deliberately NOT a field on `Location`: that struct is `Codable` and persisted (the app group
-    /// blob, the home location, the traveling-mode anchor), so widening it would have to migrate
-    /// every stored copy. Altitude is live-only - nothing needs yesterday's height.
-    @Published var currentAltitude: (metres: Double, accuracy: Double)?
 
     /// The decoded prayers, for view bodies that already read the other fields from here.
     var prayers: Prayers? { Settings.shared.prayers }
 
     private init() { ObjectPublishCounter.attach(self, label: "LiveState") }
+}
+
+/// The last fix's altitude, on its own (2026-12-26): one line on one row reads it, and during a GPS
+/// burst (the big compass, a flight's search for a fix) it changes with every fix, about once a second.
+/// On `LiveState` each change drew the whole Adhan tab again, every view that shows a prayer time.
+final class LiveAltitude: ObservableObject {
+    static let shared = LiveAltitude()
+
+    /// In METRES above sea level, and how much CoreLocation says that may be off by. Nil until a fix
+    /// reports a usable vertical reading (`verticalAccuracy > 0`): indoors, on a Mac, or on a coarse fix
+    /// there is simply no altitude, and showing 0 m would be a lie.
+    ///
+    /// Deliberately NOT a field on `Location`: that struct is `Codable` and persisted (the app group
+    /// blob, the home location, the traveling-mode anchor), so widening it would have to migrate
+    /// every stored copy. Altitude is live-only - nothing needs yesterday's height.
+    @Published var reading: (metres: Double, accuracy: Double)?
+
+    private init() {}
 }
 
 /// The last-read position, split out for the same reason: a reading pause writes it every 0.8 s, and
@@ -342,28 +352,16 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }()
 
     private override init() {
-        // Before any screen reads its own key: carries the legacy single Advanced switch over, then
-        // drops the seven per-screen switches retired on 2026-10-25.
-        Settings.migrateAdvancedSettings()
-        Settings.migrateRetiredAdvancedSwitches()
-        // Likewise for the grid switches: each screen keeps what it shows today.
-        Settings.migrateGridModes()
-        // And the one Help Shortcuts switch, which became the per-tab `helpDoorsHidden` set.
-        Settings.migrateHelpShortcuts()
-        // And the three Show Last ... switches, retired on 2026-10-25: the cards are always on.
-        Settings.migrateHistoryCardSwitches()
-        // And every tab's Tutorial and Need a Hand? offered again, once (2026-12-02).
-        Settings.resetTutorialNudgesOnce()
-        // And the Adhan tab's sky background and Compact Rows, on for everyone, once (2026-12-19).
-        Settings.adoptSkyAndCompactRowsOnce()
-        // And Multicolor for an app still on the old default green, once (2026-12-23).
-        Settings.adoptMulticolorOnce(in: appGroupUserDefaults)
+        // Before any screen reads its own key.
+        Settings.runOneTimeMigrations(in: appGroupUserDefaults)
 
         let storedAccent = appGroupUserDefaults?.string(forKey: "accentColor").flatMap(AccentColor.init) ?? AppIdentifiers.defaultAccent
         Settings.dropStoredGlowUnderMulticolorOnce(accent: storedAccent)
         self.accentColor = storedAccent
         self.customAccentColorHex = appGroupUserDefaults?.string(forKey: "customAccentColorHex") ?? "34C759"
         self.customBackgroundColorHex = appGroupUserDefaults?.string(forKey: "customBackgroundColorHex") ?? "1C1C1E"
+        AppLanguage.marksPickedInSettingsApp
+        self.hideTransliterationMarks = appGroupUserDefaults?.bool(forKey: LatinMarks.storageKey) ?? false
 
         // Where the main color is the default accent, the Al-Islam glow defaults ON, but it only makes
         // sense on the app's OWN look. An existing
@@ -393,21 +391,20 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             }
         }
 
-        if let homeLocationData = appGroupUserDefaults?.data(forKey: "homeLocationData") {
-            do {
-                let homeLocation = try Self.decoder.decode(Location.self, from: homeLocationData)
+        // Both through the rescue (2026-12-25): a saved list this build could not read came back empty,
+        // and the next place added was then saved as the whole list, over every place before it. One
+        // place that does not read no longer drops the others, and the unread bytes are kept beside the
+        // list first ("<key>.corrupt", in the same shared store).
+        if let shared = appGroupUserDefaults {
+            if let homeLocationData = shared.data(forKey: "homeLocationData"),
+               let homeLocation = UserDataRescue.decode(Location.self, from: homeLocationData, key: "homeLocationData",
+                                                        decoder: Self.decoder, defaults: shared) {
                 self.homeLocation = homeLocation
-            } catch {
-                logger.debug("Failed to decode home location: \(error)")
             }
-        }
-        
-        if let favoriteLocationsData = appGroupUserDefaults?.data(forKey: "favoriteLocations") {
-            do {
-                let locations = try Self.decoder.decode([Location].self, from: favoriteLocationsData)
+            if let favoriteLocationsData = shared.data(forKey: "favoriteLocations"),
+               let locations = UserDataRescue.decodeList(Location.self, from: favoriteLocationsData, key: "favoriteLocations",
+                                                         decoder: Self.decoder, defaults: shared) {
                 self.favoriteLocations = locations
-            } catch {
-                logger.debug("Failed to decode favorite locations: \(error)")
             }
         }
 
@@ -698,6 +695,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                     case "arabicLetterSizeIndex": shared.arabicLetterSizeIndex = Int(kv[1]) ?? shared.arabicLetterSizeIndex
                     case "hideEnglishInArabicLetters": shared.hideEnglishInArabicLetters = kv[1] == "1"
                     case "quranicSukoonInLetterPractice": shared.quranicSukoonInLetterPractice = kv[1] == "1"
+                    case "quranicSukoon": shared.quranicSukoon = kv[1] == "1"
+                    case "quranicMadd": shared.quranicMadd = kv[1] == "1"
                     case "showDuha": shared.showDuha = kv[1] == "1"
                     // The Appearance accent picker, headlessly: "accentColor=red", or "accentColor=custom"
                     // with "customAccentColorHex=FF2D55" to move the custom stop. Anything on screen still
@@ -730,7 +729,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                     case "showArabicText", "beginnerMode", "showTajweedColors", "highlightAllahNames",
                          "cleanArabicText", "removeArabicDots", "wordByWordMeanings", "wordByWordInline",
                          "showQiraahDetails", "showTransliteration", "showEnglishSaheeh", "showEnglishMustafa",
-                         "westernAyahNumbers":
+                         "westernAyahNumbers", "showTranslationFootnotes":
                         let on = kv[1] == "1"
                         withAnimation(.easeInOut) {
                             switch kv[0] {
@@ -747,6 +746,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                             case "showTransliteration": shared.showTransliteration = on
                             case "showEnglishSaheeh": shared.showEnglishSaheeh = on
                             case "showEnglishMustafa": shared.showEnglishMustafa = on
+                            case "showTranslationFootnotes": shared.showTranslationFootnotes = on
                             default: break
                             }
                         }
@@ -793,6 +793,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             #endif
             runAdhanSoundStartupMigrations()
             runWatchSyncKeyMigration()
+            // A pick on the iOS Settings app's Language page set the key without the property (`marksPickedInSettingsApp`).
+            if hideTransliterationMarks { markExplicitlySet(LatinMarks.storageKey) }
             LaunchClock.mark("settings init: migrations done")
         }
 
@@ -999,7 +1001,18 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         case .adhan:
             reloadWidgetKinds(adhanWidgetKinds)
         }
+        reloadPrayerTimesControl()
         refreshPlacedWidgetKinds()
+    }
+
+    /// The Prayer Times control in Control Center. A control has no timeline, so no widget reload reaches
+    /// it: it kept the prayer and the city it was first drawn with.
+    static func reloadPrayerTimesControl() {
+        #if os(iOS) && HAS_ADHAN
+        if #available(iOS 18.0, *) {
+            ControlCenter.shared.reloadControls(ofKind: ControlWidgetKind.prayerTimes)
+        }
+        #endif
     }
 
     /// Reloads the placed kinds among `kinds`; before the first placement answer, all of them.
@@ -1072,6 +1085,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             rehydrateAppGroupPreferences()
             // A backup from before the grid split can bring its screens back unset.
             Self.migrateGridModes(force: true)
+            Self.removeHistoryCardSwitches()
         }
         remirrorAppGroupPreferences()
 
@@ -1112,6 +1126,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // Recomputes the times, reschedules every notification and reloads the widgets (deferred).
         fetchPrayerTimes(force: true)
         #endif
+        // Allow Notifications may have moved underneath its `didSet`: on, the Quran, Sunnah and planner
+        // reminders come back (they stayed silent until the next launch); off, what is pending goes.
+        notificationsEnabledDidChange()
     }
 
     /// One of the preferences that live ONLY in the app group (the widgets and the complication read
@@ -1181,6 +1198,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             assign: { settings, value in
                 guard let hex = value as? String, hex != settings.customBackgroundColorHex else { return false }
                 settings.customBackgroundColorHex = hex
+                return true
+            }),
+        AppGroupPreference(
+            key: LatinMarks.storageKey, backedUp: true, watch: .both,
+            read: { $0?.bool(forKey: LatinMarks.storageKey) ?? false },
+            current: { $0.hideTransliterationMarks },
+            assign: { settings, value in
+                guard let hidden = value as? Bool, hidden != settings.hideTransliterationMarks else { return false }
+                settings.hideTransliterationMarks = hidden
                 return true
             }),
     ]
@@ -1261,9 +1287,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @MainActor
     private func rehydrateAppGroupPreferences() {
         guard let group = appGroupUserDefaults else { return }
+        // A new accent switches the Al-Islam Glow off (`accentColor.didSet`): right for a tap on a color,
+        // wrong for a backup whose own glow was just written beside its accent.
+        let glow = UserDefaults.standard.object(forKey: "alIslamGlow") as? Bool
         for preference in Self.appGroupPreferences {
             _ = preference.assign(self, preference.read(group))
         }
+        if let glow, glow != alIslamGlow { alIslamGlow = glow }
     }
 
     /// The `@Setting` keys that are ALSO mirrored into the app group, because the widget and the
@@ -1368,8 +1398,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // quiz's best streak are the same kind of thing.
         "readingTestProgress", "readingTestPlacement", "readingTestMissed", "readingTestSpeedBest",
         "tajweedTestProgress", "tajweedTestPlacement", "tajweedTestMissed", "tajweedTestSpeedBest",
+        "grammarTestProgress", "grammarTestPlacement", "grammarTestMissed", "grammarTestSpeedBest",
         "quranWordsProgress", "quranWordsPlacement", "quranWordsMissed", "quranWordsSpeedBest", "quranWordsKnown",
-        "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak", "letterQuizTallyData",
+        "tajweedLessonsDone", "grammarLessonsDone", "letterTracingDone", "letterQuizBestStreak", "letterQuizTallyData",
         // Where each dua collection was left, the Islam tab's favorites, and the reminders the user
         // wrote (the Sunnah presets' switches are preferences; a custom reminder is authored).
         "duaSessionProgressData", "favoriteIslamResources", "customReminders",
@@ -1398,14 +1429,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     static let deviceOnlyStorageKeys: [String] = [
         // Location, and everything computed from it (standard defaults and the app group).
         "currentLocation", "homeLocationData", "favoriteLocations", "prayersData", "currentPrayerData",
-        "nextPrayerData", "currentCountryCode", "lastLocationFixAt", "cityAnchorLatitude", "cityAnchorLongitude",
+        "nextPrayerData", "currentCountryCode", "lastLocationFixAt", "lastLocationSeenAt", "cityAnchorLatitude", "cityAnchorLongitude",
         "currentLocationLabelLanguage", "homeLocationLabelLanguage",
         "travelingMode", "travelTurnOffAutomatic", "travelTurnOnAutomatic", "travelingModeOnSince",
         "calculationAutoAnsweredCountryCode", "calculationAutoAnsweredMethod", "calculationAutoChanged",
         "calculationAutoDetectedCountryCode", "calculationAutoDetectedMethod", "calculationAutoPreviousMethod",
         // Onboarding and permission prompts this install has already been through.
-        "THEfirstLaunch", "aboutYouVersionSeen", "tutorialNudgesSeen", "needAHandOpened",
+        "contentErasedAt", "siriSurahNamesHanded", "THEfirstLaunch", "aboutYouVersionSeen", "tutorialNudgesSeen", "needAHandOpened",
         "locationNeverAskAgain", "notificationNeverAskAgain", "showLocationAlert", "showNotificationAlert",
+        "notificationsLastFoundBlocked",
         "locationAlertSnoozedUntil", "notificationAlertSnoozedUntil",
         "travelingIntroNotified", "travelingModeExplained",
         // The flight under way is this phone's journey; the Automatic switch is the preference.
@@ -1419,6 +1451,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "flightFinished", "flightStartDeclinedUntil", "flightLandedAt",
         // The last Apple Weather reading for the sky (SkyWeather.swift): this place, this hour.
         "skyWeather",
+        // True north against magnetic where this phone last was (QiblaView.swift).
+        "compassDeclination",
         // Which translation's text was fetched onto this device, when its version was last looked up, and whether
         // the English still waits for it (QuranTranslations.swift). The choice itself is a preference; another
         // device fetches its own.
@@ -1428,6 +1462,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // The one Help Shortcuts switch of before 2026-10-02, carried into `helpDoorsHidden` and
         // retired at launch (`migrateHelpShortcuts`).
         "showHelpShortcuts",
+        // How this install's own `AppleLanguages` came to name the English without its marks (Localization.swift);
+        // the switch itself is the preference.
+        "simpleEnglishFollowsPhone", "simpleEnglishWritten",
         "didAdoptMinshawiAdhanDefault", "ReciterDownloadManagerDedupeVersion", "hadithLastRead", "groupBySurah",
         "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "advancedSwitchesTrimmed.2026-12-22", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
         "tutorialNudgesReset.2026-12-02b", "skyAndCompactRowsAdopted.2026-12-19", "multicolorAdopted.2026-12-23",
@@ -1438,6 +1475,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // The Quran Planner reminder as this phone last scheduled it, kept so Allow Notifications can
         // re-add it (`QuranPlannerReminder.rearmIfKept`); its time and switch are the preferences.
         "quranPlannerReminderLast",
+        // The Download All runs under way on this phone, carried on after a relaunch.
+        "reciterDownloadAllRuns",
         "dailyWidgetsWrittenDay", "quranWidgetSnapshot", "dailyWidgetSnapshot", "hadithWidgetSnapshot", "mushaf.lastPageGeometry",
         // The optional prayers the widgets count to, written from the switches themselves
         // (`widgetOptionalPrayerNames`), which are the preferences.
@@ -1454,10 +1493,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // Control Center toggle (`QuranPlayer.mirrorPlaybackStateForControls`): live state, and a restore
         // onto another phone would show that phone's toggle playing.
         "widgetQuranIsPlaying",
-        // The page reader's learned band pairs across its one-step chrome changes (the fold, the find bar,
+        // The page reader's learned band pairs across its one-step chrome changes (the find bar,
         // the mini player mounting and switching size, select mode): this screen's geometry, like the one
         // above (`MushafChromeJump.twinsDefaultsKey`).
-        "mushaf.foldTwins", "mushaf.findTwins", "mushaf.playerTwins", "mushaf.playerSizeTwins", "mushaf.selectTwins",
+        "mushaf.findTwins", "mushaf.playerTwins", "mushaf.playerSizeTwins", "mushaf.selectTwins",
         // Whether Test Mode is on: a session on this phone, not a choice to carry to another one (a restored
         // backup must never open the Quran with its text hidden).
         "quranTestModeOn",
@@ -1466,6 +1505,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // caches are LOCATION (the masjids and halal places around the home city).
         "halalLocatorHomeCacheData", "masjidLocatorHomeCacheData",
         "didPurgeLegacyQuranCaches", "hadithBookCorporaPurged1", "hadithCitationRefresh1", "hadithCitationRefresh2",
+        "hadithSavedTexts3",
         "hadithLegacyCachePurged", "tafsirLegacyCachePurged",
         "appReviewAskDates", "appReviewSessionCount", "timeSpent",
         // The rest of the review prompt's ledger (AppReview.swift keeps its keys in a private enum,
@@ -1474,14 +1514,19 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "appReviewSmallWins", "appReviewActiveDays", "appReviewLastActiveDay", "appReviewMutedUntil",
         "appReviewMajorSetbacks", "appReviewBankedWin", "appReviewBankedAt",
         // Retired keys an older build left in the domain; nothing reads them now (`arabicGridMode`: the
-        // pre-4.6.0 alphabet switch the per-screen `gridModeArabicRaw` replaced; `shouldShowRateAlert`:
+        // pre-4.6.0 alphabet switch; the five page grids, which follow their tab since 2026-12-26;
+        // `shouldShowRateAlert`:
         // the old review latch, migrated once by AppReview and never read again; the eight
         // `advancedSettings_<screen>` switches of the screens that lost theirs (`retiredStorageKeys`);
         // `showJuzJumpGrid`: the fold of the JUMP TO JUZ card the juz rail replaced on 2026-10-27;
         // `hadithChainShowsEnglish`: the chain sheet's English switch, always on since 2026-11-15;
-        // `keepAyahSheetOpen`: Keep Sheet Open under its first name, removed at every launch).
+        // `keepAyahSheetOpen`: Keep Sheet Open under its first name, removed at every launch;
+        // `mushafBottomBarsCollapsed` and `mushaf.foldTwins`: the page reader's fold, gone on 2026-12-24;
+        // `readerSearchOnTop`: the reader's search at the top or the bottom, the bottom for good since then).
         "foregroundAdhanLastPlayedID", "gridMode", "islamGridMode", "namesGridMode", "arabicGridMode",
+        "gridModeArabicRaw", "gridModeNamesRaw", "duaGridMode", "hisnGridMode", "hadithChapterGridMode",
         "shouldShowRateAlert", "showJuzJumpGrid", "hadithChainShowsEnglish", "keepAyahSheetOpen",
+        "mushafBottomBarsCollapsed", "mushaf.foldTwins", "readerSearchOnTop",
     ] + AdvancedScreen.retiredStorageKeys + pauseStorageKeys + [
         // Today's picks: tomorrow they are wrong anyway.
         "hijriDate", "ayahOfTheDayHiddenDate", "ayahOfTheDayOverride", "hadithOfTheDayHiddenDate", "hadithOfTheDayOverride", "hadithOfTheDayResolved",
@@ -1531,11 +1576,27 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// the conversation was back on the next launch.)
     static let deviceOnlyDocumentFiles: [String] = ["askai-conversation.json"]
 
+    /// When everything was last erased here. The watch keeps its own days and answers and sends them again
+    /// with every sync: those from before this moment stay erased (`ActivityLog.mergeWatchDays`,
+    /// `applyWatchRakahAnswers`).
+    private static let contentErasedAtKey = "contentErasedAt"
+
+    static var contentErasedAt: Date? {
+        let stamp = UserDefaults.standard.double(forKey: contentErasedAtKey)
+        return stamp > 0 ? Date(timeIntervalSince1970: stamp) : nil
+    }
+
     @MainActor
     func resetAllSettings(keepingContent: Bool = true) {
         // Anything still held in memory lands first: a debounced write arriving AFTER the wipe
         // would bring back what was just erased (the tasbih's 500 ms task did exactly that).
         Self.flushAllPendingWrites()
+
+        #if HAS_QURAN
+        // The riwayah goes back to Hafs below, by a raw write: the bookmarks keep the count they were made in.
+        let riwayah = displayQiraah
+        if keepingContent { settleBookmarkCounts(riwayah) }
+        #endif
 
         let standard = UserDefaults.standard
         let domain = Bundle.main.bundleIdentifier.flatMap { standard.persistentDomain(forName: $0) } ?? [:]
@@ -1545,7 +1606,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         var preserved: [String: Any] = [:]
         if keepingContent {
             let content = Set(Self.contentStorageKeys)
-            for (key, value) in domain where content.contains(key) || Self.isResetSpared(key) {
+            // And the language: it is this app's page in the Settings app as much as a setting of ours, and
+            // someone who chose Arabic came back to an app in English, in words they may not read (2026-12-25).
+            for (key, value) in domain where content.contains(key) || Self.isResetSpared(key) || key == AppLanguage.storageKey {
                 preserved[key] = value
             }
         }
@@ -1579,15 +1642,32 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             NotificationCenter.default.post(name: Self.contentErasedNotification, object: nil)
             appGroupUserDefaults?.removePersistentDomain(forName: AppIdentifiers.appGroupSuiteName)
             if let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first {
-                for name in Self.contentDocumentFiles + Self.deviceOnlyDocumentFiles {
+                let names = Self.contentDocumentFiles + Self.deviceOnlyDocumentFiles
+                for name in names {
                     try? FileManager.default.removeItem(at: documents.appendingPathComponent(name, isDirectory: false))
                 }
+                // And the copies a damaged file was set aside as ("<name>.corrupt-<time>",
+                // `UserDataRescue`): the same journal and reflections, which outlived the erase (2026-12-25).
+                let kept = (try? FileManager.default.contentsOfDirectory(atPath: documents.path)) ?? []
+                for file in kept where names.contains(where: { file.hasPrefix($0 + ".corrupt-") }) {
+                    try? FileManager.default.removeItem(at: documents.appendingPathComponent(file, isDirectory: false))
+                }
             }
+            standard.set(Date().timeIntervalSince1970, forKey: Self.contentErasedAtKey)
             explicitlySetKeys.removeAll()
             homeLocation = nil
             currentLocation = nil
             favoriteLocations = []
             prayers = nil
+            // Every reminder asked for before the erase, waiting or already shown: only this app's
+            // schedulers know their own, and a store that is empty now has nothing to take back.
+            #if os(iOS) || os(watchOS)
+            #if HAS_ADHAN
+            _ = Self.nextNotificationPassGeneration()
+            #endif
+            UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+            UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+            #endif
         }
 
         // The app-group preferences back to their defaults, through their setters (one table; a
@@ -1596,11 +1676,24 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             _ = preference.assign(self, preference.defaultValue)
         }
 
+        // An erased install has been through its migrations: run on the empty store now, not on what is
+        // chosen after it.
+        if !keepingContent {
+            Self.runOneTimeMigrations(in: appGroupUserDefaults)
+            Self.dropStoredGlowUnderMulticolorOnce(accent: accentColor)
+        }
+        // Every screen's grid switch written, as the migration leaves it: a backup made after a reset
+        // carried them unset, which a restore reads as an old backup that followed the Quran tab.
+        Self.migrateGridModes(force: true)
+
         // The rest is what every bulk write needs, and the restore's tail already does it: the
         // widgets' mirrors (the old reset skipped them, so the widget kept the old prayer offsets),
         // the presence-checked caches, every store's reload (a tasbih tap after "Erase Everything"
         // used to write the erased count straight back), one publish, one forced fetch.
         storedContentWasReplaced(includingPreferences: false)
+        #if HAS_QURAN
+        if keepingContent { announceNumbering(from: riwayah) }
+        #endif
     }
 
     // MARK: - [Shared] App group - shared with widgets / extensions
@@ -1678,6 +1771,20 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             // settings reset - repaints without each caller remembering to. Deferred so a burst of
             // writes (reset, sync apply) coalesces into one reload against WidgetKit's daily budget.
             reloadWidgets(deferred: true, scope: .all)
+        }
+    }
+
+    /// Settings > Tashkeel and Marks: the English transliteration without its marks, "Sahih" for "Ṣaḥīḥ" (Abu,
+    /// 2026-12-24). OFF by default. `LatinMarks` says what follows it and from when: the interface's text is
+    /// chosen as the app starts, so a change shows the next time it opens. In the app group because the widgets,
+    /// the complication and the Watch app each read it as they start.
+    @Published var hideTransliterationMarks: Bool {
+        willSet { SettingsSlices.willChange("hideTransliterationMarks") }
+        didSet {
+            guard Self.isAppProcess else { return }
+            appGroupUserDefaults?.setValue(hideTransliterationMarks, forKey: LatinMarks.storageKey)
+            AppLanguage.applyMarksChoice()
+            markExplicitlySet(LatinMarks.storageKey)
         }
     }
 
@@ -1799,6 +1906,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             // When it came on, for the one prayer a turn-on between a pair leaves unannounced
             // (`travelingGapPrayer`). Every path lands here: the automatic check, the switch, a sync.
             if travelingMode != oldValue { travelingModeOnSince = travelingMode ? Date() : nil }
+            #if HAS_ADHAN
+            // A new trip starts on the Qasr view (`travelingShowFullPrayers`). Only the List and Glass
+            // layouts set it back, and only while they were on screen: in the default layout, or with the
+            // mode turning on in the background, "View Full Prayers" from the last trip stood, and the
+            // card said shortened and combined over five full prayers (2026-12-26).
+            if travelingMode != oldValue, travelingShowFullPrayers { travelingShowFullPrayers = false }
+            #endif
         }
     }
 
@@ -2625,10 +2739,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     // Flight Mode (iPhone/Adhan/Prayers/FlightMode.swift): prayer times that follow an aircraft.
 
-    /// Turn Flight Mode on when a GPS fix shows airliner speed and height, and ask about it at an
-    /// airport. On by default, as Automatic Traveling Mode is, and like it a change made this way
-    /// is announced and put back with one tap.
-    @Setting("flightAutomatic") var flightAutomatic: Bool = true
+    /// Turn Flight Mode on when a GPS fix shows airliner speed and height, and send a notification
+    /// about it at an airport. On by default, as Automatic Traveling Mode is, and like it a change made
+    /// this way is announced and put back with one tap. Off, the Adhan tab's card still asks.
+    @Setting("flightAutomatic") var flightAutomatic: Bool = true {
+        didSet {
+            #if os(iOS) && HAS_ADHAN
+            guard oldValue, !flightAutomatic, Self.isAppProcess else { return }
+            FlightMode.shared.automaticTurnedOff()
+            #endif
+        }
+    }
 
     /// The flight being followed (`FlightPlan`, JSON); empty when there is none. Owned by
     /// `FlightMode`, which is the only writer.
@@ -3039,9 +3160,6 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// Reads a surah as swipeable mushaf pages instead of a scrolling ayah list. Toggled from the Quran tab's
     /// toolbar, but only takes effect inside SurahView - the surah browse list itself is unchanged.
     @Setting("quranPageMode") var quranPageMode = false
-    /// Where the reader's search is. On: a button at the top, beside Settings, and the page, juz and riwayah
-    /// stand in the bottom row. Off: the field is in the bottom row, and they are a strip under the title.
-    @Setting("readerSearchOnTop") var readerSearchOnTop = true
     /// Reading mode sets each mushaf page the way its printed mushaf does: every line breaks where the
     /// displayed riwayah's print breaks it (`MushafPrintLineTable`), at the largest size whose widest
     /// printed line fits the screen. Off, the page renders at the chosen font size and scrolls.
@@ -3130,8 +3248,19 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     /// Saves a reading position, stamped now, with one publish (see `ReadingState`).
     func recordLastRead(surah: Int, ayah: Int) {
+        let left = (surah: lastReadSurah, ayah: lastReadAyah)
         ReadingState.shared.record(surah: surah, ayah: ayah, at: Date().timeIntervalSince1970)
+        if left.surah != surah, (1...114).contains(left.surah), left.ayah > 0 {
+            NotificationCenter.default.post(name: Self.lastReadLeftSurahNotification, object: nil,
+                                            userInfo: ["surah": left.surah, "ayah": left.ayah])
+        }
     }
+
+    /// Last Read has moved to another surah, and this carries the place it left ("surah" and "ayah"): the
+    /// reading history files it, as the listening side files a Last Listened that is replaced. Until
+    /// 2026-12-25 history held only where a reader was OPENED, so reading on from 2:200 to 2:230 and then
+    /// opening another surah left 2:230 nowhere at all.
+    static let lastReadLeftSurahNotification = Notification.Name("Settings.lastReadLeftSurah")
 
     /// Debounced last-read bookkeeping for the mushaf pager.
     ///
@@ -3237,6 +3366,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         var hasher = Hasher()
         hasher.combine(contentGeneration)
         hasher.combine(Calendar.current.startOfDay(for: Date()))
+        #if HAS_ADHAN
+        // The tracker's day turns at Fajr, not at midnight.
+        hasher.combine(Calendar.current.startOfDay(for: currentTrackerDay()))
+        #endif
         return hasher.finalize()
     }
 
@@ -3351,9 +3484,26 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("displayQiraah") var displayQiraah: String = "" {
         didSet {
             guard oldValue != displayQiraah else { return }
+            #if HAS_QURAN
+            settleBookmarkCounts(oldValue)
+            announceNumbering(from: oldValue)
+            #endif
             warmRiwayahPacks()
         }
     }
+
+    #if HAS_QURAN
+    /// Posted after the riwayah on screen changed, with the one before it as the object: the places kept as a
+    /// surah and an ayah number (where the reader left off, the reading history) follow their words to the new
+    /// count (`QuranPlayer.carryReadingPlaces`).
+    static let numberingChangedNotification = Notification.Name("alIslamNumberingChanged")
+
+    /// Also called by the Watch sync, whose raw write of the riwayah skips the setter (`applyWatchSettings`).
+    func announceNumbering(from riwayah: String) {
+        guard Self.isAppProcess, Self.numberingTag(for: riwayah) != Self.numberingTag(for: displayQiraah) else { return }
+        NotificationCenter.default.post(name: Self.numberingChangedNotification, object: riwayah)
+    }
+    #endif
 
     #if os(iOS) && HAS_QURAN
     /// A riwayah switch inflates its text and tajweed packs on whoever asks first, which was the first
@@ -3509,6 +3659,35 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         if visible { set.remove(key) } else { set.insert(key) }
         riwayahTajweedHiddenRules = set.sorted().joined(separator: ",")
     }
+
+    /// "Reading Rules" on a riwayah other than Hafs: the rules a reciter follows whatever the riwayah
+    /// (the madds, ghunnah, qalqalah, the heavy letters, the letters that are not read), found from
+    /// that riwayah's own spelling and drawn UNDER the colors its print gives to what differs from
+    /// Hafs. Off by default: the print's colors are the first layer, and they alone tell the riwayah
+    /// apart.
+    @Setting("showRiwayahReadingRules") var showRiwayahReadingRules: Bool = false
+
+    /// The reading rules as strong as the print's own colors. Off, they are drawn softened toward the
+    /// text's color (`ReadingRuleTone`), so what the print colors still stands out (Abu, 2026-12-25:
+    /// "I lowkey like B but have a setting so if a person really just wants to only read that qiraah
+    /// they can have A"). Its switch stands under Reading Rules in the legend, while those are on.
+    @Setting("riwayahReadingRulesFullColor") var riwayahReadingRulesFullColor: Bool = false
+
+    /// `riwayahReadingRules`, keyed on the signature it is read from.
+    var readingRulesCache: (signature: String, layer: QiraahReadingLayer)?
+
+    /// The reading rules to draw on a riwayah's text and how strongly, or nil while the switch is off.
+    /// Each one follows the switch of the Hafs rule with the same name, so a rule is one thing, with one
+    /// color and one switch, in every riwayah.
+    var riwayahReadingRules: QiraahReadingLayer? {
+        guard showRiwayahReadingRules else { return nil }
+        let signature = tajweedCategoryVisibilitySignature
+        if Thread.isMainThread, let cached = readingRulesCache, cached.signature == signature { return cached.layer }
+        let rules = Set(tajweedVisibleCategories(fromSignature: signature).compactMap { QiraahReadingRule(rawValue: $0.rawValue) })
+        let layer = QiraahReadingLayer(rules: rules, fullColor: riwayahReadingRulesFullColor)
+        if Thread.isMainThread { readingRulesCache = (signature, layer) }
+        return layer
+    }
     #endif
 
     /// The reader's own tajweed rule colors, for Hafs and every riwayah: "key=RRGGBB" comma-joined and
@@ -3622,7 +3801,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("showTajweedMaddNecessary6") var showTajweedMaddNecessary6: Bool = true
     @Setting("showTajweedMaddSeparated") var showTajweedMaddSeparated: Bool = true
     @Setting("showTajweedMaddConnected") var showTajweedMaddConnected: Bool = true
-    @Setting("cleanArabicText") var cleanArabicText: Bool = false
+    @Setting("cleanArabicText") var cleanArabicText: Bool = false {
+        didSet { tashkeelDidChange() }
+    }
     @Setting("removeArabicDots") var removeArabicDots: Bool = false
     /// English Ayah Numbers: each ayah's Arabic ends with "﴿22﴾" instead of the ringed "٢٢"
     /// (`AyahNumberGlue.number`). Off by default.
@@ -3631,6 +3812,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("showTransliteration") var showTransliteration: Bool = false
     @Setting("showEnglishSaheeh") var showEnglishSaheeh: Bool = true
     @Setting("showEnglishMustafa") var showEnglishMustafa: Bool = false
+    /// The numbers of the translators' footnotes in the English, and the button that opens them (`TranslationFootnotes`).
+    @Setting("showTranslationFootnotes") var showTranslationFootnotes: Bool = true
     /// The translation in another language shown with the Arabic (`QuranTranslation.id`), "" for none
     /// (Abu, 2026-12-15: "Add support for Quran other languages"). Its text is fetched when it is chosen.
     @Setting("quranTranslationID") var quranTranslationID: String = ""
@@ -3649,6 +3832,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("copyAyahOtherTranslation") var copyAyahOtherTranslation: Bool = true
     @Setting("showPageJuzDividers") var showPageJuzDividers: Bool = true
     @Setting("showFullSurahRow") var showFullSurahRow: Bool = false
+    /// "#87" beside the Makkah or Madinah sign, where the surah came in the order of revelation: on each surah's row and
+    /// tile, and in the reader's title when the bar has room (Abu, 2026-12-24).
+    @Setting("showRevelationNumber") var showRevelationNumber: Bool = false
 
     @Setting("quranSearchHistoryData") private var quranSearchHistoryData = Data()
     /// Memoized: the Quran search bar reads this per render while focused (per keystroke).
@@ -3713,6 +3899,30 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         #endif
     }()
 
+    /// A text size control's range, opened as far as the size the device's own text size gives.
+    ///
+    /// The sizes start from the device's body size and "Use Device Text Size" writes it, with no limit,
+    /// while the sliders and the A buttons stopped at 20 (Quran English, on a phone), 32 and 40: at the
+    /// two largest ordinary text sizes and at every accessibility size the stored size stood above its
+    /// own range, so "Larger English Text" made the text smaller and both A buttons were dead
+    /// (2026-12-26). `offset`: what the size adds to the body size (the hadith Arabic's 2 pt).
+    static func textSizeRange(_ usual: ClosedRange<Double>, offset: Double = 0) -> ClosedRange<Double> {
+        #if os(iOS)
+        let body = Double(UIFont.preferredFont(forTextStyle: .body).pointSize) + offset
+        // The default (scaled on iPad and Mac), and the switch's two answers (the body size, and one over).
+        let reach = max((body * readerDefaultScale).rounded(), body + 1)
+        return usual.lowerBound...max(usual.upperBound, reach)
+        #else
+        return usual
+        #endif
+    }
+
+    /// One step of a text size, held inside its range. A size already outside it (the device's text size
+    /// was made smaller since) is never thrown to the far end: "larger" does not make it smaller.
+    static func steppedTextSize(_ value: Double, by step: Double, in range: ClosedRange<Double>) -> Double {
+        step > 0 ? max(value, min(value + step, range.upperBound)) : min(value, max(value + step, range.lowerBound))
+    }
+
     #if os(watchOS)
     // The phone's own defaults, until it sends what its reader chose: the watch's `.title1` is the
     // larger of the two, and `WatchScreen.arabicScale` fits these to the wrist.
@@ -3741,6 +3951,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// the grading line's chain glyph where the row has one). Off by default; `hadithChainFirst` still
     /// says where it goes when it is shown.
     @Setting("hadithChainHidden") var hadithChainHidden: Bool = false
+    /// The chain above or beneath a hadith folded to its first line, a tap opening all of it (Abu,
+    /// 2026-12-24, of the two looks he was shown: "Maybe do B but have a setting for A"). Off by default:
+    /// the chain reads whole.
+    @Setting("hadithChainOneLine") var hadithChainOneLine: Bool = false
     /// The line under each hadith's reference (Abu, 2026-11-28: "for every Hadith mention how many
     /// chains and book it's in ... Add a setting in Quran and Hadith to turn it off though but by
     /// default turn it on"): its chains, the narrations and books they are in, and its name by the
@@ -3782,7 +3996,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// runs them: the marks, then the dots, then the letters spaced apart. For the Settings previews,
     /// which draw each switch Off and On with the other two as they are.
     static func hadithLetters(_ text: String, tashkeel: Bool, dots: Bool, beginner: Bool) -> String {
-        var out = tashkeel ? text.removingArabicDiacriticsAndSigns : text
+        var out = tashkeel ? text.removingArabicDiacriticsAndSigns : ArabicWriting.written(text, Settings.shared.arabicWriting)
         if dots { out = out.removingArabicDots }
         if beginner { out = out.beginnerSpaced }
         return out
@@ -3797,6 +4011,58 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// reason the hadith one exists, each area of the app decides for itself; ON by default like the
     /// other two. Set in Islam Settings, Arabic Text.
     @Setting("highlightAllahNamesIslam") var highlightAllahNamesIslam: Bool = true
+    /// Hide Tashkeel for the Arabic that is neither Quran nor hadith: the duas, the dhikr, the Names, the quotes
+    /// and headings of the articles (Abu, 2026-12-24: "a button in the app that turns on/off tashkeel"). A third
+    /// switch beside `cleanArabicText` and `hideHadithTashkeel`, and Settings > Tashkeel and Marks moves all
+    /// three at once (`showsTashkeel`). OFF by default. `Tashkeel` in Highlighted.swift applies it.
+    @Setting("hideIslamTashkeel") var hideIslamTashkeel: Bool = false {
+        didSet { tashkeelDidChange() }
+    }
+
+    /// The hadiths, the duas and the rest of the Arabic outside the Quran in the mushaf's writing (Abu, 2026-12-25:
+    /// "by default or a switch to make it where normal sukoon becomes Quranic sukoon for Hadith and Islam", "Same
+    /// thing with madd signs outside of Quran آ", "so it matches Quran"): ۡ for ْ, and ءَا for آ. Both ON by default,
+    /// both in Settings > Tashkeel and Marks. Display only: see `ArabicWriting`.
+    @Setting("quranicSukoon") var quranicSukoon: Bool = true {
+        didSet { tashkeelDidChange() }
+    }
+    @Setting("quranicMadd") var quranicMadd: Bool = true {
+        didSet { tashkeelDidChange() }
+    }
+
+    /// How the Arabic outside the Quran is written, by the two switches above.
+    var arabicWriting: ArabicWriting.Style {
+        var style: ArabicWriting.Style = .always
+        if quranicSukoon { style.insert(.sukoon) }
+        if quranicMadd { style.insert(.madd) }
+        return style
+    }
+
+    /// Posted on the main queue after the Quran's or the Islam tab's tashkeel changed, from any page or the Watch:
+    /// what is read while the app is closed (the daily widgets, the reminders waiting to be sent) is written
+    /// again (Al-IslamApp.swift). Once for the switch that moves all three.
+    static let tashkeelDidChangeNotification = Notification.Name("Settings.tashkeelDidChange")
+    private static var tashkeelChangeNoted = false
+
+    func tashkeelDidChange() {
+        guard Self.isAppProcess, !Self.tashkeelChangeNoted else { return }
+        Self.tashkeelChangeNoted = true
+        DispatchQueue.main.async {
+            Self.tashkeelChangeNoted = false
+            NotificationCenter.default.post(name: Self.tashkeelDidChangeNotification, object: nil)
+        }
+    }
+
+    /// The one Arabic Tashkeel switch: on while any part of the app shows the vowel marks, and setting it sets
+    /// the Quran, the hadiths and everything else alike.
+    var showsTashkeel: Bool {
+        get { !(cleanArabicText && hideHadithTashkeel && hideIslamTashkeel) }
+        set {
+            if cleanArabicText == newValue { cleanArabicText = !newValue }
+            if hideHadithTashkeel == newValue { hideHadithTashkeel = !newValue }
+            if hideIslamTashkeel == newValue { hideIslamTashkeel = !newValue }
+        }
+    }
     /// Islam Settings -> Arabic Text -> Size (Abu, 2026-12-20: "an Arabic font size could be good for duas
     /// and dhikr and whatnot similar to Arabic alphabet"): how much larger the Arabic of the duas, the
     /// adhkar, the dhikr, the 99 Names, the daily cards and the articles' quotes reads, as a position in
@@ -3823,6 +4089,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("hadithArabicFontSize") var hadithArabicFontSize: Double = (Double(UIFont.preferredFont(forTextStyle: .body).pointSize + Settings.hadithArabicBodyOffset) * Settings.readerDefaultScale).rounded()
     /// How far the hadith Arabic's default (and "Use Device Text Size") sits above the body size.
     static let hadithArabicBodyOffset: CGFloat = 2
+    /// The hadith size sliders' ranges, everywhere they are stepped (`textSizeRange`).
+    static var hadithArabicSizeRange: ClosedRange<Double> { textSizeRange(15...40, offset: Double(hadithArabicBodyOffset)) }
+    static var hadithEnglishSizeRange: ClosedRange<Double> { textSizeRange(10...32) }
     @Setting("hadithEnglishFontSize") var hadithEnglishFontSize: Double = (Double(UIFont.preferredFont(forTextStyle: .body).pointSize) * Settings.readerDefaultScale).rounded()
 
     // MARK: - [Islam tab] Arabic letters & 99 Names
@@ -3839,24 +4108,16 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// touched.
     @Setting("quranGridMode") var gridMode = true
     
-    /// Per-screen grid choices (Arabic Alphabet / 99 Names / Islam tab / Settings; the Hadith tab, its
-    /// chapters and the Quran tab own theirs). 1 grid, 0 list, -1 not written yet, which is grid, the
-    /// default (`migrateGridModes` writes every one of them once).
-    @Setting("gridModeArabicRaw") var gridModeArabicRaw: Int = -1
-    @Setting("gridModeNamesRaw") var gridModeNamesRaw: Int = -1
+    /// One grid or list choice for each tab, and the pages inside a tab look as the tab does (Abu, 2026-12-26, of the
+    /// Hadith chapters: "just follow books so if books are grid chapters are grid"). `hadithGridMode` stands for the
+    /// books and their chapters, this one for the Islam tab with its Alphabet, 99 Names, Dua and Hisn al-Muslim
+    /// pages. Each of those had a key and a button of its own until then. 1 grid, 0 list, -1 not written yet, which
+    /// is grid, the default (`migrateGridModes` writes it once).
     @Setting("gridModeIslamRaw") var gridModeIslamRaw: Int = -1
-    /// The Settings tab's own grid button (2026-09-26), the same -1 default as its siblings.
+    /// The key, for a page that reads the choice without observing the whole of `SystemSettings`.
+    static let islamGridKey = "gridModeIslamRaw"
+    /// The Settings tab's own grid button (2026-09-26), the same -1 default.
     @Setting("gridModeSettingsRaw") var gridModeSettingsRaw: Int = -1
-
-    var arabicGridMode: Bool {
-        get { gridModeArabicRaw != 0 }
-        set { gridModeArabicRaw = newValue ? 1 : 0 }
-    }
-
-    var namesGridMode: Bool {
-        get { gridModeNamesRaw != 0 }
-        set { gridModeNamesRaw = newValue ? 1 : 0 }
-    }
 
     var islamGridMode: Bool {
         get { gridModeIslamRaw != 0 }
@@ -3890,12 +4151,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
 
     /// The per-screen grid keys the Quran tab's switch used to stand in for while they were unset.
-    static let gridModeFollowerKeys = ["gridModeArabicRaw", "gridModeNamesRaw", "gridModeIslamRaw", "gridModeSettingsRaw"]
+    static let gridModeFollowerKeys = ["gridModeIslamRaw", "gridModeSettingsRaw"]
 
     /// One-time split of the grid switches (2026-10-10), so nothing on screen changes with it: every
-    /// screen still following the Quran tab's switch is given what that switch shows, and the Hadith
-    /// chapters what they showed (the collections' stored choice, else the default: a list until
-    /// 2026-11-15, a grid since, when every screen's default became a grid).
+    /// tab still following the Quran tab's switch is given what that switch shows.
     ///
     /// The values are written even where they equal the default, on purpose: a backup made after this
     /// carries every screen's choice, so an UNSET follower in a restored backup can only come from an
@@ -3908,16 +4167,34 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         defaults.set(true, forKey: doneKey)
         // An unset Quran tab reads as a GRID here whatever its own default is (a list from
         // 2026-11-13 to 2026-11-15): it was a grid whenever a screen still followed it, and these
-        // four stay grids on a new install, where nothing is stored at all.
+        // two stay grids on a new install, where nothing is stored at all.
         let quranShowsGrid = defaults.object(forKey: "quranGridMode") as? Bool ?? true
         for key in gridModeFollowerKeys where (defaults.object(forKey: key) as? Int ?? -1) == -1 {
             defaults.set(quranShowsGrid ? 1 : 0, forKey: key)
         }
-        // Nothing chosen on the Hadith tab either: the chapters take today's default, a grid. An
-        // install that ran this before 2026-11-15 has a list stored here and keeps it.
-        if defaults.object(forKey: "hadithChapterGridMode") == nil {
-            defaults.set(defaults.object(forKey: "hadithGridMode") as? Bool ?? true, forKey: "hadithChapterGridMode")
-        }
+    }
+
+    /// Every migration that runs once per install, in order: at launch, and again at the end of a full
+    /// erase, whose empty store reads as an install that never ran them. Left to the next launch they
+    /// undid what the person had chosen since the erase (the sky background and the row style back to
+    /// their defaults, green back to Multicolor).
+    static func runOneTimeMigrations(in group: UserDefaults?) {
+        // Carries the legacy single Advanced switch over, then drops the seven per-screen switches
+        // retired on 2026-10-25.
+        migrateAdvancedSettings()
+        migrateRetiredAdvancedSwitches()
+        // Likewise for the grid switches: each screen keeps what it shows today.
+        migrateGridModes()
+        // And the one Help Shortcuts switch, which became the per-tab `helpDoorsHidden` set.
+        migrateHelpShortcuts()
+        // And the three Show Last ... switches, retired on 2026-10-25: the cards are always on.
+        migrateHistoryCardSwitches()
+        // And every tab's Tutorial and Need a Hand? offered again, once (2026-12-02).
+        resetTutorialNudgesOnce()
+        // And the Adhan tab's sky background and Compact Rows, on for everyone, once (2026-12-19).
+        adoptSkyAndCompactRowsOnce()
+        // And Multicolor for an app still on the old default green, once (2026-12-23).
+        adoptMulticolorOnce(in: group)
     }
 
     /// `showHelpShortcuts` (one Bool; off put every tab's Need a Hand? rows away) was replaced by the
@@ -4030,8 +4307,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             // The Hafs face with the dots under a final ya (`UthmaniProse.ttf`, Scripts/build_uthmani_
             // prose_font.py). The mushaf writes a final ya without dots, so the Quran's own face draws
             // رضي as رضى and علي (Ali) like على (upon); this text is prose (Abu, 2026-12-07, on a
-            // hadith's Explanation page). The phone and the watch bundle it (the watch since 2026-12-15);
-            // the widget falls back to the Hafs face through `drawableArabicFontName`.
+            // hadith's Explanation page). The phone, its widgets and the watch bundle it.
             case .uthmani: return Settings.hafsUthmaniProseFontName
             case .indopak: return Settings.indopakFontName
             case .kufi: return Settings.kufiFontName
@@ -4120,9 +4396,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
 
     /// While Same Font Everywhere is on, the other side takes the Quran's face.
+    ///
+    /// Never on the Watch. It has no Same Font Everywhere switch and is not sent the phone's, so it
+    /// seeded its own as on and, at every launch, wrote "the Quran's font" over the Arabic Font picked
+    /// on the wrist; and because that half of the choice syncs both ways, it then sent the phone a
+    /// newer stamp, and the phone's hadiths, duas and names changed font by themselves (2026-12-26).
+    /// The phone keeps the two equal and sends both.
     func shareQuranFont() {
+        #if !os(watchOS)
         guard oneArabicFont, islamArabicFace != quranFontAsIslamFace else { return }
         writeIslamArabicFace(quranFontAsIslamFace)
+        #endif
     }
 
     /// On from the start for a reader whose two fonts already are the same, so nothing on screen changes;
@@ -4139,6 +4423,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     /// True when the Quran Arabic font picker is set to "Basic" (the standard Apple system font).
     var quranUsesSystemArabicFont: Bool { fontArabic == Settings.systemArabicFontName }
+
+    /// Whether the system's face draws the Quran anywhere: on its own screens, or where the other tabs quote it. Its
+    /// open tanweens are other characters than the texts' (`QuranSigns`).
+    var drawsArabicInSystemFace: Bool { !useFontArabic || quranUsesSystemArabicFont }
 
     /// True when Quran Arabic renders in a real bundled face (Uthmani / Qiraat / IndoPak) rather than the system
     /// font. Views pass this to `arabicFontDesign(custom:)` so the app-wide rounded design skips the bundled faces
@@ -4175,9 +4463,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     private static let drawableFontLock = NSLock()
 
     /// A face THIS process can draw: one its bundle does not ship falls back to the Hafs Uthmani face
-    /// instead of the system font. The widget bundles only Uthmani, Indopak and QuranCommon, so a
-    /// Hijazi or Kufi face drew in the system font; the watch lists Kufi and Hijazi in its
-    /// Info.plist without the files (Quality Guide A9, decision D7: mapped, not bundled, so no size cost).
+    /// instead of the system font. The phone's widgets bundle every face the app has (since 2026-12-24:
+    /// Abu, of a widget in another face than the reader's, "fix all that"); the watch lists Kufi and
+    /// Hijazi in its Info.plist without the files (Quality Guide A9, decision D7), and so do its widgets.
     static func drawableArabicFontName(_ name: String) -> String {
         guard !name.isEmpty, name != systemArabicFontName else { return name }
         drawableFontLock.lock()
@@ -4889,8 +5177,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         let doneKey = "historyCardSwitchesRemoved"
         guard !defaults.bool(forKey: doneKey) else { return }
         defaults.set(true, forKey: doneKey)
+        removeHistoryCardSwitches()
+    }
+
+    /// Asked again after a restore: a backup from before their retirement can bring one back off.
+    private static func removeHistoryCardSwitches() {
         for key in ["saveLastReadAyah", "saveLastListenedSurah", "saveLastListenedAyah"] {
-            defaults.removeObject(forKey: key)
+            UserDefaults.standard.removeObject(forKey: key)
         }
     }
 
@@ -5178,7 +5471,7 @@ struct SearchLetters: Equatable, Sendable {
         var endsWord = false
 
         init?(_ text: String, startsWord: Bool = false, endsWord: Bool = false) {
-            letters = SearchFoldTables.letters(text.unicodeScalars).letters.filter { $0 != SearchFoldTables.optionalAlif }
+            letters = SearchFoldTables.letters(ArabicWriting.dottingYaas(text).unicodeScalars).letters.filter { $0 != SearchFoldTables.optionalAlif }
             self.startsWord = startsWord
             self.endsWord = endsWord
             if letters.isEmpty { return nil }
@@ -5218,7 +5511,7 @@ struct SearchLetters: Equatable, Sendable {
 
     /// Whether a text holds the typed letters, and none of the ones left out.
     func hold(in text: String) -> Bool {
-        let letters = SearchFoldTables.letters(text.unicodeScalars).letters
+        let letters = SearchFoldTables.letters(ArabicWriting.dottingYaas(text).unicodeScalars).letters
         let found = { (term: Term) in !Self.matches(of: term, in: letters, limit: 1).isEmpty }
         if excluded.contains(where: found) { return false }
         return any ? terms.contains(where: found) : terms.allSatisfy(found)
@@ -5228,7 +5521,9 @@ struct SearchLetters: Equatable, Sendable {
     /// where the text holds them apart.
     func ranges(in text: String) -> [Range<String.Index>] {
         let scalars = text.unicodeScalars
-        let (letters, places) = SearchFoldTables.letters(scalars)
+        // The places are the text's own; the letters are read with their dots (رَضِىَ is رضي), one for one.
+        let places = SearchFoldTables.letters(scalars).places
+        let letters = SearchFoldTables.letters(ArabicWriting.dottingYaas(text).unicodeScalars).letters
         func painted(_ term: Term) -> [Range<String.Index>] {
             Self.matches(of: term, in: letters, limit: .max).map { match in
                 let last = places[match.upperBound - 1]

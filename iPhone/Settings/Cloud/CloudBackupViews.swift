@@ -20,7 +20,6 @@ struct CloudOfferView: View {
     @ObservedObject private var manager = CloudBackupManager.shared
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.layoutDirection) private var layoutDirection
 
     /// True when Settings shows it again as a sheet ("Set Up iCloud Backup").
     var presentedAsSheet = false
@@ -109,7 +108,7 @@ struct CloudOfferView: View {
                 // so this comes in under the fade at once. The bar does not move: it stands where
                 // the welcome's did.
                 .opacity(contentHeld ? 0 : 1)
-                .offset(x: contentHeld ? welcomePageShift(toward: .trailing, layoutDirection) : 0)
+                .offset(x: contentHeld ? welcomePageShift(toward: .trailing) : 0)
                 .animation(.easeOut(duration: 0.4), value: contentHeld)
 
                 actions
@@ -640,14 +639,14 @@ struct CloudRestoreSheet: View {
 
     private func load() async {
         guard snapshot == nil, case .profile(let profile) = source else {
-            if local == nil { local = ContentInventory.current() }
+            if local == nil { local = ContentInventory.current(measuringSize: false) }
             return
         }
         do {
             let downloaded = try await manager.download(profile)
             snapshot = downloaded
             backup = ContentInventory(downloaded, bytes: profile.payloadBytes)
-            local = ContentInventory.current()
+            local = ContentInventory.current(measuringSize: false)
         } catch {
             loadError = error.localizedDescription
         }
@@ -1272,7 +1271,7 @@ struct CloudHistoryView: View {
     }
 
     static func stamp(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: ClockFormat.locale))
+        ClockFormat.dayAndTime(date)
     }
 }
 

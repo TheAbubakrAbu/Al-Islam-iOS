@@ -29,7 +29,8 @@ unchanged; the new glyphs are appended after it.
 
 NOT the kasra + low meem of قِۭ (61 places, `liga` lookup 8, the mark `afii57456_uni06E2`): it is a
 mark that 11 other lookups name in their contexts, and there the paint covers only the kasra and the
-meem, never the letter.
+meem, never the letter. (That mark is cut too since 2026-12-24: patch_word_ligature_colors.py,
+`split_kasra_meem`.)
 
 Idempotent: a face with no meem in lookup 4's ligatures is reported and left alone.
 Run:  python3 Scripts/patch_iqlab_meem_glyphs.py [--check]

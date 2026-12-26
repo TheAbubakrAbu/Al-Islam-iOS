@@ -27,6 +27,23 @@ final class QuranicInlineTests: XCTestCase {
         XCTAssertEqual(found("يُؤۡمِنُونَ is read yūminūn, not رَسم, and مَجۡر۪ىٰهَا once"), ["يُؤۡمِنُونَ", "مَجۡر۪ىٰهَا"])
     }
 
+    /// Arabic and Urdu prose: the Quran's words take the mushaf's face and the sentence round them does not
+    /// (2026-12-24: one ٱلۡ took every word up to the full stop with it).
+    func testProseInArabicScriptKeepsItsOwnFace() {
+        func found(_ text: String) -> [String] {
+            QuranicInline.ranges(in: text, prose: true).map { (text as NSString).substring(with: $0) }
+        }
+        XCTAssertEqual(found("في الكلمات التي أولها ٱلۡحَمۡدُ، ثم غيرها"), ["ٱلۡحَمۡدُ"])
+        XCTAssertEqual(found("قال تعالى هُدٗى مِّن رَّبِّهِمۡ في صفحة ١٤"), ["هُدٗى مِّن رَّبِّهِمۡ"])
+        XCTAssertEqual(found("خَبِيثَةٍ ٱجۡتُثَّتۡ کو پڑھا جاتا ہے"), ["خَبِيثَةٍ ٱجۡتُثَّتۡ"])
+        XCTAssertEqual(found("یہ بعینہٖ وہی لفظ ہے"), [], "an Urdu word with a sign of its own")
+        XCTAssertEqual(found("الكلمة جُمُعَة من الجمع"), [])
+    }
+
+    func testAnOpenTanweenUnderTheLetterIsAMark() {
+        XCTAssertEqual(found("the ending of عَظِيمٖ is open"), ["عَظِيمٖ"])
+    }
+
     func testRangesAreUTF16() {
         // an emoji (two UTF-16 units) before the run must not shift it
         let text = "🙂 then ٱلۡحَمۡدُ"

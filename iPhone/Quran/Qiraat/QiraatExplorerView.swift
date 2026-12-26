@@ -249,6 +249,7 @@ struct QiraatExplorerView: View {
                 soughtCard = nil
             }
         }
+        .islamPageBar()
         .navigationTitle("Qiraat Explorer")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -721,7 +722,7 @@ struct QiraatExplorerView: View {
     private var openInQuranRow: some View {
         Button {
             Settings.shared.hapticFeedback()
-            AppLinkRouter.open(.ayah(surah: surahID, ayah: readerAyahObject?.id ?? hafsAyah))
+            AppLinkRouter.open(.ayah(surah: surahID, ayah: hafsAyah))
         } label: {
             SettingsRowLabel(title: OpenInTab.quranTitle, systemImage: OpenInTab.quranSymbol)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1138,7 +1139,7 @@ struct QiraatExplorerView: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(fullName(tag))
                     .font(.subheadline.weight(.semibold))
-                Text(option.arabic)
+                Text(Surah.arabicLabel(option.arabic))
                     .arabicName(.caption)
                     .foregroundColor(accent)
                 if option.beta { BetaBadge() }
@@ -1364,7 +1365,7 @@ struct QiraatExplorerView: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(fullName(tag))
                     .font(.subheadline.weight(.semibold))
-                Text(option.arabic)
+                Text(Surah.arabicLabel(option.arabic))
                     .arabicName(.caption)
                     .foregroundColor(accent)
                 if option.beta { BetaBadge() }
@@ -1686,7 +1687,7 @@ struct QiraatSiteReadingRow: View {
             readersLine
 
             if !reading.transliteration.isEmpty {
-                Text(reading.transliteration)
+                Text(marked: reading.transliteration)
                     .font(.caption)
                     .italic()
                     .foregroundStyle(.secondary)
@@ -2016,7 +2017,7 @@ struct QiraahCard: View {
             Spacer(minLength: 4)
             // The Arabic beside the transliteration; an Arabic-script interface already writes it.
             if !AppLanguage.isArabicScript {
-                Text(verbatim: master.arabic)
+                Text(verbatim: Surah.arabicLabel(master.arabic))
                     .arabicName(.headline)
                     .foregroundColor(accent)
                     .environment(\.layoutDirection, .rightToLeft)
@@ -2113,7 +2114,7 @@ struct QiraahCard: View {
         // than shrinking beside the other's (Abu, 2026-12-10: "it's chopped").
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(verbatim: narrator.arabic)
+                Text(verbatim: Surah.arabicLabel(narrator.arabic))
                     .arabicName(.headline)
                     .foregroundColor(filled ? .white : accent)
                     .lineLimit(2)
@@ -2346,7 +2347,7 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
     var example: [String] {
         switch self {
         case .sense: return ["مَٰلِكِ", "مَلِكِ"]
-        case .form: return ["عَلَيْهِمْ", "عَلَيْهُمْ"]
+        case .form: return ["عَلَيۡهِمۡ", "عَلَيۡهُمۡ"]
         case .codices: return ["وَسَارِعُوٓا۟", "سَارِعُوٓا۟"]
         }
     }
@@ -2422,6 +2423,8 @@ struct QiraatSiteHeader: View {
 /// What a site's caption means, in a card at its chip: the term and its Arabic, what it means, and a
 /// known place it happens with who reads it which way.
 struct QiraatSiteTermCard: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
     let term: QiraatSiteTerm
     let accent: Color
 

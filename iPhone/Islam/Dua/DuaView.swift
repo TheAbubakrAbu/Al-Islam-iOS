@@ -1,6 +1,59 @@
 import SwiftUI
 import AVFoundation
 
+/// Searching a list of remembrances: the duas, the adhkar, the Fortress. Their Arabic is vowelled to the last
+/// letter, and much of it is the Quran's own, spelled as the mushaf spells it; a reader types bare letters in
+/// today's spelling.
+enum RemembranceSearch {
+    /// What a row is found by: its English, folded, and its Arabic by the letters alone. `typed` is the ordinary
+    /// spelling of an Arabic the mushaf spells its own way, where there is one.
+    static func blob(_ english: String, arabic: String, typed: String? = nil) -> String {
+        ([english.foldedForLatinSearch] + [arabic, typed ?? ""].flatMap(lanes)).joined(separator: "\n")
+    }
+
+    /// A name or a title, in whichever script the interface shows it.
+    static func blob(_ text: String) -> String {
+        blob(text, arabic: text.containsArabicScript ? text : "")
+    }
+
+    /// The query's own spellings (`LatinSpelling`), and an Arabic one by its letters.
+    static func spellings(of query: String) -> [String] {
+        let latin = LatinSpelling.alternatives(of: query)
+        guard query.containsArabicScript else { return latin }
+        let letters = folded(query)
+        return letters.isEmpty || latin.contains(letters) ? latin : latin + [letters]
+    }
+
+    private static func folded(_ arabic: String) -> String {
+        SearchFoldTables.fold(arabic.removingArabicDiacriticsAndSigns, map: SearchFoldTables.canonical, trim: true)
+    }
+
+    /// The letters, and where the mushaf writes a small alif the letters with that alif written out: both
+    /// الرحمن (ٱلرَّحۡمَٰنِ) and الكتاب (ٱلۡكِتَٰبِ) are typed. Over a yaa it only says how the yaa is read (عَلَىٰ),
+    /// and over a bare waw it stands for the waw (ٱلصَّلَوٰةَ). The small yaa of إِبۡرَٰهِـۧمَ is written out too.
+    private static func lanes(_ arabic: String) -> [String] { spelledOut(arabic).map(folded) }
+
+    /// The Arabic as it is written, and with its small letters written out where it has any (`lanes`).
+    static func spelledOut(_ arabic: String) -> [String] {
+        guard !arabic.isEmpty else { return [] }
+        let small = UnicodeScalar(0x0670)!
+        guard arabic.unicodeScalars.contains(small) else { return [arabic] }
+        var written = String.UnicodeScalarView()
+        for scalar in arabic.unicodeScalars {
+            switch (scalar, written.last?.value) {
+            case (small, 0x0649): continue
+            case (small, 0x0648):
+                written.removeLast()
+                written.append("\u{0627}")
+            case (small, _): written.append("\u{0627}")
+            case ("\u{06E7}", _): written.append("\u{064A}")
+            default: written.append(scalar)
+            }
+        }
+        return [arabic, String(written)]
+    }
+}
+
 struct DuaItem: Identifiable, Sendable {
     let arabicText: String
     let transliteration: String
@@ -20,15 +73,15 @@ struct DuaItem: Identifiable, Sendable {
     /// alone, its repeat count being a capsule on the card ("Recite 3x · Muslim 4/2083" elsewhere).
     var cardReference: String? = nil
 
-    init(arabicText: String, transliteration: String, translation: String, reference: String? = nil) {
+    /// `typed` is the ordinary spelling of an Arabic the mushaf spells its own way, for the search alone.
+    init(arabicText: String, transliteration: String, translation: String, reference: String? = nil, typed: String? = nil) {
         self.arabicText = arabicText
         self.transliteration = transliteration
         self.translation = translation
         self.reference = reference
         self.displayTranslation = reference.map { "\(translation)\n- \($0) -" } ?? translation
-        self.searchBlob = [arabicText, transliteration, self.displayTranslation]
-            .joined(separator: " ")
-            .foldedForLatinSearch
+        self.searchBlob = RemembranceSearch.blob(transliteration + " " + self.displayTranslation, arabic: arabicText,
+                                                 typed: typed)
     }
 
     /// Where a referenced dua's words come from, when it is one: resolved as the screen builds its
@@ -245,8 +298,18 @@ struct DuaCollection: Identifiable, Sendable {
     /// The Hisn al-Muslim chapter (situation) this page is, by its id ("hisn-category-1"): its page
     /// reads like a hadith chapter, numbered, with the chapters before and after it a tap away.
     var hisnChapterID: String? = nil
+    /// The Fortress of the Muslim shelf this page is, by the shelf's own id; nil for every other collection.
+    var hisnShelfID: String? = nil
 
-    var id: String { title }
+    /// The title, as it always was, so the place a session was left at is still found. One case differs
+    /// (2026-12-25): a Fortress shelf named like one of the Dua page's own collections ("Travel") is not
+    /// that collection. With one id between them the shelf's page swapped itself for the Dua page's copy
+    /// (`DuaCollectionView.current`), so the tile promising eleven travel duas opened six others, and the
+    /// shelf's own could not be reached from it.
+    var id: String {
+        if let hisnShelfID, DuaLibrary.authoredTitles.contains(title) { return "hisn-shelf-" + hisnShelfID }
+        return title
+    }
 
     /// The title as the screens show it.
     var displayTitle: String { localTitle ?? title.localizedDisplay }
@@ -255,7 +318,8 @@ struct DuaCollection: Identifiable, Sendable {
     func resolved() -> DuaCollection {
         DuaCollection(title: title, subtitle: subtitle, systemImage: systemImage,
                       introductionTitle: introductionTitle, introduction: introduction,
-                      items: items.map { $0.resolved() }, localTitle: localTitle, hisnChapterID: hisnChapterID)
+                      items: items.map { $0.resolved() }, localTitle: localTitle, hisnChapterID: hisnChapterID,
+                      hisnShelfID: hisnShelfID)
     }
 }
 
@@ -275,7 +339,8 @@ final class DuaLibrary: ObservableObject {
     /// One flat list across the collections, in the collections' own order.
     @Published private(set) var allItems: [DuaItem]
 
-    private var resolving = false
+    private var resolving: Task<Void, Never>?
+    private var resolvedSaheeh: Bool?
 
     private init(_ source: [DuaCollection] = DuaLibrary.authored) {
         collections = source
@@ -303,6 +368,9 @@ final class DuaLibrary: ObservableObject {
         DuaCollections.rabbana,
     ]
 
+    /// The authored collections' titles, which are their ids (`DuaCollection.id`).
+    nonisolated static let authoredTitles = Set(authored.map(\.title))
+
     #if os(watchOS) || !HAS_HADITH
     private static var firstNarration: String? {
         for item in authored.flatMap(\.items) {
@@ -312,12 +380,13 @@ final class DuaLibrary: ObservableObject {
     }
     #endif
 
-    /// Resolve once. Safe to call from every appearance: a second call while one is in flight, or
-    /// after one finished, does nothing.
+    /// Resolve once, and again when the reader has taken another translation of the Quran. Safe to call
+    /// from every appearance: a second call while one is in flight, or after one finished, does nothing.
     func load() {
-        guard !resolving else { return }
-        resolving = true
-        Task { @MainActor [weak self] in
+        let saheeh = QuranQuoteSource.readsSaheeh
+        guard resolving == nil || resolvedSaheeh != saheeh else { return }
+        resolvedSaheeh = saheeh
+        resolving = Task { @MainActor [weak self] in
             // The Quran text is what most of these duas are; wait for it rather than resolve to
             // nothing. (Already loaded on any launch that has shown the Quran tab: returns at once.)
             await QuranQuoteSource.waitUntilReady()
@@ -327,6 +396,15 @@ final class DuaLibrary: ObservableObject {
             if let link = DuaLibrary.firstNarration, let reference = HadithQuoteReference(link) {
                 _ = await HadithQuoteSource.resolve(reference)
             }
+            #else
+            // The narrations come out of the books' packed blocks (about fifty, in some twenty blocks of
+            // five books): read off the main actor first, so the pass below only looks them up. Every
+            // block was unpacked on the main thread as the page opened (2026-12-26).
+            await Task.detached(priority: .userInitiated) {
+                for case let .shelf(link, _, _)? in DuaLibrary.authored.flatMap(\.items).map(\.source) {
+                    if let reference = HadithQuoteReference(link) { _ = HadithQuoteSource.read(reference) }
+                }
+            }.value
             #endif
             // On the main actor: the resolution reads `QuranData`'s arrays and Settings, which the
             // main actor reassigns, and a detached read of them raced those writes (Quality Guide
@@ -335,12 +413,23 @@ final class DuaLibrary: ObservableObject {
             guard let self else { return }
             self.collections = filled
             self.allItems = filled.flatMap(\.items)
+            #if os(iOS)
+            DuaSearch.forget()
+            #endif
         }
+    }
+
+    /// The collections with every referenced dua's words in them.
+    func loaded() async -> [DuaCollection] {
+        load()
+        await resolving?.value
+        return collections
     }
 }
 
 struct DuaView: View {
     private let settings = Settings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -358,6 +447,9 @@ struct DuaView: View {
     #if os(iOS)
     /// Hisn al-Muslim, loaded off the main thread for the front page's dua of the day.
     @State private var hisnLibrary: HisnDuasStore.Library?
+    /// The dua of the day is worked out in the body: observed, so the card turns with the day while the page
+    /// is open (2026-12-26).
+    @ObservedObject private var day = DailyTurn.shared
     #if DEBUG
     /// "-openHisnLibrary": push the Fortress at launch.
     @State private var debugOpenHisn = false
@@ -368,10 +460,11 @@ struct DuaView: View {
     /// The collection row a result asked to scroll to ("Scroll To Collection"), consumed once the search clears.
     @State private var scrollTarget: String?
     #if os(iOS)
-    /// The collections as tiles or as rows: this screen's own choice, a grid until it is changed
-    /// (Abu, 2026-11-26: "Support grid mode for dua and Hisn al Muslim"; 2026-11-15: "Use grid mode
-    /// everywhere default"). The duas themselves are passages and stay rows in both.
-    @AppStorage("duaGridMode") private var gridMode = true
+    /// The collections as tiles or as rows, as the Islam tab's resources are (Abu, 2026-11-26: "Support grid
+    /// mode for dua and Hisn al Muslim"; 2026-12-26: one choice for a tab). The duas themselves are passages
+    /// and stay rows in both.
+    @AppStorage(Settings.islamGridKey) private var islamGridRaw = -1
+    private var gridMode: Bool { islamGridRaw != 0 }
     #endif
 
     /// The collections with their referenced duas' words filled in (`DuaLibrary`). The screen reads
@@ -390,10 +483,10 @@ struct DuaView: View {
     /// Collection rows filter IN PLACE while searching, the reading lists' rule.
     private func filteredCollections(for normalizedQuery: String) -> [DuaCollection] {
         guard !normalizedQuery.isEmpty else { return collections }
-        let spellings = LatinSpelling.alternatives(of: normalizedQuery)
+        let spellings = RemembranceSearch.spellings(of: normalizedQuery)
         let matched = collections.filter { collection in
             ([collection.title, collection.subtitle] + Self.translatedNames(collection))
-                .contains { $0.foldedForLatinSearch.containsAny(of: spellings) }
+                .contains { RemembranceSearch.blob($0).containsAny(of: spellings) }
         }
         // The collection named for the query leads the ones whose subtitle mentions it.
         return SearchRank.sorted(matched, by: searchText) { [$0.title, $0.subtitle] + Self.translatedNames($0) }
@@ -409,7 +502,7 @@ struct DuaView: View {
     /// itself, not just the folder it lives in.
     private func matchingDuas(for normalizedQuery: String) -> [DuaItem] {
         guard !normalizedQuery.isEmpty else { return [] }
-        let spellings = LatinSpelling.alternatives(of: normalizedQuery)
+        let spellings = RemembranceSearch.spellings(of: normalizedQuery)
         let matched = collections.flatMap { collection in
             collection.items.filter { $0.searchBlob.containsAny(of: spellings) }
         }
@@ -462,9 +555,12 @@ struct DuaView: View {
             if !aiHits.isEmpty { aiHits = [] }
             return
         }
-        prepareSemanticCorpus()
-
         aiSearchTask = Task {
+            // The duas' words first (2026-12-26): they are read off the main thread now, and an index made
+            // before they land is kept on disk under the same version, without the meaning of any narrated dua.
+            _ = await DuaLibrary.shared.loaded()
+            guard !Task.isCancelled else { return }
+            await MainActor.run { prepareSemanticCorpus() }
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled else { return }
             let results = await semanticEngine.search(corpusID: Self.semanticCorpusID, query: trimmed, limit: 10)
@@ -648,19 +744,19 @@ struct DuaView: View {
                 }
                 // The two libraries DO overlap, and the footer says so rather than leaving a reader to
                 // wonder why a dua they just read turns up again (Abu asked, 2026-09-19; measured:
-                // about two thirds of the hadith-sourced duas in the collections above are also
+                // about two thirds of the hadith-sourced duas in the collections below are also
                 // somewhere in Hisn's 268). They are different cuts of the same sunnah, so the overlap
                 // is not a defect: the collections are a short curated set arranged by SITUATION, and
                 // Hisn is al-Qahtani's complete book arranged by his own 132 chapters, with audio.
-                Section(header: Text("HISN AL-MUSLIM"),
-                        footer: Text("Many of the duas above also appear here. The collections are a short set for everyday situations; Hisn al-Muslim is the complete book, with its own chapters, references and recitations.")) {
+                Section(header: SectionIconHeader(String(localized: "HISN AL-MUSLIM"), icon: "shield.lefthalf.filled"),
+                        footer: Text("Many of the duas below also appear here. The collections are a short set for everyday situations; Hisn al-Muslim is the complete book, with its own chapters, references and recitations.")) {
                     NavigationLink(destination: LazyDestination { HisnDuaLibraryView() }) {
                         SettingsRowLabel(
                             title: String(localized: "Fortress of the Muslim"),
                             systemImage: "shield.lefthalf.filled",
                             subtitle: String(localized: "268 duas for 132 situations").localizedDigits,
                             accessory: AnyView(
-                                Text("حِصنُ المُسلِمِ")
+                                Text(verbatim: "حِصنُ المُسلِمِ".shownTashkeel)
                                     .font(.custom(settings.nonQuranArabicFontName, size: 16))
                                     .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                                     .foregroundStyle(settings.accentColor.color)
@@ -706,25 +802,7 @@ struct DuaView: View {
                     collectionRows(shownCollections, query: query)
                     #endif
                 } header: {
-                    #if os(watchOS)
-                    SectionPillHeader(title: String(localized: "DUA COLLECTIONS"), count: shownCollections.count)
-                    #else
-                    HStack {
-                        Text("DUA COLLECTIONS")
-
-                        Spacer()
-
-                        Text("\(shownCollections.count)")
-                            .font(.caption.weight(.semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(settings.accentColor.color)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .contentSurface()
-                            .padding(.vertical, -16)
-                            .hiddenInSimple(.sectionCounts)
-                    }
-                    #endif
+                    SectionPillHeader(title: String(localized: "DUA COLLECTIONS"), count: shownCollections.count, icon: "square.stack")
                 }
 
             if !matching.isEmpty {
@@ -753,11 +831,7 @@ struct DuaView: View {
                         .spokenRowWash(item.arabicText)
                     }
                 } header: {
-                    HStack(spacing: 8) {
-                        Text("MATCHING DUAS")
-
-                        Spacer()
-
+                    SectionHeaderLine(String(localized: "MATCHING DUAS"), icon: "magnifyingglass") {
                         // Count pill first: it sits at the far left of every trailing cluster
                         // (the SectionPillHeader rule).
                         CountPill(count: matching.count)
@@ -771,14 +845,14 @@ struct DuaView: View {
             if query.isEmpty {
             // The article kit's cards (Abu, 2026-10-03: "make it pretty like pillars and beliefs"): the
             // word and its root as an etymology card, the virtues as a lead and two quoted callouts.
-            Section(header: Text("ETYMOLOGY")) {
+            Section(header: SectionIconHeader(String(localized: "ETYMOLOGY"), icon: "character.book.closed")) {
                 ArticleEtymologyCard("Dua", arabic: "دُعَاء", root: "د ع و", rootLatin: "d-ʿ-w",
                                      coreMeaning: String(localized: "to call, to invite, to summon"),
                                      text: String(localized: "Dua literally means calling out, especially calling upon Allah. In Islam it is not just asking for things; it is an act of worship, turning to Him with need, hope, fear, and love."))
                     .heroInfo()
             }
 
-            Section(header: Text("VIRTUES OF DUA")) {
+            Section(header: SectionIconHeader(String(localized: "VIRTUES OF DUA"), icon: "sparkles")) {
                 ArticleLead(String(localized: "Dua is an act of worship and a direct connection with Allah. No sincere call is lost: it is answered soon, stored as reward in the Hereafter, or an equal harm is turned away by it."),
                             eyebrow: String(localized: "IN SHORT"))
 
@@ -830,7 +904,9 @@ struct DuaView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search duas"))
+                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                                   placeholder: String(localized: "Search duas"),
+                                   share: PageShare(link: .resource("commonDuas"), title: String(localized: "Dua & Supplications")))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -862,9 +938,7 @@ struct DuaView: View {
         .navigationTitle("Dua & Supplications")
         #endif
         #if os(iOS)
-        // The grid toggle, then the Islam Settings gear, in ONE toolbar (see `IslamSettingsToolbar`
-        // for why a screen with a button of its own places the gear itself).
-        .islamSettingsToolbar { DuaGridModeButton(gridMode: $gridMode) }
+        .islamSettingsToolbar()
         .task {
             // The referenced duas' words, from the app's own Quran and hadith shelf.
             library.load()
@@ -899,12 +973,14 @@ struct DuaView: View {
         // transliteration there (2026-12-15).
         .task { library.load() }
         #endif
-        .onDisappear { ArabicSpeech.shared.stop() }
+        .onDisappear { DuaVoices.stop() }
         .onChange(of: scrollTarget) { target in
             guard let target else { return }
             // The search rows are still animating out; scroll once the collection rows are back.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                 withAnimation { proxy.scrollTo(target, anchor: .top) }
+                // Spent, so asking for the same one again scrolls again.
+                scrollTarget = nil
             }
         }
         }
@@ -1023,9 +1099,33 @@ struct DuaView: View {
     }
 }
 
+/// What a page of duas silences as it goes, or as another chapter takes its place: the voice reading aloud and
+/// the recorded recitation, which played on with no control in sight (2026-12-25).
+@MainActor
+enum DuaVoices {
+    static func stop() {
+        ArabicSpeech.shared.stop()
+        #if os(iOS)
+        HisnDuaPlayer.shared.stop()
+        #endif
+    }
+}
+
 /// Internal, not private: the Today screen (DailyHub.swift) opens the Dua of the Day's category here.
+#if os(iOS)
+private extension DuaCollection {
+    /// The whole collection as text, each dua as the page draws it: the Arabic, its meaning, its source.
+    var shareText: String {
+        ([displayTitle] + items.map { item in
+            [item.arabicText, item.translation, item.displayReference].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n")
+        }).joined(separator: "\n\n")
+    }
+}
+#endif
+
 struct DuaCollectionView: View {
     private let settings = Settings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
     @Environment(\.appearance) private var appearance
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -1040,13 +1140,24 @@ struct DuaCollectionView: View {
     @State private var swapped: DuaCollection?
 
     let collection: DuaCollection
+    /// The dua the page opens on, by its id: a search result's. Spent once it has landed.
+    @State private var opening: String?
+
+    init(collection: DuaCollection, opening: String? = nil) {
+        self.collection = collection
+        _opening = State(initialValue: opening)
+    }
 
     /// The collection on screen: the library's copy where it has one, whose referenced words land a moment
     /// after the Dua screen first opens. The watch never hands a pushed page its collection again, so a
     /// collection opened in that moment kept the empty copy: no Arabic and no meaning, only the
     /// transliteration (2026-12-15).
     private var current: DuaCollection {
-        swapped ?? library.collections.first { $0.id == collection.id } ?? collection
+        // Only the Dua page's own collections have a copy in the library: a Fortress chapter or shelf is
+        // itself, whatever it is called.
+        let ownCopy = collection.hisnChapterID == nil && collection.hisnShelfID == nil
+            ? library.collections.first { $0.id == collection.id } : nil
+        return swapped ?? ownCopy ?? collection
     }
 
     @ObservedObject private var library = DuaLibrary.shared
@@ -1068,9 +1179,11 @@ struct DuaCollectionView: View {
             if !aiHits.isEmpty { aiHits = [] }
             return
         }
-        DuaView.prepareSemanticCorpus(semanticEngine)
-
         aiSearchTask = Task {
+            // As on the Dua page (2026-12-26): never an index of duas whose words have not landed.
+            _ = await DuaLibrary.shared.loaded()
+            guard !Task.isCancelled else { return }
+            await MainActor.run { DuaView.prepareSemanticCorpus(semanticEngine) }
             try? await Task.sleep(nanoseconds: 300_000_000)
             guard !Task.isCancelled else { return }
             let results = await semanticEngine.search(corpusID: DuaView.semanticCorpusID, query: trimmed, limit: 24)
@@ -1119,7 +1232,7 @@ struct DuaCollectionView: View {
         let query = searchText
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .foldedForLatinSearch
-        let spellings = LatinSpelling.alternatives(of: query)
+        let spellings = RemembranceSearch.spellings(of: query)
         let shown = query.isEmpty
             ? current.items
             : current.items.filter { $0.searchBlob.containsAny(of: spellings) }
@@ -1196,7 +1309,10 @@ struct DuaCollectionView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search \(current.displayTitle)"))
+                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                                   placeholder: String(localized: "Search \(current.displayTitle)"),
+                                   share: PageShare(link: .resource("commonDuas"), title: String(localized: "Dua & Supplications"),
+                                                    text: { [current] in current.shareText }))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -1212,8 +1328,15 @@ struct DuaCollectionView: View {
         .applyConditionalListStyle()
         #endif
         .compactListSectionSpacing()
+        .islamPageBar()
         .navigationTitle(current.displayTitle)
-        .onDisappear { ArabicSpeech.shared.stop() }
+        .onDisappear { DuaVoices.stop() }
+        .onAppear {
+            guard let dua = opening else { return }
+            opening = nil
+            // Under the push: the page arrives already on its dua.
+            DispatchQueue.main.async { proxy.scrollTo(dua, anchor: .top) }
+        }
         #if DEBUG
         // `-scrollToDua <index>`: scrolls to the collection's dua at that place (from 0), for
         // screenshots below the fold.
@@ -1239,7 +1362,7 @@ struct DuaCollectionView: View {
     private func introductionSection(_ collection: DuaCollection) -> some View {
         // "ABOUT", not the collection's own name again - the navigation title directly above already says
         // "Sleep & Waking"; a header shouting "SLEEP & WAKING DUAS" right under it was saying it twice.
-        Section(header: Text("ABOUT")) {
+        Section(header: SectionIconHeader(String(localized: "ABOUT"), icon: "info.circle")) {
             ArticleLead(collection.introduction, eyebrow: String(localized: "IN SHORT"))
         }
     }
@@ -1316,7 +1439,7 @@ struct DuaCollectionView: View {
     /// The words on the page's picture: a Hisn al-Muslim chapter's or shelf's own Arabic title, a collection's
     /// line, and nothing in the Arabic interface where the page is already named in Arabic.
     private func bannerTitle(_ collection: DuaCollection) -> String? {
-        let line = collection.subtitle.containsArabicScript ? collection.subtitle : collection.subtitle.localizedDisplay
+        let line = collection.subtitle.containsArabicScript ? appearance.tashkeel(collection.subtitle) : collection.subtitle.localizedDisplay
         return line.isEmpty || line == collection.displayTitle ? nil : line
     }
 
@@ -1376,7 +1499,7 @@ struct DuaCollectionView: View {
         return Button {
             guard let target, let library = HisnDuasStore.shared.libraryIfLoaded else { return }
             settings.hapticFeedback()
-            ArabicSpeech.shared.stop()
+            DuaVoices.stop()
             searchText = ""
             swapped = HisnDuaLibraryView.collection(for: target, library: library)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -1392,6 +1515,9 @@ struct DuaCollectionView: View {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(enabled ? .primary : .secondary)
+                        // One word on one line: at the largest text sizes it broke as "Previ-ous" (2026-12-25).
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
 
                     Text(subtitle)
                         .font(.caption)
@@ -1440,7 +1566,7 @@ private enum DuaCollections {
             DuaItem(hadith: "muslim:2739", cite: "Ṣaḥīḥ Muslim 2739", arabic: 42...54, english: 1...34, transliteration: "Allāhumma innī aʿūdhu bika min zawāli niʿmatika wa-taḥawwuli ʿāfiyatika wa-fujāʾati niqmatika wa-jamīʿi sakhaṭik"),
             DuaItem(hadith: "ibnmajah:3871", cite: "Sunan Ibn Mājah 3871", arabic: 44...51, english: 59...74, transliteration: "Allāhumma innī asʾaluka l-ʿafwa wa-l-ʿāfiyata fī d-dunyā wa-l-ākhirah"),
             DuaItem(hadith: "muslim:2721a", cite: "Ṣaḥīḥ Muslim 2721", arabic: 34...40, english: 1...17, transliteration: "Allāhumma innī asʾaluka l-hudā wa-t-tuqā wa-l-ʿafāfa wa-l-ghinā"),
-            DuaItem(hadith: "abudawud:5090", cite: "Sunan Abī Dāwūd 5090; its chain graded ḥasan by al-Albānī", arabic: 85...102, english: 90...118, transliteration: "Allāhumma innī aʿūdhu bika mina l-kufri wa-l-faqr, Allāhumma innī aʿūdhu bika min ʿadhābi l-qabr, lā ilāha illā ant", note: "Three times in the morning and three times in the evening"),
+            DuaItem(hadith: "abudawud:5090", cite: "Sunan Abī Dāwūd 5090; its chain graded ḥasan by al-Albānī", arabic: 85...102, english: 92...120, transliteration: "Allāhumma innī aʿūdhu bika mina l-kufri wa-l-faqr, Allāhumma innī aʿūdhu bika min ʿadhābi l-qabr, lā ilāha illā ant", note: "Three times in the morning and three times in the evening"),
             DuaItem(quran: "20:25-26", words: 1...7, transliteration: "Rabbi shraḥ lī ṣadrī wa-yassir lī amrī", translation: "My Lord, expand for me my breast [with assurance] And ease for me my task"),
             DuaItem(hadith: "abudawud:1522", cite: "Sunan Abī Dāwūd 1522", arabic: 67...73, english: 22...36, transliteration: "Allāhumma aʿinnī ʿalā dhikrika wa-shukrika wa-ḥusni ʿibādatik", note: "Taught to Muʿādh to say after every prayer"),
             DuaItem(quran: "2:201", words: 3...13, transliteration: "Rabbanā ātinā fī d-dunyā ḥasanatan wa-fī l-ākhirati ḥasanatan wa-qinā ʿadhāba n-nār", translation: "Our Lord, give us in this world [that which is] good and in the Hereafter [that which is] good and protect us from the punishment of the Fire."),
@@ -1521,7 +1647,7 @@ private enum DuaCollections {
             DuaItem(hadith: "muslim:1342", cite: "Ṣaḥīḥ Muslim 1342", arabic: 85...98, english: 79...105, transliteration: "Allāhumma innī aʿūdhu bika min waʿthāʾi s-safari, wa-kaʾābati l-manẓari, wa-sūʾi l-munqalabi fī l-māli wa-l-ahl"),
             DuaItem(hadith: "muslim:1342", cite: "Ṣaḥīḥ Muslim 1342", arabic: 108...112, english: 120...129, transliteration: "Āyibūna, tāʾibūna, ʿābidūna, li-rabbinā ḥāmidūn", note: "Added when returning from the journey"),
             DuaItem(hadith: "muslim:2708a", cite: "Ṣaḥīḥ Muslim 2708", arabic: 63...70, english: 16...32, transliteration: "Aʿūdhu bi-kalimāti llāhi t-tāmmāti min sharri mā khalaq", note: "Whoever says it when stopping at a place, nothing will harm him until he moves on"),
-            DuaItem(hadith: "abudawud:2600", cite: "Sunan Abī Dāwūd 2600", arabic: 35...40, english: 19...33, transliteration: "Astawdiʿu llāha dīnaka wa-amānataka wa-khawātīma ʿamalik", note: "The Prophet's farewell to a departing traveler")
+            DuaItem(hadith: "abudawud:2600", cite: "Sunan Abī Dāwūd 2600", arabic: 35...40, english: 20...34, transliteration: "Astawdiʿu llāha dīnaka wa-amānataka wa-khawātīma ʿamalik", note: "The Prophet's farewell to a departing traveler")
         ]
     )
 
@@ -1728,6 +1854,9 @@ final class HisnDuasStore: @unchecked Sendable {
         var duaArabic: String? = nil
         var duaTransliteration: String? = nil
         var duaTranslation: String? = nil
+        /// The ordinary spelling of `arabic` where that quotes the Quran and spells it as the mushaf does
+        /// (`Scripts/hisn_quran_words.py`): the search reads it, nothing shows it.
+        var typed: String? = nil
         /// The narration on this app's own shelf the dua stands in ("tirmidhi:3388"), where it is there: what
         /// Open in Hadith opens, and whose grades `grades` are (Scripts/hisn_grades.py, 2026-12-22).
         var shelf: String? = nil
@@ -1741,6 +1870,11 @@ final class HisnDuasStore: @unchecked Sendable {
 
         /// Whether the rows show a part of the entry (the words said) rather than all of it.
         var isExcerpt: Bool { duaArabic != nil }
+        /// What a search of the whole book finds it by: the narration too, not only the words said.
+        var searchBlob: String {
+            RemembranceSearch.blob(translation + " " + transliteration, arabic: arabic, typed: typed)
+        }
+
         /// The dua as a row shows it.
         var saidArabic: String { duaArabic ?? arabic }
         /// The said words' transliteration; none where the excerpt has none (the entry's own would
@@ -1766,7 +1900,7 @@ final class HisnDuasStore: @unchecked Sendable {
 
         var asDuaItem: DuaItem {
             var item = DuaItem(arabicText: saidArabic, transliteration: saidTransliteration, translation: saidTranslation,
-                               reference: sourceLine.isEmpty ? nil : sourceLine)
+                               reference: sourceLine.isEmpty ? nil : sourceLine, typed: isExcerpt ? nil : typed)
             item.audioURL = audio
             item.identity = id
             item.narration = narration
@@ -1784,11 +1918,30 @@ final class HisnDuasStore: @unchecked Sendable {
         let entries: [Entry]
         let entriesByCategory: [String: [Entry]]
         let entryByID: [String: Entry]
+
+        /// The entries' folded words, in their order: made by the first search and kept with the library
+        /// (2026-12-26). Every pause in typing folded all 268 narrations again, on the main thread.
+        var searchBlobs: [String] {
+            folds.lock.lock(); defer { folds.lock.unlock() }
+            if let blobs = folds.blobs { return blobs }
+            let blobs = entries.map(\.searchBlob)
+            folds.blobs = blobs
+            return blobs
+        }
+
+        private final class Folds: @unchecked Sendable {
+            let lock = NSLock()
+            var blobs: [String]?
+        }
+        private let folds = Folds()
     }
 
     private let lock = NSLock()
     private var library: Library?
     private var loadFailed = false
+    /// The entries the day's dua is drawn from (none graded weak), kept with the library: the Islam tab's
+    /// TODAY section asked four or five times a pass, and each filtered and copied the whole book (2026-12-26).
+    private var soundEntries: [Entry]?
 
     /// The pack lands flat in the bundle (Xcode copies loose resources without their folder), so the
     /// lookup falls through the same chain the Miracles pack uses.
@@ -1823,10 +1976,24 @@ final class HisnDuasStore: @unchecked Sendable {
     func duaOfTheDay() -> Entry? {
         // Never one graded weak: the book gives nine that al-Albani does, and the app puts forward only what
         // is sound. They stay in the book, under their grade.
-        guard let entries = loaded()?.entries.filter({ !$0.isWeak }), !entries.isEmpty else { return nil }
+        guard let library = loaded() else { return nil }
+        lock.lock()
+        let entries = soundEntries ?? library.entries.filter { !$0.isWeak }
+        soundEntries = entries
+        lock.unlock()
+        guard !entries.isEmpty else { return nil }
         // The daily-rollover day (Fajr by default), shared with every other "of the day" feature.
-        let day = Settings.shared.dailyDayIndex()
-        return entries[((day * 7) % entries.count + entries.count) % entries.count]
+        return entries[Self.place(onDay: Settings.shared.dailyDayIndex(), of: entries.count)]
+    }
+
+    /// Which of `count` duas a day gets: a stride of seven or a little more, so neighbours in the book do not
+    /// follow each other, and one that shares no factor with the count, so every dua has its day. Seven alone
+    /// went round 37 of the 259 and never reached the other 222 (2026-12-25).
+    static func place(onDay day: Int, of count: Int) -> Int {
+        func divisor(_ a: Int, _ b: Int) -> Int { b == 0 ? a : divisor(b, a % b) }
+        var stride = 7
+        while divisor(stride, count) != 1 { stride += 1 }
+        return ((day * stride) % count + count) % count
     }
 
     private static func load() -> Library? {
@@ -1885,6 +2052,7 @@ final class HisnDuasStore: @unchecked Sendable {
                          duaArabic: (row["duaArabic"] as? String).flatMap { $0.isEmpty ? nil : $0 },
                          duaTransliteration: (row["duaTransliteration"] as? String).flatMap { $0.isEmpty ? nil : $0 },
                          duaTranslation: (row["duaTranslation"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+                         typed: row["typed"] as? String,
                          shelf: row["shelf"] as? String,
                          grades: (row["grades"] as? [[String]] ?? []).compactMap { $0.count == 2 ? DuaGrade(name: $0[0], grade: $0[1]) : nil })
         }
@@ -1905,6 +2073,7 @@ final class HisnDuaPlayer: ObservableObject {
     @Published private(set) var isLoading = false
     private var player: AVPlayer?
     private var endObserver: Any?
+    private var failObserver: Any?
     private var statusObservation: NSKeyValueObservation?
 
     private init() {
@@ -1932,8 +2101,16 @@ final class HisnDuaPlayer: ObservableObject {
         statusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             Task { @MainActor in
                 guard let self, self.player?.currentItem === item else { return }
-                if item.status == .failed { self.stop() }
+                if item.status == .failed { self.gaveOut(item.error) }
                 if item.status == .readyToPlay { self.isLoading = false }
+            }
+        }
+        // A stream that breaks partway never reaches its end: without this the button stayed on Stop.
+        failObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) { [weak self] note in
+            let error = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
+            Task { @MainActor in
+                guard let self, self.player?.currentItem === item else { return }
+                self.gaveOut(error)
             }
         }
         player.play()
@@ -1942,11 +2119,34 @@ final class HisnDuaPlayer: ObservableObject {
     func stop() {
         player?.pause()
         player = nil
+        let wasPlaying = playingURL != nil
         playingURL = nil
         isLoading = false
         statusObservation = nil
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = nil
+        if let failObserver { NotificationCenter.default.removeObserver(failObserver) }
+        failObserver = nil
+        if wasPlaying { AuxiliaryAudio.finished() }
+    }
+
+    /// The recitation would not load, or broke off: stopped, and said (2026-12-25). With no connection the
+    /// button used to turn to Stop and back to Play with no sound and no word.
+    private func gaveOut(_ error: Error?) {
+        stop()
+        let offline: Bool = {
+            var next = error as NSError?
+            for _ in 0..<4 {
+                guard let found = next else { break }
+                if found.domain == NSURLErrorDomain,
+                   [NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorDataNotAllowed,
+                    NSURLErrorInternationalRoamingOff].contains(found.code) { return true }
+                next = found.userInfo[NSUnderlyingErrorKey] as? NSError
+            }
+            return false
+        }()
+        AppNotice.shared.failed(offline ? String(localized: "No Internet Connection")
+                                        : String(localized: "Unable to load this recitation right now. Please try again."))
     }
 }
 
@@ -1983,25 +2183,6 @@ struct HisnDuaAudioButton: View {
 }
 
 // MARK: - Grid mode
-
-/// The grid / list button the Dua screens put in their toolbar, before the Islam Settings gear: the
-/// one the 99 Names, the Alphabet and a hadith book carry (Abu, 2026-11-26: "Support grid mode for
-/// dua and Hisn al Muslim"). Each screen owns its choice, a grid until it is changed, as everywhere.
-struct DuaGridModeButton: View {
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @Binding var gridMode: Bool
-
-    var body: some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            withAnimation { gridMode.toggle() }
-        } label: {
-            Image(systemName: gridMode ? "list.bullet" : "square.grid.2x2")
-        }
-        .accessibilityLabel(gridMode ? String(localized: "Show list") : String(localized: "Show grid"))
-        .tint(Settings.shared.accentColor.accent2)
-    }
-}
 
 /// A shelf of duas as a grid tile (a collection on the Dua screen, one of Hisn al-Muslim's shelves of
 /// the day): the row's own chip, title, caption and count, stacked and centred like every tile that
@@ -2114,7 +2295,7 @@ struct HisnSituationTile: View {
 
                 // The Arabic title once: in the Arabic interface it IS the title.
                 if category.displayLabel != category.arabic, !category.arabic.isEmpty {
-                    Text(category.arabic)
+                    Text(appearance.tashkeel(category.arabic))
                         .arabicName(.caption)
                         .foregroundColor(.secondaryOnGlass)
                         .lineLimit(2)
@@ -2154,6 +2335,7 @@ private struct DuaTileMenuItems: View {
 /// The library's root: the 14 collections of the day, then every situation the book covers.
 struct HisnDuaLibraryView: View {
     private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @State private var searchText = ""
     /// The book, from the first frame when it is in memory, which it is by the time the Dua page's
@@ -2167,9 +2349,9 @@ struct HisnDuaLibraryView: View {
     @State private var shownCategories: [HisnDuasStore.Category] = HisnDuasStore.shared.libraryIfLoaded?.categories ?? []
     @State private var shownMatches: [HisnDuasStore.Entry] = []
     @State private var filterTask: Task<Void, Never>?
-    /// The shelves and the situations as tiles or as rows: this screen's own choice, a grid until
-    /// it is changed (Abu, 2026-11-26: "Support grid mode for dua and Hisn al Muslim").
-    @AppStorage("hisnGridMode") private var gridMode = true
+    /// The shelves and the situations as tiles or as rows, as the Islam tab's resources are.
+    @AppStorage(Settings.islamGridKey) private var islamGridRaw = -1
+    private var gridMode: Bool { islamGridRaw != 0 }
     /// The shelf or situation a tile opened. One door for the whole grid: a link per tile would
     /// push every tile of its row at once.
     @State private var pushedCollection: DuaCollection?
@@ -2225,7 +2407,8 @@ struct HisnDuaLibraryView: View {
                 ? String(localized: "\(entries.count) supplications from Hisn al-Muslim.")
                 : shelf.subtitle.localizedDisplay,
             items: entries.map(\.asDuaItem),
-            localTitle: shelf.displayLabel
+            localTitle: shelf.displayLabel,
+            hisnShelfID: shelf.id
         )
     }
 
@@ -2240,14 +2423,14 @@ struct HisnDuaLibraryView: View {
             Group {
                 if let library {
                     if query.isEmpty {
-                        Section(header: Text("THE FORTRESS OF THE MUSLIM")) {
-                            SceneBanner(scene: "fortress", title: AppLanguage.isArabicScript ? nil : "حِصنُ المُسلِمِ", isArabic: true)
+                        Section(header: SectionIconHeader(String(localized: "THE FORTRESS OF THE MUSLIM"), icon: "shield.lefthalf.filled")) {
+                            SceneBanner(scene: "fortress", title: AppLanguage.isArabicScript ? nil : appearance.tashkeel("حِصنُ المُسلِمِ"), isArabic: true)
                                 .articleCardRow()
                             ArticleLead(String(localized: "Hisn al-Muslim, the pocket book of supplications compiled by Sa‘id ibn Ali ibn Wahf al-QaHTaani from the Quran and the authentic Sunnah: \(library.entries.count) duas for \(library.categories.count) situations, each with its reference, and a recitation to follow along with."),
                                         eyebrow: String(localized: "IN SHORT"))
                         }
 
-                        Section(header: SectionPillHeader(title: String(localized: "THROUGH THE DAY"), count: library.collections.count)) {
+                        Section(header: SectionPillHeader(title: String(localized: "THROUGH THE DAY"), count: library.collections.count, icon: "sunrise")) {
                             if showsGrid {
                                 shelfTiles(library)
                             } else {
@@ -2257,7 +2440,7 @@ struct HisnDuaLibraryView: View {
                                         SettingsRowLabel(
                                             title: shelf.displayLabel,
                                             systemImage: shelf.systemImage,
-                                            subtitle: shelf.displayLabel != shelf.arabic ? shelf.arabic : nil,
+                                            subtitle: shelf.displayLabel != shelf.arabic ? appearance.tashkeel(shelf.arabic) : nil,
                                             accessory: AnyView(CountPill(count: shelf.entryIDs.count, inRow: true))
                                         )
                                     }
@@ -2270,10 +2453,12 @@ struct HisnDuaLibraryView: View {
                     let matches = shownMatches
 
                     if !query.isEmpty, !matches.isEmpty {
-                        Section(header: SectionPillHeader(title: String(localized: "MATCHING DUAS"), count: matches.count)) {
-                            ForEach(matches.prefix(30)) { entry in
+                        Section(header: SectionPillHeader(title: String(localized: "MATCHING DUAS"), count: matches.count, icon: "magnifyingglass")) {
+                            // Every match, as the header counts them (the first 30 only, until 2026-12-26), and
+                            // each opens its chapter AT the dua, as a match from the tab's own search does.
+                            ForEach(matches) { entry in
                                 NavigationLink(destination: LazyDestination {
-                                    DuaCollectionView(collection: Self.collection(for: library.categories.first { $0.id == entry.categoryID } ?? HisnDuasStore.Category(id: entry.categoryID, number: "", label: entry.title, arabic: "", count: 1), library: library))
+                                    DuaCollectionView(collection: Self.collection(for: library.categories.first { $0.id == entry.categoryID } ?? HisnDuasStore.Category(id: entry.categoryID, number: "", label: entry.title, arabic: "", count: 1), library: library), opening: entry.id)
                                 }) {
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text(library.categories.first { $0.id == entry.categoryID }?.displayLabel ?? entry.title)
@@ -2288,7 +2473,7 @@ struct HisnDuaLibraryView: View {
                         }
                     }
 
-                    Section(header: SectionPillHeader(title: String(localized: "EVERY SITUATION"), count: categories.count)) {
+                    Section(header: SectionPillHeader(title: String(localized: "EVERY SITUATION"), count: categories.count, icon: "square.grid.2x2")) {
                         if categories.isEmpty, matches.isEmpty {
                             EmptyStateView("No duas match your search.", symbol: "magnifyingglass")
                         }
@@ -2308,7 +2493,7 @@ struct HisnDuaLibraryView: View {
                                             HighlightedSnippet(source: category.displayLabel, term: searchText, font: .subheadline, accent: accent, fg: .primary)
                                             // The Arabic title once, in the Arabic interface.
                                             if category.displayLabel != category.arabic {
-                                                Text(category.arabic)
+                                                Text(appearance.tashkeel(category.arabic))
                                                     .arabicName(.caption)
                                                     .foregroundStyle(.secondary)
                                             }
@@ -2354,15 +2539,16 @@ struct HisnDuaLibraryView: View {
         #endif
         }
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut), placeholder: String(localized: "Search Hisn al-Muslim"))
+            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                               placeholder: String(localized: "Search Hisn al-Muslim"),
+                               share: PageShare(link: .resource("commonDuas"), title: String(localized: "Dua & Supplications")))
                 .padding(.horizontal, 24)
                 .padding(.bottom, BottomBarCushion.standard)
                 .background(Color.white.opacity(0.00001))
         }
         .navigationTitle("Hisn al-Muslim")
         .navigationBarTitleDisplayMode(.inline)
-        // The grid toggle, then the Islam Settings gear: a hadith book's chapters carry the same pair.
-        .islamSettingsToolbar { DuaGridModeButton(gridMode: $gridMode) }
+        .islamSettingsToolbar()
         .pushDestination(item: $pushedCollection) { DuaCollectionView(collection: $0) }
         #if DEBUG
         // `-openHisnSituation <number>`: lands on one situation's page (al-Qahtani's chapter number),
@@ -2407,7 +2593,7 @@ struct HisnDuaLibraryView: View {
                     DuaShelfTile(title: shelf.displayLabel,
                                  systemImage: shelf.systemImage,
                                  // The Arabic title once: in the Arabic interface it IS the title.
-                                 caption: shelf.displayLabel != shelf.arabic ? shelf.arabic : nil,
+                                 caption: shelf.displayLabel != shelf.arabic ? appearance.tashkeel(shelf.arabic) : nil,
                                  count: shelf.entryIDs.count,
                                  captionLines: 1,
                                  scene: DuaScenes.titled[shelf.label]) {
@@ -2452,14 +2638,11 @@ struct HisnDuaLibraryView: View {
     private static func filter(_ library: HisnDuasStore.Library?, query: String, typed: String) -> (categories: [HisnDuasStore.Category], matches: [HisnDuasStore.Entry]) {
         guard let library else { return ([], []) }
         guard !query.isEmpty else { return (library.categories, []) }
-        let spellings = LatinSpelling.alternatives(of: query)
+        let spellings = RemembranceSearch.spellings(of: query)
         let categories = SearchRank.sorted(library.categories.filter { category in
-            (category.label + " " + category.displayLabel + " " + category.arabic).foldedForLatinSearch.containsAny(of: spellings)
+            RemembranceSearch.blob(category.label + " " + category.displayLabel + " " + category.arabic).containsAny(of: spellings)
         }, by: typed) { [$0.label, $0.arabic] }
-        let matches = library.entries.filter { entry in
-            (entry.translation + " " + entry.transliteration + " " + entry.arabic)
-                .foldedForLatinSearch.containsAny(of: spellings)
-        }
+        let matches = zip(library.entries, library.searchBlobs).filter { $0.1.containsAny(of: spellings) }.map { $0.0 }
         return (categories, TashkeelRank.sorted(matches, by: typed) { [$0.arabic] })
     }
 
@@ -2654,14 +2837,26 @@ struct DuaSourceButton<Label: View>: View {
 }
 
 /// How a dua's narration is graded, in the hadith rows' own line: the verdict of the grader the app goes by
-/// first and in its colour. Nothing where the words are not a hadith: their note says whose they are.
+/// first and in its colour. Nothing where the words are not a hadith: their note says whose they are. A tap
+/// explains the grade and the graders' terms, as under a hadith.
 struct DuaGradeLine: View {
     let grades: [DuaGrade]
     var font: Font = .caption
 
+    @Environment(\.appearance) private var appearance
+
     var body: some View {
         #if HAS_HADITH
-        HadithGradeLine(grades: grades.map { (name: $0.name, grade: $0.grade) }, font: font)
+        if !grades.isEmpty {
+            let given = grades.map { (name: $0.name, grade: $0.grade) }
+            // A dua from one of the two Sahihs names its book in the grader's place: the grade is the book's.
+            let isFromSahih = grades.allSatisfy { $0.name == "Al-Bukhari" || $0.name == "Muslim" }
+            HadithGradeExplainer(grades: given,
+                                 verdicts: HadithVerdicts(slug: isFromSahih ? "bukhari" : "", grades: given, grader: .current),
+                                 accent: appearance.accent) {
+                HadithGradeLine(grades: given, font: font)
+            }
+        }
         #endif
     }
 }
@@ -2671,6 +2866,8 @@ struct DuaGradeLine: View {
 /// in Hadith where the app has the tab.
 struct DuaSourceSheet: View {
     private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     let target: DuaSourceTarget
@@ -2829,3 +3026,212 @@ struct DuaSourceSheet: View {
 }
 #endif
 
+#if os(iOS)
+// MARK: - Duas in the Islam tab's search
+
+/// The Islam tab's search over the duas themselves (Abu, 2026-12-24, of finding a dua there by its words: "Yes"):
+/// the Dua page's collections and the whole Fortress, by their Arabic, their transliteration or their meaning.
+enum DuaSearch {
+    /// The page a dua stands on.
+    enum Place {
+        case collection(DuaCollection)
+        case chapter(HisnDuasStore.Category)
+
+        /// "Duas \u{203A} Travel", "Fortress of the Muslim \u{203A} When waking up".
+        var caption: String {
+            switch self {
+            case .collection(let collection): return String(localized: "Duas") + " \u{203A} " + collection.displayTitle
+            case .chapter(let category): return String(localized: "Fortress of the Muslim") + " \u{203A} " + category.displayLabel
+            }
+        }
+    }
+
+    struct Hit: Identifiable {
+        let item: DuaItem
+        let place: Place
+        /// The dua cut around the match, and the line under it: the meaning, or the transliteration where that is
+        /// what was typed.
+        let arabic: String
+        let latin: String
+        let matchesArabic: Bool
+
+        var id: String { item.id }
+    }
+
+    /// A dua ready to be asked: its words as the tab's articles are folded. Not its citation: a search for "Muslim"
+    /// is not a search for every dua Muslim narrates.
+    private struct Row {
+        let item: DuaItem
+        let place: Place
+        let latin: String
+        let arabic: String
+    }
+
+    nonisolated(unsafe) private static var kept: [Row]?
+    private static let lock = NSLock()
+
+    /// The duas' words were read again (another translation): the rows are folded from the new ones.
+    static func forget() {
+        lock.lock(); defer { lock.unlock() }
+        kept = nil
+    }
+
+    /// `collections`: `DuaLibrary.loaded()`. The Fortress gives many of the same duas; one said word for word the
+    /// same is listed once, on the Dua page's own shelf.
+    private static func rows(_ collections: [DuaCollection]) -> [Row] {
+        lock.lock(); defer { lock.unlock() }
+        if let kept { return kept }
+        var seen = Set<String>()
+        var rows: [Row] = []
+        func add(_ item: DuaItem, _ place: Place, typed: String?) {
+            let arabic = [item.arabicText, typed ?? ""].flatMap(RemembranceSearch.spelledOut).map(IslamArticles.fold)
+            guard let said = arabic.first?.filter(\.isLetter), seen.insert(said).inserted else { return }
+            rows.append(Row(item: item, place: place, latin: [item.translation, item.transliteration].map(IslamArticles.fold).joined(separator: "\n"),
+                            arabic: arabic.joined(separator: "\n")))
+        }
+        for collection in collections {
+            for item in collection.items { add(item, .collection(collection), typed: nil) }
+        }
+        if HisnDuasStore.isBundled, let library = HisnDuasStore.shared.loaded() {
+            let chapters = Dictionary(library.categories.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            for entry in library.entries {
+                guard let chapter = chapters[entry.categoryID] else { continue }
+                add(entry.asDuaItem, .chapter(chapter), typed: entry.isExcerpt ? nil : entry.typed)
+            }
+        }
+        kept = rows
+        return rows
+    }
+
+    /// The duas that carry the query by the tab's own rules, the ones that say it word for word first. Parses the
+    /// Fortress on first use: never on the main thread.
+    static func hits(_ typed: String, collections: [DuaCollection], filters: IslamSearchFilters = IslamSearchFilters()) -> [Hit] {
+        // A library or a topic picked under Search In is a search of the articles.
+        guard filters.shows(.duas), filters.homes.isEmpty, filters.groups.isEmpty else { return [] }
+        let query = IslamSearchQuery(typed, filters: filters)
+        guard !query.words.isEmpty, query.reference == nil else { return [] }
+        var whole: [Row] = [], scattered: [Row] = []
+        for row in rows(collections) {
+            if Task.isCancelled { return [] }
+            if let letters = query.letters,
+               !letters.hold(in: [row.item.arabicText, row.item.transliteration, row.item.translation].joined(separator: " \u{2013} ")) { continue }
+            guard query.matches(row.latin, row.arabic) else { continue }
+            if query.words.count > 1, query.saysWhole(row.latin) || query.saysWhole(row.arabic) {
+                whole.append(row)
+            } else {
+                scattered.append(row)
+            }
+        }
+        // Typed with its marks: the duas that carry the same marks first, as on the Dua page.
+        return [whole, scattered].flatMap { TashkeelRank.sorted($0, by: typed) { [$0.item.arabicText] } }.map { hit($0, for: query) }
+    }
+
+    private static func hit(_ row: Row, for query: IslamSearchQuery) -> Hit {
+        func flat(_ text: String) -> String { text.replacingOccurrences(of: "\n", with: " ") }
+        let arabic = flat(row.item.arabicText), translation = flat(row.item.translation), transliteration = flat(row.item.transliteration)
+        // The spelling that has the words together, where one does: سُبۡحَٰنَ ٱلَّذِي is typed with a full alif, and the first
+        // سبحان as it is written may be another line's.
+        let written = query.saysWhole(IslamArticles.fold(arabic.replacingOccurrences(of: "\u{0670}", with: "\u{0627}")))
+        let said = IslamArticleSearch.locate(query, in: arabic, daggerAsAlif: written) ?? IslamArticleSearch.locate(query, in: arabic, daggerAsAlif: !written)
+        let meant = IslamArticleSearch.locate(query, in: translation)
+        let sounded = meant == nil && said == nil ? IslamArticleSearch.locate(query, in: transliteration) : nil
+        return Hit(item: row.item, place: row.place,
+                   arabic: IslamArticleSearch.window(arabic, around: said, radius: 60),
+                   latin: sounded != nil || translation.isEmpty ? IslamArticleSearch.window(transliteration, around: sounded, radius: 80)
+                                                                : IslamArticleSearch.window(translation, around: meant, radius: 80),
+                   matchesArabic: said != nil)
+    }
+}
+
+/// The duas a search on the Islam tab found: the first few, and the rest a tap away.
+struct DuaSearchSection: View {
+    let query: String
+    let hits: [DuaSearch.Hit]
+    let wordRule: SearchWordRule
+    let onScrollTo: () -> Void
+
+    private static let few = 3
+    @State private var showsAll = false
+
+    var body: some View {
+        if !hits.isEmpty {
+            Section(header: SectionPillHeader(title: String(localized: "Duas").localizedUppercase, count: hits.count,
+                                              icon: "magnifyingglass", countText: SearchResultCount.text(hits.count, .dua))) {
+                ForEach(showsAll ? hits : Array(hits.prefix(Self.few))) { hit in
+                    DuaSearchRow(hit: hit, query: query, onScrollTo: onScrollTo)
+                        .environment(\.searchWordRule, wordRule)
+                }
+                if hits.count > Self.few {
+                    ShowMoreRow(expanded: $showsAll, total: hits.count, noun: "", translated: true)
+                }
+            }
+            .onChange(of: query) { _ in showsAll = false }
+        }
+    }
+}
+
+/// One dua found: where it stands, the words around the match, and what they mean. Opens its page on it.
+private struct DuaSearchRow: View {
+    @Environment(\.appearance) private var appearance
+
+    let hit: DuaSearch.Hit
+    let query: String
+    let onScrollTo: () -> Void
+
+    var body: some View {
+        ColumnLink {
+            destination
+        } label: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(hit.place.caption)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(appearance.accent)
+                    .lineLimit(2)
+
+                if !hit.arabic.isEmpty {
+                    HighlightedSnippet(source: appearance.tashkeel(hit.arabic, searched: true).decomposingAlefMadda, term: query,
+                                       font: appearance.islamArabicFont(base: 18, relativeTo: .body),
+                                       accent: appearance.accent, fg: .primary, lineLimit: 2, guaranteeMatch: hit.matchesArabic)
+                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+
+                HighlightedSnippet(source: hit.latin, term: query, font: .subheadline, accent: appearance.accent,
+                                   fg: .secondary, lineLimit: 3)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .leftToRightContent()
+            .padding(.vertical, 4)
+        }
+        .contextMenu {
+            Button {
+                Settings.shared.hapticFeedback()
+                AppClipboard.copy(hit.item.arabicText.sentTashkeel)
+            } label: {
+                Label("Copy Arabic", systemImage: "doc.on.doc")
+            }
+            Button {
+                Settings.shared.hapticFeedback()
+                AppClipboard.copy(hit.item.translation)
+            } label: {
+                Label("Copy Translation", systemImage: "doc.on.doc")
+            }
+        }
+        .swipeActions(edge: .leading) { ScrollDownButton(action: onScrollTo) }
+    }
+
+    @ViewBuilder
+    private var destination: some View {
+        switch hit.place {
+        case .collection(let collection):
+            DuaCollectionView(collection: collection, opening: hit.item.id)
+        case .chapter(let category):
+            // In memory: the search that found the dua read the book.
+            if let library = HisnDuasStore.shared.libraryIfLoaded {
+                DuaCollectionView(collection: HisnDuaLibraryView.collection(for: category, library: library), opening: hit.item.id)
+            }
+        }
+    }
+}
+#endif

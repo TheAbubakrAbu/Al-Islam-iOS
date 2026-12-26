@@ -65,6 +65,7 @@ struct TajweedRuleFrequencyView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar()
         .navigationTitle("How Often Each Rule Comes")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.tajweedRuleFrequency)

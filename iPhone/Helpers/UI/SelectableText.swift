@@ -46,7 +46,8 @@ struct SelectableTextView: UIViewRepresentable {
 
     init(attributed: NSAttributedString, scrollTarget: NSRange? = nil, onLink: ((URL) -> Void)? = nil,
          linkMenu: ((URL) -> UIMenu?)? = nil) {
-        self.attributed = attributed
+        // What a reader selects here is copied by the system, not by the app: the open tanweens every app knows.
+        self.attributed = QuranSigns.standard(attributed, asRead: Settings.shared.quranUsesSystemArabicFont)
         self.scrollTarget = scrollTarget
         self.onLink = onLink
         self.linkMenu = linkMenu
@@ -66,7 +67,7 @@ struct SelectableTextView: UIViewRepresentable {
         paragraph.baseWritingDirection = isArabic ? .rightToLeft : .natural
         paragraph.lineSpacing = lineSpacing
 
-        self.attributed = NSAttributedString(string: text, attributes: [
+        self.attributed = NSAttributedString(string: text.shownMarks, attributes: [
             .font: font,
             .foregroundColor: color,
             .paragraphStyle: paragraph,
@@ -256,6 +257,8 @@ extension NSAttributedString {
         arabicInline: Bool = false
     ) -> NSAttributedString {
         let result = NSMutableAttributedString()
+        // A text view draws what it is given, where a `Text` asks for itself (`LatinMarks`).
+        let attributed = LatinMarks.hidden ? LatinMarks.plain(attributed) : attributed
 
         for run in attributed.runs {
             var font = baseFont

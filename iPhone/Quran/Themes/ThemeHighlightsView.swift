@@ -58,6 +58,12 @@ struct ThemeHighlightsView: View {
         .navigationTitle("Highlight Themes")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: detailed?.wrappedValue) { _ in inspected = nil }
+        #if DEBUG
+        // "-themesDetailed" starts the Legend's Themes page on its full form. Headless screenshots only.
+        .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-themesDetailed") { detailed?.wrappedValue = true }
+        }
+        #endif
     }
 
     private func page<Top: View>(@ViewBuilder top: () -> Top) -> some View {
@@ -165,7 +171,7 @@ struct ThemeHighlightsView: View {
                         LegendCardTile(id: color.id, inspected: $inspected, hint: String(localized: "Shows what the color means")) {
                             ThemeColorCard(color: color)
                         } tile: {
-                            LegendKeyTile(title: color.meaning, titleLines: 2) {
+                            LegendKeyTile(title: color.meaning, titleLines: 2, wash: color.color) {
                                 ThemeColorMark(color: color, side: 30)
                             }
                         }
@@ -218,7 +224,7 @@ struct ThemeHighlightsView: View {
             if segments.count > 1 {
                 VStack(alignment: .leading, spacing: 8) {
                     SurahThemeRibbon(segments: segments, ayahCount: surah.numberOfAyahs) { ayah in
-                        openAyah(surah: surahID, ayah: ayah)
+                        openAyah(surah: surahID, ayah: QiraahComparison.readerNumber(forHafs: ayah, surahID: surahID))
                     }
                     Text("A block for each passage, as wide as it runs. Slide over them to read their names, or tap one to open it.")
                         .font(.caption)
@@ -231,8 +237,10 @@ struct ThemeHighlightsView: View {
     }
 
     private func passagesHeader(litCount: Int) -> some View {
-        HStack {
+        HStack(alignment: .firstTextBaseline) {
             Text("PASSAGES")
+                // In the Legend, the heading its other groups have (`LegendHeading`), so one page has one kind.
+                .font(detailed == nil ? nil : .caption.weight(.semibold))
             Spacer()
             if themeHighlights.allSectionsLit {
                 Text("All lit")
@@ -251,6 +259,8 @@ struct ThemeHighlightsView: View {
                 .foregroundColor(settings.accentColor.color)
             }
         }
+        // In the Legend, where its other headings start: 4 points in from the tiles' edge, not a list's 16.
+        .padding(.horizontal, detailed == nil ? 0 : -12)
     }
 
     /// A menu of the 114 surahs, showing the chosen one's name and how many passages it has.
@@ -262,21 +272,28 @@ struct ThemeHighlightsView: View {
                 Text("\(surah.id). \(surah.displayName)").tag(surah.id)
             }
         } label: {
+            // The menu beside it names the surah: here, what the row picks and how much there is of it. (The
+            // name stood on both sides before.)
             HStack(spacing: 12) {
                 AccentIconChip(systemImage: "book.closed.fill", size: 30)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Surah")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Text(quranData.surah(surahID)?.displayName ?? String(localized: "Surah \(surahID)"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.primary)
+                    Text(passageCountLabel)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
             }
         }
         .pickerStyle(.menu)
         .tint(settings.accentColor.color)
         .onChange(of: surahID) { _ in settings.hapticFeedback() }
+    }
+
+    private var passageCountLabel: String {
+        let count = sections.count
+        return (count == 1 ? String(localized: "\(count) passage") : String(localized: "\(count) passages")).localizedDigits
     }
 
     /// One passage: its meaning's dot, the range, the title in both languages, the ayah count, and a
@@ -311,7 +328,7 @@ struct ThemeHighlightsView: View {
                         .fixedSize(horizontal: false, vertical: true)
 
                     if !section.titleArabic.isEmpty {
-                        Text(section.titleArabic)
+                        Text(Surah.arabicLabel(section.titleArabic))
                             .font(.custom(settings.nonQuranArabicFontName, size: 14))
                             .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                             .foregroundStyle(.secondary)
@@ -352,7 +369,7 @@ struct ThemeHighlightsView: View {
         .contextMenu {
             Button {
                 settings.hapticFeedback()
-                openAyah(surah: section.surahID, ayah: section.ayahStart)
+                openAyah(surah: section.surahID, ayah: QiraahComparison.readerNumber(forHafs: section.ayahStart, surahID: section.surahID))
             } label: {
                 Label("Read from Ayah \(section.ayahStart)", systemImage: "book")
             }
@@ -459,7 +476,7 @@ private struct ThemeColorTile: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .legendTile()
+        .legendTile(wash: color.color, gathers: .topLeading)
         .accessibilityElement(children: .combine)
     }
 }

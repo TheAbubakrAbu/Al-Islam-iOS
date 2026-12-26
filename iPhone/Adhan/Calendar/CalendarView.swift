@@ -449,7 +449,7 @@ struct CalendarView: View {
                     .font(.headline)
                     .multilineTextAlignment(.center)
 
-                Text(hijriDate.arabic.localizedDigits)
+                Text(hijriDate.arabic.localizedDigits.shownTashkeel)
                     .foregroundColor(settings.accentColor.color)
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
@@ -598,6 +598,10 @@ private struct HijriEventRow: View {
             Text(hijriParts.day)
                 .font(.title3.weight(.bold))
                 .monospacedDigit()
+                // One line that shrinks to its tile: at the largest text sizes a two-digit day
+                // wrapped or was cut (2026-12-25). The same on the three day numbers below.
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(isNext ? Color.white : accent)
 
             Text(hijriParts.month)
@@ -743,7 +747,7 @@ struct HijriMonthCalendarView: View {
                 VStack(spacing: 2) {
                     // Hijri month names in the calendar always use the basic face: dates and their
                     // labels stay in the system font; the Quranic faces are for scripture.
-                    Text(displayedMonthInfo.arabic)
+                    Text(displayedMonthInfo.arabic.shownTashkeel)
                         .font(.title3)
                         .arabicFontDesign(custom: false)
                         .foregroundColor(accent)
@@ -952,6 +956,8 @@ struct HijriMonthCalendarView: View {
                 Text("\(day)")
                     .font(.system(.body, design: .rounded).weight(today || hasEvent ? .bold : .medium))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundColor(numberColor)
 
                 if let gregorian {
@@ -994,6 +1000,8 @@ struct HijriMonthCalendarView: View {
                         Text("\(day)")
                             .font(.system(.title, design: .rounded).weight(.bold))
                             .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                             .foregroundColor(today ? .white : accent)
                         Text(Self.monthSymbols[displayedMonth - 1])
                             .font(.system(size: 10, weight: .semibold))
@@ -1163,6 +1171,8 @@ struct HijriMonthCalendarView: View {
                 Text("\(day)")
                     .font(.system(.headline, design: .rounded).weight(.bold))
                     .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundColor(selected ? .white : accent)
                     .frame(width: 38, height: 38)
                     .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(selected ? accent : accent.opacity(0.12)))
@@ -1190,26 +1200,34 @@ struct HijriMonthCalendarView: View {
     /// The offset respects the region's week start (paired with `orderedWeekdaySymbols`): the old
     /// hardcoded Sunday-first math drew every Monday-first/Saturday-first region's month shifted by
     /// up to six columns.
+    ///
+    /// The weekday is that of the day the 1st falls on for this reader (`gregorianDate(forDay:)`, their Hijri
+    /// adjustment reversed). Read off the calendar's own 1st, an adjusted month stood a column off its days.
     private var monthCells: [Int?] {
         guard let first = hijriCalendar.date(from: DateComponents(year: displayedYear, month: displayedMonth, day: 1)),
-              let range = hijriCalendar.range(of: .day, in: .month, for: first) else { return [] }
-        let leading = (hijriCalendar.component(.weekday, from: first) - hijriCalendar.firstWeekday + 7) % 7
+              let range = hijriCalendar.range(of: .day, in: .month, for: first),
+              let shown = gregorianDate(forDay: 1) else { return [] }
+        let leading = (hijriCalendar.component(.weekday, from: shown) - weekStart + 7) % 7
         var cells: [Int?] = Array(repeating: nil, count: leading)
         cells.append(contentsOf: range.map { Optional($0) })
         while cells.count % 7 != 0 { cells.append(nil) }
         return cells
     }
 
+    /// The region's first weekday. Not `hijriCalendar`'s own: its locale is Arabic whatever the phone is set
+    /// to, and starts every week on Saturday.
+    private var weekStart: Int { Calendar.current.firstWeekday }
+
     /// `weekdaySymbols` rotated so the header starts on the region's first weekday, matching
     /// `monthCells`' leading-blank math.
     private var orderedWeekdaySymbols: [String] {
-        let start = hijriCalendar.firstWeekday - 1
+        let start = weekStart - 1
         return (0..<7).map { Self.weekdaySymbols[(start + $0) % 7] }
     }
 
     /// Friday's column in `orderedWeekdaySymbols` (Friday is index 5 of the Sunday-first list).
     private var fridayColumn: Int {
-        (5 - (hijriCalendar.firstWeekday - 1) + 7) % 7
+        (5 - (weekStart - 1) + 7) % 7
     }
 
     /// Hijri components for "today", applying the same Maghrib switch and manual offset the rest of the app uses.
@@ -1358,7 +1376,7 @@ struct HijriMonthRow: View, Equatable {
 
                     // Hijri month names in the calendar always use the basic face - dates and their
                     // labels stay in the system font; the Quranic faces are for scripture.
-                    Text(month.arabic)
+                    Text(month.arabic.shownTashkeel)
                         .font(.subheadline)
                         .arabicFontDesign(custom: false)
                         .foregroundColor(accentColor.color)

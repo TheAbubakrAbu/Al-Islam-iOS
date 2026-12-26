@@ -51,7 +51,7 @@ enum HadithWidgetFeed {
     /// The reader's styling a card is rendered in.
     private static var style: String {
         let settings = Settings.shared
-        return "\(arabicFontName ?? "system")|\(settings.hideHadithTashkeel)"
+        return "\(arabicFontName ?? "system")|\(settings.hideHadithTashkeel)|\(settings.arabicWriting.rawValue)"
     }
 
     private static var arabicFontName: String? {
@@ -154,7 +154,7 @@ enum HadithWidgetFeed {
            !parts.matn.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             arabic = parts.matn
         }
-        if hideTashkeel { arabic = arabic.removingArabicDiacriticsAndSigns }
+        arabic = HadithTashkeel.pictured(arabic, hideTashkeel: hideTashkeel)
         arabic = arabic.trimmingCharacters(in: .whitespacesAndNewlines)
         var english = text.text.trimmingCharacters(in: .whitespacesAndNewlines)
         if english.isEmpty { english = text.narrator.trimmingCharacters(in: .whitespacesAndNewlines) }

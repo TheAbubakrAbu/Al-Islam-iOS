@@ -128,7 +128,7 @@ private struct ArtArabic: View {
     }
 
     var body: some View {
-        Text.islamArabic(text, highlightAllah: highlightAllah && appearance.highlightAllahIslam)
+        Text.islamText(appearance.tashkeel(text), highlightAllah: highlightAllah && appearance.highlightAllahIslam)
             .font(quran
                   ? Font.arabic(appearance.quranDisplayFace, size: size * QuranicInline.scale)
                   : appearance.islamArabicFont(base: size, relativeTo: .caption))

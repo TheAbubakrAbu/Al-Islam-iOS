@@ -98,7 +98,7 @@ final class GrammarLessonModelTests: XCTestCase {
     func testABlockWiderThanTheLineWrapsInsteadOfClipping() {
         let long = String(repeating: "word ", count: 40)
         let run = WrappingHStack(spacing: 8, lineSpacing: 12, alignment: .center) {
-            Text(long).font(.body)
+            Text(marked: long).font(.body)
         }
         let oneLine = UIHostingController(rootView: Text("word").font(.body))
             .sizeThatFits(in: CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude)).height

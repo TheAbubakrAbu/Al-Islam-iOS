@@ -365,7 +365,8 @@ def patch_indopak(font):
     cmap = font.getBestCmap()
     set_cmap(font, 0x00A0, cmap[0x0020])
 
-    # U+065E sequential fathatan := the face's fathatan (IndoPak mushafs draw one tanween)
+    # U+065E := the face's fathatan. A WRONG READING OF THE SIGN, kept as this script's own history: in the Quran's texts
+    # U+065E is the open tanween DAMM (غَفُورٞ). patch_quran_signs.py, which runs after this, draws it as one.
     g = simple_glyph(contours_of(glyf, "u064B"))
     add_glyph(font, "u065E", g, *font["hmtx"]["u064B"], 3)
     clone_mark_records(font, "u064B", "u065E")

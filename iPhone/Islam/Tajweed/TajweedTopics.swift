@@ -103,6 +103,7 @@ struct TajweedImprovingRecitationView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedImprovingRecitationView", kind: .page)
+        .keepsTashkeel()
         .navigationTitle("Improving Your Recitation")
     }
 }
@@ -152,6 +153,7 @@ struct TajweedLipMovementView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedLipMovementView", kind: .page)
+        .keepsTashkeel()
         .navigationTitle("Lip Movement")
     }
 }
@@ -265,6 +267,7 @@ struct TajweedInMushafView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedInMushafView", kind: .page)
+        .keepsTashkeel()
         .navigationTitle("Tajweed Hints in the MuSHaf")
     }
 }
@@ -424,6 +427,7 @@ struct TajweedMakharijView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedMakharijView", kind: .page)
+        .keepsTashkeel()
         .arabicDoorDestination($door)
         .navigationTitle("Makhaarij")
     }
@@ -650,6 +654,7 @@ struct TajweedHeavyLightView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedHeavyLightView", kind: .page)
+        .keepsTashkeel(asTyped: false)
         .arabicDoorDestination($door)
         .navigationTitle("Heavy and Light")
     }
@@ -743,6 +748,7 @@ struct TajweedShamsQamarView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedShamsQamarView", kind: .page)
+        .keepsTashkeel()
         .arabicDoorDestination($door)
         .navigationTitle("Shams and Qamar")
     }
@@ -944,6 +950,23 @@ struct TajweedMaddView: View {
                         TajweedWord("ٱلضَّآلِّينَ", "aḍ-ḍāāāllīn"),
                         TajweedWord("ٱلطَّآمَّةُ", "aṭ-ṭāāāmmah"),
                     ])
+
+                    // What follows the six counts (Abu, 2026-12-25: "the alif madd is 6 counts then there's a
+                    // jump and how long do u hold the next letter?").
+                    ArticleParagraph(verbatim: String(localized: "The six counts belong to the long vowel alone. The letter after it is not stretched to match: it gets only what that letter always gets."))
+
+                    ArticleChecklist([String(localized: "A plain letter with a sukūn is said once, with no hold: the f that ends Qāf."),
+                                      String(localized: "A doubled letter is pressed once, as any shaddah is: the l of aḍ-ḍāllīn."),
+                                      String(localized: "A doubled m or n keeps its ghunnah of 2 counts: aṭ-ṭāmmah, and the m of Lām running into Mīm.")],
+                                     title: String(localized: "After the Six Counts"))
+
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.laazim)
+                    #endif
+
+                    ArticleParagraph(verbatim: String(localized: "So الٓمٓ is: a-lif, with no madd; lā for 6 counts; the two m\u{2019}s joined in a ghunnah of 2 counts; mī for 6 counts; and the last m to stop on. No break and no fresh breath between them: one sound runs into the next."))
+
+                    ArticleParagraph(verbatim: String(localized: "The names for this: a madd lāzim is heavy (muthaqqal) when a doubled letter follows it and light (mukhaffaf) when a plain sukūn does, in a word (kalimī) or in a letter\u{2019}s name (ḥarfī). Four kinds, all 6 counts."))
                 }
 
                 Section(header: ArticleHeader(String(localized: "OPENING LETTERS (MUQATTA‘AAT)"))) {
@@ -988,6 +1011,7 @@ struct TajweedMaddView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedMaddView", kind: .page)
+        .keepsTashkeel()
         .arabicDoorDestination($door)
         .navigationTitle("Madd")
     }
@@ -1078,6 +1102,7 @@ struct TajweedQalqalahView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedQalqalahView", kind: .page)
+        .keepsTashkeel()
         .arabicDoorDestination($door)
         .navigationTitle("Qalqalah")
     }
@@ -1211,6 +1236,7 @@ struct TajweedIdghamIkhfaView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedIdghamIkhfaView", kind: .page)
+        .keepsTashkeel()
         .arabicDoorDestination($door)
         .navigationTitle("Noon Saakinah and Tanween")
     }
@@ -1336,6 +1362,7 @@ struct TajweedMeemSakinahView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedMeemSakinahView", kind: .page)
+        .keepsTashkeel()
         .navigationTitle("Meem Saakinah")
     }
 }
@@ -1378,16 +1405,17 @@ struct TajweedSukoonView: View {
 
                     // Abu, 2026-11-23: the one "you ignore in the Quran is normally the default sukoon like
                     // even in this app within Hadith".
-                    ArticleParagraph(verbatim: String(localized: "Its mark is a small round circle (بْ), and that circle is the default sukoon everywhere else. In ordinary Arabic, and in the hadith in this app, it simply means a letter with no vowel, and the letter is read. In the Uthmaani mushaf it means the opposite: the letter is written, but you skip it."))
+                    ArticleParagraph(verbatim: String(localized: "Its mark is a small round circle (بْ), and that circle is the default sukoon everywhere else. In ordinary Arabic, and in printed books of hadith, it simply means a letter with no vowel, and the letter is read. In the Uthmaani mushaf it means the opposite: the letter is written, but you skip it."))
 
                     TajweedArabicLine("بِأَيۡيْدٖ", title: String(localized: "Example"))
 
                     TajweedKeyLine(String(localized: "Simple rule: The letter is written, but never pronounced."), systemImage: "lightbulb.fill")
                 }
 
-                // The two marks side by side, in the same words: the hadith of intentions as the Hadith
-                // tab prints it (round sukoon, read) and 98:8 (Uthmani sukoon, read; round circle, skipped).
-                // Both copied byte for byte from the shelf and the Hafs text.
+                // The two marks side by side, in the same words: the hadith of intentions as its books print it
+                // (round sukoon, read) and 98:8 (Uthmani sukoon, read; round circle, skipped). Both copied byte
+                // for byte from the shelf and the Hafs text. The Hadith tab draws the first with the second's
+                // sukoon (`ArabicWriting`), which the paragraph under them says.
                 Section(header: ArticleHeader(String(localized: "Uthmaani Sukoon and the Round Sukoon Compared"))) {
                     ArticleParagraph(verbatim: String(localized: "The same words, written both ways. In the hadith, the noon of عَنْهُ carries the round sukoon and is read. In the Quran, that noon carries the Uthmaani sukoon, and the round circle is kept for the alif of وَرَضُواْ, a letter you never say."))
 
@@ -1399,6 +1427,8 @@ struct TajweedSukoonView: View {
                     TajweedArabicLine("رَّضِيَ ٱللَّهُ عَنۡهُمۡ وَرَضُواْ عَنۡهُ",
                                       title: String(localized: "In the Quran: 98:8"),
                                       caption: String(localized: "Uthmaani sukoon on the noon and the meem: read them. Round circle on the last alif: skip it. raḍiya llāhu ʿanhum wa raḍū ʿanhu"))
+
+                    ArticleParagraph(verbatim: String(localized: "In this app the hadiths are drawn with the Uthmaani sukoon too, to match the Quran. To see the round one there, turn off Quranic Sukoon in Settings, under Tashkeel and Marks."))
 
                     TajweedKeyLine(String(localized: "In the Quran, the Uthmaani sukoon means read the letter with no vowel, and the round circle means skip it. Outside the Quran, the round circle is the ordinary sukoon."), systemImage: "lightbulb.fill")
                 }
@@ -1444,6 +1474,7 @@ struct TajweedSukoonView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedSukoonView", kind: .page)
+        .keepsTashkeel()
         .navigationTitle("4 Sukoon")
     }
 }
@@ -1632,6 +1663,7 @@ struct TajweedHamzatulWaslView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedHamzatulWaslView", kind: .page)
+        .keepsTashkeel(asTyped: false)
         .navigationTitle("Hamzatul-WaSl")
     }
 }
@@ -1773,6 +1805,7 @@ struct TajweedWaqfView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedWaqfView", kind: .page)
+        .keepsTashkeel()
         .navigationTitle("Waqf")
     }
 }

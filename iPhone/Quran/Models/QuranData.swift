@@ -144,7 +144,7 @@ struct Surah: Codable, Identifiable, Equatable {
     /// and the reader's title pill draw it), the transliteration otherwise. Display only: search,
     /// sorting, aliases, stored records and the on-device model keep `nameTransliteration`.
     var displayName: String {
-        AppLanguage.isArabicScript ? Self.arabicLabel(nameArabic) : nameTransliteration
+        AppLanguage.isArabicScript ? Self.arabicLabel(nameArabic) : nameTransliteration.shownMarks
     }
 
     /// An Arabic NAME used as a label: vowel marks follow the clean-Arabic setting, but the letters keep
@@ -156,7 +156,7 @@ struct Surah: Codable, Identifiable, Equatable {
     /// The meaning drawn under or beside the name ("The Cow"), or nil in an Arabic interface, where the
     /// Arabic name already says it.
     var displayMeaning: String? {
-        AppLanguage.isArabicScript ? nil : localizedMeaning
+        AppLanguage.isArabicScript ? nil : localizedMeaning.shownMarks
     }
 
     /// The meaning in the interface's language ("The Cow", "Sapi Betina", "İnek"): one catalog key per
@@ -173,7 +173,7 @@ struct Surah: Codable, Identifiable, Equatable {
     /// saved before the names had their marks is still shown with them.
     static func displayName(id: Int, stored: String) -> String {
         if AppLanguage.isArabicScript { return QuranData.shared.surah(id)?.displayName ?? stored }
-        return transliterations.indices.contains(id - 1) ? transliterations[id - 1] : stored
+        return (transliterations.indices.contains(id - 1) ? transliterations[id - 1] : stored).shownMarks
     }
 
     /// Whether what was typed is part of one of the surah's own names: Latin in any spelling
@@ -494,17 +494,6 @@ struct Ayah: Codable, Identifiable, Equatable {
         return result
     }
 
-    /// `removingArabicSukoon` through the clean-text cache under its own prefix (Phase 10.5): the
-    /// non-Hafs display text ran the scalar filter per row per pass and 2-3 times per ayah per page
-    /// compose, where the Hafs branch returns its stored string.
-    private static func withoutSukoon(_ raw: String) -> String {
-        let key = ("S1:" + raw) as NSString
-        if let cached = CleanArabicTextCache.cache.object(forKey: key) { return cached as String }
-        let result = raw.removingArabicSukoon
-        CleanArabicTextCache.cache.setObject(result as NSString, forKey: key)
-        return result
-    }
-
     /// True if this ayah exists as its own verse in the given qiraah. In Hafs every ayah exists; in Warsh/Qaloon/etc. some Hafs ayahs are merged, so we only show ayahs that have qiraah-specific text (e.g. Baqarah has 286 in Hafs but 285 in Warsh).
     func existsInQiraah(_ displayQiraah: String?, surahID: Int? = nil) -> Bool {
         guard let qIn = displayQiraah, !qIn.isEmpty, qIn != "Hafs" else {
@@ -587,7 +576,13 @@ struct Ayah: Codable, Identifiable, Equatable {
         } else if clean {
             textCleanArabic(for: qiraah, surahID: surahId, removeDots: removeDots)
         } else {
-            vocalized(waslShaped(Self.withoutSukoon(textArabic(for: qiraah, surahID: surahId)), qiraah: qiraah, surahId: surahId, style: waslSign),
+            // The riwayah texts keep U+0652, the small circle on a letter that is written and not
+            // read (كَفَرُواْ, أُوْلَٰٓئِكَ), exactly as the Hafs text above does and as every page prints
+            // it. It used to be filtered out here, a leftover from when these texts typed every
+            // sukoon with that code; since Scripts/sukoon.py (2026-09-16) the code means the same
+            // in all twenty texts, about 3,985 times in each, and in a riwayah it can be the whole
+            // reading (Qunbul's وَلَاْ أَدۡرَىٰكُم at 10:16, Ibn Amir's فَخَرۡاْجُ at 23:72).
+            vocalized(waslShaped(textArabic(for: qiraah, surahID: surahId), qiraah: qiraah, surahId: surahId, style: waslSign),
                       removeDots: removeDots)
         }
         // Al-Fatihah 1:1 in clean mode: only a ta'awwudh gives way to the basmala, tested on the RAW
@@ -808,11 +803,13 @@ enum FontGlyphs {
     }
 
     /// ٱلۡأٓخِرَةِ: the madd of a laam alif's أٓ is on its alif alone (Abu, 2026-12-24: "how the whole thing is
-    /// gold"). KFGQPC HAFS draws three letters there, as in ءَا: the laam, a hamza with its fatha on the أ,
-    /// and the alif on the madd sign (`Scripts/patch_word_ligature_colors.py`), so the أ goes back to plain.
-    /// In every other face the أ and its alif are one glyph, which keeps the color.
+    /// gold"). The two faces of the King Fahd Complex draw three letters there, as in ءَا: the laam, a hamza with its
+    /// fatha on the أ, and the alif on the madd sign (`Scripts/patch_word_ligature_colors.py` and
+    /// `Scripts/patch_warsh_joined_letters.py`), so the أ goes back to plain. In every other face the أ and its
+    /// alif are one glyph, which keeps the color.
     static func plainMaddSeatHamza(_ attributed: NSMutableAttributedString, fontName: String, plain: AnyObject) {
-        guard fontName == Settings.hafsUthmaniFontName || fontName == Settings.hafsUthmaniProseFontName else { return }
+        guard fontName == Settings.hafsUthmaniFontName || fontName == Settings.hafsUthmaniProseFontName
+                || fontName == Settings.warshUthmaniFontName else { return }
         let text = attributed.string as NSString
         for i in 0..<max(text.length - 1, 0) where text.character(at: i) == 0x0623 && text.character(at: i + 1) == 0x0653 {
             attributed.addAttribute(.foregroundColor, value: plain, range: NSRange(location: i, length: 1))
@@ -999,7 +996,7 @@ final class TajweedStore {
 
     private static let bareTashkeelScalars: Set<UInt32> = [
         0x064B, 0x064C, 0x064D, 0x064E, 0x064F, 0x0650,
-        0x0651, 0x0652, 0x0653, 0x0656, 0x0657, 0x0670,
+        0x0651, 0x0652, 0x0653, 0x0656, 0x0657, 0x065E, 0x0670,
         0x06E1, 0x06E5, 0x06E6
     ]
 
@@ -2697,6 +2694,7 @@ final class TajweedStore {
         // byte-identical to it or every consumer that aligns the two by offset (the mushaf page's
         // justification transplant, word-by-word's equality check) drifts by the stray trailing space.
         var pendingBeginnerSpacer = false
+        var previousScalar: UnicodeScalar?
 
         for character in rawText {
             let clusterRawStart = rawUTF16Offset
@@ -2737,7 +2735,7 @@ final class TajweedStore {
                 if scalar.value == 0x20 {
                     wordIndex += 1
                     waslaSeenInWord = false
-                    outScalars = displayScalars(for: scalar, cleanDisplayText: cleanDisplayText, removeArabicDots: removeArabicDots)
+                    outScalars = displayScalars(for: scalar, after: previousScalar, cleanDisplayText: cleanDisplayText, removeArabicDots: removeArabicDots)
                 } else if scalar == WaslSignTransform.wasla, !cleanDisplayText, wordIndex < codes.count,
                           let expansion = WaslSignTransform.expansion(forCode: codes[wordIndex]) {
                     // the word's first wasla takes the join vowel and the start sign; a later one is bare
@@ -2745,7 +2743,7 @@ final class TajweedStore {
                     outScalars = removeArabicDots ? shaped.map { dotlessArabicScalar($0) } : shaped
                     waslaSeenInWord = true
                 } else {
-                    outScalars = displayScalars(for: scalar, cleanDisplayText: cleanDisplayText, removeArabicDots: removeArabicDots)
+                    outScalars = displayScalars(for: scalar, after: previousScalar, cleanDisplayText: cleanDisplayText, removeArabicDots: removeArabicDots)
                 }
                 if pendingBeginnerSpacer, !outScalars.isEmpty {
                     projectedScalars.append(" ")
@@ -2771,6 +2769,7 @@ final class TajweedStore {
                 }
 
                 rawUTF16Offset += rawLength
+                previousScalar = scalar
             }
 
             if beginnerSpacing, emittedVisibleClusterContent {
@@ -2833,7 +2832,7 @@ final class TajweedStore {
         return indices.sorted()
     }
 
-    private func displayScalars(for scalar: UnicodeScalar, cleanDisplayText: Bool, removeArabicDots: Bool) -> [UnicodeScalar] {
+    private func displayScalars(for scalar: UnicodeScalar, after previous: UnicodeScalar?, cleanDisplayText: Bool, removeArabicDots: Bool) -> [UnicodeScalar] {
         let visibleScalar: UnicodeScalar?
         if cleanDisplayText {
             switch scalar.value {
@@ -2851,7 +2850,7 @@ final class TajweedStore {
         // manuscript stage the option exists for (with the old `cleanDisplayText &&` the
         // projection kept every dot there, while the plain row dropped them).
         if removeArabicDots {
-            out = dotlessArabicScalar(out)
+            out = ArabicRasm.dotless(out, after: previous)
         }
         return [out]
     }
@@ -2925,14 +2924,19 @@ final class TajweedStore {
 
     private func collectMaddAndWaslPaintOps(surah: Int, ayah: Int, text: String, clusters: [CharacterClusterInfo], into ops: inout [PaintOp]) {
         let words = wordClusterRanges(clusters: clusters)
-        let finalAaridCarrier = finalWordMaddAaridCarrierIndex(words: words, clusters: clusters)
+        // An opening's letters spelled out by name (the reader's Actual Pronunciation line, the one text painted
+        // as surah 0 ayah 0): its last name is not a word stopped on. The sukoon ending مِيٓمۡ is the letter's
+        // own, so the long vowel before it is the six-count Madd Lazim its sign says, never the stopping madd
+        // (Abu, 2026-12-25: "the meem isn't made lazim its madd tabee why??").
+        let spelledOutLetters = surah == 0 && ayah == 0
+        let finalAaridCarrier = spelledOutLetters ? nil : finalWordMaddAaridCarrierIndex(words: words, clusters: clusters)
 
         // A lone madd letter at the very end of the last word of the ayah (e.g. the final آ in أَقۡفَالُهَآ)
         // is read as a natural 2-count madd at waqf, not madd lazim. Don't highlight it - except in the
         // muqatta'at openings, where a final maddah letter genuinely is madd lazim (e.g. صٓ, نٓ).
         let muqattaatOpening = TajweedRules.surahsOpeningMuqattaat.contains(surah)
             && (ayah == 1 || (surah == 42 && ayah == 2))
-        let ayahFinalMaddNaturalIndex: Int? = muqattaatOpening
+        let ayahFinalMaddNaturalIndex: Int? = muqattaatOpening || spelledOutLetters
             ? nil
             : indexOfFinalPronouncedArabicLetterCluster(clusters: clusters)
 
@@ -2974,7 +2978,7 @@ final class TajweedStore {
             }
         }
 
-        appendExplicitMaddahPaintOps(text: text, clusters: clusters, words: words, finalAaridCarrier: finalAaridCarrier, ayahFinalNaturalIndex: ayahFinalMaddNaturalIndex, into: &ops)
+        appendExplicitMaddahPaintOps(text: text, clusters: clusters, words: words, finalAaridCarrier: finalAaridCarrier, ayahFinalNaturalIndex: ayahFinalMaddNaturalIndex, spelledOutLetters: spelledOutLetters, into: &ops)
 
         // لِيَسُـُٔواْ (17:7): a long uu before the hamza, which this text leaves out of its characters and the mushaf's
         // face draws over the tatweel, a small waaw under its madd sign (`Scripts/patch_word_ligature_colors.py`).
@@ -3159,16 +3163,21 @@ final class TajweedStore {
         return false
     }
 
-    private func appendExplicitMaddahPaintOps(text: String, clusters: [CharacterClusterInfo], words: [Range<Int>], finalAaridCarrier: Int?, ayahFinalNaturalIndex: Int?, into ops: inout [PaintOp]) {
+    private func appendExplicitMaddahPaintOps(text: String, clusters: [CharacterClusterInfo], words: [Range<Int>], finalAaridCarrier: Int?, ayahFinalNaturalIndex: Int?, spelledOutLetters: Bool = false, into ops: inout [PaintOp]) {
         let hukmiOverrideIndices = hukmiMunfasilOverrideClusterIndices(clusters: clusters, words: words)
         for index in clusters.indices where hasMaddah(clusters[index]) {
             if index == finalAaridCarrier { continue }
             if hasMiniatureMaddMark(clusters[index]) { continue }
-            var classification = explicitMaddahCategory(
-                clusters: clusters,
-                index: index,
-                allowHukmiMunfasilOverride: hukmiOverrideIndices.contains(index)
-            )
+            // In an opening's letters spelled out by name, the madd sign is written on exactly the names held six
+            // counts (`Muqattaat`), and a name's last letter is left bare where it merges or hides into the next
+            // name (سِيٓن مِيٓمۡ), which the walk for a sukoon below would read as an ordinary two-count vowel.
+            var classification = spelledOutLetters
+                ? (category: TajweedLegendCategory.maddNecessary, priority: PaintPriority.explicitMaddNecessary)
+                : explicitMaddahCategory(
+                    clusters: clusters,
+                    index: index,
+                    allowHukmiMunfasilOverride: hukmiOverrideIndices.contains(index)
+                )
             // Ayah-final lone madd letter: read as natural madd at waqf, not the highlighted madd lazim catch-all.
             if index == ayahFinalNaturalIndex, classification.category == .maddNecessary {
                 classification = (.maddNatural, PaintPriority.maddNatural2)
@@ -4563,7 +4572,8 @@ final class TajweedStore {
     /// `Scripts/patch_bi_hamza_alif_ligature.py`): spread, its madd turned the baa gold too, and unbaked the
     /// word keeps its shape, so only the hamza and alif carry it now. The lam-alif was cut into its letters
     /// on 2026-12-24 (`Scripts/patch_word_ligature_colors.py`), so its madd shows on the alif alone, and so were
-    /// the joined pairs of the Warsh face (`Scripts/patch_warsh_joined_letters.py`). Where a glyph is still shared, its first character is plain and every
+    /// the joined letters of the Warsh, IndoPak and Kufi faces (`patch_warsh_joined_letters.py`,
+    /// `patch_indopak_kufi_joined_letters.py`). Where a glyph is still shared, its first character is plain and every
     /// painted character inside it has the same colour, the whole glyph takes that colour, so the rule
     /// shows on the glyph that carries it. A glyph whose first character has a rule of its own, or that
     /// carries two different rules (some sajdah words), can show only one and keeps the first.
@@ -4595,9 +4605,9 @@ final class TajweedStore {
     /// the letter (حِلُّۢ, مُحِيطُۢ, كَافِرِۭ, the noon of أَنۢبِئۡهُم: 21 `calt` ligatures), so the whole letter
     /// was painted there until `Scripts/patch_iqlab_meem_glyphs.py` split each into the letter and the
     /// meem, drawn where they were (Abu, 2026-12-08: "the tiny meem isnt colored the whole letter is").
-    /// What is left: 61 meems still share a glyph with the kasra over them (قِۭ, a `liga` ligature whose
-    /// mark other lookups name), so there the range runs from the kasra. Another face may bake more, so
-    /// the range still starts where the glyph that draws the meem starts.
+    /// The 61 meems that shared one mark with the kasra over them (قِۭ) were cut from it on 2026-12-24
+    /// (`Scripts/patch_word_ligature_colors.py`). Another face may bake more, so the range still starts
+    /// where the glyph that draws the meem starts.
     private func tinyMeemPaintRanges(clusters: [CharacterClusterInfo], index: Int) -> [NSRange] {
         let cluster = clusters[index]
         guard clusterHasTinyMeemIqlaabMark(cluster) else { return [] }
@@ -4917,19 +4927,25 @@ final class TajweedStore {
         return c == "ا" || c == "أ" || c == "إ" || c == "ئ" || c == "ؤ" || c == "آ" || c == "\u{671}"
     }
 
+    /// Either laam of the Name. Neither is grayed, though the first one merges into the second and is not
+    /// said: the King Fahd Complex's own tajweed mushaf prints both in black and only the alif in gray, and
+    /// so does Quran.com (checked 2026-12-24, when Abu asked for the first). The Name has to END its word:
+    /// ٱللَّهۡوِ (62:11) and ٱللَّهَبِ (77:31) are ordinary words, whose first laam is gray in both.
     private func isLamInAllahWord(clusters: [CharacterClusterInfo], index: Int) -> Bool {
         let isFirstLam =
             index >= 1 &&
             isAlifLike(clusters[index - 1].primaryArabicLetter) &&
             index + 2 < clusters.count &&
             clusters[index + 1].primaryArabicLetter == "ل" &&
-            clusters[index + 2].primaryArabicLetter == "ه"
+            clusters[index + 2].primaryArabicLetter == "ه" &&
+            nameEndsTheWordAtHeh(clusters: clusters, index: index + 2)
         let isSecondLam =
             index >= 2 &&
             isAlifLike(clusters[index - 2].primaryArabicLetter) &&
             clusters[index - 1].primaryArabicLetter == "ل" &&
             index + 1 < clusters.count &&
-            clusters[index + 1].primaryArabicLetter == "ه"
+            clusters[index + 1].primaryArabicLetter == "ه" &&
+            nameEndsTheWordAtHeh(clusters: clusters, index: index + 1)
         return isFirstLam || isSecondLam
     }
 
@@ -4938,7 +4954,7 @@ final class TajweedStore {
         if index + 2 < clusters.count,
            clusters[index + 1].primaryArabicLetter == "ل",
            clusters[index + 2].primaryArabicLetter == "ه" {
-            return true
+            return nameEndsTheWordAtHeh(clusters: clusters, index: index + 2)
         }
         return index + 1 < clusters.count &&
             clusters[index + 1].primaryArabicLetter == "ه" &&
@@ -5963,6 +5979,15 @@ final class QuranData: ObservableObject {
         }
     }
 
+    /// The same for an ayah known by its surah's number, from any thread: the surah's own search and the
+    /// page find read the English and the transliteration through this, or under Warsh the verse beside the
+    /// right one answers.
+    static func latinAyahs(for ayah: Ayah, surahID: Int, displayQiraah: String?) -> [Ayah] {
+        guard let displayQiraah,
+              let alignment = QiraahComparison.alignment(surahID: surahID, tag: displayQiraah, quranData: .shared) else { return [ayah] }
+        return (alignment.hafsRangeForRiwayah[ayah.id].map(Array.init) ?? []).compactMap { QuranData.shared.ayah(surah: surahID, ayah: $0) }
+    }
+
     /// The lowercased, whitespace-normalised English of one index hit, computed on demand now that
     /// the index no longer stores it (the best-hit ranking's exact-phrase lane). The aligned Hafs
     /// ayah(s) under another riwayah, like the index's own `englishBlob`.
@@ -6893,12 +6918,43 @@ final class QuranData: ObservableObject {
         return lookup.quran[sIdx].ayahs[aIdx]
     }
 
+    /// How much of a whole is done, in whole percent: "100%" only when all of it is. Rounded to the nearest,
+    /// 6,210 of the 6,236 ayahs already read as a finished khatm.
+    static func wholePercent(_ done: Int, of total: Int) -> Int {
+        guard total > 0, done > 0 else { return 0 }
+        guard done < total else { return 100 }
+        return min(99, Int((Double(done) / Double(total) * 100).rounded()))
+    }
+
+    private static let writtenReference = try? NSRegularExpression(
+        pattern: #"^(?:(?:surah|surat|sura|sūrah|سورة|سوره)\s+)?(\S.*?)\s*[,،]?\s+(?:ayah|ayat|aayah|āyah|aya|verse|v|آية|اية|ايه|الآية|الاية)\s*\.?\s*([0-9٠-٩۰-۹]+)$"#,
+        options: [.caseInsensitive])
+    private static let surahWordReference = try? NSRegularExpression(
+        pattern: #"^(?:surah|surat|sura|sūrah|سورة|سوره)\s+(\S.*?)(\s*:\s*|\s+)([0-9٠-٩۰-۹]+)$"#, options: [.caseInsensitive])
+
+    /// A reference written out in words in the short form every reference parser reads: "surah 2 ayah 255",
+    /// "al-Baqarah, verse 255" and "surah 2:255" all come back as "2:255" or "al-Baqarah:255". Any other
+    /// text comes back trimmed and otherwise as typed.
+    static func referenceText(_ raw: String) -> String {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.last?.isNumber == true, text.count <= 60 else { return text }
+        let whole = NSRange(text.startIndex..., in: text)
+        for (regex, numberGroup) in [(writtenReference, 2), (surahWordReference, 3)] {
+            guard let match = regex?.firstMatch(in: text, range: whole),
+                  let place = Range(match.range(at: 1), in: text), let number = Range(match.range(at: numberGroup), in: text) else { continue }
+            return "\(text[place].trimmingCharacters(in: .whitespaces)):\(text[number])"
+        }
+        return text
+    }
+
     func resolveSurahIdentifier(_ raw: String) -> Surah? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
 
-        if let number = Int(trimmed) ?? arabicToEnglishNumber(trimmed), (1...114).contains(number) {
-            return surah(number)
+        // A number names the surah of that number or none: the looser lanes below found the "0" of "0:1" inside
+        // "10" and opened Yunus.
+        if let number = Int(trimmed) ?? arabicToEnglishNumber(trimmed) {
+            return (1...114).contains(number) ? surah(number) : nil
         }
 
         let cleaned = settings.cleanSearch(trimmed)
@@ -7106,27 +7162,52 @@ final class QuranData: ObservableObject {
         return quran.filter { selectedIDs.contains($0.id) }
     }
 
+    /// The riwayah the two lists below were numbered for.
+    private var markedAyahsQiraah: String?
+
+    /// The lists are found in the Hafs text and drawn by the reader's rows, which take an ayah by the
+    /// displayed riwayah's number: each is handed over as that riwayah's own ayah, once.
+    private func readerNumbered(_ found: [(surah: Surah, ayah: Ayah)]) -> [(surah: Surah, ayah: Ayah)] {
+        guard settings.displayQiraahForArabic != nil else { return found }
+        var seen: Set<Int> = []
+        return found.compactMap { item in
+            let number = QiraahComparison.readerNumber(forHafs: item.ayah.id, surahID: item.surah.id)
+            guard seen.insert(item.surah.id * 1000 + number).inserted else { return nil }
+            return (surah: item.surah, ayah: ayah(surah: item.surah.id, ayah: number) ?? item.ayah)
+        }
+    }
+
+    private func dropMarkedAyahsOfAnotherQiraah() {
+        let shown = settings.displayQiraahForArabic
+        guard markedAyahsQiraah != shown else { return }
+        markedAyahsQiraah = shown
+        cachedSajdahAyahResults = nil
+        cachedMuqattaatAyahResults = nil
+    }
+
     func sajdahAyahResults() -> [(surah: Surah, ayah: Ayah)] {
+        dropMarkedAyahsOfAnotherQiraah()
         if let cachedSajdahAyahResults {
             return cachedSajdahAyahResults
         }
 
-        let results = quran.flatMap { surah in
+        let results = readerNumbered(quran.flatMap { surah in
             surah.ayahs.compactMap { ayah in
                 ayah.textHafs.contains("۩") ? (surah: surah, ayah: ayah) : nil
             }
-        }
+        })
         cachedSajdahAyahResults = results
         return results
     }
 
     func muqattaatAyahResults() -> [(surah: Surah, ayah: Ayah)] {
+        dropMarkedAyahsOfAnotherQiraah()
         if let cachedMuqattaatAyahResults {
             return cachedMuqattaatAyahResults
         }
 
         let openingSurahs = TajweedRules.surahsOpeningMuqattaat
-        let results = quran
+        let found = quran
             .filter { openingSurahs.contains($0.id) }
             .flatMap { surah -> [(surah: Surah, ayah: Ayah)] in
                 if surah.id == 42 {
@@ -7138,6 +7219,7 @@ final class QuranData: ObservableObject {
                 guard let firstAyah = surah.ayahs.first(where: { $0.id == 1 }) else { return [] }
                 return [(surah: surah, ayah: firstAyah)]
             }
+        let results = readerNumbered(found)
         cachedMuqattaatAyahResults = results
         return results
     }
@@ -7419,6 +7501,7 @@ final class QuranData: ObservableObject {
     }
     #endif
 
+    /// Each juz by the words it opens with, written as the surah names are: every vowel, no sukoon, no madd sign.
     static let juzList: [Juz] = [
         Juz(id: 1,
             nameArabic: "الم",
@@ -7462,7 +7545,7 @@ final class QuranData: ObservableObject {
         ),
 
         Juz(id: 6,
-            nameArabic: "لَا يُحِبُّ ٱللهُ",
+            nameArabic: "لَا يُحِبُّ ٱللَّهُ",
             nameTransliteration: "Lā Yuḥibbu llāh",
             startSurah: 4, startAyah: 148,
             endSurah: 5, endAyah: 81
@@ -7504,7 +7587,7 @@ final class QuranData: ObservableObject {
         ),
 
         Juz(id: 12,
-            nameArabic: "وَمَا مِن دَآبَّة",
+            nameArabic: "وَمَا مِن دَابَّة",
             nameTransliteration: "Wa-Mā Min Dābbah",
             startSurah: 11, startAyah: 6,
             endSurah: 12, endAyah: 52
@@ -7525,7 +7608,7 @@ final class QuranData: ObservableObject {
         ),
 
         Juz(id: 15,
-            nameArabic: "سُبحَانَ ٱلَّذِى",
+            nameArabic: "سُبحَانَ ٱلَّذِي",
             nameTransliteration: "Subḥāna lladhī",
             startSurah: 17, startAyah: 1,
             endSurah: 18, endAyah: 74
@@ -7567,21 +7650,21 @@ final class QuranData: ObservableObject {
         ),
 
         Juz(id: 21,
-            nameArabic: "وَلَا تُجَٰدِلُوٓاْ",
+            nameArabic: "وَلَا تُجَادِلُوا",
             nameTransliteration: "Wa-Lā Tujādilū",
             startSurah: 29, startAyah: 46,
             endSurah: 33, endAyah: 30
         ),
 
         Juz(id: 22,
-            nameArabic: "وَمَن يَّقنُت",
+            nameArabic: "وَمَن يَقنُت",
             nameTransliteration: "Wa-Man Yaqnut",
             startSurah: 33, startAyah: 31,
             endSurah: 36, endAyah: 27
         ),
 
         Juz(id: 23,
-            nameArabic: "وَمَآ أَنزَلۡنَا",
+            nameArabic: "وَمَا أَنزَلنَا",
             nameTransliteration: "Wa-Mā Anzalnā",
             startSurah: 36, startAyah: 28,
             endSurah: 39, endAyah: 31
@@ -7688,7 +7771,11 @@ enum QiraahComparison {
     static func alignment(surahID: Int, tag: String, quranData: QuranData) -> Alignment? {
         let canonical = Settings.Riwayah.canonicalTag(tag)
         guard !canonical.isEmpty else { return nil }
-        let key = "\(surahID)|\(canonical)"
+        // Locked, a beta riwayah's text falls back to Hafs, and its alignment is Hafs's with itself: kept
+        // apart from the real one, as the page and row caches do (`MushafPagination.betaMark`). Without the
+        // mark, "Use the Beta Text" kept the locked alignment until the app was opened again (2026-12-26).
+        let isLocked = Settings.Riwayah.isBeta(canonical) && !UserDefaults.standard.bool(forKey: "betaQiraatEnabled")
+        let key = "\(surahID)|\(canonical)" + (isLocked ? "|locked" : "")
         cacheLock.lock()
         let cachedAlignment = alignmentCache[key]
         cacheLock.unlock()
@@ -7742,7 +7829,7 @@ enum QiraahComparison {
         }
         cacheLock.lock()
         #if DEBUG
-        diagnostics[key] = Diagnostics(countScore: countScore.mean, finalScore: finalScore, walkScore: walkScore)
+        diagnostics["\(surahID)|\(canonical)"] = Diagnostics(countScore: countScore.mean, finalScore: finalScore, walkScore: walkScore)
         #endif
         alignmentCache[key] = result
         cacheLock.unlock()
@@ -8162,6 +8249,43 @@ enum QiraahComparison {
               let alignment = alignment(surahID: surahID, tag: tag, quranData: quranData),
               let span = alignment.hafsRangeForRiwayah[ayahNumber] else { return ayahNumber }
         return span.lowerBound
+    }
+
+    // MARK: The reader's numbering
+
+    /// The number the reader's riwayah gives an ayah of the Hafs count. The corpora, the themes, the
+    /// articles and the links all number by Hafs; the reader numbers by the riwayah on screen, and some
+    /// count a surah's ayahs differently (Warsh's Ayat al-Kursi is 2:253 and 2:254: the first of the two). The
+    /// same number under Hafs, and where the riwayah does not number the ayah.
+    static func readerNumber(forHafs ayah: Int, surahID: Int) -> Int {
+        guard let tag = Settings.shared.displayQiraahForArabic else { return ayah }
+        return alignment(surahID: surahID, tag: tag, quranData: .shared)?.riwayahNumberForHafs[ayah] ?? ayah
+    }
+
+    /// The reader's ayahs that carry a Hafs ayah: one, or two where the riwayah splits it (Ayat al-Kursi in Warsh).
+    static func readerSpan(forHafs ayah: Int, surahID: Int) -> ClosedRange<Int> {
+        let first = readerNumber(forHafs: ayah, surahID: surahID)
+        guard let tag = Settings.shared.displayQiraahForArabic,
+              let alignment = alignment(surahID: surahID, tag: tag, quranData: .shared) else { return first...first }
+        var last = first
+        while alignment.hafsRangeForRiwayah[last + 1] == ayah...ayah { last += 1 }
+        return first...last
+    }
+
+    /// The number an ayah of one riwayah's count has in another's ("" is Hafs), through the Hafs count every
+    /// riwayah is aligned to. The same number inside one count, and where either does not number the ayah.
+    static func number(_ ayah: Int, surahID: Int, from: String, to: String, quranData: QuranData = .shared) -> Int {
+        let source = Settings.Riwayah.canonicalTag(from), target = Settings.Riwayah.canonicalTag(to)
+        guard source != target else { return ayah }
+        let hafs = hafsAnchor(surahID: surahID, ayahNumber: ayah, tag: source, quranData: quranData)
+        guard !target.isEmpty else { return hafs }
+        return alignment(surahID: surahID, tag: target, quranData: quranData)?.riwayahNumberForHafs[hafs] ?? hafs
+    }
+
+    /// The Hafs ayahs the reader's `ayah` holds: one, or a few where the riwayah joins them.
+    static func hafsSpan(forReader ayah: Int, surahID: Int) -> ClosedRange<Int> {
+        guard let tag = Settings.shared.displayQiraahForArabic else { return ayah...ayah }
+        return alignment(surahID: surahID, tag: tag, quranData: .shared)?.hafsRangeForRiwayah[ayah] ?? ayah...ayah
     }
 
     // MARK: Word diff
