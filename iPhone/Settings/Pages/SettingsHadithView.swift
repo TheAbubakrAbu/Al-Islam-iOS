@@ -573,7 +573,20 @@ struct HadithFavoritesView: View {
                                       titleIsAccent: true)
                         }
                         .onDelete { offsets in
-                            userData.removeBookmarks(Set(offsets.map { "\(marks[$0].slug)|\(marks[$0].idInBook)" }))
+                            let going = offsets.map { marks[$0] }
+                            let remove = { userData.removeBookmarks(Set(going.map { "\($0.slug)|\($0.idInBook)" })) }
+                            // A note goes with its bookmark: asked first, as everywhere else (2026-12-26).
+                            if going.count == 1, let only = going.first, !(only.note ?? "").isEmpty {
+                                let name = only.displayReference
+                                RemovalConfirmation.present(
+                                    title: String(localized: "Remove bookmark and delete note?"),
+                                    message: String(localized: "\(name) will be removed from your bookmarks, and its note will be deleted."),
+                                    confirmTitle: String(localized: "Remove Bookmark"),
+                                    onConfirm: remove
+                                )
+                            } else {
+                                remove()
+                            }
                         }
                     }
                 }

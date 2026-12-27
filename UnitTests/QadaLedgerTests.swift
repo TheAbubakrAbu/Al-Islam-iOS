@@ -306,6 +306,23 @@ final class QadaTrackerSyncTests: XCTestCase {
         XCTAssertEqual(settings.qadaLedger.events.count, 2)
     }
 
+    /// The whole day, as its menu does it: cleared by mistake and marked missed again, every miss is owed again.
+    func testAWholeDayClearedAndMarkedMissedAgainIsOwedAgain() throws {
+        settings.setWholeDay(.missed, on: day)
+        let dayKey = settings.trackerDayKey(for: day)
+        let misses = settings.trackableSlots(for: day).map { dayKey + "|" + $0.nameTransliteration }
+        XCTAssertGreaterThan(misses.count, 2)
+        settings.saveQadaBaseline(owed: QadaLedger.adding(misses: misses, to: QadaLedger.owedFromDays(0, includeWitr: false)),
+                                  importing: misses)
+        let owed = settings.qadaLedger.totalRemaining
+        settings.setWholeDay(nil, on: day)
+        settings.settleQadaMisses(on: day)
+        XCTAssertEqual(settings.qadaLedger.totalRemaining, owed - misses.count)
+        settings.setWholeDay(.missed, on: day)
+        settings.settleQadaMisses(on: day)
+        XCTAssertEqual(settings.qadaLedger.totalRemaining, owed)
+    }
+
     func testAMissClearedByAccidentAndSetAgainIsOwedAgain() throws {
         let key = settings.trackerDayKey(for: day) + "|Fajr"
         settings.setPrayerMark("Fajr", on: day, mark: .missed)

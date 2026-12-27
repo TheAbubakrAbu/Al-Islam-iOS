@@ -141,13 +141,13 @@ struct ContentCategory: Identifiable {
         ContentCategory(
             id: "calculators", title: String(localized: "Zakah and Inheritance Figures"), systemImage: "function",
             keys: ["zakahCash", "zakahGold", "zakahSilver", "zakahBusiness", "zakahTradeShares", "zakahLongShares",
-                   "zakahOwedToYou", "zakahDebts", "zakahMetalPrice", "zakahGoldPrice", "zakahSilverPrice", "zakahNisab",
+                   "zakahOwedToYou", "zakahDebts", "zakahGoldSilver", "zakahInvestments", "zakahMetalPrice", "zakahGoldPrice", "zakahSilverPrice", "zakahNisab",
                    "zakahFitrPeople", "zakahFitrCost",
                    "faraidEstate", "faraidDebts", "faraidFuneral", "faraidBequest", "faraidCounts"],
             files: [], summaryRank: nil,
             measure: { snapshot in
                 let typed = ["zakahCash", "zakahGold", "zakahSilver", "zakahBusiness", "zakahTradeShares", "zakahLongShares",
-                             "zakahOwedToYou", "zakahDebts", "zakahMetalPrice", "zakahGoldPrice", "zakahSilverPrice", "zakahNisab",
+                             "zakahOwedToYou", "zakahDebts", "zakahGoldSilver", "zakahInvestments", "zakahMetalPrice", "zakahGoldPrice", "zakahSilverPrice", "zakahNisab",
                    "zakahFitrPeople", "zakahFitrCost",
                              "faraidEstate", "faraidDebts", "faraidFuneral", "faraidBequest", "faraidCounts"]
                     .filter { key in

@@ -185,7 +185,7 @@ enum WhatsNewCatalog {
                 symbol: "text.book.closed",
                 tint: SettingsTint.quran,
                 title: String(localized: "Ayahs in the Tafsirs, as in the Mushaf", comment: "What's New"),
-                detail: String(localized: "When a tafsir quotes the Quran, the words are now spelled the way the mushaf spells them: about 109,000 quotes in five tafsirs, Arabic and English. A quote from another qiraah stays as it was written. The scholars' own Arabic is written like the hadiths, and searching a tafsir finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة.", comment: "What's New")
+                detail: String(localized: "When a tafsir or the Hadith Encyclopedia quotes the Quran, the words are now spelled the way the mushaf spells them, and set in color: about 110,000 quotes. A quote from another qiraah stays as it was written. The editors' notes inside the Arabic Ibn Kathir and al-Tabari are now small numbers: tap one to read it, or tap Footnotes under the passage to open them all. Searching a tafsir finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-footnotes",
@@ -311,7 +311,7 @@ enum WhatsNewCatalog {
                 symbol: "equal.circle",
                 tint: SettingsTint.appearance,
                 title: String(localized: "Numbers That Agree", comment: "What's New"),
-                detail: String(localized: "A surah’s words and letters now read the same on its facts, in Quran Stats, in Your Stats and on Letters in the Quran: 77,430 words and 322,604 letters in all. Each tajweed rule has one count on the wheel, in the course and on How Often Each Rule Comes, which now says what each color covers. The picture of how large each hadith book is matches the Hadith tab, and hadith grades count the same in charts and on badges, whichever grader you follow. Where two counts are both right, such as Abu Hurayrah’s 10,277 across every book here and the 5,374 usually quoted from one, the page gives both and says why. A very long number pasted into the Zakah Calculator or Qada Prayers no longer closes the app. A hadith you come back to counts once in Your Stats, and a chapter’s heading names the same hadith numbers as its tile. “Hadiths opened” agrees with the By Book chart under it, “Counted today” agrees with the Dhikr ring after midnight, and the Read ring’s goal matches Today’s target. The Tafsir sheet names the ayahs a passage really covers, where a passage running into the next surah used to name the wrong ones.", comment: "What's New")
+                detail: String(localized: "A surah’s words and letters now read the same on its facts, in Quran Stats, in Your Stats and on Letters in the Quran: 77,430 words and 322,604 letters in all. Each tajweed rule has one count on the wheel, in the course and on How Often Each Rule Comes, which now says what each color covers. The picture of how large each hadith book is matches the Hadith tab, and hadith grades count the same in charts and on badges, whichever grader you follow. Where two counts are both right, such as Abu Hurayrah’s 10,277 across every book here and the 5,374 usually quoted from one, the page gives both and says why. A very long number pasted into the Zakah Calculator or Qada Prayers no longer closes the app. A hadith you come back to counts once in Your Stats, and a chapter’s heading names the same hadith numbers as its tile. “Hadiths opened” agrees with the By Book chart under it, “Counted today” agrees with the Dhikr ring after midnight, and the Read ring’s goal matches Today’s target. The Tafsir sheet names the ayahs a passage really covers, where a passage running into the next surah used to name the wrong ones. Under another riwayah, the list of surahs and an ayah you share count its ayahs the way that riwayah does, and the distance to Makkah is the same on the compass and in At a Glance. One of anything reads as one: 1 book, not 1 books.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-nagging-in-prayer-notifications",
@@ -409,7 +409,7 @@ enum WhatsNewCatalog {
                 symbol: "applewatch",
                 tint: SettingsTint.prayer,
                 title: String(localized: "More Room on Apple Watch", comment: "What's New"),
-                detail: String(localized: "On the Adhan tab of your Apple Watch, the countdown keeps clear of the sun and the moon, every prayer has space around its name, and a small AM or PM follows each time if your clock shows it. The sun you were moving lets go however your touch ends, and two switches that did nothing on the Watch are gone from its Quran settings. The Arabic Font you pick on the Watch stays picked, and no longer changes the font on your iPhone. A surah playing on the Watch keeps its place when the app closes, settings changed on the Watch reach the iPhone sooner, and installing or removing the iPhone app hands the adhan notifications over at once.", comment: "What's New")
+                detail: String(localized: "On the Adhan tab of your Apple Watch, the countdown keeps clear of the sun and the moon, every prayer has space around its name, and a small AM or PM follows each time if your clock shows it. The sun you were moving lets go however your touch ends, and two switches that did nothing on the Watch are gone from its Quran settings. The Arabic Font you pick on the Watch stays picked, and no longer changes the font on your iPhone. A surah playing on the Watch keeps its place when the app closes, settings changed on the Watch reach the iPhone sooner, and installing or removing the iPhone app hands the adhan notifications over at once. Choosing a reciter whose riwayah the Watch cannot show no longer turns the Quran on your iPhone back to Hafs, and what you choose there for your prayer notifications now counts.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-qibla-compass",
@@ -429,15 +429,15 @@ enum WhatsNewCatalog {
                 id: "4.7.0-ayah-sheet",
                 symbol: "play.circle.fill",
                 tint: SettingsTint.quran,
-                title: String(localized: "A Tidier Ayah Sheet", comment: "What's New"),
-                detail: String(localized: "Hold an ayah and everything for listening is in one place: play it, play from it, repeat it, choose a range or hear it word by word, with your reciter named underneath. The icons below now line up, and holding a hadith looks the same way. Its Arabic now shows in the font you chose.", comment: "What's New")
+                title: String(localized: "One Sheet for Ayahs and Hadiths", comment: "What's New"),
+                detail: String(localized: "Hold an ayah or a hadith and the same sheet opens: playing first, then Bookmark, Note, Copy and Share, with everything else lined up under them. A number shows how much is behind a button, like similar ayahs, repeated phrases, or a hadith’s narrators and chains.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-article-pictures",
                 symbol: "map.fill",
                 tint: SettingsTint.islam,
                 title: String(localized: "Pictures, Maps and Charts in Every Article", comment: "What's New"),
-                detail: String(localized: "The prophets, the Companions, the Quran’s preservation, the science of hadith, the pillars, the guides and the sunnahs now open with a painted scene and explain themselves with real maps, family trees, timelines and steps. Touch a place on a map to read what happened there. Each of the seven also has an In Pictures page that draws the whole subject, and tapping a part of it opens its article.", comment: "What's New")
+                detail: String(localized: "The prophets, the Companions, the Quran’s preservation, the science of hadith, the pillars, the guides and the sunnahs now open with a painted scene and explain themselves with real maps, family trees, timelines and steps. Touch a place on a map to read what happened there. Each of the seven also has an In Pictures page that draws the whole subject, and tapping a part of it opens its article. Sources that led to a missing page, or to an article on something else, now open the right one.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-proof-pictures",
@@ -538,18 +538,67 @@ enum WhatsNewCatalog {
                 detail: String(localized: "Tap a dua reminder and its list opens, the Quran Planner’s reminder opens the Quran tab, and Calculation Method Updated opens the Adhan tab. A second link into the same library opens its own page, a control or a quick action first closes the page in its way, and a Name of Allah opened from a card no longer opens again later. The Travel shelf in the Fortress of the Muslim opens its own duas. A dua that Ask AI cites opens at that dua. On iPad, a page opened from a shared link no longer comes back over the next page you choose, and widening the window keeps the surah or chapter you were reading in front. While selecting ayahs, a tap on an ayah’s note selects the ayah, and Scroll To from the Islam tab’s search reaches a resource lower down the grid.", comment: "What's New")
             ),
             WhatsNewItem(
+                id: "4.7.0-settings-hold",
+                symbol: "switch.2",
+                tint: SettingsTint.appearance,
+                title: String(localized: "Settings That Hold Everywhere", comment: "What's New"),
+                detail: String(localized: "With Show Arabic off, the Arabic pages keep their tajweed colors and the settings for them stay open to you. Your Custom Prayer Names reach nagging, the sky’s adhan button and Siri. With Haptic Feedback off, the compass is still too, and turning AM and PM off reaches the last places that ignored it. Highlight Words off takes effect in the middle of a surah, and Keep Sheet Open works in your bookmarks and search results. Copy always gives an ayah in its everyday spelling.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-ten-years",
+                symbol: "calendar",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Ten Years of Prayers", comment: "What's New"),
+                detail: String(localized: "The Prayer Tracker now keeps ten years of what you mark; it used to keep five. If you set so many reminders of your own that iPhone cannot hold them all, your prayers come first and the page tells you so. CarPlay lists the ayahs you bookmarked last.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-ask-ai-keeps",
+                symbol: "text.bubble",
+                tint: SettingsTint.islam,
+                title: String(localized: "Ask AI Keeps Your Question", comment: "What's New"),
+                detail: String(localized: "Stop an answer before it begins and your question goes back to where you typed it, ready to change. Opened from an article or a search, it looks through everything, whichever library you chose last time. On a flight, asking for prayer times gives the flight’s own times, not those of the city you left.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-voiceover",
+                symbol: "ear",
+                tint: SettingsTint.credits,
+                title: String(localized: "Better With VoiceOver", comment: "What's New"),
+                detail: String(localized: "VoiceOver now reaches pause, next and previous on the player, offers the actions of every ayah on a page, and says what each swipe action does. It stays on the welcome, or on a card you opened, until you close it.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-asks-first",
+                symbol: "hand.raised",
+                tint: SettingsTint.appearance,
+                title: String(localized: "Asks Before It Removes", comment: "What's New"),
+                detail: String(localized: "Swiping away a bookmark that has a note now asks first. So does resetting one surah’s khatm progress, ending a plan you finished, deleting a reminder of your own, and taking a city, a reciter, a riwayah or a translation out of your favorites.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-widget-taps",
+                symbol: "hand.tap",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Tap a Widget, Land on Its Page", comment: "What's New"),
+                detail: String(localized: "A tap on any prayer widget, or on the Ramadan countdown, opens your prayer times. The Name of Allah widget opens the name it shows, and the ayah you chose for a widget opens at that very ayah in every riwayah.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-filters-together",
+                symbol: "line.3.horizontal.decrease.circle",
+                tint: SettingsTint.quran,
+                title: String(localized: "Filters That Work Together", comment: "What's New"),
+                detail: String(localized: "Bookmarks with Makki, Madani or a juz lists only those bookmarks, and in the Hadith tab only the ones from the books you chose. A search for a reciter your settings are hiding offers to show the hidden ones, and the Hadith Encyclopedia lists every match instead of the first 60.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.7.0-small-things",
                 symbol: "checkmark.circle.fill",
                 tint: SettingsTint.credits,
                 title: String(localized: "Small Things Set Right", comment: "What's New"),
-                detail: String(localized: "Downloaded Only lists the reciters of other riwayat you downloaded. The Your Progress tile in Settings follows a prayer you just marked, and Read Each Hadith In shows the choice in use. The Inheritance Calculator waits for an heir before it shows its notes, the Rakahs tile stays through the morning with the optional times on, a double tap in the welcome no longer skips a page, and the Journal’s days follow the time zone you are in. The Rakah Counter opens on the prayer whose time it is, even when that prayer came in while you were on another tab. A guided dua session starts each dua at the count Hisn al-Muslim gives, such as three or seven times. With a distance chosen, the Masjid and Halal locators still find places in another city you look up.", comment: "What's New")
+                detail: String(localized: "Downloaded Only lists the reciters of other riwayat you downloaded. The Your Progress tile in Settings follows a prayer you just marked, and Read Each Hadith In shows the choice in use. The Inheritance Calculator waits for an heir before it shows its notes, the Rakahs tile stays through the morning with the optional times on, a double tap in the welcome no longer skips a page, and the Journal’s days follow the time zone you are in. The Rakah Counter opens on the prayer whose time it is, even when that prayer came in while you were on another tab. A guided dua session starts each dua at the count Hisn al-Muslim gives, such as three or seven times. With a distance chosen, the Masjid and Halal locators still find places in another city you look up. The gold, silver and investments you typed into the Zakah Calculator in an older version are back in the total. In the Hijri calendar, a night such as Laylat al-Qadr is marked on the evening it begins. After a flight the Hijri date is the one where you landed, the Prayer Tracker and the Journal go to the new day when it begins, and a Quran theme you lit keeps its color. And one of something now reads as one: 1 day, 1 lesson, 1 page.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-offline-says-so",
                 symbol: "wifi.slash",
                 tint: SettingsTint.appearance,
                 title: String(localized: "Offline Says So", comment: "What's New"),
-                detail: String(localized: "Without a connection, the Masjid Locator and the city search now say so and offer Try Again, where they used to say nothing was found. The translations of an ayah have Try Again too, and a picture that did not load on a Quran miracle’s page loads with a tap. A dua’s recitation that cannot load says so, and saving a wallpaper to Photos says whether it worked. Without a connection, City Prayer Times still uses the method of the city’s own region, and a summary that stops part way now says so.", comment: "What's New")
+                detail: String(localized: "Without a connection, the Masjid Locator and the city search now say so and offer Try Again, where they used to say nothing was found. The translations of an ayah have Try Again too, and a picture that did not load on a Quran miracle’s page loads with a tap. A dua’s recitation that cannot load says so, and saving a wallpaper to Photos says whether it worked. Without a connection, City Prayer Times still uses the method of the city’s own region, and a summary that stops part way now says so. With location turned off, the compass and the Masjid Locator say that too and take you to iOS Settings, and a word or a reading that needs the internet no longer stays silent.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-place-kept",

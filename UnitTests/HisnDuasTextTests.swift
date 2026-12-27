@@ -165,6 +165,18 @@ final class HisnDuasTextTests: XCTestCase {
         }
     }
 
+    /// A session's place is kept by its chapter's title: a title corrected since is found under its new spelling,
+    /// and every new spelling is one the book has.
+    func testAPlaceKeptUnderAnOlderTitleIsFound() {
+        XCTAssertEqual(DuaSessionProgress.respelled(["After salam": 3, "Qunoot Al-Witr": 1, "Travel": 2]),
+                       ["After salām": 3, "Qunūt Al-Witr": 1, "Travel": 2])
+        XCTAssertEqual(DuaSessionProgress.respelled(["After salam": 3, "After salām": 5]), ["After salām": 5])
+        let titles = Set(library.categories.map(\.label) + library.collections.map(\.label))
+        for title in DuaSessionProgress.respelledTitles.values {
+            XCTAssertTrue(titles.contains(title), "no chapter or shelf is called \(title)")
+        }
+    }
+
     /// Every sound dua has its day. A stride of seven round 259 of them came back to the same 37.
     func testTheDuaOfTheDayGoesRoundTheWholeBook() {
         for count in [1, 2, 7, 37, 250, 259, 268] {

@@ -360,7 +360,7 @@ struct DayClockDial: View {
     private func readout(at date: Date) -> some View {
         VStack(spacing: 2) {
             if let period = day.period(at: date) {
-                Text(period.name.uppercased())
+                Text(period.name.localizedUppercase)
                     .font(.caption2.weight(.bold))
                     .tracking(AppLanguage.letterSpacing(1))
                     .foregroundStyle(accent)

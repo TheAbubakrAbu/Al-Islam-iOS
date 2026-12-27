@@ -58,6 +58,8 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
     // peer's whole-snapshot payloads face the same recency gate they always did.
     private static let legacyTimestampKey = "watchSync.knownTimestamp"
     private static let legacyRankKey = "watchSync.knownRank"
+    /// The build that last looked for newly synced keys (`seedingNewKeys`).
+    private static let seededBuildKey = "watchSync.seededBuild"
 
     /// How far ahead of our own clock an incoming stamp may be before we treat it as a bogus (mis-set)
     /// peer clock and skip that field. Paired devices stay within seconds of each other; a full hour of
@@ -123,9 +125,10 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
 
         let seededThisLaunch: Bool
         if let data = store.data(forKey: Self.fieldsKey), let saved = Self.decodeFields(data) {
-            self.fields = saved
+            let known = Self.seedingNewKeys(in: saved, store: store)
+            self.fields = known
             self.lastPushedFields = store.data(forKey: Self.pushedKey).flatMap(Self.decodeFields) ?? [:]
-            seededThisLaunch = false
+            seededThisLaunch = known.count != saved.count
         } else {
             // First run on the per-key protocol (fresh install, or migration from the whole-snapshot
             // build): stamp every currently-held setting at the old protocol's recency watermark - clamped
@@ -176,6 +179,25 @@ final class WatchConnectivityManager: NSObject, WCSessionDelegate {
             .sink { [weak self] _ in self?.scheduleSnapshotPush() }
             .store(in: &cancellables)
         #endif
+    }
+
+    /// A setting synced for the first time starts at zero on both devices, so the iPhone's rank settles it
+    /// (2026-12-26). Left out of the saved map it was stamped with the moment the app was opened, and a switch
+    /// once tapped on the Watch, where it did nothing, undid the iPhone's own choice. Looked at once per build.
+    private static func seedingNewKeys(in saved: [String: Field], store: UserDefaults) -> [String: Field] {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        guard store.string(forKey: seededBuildKey) != build else { return saved }
+        store.set(build, forKey: seededBuildKey)
+        #if os(iOS)
+        let rank = 1
+        #else
+        let rank = 0
+        #endif
+        var known = saved
+        for (key, value) in Settings.shared.watchSyncSnapshot() where known[key] == nil && key != Settings.watchActivityKey {
+            known[key] = Field(t: 0, r: rank, v: value)
+        }
+        return known
     }
 
     private var pendingSnapshotPush: DispatchWorkItem?
@@ -510,7 +532,10 @@ extension Settings {
         // Allow Notifications, the master switch over every kind below: it syncs like the per-prayer
         // switches it governs. Never written raw on arrival; `applyWatchSyncSnapshot` runs its setter.
         "notificationsEnabled",
-        "calculationAutomatic", "switchHijriDateAtMaghrib", "dateNotifications",
+        "calculationAutomatic", "switchHijriDateAtMaghrib", "dateNotifications", "dateNotificationsDayBefore",
+        // What a notification says. The phone writes them, so a choice made on the Watch has to reach it: these
+        // three switches and the day before's did nothing there (2026-12-26).
+        "prayerNotificationEnglishNames", "prayerNotificationEndTimes", "prayerNotificationIshaEndsAtFajr",
         "naggingMode", "naggingStartOffset", "adhanNotificationSound", "showPrayerInfo",
         // The nagging options (2026-09-20). Not `naggingPausedUntil`: a pause is a moment, not a
         // preference, and a paired watch schedules nothing for it to silence.

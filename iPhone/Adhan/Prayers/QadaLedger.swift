@@ -299,7 +299,7 @@ struct QadaLedger: Equatable {
 // MARK: - Storage and actions
 
 extension Settings {
-    private static var qadaMemo: (generation: Int, ledger: QadaLedger)?
+    private static var qadaMemo: (baseline: Data, log: Data, ledger: QadaLedger)?
     private static let qadaEncoder: JSONEncoder = {
         let encoder = JSONEncoder()
         // The same events always store as the same bytes, whichever device wrote them.
@@ -307,22 +307,21 @@ extension Settings {
         return encoder
     }()
 
-    /// The ledger as stored, decoded once per tracker write (both keys bump `trackerGeneration`).
+    /// The ledger as stored, decoded once per change of either key: a prayer marked in the tracker leaves both alone.
     ///
     /// Decoded through `UserDataRescue` (2026-12-25): a log this build could not read came back empty, and
     /// the next prayer made up was then saved as the whole log, over every one before it. The unread bytes
     /// are kept beside it first ("<key>.corrupt"), like every other store of the reader's own. (The note
     /// lives up here: `settings_observers.py` reads the words inside a body as the settings it uses.)
     var qadaLedger: QadaLedger {
-        let generation = trackerGeneration
-        if Thread.isMainThread, let memo = Self.qadaMemo, memo.generation == generation { return memo.ledger }
-        let decoder = JSONDecoder()
         let baselineData = qadaBaselineData, logData = qadaLogData
+        if Thread.isMainThread, let memo = Self.qadaMemo, memo.baseline == baselineData, memo.log == logData { return memo.ledger }
+        let decoder = JSONDecoder()
         let ledger = QadaLedger(
             baseline: UserDataRescue.decode(QadaBaseline.self, from: baselineData, key: "qadaBaselineData", decoder: decoder),
             events: UserDataRescue.decode([String: QadaEvent].self, from: logData, key: "qadaLogData", decoder: decoder) ?? [:]
         )
-        if Thread.isMainThread { Self.qadaMemo = (generation, ledger) }
+        if Thread.isMainThread { Self.qadaMemo = (baselineData, logData, ledger) }
         return ledger
     }
 

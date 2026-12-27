@@ -119,4 +119,23 @@ final class WordHighlightTests: XCTestCase {
         XCTAssertTrue(akhirah.beginnerSpaced.contains(String.beginnerMaddWrittenOut))
         XCTAssertEqual(WordTokens.ranges(in: akhirah.beginnerSpaced, beginnerSpaced: true).count, 2)
     }
+
+    /// The page reader hears which LETTER of a letter-spaced page was tapped twice (2026-12-26): each belongs to
+    /// the word it was spaced out of, and the word's letters together are the word.
+    func testATappedLetterFindsItsWord() {
+        for text in ["بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "ٱلْ\u{0623}\u{0653}خِرَةِ هُمْ", "۞ وَإِذَا قِيلَ لَهُمْ"] {
+            let spaced = text.beginnerSpaced
+            let letters = WordTokens.tokens(in: spaced)
+            let words = WordTokens.tokens(in: spaced, beginnerSpaced: true).map { $0.replacingOccurrences(of: " ", with: "") }
+            var gathered = [String](repeating: "", count: words.count)
+            for (index, letter) in letters.enumerated() {
+                guard let word = WordTokens.wordIndex(ofSpacedToken: index, in: spaced), words.indices.contains(word) else {
+                    XCTFail("letter \(index) of \(text) has no word"); continue
+                }
+                gathered[word] += letter
+            }
+            XCTAssertEqual(gathered, words)
+            XCTAssertNil(WordTokens.wordIndex(ofSpacedToken: letters.count, in: spaced), "past the last letter")
+        }
+    }
 }

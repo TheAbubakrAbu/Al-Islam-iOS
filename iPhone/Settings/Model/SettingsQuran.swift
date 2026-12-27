@@ -482,6 +482,13 @@ extension Settings {
 
         seedOneArabicFont()
 
+        // 4.6.4 and 4.6.5 kept the riwayah the Qiraat Explorer compares with under a key of its own; it is the
+        // second side of Compare Two now, which went back to Warsh (2026-12-26).
+        if UserDefaults.standard.object(forKey: "qiraatExplorerDuelB") == nil,
+           let compared = UserDefaults.standard.string(forKey: "qiraatExplorerRiwayah") {
+            UserDefaults.standard.set(compared, forKey: "qiraatExplorerDuelB")
+        }
+
         if defaults?.object(forKey: "quranSortMode") == nil,
            let legacyGroupBySurah = defaults?.object(forKey: "groupBySurah") as? Bool {
             quranSortModeRaw = legacyGroupBySurah ? QuranSortMode.surah.rawValue : QuranSortMode.juz.rawValue
@@ -808,6 +815,8 @@ extension Settings {
         var list: [BookmarkedAyah] = []
         /// `"surah-ayah"` → position in `list`.
         var positions: [String: Int] = [:]
+        /// The ids alone, made once: the search rows take them as a set.
+        var ids: Set<String> = []
         /// For each entry of `list`, the positions it stands for in `storedBookmarks`.
         var stored: [[Int]] = []
 
@@ -834,6 +843,7 @@ extension Settings {
                 list[position].createdAt = [list[position].createdAt, shown.createdAt].compactMap { $0 }.min()
                 stored[position].append(index)
             }
+            ids = Set(positions.keys)
         }
     }
 
@@ -860,6 +870,7 @@ extension Settings {
     }
 
     var bookmarkedAyahs: [BookmarkedAyah] { bookmarkShelf.list }
+    var bookmarkedAyahIDs: Set<String> { bookmarkShelf.ids }
 
     /// The count the reader's ayah numbers are in: the riwayah on screen, "" for Hafs.
     var numberingTag: String { displayQiraahForArabic ?? "" }

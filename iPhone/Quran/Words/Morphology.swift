@@ -514,7 +514,9 @@ struct RootOccurrencesView: View {
 
             if searchText.isEmpty {
                 Section(footer:
-                    Text("\(locations.count) words across \(ayahCount) ayahs. The tinted word carries the root; roots come from the Quranic Arabic Corpus via the Quranic Universal Library.")
+                    // Two counts, each with its own singular: most dictionary forms come once.
+                    Text(verbatim: [String(localized: "\(locations.count) words"), String(localized: "\(ayahCount) ayahs")].joined(separator: JoinSeparator.dot)
+                        + "\n" + String(localized: "The tinted word carries the root; roots come from the Quranic Arabic Corpus via the Quranic Universal Library."))
                 ) { EmptyView() }
             }
         }

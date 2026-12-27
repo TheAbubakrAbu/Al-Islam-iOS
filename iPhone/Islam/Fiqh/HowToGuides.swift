@@ -3184,7 +3184,7 @@ struct UdhiyahView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("WHEN")) {
                         ArticleParagraph(verbatim: "After the ʿĪd prayer on the 10th of Dhul-Ḥijjah, until sunset on the 13th. Slaughtering before the prayer is not a sacrifice:")
-                        ScriptureQuote(hadith: "bukhari:5545", cite: "Ṣaḥīḥ al-Bukhārī 5545", arabic: 28...58, english: 9...70)
+                        ScriptureQuote(hadith: "bukhari:5545", cite: "Ṣaḥīḥ al-Bukhārī 5545", arabic: 28...58, english: 10...71)
                         ArticleTimelineCard([
                             ArticleMoment("1 Dhul-Ḥijjah", "No cutting of hair or nails", "For whoever intends to sacrifice, until the sacrifice."),
                             ArticleMoment("10 Dhul-Ḥijjah", "Its time begins after the ʿĪd prayer", "Slaughtering before the prayer is not a sacrifice."),

@@ -1241,7 +1241,7 @@ extension PropheciesView {
                   ]),
                   SignSection("OTHER WITNESSES", [
                       .text("Abū Saʿīd al-Khudrī had heard the same description from the Prophet decades earlier, and he was at an-Nahrawān:"),
-                      .hadith("bukhari:3610", cite: "Ṣaḥīḥ al-Bukhārī 3610", arabic: 165...203, english: 241...305),
+                      .hadith("bukhari:3610", cite: "Ṣaḥīḥ al-Bukhārī 3610", arabic: 165...203, english: 240...304),
                       .text("ʿUbaydullāh ibn Abī Rāfiʿ, who was also there, adds in Ṣaḥīḥ Muslim that when the first search found nothing, ʿAlī sent them back, saying he had not lied and had not been lied to. He had staked his word, in front of an army, on a detail the field would either confirm or refute."),
                       .card(.chain([
                           ArticleChainLink("Zayd ibn Wahb", "In ʿAlī’s army: heard the sign given before the battle"),

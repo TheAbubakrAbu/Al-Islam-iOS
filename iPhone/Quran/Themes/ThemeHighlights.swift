@@ -621,14 +621,29 @@ final class ThemeHighlights: ObservableObject {
         }
     }
 
+    /// The topic a lit theme was lit from: "qul-N" ids live in the second pack.
+    static func savedTopic(id: String) -> ThemeTopic? {
+        if id.hasPrefix("qul-"), let number = Int(id.dropFirst(4)) {
+            let store = QuranTopicsStore.shared
+            return store.topic(id: number).map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) }
+        }
+        return ThematicTopicsStore.shared.topics().first { $0.id == id }
+    }
+
     private func load() {
         if let data = UserDefaults.standard.data(forKey: Self.storageKey),
            let saved = UserDataRescue.decodeList(LitTheme.self, from: data, key: Self.storageKey) {
-            // Re-coloured by meaning: a theme lit before the legend wore whichever slot was free.
-            lit = Array(saved.prefix(Self.limit)).map { theme in
-                LitTheme(id: theme.id, name: theme.name,
-                         color: ThemeColorGuide.color(forTopicNamed: theme.name, id: theme.id),
-                         ayahs: theme.ayahs)
+            // Re-coloured by meaning: a theme lit before the legend wore whichever slot was free. From the topic
+            // itself, as `toggle` does: its name alone lands on another meaning for more than half of the themes,
+            // so "Divine Mercy", lit green, came back blue at the next launch (2026-12-26). The name with it: the
+            // saved one is the spelling of the day it was lit.
+            lit = Array(saved.prefix(Self.limit)).map { theme -> LitTheme in
+                guard let topic = Self.savedTopic(id: theme.id) else {
+                    return LitTheme(id: theme.id, name: theme.name,
+                                    color: ThemeColorGuide.color(forTopicNamed: theme.name, id: theme.id),
+                                    ayahs: theme.ayahs)
+                }
+                return LitTheme(id: theme.id, name: topic.name, color: ThemeColorGuide.color(for: topic), ayahs: theme.ayahs)
             }
             rebuild()
         }

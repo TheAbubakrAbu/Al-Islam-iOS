@@ -906,9 +906,15 @@ struct QiraatCompanionRibbons: View {
         case let .imam(index):
             let imam = QiraatRoster.imams[index]
             let chain = QiraatIsnad.imamChains[imam.id]
-            return DataCallout(imam.name, lines: [
-                DataCallout.Line(value: String(localized: "\(chain?.companions.count ?? 0) Companions, through \(chain?.teachers.count ?? 0) teachers")),
-            ])
+            let companions = chain?.companions.count ?? 0
+            let line: String
+            switch chain?.teachers.count ?? 0 {
+            // Abu Jafar read to Companions themselves, and Ibn Amir's chain names one teacher.
+            case 0: line = String(localized: "\(companions) Companions")
+            case 1: line = String(localized: "\(companions) Companions, through 1 teacher")
+            case let teachers: line = String(localized: "\(companions) Companions, through \(teachers) teachers")
+            }
+            return DataCallout(imam.name, lines: [DataCallout.Line(value: line)])
         }
     }
 }

@@ -105,6 +105,15 @@ final class SimilarHadithsPack: @unchecked Sendable {
         } ?? []
     }
 
+    /// How many the row has, without reading them out: what a menu says as its row is drawn.
+    func matchCount(slug: String, idInBook: Int) -> Int {
+        withBlock(slug) { block, count -> Int in
+            guard let index = block.index(of: idInBook, count: count),
+                  let payload = block.payload(at: index, count: count) else { return 0 }
+            return self.count(payload)
+        } ?? 0
+    }
+
     /// Every row of a book with its matches, in `idInBook` order: for the tests.
     func rows(slug: String) -> [(idInBook: Int, matches: [SimilarHadithMatch])] {
         withBlock(slug) { block, count in
@@ -118,6 +127,32 @@ final class SimilarHadithsPack: @unchecked Sendable {
 
     /// `QuranPackContainer.holdsEveryBlock`, for the test that holds the pack to it.
     var cacheHoldsEveryBlock: Bool { container.holdsEveryBlock }
+
+    /// The records of a payload, stepped over (`decode`'s own walk and its rules, with nothing kept).
+    private func count(_ payload: ArraySlice<UInt8>) -> Int {
+        var found = 0
+        var at = payload.startIndex
+        func varint() -> Int? {
+            var value = 0
+            var shift = 0
+            while at < payload.endIndex, shift < 35 {
+                let byte = Int(payload[at])
+                at += 1
+                value |= (byte & 0x7F) << shift
+                if byte & 0x80 == 0 { return value }
+                shift += 7
+            }
+            return nil
+        }
+        while at + 8 <= payload.endIndex {
+            let known = slugs.indices.contains(Int(payload[at])) && SimilarHadithMatch.Tier(rawValue: Int(payload[at + 5])) != nil
+            at += 8
+            guard let runs = varint() else { break }
+            for _ in 0..<(2 * runs) where varint() == nil { return found }
+            if known { found += 1 }
+        }
+        return found
+    }
 
     private func decode(_ payload: ArraySlice<UInt8>) -> [SimilarHadithMatch] {
         var out: [SimilarHadithMatch] = []
@@ -206,6 +241,10 @@ final class SimilarHadithsStore: @unchecked Sendable {
 
     func matches(slug: String, idInBook: Int) -> [SimilarHadithMatch] {
         pack?.matches(slug: slug, idInBook: idInBook) ?? []
+    }
+
+    func matchCount(slug: String, idInBook: Int) -> Int {
+        pack?.matchCount(slug: slug, idInBook: idInBook) ?? 0
     }
 
     /// Memory pressure (`MemoryTrim`): the decompressed books go; the next row to ask inflates its own again.

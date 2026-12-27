@@ -230,6 +230,8 @@ enum MushafPDFLibrary {
     @MainActor
     static func purgeMeasuredCrops() {
         MushafPDFPageView.purgeMeasuredCrops()
+        // The editions read earlier; the newest stays (2026-12-26). An open page holds its own.
+        if cache.count > 1 { cache.removeFirst(cache.count - 1) }
     }
 }
 

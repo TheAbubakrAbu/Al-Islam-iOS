@@ -587,7 +587,8 @@ extension View {
     }
 }
 
-private struct ListFinder: UIViewRepresentable {
+/// Not private: iOS 18 and later never use it, so a unit test is the only thing that runs it on a new simulator.
+struct ListFinder: UIViewRepresentable {
     let found: (UIScrollView) -> Void
 
     func makeUIView(context: Context) -> ProbeView {

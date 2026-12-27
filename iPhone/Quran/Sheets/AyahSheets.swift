@@ -1207,13 +1207,6 @@ struct AyahActionsSheet: View {
         WordTokens.tokens(in: ayah.textHafs).count >= 24
     }
 
-    /// The colour a tile is drawn in. `tint` overrides the accent for one tile (the highlighter,
-    /// showing its color). `destructive` still wins: a red tile is a warning, and nothing should be
-    /// able to paint over that.
-    private func actionTileColor(destructive: Bool = false, tint: Color? = nil) -> Color {
-        destructive ? Color.red : (tint ?? settings.accentColor.accent1)
-    }
-
     /// One entry in the grid. `repeatMenu` is the odd one out - it opens a menu rather than firing an action - 
     /// so it carries no `action`.
     private struct AyahAction: Identifiable {
@@ -1225,18 +1218,14 @@ struct AyahActionsSheet: View {
         let title: String
         let systemImage: String
         var kind: Kind = .button
-        var destructive = false
-        /// Paints the tile in the ayah's highlight color instead of the accent - only the highlight tile
-        /// uses it, so the tile shows which color the ayah is wearing without being opened.
-        var tint: Color? = nil
         /// What VoiceOver reads where the title alone is not the whole story (Choose Reciter names
         /// the reciter, which the one-line tile has no room for).
         var accessibilityLabel: String? = nil
         var accessibilityHint: String? = nil
-        /// A number in the tile's corner: how many similar ayahs, on Similar Ayahs.
+        /// A number on the action's symbol: how many similar ayahs or repeated phrases it opens.
         var badge: Int? = nil
         /// The grey line under the title where the action is a row of the toolbar's menus: how many
-        /// under Similar Ayahs, as the row's own menus write it. (Choose Reciter uses the shared
+        /// under Similar Ayahs and Mutashabihat, as the row's own menus write it. (Choose Reciter uses the shared
         /// `ChooseReciterMenuLabel`, which names the reciter.)
         var menuSubtitle: String? = nil
         var action: () -> Void = {}
@@ -1250,7 +1239,7 @@ struct AyahActionsSheet: View {
     // hold ayah". The Quran tab's hold menu, read top to bottom with its submenus opened, IS this list;
     // the sheet lays flat what a menu nests (Study Ayah, Ayah Playback), and nothing here is named or
     // ordered differently. Which tiles exist depends on the riwayah, the packs and whether the ayah has
-    // a note, so the rows are decided from each group's size (`AyahActionLayout`).
+    // a note, so the panel's columns are decided from their number (`AyahActionLayout`).
 
     /// Bookmark, Highlight, Note.
     private var markActions: [AyahAction] {
@@ -1271,8 +1260,7 @@ struct AyahActionsSheet: View {
                 id: "highlight",
                 title: currentHighlight.map { String(localized: "Highlight: \($0.title)") } ?? String(localized: "Highlight"),
                 systemImage: "highlighter",
-                kind: .highlightMenu,
-                tint: currentHighlight?.color
+                kind: .highlightMenu
             ),
         ]
 
@@ -1337,10 +1325,18 @@ struct AyahActionsSheet: View {
         // The repeated phrases (mutashabihat) live in the same sheet as Similar Ayahs, on their
         // own tab; this tile opens straight onto it.
         if canShowTafsir, MutashabihatStore.isBundled {
-            list.append(AyahAction(id: "mutashabihat", title: String(localized: "Mutashabihat"), systemImage: "text.quote", action: {
-                settings.hapticFeedback()
-                onRequestSheet?(.mutashabihat)
-            }))
+            let phraseCount = SimilarAyahIndex.shared.phraseCount(surah: surah.id, ayah: ayah.id)
+            let title = String(localized: "Mutashabihat")
+            list.append(AyahAction(
+                id: "mutashabihat", title: title, systemImage: "text.quote",
+                accessibilityLabel: phraseCount > 0 ? title + ", " + SimilarAyahCountText.phrases(phraseCount) : nil,
+                badge: phraseCount > 0 ? phraseCount : nil,
+                menuSubtitle: phraseCount > 0 ? SimilarAyahCountText.phrases(phraseCount) : nil,
+                action: {
+                    settings.hapticFeedback()
+                    onRequestSheet?(.mutashabihat)
+                }
+            ))
         }
 
         // Qiraah and translation are the same idea - see this ayah rendered another way - so they're one tile
@@ -1572,7 +1568,7 @@ struct AyahActionsSheet: View {
         }
     }
 
-    // MARK: The Listen panel, the strip, the highlighter's dots, then the rest as pills
+    // MARK: The Listen panel, the strip, the highlighter's dots, then the rest in a panel
     //
     // Abu, 2026-12-09: "holding down an ayah with all those options there's too many is overwhelming
     // how can I make it prettier and less overwhelming". Shown three ways as real screens (the tiles
@@ -1585,7 +1581,8 @@ struct AyahActionsSheet: View {
     // play this and play from also we gotta make that row look better ... maybe put all the listen stuff
     // in the first row". So each row holds ONE kind of thing now: every way to play the ayah in one
     // panel with the reciter under it, then Bookmark, Note, Copy and Share in a strip of the same make
-    // (the symbol over a short title, as the system's menus draw a row of actions).
+    // (the symbol over a short title, as the system's menus draw a row of actions). Since 2026-12-26 the
+    // pills are a panel of that make too (`studyPanel`), so the whole sheet is drawn one way.
 
     /// Every way to play this ayah, in one row: Play This and Play From first, so the reciter's row
     /// stands right under them. Hafs only, like the menus' playback.
@@ -1641,10 +1638,14 @@ struct AyahActionsSheet: View {
         })
     }
 
-    /// In the Listen panel or the strip, so not among the pills.
+    /// In the Listen panel or the strip, so not in the panel under them.
     private static let quickIDs: Set<String> = ["bookmark", "note", "copy", "share"]
     /// The highlighter is its own row of dots.
     private static let paletteIDs: Set<String> = ["highlight"]
+    /// In the ⋯ alone, the one action here that is about how the ayah is drawn and not the ayah. It was the
+    /// ninth in the panel, where eight stand in the strip's four columns as the hadith sheet's do (Abu,
+    /// 2026-12-26: "I want consistency between the two").
+    private static let menuIDs: Set<String> = ["settings"]
 
     private var accent: Color { settings.accentColor.accent1 }
 
@@ -1653,18 +1654,19 @@ struct AyahActionsSheet: View {
         contentWidth > 0 ? contentWidth : AyahSheetMetrics.expectedRowWidth
     }
 
-    /// One row of actions on a shared ground, each its symbol over its title, at one text size.
+    /// One row of actions, each its symbol over its title, at one text size.
     private func strip(_ items: [AyahAction]) -> some View {
-        let size = ActionStripLabel.titleSize(for: items.map(\.title), rowWidth: rowWidth)
-        return HStack(alignment: .top, spacing: 0) {
-            ForEach(items) { item in
-                control(for: item) {
-                    ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size)
-                }
-                .accessibilityLabel(item.accessibilityLabel ?? item.title)
+        actionGrid(items, columns: items.count)
+    }
+
+    private func actionGrid(_ items: [AyahAction], columns: Int? = nil) -> some View {
+        ActionGrid(items: items, title: \.title, rowWidth: rowWidth, columns: columns) { item, size in
+            control(for: item) {
+                ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size, badge: item.badge)
             }
+            .accessibilityLabel(item.accessibilityLabel ?? item.title)
+            .accessibilityHint(item.accessibilityHint ?? "")
         }
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Listening, all of it: the ways to play over who recites, which any of them will use.
@@ -1687,116 +1689,27 @@ struct AyahActionsSheet: View {
         .actionStripGlass(accent)
     }
 
-    /// The highlighter's six colours as dots in one row: a tap paints the ayah (and bookmarks it), a
-    /// tap on the colour it wears lifts it, as the Highlight menu does.
+    /// The highlighter's dots: a tap paints the ayah (and bookmarks it), as the Highlight menu does.
     private var highlightPalette: some View {
-        let current = currentHighlight
-        return HStack(spacing: 0) {
-            Image(systemName: "highlighter")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(current?.color ?? accent)
-                .frame(width: 36)
-                .accessibilityHidden(true)
-            ForEach(AyahHighlightColor.allCases) { color in
-                let on = current == color
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        settings.toggleBookmarkHighlight(surah: surah.id, ayah: ayah.id, color: color)
-                    }
-                } label: {
-                    Circle()
-                        .fill(color.color)
-                        .frame(width: on ? 30 : 24, height: on ? 30 : 24)
-                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.95 : 0), lineWidth: 2.5))
-                        .overlay {
-                            if on {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 12, weight: .heavy))
-                                    .foregroundColor(.white)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(color.title))
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-            }
+        ActionHighlightDots(current: currentHighlight, accent: accent) { color in
+            settings.toggleBookmarkHighlight(surah: surah.id, ayah: ayah.id, color: color)
         }
-        .padding(.horizontal, 8)
-        .frame(minHeight: 52)
-        // Clear Liquid Glass until the ayah wears a colour, then a tenth of that colour (Abu, 2026-12-13:
-        // "make highlight background Liquid Glass clear if not highlighted"): the accent's tint said
-        // nothing the dots do not.
-        .conditionalGlassEffect(clear: current == nil,
-                                useColor: current == nil ? nil : Self.actionTileTint,
-                                customTint: current?.color,
-                                themeTint: current != nil,
-                                inRow: true,
-                                cornerRadius: Self.actionTileCornerRadius)
     }
 
-    /// Every action the panel, the strip and the highlighter do not hold, in the menus' groups.
-    private var remainingGroups: [(title: String, items: [AyahAction])] {
-        let skip = Self.quickIDs.union(Self.paletteIDs)
-        let groups: [(String, [AyahAction])] = [
-            (String(localized: "Mark"), markActions),
-            (String(localized: "Study"), studyActions),
-            (String(localized: "Text"), textActions),
-        ]
-        return groups.map { ($0.0, $0.1.filter { !skip.contains($0.id) }) }.filter { !$0.1.isEmpty }
+    /// Every action the Listen panel, the strip and the highlighter do not hold, in the menus' order.
+    private var remainingActions: [AyahAction] {
+        let skip = Self.quickIDs.union(Self.paletteIDs).union(Self.menuIDs)
+        return (markActions + studyActions + textActions).filter { !skip.contains($0.id) }
     }
 
-    /// The rest of the actions as pills, a word over each group. Two pills to a row at one width, every
-    /// row as wide as the sheet, the way the tiles before them filled theirs (Abu, 2026-12-09: "i like
-    /// pills but some of the buttons look chopped take inspiratin from what it looked like before"):
-    /// pills as wide as their words ended each row somewhere else and left one beside empty space. A
-    /// group's odd one out takes its whole row (`AyahActionLayout`). In a pair the symbols stand in one
-    /// column down the rows, and every paired title is one size (`AyahSheetPillLabel`).
-    private var pillSections: some View {
-        let groups = remainingGroups
-        let size = AyahSheetPillLabel.pairedTitleSize(
-            for: groups.flatMap { AyahActionLayout.rows(of: $0.items, columns: 2) }.filter { $0.count > 1 }
-                .flatMap { $0 }.map { ($0.title, $0.badge != nil) },
-            rowWidth: rowWidth)
-        return VStack(alignment: .leading, spacing: Self.actionGroupSpacing) {
-            ForEach(groups, id: \.title) { group in
-                VStack(alignment: .leading, spacing: Self.sectionHeaderSpacing) {
-                    AyahSheetSectionHeader(title: group.title)
-                    VStack(spacing: Self.actionTileSpacing) {
-                        ForEach(AyahActionLayout.rows(of: group.items, columns: 2), id: \.first?.id) { row in
-                            HStack(spacing: Self.actionTileSpacing) {
-                                ForEach(row) { item in
-                                    pill(item, paired: row.count > 1, titleSize: size)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// A pill on the tiles' glass: Liquid Glass carrying a tenth of its colour (the accent, or red
-    /// for a destructive one), the plain fill on a phone that should not draw glass in a scroll.
-    @ViewBuilder
-    private func pill(_ item: AyahAction, paired: Bool, titleSize: CGFloat) -> some View {
-        let color = actionTileColor(destructive: item.destructive, tint: item.tint)
-        let pill = control(for: item) {
-            AyahSheetPillLabel(title: item.title, systemImage: item.systemImage, color: color,
-                               paired: paired, titleSize: titleSize, badge: item.badge)
-        }
-            .conditionalGlassEffect(useColor: Self.actionTileTint, customTint: color, inRow: true,
-                                    cornerRadius: Self.pillHeight / 2)
-        if let label = item.accessibilityLabel {
-            pill
-                .accessibilityLabel(label)
-                .accessibilityHint(item.accessibilityHint ?? "")
-        } else {
-            pill
-        }
+    /// The rest of the actions in one panel of the strips' make, each its symbol over its title, a count on
+    /// the symbol where it opens a list. They were pills two to a row under STUDY and TEXT: centred, the
+    /// symbols stood at a different place in each; at the leading edge, the short names left every pill
+    /// empty on one side (Abu, 2026-12-26: "I don't know if I like it where they are all on the left but also
+    /// if they are centered they are offf"), and a count beside a title left the title no room.
+    private var studyPanel: some View {
+        actionGrid(remainingActions)
+            .actionStripGlass(accent)
     }
 
     // MARK: The ⋯ at the top right
@@ -1804,7 +1717,7 @@ struct AyahActionsSheet: View {
     // Abu, 2026-12-13: "Hold down ayah doesn't have the ellipses and play button I think we should add
     // that top right". The reader's row carries the two beside its reference; here they sat in the
     // toolbar, where a sheet keeps its controls. The ⋯ is the row's own menu, row for row, built from
-    // this sheet's actions, so a menu row and the pill below it are the same action and cannot drift.
+    // this sheet's actions, so a menu row and the button below it are the same action and cannot drift.
     // The sheet's two switches, which had the toolbar's slider menu to themselves, end it. The ▶ went
     // on 2026-12-20, once the Listen panel held all of its rows.
 
@@ -1828,7 +1741,7 @@ struct AyahActionsSheet: View {
                         AyahMenuCaptionedLabel(title: item.title, subtitle: subtitle, systemImage: item.systemImage)
                     }
                 } else {
-                    Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                    Button(action: item.action) {
                         Label(item.title, systemImage: item.systemImage)
                     }
                 }
@@ -1920,28 +1833,13 @@ struct AyahActionsSheet: View {
             menuRow(item("selectText", in: text))
             menuRow(item("selectAyahs", in: text))
             Divider()
-            sheetSwitches
+            ActionSheetSwitches(offersPlaying: settings.isHafsDisplay)
         } label: {
             Image(systemName: "ellipsis")
                 .accessibilityLabel(Text("Ayah Actions"))
         }
         // The UI tests' sign that this sheet is up: its one control on every riwayah.
         .accessibilityIdentifier("ayahSheetOptions")
-    }
-
-    /// Keep Sheet Open While Playing (Hafs, where the sheet plays) and Keep Screen On.
-    @ViewBuilder
-    private var sheetSwitches: some View {
-        if settings.isHafsDisplay {
-            Toggle(isOn: $quranDisplay.keepAyahSheetOpenOnPlay) {
-                Label("Keep Sheet Open While Playing", systemImage: "rectangle.stack")
-            }
-            .toggleStyle(.automatic)
-        }
-        Toggle(isOn: $quranDisplay.ayahSheetKeepsScreenOn) {
-            Label("Keep Screen On", systemImage: "sun.max")
-        }
-        .toggleStyle(.automatic)
     }
 
     /// Where "-ayahSheetThemes" scrolls to.
@@ -1966,7 +1864,7 @@ struct AyahActionsSheet: View {
                     strip(stripActions)
                         .actionStripGlass(accent)
                     highlightPalette
-                    pillSections
+                    studyPanel
 
                     // With qiraah details on, the readings of the Ten at this ayah's variant words -
                     // who reads what, and what it means (Abu, 2026-09-07: "if qiraah is turned on
@@ -2122,6 +2020,8 @@ struct ActionStripLabel: View {
     let systemImage: String
     let color: Color
     let titleSize: CGFloat
+    /// How many the action opens, on the symbol's corner, where it takes no room from the title.
+    var badge: Int? = nil
 
     private static let sidePadding: CGFloat = 3
 
@@ -2143,21 +2043,58 @@ struct ActionStripLabel: View {
 
     /// One size for a strip's titles: the caption's, or less where a long word would not fit its share
     /// (German's "Wiederholen" five across). Each title is measured at its break (`lines`).
-    static func titleSize(for titles: [String], rowWidth: CGFloat) -> CGFloat {
+    /// `columns` where the titles stand in more than one row (`ActionGrid`).
+    static func titleSize(for titles: [String], columns: Int? = nil, rowWidth: CGFloat) -> CGFloat {
         let base = AyahSheetMetrics.titleBase(.caption1)
         guard !titles.isEmpty else { return base }
         let needed = titles.map { title -> CGFloat in
             lines(title, size: base).map { AyahSheetMetrics.textWidth($0, size: base) }.max() ?? 0
         }.max() ?? 0
-        return AyahSheetMetrics.sharedSize(widest: needed, fitting: rowWidth / CGFloat(titles.count) - 2 * sidePadding,
+        return AyahSheetMetrics.sharedSize(widest: needed, fitting: rowWidth / CGFloat(columns ?? titles.count) - 2 * sidePadding,
                                            base: base, floor: 8.5)
+    }
+
+    @ViewBuilder private var symbol: some View {
+        let image = Image(systemName: systemImage)
+            .font(.system(size: 20, weight: .semibold))
+            .frame(height: 24)
+        if let badge {
+            // The two are one colour, so a thin gap is cut out of the symbol around the number.
+            image
+                .overlay(alignment: .topTrailing) {
+                    onCorner(number(badge).hidden().background(Capsule().padding(-2)).blendMode(.destinationOut))
+                }
+                .compositingGroup()
+                .overlay(alignment: .topTrailing) {
+                    onCorner(number(badge).foregroundColor(.white).background(Capsule().fill(color)))
+                }
+        } else {
+            image
+        }
+    }
+
+    private func number(_ count: Int) -> some View {
+        Text(verbatim: count.formatted())
+            .font(.system(size: 11, weight: .bold))
+            .monospacedDigit()
+            .padding(.horizontal, 5)
+            .frame(minWidth: 18, minHeight: 18)
+    }
+
+    /// Starts over the symbol's corner and grows away from it, however many digits, in either reading
+    /// direction. Hung on a point: `alignmentGuide` on an overlay's `if let` content is ignored, and the
+    /// number then sat on top of the symbol and hid it (2026-12-26).
+    private func onCorner<Content: View>(_ content: Content) -> some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .overlay(alignment: .topLeading) {
+                content.fixedSize().padding(.leading, -7).padding(.top, -7)
+            }
     }
 
     var body: some View {
         VStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.system(size: 20, weight: .semibold))
-                .frame(height: 24)
+            symbol
             Text(verbatim: Self.lines(title, size: titleSize).joined(separator: "\n"))
                 .font(.system(size: titleSize, weight: .semibold))
                 .multilineTextAlignment(.center)
@@ -2173,67 +2110,132 @@ struct ActionStripLabel: View {
     }
 }
 
+/// Actions in columns, each its symbol over its title, for the ayah and the hadith hold sheets alike: a
+/// strip is one row of them, the panel under it as many as it takes. The symbols stand under each other and
+/// every title is one size; a last row with fewer keeps the columns and leaves its end empty. The ground
+/// (`actionStripGlass`) is the caller's.
+struct ActionGrid<Item: Identifiable, Cell: View>: View {
+    let items: [Item]
+    let title: (Item) -> String
+    let rowWidth: CGFloat
+    /// Nil lets the number of actions decide (`AyahActionLayout.panelColumns`).
+    var columns: Int? = nil
+    @ViewBuilder let cell: (Item, CGFloat) -> Cell
+
+    var body: some View {
+        let columns = max(1, columns ?? AyahActionLayout.panelColumns(count: items.count))
+        let size = ActionStripLabel.titleSize(for: items.map(title), columns: columns, rowWidth: rowWidth)
+        VStack(spacing: 0) {
+            ForEach(Array(stride(from: 0, to: items.count, by: columns)), id: \.self) { first in
+                let row = items[first ..< min(first + columns, items.count)]
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(row) { cell($0, size) }
+                    ForEach(row.count ..< columns, id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// The highlighter's six colours as dots in one row, on both hold sheets: `pick` gets the colour tapped, and
+/// the caller lifts a highlight that already wears it.
+struct ActionHighlightDots: View {
+    let current: AyahHighlightColor?
+    let accent: Color
+    let pick: (AyahHighlightColor) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Image(systemName: "highlighter")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(current?.color ?? accent)
+                .frame(width: 36)
+                .accessibilityHidden(true)
+            ForEach(AyahHighlightColor.allCases) { color in
+                let on = current == color
+                Button {
+                    Settings.shared.hapticFeedback()
+                    withAnimation(.easeInOut) { pick(color) }
+                } label: {
+                    Circle()
+                        .fill(color.color)
+                        .frame(width: on ? 30 : 24, height: on ? 30 : 24)
+                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.95 : 0), lineWidth: 2.5))
+                        .overlay {
+                            if on {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 12, weight: .heavy))
+                                    .foregroundColor(.white)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(color.title))
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(minHeight: 52)
+        // Clear Liquid Glass until it wears a colour, then a tenth of that colour (Abu, 2026-12-13:
+        // "make highlight background Liquid Glass clear if not highlighted"): the accent's tint said
+        // nothing the dots do not. The hadith sheet kept the tint until the two shared this (2026-12-26).
+        .conditionalGlassEffect(clear: current == nil,
+                                useColor: current == nil ? nil : AyahActionsSheet.actionTileTint,
+                                customTint: current?.color,
+                                themeTint: current != nil,
+                                inRow: true,
+                                cornerRadius: AyahActionsSheet.actionTileCornerRadius)
+    }
+}
+
+/// The hold sheets' own two switches, which end the ⋯ of both: one choice for ayahs and hadiths. The first
+/// only where the sheet can play.
+struct ActionSheetSwitches: View {
+    let offersPlaying: Bool
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        if offersPlaying {
+            Toggle(isOn: $quranDisplay.keepAyahSheetOpenOnPlay) {
+                Label("Keep Sheet Open While Playing", systemImage: "rectangle.stack")
+            }
+            .toggleStyle(.automatic)
+        }
+        Toggle(isOn: $quranDisplay.ayahSheetKeepsScreenOn) {
+            Label("Keep Screen On", systemImage: "sun.max")
+        }
+        .toggleStyle(.automatic)
+    }
+}
+
 /// A pill's face, on one line at the actions' height, for the sheets' own actions and for a control drawn
 /// outside them (a navigation link). Put `ayahSheetPillGlass()` on the control.
 ///
-/// A pill with a row to itself centres its symbol and title. Two to a row, the symbol stands in a slot at
-/// the leading edge and the title starts beside it, so the symbols line up down the rows (Abu, 2026-12-19:
-/// "can we make the sf symbols be at the same part for each one ... At least for the 2 in a row"); the slot's
-/// middle is also the highlighter's and the headphones' above.
+/// Its symbol and title stand in the middle: a pill has its row to itself.
 struct AyahSheetPillLabel: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let title: String
     let systemImage: String
     var color: Color? = nil
-    var paired = false
-    var titleSize: CGFloat = AyahSheetMetrics.titleBase(.subheadline)
-    var badge: Int? = nil
-
-    private static let slot: CGFloat = 22
-    private static let leading: CGFloat = 15
-    private static let gap: CGFloat = 6
-    private static let trailing: CGFloat = 6
-    /// What a count takes from its title's line.
-    private static let badgeRoom: CGFloat = 32
-
-    /// One size for every title in a pair: the subheadline's, or less where the longest would not fit.
-    static func pairedTitleSize(for titles: [(text: String, hasBadge: Bool)], rowWidth: CGFloat) -> CGFloat {
-        let base = AyahSheetMetrics.titleBase(.subheadline)
-        let room = (rowWidth - AyahActionsSheet.actionTileSpacing) / 2 - leading - slot - gap - trailing
-        return titles.map { title in
-            AyahSheetMetrics.sharedSize(widest: AyahSheetMetrics.textWidth(title.text, size: base),
-                                        fitting: room - (title.hasBadge ? badgeRoom : 0), base: base, floor: 10.5)
-        }.min() ?? base
-    }
 
     var body: some View {
         let color = color ?? Settings.shared.accentColor.accent1
-        HStack(spacing: paired ? Self.gap : 7) {
+        HStack(spacing: 7) {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
-                .frame(width: paired ? Self.slot : nil)
             Text(title)
-                .font(.system(size: titleSize, weight: .semibold))
+                .font(.system(size: AyahSheetMetrics.titleBase(.subheadline), weight: .semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .allowsTightening(true)
-            if paired {
-                Spacer(minLength: 0)
-            }
-            if let badge {
-                Text(verbatim: badge.formatted())
-                    .font(.caption2.weight(.bold))
-                    .monospacedDigit()
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 6)
-                    .frame(minWidth: 18, minHeight: 18)
-                    .background(Capsule().fill(color))
-                    .padding(.trailing, paired ? 8 : 0)
-            }
         }
         .foregroundStyle(color)
-        .padding(.leading, paired ? Self.leading : 12)
-        .padding(.trailing, paired ? Self.trailing : 12)
+        .padding(.horizontal, 12)
         .frame(maxWidth: .infinity)
         .frame(height: AyahActionsSheet.pillHeight)
         .contentShape(Capsule())
@@ -2421,7 +2423,7 @@ extension View {
 
 /// A toolbar menu row with a grey line under its title (Similar Ayahs' count): the two Texts and the
 /// Image as bare siblings of their own view, the form `ReciterCaptionedMenuLabel` found a menu reads.
-private struct AyahMenuCaptionedLabel: View {
+struct AyahMenuCaptionedLabel: View {
     let title: String
     let subtitle: String
     let systemImage: String

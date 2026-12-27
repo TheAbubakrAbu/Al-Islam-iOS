@@ -324,7 +324,9 @@ struct RakahCounterView: View {
     /// A prayer just ended: ask about the tracker's prayer it was, if the count and the time name one
     /// and this watch has not already sent a yes for it.
     private func ask(counted: Int, at moment: Date) {
-        guard let question = settings.rakahTrackerQuestion(counted: counted, at: moment), question.asks else { return }
+        // Without the iPhone app there is no tracker for a yes to reach (2026-12-26).
+        guard !settings.shouldScheduleNotificationsLocally,
+              let question = settings.rakahTrackerQuestion(counted: counted, at: moment), question.asks else { return }
         asking = question
     }
 

@@ -2431,6 +2431,11 @@ enum ArticleMarkdownCache {
         cache[markdown] = parsed
         return parsed
     }
+
+    /// Memory-warning purge (`MemoryTrim`, 2026-12-26): a paragraph is parsed again when it is next drawn.
+    static func purge() {
+        lock.lock(); cache = [:]; lock.unlock()
+    }
 }
 
 private struct ArticleScrollTargetKey: EnvironmentKey {
@@ -3781,21 +3786,21 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "The Story of Ādam", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/223583"),
+            ArticleSource(title: "Creation of Man in Islam", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13286"),
         ],
         "ProphetIdrisView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "Stories of the Prophets and Isrāʾīliyyāt reports", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/43012"),
+            ArticleSource(title: "Attitude towards al-Isrāʾīliyyāt", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/22289"),
         ],
         "ProphetNuhView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "The Story of Nūḥ and the Flood", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/175671"),
+            ArticleSource(title: "Did everyone on earth drown at the great Flood at the time of Nūḥ (peace be upon him)?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/130293"),
         ],
         "ProphetHudView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -3814,14 +3819,14 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "Who was the sacrificed son, Ismāʿīl or Isḥāq?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/106742"),
+            ArticleSource(title: "Which Son was to be Sacrificed?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/5522"),
         ],
         "ProphetLutView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "The People of Lūṭ and their punishment", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/38622"),
+            ArticleSource(title: "The Punishment For Homosexuality", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/38622"),
         ],
         "ProphetIsmailView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -3858,14 +3863,14 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "Was the father-in-law of Mūsā the prophet Shuʿayb?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/170696"),
+            ArticleSource(title: "Was Shuʿayb (peace be upon him) sent to more than one people?", subtitle: "IslamQA, answer 264784 (Arabic)", url: "https://islamqa.info/ar/answers/264784"),
         ],
         "ProphetMusaView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "The Story of Mūsā and Pharaoh", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/166187"),
+            ArticleSource(title: "A brief look at Mūsā (peace be upon him)", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/10242"),
         ],
         "ProphetHarunView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -3878,7 +3883,7 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "Was Dhul-Kifl a prophet?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/128203"),
+            ArticleSource(title: "Who is the Dhul-Kifl mentioned in the Quran?", subtitle: "IslamQA, answer 241585 (Arabic)", url: "https://islamqa.info/ar/answers/241585"),
         ],
         "ProphetDawudView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -3891,7 +3896,7 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "Sulaymān was free of magic", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12578"),
+            ArticleSource(title: "The standing of Sulaymān (peace be upon him), and the disbelief of whoever accused him of magic", subtitle: "IslamQA, answer 303167 (Arabic)", url: "https://islamqa.info/ar/answers/303167"),
         ],
         "ProphetIlyasView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -3910,7 +3915,7 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "The Duʿāʾ of Dhun-Nūn", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/145067"),
+            ArticleSource(title: "Calling upon Allah with the supplication of Dhun-Nūn", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/318430"),
         ],
         "ProphetZakariyaView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -3929,14 +3934,14 @@ enum ArticleSources {
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "Islam\u{2019}s belief about Jesus (peace be upon him)", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12615"),
+            ArticleSource(title: "Muslims\u{2019} Belief About Jesus", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/43148"),
         ],
         "ProphetMuhammadView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
             ArticleSource(title: "Tafsīr al-Qurʾān al-ʿAẓīm", subtitle: "Ibn Kathīr, on the āyāt of each prophet\u{2019}s account"),
             ArticleSource(title: "Qaṣaṣ al-Anbiyāʾ", subtitle: "Ibn Kathīr, the stories of the prophets, drawn from al-Bidāyah wa-n-Nihāyah"),
             ArticleSource(title: "Tafsīr as-Saʿdī", subtitle: "ʿAbd ar-Raḥmān as-Saʿdī, Taysīr al-Karīm ar-Raḥmān"),
-            ArticleSource(title: "The finality of the prophethood of Muḥammad", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/113676"),
+            ArticleSource(title: "Muḥammad (peace and blessings of Allah be upon him) is the Seal of the Prophets and Messengers", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/113393"),
         ],
         "DayView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -4287,8 +4292,8 @@ enum ArticleSources {
             ArticleSource(title: "Tabyīn al-ʿAjab bimā Warada fī Faḍl Rajab", subtitle: "Ibn Ḥajar al-ʿAsqalānī, on what is and is not established about Rajab"),
             ArticleSource(title: "Laṭāʾif al-Maʿārif", subtitle: "Ibn Rajab al-Ḥanbalī, on the seasons of the year and their acts of worship"),
             ArticleSource(title: "Majmūʿ al-Fatāwā", subtitle: "Ibn Taymiyyah, on the sacred months and on innovated observances"),
-            ArticleSource(title: "The virtue of the month of Muḥarram and fasting on ʿĀshūrāʾ", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21776"),
-            ArticleSource(title: "Innovations in the month of Rajab", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/75394"),
+            ArticleSource(title: "Virtues of al-Muḥarram", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/204142"),
+            ArticleSource(title: "Is Fasting in the Month of Rajab Recommended?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/75394"),
         ],
         "MoonSightingView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -4296,8 +4301,8 @@ enum ArticleSources {
             ArticleSource(title: "Al-Majmūʿ Sharḥ al-Muhadhdhab", subtitle: "An-Nawawī, on the sighting and on the differing places of moonrise"),
             ArticleSource(title: "Fatāwā Ibn Bāz and the Permanent Committee for Scholarly Research and Iftāʾ", subtitle: "On sighting versus calculation, and on one sighting for the ummah"),
             ArticleSource(title: "Ash-Sharḥ al-Mumtiʿ", subtitle: "Ibn al-ʿUthaymīn, on each land following its own sighting"),
-            ArticleSource(title: "Sighting the new moon of Ramaḍān and relying on astronomical calculations", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/1226"),
-            ArticleSource(title: "Do the people of every land have their own sighting?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12666"),
+            ArticleSource(title: "Sighting the moon not following astronomical calculations", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/1226"),
+            ArticleSource(title: "Should he fast with his own country or with any country that sights the new moon?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/106487"),
         ],
         "SeerahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),

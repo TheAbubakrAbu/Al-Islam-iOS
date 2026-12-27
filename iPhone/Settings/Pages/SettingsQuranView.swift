@@ -839,16 +839,7 @@ struct SettingsQuranView: View {
     }
     #endif
 
-    /// Whether the Arabic these settings dress is on screen: the rows', or a page set in Arabic, which shows its
-    /// text whatever Show Arabic says (2026-12-26: with it off, everything that shapes the page went away or
-    /// locked, while the page went on following it).
-    private var arabicIsRead: Bool {
-        #if os(iOS)
-        settings.showArabicText || (settings.quranPageMode && settings.resolvedMushafPageLanguage == .arabic)
-        #else
-        settings.showArabicText
-        #endif
-    }
+    private var arabicIsRead: Bool { settings.arabicIsRead }
 
     private var arabicVisibilityToggle: some View {
         SettingsToggle(String(localized: "Show Arabic"), isOn: $quranDisplay.showArabicText)
@@ -1852,6 +1843,13 @@ struct FavoritesView: View {
         // The favourite letters' Share Letter sheet (ShareLetter.swift).
         .letterShareHost()
         #endif
+        #if DEBUG
+        // `-notedBookmarkSeed`: a bookmark with a note, for the tap test of the swipe that asks first.
+        .onAppear {
+            guard type == .ayah, ProcessInfo.processInfo.arguments.contains("-notedBookmarkSeed") else { return }
+            settings.setBookmarkNote(surah: 112, ayah: 1, note: "Seeded note")
+        }
+        #endif
     }
 
     private var isListEmpty: Bool {
@@ -1885,8 +1883,15 @@ struct FavoritesView: View {
         settings.favoriteSurahs.removeAll { idsToRemove.contains($0) }
     }
 
+    /// A note goes with its bookmark, so it is asked first, as everywhere else: a swipe here took the
+    /// reader's own words with no question and no Undo (2026-12-26).
     private func removeAyahs(_ idsToRemove: Set<String>) {
-        settings.removeBookmarks(idsToRemove)
+        if idsToRemove.count == 1,
+           let only = settings.bookmarkedAyahs.first(where: { idsToRemove.contains($0.id) }), only.hasNote {
+            settings.toggleBookmarkOrConfirm(surah: only.surah, ayah: only.ayah)
+        } else {
+            settings.removeBookmarks(idsToRemove)
+        }
     }
 
     private func removeLetters(at offsets: IndexSet) {
@@ -1897,8 +1902,14 @@ struct FavoritesView: View {
 
     private func removeKhatmSurahs(at offsets: IndexSet) {
         let surahsWithProgress = quranData.quran.filter { settings.khatmCompletedCount(for: $0) > 0 }
-        for offset in offsets {
-            settings.resetKhatmProgress(for: surahsWithProgress[offset])
+        // The marks go for good, so it asks, as the whole khatm's reset does (2026-12-26).
+        let going = offsets.map { surahsWithProgress[$0] }
+        RemovalConfirmation.present(
+            title: String(localized: "Reset Khatm Progress?"),
+            message: going.map(\.displayName).joined(separator: ", "),
+            confirmTitle: String(localized: "Reset Progress")
+        ) {
+            for surah in going { settings.resetKhatmProgress(for: surah) }
         }
     }
 
@@ -2322,7 +2333,13 @@ struct ReciterListView: View {
 
     private func isSupportedQiraahForText(_ qiraahTag: String?) -> Bool {
         guard let qiraahTag, !qiraahTag.isEmpty else { return true }
+        #if os(watchOS)
+        // The beta riwayat have no text on the Watch: asked there, a yes became Hafs, and the sync took the
+        // phone's reader to Hafs with it (2026-12-26).
+        return Settings.Riwayah.textOptions.contains(where: { $0.tag == qiraahTag })
+        #else
         return Settings.Riwayah.menuOptions.contains(where: { $0.tag == qiraahTag })
+        #endif
     }
 
     private var pendingRequestedQiraahIsUnsupported: Bool {
@@ -2699,9 +2716,10 @@ struct ReciterListView: View {
         if sectionMemo.key != key {
             sectionMemo.key = key
             sectionMemo.favorites = nil
-            sectionMemo.search = computeSearchResultSections()
             sectionMemo.murattal = computeMurattalGroupedSections()
             sectionMemo.qiraah = computeQiraahGroupedSections()
+            // Last: it reads the murattal groups made above, and read those from before the change (2026-12-26).
+            sectionMemo.search = computeSearchResultSections()
         }
         return sectionMemo
     }
@@ -3034,8 +3052,32 @@ struct ReciterListView: View {
         .foregroundStyle(.secondary)
     }
 
+    @ViewBuilder
     private var noSearchResultsView: some View {
         EmptyStateView("No reciters matched your search.", symbol: "magnifyingglass", size: .page)
+
+        // What may be hiding the reciter, since neither switch is on screen during a search: "Warsh" found
+        // nobody until Other Qiraat Reciters had been opened (2026-12-26).
+        #if os(iOS)
+        if showDownloadedOnly {
+            Button {
+                settings.hapticFeedback()
+                withAnimation(.easeInOut) { showDownloadedOnly = false }
+            } label: {
+                Label("All Reciters", systemImage: "person.2")
+                    .foregroundColor(settings.accentColor.color)
+            }
+        }
+        #endif
+        if !settings.showQiraahDetails {
+            Button {
+                settings.hapticFeedback()
+                withAnimation(.easeInOut) { settings.showQiraahDetails = true }
+            } label: {
+                Label("Show Other Qiraat Reciters", systemImage: "character.book.closed.fill.ar")
+                    .foregroundColor(settings.accentColor.color)
+            }
+        }
     }
 
     private var reciterSearchControlsInset: some View {
@@ -3805,8 +3847,17 @@ private struct ReciterRow: View, Equatable {
                     .foregroundColor(accentColor.color)
                     .onTapGesture {
                         settings.hapticFeedback()
-                        withAnimation {
-                            settings.toggleReciterFavorite(reciterID: reciter.id)
+                        // Asked first, like every other favorite (`RemovalConfirmation`, 2026-12-26).
+                        if isFavorite {
+                            RemovalConfirmation.present(
+                                title: String(localized: "Remove from favorites?"),
+                                message: reciter.displayName,
+                                confirmTitle: String(localized: "Remove from Favorites")
+                            ) { settings.toggleReciterFavorite(reciterID: reciter.id) }
+                        } else {
+                            withAnimation {
+                                settings.toggleReciterFavorite(reciterID: reciter.id)
+                            }
                         }
                     }
 

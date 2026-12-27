@@ -389,7 +389,7 @@ struct ProvingProphetView: View {
             .longOnly(.hadith("bukhari:1590", cite: "Ṣaḥīḥ al-Bukhārī 1590", arabic: 35...75, english: [0...76])),
             .longOnly(.ayah("8:30")),
             .longOnly(.hadith("muslim:2436", cite: "Ṣaḥīḥ Muslim 2436", arabic: 16...26, english: [0...15])),
-            .longOnly(.hadith("bukhari:3231", cite: "Ṣaḥīḥ al-Bukhārī 3231", arabic: 121...160, english: [147...203])),
+            .longOnly(.hadith("bukhari:3231", cite: "Ṣaḥīḥ al-Bukhārī 3231", arabic: 121...160, english: [148...204])),
             .longOnly(.ayah("68:9")),
             .text("Some of these are worth seeing through the eyes of those who saw them. ʿUmar ibn al-Khaṭṭāb (may Allah be pleased with him) once entered the upper room where the Prophet (peace and blessings be upon him) had withdrawn, at a time when he already governed Madinah and much of Arabia:"),
             .hadith("bukhari:4913", cite: "Ṣaḥīḥ al-Bukhārī 4913", arabic: 425...488, english: [657...776]),
@@ -2180,7 +2180,7 @@ struct ProvingEthicsView: View {
             ], caption: "One law for the noble and the weak (Ṣaḥīḥ al-Bukhārī 3475)"),
             .longOnly(.text("He named his own daughter, the person dearest to him, as the test case. The rule reached his own judgement too. When a household of Madinah, Banū Ubayriq, broke into a neighbour’s storeroom and took his food and weapons, and its spokesmen persuaded the Prophet that the accusation against them was unproven, verses came down exposing the thieves, telling the Prophet not to plead for the treacherous and to seek Allah’s forgiveness for what he had said to their accuser (Jāmiʿ at-Tirmidhī 3036, graded ḥasan by al-Albānī):")),
             .longOnly(.ayah("4:105")),
-            .longOnly(.hadith("tirmidhi:3036", cite: "Jāmiʿ at-Tirmidhī 3036; graded ḥasan by al-Albānī", arabic: 458...491, english: [641...698])),
+            .longOnly(.hadith("tirmidhi:3036", cite: "Jāmiʿ at-Tirmidhī 3036; graded ḥasan by al-Albānī", arabic: 458...491, english: [640...697])),
             .shortOnly(.text("He named his own daughter, the person dearest to him, as the test case.")),
         ]),
         ArticleSection("JUSTICE TO THOSE YOU HATE", [

@@ -905,7 +905,7 @@ struct HadithSearchFilterBar: View {
                             .toggleStyle(.automatic)
                         }
                     } label: {
-                        let title = group.rawValue.localizedDisplay.capitalized
+                        let title = group.rawValue.localizedDisplay.localizedCapitalized
                         Label(picked > 0 ? "\(title) (\(String(picked).localizedDigits))" : title,
                               systemImage: picked > 0 ? "checkmark" : group.systemImage)
                     }

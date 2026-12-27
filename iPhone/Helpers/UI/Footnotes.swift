@@ -23,6 +23,9 @@ enum FootnoteStyle {
     static let opensAll = false
     #endif
 
+    /// The address of a number that opens its note where it stands (`TafsirNotes`): "alislam-note:12".
+    static let linkScheme = "alislam-note"
+
     /// ¹ ² ³: the type's own raised numbers, as the editor's marks in Bulugh al-Maram are drawn.
     static func raised(_ number: Int) -> String {
         String(String(number).compactMap { $0.wholeNumberValue.map { digits[$0] } })

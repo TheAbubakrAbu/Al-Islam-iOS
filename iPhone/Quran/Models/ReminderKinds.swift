@@ -312,12 +312,26 @@ final class ExtraRemindersStore: ObservableObject {
         /// midnight with that setting off (nil: midnight). Counted from midnight always, reading at half past
         /// twelve silenced the reminders of the evening ahead, a day nothing had been read on yet.
         var dayEnds: Date?
+        /// How many of the reader's own reminders are asked for (`customRoom`).
+        var customRoom = Int.max
 
         /// The end of the day in progress, or of one `days` after it.
         func dayEnd(after days: Int = 0, calendar: Calendar) -> Date {
             let end = dayEnds ?? calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
             return calendar.date(byAdding: .day, value: days, to: end) ?? end
         }
+    }
+
+    /// How many of the reader's own reminders fit beside the presets, the duas and the nudges. iOS keeps the 64
+    /// soonest notifications and drops the rest unsaid: with many daily reminders on, those dropped were the
+    /// adhans of the coming days. So everything but the prayers holds 40, and their floor of 20 is real (2026-12-26).
+    var customRoom: Int {
+        #if HAS_ADHAN
+        let most = 60 - Settings.minimumPrayerNotificationBudget
+        #else
+        let most = 60
+        #endif
+        return max(0, most - (Settings.SunnahReminderBudget.enabledCount() - custom.filter(\.enabled).count))
     }
 
     /// Reads the inputs of a pass, on the main actor.
@@ -364,7 +378,7 @@ final class ExtraRemindersStore: ObservableObject {
                            hadithLastRead: hadithLastRead, hadithReadToday: hadithReadToday,
                            streak: config.streakEnabled ? log.summary.streak : ActivityLog.Streak(),
                            corpus: corpus, surahNames: names, dayKey: dayKey, now: Date(),
-                           dayEnds: settings.nextDailyRollover())
+                           dayEnds: settings.nextDailyRollover(), customRoom: customRoom)
     }
 
     /// What a pass depends on, as one string: the day, the reader's own reminders, the config, the
@@ -392,7 +406,9 @@ final class ExtraRemindersStore: ObservableObject {
         // The same for how they are written, without tashkeel or transliteration marks: as written adds nothing.
         let settings = Settings.shared
         let writing = (settings.cleanArabicText ? "q" : "") + (settings.hideIslamTashkeel ? "i" : "") + (LatinMarks.hidden ? "m" : "")
-        return ([inputs.dayKey, custom, configPart, readPart, streakPart] + languagePart + (writing.isEmpty ? [] : [writing]))
+        // Only once some do not fit, so nobody else's queue is armed again for it.
+        let roomPart = inputs.custom.filter(\.enabled).count > inputs.customRoom ? ["r\(inputs.customRoom)"] : []
+        return ([inputs.dayKey, custom, configPart, readPart, streakPart] + languagePart + (writing.isEmpty ? [] : [writing]) + roomPart)
             .joined(separator: "|")
     }
 
@@ -508,7 +524,7 @@ final class ExtraRemindersStore: ObservableObject {
         var requests: [UNNotificationRequest] = []
         let config = inputs.config
 
-        for reminder in inputs.custom where reminder.enabled {
+        for reminder in inputs.custom.filter(\.enabled).prefix(inputs.customRoom) {
             var components = DateComponents()
             components.hour = reminder.minutes / 60
             components.minute = reminder.minutes % 60
@@ -910,10 +926,12 @@ struct ExtraReminderSections: View {
 
     private var ownRemindersFooter: Text {
         #if HAS_HADITH
-        Text("Any surah, ayah or hadith collection, every day or on one weekday. Tapping the reminder opens it.")
+        let words = String(localized: "Any surah, ayah or hadith collection, every day or on one weekday. Tapping the reminder opens it.")
         #else
-        Text("Any surah or ayah, every day or on one weekday. Tapping the reminder opens it in the Quran.")
+        let words = String(localized: "Any surah or ayah, every day or on one weekday. Tapping the reminder opens it in the Quran.")
         #endif
+        guard store.custom.filter(\.enabled).count > store.customRoom else { return Text(words) }
+        return Text(words + " " + String(localized: "iPhone holds 64 notifications at a time and your prayers come first, so the last reminders in this list will not come."))
     }
 
     /// What the nudges do, then what holds for the whole page (`SunnahRemindersView`).
@@ -1070,7 +1088,14 @@ private struct CustomReminderRow: View {
 
                 Button(role: .destructive) {
                     Settings.shared.hapticFeedback()
-                    store.remove(reminder.id)
+                    // The reader's own label, ayah and time: asked first (2026-12-26).
+                    RemovalConfirmation.present(
+                        title: title,
+                        message: store.scheduleLine(minutes: reminder.minutes, weekday: reminder.weekday),
+                        confirmTitle: String(localized: "Delete")
+                    ) {
+                        store.remove(reminder.id)
+                    }
                 } label: {
                     Label("Delete", systemImage: "trash")
                 }

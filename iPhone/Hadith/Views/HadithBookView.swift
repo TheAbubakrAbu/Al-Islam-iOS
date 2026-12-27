@@ -4667,7 +4667,7 @@ struct HadithChapterView: View {
             }
             let noted = targets.filter { store.note(slug: book.slug, idInBook: $0.idInBook) != nil }.count
             RemovalConfirmation.present(
-                title: noted > 0 ? String(localized: "Remove \(targets.count) bookmarks and delete \(noted) notes?") : String(localized: "Remove \(targets.count) bookmarks?"),
+                title: String(localized: "Remove \(targets.count) bookmarks?"),
                 message: noted > 0
                     ? String(localized: "The selected hadiths will be removed from your bookmarks, and their notes will be deleted.")
                     : String(localized: "The selected hadiths will be removed from your bookmarks."),

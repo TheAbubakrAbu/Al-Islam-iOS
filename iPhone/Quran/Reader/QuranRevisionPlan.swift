@@ -386,6 +386,9 @@ struct RevisionSurahPicker: View {
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(chosen ? [.isSelected] : [])
                 }
+                if surahs.isEmpty {
+                    EmptyStateView("No surahs match your search.", symbol: "magnifyingglass")
+                }
             } header: {
                 Text(selection.count == 1 ? "1 SURAH CHOSEN" : "\(selection.count) SURAHS CHOSEN")
             }
@@ -408,7 +411,9 @@ struct RevisionSurahPicker: View {
                 Menu {
                     MenuRow {
                         MenuRowButton(String(localized: "Select All"), systemImage: "checkmark.circle") {
-                            selection = Set(quranData.quran.map(\.id))
+                            // What is listed: every surah, or a search's results added to the choice. It took
+                            // all 114 with a search showing three (2026-12-26).
+                            selection.formUnion(surahs.map(\.id))
                         }
                         if !settings.favoriteSurahs.isEmpty {
                             MenuRowButton(String(localized: "Favorite Surahs"), systemImage: "star.fill") {

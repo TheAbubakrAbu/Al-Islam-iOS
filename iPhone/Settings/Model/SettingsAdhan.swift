@@ -2147,7 +2147,8 @@ extension Settings {
         // Arabic interface's Gregorian line (`HijriDate.companionLine`) turns over at midnight while a
         // Hijri day switched at Maghrib does not.
         if let h = hijriDate, Self.gregorian.isDate(h.date, inSameDayAs: effectiveDate), h.offset == hijriOffset,
-           let made = h.computedAt, Self.gregorian.isDate(made, inSameDayAs: now), h.language == AppLanguage.code {
+           let made = h.computedAt, Self.gregorian.isDate(made, inSameDayAs: now), h.language == AppLanguage.code,
+           h.zone == TimeZone.current.identifier {
             return
         }
 
@@ -2157,7 +2158,7 @@ extension Settings {
 
         withAnimation {
             hijriDate = HijriDate(english: english, arabic: arabic, date: effectiveDate, offset: hijriOffset, computedAt: now,
-                                  language: AppLanguage.code)
+                                  language: AppLanguage.code, zone: TimeZone.current.identifier)
         }
     }
 
@@ -4636,7 +4637,7 @@ extension Settings {
     /// is migrated or rewritten until the next mark is saved. The legacy shape is tried second, so a
     /// store written by this version never round-trips through it.
     /// With `rescueKey`, a blob neither shape can read is kept under "<key>.corrupt" before the
-    /// empty tracker comes back, so the next mark cannot save over five years of history.
+    /// empty tracker comes back, so the next mark cannot save over ten years of history.
     static func decodePrayerTracker(_ data: Data, rescueKey: String? = nil) -> [String: [String: PrayerMark]] {
         guard !data.isEmpty else { return [:] }
         let decoder = JSONDecoder()
@@ -4658,11 +4659,15 @@ extension Settings {
         return [:]
     }
 
+    /// Ten years, like the Activity log (`ActivityLog.keepDays`). At five, each new day marked deleted the oldest
+    /// one for good (2026-12-26).
+    static let trackerRetentionDays = 3_660
+
     private func savePrayerTracker(_ tracker: [String: [String: PrayerMark]]) {
         var pruned = tracker
-        // "yyyy-MM-dd" sorts lexicographically, so pruning is a string compare. Five years of history:
+        // "yyyy-MM-dd" sorts lexicographically, so pruning is a string compare. Ten years of history:
         // the year-by-year tracker views need real history, and a full year of marks is only a few KB.
-        if let cutoffDate = Calendar.current.date(byAdding: .day, value: -1850, to: Date()) {
+        if let cutoffDate = Calendar.current.date(byAdding: .day, value: -Self.trackerRetentionDays, to: Date()) {
             let cutoff = prayerTrackerKey(for: cutoffDate)
             pruned = pruned.filter { $0.key >= cutoff }
         }
@@ -4836,7 +4841,7 @@ extension Settings {
 
     private func saveExemptDays(_ days: Set<String>) {
         var pruned = days
-        if let cutoffDate = Calendar.current.date(byAdding: .day, value: -1850, to: Date()) {
+        if let cutoffDate = Calendar.current.date(byAdding: .day, value: -Self.trackerRetentionDays, to: Date()) {
             let cutoff = prayerTrackerKey(for: cutoffDate)
             pruned = pruned.filter { $0 >= cutoff }
         }
@@ -4953,7 +4958,7 @@ extension Settings {
 
     private func saveResumeDays(_ days: Set<String>) {
         var pruned = days
-        if let cutoffDate = Calendar.current.date(byAdding: .day, value: -1850, to: Date()) {
+        if let cutoffDate = Calendar.current.date(byAdding: .day, value: -Self.trackerRetentionDays, to: Date()) {
             let cutoff = prayerTrackerKey(for: cutoffDate)
             pruned = pruned.filter { $0 >= cutoff }
         }
@@ -5121,9 +5126,9 @@ extension Settings {
         return (try? encoder.encode(record.mapValues { $0.sorted() })) ?? Data()
     }
 
-    /// The tracker's five years of history, applied to a day-keyed record (`savePrayerTracker`).
+    /// The tracker's ten years of history, applied to a day-keyed record (`savePrayerTracker`).
     private func prunedToTrackerRetention<Value>(_ record: [String: Value]) -> [String: Value] {
-        guard let cutoffDate = Calendar.current.date(byAdding: .day, value: -1850, to: Date()) else { return record }
+        guard let cutoffDate = Calendar.current.date(byAdding: .day, value: -Self.trackerRetentionDays, to: Date()) else { return record }
         let cutoff = prayerTrackerKey(for: cutoffDate)
         return record.filter { $0.key >= cutoff }
     }

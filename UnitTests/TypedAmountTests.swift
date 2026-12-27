@@ -85,6 +85,40 @@ final class TypedAmountTests: XCTestCase {
         assertParses("1,234\u{066B}5", 1234.5)
     }
 
+    /// What 4.6.2 saved under names nothing reads any more reaches today's fields, once, and never over a
+    /// figure typed since (2026-12-26).
+    func testOldZakahFiguresAreCarriedOver() throws {
+        let name = "zakah-carry-over-tests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.removePersistentDomain(forName: name)
+
+        defaults.set("4500", forKey: "zakahGoldSilver")
+        defaults.set("3000", forKey: "zakahInvestments")
+        defaults.set("560", forKey: "zakahNisab")
+        XCTAssertTrue(ZakahCalculatorView.carryOverOldFigures(in: defaults))
+        XCTAssertEqual(defaults.string(forKey: "zakahGold"), "4500")
+        XCTAssertEqual(defaults.string(forKey: "zakahTradeShares"), "3000")
+        XCTAssertEqual(defaults.string(forKey: "zakahNisabBasis"), "custom")
+        XCTAssertNil(defaults.object(forKey: "zakahGoldSilver"))
+        XCTAssertNil(defaults.object(forKey: "zakahInvestments"))
+
+        defaults.set("1", forKey: "zakahGoldSilver")
+        defaults.set("2", forKey: "zakahInvestments")
+        defaults.set("silver", forKey: "zakahNisabBasis")
+        XCTAssertFalse(ZakahCalculatorView.carryOverOldFigures(in: defaults))
+        XCTAssertEqual(defaults.string(forKey: "zakahGold"), "4500")
+        XCTAssertEqual(defaults.string(forKey: "zakahTradeShares"), "3000")
+        XCTAssertEqual(defaults.string(forKey: "zakahNisabBasis"), "silver")
+
+        // A silver price typed since the update, with the picker never touched: the old threshold stays out of it.
+        defaults.removeObject(forKey: "zakahNisabBasis")
+        defaults.set("1.1", forKey: "zakahSilverPrice")
+        ZakahCalculatorView.carryOverOldFigures(in: defaults)
+        XCTAssertNil(defaults.object(forKey: "zakahNisabBasis"))
+        XCTAssertEqual(defaults.string(forKey: "zakahSilverPrice"), "1.1")
+    }
+
     /// A run of digits no sum of money has (an account number pasted into a field) is held at the largest
     /// amount: totals made of it must still fit a whole number, which the charts' labels are (2026-12-25).
     func testAHugeNumberIsHeld() {

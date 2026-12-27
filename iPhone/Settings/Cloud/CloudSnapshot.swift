@@ -15,7 +15,8 @@ import UIKit
 /// decoded on the way. Only keys that EXIST are captured (read from the app's persistent domain, not
 /// through `object(forKey:)`, which would also answer with registered defaults), so a key the source
 /// device never set is absent, and a Replace removes it here so the default applies here too.
-struct CloudSnapshot {
+/// Property-list values, never changed after `capture`: safe to hash and pack off the main thread.
+struct CloudSnapshot: @unchecked Sendable {
     static let currentSchemaVersion = 1
 
     var schemaVersion = CloudSnapshot.currentSchemaVersion

@@ -185,7 +185,7 @@ Each has a test, the pinned counts moved in twelve texts and only by these, and 
 
 **Also read and left:** al-Bazzi's لَأُاْقۡسِمُ (75:1, the Complex's typing of his reading), Yaqub's merged ت in رَبِّكَ تتَّمَارَىٰ (painted grey, right), as-Susi's bare last letter where an ayah's end merges into the next ayah (painted as stopped on, like every ayah's end).
 
-**Asked the same day:** "should for legend it be centered rather than leading?" A test-only switch (`LegendAlign`, the launch argument `-legendAlign center`, DEBUG builds) sets the name and line of a tall word tile under the word's middle so both can be photographed; the shipped look is unchanged until Abu picks. The dot now stands with the name's own words (`LegendTileName(dot:)`) so it stays against them either way.
+**Settled the same day:** "should for legend it be centered rather than leading?" Shown both on real screens, Abu chose centered ("yes keep going centered"). A Legend tile that shares its row sets its name, dot and line under the word's middle; a tile as wide as the page keeps the near edge (Design Grammar, section 17). The test-only switch that drew both is gone. Checked on the build of 2026-12-27: the eight suites above with the theme, chip and Islam library ones (130 tests, 0 failures, the Settings gear test among them now), and the Hafs, Warsh and Signs pages on screen, at the largest ordinary text size and at an accessibility one.
 
 ### Still open
 

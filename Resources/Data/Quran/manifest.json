@@ -22,10 +22,10 @@
     },
     {
       "blocks": 2,
-      "bytes": 444312,
+      "bytes": 444396,
       "name": "surahinfos",
       "records": 114,
-      "sha256": "c24030f9588b413b4e136b990d01950fa2b143a4f151f08c01b1e5af75943213",
+      "sha256": "a835dc921b7e55eb3ad924920d29917b6b85b8a04c4364c38c194a06a2b4ee4c",
       "sourceBytes": 1819647,
       "units": 342
     }

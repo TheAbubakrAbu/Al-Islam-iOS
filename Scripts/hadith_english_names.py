@@ -39,6 +39,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hadith_english_marks as MARKS  # noqa: E402
+import hadith_heading_shape  # noqa: E402
 from hadith_english_marks import L, Q, SIGN, plain  # noqa: E402
 
 TABLE = Path(__file__).resolve().parent / 'hadith_english_names.json'
@@ -1507,6 +1508,467 @@ LOOSE = dict(line.strip().split(' => ') for line in """
     Messenger.as => Messenger as
     transmitted.it => transmitted it
     what was.in => what was in
+    that abe came to => that she came to
+    apart from amadan until => apart from Ramaḍān until
+    Taymāʾ ang Arīḥāʾ => Taymāʾ and Arīḥāʾ
+    or the ang I said => or the angel said
+    the tents ans asked => the tents and asked
+    Masjid, ans the people => Masjid, and the people
+    What can ashe-camel's child => What can a she-camel's child
+    a brot'ier, Allah => a brother, Allah
+    over-burhened => over-burdened
+    It has een read => It has been read
+    God-fearirg => God-fearing
+    fromt eh Quran => from the Quran
+    reliable han this => reliable than this
+    be upon hin) => be upon him)
+    Dāwūd hin al-Ḥuṣayn => Dāwūd ibn al-Ḥuṣayn
+    Jābir hin Yazīd hin al-Aswad => Jābir ibn Yazīd ibn al-Aswad
+    being hished from => being finished from
+    drink ifi vessels => drink in vessels
+    quickly ift three => quickly in three
+    share ina slave => share in a slave
+    from Said ihn al-Musayyab => from Saʿīd ibn al-Musayyab
+    said, ‘lbn Khaṭal => said, ‘Ibn Khaṭal
+    I saw'lbn ʿUmar => I saw Ibn ʿUmar
+    Maqām-lbrahim => Maqām Ibrāhīm
+    with her lef. => with her leg.
+    non-mentrual => non-menstrual
+    his mumur were => his murmurs were
+    Our -naternal uncle => Our maternal uncle
+    ninty-nine => ninety-nine
+    date-palin tree => date-palm tree
+    paml-trees => palm-trees
+    Then he rec 'The => Then he recited, 'The
+    self-respectidg => self-respecting
+    signet-rin fell => signet-ring fell
+    He sai: => He said:
+    himself sel-sufficient => himself self-sufficient
+    sevety-thousand => seventy thousand
+    white silk and sya: => white silk and say:
+    I head Ibn ʿAbbās sya: => I heard Ibn ʿAbbās say:
+    that-tnan passed => that man passed
+    whole some, thrist-quenching => wholesome, thirst-quenching
+    (vib-ating) => (vibrating)
+    asked whe he there => asked whether there
+    Then, whe we were => Then, when we were
+    Jābir b. samurah => Jābir ibn Samurah
+    that samurah said => that Samurah said
+    'O ishmael's mother => 'O Ishmael's mother
+    non-Musim => non-Muslim
+    Jābir Sair: => Jābir said:
+    Sajdatus-Sabw => Sajdatus-Sahw
+    the two Sads to => the two Saʿds to
+    ash-Shabbi said => ash-Shaʿbī said
+    "I was sitting with 'Uthan => "I was sitting with ʿUthmān
+    as-Swad i.e. => as-Sawād i.e.
+    The ‘Umarh has => The ʿUmrah has
+    Hārūn ibn Abī Walki-who is Hārūn ibn ʿAntarah -narrated from his father, form => Hārūn ibn Abī Wakīʿ - who is Hārūn ibn ʿAntarah - narrated from his father, from
+    ʿAbd Alah ibn => ʿAbdullāh ibn
+    Messenger of Alah => Messenger of Allah
+    due to Alah => due to Allah
+    Abuy yā fur => Abū Yaʿfūr
+    for Ḥajj Afrad => for Ḥajj Ifrād
+    al-Khath 'ami => al-Khathʿamī
+    people of al-Al-Arud => people of al-ʿArūḍ
+    ʿAbd Mutawakkil an-Najl => Abū al-Mutawakkil an-Nājī
+    (of the battle) of Uhad => (of the battle) of Uḥud
+    man haulahia (who => man ḥawlahā (who
+    are the aidera (lvi. 4) => are the aiders (lxvi. 4)
+    a hall datefruit => a half datefruit
+    just aa rocks => just as rocks
+    Geschichte ae arabischen => Geschichte der arabischen
+    easily ai you => easily as you
+    sprout aj does => sprout as does
+    by Allah?" ʿĪsā, aj said => by Allah?" Usāmah said
+    I got ap by => I got up by
+    on the ay (of => on the day (of
+    he would ay his => he would lay his
+    Muṣʿab b saʿd => Muṣʿab ibn Saʿd
+    Wāʾil b, ḥujr => Wāʾil ibn Ḥujr
+    ʿUmar b, al-Khaṭṭāb => ʿUmar ibn al-Khaṭṭāb
+    Hammām b, al-Ḥārith => Hammām ibn al-Ḥārith
+    the people bf responsibility => the people of responsibility
+    and I bn jurayj => and Ibn Jurayj
+    peace bo upon => peace be upon
+    no god bt Allah => no god but Allah
+    no god bu Allah => no god but Allah
+    (use) bu been => (use) has been
+    hadith bu been => hadith has been
+    Wuḍūʾ, bu they => Wuḍūʾ, but they
+    caused bv the => caused by the
+    received bv two => received by two
+    so that they cn join => so that they can join
+    partner and co worker => partner and co-worker
+    I would ct off => I would cut off
+    I then hear d a crier => I then heard a crier
+    you d offered in => you differed in
+    Dhul-Qa' da => Dhul-Qaʿdah
+    its Na, di and => its Naḍī and
+    ibn Mā di Karib => ibn Maʿdī Karib
+    or dn instrument => or an instrument
+    a well and e went => a well and he went
+    peace e upon => peace be upon
+    will not ea (chicken) => will not eat (chicken)
+    the Exalt. ed and Glorious. => the Exalted and Glorious,
+    Messenger ef Allah => Messenger of Allah
+    matter ef Allah => matter of Allah
+    came back, eh addressed => came back, he addressed
+    until eh stoned => until he stoned
+    a wool; en cloak => a woolen cloak
+    Lord en join => Lord enjoin
+    also has en effect => also has an effect
+    but na, es shann => but named shann
+    family ex except => family except
+    Do not kill him. I f you => Do not kill him. If you
+    cut of, f half => cut off, half
+    mentioned it fo Suhayl => mentioned it to Suhayl
+    'Sit up, fo this => 'Sit up, for this
+    And fr whatever => And for whatever
+    ft was narrated from Ibn => It was narrated from Ibn
+    t was narrated => It was narrated
+    to hümn: => to him:
+    to see hi when => to see him when
+    passed hi and => passed him and
+    than hi real => than his real
+    upon hi n) one => upon him) one
+    that hi father => that his father
+    I am of hi, => I am of him,
+    said to hi: => said to him:
+    uncovered hp to => uncovered up to
+    out with hm and => out with him and
+    liable to ho broken => liable to be broken
+    Mukātab ho has => Mukātab who has
+    face of ht Messenger => face of the Messenger
+    one of ht Ḥadd => one of the Ḥadd
+    ibn Ha ib that => ibn Ḥāṭib that
+    not understand il, => not understand it,
+    killed, and im as => killed, and I am as
+    stoned ti with => stoned it with
+    If the wishes ti keep => If he wishes to keep
+    Ma, iz ibn => Māʿiz ibn
+    Dhul-Hij ja and => Dhul-Ḥijjah and
+    Paradise jf we => Paradise if we
+    wife jn the => wife in the
+    Allah's le said => Allah's Messenger (ﷺ) said
+    one than l?" => one than I?"
+    women[l] => women[1]
+    (Sūrah ll āyāt => (Sūrah 11 āyāt
+    The noun le not => The noun is not
+    he told mo to => he told me to
+    let mo do => let me do
+    among mt servants => among my servants
+    "O mu son => "O my son
+    to mv mother => to my mother
+    has bee n narrated => has been narrated
+    did not have n mind => did not have in mind
+    that in n this => that in this
+    sitting n a circle => sitting in a circle
+    Suf'ãn ibn => Sufyān ibn
+    you nt heard => you not heard
+    of Duah, nt to => of Duha, not to
+    peace oe upon => peace be upon
+    whichever oi them => whichever of them
+    chain oi transmitters => chain of transmitters
+    11th ol Dhul => 11th of Dhul
+    chain ol transmitters => chain of transmitters
+    House ol Allah => House of Allah
+    pulpit ol Allah's => pulpit of Allah's
+    plain oo Ḥudaybiyah => plain of) Ḥudaybiyah
+    daughter os Sīrīn => daughter of Sīrīn
+    was about os long => was about as long
+    upon os as => upon so as
+    authority ot => authority of
+    Companion ot => Companion of
+    Messenger ot => Messenger of
+    chain ot => chain of
+    atmosphere ot => atmosphere of
+    it is ot guilty => it is not guilty
+    I p man complained => A man complained
+    merchant pf => merchant of
+    the course pf his => the course of his
+    because pf modesty => because of modesty
+    people pf => people of
+    lie down pn => lie down on
+    properly: then re recited => properly: then he recited
+    to re pay his => to repay his
+    ibn Ziyād s Abū => ibn Ziyād is Abū
+    the Prophet s after => the Prophets after
+    bin labūn is s she => bin labūn is a she
+    became s near => became so near
+    (ﷺ) s recite => (ﷺ) recite
+    so much s that => so much so that
+    (ﷺ) sa saying: => (ﷺ) as saying:
+    (ﷺ) se you? => (ﷺ) see you?
+    When se died => When she died
+    The Prophet sg asked => The Prophet ﷺ asked
+    correct version says si: => correct version says is:
+    tanned skin, si I => tanned skin, so I
+    and its sn is => and its sin is
+    'The su has => 'The sun has
+    jihād is t be => jihād is to be
+    with which t sent => with which they sent
+    "t was said: => "It was said:
+    retained te tradition => retained the tradition
+    telling them te say => telling them to say
+    peace te upon => peace be upon
+    that te had => that he had
+    from te Khumus => from the Khumus
+    Al-Firdaws is ts highest => Al-Firdaws is its highest
+    ibn Mas, ud => ibn Masʿūd
+    her heard Abū Mas ud => he heard Abū Masʿūd
+    chain uf transmitters => chain of transmitters
+    authority uf Allah's => authority of Allah's
+    Day of Id ul Fiṭr => Day of ʿĪd al-Fiṭr
+    envied, un my => envied, in my
+    be up (vn him) => be upon him)
+    silk go vn => silk gown
+    the last wo Rakʿah => the last two Rakʿah
+    He wo intends => He who intends
+    it ws said => it was said
+    It ws narrated => It was narrated
+    - ʿ ʿĀṣim => - ʿĀṣim
+    Prophet, ʿ¦sa and => Prophet, ʿĪsā and
+    Wa'dd hd wa'l-layli izā sajā => Waḍ-ḍuḥā wa'l-layli idhā sajā
+    as-Said said => as-Sāʿidī said
+    Said al-Musayyab => Saʿīd ibn al-Musayyab
+    from Said al-Maqburī => from Saʿīd al-Maqburī
+    to Said, "Does => to Saʿīd, "Does
+    Abā Said al-Khudrī => Abū Saʿīd al-Khudrī
+    She Said, => She said,
+    (ﷺ) Said, => (ﷺ) said,
+    He Said, 'Say => He said, 'Say
+    I Said, 'No => I said, 'No
+    He would would pray => He would pray
+    the fair prayer prayer => the fair prayer
+    second one). They they should => second one). Then they should
+    'They they should => 'They should
+    earthen jar, for it it => earthen jar, for if it
+    He may do do. => He may do so.
+    twenty twenty five => twenty five
+    does not will will not => does not will, will not
+    under under his => under his
+    me in In house => me in my house
+    'O homosexual!' give him twenty twenty lashes => 'O homosexual!' give him twenty lashes
+    legal punishment punishment => legal punishment
+    ʿUthmān ʿUthmān ibn => ʿUthmān, ʿUthmān ibn
+    smallest smallest, smallest => smallest, smallest, smallest
+    Faḍl ibn Ibn ʿAbbās => Faḍl ibn ʿAbbās
+    ʿAbd ʿAbd ar-Raḥmān => Abū ʿAbd ar-Raḥmān
+    One one occasion => On one occasion
+    He He said => He said
+    we don know know => we don't know
+    the The Prophet => the Prophet
+    the The Messenger => the Messenger
+    Narrated Narrated => Narrated
+    inform him him => inform him
+    know about about => know about
+    prohibited prohibited, => prohibited,
+    until until it flows => until it flows
+    uncle came came => uncle came
+    scorn my My worship => scorn My worship
+    I would would => I would
+    he had had given => he had given
+    who had had not => who had not had
+    Jābir that that the => Jābir that the
+    narrated that that the => narrated that the
+    no so, for it => not so, for it
+    his foreteeth ware => his foreteeth were
+    drinking Zam zam water => drinking Zamzam water
+    ex­ postulated => expostulated
+    (, nay peace => (may peace
+    al-Baqarah,"" one => al-Baqarah," "one
+    maimed,"" an => maimed," "an
+    place.""If => place." "If
+    camels, '''' and => camels, and
+    half-brotherof the => half-brother of the
+    Wakīʿ ‘recived this => Wakīʿ received this
+    is my sould' => is my soul,'
+    'Ihave performed => 'I have performed
+    'Iadjure you => 'I adjure you
+    Day of Ressurection' => Day of Resurrection'
+    'Restain your => 'Restrain your
+    'Verifly, aṣ => 'Verily, aṣ
+    It it noteworthy => It is noteworthy
+    There some which => There are some which
+    bint Wadda' al-Khuzāʿiyyah => bint Wadāʿ al-Khuzāʿiyyah
+    Abū Taa'labat ibn al-Khushanī => Abū Thaʿlabah al-Khushanī
+    (Umm Sulaims’) => (Umm Sulaym’s)
+    Has Shubayb narrated it => Has Shabīb narrated it
+    Dhul-I-Iijah => Dhul-Ḥijjah
+    "Ishtimāl-Assama " => "Ishtimāl aṣ-Ṣammāʾ"
+    Dhatu-ʿIrq => Dhāt ʿIrq
+    ar-Rubi' bint Mu'awadh => ar-Rubayyiʿ bint Muʿawwidh
+    the Firdausal-ala => al-Firdaws al-Aʿlā
+    ʿId-ul-Fiṭr and ʿId-ul-Aclha => ʿĪd al-Fiṭr and ʿĪd al-Aḍḥā
+    Dhatun-Niṭāqayn => Dhāt an-Niṭāqayn
+    'Dhatun-Niṭāq' => 'Dhāt an-Niṭāq'
+    Dhatin-Niṭāqayn => Dhāt an-Niṭāqayn
+    Dhatan- Nitaqaln => Dhāt an-Niṭāqayn
+    Thaniyatal-Wadāʿ => Thaniyyat al-Wadāʿ
+    "Al-Masjid-ul-Aqs-a => "Al-Masjid al-Aqṣā
+    'al-Qama ibn Waqqāṣ => ʿAlqamah ibn Waqqāṣ
+    "Aqr (or) Halq! => "ʿAqrā (or) Ḥalqā!
+    'Khaybat-ad-Dahri => 'Khaybat ad-Dahr
+    Dhatur-Riqāʿ => Dhāt ar-Riqāʿ
+    'Habalal-Ḥabalah" => "Ḥabal al-Ḥabalah"
+    of Masihud-Dajjāl => of al-Masīḥ ad-Dajjāl
+    delayed Tawafuz-Ziyārah => delayed Ṭawāf az-Ziyārah
+    killing Dhit-Tufytain => killing Dhuṭ-Ṭufyatayn
+    reached as Suhba, => reached aṣ-Ṣahbāʾ,
+    ibn Sulaymaz-Zuraqī => ibn Sulaym az-Zuraqī
+    Abū Qatadaal-Anṣārī => Abū Qatādah al-Anṣārī
+    Abī Bakrat Muzdalifah => Abī Bakr at Muzdalifah
+    ibn Sabraal-Juhanī => ibn Sabrah al-Juhanī
+    al-Bara'b Mālik => al-Barāʾ ibn Mālik
+    al-Adbi' was => al-ʿAḍbāʾ was
+    Is it not Dha'l-Ḥijjah => Is it not Dhul-Ḥijjah
+    said:" Ala'l-Islam" or," Ala'l-Jihād" => said:" ʿalal-Islām" or," ʿalal-Jihād"
+    Khallād ibn Raf' ibn Mālik => Khallād ibn Rāfiʿ ibn Mālik
+    Allāhi Rabil-ʿĀlamīn => Allāhi Rabbil-ʿĀlamīn
+    ('Alaqul-Qirbah) => (ʿAlaq al-Qirbah)
+    two Jadh ahs => two Jadhaʿahs
+    'Ḥayya Alal Falāḥ => 'Ḥayya ʿalal-Falāḥ
+    sale of Habalil-Ḥabalah => sale of Ḥabal al-Ḥabalah
+    And Hababil-Ḥabalah => And Ḥabal al-Ḥabalah
+    Jawāmiʿ al-Kalam => Jawāmiʿ al-Kalim
+    as-Sa'ab ibn Farrūkh => as-Sāʾib ibn Farrūkh
+    it from al-Ahkam => it from al-Ḥakam
+    he is from al-Marwaz => he is from Marw
+    Abū as-Safr narrated => Abū as-Safar narrated
+    al-Wald abū 'Utthman al-Mada'ini => al-Walīd Abū ʿUthmān al-Madanī
+    Mitharatil-Urjawan => Mītharat al-Urjuwān
+    army of Dhatis-Salāsil => army of Dhāt as-Salāsil
+    Narrated al-Awza: => Narrated al-Awzāʿī:
+    Kuraibthe freed => Kurayb the freed
+    He'said => He said
+    reported Allal a Messenger => reported Allah's Messenger
+    Mu'ddh's => Muʿādh's
+    Katheerun-Nawwāʾ => Kathīr an-Nawwāʾ
+    'Abbul-Jabbār => ʿAbd al-Jabbār
+    Abdulr-Raḥmān => ʿAbd ar-Raḥmān
+    'Ai'dhullah ibn => ʿĀʾidhullāh ibn
+    al-Ma'idaor al-Anʿām => al-Māʾidah or al-Anʿām
+    Rubai'bint => Rubayyiʿ bint
+    ar-Rabi'bint => ar-Rubayyiʿ bint
+    'Adb Allah ibn => ʿAbdullāh ibn
+    Ibn Abī Dumairah => Ibn Abī Ḍumayrah
+    lived in Ayliya => lived in Īliyā
+    the side of Kida’ when => the side of Kudā when
+    singing girls of al-Maqis => singing girls of Miqyas
+    reached Rauba' the => reached ar-Rawḥāʾ, the
+    at Ta'bin and => at Taʿhin and
+    ʿAmr ibn Jawth => ʿAmr ibn al-Jamūḥ
+    Haris (a kind => Ḥays (a kind
+    which are the two, Harras. => which are the two Ḥarrahs.
+    chief was Aimi' ibn => chief was Īmāʾ ibn
+    to be Maffu'. => to be Marfūʿ.
+    bint Yazīd ibn Sakary => bint Yazīd ibn as-Sakan
+    word Zurra (grain) in place of Zarra (atom) => word Dhurah (grain) in place of Dharrah (atom)
+    the authority of Nabra (the => the authority of Abū Naḍrah (the
+    ʿĀmir ibn Rabl‘a => ʿĀmir ibn Rabīʿah
+    "Süw'a Dhāt al-Bain => "Sūʾa Dhāt al-Bayn
+    Banū Mais ibn => Banū Maʿīṣ ibn
+    and Manbin ʿAdī => and Maʿn ibn ʿAdī
+    Qarnath-Tha-alib => Qarn ath-Thaʿālib
+    al-Akh-Shabain => al-Akhshabayn
+    al-Kaʿbah al-Yama-niya => al-Kaʿbah al-Yamāniyah
+    Ibn Saiyyah's mother => Ibn Ṣayyād's mother
+    Umayyah Ablin-Naḍr => Umayyah Abū an-Naḍr
+    Alu’ ʿAqīl narrated => Abū ʿAqīl narrated
+    as-Sa'-ib ibn => as-Sāʾib ibn
+    ʿUtbah ibn ʿAbd Sulamain => ʿUtbah ibn ʿAbd as-Sulamī
+    ibn Halhalaad-Dīlī => ibn Ḥalḥalah ad-Dīlī
+    al-Faji' ibn => al-Fujayʿ ibn
+    Narrated Rait' ibn => Narrated Rāfiʿ ibn
+    ibn Muz'unliving in => ibn Maẓʿūn living in
+    the Exalted'and Majestic => the Exalted and Majestic
+    peace be'apon him => peace be upon him
+    peace be'upon him => peace be upon him
+    Then'he commanded => Then he commanded
+    maternal'uncle => maternal uncle
+    [Al-Bukhariand Muslim] => [Al-Bukhārī and Muslim]
+    'Hepulled => ' He pulled
+    I'dashed => I dashed
+    I'heard => I heard
+    'Whoeve spends => 'Whoever spends
+    (Dai'f) => (Ḍaʿīf)
+    camel and Eet out => camel and set out
+    pray two Rak; ah => pray two Rakʿahs
+    on the day of Idal-Aḍḥā => on the day of ʿĪd al-Aḍḥā
+    ibn an-Nah-ham => ibn an-Naḥḥām
+    ash-Shikh-khir => ash-Shikhkhīr
+    al-Ash-hali => al-Ashhalī
+    Lu-ayy => Luʾayy
+    'La Ilahaillallah => 'Lā ilāha illallāh
+    asked Ibb ʿAbbās => asked Ibn ʿAbbās
+    from Ihn Abū Rāfiʿ => from Ibn Abī Rāfiʿ
+    ibn Milk used => ibn Mālik used
+    Mu 'awiyah => Muʿāwiyah
+    Shu 'aib => Shuʿayb
+    al-Mughirahbin => al-Mughīrah ibn
+    'Amrbin => ʿAmr ibn
+    'Abudl-Malik => ʿAbd al-Malik
+    'Adbur-Raḥmān => ʿAbd ar-Raḥmān
+    Mu'adhbin Jabal => Muʿādh ibn Jabal
+    ʿUmar ibn Adbul-ʿAzīz => ʿUmar ibn ʿAbdul-ʿAzīz
+    Sa'eedbin Musayyab => Saʿīd ibn al-Musayyab
+    al-Ala'was => al-ʿAlāʾ was
+    ibn Yarbu'who => ibn Yarbūʿ who
+    and Dabbik ibn ʿUthmān => and aḍ-Ḍaḥḥāk ibn ʿUthmān
+    Al-Bira' (ibn => Al-Barāʾ (ibn
+    but al-Hadra' made => but al-Ḥadhdhāʾ made
+    Dhul'I-Ḥijjah => Dhul-Ḥijjah
+    Abū as-Salld al-Khudrī => Abū Saʿīd al-Khudrī
+    the Bi'l-Muṣṭaliq => the Banū al-Muṣṭaliq
+    say Inshii' Allah => say in shāʾ Allāh
+    Abū Asha'sha: => Abū ash-Shaʿthāʾ:
+    adh-Dhakw-ānī => adh-Dhakwānī
+    al-Aqwa': => al-Akwaʿ:
+    Hijaratuz-Zayt => Ḥijārat az-Zayt
+    Jumad (Ath-Tham) => Jumādā (ath-Thānī)
+    Jumad (ath-thani) => Jumādā (ath-Thānī)
+    'A ishah => ʿĀʾishah
+    Hjijatun Mabrūrah => Ḥajjatun Mabrūrah
+    Narrated Maimuma => Narrated Maymūnah
+    the time of the Sahri) => the time of the Saḥūr)
+    was emancipated. Sbe => was emancipated. She
+    Dhul-Hij ja => Dhul-Ḥijjah
+    him, ’’Send me => him, “Send me
+    'Look'' I looked => 'Look' I looked
+    'Al-Hallul-Murtaḥil'' He => 'Al-Ḥāll al-Murtaḥil.' He
+    al-Hallul-Murtaḥil?' => al-Ḥāll al-Murtaḥil?'
+    Messenger of Allah (SWT) said: “ʿUthmān => Messenger of Allah (ﷺ) said: “ʿUthmān
+    ʿUmar ibn al-Khaṭṭāb (s) said => ʿUmar ibn al-Khaṭṭāb (رضي الله عنه) said
+    Abū Tha''Aabah al-Khushanī => Abū Thaʿlabah al-Khushanī
+    12 sa of cadhq => 12 ṣāʿ of ʿadhq
+    {SAW} => (ﷺ)
+    " Wa'dd hd wa'l-layli izā sajā => " Waḍ-ḍuḥā wal-layli idhā sajā
+    Asmāʾ daughter of 'Unays => Asmāʾ daughter of ʿUmays
+    Maʿqil al-Muzn when => Maʿqil al-Muzanī when
+    asked Zir ibn Ḥubaysh => asked Zirr ibn Ḥubaysh
+    On that, Zir said => On that, Zirr said
+    from Abn ibn ʿUthmān => from Abān ibn ʿUthmān
+    Abū Huraim reported => Abū Hurayrah reported
+    Sulaimah ibn Yasār => Sulaymān ibn Yasār
+    Rāfiʿ ibn Khudayj => Rāfiʿ ibn Khadīj
+    sent Busaysah as a spy => sent Busbasah as a spy
+    Narrated ath-Thalabb => Narrated at-Talibb
+    Ibn ath-Thalabb => Ibn at-Talibb
+    from Tamīm and 'Adu, Then => from Tamīm and ʿAdī. Then
+    al-Asbah. means => al-Iṣbāḥ means
+    Jundub b- Janada => Jundub ibn Junādah
+    from Ibr. Shihāb => from Ibn Shihāb
+    Ḥajj al-Mabrir => Ḥajj al-Mabrūr
+    ʿAmr ibn Sa'eeds reply => ʿAmr ibn Saʿīd's reply
+    Mahna' is reliable => Muhannā is reliable
+    al-Uala (the first) => al-Ūlā (the first)
+    and Shafi' transmitted => and Shāfiʿī transmitted
+    Mālik ibn Sa'sa' that => Mālik ibn Ṣaʿṣaʿah that
+    Dhul-l--Khulasa => Dhul-Khalaṣah
+    Ghazwa-t along => Ghazwahs along
+    Saʿīd A]-Maqburl => Saʿīd al-Maqburī
+    Hijaratuz-Zayt*is => Ḥijārat az-Zayt* is
 """.strip().splitlines())
 
 
@@ -1520,11 +1982,53 @@ LOOSED = [(words, re.compile(edged(words))) for words in sorted(LOOSE, key=len, 
 # and no other hadith knows, each read in its own sentence, and each name checked against the hadith's Arabic.
 MISSPELT = json.loads((Path(__file__).parent / "hadith_english_misspelt.json").read_text(encoding="utf-8"))
 A_WORD = re.compile(r"(?<![\w'’‘ʿʾ-])[A-Za-z](?:[A-Za-z'’]*[A-Za-z])?(?![\w'’ʿʾ-])")
+# Names spelt so only once or twice in all the books, "Zubary", "Mu'aqiyah", "ath-Thalabb" (2026-12-26): each read beside the
+# Arabic of its own hadith. The sign that stood for ʿ or ʾ goes with the old spelling.
+RARE = json.loads((Path(__file__).parent / "hadith_english_names_rare.json").read_text(encoding="utf-8"))
+A_NAME = re.compile(r"(?<!\w)(['’‘`]?)([A-Za-z][A-Za-zãü]*(?:['’‘][A-Za-z]+)*)(['’‘]?)(?!\w)")
+
+
+def rarely(m):
+    new = RARE.get(m[2])
+    if new is None and m[2][-2:] in ("'s", "’s") and m[2][:-2] in RARE:
+        new = RARE[m[2][:-2]] + m[2][-2:]
+    return new and ("" if new[0] == "ʿ" else m[1]) + new + ("" if new[-1] in "ʿʾ" else m[3])
+
+
 TWICE = "the of and to a in is was he or by with from be said they told not I when".split()
 TIDY = [(re.compile(pattern), new) for pattern, new in (
     (r"\bAllah(?:['\"’]?[.;]?|['’]&|\]) ?s(?= (?:Messenger|Apostle|messenger|apostle|Book))(?<!Allah's)(?<!Allah’s)", "Allah's"),     # "Allah s Apostle", "Allah'. s Messenger"
     (r"\bAllah'&(?= Messenger)", "Allah's"), (r"\bGod s(?= )", "God's"), (r"\b(Saʿd)'\. s\b", r"\1's"), (r"\bMuʿāwiyah s\b", "Muʿāwiyah's"),
     (rf"(?<=[{L}ʿʾ]{{2}} )b[.,;]*,? (?=[ʿ]?[{CAP}])", "ibn "),                                                                  # "Ubayy b, Kaʿb", "ʿUmar b., Khaṭṭāb"
+    (r"\bSaid(?= said\b)", "Saʿīd"),                                                                                           # Muwatta Malik's Saʿīd ibn al-Musayyab
+    (r"(?<=\d )sa\b|(?<=hundred )sa(?=\))|(?<=aforementioned )sa\b|(?<=the )sa(?= of the Prophet)|(?<=their )sa(?= and mudd)|(?<=our )sa(?= and )", "ṣāʿ"),
+    (r"\bex\u00ad postulated\b", "expostulated"), (r"(?<=\bal)\u00ad(?=ʿ)", "-"), (r"- \u00ad ", "- "), (r"\u00ad\u00ad+ ?", ""),       # hyphens no screen draws, in Aḥmad
+    (r" \u00ad(?=[,)])", ""), (r"(?<=عنه) \u00ad (?=[a-z])", " "), (r"\u00ad(?=رضي)", ""), (r" ?\u00ad ?", " - "),
+    (r"\[\?\? or (Saʿī?d)\]", r"[or \1]"), (r" ?\[\?\?\]", ""),                                                                  # "Baqīʿ [??]", in Bukhārī
+    (r"‘‘", "“"), (r"’’(?!’)", "”"), (r'""(?!")', '"'), (r"(?<!')'''(?!')", "'\""), (r"(?<!')''(?!')", '"'),                       # two marks for one
+    (r"\(, (?=(?:may|Allah|ʿ))", "("), (r"\(\. (?=(?:i\.e|Ḥajj))", "("), (r"(?<=[a-zāīūʿʾ]{3}) \.(?=[\"”']|$)", "."),
+    # The salutation in square or curly brackets, 1,013 times in Nasāʾī; bare, or as "(S)", in Tirmidhī; "(rad)" in Bulūgh (2026-12-26).
+    (r"[\[{]SAW[\]}]", "(ﷺ)"), (r"(?<=Messenger of Allah )SAW\b|(?<=Prophet )SAW\b|(?<=\. His )SAW\b", "(ﷺ)"), (r"\[SWT\]", "(SWT)"),
+    (r"(?<=Prophet )\([Ss]\)|(?<=Messenger )\([Ss]\)|(?<=Apostle )\([Ss]\)|(?<=Allah )\([Ss]\)|(?<=\b[Hh]e )\(S\)", "(ﷺ)"), (r"\(ﷺ\) ﷺ", "(ﷺ)"),
+    (r"\ANarrated \(rad\): ", ""), (r"(?<=Messenger )\(rad\)", "(ﷺ)"), (r"\(rad\)", "(RA)"),
+    # A grade at the end of a text as the scan read it: "(Shih)", "(Hahan)", "(Dar'if)"; and what was stuck on after it.
+    (r"(?<=\)) (?:Chapt?er \d+\. [^.]+|Dies)\Z", ""), (r"\s+Chapter 16a\Z", ""), (r"\n\nالْمُغِيرَةِ بْنِ شُعْبَةَ، أَنَّ رَسُولَ(?s:.+)\Z", ""),
+    (r"\((?:Shih|Shah|Shāh|Shahih|Sahib|Sahaih|Sahah|Sihah|Shaih|Hasah|Ḥaṣāh|ṣaḥīḥ)\)(?=:?\Z)", "(Ṣaḥīḥ)"), (r"(?<=\(Ṣaḥīḥ\)):\Z", ""),
+    (r"\((?:Hahan|Hassan|Ḥassān|Hssan)\)(?=\Z)", "(Ḥasan)"), (r"\((?:Da'? ?'?if|Dar'if|Dai'f)\)(?=\Z)", "(Ḍaʿīf)"),
+    (r"(?<=\(Ṣaḥīḥ )Maqtu(?=\))|(?<=\(Ḥasan )Maqtu(?=\))", "Maqṭūʿ"), (r"\(Mawḍūʿ'\)", "(Mawḍūʿ)"),
+    # A mark left at the very end: "…out of arrogance.’“", "…and drink.“", "Yalamlam.;".
+    (r"’“\Z", "’”"), (r"”‘“?\Z", "”’"), (r"(?<=[a-z][.?])“\Z", "”"), (r"(?<=[.)’'])\s“\Z", ""), (r"(?<=”),\Z", ""), (r"(?<=\.);\Z", '"'), (r"(?<=\(Kawthar\));\Z", "."), (r"(?<=ṣāliḥīn\)\.)O\Z", ""),
+    # The salutation in square or curly brackets, 1,013 times in Nasāʾī; bare, or as "(S)", in Tirmidhī; "(rad)" in Bulūgh (2026-12-26).
+    (r"[\[{]SAW[\]}]", "(ﷺ)"), (r"(?<=Messenger of Allah )SAW\b|(?<=Prophet )SAW\b|(?<=\. His )SAW\b", "(ﷺ)"), (r"\[SWT\]", "(SWT)"),
+    (r"(?<=Prophet )\([Ss]\)|(?<=Messenger )\([Ss]\)|(?<=Apostle )\([Ss]\)|(?<=Allah )\([Ss]\)|(?<=\b[Hh]e )\(S\)", "(ﷺ)"), (r"\(ﷺ\) ﷺ", "(ﷺ)"),
+    (r"\ANarrated \(rad\): ", ""), (r"(?<=Messenger )\(rad\)", "(ﷺ)"), (r"\(rad\)", "(RA)"),
+    # A grade at the end of a text as the scan read it: "(Shih)", "(Hahan)", "(Dar'if)"; and what was stuck on after it.
+    (r"(?<=\)) (?:Chapt?er \d+\. [^.]+|Dies)\Z", ""), (r"\s+Chapter 16a\Z", ""), (r"\n\nالْمُغِيرَةِ بْنِ شُعْبَةَ، أَنَّ رَسُولَ(?s:.+)\Z", ""),
+    (r"\((?:Shih|Shah|Shāh|Shahih|Sahib|Sahaih|Sahah|Sihah|Shaih|Hasah|Ḥaṣāh|ṣaḥīḥ)\)(?=:?\Z)", "(Ṣaḥīḥ)"), (r"(?<=\(Ṣaḥīḥ\)):\Z", ""),
+    (r"\((?:Hahan|Hassan|Ḥassān|Hssan)\)(?=\Z)", "(Ḥasan)"), (r"\((?:Da'? ?'?if|Dar'if|Dai'f)\)(?=\Z)", "(Ḍaʿīf)"),
+    (r"(?<=\(Ṣaḥīḥ )Maqtu(?=\))|(?<=\(Ḥasan )Maqtu(?=\))", "Maqṭūʿ"), (r"\(Mawḍūʿ'\)", "(Mawḍūʿ)"),
+    # A mark left at the very end: "…out of arrogance.’“", "…and drink.“", "Yalamlam.;".
+    (r"’“\Z", "’”"), (r"”‘“?\Z", "”’"), (r"(?<=[a-z][.?])“\Z", "”"), (r"(?<=[.)’'])\s“\Z", ""), (r"(?<=”),\Z", ""), (r"(?<=\.);\Z", '"'), (r"(?<=\(Kawthar\));\Z", "."), (r"(?<=ṣāliḥīn\)\.)O\Z", ""),
     (rf"\b({'|'.join(TWICE)})(?: \1)+\b(?![-'’])", r"\1"),                                                                          # "of of Allah", "from from Hishām"
     (r"\bi\.e \.,", "i.e.,"),                                                                                                  # "[i.e ., five"
     (r"(?<![\w.])(?!i\.e\.(?!\.))i(?:\. ?|, ?| )e(?:\.\.(?!\.)|[.,](?![.,])|(?![\w.,]))(?!\w)", "i.e."), (r"(?<![\w.])I,e,", "i.e."),
@@ -1602,7 +2106,7 @@ BLESSING = [(re.compile(pattern), new) for pattern, new in (
     (r"\bwa barakaala Muḥammad\b", "wa bārik ʿalā Muḥammad"), (r"\bwa barakah ʿalā Muḥammad\b", "wa bārik ʿalā Muḥammad"), (r"(?<=azwājihi wa )alihi\b", "ālihi"),
     (r"\bkamā baraktaala ?āli\b", "kamā bārakta ʿalā āli"), (r"\bkamā baraktaalaali\b", "kamā bārakta ʿalā āli"), (r"\. Fi'l ʿālamīn, innaka", " fi-l-ʿālamīn, innaka"),
     (r"\b[Ii]nnaka (?:[Ḥḥ]ām[iī]dūn|[Hh]amid[ua][mn]|Hamidu'm)(?: - | |-)[Mm][Aa]jīd\b", "innaka Ḥamīdun Majīd"), (r"(?<=Muḥammadin )Wa ʿalā āli\b", "wa ʿalā āli"), (r"(?<=Majīd, )Wa bārik\b", "wa bārik"),
-    (r"\bL[aā]-ʿamru-llāhi\b", "La-ʿamru-llāhi"),
+    (r"\bL[aā]-ʿamru-llāh(i?)\b", r"La-ʿamru-llāh\1"),
 )]
 
 
@@ -1613,6 +2117,8 @@ def once(arabic, t, log, table):
             t.sub(pattern, lambda m: LOOSE[m[0]])
     if any(m[0] in MISSPELT for m in A_WORD.finditer(t.now)):
         t.sub(A_WORD, lambda m: MISSPELT.get(m[0]))
+    if any(rarely(m) for m in A_NAME.finditer(t.now)):
+        t.sub(A_NAME, rarely)
     for pattern, new in TIDY:
         t.sub(pattern, lambda m, new=new: m.expand(new))
     t.sub(JOINT, apart)
@@ -1769,7 +2275,7 @@ HEADING = [(re.compile(pattern), new) for pattern, new in (
 )]
 
 
-def heading(fields):
+def heading(fields, shape=True):
     """The six texts of a chapter heading, as `hadith_english_marks.heading` takes them."""
     out = MARKS.heading(fields)
     for own in (1, 3, 5):
@@ -1778,6 +2284,8 @@ def heading(fields):
             out[own] = spelled(arabic, out[own]).now
             for pattern, new in HEADING:
                 out[own] = pattern.sub(new, out[own])
+            if shape:
+                out[own] = hadith_heading_shape.shaped(out[own])
     return out
 
 

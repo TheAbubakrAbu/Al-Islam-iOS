@@ -138,6 +138,51 @@ final class SimilarHadithsTests: XCTestCase {
         XCTAssertEqual(unreturned.prefix(5), [], "\(unreturned.count) exact matches are one-way")
     }
 
+    /// The count a menu says is the number the sheet lists: every row of al-Bukhari, and one in nine elsewhere.
+    func testTheCountsAreWhatTheSheetLists() throws {
+        let pack = try pack()
+        for slug in pack.slugs {
+            let rows = pack.rows(slug: slug)
+            for index in stride(from: 0, to: rows.count, by: slug == "bukhari" ? 1 : 9) {
+                XCTAssertEqual(pack.matchCount(slug: slug, idInBook: rows[index].idInBook), rows[index].matches.count, "\(slug) \(rows[index].idInBook)")
+            }
+        }
+        XCTAssertEqual(pack.matchCount(slug: "bukhari", idInBook: 0), 0)
+        XCTAssertEqual(pack.matchCount(slug: "no such book", idInBook: 1), 0)
+    }
+
+    /// The hold sheet's counts, each against the page its button opens.
+    @MainActor
+    func testTheHoldSheetsCountsAreTheirPages() throws {
+        var chains = 0, trees = 0, worst = 0.0, narrating = 0.0, asked = 0
+        for slug in ["bukhari", "muslim", "abudawud", "malik"] {
+            let catalogBook = try XCTUnwrap(HadithCatalogBook.all.first { $0.slug == slug }, slug)
+            let hadiths = try book(slug).hadiths
+            for index in stride(from: 0, to: hadiths.count, by: 97) {
+                let hadith = hadiths[index]
+                let offers = HadithActionsSheet.Offers(chain: HadithChainStore.shared.hasChain(slug: slug, idInBook: hadith.idInBook),
+                                                       tree: HadithIsnadTreeStore.shared.summary(slug: slug, idInBook: hadith.idInBook) != nil,
+                                                       similar: SimilarHadithsStore.shared.hasMatches(slug: slug, idInBook: hadith.idInBook))
+                let start = ProcessInfo.processInfo.systemUptime
+                let counts = HadithActionCounts(book: catalogBook, hadith: hadith, offers: offers)
+                if index > 0 { worst = max(worst, ProcessInfo.processInfo.systemUptime - start) }
+                let again = ProcessInfo.processInfo.systemUptime
+                _ = HadithChainPage.narrators(book: catalogBook, hadith: hadith)
+                narrating += ProcessInfo.processInfo.systemUptime - again
+                asked += 1
+                let page = HadithChainPage(book: catalogBook, hadith: hadith)
+                XCTAssertEqual(counts.narrators, page.chain.map(HadithChainSheet.narratorCount) ?? 0, "\(slug) \(hadith.idInBook)")
+                XCTAssertEqual(counts.similar, SimilarHadithsStore.shared.matches(slug: slug, idInBook: hadith.idInBook).count, "\(slug) \(hadith.idInBook)")
+                XCTAssertEqual(counts.chains, HadithIsnadTreeStore.shared.summary(slug: slug, idInBook: hadith.idInBook)?.chains ?? 0)
+                chains += counts.narrators > 0 ? 1 : 0
+                trees += counts.chains > 0 ? 1 : 0
+            }
+        }
+        print("HOLD COUNTS chains \(chains), trees \(trees), slowest \(Int(worst * 1_000_000)) us, a chain \(Int(narrating / Double(max(1, asked)) * 1_000_000)) us")
+        XCTAssertGreaterThan(chains, 100)
+        XCTAssertGreaterThan(trees, 50)
+    }
+
     func testTheStoreAnswersAndSurvivesAPurge() throws {
         XCTAssertTrue(SimilarHadithsStore.shared.hasMatches(slug: "bukhari", idInBook: 1))
         XCTAssertFalse(SimilarHadithsStore.shared.matches(slug: "bukhari", idInBook: 1).isEmpty)

@@ -648,7 +648,18 @@ struct AdhanView: View {
         .modifier(GlanceCalendarPushes(pushed: $pushedCalendar))
         // The Control Center Qibla control, on the List for the same reason (`openQiblaFromControl`).
         .onReceive(AppNavigation.shared.$pendingAdhan) { target in
-            guard let target, target != .tab else { return }
+            guard let target else { return }
+            // The tab itself was asked for (a prayer widget, the Prayer Times control, a notice whose card waits
+            // on the list): a page of this tab's own left open over it is closed, as the Quran tab does. The tap
+            // landed on that old page (2026-12-26).
+            if target == .tab {
+                if appRevealed {
+                    pushedCalendar = nil
+                    showAbout = false
+                    openResource = nil
+                }
+                return
+            }
             // The tab switch (MainTabView) and this publish land in one update: with the tab not in
             // the window yet, a sheet raised now is deferred by SwiftUI with a fault ("A sheet was
             // presented but its presenter is not yet in the window"; the stress walk, 2026-10-13).

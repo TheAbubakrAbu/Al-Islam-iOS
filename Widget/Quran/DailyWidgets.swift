@@ -151,7 +151,7 @@ struct DailyReminderWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(padding)
         .unredacted()
-        .widgetContainerBackground(accessory: isAccessory)
+        .widgetContainerBackground(accessory: isAccessory, opensAdhan: false)
     }
 
     @ViewBuilder
@@ -184,6 +184,7 @@ struct DailyReminderWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: DailyReminderProvider()) { entry in
             DailyReminderWidgetView(entry: entry)
+                .widgetURL(URL(string: "\(AppIdentifiers.linkScheme)://open?tab=islam"))
         }
         .supportedFamilies(quranWidgetFamilies())
         .configurationDisplayName("Reminder of the Day")
@@ -306,7 +307,7 @@ struct NameOfAllahWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(padding)
         .unredacted()
-        .widgetContainerBackground(accessory: isAccessory)
+        .widgetContainerBackground(accessory: isAccessory, opensAdhan: false)
     }
 
     /// The name in the Islam tab's face when the app wrote one (the reminder widget does the same for
@@ -330,6 +331,8 @@ struct NameOfAllahWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: NameOfAllahProvider()) { entry in
             NameOfAllahWidgetView(entry: entry)
+                // The name it shows, not wherever the app was left (2026-12-26).
+                .widgetURL(URL(string: "\(AppIdentifiers.linkScheme)://open?name=\(entry.number)"))
         }
         .supportedFamilies(quranWidgetFamilies())
         .configurationDisplayName("Name of Allah")

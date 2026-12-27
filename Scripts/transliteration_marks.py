@@ -815,7 +815,14 @@ SKIP_FILES = {"iPhone/Islam/Names/NamesOfAllahFallback.swift",      # --packs wr
               "iPhone/Islam/Content/ArticleLengths.swift", "iPhone/Islam/Content/ArticleVisuals.swift"}  # build_islam_corpus.py
 # Plain titles that another file's data is looked up by, and the first half of a sentence whose whole is a key.
 KEPT = {("iPhone/Islam/Dua/DuaScenes.swift", "After Salaah"), ("iPhone/Islam/Dua/DuaPictures.swift", "After Salaah")} | {
-    ("iPhone/Islam/Qiraat/QiraatProfiles.swift", f"Historically {city}. ") for city in ("Kufa", "Kufa and Baghdad", "Basra", "Baghdad")}
+    ("iPhone/Islam/Qiraat/QiraatProfiles.swift", f"Historically {city}. ") for city in ("Kufa", "Kufa and Baghdad", "Basra", "Baghdad")} | {
+    # the titles a dua session was saved under before they were respelled (`respelledTitles`): marked, they find nothing
+    ("iPhone/Islam/Dua/DuaSessionView.swift", old) for old in (
+        "Concerning the athan (the call to prayer)", "Concerning the athaan (the call to prayer)",
+        "At the start of the prayer (after takbeer)", "After the last tashahhud and before salam",
+        "After the last tashahhud and before salaam", "After salam", "After salaam", "Qunoot Al-Witr",
+        "Excellence of Tasbih, Tahmid, Tahlil, and Takbir", "Excellence of TasbeeH, TaHmeed, Tahleel, and Takbeer",
+        "After Salah", "After Salaah")}
 # Places SwiftUI or the app looks the string up by itself, so a key there stays a key.
 LOOKED_UP = re.compile(r"(?:(?:localized|defaultValue):|(?<!\w)(?:Text|Label|Toggle|Picker|Button|Section|TextField|Menu|Link|InterfaceText|"
                        r"navigationTitle|EmptyStateView|accessibilityLabel|accessibilityHint|accessibilityValue|LocalizedStringKey|"

@@ -45,7 +45,7 @@ enum CloudManifest {
     static let listedPreferenceKeys: [String] = [
         "THEfontArabic", "THEkeepAyahSheetOpen", "acceptedBetaQiraatNotice", "adhanAutoPlayInApp", "adhanNotificationSound", "adhanOverridesSilentMode",
         "adhanSoundAsr", "adhanSoundDhuhr", "adhanSoundFajr", "adhanSoundIsha", "adhanSoundMaghrib",
-        "alIslamGlow", "alertToneSound", "arabicAlphabetPane", "arabicFilterMode", "arabicLetterSizeIndex",
+        "alIslamGlow", "alertToneSound", "arCardShowsDetails", "arSkyShowsStars", "arabicAlphabetPane", "arabicFilterMode", "arabicLetterSizeIndex",
         "arabicShelfAxisPlace", "arabicShelfAxisQualities", "arabicShelfAxisRules", "arabicWriteOutShaddah", "arabicWriteOutShaddahTanween",
         "arabicWriteOutTanween", "askAIEngine", "askAIScope",
         "automaticKhatmCompletion", "ayahPreviewCardScale", "ayahSheetKeepsScreenOn", "beginnerMode", "betaQiraatEnabled",

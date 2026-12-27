@@ -483,7 +483,7 @@ struct YouRecord {
     #endif
 
     /// Every day from one key to another, oldest first.
-    static func keys(from start: String, to end: String, atMost limit: Int = 1_850) -> [String] {
+    static func keys(from start: String, to end: String, atMost limit: Int = 3_660) -> [String] {
         guard let last = ActivityLog.date(fromKey: end), start <= end else { return [end] }
         var keys: [String] = []
         var day = last
@@ -580,7 +580,7 @@ enum YouRange: String, CaseIterable, Identifiable {
         case .week: return 7
         case .month: return 30
         case .year: return 365
-        case .all: return 1_850
+        case .all: return 3_660
         }
     }
 
@@ -962,9 +962,20 @@ struct YouInNumbersView: View {
             if ProcessInfo.processInfo.arguments.contains("-youDay") { door = .day(Settings.dayKey(Date().addingTimeInterval(-86_400))) }
             #endif
         }
+        // Left open past midnight: the record ends on the day it was gathered (2026-12-26).
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            Task { await load() }
+        }
         // Back from the switch or a day: what was recorded or erased meanwhile.
         .onChange(of: door) { now in
-            if now == nil { Task { await load() } }
+            // Once the slide back is over, as the way in waits out the push (2026-12-26): the gather, and every
+            // picture drawn again at its end, ran inside it.
+            guard now == nil else { return }
+            Task {
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                guard door == nil else { return }
+                await load()
+            }
         }
     }
 

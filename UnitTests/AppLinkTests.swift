@@ -106,6 +106,18 @@ final class AppLinkTests: XCTestCase {
         }
     }
 
+    /// A prayer widget's tap: the prayer times themselves, so the Adhan tab closes a page left open over them.
+    func testAPrayerWidgetsTapAsksForThePrayerTimes() {
+        let navigation = AppNavigation.shared
+        defer { navigation.pendingAdhan = nil; navigation.pendingTab = nil }
+        navigation.pendingTab = nil
+        XCTAssertEqual(AppLink(url: URL(string: "\(AppIdentifiers.linkScheme)://open?tab=adhan")!), .tab("adhan"))
+        AppLinkRouter.open(.tab("adhan"))
+        XCTAssertEqual(navigation.pendingAdhan, .tab)
+        XCTAssertNil(navigation.pendingTab)
+        XCTAssertEqual(AppLink(url: URL(string: "\(AppIdentifiers.linkScheme)://open?name=7")!), .name(7))
+    }
+
     func testPathAndFragmentFormsReadTheSame() {
         let base = "https://\(AppIdentifiers.linkHost)\(AppIdentifiers.linkPath)"
         let cases: [(String, AppLink)] = [

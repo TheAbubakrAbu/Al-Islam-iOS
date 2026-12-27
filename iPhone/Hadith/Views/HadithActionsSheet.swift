@@ -6,13 +6,16 @@ import SwiftUI
 /// a hold lifted the row into a context menu, where a hold on an ayah opens its sheet. The ⋯ beside
 /// the row keeps the menu, as the ayah row's does.
 ///
-/// One strip for what a hold is most often for (Play, Bookmark, Note, Copy, Share), the highlighter's
-/// dots, then the rest as pills under a word per group, in the ⋯ menu's order. A group that has nothing for this hadith is left out, as the menu leaves a row out.
+/// The ayah sheet's rows in the ayah sheet's order, from its own parts, so the two cannot drift (Abu, 2026-12-26:
+/// "I want consistency between the two"): playing, then Bookmark, Note, Copy and Share, the highlighter's
+/// dots, then the rest in one panel, a count on each that opens a list, and the same ⋯ at the top.
 ///
 /// The sheet never presents another sheet. The note editor, Share Hadith, Select Text and the study
 /// sheets are asked of the row (`onRequest`), which closes this one and opens the next once it is
 /// down, so a sheet is never stacked on a sheet (the ayah sheet's rule).
 struct HadithActionsSheet: View {
+    /// The counts on the panel's symbols, read once as the sheet is made.
+    @StateObject private var counts: HadithActionCounts
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
 
@@ -46,9 +49,20 @@ struct HadithActionsSheet: View {
     /// Open in Hadith, where the row sits in a study sheet (`hadithOpenInBook`). Nil elsewhere.
     var openInBook: ((String, Int) -> Void)? = nil
     /// Starts the chapter reader's select mode with this hadith checked (the ayah sheet's Select
-    /// Ayahs). Nil where the host has no select mode: no pill then.
+    /// Ayahs). Nil where the host has no select mode: no button then.
     var onSelectHadiths: (() -> Void)? = nil
     let onRequest: (Request) -> Void
+
+    init(book: HadithCatalogBook, hadith: HadithBookData.Hadith, offers: Offers, openInBook: ((String, Int) -> Void)? = nil,
+         onSelectHadiths: (() -> Void)? = nil, onRequest: @escaping (Request) -> Void) {
+        self.book = book
+        self.hadith = hadith
+        self.offers = offers
+        self.openInBook = openInBook
+        self.onSelectHadiths = onSelectHadiths
+        self.onRequest = onRequest
+        _counts = StateObject(wrappedValue: HadithActionCounts(book: book, hadith: hadith, offers: offers))
+    }
 
     /// The card shows the start of a long hadith until Show More (the actions stay in reach).
     @State private var expanded = false
@@ -65,21 +79,22 @@ struct HadithActionsSheet: View {
     // MARK: The actions
 
     private struct Action: Identifiable {
-        enum Kind { case button, noteMenu, playMenu }
+        enum Kind { case button, noteMenu }
 
         let id: String
         let title: String
         let systemImage: String
         var kind: Kind = .button
         var accessibilityLabel: String? = nil
+        /// How many it opens, on its symbol, and the same in words for the ⋯ menu's grey line.
+        var badge: Int? = nil
+        var menuSubtitle: String? = nil
         var action: () -> Void = {}
     }
 
-    /// The strip: Play where a voice can read the hadith, then Bookmark, Note, Copy and Share, as the
-    /// ayah sheet has playing first and the same four after it.
+    /// The strip: the ayah sheet's four, in its order.
     private var stripActions: [Action] {
-        var list: [Action] = playAction.map { [$0] } ?? []
-        list += [
+        [
             Action(
                 id: "bookmark",
                 title: isBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
@@ -114,42 +129,47 @@ struct HadithActionsSheet: View {
                 onRequest(.share)
             }),
         ]
-        return list
     }
 
-    private var playAction: Action? {
+    /// Every way to play the hadith, in one row over the strip, where the ayah sheet has its Listen panel: each
+    /// language a voice can read, or Stop while it reads. One Play among the strip's four until 2026-12-26,
+    /// which left them out of line with the ayah's and hid the two languages in a menu.
+    private var playActions: [Action] {
         if HadithRow.isBeingRead(speech.currentText, book: book, hadith: hadith) {
-            return Action(id: "play", title: String(localized: "Stop"), systemImage: "stop.fill",
-                          accessibilityLabel: String(localized: "Stop Reading"), action: {
+            return [Action(id: "stop", title: String(localized: "Stop"), systemImage: "stop.fill",
+                           accessibilityLabel: String(localized: "Stop Reading"), action: {
                 settings.hapticFeedback()
                 ArabicSpeech.shared.stop()
-            })
+            })]
         }
-        if canArabic && canEnglish {
-            return Action(id: "play", title: String(localized: "Play"), systemImage: "play.fill",
-                          kind: .playMenu, accessibilityLabel: String(localized: "Play Hadith"))
+        var list: [Action] = []
+        if canArabic {
+            list.append(Action(id: "playArabic", title: String(localized: "Play Arabic"), systemImage: "play.fill", action: {
+                settings.hapticFeedback()
+                speak(arabic: true)
+            }))
         }
-        guard canArabic || canEnglish else { return nil }
-        // One voice: the button reads in it, with no menu holding a single row.
-        return Action(id: "play", title: String(localized: "Play"), systemImage: "play.fill",
-                      accessibilityLabel: String(localized: "Play Hadith"), action: {
-            settings.hapticFeedback()
-            speak(arabic: canArabic)
-        })
+        if canEnglish {
+            list.append(Action(id: "playEnglish", title: String(localized: "Play English"), systemImage: "play.fill", action: {
+                settings.hapticFeedback()
+                speak(arabic: false)
+            }))
+        }
+        return list
     }
 
     private var canArabic: Bool { ArabicSpeech.shared.isAvailable && !offers.arabicToSpeak.isEmpty }
     private var canEnglish: Bool { ArabicSpeech.shared.isEnglishAvailable && !offers.englishToSpeak.isEmpty }
 
-    /// Reads the hadith aloud and closes the sheet, as Play This Ayah does: the row behind it wears
-    /// the reading wash while the voice reads.
+    /// Reads the hadith aloud and closes the sheet, as Play This Ayah does, unless Keep Sheet Open While
+    /// Playing is on: the row behind it wears the reading wash while the voice reads.
     private func speak(arabic: Bool) {
         if arabic {
             ArabicSpeech.shared.speak(offers.arabicToSpeak, rate: 0.42)
         } else {
             ArabicSpeech.shared.speakEnglish(offers.englishToSpeak)
         }
-        dismiss()
+        if !settings.keepAyahSheetOpenOnPlay { dismiss() }
     }
 
     /// The ⋯ menu's study, laid flat: Open in Hadith in a study sheet, See Explanation, Chain of
@@ -169,15 +189,16 @@ struct HadithActionsSheet: View {
         }
         if offers.chain {
             list.append(request(.chain, id: "chain", title: String(localized: "Chain of Narrators"),
-                                systemImage: "point.3.connected.trianglepath.dotted"))
+                                systemImage: "point.3.connected.trianglepath.dotted",
+                                count: counts.narrators, words: HadithReachLine.lengthWords))
         }
         if offers.tree {
             list.append(request(.tree, id: "tree", title: String(localized: "Tree of Narrators"),
-                                systemImage: "arrow.triangle.branch"))
+                                systemImage: "arrow.triangle.branch", count: counts.chains, words: HadithActionCounts.chains))
         }
         if offers.similar {
             list.append(request(.similar, id: "similar", title: String(localized: "Similar Hadiths"),
-                                systemImage: "doc.text.magnifyingglass"))
+                                systemImage: "doc.text.magnifyingglass", count: counts.similar, words: HadithActionCounts.hadiths))
         }
         if let url = offers.sunnahURL {
             list.append(Action(id: "sunnah", title: String(localized: "Open on Sunnah.com"), systemImage: "safari", action: {
@@ -206,16 +227,13 @@ struct HadithActionsSheet: View {
         return list
     }
 
-    private func request(_ kind: Request, id: String, title: String, systemImage: String) -> Action {
-        Action(id: id, title: title, systemImage: systemImage, action: {
+    private func request(_ kind: Request, id: String, title: String, systemImage: String,
+                         count: Int = 0, words: (Int) -> String = { _ in "" }) -> Action {
+        Action(id: id, title: title, systemImage: systemImage, accessibilityLabel: count > 0 ? title + ", " + words(count) : nil,
+               badge: count > 0 ? count : nil, menuSubtitle: count > 0 ? words(count) : nil, action: {
             settings.hapticFeedback()
             onRequest(kind)
         })
-    }
-
-    private var groups: [(title: String, items: [Action])] {
-        [(String(localized: "Study"), studyActions), (String(localized: "Text"), textActions)]
-            .filter { !$0.1.isEmpty }
     }
 
     // MARK: Controls
@@ -226,19 +244,7 @@ struct HadithActionsSheet: View {
         switch item.kind {
         case .noteMenu:
             Menu {
-                NoteMenuRow {
-                    onRequest(.note)
-                } remove: {
-                    userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
-                }
-            } label: {
-                label()
-            }
-
-        case .playMenu:
-            // The ⋯ menu's Play Hadith row.
-            Menu {
-                PlayHadithMenuRow(arabic: { speak(arabic: true) }, english: { speak(arabic: false) })
+                noteMenuRow
             } label: {
                 label()
             }
@@ -251,97 +257,112 @@ struct HadithActionsSheet: View {
         }
     }
 
-    /// One row of actions on one ground (`AyahActionsSheet.strip`).
-    private var strip: some View {
-        let items = stripActions
-        let size = ActionStripLabel.titleSize(for: items.map(\.title), rowWidth: rowWidth)
-        return HStack(alignment: .top, spacing: 0) {
-            ForEach(items) { item in
-                control(for: item) {
-                    ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size)
-                }
-                .accessibilityLabel(item.accessibilityLabel ?? item.title)
-            }
+    private var noteMenuRow: some View {
+        NoteMenuRow {
+            onRequest(.note)
+        } remove: {
+            userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
         }
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Actions on one ground, in the ayah sheet's columns (`ActionGrid`).
+    private func panel(_ items: [Action], columns: Int? = nil) -> some View {
+        ActionGrid(items: items, title: \.title, rowWidth: rowWidth, columns: columns) { item, size in
+            control(for: item) {
+                ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size, badge: item.badge)
+            }
+            .accessibilityLabel(item.accessibilityLabel ?? item.title)
+        }
         .actionStripGlass(accent)
     }
 
-    /// The highlighter's six colors as dots in one row (`AyahActionsSheet.highlightPalette`): a tap
-    /// paints the hadith (and bookmarks it), a tap on the color it wears lifts it.
-    private var highlightPalette: some View {
-        let current = highlight
-        return HStack(spacing: 0) {
-            Image(systemName: "highlighter")
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(current?.color ?? accent)
-                .frame(width: 36)
-                .accessibilityHidden(true)
-            ForEach(AyahHighlightColor.allCases) { color in
-                let on = current == color
+    // MARK: The ⋯ at the top right
+
+    @ViewBuilder
+    private func menuRow(_ item: Action?) -> some View {
+        if let item {
+            if let subtitle = item.menuSubtitle {
+                Button(action: item.action) {
+                    AyahMenuCaptionedLabel(title: item.title, subtitle: subtitle, systemImage: item.systemImage)
+                }
+            } else {
+                Button(action: item.action) { Label(item.title, systemImage: item.systemImage) }
+            }
+        }
+    }
+
+    /// The ayah sheet's ⋯ (`AyahActionsSheet.moreMenu`), row for row: mark, study, the text, then the sheet's two
+    /// switches. Built from this sheet's own actions, so a row and the button below it are the same thing.
+    private var moreMenu: some View {
+        let strip = stripActions
+        let study = studyActions
+        func item(_ id: String, in list: [Action]) -> Action? { list.first { $0.id == id } }
+        let tree = item("tree", in: study)
+        let similar = item("similar", in: study)
+        let sunnah = item("sunnah", in: study)
+        let summarize = item("summarize", in: study)
+        return Menu {
+            MenuRow {
+                if let bookmark = item("bookmark", in: strip) {
+                    Toggle(isOn: Binding(get: { isBookmarked }, set: { _ in bookmark.action() })) {
+                        Label("Bookmark", systemImage: bookmark.systemImage)
+                    }
+                    .toggleStyle(.automatic)
+                }
+                if let copy = item("copy", in: strip) {
+                    Button(action: copy.action) { Label("Copy", systemImage: copy.systemImage) }
+                }
+                if let share = item("share", in: strip) {
+                    Button(action: share.action) { Label("Share", systemImage: share.systemImage) }
+                }
+            }
+            HighlightMenuRow(
+                current: highlight,
+                settings: settings,
+                toggle: { color in
+                    userData.setHighlight(book: book, hadith: hadith, color: highlight == color ? nil : color)
+                },
+                remove: { userData.setHighlight(book: book, hadith: hadith, color: nil) }
+            )
+            if note == nil {
                 Button {
                     settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        userData.setHighlight(book: book, hadith: hadith, color: on ? nil : color)
+                    onRequest(.note)
+                } label: {
+                    Label("Add Note", systemImage: "note.text")
+                }
+            } else {
+                noteMenuRow
+            }
+            Divider()
+            menuRow(item("open", in: study))
+            menuRow(item("explanation", in: study))
+            menuRow(item("chain", in: study))
+            if tree != nil || similar != nil || sunnah != nil || summarize != nil {
+                Menu {
+                    menuRow(tree)
+                    menuRow(similar)
+                    if let sunnah {
+                        Divider()
+                        menuRow(sunnah)
+                    }
+                    if let summarize {
+                        Divider()
+                        menuRow(summarize)
                     }
                 } label: {
-                    Circle()
-                        .fill(color.color)
-                        .frame(width: on ? 30 : 24, height: on ? 30 : 24)
-                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.95 : 0), lineWidth: 2.5))
-                        .overlay {
-                            if on {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 12, weight: .heavy))
-                                    .foregroundColor(.white)
-                            }
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(color.title))
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-            }
-        }
-        .padding(.horizontal, 8)
-        .frame(minHeight: 52)
-        .conditionalGlassEffect(useColor: AyahActionsSheet.actionTileTint, customTint: current?.color ?? accent,
-                                inRow: true, cornerRadius: AyahActionsSheet.actionTileCornerRadius)
-    }
-
-    /// The rest as pills, a word over each group, two to a row (`AyahActionsSheet.pillSections`).
-    private var pillSections: some View {
-        let groups = self.groups
-        let size = AyahSheetPillLabel.pairedTitleSize(
-            for: groups.flatMap { AyahActionLayout.rows(of: $0.items, columns: 2) }.filter { $0.count > 1 }
-                .flatMap { $0 }.map { ($0.title, false) },
-            rowWidth: rowWidth)
-        return VStack(alignment: .leading, spacing: AyahActionsSheet.actionGroupSpacing) {
-            ForEach(groups, id: \.title) { group in
-                VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
-                    AyahSheetSectionHeader(title: group.title)
-                    VStack(spacing: AyahActionsSheet.actionTileSpacing) {
-                        ForEach(AyahActionLayout.rows(of: group.items, columns: 2), id: \.first?.id) { row in
-                            HStack(spacing: AyahActionsSheet.actionTileSpacing) {
-                                ForEach(row) { item in
-                                    pill(item, paired: row.count > 1, titleSize: size)
-                                }
-                            }
-                        }
-                    }
+                    Label("Study Hadith", systemImage: "books.vertical")
                 }
             }
+            Divider()
+            ForEach(textActions) { menuRow($0) }
+            Divider()
+            ActionSheetSwitches(offersPlaying: canArabic || canEnglish)
+        } label: {
+            Image(systemName: "ellipsis")
+                .accessibilityLabel(Text("Hadith Actions"))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func pill(_ item: Action, paired: Bool, titleSize: CGFloat) -> some View {
-        control(for: item) {
-            AyahSheetPillLabel(title: item.title, systemImage: item.systemImage, paired: paired, titleSize: titleSize)
-        }
-        .ayahSheetPillGlass()
-        .accessibilityLabel(item.accessibilityLabel ?? item.title)
+        .accessibilityIdentifier("hadithSheetOptions")
     }
 
     // MARK: The hadith
@@ -433,9 +454,15 @@ struct HadithActionsSheet: View {
             ScrollView {
                 VStack(spacing: AyahActionsSheet.contentSpacing) {
                     card
-                    strip
-                    highlightPalette
-                    pillSections
+                    if !playActions.isEmpty {
+                        panel(playActions, columns: playActions.count)
+                    }
+                    panel(stripActions, columns: AyahActionLayout.columns)
+                    // A tap paints the hadith (and bookmarks it); a tap on the color it wears lifts it.
+                    ActionHighlightDots(current: highlight, accent: accent) { color in
+                        userData.setHighlight(book: book, hadith: hadith, color: highlight == color ? nil : color)
+                    }
+                    panel(studyActions + textActions)
                 }
                 .readsWidth(into: $contentWidth)
                 .padding(.horizontal, AyahActionsSheet.contentHorizontalPadding)
@@ -445,10 +472,40 @@ struct HadithActionsSheet: View {
             .navigationTitle(book.displayReference(hadith.displayNumber))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    moreMenu
+                }
+            }
             .accentWashedBackground()
         }
+        .keepScreenAwake(while: quranDisplay.ayahSheetKeepsScreenOn)
         // The UI tests' sign that this sheet is up.
         .accessibilityIdentifier("hadithActionsSheet")
+    }
+}
+
+/// What the hold sheet counts of a hadith, each the number the page behind the button shows: the narrators in
+/// its chain, the chains its tree joins, and the hadiths like it. 0 where there is nothing to count.
+@MainActor
+final class HadithActionCounts: ObservableObject {
+    let narrators: Int
+    let chains: Int
+    let similar: Int
+
+    init(book: HadithCatalogBook, hadith: HadithBookData.Hadith, offers: HadithActionsSheet.Offers) {
+        narrators = offers.chain ? HadithChainPage.narrators(book: book, hadith: hadith) : 0
+        let tree = offers.tree ? HadithIsnadTreeStore.shared.summary(slug: book.slug, idInBook: hadith.idInBook) : nil
+        chains = tree?.chains ?? 0
+        similar = offers.similar ? SimilarHadithsStore.shared.matchCount(slug: book.slug, idInBook: hadith.idInBook) : 0
+    }
+
+    static func chains(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 chain") : String(localized: "\(count) chains")
+    }
+
+    static func hadiths(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 hadith") : String(localized: "\(count) hadiths")
     }
 }
 

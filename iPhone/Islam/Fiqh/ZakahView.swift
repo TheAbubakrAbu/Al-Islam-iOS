@@ -125,6 +125,31 @@ struct ZakahCalculatorView: View {
         legacyMetalPrice = ""
     }
 
+    /// 4.6.2 and 4.6.3 had one field for gold and silver, one for every investment, and a threshold typed in
+    /// currency with no metal to choose. After an update the first two were read by nothing, so the total
+    /// quietly left them out (2026-12-26). Moved once, never over a figure typed since, and the old key goes.
+    /// True when an investment came over, whose row sits behind More.
+    @discardableResult
+    static func carryOverOldFigures(in defaults: UserDefaults = .standard) -> Bool {
+        func text(_ key: String) -> String { defaults.string(forKey: key) ?? "" }
+        func move(_ old: String, to new: String, unless other: String) -> Bool {
+            let figure = text(old)
+            guard !figure.isEmpty else { return false }
+            defaults.removeObject(forKey: old)
+            guard text(new).isEmpty, text(other).isEmpty else { return false }
+            defaults.set(figure, forKey: new)
+            return true
+        }
+        _ = move("zakahGoldSilver", to: "zakahGold", unless: "zakahSilver")
+        // Silver is where the metal picker starts, so nothing is stored until it is touched: a price typed since
+        // then was typed for silver, and the older threshold stays out of it.
+        if !text("zakahNisab").isEmpty, defaults.object(forKey: "zakahNisabBasis") == nil,
+           text("zakahSilverPrice").isEmpty, text("zakahMetalPrice").isEmpty {
+            defaults.set(NisabBasis.custom.rawValue, forKey: "zakahNisabBasis")
+        }
+        return move("zakahInvestments", to: "zakahTradeShares", unless: "zakahLongShares")
+    }
+
     /// Below-nisab only when the threshold is actually known; with the price field empty the
     /// calculator doesn't pretend to know it and simply shows the fortieth.
     private var knowsNisab: Bool { nisabValue > 0 }
@@ -232,8 +257,9 @@ struct ZakahCalculatorView: View {
         .navigationTitle("Zakaah Calculator")
         .applyConditionalListStyle()
         .onAppear {
+            let broughtInvestments = Self.carryOverOldFigures()
             migrateMetalPrice()
-            if otherAssetsTotal > 0 { showMoreAssets = true }
+            if broughtInvestments || otherAssetsTotal > 0 { showMoreAssets = true }
         }
         #if DEBUG
         // "-focusAmount": focus the amount fields after appear (keyboard toolbar screenshot runs).

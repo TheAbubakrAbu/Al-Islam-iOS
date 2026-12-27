@@ -574,7 +574,8 @@ enum IslamScriptureReference: Equatable, Sendable {
     var title: String {
         switch self {
         case let .ayahs(surah, first, last):
-            return first == last ? "Quran \(surah):\(first)" : "Quran \(surah):\(first)-\(last)"
+            let place = first == last ? "\(surah):\(first)" : "\(surah):\(first)-\(last)"
+            return String(localized: "Quran \(place.localizedDigits)")
         case let .hadith(_, _, title): return title
         }
     }
@@ -1120,6 +1121,10 @@ private struct IslamSearchHomesPage: View {
                 ForEach(homes, id: \.self) { home in
                     SearchSettingsOption(title: home.searchTitle(translated: translated), isOn: filters.homes.contains(home)) {
                         if filters.homes.contains(home) { filters.homes.remove(home) } else { filters.homes.insert(home) }
+                        // A topic of a library no longer searched would hide everything: the bar's own rule, which
+                        // this page left out (2026-12-26).
+                        let searched = filters.searchedHomes(Set(homes))
+                        filters.groups = filters.groups.filter { id in searched.contains { id.hasPrefix("\($0.rawValue)/") } }
                     }
                 }
             } footer: {

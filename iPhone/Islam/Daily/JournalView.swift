@@ -475,6 +475,8 @@ struct JournalView: View {
     @State private var searchText = ""
     @State private var filter: Filter = .all
     @State private var promptStep = 0
+    /// The day's prompt is worked out in the body: it turns with the day.
+    @ObservedObject private var dailyTurn = DailyTurn.shared
     @State private var editing: JournalEntry?
     @State private var showExport = false
     @State private var confirmDelete: JournalEntry?
@@ -508,6 +510,15 @@ struct JournalView: View {
     }
     @State private var shown = Shown()
     @State private var refreshTask: Task<Void, Never>?
+    /// Each entry's and note's words folded for search, kept until those words change (2026-12-26: every pause in
+    /// typing folded the whole journal again).
+    private static var foldedKeys: [String: (source: String, key: String)] = [:]
+    private static func foldedKey(_ id: String, _ source: String, _ fold: () -> String) -> String {
+        if let kept = foldedKeys[id], kept.source == source { return kept.key }
+        let key = fold()
+        foldedKeys[id] = (source, key)
+        return key
+    }
 
     private static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -582,7 +593,7 @@ struct JournalView: View {
         if filter == .marginNotes { list = [] }
         if !terms.isEmpty {
             list = list.filter { entry in
-                let key = entry.searchKey
+                let key = Self.foldedKey(entry.id, "\(entry.updatedAt.timeIntervalSinceReferenceDate)") { entry.searchKey }
                 return terms.allSatisfy { key.contains($0) }
             }
         }
@@ -590,7 +601,8 @@ struct JournalView: View {
         var notes: [JournalMarginNote] = []
         if filter == .all || filter == .marginNotes {
             notes = terms.isEmpty ? allNotes : allNotes.filter { note in
-                let key = IslamArticles.fold(note.title + " " + note.text + " " + note.preview)
+                let words = note.title + " " + note.text + " " + note.preview
+                let key = Self.foldedKey(note.id, words) { IslamArticles.fold(words) }
                 return terms.allSatisfy { key.contains($0) }
             }
         }
@@ -739,6 +751,9 @@ struct JournalView: View {
         // the stored one, so a new entry, a deleted one and a favorite each showed one change late.
         .onChange(of: store.entries) { _ in refreshShown() }
         .onChange(of: filter) { _ in refreshShown() }
+        // TODAY and YESTERDAY are written into the list: made again when the date turns (2026-12-26).
+        .onChange(of: dailyTurn.dayKey) { _ in refreshShown() }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in refreshShown() }
         .onChange(of: searchText) { _ in scheduleRefresh() }
         // The journal's own menu, then the Islam Settings gear at the far right, in ONE toolbar (see
         // `IslamSettingsToolbar` for why this screen places the gear itself).
@@ -1518,6 +1533,7 @@ struct JournalAttachSheet: View {
     /// Matches for the settled dua query (150 ms after the last keystroke), not a scan of every dua per body.
     @State private var duaMatches: [DuaItem] = []
     @State private var duaTask: Task<Void, Never>?
+    @State private var showsEveryHadith = false
 
     private var accent: Color { appearance.accent }
 
@@ -1594,7 +1610,7 @@ struct JournalAttachSheet: View {
                     let bookmarks = HadithUserData.shared.bookmarks
                     if !bookmarks.isEmpty {
                         Section(header: SectionPillHeader(title: String(localized: "BOOKMARKED HADITHS"), count: bookmarks.count)) {
-                            ForEach(bookmarks.prefix(40)) { bookmark in
+                            ForEach(showsEveryHadith ? bookmarks : Array(bookmarks.prefix(40))) { bookmark in
                                 Button {
                                     Settings.shared.hapticFeedback()
                                     onPick(JournalAttachment(
@@ -1618,6 +1634,9 @@ struct JournalAttachSheet: View {
                                     .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
+                            }
+                            if bookmarks.count > 40 {
+                                ShowMoreRow(expanded: $showsEveryHadith, total: bookmarks.count, noun: "", translated: true)
                             }
                         }
                     }

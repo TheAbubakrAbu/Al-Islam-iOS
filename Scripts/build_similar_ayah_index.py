@@ -11,14 +11,18 @@ build_similar_ayahs.py and gated by verify_similar_ayahs.py) is 4.5 MB of JSON o
 when the sheet first opens; a row of the list cannot wait on that to say "5 ayahs in 3 surahs", and a
 menu cannot either. So this reads the pack once, here, and writes what a row and a menu need, mapped
 by the app and read in place: Resources/Data/Quran/SimilarAyahIndex.bin. Nothing is ranked or counted
-in the app. Rerun after any rebuild of SimilarAyahs.json.xz (the app's tests compare the two).
+in the app. Rerun after any rebuild of SimilarAyahs.json.xz or Mutashabihat.json.xz (the app's tests
+compare them).
+
+After the matches it says how many repeated phrases (mutashabihat) each ayah shares with others, for the
+count on Mutashabihat (Abu, 2026-12-26: "also mention count for mutashabihaat too").
 
     python3 Scripts/build_similar_ayah_index.py
 
 Layout (little endian): "SAI1"; u16 the first ayah of each surah in the Quran's order, 115 of them
 (the last is 6236, the ayah count); u32 per ayah, 6237 of them, where its matches start, counted in
 matches; then the matches, 4 bytes each: u8 surah, u16 ayah, u8 flags (bit 0: a verified match, the
-classical mutashabihat, which the sheet shows first).
+classical mutashabihat, which the sheet shows first); then u8 per ayah, 6236 of them, its repeated phrases.
 """
 import json
 import lzma
@@ -27,6 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / "Resources/Data/Quran/SimilarAyahs.json.xz"
+PHRASES = ROOT / "Resources/Data/Quran/Mutashabihat.json.xz"
 OUT = ROOT / "Resources/Data/Quran/SimilarAyahIndex.bin"
 
 # The ayahs of each surah, 1 to 114 (Hafs, the count the app's Quran and the pack's keys use).
@@ -66,7 +71,10 @@ def main():
     for key in table:
         surah, ayah = (int(x) for x in key.split(':'))
         assert 1 <= surah <= 114 and 1 <= ayah <= AYAHS[surah - 1], key
-    out = b'SAI1' + struct.pack(f'<{len(starts)}H', *starts) + struct.pack(f'<{len(offsets)}I', *offsets) + bytes(matches)
+    index = json.loads(lzma.decompress(PHRASES.read_bytes()))['index']
+    phrases = bytes(len(index.get(f'{surah}:{ayah}', [])) for surah, count in enumerate(AYAHS, start=1) for ayah in range(1, count + 1))
+    assert sum(phrases) == sum(len(ids) for ids in index.values()), 'a phrase is on an ayah the Quran does not have'
+    out = b'SAI1' + struct.pack(f'<{len(starts)}H', *starts) + struct.pack(f'<{len(offsets)}I', *offsets) + bytes(matches) + phrases
     OUT.write_bytes(out)
     # Read back as the app will.
     data = OUT.read_bytes()
@@ -76,10 +84,12 @@ def main():
     base = 4 + 230 + 6237 * 4
     for surah, count in enumerate(AYAHS, start=1):
         for ayah in range(1, count + 1):
-            index = read_starts[surah - 1] + ayah - 1
-            found = [struct.unpack_from('<BHB', data, base + 4 * n)[:2] for n in range(read_offsets[index], read_offsets[index + 1])]
+            index_of = read_starts[surah - 1] + ayah - 1
+            found = [struct.unpack_from('<BHB', data, base + 4 * n)[:2] for n in range(read_offsets[index_of], read_offsets[index_of + 1])]
             assert found == [(r[0], r[1]) for r in table.get(f'{surah}:{ayah}', []) if close(r)], (surah, ayah)
-    print(f'{OUT.relative_to(ROOT)}: {ayahs_with} ayahs with close matches, {total} matches, {len(out)} bytes, read back and verified')
+            assert data[base + 4 * read_offsets[-1] + index_of] == len(index.get(f'{surah}:{ayah}', [])), (surah, ayah)
+    assert len(data) == base + 4 * read_offsets[-1] + 6236
+    print(f'{OUT.relative_to(ROOT)}: {ayahs_with} ayahs with close matches, {total} matches, {sum(1 for n in phrases if n)} ayahs with repeated phrases, {len(out)} bytes, read back and verified')
 
 
 if __name__ == '__main__':

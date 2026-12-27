@@ -1285,8 +1285,17 @@ struct AyahQiraahComparisonSheet: View {
 
                 Button {
                     settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        settings.toggleQiraahFavorite(tag: option.tag)
+                    // Asked first, like every other favorite (2026-12-26).
+                    if settings.isQiraahFavorite(tag: option.tag) {
+                        RemovalConfirmation.present(
+                            title: String(localized: "Remove from favorites?"),
+                            message: option.shownLabel,
+                            confirmTitle: String(localized: "Remove from Favorites")
+                        ) { settings.toggleQiraahFavorite(tag: option.tag) }
+                    } else {
+                        withAnimation(.easeInOut) {
+                            settings.toggleQiraahFavorite(tag: option.tag)
+                        }
                     }
                 } label: {
                     Image(systemName: settings.isQiraahFavorite(tag: option.tag) ? "star.fill" : "star")
@@ -1948,8 +1957,16 @@ struct AyahEnglishComparisonSheet: View {
                     if let editionID, !isDownloaded {
                         Button {
                             settings.hapticFeedback()
-                            withAnimation(.easeInOut) {
-                                settings.toggleEnglishTranslationFavorite(id: editionID)
+                            if settings.isEnglishTranslationFavorite(id: editionID) {
+                                RemovalConfirmation.present(
+                                    title: String(localized: "Remove from favorites?"),
+                                    message: title,
+                                    confirmTitle: String(localized: "Remove from Favorites")
+                                ) { settings.toggleEnglishTranslationFavorite(id: editionID) }
+                            } else {
+                                withAnimation(.easeInOut) {
+                                    settings.toggleEnglishTranslationFavorite(id: editionID)
+                                }
                             }
                         } label: {
                             Image(systemName: settings.isEnglishTranslationFavorite(id: editionID) ? "star.fill" : "star")
@@ -2186,7 +2203,7 @@ enum AyahAISources {
         let tafsirSections = TafsirAuthor.allCases.compactMap { author -> OnDeviceAsk.SummarizeSection? in
             guard readsArabic || !author.isArabic,
                   let entry = TafsirStore.shared.entry(author: author, surah: surahNumber, ayah: anchor) else { return nil }
-            return OnDeviceAsk.SummarizeSection(label: author.summarizeSectionLabel, text: entry.content)
+            return OnDeviceAsk.SummarizeSection(label: author.summarizeSectionLabel, text: entry.prose)
         }
 
         let qiraahSections = readsArabic ? [OnDeviceAsk.SummarizeSection(

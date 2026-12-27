@@ -59,6 +59,22 @@ final class NotificationBudgetTests: XCTestCase {
         XCTAssertEqual(max(Settings.minimumPrayerNotificationBudget, 60 - others), 20)
     }
 
+    /// The floor is only real if the others stay out of it: past their room, the reader's own reminders are not
+    /// asked for, or iOS drops the adhans of the coming days instead (2026-12-26).
+    @MainActor
+    func testTheReadersOwnRemindersLeaveThePrayersTheirRoom() {
+        let many = (0..<70).map { CustomReminder(id: "r\($0)", minutes: $0, enabled: $0 != 3) }
+        func ids(room: Int) -> [String] {
+            ExtraRemindersStore.buildRequests(ExtraRemindersStore.BuildInputs(
+                custom: many, config: ExtraReminderConfig(), lastRead: nil, readToday: false, hadithLastRead: nil, hadithReadToday: false,
+                streak: ActivityLog.Streak(), corpus: [], surahNames: [:], dayKey: "", now: Date(), customRoom: room)).map(\.identifier)
+        }
+        XCTAssertEqual(ids(room: 40).count, 40)
+        XCTAssertTrue(ids(room: 5).last?.hasSuffix("r5") == true, "the first five that are on, in the list's order")
+        XCTAssertEqual(ids(room: 0), [])
+        XCTAssertLessThanOrEqual(40 + Settings.minimumPrayerNotificationBudget, 64)
+    }
+
     /// P2: undecodable reminder data counts as nothing rather than breaking the count.
     func testGarbageCountsZero() {
         typealias Budget = Settings.SunnahReminderBudget
@@ -250,6 +266,33 @@ final class NaggingChoicesTests: XCTestCase {
 
         settings.pauseNagging(forHours: 24)
         XCTAssertEqual(ids(notifies: true, lead: 0), ["begins", "end.Asr"], "a paused day still promised reminders")
+    }
+
+    /// One prayer's own page promises what will be sent and nothing more (2026-12-26): no check-in once the closing
+    /// reminders have begun, no reminder before while those are paused, and a traveler's pair as one prayer.
+    func testTheDaysTimelinePromisesNothingThatWillNotCome() {
+        let begins = Date(timeIntervalSince1970: 1_800_000_000)
+        let ends = [(name: "Asr", time: begins.addingTimeInterval(3600))]
+        settings.preNotificationsPausedUntil = 0
+        func day(_ second: String? = nil) -> [PrayerNotificationDay.Moment] {
+            PrayerNotificationDay.moments(prayer: "Dhuhr", pairedWith: second, begins: begins, ends: ends, notifies: true, lead: 10, settings: settings)
+        }
+        settings.setNagging(true, for: "Dhuhr")
+        settings.naggingFollowUpMinutes = 20
+        XCTAssertTrue(day().map(\.id).contains("checkin"), "20 minutes in, 40 before the end")
+        settings.naggingFollowUpMinutes = 45
+        XCTAssertFalse(day().map(\.id).contains("checkin"), "the closing reminders begin 30 minutes before the end")
+
+        settings.preNotificationsPausedUntil = Date().addingTimeInterval(3600).timeIntervalSince1970
+        XCTAssertFalse(day().map(\.id).contains("lead"), "paused reminders were still promised")
+        settings.preNotificationsPausedUntil = 0
+        XCTAssertTrue(day().map(\.id).contains("lead"))
+
+        settings.setNagging(false, for: "Dhuhr")
+        settings.setNagging(true, for: "Asr")
+        XCTAssertFalse(day().map(\.id).contains("nag.Asr"))
+        XCTAssertTrue(day("Asr").map(\.id).contains("nag.Asr"), "a pair is asked about as its second prayer")
+        XCTAssertTrue(day("Asr").first { $0.id == "nag.Asr" }?.title.contains("/") == true, "and named as both")
     }
 
     // MARK: The preview of the day

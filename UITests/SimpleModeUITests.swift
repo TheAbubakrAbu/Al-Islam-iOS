@@ -767,6 +767,45 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertFalse(report.contains { $0.hasSuffix("NOTHING") }, report.joined(separator: " | "))
     }
 
+    /// A swipe in Edit Bookmarked Ayahs asks before it takes a bookmark with a note: Cancel leaves the row whole
+    /// and in its place, Remove Bookmark takes it (2026-12-26: it took the note with no question).
+    func testASwipedBookmarkWithANoteAsksFirst() {
+        let app = launch(["-launchTabSettings", "-settingsOpen", "quran", "-notedBookmarkSeed", "-displayQiraah", "", "-seedBool", "simpleMode=0"])
+        let door = app.buttons["Edit Bookmarked Ayahs"].firstMatch
+        door.scrollIntoViewIfNeeded(in: app)
+        XCTAssertTrue(door.exists, "Quran Settings has no door to the bookmarks")
+        door.waitUntilStill()
+        door.tap()
+        let row = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '112:1'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "the seeded bookmark is not on the list")
+        let place = row.frame
+
+        func swipeAway() {
+            let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: -110, dy: 0)))
+            let delete = app.buttons["Delete"].firstMatch
+            XCTAssertTrue(delete.waitForExistence(timeout: 5), "the swipe showed no Delete")
+            delete.tap()
+        }
+
+        swipeAway()
+        let remove = app.buttons["Remove Bookmark"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "a bookmark with a note went without a question")
+        attachScreenshot("the question")
+        app.buttons["Cancel"].firstMatch.tap()
+        XCTAssertTrue(remove.waitForNonExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.5)
+        attachScreenshot("after Cancel")
+        XCTAssertTrue(row.exists, "Cancel took the row anyway")
+        XCTAssertEqual(row.frame.minX, place.minX, accuracy: 2, "the row stayed half swiped after Cancel")
+        XCTAssertEqual(row.frame.minY, place.minY, accuracy: 2)
+
+        swipeAway()
+        XCTAssertTrue(remove.waitForExistence(timeout: 5))
+        remove.tap()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5), "Remove Bookmark left the row")
+    }
+
     private func attachScreenshot(_ name: String) {
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = name
@@ -921,8 +960,8 @@ final class SimpleModeUITests: XCTestCase {
     /// The actions sheet's rows, each of one kind (Abu, 2026-12-19: "Put choose reciter underneath play this
     /// and play from ... maybe put all the listen stuff in the first row"): every way to play the ayah in
     /// one row of equal shares, Play This Ayah and Play From Ayah first; who recites right under them, as
-    /// wide as that row; then Bookmark, Note, Copy and Share in one row; the pills two to a row at one width
-    /// (2026-12-09), every row edge to edge; and Share Ayah ONCE.
+    /// wide as that row; then Bookmark, Note, Copy and Share in one row; then the rest in one panel of columns
+    /// (2026-12-26), every row edge to edge; and Share Ayah ONCE.
     func testActionsSheetTilesFillTheirRowsInTheMenuOrder() {
         let app = launchActionsSheet(keepOpenOnPlay: false)
         XCTAssertTrue(app.buttons["Play This Āyah"].waitForExistence(timeout: 10), "the actions sheet has no Play This Ayah button")
@@ -948,7 +987,9 @@ final class SimpleModeUITests: XCTestCase {
 
         let listen = ["Play This Āyah", "Play From Āyah", "Repeat Āyah", "Play Custom Range", "Play Word by Word"].map(frame)
         assertOneRow(listen, "the ways to play")
-        let strip = ["Bookmark Āyah", "Add Note", "Copy Āyah", "Share Āyah"].map(frame)
+        // The simulator may already have the ayah bookmarked.
+        let bookmark = app.buttons["Unbookmark Āyah"].exists ? "Unbookmark Āyah" : "Bookmark Āyah"
+        let strip = [bookmark, "Add Note", "Copy Āyah", "Share Āyah"].map(frame)
         assertOneRow(strip, "Bookmark, Note, Copy and Share")
         let studyRow = [frame("See Tafsīr"), frame("Sūrah Info")]
         let textRow = [frame("Select Text"), frame("Select Āyahs")]
@@ -956,20 +997,71 @@ final class SimpleModeUITests: XCTestCase {
         assertOneRow(textRow, "Select Text and Select Ayahs")
         XCTAssertLessThan(listen[0].maxY, reciter.frame.minY + 2, "Choose Reciter is not under Play This and Play From")
         XCTAssertLessThan(reciter.frame.maxY, strip[0].minY, "Bookmark, Note, Copy and Share are not under the reciter")
-        XCTAssertLessThan(strip[0].maxY, studyRow[0].minY, "the pills are not under the strip")
-        XCTAssertLessThan(studyRow[0].maxY, textRow[0].minY, "Select Text and Select Ayahs are not the last pills")
+        XCTAssertLessThan(strip[0].maxY, studyRow[0].minY, "the panel is not under the strip")
+        XCTAssertLessThan(studyRow[0].maxY, textRow[0].minY, "Select Text and Select Ayahs do not end the panel")
+        assertPanel(["See Tafsīr", "Sūrah Info", "Similar Āyahs", "Mutashābihāt", "Compare Āyah", "Summarize with AI",
+                     "Select Text", "Select Āyahs"], atLeast: 7, under: strip, in: app)
 
         // Every row runs edge to edge, the strips' rows included.
-        let leading = studyRow[0].minX, trailing = studyRow[1].maxX
-        for (row, what) in [(listen, "the ways to play"), ([reciter.frame], "Choose Reciter"), (strip, "the strip"),
-                            (textRow, "the Select Text row")] {
+        let leading = studyRow[0].minX, trailing = textRow[1].maxX
+        for (row, what) in [(listen, "the ways to play"), ([reciter.frame], "Choose Reciter"), (strip, "the strip")] {
             XCTAssertEqual(row.first!.minX, leading, accuracy: 1.5, "\(what) does not start at the rows' edge")
             XCTAssertEqual(row.last!.maxX, trailing, accuracy: 1.5, "\(what) does not reach the rows' edge")
         }
 
         let shares = app.buttons.matching(identifier: "Share Āyah")
         XCTAssertEqual(shares.count, 1, "Share Ayah is on the sheet \(shares.count) times")
-        attachScreenshot("Actions sheet strips and pills")
+        attachScreenshot("Actions sheet strips and panel")
+    }
+
+    /// The panel's buttons stand in the strip's columns: each as wide as the strip's and under one of them.
+    private func assertPanel(_ titles: [String], atLeast: Int, under strip: [CGRect], in app: XCUIApplication) {
+        let panel = titles.compactMap { title -> CGRect? in
+            let button = app.buttons.matching(NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, title + ", ")).firstMatch
+            return button.exists ? button.frame : nil
+        }
+        XCTAssertGreaterThanOrEqual(panel.count, atLeast, "the panel is missing buttons")
+        for button in panel {
+            XCTAssertGreaterThan(button.minY, strip[0].maxY, "a panel button is not under the strip")
+            XCTAssertEqual(button.width, strip[0].width, accuracy: 1.5, "the panel's buttons are not the strip's width")
+            XCTAssertTrue(strip.contains { abs($0.midX - button.midX) < 1.5 }, "a panel button is out of the strip's columns")
+        }
+        for row in Dictionary(grouping: panel, by: { Int($0.minY.rounded()) }).values {
+            XCTAssertGreaterThan(row.count, 1, "a panel button is alone on its row")
+        }
+    }
+
+    /// Holding a hadith opens the ayah's sheet (Abu, 2026-12-26: "I want consistency between the two"): playing in a
+    /// row of its own, the same four under it, the panel in their columns, and the ⋯ in the same corner with the
+    /// same two switches.
+    func testHadithActionsSheetMatchesTheAyahSheet() {
+        let app = launch(["-launchTabHadith", "-launchHadithOpen", "bukhari:1", "-openHadithActions", "bukhari:1", "-sheetLarge",
+                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0"])
+        let more = app.buttons["hadithSheetOptions"].firstMatch
+        XCTAssertTrue(more.waitForExistence(timeout: 20), "the hadith actions sheet has no ⋯")
+        let strip = ["Bookmark Ḥadīth", "Add Note", "Copy Ḥadīth", "Share Ḥadīth"].map { title -> CGRect in
+            let plain = title.replacingOccurrences(of: "Ḥadīth", with: "Hadith")
+            let button = app.buttons.matching(NSPredicate(format: "label == %@ OR label == %@", title, plain)).firstMatch
+            XCTAssertTrue(button.exists, "the hadith actions sheet has no \(title) button")
+            return button.frame
+        }
+        for (a, b) in zip(strip, strip.dropFirst()) {
+            XCTAssertEqual(a.minY, b.minY, accuracy: 1.5, "the strip is not on one row")
+            XCTAssertEqual(a.width, b.width, accuracy: 1.5, "the strip's buttons are not equal widths")
+            XCTAssertLessThan(a.maxX, b.minX + 0.5, "the strip is out of order")
+        }
+        let play = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Play ")).allElementsBoundByIndex.map(\.frame)
+            .filter { $0.minY > more.frame.maxY && $0.maxY < strip[0].minY }
+        XCTAssertFalse(play.isEmpty, "playing is not in a row over the strip")
+        assertPanel(["See Explanation", "Chain of Narrators", "Tree of Narrators", "Similar Hadiths", "Similar Ḥadīths",
+                     "Open on Sunnah.com", "Summarize with AI", "Select Text", "Select Hadiths", "Select Ḥadīths"],
+                    atLeast: 6, under: strip, in: app)
+        attachScreenshot("Hadith actions sheet strips and panel")
+
+        more.tap()
+        let awake = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Keep Screen On")).firstMatch
+        XCTAssertTrue(awake.waitForExistence(timeout: 5), "the ⋯ has no Keep Screen On")
+        attachScreenshot("Hadith actions sheet menu")
     }
 
     private func launchActionsSheet(keepSheetOpen: Bool) -> XCUIApplication {

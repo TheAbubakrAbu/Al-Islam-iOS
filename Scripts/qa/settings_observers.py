@@ -208,6 +208,7 @@ ALLOW = {
     'GlanceCard.swift:GlanceTile': 'Equatable: the accent is an input, and the wash changes only with it',
     'PrayerList.swift:PrayerCellWell': 'one per cell: the accent is an input, and the wash changes only with it',
     'PrayerList.swift:RakahCounts': 'the accent is an input, and the wash changes only with it',
+    'QiblaView.swift:QiblaView': 'hapticOn is read as each tick is played',
     'ProfileDashboard.swift:HeatmapScrub': 'the day is counted under the finger, when it moves',
 }
 

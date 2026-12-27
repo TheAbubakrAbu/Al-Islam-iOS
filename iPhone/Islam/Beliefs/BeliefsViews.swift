@@ -1632,7 +1632,7 @@ struct SacredMonthsView: View {
                     Section(header: ArticleHeader("WHICH FOUR THEY ARE")) {
                         ArticleParagraph(verbatim: "Prophet Muḥammad (peace and blessings be upon him) named them in his sermon at the Farewell Pilgrimage: three that run together at the turn of the year, and one on its own in the middle.")
 
-                        ScriptureQuote(hadith: "bukhari:3197", cite: "Ṣaḥīḥ al-Bukhārī 3197", arabic: 34...61, english: 4...63)
+                        ScriptureQuote(hadith: "bukhari:3197", cite: "Ṣaḥīḥ al-Bukhārī 3197", arabic: 34...61, english: 4...62)
                     }
 
                     Section(header: ArticleHeader("WHAT THEIR SANCTITY MEANS")) {
@@ -1677,7 +1677,7 @@ struct SacredMonthsView: View {
                     Section(header: ArticleHeader("WHICH FOUR THEY ARE")) {
                         ArticleParagraph(verbatim: "Prophet Muḥammad (peace and blessings be upon him) named them in his sermon at the Farewell Pilgrimage: three that run together at the turn of the year, and one on its own in the middle.")
 
-                        ScriptureQuote(hadith: "bukhari:3197", cite: "Ṣaḥīḥ al-Bukhārī 3197", arabic: 34...61, english: 4...63)
+                        ScriptureQuote(hadith: "bukhari:3197", cite: "Ṣaḥīḥ al-Bukhārī 3197", arabic: 34...61, english: 4...62)
 
                         ArticleParagraph(articleMarkdown: """
                              The four, in the order of the Hijrī year:

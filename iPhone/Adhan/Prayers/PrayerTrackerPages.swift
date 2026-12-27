@@ -938,6 +938,9 @@ struct TrackerWholeDayMenuItems: View {
                 Button {
                     settings.hapticFeedback()
                     settings.setWholeDay(mark, on: day)
+                    // As marking one prayer does: a day cleared by mistake and marked missed again goes back into
+                    // the Qada count, which stayed up to five short (2026-12-26).
+                    settings.settleQadaMisses(on: day)
                 } label: {
                     Label(title(mark, rest: marked > 0), systemImage: mark.symbol)
                 }

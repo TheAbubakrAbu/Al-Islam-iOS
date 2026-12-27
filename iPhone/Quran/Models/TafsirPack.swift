@@ -381,4 +381,136 @@ private struct TafsirPackReader {
     }
 }
 
+// MARK: - The editors' notes
+
+/// The notes that the modern editors of the Arabic Ibn Kathir (31,203 of them) and al-Tabari (20,625) wrote on the text: the
+/// book a hadith is found in, what another manuscript has. In print they stand at the foot of the page. The packs have each
+/// one in [[ ]] where its number stood, which is the middle of a sentence. The page raises the number there and has the notes
+/// behind the Footnotes button (Abu, 2026-12-26).
+enum TafsirNotes {
+    struct Parts {
+        /// The passage, with a raised number for each note.
+        let text: String
+        let notes: [String]
+    }
+
+    /// Before every raised number, which tells it from a raised number of the text's own: no line breaks between a word and
+    /// its number, and between two numbers a narrow space, or notes 1 and 2 would read as 12.
+    private static let joiner = "\u{2060}", gap = "\u{202F}"
+    private static let raised: [UInt16] = [0x2070, 0xB9, 0xB2, 0xB3, 0x2074, 0x2075, 0x2076, 0x2077, 0x2078, 0x2079]
+
+    static func split(_ passage: String) -> Parts { lifted(passage, numbered: true) }
+
+    /// The passage alone, as it is copied, shared and read by the on-device model: no notes, no numbers, and none of the
+    /// "* *" lines that part one section from the next.
+    static func without(_ passage: String) -> String {
+        let text = lifted(passage, numbered: false).text
+        guard text.contains("* *") else { return text }
+        return text.components(separatedBy: "\n\n").filter { !isDivider($0) }.joined(separator: "\n\n")
+    }
+
+    /// "* *", "* * *": what the editions print between two sections.
+    static func isDivider(_ paragraph: String) -> Bool {
+        paragraph.utf8.contains(UInt8(ascii: "*")) && paragraph.utf8.allSatisfy { $0 == UInt8(ascii: "*") || $0 == UInt8(ascii: " ") }
+    }
+
+    /// The numbers in a text that `split` gave: where each one stands, the mark before it included.
+    static func numbers(in text: String) -> [(range: NSRange, number: Int)] {
+        let units = Array(text.utf16)
+        var found: [(range: NSRange, number: Int)] = []
+        var index = 0
+        while index < units.count {
+            var end = index + 1
+            if units[index] == 0x2060 || units[index] == 0x202F {
+                var number = 0
+                while end < units.count, let digit = raised.firstIndex(of: units[end]) {
+                    number = number * 10 + digit
+                    end += 1
+                }
+                if end > index + 1 { found.append((NSRange(location: index, length: end - index), number)) }
+            }
+            index = end
+        }
+        return found
+    }
+
+    /// Read as bytes: a passage of al-Tabari can be hundreds of thousands of them, and a bracket is one byte wherever it stands.
+    private static func lifted(_ passage: String, numbered: Bool) -> Parts {
+        guard passage.contains("[[") else { return Parts(text: passage, notes: []) }
+        let bytes = Array(passage.utf8)
+        let open = UInt8(ascii: "["), close = UInt8(ascii: "]"), space = UInt8(ascii: " "), line = UInt8(ascii: "\n"), stop = UInt8(ascii: ".")
+        var out: [UInt8] = [], note: [UInt8] = [], before: [UInt8] = []
+        var notes: [String] = []
+        out.reserveCapacity(bytes.count)
+        var depth = 0, index = 0, numberEnd = -1
+
+        func isPair(_ byte: UInt8, at place: Int) -> Bool {
+            place + 1 < bytes.count && bytes[place] == byte && bytes[place + 1] == byte
+        }
+        /// Whether the text goes on with a sign that belongs to the word before it, or ends its line.
+        func closes(_ place: Int) -> Bool {
+            guard place < bytes.count else { return true }
+            switch bytes[place] {
+            case line, close, stop, UInt8(ascii: ","), UInt8(ascii: ";"), UInt8(ascii: ":"), UInt8(ascii: "!"), UInt8(ascii: "?"),
+                 UInt8(ascii: ")"):
+                return true
+            // The Arabic comma, semicolon and question mark, and the bracket that closes an ayah.
+            case 0xD8: return place + 1 < bytes.count && [0x8C, 0x9B, 0x9F].contains(bytes[place + 1])
+            case 0xEF: return place + 2 < bytes.count && bytes[place + 1] == 0xB4 && bytes[place + 2] == 0xBE
+            default: return false
+            }
+        }
+
+        while index < bytes.count {
+            if isPair(open, at: index) {
+                if depth == 0 {
+                    // The number stands on the word before it, over a space or the end of a paragraph.
+                    var end = out.count
+                    while end > 0, out[end - 1] == space || out[end - 1] == line { end -= 1 }
+                    before = Array(out[end...])
+                    out.removeSubrange(end...)
+                }
+                depth += 1
+                index += 2
+            } else if depth > 0, isPair(close, at: index) {
+                // "]]]": the first closes a bracket of the note's own.
+                if depth == 1, index + 2 < bytes.count, bytes[index + 2] == close,
+                   note.filter({ $0 == open }).count > note.filter({ $0 == close }).count {
+                    note.append(close)
+                    index += 1
+                    continue
+                }
+                depth -= 1
+                index += 2
+                guard depth == 0 else { continue }
+                let text = String(decoding: note, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+                note.removeAll(keepingCapacity: true)
+                let hadStop = out.last(where: { $0 != UInt8(ascii: "\"") }) == stop
+                if !text.isEmpty {
+                    notes.append(text)
+                    if numbered {
+                        out += Array(((numberEnd == out.count ? gap : joiner) + FootnoteStyle.raised(notes.count)).utf8)
+                        numberEnd = out.count
+                    }
+                }
+                var next = index
+                while next < bytes.count, bytes[next] == space { next += 1 }
+                if closes(next) {
+                    // `"... ." [[...]] .`: the sentence had its full stop already.
+                    index = hadStop && next < bytes.count && bytes[next] == stop ? next + 1 : next
+                } else if before.contains(line) {
+                    out += before
+                    index = next
+                }
+            } else {
+                if depth > 0 { note.append(bytes[index]) } else { out.append(bytes[index]) }
+                index += 1
+            }
+        }
+        // A bracket that never closes is no note.
+        guard depth == 0 else { return Parts(text: passage, notes: []) }
+        return Parts(text: String(decoding: out, as: UTF8.self), notes: notes)
+    }
+}
+
 #endif

@@ -1898,7 +1898,7 @@ enum ArabicFaceScale {
 enum ArabicPassage {
     /// Under `ArabicInline.scale`: whole pages are read at it, where that one lifts a word out of English.
     /// 1.2 in Uthmani, and as much in the others as makes their letters the same height.
-    private static func scale(_ name: String) -> CGFloat { ArabicFaceScale.of(name) * 0.94 }
+    static func scale(_ name: String) -> CGFloat { ArabicFaceScale.of(name) * 0.94 }
 
     private static let letters = "\\u0610-\\u061A\\u061C-\\u061F\\u060C\\u0620-\\u065F\\u066E-\\u06DC\\u06DE-\\u06EF\\u06FA-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFD3D\\uFE70-\\uFEFC"
     private static let words = try? NSRegularExpression(pattern: "[\(letters)]+(?: +[\(letters)]+)*")
@@ -1911,6 +1911,20 @@ enum ArabicPassage {
         let quoted = quotes?.matches(in: text, range: whole).map(\.range) ?? []
         if quoted.isEmpty, text.unicodeScalars.contains(where: { $0.value == 0x0671 }) { return [whole] }
         return quoted
+    }
+
+    /// Whether a paragraph of a stored text is an ayah and nothing else. Asked before the text is written (`ArabicWriting`):
+    /// after that the scholar's own words have the mushaf's sukoon too. A « » holds a hadith.
+    static func isAyah(_ stored: String) -> Bool {
+        stored.unicodeScalars.contains { QuranicInline.isQuranicMark($0.value) } && !stored.contains("«") && !stored.contains("﴿")
+            && !stored.contains("{") && !stored.unicodeScalars.contains { $0.isASCII && $0.properties.isAlphabetic }
+    }
+
+    /// { } as ﴿ ﴾, the brackets as-Saadi's edition has instead of the Quran's own. It sets an ayah's number right against the
+    /// ayah, {7}{خَتَمَ ٱللَّهُ}: the two get a space.
+    static func bracketed(_ text: String) -> String {
+        guard text.contains("{") else { return text }
+        return text.replacingOccurrences(of: "}{", with: "} {").replacingOccurrences(of: "{", with: "﴿").replacingOccurrences(of: "}", with: "﴾")
     }
 
     /// Whether a face draws ﴿ and ﴾ itself: the Uthmani one with dots, IndoPak and Kufi do.
@@ -1926,7 +1940,9 @@ enum ArabicPassage {
     /// An ayah is set whole in the mushaf's face: Uthmani with its bare final yaa, or the reader's own IndoPak, Kufi or Hijazi,
     /// which have every sign of the Quran. Only the ayahs, since the prose has the mushaf's sukoon too (`ArabicWriting`), and
     /// taking each word with a sign in it for the Quran's set one sentence in two faces.
-    static func apply(to string: NSMutableAttributedString, size: CGFloat, face: String) {
+    ///
+    /// Every ayah is marked (`.quotedAyah`) for the page to colour; `isAyah` says that the whole string is one.
+    static func apply(to string: NSMutableAttributedString, size: CGFloat, face: String, isAyah: Bool = false) {
         let whole = NSRange(location: 0, length: string.length)
         let isSystem = face == Settings.systemArabicFontName
         let ayahFace = isSystem || face == Settings.hafsUthmaniProseFontName ? Settings.hafsUthmaniFontName : face
@@ -1941,7 +1957,8 @@ enum ArabicPassage {
             found = spoken
         }
         // The system's face has no wasl alif: it drew ٱ as a Latin letter.
-        let quoted = ayahs(in: string.string, whole: whole)
+        let quoted = isAyah ? [whole] : ayahs(in: string.string, whole: whole)
+        for ayah in quoted { string.addAttribute(.quotedAyah, value: true, range: ayah) }
         if ayahFace != face, let font = UIFont(name: ayahFace, size: size * scale(ayahFace)) {
             for ayah in quoted {
                 for range in spoken {
@@ -1971,6 +1988,8 @@ enum ArabicPassage {
 }
 
 extension NSAttributedString.Key {
+    /// On an ayah quoted in a scholar's words, brackets and all (`ArabicPassage`): the page gives it the accent.
+    static let quotedAyah = NSAttributedString.Key("AlIslamQuotedAyah")
     /// On an Arabic run quoted in prose: how far its ink reaches (`InlineArabicInk`).
     static let inlineArabicInk = NSAttributedString.Key("AlIslamInlineArabicInk")
     /// On a paragraph that quotes Arabic: the one line pitch all its lines take (`InlineArabicLines`).

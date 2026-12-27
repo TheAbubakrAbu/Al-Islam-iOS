@@ -286,13 +286,14 @@ final class HadithUserData: ObservableObject {
     /// if anything changed. `resolve` returns nil to leave a bookmark untouched (its book failed to
     /// load, or its hadith no longer exists).
     func refreshCitations(_ resolve: (HadithBookmark) -> (citation: String?, reference: String)?) {
-        var changed = false
-        for index in bookmarks.indices {
-            let old = bookmarks[index]
+        // On a copy: each write to the list itself rebuilt the index and sorted every bookmark again (2026-12-26).
+        var renewed = bookmarks
+        for index in renewed.indices {
+            let old = renewed[index]
             guard let update = resolve(old),
                   old.citation != update.citation || old.reference != update.reference else { continue }
             // `reference` is a let - rebuild the record, carrying every other field across.
-            bookmarks[index] = HadithBookmark(
+            renewed[index] = HadithBookmark(
                 slug: old.slug,
                 idInBook: old.idInBook,
                 reference: update.reference,
@@ -305,9 +306,10 @@ final class HadithUserData: ObservableObject {
                 createdAt: old.createdAt,
                 highlightRaw: old.highlightRaw
             )
-            changed = true
         }
-        if changed { persistBookmarks() }
+        guard renewed != bookmarks else { return }
+        bookmarks = renewed
+        persistBookmarks()
     }
 
     /// Reads each bookmark's saved lines again (`HadithStore.refreshSavedTexts`), persisting once if any moved.

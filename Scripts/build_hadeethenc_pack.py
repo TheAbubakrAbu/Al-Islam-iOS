@@ -6,9 +6,11 @@
 The Hadith Encyclopedia (hadeethenc.com, الموسوعة الحديثية): 2,328 narrations with a scholarly
 explanation, a benefits list, the grading and the takhrij reference, in Arabic and English, under
 452 categories. Tilawa (Jamil Hammoudeh) baked the site's API into api/data/hadeethenc/*.json.br;
-this script lifts the Arabic and English layers into one app pack. hadeethenc.com permits reuse on
-two conditions: no modification of the content and a clear credit (the screens carry the credit).
-The hadith itself (title, intro, body) is never touched. The site's own commentary (the English
+this script lifts the Arabic and English layers into one app pack. hadeethenc.com asks for its content
+as published and for a clear credit (the screens carry the credit); Abu has permission to edit it
+(2026-12-26). So the ayahs it quotes are written in the mushaf's spelling: AFTER THIS SCRIPT RUN
+`Scripts/tafsir_quran_words.py hadeethenc`. The hadith itself (title, intro, body) is otherwise never
+touched, but for the four typing slips in `SLIPS`. The site's own commentary (the English
 explanation and benefits) has its em dashes re-punctuated by `soften_dashes` below: a comma, colon
 or parentheses in the dash's place, no word added or removed (the app never shows an em dash;
 Abu's rule, 2026-09-07).
@@ -229,6 +231,24 @@ def string_table(records) -> bytes:
     return bytes(out)
 
 
+# Its English has four slips of the keyboard.
+SLIPS = {"Allah'sAllah's": "Allah's", "ShakI ibn": "Shakl ibn", "aI-Gharqad": "al-Gharqad", "alHijjah": "al-Hijjah"}
+
+
+def mend(entries: list[dict]) -> int:
+    """Puts them right in the entries' English, and says how many fields changed."""
+    changed = 0
+    for entry in entries:
+        for field, value in entry["en"].items():
+            new = json.dumps(value, ensure_ascii=False)
+            for slip, right in SLIPS.items():
+                new = new.replace(slip, right)
+            new = json.loads(new)
+            changed += new != value
+            entry["en"][field] = new
+    return changed
+
+
 def full_record(entry: dict) -> list[str]:
     record = []
     for path in FULL_FIELDS:
@@ -364,6 +384,7 @@ def main():
             },
         })
     entries.sort(key=lambda e: int(e["id"]))
+    assert mend(entries) == 5, "a slip is gone from the source, or there is one more"  # one is in a title and its text
     # Source: hadeethenc.com (the Hadith Encyclopedia), via Tilawa's build of 2026-09-05.
     sizes = write_pack(tree, entries)
     back = read_pack()

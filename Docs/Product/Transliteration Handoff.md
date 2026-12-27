@@ -88,6 +88,26 @@ Abu saw "Hamzatul-WaSl" and asked for every random capital in the middle of a wo
 - **The blessing on the Prophet and his family (2026-12-26)**: in six books its words were misspelt, and in three of them آل was marked as the name ʿAlī ("ʿalā ʿalī Muḥammad"). `BLESSING` in the same script runs last of all, after everything that adds marks, or they would do it again.
 - What is left is what no list of words can find: a wrong word that is spelt well ("our" for "right"). Fix one in the table of its book and run the scripts in the order of `Transliteration Design.md`, section 7.
 
+## The typing slips: chapter titles, small packs, questions (2026-12-26)
+
+A second sweep, of everything the first one did not read. Each fix is a rule in a script, so a pack built again keeps it.
+
+- **Hadith chapter titles** (`Scripts/hadith_heading_shape.py`, run by `build_hadith_chapter_headings.py`): 559 titles and
+  openings. Quotation marks read in the wrong alphabet ("â€™"), brackets never closed, a title run into the next word,
+  "Those Angles" for "Those Angels". `build_hadith_notes.py` finds two footnotes by a phrase that was itself a slip, so its
+  phrases moved with the text.
+- **Rare names** (`Scripts/hadith_english_names_rare.json`): names that appear once or twice, spelled as the Arabic beside
+  them says.
+- **Duas of Hisn al-Muslim** (`hisn_english` in `transliteration_packs.py`): their English is marked as the hadiths are; no space
+  before a comma; five quotations and brackets closed.
+- **Miracles, topics, themes, word cards** (`MIRACLE_SLIPS`, `CORRECTED`, `GLOSSES` in the same file).
+- **Ibn Kathir's questions** (`Scripts/tafsir_questions.py`): over 2,000 questions had lost their question mark in the print.
+  The rule reads only headings and sentences that open as a question; what it could not be sure of is left.
+- **After the hadith text moves**, the word ranges in the Islam tab's articles move with it (11 did), the Ask AI theme
+  sentences that quote a hadith (`Scripts/theme_atlas/sentences`), and everything built from the packs: search parts and
+  words, lexicon, quotes, theme atlas, article corpus, vocabulary and the Ask AI vectors.
+- **Guard:** `TypingSlipsTests` in `UnitTests/TransliterationMarksTests.swift`.
+
 ## The two switches (2026-12-24)
 
 Settings › **Tashkeel and Marks**, both on by default. Abu asked for them on 2026-12-23 ("one for Arabic and one for transliteration") and said yes to both on 2026-12-24.

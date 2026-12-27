@@ -17,13 +17,18 @@ A quote with one word that is not the mushaf's (a slip, a reading, the scholar's
 
 What counts as a quote: in the Arabic tafsirs what stands in ﴿ ﴾, or { } in as-Saadi. In the English ones a run of
 Arabic of three words or more, outside « », which hold the hadiths; and a word or two on a line of their own, if the
-passage's own ayahs have them. Every other character stays where it is, but the commas inside a quote go, since the
-mushaf has none.
+passage's own ayahs have them. Every other character stays where it is, but the commas and question marks inside a
+quote go, since the mushaf has none.
 
 Before that, in the English Ibn Kathir, the stroke that stands for a lost small alif gets it back wherever the Quran has that
 very word (هَـذَا, in a hadith too), and in Maarif the break after a ر goes.
 
-The Arabic surah introductions (Ibn Ashur, surahinfos.qpk) are done with them.
+In the Arabic Ibn Kathir and al-Tabari the modern editors' notes stand in [[ ]] wherever they fall, 619 times between the
+words of an ayah. They are lifted out first and put back where they stood.
+
+The Arabic surah introductions (Ibn Ashur, surahinfos.qpk) are done with them, and so are the ayahs that the Hadith
+Encyclopedia quotes in Arabic (HadeethEnc.henc; changed with permission, Abu, 2026-12-26). It has them in { }, which
+become ﴿ ﴾ round an ayah that is found, and stay round anything else.
 
 The packs come from another repo (Tafsir-Corpus), so run this again after a new one. It is idempotent.
 
@@ -61,6 +66,41 @@ QUOTES = {
 INFO = "surahinfos"
 INFO_PACK = ROOT / "Resources/Data/Quran/surahinfos.qpk"
 QUOTES[INFO] = re.compile("[﴿{]([^﴿﴾{}]*)[﴾}]")
+# The Hadith Encyclopedia, and the fields of a narration that are its Arabic prose (build_hadeethenc_pack.py, FULL_FIELDS).
+HENC = "hadeethenc"
+QUOTES[HENC] = QUOTES[INFO]
+HENC_FIELDS = range(2, 7)
+# It has as many ayahs in ( ), « » or quotation marks. Those are taken where the words beside them say that it is an ayah.
+HENC_LOOSE = re.compile(r"\(([^(){}﴿﴾]{8,})\)|«([^«»{}﴿﴾]{8,})»|“([^“”{}﴿﴾]{8,})”|\"([^\"{}﴿﴾\n]{8,})\"")
+HENC_AYAH = re.compile("تعالى|عز ?وجل|سبحانه|الآية|آية|نزل|يقرأ|قرأ|فقرأ|تلا|قوله|قول الله|قال الله|القرآن|سورة|القراءة|السورة")
+# Words of the Quran that are said in every prayer and conversation.
+HENC_SAID = {"لا إله إلا الله", "لا إله إلا أنت", "إن شاء الله", "في سبيل الله", "بسم الله الرحمن الرحيم", "اللهم فاطر السماوات والأرض", "رب العرش الكريم",
+             "إنا لله وإنا إليه راجعون", "كفى بالله شهيدا", "الحمد لله", "سبحان الله", "في الجنة", "من الدنيا", "في معروف", "ما أظن", "الذي سخر",
+             "وإليك المصير", "وجهت وجهي للذي فطر السماوات والأرض", "حنيفا وما أنا من المشركين"}
+# The quotes with a slip of the typing in them, or with too few words to say where they stand: the ayah, and the words as they should be
+# where the slip has to go first. (31:34 as al-Bukhari's narrators read it and 14:37 as they tell it are no slips, and stay.)
+HENC_PLACES = {
+    "يدعون ربهم": ("32:16", None),
+    "لا يؤاخذكم الله باللغو في أيمانكم": ("5:89", None),
+    "ومن لم يحكم بما أنزل الله فأولئك هم الكافرون": ("5:44", "ومن لم يحكم بما أنزل الله فأولئك هم الكافرون"),
+    "ومن لم يحكم بما أنزل الله فأولئك هم الفاسقون": ("5:47", "ومن لم يحكم بما أنزل الله فأولئك هم الفاسقون"),
+    "ولهم عذاب أليم": ("3:77", None),
+    "لن تنالوا البر حتى تنفقوا مما تحبون": ("3:92", "لن تنالوا البر حتى تنفقوا مما تحبون"),
+    "فمن كان منكم مريضا أو به أذى من رأسه ففدية من صيام أو صدقة أو نسك": ("2:196", "فمن كان منكم مريضا أو به أذى من رأسه ففدية من صيام أو صدقة أو نسك"),
+    "فمن كان منكم مريضا": ("2:196", "فمن كان منكم مريضا"),
+    "فإن تبتم فلكم رؤوس أموالكم لا تظلمون ولا تظلمون": ("2:279", "وإن تبتم فلكم رؤوس أموالكم لا تظلمون ولا تظلمون"),
+    "وما كان لبشر أن يكلمه الله إلا وحيا أو من وراء حجاب أو يرسل رسولا فيوحي بإذنه ما يشاء إنه علي حكيم":
+        ("42:51", "وما كان لبشر أن يكلمه الله إلا وحيا أو من وراء حجاب أو يرسل رسولا فيوحي بإذنه ما يشاء إنه علي حكيم"),
+    "قل لا يعلم من في السماوات والأرض الغيب إلا الله": ("27:65", "قل لا يعلم من في السماوات والأرض الغيب إلا الله"),
+    "أم خلقوا من غير شيء أم هم الخالقون، أم خلقوا السموات والأرض بل لا يوقنون، أم عندهم خزائن ربك أم هم المسيطرون":
+        ("52:35", "أم خلقوا من غير شيء أم هم الخالقون، أم خلقوا السموات والأرض بل لا يوقنون، أم عندهم خزائن ربك أم هم المصيطرون"),
+    "وما ینطق عن ٱلهوى * إن هو إلا وحی یوحى": ("53:3", "وما ينطق عن الهوى * إن هو إلا وحي يوحى"),
+    "الرحمن الرحيم": ("1:3", None),
+    "لله ما في السماوات وما في الأرض": ("2:284", None),
+    "ما كسبت": ("2:286", None),
+    "إن الله عليم خبير": ("49:13", None),
+    "يا أيها الرسل كلوا من الطيبات واعملوا صالحا": ("23:51", "يا أيها الرسل كلوا من الطيبات واعملوا صالحا"),
+}
 
 FATHATAN, DAMMATAN, KASRATAN, FATHA, DAMMA, KASRA, SHADDAH, SUKOON = "\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652"
 VOWELS = set(FATHATAN + DAMMATAN + KASRATAN + FATHA + DAMMA + KASRA)
@@ -143,6 +183,9 @@ def units(word, old_font=False):
             # ٱلۡأٓخِرَةِ
             out += [("ء", FATHA, doubled, False, False), ("ا", None, False, False, False)]
             continue
+        if letter == "ي" and HAMZA_DOWN in marks:
+            # وَرَآيِٕ حِجَابٍ, ٱمۡرِيٕٖ: the yaa is only the seat of the hamza (وراء, امرئ).
+            letter = "ء"
         if seats and letter != "ء":
             # A hamza that floats behind its letter (ٱلۡأَفِۡٔدَةِ): the vowel before it is the letter's.
             at = min(marks.index(h) for h in (HAMZA_UP, HAMZA_DOWN) if h in marks)
@@ -207,7 +250,7 @@ def agrees(quote, mushaf, decided, old_font):
                 return True
             if mine[4] and walk(i + 1, j):
                 return True
-        if optional and (letter != "ا" or may_lack_alif or (j and mushaf[j - 1][0] in "وء")) and walk(i, j + 1):
+        if optional and (letter != "ا" or optional == "either" or may_lack_alif or (j and mushaf[j - 1][0] in "وء")) and walk(i, j + 1):
             return True
         return False
 
@@ -265,6 +308,9 @@ class Mushaf:
                 for t, word in enumerate(texts[at].split()):
                     word = word.replace("\u06DE", "").replace("\u06E9", "")
                     parts = units(word.translate({ord(p): None for p in PAUSES})) if word else None
+                    if parts and re.match("[فو]\u064Eس\u06E1\u0640[\u064E\u0654]{2}", word):
+                        # فَسۡـَٔلُوٓاْ: everyday spelling has an alif there (فاسألوا).
+                        parts = (parts[0], ("ا", None, False, False, "either"), *parts[1:])
                     if not parts:
                         continue
                     self.words.append(word)
@@ -296,6 +342,11 @@ class Mushaf:
         return False
 
 
+def bare(text):
+    """A quote's letters alone, to look it up by."""
+    return MARKS.sub("", text).replace("\u200C", "").replace("…", "").replace("...", "").strip(" .")
+
+
 def tokens(text, old_font=False):
     """The words of a quote: (start, end, units). يَا أَيُّهَا is one word in the mushaf, and so is هَا أَنْتُمْ."""
     out = []
@@ -315,13 +366,14 @@ VOCATIVE = {"يا", "ويا", "ها"}
 
 
 def matched(words, mushaf, passage, old_font, discussed, near=False):
-    """Where the mushaf has `words`, or None: in the passage's own ayahs, else in the one place, or the places that agree."""
+    """Where the mushaf has `words`, or None: in the passage's own ayahs, else in the one place, or the places that agree.
+    `discussed` None: a text that quotes Hafs alone, so a word the readings differ over needs no vowels to be Hafs's."""
     n = len(words)
     keys = [key(w[2]) for w in words]
 
     def stands(start):
         return mushaf.keys[start:start + n] == keys and all(
-            agrees(w[2], mushaf.units[start + i], discussed or mushaf.differs[start + i], old_font) for i, w in enumerate(words))
+            agrees(w[2], mushaf.units[start + i], discussed is not None and (discussed or mushaf.differs[start + i]), old_font) for i, w in enumerate(words))
 
     found = [s for a, b in passage for s in range(a, b - n + 1) if stands(s)]
     if not found and not near:
@@ -355,7 +407,7 @@ def respelled(quote, mushaf, passage, least=1, old_font=False, discussed=False, 
     for i, (s, e, _) in enumerate(words):
         gap = quote[at:s]
         if i:
-            gap = re.sub(" *، *", " ", gap)
+            gap = re.sub(" *[،؛؟] *", " ", gap)
         word = mushaf.words[start + i]
         ends = start + i + 1 >= len(mushaf.words) or mushaf.ayah[start + i] != mushaf.ayah[start + i + 1]
         if i == n - 1 and not ends:
@@ -364,6 +416,29 @@ def respelled(quote, mushaf, passage, least=1, old_font=False, discussed=False, 
         out += [gap, word]
         at = e
     return "".join(out) + quote[at:]
+
+
+NOTE_EDGE = re.compile(r"\[\[|\]\]")
+HELD = "\uE000"
+
+
+def lifted(text):
+    """`text` with HELD where each editor's note [[...]] stood, and the notes. A note inside a note belongs to it."""
+    if "[[" not in text:
+        return text, []
+    out, notes, at, start, depth = [], [], 0, 0, 0
+    for m in NOTE_EDGE.finditer(text):
+        if m.group() == "[[":
+            if not depth:
+                start = m.start()
+            depth += 1
+        elif depth:
+            depth -= 1
+            if not depth:
+                out += [text[at:start], HELD]
+                notes.append(text[start:m.end()])
+                at = m.end()
+    return "".join(out) + text[at:], notes
 
 
 class Rewriter:
@@ -392,11 +467,29 @@ class Rewriter:
 
     def __call__(self, text, passage):
         if self.pattern:
+            text, notes = lifted(text)
+            held = iter(notes)
+
             def one(m):
                 around = MARKS.sub("", text[max(0, m.start() - 160):m.start()])[-70:] + " " + MARKS.sub("", text[m.end():m.end() + 120])[:50]
-                return m.group()[0] + self.quote(m.group(1), passage, 1, bool(READING.search(around))) + m.group()[-1]
+                if self.slug == HENC:
+                    new = self.henc_quote(m.group(1))
+                    return f"﴿{new}﴾" if new else m.group()
+                new = self.quote(m.group(1), passage, 1, bool(READING.search(around)))
+                return m.group()[0] + new + m.group()[-1]
 
-            return self.pattern.sub(one, text)
+            def loose(m):
+                quote = next(g for g in m.groups() if g)
+                near = MARKS.sub("", text[max(0, m.start() - 90):m.start()])[-45:] + " " + MARKS.sub("", text[m.end():m.end() + 30])[:14]
+                words = WORD.findall(quote)
+                if len(words) < 2 or bare(quote) in HENC_SAID or not (HENC_AYAH.search(near) or len(words) > 5):
+                    return m.group()
+                new = self.henc_quote(quote, sure=False)
+                return f"﴿{new}﴾" if new else m.group()
+
+            if self.slug == HENC:
+                text = HENC_LOOSE.sub(loose, text)
+            return re.sub(HELD, lambda _: self.note(next(held), passage), self.pattern.sub(one, text))
         if self.old_font:
             text = re.sub("ا(?:ّ\u064C?|\u064C\u0651)(?=[\u0621-\u064A])", "أ", text)
             text = WORD.sub(self.small_alif, text)
@@ -416,6 +509,32 @@ class Rewriter:
             out += [text[at:m.start()], run]
             at = m.end()
         return "".join(out) + text[at:]
+
+    def henc_quote(self, text, sure=True):
+        """A quote of the encyclopedia's in the mushaf's words, or None. It quotes Hafs, so no word needs vowels to be found.
+        Not `sure`: it may be a hadith's words or anyone's, and is no miss where the Quran does not have them."""
+        place, words = HENC_PLACES.get(bare(text), (None, None))
+        new = None
+        if place:
+            first = self.mushaf.range[tuple(map(int, place.split(":")))][0]
+            new = respelled(words or text, self.mushaf, [(first, first + 60)], discussed=None, near=True)
+        if new is None and WORD.search(text):
+            new = respelled(text, self.mushaf, [], discussed=None)
+        if new is None and not sure:
+            return None
+        self.counts["quotes"] += 1
+        if new is None:
+            self.left[text] += 1
+            return None
+        self.counts["matched"] += 1
+        self.counts["loose"] += not sure
+        if new != text:
+            self.counts["changed"] += 1
+            self.done.setdefault(text if sure else "~" + text, new)
+        return new.strip()
+
+    def note(self, note, passage):
+        return "[[" + self(note[2:-2], passage) + "]]" if "﴿" in note else note
 
     def small_alif(self, m):
         word = m.group()
@@ -505,13 +624,45 @@ def info_pack(report, check):
     return False
 
 
+def henc_pack(report, check):
+    """The Hadith Encyclopedia's Arabic, written the same way. True where it was up to date."""
+    import build_hadeethenc_pack as henc
+
+    data, writer = henc.OUT.read_bytes(), Rewriter(HENC, Mushaf())
+    head = struct.unpack_from(henc.HEADER, data, 0)
+    pos, step, count = struct.calcsize(henc.HEADER), struct.calcsize(henc.BLOCK_ROW), head[5]
+    table = [struct.unpack_from(henc.BLOCK_ROW, data, pos + i * step) for i in range(count)]
+    start = pos + count * step
+    eager, start = data[start:start + head[3]], start + head[3]
+    rows, payload, fresh = [], bytearray(), True
+    for first, offset, compressed, _raw in table:
+        blob = data[start + offset:start + offset + compressed]
+        raw = lzma.decompress(blob)
+        records = [[writer(field, []) if i in HENC_FIELDS else field for i, field in enumerate(record)] for record in henc.read_table(raw, 0)[0]]
+        new = henc.string_table(records)
+        if new != raw:
+            fresh, blob = False, henc.xz(new)
+        rows.append((first, len(payload), len(blob), len(new)))
+        payload += blob
+    print(HENC, dict(writer.counts), flush=True)
+    if report:
+        (report / f"{HENC}.left.txt").write_text("\n".join(f"{n}\t{t}" for t, n in writer.left.most_common()))
+        (report / f"{HENC}.done.txt").write_text("\n".join(f"{a}\t{b}" for a, b in writer.done.items()))
+        return True
+    if not fresh and not check:
+        henc.OUT.write_bytes(data[:pos] + b"".join(struct.pack(henc.BLOCK_ROW, *row) for row in rows) + eager + bytes(payload))
+    return fresh
+
+
 def main():
     slugs = [s for s in QUOTES if s in sys.argv] or list(QUOTES)
-    fresh = True
-    if INFO in slugs:
-        slugs.remove(INFO)
-        fresh = info_pack(Path(sys.argv[sys.argv.index("--report") + 1]) if "--report" in sys.argv else None, "--check" in sys.argv)
     report = Path(sys.argv[sys.argv.index("--report") + 1]) if "--report" in sys.argv else None
+    others = []
+    for name, pack in ((INFO, info_pack), (HENC, henc_pack)):
+        if name in slugs:
+            slugs.remove(name)
+            if not pack(report, "--check" in sys.argv):
+                others.append(name)
     jobs = [(slug, n) for slug in slugs for n in range(len(rp.Tpk((TAFSIR / f"{slug}.tpk").read_bytes()).blocks))]
     blocks, counts, left, done = defaultdict(dict), defaultdict(Counter), defaultdict(Counter), defaultdict(dict)
     with ProcessPoolExecutor(6) as pool:
@@ -530,7 +681,7 @@ def main():
         made = pool.map(pack_job, [(slug, [blocks[slug][n] for n in sorted(blocks[slug])]) for slug in slugs])
         stale = {slug: data for slug, data in made if data}
     if "--check" in sys.argv:
-        late = [*stale, *([] if fresh else [INFO])]
+        late = [*stale, *others]
         print("up to date" if not late else f"NOT up to date: {late}")
         sys.exit(1 if late else 0)
     for slug, data in stale.items():

@@ -118,6 +118,24 @@ final class AskAIIntentTests: XCTestCase {
             .flatMap { AskAIRetriever.keyEvidence[$0] })
     }
 
+    /// A question from an article or a search is for the whole library, and the reader's own choice is kept for
+    /// Ask AI itself.
+    @MainActor
+    func testAVisitFromASearchKeepsTheReadersOwnChoice() {
+        let chat = AskAIConversation.shared
+        let before = chat.scope
+        defer { chat.scope = before }
+        chat.scope = .hadith
+        chat.openScope(wholeLibrary: true)
+        XCTAssertEqual(chat.scope, .everything)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "askAIScope"), AskAIScope.hadith.rawValue)
+        chat.openScope(wholeLibrary: false)
+        XCTAssertEqual(chat.scope, .hadith)
+        // Chosen by hand, it is remembered as before.
+        chat.scope = .quran
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "askAIScope"), AskAIScope.quran.rawValue)
+    }
+
     func testScheduleQuestionsArePrayerTimes() {
         #if HAS_ADHAN
         for text in ["When is Fajr?", "What time is Isha tonight?", "How long until Maghrib?", "Is it Asr yet?",

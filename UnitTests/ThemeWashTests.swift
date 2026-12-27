@@ -231,6 +231,19 @@ final class ChipShapeTests: XCTestCase {
         }
     }
 
+    /// A lit theme is colored from its topic at every launch: from its saved name alone, more than half of the
+    /// themes came back in another meaning's color.
+    @MainActor func testALitThemeIsColoredFromItsOwnTopic() throws {
+        let topics = ThematicTopicsStore.shared.topics()
+        XCTAssertGreaterThan(topics.count, 300)
+        for topic in topics.prefix(40) {
+            XCTAssertEqual(ThemeHighlights.savedTopic(id: topic.id)?.name, topic.name)
+        }
+        let second = try XCTUnwrap(QuranTopicsStore.shared.topics().first { !$0.ayahs.isEmpty })
+        XCTAssertEqual(ThemeHighlights.savedTopic(id: "qul-\(second.id)")?.name, second.name)
+        XCTAssertNil(ThemeHighlights.savedTopic(id: "no such theme"))
+    }
+
     /// `strokeBorder` draws inside the fill's own edge.
     func testAnInsetShapeStaysInside() {
         XCTAssertEqual(ChipShape(.caption).inset(by: 2).path(in: rect(50)).boundingRect, rect(50).insetBy(dx: 2, dy: 2))

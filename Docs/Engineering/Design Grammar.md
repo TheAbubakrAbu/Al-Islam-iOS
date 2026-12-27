@@ -169,7 +169,10 @@ button of its own.
 | A floating bar (search, Now Playing, the reader's legend) | Glass (`conditionalGlassEffect`), `BottomBarCushion.standard` under it, `adaptiveSafeArea`. On iOS 26 a bottom bar stands on the hard scroll-edge ground, so rows end behind the bar and never show through the search field; `groundsBar: false` only for one large card (the Tasbih counter) or a bar over a map. |
 | A full-width call to action (a notice, a welcome page, Share Ayah, a dua session's Next) | `.buttonStyle(.glassAction)`: Liquid Glass carrying the accent at 16%, the label in the accent, a capsule at least 50 pt tall (`WelcomeActionBar`, `BetaTextConsentCard`, the location ask). A second full-width choice is `.glassAction(tinted: false)`, plain glass; `cornerRadius:` squares it off where it closes a block of tiles (the ayah actions sheet). Never a solid accent fill under a white label, and never `.borderedProminent` (both until 2026-11-18). A text link under the primary ("Skip", "Back") is `.subheadline.weight(.medium)` on the accent. |
 | A row of actions of ONE kind in a sheet (the ayah and hadith sheets: the ways to play, then Bookmark, Note, Copy, Share) | One glass panel (`actionStripGlass`, the accent at 16%, 18 pt corner) with an `ActionStripLabel` per action: the symbol over a short title, in equal shares, every title at one size (`ActionStripLabel.titleSize`), and a title of two words or more on two lines ("Repeat" over "Ayah", `ActionStripLabel.lines`), so it says its whole name: "Custom Range", not "Range". Never two kinds in one row, and the full name goes to VoiceOver. The ayah sheet's toolbar keeps only its ⋯: a ▶ there repeated the Listen panel. |
-| An action pill in a sheet | `AyahSheetPillLabel` on `ayahSheetPillGlass()` (the accent at 10%), rows from `AyahActionLayout`, so every row fills the width. Two to a row (`paired: true`), the symbols stand in one column down the rows and the titles share one size (`pairedTitleSize`); a pill with a row to itself is centred (Abu, 2026-12-19). |
+| The ayah's and the hadith's hold sheets | One sheet, drawn twice from the same parts (Abu, 2026-12-26: "I want consistency between the two"): the text, playing in a row of its own, Bookmark, Note, Copy and Share, the highlighter's dots (`ActionHighlightDots`), then the rest in one panel, and a ⋯ at the top right that ends with the sheet's two switches (`ActionSheetSwitches`). A change to one is a change to both. What is about how the text is drawn (Apply Settings) is in the ⋯ only. |
+| The panel under the strip | `ActionGrid` on `actionStripGlass`: the strip's own `ActionStripLabel`s in the strip's own four columns, so every symbol stands under Bookmark, Note, Copy or Share and every title is centred at one size. `AyahActionLayout.panelColumns` never leaves one action alone on a row. Until 2026-12-26 these were pills, two to a row ("I don't know if I like it where they are all on the left but also if they are centered they are offf"). |
+| How many an action opens | A number on its symbol's corner (`ActionStripLabel(badge:)`), and in a menu the grey second line in words ("3 repeated phrases"). Every action that opens a list of the ayah's or the hadith's own things says how many (Abu, 2026-12-26): Similar Ayahs, Mutashabihat, Chain of Narrators, Tree of Narrators, Similar Hadiths. It is the number the page shows in its header, read from an index and never by building the page. No number where the action opens one thing, or the same list every time (See Tafsir, Compare Ayah), and none at zero. |
+| An action pill in a sheet | `AyahSheetPillLabel` on `ayahSheetPillGlass()` (the accent at 10%), with its row to itself, its symbol and title centred. |
 | Choose Reciter, anywhere | It names the reciter chosen now (Abu, 2026-12-19): `ChooseReciterMenuLabel` in a menu, `ChooseReciterRowLabel` on a page, `currentReciterDisplayName` as a settings row's caption. Where it sits beside play buttons, it goes right under them. |
 | A toolbar button | A bare symbol, `.body.weight(.semibold)`, tinted the accent; a menu of options is `slider.horizontal.3`. |
 
@@ -958,6 +961,11 @@ not on the device yet. `Settings.oneMeaning(of:surah:)` is the single meaning to
   counted in words. After any change to the hadiths' English run it with `--check`; an entry whose word counts no longer
   fit is ignored, and that hadith shows its notes run in, as it is stored. A mark can stand in the chapter's heading
   instead (an-Nasa'i's "[1]"): `HeadingNoteMarks` raises it there, and hides the marks whose note the source lost.
+- **The editors' notes in the Arabic tafsirs** (2026-12-26, `TafsirNotes`): Ibn Kathir has 31,203 and al-Tabari 20,625, stored as
+  `[[ ]]` in the middle of the sentence. The page lifts them out as it is drawn, so the packs keep them where the edition has them.
+  The same number and button, with one thing more: a passage can have two hundred of them, so a tap on a number opens that note
+  alone in a small sheet. The number's link lies under the word before it too, for a finger to find. `AyahTafsirEntry.prose` is the
+  passage without notes: use it, not `content`, for anything copied, shared, compared or given to the AI.
 - **Search reads a copy of its own** (`QuranTranslationText.foldedForSearch`): folded like a typed query, made once as
   the text arrives, kept beside it as a mapped file and compared as bytes. It is made again by itself when the text or
   the folding rules change. Never fold the translation in a search's loop or hold it in an array.
@@ -1345,6 +1353,13 @@ are in `iPhone/Quran/Tajweed/LegendKit.swift`; Tajweed, Signs and Themes are bui
 - **The full page's tile leads with a word of the Quran** in its colors, so a color is learned where it is read. A dot
   before the name holds the mushaf's own shade; a ring means the mushaf gives the rule no color, an eye that its color is
   switched off.
+- **A tile that shares its row is centered; a tile as wide as the page is not (2026-12-26).** Abu: "should for legend it
+  be centered rather than leading?", then, shown both on real screens, "yes keep going centered". The word is already in
+  the middle of a half-width tile, so its name, dot and line stand on the same axis under it (`LegendWordTile.words`,
+  from the number of tiles in its row). The dot stands with the name's own words. A sign's count stands beside its line, and
+  under it where larger text wraps the line. What keeps the near edge: a sign's
+  tile on the full page, an odd last tile, and every tile at the accessibility text sizes, where each has the row to
+  itself and a longer line; and the short page's key tiles, whose name stands beside their letters, not under them.
 - **One card per rule, the same from both pages**: its word, its name, what to do, its letters, then Show More. **One
   example is on a card, and the others wait behind that button**, unless the rule is several things (the raa's four
   cases): then one of each kind. The color is changed or hidden at the foot.

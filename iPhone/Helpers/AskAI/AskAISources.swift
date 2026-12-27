@@ -616,7 +616,64 @@ enum AskAISourceFactory {
         return prayerSource(for: request, place: found)
     }
 
+    /// Today's times on the flight Flight Mode follows, as the app, its widgets and Siri give them. This answered
+    /// with the times of the city left behind (2026-12-26). A question about anything but the times themselves
+    /// (the tracker, the calendar, the night) is still the ground's.
+    private static func flightSource(for request: AskAIPrayerRequest) -> AskAISource? {
+        let settings = Settings.shared, now = Date()
+        guard request.isPlainToday, request.wantsTimes, request.topics.subtracting([.rakahs, .fasting, .method]).isEmpty,
+              let flight = FlightWidgetFeed.timeline(in: settings.appGroupUserDefaults, settings: settings)?
+                  .widgetDay(at: now, settings: settings) else { return nil }
+        let clock = DateFormatter()
+        clock.locale = AppLanguage.code.hasPrefix("en") ? ClockFormat.locale : Locale(identifier: "en_US")
+        clock.timeStyle = .short
+        clock.dateStyle = .none
+        func name(_ prayer: Prayer) -> String {
+            settings.customDisplayName(forPrayerKey: prayer.nameTransliteration, marks: false) ?? prayer.nameTransliteration
+        }
+        var text = "Prayer times on the flight the reader is on now, worked out by this app\u{2019}s Flight Mode for where the aircraft will be at each one. It is now \(clock.string(from: now))."
+        let asked = request.prayers.compactMap { wanted in
+            flight.prayers.first { $0.nameTransliteration == wanted }
+                ?? (wanted == "Dhuhr" ? flight.prayers.first { $0.nameTransliteration == "Jumuah" } : nil)
+        }
+        for prayer in asked.prefix(3) {
+            let at = clock.string(from: prayer.time)
+            text += prayer.time > now ? " \(name(prayer)) is at \(at), in \(span(now, prayer.time))."
+                                      : " \(name(prayer)) was at \(at), \(span(prayer.time, now)) ago."
+        }
+        if asked.isEmpty, let next = flight.next, next.time > now {
+            text += " The next one is \(name(next)) at \(clock.string(from: next.time)), in \(span(now, next.time))."
+        }
+        text += "\n" + flight.prayers.map { prayer in
+            "\(name(prayer)) \(clock.string(from: prayer.time))" + (request.topics.contains(.rakahs) ? rakahs(of: prayer) : "")
+        }.joined(separator: "\n")
+        if request.topics.contains(.method) { text += methodLine(settings.prayerCalculation, settings) }
+        return AskAISource(
+            kind: .prayer,
+            reference: "Prayer times on your flight",
+            title: "Prayer times \u{00B7} \(flight.city)",
+            text: text,
+            provenance: ["Computed by this app\u{2019}s Flight Mode"],
+            aliases: ["today's prayer times", "the prayer times", "prayer times"],
+            maxCharacters: 1_500,
+            isSubject: true)
+    }
+
+    /// A prayer's counts, for the line its time is on: " (4 fard; 2 sunnah before)" and the note that goes with it.
+    private static func rakahs(of prayer: Prayer) -> String {
+        var notes: [String] = []
+        if prayer.rakah != "0" { notes.append("\(prayer.rakah) fard") }
+        if prayer.sunnahBefore != "0" { notes.append("\(prayer.sunnahBefore) sunnah before") }
+        if prayer.sunnahAfter != "0" { notes.append("\(prayer.sunnahAfter) sunnah after") }
+        return (notes.isEmpty ? "" : " (" + notes.joined(separator: "; ") + ")") + (prayer.sunnahNote.map { ". " + $0 } ?? "")
+    }
+
+    private static func methodLine(_ method: String, _ settings: Settings) -> String {
+        "\nThe reader\u{2019}s prayer settings: the \(method) calculation method, and Asr by the \(settings.hanafiMadhab ? "Hanafi" : "standard (Shafi\u{2019}i, Maliki and Hanbali)") shadow rule. Both are changed in the app\u{2019}s prayer settings."
+    }
+
     private static func prayerSource(for request: AskAIPrayerRequest, place named: AskAIPrayerRequest.Place?) -> AskAISource? {
+        if named == nil, let flying = flightSource(for: request) { return flying }
         let settings = Settings.shared
         let place: AskAIPrayerRequest.Place
         if let named {
@@ -790,16 +847,7 @@ enum AskAISourceFactory {
             // the model read Fajr's "2 sunnah before" back as "2 sunnah after" and gave Isha's
             // counts to iftar).
             text += "\n" + prayers.map { prayer in
-                var line = "\(name(prayer)) \(clock.string(from: prayer.time))"
-                var notes: [String] = []
-                if topics.contains(.rakahs) {
-                    if prayer.rakah != "0" { notes.append("\(prayer.rakah) fard") }
-                    if prayer.sunnahBefore != "0" { notes.append("\(prayer.sunnahBefore) sunnah before") }
-                    if prayer.sunnahAfter != "0" { notes.append("\(prayer.sunnahAfter) sunnah after") }
-                }
-                if !notes.isEmpty { line += " (" + notes.joined(separator: "; ") + ")" }
-                if topics.contains(.rakahs), let note = prayer.sunnahNote { line += ". " + note }
-                return line
+                "\(name(prayer)) \(clock.string(from: prayer.time))" + (topics.contains(.rakahs) ? rakahs(of: prayer) : "")
             }.joined(separator: "\n")
         }
 
@@ -820,7 +868,7 @@ enum AskAISourceFactory {
             text += "\nFasting on this day: suhoor, the meal before dawn, must be finished by Fajr at \(clock.string(from: fajr)), when the fast begins. Iftar, breaking the fast, is at Maghrib, \(clock.string(from: maghrib))."
         }
         if topics.contains(.method), place.isHere {
-            text += "\nThe reader\u{2019}s prayer settings: the \(methodName) calculation method, and Asr by the \(settings.hanafiMadhab ? "Hanafi" : "standard (Shafi\u{2019}i, Maliki and Hanbali)") shadow rule. Both are changed in the app\u{2019}s prayer settings."
+            text += methodLine(methodName, settings)
         }
         if topics.contains(.hijri) || topics.contains(.events) {
             // Today's Hijri date as the Adhan tab shows it (it turns at Maghrib when the reader has

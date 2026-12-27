@@ -161,7 +161,9 @@ struct ProfileStats: Equatable {
         #else
         let hadithStamp = 0
         #endif
+        // Today's count is the activity log's: it lands a turn after the tasbih's own, and the Watch's days move it alone.
         let dhikrStamp = TasbihCounters.shared.lifetimeCount &+ TasbihCounters.shared.currentStreak &* 1_000_003
+            &+ ActivityLog.shared.count(.dhikr, on: ActivityLog.shared.todayKey) &* 7_919
         let stamp = settings.profileStatsStamp
 
         if let cached = cache,
@@ -199,9 +201,9 @@ struct ProfileStats: Equatable {
         // Hadith
         let hadith = HadithUserData.shared
         stats.hadithBookmarks = hadith.bookmarks.count
-        stats.hadithFavoriteBooks = hadith.favoriteSlugs.count
-        // Books on the shelf only: one that left it (Hisn al-Muslim, now with the duas) is not a book started.
+        // Books on the shelf only: one that left it (Hisn al-Muslim, now with the duas) is neither started nor a favorite.
         let shelf = Set(HadithCatalogBook.all.map(\.slug))
+        stats.hadithFavoriteBooks = hadith.favoriteSlugs.filter(shelf.contains).count
         stats.hadithBooksStarted = HadithStore.shared.lastReadByBook.keys.filter(shelf.contains).count
 
         #endif
@@ -410,6 +412,8 @@ struct ProfileView: View {
     #endif
     /// Observed so a count tapped on the tasbih screen is reflected the next time this one appears.
     @ObservedObject private var tasbih = TasbihCounters.shared
+    /// "Counted today" is the log's, which the Watch's days reach too.
+    @ObservedObject private var activityLog = ActivityLog.shared
     #if HAS_HADITH
     @ObservedObject private var hadithUserData = HadithUserData.shared
     /// See `ProfileSettingsRow` - the deferred last-read load must be able to re-render this screen.

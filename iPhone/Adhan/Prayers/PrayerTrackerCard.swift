@@ -650,6 +650,24 @@ extension View {
 
 // MARK: - The tracker section (Adhan tab, underneath Prayer Times)
 
+extension View {
+    /// For a page of the Adhan tab opened by a row's own link (History & Insights, Qada Prayers), which the tab
+    /// holds no state for: it closes itself when something outside asks for the tab (a control, a notification's
+    /// button, a prayer widget). The request waited under the page, and the compass or the pause question came up
+    /// whenever the reader next went back (2026-12-26).
+    func closesForAdhanRequest() -> some View { modifier(ClosesForAdhanRequest()) }
+}
+
+private struct ClosesForAdhanRequest: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content.onReceive(AppNavigation.shared.$pendingAdhan) { target in
+            if target != nil { dismiss() }
+        }
+    }
+}
+
 /// The prayer tracker as its own section: the day ring and what is waiting, the five tap-to-mark
 /// slots, the last seven days, and the doorway into the full history. Standalone struct on purpose -
 /// a new Adhan-tab section must never be an inline closure of an already-deep view tree.
@@ -666,6 +684,9 @@ struct PrayerTrackerSection: View {
     /// A day of the week strip put on the card in place of today. Nil is today, and so is any day
     /// that has since left the strip (the date rolled over while the tab stayed open).
     @State private var chosenDay: Date?
+    /// The prayer day the choice was made on: once the day has turned, the card is back on today. A day picked
+    /// last night was still up in the morning, and today's Fajr was marked on it (2026-12-26).
+    @State private var chosenOn: Date?
     @State private var asking: TrackerAsk?
 
     /// The prayer day the card tracks: YESTERDAY until today's Fajr begins. At 00:30 the card showed
@@ -694,7 +715,8 @@ struct PrayerTrackerSection: View {
             let today = trackerDay
             let week = weekDays(endingAt: today)
             // A chosen day counts only while it is one of the seven on the strip.
-            let shown = chosenDay.flatMap { chosen in
+            let stands = chosenOn.map { Calendar.current.isDate($0, inSameDayAs: today) } ?? false
+            let shown = (stands ? chosenDay : nil).flatMap { chosen in
                 week.first { Calendar.current.isDate($0.date, inSameDayAs: chosen) }?.date
             } ?? today
             let showsToday = Calendar.current.isDate(shown, inSameDayAs: today)
@@ -719,7 +741,7 @@ struct PrayerTrackerSection: View {
 
                     NavigationLink {
                         LazyDestination {
-                            PrayerTrackerView()
+                            PrayerTrackerView().closesForAdhanRequest()
                         }
                     } label: {
                         HStack(spacing: 12) {
@@ -738,7 +760,7 @@ struct PrayerTrackerSection: View {
                     // History & Insights' QADA PRAYERS is there for everyone.
                     if !settings.hides(.qadaRow, unless: settings.hasQadaLedger) {
                         NavigationLink {
-                            LazyDestination { QadaView() }
+                            LazyDestination { QadaView().closesForAdhanRequest() }
                         } label: {
                             QadaDoorLabel(showsSubtitle: false)
                         }
@@ -875,6 +897,7 @@ struct PrayerTrackerSection: View {
             TrackerWeekStrip(days: week, shown: day) { picked in
                 // Plain write: the card redraws for another day, its row stays the one row.
                 chosenDay = Calendar.current.isDate(picked, inSameDayAs: today) ? nil : picked
+                chosenOn = trackerDay
             }
         }
         .padding(.vertical, 8)
@@ -941,6 +964,7 @@ struct PrayerTrackerSection: View {
             // The earlier days stay reachable through a pause: one of them may still want an answer.
             TrackerWeekStrip(days: week, shown: day) { picked in
                 chosenDay = Calendar.current.isDate(picked, inSameDayAs: day) ? nil : picked
+                chosenOn = trackerDay
             }
         }
         .padding(.vertical, 8)

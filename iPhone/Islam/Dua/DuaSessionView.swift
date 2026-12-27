@@ -26,6 +26,33 @@ final class DuaSessionProgress: ObservableObject {
 
     private static let storageKey = "duaSessionProgressData"
 
+    /// Titles respelled since a place was saved under them (4.6.4 to 4.6.9), old to new. The place is kept by
+    /// title, so a chapter whose title was corrected forgot where its session had been left (2026-12-26). A title
+    /// corrected from here on needs its line.
+    nonisolated static let respelledTitles: [String: String] = [
+        "Concerning the athan (the call to prayer)": "Concerning the adhān (the call to prayer)",
+        "Concerning the athaan (the call to prayer)": "Concerning the adhān (the call to prayer)",
+        "At the start of the prayer (after takbeer)": "At the start of the prayer (after takbīr)",
+        "Prayers upon the Prophet (ﷺ) ﷺ after the tashahhud": "Prayers upon the Prophet (ﷺ) after the tashahhud",
+        "After the last tashahhud and before salam": "After the last tashahhud and before salām",
+        "After the last tashahhud and before salaam": "After the last tashahhud and before salām",
+        "After salam": "After salām",
+        "After salaam": "After salām",
+        "Qunoot Al-Witr": "Qunūt Al-Witr",
+        "Excellence of Tasbih, Tahmid, Tahlil, and Takbir": "Excellence of Tasbīḥ, Taḥmīd, Tahlīl, and Takbīr",
+        "Excellence of TasbeeH, TaHmeed, Tahleel, and Takbeer": "Excellence of Tasbīḥ, Taḥmīd, Tahlīl, and Takbīr",
+        "After Salah": "After Salaah",
+    ]
+
+    nonisolated static func respelled(_ saved: [String: Int]) -> [String: Int] {
+        var out: [String: Int] = [:]
+        for (title, place) in saved {
+            let now = respelledTitles[title] ?? title
+            out[now] = max(out[now] ?? 0, place)
+        }
+        return out
+    }
+
     @Published private var positions: [String: Int] {
         didSet {
             guard let data = try? JSONEncoder().encode(positions) else { return }
@@ -37,7 +64,7 @@ final class DuaSessionProgress: ObservableObject {
 
     private init() {
         let data = UserDefaults.standard.data(forKey: Self.storageKey) ?? Data()
-        positions = (try? JSONDecoder().decode([String: Int].self, from: data)) ?? [:]
+        positions = Self.respelled((try? JSONDecoder().decode([String: Int].self, from: data)) ?? [:])
         storageObserver = StoredContentObserver(reload: { DuaSessionProgress.shared.reloadFromStorage() })
     }
 
@@ -46,7 +73,7 @@ final class DuaSessionProgress: ObservableObject {
     /// old dictionary was not, since the next `record` wrote all of it over the restored one.
     private func reloadFromStorage() {
         let data = UserDefaults.standard.data(forKey: Self.storageKey) ?? Data()
-        let stored = (try? JSONDecoder().decode([String: Int].self, from: data)) ?? [:]
+        let stored = Self.respelled((try? JSONDecoder().decode([String: Int].self, from: data)) ?? [:])
         if stored != positions { positions = stored }
     }
 

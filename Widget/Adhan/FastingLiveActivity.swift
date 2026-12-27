@@ -19,6 +19,7 @@ struct FastingLiveActivity: Widget {
                 .appFontDesign()
                 .activityBackgroundTint(Color.black.opacity(0.55))
                 .activitySystemActionForegroundColor(.white)
+                .widgetURL(URL(string: "\(AppIdentifiers.linkScheme)://open?tab=adhan"))
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -60,6 +61,7 @@ struct FastingLiveActivity: Widget {
                 Image(systemName: context.attributes.phase.symbol)
             }
             .keylineTint(context.attributes.phase == .suhoor ? .indigo : .orange)
+            .widgetURL(URL(string: "\(AppIdentifiers.linkScheme)://open?tab=adhan"))
         }
         .offersSmallActivityFamily()
     }

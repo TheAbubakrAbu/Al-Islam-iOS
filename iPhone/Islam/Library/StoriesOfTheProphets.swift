@@ -1345,7 +1345,7 @@ struct StoryMuhammadView: View {
             .text("Then Quraysh swore to boycott his whole clan, the Muslims and the unbelievers of Banū Hāshim alike, until they handed him over, and the clan held out for some three years in the valley of Abū Ṭālib (the Sīrah). During his Farewell Ḥajj he named the place where that pact was sworn:"),
             .hadith("bukhari:1590", cite: "Ṣaḥīḥ al-Bukhārī 1590, Ṣaḥīḥ Muslim 1314", arabic: 46...71, english: [29...76]),
             .text("Soon after the boycott ended, Abū Ṭālib died, and then Khadījah, three years before the hijrah. With his uncle gone, he went to Ṭāʾif to call Thaqīf, and they drove him out. Years later ʿĀʾishah (may Allah be pleased with her) asked him whether any day had been harder than Uḥud:"),
-            .hadith("bukhari:3231", cite: "Ṣaḥīḥ al-Bukhārī 3231, Ṣaḥīḥ Muslim 1795", arabic: 102...160, english: [107...203]),
+            .hadith("bukhari:3231", cite: "Ṣaḥīḥ al-Bukhārī 3231, Ṣaḥīḥ Muslim 1795", arabic: 102...160, english: [108...204]),
             .text("In these years came the Night Journey and the Ascent, when the five prayers were made obligatory, told among his miracles below. At the pilgrimage seasons he presented himself to the tribes, until men of Yathrib believed. Twelve of them pledged themselves to him at al-ʿAqabah, and the next year more than seventy. ʿUbādah ibn aṣ-Ṣāmit (may Allah be pleased with him), one of their leaders that night, reported the terms on which the Prophet took his Companions’ pledge:"),
             .hadith("bukhari:18", cite: "Ṣaḥīḥ al-Bukhārī 18, Ṣaḥīḥ Muslim 1709", arabic: 49...73, english: [38...94]),
             .timeline([

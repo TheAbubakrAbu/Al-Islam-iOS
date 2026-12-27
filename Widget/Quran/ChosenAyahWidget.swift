@@ -83,7 +83,10 @@ struct ChosenAyahProvider: AppIntentTimelineProvider {
         let bookmark = snapshot?.bookmarks?.first { $0.surah == target.surah && $0.ayah == target.ayah }
         let reference = ChosenAyahCatalog.displayReference(surah: target.surah, ayah: target.ayah)
 
-        let card = snapshot?.chosenCard(surah: target.surah, ayah: target.ayah)
+        // The app's card carries the reader's own number for the ayah it drew; one made here from the pack is
+        // Hafs, by its Hafs number.
+        let appCard = snapshot?.chosenCard(surah: target.surah, ayah: target.ayah)
+        let card = appCard
             ?? ChosenAyahText.card(surah: target.surah, ayah: target.ayah, fontName: snapshot?.arabicFontName, pack: pack)
         let arabic = (card?.arabic ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let english = (card?.english ?? bookmark?.english ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
@@ -117,7 +120,11 @@ struct ChosenAyahProvider: AppIntentTimelineProvider {
             accentColor: accent,
             arabicFontName: hasArabic ? card?.fontName : nil,
             arabicColorRuns: hasArabic ? card?.colorRuns : nil,
-            deepLink: QuranDeepLink.ayah(surah: target.surah, ayah: target.ayah)
+            // `ayah/` links are in the reader's count and `quran=` links in Hafs's (AppLink.swift): in Warsh the
+            // tap opened the ayah after the one drawn (2026-12-26).
+            deepLink: appCard != nil || bookmark != nil
+                ? QuranDeepLink.ayah(surah: target.surah, ayah: appCard?.ayah ?? target.ayah)
+                : URL(string: "\(QuranDeepLink.scheme)://open?quran=\(target.surah):\(target.ayah)")
         )
     }
 

@@ -319,10 +319,10 @@ struct MoonViewer: View {
         let lit = String(localized: "\(phase.illuminationPercent)% illuminated")
         guard let cycle else { return lit }
         let age = cycle.age(at: shownDate)
-        // The locale's digits in Arabic ("١٢٫٣"); English keeps "12.3".
-        let ageText = AppLanguage.isArabicScript
-            ? age.formatted(.number.precision(.fractionLength(1)).grouping(.never))
-            : String(format: "%.1f", age)
+        // The language's own digits and decimal mark ("١٢٫٣", "12,3"); English keeps "12.3".
+        let ageText = AppLanguage.isEnglish
+            ? String(format: "%.1f", age)
+            : age.formatted(.number.precision(.fractionLength(1)).grouping(.never))
         return String(localized: "\(lit) · \(ageText) days old")
     }
 

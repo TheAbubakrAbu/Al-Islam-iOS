@@ -44,6 +44,8 @@ struct AskAIChatView: View {
     var focusArticle: IslamArticle? = nil
 
     @State private var draft = ""
+    /// When Send was last tapped: the second tap of a double tap lands on Stop, which takes its place.
+    @State private var sentAt = Date.distantPast
     /// The transcript for Copy and Share, one line per message, kept between passes.
     @State private var transcriptLines = AskAITranscriptLines()
     /// Whether a question has been asked since this screen opened on an article: until one is, a
@@ -55,6 +57,7 @@ struct AskAIChatView: View {
     @State private var askedInitial = false
     /// The conversation that was open when a page was pushed over this screen (see `onAppear`).
     @State private var leftChatID: UUID?
+    @State private var leftScope: AskAIScope?
     /// Whether the transcript keeps pinning its bottom as text streams. A reader who scrolls up to
     /// re-read stops being dragged back down; reaching the bottom again (or a new turn) re-arms it.
     @State private var followsStream = true
@@ -201,6 +204,7 @@ struct AskAIChatView: View {
             SemanticSearchEngine.shared.releaseIdleCorpora()
             if focusArticle != nil, chat.focusArticle?.id == focusArticle?.id { chat.focusArticle = nil }
             leftChatID = chat.openChatID
+            leftScope = chat.scope
         }
         .onAppear {
             // Back from a page pushed over this chat. Ask AI opened on a cited article starts a
@@ -208,6 +212,7 @@ struct AskAIChatView: View {
             // one, or an empty welcome, with its own conversation only under History (2026-12-26).
             if askedInitial, let left = leftChatID, chat.openChatID != left, !chat.isAnswering {
                 chat.openRecent(left)
+                if let leftScope { chat.openScope(leftScope) }
             }
             leftChatID = nil
             // Set on every appearance (a cited source's pushed reader pops back to here), cleared
@@ -225,6 +230,7 @@ struct AskAIChatView: View {
             // A visit starts on a new conversation, the last one set aside under History (once per
             // presentation, like the question below: a popped reader is not a new visit).
             chat.beginVisit(asking: question)
+            if chat.messages.isEmpty { chat.openScope(wholeLibrary: focusArticle != nil || !question.isEmpty) }
             #if DEBUG
             // Headless verification: `-askAI "<question>"` asks it the moment the screen appears (pair
             // with `-launchTabIslam -islamDestination askAI`); "q1||q2" asks the rest one by one as
@@ -358,7 +364,7 @@ struct AskAIChatView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 welcomeLabel(focusArticle == nil && chat.scope != .everything
-                             ? String(localized: "TRY ASKING \u{00B7} \(chat.scope.title.uppercased())")
+                             ? String(localized: "TRY ASKING \u{00B7} \(chat.scope.title.localizedUppercase)")
                              : String(localized: "TRY ASKING"))
 
                 ForEach(starters, id: \.self) { question in
@@ -698,7 +704,14 @@ struct AskAIChatView: View {
                 if chat.isAnswering {
                     Button {
                         settings.hapticFeedback()
+                        guard Date().timeIntervalSince(sentAt) > 0.6 else { return }
+                        // Stopped before a word came, the question goes with its empty reply (`cancel`), so it
+                        // returns to the field instead of being lost (2026-12-26).
+                        let last = chat.messages.last
+                        let unanswered = last?.role == .assistant && last?.text.isEmpty == true
+                            ? chat.messages.last(where: { $0.role == .user })?.text : nil
                         chat.cancel()
+                        if draft.isEmpty, let unanswered { draft = unanswered }
                     } label: {
                         Image(systemName: "stop.fill")
                             .font(.subheadline.weight(.bold))
@@ -778,6 +791,7 @@ struct AskAIChatView: View {
         guard !question.isEmpty else { return }
         settings.hapticFeedback()
         draft = ""
+        sentAt = Date()
         askedAboutArticle = true
         chat.ask(question)
     }

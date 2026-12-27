@@ -347,7 +347,7 @@ enum AskAIDepth {
     private static func tafsirExcerpt(_ author: TafsirAuthor, surah: Int, ayah: Int, limit: Int, terms: [String],
                                       whateverItSays: Bool) -> String? {
         guard let entry = TafsirStore.shared.entry(author: author, surah: surah, ayah: ayah) else { return nil }
-        let plain = AskAIText.plainProse(entry.content)
+        let plain = AskAIText.plainProse(entry.prose)
         guard plain.count >= 40 else { return nil }
         let cut = excerpt(plain, limit: limit, terms: terms)
         return whateverItSays || speaksToQuestion(cut, terms: terms) ? cut : nil

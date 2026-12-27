@@ -48,10 +48,12 @@ enum HadithWidgetFeed {
         }
     }
 
-    /// The reader's styling a card is rendered in.
+    /// The reader's styling a card is rendered in, the language its reference is in, and the version whose books
+    /// it was read from: cards are kept between writes, and an update can correct a hadith's text.
     private static var style: String {
         let settings = Settings.shared
-        return "\(arabicFontName ?? "system")|\(settings.hideHadithTashkeel)|\(settings.arabicWriting.rawValue)"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return "\(arabicFontName ?? "system")|\(settings.hideHadithTashkeel)|\(settings.arabicWriting.rawValue)|\(AppLanguage.code)|\(build)"
     }
 
     private static var arabicFontName: String? {
@@ -114,16 +116,32 @@ enum HadithWidgetFeed {
         if everything || asked.contains(.bookmarks) {
             // Newest first, as `bookmarks` keeps them; the books open here are memory maps, and the
             // text of each is read off the main thread below.
-            var items: [(book: HadithCatalogBook, hadith: HadithBookData.Hadith, note: String?)] = []
-            for bookmark in HadithUserData.shared.bookmarks.prefix(bookmarkLimit) {
+            // The cards already made are kept, with the note as it is now (2026-12-26): each bookmark made, noted
+            // or colored read up to 150 hadiths out of their books again.
+            let wanted = Array(HadithUserData.shared.bookmarks.prefix(bookmarkLimit))
+            var cards: [String: HadithWidgetSnapshot.Card] = [:]
+            if !everything { for card in snapshot.bookmarks { cards[card.id] = card } }
+            var missing: [(book: HadithCatalogBook, hadith: HadithBookData.Hadith)] = []
+            for bookmark in wanted where cards["\(bookmark.slug):\(bookmark.idInBook)"] == nil {
                 guard let book = HadithCatalogBook.bySlug[bookmark.slug],
                       let data = store.book(book),
                       let hadith = data.hadith(numbered: bookmark.idInBook) else { continue }
-                items.append((book, hadith, bookmark.note))
+                missing.append((book, hadith))
             }
-            snapshot.bookmarks = await Task.detached(priority: .utility) {
-                items.compactMap { render(book: $0.book, hadith: $0.hadith, note: $0.note, hideTashkeel: hideTashkeel) }
+            let toRender = missing
+            let made = await Task.detached(priority: .utility) {
+                toRender.compactMap { render(book: $0.book, hadith: $0.hadith, note: nil, hideTashkeel: hideTashkeel) }
             }.value
+            for card in made { cards[card.id] = card }
+            snapshot.bookmarks = wanted.compactMap { bookmark in
+                guard var card = cards["\(bookmark.slug):\(bookmark.idInBook)"] else { return nil }
+                let note = bookmark.note?.trimmingCharacters(in: .whitespacesAndNewlines)
+                card.note = note?.isEmpty == false ? note : nil
+                return card
+            }
+            #if DEBUG
+            NSLog("HADITH WIDGET CARDS made=%ld kept=%ld", made.count, snapshot.bookmarks.count - made.count)
+            #endif
         }
 
         snapshot.fajrByDay = Settings.shared.fajrTable()

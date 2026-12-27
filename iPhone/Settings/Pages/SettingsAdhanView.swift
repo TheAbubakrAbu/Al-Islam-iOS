@@ -748,14 +748,13 @@ struct SettingsAdhanView: View {
 
     /// What the switch does, and who holds it. On the phone the automatic switch locks this one
     /// (`.disabled` above), so the caption says how to free it: it used to read "you can also set
-    /// it here" beside a switch that would not move. The watch's is never locked, and keeps those words.
+    /// it here" beside a switch that would not move. The watch's is never locked and never turns by itself
+    /// (`ownsTravelingModeAutoCheck`), so it only says what the switch does (2026-12-26).
     private var travelingModeCaption: String {
-        guard settings.travelAutomatic else {
+        guard settings.travelAutomatic, !isWatch else {
             return String(localized: "Shortens and combines the prayers while away")
         }
-        return isWatch
-            ? String(localized: "Shortens and combines the prayers while you are away from home. Turns on and off by itself; you can also set it here.")
-            : String(localized: "Set by Automatic Traveling Mode above")
+        return String(localized: "Set by Automatic Traveling Mode above")
     }
 
     private var travelingModeBinding: Binding<Bool> {
@@ -1058,6 +1057,13 @@ struct NotificationView: View {
     var body: some View {
         notificationList
         .task { await refresh() }
+        #if os(iOS) && HAS_QURAN
+        // A recitation started from the bar, the lock screen or a headset ends the preview, as it ends an adhan
+        // (2026-12-26). On the next turn: `$isPlaying` is announced before it is stored, and `handBackSession` asks for it.
+        .onReceive(QuranPlayer.shared.$isPlaying.receive(on: DispatchQueue.main)) { playing in
+            if playing { stopAdhanPreview() }
+        }
+        #endif
         .onAppear {
             settings.normalizeAdhanSoundSelection()
             requestAuthorizationAndFetchPrayerTimes()
@@ -1171,7 +1177,9 @@ struct NotificationView: View {
                 #else
                 // watchOS has no detailed permission card UI; offer a simple request-access row instead,
                 // and only while the watch has not allowed them.
-                if let status = notifSettings?.authorizationStatus, status != .authorized, status != .provisional {
+                // Not on a paired Watch, which schedules nothing and so never asks: the row did nothing there.
+                if settings.shouldScheduleNotificationsLocally,
+                   let status = notifSettings?.authorizationStatus, status != .authorized, status != .provisional {
                     Section {
                         requestAccessDialog(on: Label("Request Access", systemImage: "checkmark.seal")
                             .foregroundColor(settings.accentColor.color)

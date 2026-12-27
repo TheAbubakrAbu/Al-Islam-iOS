@@ -548,6 +548,118 @@ final class TafsirArabicTests: XCTestCase {
         XCTAssertFalse([Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName].contains(face?.fontName ?? ""))
     }
 
+    // MARK: The editors' notes (`TafsirNotes`)
+
+    func testANoteBecomesANumberOnTheWordBeforeIt() {
+        func split(_ text: String) -> (String, [String]) {
+            let parts = TafsirNotes.split(text)
+            return (parts.text, parts.notes)
+        }
+        let joiner = "\u{2060}", gap = "\u{202F}"
+        for (book, page, notes) in [
+            ("قال [[في ج: فقال.]] ربنا", "قال\(joiner)¹ ربنا", ["في ج: فقال."]),
+            // Two notes on one word are not note 12, and a sign that closes the sentence stays on the word.
+            ("قال [[أ]] [[ب]] .", "قال\(joiner)¹\(gap)².", ["أ", "ب"]),
+            ("﴿كَفَرُواْ﴾ [[أ]]، ثم", "﴿كَفَرُواْ﴾\(joiner)¹، ثم", ["أ"]),
+            // The sentence had its full stop before the note.
+            ("آمين. [[أ]] .\n\nثم", "آمين.\(joiner)¹\n\nثم", ["أ"]),
+            // A note on a line of its own belongs to the line above.
+            ("قال\n\n[[أ]]\n\nثم", "قال\(joiner)¹\n\nثم", ["أ"]),
+            // The first of the three closes a bracket of the note's own.
+            ("قال [[زيادة من [ج]]] ثم", "قال\(joiner)¹ ثم", ["زيادة من [ج]"]),
+            ("قال [[لم يغلق ثم", "قال [[لم يغلق ثم", []),
+            ("لا شيء [هنا] فيه", "لا شيء [هنا] فيه", []),
+        ] as [(String, String, [String])] {
+            let result = split(book)
+            XCTAssertEqual(Array(result.0.unicodeScalars), Array(page.unicodeScalars), "\(book) gave \(result.0)")
+            XCTAssertEqual(result.1, notes, book)
+        }
+        let twelve = (1...12).map { "كلمة [[\($0)]]" }.joined(separator: " ")
+        XCTAssertEqual(TafsirNotes.numbers(in: TafsirNotes.split(twelve).text).map(\.number), Array(1...12))
+        XCTAssertTrue(TafsirNotes.numbers(in: "م² and 10³").isEmpty, "a raised number of the text's own")
+    }
+
+    func testCopiedTafsirsHaveNoNotes() {
+        XCTAssertEqual(TafsirNotes.without("قال [[أ]] ربنا.\n\n* *\n\nثم [[ب]] قال"), "قال ربنا.\n\nثم قال")
+    }
+
+    /// Every note of both editions is lifted out, and is listed under the number it has in the text.
+    func testEveryNoteOfTheEditionsIsBehindItsNumber() throws {
+        for (slug, expected) in [("ar-tafsir-ibn-kathir", 31_000), ("ar-tafsir-al-tabari", 20_500)] {
+            let pack = try XCTUnwrap(TafsirPack(slug: slug, url: try XCTUnwrap(TafsirPack.bundledURL(slug))))
+            var count = 0
+            for surah in 1...114 {
+                var ayah = 1
+                while let entry = pack.entry(surah: surah, ayah: ayah) {
+                    let parts = TafsirNotes.split(entry.content)
+                    count += parts.notes.count
+                    if parts.text.contains("[[") || parts.text.contains("]]") { XCTFail("\(slug) \(surah):\(ayah) still has a note in it") }
+                    if TafsirNotes.numbers(in: parts.text).map(\.number) != Array(0..<parts.notes.count).map({ $0 + 1 }) {
+                        XCTFail("\(slug) \(surah):\(ayah): the numbers and the notes do not agree")
+                    }
+                    ayah = max(ayah, entry.groupEnd) + 1
+                }
+            }
+            XCTAssertGreaterThan(count, expected, slug)
+        }
+    }
+
+    func testTheFindBarFindsWordsInTheNotesAndAcrossANumber() {
+        let passage = "قَالَ الْإِمَامُ [[في ج: الحافظ]] أَحْمَدُ رَحِمَهُ اللَّهُ"
+        XCTAssertEqual(TafsirMarkdownView.matchCount(markdown: passage, query: "الإمام أحمد"), 1, "the number stands between the two words")
+        XCTAssertEqual(TafsirMarkdownView.matchCount(markdown: passage, query: "الحافظ"), 1, "a word of a note")
+        XCTAssertEqual(TafsirMarkdownView.matchCount(markdown: passage, query: "في"), 1)
+        XCTAssertEqual(TafsirMarkdownView.matchCount(markdown: passage, query: "الشافعي"), 0)
+    }
+
+    func testThePageColorsTheAyahsUntilASearch() throws {
+        let passage = "قَالَ تَعَالَى {إِنَّ ٱلَّذِينَ كَفَرُواْ} أَيْ [[في ج: أي]] جَحَدُوا"
+        func color(of word: String, searching query: String) throws -> UIColor {
+            let page = TafsirMarkdownView.document(markdown: passage, searchText: query, accent: .red, alignment: .right, currentMatchIndex: nil).text
+            let at = (page.string as NSString).range(of: word)
+            XCTAssertNotEqual(at.location, NSNotFound, word)
+            return try XCTUnwrap(page.attribute(.foregroundColor, at: at.location, effectiveRange: nil) as? UIColor)
+        }
+        XCTAssertEqual(try color(of: "﴿", searching: ""), UIColor(.red), "as-Saadi's { } are the Quran's own brackets on the page")
+        XCTAssertEqual(try color(of: "كَفَرُواْ", searching: ""), UIColor(.red))
+        XCTAssertEqual(try color(of: "¹", searching: ""), UIColor(.red))
+        XCTAssertNotEqual(try color(of: "كَفَرُواْ", searching: "قال"), UIColor(.red), "the accent is the search's then")
+        XCTAssertEqual(ArabicPassage.bracketed("{7}{خَتَمَ ٱللَّهُ}"), "﴿7﴾ ﴿خَتَمَ ٱللَّهُ﴾")
+        XCTAssertEqual(try color(of: "¹", searching: "قال"), UIColor(.red))
+    }
+
+    /// The two stand side by side in half of Maarif's paragraphs, and the writer gives both the mushaf's sukoon.
+    func testOnlyTheAyahOfAnEnglishParagraphIsColored() throws {
+        let passage = "The verse إِنَّ ٱلَّذِينَ كَفَرُواْ was explained by the Prophet «مَنْ يُرِدِ اللَّهُ» in these words."
+        let page = TafsirMarkdownView.document(markdown: passage, searchText: "", accent: .red, alignment: .natural, currentMatchIndex: nil).text
+        var colored: [String] = []
+        page.enumerateAttribute(.quotedAyah, in: NSRange(location: 0, length: page.length)) { value, range, _ in
+            if value != nil { colored.append((page.string as NSString).substring(with: range)) }
+        }
+        // A phrase this short is held on one line by no-break spaces.
+        XCTAssertEqual(colored.map { $0.replacingOccurrences(of: "\u{00A0}", with: " ") }, ["إِنَّ ٱلَّذِينَ كَفَرُواْ"])
+    }
+
+    func testTheHadithEncyclopediaQuotesTheMushaf() throws {
+        let library = try XCTUnwrap(HadeethEncStore.shared.library())
+        var quoted = 0, everyday: [String] = []
+        for entry in library.entries {
+            guard let hadith = HadeethEncStore.shared.hadith(for: entry) else { XCTFail(entry.id); continue }
+            let texts = [hadith.arabic.title, hadith.arabic.intro, hadith.arabic.body, hadith.arabic.explanation, hadith.arabic.reference]
+            for quote in quotes((texts + hadith.arabic.benefits).joined(separator: "\n")) where quote.hasPrefix("﴿") {
+                quoted += 1
+                // The everyday sukoon: its words were never looked up. Over an alif or a waw it is the mushaf's own sign for a
+                // letter that is not said, كَفَرُواْ and أُوْلَٰٓئِكَ.
+                let signs = Array(quote.unicodeScalars)
+                if zip(signs, signs.dropFirst()).contains(where: { $1 == "\u{0652}" && $0 != "ا" && $0 != "و" }) {
+                    everyday.append("\(entry.id) \(quote)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(quoted, 650)
+        XCTAssertEqual(everyday, [])
+    }
+
     func testAnAyahTakesTheMushafsFaceAndTheProseTheReaders() {
         let line = "قَالَ تَعَالَىٰ: ﴿إِنَّ ٱلَّذِينَ كَفَرُواْ﴾ أَيۡ جَحَدُوا"
         func face(of word: String, in line: String, _ face: String) -> String? {

@@ -182,13 +182,26 @@ final class SimilarAyahIndex: @unchecked Sendable {
         return data.withUnsafeBytes { Int($0.loadUnaligned(fromByteOffset: at, as: UInt32.self).littleEndian) }
     }
 
-    /// Where the ayah's matches lie, counted in matches; nil for an ayah the Quran does not have.
-    private func range(surah: Int, ayah: Int) -> Range<Int>? {
+    /// The ayah's place in the Quran, from 0; nil for an ayah the Quran does not have.
+    private func place(surah: Int, ayah: Int) -> Int? {
         guard data != nil, (1...114).contains(surah), ayah >= 1 else { return nil }
         let first = u16(4 + (surah - 1) * 2)
         let next = u16(4 + surah * 2)
-        guard first + ayah - 1 < next else { return nil }
-        let index = first + ayah - 1
+        return first + ayah - 1 < next ? first + ayah - 1 : nil
+    }
+
+    /// How many repeated phrases (mutashabihat) the ayah shares with others: what the Repeated Phrases tab
+    /// lists, said without parsing its pack. They stand after the matches, a byte each.
+    func phraseCount(surah: Int, ayah: Int) -> Int {
+        guard let data, let place = place(surah: surah, ayah: ayah) else { return 0 }
+        let at = Self.header + (Self.ayahCount + 1) * 4 + u32(Self.header + Self.ayahCount * 4) * 4 + place
+        guard at < data.count else { return 0 }
+        return Int(data[data.startIndex + at])
+    }
+
+    /// Where the ayah's matches lie, counted in matches; nil for an ayah the Quran does not have.
+    private func range(surah: Int, ayah: Int) -> Range<Int>? {
+        guard let index = place(surah: surah, ayah: ayah) else { return nil }
         let base = Self.header + index * 4
         let start = u32(base), end = u32(base + 4)
         guard start <= end else { return nil }
@@ -231,6 +244,11 @@ enum SimilarAyahCountText {
     static func short(_ count: (ayahs: Int, surahs: Int)) -> String {
         String(localized: "\(count.ayahs) similar") + JoinSeparator.dot
             + (count.surahs == 1 ? String(localized: "1 surah") : String(localized: "\(count.surahs) surahs"))
+    }
+
+    /// The same for Mutashabihat, whose tab lists phrases.
+    static func phrases(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 repeated phrase") : String(localized: "\(count) repeated phrases")
     }
 
     static func shortest(_ count: (ayahs: Int, surahs: Int)) -> String {
@@ -386,7 +404,7 @@ struct SimilarAyahsSheet: View {
                             if list.isEmpty {
                                 EmptyStateView("No repeated phrases are recorded for this ayah.", symbol: "text.quote", size: .page)
                             } else {
-                                Section(footer:
+                                Section(header: SectionPillHeader(title: String(localized: "Repeated Phrases"), count: list.count), footer:
                                     Text("Phrases this ayah shares word for word with others, longest first, from the Quranic Universal Library's Mutashabihat ul Quran. Open one to read every occurrence side by side.")
                                 ) {
                                     MutashabihatRows(surahNumber: surahNumber, ayahNumber: ayahNumber, phrases: list)
@@ -430,7 +448,7 @@ struct SimilarAyahsSheet: View {
                         }
                     }
                     // Air under the bar where the list opens on a card; a section's header brings its own.
-                    .applyConditionalListStyle(topContentMargin: tab == .phrases || parting != nil ? 10 : 0)
+                    .applyConditionalListStyle(topContentMargin: tab == .similar && parting != nil ? 10 : 0)
                     // The Similar / Phrases switch is pinned under the bar rather than being the
                     // list's first row: both lists run long, and switching between them should
                     // never mean scrolling back up (the tafsir sheet's rule, Abu 2026-09-28).

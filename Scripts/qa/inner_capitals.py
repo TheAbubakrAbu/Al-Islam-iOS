@@ -37,10 +37,9 @@ DATA = ROOT / "Resources/Data"
 SKIP = re.compile(r"\.svec|\.jpg|\.usdz|\.png|WordTimings|SearchWords|Vocabulary|TafsirKeywords|CrossLanguageLexicon|HadithLexicon|SimilarHadiths|IsnadTrees|"
                   r"quran-search|WordAlignment|SimilarAyah|SearchParts|WorldLand|ArabicGrades|HadithPictures|LetterStrokes|\.solidpack|/Lines|/Tajweed[A-Z]\w+\.json\.deflate|"
                   r"/Qiraah|manifest\.json|surah-stats|QuranMetadata|Airport|qiraat\.qpk")
-# HadeethEnc.com lets an app use its text on one condition, that nothing in it is changed. The first four are its own slips.
-# Then a grader in Musnad Aḥmad, which HadithNarrators draws as al-Bukhārī, and the names of papers, sites and their writers in
+# A grader in Musnad Aḥmad, which HadithNarrators draws as al-Bukhārī, and the names of papers, sites and their writers in
 # the sources of the Miracles pages and the credits; "htmlThis" is where one footnote of the Clear Quran ends and the next begins.
-KEPT = re.compile(r"^(?:ShakI|aI-Gharqad|alHijjah|Allah'sAllah's|alBukhari|PubMed|LiveScience|LifeSpa|WebMD|McCraty|LaCasse|Attribution-ShareAlike|OnePath|MacIntyre|McLeod|spa5k|wordOfDay|htmlThis|POWs|[XVI]+e)$")
+KEPT = re.compile(r"^(?:alBukhari|PubMed|LiveScience|LifeSpa|WebMD|McCraty|LaCasse|Attribution-ShareAlike|OnePath|MacIntyre|McLeod|spa5k|wordOfDay|htmlThis|POWs|[XVI]+e)$")
 # The colour of a word in a grammar example, never shown: "{timePlaceObject|at night}".
 TAG = re.compile(r"\{[A-Za-z]+\|")
 # Behind the sign of an ayn or a hamza, "AwzāʿĪ", "thisʿAbdullāh", and two that open a word, "DĀwūd" (2026-12-26: the marks had

@@ -667,11 +667,16 @@ final class QuranPlayer: ObservableObject {
         guard !audioInfrastructureInstalled else { return }
         audioInfrastructureInstalled = true
 
+        #if os(iOS)
         Self.networkMonitor.pathUpdateHandler = { path in
             let reachable = (path.status == .satisfied)
             DispatchQueue.main.async { Self.isNetworkReachable = reachable }
         }
         Self.networkMonitor.start(queue: Self.networkMonitorQueue)
+        #endif
+        // On the Watch the path reads "unsatisfied" for an ordinary app, online or not (Apple's TN3135), and Play
+        // Surah left the read-aloud meaning out because of it (2026-12-26). The flag stays true there, and a file
+        // that cannot be fetched says so itself.
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(handleInterruption),
@@ -5605,6 +5610,9 @@ final class AyahTimingStore {
     private var cache: [String: SurahTimings] = [:]
     /// Keys with a fetch in flight, so bursts of makeItem calls don't stack duplicate requests.
     private var inFlight: Set<String> = []
+    /// When each table was last asked for (seconds since the device started). A fetch that failed, or came back
+    /// with no table, was asked again at every ayah of the surah (2026-12-26).
+    private var askedAt: [String: TimeInterval] = [:]
 
     private func key(_ reciter: Reciter, _ surahNumber: Int) -> String { "\(reciter.id)|\(surahNumber)" }
 
@@ -5657,12 +5665,14 @@ final class AyahTimingStore {
     /// Drops every cached table for a reciter - called when its downloads are deleted.
     func forgetTimings(reciterID: String) {
         cache = cache.filter { !$0.key.hasPrefix("\(reciterID)|") }
+        askedAt = askedAt.filter { !$0.key.hasPrefix("\(reciterID)|") }
         AyahWordTimingStore.shared.forget(reciterID: reciterID)
     }
 
     /// Drops one surah's table, on disk and in memory: its audio is about to come from another encode.
     func forgetTimings(reciter: Reciter, surahNumber: Int) {
         cache[key(reciter, surahNumber)] = nil
+        askedAt[key(reciter, surahNumber)] = nil
         try? FileManager.default.removeItem(at: timingsFileURL(reciter: reciter, surahNumber: surahNumber))
     }
 
@@ -5675,6 +5685,10 @@ final class AyahTimingStore {
 
         let k = key(reciter, surahNumber)
         guard cache[k] == nil, !FileManager.default.fileExists(atPath: fileURL.path), !inFlight.contains(k) else { return }
+        // Once in ten minutes, so a connection that comes back is still used.
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = askedAt[k], now - last < 600 { return }
+        askedAt[k] = now
         inFlight.insert(k)
 
         guard let url = URL(string: "https://api.qurancdn.com/api/qdc/audio/reciters/\(qdcID)/audio_files?chapter=\(surahNumber)&segments=true") else {

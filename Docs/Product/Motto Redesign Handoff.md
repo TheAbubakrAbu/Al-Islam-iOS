@@ -1,6 +1,6 @@
 # Motto Redesign Handoff
 
-Written 2026-12-25, brought up to date 2026-12-26, for the chat that takes the redesign over. It says what Abu wants, what is done, what is next, and what to watch out for. Nothing here is committed.
+Written 2026-12-25, brought up to date 2026-12-26, for the chat that takes the redesign over. It says what Abu wants, what is done, what is next, and what to watch out for. Everything listed as done is in the commit "Version 4.7.0 - Save 6" (2026-12-26).
 
 ## In one minute
 
@@ -106,7 +106,7 @@ The simulator used so far is iPhone 17 Pro (Claude About Page), already slim. Af
 
 ## Loose ends
 
-- **Nothing is committed.** The working tree also holds other chats' work, several hundred files together. Do not discard, stage or tidy files you did not change.
+- **The working tree holds other chats' work.** Do not discard, stage or tidy files you did not change.
 - **Translations are behind.** 29 lines of What's New for 4.7.0, from several chats, are not in the catalog yet, and neither are some English lines from the readers and tutorials. They wait for a translation round before release. Only one chat may save `Localizable.xcstrings` at a time.
 - **Not looked at by this chat:** the finished screens on iPad or a real phone, and the latest hadith names in light mode.
 - **The sibling apps** (Al-Adhan, Al-Quran) have none of this. See the [Sibling Sync Guide](../Engineering/Sibling%20Sync%20Guide.md).

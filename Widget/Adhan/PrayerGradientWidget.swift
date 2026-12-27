@@ -182,6 +182,8 @@ struct PrayerSkyChrome: ViewModifier {
                 twinkleTime: entry.date.timeIntervalSinceReferenceDate,
                 weather: entry.weather
             ))
+            // The sky twins never pass through `widgetContainerBackground`, which gives the others this link.
+            .widgetURL(URL(string: "\(AppIdentifiers.linkScheme)://open?tab=adhan"))
         } else {
             content.widgetContainerBackground(legacyPadding: true)
         }

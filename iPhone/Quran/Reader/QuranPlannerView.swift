@@ -858,7 +858,7 @@ struct QuranPlannerView: View {
 
                 let remaining = max(1, totalAyahs - totalCompleted)
                 let perDay = Int((Double(remaining) / Double(QuranPlannerMath.daysLeft(until: targetDate))).rounded(.up))
-                summaryLine(String(localized: "About \(perDay) ayahs (~\(pagesEquivalent(perDay)) pages) a day to finish by \(Self.mediumDate.string(from: targetDate))."))
+                summaryLine([String(localized: "\(perDay) ayahs a day"), String(localized: "about \(pagesEquivalent(perDay)) pages")].joined(separator: JoinSeparator.dot))
             } else {
                 Stepper(value: $ayahsPerDay, in: 5...600, step: 5) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -2072,7 +2072,9 @@ struct QuranPlannerView: View {
                         settings.quranPlan = nil
                         editingGoal = false
                     }
-                    reminderAfterPlanChange()
+                    // The switch stays for the plan about to be made: starting again turned the daily reminder off
+                    // without a word (2026-12-26). With no plan running this only cancels.
+                    rescheduleReminder()
                 }
             } message: {
                 Text("This resets khatm progress to zero so a fresh plan can begin.")
@@ -2080,10 +2082,22 @@ struct QuranPlannerView: View {
 
             Button(role: .destructive) {
                 settings.hapticFeedback()
-                withAnimation { settings.quranPlan = nil }
-                reminderAfterPlanChange()
+                showingEndPlanConfirmation = true
             } label: {
                 Label("End Plan", systemImage: "xmark.circle")
+            }
+            // As the running plan's button asks: the dates and the days of the finished khatm go with it (2026-12-26).
+            .confirmationDialog(
+                "End this plan?",
+                isPresented: $showingEndPlanConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("End Plan", role: .destructive) {
+                    withAnimation { settings.quranPlan = nil }
+                    reminderAfterPlanChange()
+                }
+            } message: {
+                Text("Your khatm progress is kept; only the goal and daily amounts are removed.")
             }
         } footer: {
             Text("Ending the plan keeps your completed khatm progress.")

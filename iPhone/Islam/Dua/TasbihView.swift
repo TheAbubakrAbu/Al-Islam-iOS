@@ -742,7 +742,7 @@ private struct WatchTasbihCounter: View {
                 .minimumScaleFactor(0.6)
 
             Button {
-                counter.wrappedValue = count + 1
+                counter.wrappedValue += 1
                 if (count + 1) % cycle == 0, settings.hapticOn {
                     WKInterfaceDevice.current().play(.success)
                 } else {
@@ -985,6 +985,9 @@ struct ActiveTasbihCard: View {
                         .font(.system(size: 30, weight: .semibold))
                         .monospacedDigit()
                         .foregroundColor(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .frame(maxWidth: 88)
                         .numericContentTransition()
                         .animation(.easeOut(duration: 0.18), value: count)
 
@@ -1017,7 +1020,7 @@ struct ActiveTasbihCard: View {
                 .accessibilityLabel(Text("Reset count"))
 
                 counterButton(systemImage: "plus", prominent: true) {
-                    counterBinding.wrappedValue = count + 1
+                    counterBinding.wrappedValue += 1
                     #if os(iOS)
                     noteCountForReview(count + 1, cycle: cycle)
                     #endif
@@ -1259,7 +1262,7 @@ struct TasbihCounterControls: View {
 
                 Button {
                     settings.hapticFeedback()
-                    counter.wrappedValue = count + 1
+                    counter.wrappedValue += 1
                 } label: {
                     Image(systemName: "plus")
                         .font(.footnote.weight(.semibold))

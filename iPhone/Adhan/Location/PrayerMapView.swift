@@ -372,7 +372,7 @@ struct PrayerTimesMapView: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button(role: .destructive) {
-                withAnimation { settings.favoriteLocations.removeAll { $0.city == location.city } }
+                removeFavorite(location)
             } label: {
                 Label("Remove", systemImage: "trash")
             }
@@ -692,14 +692,22 @@ struct PrayerTimesMapView: View {
     }
 
     private func toggleFavorite(_ location: Location) {
+        guard !isFavorite(location) else { return removeFavorite(location) }
         withAnimation {
-            if isFavorite(location) {
-                settings.favoriteLocations.removeAll { $0.city == location.city }
-            } else {
-                settings.favoriteLocations.append(location)
-                // A city worth keeping is a small win for the review prompt (AppReview.swift).
-                AppReviewManager.shared.bank(.small)
-            }
+            settings.favoriteLocations.append(location)
+            // A city worth keeping is a small win for the review prompt (AppReview.swift).
+            AppReviewManager.shared.bank(.small)
+        }
+    }
+
+    /// Asked first, like every other favorite (`RemovalConfirmation`, 2026-12-26).
+    private func removeFavorite(_ location: Location) {
+        RemovalConfirmation.present(
+            title: String(localized: "Remove from favorites?"),
+            message: location.city,
+            confirmTitle: String(localized: "Remove from Favorites")
+        ) {
+            settings.favoriteLocations.removeAll { $0.city == location.city }
         }
     }
 }

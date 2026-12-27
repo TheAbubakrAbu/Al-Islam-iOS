@@ -538,6 +538,13 @@ final class ClockFormatTests: XCTestCase {
         Settings.shared.clockHours = "24"
         XCTAssertEqual(Settings.shared.formatDate(evening), "17:31")
         XCTAssertEqual(ClockFormat.hour(evening), "17")
+        XCTAssertTrue(ClockFormat.dayAndTime(evening).hasSuffix("17:31"), ClockFormat.dayAndTime(evening))
+        Settings.shared.clockHours = "12"
+        XCTAssertTrue(ClockFormat.dayAndTime(evening).hasSuffix(" 5:31"), "a day and a time said PM with AM and PM off")
+        Settings.shared.clockShowsPeriod = true
+        XCTAssertTrue(plain(ClockFormat.dayAndTime(evening)).hasSuffix("5:31 PM"), ClockFormat.dayAndTime(evening))
+        Settings.shared.clockHours = "24"
+        Settings.shared.clockShowsPeriod = false
         let utc = TimeZone(identifier: "UTC")!
         XCTAssertEqual(ClockFormat.string(Date(timeIntervalSinceReferenceDate: 63_060), in: utc), "17:31", "another place's clock")
     }

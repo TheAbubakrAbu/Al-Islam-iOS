@@ -56,6 +56,8 @@ notifications and widgets would not follow one.
    translated fragments together, and never put an English word in a key's argument.
 4. **Plurals:** keep the English branches as they are; Arabic gets its six plural forms in the catalog, Urdu its
    two (one, other).
+   English has its forms there too since 2026-12-26: a line that opens with a count ("%lld books") carries `one` and
+   `other` in its `en` value, or the app says "1 books". Give a new counted line both.
 5. **Two meanings, two keys.** One English word with two senses needs a key of its own:
    `String(localized: "weather.clear", defaultValue: "Clear")`. Met so far: "Voice" (the grammar card's
    البناء; the letters course uses `sifah.voice`), "Clear" (the button, مسح; izhar's meaning on the letters

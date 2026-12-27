@@ -33,14 +33,11 @@ enum HadithNarratorGrading {
         }
     }
 
-    /// A book's grades by the hadith's number, which is its row but in the later volumes of Musnad Ahmad:
-    /// the rows there are found through a map made once, not by a walk of the book each.
+    /// A book's grades by the hadith's number (`HadithBookData.hadith(numbered:)` finds its row).
     @MainActor
     private final class Book {
         private let data: HadithBookData?
         private let grades: [UInt8]
-        private lazy var rows: [Int: Int] = Dictionary((data?.hadiths ?? []).map { ($0.idInBook, $0.row) },
-                                                       uniquingKeysWith: { first, _ in first })
 
         init(slug: String) {
             data = HadithCatalogBook.bySlug[slug].flatMap { HadithStore.shared.cachedBook(slug) ?? HadithStore.shared.book($0) }
@@ -48,10 +45,7 @@ enum HadithNarratorGrading {
         }
 
         func grade(numbered number: Int) -> HadithGradeCategory? {
-            guard let data else { return nil }
-            let index = number - 1
-            let straight = data.hadiths.indices.contains(index) && data.hadiths[index].idInBook == number
-            guard let row = straight ? index : rows[number], grades.indices.contains(row) else { return nil }
+            guard let row = data?.hadith(numbered: number)?.row, grades.indices.contains(row) else { return nil }
             return HadithGradeCategory(rawValue: Int(grades[row]))
         }
     }
@@ -693,6 +687,38 @@ final class HadithNarratorsIndexModel: ObservableObject {
     }
 }
 
+/// The index's search field, which holds what is typed itself (2026-12-26): on the model every letter went
+/// through all ten thousand names, sorted them again and ran the whole list's body. The model hears of it a
+/// beat after the last letter, and at once when the field is emptied.
+private struct HadithNarratorsSearchField: View {
+    /// What the list is held to: Show All empties it from outside.
+    let query: String
+    let warm: () -> Void
+    let search: (String) -> Void
+
+    @State private var text = ""
+    @State private var pending: Task<Void, Never>?
+
+    var body: some View {
+        SearchBar(text: $text, placeholder: String(localized: "Search narrators"), answeredText: query,
+                  onFocusChanged: { if $0 { warm() } })
+            .onChange(of: text) { typed in
+                pending?.cancel()
+                guard !typed.isEmpty else { search(""); return }
+                pending = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 180_000_000)
+                    guard !Task.isCancelled else { return }
+                    search(typed)
+                }
+            }
+            .onChange(of: query) { settled in
+                guard settled.isEmpty, !text.isEmpty else { return }
+                pending?.cancel()
+                text = ""
+            }
+    }
+}
+
 /// The index of every narrator of the shelf's chains (Abu, 2026-10-31: "a narrators section ... that
 /// shows all the narrators in all the different levels (like first middle or last or all), sort by
 /// sahabah, tabieen, etc"), reached from the Hadith tab's NARRATORS section: searched by name in
@@ -748,8 +774,9 @@ struct HadithNarratorsIndexView: View {
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
                 HStack(spacing: 8) {
-                    SearchBar(text: $model.query, placeholder: String(localized: "Search narrators"),
-                              onFocusChanged: { if $0 { model.warmSearch() } })
+                    HadithNarratorsSearchField(query: model.query, warm: { model.warmSearch() }) { typed in
+                        if model.query != typed { model.query = typed }
+                    }
 
                     optionsMenu
                 }
@@ -973,6 +1000,13 @@ struct HadithNarratorsDoor: View {
             let found = await Task.detached(priority: .utility) { () -> Int in
                 let count = HadithNarratorStore.shared.narratorCount
                 _ = HadithNarratorStore.shared.allProfiles()
+                // Who heard from whom, and each book's grades: the first narrator's page of a session made both
+                // as it was pushed (2026-12-26).
+                _ = HadithPictureData.shared.heardFrom(1)
+                for book in HadithCatalogBook.all {
+                    guard let rows = HadithPictureData.shared.rowCount(book.slug) else { continue }
+                    _ = HadithPictureData.shared.book(book.slug, rows: rows)
+                }
                 return count
             }.value
             if found > 0 { count = found }

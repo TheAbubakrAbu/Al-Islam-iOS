@@ -318,7 +318,11 @@ final class ArabicSpeech: NSObject, ObservableObject {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     let speech = ArabicSpeech.shared
-                    guard generation == speech.speakGeneration else { return }
+                    guard generation == speech.speakGeneration else {
+                        // Called off while the session came up: it is handed back, unless another Listen is on its way.
+                        if speech.currentText == nil { ArabicSpeech.handBackSession() }
+                        return
+                    }
                     speech.sessionActive = true
                     continuation()
                 }
@@ -480,6 +484,8 @@ final class ArabicSpeech: NSObject, ObservableObject {
 
     func stop() {
         stops &+= 1
+        // A reading still waiting for the audio session is called off too (2026-12-26).
+        speakGeneration &+= 1
         isSpeakingQueue = false
         currentText = nil
         utteranceOwners.removeAll()

@@ -8,6 +8,7 @@ What was wrong (Abu, 2026-12-25: "check all random capitals in the middle of the
   places where a heading and the end of an ayah were left as rubble ("NnA ?").
 - Maarif ul-Quran: a 1, or a capital I, scanned for an l ("a1-Qur'an", "Allah Ta` a1a", "wi11"), and the same joined words.
 
+- Ibn Kathir: every question mark but 20 was gone; tafsir_questions.py puts back some 2,170 (2026-12-26).
 - Ibn Kathir and Maarif: about 25 pages that say a stretch twice, where two halves of the page overlap.
 - Maarif: 0 for the O of "O believers", some 500 times; and some 13,000 gaps at an apostrophe ("Allah Ta` ala").
 - All of them: plain misspellings ("authenic", "considred"), and words the printed page broke at the end of a line
@@ -34,6 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 import reblock_packs as rp  # noqa: E402
+import tafsir_questions as questions  # noqa: E402
 
 TAFSIR = ROOT / "Resources/Data/Tafsir"
 MANIFEST = TAFSIR / "manifest.json"
@@ -804,7 +806,7 @@ def corrected(slug, text):
     text = SALUTE.sub(r"\1 ﷺ", text)
     text = STOP.sub(lambda m: STOPS[m[0]], COLON.sub(":", COMMA.sub(", ", text)))
     text = SENTENCE.sub(" ", JOINT.sub(split, text))
-    return arabic_letters(text) if words is MAARIF else text
+    return arabic_letters(text) if words is MAARIF else questions.asked(text)
 
 
 def rewritten(slug, pack, show=False):

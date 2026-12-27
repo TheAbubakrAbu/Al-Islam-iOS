@@ -440,6 +440,8 @@ struct WallpaperMakerView: View {
     @State private var screen = Screen.offered[0]
     @State private var showsMore = false
     @State private var saved = false
+    /// A save on its way: a second tap must not put a second copy in Photos.
+    @State private var isSaving = false
     @State private var refused = false
 
     var body: some View {
@@ -701,11 +703,12 @@ struct WallpaperMakerView: View {
         // What this save is of: "Saved" is said only if the design and the size still stand when Photos
         // answers, and a save Photos would not take is said too (2026-12-25: the button just stayed as it was).
         let saving = (design: design, screen: screen)
-        let couldNot = { DispatchQueue.main.async { AppNotice.shared.failed(String(localized: "The picture could not be saved.")) } }
-        guard let picture = WallpaperArt.picture(design, pixels: screen.pixels) else { return }
+        let couldNot = { DispatchQueue.main.async { isSaving = false; AppNotice.shared.failed(String(localized: "The picture could not be saved.")) } }
+        guard !isSaving, let picture = WallpaperArt.picture(design, pixels: screen.pixels) else { return }
+        isSaving = true
         PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
             guard status == .authorized || status == .limited else {
-                DispatchQueue.main.async { refused = true }
+                DispatchQueue.main.async { isSaving = false; refused = true }
                 return
             }
             // As a PNG: Photos keeps a plain image as a JPEG, which smudges lines this fine. Written here, off
@@ -714,6 +717,7 @@ struct WallpaperMakerView: View {
             PHPhotoLibrary.shared().performChanges({ PHAssetCreationRequest.forAsset().addResource(with: .photo, data: image, options: nil) }) { done, _ in
                 guard done else { couldNot(); return }
                 DispatchQueue.main.async {
+                    isSaving = false
                     if design == saving.design, screen == saving.screen { withAnimation { saved = true } }
                 }
             }

@@ -224,7 +224,8 @@ struct NowPlayingView: View {
 
         return PlaybackContext(
             surah: surah,
-            ayahNumber: nowPlaying.currentAyahNumber ?? 1,
+            // In the reader's own count, which every door this opens takes (2026-12-26).
+            ayahNumber: nowPlaying.readerAyahNumber ?? 1,
             isPlaying: nowPlaying.isPlaying
         )
     }

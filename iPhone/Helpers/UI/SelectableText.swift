@@ -180,6 +180,8 @@ struct SelectableTextView: UIViewRepresentable {
         @available(iOS 17.0, *)
         func textView(_ textView: UITextView, menuConfigurationFor textItem: UITextItem,
                       defaultMenu: UIMenu) -> UITextItem.MenuConfiguration? {
+            // A note's number has no address to share or copy: a long press there selects the text.
+            if case .link(let url) = textItem.content, url.scheme == FootnoteStyle.linkScheme { return nil }
             guard let linkMenu, case .link(let url) = textItem.content, let menu = linkMenu(url) else {
                 return UITextItem.MenuConfiguration(menu: defaultMenu)
             }
@@ -196,7 +198,7 @@ struct SelectableTextView: UIViewRepresentable {
 
         func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange,
                       interaction: UITextItemInteraction) -> Bool {
-            guard let onLink, interaction == .invokeDefaultAction else { return true }
+            guard let onLink, interaction == .invokeDefaultAction else { return URL.scheme != FootnoteStyle.linkScheme }
             onLink(URL)
             return false
         }
@@ -375,6 +377,48 @@ struct SelectableAttributedProse: View {
             base.fontDescriptor.symbolicTraits.union(.traitItalic)
         ) else { return base }
         return UIFont(descriptor: descriptor, size: base.pointSize)
+    }
+}
+
+/// A scholar's Arabic, as the tafsirs have theirs: the reader's Arabic face, the ayahs in it in the mushaf's own and in the
+/// accent, and any part of it can be selected. The Hadith Encyclopedia's explanations, lessons and sources (2026-12-26).
+struct ArabicPassageText: View {
+    let text: String
+    /// Of the Arabic itself, as `Font.arabic` has it.
+    let size: CGFloat
+    let face: String
+    let accent: Color
+    var secondary = false
+
+    @Environment(\.sizeCategory) private var sizeCategory
+
+    var body: some View {
+        SelectableTextView(attributed: attributed)
+            .id(sizeCategory)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // The right edge in the Arabic interface too.
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private var attributed: NSAttributedString {
+        let isSystem = face == Settings.systemArabicFontName
+        // What stands between the words (numbers, brackets, quotation marks) is the system's, at the size it has beside them.
+        let plain = isSystem ? size : size / ArabicPassage.scale(face)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .right
+        paragraph.baseWritingDirection = .rightToLeft
+        // The Arabic faces carry their own air between the lines.
+        paragraph.lineSpacing = isSystem ? 5 : 0
+        let string = NSMutableAttributedString(string: text, attributes: [
+            .font: UIFont.roundedSystemFont(ofSize: plain),
+            .foregroundColor: secondary ? UIColor.secondaryLabel : UIColor.label,
+            .paragraphStyle: paragraph,
+        ])
+        ArabicPassage.apply(to: string, size: plain, face: face)
+        string.enumerateAttribute(.quotedAyah, in: NSRange(location: 0, length: string.length)) { value, range, _ in
+            if value != nil { string.addAttribute(.foregroundColor, value: UIColor(accent), range: range) }
+        }
+        return string
     }
 }
 

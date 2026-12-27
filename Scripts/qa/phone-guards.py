@@ -18,6 +18,7 @@ before and after a walk on a simulator. Run it again after adding a walk that do
 Each guard names one line as the commit has it and what the copy gets instead. A line that is not there
 exactly once stops the build: the code moved, and the guard has to be read again, not guessed.
 Applied twice, a guard changes nothing."""
+import os
 import sys
 
 PROBE = 'ProcessInfo.processInfo.arguments.contains("-transitionProbe")'
@@ -118,7 +119,9 @@ def main():
     if text.count(old) == 1:
         texts[full] = text.replace(old, new)
     for full, text in texts.items():
-        open(full, "w", encoding="utf-8").write(text)
+        # only what changed: a file written again, even with the same words, is compiled again
+        if not os.path.exists(full) or open(full, encoding="utf-8").read() != text:
+            open(full, "w", encoding="utf-8").write(text)
     if not says:
         print("records: this copy's stopwatch cannot say which guards it holds (a commit from before 2026-12-25): "
               "a session that asks will open no Quran reader on it")

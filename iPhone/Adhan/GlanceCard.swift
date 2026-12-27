@@ -539,7 +539,7 @@ struct GlanceCard: View {
     /// year roll-over retries), and this card rebuilds on every Settings publish; the answer only
     /// changes when the day (or the hijri reference year, at Maghrib near a year boundary, or the
     /// adjustment) does.
-    private static var nextEventCache: (day: Date, nightOn: Bool, hijriYear: Int, offset: Int, best: (name: String, date: Date)?)?
+    private static var nextEventCache: (day: Date, dayNow: Date, nightOn: Bool, hijriYear: Int, offset: Int, best: (name: String, date: Date)?)?
 
     /// The soonest upcoming entry from the app's Islamic-date list, rolled into next Hijri year if this
     /// year's occurrence has already passed.
@@ -548,7 +548,10 @@ struct GlanceCard: View {
         let today = calendar.startOfDay(for: Date())
         let hijri = settings.hijriCalendar
         let offset = settings.hijriOffset
-        let hijriYear = hijri.component(.year, from: settings.effectiveHijriReferenceDate())
+        let reference = settings.effectiveHijriReferenceDate()
+        let hijriYear = hijri.component(.year, from: reference)
+        // The day the date row reads: tomorrow already after Maghrib with the switch on, as the banner counts.
+        let dayNow = calendar.startOfDay(for: reference)
         // From midnight to Fajr the night under way is the one that began yesterday evening: a night
         // event is counted from that evening until Fajr. The 27th night left the tile at midnight, for
         // Eid, with the night half over (2026-12-26).
@@ -556,7 +559,7 @@ struct GlanceCard: View {
         let nightToday = nightOn ? calendar.date(byAdding: .day, value: -1, to: today) ?? today : today
 
         let best: (name: String, date: Date)?
-        if let cached = Self.nextEventCache, cached.day == today, cached.nightOn == nightOn,
+        if let cached = Self.nextEventCache, cached.day == today, cached.dayNow == dayNow, cached.nightOn == nightOn,
            cached.hijriYear == hijriYear, cached.offset == offset {
             best = cached.best
         } else {
@@ -574,20 +577,20 @@ struct GlanceCard: View {
                     let listed = calendar.startOfDay(for: date)
                     let isNight = Settings.nightEventTitles.contains(name)
                     let day = isNight ? calendar.date(byAdding: .day, value: -1, to: listed) ?? listed : listed
-                    if day >= (isNight ? nightToday : today) {
+                    if day >= (isNight ? nightToday : dayNow) {
                         if found == nil || day < found!.date { found = (name, day) }
                         break
                     }
                     components.year = (components.year ?? hijriYear) + 1
                 }
             }
-            Self.nextEventCache = (today, nightOn, hijriYear, offset, found)
+            Self.nextEventCache = (today, dayNow, nightOn, hijriYear, offset, found)
             best = found
         }
 
         guard let best else { return nil }
         let isNight = Settings.nightEventTitles.contains(best.name)
-        let days = calendar.dateComponents([.day], from: isNight ? nightToday : today, to: best.date).day ?? 0
+        let days = calendar.dateComponents([.day], from: isNight ? nightToday : dayNow, to: best.date).day ?? 0
         let when = days == 0 ? (isNight ? String(localized: "Tonight") : String(localized: "Today"))
             : days == 1 ? (isNight ? String(localized: "Tomorrow night") : String(localized: "Tomorrow"))
             : String(localized: "in \(days) days")

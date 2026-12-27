@@ -41,4 +41,16 @@ final class ClearedSettingTests: XCTestCase {
         UserDefaults.standard.clearForTest(key)
         XCTAssertNil(UserDefaults.standard.object(forKey: key))
     }
+
+    /// The Watch shows a switch for each of these and the iPhone sends the notification: without the sync the
+    /// Watch's switch did nothing.
+    func testTheWatchSendsWhatItsNotificationSwitchesSay() {
+        let synced = Set(Settings.watchSyncedAppStorageKeys)
+        for key in ["dateNotifications", "dateNotificationsDayBefore", "prayerNotificationEnglishNames",
+                    "prayerNotificationEndTimes", "prayerNotificationIshaEndsAtFajr"] {
+            XCTAssertTrue(synced.contains(key), key)
+        }
+        XCTAssertEqual(synced.count, Settings.watchSyncedAppStorageKeys.count, "a key is listed twice")
+        XCTAssertFalse(synced.contains("naggingPausedUntil"), "a pause is a moment, not a preference")
+    }
 }

@@ -359,9 +359,17 @@ final class LatinMarksTests: XCTestCase {
             if written != LatinMarks.plain(text) { wrong.append("\(key): \(written)") }
         }
         XCTAssertEqual(wrong.count, 0, wrong.prefix(5).joined(separator: "\n"))
-        // The English has no table of plurals of its own (its texts say "1 hadith" and "5 hadiths" as two). If it
-        // gets one, the script writes its plain form too, and this should compare them.
-        XCTAssertNil(Bundle.main.path(forResource: "Localizable", ofType: "stringsdict", inDirectory: nil, forLocalization: "en"))
+        // The counted lines ("1 book", "5 books") have a table of their own, and its plain form holds every one of them.
+        func texts(_ value: Any) -> [String] {
+            if let text = value as? String { return [text] }
+            return (value as? [String: Any])?.sorted { $0.key < $1.key }.flatMap { texts($0.value) } ?? []
+        }
+        let counted = try table("en", "Localizable.stringsdict"), bare = try table(AppLanguage.simpleEnglish, "Localizable.stringsdict")
+        XCTAssertGreaterThan(counted.count, 100)
+        XCTAssertEqual(Set(counted.keys), Set(bare.keys))
+        for (key, value) in counted {
+            XCTAssertEqual(texts(bare[key] ?? ""), texts(value).map { LatinMarks.plain($0) }, key)
+        }
     }
 
     /// The table is never offered as a language, and the app calls itself English under it.
@@ -840,5 +848,71 @@ final class CapitalsInsideWordsTests: XCTestCase {
         for shelf in library.collections {
             XCTAssertNotEqual(french.localizedString(forKey: shelf.subtitle, value: "missing", table: nil), "missing", shelf.id)
         }
+    }
+}
+
+/// Slips the app's sources were printed with, put right on 2026-12-26: chapter titles ending in the leftovers of a broken quotation
+/// mark, duas with a space before each comma, questions printed without their question mark. The rules are in
+/// Scripts/hadith_heading_shape.py, Scripts/transliteration_packs.py and Scripts/tafsir_questions.py; a pack built without them fails here.
+final class TypingSlipsTests: XCTestCase {
+    private func found(_ pattern: String, in texts: [String]) -> [String] {
+        texts.filter { $0.range(of: pattern, options: .regularExpression) != nil }
+    }
+
+    /// "â€™" is a quotation mark read in the wrong alphabet.
+    @MainActor func testChapterTitlesAreClean() throws {
+        let index = HadithChapterHeadingIndex.shared
+        for slug in HadithChapterHeadingSamples.counts.keys {
+            let rows = try XCTUnwrap(index.rowCount(slug: slug), slug)
+            let titles = index.placements(slug: slug, rows: 0..<rows).values
+                .flatMap { $0.above + $0.trailing + $0.closing }.map(\.english)
+            XCTAssertGreaterThan(titles.count, 10, slug)
+            XCTAssertEqual(found("â€|Ã|\u{FFFD}|  | [,;]", in: titles).prefix(10), [], slug)
+        }
+    }
+
+    func testDuasHaveNoSpaceBeforeAComma() throws {
+        let entries = try XCTUnwrap(HisnDuasStore.shared.loaded()).entries
+        let texts = entries.flatMap { [$0.translation, $0.duaTranslation ?? ""] }
+        XCTAssertGreaterThan(texts.count, 200)
+        XCTAssertEqual(found(" [,;.!?](?!\\.)", in: texts).prefix(10), [])
+        for text in texts {
+            XCTAssertEqual(text.filter { $0 == "(" }.count, text.filter { $0 == ")" }.count, text)
+            XCTAssertEqual(text.filter { $0 == "[" }.count, text.filter { $0 == "]" }.count, text)
+        }
+    }
+
+    func testTheMiracleArticlesReadRight() throws {
+        let articles = try XCTUnwrap(MiraclesStore.shared.library()).articles
+        let texts = articles.flatMap(\.blocks).compactMap { block -> String? in
+            switch block {
+            case .claim(let text, _), .lead(let text, _), .text(let text, _), .closer(let text, _): return text
+            case .quote(let text, _, _): return text
+            case .ayah, .image: return nil
+            }
+        }
+        XCTAssertGreaterThan(texts.count, 200)
+        XCTAssertEqual(found("1400 before|!400|colorful maintains|\\bortrayed\\b|\\bthan than\\b|ʿĀd addressed his people", in: texts).prefix(10), [])
+        XCTAssertFalse(found("When Hūd addressed his people, ʿĀd,", in: texts).isEmpty)
+    }
+
+    /// An-Naba opens on a question, and Ibn Kathir's page asks it.
+    func testIbnKathirsQuestionsAreAsked() throws {
+        let slug = "en-tafsir-ibn-kathir"
+        let pack = try XCTUnwrap(TafsirPack(slug: slug, url: try XCTUnwrap(TafsirPack.bundledURL(slug), slug)), slug)
+        let naba = try XCTUnwrap(pack.entry(surah: 78, ayah: 1)?.content)
+        XCTAssertTrue(naba.contains("What are they asking about?"), String(naba.prefix(300)))
+    }
+
+    /// English says one hadith and two hadiths.
+    func testOneIsNotCountedAsMany() throws {
+        let english = try XCTUnwrap(Bundle.main.path(forResource: "en", ofType: "lproj").flatMap(Bundle.init(path:)))
+        func line(_ key: String, _ count: Int) -> String {
+            String(format: english.localizedString(forKey: key, value: nil, table: nil), locale: Locale(identifier: "en"), count)
+        }
+        XCTAssertEqual(line("%lld hadiths", 1), "1 hadith")
+        XCTAssertEqual(line("%lld hadiths", 2), "2 hadiths")
+        XCTAssertEqual(line("%lld books", 1), "1 book")
+        XCTAssertEqual(line("%lld books", 7), "7 books")
     }
 }

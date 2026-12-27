@@ -396,6 +396,23 @@ final class PrayerTimesTests: XCTestCase {
         XCTAssertEqual(settings.currentCountryCode, "IS")
     }
 
+    /// The Hijri line is made again in a new time zone: 8 PM in New York is already the next day in London, and
+    /// yesterday's line passed for today's.
+    func testTheHijriDateIsMadeAgainInANewTimeZone() throws {
+        let settings = Settings.shared
+        let before = settings.hijriDate
+        defer { settings.hijriDate = before }
+        settings.hijriDate = nil
+        settings.updateDates()
+        let right = try XCTUnwrap(settings.hijriDate)
+        XCTAssertEqual(right.zone, TimeZone.current.identifier)
+        settings.hijriDate = HijriDate(english: "stale", arabic: "stale", date: right.date, offset: right.offset,
+                                       computedAt: right.computedAt, language: right.language, zone: "Pacific/Kiritimati")
+        settings.updateDates()
+        XCTAssertEqual(settings.hijriDate?.english, right.english)
+        XCTAssertEqual(settings.hijriDate?.zone, TimeZone.current.identifier)
+    }
+
     /// The night the clocks go back has one hour twice: an alert in the second one is not sent an hour early,
     /// and every other alert stays a time on the clock.
     func testAnAlertInTheRepeatedHourKeepsItsMoment() throws {

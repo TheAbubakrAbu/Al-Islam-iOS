@@ -12,9 +12,9 @@ import UIKit
 // header (the topic tree and one light row per narration) and nineteen xz blocks of 128 full
 // narrations, read on demand (Tilawa Guide, decision A, 2026-09-07). The door parses the header
 // alone, a narration inflates its block, and the search folds are built from every block on the
-// first search of a language; nothing here holds 14 MB of parsed JSON any more. The site's terms
-// allow reuse on two conditions: nothing is modified, added or removed, and the source is credited.
-// So the texts render exactly as published, and every screen here carries the credit.
+// first search of a language; nothing here holds 14 MB of parsed JSON any more. The site's terms ask
+// for its texts as published and for the credit, which every screen here carries. The ayahs it quotes are
+// in the mushaf's spelling (Scripts/tafsir_quran_words.py), with permission (Abu, 2026-12-26).
 
 // MARK: - Model
 
@@ -847,7 +847,10 @@ struct HadeethEncView: View {
         searchTask = Task {
             try? await Task.sleep(nanoseconds: 150_000_000)
             guard !Task.isCancelled else { return }
-            let found = await Task.detached(priority: .userInitiated) { HadeethEncStore.shared.search(query) }.value
+            let found = await Task.detached(priority: .userInitiated) {
+                // Every match: cut at 60, the header gave 60 as the total for a word in 500 of them (2026-12-26).
+                HadeethEncStore.shared.search(query, limit: .max)
+            }.value
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 guard query == self.query else { return }
@@ -859,7 +862,7 @@ struct HadeethEncView: View {
 
 private struct HadeethEncCreditFooter: View {
     var body: some View {
-        Text("From the Hadith Encyclopedia (hadeethenc.com), prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, reproduced without modification. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission.")
+        Text("From the Hadith Encyclopedia (hadeethenc.com), prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages. The ayahs it quotes are set in the mushaf's spelling, with permission. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission.")
             .font(.caption2)
     }
 }
@@ -1052,10 +1055,11 @@ struct HadeethEncHadithView: View {
             : .system(size: appearance.hadithArabicFontSize)
     }
 
-    private var arabicCaptionFont: Font {
-        appearance.hadithArabicWantsCustomFace
-            ? Font.arabic(appearance.islamArabicFontName, size: max(15, appearance.hadithArabicFontSize - 4))
-            : .system(size: max(15, appearance.hadithArabicFontSize - 4))
+    /// The scholars' Arabic, under the hadith's own size: an ayah in it is in the mushaf's face and the accent.
+    private func arabicPassage(_ text: String, secondary: Bool = false) -> some View {
+        ArabicPassageText(text: HadithTashkeel.shown(text), size: max(15, appearance.hadithArabicFontSize - 4),
+                          face: appearance.hadithArabicWantsCustomFace ? appearance.islamArabicFontName : Settings.systemArabicFontName,
+                          accent: appearance.accent, secondary: secondary)
     }
 
     var body: some View {
@@ -1130,19 +1134,7 @@ struct HadeethEncHadithView: View {
                                 .foregroundStyle(appearance.accent)
                                 if showArabicExplanation {
                                     ForEach(Array(paragraphs(hadith.arabic.explanation).enumerated()), id: \.offset) { _, paragraph in
-                                        // `arabicFontDesign` is an availability branch: as a row
-                                        // of its own the text goes in `OneRow`.
-                                        OneRow {
-                                            Text(paragraph)
-                                                .font(arabicCaptionFont)
-                                                .arabicFontDesign(custom: appearance.hadithArabicWantsCustomFace)
-                                                .multilineTextAlignment(.trailing)
-                                                .frame(maxWidth: .infinity, alignment: .trailing)
-                                                .lineLimit(nil)
-                                                .fixedSize(horizontal: false, vertical: true)
-                                                // The right edge in the Arabic interface too.
-                                                .environment(\.layoutDirection, .leftToRight)
-                                        }
+                                        arabicPassage(paragraph)
                                     }
                                 }
                             }
@@ -1157,11 +1149,7 @@ struct HadeethEncHadithView: View {
                             ForEach(Array(benefits.enumerated()), id: \.offset) { index, benefit in
                                 HStack(alignment: .top, spacing: 10) {
                                     if arabicBenefits {
-                                        Text(benefit)
-                                            .font(arabicCaptionFont)
-                                            .arabicFontDesign(custom: appearance.hadithArabicWantsCustomFace)
-                                            .multilineTextAlignment(.trailing)
-                                            .frame(maxWidth: .infinity, alignment: .trailing)
+                                        arabicPassage(benefit)
                                         Text("\(index + 1)")
                                             .font(.caption.weight(.semibold).monospacedDigit())
                                             .foregroundStyle(appearance.accent)
@@ -1181,6 +1169,8 @@ struct HadeethEncHadithView: View {
                                 // the right edge), so the pair keeps that layout in the Arabic interface.
                                 .leftToRightContent()
                                 .padding(.vertical, 2)
+                                // Under an Arabic benefit the line has the number alone to start from, at its far end.
+                                .alignmentGuide(.listRowSeparatorLeading) { arabicBenefits ? $0[.leading] : $0[.listRowSeparatorLeading] }
                             }
                         }
                     }
@@ -1188,20 +1178,7 @@ struct HadeethEncHadithView: View {
                     if !hadith.arabic.reference.isEmpty {
                         Section(header: Text("SOURCES").articleAnchor(HadeethEncHadith.anchor("sources"))) {
                             ForEach(Array(paragraphs(hadith.arabic.reference, separator: "\n").enumerated()), id: \.offset) { _, line in
-                                // `arabicFontDesign` is an availability branch: as a row of its
-                                // own the text goes in `OneRow`.
-                                OneRow {
-                                    Text(line)
-                                        .font(arabicCaptionFont)
-                                        .arabicFontDesign(custom: appearance.hadithArabicWantsCustomFace)
-                                        .foregroundStyle(.secondary)
-                                        .multilineTextAlignment(.trailing)
-                                        .frame(maxWidth: .infinity, alignment: .trailing)
-                                        .lineLimit(nil)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                        // The right edge in the Arabic interface too.
-                                        .environment(\.layoutDirection, .leftToRight)
-                                }
+                                arabicPassage(line, secondary: true)
                             }
                         }
                     }
@@ -1245,7 +1222,7 @@ struct HadeethEncHadithView: View {
                         ai: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.aiArticle(entry: entry) },
                         // A page of the Hadith tab: nothing in Islam Settings changes it.
                         settingsGear: false)
-        .navigationTitle(titleOverride ?? "Hadith \(entry.id.localizedDigits)")
+        .navigationTitle(titleOverride ?? String(localized: "Hadith \(entry.id.localizedDigits)"))
         .openScreen(.hadeethEncHadith, id: entry.id)
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -174,7 +174,8 @@ enum CarPlayContent {
         }
         if let last = lastAyah, let surah = surahs[last.surahNumber] {
             resume.append(CarPlayRow(
-                text: String(localized: "\(surah.name), Ayah \(last.ayahNumber)"),
+                // Kept in Hafs's count: shown in the reader's own, as the phone's row does (2026-12-26).
+                text: String(localized: "\(surah.name), Ayah \(QiraahComparison.readerNumber(forHafs: last.ayahNumber, surahID: last.surahNumber))"),
                 detail: String(localized: "Plays on through the surah"),
                 artwork: .number(surah.number),
                 action: .resumeLastAyah

@@ -281,7 +281,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     var pendingFetchFlags: (force: Bool, notification: Bool, runAutoChecks: Bool) = (false, false, true)
 
     /// Write counters for the memoized derivations (`profileStatsStamp`, `trackerStats`). They used to
-    /// hash every content blob - up to five years of tracker marks and ~6,000 khatm keys - on EVERY
+    /// hash every content blob - up to ten years of tracker marks and ~6,000 khatm keys - on EVERY
     /// render of the Settings tab's profile row and on every Settings publish (`AchievementWatcher`).
     /// A counter bumped by the setters costs nothing and answers the same question: did anything change.
     /// In-process only; the stamps are only ever compared within one run.
@@ -1126,6 +1126,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // Recomputes the times, reschedules every notification and reloads the widgets (deferred).
         fetchPrayerTimes(force: true)
         #endif
+        // With no place to compute for (an erase with location off) that fetch ends early, and the widgets kept
+        // showing the city that was just erased (2026-12-26).
+        reloadWidgets(deferred: true, scope: .all)
         // Allow Notifications may have moved underneath its `didSet`: on, the Quran, Sunnah and planner
         // reminders come back (they stayed silent until the next launch); off, what is pending goes.
         notificationsEnabledDidChange()
@@ -1413,7 +1416,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "surahOpenCountsData", "surahPlayCountsData",
         // The calculators' figures: the user's own numbers, typed in.
         "zakahCash", "zakahGold", "zakahSilver", "zakahBusiness", "zakahTradeShares", "zakahLongShares",
-        "zakahOwedToYou", "zakahDebts", "zakahMetalPrice", "zakahGoldPrice", "zakahSilverPrice", "zakahNisab",
+        "zakahOwedToYou", "zakahDebts", "zakahGoldSilver", "zakahInvestments", "zakahMetalPrice", "zakahGoldPrice", "zakahSilverPrice", "zakahNisab",
         "zakahFitrPeople", "zakahFitrCost",
         "faraidEstate", "faraidDebts", "faraidFuneral", "faraidBequest", "faraidCounts",
     ]
@@ -3173,6 +3176,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// options replace the page's text wholesale - same canonical page boundaries, same fit-to-page - with
     /// the transliteration, The Clear Quran, or Saheeh International. Headings follow the page's language.
     @Setting("mushafPageLanguage") var mushafPageLanguage: String = MushafPageLanguage.arabic.rawValue
+
+    /// Whether the Arabic the settings dress is on screen: the rows', or a page set in Arabic, which shows its text
+    /// whatever Show Arabic says (2026-12-26: with it off, everything that shapes the page went away or locked,
+    /// while the page went on following it).
+    var arabicIsRead: Bool {
+        #if os(iOS)
+        showArabicText || (quranPageMode && resolvedMushafPageLanguage == .arabic)
+        #else
+        showArabicText
+        #endif
+    }
 
     var resolvedMushafPageLanguage: MushafPageLanguage {
         let base = MushafPageLanguage(rawValue: mushafPageLanguage) ?? .arabic

@@ -768,6 +768,24 @@ struct NamesView: View {
     }
     #endif
 
+    #if os(iOS)
+    /// A card's or a widget's door into one name: opens it the way a tap does, once the names are up.
+    private func openPendingName(_ number: Int?) {
+        guard let number, namesData.isReadyForUI else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            // Cleared here, a turn later, not inside the publisher's own delivery: a value is
+            // delivered while it is still being stored, so a clear made during the delivery was
+            // written over by the value itself, and the same name opened again on the next visit
+            // to this page (2026-12-25).
+            guard namesData.pendingNameNumber == number else { return }
+            namesData.pendingNameNumber = nil
+            if let name = namesData.namesOfAllah.first(where: { $0.number == number }) {
+                FocusOverlayPresenter.shared.present(.name(name, withDetails: true))
+            }
+        }
+    }
+    #endif
+
     var body: some View {
         let hasActiveSearch = !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         // One pass per render: the favorite set used to be rebuilt (`Set(...)`) at every row's
@@ -917,18 +935,10 @@ struct NamesView: View {
         .onAppear { namesData.retryIfNeeded() }
         #if os(iOS)
         // A card's door into one name: open it the way a tap does, once the names are up.
-        .onReceive(namesData.$pendingNameNumber) { number in
-            guard let number, namesData.isReadyForUI else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                // Cleared here, a turn later, not inside the publisher's own delivery: a value is
-                // delivered while it is still being stored, so a clear made during the delivery was
-                // written over by the value itself, and the same name opened again on the next visit
-                // to this page (2026-12-25).
-                if namesData.pendingNameNumber == number { namesData.pendingNameNumber = nil }
-                if let name = namesData.namesOfAllah.first(where: { $0.number == number }) {
-                    FocusOverlayPresenter.shared.present(.name(name, withDetails: true))
-                }
-            }
+        .onReceive(namesData.$pendingNameNumber) { openPendingName($0) }
+        // Asked for before the names were up (a widget's tap on a cold launch): answered once they are.
+        .onChange(of: namesData.isReadyForUI) { ready in
+            if ready { openPendingName(namesData.pendingNameNumber) }
         }
         #if DEBUG
         .debugPushDestination(isPresented: $debugOpenName) {

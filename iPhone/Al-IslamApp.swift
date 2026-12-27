@@ -470,14 +470,13 @@ private struct MainTabView: View {
             // Islam tab's own `.onReceive` pushes the resource from there.
             .onReceive(AppNavigation.shared.$pendingIslam) { target in
                 guard let target else { return }
-                if case .hadithTab = target {
-                    land(on: .hadith)
-                    AppNavigation.shared.pendingIslam = nil
-                } else if case .tab = target {
-                    land(on: .islam)
-                    AppNavigation.shared.pendingIslam = nil
-                } else {
-                    land(on: .islam)
+                if case .hadithTab = target { land(on: .hadith) } else { land(on: .islam) }
+                // These two push nothing, so they are cleared here, a turn later: a clear made inside the delivery
+                // is written over by the value itself, and a second iPad window jumped to the tab (2026-12-26).
+                if target == .hadithTab || target == .tab {
+                    DispatchQueue.main.async {
+                        if AppNavigation.shared.pendingIslam == target { AppNavigation.shared.pendingIslam = nil }
+                    }
                 }
             }
             // A study sheet's "Open in Book" (HadithResolvedList.swift) lands on the Hadith tab; the

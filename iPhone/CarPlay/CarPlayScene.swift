@@ -162,7 +162,10 @@ final class CarPlayController {
             lastSurah: settings.lastListenedSurah,
             lastAyah: settings.lastListenedAyah,
             favorites: settings.favoriteSurahs,
-            bookmarks: settings.bookmarkedAyahsInMushafOrder,
+            // Past what the list holds, the newest: in mushaf order it was the same dozen for ever (2026-12-26).
+            bookmarks: settings.bookmarkedAyahs.count > CarPlayContent.bookmarkLimit
+                ? Array(settings.bookmarkedAyahs.suffix(CarPlayContent.bookmarkLimit).reversed())
+                : settings.bookmarkedAyahsInMushafOrder,
             history: player.listeningHistory,
             surahs: surahs,
             playback: playback,

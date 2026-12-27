@@ -257,12 +257,10 @@ struct QiblaView: View {
             return memo.miles
         }
 
-        let miles = haversineMiles(
-            fromLatitude: currentLocation.latitude,
-            fromLongitude: currentLocation.longitude,
-            toLatitude: Self.kaabaCoordinate.latitude,
-            toLongitude: Self.kaabaCoordinate.longitude
-        )
+        // The Earth tile's own measure (`GlanceCard.metersToKaaba`), so the two print one distance (2026-12-26).
+        let miles = CLLocation(latitude: currentLocation.latitude, longitude: currentLocation.longitude)
+            .distance(from: CLLocation(latitude: Self.kaabaCoordinate.latitude,
+                                       longitude: Self.kaabaCoordinate.longitude)) / 1609.34
         Self.distanceMemo = (currentLocation.latitude, currentLocation.longitude, miles)
         return miles
     }
@@ -662,22 +660,6 @@ struct QiblaView: View {
         if delta > 180 { delta -= 360 }
         if delta < -180 { delta += 360 }
         return delta
-    }
-
-    private func haversineMiles(
-        fromLatitude lat1: Double,
-        fromLongitude lon1: Double,
-        toLatitude lat2: Double,
-        toLongitude lon2: Double
-    ) -> Double {
-        let radiusMiles = 3_958.7613
-        let dLat = (lat2 - lat1) * .pi / 180
-        let dLon = (lon2 - lon1) * .pi / 180
-        let rLat1 = lat1 * .pi / 180
-        let rLat2 = lat2 * .pi / 180
-        let a = sin(dLat / 2) * sin(dLat / 2)
-            + cos(rLat1) * cos(rLat2) * sin(dLon / 2) * sin(dLon / 2)
-        return radiusMiles * 2 * atan2(sqrt(a), sqrt(1 - a))
     }
 
     private func prepareHaptics() {

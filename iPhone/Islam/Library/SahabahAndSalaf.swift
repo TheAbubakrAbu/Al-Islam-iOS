@@ -918,7 +918,7 @@ struct CompanionTenView: View {
             .hadith("muslim:2496", cite: "Ṣaḥīḥ Muslim 2496", arabic: 37...50, english: [0...21]),
             .longOnly(.ayah("48:18")),
             .longOnly(.text("Ḥārithah ibn Surāqah, killed by a stray arrow at Badr, is in al-Firdaws, the highest garden (Ṣaḥīḥ al-Bukhārī 2809). Khadījah, Fāṭimah, al-Ḥasan, al-Ḥusayn and Jaʿfar each have glad tidings of their own, told in the chapters on the Prophet’s household.")),
-            .longOnly(.hadith("bukhari:2809", cite: "Ṣaḥīḥ al-Bukhārī 2809", arabic: 36...77, english: [16...84])),
+            .longOnly(.hadith("bukhari:2809", cite: "Ṣaḥīḥ al-Bukhārī 2809", arabic: 36...77, english: [17...85])),
             .longOnly(.table("Others promised Paradise", columns: ["Who", "What is told of them"], rows: [
                 ["Bilāl ibn Rabāḥ", "The freed slave who called the adhān"],
                 ["Thābit ibn Qays", "The orator of the Anṣār, who was sure his deeds were lost"],
@@ -1470,7 +1470,7 @@ struct CompanionFirstBelieversView: View {
             .longOnly(.text("Saʿd ibn Abī Waqqāṣ (may Allah be pleased with him) said that for seven days after he accepted Islam he was one third of the Muslims he knew of (Ṣaḥīḥ al-Bukhārī 3727).")),
             .longOnly(.hadith("bukhari:3727", cite: "Ṣaḥīḥ al-Bukhārī 3727", arabic: 29...44, english: [0...27])),
             .longOnly(.text("The leaders of Quraysh noticed who these people were and made it an argument against the message: if the Prophet wanted the nobles to sit with him, let him send away the poor. Saʿd named the men they meant:")),
-            .longOnly(.hadith("muslim:2413b", cite: "Ṣaḥīḥ Muslim 2413", arabic: 23...86, english: [0...102])),
+            .longOnly(.hadith("muslim:2413b", cite: "Ṣaḥīḥ Muslim 2413", arabic: 23...86, english: [0...101])),
             .longOnly(.ayah("6:52", words: 0...8)),
             .longOnly(.text("Heraclius drew the same lesson from the other side. When he questioned Abū Sufyān about the new prophet, he asked whether the nobles followed him or the weak, and on hearing that it was the weak he said that such are the followers of the messengers (Ṣaḥīḥ al-Bukhārī 7). A message that grows first among the powerless cannot be explained by the power it brings, because at the beginning it brought them nothing but suffering.")),
             .figure("firstBelievers"),
@@ -1796,7 +1796,7 @@ struct CompanionWomenView: View {
         ]),
         ArticleSection("ASMĀʾ BINT ABĪ BAKR", [
             .text("Asmāʾ (may Allah be pleased with her), the elder daughter of Abū Bakr and sister of ʿĀʾishah, helped prepare the Hijrah itself:"),
-            .hadith("bukhari:2979", cite: "Ṣaḥīḥ al-Bukhārī 2979", arabic: 24...74, english: [0...92]),
+            .hadith("bukhari:2979", cite: "Ṣaḥīḥ al-Bukhārī 2979", arabic: 24...74, english: [0...93]),
             .longOnly(.text("She married az-Zubayr ibn al-ʿAwwām when he owned nothing but a water camel and a horse, and she fed the horse, drew the water, kneaded the dough and carried date stones on her head from his land two miles away, until Abū Bakr sent her a servant to look after the horse (Ṣaḥīḥ al-Bukhārī 5224). When her mother came to visit her in Madinah while still a polytheist, she asked the Prophet whether she should keep the tie, and he told her to keep good relations with her mother (Ṣaḥīḥ al-Bukhārī 2620).")),
             .longOnly(.hadith("bukhari:5224", cite: "Ṣaḥīḥ al-Bukhārī 5224", arabic: 21...173, english: [0...105, 291...312])),
             .longOnly(.hadith("bukhari:2620", cite: "Ṣaḥīḥ al-Bukhārī 2620", arabic: 22...55, english: [0...56])),

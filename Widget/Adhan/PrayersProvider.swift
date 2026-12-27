@@ -173,12 +173,12 @@ enum AdhanWidgetDateFormatting {
             return HijriDateParts(
                 language: .english,
                 weekday: latinWeekdayFormatter.string(from: weekdayDate),
-                day: String(day),
+                day: isEnglish ? String(day) : String(day).localizedDigits,
                 month: monthName,
                 // The paired months, numbered (see `HijriDateParts.shortMonth`).
                 shortMonth: isEnglish && (3...6).contains(month) ? HijriMonth.englishDateNames[month - 1] : monthName,
                 year: latinLocale.identifier == "en" ? "\(year) AH" : latinYearFormatter.string(from: date),
-                yearNumber: String(year)
+                yearNumber: isEnglish ? String(year) : String(year).localizedDigits
             )
         case .arabic:
             return HijriDateParts(
@@ -572,9 +572,10 @@ struct PrayersProvider: TimelineProvider {
     func seedSettingsFromAppGroup() {
         // The raw bytes, not a decoded `Prayers`: assigning `settings.prayers` re-encoded what was just
         // decoded (its setter persists through `prayersData`). `prayers` decodes lazily on first read.
-        // Gone from a store that can be read (the accent is always there) means erased in the app: a
-        // process still running then kept the old city and its times.
-        let storeIsReadable = store?.object(forKey: "accentColor") != nil
+        // Gone from a store that can be read means erased in the app: a process still running then kept the old
+        // city and its times. The accent is only there once one was picked (2026-12-26); every erase
+        // writes the Hijri switch back (`remirrorAppGroupPreferences`).
+        let storeIsReadable = store?.object(forKey: "accentColor") != nil || store?.object(forKey: "switchHijriDateAtMaghrib") != nil
         if let data = store?.data(forKey: "prayersData"), !data.isEmpty {
             if settings.prayersData != data { settings.prayersData = data }
         } else if storeIsReadable, !settings.prayersData.isEmpty {

@@ -317,12 +317,12 @@ enum HelpDoorCatalog {
     #if HAS_QURAN
     /// The Quran: reading the script, reading along before knowing it, and the surahs of the week.
     private static func quran(_ settings: Settings, sunnah: SunnahReminderStore) -> [HelpDoor] {
-        // Beginner Mode spaces out the Arabic, so with the Arabic hidden it has nothing to do (its
+        // Beginner Mode spaces out the Arabic, so with no Arabic on screen it has nothing to do (its
         // switch goes dead on Arabic Text); transliteration is Hafs an Asim's only.
-        let beginner = settings.showArabicText && settings.beginnerMode
+        let beginner = settings.arabicIsRead && settings.beginnerMode
         let transliteration = settings.isHafsDisplay && settings.showTransliteration
         var beginnerActions: [HelpDoorAction] = []
-        if settings.showArabicText {
+        if settings.arabicIsRead {
             beginnerActions.append(.toggle(String(localized: "Arabic Beginner Mode"), isOn: settings.beginnerMode,
                                            systemImage: "text.word.spacing") { on in
                 withAnimation(.easeInOut) { settings.beginnerMode = on }
@@ -1080,11 +1080,11 @@ private struct BeginnerModeAnswer: View {
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     var body: some View {
         SettingsToggle(String(localized: "Enable Arabic Beginner Mode"),
-                       caption: settings.showArabicText
+                       caption: settings.arabicIsRead
                            ? String(localized: "Puts a space between each Arabic letter to make it easier for beginners to read the Quran.")
                            : String(localized: "The Arabic is hidden, so there is nothing to space out. Arabic Text, below, shows it again."),
                        isOn: $quranDisplay.beginnerMode)
-            .disabled(!settings.showArabicText)
+            .disabled(!settings.arabicIsRead)
     }
 }
 #endif

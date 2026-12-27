@@ -519,6 +519,9 @@ enum AppLinkRouter {
         case .tab(let name):
             if name == "qibla" {
                 navigation.openAdhan(.qibla)
+            } else if name == "adhan" {
+                // The prayer times themselves, not whatever page was left open over them.
+                navigation.openAdhan(.tab)
             } else {
                 navigation.pendingTab = name
             }
@@ -802,6 +805,11 @@ enum ScriptureCitations {
         let found = scan(text)
         lock.lock(); cache[text] = found; lock.unlock()
         return found
+    }
+
+    /// Memory-warning purge (`MemoryTrim`, 2026-12-26): a paragraph is read again when it is next drawn.
+    static func purge() {
+        lock.lock(); cache = [:]; lock.unlock()
     }
 
     /// "Quran 2:185", "Qur'an 2:185-186".
@@ -1306,12 +1314,13 @@ struct ShareCircleButton: View {
 
 /// The share arrow in its glass circle, for `ShareCircleButton` and a page whose tap opens a card of its own.
 struct ShareCircleGlyph: View {
+    @Environment(\.appearance) private var appearance
     var side: CGFloat = 50
 
     var body: some View {
         Image(systemName: "square.and.arrow.up")
             .font(.system(size: side * 0.4, weight: .semibold))
-            .foregroundColor(Settings.shared.accentColor.color)
+            .foregroundColor(appearance.accent)
             // Nudged up a point: the glyph's arrow makes it sit low in a circle.
             .offset(y: -1.5)
             .frame(width: side, height: side)

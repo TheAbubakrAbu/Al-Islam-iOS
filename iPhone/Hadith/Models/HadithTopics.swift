@@ -351,7 +351,7 @@ struct HadithTopicView: View {
     private var laneLabel: String {
         // A whole lane is its own headline, so the eyebrow names the library instead.
         guard !topic.isWholeLane else { return String(localized: "BROWSE BY TOPIC") }
-        return (HadithTopicsStore.shared.lanes.first(where: { $0.id == topic.lane })?.label.localizedDisplay ?? String(localized: "Browse by Topic")).uppercased()
+        return (HadithTopicsStore.shared.lanes.first(where: { $0.id == topic.lane })?.label.localizedDisplay ?? String(localized: "Browse by Topic")).localizedUppercase
     }
 
     private static let bookOrder = ["bukhari", "muslim", "abudawud", "tirmidhi"]

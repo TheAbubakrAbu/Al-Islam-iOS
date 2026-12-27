@@ -564,7 +564,7 @@ struct ShareAyahSheet: View {
 
         if settings.showSurahInformation {
             if settings.showQiraahDetails && shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
+            s += "\(surah.ayahCountLabel(for: shareSettings.arabic ? arabicQiraah : nil)) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
         }
 
         return s
@@ -1541,7 +1541,7 @@ extension ShareAyahSheet {
         }
         if settings.showSurahInformation {
             if shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
+            s += "\(surah.ayahCountLabel(for: shareSettings.arabic ? entry.arabicQiraah : nil)) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
         }
         return s
     }
@@ -1835,7 +1835,7 @@ extension ShareAyahSheet {
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah
             addText(NSAttributedString(
-                string: "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)",
+                string: "\(only.ayahCountLabel(for: shareSettings.arabic ? entries[0].arabicQiraah : nil)) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)",
                 attributes: captionAttr), gap: hasCitation ? 4 : 20)
         }
 
@@ -1974,7 +1974,7 @@ extension ShareAyahSheet {
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah
             if includeRiwayah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)"
+            s += "\(only.ayahCountLabel(for: shareSettings.arabic ? entries[0].arabicQiraah : nil)) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)"
         }
         return s
     }

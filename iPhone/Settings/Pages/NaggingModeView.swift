@@ -408,7 +408,9 @@ struct NaggingOptionsView: View {
                 if settings.naggingMode {
                     scheduleSection
                     soundSection
-                    pauseSection
+                    // A paired Watch schedules nothing and a pause is never synced: there it only said "Paused"
+                    // while the phone went on reminding (2026-12-26).
+                    if settings.shouldScheduleNotificationsLocally { pauseSection }
                 } else {
                     // Reached from search with the mode off: the switch, and nothing it would govern.
                     Section(header: Text("NAGGING MODE").phoneHeader()) {
@@ -615,8 +617,11 @@ struct NaggingHowItWorksView: View {
                 Section(header: Text("GOOD TO KNOW").phoneHeader()) {
                     knowRow("hand.tap.fill", String(localized: "Answer without opening the app"),
                             String(localized: "Touch and hold a reminder on the Lock Screen to say you prayed. Your answer marks the prayer tracker and cancels the rest of that prayer's reminders."))
+                    // The Watch's Adhan tab has no tracker to mark.
+                    #if os(iOS)
                     knowRow("checklist", String(localized: "Marking the tracker counts as your answer"),
                             String(localized: "Mark a prayer on the Adhan tab, on time, late, or missed, and its reminders stop for the day. Clear the mark and they come back."))
+                    #endif
                     knowRow("questionmark.bubble.fill", String(localized: "Tapping any prayer notification asks too"),
                             String(localized: "Open the app from an adhan, a prenotification, or a nag, and it asks \u{201C}Did you pray it?\u{201D} about the prayer that notification was for, even days later, unless you have already answered."))
                     knowRow("moon.zzz.fill", String(localized: "They reach you in a Focus if you let them"),

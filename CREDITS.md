@@ -31,7 +31,7 @@ App Store: <https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655>
 ### Quran
 
 - **English transliteration of the Quran** - the app's own, made from its Arabic text of Hafs by `Scripts/quran_transliteration.py` in the spelling the rest of the app uses, and checked against **Risan Bagja Pradana**'s quran-json, where the app's first transliteration came from - <https://github.com/risan/quran-json>
-- **English Saheeh International translation** - **Global Quran** - <https://globalquran.com/download/data/>
+- **English Saheeh International translation** - **Global Quran** - <https://globalquran.com/>
 - **Saheeh International's footnotes** - the publisher, **Noor International Center**, through **QuranEnc.com** (Encyclopedia of the Noble Quran), version 1.1.2 - <https://quranenc.com/en/browse/english_saheeh>. Their words are as published; the app numbers them from 1 in each ayah.
 - **English Clear Quran translation and its footnotes** - *The Clear Quran®* by **Dr. Mustafa Khattab**, used with permission - <https://theclearquran.org/>. Its words are the book's, taken ayah by ayah from the publisher's ebook by **quran-ebook** - <https://github.com/zeeyado/quran-ebook>; the app numbers the footnotes from 1 in each ayah.
 - **All Quranic Arabic text and all qiraat/riwayaat data** - **quran-data-kfgqpc (KFGQPC)** - <https://github.com/thetruetruth/quran-data-kfgqpc>
@@ -83,7 +83,7 @@ App Store: <https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655>
 - **Hisn al-Muslim (Fortress of the Muslim)** - texts, transliterations, translations and references from the Dhikr API of **islamic.app**; the recitations stream from **hisnmuslim.com**; the library came to the app from **Tilawa**, by my friend **Jamil Hammoudeh**, with his permission - <https://www.hisnmuslim.com/>
 - **Miracles of the Quran (202 articles)** - **miracles-of-quran.com**, whose author waived rights on the site's own prose; the illustrations stream from **Tilawa**'s copy, by **Jamil Hammoudeh**, with his permission. Third-party excerpts inside the articles are kept short and attributed to their own sources - <https://www.miracles-of-quran.com/>
 - **Islam articles further reading** - **IslamQA** - <https://islamqa.info/en>. The articles themselves are written for this app and cite the classical works by name; IslamQA is the answer each one links out to.
-- **Hadith Encyclopedia (the explained hadith behind the topic pages)** - **hadeethenc.com** - <https://hadeethenc.com/>
+- **Hadith Encyclopedia (the explained hadith behind the topic pages)** - **hadeethenc.com**, with the ayahs it quotes set in the mushaf's spelling, with permission - <https://hadeethenc.com/>
 - **Islamic Journal** - **Tilawa**, by **Jamil Hammoudeh**, with his permission - <https://github.com/jamilhammoudeh/quran-app>
 - **Rakah Counter (the idea)** - **Rak'ah Counter**, an Android app by **Belal** - <https://github.com/3dBelal/rakah-counter>. The idea of a phone lying face up on the prayer mat that counts each sujood is his; his repository carries no license, so Al-Islam's counter is its own code, counting with the Face ID camera's distance sensor and the brightness of the view; no picture is kept.
 

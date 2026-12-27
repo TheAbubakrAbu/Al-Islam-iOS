@@ -1216,7 +1216,8 @@ struct PrayerList: View {
         // The watch has no home city and never decides traveling mode for itself, so it names
         // neither: mentioning a city it does not measure from, and cannot change, only misleads.
         // Traveling mode is set on the phone (or by hand here on a standalone watch).
-        let homeSentence = String(localized: "Traveling mode is set in the iPhone app.")
+        let homeSentence = Settings.shared.shouldScheduleNotificationsLocally
+            ? "" : String(localized: "Traveling mode is set in the iPhone app.")
         #else
         // Names the HOME CITY the 48-mile rule measures from, and points at the exact control that
         // changes it - "customize in settings" alone left the reader hunting (user rule).

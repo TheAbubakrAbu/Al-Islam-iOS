@@ -16802,6 +16802,24 @@
             "state" : "translated",
             "value" : "%@ എന്നതിന്റെ അർത്ഥം “%@” എന്നാണ്. ഖുർആനിലെ വാക്കുകളിൽ %lld എണ്ണത്തിൽ ഇത് വരുന്നു."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%@ means “%@”. It is in %lld word of the Quran."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%@ means “%@”. It is in %lld words of the Quran."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -17348,6 +17366,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "சராசரியாக %@ அறிவிப்பாளர்கள், %lld ஹதீஸ்கள்"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%@ narrators on average, %lld hadith"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%@ narrators on average, %lld hadiths"
+                }
+              }
+            }
           }
         }
       }
@@ -26897,9 +26933,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %lld supplications from the Fortress of the Muslim, with the reference each is narrated from. Tap the play pill under a duʿāʾ to hear it recited."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%@: %lld supplication from the Fortress of the Muslim, with the reference it is narrated from. Tap the play pill under a duʿāʾ to hear it recited."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%@: %lld supplications from the Fortress of the Muslim, with the reference each is narrated from. Tap the play pill under a duʿāʾ to hear it recited."
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -29789,6 +29837,94 @@
         }
       }
     },
+    "%lld Companions" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld من الصحابة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld صحابہ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sahabat"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sahabat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sahâbî"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Compagnons"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld জন সাহাবী"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Gefährten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Compañeros"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld metgezellen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сподвижников: %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld सहाबा"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld സ്വഹാബികൾ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld நபித்தோழர்கள்"
+          }
+        }
+      }
+    },
     "%lld Companions, through %lld teachers" : {
       "localizations" : {
         "ar" : {
@@ -29873,6 +30009,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld நபித்தோழர்கள், %lld ஆசிரியர்கள் வழியாக"
+          }
+        }
+      }
+    },
+    "%lld Companions, through 1 teacher" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld من الصحابة، بواسطة شيخ واحد"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld صحابہ، ایک استاد کے واسطے سے"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sahabat, melalui 1 guru"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sahabat, melalui 1 guru"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sahâbî, 1 hoca vasıtasıyla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Compagnons, par 1 maître"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld জন সাহাবী, 1 জন শিক্ষকের মাধ্যমে"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Gefährten, über 1 Lehrer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Compañeros, a través de 1 maestro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld metgezellen, via 1 leraar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сподвижников: %lld, через одного учителя"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld सहाबा, 1 उस्ताद के वास्ते से"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld സ്വഹാബികൾ, 1 ഗുരു വഴി"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld நபித்தோழர்கள், 1 ஆசிரியர் வழியாக"
           }
         }
       }
@@ -32804,6 +33028,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ഉത്തരങ്ങൾക്ക് സൂചന ഉപയോഗിച്ചു"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld answer used a hint"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld answers used a hint"
                 }
               }
             }
@@ -35864,6 +36106,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld calf a year old"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld calves a year old"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -37285,6 +37545,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld character left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld characters left"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -37935,6 +38213,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "மூன்றாம் ஆண்டில் உள்ள %lld பசுக்கள்"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld cow in its third year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld cows in their third year"
                 }
               }
             }
@@ -38921,6 +39217,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld நாட்களுக்கு முன்"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld days ago"
                 }
               }
             }
@@ -41778,6 +42092,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld hadith from the narrators above"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld hadiths from the narrators above"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -44628,6 +44960,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld lesson passed"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld lessons passed"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -45970,6 +46320,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld match found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld matches found"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -47086,6 +47454,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld நிமிடங்கள் மீதம். பெயரைப் படிக்க ஒரு பாடத்தைத் தொடவும், திறக்க அதைத் தட்டவும்."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld minute left. Touch a lesson to read its name, tap it to open it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld minutes left. Touch a lesson to read its name, tap it to open it."
                 }
               }
             }
@@ -48342,6 +48728,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narration came down this road."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrations came down this road."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -49078,6 +49482,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrator at its narrowest point"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrators at its narrowest point"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -49280,6 +49702,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrator at this level"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrators at this level"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -49478,6 +49918,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld overleveraars zelfs op zijn smalste punt"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrator even at its narrowest point"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrators even at its narrowest point"
                 }
               }
             }
@@ -49698,6 +50156,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld overleveraars genoemd in de overleveringsketens"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrator named in its chains"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld narrators named in its chains"
                 }
               }
             }
@@ -56467,6 +56943,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld prayer marked"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld prayers marked"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -56825,6 +57319,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ഉദ്ധരണികൾ AI-ക്ക് നൽകിയ ഒരു ഉറവിടവുമായും പൊരുത്തപ്പെടുന്നില്ല, അതിനാൽ ‘വാക്കുകൾ സ്ഥിരീകരിച്ചിട്ടില്ല’ എന്ന് അടയാളപ്പെടുത്തിയിരിക്കുന്നു: പരമാവധി ആശയവിവരണങ്ങളായി മാത്രം അവയെ കാണൂ."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld quotation does not match any source the AI was given and is marked “wording not verified”: treat it as a paraphrase at best."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld quotations do not match any source the AI was given and are marked “wording not verified”: treat them as paraphrases at best."
                 }
               }
             }
@@ -57635,6 +58147,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld reading alone"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld readings alone"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -58117,6 +58647,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld reciter downloaded"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld reciters downloaded"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -58357,6 +58905,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "AI ഓർമ്മയിൽ നിന്ന് എടുത്ത %lld റഫറൻസുകൾ നീക്കം ചെയ്തു, കാരണം അവ അതിന് നൽകിയ ഉറവിടങ്ങളിൽ ഉൾപ്പെടുന്നില്ല."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld reference the AI recalled from memory was removed because it is not among the sources it was given."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld references the AI recalled from memory were removed because they are not among the sources it was given."
                 }
               }
             }
@@ -61632,6 +62198,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld setting changed from the default"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld settings changed from the default"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -61957,6 +62541,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ ആപ്പിൽ മാത്രമുള്ള %1$lld ക്രമീകരണങ്ങൾ"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld setting only %@ has"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld settings only %@ has"
+                }
+              }
+            }
           }
         }
       }
@@ -63486,6 +64088,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld source the app found but the answer did not cite"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld sources the app found but the answer did not cite"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -63824,9 +64444,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld supplications from Ḥiṣn al-Muslim."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld supplication from Ḥiṣn al-Muslim."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld supplications from Ḥiṣn al-Muslim."
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -64404,9 +65036,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sūrahs counted alike"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld sūrah counted alike"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld sūrahs counted alike"
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -64886,9 +65530,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sūrahs failed to download after several attempts. Tap Download to retry just the missing sūrahs."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld sūrah failed to download after several attempts. Tap Download to retry just the missing sūrah."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld sūrahs failed to download after several attempts. Tap Download to retry just the missing sūrahs."
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -66818,6 +67474,24 @@
             "state" : "translated",
             "value" : "ഖുർആനിൽ %lld തവണ"
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld time in the Quran"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld times in the Quran"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -66860,9 +67534,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld times in this āyah"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld time in this āyah"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld times in this āyah"
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -68068,6 +68754,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld word from three letters"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld words from three letters"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -68632,6 +69336,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld word marked known"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld words marked known"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -68866,6 +69588,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld വാക്കുകൾ വ്യത്യസ്തമായി ഓതുന്നു"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld word read differently"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld words read differently"
                 }
               }
             }
@@ -69110,6 +69850,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "வேறுவிதமாக எழுதப்படும் %lld சொற்கள்"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld word written differently"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏%lld words written differently"
                 }
               }
             }
@@ -117406,100 +118164,6 @@
         }
       }
     },
-    "A Tidier Ayah Sheet" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ترتيب أوضح لصفحة الآية"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Tidier Āyah Sheet"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آیت کا صفحہ اب زیادہ سلیقے سے"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lembar Ayat yang Lebih Rapi"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Helaian Ayat yang Lebih Kemas"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daha Düzenli Ayet Sayfası"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une fiche de verset plus claire"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আরও গোছানো আয়াতের পাতা"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Аяты: все на своих местах"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "आयत का ज़्यादा सुथरा पन्ना"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Versblatt, aufgeräumt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La hoja de la aleya, más ordenada"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "കൂടുതൽ അടുക്കുള്ള ആയത്ത് ഷീറ്റ്"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "இன்னும் ஒழுங்கான வசனப் பக்கம்"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een overzichtelijker versblad"
-          }
-        }
-      }
-    },
     "A WAAW FIRST: MITHAAL" : {
       "localizations" : {
         "ar" : {
@@ -131179,9 +131843,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A faint %@ wash, the color of %@, on its %lld āyahs"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏A faint %@ wash, the color of %@, on its %lld āyah"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏A faint %@ wash, the color of %@, on its %lld āyahs"
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -181905,6 +182581,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ എന്ന അധ്യായത്തിൽ മാർക്കിടുന്ന പരീക്ഷ: %lld പാഠങ്ങൾ"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏A scored test on %@: %lld lesson"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏A scored test on %@: %lld lessons"
+                }
+              }
+            }
           }
         }
       }
@@ -262659,9 +263353,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al-ḥamdu li-llāh, you finished the Quran over %lld days. May Allah accept it and make it a witness for you."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Al-ḥamdu li-llāh, you finished the Quran over %lld day. May Allah accept it and make it a witness for you."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Al-ḥamdu li-llāh, you finished the Quran over %lld days. May Allah accept it and make it a witness for you."
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -449530,6 +450236,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Counted over the %lld narration with this wording."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Counted over the %lld narrations with this wording."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -453355,90 +454079,96 @@
         }
       }
     },
-    "Credit for the Hadith Encyclopedia's 2,328 narrations with their explanations, lessons, gradings and sources goes to hadeethenc.com, prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, reproduced without modification of the narrations; the pack was assembled from Tilawa's capture, by my friend Jamil Hammoudeh, with his permission" : {
+    "Credit for the Hadith Encyclopedia's 2,328 narrations with their explanations, lessons, gradings and sources goes to hadeethenc.com, prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, with the ayahs it quotes set in the mushaf's spelling, with permission; the pack was assembled from Tilawa's capture, by my friend Jamil Hammoudeh, with his permission" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Credit for the Hadith Encyclopedia's 2,328 narrations with their explanations, lessons, gradings and sources goes to hadeethenc.com, prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, with the āyahs it quotes set in the muṣḥaf's spelling, with permission; the pack was assembled from Tilawa's capture, by my friend Jamil Hammoudeh, with his permission"
+          }
+        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الفضل في روايات موسوعة الأحاديث البالغة ٢٬٣٢٨ رواية مع شروحها وفوائدها وأحكامها ومصادرها يعود إلى موسوعة الأحاديث النبوية المترجمة، التي أُعدّت بإشراف جمعية الدعوة والإرشاد وجمعية خدمة المحتوى الإسلامي باللغات، وتُنقل فيها الروايات دون تعديل؛ وجُمعت الحزمة من نسخة Tilawa، من صديقي جميل حمّودة، بإذنه"
+            "value" : "الفضل في روايات موسوعة الأحاديث البالغة ٢٬٣٢٨ رواية مع شروحها وفوائدها وأحكامها ومصادرها يعود إلى موسوعة الأحاديث النبوية المترجمة، التي أُعدّت بإشراف جمعية الدعوة والإرشاد وجمعية خدمة المحتوى الإسلامي باللغات، وكُتبت الآيات التي تستشهد بها برسم المصحف، بإذن؛ وجُمعت الحزمة من نسخة Tilawa، من صديقي جميل حمّودة، بإذنه"
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حدیث انسائیکلوپیڈیا کی 2,328 روایات اور ان کی شروح، فوائد، درجات اور مآخذ کا سہرا حدیث اینک ڈاٹ کام کے سر ہے، جو جمعیت دعوت و ارشاد اور مختلف زبانوں میں اسلامی مواد کی خدمت کی جمعیت کی نگرانی میں تیار کی گئی، اور اس میں روایات بغیر کسی ترمیم کے نقل کی گئی ہیں؛ یہ پیک میرے دوست جمیل حمودہ کی Tilawa کے محفوظ کردہ نسخے سے، ان کی اجازت سے، مرتب کیا گیا"
+            "value" : "حدیث انسائیکلوپیڈیا کی 2,328 روایات اور ان کی شروح، فوائد، درجات اور مآخذ کا سہرا حدیث اینک ڈاٹ کام کے سر ہے، جو جمعیت دعوت و ارشاد اور مختلف زبانوں میں اسلامی مواد کی خدمت کی جمعیت کی نگرانی میں تیار کی گئی، اور اس میں آنے والی آیات اجازت سے مصحف کے رسم میں لکھی گئی ہیں؛ یہ پیک میرے دوست جمیل حمودہ کی Tilawa کے محفوظ کردہ نسخے سے، ان کی اجازت سے، مرتب کیا گیا"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kredit untuk 2.328 riwayat Ensiklopedia Hadis beserta penjelasan, pelajaran, penilaian derajat, dan sumbernya diberikan kepada hadeethenc.com, yang disusun di bawah pengawasan Lembaga Dakwah dan Bimbingan serta Lembaga Layanan Konten Islam dalam Berbagai Bahasa, dan dimuat ulang tanpa mengubah riwayatnya; paket ini disusun dari hasil pengambilan data Tilawa, karya sahabat saya Jamil Hammoudeh, dengan izinnya"
+            "value" : "Kredit untuk 2.328 riwayat Ensiklopedia Hadis beserta penjelasan, pelajaran, penilaian derajat, dan sumbernya diberikan kepada hadeethenc.com, yang disusun di bawah pengawasan Lembaga Dakwah dan Bimbingan serta Lembaga Layanan Konten Islam dalam Berbagai Bahasa, dan ayat-ayat yang dikutipnya ditulis dengan ejaan mushaf, dengan izin; paket ini disusun dari hasil pengambilan data Tilawa, karya sahabat saya Jamil Hammoudeh, dengan izinnya"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Penghargaan untuk 2,328 riwayat dalam Ensiklopedia Hadis beserta penjelasan, pengajaran, penilaian dan sumbernya ditujukan kepada hadeethenc.com, yang disediakan di bawah seliaan Persatuan Dakwah dan Bimbingan serta Persatuan Khidmat Kandungan Islam dalam Pelbagai Bahasa, diterbitkan semula tanpa sebarang pengubahsuaian pada riwayat; pakej ini dihimpunkan daripada tangkapan data Tilawa, oleh sahabat saya Jamil Hammoudeh, dengan keizinannya"
+            "value" : "Penghargaan untuk 2,328 riwayat dalam Ensiklopedia Hadis beserta penjelasan, pengajaran, penilaian dan sumbernya ditujukan kepada hadeethenc.com, yang disediakan di bawah seliaan Persatuan Dakwah dan Bimbingan serta Persatuan Khidmat Kandungan Islam dalam Pelbagai Bahasa, dengan ayat-ayat yang dipetiknya ditulis dalam ejaan mushaf, dengan kebenaran; pakej ini dihimpunkan daripada tangkapan data Tilawa, oleh sahabat saya Jamil Hammoudeh, dengan keizinannya"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hadis Ansiklopedisi'nin açıklamaları, dersleri, dereceleri ve kaynaklarıyla birlikte 2.328 rivayeti için teşekkürler: Davet ve İrşat Derneği ile İslami İçeriğe Dillerde Hizmet Derneği'nin gözetiminde hazırlanan ve rivayetleri değiştirilmeden aktarılan hadeethenc.com; paket, dostum Jamil Hammoudeh'in izniyle onun Tilawa için hazırladığı kopyadan oluşturuldu"
+            "value" : "Hadis Ansiklopedisi'nin açıklamaları, dersleri, dereceleri ve kaynaklarıyla birlikte 2.328 rivayeti için teşekkürler: Davet ve İrşat Derneği ile İslami İçeriğe Dillerde Hizmet Derneği'nin gözetiminde hazırlanan ve alıntıladığı ayetler izinle mushaftaki gibi yazılan hadeethenc.com; paket, dostum Jamil Hammoudeh'in izniyle onun Tilawa için hazırladığı kopyadan oluşturuldu"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le mérite des 2 328 récits de l’Encyclopédie des hadiths, avec leurs explications, enseignements, degrés et sources, revient à hadeethenc.com ; ils ont été préparés sous la supervision de la Dawah and Guidance Association et de l’Association for Serving Islamic Content in Languages, et reproduits sans modification des récits ; le paquet a été assemblé à partir de la capture de Tilawa, de mon ami Jamil Hammoudeh, avec sa permission"
+            "value" : "Le mérite des 2 328 récits de l’Encyclopédie des hadiths, avec leurs explications, enseignements, degrés et sources, revient à hadeethenc.com ; ils ont été préparés sous la supervision de la Dawah and Guidance Association et de l’Association for Serving Islamic Content in Languages, et les versets cités sont écrits comme dans le mushaf, avec permission ; le paquet a été assemblé à partir de la capture de Tilawa, de mon ami Jamil Hammoudeh, avec sa permission"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“হাদীস বিশ্বকোষ”-এর 2,328টি বর্ণনা এবং সেগুলোর ব্যাখ্যা, শিক্ষা, মান নির্ণয় ও সূত্রের কৃতিত্ব hadeethenc.com-এর, যা দাওয়াহ ও দিকনির্দেশনা সমিতি এবং বিভিন্ন ভাষায় ইসলামি কনটেন্ট সেবা সমিতির তত্ত্বাবধানে প্রস্তুত, বর্ণনাগুলোতে কোনো পরিবর্তন ছাড়াই উপস্থাপিত; প্যাকটি Tilawa-র সংগ্রহ থেকে তৈরি, যা আমার বন্ধু জামিল হাম্মুদেহর, তাঁর অনুমতিক্রমে"
+            "value" : "“হাদীস বিশ্বকোষ”-এর 2,328টি বর্ণনা এবং সেগুলোর ব্যাখ্যা, শিক্ষা, মান নির্ণয় ও সূত্রের কৃতিত্ব hadeethenc.com-এর, যা দাওয়াহ ও দিকনির্দেশনা সমিতি এবং বিভিন্ন ভাষায় ইসলামি কনটেন্ট সেবা সমিতির তত্ত্বাবধানে প্রস্তুত, আর এতে উদ্ধৃত আয়াতগুলো অনুমতিক্রমে মুসহাফের বানানে লেখা হয়েছে; প্যাকটি Tilawa-র সংগ্রহ থেকে তৈরি, যা আমার বন্ধু জামিল হাম্মুদেহর, তাঁর অনুমতিক্রমে"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "За 2328 преданий раздела «Энциклопедия хадисов» с их разъяснениями, уроками, оценками и источниками благодарим hadeethenc.com; материал подготовлен под руководством Ассоциации призыва и наставления и Ассоциации служения исламскому контенту на разных языках и воспроизводится без изменения текстов преданий; пакет собран из копии Tilawa моего друга Джамиля Хаммуде (с его разрешения)"
+            "value" : "За 2328 преданий раздела «Энциклопедия хадисов» с их разъяснениями, уроками, оценками и источниками благодарим hadeethenc.com; материал подготовлен под руководством Ассоциации призыва и наставления и Ассоциации служения исламскому контенту на разных языках, а приводимые в нём аяты набраны с разрешения в написании мусхафа; пакет собран из копии Tilawa моего друга Джамиля Хаммуде (с его разрешения)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El crédito por las 2328 narraciones de la Enciclopedia de hadices, con sus explicaciones, enseñanzas, grados y fuentes, es de hadeethenc.com, preparada bajo la supervisión de la Asociación de Dawah y Orientación y de la Asociación para el Servicio del Contenido Islámico en Idiomas, que reproduce las narraciones sin modificarlas; el paquete se compiló a partir de la captura de Tilawa, de mi amigo Jamil Hammoudeh, con su permiso"
+            "value" : "El crédito por las 2328 narraciones de la Enciclopedia de hadices, con sus explicaciones, enseñanzas, grados y fuentes, es de hadeethenc.com, preparada bajo la supervisión de la Asociación de Dawah y Orientación y de la Asociación para el Servicio del Contenido Islámico en Idiomas, con las aleyas que cita escritas como en el mushaf, con permiso; el paquete se compiló a partir de la captura de Tilawa, de mi amigo Jamil Hammoudeh, con su permiso"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Dank für die 2.328 Überlieferungen der Hadith-Enzyklopädie mit ihren Erläuterungen, Lehren, Bewertungen und Quellen geht an hadeethenc.com, erstellt unter der Aufsicht der Dawah and Guidance Association und der Association for Serving Islamic Content in Languages, ohne Änderung der Überlieferungen wiedergegeben; das Paket wurde aus der Erfassung von Tilawa zusammengestellt, von meinem Freund Jamil Hammoudeh, mit seiner Erlaubnis"
+            "value" : "Der Dank für die 2.328 Überlieferungen der Hadith-Enzyklopädie mit ihren Erläuterungen, Lehren, Bewertungen und Quellen geht an hadeethenc.com, erstellt unter der Aufsicht der Dawah and Guidance Association und der Association for Serving Islamic Content in Languages, die zitierten Ayat mit Erlaubnis in der Schreibweise des Mushaf gesetzt; das Paket wurde aus der Erfassung von Tilawa zusammengestellt, von meinem Freund Jamil Hammoudeh, mit seiner Erlaubnis"
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हदीस विश्वकोश की 2,328 रिवायतों और उनकी शरह, सबक़ों, दर्जों और स्रोतों का श्रेय hadeethenc.com को जाता है, जो जमीयत-ए-दावत-व-इरशाद और भाषाओं में इस्लामी सामग्री की सेवा करने वाली जमीयत की निगरानी में तैयार हुआ, और रिवायतें बिना किसी बदलाव के ली गई हैं; यह पैक मेरे दोस्त जमील हम्मूदा की Tilawa की सहेजी हुई कॉपी से, उनकी इजाज़त से, तैयार किया गया"
+            "value" : "हदीस विश्वकोश की 2,328 रिवायतों और उनकी शरह, सबक़ों, दर्जों और स्रोतों का श्रेय hadeethenc.com को जाता है, जो जमीयत-ए-दावत-व-इरशाद और भाषाओं में इस्लामी सामग्री की सेवा करने वाली जमीयत की निगरानी में तैयार हुआ, और इसमें आई आयतें इजाज़त से मुसहफ़ की लिखावट में लिखी गई हैं; यह पैक मेरे दोस्त जमील हम्मूदा की Tilawa की सहेजी हुई कॉपी से, उनकी इजाज़त से, तैयार किया गया"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Met dank aan hadeethenc.com voor de 2.328 overleveringen van de Hadith-encyclopedie met hun uitleg, lessen, beoordelingen en bronnen, voorbereid onder toezicht van de Dawah and Guidance Association en de Association for Serving Islamic Content in Languages, en overgenomen zonder wijziging van de overleveringen; het pakket is samengesteld uit de gegevens die Tilawa (van mijn vriend Jamil Hammoudeh) had verzameld, met zijn toestemming"
+            "value" : "Met dank aan hadeethenc.com voor de 2.328 overleveringen van de Hadith-encyclopedie met hun uitleg, lessen, beoordelingen en bronnen, voorbereid onder toezicht van de Dawah and Guidance Association en de Association for Serving Islamic Content in Languages, met de geciteerde ayahs met toestemming in de spelling van de mushaf gezet; het pakket is samengesteld uit de gegevens die Tilawa (van mijn vriend Jamil Hammoudeh) had verzameld, met zijn toestemming"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“ஹதீஸ் கலைக்களஞ்சியம்” பகுதியின் 2,328 அறிவிப்புகளுக்கும் அவற்றின் விளக்கங்கள், படிப்பினைகள், தரங்கள், மூலங்களுக்குமான நன்றி: hadeethenc.com; இது தஃவா மற்றும் வழிகாட்டல் சங்கம், மொழிகளில் இஸ்லாமிய உள்ளடக்கச் சேவைச் சங்கம் ஆகியவற்றின் மேற்பார்வையில் தயாரிக்கப்பட்டது; அறிவிப்புகள் மாற்றமின்றி மறுபதிப்பு செய்யப்பட்டுள்ளன; இந்தத் தொகுப்பு, என் நண்பர் ஜமீல் ஹம்மூதாவின் Tilawa சேகரித்த பிரதியிலிருந்து, அவருடைய அனுமதியுடன் உருவாக்கப்பட்டது"
+            "value" : "“ஹதீஸ் கலைக்களஞ்சியம்” பகுதியின் 2,328 அறிவிப்புகளுக்கும் அவற்றின் விளக்கங்கள், படிப்பினைகள், தரங்கள், மூலங்களுக்குமான நன்றி: hadeethenc.com; இது தஃவா மற்றும் வழிகாட்டல் சங்கம், மொழிகளில் இஸ்லாமிய உள்ளடக்கச் சேவைச் சங்கம் ஆகியவற்றின் மேற்பார்வையில் தயாரிக்கப்பட்டது; மேற்கோள் காட்டப்படும் வசனங்கள் அனுமதியுடன் முஸ்ஹஃபின் எழுத்து முறையில் எழுதப்பட்டுள்ளன; இந்தத் தொகுப்பு, என் நண்பர் ஜமீல் ஹம்மூதாவின் Tilawa சேகரித்த பிரதியிலிருந்து, அவருடைய அனுமதியுடன் உருவாக்கப்பட்டது"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഹദീസ് വിജ്ഞാനകോശത്തിലെ 2,328 നിവേദനങ്ങൾക്കും അവയുടെ വിശദീകരണങ്ങൾ, പാഠങ്ങൾ, ഗ്രേഡുകൾ, അവലംബങ്ങൾ എന്നിവയ്ക്കുമുള്ള കടപ്പാട്: hadeethenc.com; Dawah and Guidance Association, Association for Serving Islamic Content in Languages എന്നിവയുടെ മേൽനോട്ടത്തിൽ തയ്യാറാക്കിയത്, നിവേദനങ്ങളിൽ മാറ്റം വരുത്താതെ പുനഃപ്രസിദ്ധീകരിച്ചത്; എന്റെ സുഹൃത്ത് ജമീൽ ഹമ്മൂദയുടെ Tilawa ശേഖരിച്ചതിൽ നിന്ന്, അദ്ദേഹത്തിന്റെ അനുമതിയോടെ, പാക്ക് തയ്യാറാക്കി"
+            "value" : "ഹദീസ് വിജ്ഞാനകോശത്തിലെ 2,328 നിവേദനങ്ങൾക്കും അവയുടെ വിശദീകരണങ്ങൾ, പാഠങ്ങൾ, ഗ്രേഡുകൾ, അവലംബങ്ങൾ എന്നിവയ്ക്കുമുള്ള കടപ്പാട്: hadeethenc.com; Dawah and Guidance Association, Association for Serving Islamic Content in Languages എന്നിവയുടെ മേൽനോട്ടത്തിൽ തയ്യാറാക്കിയത്, ഉദ്ധരിക്കുന്ന ആയത്തുകൾ അനുമതിയോടെ മുസ്ഹഫിലെ അക്ഷരവിന്യാസത്തിൽ എഴുതിയത്; എന്റെ സുഹൃത്ത് ജമീൽ ഹമ്മൂദയുടെ Tilawa ശേഖരിച്ചതിൽ നിന്ന്, അദ്ദേഹത്തിന്റെ അനുമതിയോടെ, പാക്ക് തയ്യാറാക്കി"
           }
         }
       }
@@ -487249,6 +487979,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Splitst zich in %lld wegen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Divides into %lld road"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Divides into %lld roads"
                 }
               }
             }
@@ -556950,6 +557698,12 @@
             "state" : "translated",
             "value" : "Alles wat dit tabblad onthoudt: de verzen die je hebt gelezen, wat je hebt beluisterd, het vers van de dag op eerdere dagen en je recente zoekopdrachten. Tik op een item om het in de Koranlezer te openen."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything this tab remembers: the āyahs you read, what you listened to, the Āyah of the Day on earlier days, and your recent searches. Tap any of them to open it in the reader."
+          }
         }
       }
     },
@@ -586887,6 +587641,24 @@
             "state" : "translated",
             "value" : "ഏകദേശം %lld ദിവസത്തിനുള്ളിൽ പൂർത്തിയാകും."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Finishes in about %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Finishes in about %lld days."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -597295,6 +598067,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "உணவு, உடை, வீடு"
+          }
+        }
+      }
+    },
+    "Footnote %lld" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحاشية %lld"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাদটীকা %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fußnote %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota al pie %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ुटनोट %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catatan kaki %lld"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അടിക്കുറിപ്പ് %lld"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nota kaki %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voetnoot %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примечание %lld"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அடிக்குறிப்பு %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dipnot %lld"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حاشیہ %lld"
           }
         }
       }
@@ -617161,90 +618021,96 @@
         }
       }
     },
-    "From the Hadith Encyclopedia (hadeethenc.com), prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, reproduced without modification. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission." : {
+    "From the Hadith Encyclopedia (hadeethenc.com), prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages. The ayahs it quotes are set in the mushaf's spelling, with permission. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the Hadith Encyclopedia (hadeethenc.com), prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages. The āyahs it quotes are set in the muṣḥaf's spelling, with permission. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission."
+          }
+        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "من موسوعة الأحاديث النبوية، المُعدّة بإشراف جمعية الدعوة والإرشاد وجمعية خدمة المحتوى الإسلامي باللغات، منقولة دون تعديل. نُقلت إلى التطبيق من تطبيق Tilawa لجميل حمودة، بإذنه."
+            "value" : "من موسوعة الأحاديث النبوية، المُعدّة بإشراف جمعية الدعوة والإرشاد وجمعية خدمة المحتوى الإسلامي باللغات. وكُتبت الآيات التي تستشهد بها برسم المصحف، بإذن. نُقلت إلى التطبيق من تطبيق Tilawa لجميل حمودة، بإذنه."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حدیث انسائیکلوپیڈیا سے، جو جمعیتِ دعوت و ارشاد اور مختلف زبانوں میں اسلامی مواد کی خدمت کی جمعیت کی نگرانی میں تیار ہوا، بغیر کسی تبدیلی کے نقل کیا گیا ہے۔ جمیل حمودہ کی Tilawa سے، ان کی اجازت کے ساتھ، اس ایپ میں لایا گیا۔"
+            "value" : "حدیث انسائیکلوپیڈیا سے، جو جمعیتِ دعوت و ارشاد اور مختلف زبانوں میں اسلامی مواد کی خدمت کی جمعیت کی نگرانی میں تیار ہوا۔ اس میں آنے والی آیات اجازت سے مصحف کے رسم میں لکھی گئی ہیں۔ جمیل حمودہ کی Tilawa سے، ان کی اجازت کے ساتھ، اس ایپ میں لایا گیا۔"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dari Ensiklopedia Hadis (hadeethenc.com), yang disusun di bawah pengawasan Asosiasi Dakwah dan Bimbingan serta Asosiasi Layanan Konten Islam dalam Berbagai Bahasa, direproduksi tanpa perubahan. Dihadirkan ke app ini dari Tilawa, oleh Jamil Hammoudeh, dengan izin."
+            "value" : "Dari Ensiklopedia Hadis (hadeethenc.com), yang disusun di bawah pengawasan Asosiasi Dakwah dan Bimbingan serta Asosiasi Layanan Konten Islam dalam Berbagai Bahasa. Ayat-ayat yang dikutipnya ditulis dengan ejaan mushaf, dengan izin. Dihadirkan ke app ini dari Tilawa, oleh Jamil Hammoudeh, dengan izin."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Daripada Ensiklopedia Hadis (hadeethenc.com), disediakan di bawah seliaan Persatuan Dakwah dan Bimbingan serta Persatuan Khidmat Kandungan Islam dalam Pelbagai Bahasa, diterbitkan semula tanpa pengubahsuaian. Dibawa ke aplikasi ini daripada Tilawa, oleh Jamil Hammoudeh, dengan kebenaran."
+            "value" : "Daripada Ensiklopedia Hadis (hadeethenc.com), disediakan di bawah seliaan Persatuan Dakwah dan Bimbingan serta Persatuan Khidmat Kandungan Islam dalam Pelbagai Bahasa. Ayat-ayat yang dipetiknya ditulis dengan ejaan mushaf, dengan kebenaran. Dibawa ke aplikasi ini daripada Tilawa, oleh Jamil Hammoudeh, dengan kebenaran."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hadis Ansiklopedisi'nden (hadeethenc.com); Davet ve İrşat Derneği ile İslami İçeriğe Dillerde Hizmet Derneği'nin gözetiminde hazırlanmış olup değiştirilmeden aktarılmıştır. Jamil Hammoudeh tarafından, izinle Tilawa'dan uygulamaya getirilmiştir."
+            "value" : "Hadis Ansiklopedisi'nden (hadeethenc.com); Davet ve İrşat Derneği ile İslami İçeriğe Dillerde Hizmet Derneği'nin gözetiminde hazırlanmıştır. Alıntıladığı ayetler izinle mushaftaki gibi yazılmıştır. Jamil Hammoudeh tarafından, izinle Tilawa'dan uygulamaya getirilmiştir."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tiré de l’Encyclopédie des hadiths (hadeethenc.com), préparée sous la supervision de l’Association de prédication et d’orientation et de l’Association pour le service du contenu islamique en langues, reproduit sans modification. Apporté dans l’app depuis Tilawa, par Jamil Hammoudeh, avec sa permission."
+            "value" : "Tiré de l’Encyclopédie des hadiths (hadeethenc.com), préparée sous la supervision de l’Association de prédication et d’orientation et de l’Association pour le service du contenu islamique en langues. Les versets qu’elle cite sont écrits comme dans le mushaf, avec permission. Apporté dans l’app depuis Tilawa, par Jamil Hammoudeh, avec sa permission."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "হাদীস বিশ্বকোষ (hadeethenc.com) থেকে, যা দাওয়াহ ও ইরশাদ সমিতি এবং বিভিন্ন ভাষায় ইসলামি কনটেন্ট সেবা সমিতির তত্ত্বাবধানে প্রস্তুত, কোনো পরিবর্তন ছাড়াই প্রকাশিত। জামিল হাম্মুদেহ অনুমতিক্রমে Tilawa থেকে এটি অ্যাপে এনেছেন।"
+            "value" : "হাদীস বিশ্বকোষ (hadeethenc.com) থেকে, যা দাওয়াহ ও ইরশাদ সমিতি এবং বিভিন্ন ভাষায় ইসলামি কনটেন্ট সেবা সমিতির তত্ত্বাবধানে প্রস্তুত। এতে উদ্ধৃত আয়াতগুলো অনুমতিক্রমে মুসহাফের বানানে লেখা হয়েছে। জামিল হাম্মুদেহ অনুমতিক্রমে Tilawa থেকে এটি অ্যাপে এনেছেন।"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Материал Энциклопедии хадисов (hadeethenc.com), подготовленной под руководством Ассоциации призыва и наставления и Ассоциации служения исламскому контенту на разных языках, воспроизводится без изменений. Перенесен в приложение из Tilawa Джамилем Хаммуде с разрешения."
+            "value" : "Материал Энциклопедии хадисов (hadeethenc.com), подготовленной под руководством Ассоциации призыва и наставления и Ассоциации служения исламскому контенту на разных языках. Приводимые в ней аяты набраны с разрешения в написании мусхафа. Перенесен в приложение из Tilawa Джамилем Хаммуде с разрешения."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De la Enciclopedia de hadices (hadeethenc.com), preparada bajo la supervisión de la Asociación de Daawa y Orientación y la Asociación para el Servicio del Contenido Islámico en Idiomas, reproducida sin modificaciones. Traída a la app desde Tilawa, por Jamil Hammoudeh, con permiso."
+            "value" : "De la Enciclopedia de hadices (hadeethenc.com), preparada bajo la supervisión de la Asociación de Daawa y Orientación y la Asociación para el Servicio del Contenido Islámico en Idiomas. Las aleyas que cita están escritas como en el mushaf, con permiso. Traída a la app desde Tilawa, por Jamil Hammoudeh, con permiso."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aus der Hadith-Enzyklopädie (hadeethenc.com), erstellt unter der Aufsicht der Gesellschaft für Da’wa und Rechtleitung und der Gesellschaft für islamische Inhalte in vielen Sprachen, unverändert wiedergegeben. Von Jamil Hammoudeh mit Erlaubnis aus Tilawa in die App übernommen."
+            "value" : "Aus der Hadith-Enzyklopädie (hadeethenc.com), erstellt unter der Aufsicht der Gesellschaft für Da’wa und Rechtleitung und der Gesellschaft für islamische Inhalte in vielen Sprachen. Die zitierten Ayat sind mit Erlaubnis in der Schreibweise des Mushaf gesetzt. Von Jamil Hammoudeh mit Erlaubnis aus Tilawa in die App übernommen."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "हदीस विश्वकोश (hadeethenc.com) से, जो जमीयत-ए-दावत-व-इरशाद और भाषाओं में इस्लामी सामग्री की सेवा करने वाली जमीयत की निगरानी में तैयार हुआ, बिना किसी बदलाव के लिया गया। जमील हम्मूदा की Tilawa से, उनकी इजाज़त से, इस ऐप में लाया गया।"
+            "value" : "हदीस विश्वकोश (hadeethenc.com) से, जो जमीयत-ए-दावत-व-इरशाद और भाषाओं में इस्लामी सामग्री की सेवा करने वाली जमीयत की निगरानी में तैयार हुआ। इसमें आई आयतें इजाज़त से मुसहफ़ की लिखावट में लिखी गई हैं। जमील हम्मूदा की Tilawa से, उनकी इजाज़त से, इस ऐप में लाया गया।"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uit de Hadith-encyclopedie (hadeethenc.com), opgesteld onder toezicht van de Vereniging voor Dawah en Begeleiding en de Vereniging voor het Aanbieden van Islamitische Inhoud in Talen, zonder wijzigingen overgenomen. Met toestemming vanuit Tilawa naar de app gebracht door Jamil Hammoudeh."
+            "value" : "Uit de Hadith-encyclopedie (hadeethenc.com), opgesteld onder toezicht van de Vereniging voor Dawah en Begeleiding en de Vereniging voor het Aanbieden van Islamitische Inhoud in Talen. De ayahs die zij citeert zijn met toestemming in de spelling van de mushaf gezet. Met toestemming vanuit Tilawa naar de app gebracht door Jamil Hammoudeh."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ஹதீஸ் கலைக்களஞ்சியத்திலிருந்து (hadeethenc.com): தஃவா மற்றும் வழிகாட்டல் சங்கம், மொழிகளில் இஸ்லாமிய உள்ளடக்கத்திற்குச் சேவை செய்யும் சங்கம் ஆகியவற்றின் மேற்பார்வையில் தயாரிக்கப்பட்டது; எந்த மாற்றமுமின்றி மறுபதிப்பு செய்யப்பட்டுள்ளது. ஜமீல் ஹம்மூதா மூலம், அனுமதியுடன், Tilawa செயலியிலிருந்து இந்தச் செயலிக்குக் கொண்டுவரப்பட்டது."
+            "value" : "ஹதீஸ் கலைக்களஞ்சியத்திலிருந்து (hadeethenc.com): தஃவா மற்றும் வழிகாட்டல் சங்கம், மொழிகளில் இஸ்லாமிய உள்ளடக்கத்திற்குச் சேவை செய்யும் சங்கம் ஆகியவற்றின் மேற்பார்வையில் தயாரிக்கப்பட்டது. இதில் மேற்கோள் காட்டப்படும் வசனங்கள் அனுமதியுடன் முஸ்ஹஃபின் எழுத்து முறையில் எழுதப்பட்டுள்ளன. ஜமீல் ஹம்மூதா மூலம், அனுமதியுடன், Tilawa செயலியிலிருந்து இந்தச் செயலிக்குக் கொண்டுவரப்பட்டது."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഹദീസ് വിജ്ഞാനകോശത്തിൽ (hadeethenc.com) നിന്ന്; ദഅ്വ, മാർഗദർശന സംഘടനയുടെയും ഭാഷകളിൽ ഇസ്ലാമിക ഉള്ളടക്ക സേവന സംഘടനയുടെയും മേൽനോട്ടത്തിൽ തയ്യാറാക്കിയത്, മാറ്റമില്ലാതെ പുനഃപ്രസിദ്ധീകരിച്ചത്. ജമീൽ ഹമ്മൂദ Tilawa-യിൽ നിന്ന് അനുമതിയോടെ ആപ്പിലേക്ക് കൊണ്ടുവന്നത്."
+            "value" : "ഹദീസ് വിജ്ഞാനകോശത്തിൽ (hadeethenc.com) നിന്ന്; ദഅ്വ, മാർഗദർശന സംഘടനയുടെയും ഭാഷകളിൽ ഇസ്ലാമിക ഉള്ളടക്ക സേവന സംഘടനയുടെയും മേൽനോട്ടത്തിൽ തയ്യാറാക്കിയത്. ഇതിൽ ഉദ്ധരിക്കുന്ന ആയത്തുകൾ അനുമതിയോടെ മുസ്ഹഫിലെ അക്ഷരവിന്യാസത്തിൽ എഴുതിയിരിക്കുന്നു. ജമീൽ ഹമ്മൂദ Tilawa-യിൽ നിന്ന് അനുമതിയോടെ ആപ്പിലേക്ക് കൊണ്ടുവന്നത്."
           }
         }
       }
@@ -681869,6 +682735,24 @@
             "state" : "translated",
             "value" : "पुर हुरूफ़, %lld बार"
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Heavy letters, %lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Heavy letters, %lld times"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -702169,100 +703053,6 @@
         }
       }
     },
-    "Hold an ayah and everything for listening is in one place: play it, play from it, repeat it, choose a range or hear it word by word, with your reciter named underneath. The icons below now line up, and holding a hadith looks the same way. Its Arabic now shows in the font you chose." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اضغط مطولًا على آية لتجد كل ما يخص الاستماع في مكان واحد: تشغيلها، أو البدء منها، أو تكرارها، أو اختيار نطاق، أو سماعها كلمة بكلمة، واسم القارئ تحتها. والرموز التي تليها صارت على خط واحد، والضغط المطول على حديث يظهر بالشكل نفسه. ويظهر نصه العربي الآن بالخط الذي اخترته."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hold an āyah and everything for listening is in one place: play it, play from it, repeat it, choose a range or hear it word by word, with your reciter named underneath. The icons below now line up, and holding a hadith looks the same way. Its Arabic now shows in the font you chose."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کسی آیت کو دبا کر رکھیں تو سننے کی ہر چیز ایک ہی جگہ ملے گی: اسے چلائیں، یہیں سے آگے چلائیں، دہرائیں، حد چنیں یا لفظ بہ لفظ سنیں، اور نیچے آپ کے قاری کا نام۔ نیچے کے آئیکن اب ایک سیدھ میں ہیں، اور حدیث کو دبا کر رکھنے پر بھی یہی انداز ہے۔ اب اس کا عربی متن آپ کے منتخب کردہ فونٹ میں ہے۔"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahan sebuah ayat dan semua untuk mendengarkan ada di satu tempat: putar ayatnya, putar mulai dari situ, ulangi, pilih rentang, atau dengarkan kata per kata, dengan nama qari Anda di bawahnya. Ikon di bawahnya kini sejajar, dan menahan hadis tampil dengan cara yang sama. Teks Arabnya kini tampil dengan font yang Anda pilih."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tahan sesuatu ayat dan semua untuk mendengar ada di satu tempat: mainkan ayat itu, mainkan dari situ, ulanginya, pilih julat, atau dengar perkataan demi perkataan, dengan nama qari anda di bawahnya. Ikon di bawahnya kini sejajar, dan menahan hadis kelihatan sama. Teks Arabnya kini dipaparkan dalam fon yang anda pilih."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bir ayete basılı tutun, dinlemeyle ilgili her şey tek yerde: ayeti çalın, oradan devam ettirin, tekrarlayın, bir aralık seçin veya kelime kelime dinleyin; kârinizin adı da altında. Alttaki simgeler artık aynı hizada ve bir hadise basılı tutunca da aynı görünüm açılıyor. Hadisin Arapçası da artık seçtiğiniz yazı tipinde görünüyor."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touchez longuement un verset : tout ce qui sert à l’écouter est au même endroit. Écoutez-le, écoutez à partir de là, répétez-le, choisissez une plage ou écoutez-le mot par mot, avec le nom de votre récitateur juste en dessous. Les icônes plus bas sont maintenant alignées, et un appui long sur un hadith s’affiche de la même façon. Son texte arabe s’affiche désormais dans la police que vous avez choisie."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "কোনো আয়াত চেপে ধরে রাখুন, শোনার সবকিছু এক জায়গায় পাবেন: আয়াতটি চালান, এখান থেকে চালান, পুনরাবৃত্তি করুন, পরিসর বেছে নিন বা শব্দে শব্দে শুনুন, আর নিচেই আপনার কারীর নাম। নিচের আইকনগুলো এখন এক সারিতে, আর হাদিস চেপে ধরলেও একই রকম দেখায়। এর আরবি এখন আপনার বেছে নেওয়া ফন্টে দেখায়।"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Удерживайте аят, и все для прослушивания окажется в одном месте: включите его, слушайте с него дальше, повторите, выберите диапазон или послушайте по словам, а под этим указано имя вашего чтеца. Значки ниже теперь стоят ровно, а при удержании хадиса все выглядит так же. Его арабский текст теперь показан выбранным вами шрифтом."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "किसी आयत को दबाकर रखें और सुनने से जुड़ा सब कुछ एक ही जगह मिलेगा: उसे चलाएँ, वहीं से आगे चलाएँ, दोहराएँ, सीमा चुनें या शब्द-दर-शब्द सुनें, और नीचे आपके क़ारी का नाम। नीचे के आइकन अब एक सीध में हैं, और हदीस को दबाकर रखने पर भी यही रूप दिखता है। उसकी अरबी अब आपके चुने हुए फ़ॉन्ट में दिखती है।"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halte einen Vers gedrückt, und alles zum Anhören ist an einem Ort: anhören, ab hier weiterhören, wiederholen, einen Bereich wählen oder Wort für Wort hören, darunter steht der Name deines Rezitators. Die Symbole darunter stehen jetzt in einer Linie, und ein gedrückter Hadith sieht genauso aus. Sein arabischer Text steht jetzt in der Schriftart, die du gewählt hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mantén pulsada una aleya y todo lo de escuchar está en un mismo sitio: reprodúcela, sigue desde ella, repítela, elige un rango o escúchala palabra por palabra, con el nombre de tu recitador debajo. Los iconos de abajo ahora están alineados, y al mantener pulsado un hadiz se ve igual. Su texto árabe ahora aparece con el tipo de letra que elegiste."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഒരു ആയത്ത് അമർത്തിപ്പിടിക്കൂ, കേൾക്കാനുള്ളതെല്ലാം ഒരിടത്തുണ്ട്: അത് കേൾക്കാം, അവിടെ മുതൽ കേൾക്കാം, ആവർത്തിക്കാം, ഒരു ശ്രേണി തിരഞ്ഞെടുക്കാം, അല്ലെങ്കിൽ ഓരോ വാക്കായി കേൾക്കാം, താഴെ നിങ്ങളുടെ ഖാരിഇന്റെ പേരും. അതിനു താഴെയുള്ള ഐക്കണുകൾ ഇപ്പോൾ ഒരേ നിരയിലാണ്, ഹദീസ് അമർത്തിപ്പിടിച്ചാലും ഇതേ രൂപമാണ്. അതിന്റെ അറബി ഇപ്പോൾ നിങ്ങൾ തിരഞ്ഞെടുത്ത ഫോണ്ടിലാണ്."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ஒரு வசனத்தை அழுத்திப் பிடியுங்கள், கேட்பதற்கான அனைத்தும் ஒரே இடத்தில் இருக்கும்: அதைக் கேளுங்கள், அங்கிருந்து தொடர்ந்து கேளுங்கள், மீண்டும் கேளுங்கள், ஒரு வரம்பைத் தேர்ந்தெடுங்கள், அல்லது சொல்லுக்குச் சொல் கேளுங்கள்; கீழே உங்கள் காரியின் பெயர் இருக்கும். அதற்குக் கீழுள்ள ஐகான்கள் இப்போது ஒரே வரிசையில் உள்ளன, ஹதீஸை அழுத்திப் பிடித்தாலும் இதே தோற்றம்தான். அதன் அரபு உரை இப்போது நீங்கள் தேர்ந்தெடுத்த எழுத்துருவில் தெரிகிறது."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Houd een vers ingedrukt en alles om te luisteren staat bij elkaar: speel het af, speel vanaf hier verder, herhaal het, kies een bereik of luister woord voor woord, met de naam van je recitator eronder. De symbolen daaronder staan nu op één lijn, en een hadith ingedrukt houden ziet er net zo uit. De Arabische tekst ervan staat nu in het lettertype dat je hebt gekozen."
-          }
-        }
-      }
-    },
     "Hold an ayah for square buttons, full-width Copy and Share, and tidy pills in place of the grid, with its other qiraat and themes laid out to match. Double tap a word for its grammar and why each tajweed rule falls on it. At the top of its Tajweed tab, tap Start or any letter to walk through the word one letter at a time, the rest greyed out, with every laam alif split into the sounds it makes. Its Simple tab writes the word the way it is read, kept going and stopped on, and sounds it out a beat at a time. A connecting alif you start on is written as the hamza you say, أَ, إِ or أُ. The Qiraat tab opens without a wait, and comparing riwayat explains every change in a word. Beginner Mode writes أٓ as the ءا it stands for, coloring only the alif." : {
       "localizations" : {
         "en" : {
@@ -702353,6 +703143,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ചതുര ബട്ടണുകൾക്കും പൂർണ്ണ വീതിയുള്ള ‘കോപ്പി ചെയ്യൂ’, ‘പങ്കിടൂ’ എന്നിവയ്ക്കും ഗ്രിഡിന് പകരം വൃത്തിയുള്ള ചെറു ബട്ടണുകൾക്കുമായി ഒരു ആയത്തിൽ തൊട്ടുപിടിക്കൂ; അതിന്റെ മറ്റ് ഖിറാഅത്തുകളും മുഖ്യ വിഷയങ്ങളും അതിനൊത്ത് ക്രമീകരിച്ചിരിക്കുന്നു. ഒരു വാക്കിന്റെ വ്യാകരണവും ഓരോ തജ്വീദ് നിയമവും അതിൽ എന്തുകൊണ്ട് വരുന്നു എന്നതും കാണാൻ ആ വാക്കിൽ ഡബിൾ ടാപ്പ് ചെയ്യൂ. അതിന്റെ ‘തജ്വീദ്’ ടാബിന്റെ മുകളിൽ, വാക്കിലൂടെ ഓരോ അക്ഷരമായി നീങ്ങാൻ ‘ആരംഭിക്കുക’ അല്ലെങ്കിൽ ഏതെങ്കിലും അക്ഷരം ടാപ്പ് ചെയ്യൂ; ബാക്കിയുള്ളവ ചാരനിറമാകും, ഓരോ ലാം അലിഫും അത് ഉണ്ടാക്കുന്ന ശബ്ദങ്ങളായി വിഭജിക്കും. അതിന്റെ ‘ലളിതം’ ടാബ് വാക്ക് ഓതുന്നതുപോലെ എഴുതുന്നു, ചേർത്ത് ഓതുമ്പോഴും അതിൽ നിർത്തുമ്പോഴും, ഓരോ താളമായി ഉച്ചരിച്ചുകാണിക്കുന്നു. നിങ്ങൾ തുടങ്ങുന്ന ചേർക്കുന്ന അലിഫ് നിങ്ങൾ ഉച്ചരിക്കുന്ന ഹംസയായി എഴുതുന്നു: أَ, إِ അല്ലെങ്കിൽ أُ. ‘ഖിറാഅത്തുകൾ’ ടാബ് കാത്തിരിപ്പില്ലാതെ തുറക്കുന്നു, റിവായത്തുകൾ താരതമ്യം ചെയ്യുമ്പോൾ ഒരു വാക്കിലെ ഓരോ മാറ്റവും വിശദീകരിക്കുന്നു. ‘തുടക്കക്കാർക്കുള്ള മോഡ്’ أٓ എന്നതിനെ അത് സൂചിപ്പിക്കുന്ന ءا ആയി എഴുതുന്നു, അലിഫിന് മാത്രം നിറം നൽകി."
+          }
+        }
+      }
+    },
+    "Hold an ayah or a hadith and the same sheet opens: playing first, then Bookmark, Note, Copy and Share, with everything else lined up under them. A number shows how much is behind a button, like similar ayahs, repeated phrases, or a hadith’s narrators and chains." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold an āyah or a hadith and the same sheet opens: playing first, then Bookmark, Note, Copy and Share, with everything else lined up under them. A number shows how much is behind a button, like similar āyahs, repeated phrases, or a hadith’s narrators and chains."
           }
         }
       }
@@ -766528,9 +767328,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In the openings of %lld sūrahs, shown below."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏In the opening of %lld sūrah, shown below."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏In the openings of %lld sūrahs, shown below."
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -791728,16 +792540,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഇസ്ലാം ടാബ്, ഇസ്ലാമിക വാൾപേപ്പറുകൾ"
-          }
-        }
-      }
-    },
-    "Islam tab, Kaaba in 3D" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Islam tab, Kaʿbah in 3D"
           }
         }
       }
@@ -826604,16 +827406,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kaʿbah in 3D"
-          }
-        }
-      }
-    },
-    "Kaaba in 3D is the Kaaba built to its measurements. Drag to turn it, pinch to come closer, and tap a name to read what that part is and where it is reported. See It in Your Room stands it on your table, on your floor, or at its true size." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaʿbah in 3D is the Kaʿbah built to its measurements. Drag to turn it, pinch to come closer, and tap a name to read what that part is and where it is reported. See It in Your Room stands it on your table, on your floor, or at its true size."
           }
         }
       }
@@ -1041101,6 +1041893,16 @@
     "One Section" : {
       "localizations" : {}
     },
+    "One Sheet for Ayahs and Hadiths" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One Sheet for Āyahs and Hadiths"
+          }
+        }
+      }
+    },
     "One Tasbih" : {
       "localizations" : {
         "ar" : {
@@ -1071290,16 +1072092,6 @@
     "Open the Lesson" : {
       "localizations" : {}
     },
-    "Open the Qiblah compass full screen and tap AR to see a line on your floor that runs to Makkah, then lay a prayer mat along it. Open the sky full screen and tap AR to see where the sun stands at each prayer today and where the moon is, play the day through to watch them move, stand a stick on the floor to watch its shadow reach Asr, and after dark find the bright stars by the Arabic names most of them still carry. Kaaba in 3D, new on the Islam tab, lets you turn the Kaaba over, read about each part of it, and stand it on a table, in a room, or at its true size. All three work without the camera too." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the Qiblah compass full screen and tap AR to see a line on your floor that runs to Makkah, then lay a prayer mat along it. Open the sky full screen and tap AR to see where the sun stands at each prayer today and where the moon is, play the day through to watch them move, stand a stick on the floor to watch its shadow reach Asr, and after dark find the bright stars by the Arabic names most of them still carry. Kaʿbah in 3D, new on the Islam tab, lets you turn the Kaʿbah over, read about each part of it, and stand it on a table, in a room, or at its true size. All three work without the camera too."
-          }
-        }
-      }
-    },
     "Open the Quran" : {
       "localizations" : {
         "ar" : {
@@ -1073722,9 +1074514,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opens %lld sūrahs"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Opens %lld sūrah"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Opens %lld sūrahs"
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -1093520,9 +1094324,21 @@
     "Past %lld rakahs" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Past %lld rakʿahs"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Past %lld rakʿah"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Past %lld rakʿahs"
+                }
+              }
+            }
           }
         },
         "nl" : {
@@ -1156964,7 +1157780,26 @@
       }
     },
     "Quran Words, which groups its forms differently: %lld times" : {
-      "localizations" : {}
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Quran Words, which groups its forms differently: %lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Quran Words, which groups its forms differently: %lld times"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Quran and Hadith Tabs Alike" : {
       "localizations" : {
@@ -1212366,7 +1213201,92 @@
       }
     },
     "Reset Khatm Progress?" : {
-      "localizations" : {}
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تعيين تقدّم الختمة؟"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ختمِ قرآن کی پیش رفت ری سیٹ کریں؟"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur Ulang Kemajuan Khatam?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Semula Kemajuan Khatam?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatim İlerlemesi Sıfırlansın mı?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser la progression du khatm ?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "খতমের অগ্রগতি রিসেট করবেন?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить прогресс хатма?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer progreso del khatm?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khatm-Fortschritt zurücksetzen?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ख़त्म-ए-क़ुरआन की प्रगति रीसेट करें?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khatm-voortgang opnieuw instellen?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கத்ம் முன்னேற்றத்தை மீட்டமைக்கவா?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഖത്തം പുരോഗതി റീസെറ്റ് ചെയ്യണോ?"
+          }
+        }
+      }
     },
     "Reset Prayer Offsets" : {
       "localizations" : {}
@@ -1243019,9 +1243939,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Same words here · %lld places in this sūrah"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Same words here • %lld place in this sūrah"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Same words here • %lld places in this sūrah"
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -1431257,6 +1432189,24 @@
               }
             }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏The %lld prayer marked missed in the Prayer Tracker."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏The %lld prayers marked missed in the Prayer Tracker."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1451463,16 +1452413,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De qibla ligt %@."
-          }
-        }
-      }
-    },
-    "The Qiblah, the Sky and the Kaaba in AR" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Qiblah, the Sky and the Kaʿbah in AR"
           }
         }
       }
@@ -1632298,6 +1633238,94 @@
     "The times below are for the ground. Flight Mode gives each prayer's time for where the plane is." : {
       "localizations" : {}
     },
+    "The tinted word carries the root; roots come from the Quranic Arabic Corpus via the Quranic Universal Library." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الكلمة الملوّنة تحمل الجذر؛ والجذور من مدوّنة القرآن العربية عبر المكتبة القرآنية الشاملة."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رنگین لفظ میں یہ مادہ ہے؛ مادے «قرآنی عربی کارپس» سے، قرآنی یونیورسل لائبریری کے ذریعے لیے گئے ہیں۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kata yang diwarnai mengandung akar kata tersebut; akar kata berasal dari Quranic Arabic Corpus melalui Quranic Universal Library."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkataan yang diwarnakan membawa akar kata itu; akar kata diambil daripada Quranic Arabic Corpus melalui Quranic Universal Library."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renklendirilen kelime kökü taşır; kökler Quranic Universal Library aracılığıyla Quranic Arabic Corpus'tan alınmıştır."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le mot teinté porte la racine ; les racines proviennent du Quranic Arabic Corpus via la Quranic Universal Library."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রাঙানো শব্দটি মূল ধাতু বহন করে; মূল ধাতুগুলো Quranic Universal Library-এর মাধ্যমে Quranic Arabic Corpus থেকে নেওয়া।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выделенное слово содержит корень; корни взяты из Quranic Arabic Corpus через Quranic Universal Library."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La palabra coloreada lleva la raíz; las raíces proceden del Quranic Arabic Corpus a través de la Quranic Universal Library."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das eingefärbte Wort trägt die Wurzel; die Wurzeln stammen aus dem Quranic Arabic Corpus über die Quranic Universal Library."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंगीन शब्द में यह मूल है; मूल Quranic Arabic Corpus से, Quranic Universal Library के ज़रिए लिए गए हैं।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het gekleurde woord draagt de wortel; de wortels komen uit het Quranic Arabic Corpus via de Quranic Universal Library."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நிறமிட்ட சொல் வேர்ச்சொல்லைக் கொண்டுள்ளது; வேர்ச்சொற்கள் Quranic Universal Library வழியாக Quranic Arabic Corpusஇலிருந்து பெறப்பட்டவை."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിറം നൽകിയ വാക്കിലാണ് ധാതു; ധാതുക്കൾ Quranic Universal Library വഴി Quranic Arabic Corpus-ൽ നിന്നുള്ളവയാണ്."
+          }
+        }
+      }
+    },
     "The tip alone" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1677184,6 +1678212,24 @@
             "state" : "translated",
             "value" : "ഈ സൈക്കിളിന്റെ സമയം %lld ദിവസം കഴിഞ്ഞു. ബാക്കിയുള്ളത് പൂർത്തിയാക്കൂ, അല്ലെങ്കിൽ കൂടുതൽ ദിവസങ്ങൾ നൽകാൻ സൈക്കിൾ ക്രമീകരിക്കൂ."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏This cycle is %lld day over. Finish what is left, or adjust the cycle to give it more days."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏This cycle is %lld days over. Finish what is left, or adjust the cycle to give it more days."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1679588,6 +1680634,24 @@
             "state" : "translated",
             "value" : "Deze hadith: %@, één voor elke overlevering, in %lld boeken."
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏This hadith: %@, one for each narration, in %lld book."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏This hadith: %@, one for each narration, in %lld books."
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1679851,6 +1680915,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze hadith: %@, verspreid over %lld overleveringen in één boek."
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏This hadith: %@, over %lld narration in one book."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏This hadith: %@, over %lld narrations in one book."
+                }
+              }
+            }
           }
         }
       }
@@ -1704699,9 +1705781,21 @@
           }
         },
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time for today's Quran reading: %lld āyahs a day at your chosen pace."
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Time for today's Quran reading: %lld āyah a day at your chosen pace."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Time for today's Quran reading: %lld āyahs a day at your chosen pace."
+                }
+              }
+            }
           }
         },
         "ur" : {
@@ -1762402,6 +1763496,24 @@
             "state" : "translated",
             "value" : "%lld മണിക്കൂർ മുമ്പ് അപ്ഡേറ്റ് ചെയ്തു"
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Updated %lld hour ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏Updated %lld hours ago"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -1819739,97 +1820851,97 @@
         }
       }
     },
-    "When a tafsir quotes the Quran, the words are now spelled the way the mushaf spells them: about 109,000 quotes in five tafsirs, Arabic and English. A quote from another qiraah stays as it was written. The scholars' own Arabic is written like the hadiths, and searching a tafsir finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة." : {
+    "When a tafsir or the Hadith Encyclopedia quotes the Quran, the words are now spelled the way the mushaf spells them, and set in color: about 110,000 quotes. A quote from another qiraah stays as it was written. The editors' notes inside the Arabic Ibn Kathir and al-Tabari are now small numbers: tap one to read it, or tap Footnotes under the passage to open them all. Searching a tafsir finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة." : {
       "comment" : "What's New",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a tafsīr or the Hadith Encyclopedia quotes the Quran, the words are now spelled the way the muṣḥaf spells them, and set in color: about 110,000 quotes. A quote from another qirāʾah stays as it was written. The editors' notes inside the Arabic Ibn Kathīr and aṭ-Ṭabarī are now small numbers: tap one to read it, or tap Footnotes under the passage to open them all. Searching a tafsīr finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة."
+          }
+        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "حين يستشهد تفسير بالقرآن تُكتب كلماته الآن برسم المصحف: نحو 109,000 موضع في خمسة تفاسير بالعربية والإنجليزية. وما نُقل من قراءة أخرى بقي كما كُتب. أما كلام العلماء العربي فيُكتب كما تُكتب الأحاديث، والبحث في التفسير يجد الكلمة كيفما كتبتها، فكتابة الصَّلَاة تجد ٱلصَّلَوٰة أيضًا."
+            "value" : "حين يستشهد تفسير أو موسوعة الأحاديث بالقرآن تُكتب كلماته الآن برسم المصحف وبلون يميّزها: نحو 110,000 موضع. وما نُقل من قراءة أخرى بقي كما كُتب. وحواشي المحققين داخل تفسيري ابن كثير والطبري صارت أرقامًا صغيرة: اضغط رقمًا لتقرأ حاشيته، أو اضغط «الحواشي» تحت النص لفتحها كلها. والبحث في التفسير يجد الكلمة كيفما كتبتها، فكتابة الصَّلَاة تجد ٱلصَّلَوٰة أيضًا."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "কোনো তাফসীর কুরআন উদ্ধৃত করলে শব্দগুলো এখন মুসহাফের বানানে লেখা হয়: আরবি ও ইংরেজি পাঁচটি তাফসীরে প্রায় ১,০৯,০০০ উদ্ধৃতি। অন্য কিরাআতের উদ্ধৃতি যেমন লেখা ছিল তেমনই থাকে। আলেমদের নিজেদের আরবি হাদীসের মতো করে লেখা হয়, আর তাফসীরে অনুসন্ধান করলে শব্দটি যেভাবেই লিখুন পাওয়া যায়, তাই الصَّلَاة লিখলে ٱلصَّلَوٰة ও মেলে।"
+            "value" : "কোনো তাফসীর বা হাদীস বিশ্বকোষ কুরআন উদ্ধৃত করলে শব্দগুলো এখন মুসহাফের বানানে ও রঙিন করে লেখা হয়: প্রায় ১,১০,০০০ উদ্ধৃতি। অন্য কিরাআতের উদ্ধৃতি যেমন লেখা ছিল তেমনই থাকে। আরবি ইবনে কাসীর ও তাবারীর ভেতরে থাকা সম্পাদকদের টীকাগুলো এখন ছোট সংখ্যা: পড়তে একটিতে ট্যাপ করুন, অথবা সবগুলো খুলতে লেখার নিচে পাদটীকা ট্যাপ করুন। তাফসীরে অনুসন্ধান করলে শব্দটি যেভাবেই লিখুন পাওয়া যায়, তাই الصَّلَاة লিখলে ٱلصَّلَوٰة ও মেলে।"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn ein Tafsir den Koran zitiert, sind die Wörter jetzt so geschrieben wie im Mushaf: rund 109.000 Zitate in fünf Tafsiren, auf Arabisch und Englisch. Ein Zitat aus einer anderen Qiraah bleibt, wie es geschrieben wurde. Das eigene Arabisch der Gelehrten wird wie in den Hadithen geschrieben, und die Suche in einem Tafsir findet ein Wort, egal wie Sie es tippen: الصَّلَاة findet auch ٱلصَّلَوٰة."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "When a tafsīr quotes the Quran, the words are now spelled the way the muṣḥaf spells them: about 109,000 quotes in five tafsīrs, Arabic and English. A quote from another qirāʾah stays as it was written. The scholars' own Arabic is written like the hadiths, and searching a tafsīr finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة."
+            "value" : "Wenn ein Tafsir oder die Hadith-Enzyklopädie den Koran zitiert, sind die Wörter jetzt so geschrieben wie im Mushaf und farbig gesetzt: rund 110.000 Zitate. Ein Zitat aus einer anderen Qiraah bleibt, wie es geschrieben wurde. Die Anmerkungen der Herausgeber im arabischen Ibn Kathir und at-Tabari sind jetzt kleine Zahlen: Tippen Sie auf eine, um sie zu lesen, oder unter dem Text auf Fußnoten, um alle zu öffnen. Die Suche in einem Tafsir findet ein Wort, egal wie Sie es tippen: الصَّلَاة findet auch ٱلصَّلَوٰة."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando un tafsir cita el Corán, las palabras se escriben ahora como en el mushaf: unas 109.000 citas en cinco tafsires, en árabe y en inglés. Una cita de otra qiraah se queda como se escribió. El árabe de los propios sabios se escribe como el de los hadices, y al buscar en un tafsir se encuentra la palabra la escribas como la escribas: الصَّلَاة también encuentra ٱلصَّلَوٰة."
+            "value" : "Cuando un tafsir o la Enciclopedia de hadices cita el Corán, las palabras se escriben ahora como en el mushaf y en color: unas 110.000 citas. Una cita de otra qiraah se queda como se escribió. Las notas de los editores dentro de Ibn Kathir y at-Tabari en árabe son ahora números pequeños: toca uno para leer su nota, o toca Notas al pie bajo el texto para abrirlas todas. Al buscar en un tafsir se encuentra la palabra la escribas como la escribas: الصَّلَاة también encuentra ٱلصَّلَوٰة."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand un tafsir cite le Coran, les mots sont désormais orthographiés comme dans le mushaf : environ 109 000 citations dans cinq tafsirs, en arabe et en anglais. Une citation d’une autre qiraah reste telle qu’elle a été écrite. L’arabe des savants eux-mêmes est écrit comme celui des hadiths, et la recherche dans un tafsir trouve un mot quelle que soit la façon de le taper : الصَّلَاة trouve aussi ٱلصَّلَوٰة."
+            "value" : "Quand un tafsir ou l’Encyclopédie des hadiths cite le Coran, les mots sont désormais orthographiés comme dans le mushaf et mis en couleur : environ 110 000 citations. Une citation d’une autre qiraah reste telle qu’elle a été écrite. Les notes des éditeurs dans Ibn Kathir et at-Tabari en arabe sont maintenant de petits numéros : touchez-en un pour lire sa note, ou touchez Notes sous le texte pour les ouvrir toutes. La recherche dans un tafsir trouve un mot quelle que soit la façon de le taper : الصَّلَاة trouve aussi ٱلصَّلَوٰة."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "जब कोई तफ़सीर क़ुरआन का हवाला देती है, तो उसके लफ़्ज़ अब वैसे लिखे जाते हैं जैसे मुसहफ़ में: अरबी और अंग्रेज़ी की पाँच तफ़सीरों में क़रीब 1,09,000 हवाले। किसी दूसरी क़िराअत का हवाला वैसा ही रहता है जैसा लिखा गया था। उलमा की अपनी अरबी हदीसों की तरह लिखी जाती है, और तफ़सीर में खोज लफ़्ज़ को ढूँढ लेती है, चाहे आप उसे कैसे भी लिखें, इसलिए الصَّلَاة लिखने पर ٱلصَّلَوٰة भी मिलता है।"
+            "value" : "जब कोई तफ़सीर या हदीस विश्वकोश क़ुरआन का हवाला देता है, तो उसके लफ़्ज़ अब वैसे लिखे जाते हैं जैसे मुसहफ़ में, और रंग में: क़रीब 1,10,000 हवाले। किसी दूसरी क़िराअत का हवाला वैसा ही रहता है जैसा लिखा गया था। अरबी इब्न कसीर और तबरी के बीच में आने वाले संपादकों के नोट अब छोटे अंक हैं: पढ़ने के लिए किसी एक पर टैप करें, या सब खोलने के लिए इबारत के नीचे फ़ुटनोट पर टैप करें। तफ़सीर में खोज लफ़्ज़ को ढूँढ लेती है, चाहे आप उसे कैसे भी लिखें, इसलिए الصَّلَاة लिखने पर ٱلصَّلَوٰة भी मिलता है।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saat sebuah tafsir mengutip Al-Qur'an, kata-katanya kini dieja seperti dalam mushaf: sekitar 109.000 kutipan dalam lima tafsir, berbahasa Arab dan Inggris. Kutipan dari qiraah lain tetap seperti yang tertulis. Tulisan Arab para ulama sendiri ditulis seperti hadis, dan pencarian dalam tafsir menemukan kata bagaimanapun Anda mengetiknya, jadi الصَّلَاة juga menemukan ٱلصَّلَوٰة."
+            "value" : "Saat sebuah tafsir atau Ensiklopedia Hadis mengutip Al-Qur'an, kata-katanya kini dieja seperti dalam mushaf dan diberi warna: sekitar 110.000 kutipan. Kutipan dari qiraah lain tetap seperti yang tertulis. Catatan para penyunting di dalam Ibnu Katsir dan ath-Thabari berbahasa Arab kini berupa angka kecil: ketuk satu untuk membacanya, atau ketuk Catatan kaki di bawah teks untuk membuka semuanya. Pencarian dalam tafsir menemukan kata bagaimanapun Anda mengetiknya, jadi الصَّلَاة juga menemukan ٱلصَّلَوٰة."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ഒരു തഫ്സീർ ഖുർആൻ ഉദ്ധരിക്കുമ്പോൾ വാക്കുകൾ ഇപ്പോൾ മുസ്ഹഫിലെ അക്ഷരവിന്യാസത്തിലാണ്: അറബിയിലും ഇംഗ്ലീഷിലുമുള്ള അഞ്ച് തഫ്സീറുകളിൽ ഏകദേശം 1,09,000 ഉദ്ധരണികൾ. മറ്റൊരു ഖിറാഅത്തിൽ നിന്നുള്ള ഉദ്ധരണി എഴുതിയതുപോലെ തന്നെ നിലനിൽക്കുന്നു. പണ്ഡിതരുടെ സ്വന്തം അറബി ഹദീസുകളിലേതുപോലെ എഴുതുന്നു; തഫ്സീറിൽ തിരയുമ്പോൾ വാക്ക് എങ്ങനെ എഴുതിയാലും കിട്ടും, അതിനാൽ الصَّلَاة എന്നെഴുതിയാൽ ٱلصَّلَوٰة എന്നതും കിട്ടും."
+            "value" : "ഒരു തഫ്സീറോ ഹദീസ് വിജ്ഞാനകോശമോ ഖുർആൻ ഉദ്ധരിക്കുമ്പോൾ വാക്കുകൾ ഇപ്പോൾ മുസ്ഹഫിലെ അക്ഷരവിന്യാസത്തിലും നിറത്തിലുമാണ്: ഏകദേശം 1,10,000 ഉദ്ധരണികൾ. മറ്റൊരു ഖിറാഅത്തിൽ നിന്നുള്ള ഉദ്ധരണി എഴുതിയതുപോലെ തന്നെ നിലനിൽക്കുന്നു. അറബിയിലുള്ള ഇബ്നു കസീറിലും ത്വബരിയിലും ഇടയ്ക്കുണ്ടായിരുന്ന എഡിറ്റർമാരുടെ കുറിപ്പുകൾ ഇപ്പോൾ ചെറിയ അക്കങ്ങളാണ്: വായിക്കാൻ ഒന്നിൽ ടാപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ എല്ലാം തുറക്കാൻ വാചകത്തിന് താഴെയുള്ള അടിക്കുറിപ്പുകൾ ടാപ്പ് ചെയ്യുക. തഫ്സീറിൽ തിരയുമ്പോൾ വാക്ക് എങ്ങനെ എഴുതിയാലും കിട്ടും, അതിനാൽ الصَّلَاة എന്നെഴുതിയാൽ ٱلصَّلَوٰة എന്നതും കിട്ടും."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apabila sesebuah tafsir memetik Al-Quran, perkataannya kini dieja seperti dalam mushaf: kira-kira 109,000 petikan dalam lima tafsir, bahasa Arab dan Inggeris. Petikan daripada qiraat lain kekal seperti yang ditulis. Tulisan Arab para ulama sendiri ditulis seperti hadis, dan carian dalam tafsir menemui perkataan walau bagaimanapun anda menaipnya, jadi الصَّلَاة juga menemui ٱلصَّلَوٰة."
+            "value" : "Apabila sesebuah tafsir atau Ensiklopedia Hadis memetik Al-Quran, perkataannya kini dieja seperti dalam mushaf dan diwarnakan: kira-kira 110,000 petikan. Petikan daripada qiraat lain kekal seperti yang ditulis. Nota para penyunting di dalam Ibnu Kathir dan at-Tabari bahasa Arab kini menjadi nombor kecil: ketik satu untuk membacanya, atau ketik Nota kaki di bawah teks untuk membuka semuanya. Carian dalam tafsir menemui perkataan walau bagaimanapun anda menaipnya, jadi الصَّلَاة juga menemui ٱلصَّلَوٰة."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als een tafsir de Koran citeert, zijn de woorden nu gespeld zoals in de mushaf: ongeveer 109.000 citaten in vijf tafsirs, Arabisch en Engels. Een citaat uit een andere qiraah blijft zoals het geschreven is. Het eigen Arabisch van de geleerden wordt geschreven zoals in de hadiths, en zoeken in een tafsir vindt een woord hoe u het ook typt: الصَّلَاة vindt ook ٱلصَّلَوٰة."
+            "value" : "Als een tafsir of de Hadith-encyclopedie de Koran citeert, zijn de woorden nu gespeld zoals in de mushaf en in kleur gezet: ongeveer 110.000 citaten. Een citaat uit een andere qiraah blijft zoals het geschreven is. De noten van de tekstbezorgers in de Arabische Ibn Kathir en at-Tabari zijn nu kleine cijfers: tik op een cijfer om de noot te lezen, of tik onder de tekst op Voetnoten om ze allemaal te openen. Zoeken in een tafsir vindt een woord hoe u het ook typt: الصَّلَاة vindt ook ٱلصَّلَوٰة."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда тафсир цитирует Коран, слова теперь написаны так, как в мусхафе: около 109 000 цитат в пяти тафсирах, арабских и английских. Цитата из другого кыраата остаётся такой, как была написана. Арабский текст самих учёных пишется как в хадисах, а поиск в тафсире находит слово, как бы вы его ни набрали: الصَّلَاة находит и ٱلصَّلَوٰة."
+            "value" : "Когда тафсир или Энциклопедия хадисов цитирует Коран, слова теперь написаны так, как в мусхафе, и выделены цветом: около 110 000 цитат. Цитата из другого кыраата остаётся такой, как была написана. Примечания издателей внутри арабских тафсиров Ибн Касира и ат-Табари теперь стали маленькими цифрами: коснитесь цифры, чтобы прочитать примечание, или нажмите «Примечания» под текстом, чтобы открыть все. Поиск в тафсире находит слово, как бы вы его ни набрали: الصَّلَاة находит и ٱلصَّلَوٰة."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ஒரு தஃப்ஸீர் குர்ஆனை மேற்கோள் காட்டும்போது, சொற்கள் இப்போது முஸ்ஹஃபில் உள்ளதுபோல் எழுதப்படுகின்றன: அரபியிலும் ஆங்கிலத்திலும் உள்ள ஐந்து தஃப்ஸீர்களில் சுமார் 1,09,000 மேற்கோள்கள். வேறொரு கிராஅத்தின் மேற்கோள் எழுதப்பட்டபடியே இருக்கும். அறிஞர்களின் சொந்த அரபி ஹதீஸ்களைப் போலவே எழுதப்படுகிறது; தஃப்ஸீரில் தேடும்போது சொல்லை எப்படி எழுதினாலும் கிடைக்கும், எனவே الصَّلَاة என்று தேடினால் ٱلصَّلَوٰة என்பதும் கிடைக்கும்."
+            "value" : "ஒரு தஃப்ஸீரோ ஹதீஸ் கலைக்களஞ்சியமோ குர்ஆனை மேற்கோள் காட்டும்போது, சொற்கள் இப்போது முஸ்ஹஃபில் உள்ளதுபோல் எழுதப்பட்டு வண்ணத்தில் காட்டப்படுகின்றன: சுமார் 1,10,000 மேற்கோள்கள். வேறொரு கிராஅத்தின் மேற்கோள் எழுதப்பட்டபடியே இருக்கும். அரபி இப்னு கஸீர், தபரீ ஆகியவற்றுக்குள் இருந்த பதிப்பாசிரியர்களின் குறிப்புகள் இப்போது சிறிய எண்களாக உள்ளன: படிக்க ஒன்றைத் தட்டுங்கள், அல்லது எல்லாவற்றையும் திறக்க உரைக்குக் கீழே உள்ள அடிக்குறிப்புகள் என்பதைத் தட்டுங்கள். தஃப்ஸீரில் தேடும்போது சொல்லை எப்படி எழுதினாலும் கிடைக்கும், எனவே الصَّلَاة என்று தேடினால் ٱلصَّلَوٰة என்பதும் கிடைக்கும்."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir tefsir Kur'an'dan alıntı yaptığında kelimeler artık mushaftaki gibi yazılıyor: Arapça ve İngilizce beş tefsirde yaklaşık 109.000 alıntı. Başka bir kıraatten yapılan alıntı yazıldığı gibi kalır. Âlimlerin kendi Arapçası hadisler gibi yazılır; tefsirde arama da kelimeyi nasıl yazarsanız yazın bulur, yani الصَّلَاة yazınca ٱلصَّلَوٰة da bulunur."
+            "value" : "Bir tefsir ya da Hadis Ansiklopedisi Kur'an'dan alıntı yaptığında kelimeler artık mushaftaki gibi yazılıyor ve renkli gösteriliyor: yaklaşık 110.000 alıntı. Başka bir kıraatten yapılan alıntı yazıldığı gibi kalır. Arapça İbn Kesir ve Taberî'nin içindeki yayıma hazırlayanların notları artık küçük numaralar: okumak için birine dokunun ya da hepsini açmak için metnin altındaki Dipnotlar'a dokunun. Tefsirde arama, kelimeyi nasıl yazarsanız yazın bulur, yani الصَّلَاة yazınca ٱلصَّلَوٰة da bulunur."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "جب کوئی تفسیر قرآن کا حوالہ دیتی ہے تو اس کے الفاظ اب مصحف کے رسم میں لکھے جاتے ہیں: پانچ عربی اور انگریزی تفاسیر میں تقریباً 109,000 حوالے۔ کسی دوسری قراءت کا حوالہ ویسا ہی رہتا ہے جیسا لکھا گیا تھا۔ علماء کی اپنی عربی احادیث کی طرح لکھی جاتی ہے، اور تفسیر میں تلاش لفظ کو ڈھونڈ لیتی ہے، چاہے آپ اسے کیسے بھی لکھیں، چنانچہ الصَّلَاة لکھنے پر ٱلصَّلَوٰة بھی ملتا ہے۔"
+            "value" : "جب کوئی تفسیر یا حدیث انسائیکلوپیڈیا قرآن کا حوالہ دیتا ہے تو اس کے الفاظ اب مصحف کے رسم میں اور رنگ میں لکھے جاتے ہیں: تقریباً 110,000 حوالے۔ کسی دوسری قراءت کا حوالہ ویسا ہی رہتا ہے جیسا لکھا گیا تھا۔ عربی ابن کثیر اور طبری کے اندر محققین کے حواشی اب چھوٹے نمبر ہیں: پڑھنے کے لیے کسی ایک پر ٹیپ کریں، یا سب کھولنے کے لیے متن کے نیچے حواشی پر ٹیپ کریں۔ تفسیر میں تلاش لفظ کو ڈھونڈ لیتی ہے، چاہے آپ اسے کیسے بھی لکھیں، چنانچہ الصَّلَاة لکھنے پر ٱلصَّلَوٰة بھی ملتا ہے۔"
           }
         }
       }
@@ -1897762,10 +1898874,48 @@
       "localizations" : {}
     },
     "You are %lld days ahead of your plan." : {
-      "localizations" : {}
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏You are %lld day ahead of your plan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏You are %lld days ahead of your plan."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "You are %lld days behind your plan." : {
-      "localizations" : {}
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏You are %lld day behind your plan."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏You are %lld days behind your plan."
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "You are a traveler" : {
       "localizations" : {
@@ -1933135,6 +1934285,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld ഡിഗ്രിക്കുള്ളിൽ കൃത്യം"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏accurate to within %lld degree"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "‏accurate to within %lld degrees"
+                }
+              }
+            }
           }
         }
       }
@@ -1981249,6 +1982417,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPhone ക്രമീകരണം, ഫോക്കസ്"
+          }
+        }
+      }
+    },
+    "iPhone holds 64 notifications at a time and your prayers come first, so the last reminders in this list will not come." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحتفظ iPhone بـ٦٤ إشعارًا في كل مرة، والأولوية لصلواتك، لذا لن تصلك آخر التذكيرات في هذه القائمة."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ایک وقت میں 64 اطلاعات رکھتا ہے اور آپ کی نمازیں پہلے آتی ہیں، اس لیے اس فہرست کی آخری یاد دہانیاں نہیں آئیں گی۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone menyimpan 64 notifikasi sekaligus dan salat Anda didahulukan, jadi pengingat terakhir di daftar ini tidak akan muncul."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone menyimpan 64 pemberitahuan pada satu masa dan solat anda didahulukan, jadi peringatan terakhir dalam senarai ini tidak akan muncul."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone aynı anda 64 bildirim tutar ve namazlarınız önce gelir; bu yüzden bu listedeki son hatırlatıcılar gelmez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’iPhone garde 64 notifications à la fois et vos prières passent d’abord : les derniers rappels de cette liste n’arriveront donc pas."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone একবারে 64টি নোটিফিকেশন রাখে এবং আপনার নামাজ আগে আসে, তাই এই তালিকার শেষের রিমাইন্ডারগুলো আসবে না।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone хранит не больше 64 уведомлений одновременно, и ваши намазы идут первыми, поэтому последние напоминания в этом списке не придут."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone एक बार में 64 सूचनाएँ रखता है और आपकी नमाज़ें पहले आती हैं, इसलिए इस सूची के आख़िरी रिमाइंडर नहीं आएँगे।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das iPhone hält jeweils 64 Mitteilungen bereit, und deine Gebete gehen vor. Die letzten Erinnerungen in dieser Liste kommen daher nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El iPhone guarda 64 notificaciones a la vez y tus oraciones van primero, así que los últimos recordatorios de esta lista no llegarán."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ഒരു സമയം 64 അറിയിപ്പുകൾ മാത്രമേ സൂക്ഷിക്കൂ, നിങ്ങളുടെ നമസ്കാരങ്ങൾക്കാണ് മുൻഗണന; അതിനാൽ ഈ പട്ടികയിലെ അവസാന ഓർമ്മപ്പെടുത്തലുകൾ വരില്ല."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone ஒரே நேரத்தில் 64 அறிவிப்புகளை மட்டுமே வைத்திருக்கும்; உங்கள் தொழுகைகளுக்கே முன்னுரிமை, எனவே இந்தப் பட்டியலில் உள்ள கடைசி நினைவூட்டல்கள் வராது."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De iPhone bewaart 64 meldingen tegelijk en je gebeden gaan voor, dus de laatste herinneringen in deze lijst komen niet."
           }
         }
       }

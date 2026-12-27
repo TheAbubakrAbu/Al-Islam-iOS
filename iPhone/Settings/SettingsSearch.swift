@@ -973,7 +973,8 @@ struct SettingsScopedSearch<Content: View>: View {
 
     @ViewBuilder
     private var resultsSection: some View {
-        let candidates = SettingsSearchEntry.entries(in: scope).filter { $0.englishTitle != scope.rootTitle }
+        let root = scope.rootTitle
+        let candidates = SettingsSearchEntry.entries(in: scope).filter { $0.englishTitle != root }
         let results = SettingsSearchEntry.rank(candidates, query: trimmedQuery)
         Section(header: SectionPillHeader(title: String(localized: "RESULTS"), count: results.count)) {
             if results.isEmpty {

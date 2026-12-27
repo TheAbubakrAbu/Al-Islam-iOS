@@ -111,7 +111,7 @@ private struct LastListenedSurahCard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // The fallback entry is representative sample content, shown as is (see QuranWidgetEntryView).
         .unredacted()
-        .widgetContainerBackground()
+        .widgetContainerBackground(opensAdhan: false)
     }
 }
 

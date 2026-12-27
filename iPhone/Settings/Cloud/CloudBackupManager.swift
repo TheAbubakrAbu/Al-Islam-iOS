@@ -470,9 +470,22 @@ final class CloudBackupManager: ObservableObject {
         nickname = name
         defaults.set(name, forKey: Key.nickname)
         guard let profileID else { return }
-        let record = try await fetchRecord(profileID: profileID, keys: Field.listed)
-        record[Field.nickname] = name as NSString
-        _ = try await modify(record, policy: .changedKeys)
+        let record: CKRecord
+        do {
+            // A save in flight carries the old name and would write it back over this one.
+            while isBusy { try await Task.sleep(nanoseconds: 100_000_000) }
+            record = try await fetchRecord(profileID: profileID, keys: Field.listed)
+            record[Field.nickname] = name as NSString
+            _ = try await modify(record, policy: .changedKeys)
+        } catch {
+            // Not renamed in iCloud: the old name stays here too, or a second try found the name
+            // "unchanged" and closed (2026-12-26).
+            if nickname == name {
+                nickname = previous
+                defaults.set(previous, forKey: Key.nickname)
+            }
+            throw error
+        }
         if let index = profiles.firstIndex(where: { $0.id == profileID }) {
             profiles[index] = summary(of: record) ?? profiles[index]
         }
@@ -623,7 +636,8 @@ final class CloudBackupManager: ObservableObject {
             // The snapshot and its digest first, both local: an unchanged pass stops here, before
             // any network call (every leaving-foreground pass now gets this far, see C9).
             let snapshot = CloudSnapshot.capture(deviceID: deviceID)
-            let digest = snapshot.contentDigest
+            // Off the main thread, as the packing below is: several MB after some years (2026-12-26).
+            let digest = await Task.detached(priority: .userInitiated) { snapshot.contentDigest }.value
             // The account first (a local question, no network): signed out of iCloud, an unchanged
             // pass used to stamp "Saved just now" over a backup nobody could reach.
             guard await refreshAccountStatus() else { throw Failure.noAccount }
@@ -633,7 +647,7 @@ final class CloudBackupManager: ObservableObject {
                 return
             }
             try await ensureZone()
-            let payload = try snapshot.encoded()
+            let payload = try await Task.detached(priority: .userInitiated) { try snapshot.encoded() }.value
 
             // The record as the server has it, so the owner can be checked and the change tag kept.
             let recordID = CKRecord.ID(recordName: profileID, zoneID: zoneID)

@@ -124,20 +124,23 @@ CORRECTED = {
         'Weaponary': 'Weaponry', 'weaponary': 'weaponry', 'repentence': 'repentance', 'aquire': 'acquire', 'aquisition only though': 'acquisition only through',
         'loathesome': 'loathsome', 'sufficent': 'sufficient', 'eventhing': 'everything', 'refrences': 'references', 'Relegious': 'Religious',
         'Encourging': 'Encouraging', 'Interpertations': 'Interpretations', 'ettiquette': 'etiquette', 'Minster’s': 'Minister’s', 'Despreate': 'Desperate',
-        'Backbit': 'Backbiting',
+        'Backbit': 'Backbiting', 'the the': 'the', 'Ancient egypt': 'Ancient Egypt', "childrens' hair": "children's hair", 'made of water ?': 'made of water?',
     },
     'AyahThemes': {
         'Khizer': 'al-Khiḍr', 'treaty of Hudeybiyah': 'treaty of al-Ḥudaybiyah', 'Treaty of Hudeybiyah': 'Treaty of al-Ḥudaybiyah', 'Saleh': 'Ṣāliḥ',
         "Saleh's": "Ṣāliḥ's", 'Mubahla': 'Mubāhalah', 'Khayber': 'Khaybar', 'Qureysh': 'Quraysh', 'Ayub': 'Ayyūb', "Ayub's": "Ayyūb's", 'Azra': 'Ezra',
         'Layan': 'Liʿān', 'AL-Quran': 'Al-Quran', 'divided amon yourselves': 'divided among yourselves', 'inspite': 'in spite',
         'Qiblah durin': 'Qiblah during', 'True Religio': 'True Religion', 'give charit': 'give charity',
+        'and and extra prayer': 'and an extra prayer', 'and and admonition': 'and an admonition', 'and and angel': 'and an angel', 'with them ?': 'with them?',
+        'heavens , earth': 'heavens, earth', 'the believers , a day': 'the believers, a day',
     },
     'ThematicTopics': {
         'Ayub': 'Ayyūb', 'Tama and Shuh': 'Ṭamaʿ and Shuḥḥ', 'Infāq fi sabilillah': 'Infāq fī sabīli llāh', 'Nahi anil Munkar': 'Nahy ʿan al-Munkar',
         'Amr bil Maʿrūf': 'Amr bi-l-Maʿrūf', 'Amrad al-Qulub': 'Amrāḍ al-Qulūb', 'Khatm ala al-Qulub': 'Khatm ʿalā al-Qulūb', 'Khalilullah': 'Khalīlullāh',
         'Tawrat': 'Tawrāh', 'Qurbani': 'Qurbānī', 'Iftār': 'Ifṭār',
     },
-    'HadithTopics': {'FãTihat': 'Fātiḥat', 'As-Sila': 'Aṣ-Ṣilah', 'Mutafāḥish': 'Mutafaḥḥish', 'Mutafahish': 'Mutafaḥḥish'},
+    'HadithTopics': {'FãTihat': 'Fātiḥat', 'As-Sila': 'Aṣ-Ṣilah', 'Mutafāḥish': 'Mutafaḥḥish', 'Mutafahish': 'Mutafaḥḥish',
+                     'Prophet (ﷺ) ?': 'Prophet (ﷺ)?'},
     'QiraatVariants': {
         'as-sabiqūn': 'as-sābiqūn', 'ʿĀzar': 'Āzar', 'ruṭabān': 'ruṭaban', 'Isḥaq': 'Isḥāq', "ḥamalat'hu": 'ḥamalathu', 'stengthen': 'strengthen', 'intrasitive': 'intransitive',
         'interlocuters': 'interlocutors', 'readings convery': 'readings convey', 'is denotes': 'denotes', 'There are so many’”': 'There are so many”',
@@ -285,9 +288,38 @@ HISN_CAPTIONS = {
     'Refuge from harm, evil, envy, and ShayTaan.': 'Refuge from harm, evil, envy, and Shaytan.',
     'Istighfaar, repentance, mercy, and a clean return.': 'Istighfar, repentance, mercy, and a clean return.',
 }
-# Slips of the source in its chapters' titles.
+# Slips of the source in its chapters' titles, and in the titles made from them.
 HISN_LABELS = {'childen': 'children', 'Takbîr': 'Takbīr', 'Muzdalifa': 'Muzdalifah', '(or mean of transport)': '(or means of transport)',
                'that have been praised': 'that has been praised'}
+
+
+def hisn_label(text):
+    return re.sub('|'.join(rf'{re.escape(w)}(?!\w)' for w in HISN_LABELS), lambda m: HISN_LABELS[m[0]], text)
+
+
+# Its English: names no rule can read, and slips of the print.
+HISN_ENGLISH = [
+    ("mu'adh-dhin", 'muʾadhdhin'), ("Mu'adh-dhin.", 'the muʾadhdhin,'), ("Mu'adh-dhin", 'muʾadhdhin'), ("'Iqamah", 'iqāmah'), ("- 'Athan.", '- adhān.'), ("ten 'Ayat (", 'ten āyāt ('),
+    ('Recite the Ayat)', 'Recite the āyah)'), ('Fathul-Bari', 'Fatḥ al-Bārī'), ('See also Al-Albani', 'See also Al-Albānī'), ('of Salam (peace)', 'of salām (peace)'),
+    ('Yarḥamukallāh', 'Yarḥamuka llāh'), ('praise-worthy', 'praiseworthy'), ('do not know. "', 'do not know."'), ('extoled', 'extolled'),
+    # Opened and never closed, or closed and never opened.
+    ('open before me the doors of Your mercy.$', 'open before me the doors of Your mercy.]'), ('to a straight path."$', 'to a straight path.'), ('recite the same again adding:)', 'recite the same again, adding:)'),
+    ('reach me from wherever you are.$', 'reach me from wherever you are."'),
+    ('(i.e. between each other).$', '(i.e. between each other)."'), ('more than seventy times in a day.$', 'more than seventy times in a day."'),
+    ('to Him one hundred times a day.$', 'to Him one hundred times a day."'),
+]
+HISN_SPACED = re.compile(r'(?<=\S) +(?=[,;:.?!)\]](?! ?\.))')
+
+
+def hisn_english(entry, text):
+    """The book's English as the hadiths have theirs: its signs, its slips, and the names spelled as the app spells them."""
+    text = HISN_SPACED.sub('', SIGNS.fixed('hisn_almuslim', text))
+    for old, new in HISN_ENGLISH:
+        if old.endswith('$'):
+            text = text[:-len(old) + 1] + new if text.endswith(old[:-1]) else text
+        else:
+            text = text.replace(old, new)
+    return ENGLISH.spelled(entry.get('typed') or entry.get('arabic') or '', text).now
 
 
 def hisn(value, note):
@@ -296,7 +328,7 @@ def hisn(value, note):
     for shelf in value['collections']:
         shelf['subtitle'] = note(shelf['subtitle'], HISN_CAPTIONS.get(shelf['subtitle'], shelf['subtitle']))
     for shelf in value['categories']:
-        shelf['label'] = note(shelf['label'], re.sub('|'.join(rf'{re.escape(w)}(?!\w)' for w in HISN_LABELS), lambda m: HISN_LABELS[m[0]], shelf['label']))
+        shelf['label'] = note(shelf['label'], hisn_label(shelf['label']))
     for category in value['categories']:
         marked(note, category, 'label')
     quran = None
@@ -308,12 +340,13 @@ def hisn(value, note):
             if entry.get('duaArabic'):
                 entry['duaArabic'] = note(entry['duaArabic'], AR.dua(entry['number'], entry['arabic'], entry['duaArabic']))
             entry['arabic'] = note(entry['arabic'], AR.dua(entry['number'], entry['arabic']))
+        entry['title'] = note(entry['title'], hisn_label(entry['title']))
         marked(note, entry, 'title', 'notes', 'benefits')
         marked(note, entry, 'reference', by=reference)
         marked(note, entry, 'transliteration', 'duaTransliteration', by=M.mark_label)
         replaced(note, entry, HISN_LATIN, 'transliteration', 'duaTransliteration', 'translation', 'reference')
         marked(note, entry, 'transliteration', 'duaTransliteration', by=corrected('HisnDuas', str))
-        marked(note, entry, 'translation', by=lambda text: SIGNS.fixed('hisn_almuslim', text))
+        marked(note, entry, 'translation', 'duaTranslation', by=lambda text: hisn_english(entry, text))
         if 'typed' not in entry:
             marked(note, entry, 'arabic', 'duaArabic', by=lambda text: dua_spelled(entry['number'], text))
             if entry['id'] in QUOTED.QURAN:
@@ -366,17 +399,84 @@ MIRACLE = re.compile(r"(?<![\w‘’'])(" + '|'.join(sorted(map(re.escape, MIRAC
 MIRACLE_ARABIC = [(' (قال) ', ' (قَالَ) '), (' ضامر ', ' ضَامِر '), (' تصدَّعَ"', ' تَصَدَّعَ"'), (' سقفا حافظا"', ' سَقْفًا حَافِظًا"')]
 
 
+# Slips of the source's English, as the marks leave it.
+MIRACLE_SLIPS = [
+    ('in the Quran 1400 before', 'in the Quran 1400 years before'), ('1400 ears before', '1400 years before'), ('1400 nobody knew', '1400 years ago nobody knew'),
+    ('!400 years', '1400 years'), ('recently whoever this was portrayed by the Quran 1400 before', 'recently, however this was portrayed in the Quran 1400 years before'),
+    ('This was however recently, however', 'This was known recently, however'), ('ortrayed in the Quran', 'portrayed in the Quran'),
+    ('knew which forms first bones or muscles however is was', 'knew which forms first, bones or muscles, however it was'),
+    ('cannot breath ', 'cannot breathe '), ('turned-out', 'turned out'), ('figure-out', 'figure out'), ('every-time', 'every time'), ('everytime', 'every time'),
+    ('can cave-in', 'can cave in'), ('than than', 'than'), ('know that this where', 'know that this is where'), ('confirm that brainstem, brain organ', 'confirm that the brainstem, the brain organ'),
+    ('one third what the baby needs of nutrients', 'one third of the nutrients the baby needs'), ('combustible rocks is', 'combustible rock is'),
+    ('Average cloud above', 'The average cloud above'), ('Average is million pounds', 'Average is a million pounds'), ('Able and Cain', 'Abel and Cain'),
+    ('this method 4th century', 'this method in the 4th century'), ('In another verse it implied', 'In another verse it is implied'), ('there is 36 hours', 'there are 36 hours'),
+    ('It was until the 19th century when the', 'It was not until the 19th century that the'), ('Dieties', 'Deities'), ('wasfirst', 'was first'),
+    ('some oasis turned', 'some oases turned'), ('many oasis turned', 'many oases turned'), ('mistake; oasis can', 'mistake; an oasis can'), ('Ubar lied on', 'Ubar lay on'),
+    # Al-Quran 26:132 to 134 is Hūd speaking, to ʿĀd.
+    ('When ʿĀd addressed his people he', 'When Hūd addressed his people, ʿĀd, he'),
+    ('Door locks is', 'Door locks are'), ('made a mistakes', 'made a mistake'), ('during 1st millennia', 'during the 1st millennium'), ('in The Quran', 'in the Quran'),
+    ('acts in opposite to', 'acts opposite to'), ('the Dr. who discovered the benefits of fasting, was', 'the doctor who discovered the benefits of fasting was'),
+    ('Nobel Prize For Medicine', 'Nobel Prize for Medicine'), ('knew that fats is', 'knew that fats are'), ('energy fats is', 'energy fats are'),
+    ('"Damer ', '"Ḍāmir '), ('"Bina-e ', '"Bināʾ '), ('It-takhathat', 'Ittakhadhat'), ('It-takhatha', 'Ittakhadha'), ('fire whirls, tornado containing', 'fire whirls, tornadoes containing'),
+    ('cannot causes', 'cannot cause'), ('less microbes leads', 'fewer microbes lead'), ('stole something from you can', 'stole something from you, you can'),
+    ('They secret enzymes to break down solids and then suck it', 'They secrete enzymes to break down solids and then suck them'),
+    ('how a human embryo looked like', 'what a human embryo looked like'), ('like a leach', 'like a leech'), ('looks likes', 'looks like'), ('about human embryo?', 'about the human embryo?'),
+    ('about nitrogen cycle?', 'about the nitrogen cycle?'), ('about nutrient cycle?', 'about the nutrient cycle?'), ('this is nutrient cycle', 'this is the nutrient cycle'),
+    ('were built Pharaohs', 'were built by Pharaohs'), ("Earth 's", "Earth's"), ('Quran earth has', 'Quran Earth has'), ('mistake; earth is', 'mistake; Earth is'),
+    ('that earth has', 'that Earth has'), ('cosmic radiations called', 'cosmic radiation, called'), ('gets it nutrients', 'gets its nutrients'),
+    ('colorful maintains', 'colorful mountains'), ("didn't do this mistake", "didn't make this mistake"), ('breaks down N2 atoms', 'breaks down N2 molecules'),
+    ('whoever the Quran made', 'whoever wrote the Quran made'), ('the living form the dead', 'the living from the dead'),
+    ('everything from which the land produces, man and what they could not see were also made of pairs', 'everything the land produces, man and what they could not see were also made in pairs'),
+    ('from few centimeters', 'from a few centimeters'), ('an major', 'a major'), ('offsprings', 'offspring'), ('some rocks can store. ', 'some rocks can store water. '),
+    ('at all. Few minutes', 'at all. A few minutes'), ('The first 380,000 years the', 'For the first 380,000 years the'), ('that swallows the entire house', 'that swallow an entire house'),
+    ('at outer skin is damaged', 'at the outer skin are damaged'), ('every time it is roasted', 'every time they are roasted'), ('By the time for light to reach us', 'By the time that light reaches us'),
+    ('sperms determine', 'the sperm determines'), ('that on large scale', 'that on a large scale'), ('Rienisch', 'Reinisch'), ('( قَالَتْ)', '(قَالَتْ)'),
+]
+# A heading the source ran into the sentence after it, a space before a closing quotation mark, a last stop left off.
+MIRACLE_SHAPE = [(re.compile(r'(?<=[a-z.][.?"])(?=[A-Z])'), ' '), (re.compile('(?<=[\u0621-\u0652])"(?=[a-z])'), '" '), (re.compile('(?<=[\u0621-\u0652]) (?="[ ])'), ''),
+                 (re.compile(r'(?<=before it was discovered)$'), '.')]
+
+
+# Addresses that no longer open (2026-12-26): two misspelled Wikipedia pages, and four articles whose pages or whole sites are gone,
+# read at the Internet Archive, where the quoted passage was checked to stand. Scripts/qa/source_links.py opens the articles' sources.
+MOVED = {
+    'https://en.wikipedia.org/wiki/Oil_(lamp)': 'https://en.wikipedia.org/wiki/Oil_lamp',
+    'https://en.wikipedia.org/wiki/Messsengers_of_Islam': 'https://en.wikipedia.org/wiki/Prophets_and_messengers_in_Islam',
+    'https://energycentral.com/news/effects-wind-speed-foraging-behavior-insect-pollinators':
+        'https://web.archive.org/web/20211022105149/https://energycentral.com/news/effects-wind-speed-foraging-behavior-insect-pollinators',
+    'http://healthland.time.com/2011/05/20/is-breast-milk-the-key-to-mother-baby-bonding/':
+        'https://web.archive.org/web/20191216195712/http://healthland.time.com:80/2011/05/20/is-breast-milk-the-key-to-mother-baby-bonding/',
+    'http://www.historyofkeys.com/locks-history/history-of-locks/':
+        'https://web.archive.org/web/20200610032105/http://www.historyofkeys.com:80/locks-history/history-of-locks/',
+    'https://consciousnourishment.org/2014/09/12/wow-you-can-literally-think-with-your-heart/':
+        'https://web.archive.org/web/20200716234515/https://consciousnourishment.org/2014/09/12/wow-you-can-literally-think-with-your-heart/',
+}
+
+
+def miracle_english(text):
+    for old, new in MIRACLE_SLIPS:
+        text = re.sub(r'(?<![\wʿʾ])' * old[:1].isalpha() + re.escape(old) + r'(?![\wʿʾ])' * old[-1:].isalpha(), lambda _: new, text)
+    for old, new in MIRACLE_SHAPE:
+        text = old.sub(new, text)
+    return text
+
+
 def miracles(value, note):
     for article in value['articles']:
         marked(note, article, 'title')
         for at, block in enumerate(article['blocks']):
-            if block.get('kind') == 'quote' or not isinstance(block.get('text'), str):
+            if not isinstance(block.get('text'), str):
+                continue
+            if block.get('sourceUrl') in MOVED:
+                block['sourceUrl'] = note(block['sourceUrl'], MOVED[block['sourceUrl']])
+            if block.get('kind') == 'quote':
+                block['text'] = note(block['text'], miracle_english(block['text']))
                 continue
             text = MIRACLE.sub(lambda m: MIRACLE_WORDS[m.group(1)], block['text'])
             for old, new in MIRACLE_ARABIC:
                 text = text.replace(old, new)
             new = M.mark(text)
-            block['text'] = note(block['text'], bible_haman(article, at, new))
+            block['text'] = note(block['text'], miracle_english(bible_haman(article, at, new)))
 
 
 def bible_haman(article, at, text):
@@ -474,6 +574,8 @@ def quran_topics(value, note):
             topic['n'] = note(topic['n'], 'Nasr' if topic.get('ar') in ('نسر', 'نَسر') else name)
         marked(note, topic, 'ar', by=AR.title)
         marked(note, topic, 'd', by=lambda text: AR.titles_in(corrected('QuranTopics')(text)))
+        if topic.get('w') in MOVED:
+            topic['w'] = note(topic['w'], MOVED[topic['w']])
 
 
 def thematic_topics(value, note):
@@ -580,7 +682,11 @@ NOTE_WORDS = [('Madinan sura', 'Madinan surah'), ('Hijra', 'Hijrah'), ('Hijrahh'
 # Meanings whose English is the name itself keep the mark; the rest are English words.
 GLOSSES = {
     'and the seen': 'and the seen', 'and seen': 'and seen', 'and (greedier) than': 'and (greedier) than', 'Ta Seem Meem': 'Ṭā Sīn Mīm',
-    '(of) Ar-Raas': '(of) Ar-Rass', 'and Nasr': 'and Nasr', 'and Meekael': 'and Mīkāl', '(of) Hunain': '(of) Ḥunayn',
+    '(of) Ar-Raas': '(of) Ar-Rass', 'Why Why': 'Why', 'the darknessess': 'the darknesses', 'Everytime': 'Every time', 'then do tayyammum': 'then do tayammum',
+    'and openly declar[ed]': 'and openly declare[d]', '[the] astraying': '[the] straying', 'the astraying': 'the straying',
+    'Raina': 'Rāʿinā', 'and "Raina': 'and "Rāʿinā', 'Unzurna': 'Unẓurnā', 'Illiyin': 'ʿIlliyyīn', '(is) Illiyun': '(is) ʿIlliyyūn', 'the Kalala': 'the kalālah', 'And Ayub': 'And Ayyūb',
+    'a Bahirah': 'a Baḥīrah', 'a Saibah': 'a Sāʾibah', 'Yaguth': 'Yaghūth', '(of) Zanjabil': '(of) Zanjabīl', '(of) Tubba': '(of) Tubbaʿ', 'and Dhul-kifl': 'and Dhul-Kifl',
+ 'and Nasr': 'and Nasr', 'and Meekael': 'and Mīkāl', '(of) Hunain': '(of) Ḥunayn',
 }
 
 

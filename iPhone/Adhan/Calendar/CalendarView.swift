@@ -164,10 +164,12 @@ struct CalendarView: View {
         // row (O(n²)). Same values either way - just computed once.
         let currentMonthNumber = currentHijriMonthNumber
         let today = AdhanHijriToday.now(settings)
-        let todayStart = Calendar.current.startOfDay(for: Date())
+        let todayStart = Calendar.current.startOfDay(for: settings.effectiveHijriReferenceDate())
+        // A night is on until Fajr.
+        let nightStart = Calendar.current.startOfDay(for: settings.currentTrackerDay())
         let nextID = eventRows
-            .filter { $0.date >= todayStart }
-            .min(by: { $0.date < $1.date })?
+            .filter { $0.begins >= ($0.isNight ? nightStart : todayStart) }
+            .min(by: { $0.begins < $1.begins })?
             .id
 
         return ScrollViewReader { proxy in
@@ -256,8 +258,9 @@ struct CalendarView: View {
                         ForEach(eventRows, id: \.id) { row in
                             HijriEventRow(
                                 row: row,
-                                isPast: row.date < todayStart,
-                                isNext: row.id == nextID
+                                isPast: row.begins < (row.isNight ? nightStart : todayStart),
+                                isNext: row.id == nextID,
+                                today: row.isNight ? nightStart : todayStart
                             )
                             .id(row.id)
                         }
@@ -492,6 +495,10 @@ private struct HijriEventRowModel {
     let hijriMonth: String
     let gregorianDateText: String
     let date: Date
+
+    var isNight: Bool { Settings.nightEventTitles.contains(id) }
+    /// A night begins the evening before the date it is listed under, as the banner and the tile count it.
+    var begins: Date { isNight ? Calendar.current.date(byAdding: .day, value: -1, to: date) ?? date : date }
 }
 
 /// An Islamic date as a card rather than a wall of stacked text: the Hijri day in a badge on the left (the
@@ -505,16 +512,18 @@ private struct HijriEventRow: View {
     let isPast: Bool
     /// True for the soonest upcoming event - exactly one row in the list.
     var isNext: Bool = false
+    /// The day the countdown counts from.
+    let today: Date
 
     /// "in 12 days" / "today" / "in 3 months". Nil once the event has passed.
     private var countdownText: String? {
         guard !isPast else { return nil }
-        let days = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()),
-                                                   to: Calendar.current.startOfDay(for: row.date)).day ?? 0
+        let days = Calendar.current.dateComponents([.day], from: today,
+                                                   to: Calendar.current.startOfDay(for: row.begins)).day ?? 0
         switch days {
         case ..<0:  return nil
-        case 0:     return String(localized: "Today")
-        case 1:     return String(localized: "Tomorrow")
+        case 0:     return row.isNight ? String(localized: "Tonight") : String(localized: "Today")
+        case 1:     return row.isNight ? String(localized: "Tomorrow night") : String(localized: "Tomorrow")
         case 2...30: return String(localized: "in \(days) days")
         default:
             let months = max(days / 30, 1)

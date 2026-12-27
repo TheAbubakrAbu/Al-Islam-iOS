@@ -87,11 +87,11 @@ struct PrayerTrackerStats: Equatable {
 
         var run = 0
         var day = calendar.startOfDay(for: firstDay)
-        // Hard iteration cap: retention prunes at 1850 days, so a walk past ~5.5 years means a
+        // Hard iteration cap: retention prunes at 3,660 days, so a walk past 4,000 means a
         // corrupt or foreign earliest key slipped in (e.g. one written under a non-Gregorian
         // calendar) - without the cap, one bad key turned this loop into a main-thread hang that
         // read as a crash (watchdog kill) on the affected device.
-        var remaining = 2_000
+        var remaining = 4_000
         while day <= today, remaining > 0 {
             remaining -= 1
             let key = dayKeyFormatter.string(from: day)
@@ -233,6 +233,10 @@ struct PrayerTrackerView: View {
     @State private var asking: TrackerAsk?
     /// Counts the pause switch's flips, so the page can keep the switch in sight (see `body`).
     @State private var pauseFlips = 0
+    /// The prayer day `anchor` was last lined up with (`followTheDay`).
+    @State private var alignedDay = Settings.shared.currentTrackerDay()
+    /// Prayer times publish from `LiveState`, not `Settings` (see its comment).
+    @ObservedObject private var live = LiveState.shared
 
     /// DEBUG launch argument `-trackerScope day|week|month|year`: the scope the page opens on, so each
     /// history view can be screenshotted headlessly (pair with `-openPrayerTracker`).
@@ -297,6 +301,7 @@ struct PrayerTrackerView: View {
                 DispatchQueue.main.async { proxy.scrollTo("pause", anchor: .center) }
             }
             .onChange(of: range) { $0.remember() }
+            .onChange(of: settings.trackerDayKey(for: settings.currentTrackerDay())) { _ in followTheDay() }
             .navigationTitle("Prayer Tracker")
             .navigationBarTitleDisplayMode(.inline)
             #if DEBUG
@@ -311,6 +316,15 @@ struct PrayerTrackerView: View {
             }
             #endif
         }
+    }
+
+    /// The prayer day turned with the page open: a page standing on the old day goes to the new one, and one
+    /// taken back to an earlier day stays there. Left open overnight, its rows were yesterday's under a ring that
+    /// said today (2026-12-26).
+    private func followTheDay() {
+        let today = settings.currentTrackerDay()
+        if calendar.isDate(anchor, inSameDayAs: alignedDay) { anchor = today }
+        alignedDay = today
     }
 
     // MARK: Hero: today and the streak

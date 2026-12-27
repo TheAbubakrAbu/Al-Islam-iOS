@@ -188,4 +188,24 @@ final class SettingRedrawTests: XCTestCase {
         XCTAssertGreaterThan(large, small + 20,
                              "the hadith's English went from 12 pt to 30 pt and the row on screen did not grow: it is waiting for a parent to rebuild it")
     }
+
+    /// The Quran reader asks its list whether a finger is on it. iOS 18 tells it so; before that it needs the list
+    /// itself, which `ListFinder` looks for from an overlay. No simulator here runs an iOS that old (2026-12-26).
+    func testTheListIsFoundForOlderSystems() throws {
+        var found: [UIScrollView] = []
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let list = List(0..<60, id: \.self) { Text("Row \($0)") }
+            .overlay(ListFinder(found: { found.append($0) }).allowsHitTesting(false))
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = UIHostingController(rootView: list)
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        let deadline = Date().addingTimeInterval(5)
+        while found.isEmpty, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+        RunLoop.main.run(until: Date().addingTimeInterval(1.5)) // past its last look, and the rows are laid out
+        XCTAssertEqual(found.count, 1, "the list must be handed over, and once")
+        XCTAssertGreaterThan(try XCTUnwrap(found.first).contentSize.height, 844, "it must be the list with the rows in it")
+    }
 }

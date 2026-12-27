@@ -159,7 +159,7 @@ struct SurahRow: View, Equatable {
     /// the row is showing about it (where a result starts, khatm progress, favorite, last read).
     private var spokenLabel: String {
         var parts = [String(localized: "Surah \(surah.id)"), surah.displayName, surah.displayMeaning, revelationName,
-                     String(localized: "\(surah.numberOfAyahs) ayahs")].compactMap { $0 }
+                     String(localized: "\(ayahCount) ayahs")].compactMap { $0 }
         if showsRevelationNumber, let order = surah.revelationOrder { parts.append(String(localized: "Revelation order \(order)")) }
         if let context = positionContextLine { parts.append(context) }
         if let khatmCompletedAyahs, let khatmTotalAyahs {
@@ -178,8 +178,15 @@ struct SurahRow: View, Equatable {
         surah.pageStart ?? surah.ayahs.compactMap(\.page).min() ?? 1
     }
 
+    /// The reader's own count, as the surah's title says it (285 for al-Baqarah in Warsh); Hafs's while the
+    /// riwayah's text is still loading.
+    private var ayahCount: Int {
+        let count = surah.numberOfAyahs(for: displayQiraahKey)
+        return count > 0 ? count : surah.numberOfAyahs
+    }
+
     private var ayahAndRevelationLine: Text {
-        let line = Text("\(surah.numberOfAyahs) Ayahs \(surah.revelationSymbolText)")
+        let line = Text("\(ayahCount) Ayahs \(surah.revelationSymbolText)")
         return revelationNumber.map { line + Text(verbatim: "\u{00A0}" + $0) } ?? line
     }
 
@@ -390,7 +397,7 @@ struct SurahRow: View, Equatable {
                     // The 40 mm face leaves the Kaaba and the mosque to the reader's header: with them
                     // beside the Arabic name each row shrank its line by a different amount.
                     (sortedMetricLine.map { Text(verbatim: $0) }
-                        ?? (WatchScreen.isNarrow ? Text("\(surah.numberOfAyahs) Ayahs") : ayahAndRevelationLine))
+                        ?? (WatchScreen.isNarrow ? Text("\(ayahCount) Ayahs") : ayahAndRevelationLine))
                 }
             }
             .monospacedDigit()

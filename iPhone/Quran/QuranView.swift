@@ -606,7 +606,7 @@ struct QuranView: View {
         let libraries = searchFilters.libraries
         guard !libraries.isEmpty else { return [] }
         var key: [String] = []
-        if libraries.contains(.bookmarks) { key += settings.bookmarkedAyahs.map { "b\($0.surah):\($0.ayah)" }.sorted() }
+        if libraries.contains(.bookmarks) { key += settings.bookmarkedAyahsInMushafOrder.map { "b\($0.surah):\($0.ayah)" } }
         if libraries.contains(.favorites) { key += settings.favoriteSurahs.map { "f\($0)" }.sorted() }
         return key
     }
@@ -2551,6 +2551,11 @@ struct QuranView: View {
             .onChange(of: librarySearchKey) { _ in
                 guard !searchFilters.libraries.isEmpty, !searchText.isEmpty else { return }
                 handleAyahSearchChange(searchText, debounce: false)
+                // Both lanes, as the handlers around this one: an ayah just un-bookmarked stayed under the AI
+                // matches (2026-12-26).
+                #if os(iOS)
+                runAISearch(query: searchText)
+                #endif
             }
             // The riwayah changed under a search that is on the page (from the reader pushed over it,
             // or the iPad's other column): its rows are the old riwayah's numbers, and a riwayah
@@ -3922,7 +3927,10 @@ struct QuranView: View {
     /// The bookmarks a search held to them lists: every one with nothing typed, else those whose
     /// note, surah name or reference matches what was typed.
     private var bookmarkSearchMatches: [BookmarkedAyah] {
-        let all = settings.bookmarkedAyahsInMushafOrder
+        // The other filters hold here too: Bookmarks with Makki is the Makki bookmarks, and it listed and
+        // counted every one (2026-12-26).
+        let scope = searchScope
+        let all = settings.bookmarkedAyahsInMushafOrder.filter { scope?.contains(surah: $0.surah, ayah: $0.ayah) ?? true }
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return all }
         // A surah answers once, however many of its ayahs are saved: asked per bookmark, each folded the
@@ -3951,7 +3959,9 @@ struct QuranView: View {
                 accentTitle: true
             )) {
                 if matches.isEmpty {
-                    EmptyStateView("No bookmarks yet. Hold an ayah and choose Bookmark to save it here.", symbol: "bookmark")
+                    EmptyStateView(settings.bookmarkedAyahs.isEmpty
+                                   ? String(localized: "No bookmarks yet. Hold an ayah and choose Bookmark to save it here.")
+                                   : String(localized: "No ayahs match your search."), symbol: "bookmark")
                 } else {
                     ForEach(matches.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                         bookmarkRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context)
@@ -4259,7 +4269,9 @@ struct QuranView: View {
             // Choose Surah searches SURAHS ONLY (Abu, 2026-10-20: "make it where you can only search for
             // surah not ayahs"): the surah card is the whole answer there, whatever the tab's lanes are
             // set to, and nothing else is on the page to make an empty card noise.
-            let bookmarksAnswered = searchFilters.libraries.contains(.bookmarks) && !bookmarkSearchMatches.isEmpty
+            // With nothing typed the bookmarks are the whole page, and say so themselves when there are none.
+            let bookmarksAnswered = searchFilters.libraries.contains(.bookmarks)
+                && (searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !bookmarkSearchMatches.isEmpty)
             // Nor before the ayahs have had their say: the card came up and went away again on the way in.
             let awaitsAyahs = context.filteredSurahs.isEmpty && !ayahSearchReturned && asksForAyahs(compiledSearch)
             if isPicker
@@ -4663,7 +4675,6 @@ struct QuranView: View {
 
         // Capture snapshot and completed set on main actor to avoid threading issues.
         let quranSnapshot = quranData.quran
-        let displayQiraah = settings.displayQiraahForArabic
         var completedSet = Set<String>()
         for surah in quranSnapshot {
             for ayah in surah.ayahs {
@@ -4673,7 +4684,7 @@ struct QuranView: View {
             }
         }
 
-        Task.detached(priority: .utility) { [quranSnapshot, displayQiraah, completedSet] in
+        Task.detached(priority: .utility) { [quranSnapshot, completedSet] in
             var wordsCompleted = 0
             var lettersCompleted = 0
             var totalWords = 0
@@ -4681,10 +4692,9 @@ struct QuranView: View {
 
             for surah in quranSnapshot {
                 for ayah in surah.ayahs {
-                    let text = ayah.textCleanArabic(for: displayQiraah, surahID: surah.id)
-                    let cleaned = text.replacingOccurrences(of: "\u{200F}", with: "").trimmingCharacters(in: .whitespacesAndNewlines)
-                    let wordCount = cleaned.split { $0.isWhitespace }.count
-                    let letterCount = cleaned.filter { !$0.isWhitespace }.count
+                    // The app's one count of each (`Ayah.counts`), as a surah's facts and Quran Stats print them.
+                    let wordCount = ayah.wordCount
+                    let letterCount = ayah.letterCount
 
                     totalWords += wordCount
                     totalLetters += letterCount
@@ -5543,9 +5553,20 @@ struct QuranView: View {
             if khatmEditMode, settings.quranSortMode == .khatm, (completed ?? 0) > 0 {
                 Button(role: .destructive) {
                     settings.hapticFeedback()
+                    // Asked first: a whole surah's marks went on one tap of an arrow inside a row (2026-12-26).
+                    #if os(iOS)
+                    RemovalConfirmation.present(
+                        title: String(localized: "Reset Khatm Progress?"),
+                        message: surah.displayName,
+                        confirmTitle: String(localized: "Reset Progress")
+                    ) {
+                        settings.resetKhatmProgress(for: surah)
+                    }
+                    #else
                     withAnimation {
                         settings.resetKhatmProgress(for: surah)
                     }
+                    #endif
                 } label: {
                     Image(systemName: "arrow.counterclockwise.circle.fill")
                         .font(.title3)
@@ -5844,7 +5865,7 @@ struct QuranView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind)
                         .font(.subheadline.weight(.semibold))
-                    Text("\(locations.count) words in \(ayahs) ayahs")
+                    Text(verbatim: [String(localized: "\(locations.count) words"), String(localized: "\(ayahs) ayahs")].joined(separator: JoinSeparator.dot))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -5936,7 +5957,7 @@ struct QuranView: View {
         .leftSwipeActions(
             surah: item.surah.id,
             favoriteSurahs: Set(settings.favoriteSurahs),
-            bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
+            bookmarkedAyahs: settings.bookmarkedAyahIDs,
             bookmarkedSurah: item.surah.id,
             bookmarkedAyah: item.ayah.id
         )
@@ -5944,7 +5965,7 @@ struct QuranView: View {
             surah: item.surah.id,
             ayah: item.ayah.id,
             favoriteSurahs: Set(settings.favoriteSurahs),
-            bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
+            bookmarkedAyahs: settings.bookmarkedAyahIDs,
             searchText: $searchText,
             scrollToSurahID: $scrollToSurahID
         )
@@ -6150,7 +6171,7 @@ struct QuranView: View {
                     // Made once for all the rows, as the other lanes' are: each row built both sets again, a
                     // string made and hashed per bookmark per row (2026-12-26).
                     let favorites = Set(settings.favoriteSurahs)
-                    let bookmarks = Set(settings.bookmarkedAyahs.map(\.id))
+                    let bookmarks = settings.bookmarkedAyahIDs
                     ForEach(aiHitsGroupedBySurah, id: \.surahId) { group in
                         Section {
                             ForEach(group.hits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
@@ -6762,7 +6783,7 @@ struct QuranView: View {
             // Makki, a juz or a surah pick lists its surahs with nothing typed.
             isSearching: (!searchText.isEmpty && !held) || searchFilters.narrowsSurahList,
             favoriteSurahs: Set(settings.favoriteSurahs),
-            bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
+            bookmarkedAyahs: settings.bookmarkedAyahIDs,
             pageJuzQuery: pageJuzQuery,
             juzSurahs: quranData.surahs(inJuz: pageJuzQuery.juz),
             explicitPageOrJuzMode: pageJuzQuery.isExplicitPage || pageJuzQuery.isExplicitJuz || parseDivisionQuery(navigation) != nil,

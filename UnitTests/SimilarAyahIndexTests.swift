@@ -53,6 +53,24 @@ final class SimilarAyahIndexTests: XCTestCase {
     }
 }
 
+extension SimilarAyahIndexTests {
+    /// The count on Mutashabihat is the number of phrases its tab lists, for every ayah of the Quran.
+    func testEveryPhraseCountIsWhatTheTabLists() {
+        var with = 0
+        for surah in QuranData.shared.quran {
+            for ayah in surah.ayahs {
+                let listed = MutashabihatStore.shared.phrases(surah: surah.id, ayah: ayah.id).count
+                XCTAssertEqual(SimilarAyahIndex.shared.phraseCount(surah: surah.id, ayah: ayah.id), listed, "\(surah.id):\(ayah.id)")
+                if listed > 0 { with += 1 }
+            }
+        }
+        XCTAssertEqual(with, 2_232)
+        XCTAssertEqual(SimilarAyahIndex.shared.phraseCount(surah: 115, ayah: 1), 0)
+        XCTAssertEqual(SimilarAyahIndex.shared.phraseCount(surah: 1, ayah: 8), 0)
+        XCTAssertEqual(SimilarAyahIndex.shared.phraseCount(surah: 114, ayah: 7), 0)
+    }
+}
+
 /// The map on a Repeated Phrase page (`PhraseJunction.of`): where the ayahs of a phrase part, for every
 /// phrase of the pack against the bundled text, and the rules on a text small enough to read.
 final class PhraseJunctionTests: XCTestCase {

@@ -1161,11 +1161,18 @@ struct HadithBookData: @unchecked Sendable {
     }
 
     /// The hadith numbered `number` in this book, by `idInBook` - the internal row numbering. In most
-    /// books `idInBook` is simply the row + 1, so the common case costs one index check; the books
-    /// whose numbering skips or repeats fall back to a scan.
+    /// books `idInBook` is simply the row + 1, so the common case costs one index check. Where some rows stand
+    /// out of order the numbers still run on by one either side of them, so the row is as far off as the number
+    /// found there is (2026-12-26): fifteen rows of Musnad Ahmad put 5,600 others out of step, and each was a walk
+    /// of thousands of rows, one for every narration on a narrator's page. Only the rows out of order are walked to.
     func hadith(numbered number: Int) -> Hadith? {
         let index = number &- 1
-        if hadiths.indices.contains(index), hadiths[index].idInBook == number { return hadiths[index] }
+        if hadiths.indices.contains(index) {
+            let there = hadiths[index].idInBook
+            if there == number { return hadiths[index] }
+            let near = index &- (there &- number)
+            if hadiths.indices.contains(near), hadiths[near].idInBook == number { return hadiths[near] }
+        }
         return hadiths.first { $0.idInBook == number }
     }
 

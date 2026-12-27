@@ -158,20 +158,13 @@ struct QuranSurahListView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// "1 page" and "½ page", "1½ pages".
-    private func pages(_ surah: QuranNumbers.SurahLine) -> String {
-        let size = QuranInNumbersView.pages(surah.pages)
-        return size == QuranInNumbersView.pages(1) || surah.pages < 1
-            ? String(localized: "\(size) page") : String(localized: "\(size) pages")
-    }
-
     private func row(_ surah: QuranNumbers.SurahLine) -> some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(surah.id.formatted()). \(surah.name)".interfaceParagraph)
                     .foregroundStyle(Color.primary)
                 Text(verbatim: [String(localized: "\(surah.ayahs) ayahs"), String(localized: "\(surah.words) words"),
-                                pages(surah)].joined(separator: JoinSeparator.dot))
+                                QuranInNumbersView.pages(surah.pages)].joined(separator: JoinSeparator.dot))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -436,12 +429,12 @@ struct QuranInNumbersView: View {
         let scale = placeScale
         return Section {
             DataChartBlock(title: String(localized: "Pages in each surah, in the mushaf's order"),
-                           note: String(localized: "\(longest?.name ?? "") alone fills \(Self.pages(longest?.pages ?? 0)) pages. The surahs run roughly from the longest to the shortest: the first 18 fill \(Int(firstEighteen.rounded())) of the mushaf's \(Int(total.rounded())) pages, and the last \(shortRun) take a page or less each.")) {
+                           note: String(localized: "\(longest?.name ?? "") alone fills \(Int((longest?.pages ?? 0).rounded()).formatted()) pages. The surahs run roughly from the longest to the shortest: the first 18 fill \(Int(firstEighteen.rounded())) of the mushaf's \(Int(total.rounded())) pages, and the last \(shortRun) take a page or less each.")) {
                 Chart(numbers.surahs) { surah in
                     BarMark(x: .value("Surah", surah.id), y: .value("Pages", surah.pages), width: .fixed(2))
                         .foregroundStyle(by: .value("Revealed", place(surah)))
                         .accessibilityLabel(String(localized: "Surah \(surah.id), \(surah.name)"))
-                        .accessibilityValue(String(localized: "\(Self.pages(surah.pages)) pages, \(place(surah))"))
+                        .accessibilityValue([Self.pages(surah.pages), place(surah)].joined(separator: JoinSeparator.dot))
                 }
                 .chartForegroundStyleScale(domain: scale.domain, range: scale.range)
                 .chartLegend(position: .top, alignment: .leading, spacing: 8)
@@ -464,7 +457,7 @@ struct QuranInNumbersView: View {
                     guard let near = proxy.dataNearest(numbers.surahs, toX: location.x, at: { Double($0.id) }) else { return nil }
                     let surah = near.item
                     return DataScrubPoint(id: surah.id, x: near.x, callout: surahCallout(surah, scale: scale,
-                        value: String(localized: "\(Self.pages(surah.pages)) pages, \(place(surah))")))
+                        value: [Self.pages(surah.pages), place(surah)].joined(separator: JoinSeparator.dot)))
                 }
                 .frame(height: 190)
             }
@@ -774,9 +767,9 @@ struct QuranInNumbersView: View {
         }
     }
 
-    /// 48.25 -> "48¼", from the twelfths the surah rows print.
+    /// 48.25 -> "48¼ Pages", 1 -> "1 Page", from the twelfths the surah rows print, noun and all.
     static func pages(_ pages: Double) -> String {
-        SurahPageLength.amount(twelfths: Int((pages * 12).rounded()))
+        SurahPageLength.label(twelfths: Int((pages * 12).rounded()))
     }
 }
 

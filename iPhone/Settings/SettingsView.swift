@@ -2620,6 +2620,10 @@ struct ResetSettingsView: View {
                            message: String(localized: "Every setting and everything you made on this device is deleted. This cannot be undone.")) {
                 // Everything means everything: an Undo still on offer would put one thing back.
                 AppNotice.shared.dismiss()
+                #if HAS_QURAN
+                // A recitation still playing writes Last Listened back into the erased app (2026-12-26).
+                QuranPlayer.shared.stop()
+                #endif
                 withAnimation {
                     settings.resetAllSettings(keepingContent: false)
                 }

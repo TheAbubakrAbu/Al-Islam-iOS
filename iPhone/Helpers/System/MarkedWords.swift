@@ -27,21 +27,21 @@ enum MarkedWords {
     andarāwardī anfusanā anfusinā anfāl anhār anhāru anjashah anjaytanā anjānā ankālan anmār anmārī anmāṭ
     anmāṭī annahā annahū annanā annā annī anshaʾnā ansāb antallāh antaẓ antumā anulzimukumūhā anwār anwāʾ
     anwāʿ anwāʿuhu anwāṭ anzalnā anzalnāhu anā anālu anūsh anʿām anṣāb anṣār anṣāriyyah anṣāriyyayn
-    anṣārs anṣāru anṣārī anṭākī aqabah aqdhāʾ aqdāmakum aqdāmanā aqfizah aqiqah aqsām aqsāmu aqwām
-    aqāmahā aqīmu aqīmuṣ aqīmū aqḍi aqḍiyah aqṣā aqṣāhum aqṭāb arafah araḍah araḍīna arbaʿah arbaʿīn
-    arbaʿīna arbaʿūn arbāb arfadah arfidah arfighnī arinā ariḥnī arjū arkabū arkān armīniyyah arnāʾūṭ
-    arqām arqīk arqīka arsalnā arsaltahā arwā arwān arwāḥ arzuqnā arāhu arāk arāḍīna arīs arīsiyyīn arīḥā
-    arīḥāʾ arḍ arḍa arḍi arḍinā arḍinī arḍu arḍān arḥabī arḥām arṭāh arṭāt arṭāta asabah asadiyyah asadī
-    asbah asbāb asbāṭ asdī asfāṭī ashamah ashhalī ashjaʿiyyah ashjaʿī ashjār ashkāb ashkāl ashrāṭ
-    ashyākhih ashyāʿih ashʿariyyah ashʿariyyīn ashʿariyyūn ashʿarī ashʿarīs ashʿarūn ashʿathī ashṭāṭ
-    asifā asiyah aslamiyyah aslamnā aslamī aslamū aslāf aslāfinā asmāʾ asmāʾa asmāʾu asmāʿinā asqaynā
-    asqaynākumūhu asqām asqāmi asrā astaghfirullāha astaghfirullāhal astaghīth astaghīthu astakhīruka
-    astawdiʿu astawdiʿukumu astawdiʿullāha astādh aswidah aswāf asāʾū asāṭīr asīd atbāʿ atbāʿihi atharī
-    athnayta athāyā athīr atirah atiyyah atluwahū atrāb atrāba attāka atāka atūbu audhu auliyāʾ auqāf
-    awanah awdī awf awfā awidhatān awliyāʾ awliyāʾika awlā awlād awlāda awlādahum awlādakum awlādihim awn
-    awqāf awrād aws awsat awsaṭ awsāq awsī awtād awwal awwalinā awwalīn awwalūn awwalūna awwam awwibī
-    awwāb awwābīn awwāh awwāhan awzai awziʿnī awzānu awzāʿī awākhir awāq awḥaynā awḥā awṣada awṭār awṭās
-    ayas ayataṣ aydiyahumā aydīhim ayfaʿ ayibun ayibuna aylah aylat aylī ayman aymullāh aymān ayn aynamā
+    anṣārs anṣāru anṣārī anṭābulus anṭākī aqabah aqdhāʾ aqdāmakum aqdāmanā aqfizah aqiqah aqsām aqsāmu
+    aqwām aqāmahā aqīmu aqīmuṣ aqīmū aqḍi aqḍiyah aqṣā aqṣāhum aqṭāb arafah araḍah araḍīna arbaʿah
+    arbaʿīn arbaʿīna arbaʿūn arbāb arfadah arfidah arfighnī arinā ariḥnī arjū arkabū arkān armīniyyah
+    arnāʾūṭ arqām arqīk arqīka arsalnā arsaltahā arwā arwān arwāḥ arzuqnā arāhu arāk arāḍīna arīs
+    arīsiyyīn arīḥā arīḥāʾ arḍ arḍa arḍi arḍinā arḍinī arḍu arḍān arḥabī arḥām arṭāh arṭāt arṭāta asabah
+    asadiyyah asadī asbadhiyyīn asbadhī asbāb asbāṭ asdī asfāṭī ashamah ashhalī ashjaʿiyyah ashjaʿī
+    ashjār ashkāb ashkāl ashrāṭ ashyākhih ashyāʿih ashʿariyyah ashʿariyyīn ashʿariyyūn ashʿarī ashʿarīs
+    ashʿarūn ashʿathī ashṭāṭ asifā asiyah aslamiyyah aslamnā aslamī aslamū aslāf aslāfinā asmāʾ asmāʾa
+    asmāʾu asmāʿinā asqaynā asqaynākumūhu asqām asqāmi asrā astaghfirullāha astaghfirullāhal astaghīth
+    astaghīthu astakhīruka astawdiʿu astawdiʿukumu astawdiʿullāha astādh aswidah aswāf asāʾū asāṭīr asīd
+    atbāʿ atbāʿihi atharī athnayta athāyā athīr atirah atiyyah atluwahū atrāb atrāba attāka atāka atūbu
+    audhu auliyāʾ awanah awdī awf awfā awidhatān awliyāʾ awliyāʾika awlā awlād awlāda awlādahum awlādakum
+    awlādihim awn awqāf awrād aws awsat awsaṭ awsāq awsī awtād awwal awwalinā awwalīn awwalūn awwalūna
+    awwam awwibī awwāb awwābīn awwāh awwāhan awzai awziʿnī awzānu awzāʿī awākhir awāq awḥaynā awḥā awṣada
+    awṭār awṭās ayataṣ aydiyahumā aydīhim ayfaʿ ayibun ayibuna aylah aylī ayman aymullāh aymān ayn aynamā
     ayni ayyam ayyash ayyub ayyuha ayyuhā ayyumā ayyām ayyāman ayyāmihi ayyāmin ayyāmu ayyāna ayyūb ayāmī
     azallahumā azdiyyah azdī azharī azkā azlām azraqī azwāj azwājan azwājihi azwājihim azwājinā azālahumā
     aād aʾimmah aʿdāʾ aʿdāʾan aʿdāʾika aʿidh aʿidhhu aʿidhnī aʿinnī aʿizzah aʿjāz aʿjāzu aʿlā aʿlām aʿmā
@@ -70,79 +70,79 @@ enum MarkedWords {
     baṭshah baṭīn baṭḥān baṭḥāʾ baṭṭah baṭṭāl baṭṭūṭah bhāʾī bidah bidhalika bidhanbī bidhunūbī bidāyah
     bidʿah bifaḍlika bighulāmin bighulāminismuhu bihā bihī bijād bikalimāt bikalimātillāhit bikitābik
     bikitābika bikitābikal bikitābikalladhī bikāfin bikālī billāh billāhi billāhil bilqīs bilā bilād
-    bilāl bilālun bimuʿāfātika bimā binkīrān binyāmīn bināʾā bināṣiyatihi bināṣiyatihā biqāʿī birakī
-    birasūlika birdhawn biriḍāka birām birīqati bisabalān bisamʿī bishārah bishārāt bisirrihā bismillāh
-    bisāṭ bisṭām bithaʾrī biyūt bizīnatil biʾasmāʿinā biʾidhni biʾidhnika biʿadāwatika biḍʿ biḥalālika
-    biḥassān biḥawlihi biḥifẓih biṭānah biṭāqah bnahū bnihī brāhīm btadaʿūhā btalā btalāka btighāʾa
-    budayl budūr buhays buhaysah buhayyah buhlūl bujayd bujdān bukayr bukhārā bukhārī bukālī buldān
-    bulūgh bulʿūm bundār bunyān bunyānun bunānah bunānī buqayrah burayd buraydah burayh burdah burdī
-    burhān burjumī burmah burqān burqānī bursānī burullusī burzīn burāq burūd burūj busaysah bushayr
-    bushrā busrah buwayrah buwayṭī buwānah buwāṭ buyūt buyūtan buyūti buyūtikum buyūʿ buzākhah buʾdhūyah
-    buʿdah buʿāth buḍāʿah buḍʿi buḥaynah buḥayrah buḥūr buṣayrah buṣrā buṭayḥāʾ buṭūni buṭūnihā buṭḥān
-    byaḍḍat bāb bābanūs bābawayh bābay bābayh bābin bābāh bādhaq bādhān bāghiyah bāhili bāhiliyyah bāhilī
-    bālakum bāli bālisī bālām bānak bāqillānī bāqir bāqiyātu bāqī bārak bāraka bārakallāh bārakallāhu
-    bārakta bārid bāridi bārik bāriq bāriqī bāriʾ bārī bāsiṭ bāta bāwardī bāyt bāz bāzil bāʾ bāʿadta
-    bāʿid bāʿir bāʿith bāṭil bāṭilan bāṭin bāṭiniyyah bāṭinu būdhawayh būlas būlus būṣīrī chakrālawī
-    chashmī chāsht dabbāgh dabūr daffatān daffāʿ daghinah dahhān dahmāʾ dahnāʾ dajjāl dajjāli dajjāls
-    dajājah dakhīl dakkahū dallāl dalāf dalāʾil dalīl damī danā daqīq daqīqī daqūqāʾ darajah dardāʾ
-    darrāj darābajirdī darāquṭnī darāwardī dashtakī dasmāʾ dastawāʾī dastuwāʾī dathinah dawah dawmat
-    dawraqī daws dawsarī dawsi dawsī dawud daylam daylamī daylimī dayna dayni dayyān daʿawāt daʿdāʿ
-    daʿwah daʿwatī daʿā daʿʿūb daḥdāḥ ddḍ dehlawī dhabaḥa dhabīḥ dhabḥ dhafīf dhahabī dhahāba dhakari
-    dhakarinā dhakkāran dhakw dhakwan dhakwān dhakwānī dhakāh dhanbī dhanūb dharaʾ dharaʾa dhariyat dharr
-    dharrah dharwan dharwān dharīrah dharīḥ dharʿan dhat dhawwād dhawū dhayyāl dhi dhib dhibyān dhibū
-    dhikrā dhikrī dhimmah dhimmī dhimmīs dhimārī dhirwah dhirāʿ dhiʾb dhiʾba dhiʾbun dhiṭ dhu dhubyan
-    dhubyān dhubāb dhubābah dhuhl dhuhlī dhukhrahā dhukhrā dhul dhunūb dhunūba dhunūbanā dhunūbi dhunūbī
-    dhurriyyatihi dhurriyyatinā dhurriyyatī dhurriyyāt dhurriyyātihim dhurriyyātinā dhuʾayb dhuʾād
-    dhuʿlūq dhuḥā dhuṭ dhā dhāfir dhāhib dhāk dhākir dhāl dhālik dhālika dhālikal dhāliki dhālikum
-    dhālikumu dhālimīn dhāriyāt dhāriʿ dhāt dhāta dhāti dhātihi dhāʾiqah dhāʾiqatu dhī dhū difāʿ dihlawī
-    dihqān dihāq dihāqa dihāqan dihāqi dihāqā dijājah dilāf dimashqī dimāth dirbās dirhamī dirʿiyyah
-    dithār diyah diyānah diyār diyāri diyārihim diyāt diʿāmah diʿāyat diḥyah dkhulū dubaylah dubbāʾ duhnī
+    bilāl bilālun bimuʿāfātika bimā binkīrān binyāmīn bināʾ bināʾā bināṣiyatihi bināṣiyatihā biqāʿī
+    birakī birasūlika birdhawn biriḍāka birām birīqati bisabalān bisamʿī bishārah bishārāt bisirrihā
+    bismillāh bismillāhir bisāṭ bisṭām bithaʾrī biyūt bizīnatil biʾasmāʿinā biʾidhni biʾidhnika
+    biʿadāwatika biḍʿ biḥalālika biḥassān biḥawlihi biḥifẓih biṭānah biṭāqah bnahū bnihī brāhīm btadaʿūhā
+    btalā btalāka btighāʾa budayl budūr buhays buhaysah buhayyah buhlūl bujayd bujdān bukayr bukhārā
+    bukhārī bukālī buldān bulūgh bulʿūm bundār bunyān bunyānun bunānah bunānī buqayrah burayd buraydah
+    burayh burdah burdī burhān burjumī burmah burqān burqānī bursānī burullusī burzīn burāq burūd burūj
+    busaysah bushayr bushrā busrah buwayrah buwayṭī buwānah buwāṭ buyūt buyūtan buyūti buyūtikum buyūʿ
+    buzākhah buʾdhūyah buʿdah buʿāth buḍāʿah buḍʿi buḥaynah buḥayrah buḥūr buṣayrah buṣrā buṭayḥāʾ buṭūni
+    buṭūnihā buṭḥān byaḍḍat bāb bābanūs bābawayh bābay bābayh bābin bābāh bādhaq bādhān bāghiyah bāhili
+    bāhiliyyah bāhilī bālakum bāli bālisī bālām bānak bāqillānī bāqir bāqiyātu bāqī bārak bāraka
+    bārakallāh bārakallāhu bārakta bārid bāridi bārik bāriq bāriqī bāriʾ bārī bāsiṭ bāta bāwardī bāyt bāz
+    bāzar bāzil bāʾ bāʿadta bāʿid bāʿir bāʿith bāṭil bāṭilan bāṭin bāṭiniyyah bāṭinu būdhawayh būlas
+    būlus būṣīrī chakrālawī chashmī chāsht dabbāgh dabūr daffatān daffāʿ daghinah dahhān dahmāʾ dahnāʾ
+    dajjāl dajjāli dajjāls dajājah dakhīl dakkahū dallāl dalāf dalāʾil dalīl damī danā daqīq daqīqī
+    daqūqāʾ darajah dardāʾ darrāj darābajirdī darāquṭnī darāwardī dashtakī dasmāʾ dastawāʾī dastuwāʾī
+    dathinah dawah dawmat dawraqī daws dawsarī dawsi dawsī dawud daylam daylamī daylimī dayna dayni
+    dayyān daʿawāt daʿdāʿ daʿwah daʿwatī daʿā daʿʿūb daḥdāḥ ddḍ dehlawī dhabaḥa dhabīḥ dhabḥ dhafīf
+    dhahabī dhahāba dhakari dhakarinā dhakkāran dhakwan dhakwān dhakwānī dhakāh dhanbī dhanūb dharaʾ
+    dharaʾa dhariyat dharr dharrah dharwan dharwān dharīrah dharīḥ dharʿan dhat dhawwād dhawū dhayyāl dhi
+    dhib dhibyān dhibū dhikrā dhikrī dhimmah dhimmī dhimmīs dhimārī dhirwah dhirāʿ dhiʾb dhiʾba dhiʾbun
+    dhiṭ dhu dhubyān dhubāb dhubābah dhuhl dhuhlī dhukhrahā dhukhrā dhul dhunūb dhunūba dhunūbanā dhunūbi
+    dhunūbī dhurriyyatihi dhurriyyatinā dhurriyyatī dhurriyyāt dhurriyyātihim dhurriyyātinā dhuʾayb
+    dhuʾād dhuʿlūq dhuḥā dhuṭ dhā dhāfir dhāhib dhāk dhākir dhāl dhālik dhālika dhālikal dhāliki dhālikum
+    dhālikumu dhāriyāt dhāriʿ dhāt dhāta dhāti dhātihi dhāʾiqah dhāʾiqatu dhī dhū difāʿ dihlawī dihqān
+    dihāq dihāqa dihāqan dihāqi dihāqā dijājah dilāf dimashqī dimāth dirbās dirhamī dirʿiyyah dithār
+    diyah diyānah diyār diyāri diyārihim diyāt diʿāmah diʿāyat diḥyah dkhulū dubaylah dubbāʾ duhnī
     duhqānah dujayn dujānah dukayn dukhayn dukhayshin dukhān dulūk dumah dumān dunyā dunyāya dunūbī
     durayd durayk durrah durrī durūs duwayd duʾalī duʾād duʿātika duʿāʾ duʿāʾin duʿāʾs duʿāʾu duʿīta
     duḥaybah duḥaym dāb dāban dābbah dābiq dādhī dāl dālānī dāma dāmaghānī dānyāl dānāj dānī dār dāra
     dārah dāran dāraquṭnī dāri dārih dārihi dārim dārimī dāris dārquṭnī dārrah dāru dārun dārāwardī dārī
     dāsah dāwūd dāwūda dāwūdan dāwūdu dāʾ dāʾim dāʾimah dāʾin dāʿiyat dāʿī dībāj dībāja dībān dīl dīlī
     dīmās dīn dīna dīnak dīnaka dīnan dīni dīnih dīnik dīnika dīninā dīniyyah dīnukum dīnā dīnār dīnārs
-    dīnī dīwān dūkālī dūlah dūmah dūmat dūn dūnaka dūnihimu dūnihī dūr dūrī dʿū fadakiyyah fadakī
-    faghfirlī faghwāʾ fahdān fahishah fajjarnā falammā falaysa falā falāḥ fanāʾ faqāla faqīh faqīr
+    dīnī dīwān dūkālī dūlah dūmah dūmat dūmīn dūn dūnaka dūnihimu dūnihī dūr dūrī dʿū fadakiyyah fadakī
+    faghfirlī faghwāʾ fahdān fahishah fajjarnā falammā falaysa falā falāḥ fanāʾ faqāla faqār faqīh faqīr
     faraʿah faraḍnāhā farihīn farrāʾ farrūj farrūkh farwah farwī farāfiṣah farāghan farāhīdī farāhīj
     farāshi farāsikh farāʾiḍ farīd farḍ farḥamhā fasawī fasayakfīkahumullāh faslukī fasād fasāhama
     fasāʾah fasāṭīṭī fatabārak fataknāhumā fatannāhu fataqnāhumā fataḥnā fatihah fatimah fattah fattān
-    fattāḥ fatwā fatwās fatā fatātī fatāwā fatḥah fatḥatayn fatḥatān fawqaka fawqī fawwaḍtu fawzān fawzī
-    fawāsiq fawātiḥ fawāʾid fawāḥish fawāṣil fayruz fayrūz fayyāḍ fayʾ fayḍ fazārah fazāriyya fazārī
-    faʾjurnī faʿalūhu faʿlalah faʿlān faʿīl faʿūl faʿʿāl faʿʿālun faḍl faḍli faḍlih faḍlik faḍlika faḍlin
-    faḍlu faḍālah faḍāʾ faḍāʾil faḍīkh faḍīlah faḍīlata faḍḍala faḍḍalanī faḍḍalnā faḥfaẓhā faḥshāʾ
-    faḥḥām faṣīḥ ffī fidyah fihrī fihī fijāj filasṭīnī finḥāṣ fiqhī firawn firdaws firyābī firās
+    fattāḥ fatwā fatwās fatā fatātī fatāwā fatāy fatḥah fatḥatayn fatḥatān fawqaka fawqī fawwaḍtu fawzān
+    fawzī fawāsiq fawātiḥ fawāʾid fawāḥish fawāṣil fayruz fayrūz fayyāḍ fayʾ fayḍ fazārah fazāriyya
+    fazārī faʾjurnī faʿalūhu faʿlalah faʿlān faʿīl faʿūl faʿʿāl faʿʿālun faḍl faḍli faḍlih faḍlik faḍlika
+    faḍlin faḍlu faḍālah faḍāʾ faḍāʾil faḍīkh faḍīlah faḍīlata faḍḍala faḍḍalanī faḍḍalnā faḥfaẓhā
+    faḥshāʾ faḥḥām faṣīḥ ffī fidyah fihrī fihī fijāj filasṭīnī finḥāṣ fiqhī firawn firdaws firyābī firās
     firāsiyyah firāsī firīn firʿawn firʿawna firʿawnu firʿaūn firṣah fitnah fitrah fityān fiʾah fiʿliyyah
     fiʿlāl fiʿāl fiṭrah fiṭrī ftarā fudayk fuhayrah fujayʿ fujāʾati fulayt fulayḥ fulān fulāna fulānah
     fulānan fulānin fulānī fuqahāʾ fuqarāʾ fuqaym fuqaymī furayʿah furqān furāfiṣah furāt fusaylah fussāq
     fusūq fusṭāṭ futūn futūḥ fuʾād fuʿayl fuʿlā fuḍayl fuḥūl fuṣūṣ fāhu fājir fājirun fākhir fākhitah
     fākhūrī fākih fākihānī fāligh fāliqa fāliqal fālūdhaj fāqūdh fārah fāraqlīṭ fārihīn fāriqah fāris
     fārisī fāriʿah fārūq fāsiq fāsiqīn fāsiqūn fātakum fātik fātiḥ fātiḥah fātiḥat fātiḥatul fātiḥīn fāza
-    fāʾ fāʾi fāʾid fāʾishī fāʿala fāʿil fāḥish fāḥishah fāṣil fāṣilah fāṭimah fāṭimatu fāṭir fāṭira
+    fāʾ fāʾid fāʾishī fāʿala fāʿil fāḥish fāḥishah fāṣil fāṣilah fāṭimah fāṭimahs fāṭimatu fāṭir fāṭira
     fāṭiras fīh fīhi fīhim fīhimā fīhinn fīhinna fīhā fīhī fīk fīka fīki fīkum fīl fīman fīmā fīrruh
-    fīyya fūqah ghabarah ghabūq ghadāh ghadāʾ ghadīr ghafalah ghaffār ghaffārun ghafūr ghafūran ghafūru
-    ghafūrun ghafūrur ghairaḍ ghallāb ghallāq ghalāb ghalābī ghalāq ghalīl ghamrah ghamām ghamīm ghamūs
-    ghanawī ghannām ghanī ghanīmah ghanīmata gharazah gharaḍān gharrāʾ gharāmā gharīb gharībun gharīf
-    ghashiyah ghassān ghassānī ghassāq ghasīl ghawrath ghawth ghayba ghaybi ghaylah ghaylān ghaylānī
-    ghayqah ghayr ghayra ghayri ghayruk ghayruka ghayth ghayāyāʾ ghazawat ghazawāt ghaziyyah ghazwah
-    ghazwān ghazzāl ghazzī ghazālī ghaḍab ghaḍabihi ghaḍabihī ghaḍabika ghaḍbān ghaḍbāna ghaḍbānu ghaḍḍa
-    ghaṭafān ghaṭafānī ghaṭīf ghibṭah ghifār ghifāri ghifārī ghilah ghilāẓun ghimād ghinā ghiyāth ghsilnī
-    ghubarī ghubayrāʾ ghudānī ghufaylah ghufaylat ghufrah ghufrānak ghufrānaka ghulām ghulāmi ghulāmin
-    ghulāmini ghulāmun ghulāmī ghulāt ghulūl ghumayṣāʾ ghunaym ghurabāʾ ghurrah ghurāb ghuthāʾ ghuyūb
-    ghuḍayf ghuṭayf ghuṭayfī ghābah ghābirīn ghādiyah ghāfiqī ghāfir ghālib ghāmid ghāmidiyyah ghāmidī
-    ghānim ghānimun ghāri ghāshiyah ghāsiqin ghāsiqu ghāyat ghāz ghāʾib ghāʾibinā ghāʾibī ghāʾila ghāʾiṭ
+    fīyya fūqah ghabarah ghabūq ghadāh ghadīr ghafalah ghaffār ghaffārun ghafūr ghafūran ghafūru ghafūrun
+    ghafūrur ghairaḍ ghallāb ghallāq ghalāb ghalābī ghalāq ghalīl ghamrah ghamām ghamīm ghamūs ghanawī
+    ghannām ghanī ghanīmah ghanīmata gharazah gharaḍān gharrāʾ gharāmā gharīb gharībun gharīf ghashiyah
+    ghassān ghassānī ghassāq ghasīl ghawrath ghawth ghayba ghaybi ghaylah ghaylān ghaylānī ghayqah ghayr
+    ghayra ghayri ghayruk ghayruka ghayth ghayāyāʾ ghazawat ghazawāt ghaziyyah ghazwah ghazwān ghazzāl
+    ghazzī ghazālī ghaḍab ghaḍabihi ghaḍabihī ghaḍabika ghaḍbān ghaḍbāna ghaḍbānu ghaḍḍa ghaṭafān
+    ghaṭafānī ghaṭīf ghibṭah ghifār ghifāri ghifārī ghilah ghilāẓun ghimād ghinā ghithrān ghiyāth ghsilnī
+    ghubarī ghubayrāʾ ghudānī ghufaylah ghufrah ghufrānak ghufrānaka ghulām ghulāmi ghulāmin ghulāmini
+    ghulāmun ghulāmī ghulāt ghulūl ghumayṣāʾ ghunaym ghurabāʾ ghurrah ghurāb ghuthāʾ ghuyūb ghuḍayf
+    ghuṭayf ghuṭayfī ghābah ghābirīn ghādiyah ghāfiqī ghāfir ghālib ghāmid ghāmidiyyah ghāmidī ghānim
+    ghānimun ghāri ghāshiyah ghāsiqin ghāsiqu ghāyat ghāz ghāʾib ghāʾibinā ghāʾibī ghāʾila ghāʾiṭ
     ghāḍirah ghāḍirī ghībah ghīlah ghīḍa ghūl ghūṭah gāf habashah habbār habibah habwah habāʾ hadayt
-    hadaytahā hadaytanā hadaʾah hadhf hadramawt hadā hadādī hadānā hadīr hafsah hajah hajarī hajarū
-    hajjah hajīr hamadānī hamazāti hamazātish hamdān hamdāniyyah hamdānī hamminā hammām hammār hammī
-    hamzah hamāmah hanifah hannād hanthalī hantāh hanzalah hanīʾan haramī harawī harithah harrah harrāz
-    harshā haruriyyah harīsah hasanah hathamah hawari hawazin hawd hawdhah hawl hawla hawwa hawzanī hawā
+    hadaytahā hadaytanā hadaʾah haddāb hadhf hadramawt hadā hadādī hadānā hadīr hafsah hajah hajarī
+    hajarū hajjah hajīr hamadānī hamazāti hamazātish hamdān hamdāniyyah hamdānī hamminā hammām hammār
+    hammī hamzah hamāmah hanifah hannād hanthalī hantāh hanzalah hanīʾan haramī harawī harithah harrah
+    harrāz harshā haruriyyah harīsah hasanah hawari hawazin hawd hawdhah hawl hawla hawwa hawzanī hawā
     hawāzin haya haydah hayhāta hays hayta haytham haythamī hayy hayya hayyan hayyiʾ hayyāj hayzum hayā
     hayḍam hayṣam hazhāz hazlī hazwarah hazzāl hazzāʿ haʾulāʾi haḍhāḍ haḍīm hdinī hidāyah hidāyat hiffānī
     hijjah hijrī hijār hijāʾiyyah hikmah hilāl hilālu hilālī himyān himā hirmās hishām hittah hizzānī
     hiṣṣān hubayb hubayrah hudaybiyah hudaym hudayr hudbah hudhafah hudhali hudhalī hudhayfah hudhayl
-    hudhaylī hudhaym hudhām hudnah hudnā hudā hudāh hudātan hujaym hujaymī hujjah hujurāt hujūd hukaym
-    humā hunaydah hunayf hunayn hunayy hunān hunāʾiyyah hunāʾī hurayrah hurmuzān husayn hushaym huzayl
+    hudhaylī hudhaym hudhām hudnah hudnā hudā hudāh hudātan hujaym hujaymī hujjah hujurāt hujūd humā
+    hunaydah hunayf hunayn hunayy hunān hunāʾiyyah hunāʾī hurayrah hurmuzān husayn hushaym huzayl
     huzaylah hābīl hād hāda hādhad hādhal hādhastiqbālu hādhayni hādhihi hādhihil hādhihī hādhā hādhāni
     hādin hādiya hādī hādīna hājar hājarū hālah hām hāmah hāmmah hāmān hāniʾ hānī hānīʾ hārūn hārūt
     hāshim hāshimiyyah hāshimī hātayn hātayni hātāni hāwiyatun hāʾ hāʾs hāʾulāʾi hāʿān hīl hīta hūd hūdan
@@ -152,38 +152,38 @@ enum MarkedWords {
     iftarā iftiʿāl iftāʾ ifāḍah ifʿillāl ifʿilāl ifʿinlāl ifʿāl ifṭār ighlāq ighsilnī ighāthat ihbiṭū
     ihdinā ihdinī ihlāl ihtadā ihāb ijmāʿ ijtihād ijtihādī ijtimāʿ ijābah ijābatu ijārah ijāzah ijāzahs
     ikhbār ikhfāʾ ikhfāʾs ikhlāṣ ikhrīṭ ikhtalafū ikhtilāf ikhtilās ikhtiyār ikhtiṣār ikhwānan ikhwāninā
-    ikhwānā ikmāl ikrimah ikrāh ikrām ikrāmi ilah ilallāh ilallāhu ilayh ilayhi ilayhā ilayhī ilayk
-    ilayka ilaynā ilhām illadhī illallāh illallāhu illallāhul illiyyūn illā illāhiṣ illāhu iltiqāʾ ilyās
-    ilyāsiyyīn ilā ilāh ilāha ilāhi ilāhā ilāhī ilḥād imamah imarah imlājah imlāq imlāṣ imraʾah imshiyū
-    imshū imālah imālahs imām imāmah imāmiyyah imāms imāmī imārah imḍū infaḍḍū infitāḥ infiʿāl infiṭār
-    infāq injīl injīli innahā innahū innamā innanā innanī innā innī inqiṭāʿ inshiqāq inshāʾ inshāʾa
-    inshāʾā insākh insān insāna insāni insānu insāʾ intiqāʾ intiqāṣ intiṣār inābah inḥirāf inṭākī iqamah
-    iqlāb iqnūhum iqtiḍāʾ iqtiṣād iqāmah iqāmahs iqāmat iqʿāʾ iqḍi iqḍū irfāh irjiʿī irjāʾ irkabū irkaʿū
-    irmiyā irshād irsāl irwāʾ irādah irāqīs isbāgh isbāl isfār ishbāʿ ishfinī ishkāb ishmām ishrah ishrāq
-    ishtarā ishtimāl ishārah ishāratu iskandarānī iskāf islām islāmi islāmiyyah islāmiyyīn islāmī ismah
-    ismaʿīl ismuhū ismāʿīl ismāʿīla ismāʿīliyyah ismāʿīlī isnād isnāduhu isrā isrāf isrāfanā isrāfī
-    isrāfīl isrāfīla isrāʾ isrāʾīl isrāʾīliyyāt isrāʾīliyyīn istabsharū istaghfarū istaghfirū istawlā
-    istawā istaṭāʿa istaṭāʿū istaṭʿamā istibrāʾ istibḍāʿ istifhām istifsār istiftāḥ istifāl istifʿāl
-    istighfār istighāthah istihzāʾ istijmār istikbār istikbāran istikharah istikhfāf istikhārah istilqāʾ
-    istinbāṭ istinjāʾ istinshāq istinthār istiqbāl istishārah istisqāʾ istithnāʾ istiwāʾ istiʿlāʾ
-    istiʿādhah istiʿānah istiḥdād istiḥlāl istiḥsān istiḥāḍah istiṭālah istīʿāb isāf isāfa isḥāq isḥāqa
-    ithbāt ithnā ithnān ithnāni itmām itqān itrībī ittakhidhī ittaqā ittaqū ittibāʿ ittiqāʾ ittiḥād
-    ittiṣāl itḥāfāt iyyā iyyāh iyyāhu iyyāk iyyāka iyyākum iyād iyādī iyāmī iyās izlāl izā izālah izār
-    iʾtūnī iʿjām iʿjāz iʿlamū iʿlām iʿrāb iʿrābu iʿrāḍ iʿtibār iʿtidāl iʿtikāf iʿtiqād iʿtizāl iʿtiṣām
-    iʿṣār iḍmār iḍrib iḍāfah iḍāfahs iḍāfatu iḍāfiyyah iḍḥiyān iḍṭirāb iḥdā iḥkām iḥrām iḥsān iḥsānihi
-    iḥtibāʾ iḥtijāj iḥtāja iḥṣān iṣbāḥ iṣfahānī iṣlāḥ iṣmāt iṣābah iṣṭafā iṭbāq iṭfīr iẓhār jabalah
-    jabaltahā jabalāh jabalī jabarūt jabarūti jabaʾī jabbān jabbār jabbārīn jabhah jabīn jabīrah jadalī
-    jaddī jadha jadhaʿ jadhaʿah jadhmī jadhīmah jadhūʿah jadhʿāʾ jadīda jadīdan jadīlah jadīs jadʿāʾ
-    jahamī jahannamiyyīn jahannamiyyūn jahdamah jahjah jahjāh jahlī jahmiyyah jahmī jahḍam jahḍamī
-    jakhkhā jalalah jalāl jalālah jalālahu jalāli jalālika jalāʾ jalāʾa jalī jalīl jalīlah jamaah jamalī
-    jamarāt jammā jammāl jammāz jamrah jamzūrī jamājim jamāʿah jamīl jamīlah jamīʿa jamīʿan jamīʿani
-    jamīʿi jamīʿā jamūḥ jamʿī janabah janadī janahayn janazah janbayhā janbī jannah jannatahū jannatān
-    jannatāni jannibnā jannibnī jannāti jannātin jannātun janāb janābah janāzah janāʾiz janāḥ janāḥayn
-    janīb janīn janūb jaraʿah jarbā jarbāʾ jariyah jarjarāʾī jarmī jarmūz jarrah jarrār jarrāḥ jarād
-    jarādah jarādun jarīn jarīr jarīriyyah jasadī jashīb jasrah jasrī jassāsah jaththāmah jawami jawbarī
-    jawdān jawf jawharī jawn jawniyyah jawnī jawshan jawwāb jawwāniyyah jawwās jawwāẓ jawza jawzajānī
-    jawzi jawzāʾ jawzī jawāb jawād jawāmiʿ jawāmiʿi jaysh jayshān jayshānī jayyid jayḥān jazarī jazzār
-    jazāk jazāka jazāki jazākumu jazāʾ jazāʾan jazāʾu jazī jazīrah jazūr jaʿalahū jaʿalanā jaʿalnā jaʿalā
+    ikhwānā ikmāl ikrimah ikrāh ikrām ikrāmi ilah ilallāhu ilayh ilayhi ilayhā ilayhī ilayk ilayka ilaynā
+    ilhām illadhī illallāh illallāhu illallāhul illiyyūn illā illāhiṣ illāhu iltiqāʾ ilyās ilyāsiyyīn ilā
+    ilāh ilāha ilāhi ilāhā ilāhī ilḥād imamah imarah imlājah imlāq imlāṣ imraʾah imshiyū imshū imālah
+    imālahs imām imāmah imāmiyyah imāms imāmī imārah imḍū infaḍḍū infitāḥ infiʿāl infiṭār infāq injīl
+    injīli innahā innahū innamā innanā innanī innā innī inqiṭāʿ inshiqāq inshāʾ inshāʾa inshāʾā insākh
+    insān insāna insāni insānu insāʾ intiqāʾ intiqāṣ intiṣār inābah inḥirāf inṭākī iqamah iqlāb iqnūhum
+    iqtiḍāʾ iqtiṣād iqāmah iqāmahs iqāmat iqʿāʾ iqḍi iqḍū irfāh irjiʿī irjāʾ irkabū irkaʿū irmiyā irshād
+    irsāl irwāʾ irādah irāqīs isbāgh isbāl isfār ishbāʿ ishfinī ishkāb ishmām ishrah ishrāq ishtarā
+    ishtimāl ishārah ishāratu iskandarānī iskāf islām islāmi islāmiyyah islāmiyyīn islāmī ismah ismaʿīl
+    ismuhū ismāʿīl ismāʿīla ismāʿīliyyah ismāʿīlī isnād isnāduhu isrā isrāf isrāfanā isrāfī isrāfīl
+    isrāfīla isrāʾ isrāʾīl isrāʾīliyyāt isrāʾīliyyīn istabsharū istaghfarū istaghfirū istawlā istawā
+    istaṭāʿa istaṭāʿū istaṭʿamā istibrāʾ istibḍāʿ istifhām istifsār istiftāḥ istifāl istifʿāl istighfār
+    istighāthah istihzāʾ istijmār istikbār istikbāran istikharah istikhfāf istikhārah istilqāʾ istinbāṭ
+    istinjāʾ istinshāq istinthār istiqbāl istishārah istisqāʾ istithnāʾ istiwāʾ istiʿlāʾ istiʿādhah
+    istiʿānah istiḥdād istiḥlāl istiḥsān istiḥāḍah istiṭālah istīʿāb isāf isāfa isḥāq isḥāqa ithbāt ithnā
+    ithnān ithnāni itmām itqān itrībī ittakhidhī ittaqā ittaqū ittibāʿ ittiqāʾ ittiḥād ittiṣāl itḥāfāt
+    iyyā iyyāh iyyāhu iyyāk iyyāka iyyākum iyād iyādī iyāmī iyās izlāl izā izālah izār iʾtūnī iʿjām iʿjāz
+    iʿlamū iʿlām iʿrāb iʿrābu iʿrāḍ iʿtibār iʿtidāl iʿtikāf iʿtiqād iʿtizāl iʿtiṣām iʿṣār iḍmār iḍrib
+    iḍāfah iḍāfahs iḍāfatu iḍāfiyyah iḍḥiyān iḍṭibāʿ iḍṭirāb iḥdā iḥkām iḥrām iḥsān iḥsānihi iḥtibāʾ
+    iḥtijāj iḥtāja iḥṣān iṣbāḥ iṣfahānī iṣlāḥ iṣmāt iṣābah iṣṭafā iṭbāq iṭfīr iẓhār jabalah jabaltahā
+    jabalāh jabalī jabarūt jabarūti jabaʾī jabbān jabbār jabbārīn jabhah jabīn jabīrah jadalī jaddī
+    jadhaʿ jadhaʿah jadhaʿahs jadhmī jadhīmah jadhūʿah jadhʿāʾ jadīda jadīdan jadīlah jadīs jadʿāʾ jahamī
+    jahannamiyyīn jahannamiyyūn jahdamah jahjah jahjāh jahlī jahmiyyah jahmī jahḍam jahḍamī jakhkhā
+    jalalah jalāl jalālah jalāli jalālika jalāluh jalāʾ jalāʾa jalī jalīl jalīlah jamaah jamalī jamarāt
+    jammā jammāl jammāz jamrah jamzūrī jamājim jamāʿah jamīl jamīlah jamīʿa jamīʿan jamīʿani jamīʿi
+    jamīʿā jamūḥ jamʿī janabah janadī janahayn janazah janbayhā janbī jannah jannatahū jannatān jannatāni
+    jannibnā jannibnī jannāti jannātin jannātun janāb janābah janāzah janāʾiz janāḥ janāḥayn janīb janīn
+    janūb jaraʿah jarbā jarbāʾ jariyah jarjarāʾī jarmī jarmūz jarrah jarrār jarrāḥ jarād jarādah jarādun
+    jarīn jarīr jarīriyyah jasadī jashīb jasrah jasrī jassāsah jaththāmah jawami jawbarī jawdān jawf
+    jawharī jawn jawniyyah jawnī jawshan jawwāb jawwāniyyah jawwās jawwāẓ jawza jawzajānī jawzi jawzāʾ
+    jawzī jawāb jawād jawāmiʿ jawāmiʿi jaysh jayshān jayshānī jaysūr jayyid jayḥān jazarī jazzār jazāk
+    jazāka jazāki jazākumu jazāʾ jazāʾan jazāʾu jazī jazīrah jazūr jaʿalahū jaʿalanā jaʿalnā jaʿalā
     jaʿdah jaʿfarī jaʿfī jaʿrāna jaʿwanah jaḥdarī jaḥfah jaḥshī jaḥīm jaḥḥāf jaḥḥāsh jaṣṣāṣ jburnī
     jibrāʾila jibrāʾīl jibrāʾīla jibrīl jibrīla jibāl jibālu jiddī jidhʿ jidāl jifān jihād jihādih jilbāb
     jilāʾa jimār jimāri jimāʿ jinnān jinān jināzah jiwār jiwārik jiwārika jiyād jizyah jiʾinā jiʾnā
@@ -198,115 +198,117 @@ enum MarkedWords {
     jāruka jārī jārūd jārūdiyyah jārūdī jāthiyah jāwān jāzān jāʾ jāʾa jāʾaka jāʾat jāʾatki jāʾiz jāʾizah
     jāʾū jāḥiẓ jīdihā jīlānī jīm jūd jūdī jūʿi jʿalhā jʿalnā jʿalnī kabah kabshah kabāth kabāʾir kabīr
     kabīra kabīran kabīrinā kabīrun kabīrā kabīs kadhabāt kadhdhab kadhdhāb kadāʾ kadīd kafalahā kafarū
-    kaffalahā kaffarah kaffārah kaffārāt kafā kafāf kafāla kafālah kafālati kafānā kafīl kahānah kaladah
-    kalbī kalimāt kalimāti kalimātih kalimātihi kalimātillāhit kalimī kallā kalālah kalām kalāma kalāʿ
-    kalāʿiyyīn kalāʿī kalīmullāh kamā kamāl kamīnī kannāz kanīf kanīz kanūd kanʿān karbalāʾ karkarah
-    karmānī karramnā karābīsī karāmah karāmatika karāmāt karīb karīm karīmah karīmi karīmun karīz
-    kasawtanihi kasawtanīhi kashmīrī kashākish kasratān kasānī katabnā katabū kathīb kathīr kathīra
-    kathīran kathīratan kathīrin kathīrā kattānī kawkabā kawmāʾ kawni kawnī kawthar kawwāʾ kaykhārānī
-    kaylā kayrānawī kaysān kayyisah kaʾābati kaʿbah kaʿbiyyah kaʿbī kaḥḥāl kfinī kfinīhim khabbāb khabbāṭ
-    khabkhabah khabāl khabāʾirī khabāʾith khabāʾithi khabīb khabīr khabīth khabīthatin khabīthatini
-    khabīthatinu khadhf khadijah khadīj khadījah khafaḍa khaffāf khafāʾ khafī khafīf khalafallāh khalanjī
-    khalaqahū khalaqanā khalaqanī khalaqnā khalaqtahā khalaqtanī khalasah khalaṣah khaldah khaldūn khalfī
-    khalifah khallah khallikān khallād khallāl khallāq khalāʾ khalāʾiqik khalāṣ khalī khalīfah khalīfat
-    khalīfatu khalīl khalīlin khalīlu khalīlullāh khalīlī khalīsah khalūq khamsah khamsīn khamsīna
-    khamsūn khamāʾiṣ khamīl khamīṣah khandamah khannās khansāʾ kharajnā kharashah kharbah kharqāʾ
-    kharrabūdh kharrār kharrāz kharrāṭ kharrūban kharāj kharīf khashkhāsh khathʿamiyyah khathʿamī
-    khawarij khawf khawkhah khawlah khawlān khawlānī khawlī khawwāt khawwāṣ khawārij khawātīm khawātīma
-    khaybar khaybarī khaybat khayf khayl khaymah khayra khayrahu khayrahā khayri khayrihā khayru khayrā
-    khayrāti khayshūm khaythamah khaywān khaywānī khayyāṭ khayṭ khayṭu khazzāz khazīr khazīrah khaḍir
-    khaḍirah khaḍrāʾ khaṣafah khaṣmān khaṣāʾil khaṣāṣiyah khaṣāṣiyyah khaṣī khaṣīb khaṭaʾī khaṭfah
-    khaṭmah khaṭmī khaṭābah khaṭāyā khaṭāyāya khaṭīb khaṭīʾah khaṭīʾatī khaṭṭāb khaṭṭābī khibāʾ khidham
-    khidhām khidām khidāsh khilafah khilābah khilāf khilāfah khilās khimār khirbāq khirrīt khirāsh
-    khiyānah khiyānati khiyār khizamah khizāmah khiḍr khiṭmī khiṭāb khtilāfi khubayb khudrah khudrī
-    khuffayn khufāf khulafāʾ khulbah khulūd khumayr khumrah khunays khuraybah khuraym khurfah khurrazādh
-    khurāfah khurāsān khurāsānī khurūj khushanī khushūʿ khusrī khuthaym khuttalī khuwaylah khuwaylid
-    khuwaysirah khuwayṣirah khuwār khuwārizmī khuzaymah khuzāmah khuzāʿah khuzāʿi khuzāʿiyyah khuzāʿī
-    khuḍarī khuḍr khuḍri khuṣayf khuṣayfah khuṣūmāt khuṭbah khuṭṭāf khwārizmī khā khāfa khāfiḍ khākh khāl
-    khālafak khālid khālidah khālidan khālidun khālidīna khālidūn khāliq khāliqīn khāmara khārifī
-    khārijah khāshiʿīna khāsirīn khātam khātama khāwf khāwiyah khāzim khāʾ khāʾif khāʾifan khāṣamtu
-    khāṭir khīfatan khīfatih khūz kibriyāʾ kibriyāʾi kibrān kibār kibāsh kidām kifāt kifāyah kilā kilāb
-    kilābī kimām kindah kindī kinānah kinānī kirkirah kirmānī kirām kirāman kirāʾ kisrā kisāʾ kisāʾī
-    kitabah kitāb kitābah kitāban kitābayni kitābi kitābik kitābika kitābin kitābu kitābuhu kitābun
-    kitābān kitābāni kitābī kitānī kiʿāb ktasabū ktubnā kubrā kudhdhibū kudhibū kudā kufah kuffār kufrān
-    kufuwā kuhayl kuhhān kulafī kulayb kulaynī kullahā kullihā kulluhū kullunā kullāb kulthūm kulāb kulāl
-    kulī kulū kulūb kumayt kummah kumā kunnā kunyā kunā kunānah kunāsah kurayb kurayz kurdī kurdūs kursī
-    kurāʿ kusayb kushaydān kusūf kutaybah kuthbah kuttāb kābul kāda kāf kāffah kāfin kāfir kāfirs kāfirīn
-    kāfirīna kāfirūn kāfiya kāfiyah kāfs kāfī kāhil kāhilī kāhin kāhins kāl kālat kālib kālladhī kāmil
-    kāmilin kān kāna kānat kānū kānūn kāshif kāshifah kāsib kātib kātibah kātibīn kāẓim kīfa kīr kūbah
-    kūfah kūfī kūm kūr kūsh kūshī labbayk labbayka labuʾah labībah labīd labūn labūs ladaynā ladha ladhī
-    ladhīna ladunnā ladunnī ladīgha ladūd lafīf lafẓ lafẓī laghawta laghā laghīta lahfān lahumā
-    lahuʿalayhi lahā lahīʿah lahū lajlāj lakabīratun lakhmī lallāh lamah lammā lamunqalibūn lamīs lanā
-    laqqihā laqīṭ lasamīʿu latahdī latī law lawlā lawḥ layl laylah laylat laylati layli laylika laylā
-    layman laysa laysaʿ laysū laytanī layth laythi laythī layyin layālin laʾāliʾ laʿallah laḍ laḥmī
-    laḥyān laṭāʾif laṭīf laẓā libās likhāf likhālid lilbarāʾ lilfākih lilladhī lillāh lillāhi lilqāsim
-    lilrrubayyiʿ lilḥusayn limiqdām limāzah liqāʾ liqāʾik liqāʾika liqāʾuka lirabbinā lisān lisānan
-    lisānin lisānī lituqḍā liwādhā liyushfā liyyah lizām lizāma liʾabī liʾibrāhīm liʿān liʿāṣim liḥayyinā
-    liḥudhayfah liḥyah liḥyān liḥyānī liṣuhayb lladhāni lladhī lladhīna llatī llāh llāha llāhi llāhu
-    llāhumma lmamāt luayy lubāb lubābah lumāzah luqatah luqaṭah luqmān luqmāna lutabiyyah lutbiyyah
-    luʾayy luʾluʾah luʾluʾī luḥaydān luḥayf luḥayy lwadāʿ lābid lāghiyah lāghiyat lāghiyatan lāghiyā lāh
-    lāhi lāhumma lākin lākini lākinna lālakāʾī lām lāmak lāmiyyah lāmmah lāms lānī lās lāt lāwī lāzim
-    lāḥiq lāḥiqūn līn līnah lūluʾ lūṭ lūṭan lūṭi lūṭin lūṭini lʾān lḥajjāj mabnī mabrūr mabrūrah mabsūṭ
-    mabthūth mabānī mabāḥith madadnā madadnāhā madanī madarī madaynī maddūyah madhkūr madhy madhāhib
-    madhḥij madhḥijī madinah madyanī madār madārij madāyinī madāʾin madāʾinī madīn madīnah madīnatinā
-    madīnatu madīnī madīḥ maflūj maftūn maftūḥ mafāʿil mafāʿīl mafʿūl mafʿūls maghribī maghrāʾ maghāfīr
-    maghālah maghāliyyah maghānima maghāyir maghāzī maghḍūb maghḍūbi mahdawī mahdiyyīn mahdī mahlāʾīl
-    mahmā mahmūs mahmūz mahrī mahyaʿah mahzūr mahānah maidah majah majannah majdī majhūl majhūr majmūʿ
-    majmūʿah majnūn majrūr majrūḥ majrūḥīn majzaʾah majzūm majādīḥ majālis majāz majīd majīdu majūs
-    majūsī makfī makfūf makhrafah makhramah makhramī makhshī makhtūm makhzūm makhzūmiyyah makhzūmī
-    makhārij makhāḍ makhīs makkah makkī makkūk makrūh maktūb maktūban maktūm makān makānan makānatuhā
-    makānin makārih makīn makīth makḥūl makḥūlā makẓūm malaikah malakūt malakūti malādh malām malāqīḥ
-    malāʾikah malāʾikataka malāʾikati malāʾikatihi malāʾikatu malāḥim malī malīk malīkah malīkahu malīḥ
-    malḥamah mamlūk mamnūʿ mamnūʿu mamnūʿun mamāt mamāti mamātuhā mamātī mamṭūr manbihī manbijī manbūdh
-    mandūb manfaʿah manhūs manhūsh maniyyī manjā manjūf mannān mannānu mannāʿ mannāḥ mansūkh manābiti
-    manādhir manāf manāqib manāqibuh manār manāsik manāsikanā manāt manāzil manāṣiʿ manī manīʿ manīḥah
-    manū manʿūt manṣūb manṣūr manṣūrah manṭiqiyyīn manẓar manẓari manẓūr maqburī maqbūl maqdisī maqlūb
-    maqrāʾī maqrīzī maqsurah maqālāt maqām maqāma maqāman maqāmi maqāmāt maqāʿid maqāṣid maqṣūrah maqṭūʿ
-    maraʾī maraḥā marbūṭah mardānbah mardānubah mardūd marfūʿ marfūʿah marfūʿatun marhabī marifah marjān
+    kaffalahā kaffarah kaffārah kaffārat kaffārāt kafā kafāf kafāla kafālah kafālati kafānā kafīl kahānah
+    kaladah kalbī kalimāt kalimāti kalimātih kalimātihi kalimātillāhit kalimī kallā kalālah kalām kalāma
+    kalāʿ kalāʿiyyīn kalāʿī kalīmullāh kamā kamāl kamīnī kannāz kanīf kanīz kanūd kanʿān karbalāʾ
+    karkarah karmānī karramnā karābīsī karāmah karāmatika karāmāt karāyīs karīb karīm karīmah karīmi
+    karīmun karīz kasawtanihi kasawtanīhi kashmīrī kashākish kasratān kasānī katabnā katabū kathīb kathīr
+    kathīra kathīran kathīratan kathīrin kathīrā kattānī kawkabā kawmāʾ kawni kawnī kawthar kawwāʾ
+    kaykhārānī kaylā kayrānawī kaysān kayyisah kaʾābati kaʿbah kaʿbiyyah kaʿbī kaḥḥāl kfinī kfinīhim
+    khabbāb khabbāṭ khabkhabah khabāl khabāʾirī khabāʾith khabāʾithi khabīb khabīr khabīth khabīthatin
+    khabīthatini khabīthatinu khadhf khadijah khadīj khadījah khafaḍa khaffāf khafāʾ khafī khafīf
+    khalafallāh khalanjī khalaqahū khalaqanā khalaqanī khalaqnā khalaqtahā khalaqtanī khalasah khalaṣah
+    khaldah khaldūn khalfī khalifah khallah khallikān khallād khallāl khallāq khalāʾ khalāʾiqik khalāṣ
+    khalī khalīfah khalīfat khalīfatu khalīl khalīlin khalīlu khalīlullāh khalīlī khalīsah khalūq khamsah
+    khamsīn khamsīna khamsūn khamāʾiṣ khamīl khamīṣah khandamah khannās khansāʾ kharajnā kharashah
+    kharbah kharqāʾ kharrabūdh kharrār kharrāz kharrāṭ kharrūban kharāj kharīf khashkhāsh khathʿamiyyah
+    khathʿamī khawarij khawf khawkhah khawlah khawlān khawlānī khawlī khawwāt khawwāṣ khawārij khawātīm
+    khawātīma khaybar khaybarī khaybat khayf khayl khaymah khayra khayrahu khayrahā khayri khayrihā
+    khayru khayrā khayrāti khayshūm khaythamah khaywān khaywānī khayyāṭ khayṭ khayṭu khazzāz khazīr
+    khazīrah khaḍimāt khaḍir khaḍirah khaḍrāʾ khaṣafah khaṣmān khaṣāʾil khaṣāṣiyah khaṣāṣiyyah khaṣī
+    khaṣīb khaṭaʾī khaṭfah khaṭmah khaṭmī khaṭābah khaṭāyā khaṭāyāya khaṭīb khaṭīʾah khaṭīʾatī khaṭṭāb
+    khaṭṭābī khibāʾ khidhām khidām khidāsh khilafah khilābah khilāf khilāfah khilās khimār khirbāq
+    khirrīt khirāsh khiyānah khiyānati khiyār khizāmah khiḍr khiṭmī khiṭāb khtilāfi khubayb khudrah
+    khudrī khuffayn khufāf khulafāʾ khulbah khulūd khumayr khumrah khunays khuraybah khuraym khurfah
+    khurrazādh khurāfah khurāsān khurāsānī khurūj khushanī khushūʿ khusrī khuthaym khuttalī khuwaylah
+    khuwaylid khuwaysirah khuwayṣirah khuwār khuwārizmī khuzaymah khuzāmah khuzāʿah khuzāʿi khuzāʿiyyah
+    khuzāʿī khuḍarī khuḍr khuḍri khuṣayf khuṣayfah khuṣūmāt khuṭbah khuṭṭāf khwārizmī khā khāfa khāfiḍ
+    khākh khāl khālafak khālid khālidah khālidan khālidun khālidīna khālidūn khāliq khāliqīn khāmara
+    khārifī khārijah khāshiʿīna khāshiʿūn khāsirīn khātam khātama khāwf khāwiyah khāzim khāʾ khāʾif
+    khāʾifan khāṣamtu khāṣirah khāṭir khīfatan khīfatih khūz kibriyāʾ kibriyāʾi kibrān kibār kibāsh kidām
+    kifāt kifāyah kilā kilāb kilābī kimām kindah kindī kinānah kinānī kirkirah kirmānī kirām kirāman
+    kirāʾ kisrā kisāʾ kisāʾī kitabah kitāb kitābah kitāban kitābayni kitābi kitābik kitābika kitābin
+    kitābu kitābuhu kitābun kitābān kitābāni kitābī kitānī kiʿāb kiẓāmah ktasabū ktubnā kubrā kudhdhibū
+    kudhibū kudā kufah kuffār kufrān kufuwā kuhayl kuhhān kulafī kulayb kulaynī kullahā kullihā kulluhū
+    kullunā kullāb kulthūm kulāb kulāl kulī kulū kulūb kumayt kummah kumā kunnā kunyā kunā kunānah
+    kunāsah kurayb kurayz kurdī kurdūs kursī kurāʿ kusayb kushaydān kushmīhanī kusūf kutaybah kuthbah
+    kuttāb kābul kāda kāf kāffah kāfin kāfir kāfirs kāfirīn kāfirīna kāfirūn kāfiya kāfiyah kāfs kāfī
+    kāhil kāhilī kāhin kāhins kāl kālat kālib kālladhī kāmil kāmilin kān kāna kānat kānū kānūn kāshif
+    kāshifah kāsib kātib kātibah kātibīn kāẓim kīfa kīr kūbah kūfah kūfī kūm kūr kūsh kūshī labbayk
+    labbayka labuʾah labībah labīd labūn labūns labūs ladaynā ladha ladhī ladhīna ladunnā ladunnī ladīgha
+    ladūd lafīf lafẓ lafẓī laghawta laghā laghīta lahfān lahumā lahuʿalayhi lahā lahīʿah lahū lajlāj
+    lakabīratun lakhmī lallāh lamah lammā lamunqalibūn lamīs lanā laqqihā laqīṭ lasamīʿu latahdī latī law
+    lawlā lawḥ layl laylah laylat laylati layli laylika laylā layman laysa laysaʿ laysū laytanī layth
+    laythi laythī layyin layālin laʾāliʾ laʿallah laḍ laḥmī laḥyān laṭāʾif laṭīf laẓā libās likhāf
+    likhālid lilbarāʾ lilfākih lilladhī lillāh lillāhi lilqāsim lilrrubayyiʿ lilḥusayn limiqdām limās
+    limāzah liqāʾ liqāʾik liqāʾika liqāʾuka lirabbinā lisān lisānan lisānin lisānī lituqḍā liwādhā
+    liyushfā liyyah lizām lizāma liʾabī liʾibrāhīm liʿān liʿāṣim liḥayyinā liḥudhayfah liḥyah liḥyān
+    liḥyānī liṣuhayb lladhāni lladhī lladhīna llatī llāh llāha llāhi llāhu llāhumma lmamāt lubāb lubābah
+    lumāzah luqatah luqaṭah luqmān luqmāna lutabiyyah lutbiyyah luʾayy luʾluʾah luʾluʾī luḥaydān luḥayf
+    luḥayy lwadāʿ lābid lāghiyah lāghiyat lāghiyatan lāghiyā lāh lāhi lāhumma lākin lākini lākinna
+    lālakāʾī lām lāmak lāmiyyah lāmmah lāms lānī lās lāt lāwī lāzim lāḥiq lāḥiqūn līn līnah lūluʾ lūṭ
+    lūṭan lūṭi lūṭin lūṭini lʾān lḥajjāj mabnī mabrūr mabrūrah mabsūṭ mabthūth mabānī mabāḥith madadnā
+    madadnāhā madanī madarī madaynī maddūyah madhkūr madhy madhāhib madhḥij madhḥijī madinah madyanī
+    madār madārij madāyinī madāʾin madāʾinī madīn madīnah madīnatinā madīnatu madīnī madīḥ maflūj maftūn
+    maftūḥ mafāʿil mafāʿīl mafʿūl mafʿūls maghribī maghrāʾ maghāfīr maghālah maghāliyyah maghānima
+    maghāyir maghāzī maghḍūb maghḍūbi mahdawī mahdiyyīn mahdī mahlāʾīl mahmā mahmūs mahmūz mahrī mahyaʿah
+    mahzūr mahānah maidah majah majannah majdī majhūl majhūr majmūʿ majmūʿah majnūn majrūr majrūḥ
+    majrūḥīn majzaʾah majzūm majādīḥ majālis majāz majīd majīdu majūs majūsī makfī makfūf makhrafah
+    makhramah makhramī makhshī makhtūm makhzūm makhzūmiyyah makhzūmī makhārij makhāḍ makhīs makkah makkī
+    makkūk makkūks makrūh maktūb maktūban maktūm makān makānan makānatuhā makānin makārih makīn makīth
+    makḥūl makḥūlā makẓūm malaikah malakūt malakūti malādh malām malāqīḥ malāʾikah malāʾikataka
+    malāʾikati malāʾikatihi malāʾikatu malāḥim malī malīk malīkah malīkahu malīḥ malḥamah mamlūk mamnūʿ
+    mamnūʿu mamnūʿun mamāt mamāti mamātuhā mamātī mamṭūr manbihī manbijī manbūdh mandūb manfaʿah manhūs
+    manhūsh maniyyī manjā manjūf mannān mannānu mannāʿ mannāḥ mansūkh manābiti manādhir manāf manāqib
+    manāqibuh manār manāsik manāsikanā manāt manāzil manāʾiḥ manāṣiʿ manī manīʿ manīḥah manū manʿūt
+    manṣūb manṣūr manṣūrah manṭiqiyyīn manẓar manẓari manẓūr maqburī maqbūl maqdisī maqlūb maqrāʾī
+    maqrīzī maqsurah maqālāt maqām maqāma maqāman maqāmi maqāmāt maqāʿid maqāṣid maqṣūrah maqṭūʿ maraʾī
+    maraḥā marbūṭah mardānbah mardānubah mardūd marfūʿ marfūʿah marfūʿatun marhabī marifah marjān
     marjānah marqadinā marqūm marraẓ marrān marrār marrūdhī marsūm marwah marwazī marwān marwānī marzubān
     marzūq marām marāsīl marātib marāʾī marīsī marīʾan marīḥ marʾah marḍiyyah marḍāti marḍātika marḥūm
     marṣūṣ masarrah mashfūh mashhūd mashhūr mashjaʿah mashriqī mashrubah mashrūʿ mashshāʾ mashīʾah
     mashḥūn maslamah maslūl masrubah masrūq masrūḥ mastaʿādha mastūr masājid masājidu masākina
     masākinakum masākīn masānīd masāʾ masāʾil masīra masīrah masīḥ masīḥi masīḥid masʾalatī masʾūlan
     masʿadah masʿā masʿūd masʿūdī masṭūr mathalā mathnā mathrūd mathāniya mathānī matrūk matrūkūn
-    mattiʿnā mattiʿnī mattā matā matāʿ matāʿun matīn maunah mawadih mawalikum mawdūd mawhab mawhūb
-    mawhūbi mawlā mawlāhum mawlāhā mawlānā mawlās mawquf mawqūf mawt mawta mawālid mawālī mawālīkum
-    mawāqīt mawāzīnahumā mawāḍiḥ mawʿiẓah mawʿūd mawḍūʿ mawḍūʿah mawḍūʿāt mawṣilī mawṣūl mawṣūlah
+    mattiʿnā mattiʿnī mattā matā matāʿ matāʿun matīn maunah mawalikum mawdūd mawhab mawhūb mawhūbi mawlā
+    mawlāhum mawlāhā mawlānā mawlās mawlāy mawquf mawqūf mawt mawta mawālid mawāliya mawālī mawālīkum
+    mawāqīt mawāzīn mawāzīnahumā mawāḍiḥ mawʿiẓah mawʿūd mawḍūʿ mawḍūʿah mawḍūʿāt mawṣilī mawṣūl mawṣūlah
     maymunah maymūn maymūnah maysarah maysir maysūr maytah mayyitinā mayyitūn mayyās mayāthir mayṭān
     mazrūʿī mazāmīr mazīd mazīdah maʾjūj maʾlūh maʾmūn maʾribī maʾthūr maʾwāhum maʾābī maʾārib maʿah
     maʿanā maʿbūd maʿdān maʿdī maʿdīkarib maʿdūd maʿdūdāt maʿiyyah maʿlūl maʿmarī maʿmūr maʿnawī maʿnā
     maʿnī maʿqirī maʿrifah maʿrūf maʿrūr maʿtūh maʿwalī maʿyūn maʿād maʿādī maʿāfir maʿāfirī maʿālim
     maʿān maʿānī maʿārif maʿārij maʿārīḍ maʿāshī maʿāyisha maʿāṣī maʿāṣīka maʿāṭin maʿī maʿīn maʿīshatī
-    maʿūnah maʿṣūm maḍmaḍah maḍāmīn maḥabbah maḥbūb maḥdhūrah maḥdūj maḥfūẓ maḥillī maḥmiyah maḥmūd
-    maḥmūda maḥmūdan maḥmūdani maḥyā maḥyāhā maḥyāya maḥāmilī maḥārīb maḥārība maṣbūra maṣbūrah maṣlaḥah
-    maṣnūʿah maṣqalah maṣābīḥ maṣābīḥu maṣāniʿ maṣāḥif maṣāḥifī maṣīr maṣīru maṣṣah maṭrūd maṭāf maṭāliʿ
-    maẓlūm maẓlūmi maẓʿūn midrāh midrās midāda miftāḥ mifʿāl mihrajān mihrān mihād mikhrāq mikhḍab millah
-    milqām milḥah milḥān mimmabtalāka mimmā minaẓ minhā minhāj minhāl minhū minjāb minnā minnī minqarī
-    minsaʾah minshāwī minā miqdād miqdām miqlāṣ mirdās mirqāt mirāyah mirāʾ mirṣādā misbah mishkāt
-    mishraqī mishārī miskīn miskīnan mismaʿī mismār mistah miswāk misās misḥāj mithlihī mithqāl mithqāla
-    mithāl mizmār mizzī miʾah miʾīn miʾūn miʿrāj miʿrāḍ miʿwalī miḥnah miḥrāb miṣbāḥ miṣriyyah miṣrī
-    miṣṣīṣī miṭwāʿan mraʾatayn muadh muadhdhin muawiyah muawwidhat muawwidhatayn muayt mubarakanʿalayhi
-    mubashsharūn mubashshirāt mubāhalah mubālaghah mubārak mubārakan mubārakpūrī mubārakātu mubārakī
-    mubāḥ mubīn mubīna mubīnan mudallisīn mudallisūn muddinā mudhammam mudhaynib mudhdhakir mudhill
-    mudhāmmatān mudlijī mudyah mudābarah mudūd mudḥaḍīn mufaddamah mufarridūn mufarridūna mufassirūn
-    mufaḍḍal mufliḥūn muftarī muftī mufāʿalah mufīd mughallaẓah mugharribūn mughirah mughnī mughwiyah
-    mughāḍib mughāḍiban mughīrah mughīrat mughīth mughīthan muhaddithīn muhaffalah muhallabī muhaymin
-    muhtadīn muhtadīna muhājir muhājirah muhājirs muhājirīn muhājirūn muhānā mujadilah mujaththamah
-    mujjāʿah mujrimīna mujtabā mujābā mujādalah mujādilah mujāhadah mujāhid mujāhidīn mujāhirīn mujālid
-    mujāshiʿ mujāshiʿiyyah mujāshiʿī mujāwir mujīb mujībah mukaytil mukharrimī mukhawwal mukhaymirah
-    mukhaḍram mukhaḍramūn mukhdajī mukhfā mukhkhī mukhlaṣīn mukhliṣīna mukhtalifīn mukhtalifīna mukhtār
-    mukhābarah mukhāriq mukhāḍarah mukhāṭab mukramūn mukthirūn mukāfaʾatān mukāfiʾatāni mukātab mukātaba
-    mukātabah mukātib mulawwiḥ mulaykah mulaykī mulayl mulhamūn mulāmasah mulāzim mulāʾ mulāʾī mulāʿanah
-    mulīm mulūk mumtaḥanah mumtaḥinah mumīt munabadhah mundhir munfaṣilah munkadirī munkarātil munqalibūn
-    munqalibūna munqidh muntahā muntaqā munyah munābadhah munādiyan munādī munāfiq munāfiqīn munāfiqūn
-    munāsabah munāwalah munāwī munāẓarah munīb munība munīf munīr muqaddamī muqaffī muqarrabīnash
-    muqayyar muqaṭṭaʿah muqaṭṭaʿāt muqrinīn muqriʾʾīn muqrī muqābalah muqābil muqāmā muqāraḍah muqārib
-    muqātil muqīma muqīt muqḥimāt murajjā murarah muraysīʿ murayḥ murbādda murhibī murjiʾah murrah
-    murriyyah murrī mursalāt mursalāti mursalīn mursilū murtaḍā murtāb murād murādī murājim murārah
-    murāwiḥ murīd murīʿā murūʾah murḍiʿah musabbiḥāt musakhkharāt musammā musayk musaykah musaylimah
-    musayyab musayyabī musayyib musayyibī musayṭirūn mushaddadatān mushkān mushrikah mushrikāt mushrikīn
-    mushrikīna mushrikūn mushāfahah mushāsh mushāt mushāḥin musinnah muslimatān muslimatāni muslimāni
-    muslimāt muslimāti muslimātin muslimātun muslimīn muslimīna muslimūn muslimūna muslī mussah mustafīḍ
+    maʿīṣ maʿūnah maʿṣūm maḍmaḍah maḍāmīn maḥabbah maḥbūb maḥdhūrah maḥdūj maḥfūẓ maḥillī maḥmiyah maḥmūd
+    maḥmūda maḥmūdan maḥmūdani maḥyā maḥyāhā maḥyāya maḥāmilī maḥārīb maḥārība maṣbūrah maṣlaḥah maṣnūʿah
+    maṣqalah maṣābīḥ maṣābīḥu maṣāniʿ maṣāḥif maṣāḥifī maṣīr maṣīru maṣṣah maṭrūd maṭāf maṭāliʿ maẓlūm
+    maẓlūmi maẓʿūn midrāh midrās midāda miftāḥ mifʿāl mihrajān mihrān mihād mikhrāf mikhrāq mikhḍab
+    millah milqām milḥah milḥān mimmabtalāka mimmā minaẓ minhā minhāj minhāl minhū minjāb minnā minnī
+    minqarī minsaʾah minshāwī minā miqdād miqdām miqlāt miqlāṣ mirdās mirqāt mirāyah mirāʾ mirṣādā misbah
+    mishkāt mishraqī mishārī miskīn miskīnan mismaʿī mismār mistah miswāk misās misḥāj mithlihī mithqāl
+    mithqāla mithāl mizmār mizzī miʾah miʾīn miʾūn miʿrāj miʿrāḍ miʿwalī miḥnah miḥrāb miṣbāḥ miṣriyyah
+    miṣrī miṣṣīṣī miṭwāʿan mraʾatayn muadh muadhdhin muawiyah muawwidhat muawwidhatayn muayt
+    mubarakanʿalayhi mubashsharūn mubashshirāt mubāhalah mubālaghah mubārak mubārakan mubārakpūrī
+    mubārakātu mubārakī mubāḥ mubīn mubīna mubīnan mudallisīn mudallisūn muddinā mudhammam mudhaynib
+    mudhdhakir mudhill mudhāmmatān mudlijī mudyah mudābarah mudūd mudḥaḍīn mufaddamah mufarridūn
+    mufarridūna mufassirūn mufaḍḍal mufliḥūn mufsidūn muftarī muftī mufāʿalah mufīd mughallaẓah
+    mugharribūn mughirah mughnī mughwiyah mughāḍib mughāḍiban mughīrah mughīrat mughīth mughīthan
+    muhaddithīn muhaffalah muhallabī muhannā muhaymin muhtadīn muhtadīna muhājir muhājirah muhājirs
+    muhājirīn muhājirūn muhānā mujadilah mujaththamah mujjāʿah mujrimīna mujtabā mujābā mujādalah
+    mujādilah mujāhadah mujāhid mujāhidīn mujāhidūn mujāhirīn mujālid mujāshiʿ mujāshiʿiyyah mujāshiʿī
+    mujāwir mujīb mujībah mukaytil mukharrimī mukhawwal mukhaymirah mukhaḍram mukhaḍramūn mukhdajī mukhfā
+    mukhkhī mukhlaṣīn mukhliṣīna mukhtalifīn mukhtalifīna mukhtār mukhābarah mukhāriq mukhāḍarah mukhāṭab
+    mukramūn mukthirūn mukāfaʾatān mukāfiʾatāni mukātab mukātaba mukātabah mukātib mulawwiḥ mulaykah
+    mulaykī mulayl mulhamūn mulāmasah mulāzim mulāʾ mulāʾī mulāʿanah mulīm mulūk mulḥidūn mumtaḥanah
+    mumtaḥinah mumīt munabadhah mundhir munfaṣilah munkadirī munkarātil munqalibūn munqalibūna munqidh
+    muntahā muntaqā munyah munābadhah munādiyan munādī munāfiq munāfiqīn munāfiqūn munāsabah munāwalah
+    munāwī munāẓarah munīb munība munīf munīr muqaddamī muqaffī muqarrabīnash muqayyar muqaṭṭaʿah
+    muqaṭṭaʿāt muqrinīn muqriʾʾīn muqrī muqābalah muqābil muqāmā muqāraḍah muqārib muqātil muqīma muqīt
+    muqḥimāt murajjā murarah muraysīʿ murayḥ murbādda murhibī murjiʾah murjiʾī murrah murriyyah murrī
+    mursalāt mursalāti mursalīn mursilū murtaḍā murtāb murād murādī murājim murārah murāwiḥ murīd murīʿā
+    murūʾah murḍiʿah musabbiḥāt musakhkharāt musammā musayk musaykah musaylimah musayyab musayyabī
+    musayyib musayyibī musayṭirūn mushaddadatān mushkān mushrikah mushrikāt mushrikīn mushrikīna
+    mushrikūn mushāfahah mushāsh mushāt mushāḥin musinnah muslimatān muslimatāni muslimāni muslimāt
+    muslimāti muslimātin muslimātun muslimīn muslimīna muslimūn muslimūna muslī musrifūn mussah mustafīḍ
     mustakhrajāt mustanīr mustaqdimīna mustaqīm mustaqīma mustarāḥ mustarīḥ mustashriqūn mustathnā
     mustawrid mustawṣilah mustaʾkhirīn mustaʿribah mustaʿān mustaʿānu mustaḍʿafūn mustaḥāḍah mustaṣfā
     muswaddā musāfir musāfirīn musāfiʿ musāqāh musāwir musāwāh musāḥiq musīʾan mutafayhiqūn mutah
@@ -315,191 +317,193 @@ enum MarkedWords {
     mutaqāribayn mutaqāribān mutarākib mutashaddiqūn mutashābih mutashābihāt mutatābiʿ mutawaffīka
     mutawakkil mutawarrik mutawassimīn mutawātir mutawāʿidūn mutaʾawwalīn mutaʿāl mutaʿālī mutaʿī
     mutaḍāddah mutaḥayyinīna mutaṭahhirīn mutaṭahhirīna muthannā muthaqqalah muthlah muthlā muttaqī
-    muttaqīn muttaqīna muttaqūn muttaṣilah mutābaʿah mutūn mutʿah muwaffaqah muwalladūn muwaqqarī
+    muttaqīn muttaqīna muttaqūn muttaṣilah mutābaʿah mutūn mutʿah mutʿān muwaffaqah muwalladūn muwaqqarī
     muwaqqiʿīn muwādaʿah muwāfaqāt muzaffatah muzanī muzaynah muzdalifah muzzāʾ muzābanah muzāraʿah
     muzāḥim muzʿah muʾaddhin muʾadhdhin muʾadhdhins muʾadhdhinūn muʾakkadah muʾallafāt muʾminah muʾmināt
     muʾminātin muʾminātu muʾminīn muʾminīna muʾminūn muʾminūna muʾtafikāt muʾtah muʾwī muʾājarah
     muʿallaqāt muʿallay muʿallimah muʿallimāt muʿallimī muʿallā muʿaqqibāt muʿawwadhatayn muʿawwadhatān
     muʿawwidh muʿawwidhatayn muʿawwidhatān muʿawwidhāt muʿayd muʿayqilī muʿayqīb muʿayyah muʿayz muʿayṭ
     muʿayṭī muʿjizah muʿjizāt muʿtazilah muʿtazilī muʿtāṭ muʿādh muʿādhah muʿādhun muʿāfir muʿāfirī
-    muʿāfā muʿāfāh muʿāfātika muʿāhid muʿāmalah muʿāmalāt muʿān muʿānaqa muʿāniq muʿāqarah muʿāraḍah
-    muʿārik muʿāwamah muʿāwiyah muʿāwiyatu muʿāwī muʿīd muʿʿād muʿḍal muʿṭī muʿṭīhi muḍammar muḍar
-    muḍarrab muḍarrajah muḍarrib muḍarris muḍghah muḍill muḍilla muḍillah muḍillatin muḍillīna muḍirrah
-    muḍirratin muḍiyyah muḍāf muḍārabah muḍārib muḍāriʿ muḍāriʿu muḍāʿaf muḍṭajiʿ muḍṭarib muḥaddathūn
-    muḥaddithīn muḥaddithūn muḥaffalah muḥaffalāt muḥajjalūn muḥakkimah muḥallimī muḥallā muḥammadiyyah
-    muḥarramah muḥarrarīn muḥayrīz muḥayyiṣah muḥayyāh muḥayṣin muḥdathāt muḥrimah muḥrimūn muḥsināt
-    muḥsinīn muḥtaḍar muḥtaẓir muḥyī muḥāqalah muḥārabah muḥārib muḥāribah muḥāribī muḥāribīn muḥāsabah
-    muḥāḍir muḥīṭ muḥḍarūn muḥṣanāt muḥṣanātu muḥṣī muṣaddaqah muṣaffā muṣallā muṣarrāh muṣarrāha
-    muṣawwir muṣawwirūna muṣayṭirin muṣayṭirūn muṣrān muṣībah muṣībatanā muṣībatid muṣībatī muṣṣallā
-    muṣṭafawiyyah muṣṭafā muṣṭalaḥāt muṭaffifīn muṭawwis muṭayr muṭayyab muṭayyabīn muṭirnā muṭīʿ
-    muṭṭawwiʿī muṭṭawwiʿīn muẓaffar muẓhar muẓāhir mābūs mādhā māhak māhir māhān mājah mājid mājidah
-    mājishūn mākhiḍ māl māla mālaj mālan māli mālik māliki mālikul mālikī mālikīs mālu mālī māniʿ māniʿa
-    mānūs māriyah mārūt mātiʿ māturīd māturīdiyyah māturīdī māturīdīs māwardī māzarī māzin māzinī māzirī
-    māʾan māʾi māʾidah māʾidatan māʾu māʿiz māʿūn māḍin māḍī māḥī māṣir mīka mīkāl mīkāʾil mīkāʾila
-    mīkāʾīl mīkāʾīla mīkīl mīl mīm mīma mīms mīnā mīnās mīnāʾ mīqāt mīqātā mīrzā mītakhah mītharah mīthāq
-    mīzān mīzāna mīʿād mīḍaʾah mūbiqāt mūfīna mūghirīn mūjibāt mūjibāti mūminan mūminūn mūqin mūqiẓah mūs
-    mūsa mūsiʿ mūsiʿūn mūsā mūʿirīn mūḥā mūṣ mūṣilī nabawī nabaṭī nabbāl nabbāḥ nabhān nabidh nabiyyinā
-    nabiyykalladhī nabiyyā nabiyyīn nabiyyūna nabāwah nabī nabīdh nabīl nabīt nabīʾīn nabīṭ nadabī nadhr
-    nadhīr nadā nafarā naffāthāti nafsī naftālī nafīs nafīsiyyah nahdī nahhās nahmī nahrawan nahrawān
-    nahrayn nahshalī nahār nahāri nahārika nahāwand nahīk najdah najdinā najiyah najjinā najjād najjār
-    najjārī najmī najrān najrāni najrānī najwā najāshī najāsāt najāʾu najāḥ najīb najīj najīḥ najūd
-    nakbah nakhalāt nakhaʿī nakhlah nakhlī nakhshā nakhāfu nakhḍaʿu naktafī nakārah nakīr nakūnanna
-    namalāt namarī namirah namlah nammām namrūd namīmah namūt namūtu naqlī naqqayta naqqinī naqqāsh naqīr
-    naqīʿ naqūl naqḍ nardashīr narjū narsī nashīṭ nastaʿlīq nastaʿīn nastaʿīnu nastaʿīnuhu nastaʿīnuk
-    nasā nasāʾī nasīnā nasīʾ nasū nasʿā nawafil nawawi nawawī nawf nawfal nawfalī nawwās nawwāʾ nawwāḥah
-    nawā nawāfil nawāh nawāqiḍ nawāt nawāṣib nay nayrūz naysābūrī nazzalnā nazzāl naʿlayn naʿlī naʿmān
-    naʿāmah naʿīmah naʿīman naʿūdhu naʿʿār naḍijat naḍilla naḍlah naḍr naḍrah naḍīd naḍīr naḍḍākhatān
-    naḍḥ naḥarnā naḥlah naḥwī naḥyā naḥḥām naḥḥās naḥḥāz naṣriyyīn naṣrī naṣārā naṣīb naṣībun naṣībī
-    naṣībīn naṣīrī naṣīḥah naṣīḥataka naṣṣāḥ naṭāh naẓar naẓari naẓlima naẓm naẓāfah naẓāʾir naẓīf nfaḍḍū
-    ngāf nibrāhīm nibrās nibādh nidāʾ nifāq nifāqi nifās nihāyah nikāḥ nimrān nimār niqāb nisbī nisāʾ
-    nisāʾi nisṭās nitaqayn niyyatī niyār niyāḥah nizār niʿimmā niʿmah niʿmatihī niʿāl niṣāb niṣābs niṭāq
-    niṭāqayn niṭʿiyyah nkulthūm nminā nnushūr nnār nsāna nubalāʾ nubayh nubayhah nubayshah nubayḥ nubayṭ
-    nubuwwah nubuwwāt nubātah nudhūr nudāwiluhā nufayl nufaylī nufayr nufayʿ nughayr nuhbah nujabāʾ
-    nujayd nujayy nujūm nukhaylah nukhfī nukrī numaylah numayr numayrī nunajjī nunjī nunshiruhā
-    nunshizuhā nuqabāʾ nuqādah nuqṭah nusaybah nusayr nushrah nushūr nusukī nuthnī nuwayfiʿ nuzzāʿ nuzūl
-    nuʿaym nuʿaymah nuʿaymān nuʿmān nuʿādī nuʿāmah nuʿās nuḍaylah nuḥaylah nuḥūrihim nuṣallī nuṣayb
-    nuṣayr nuṣayrah nuṣayriyyah nuṣrah nuṭfah nuẓlam nābighah nābil nābit nād nādiyah nādā nādī nāfidh
-    nāfilah nāfiqāʾ nāfiyah nāfiyatu nāfiʿ nāfiʿa nāfiʿan nāfiʿā nāhiyah nājid nājidh nājiyah nājī
-    nāmiṣah nāmūs nāqah nāqat nāqatu nāqid nāqiṣ nāqiṭ nāqūr nār nāra nāran nāri nāru nās nāsa nāshib
-    nāshir nāshirah nāshiʾat nāsi nāsij nāsikh nāsu nātil nāzil nāziyah nāziʿāt nāʾib nāʾil nāʾilah nāʿim
-    nāʿūs nāḍirah nāḥa nāḥūr nāṣir nāṣirah nāṣiyatih nāṣiyatī nāṣiḥ nāṣūr nāẓirīna nīla nīnawā nīzak nūn
-    nūniyyah nūns nūr nūra nūrahu nūran nūranā nūrayn nūri nūru nūrus nūrā nūrāniyyah nūrī nūshajān
-    nūtihā nūtīhi nūtīhim nūḥ nūḥan nūḥu nūḥun nūḥuni nūḥunibnahu nʿabdullāh nʿuthmān nḥarām nḥunayn
-    nṣurnā qabaliyyah qabaḍta qablinā qabrī qabāth qabāʾ qabāʾil qabāṭī qabīl qabīḥ qabīṣah qabūl qabḍ
-    qadah qadamī qadariyyah qadarī qaddāḥ qadhf qadisiyyah qadīm qadīr qadīrun qadūm qafīz qahhār
-    qalansuwah qalbī qalā qalīb qalīl qalīlan qalīlun qalīlā qalūṣ qamaʿah qamīr qamīṣ qamūṣ qannād qanā
-    qanāh qanāt qanāʿah qanṭūrāʾ qaranī qaraẓ qaraẓah qarnān qarqasānī qarrāẓ qarrī qarāfī qarāmiṭah
-    qarāʾin qarīb qarībah qarībun qarīn qarīr qarḥāʾ qasmalī qasrī qassiyyah qassī qasāmah qasīmah
-    qatadah qatarah qattāt qatād qatādah qatīr qawi qawluka qawm qawmahū qawmihī qawminā qawmunā qawqal
-    qawwas qawwās qawārīrī qawāʿid qawāṣim qawī qaydār qayl qaylah qaynuqāʿ qaynān qays qaysī qayyim
-    qayyum qayyām qayyāmus qayyūm qayyūmu qayṣar qayṣer qazaʿah qazwīn qazwīnī qazzāz qazābrī qazʿah
-    qaʿdah qaʿnabī qaʿqāʿ qaḍayt qaḍayta qaḍaytahā qaḍiyyah qaḍā qaḍāʾ qaḍāʾi qaḍāʾuk qaḍāʾuka qaḍīʾa
-    qaḥdham qaḥṭān qaḥṭānī qaṣaṣī qaṣwāʾ qaṣāʾid qaṣīdah qaṣīr qaṣʿah qaṣṣah qaṣṣāb qaṭarī qaṭwānī qaṭāh
-    qaṭāmī qaṭīfah qaṭīʿī qaṭṭān qiblah qiblī qibṭiyyah qillawrī qilābah qilādah qilāl qinnasrīn qinwān
-    qinā qinān qināʿ qinī qinṭār qirfah qirwāsh qirām qirān qirāʾah qirāʾāt qirāḍ qirṭās qirṭāsin qisṭās
-    qitbānī qitāl qiyamah qiyām qiyāmah qiyāman qiyāmati qiyās qiṣāṣ qiṣṣah qiṭrī qiṭʿah quays qubāth
-    qubāʾ qubāʾī qubūr qudayd qudaym quddūs quddūsun qudratihī qudsī qudāmah qudār qudūr quhafah quhzādh
-    qullah qulūb qulūbanā qulūbi qulūbihim qulūbikum qulūbinā qummī qunfudh qunūt qurashī quraybah qurayr
-    quraysh qurayshī qurayʿī qurayṭ qurayẓah quraẓiyy quraẓī qurbā qurbānī qurdūsī qurqusānī qurqūr
-    qurrah qurrān qurrāʾ qurrī qurā qurād qurān qurāniyyīn qurūn qurūʾ qurʾān qurʾāna qurʾānan qurʾānil
-    qurʾāniyyūn qurʾānu qurṣāfah qurṭubī qurẓ qusayṭ qushayr qushayri qushayrī qushām qustantiniyyah
-    qusāmah qusṭanṭīniyyah qutaybah qutaylah qutilū quwwah quwwatinā quwwatī quʿays quʿāṣ quʿūd quʿūdan
-    quḍiya quḍāt quḍāʿah quḥāfah quṣay quṣayy quṣṣatān quṣṣāṣ quṭayb quṭaʿī quṭbah qābiḍ qābīl qābūs
-    qādim qādir qādiriyyah qādisiyyah qādiyāniyyah qāf qāfah qāhir qāhith qāl qāla qālat qālati qālatu
-    qālā qālū qālūn qāma qāmat qāmati qāmūs qānif qānit qānitah qānitāt qānitātun qāniʿ qārah qārawandā
-    qārib qārin qāriʾ qāriʿah qāriʿat qāriẓ qāriẓī qārī qārūn qāsim qāsimin qāsiyūn qāsiṭ qātala qātalū
-    qāʾid qāʾif qāʾim qāʾimah qāʾimati qāʿidah qāḍiyal qāḍī qāḍīs qāḥah qāṣirah qāṣṣ qāṭiʿ qīl qīla qīmah
-    qīrāṭ qīrāṭs qūhī qūl qūt qṭaʿū rabadhah rabbanā rabbatahā rabbatī rabbighfirlī rabbihī rabbijʿalnī
-    rabbinā rabbuhumā rabbuhā rabbukallāh rabbukumā rabbunā rabbā rabbāniy rabbāniyyīn rabbāniyyūn
-    rabbānī rabbī rabiah rabāb rabāʾith rabāʿiyah rabāḥ rabībah rabīʿ rabīʿah rabīʿat rabʿī radadnāhu
-    raddahā raddād rafaḍa rafaḍtumūnī rafidah rafīq rafīqi rafīqil rafīʿah rafḍ raghbāʾu raghāʾib rahbah
-    rahbāniyyah rahbāniyyata rahbāniyyatan rahbāniyyatani rahhāban rahmān rahāwī rahāṭ rahīmun rajabiyyah
-    rajifah rajāʾ rajīm rajīmi rajīʿ rakaʿah rakhāwah rakʿah rakʿāt rakʿāts ramaḍ ramaḍān ramaḍāna
-    ramaḍāns ramaḍānu ramlah ramlī rammāḥ ramā ramādi ramādin ramādini ramādī ramḍāʾ raqabah raqqah raqqī
-    raqāshī raqāʾiq raqīb raqīm raqūb rashadā rashād rashīd rasāʾil rasīm rasūl rasūla rasūlak rasūlallāh
-    rasūlan rasūli rasūlika rasūlillāh rasūlin rasūls rasūlu rasūluh rasūluhu rasūluk rasūluka rasūlullāh
-    rasūlun rasūlā rawahah rawdah rawdat rawh rawwād rawwāsī rawwāʿ rawā rawātib rawāḥah rawʿātī rawḍah
-    rawḍat rawḥ rawḥi rawḥāʾ raysān rayyyān rayyān rayḥān rayḥānah rayḥānun rayṭah razaqanīhi razaqtanā
+    muʿāfā muʿāfāh muʿāfātika muʿāhad muʿāhid muʿāmalah muʿāmalāt muʿān muʿānaqa muʿāniq muʿāqarah
+    muʿāraḍah muʿārik muʿāwamah muʿāwiyah muʿāwiyatu muʿāwī muʿīd muʿʿād muʿḍal muʿṭī muʿṭīhi muḍammar
+    muḍar muḍarrab muḍarrajah muḍarrib muḍarris muḍghah muḍill muḍilla muḍillah muḍillatin muḍillīna
+    muḍirrah muḍirratin muḍiyyah muḍāf muḍārabah muḍārib muḍāriʿ muḍāriʿu muḍāʿaf muḍṭabiʿan muḍṭajiʿ
+    muḍṭarib muḥaddathūn muḥaddithīn muḥaddithūn muḥaffalah muḥaffalāt muḥajjalūn muḥakkimah muḥallimī
+    muḥallā muḥammadiyyah muḥarramah muḥarrarīn muḥayrīz muḥayyiṣah muḥayyāh muḥayṣin muḥdathāt muḥrimah
+    muḥrimūn muḥsināt muḥsinīn muḥsinūn muḥtaḍar muḥtaẓir muḥyī muḥāqalah muḥārabah muḥārib muḥāribah
+    muḥāribī muḥāribīn muḥāsabah muḥāḍir muḥīṭ muḥḍarūn muḥṣanāt muḥṣanātu muḥṣī muṣaddaqah muṣaffā
+    muṣallā muṣarrāh muṣarrāha muṣawwir muṣawwirūna muṣayṭirin muṣayṭirūn muṣrān muṣībah muṣībatanā
+    muṣībatid muṣībatī muṣṭafawiyyah muṣṭafā muṣṭalaḥāt muṭaffifīn muṭawwis muṭayr muṭayyab muṭayyabīn
+    muṭirnā muṭīʿ muṭṭawwiʿī muṭṭawwiʿīn muẓaffar muẓhar muẓāhir mābūs mādhā māhak māhir māhān mājah
+    mājid mājidah mājishūn mākhiḍ māl māla mālaj mālan māli mālik māliki mālikul mālikī mālikīs mālu mālī
+    māniʿ māniʿa mānūs māriyah mārūt mātiʿ māturīd māturīdiyyah māturīdī māturīdīs māwardī māzarī māzin
+    māzinī māzirī māʾan māʾi māʾidah māʾidatan māʾu māʿiz māʿūn māḍin māḍī māḥī māṣir mīka mīkāl mīkāʾil
+    mīkāʾila mīkāʾīl mīkāʾīla mīkīl mīl mīm mīma mīms mīnā mīnās mīnāʾ mīqāt mīqātā mīrzā mītakhah
+    mītharah mītharat mīthāq mīzān mīzāna mīʿād mīḍaʾah mūbiqāt mūfīna mūghirīn mūjibāt mūjibāti mūminan
+    mūminūn mūqin mūqiẓah mūs mūsa mūsiʿ mūsiʿūn mūsā mūʿirīn mūḍiḥah mūḥā mūṣ mūṣilī nabawī nabaṭī
+    nabbāl nabbāḥ nabhān nabidh nabiyyinā nabiyykalladhī nabiyyā nabiyyīn nabiyyūna nabāwah nabī nabīdh
+    nabīl nabīt nabīʾīn nabīṭ nadabī nadhr nadhīr nadā nafarā naffāthāti nafsī naftālī nafīs nafīsiyyah
+    nahdī nahhās nahmī nahrawan nahrawān nahrayn nahshalī nahār nahāri nahārika nahāwand nahīk najdah
+    najdinā najiyah najjinā najjād najjār najjārī najmī najrān najrāni najrānī najwā najāshī najāsāt
+    najāʾu najāḥ najīb najīj najīḥ najūd nakbah nakhalāt nakhaʿī nakhlah nakhlī nakhshā nakhāfu nakhḍaʿu
+    naktafī nakārah nakīr nakūnanna namalāt namarī namirah namlah nammām namrūd namīmah namūt namūtu
+    naqlī naqqayta naqqinī naqqāsh naqīr naqīʿ naqūl naqḍ nardashīr narjū narsī nashīṭ nastaʿlīq nastaʿīn
+    nastaʿīnu nastaʿīnuhu nastaʿīnuk nasā nasāʾī nasīnā nasīʾ nasū nasʿā nawafil nawawi nawawī nawf
+    nawfal nawfalī nawwās nawwāʾ nawwāḥah nawā nawāfil nawāh nawāqiḍ nawāt nawāṣib nay nayrūz naysābūrī
+    nazzalnā nazzāl naʿlayn naʿlī naʿmān naʿāmah naʿīmah naʿīman naʿūdhu naʿʿār naḍad naḍijat naḍilla
+    naḍlah naḍr naḍrah naḍī naḍīd naḍīr naḍḍākhatān naḍḥ naḥarnā naḥlah naḥwī naḥyā naḥḥām naḥḥās naḥḥāz
+    naṣriyyīn naṣrī naṣārā naṣīb naṣībun naṣībī naṣībīn naṣīrī naṣīḥah naṣīḥataka naṣṣāḥ naṭāh naẓar
+    naẓari naẓlima naẓm naẓāfah naẓāʾir naẓīf nfaḍḍū ngāf nibrāhīm nibrās nibādh nidāʾ nifāq nifāqi nifās
+    nihāyah nikāḥ nimrān nimār niqāb nisbī nisāʾ nisāʾi nisṭās nitaqayn niyyatī niyār niyāḥah nizār
+    niʿimmā niʿmah niʿmatihī niʿāl niṣāb niṣābs niṭāq niṭāqayn niṭʿiyyah nkulthūm nminā nnushūr nnār
+    nsāna nubalāʾ nubayh nubayhah nubayshah nubayḥ nubayṭ nubuwwah nubuwwāt nubātah nudhūr nudāwiluhā
+    nufayl nufaylī nufayr nufayʿ nufāthah nughayr nuhbah nujabāʾ nujayd nujayy nujūm nukhaylah nukhfī
+    nukrī numaylah numayr numayrī nunajjī nunjī nunshiruhā nunshizuhā nuqabāʾ nuqādah nuqṭah nusaybah
+    nusayr nushrah nushūr nusukī nuthnī nuwayfiʿ nuzzāʿ nuzūl nuʿaym nuʿaymah nuʿaymān nuʿmān nuʿādī
+    nuʿāmah nuʿās nuḍaylah nuḍār nuḥaylah nuḥūrihim nuṣallī nuṣayb nuṣayr nuṣayrah nuṣayriyyah nuṣrah
+    nuṭfah nuẓlam nābighah nābil nābit nād nādiyah nādā nādī nāfidh nāfilah nāfiqāʾ nāfiyah nāfiyatu
+    nāfiʿ nāfiʿa nāfiʿan nāfiʿā nāhiyah nājid nājidh nājiyah nājī nāmiṣah nāmūs nāqah nāqat nāqatu nāqid
+    nāqiṣ nāqiṭ nāqūr nār nāra nāran nāri nāru nās nāsa nāshib nāshir nāshirah nāshiʾat nāsi nāsij nāsikh
+    nāsu nātil nāzil nāziyah nāziʿāt nāʾib nāʾil nāʾilah nāʿim nāʿūs nāḍirah nāḍiḥahs nāḥa nāḥūr nāṣir
+    nāṣirah nāṣiyatih nāṣiyatī nāṣiḥ nāṣūr nāẓirīna nāẓūr nīla nīnawā nīzak nūn nūniyyah nūns nūr nūra
+    nūrahu nūran nūranā nūrayn nūri nūru nūrus nūrā nūrāniyyah nūrī nūshajān nūtihā nūtīhi nūtīhim nūḥ
+    nūḥan nūḥu nūḥun nūḥuni nūḥunibnahu nʿabdullāh nʿuthmān nḥarām nḥunayn nṣurnā qabaliyyah qabaḍta
+    qablinā qabrī qabāth qabāʾ qabāʾil qabāṭī qabīl qabīḥ qabīṣah qabūl qabḍ qadah qadamī qadariyyah
+    qadarī qaddāḥ qadhf qadisiyyah qadīm qadīr qadīrun qadūm qafīz qahhār qalansuwah qalbī qalā qalīb
+    qalīl qalīlan qalīlun qalīlā qalūṣ qamaʿah qamīr qamīṣ qamūṣ qannād qanā qanāh qanāt qanāʿah qanṭūrāʾ
+    qaranī qaraẓ qaraẓah qarnān qarqasānī qarrāẓ qarrī qarāfī qarāmiṭah qarāʾin qarīb qarībah qarībun
+    qarīn qarīr qarḥāʾ qasmalī qasrī qassiyyah qassī qasāmah qasīmah qatadah qatarah qattāt qatād qatādah
+    qatīr qawi qawluka qawm qawmahū qawmihī qawminā qawmunā qawqal qawwas qawwās qawārīrī qawāʿid qawāṣim
+    qawī qaydār qayl qaylah qaynuqāʿ qaynān qays qaysī qayyim qayyum qayyām qayyāmus qayyūm qayyūmu
+    qayṣar qazaʿah qazwīn qazwīnī qazzāz qazābrī qazʿah qaʿdah qaʿnabī qaʿqāʿ qaḍayt qaḍayta qaḍaytahā
+    qaḍiyyah qaḍā qaḍāʾ qaḍāʾi qaḍāʾuk qaḍāʾuka qaḍīʾa qaḥdham qaḥṭān qaḥṭānī qaṣaṣī qaṣwāʾ qaṣāʾid
+    qaṣīdah qaṣīr qaṣʿah qaṣṣah qaṣṣāb qaṭarī qaṭwānī qaṭāh qaṭāmī qaṭīfah qaṭīʿī qaṭṭān qiblah qiblī
+    qibṭiyyah qillawrī qilābah qilādah qilāl qinnasrīn qinwān qinā qinān qināʿ qinī qinṭār qirfah qirwāsh
+    qirām qirān qirāʾah qirāʾāt qirāḍ qirṣāfah qirṭās qirṭāsin qisṭās qitbānī qitāl qiyamah qiyām qiyāmah
+    qiyāman qiyāmati qiyās qiṣāṣ qiṣṣah qiṭrī qiṭʿah quays qubāth qubāʾ qubāʾī qubūr qudayd qudaym quddūs
+    quddūsun qudratihī qudsī qudāmah qudār qudūr quhafah quhzādh qullah qulūb qulūbanā qulūbi qulūbihim
+    qulūbikum qulūbinā qummī qunfudh qunūt qurashī quraybah qurayr quraysh qurayshī qurayʿī qurayṭ
+    qurayẓah quraẓiyy quraẓī qurbā qurbānī qurdūsī qurqusānī qurqūr qurrah qurrān qurrāʾ qurrī qurā qurād
+    qurān qurāniyyīn qurūn qurūʾ qurʾān qurʾāna qurʾānan qurʾānil qurʾāniyyūn qurʾānu qurṣāfah qurṭubī
+    qurẓ qusayṭ qushayr qushayri qushayrī qushām qustantiniyyah qusāmah qusṭanṭīniyyah qutaybah qutaylah
+    qutilū quwwah quwwatinā quwwatī quʿayqiʿān quʿays quʿāṣ quʿūd quʿūdan quḍiya quḍāt quḍāʿah quḥāfah
+    quṣay quṣayy quṣṣatān quṣṣāṣ quṭayb quṭaʿī quṭbah qābiḍ qābīl qābūs qādim qādir qādiriyyah qādisiyyah
+    qādiyāniyyah qāf qāfah qāhir qāhith qāl qāla qālat qālati qālatu qālā qālū qālūn qāma qāmat qāmati
+    qāmūs qānif qānit qānitah qānitāt qānitātun qāniʿ qārah qārawandā qārib qārin qāriʾ qāriʾs qāriʿah
+    qāriʿat qāriẓ qāriẓī qārī qārūn qāsim qāsimin qāsiyūn qāsiṭ qātala qātalū qāʾid qāʾif qāʾim qāʾimah
+    qāʾimati qāʿidah qāḍiyal qāḍī qāḍīs qāḥah qāṣirah qāṣṣ qāṭiʿ qīl qīla qīmah qīrāṭ qīrāṭs qūhī qūl qūt
+    qṭaʿū rabadhah rabbanā rabbatahā rabbatī rabbighfirlī rabbihī rabbijʿalnī rabbinā rabbuhumā rabbuhā
+    rabbukallāh rabbukumā rabbunā rabbā rabbāniy rabbāniyyīn rabbāniyyūn rabbānī rabbī rabiah rabāb
+    rabāʾith rabāʿiyah rabāḥ rabībah rabīʿ rabīʿah rabīʿat rabʿī radadnāhu raddahā raddād rafaḍa
+    rafaḍtumūnī rafidah rafīq rafīqi rafīqil rafīʿah rafḍ raghbāʾu raghāʾib rahbah rahbāniyyah
+    rahbāniyyata rahbāniyyatan rahbāniyyatani rahhāban rahmān rahāwī rahāṭ rahīmun rajabiyyah rajifah
+    rajāʾ rajīm rajīmi rajīʿ rakaʿah rakhāwah rakʿah rakʿāt rakʿāts ramaḍ ramaḍān ramaḍāna ramaḍāns
+    ramaḍānu ramlah ramlī rammāḥ ramā ramādi ramādin ramādini ramādī ramḍāʾ raqabah raqqah raqqī raqāshī
+    raqāʾiq raqīb raqīm raqūb rashadā rashād rashīd rasāʾil rasīm rasūl rasūla rasūlak rasūlallāh rasūlan
+    rasūli rasūlika rasūlillāh rasūlin rasūls rasūlu rasūluh rasūluhu rasūluk rasūluka rasūlullāh rasūlun
+    rasūlā rawahah rawdah rawdat rawh rawwād rawwāsī rawwāʿ rawā rawātib rawāḥah rawʿātī rawḍah rawḍat
+    rawḥ rawḥi rawḥāʾ raysān rayyyān rayyān rayḥān rayḥānah rayḥānun rayṭah razaqanīhi razaqtanā
     razaqtanī razzāq razīn raʾayta raʾaytu raʾfah raʾyī raʾūf raʾūfun raḍi raḍiya raḍrāḍ raḍītu raḍū
     raḍḍinī raḥabī raḥaḍah raḥbah raḥbī raḥimah raḥmah raḥmatuhū raḥmatullāh raḥmatullāhi raḥmatulāh
-    raḥmatā raḥmawayh raḥmān raḥmāni raḥmānu raḥīm raḥīman raḥīmun raḥīmā raḥīq raḥḥāl raḥḥālah raṣāfah
-    rfaʿnī ribā ribʿī ridāʾ rifah rifāʿah rifāʿiyyah rifāʿī rifʿah righāl rijāl rijālan rijāli rijālin
-    rijāluhu rijālun rikāz rimthah riqāq riqāʿ rishdīn risālah risālat ritāj riwāyah riwāyahs riwāyat
-    riwāyāt riyāʾ riyāḍ riyāḥ riyāḥi riyāḥī rizmah rizām rizāḥ riʾāb riʿyah riḍwān riḍwāna riḍā riḍāka
-    riḍāʾ riḥlah riḥāl riḥālikum rjiʿī rkabū rubamā rubayyi rubayyiʿ rubayyiʿah rubayḥ rubbā rubāʿ rubāʿa
-    rubūbiyyah rudayḥ rufaydah rufayʿ ruhāwī rukayn rukbah rukhāʾ rukhṣah rukānah rukūʿ rumah rumaythah
-    rumayḥ rumayṣāʾ rummān rummānī ruqayqah ruqayyah ruqbā ruqqī ruqyah ruqā ruqād rushayd rushdī
-    ruwaybah ruwaybidah ruwaybiḍah ruwayfiʿ ruwaym ruwaythah ruwāfah ruwāt ruwāʿ ruyah ruzayq ruziqū
-    ruzzī ruʾbah ruʾyah ruʾāsī ruʾūs ruʿayn ruʿaynī ruḥayl ruṣāfī rzuqnā rzuqnī rābiḍah rābiṭū rādifah
-    rāfiqī rāfiʿ rāfiʿī rāfiḍah rāfiḍiyyah rāfiḍī rāhawayh rāhib rāhwayh rājifah rājiʿūn rājiḥ rākiʿan
-    rām rāmahurmuzī rāna rāq rāqī rāshid rāshidīn rāshidūn rāsibiyyah rāsibī rāsiyāt rāwī rāy rāziqīn
-    rāziḥ rāzzaq rāzī rāʾ rāʾish rāʾiḥ rāʾiṭah rāʾī rāʾīl rāʿinā rāḍiyatan rāḥah rāḥilah rāḥimīn rāḥīl
-    rīqati rīḥ rīḥi rūbīl rūdhī rūdis rūm rūmah rūmān rūmī rūḥ rūḥahā rūḥanā rūḥī rḍi rḥamhumā rḥamhā
-    rḥamnā rḥamnī sabah sabakhī sabalān sabanī sabaqanā sabaqūnā sabaʾiyyah sabaʾī sabbiḥūhu sabbāba
-    sabbāk sabbāq sabrah sabā sabāʾī sabīl sabīla sabīlaka sabīli sabīlik sabīlika sabīlā sabīlī sabīʿī
-    sabʿah sabʿūn sadah sadaqah saddidnī sadād sadūm sadūs sadūsī safaranā safarinā safarī saffāḥ safinah
-    safiyyah safīnah saghirah sahifah sahihayn sahlah sahmī saidah sajadū sajdah sajdatayn sajjādah sajā
-    sajāwandī sajāḥ sakarāt sakhbarah sakhlah sakhtiyānī sakhāwī sakhīmata sakinah saksakī sakīnah
-    sakūniyy sakūnī salabah salafunā salafī salafīs salah salamah salamī salawat salawatuṭ salimah sallām
-    salmā salmān salmānu salmānī salsabīl salwā salām salāmah salāmata salāmati salāms salāmu salāmun
-    salāmān salāmī salāsil salīl salīm salīman salīmī salīḥī salīṭ salīṭī salūl salūlī salṭanī samakāt
-    samarqandī samaʿī samiʿnā sammāk sammān sammāni samrāʾ samtī samurah samāsirah samāwāt samāwāti
-    samāwātin samāwātis samāʾ samāʾa samāʾi samāʾu samāʿ samāʿah samīn samīnatayni samīʿ samīʿan samīʿu
-    samīʿul samīʿum samūm samʿahū samʿān samʿānī samʿī sannah sannūt sanābil sanām sanūṭā saqamā saqifah
-    saqānā saqānī saqīfah saqīfat saqīmunā sarah sarakhsī sariyyah sarrāj sarrāʾ sarwān sarāyā sarī
-    sarīratī sarīʿ sarīʿa sarīʿu sarīḥah sarḥān sawdah sawiyyah sawm sawwād sawwāhunna sawwāq sawwār
-    sawād sawādah sawāʾ sawāʾan sawāʾā sawīq sayaqūlu saybānī sayf saylaḥīnī saynāʾ sayrafi sayyid
-    sayyidatī sayyidunā sayyidā sayyidī sayyiʾ sayyiʾah sayyiʾahā sayyiʾu sayyiʾāt sayyiʾāti sayyiʾātihim
-    sayyiʾātinā sayyār sayyārah sayyārī sayār sayḥān saʾaltumūnīhā saʾāmah saʿdah saʿdayk saʿdayka saʿdān
-    saʿdī saʿyah saʿādah saʿīd saʿīdī saʿīr saʿūd saʿūṭ saʿʿād saḍ saḥmāʾ saḥmī saḥāb saḥūl saḥūr
-    saḥḥāmah shabbūyah shabāb shabābah shabīb shabīh shabīr shaddād shadīd shafatān shafawī shafāʿah
-    shafī shafīʿan shaghāf shah shahrastānī shahrā shahādah shahādat shahādatayn shahādati shahīd shahīda
-    shahīdā shajarah shajaratān shajjāḥ shajāʿah shakkāran shakūr shamasah shamlah shammākh shammās
-    shammūs shamwīl shamāsah shamāʾil shamʿūn shanabūdh shanaʾī shannī shanāʾī shanūʾah shanʾānu shaqarī
-    shaqāʾ shaqīq sharabah sharqāʾ sharrihā sharāhiyā sharāḥah sharāḥīl sharī sharīd sharīf sharīfs
-    sharīk sharīka sharīq sharīʿah sharīṭ sharʿabī sharʿiyyah sharʿī shatātil shawdhab shawkah shawkar
-    shawkānī shawqī shawwāl shawāhid shawārib shawṭ shaybah shaybani shaybān shaybānī shaytan shayāṭīn
-    shayāṭīni shayāṭīnihim shayʾ shayʾan shayʾin shayʾun shayʾā shayṭān shayṭāna shayṭāni shayṭānin
-    shayṭānir shayṭāns shayṭānu shaʾmiyyah shaʾnanā shaʾnī shaʿathī shaʿbān shaʿbānī shaʿbī shaʿrī
-    shaʿthāʾ shaʿyā shaʿāʾiri shaʿīrī shaḥḥām shaṭṭī shiah shibāk shifāʾ shifāʾa shifāʾan shifāʾuk
-    shifāʾuka shifāʾun shighār shigār shihāb shikhkhīr shikāl shimāl shimālayn shimālī shimāsah shinqīṭī
-    shinẓīr shiqāq shiqāqi shirāk shirʿah shiwāẓ shiʿār shrabī shrabū shuayb shubah shubayl shubrumah
-    shubuhāt shudhūdh shufayy shufaʿāʾa shufʿah shuhadāʾ shuhadāʾi shuhūd shujāʿ shujāʿa shukrahā
-    shumasah shumayl shumayr shumaysah shumayṭ shumāsah shuqrān shurahah shurakāʾ shurakāʾakum
-    shurakāʾihum shurayḥ shuraḥbīl shurāḥah shurāḥīl shurūq shurūri shurūrihim shutayr shuwāẓ shuyūkh
-    shuʿarāʾ shuʿayb shuʿaybah shuʿayban shuʿayth shuʿaythī shuʿbah shuʿūb shā shābūr shādh shādhdh
-    shādhiliyyah shādhilī shādhān shāfiyah shāfiyaṣ shāfiʿ shāfiʿiyyah shāfiʿī shāfiʿīs shāfī shāh shāhid
-    shāhidinā shāhidī shāhidīn shāhān shāhīn shākilatihi shākir shākiran shālikh shām shāmah shāmī shāniʾ
-    shāqa shāribīn shārif shāriʿ shāyi shāʾ shāʾa shāʾil shāʿir shāṭibiyyah shāṭibī shāṭirī shī shīmī
-    shīn shīrāzī shīth shīʿah shīʿat shīʿism shīʿī shūnīz shūrā sibtiyyah sibāʿ sibāʿī sidrah sijistān
-    sijistānī sijjīl sijjīn sijzī sikhāb sikkīn silafī silah silāḥ simnānī simwāl simā simāk sinjī sinān
-    sinīn siqāyah sirwaʿah sirāj sirāṭ sirāṭun sittūn siwā siwāk siwāka siwār siyarāʾ siyābah siyāh
-    siyāsah siyāḥah smuhū sqinā staghfirū stajāba staṭāʿū staṭʿamā subayʿ subayʿah subayʿī subbūḥun subkī
-    subḥān subḥāna subḥānak subḥānaka subḥānal subḥānallāh subḥānallāhi suddī sudā sufahāʾ sufahāʾu
-    suffah suflā sufyān suhayb suhayl suhaylī suhaymah suhaymī sujūd sukaynah sukhaylah sukkah sukkarī
-    sukrukah sukūn sukūns sulamiyyah sulamī sulayk sulaym sulayman sulaymān sulaymānu sulayṭ sulmā
-    sulyamān sulāfah sulṭān sulṭānihi sulṭānika sumarah sumayr sumayrah sumayyah sumayʿ sumayṭ sumūd
-    sunayn sunnī sunnīs suqyā suraqah surrabah surādiq surāqah suwaybiṭ suwayd suwaydāʾ suwaydī
-    suwayqatayn suwāʾah suwāʾī suwāʿ suyūṭī suʿadāʾi suʿayd suʿayr suʿdā suʿād suʿāh suʿūd suḥaym suḥaymī
-    suḥūr sābighāt sābiq sābiqūn sābiṭ sāfilīn sāham sāhi sāj sājid sājidūna sākin sākinah sākinayn
-    sākins sālif sālikīn sālim sālimī sām sāmarrāʾ sāmir sāmirun sāmirī sāmiʿun sāmu sāmī sāqiṭ sārah
-    sāriyah sārrah sārī sārūgh sāsān sāyid sāʾat sāʾib sāʾibah sāʾil sāʾilīna sāʾimah sāʾirīn sāʾiḥūna
-    sāʿah sāʿatan sāʿati sāʿatu sāʿidah sāʿidi sāʿidiyyah sāʿidī sāḥir sībawayh sīdān sīlaḥīnī sīlān
-    sīmīn sīn sīnā sīnāʾ sīnīn sīrah sīrat sīrīn sīʾa sūd sūq sūqah sūr sūrah sūrahs sūrat sūratu sūs
-    sūsī sūʾan sūʾi sūʾil tabah tabalah tabarrī tabayyanū tabdhīr tabrīk tabrīzī tabyaḍḍu tabyīn tabālah
-    tabārak tabāraka tabārakta tabīʿ tabīʿah tabūk tabṣīr tadallā tadbīr tadharnī tadhbaḥū tadlīs tadrīb
-    tadrījī tadwīn tadwīr tafarraqū tafashshī tafkhīm tafsīr tafsīrs taftaḍḍu taftinnā tafwīḍ tafāsīr
-    tafāwut tafāʿala tafāʿul tafʿalā tafʿalāni tafʿalī tafʿalīna tafʿalū tafʿalūn tafʿalūna tafʿīl tafḍīl
-    tafḍīlā taghlibī taghlīq taghlīs taghlīẓ taghābun taghūn tahawi tahdhīb tahdī tahiyyah tahlīl
-    tahlīlah tahānī tajbiyah tajharū tajrāh tajrī tajwīd tajāwaz tajīʾu tajʿalnā takbīr takbīrah takbīrat
-    takbīrs takdhibū takdhibūna takdhīb takfurūna takfīr takhrīj takhshā takhyīr takhāfī takhāfīna
-    takhṣīṣ takilnī taklīm taklīmā takrīr taksīr taktafī taktubāni taktubīna taktubū taktubūna takwīn
-    takwīr takyīf takāthur takūnu takūnū talaqqā talaqqī talaẓẓā talbinah talbīd talbīnah talhah
-    taliqūnahu talkhīṣ talqīn talīd tamarāt tamhīd tamimah tamjīd tamkīn tammām tammār tamthīl tamyīz
-    tamāmahā tamāman tamānuʿ tamāthīl tamāthīla tamāʾim tamīm tamīmah tamīmi tamīmī tamūr tamḥīṣ tanawwuʿ
-    tanbīh tanjīm tannūmah tannūr tanwīn tanwīns tanwīr tanzīh tanzīl tanāfur tanājush tanālū tanālūna
-    tanāsukh tanūkhī tanʿīm tanṣurū tanṣurūna tanẓurūn taqabbalhā taqabbaltahā taqdīm taqdīr taqdīs
-    taqlīd taqlīl taqlīs taqnaṭū taqnaṭūna taqrabā taqrabāni taqrīb taqtulnā taqtulū taqwā taqwāhā taqwīm
-    taqī taqūlu taqūlū taqūlūna taqḍī taqṣīr taraddī tarawhā tarawnahā tarfaʿū targhīb tarhīb tarjumān
-    tarjumānī tarjīʿ tarjīḥ tarqīq tartīl tartīlā tarwiyah tarwīḥah tarā tarānī tarāwīḥ tarḍā tarḍāhu
-    tarḥamnā tasbīḥ tasbīḥah tasbīḥat tasbīḥs tasbīḥu tashayyuʿ tashbīh tashkīl tashmīt tashrīq tashrīʿ
-    tashābaha tashāʾu tashīl tashʿurū tashʿurūn tashʿurūna taskhīr taslīm tasnīm tastaṭīʿu tasʾalannī
-    tatajāfā tataẓāharūna tathabbatū tathwīb tatrīb tattabiʿūna tattabiʿūnā tattaqūn tawaffanā tawaffanī
-    tawaffaytahu tawaffā tawaffāhā tawakkalnā tawakkaltu tawakkul tawallanī tawallayt tawallī tawassuṭ
-    tawbah tawbat tawbatī tawfīq tawfīqi tawhid tawil tawkīd tawqīfiyyah tawqīfī tawrah tawrāh tawrāt
-    tawrāti tawus tawwāb tawwābu tawwābul tawwābīn tawwābīna tawātara tawātur tawāḍuʿ tawʾam tawʾamah
-    tawḥīd tayammamū taybah tayhān taym tayma taymi taymiyyīn taymāʾ taymī taysīr tayyi tayyibat
-    tayyibatuṣ tayyihān tayyyihān tayyāḥ tazakkā tazilī taʾkhudh taʾkhudhu taʾkhudhuhū taʾkhudhūhā
-    taʾkhudhūnahā taʾkhīr taʾmannā taʾmanunā taʾmīn taʾrīkh taʾsaw taʾsawna taʾwīl taʾwīlāt taʿaddudiyyah
-    taʿawwudh taʿdīl taʿfū taʿiyahā taʿjabīna taʿlamūn taʿlīm taʿlīq taʿqilūn taʿrifūhu taʿrifūnahu
-    taʿrīfāt taʿtadū taʿwīdh taʿzīr taʿāl taʿālayt taʿālayta taʿālā taʿānuq taʿārra taʿāruḍ taʿāwanū
-    taʿāwun taʿūda taʿṣimunī taʿṭīl taḍādd taḍīʿu taḍʿīf taḥaddī taḥawwuli taḥbisunī taḥdhīr taḥfaẓ
-    taḥfaẓu taḥiyyah taḥiyyāt taḥiyyātu taḥkīm taḥlīq taḥmīd taḥmīdah taḥnīk taḥqīq taḥrimnā taḥrīf
-    taḥrīm taḥrīr taḥsudūnanā taḥsīn taḥtahā taḥtihā taḥtī taḥwīl taḥzanī taḥūlu taḥṣīb taṣaddā taṣawwuf
-    taṣdīq taṣrīḥ taṣḥīḥ taṭayyur taṭbīq taṭfīf thabāta thabīr thafinah thaghāmah thalāth thalāthah
-    thalāthat thalāthata thalāthatu thalāthūn thamarinā thamāniyah thamāniyata thamānūn thamūd thamūdu
-    thaniyyah thanāʾan thanāʾi thanāʾu thanāʾuk thanāʾuka thanī thaqafiyyah thaqafī thaqīf tharthārūn
-    tharwah tharwān tharīd thawban thawbān thawr thawri thawrī thawāb thawābak thawāban thayyib thaʾranā
+    raḥmatā raḥmawayh raḥmān raḥmāni raḥmānir raḥmānu raḥīm raḥīman raḥīmun raḥīmā raḥīq raḥḥāl raḥḥālah
+    raṣāfah rfaʿnī ribā ribʿī ridāʾ rifah rifāʿah rifāʿiyyah rifāʿī rifʿah righāl rijāl rijālan rijāli
+    rijālin rijāluhu rijālun rikāz rimthah riqāq riqāʿ rishdīn risālah risālat ritāj riwāyah riwāyahs
+    riwāyat riwāyāt riyāʾ riyāḍ riyāḥ riyāḥi riyāḥī rizmah rizām rizāḥ riʾāb riʿyah riḍwān riḍwāna riḍā
+    riḍāka riḍāʾ riḥlah riḥāl riḥālikum rjiʿī rkabū rubamā rubayyi rubayyiʿ rubayyiʿah rubayḥ rubbā rubāʿ
+    rubāʿa rubūbiyyah rudayḥ rufaydah rufayʿ ruhāwī rukayn rukbah rukhāʾ rukhṣah rukānah rukūʿ rumah
+    rumaythah rumayḥ rumayṣāʾ rummān rummānī ruqayqah ruqayyah ruqbā ruqqī ruqyah ruqā ruqād rushayd
+    rushdī ruwaybah ruwaybidah ruwaybiḍah ruwayfiʿ ruwaym ruwaythah ruwāfah ruwāt ruwāʿ ruyah ruzayq
+    ruziqū ruzzī ruʾbah ruʾyah ruʾāsī ruʾūs ruʿayn ruʿaynī ruḥayl ruṣāfī rzuqnā rzuqnī rābiḍah rābiṭū
+    rādifah rāfiqī rāfiʿ rāfiʿī rāfiḍah rāfiḍiyyah rāfiḍī rāhawayh rāhib rāhwayh rājifah rājiʿūn rājiḥ
+    rākiʿan rām rāmahurmuzī rāmiḥ rāna rāq rāqī rāshid rāshidīn rāshidūn rāsibiyyah rāsibī rāsiyāt rāwī
+    rāy rāziqīn rāziḥ rāzzaq rāzī rāʾ rāʾish rāʾiḥ rāʾiṭah rāʾī rāʾīl rāʿinā rāḍiyatan rāḥah rāḥilah
+    rāḥimīn rāḥīl rīqati rīḥ rīḥi rūbīl rūdhī rūdis rūm rūmah rūmān rūmī rūḥ rūḥahā rūḥanā rūḥī rḍi
+    rḥamhumā rḥamhā rḥamnā rḥamnī sabah sabakhī sabalān sabanī sabaqanā sabaqūnā sabaʾiyyah sabaʾī
+    sabbiḥūhu sabbāba sabbāk sabbāq sabrah sabā sabāʾī sabīl sabīla sabīlaka sabīli sabīlik sabīlika
+    sabīlā sabīlī sabīʿī sabʿah sabʿūn sadah sadaqah saddidnī sadād sadūm sadūs sadūsī safaranā safarinā
+    safarī saffāḥ safinah safiyyah safīnah saghirah sahifah sahihayn sahlah sahmī saidah sajadū sajdah
+    sajdatayn sajjādah sajā sajāwandī sajāḥ sakarāt sakhbarah sakhlah sakhrah sakhtiyānī sakhāwī
+    sakhīmata sakinah saksakī sakīnah sakūniyy sakūnī salabah salafunā salafī salafīs salah salamah
+    salamī salawat salawatuṭ salimah sallām salmā salmān salmānu salmānī salsabīl salwā salām salāmah
+    salāmata salāmati salāms salāmu salāmun salāmān salāmī salāsil salīl salīm salīman salīmī salīḥī
+    salīṭ salīṭī salūl salūlī salṭanī samakāt samarqandī samaʿī samiʿnā sammāk sammān sammāni samrāʾ
+    samtī samurah samāsirah samāwāt samāwāti samāwātin samāwātis samāʾ samāʾa samāʾi samāʾu samāʿ samāʿah
+    samīn samīnatayni samīʿ samīʿan samīʿu samīʿul samīʿum samūm samʿahū samʿān samʿānī samʿī sannah
+    sannūt sanābil sanām sanūṭā saqamā saqifah saqānā saqānī saqīfah saqīfat saqīmunā sarah sarakhsī
+    sariyyah sarrāj sarrāʾ sarwaʿah sarwān sarāyā sarī sarīratī sarīʿ sarīʿa sarīʿu sarīḥah sarḥān sawdah
+    sawiyyah sawm sawwād sawwāhunna sawwāq sawwār sawād sawādah sawāʾ sawāʾan sawāʾā sawīq sayaqūlu
+    saybānī sayf saylaḥīnī saynāʾ sayrafi sayyid sayyidatī sayyidunā sayyidā sayyidī sayyiʾ sayyiʾah
+    sayyiʾahā sayyiʾu sayyiʾāt sayyiʾāti sayyiʾātihim sayyiʾātinā sayyār sayyārah sayyārī sayār sayḥān
+    saʾaltumūnīhā saʾāmah saʿdah saʿdayk saʿdayka saʿdān saʿdī saʿyah saʿādah saʿīd saʿīdī saʿīr saʿūd
+    saʿūṭ saʿʿād saḍ saḥmāʾ saḥmī saḥāb saḥūl saḥūliyyah saḥūlī saḥūr saḥḥāmah shabbūyah shabāb shabābah
+    shabīb shabīh shabīr shaddād shadīd shafatān shafawī shafāʿah shafī shafīʿan shaghāf shah shahrastānī
+    shahrā shahādah shahādat shahādatayn shahādati shahīd shahīda shahīdā shajarah shajaratān shajjāḥ
+    shajāʿah shakkāran shakūr shamasah shamlah shammākh shammās shammūs shamwīl shamāsah shamāʾil shamʿūn
+    shanabūdh shanaʾī shannī shanāʾī shanūʾah shanʾānu shaqarī shaqāʾ shaqīq sharabah sharqāʾ sharrihā
+    sharāhiyā sharāḥah sharāḥīl sharī sharīd sharīf sharīfs sharīk sharīka sharīq sharīʿah sharīṭ
+    sharʿabī sharʿiyyah sharʿī shatātil shawdhab shawkah shawkar shawkānī shawqī shawwāl shawāhid
+    shawārib shawṭ shaybah shaybani shaybān shaybānī shaytan shayāṭīn shayāṭīni shayāṭīnihim shayʾ
+    shayʾan shayʾin shayʾun shayʾā shayṭān shayṭāna shayṭāni shayṭānin shayṭānir shayṭāns shayṭānu
+    shaʾmiyyah shaʾnanā shaʾnī shaʿathī shaʿbān shaʿbānī shaʿbī shaʿrī shaʿthāʾ shaʿyā shaʿāʾiri shaʿīrī
+    shaḥḥām shaṭṭī shiah shibāk shifāʾ shifāʾa shifāʾan shifāʾuk shifāʾuka shifāʾun shighār shigār shihāb
+    shikhkhīr shikāl shimāl shimālayn shimālī shimāsah shinqīṭī shinẓīr shiqāq shiqāqi shirāk shirʿah
+    shiwāẓ shiʿār shrabī shrabū shuayb shubah shubayl shubrumah shubuhāt shudhūdh shufayy shufaʿāʾa
+    shufʿah shuhadāʾ shuhadāʾi shuhūd shujāʿ shujāʿa shukrahā shumayl shumayr shumaysah shumayṭ shumāsah
+    shuqrān shurakāʾ shurakāʾakum shurakāʾihum shurayḥ shuraḥbīl shurāḥah shurāḥīl shurūq shurūri
+    shurūrihim shutayr shuwāẓ shuyūkh shuʿarāʾ shuʿayb shuʿaybah shuʿayban shuʿayth shuʿaythī shuʿbah
+    shuʿūb shā shābūr shādh shādhdh shādhiliyyah shādhilī shādhān shāfiyah shāfiyaṣ shāfiʿ shāfiʿiyyah
+    shāfiʿī shāfiʿīs shāfī shāh shāhid shāhidinā shāhidī shāhidīn shāhān shāhīn shākilatihi shākir
+    shākiran shālikh shām shāmah shāmī shāniʾ shāqa shāribīn shārif shāriʿ shāyi shāʾ shāʾa shāʾil shāʿir
+    shāṭibiyyah shāṭibī shāṭirī shī shīmī shīn shīrāzī shīth shīʿah shīʿat shīʿism shīʿī shūnīz shūrā
+    sibtiyyah sibāʿ sibāʿī sidrah sijistān sijistānī sijjīl sijjīn sijzī sikhāb sikkīn silafī silah silāḥ
+    simnānī simwāl simā simāk sinjī sinān sinīn siqāyah sirwaʿah sirāj sirāṭ sirāṭun sittūn siwā siwāk
+    siwāka siwār siyarāʾ siyābah siyāh siyāsah siyāḥah smuhū sqinā staghfirū stajāba staṭāʿū staṭʿamā
+    subayʿ subayʿah subayʿī subbūḥun subkī subḥān subḥāna subḥānak subḥānaka subḥānal subḥānallāh
+    subḥānallāhi suddī sudā sufahāʾ sufahāʾu suffah suflā sufyān suhayb suhayl suhaylī suhaymah suhaymī
+    sujūd sukaynah sukhaylah sukkah sukkarī sukrukah sukūn sukūns sulamiyyah sulamī sulayk sulaym
+    sulayman sulaymān sulaymānu sulayṭ sulmā sulyamān sulāfah sulālim sulṭān sulṭānihi sulṭānika sumarah
+    sumayr sumayrah sumayyah sumayʿ sumayṭ sumūd sunayn sunnī sunnīs suqyā suraqah surrabah surādiq
+    surāqah suwaybiṭ suwayd suwaydāʾ suwaydī suwayqatayn suwāʾah suwāʾī suwāʿ suyūṭī suʿadāʾi suʿayd
+    suʿayr suʿdā suʿād suʿāh suʿūd suḥaym suḥaymī suḥūr sābighāt sābiq sābiqūn sābiṭ sāfilīn sāham sāhi
+    sāj sājid sājidūna sākin sākinah sākinayn sākins sālif sālikīn sālim sālimī sām sāmarrāʾ sāmir
+    sāmirun sāmirī sāmiʿun sāmu sāmī sāqiṭ sārah sāriyah sārrah sārī sārūgh sāsān sāyid sāʾat sāʾib
+    sāʾibah sāʾil sāʾilīna sāʾimah sāʾirīn sāʾiḥūna sāʿah sāʿatan sāʿati sāʿatu sāʿidah sāʿidi sāʿidiyyah
+    sāʿidī sāḥir sībawayh sīdān sīlaḥīnī sīlān sīmīn sīn sīnā sīnāʾ sīnīn sīrah sīrat sīrīn sīʾa sūd sūq
+    sūqah sūr sūrah sūrahs sūrat sūratu sūs sūsī sūʾa sūʾan sūʾi sūʾil tabah tabalah tabarrī tabayyanū
+    tabdhīr tabrīk tabrīzī tabyaḍḍu tabyīn tabālah tabārak tabāraka tabārakta tabīʿ tabīʿah tabūk tabṣīr
+    tadallā tadbīr tadharnī tadhbaḥū tadlīs tadrīb tadrījī tadwīn tadwīr tafarraqū tafashshī tafkhīm
+    tafsīr tafsīrs taftaḍḍu taftinnā tafwīḍ tafāsīr tafāwut tafāʿala tafāʿul tafʿalā tafʿalāni tafʿalī
+    tafʿalīna tafʿalū tafʿalūn tafʿalūna tafʿīl tafḍīl tafḍīlā taghlibī taghlīq taghlīs taghlīẓ taghābun
+    taghūn tahawi tahdhīb tahdī tahiyyah tahlīl tahlīlah tahānī tajbiyah tajharū tajrāh tajrī tajwīd
+    tajāwaz tajīʾu tajʿalnā takbīr takbīrah takbīrat takbīrs takbīrāt takdhibū takdhibūna takdhīb
+    takfurūna takfīr takhrīj takhshā takhyīr takhāfī takhāfīna takhṣīṣ takilnī taklīm taklīmā takrīr
+    taksīr taktafī taktubāni taktubīna taktubū taktubūna takwīn takwīr takyīf takāthur takūnu takūnū
+    talaqqā talaqqī talaẓẓā talbinah talbīd talbīnah talhah taliqūnahu talkhīṣ talqīn talīd tamarāt
+    tamhīd tamimah tamjīd tamkīn tammām tammār tamthīl tamyīz tamāmahā tamāman tamānuʿ tamāthīl tamāthīla
+    tamāʾim tamīm tamīmah tamīmi tamīmī tamūr tamḥīṣ tanawwuʿ tanbīh tanjīm tannūmah tannūr tanwīn
+    tanwīns tanwīr tanzīh tanzīl tanāfur tanājush tanālū tanālūna tanāsukh tanūkhī tanʿīm tanṣurū
+    tanṣurūna tanẓurūn taqabbalhā taqabbaltahā taqdīm taqdīr taqdīs taqlīd taqlīl taqlīs taqnaṭū
+    taqnaṭūna taqrabā taqrabāni taqrīb taqtulnā taqtulū taqwā taqwāhā taqwīm taqī taqūlu taqūlū taqūlūna
+    taqḍī taqṣīr taraddī tarawhā tarawnahā tarfaʿū targhīb tarhīb tarjumān tarjumānī tarjīʿ tarjīḥ tarqīq
+    tartīl tartīlā tarwiyah tarwīḥah tarā tarānī tarāwīḥ tarḍā tarḍāhu tarḥamnā tasbīḥ tasbīḥah tasbīḥat
+    tasbīḥs tasbīḥu tashayyuʿ tashbīh tashkīl tashmīt tashrīq tashrīʿ tashābaha tashāʾu tashīl tashʿurū
+    tashʿurūn tashʿurūna taskhīr taslīm tasnīm tastaṭīʿu tasʾalannī tatajāfā tataẓāharūna tathabbatū
+    tathwīb tatrīb tattabiʿūna tattabiʿūnā tattaqūn tawaffanā tawaffanī tawaffaytahu tawaffā tawaffāhā
+    tawakkalnā tawakkaltu tawakkul tawallanī tawallayt tawallī tawassuṭ tawbah tawbat tawbatī tawfīq
+    tawfīqi tawhid tawil tawkīd tawqīfiyyah tawqīfī tawrah tawrāh tawrāt tawrāti tawus tawwāb tawwābu
+    tawwābul tawwābīn tawwābīna tawātara tawātur tawāḍuʿ tawʾam tawʾamah tawḥīd tayammamū taybah tayhān
+    taym tayma taymallāh taymi taymiyyīn taymāʾ taymī taysīr tayyi tayyibat tayyibatuṣ tayyihān tayyyihān
+    tayyāḥ tazakkā tazilī taʾkhudh taʾkhudhu taʾkhudhuhū taʾkhudhūhā taʾkhudhūnahā taʾkhīr taʾmannā
+    taʾmanunā taʾmīn taʾrīkh taʾsaw taʾsawna taʾwīl taʾwīlāt taʿaddudiyyah taʿawwudh taʿdīl taʿfū
+    taʿiyahā taʿjabīna taʿlamūn taʿlīm taʿlīq taʿqilūn taʿrifūhu taʿrifūnahu taʿrīfāt taʿrīḍ taʿtadū
+    taʿwīdh taʿzīr taʿāl taʿālayt taʿālayta taʿālā taʿānuq taʿārra taʿāruḍ taʿāwanū taʿāwun taʿūda
+    taʿṣimunī taʿṭīl taḍādd taḍīʿu taḍʿīf taḥaddī taḥawwuli taḥbisunī taḥdhīr taḥfaẓ taḥfaẓu taḥiyyah
+    taḥiyyāt taḥiyyātu taḥkīm taḥlīq taḥmīd taḥmīdah taḥnīk taḥqīq taḥrimnā taḥrīf taḥrīm taḥrīr
+    taḥsudūnanā taḥsīn taḥtahā taḥtihā taḥtī taḥwīl taḥzanī taḥūlu taḥṣīb taṣaddā taṣawwuf taṣdīq taṣrīḥ
+    taṣḥīḥ taṭayyur taṭbīq taṭfīf thabāta thabīr thafinah thaghāmah thalāth thalāthah thalāthat
+    thalāthata thalāthatu thalāthūn thamarinā thamāniyah thamāniyata thamānūn thamūd thamūdu thaniyyah
+    thanāʾan thanāʾi thanāʾu thanāʾuk thanāʾuka thanī thaqafiyyah thaqafī thaqīf tharthārūn tharwah
+    tharwān tharīd thawban thawbān thawr thawri thawrī thawāb thawābak thawāban thayyib thaʾranā
     thaʿlabah thaʿlabī thaʿālib thaʿārīr thifāl thimār thiqāl thiqāt thiyābu thubūr thubūt thulāth
     thulātha thulāthiyyāt thulāthī thumāliyy thumālī thumāmah thunyā thurayya thurayyā thurmulah
     thuwaybah thuwayr thā thāb thābit thābitun thāmir thāmirun thāniyah thānī thāqibun thāʾ tibyān
@@ -517,102 +521,103 @@ enum MarkedWords {
     ughtāla uhbān ujrah ujūrahumā ukaydir ukaymah ukhrijū ukhtī ukkashah uksūm ulfatī uliḍ ullāh ullāhi
     ullāhu uluwwah ulāʾi ulāʾika ulī ulū ulūhiyyah umarah umawī umaymah umaynah umayr umays umayyah
     umlūkī ummah ummahāt ummahātihim ummahātikum ummihā ummuhū ummī umrah umshū umāmah umūr unays unaysah
-    unthā unthānā unẓur unẓurnā uqaysh uqbah uqiyyah uqātil uqātilu uqḍū urdunī urjūḥah urkabū urwah urāh
-    urīdu usamah usayd usaydī usayfiʿ usayr usayyidi usayyidī usjudū usrah uswayliṣ uswārī usāmah
-    utabiyyah utbah utbiyyah uthayl uthayʿ uthāl uthāthah uthāyah uways uwaysī uwārī uzakkī uzayr
+    unthā unthānā unẓur unẓurnā uqaysh uqbah uqiyyah uqātil uqātilu uqḍū urdunī urjuwān urjūḥah urkabū
+    urwah urāh urīdu usamah usayd usaydī usayfiʿ usayr usayyidi usayyidī usjudū usrah uswayliṣ uswārī
+    usāmah utabiyyah utbah utbiyyah uthayl uthayʿ uthāl uthāthah uthāyah uways uwaysī uwārī uzakkī uzayr
     uʿaẓẓimu uʿbudū uʿīdhuka uʿīdhuki uʿīdhukumā uḍall uḍalla uḍīʿu uḍḥiyah uḍḥiyyah uḍṭurra uḥayḥah
-    uḥmūsī uḥādhir uḥādhiru uḥṣī uṣayḥābī uṣūl uẓlam uẓlama waaqiʿah wabarah wabtighāʾa waddāk waddān
-    wadhakarinā wadāʾiʿuh wadāʿ wadāʿah wadīʿah wadūd wafayāt wafāta wafātu wafāʾ wafāʾi wafīka waghrah
-    wah wahbī wahdinī wahhāb wahhābī wahhābīs wahhājan wahrah wahrām wahā wahāb wahāshim wahāʾ wahū
-    wajadahā wajahlī wajaʿī wajburnī wajhuhū wajhī wajzah wajīh wajīz wajūr wajʿalhā wajʿallī wajʿalnā
-    wajʿalnī wakathīr wakhlufnā wakīl wakīʿ wakīʿī waladā walahān walajnā walaylah walaḍ walimah
-    waliyyuhā waliyyullāh wallāhu walmamāti walā walāyah walāʾ walī walīd walīmah walīmahs walḥamdulillāh
-    wamā wanṣurnā wanṣurnī waqdān waqinā waqlibnā waqqāṣ waqā waqār waqīdh warakānī waraqah warawḥ wardān
-    warfaʿnī warqāʾ warrād warrāq warzuqnī warā warāʾ warāʾi warḍa warḥamnā warḥamnī wasaʿdayka wasilah
-    wasiyyah wasmah wassāj wastidbāru waswās waswāsi wasīlah wasīlata wasīm waththāb wathīmah waylaka
-    waylakum wayuknā wayḥaka wayḥakum wazzān wazīr waʾabū waʾājilihi waʿadnā waʿadtah waʿadtanā waʿalayka
-    waʿalaykum waʿthā waʿthāʾi waʿāfinī waʿāqibati waʿīd waḍaʿ waḍaʿat waḍaʿtu waḍāʾah waḍīn waḍīʾ waḍūʾ
-    waḍḍāʿ waḍḍāḥ waḥajjāj waḥarah waḥdah waḥdāniyyah waḥdī waḥfaẓnī waḥshiyyah waḥshī waḥusayn waṣiyyah
-    waṣlah waṣrifnī waṣābī waṣāliḥ waṣāyā waṣāʾid waṣīd waṣīlah waṣṣābī waṣṣāfī waṭarā waṭbah waṭīḥ waẓ
-    wijādah wijāʾ wildānun wilāyah wiqāyah wiqāʾ wisād wizrā wiṣāl wuhayb wuhbān wuhāthī wujūb wujūd
-    wujūh wujūhakum wujūhun wuqiyyah wuqūf wurūd wusʿahā wusṭā wuthqā wuḍūʾ wuḥāẓī wābil wābiṣah wābiṣī
-    wābn wādis wādiʿī wādī wāfd wāfir wāfī wāhib wāhinah wāhī wājib wājid wāl wālayt wālayta wālibī
-    wālidayh wālidayn wālidayya wālidī wāliq wālkhuzāʿī wālān wālī wāqid wāqifī wāqim wāqiʿ wāqiʿah
-    wāqiʿin wāqī wārith wāritha wārithīn wāshimah wāshiq wāsiʿ wāsiṭ wāsiṭiyyah wāsiṭī wāsmuh wāthilah
-    wāthiq wāw wāws wāziʿ wāʾil wāʾilī wāʿadnā wāʿiyah wāḍiḥ wāḥid wāḥidu wāḥidī wāṣil wāṣilah yabkhalūna
-    yabkūn yadayk yadayka yadayn yadhkurūna yadā yadāhu yadāka yadāni yadʿū yadʿūk yafraḥūna yafūn
-    yafʿalā yafʿalāni yafʿalū yafʿalūna yaghshā yaghūth yahdī yahdīkum yahdīkumu yahdīn yahdīni yahtadī
-    yahāb yahūd yahūdhā yahūdu yajidūnahū yakdhibūn yakhfā yakhshā yakhsifān yakhtalifūn yakhtaṣimān
-    yakhtaṣimūna yakhāfu yakhāmir yaktubāni yaktubūna yakūn yakūnan yakūnu yakūnā yalīk yamamah yamshī
-    yamāmah yamāmī yamān yamāniyah yamānī yamīn yamīnik yamīnika yamīnuka yamīnuki yamīnī yamūt yamūtu
-    yanbaghī yanfaʿunī yannāq yansilūn yanḥajizū yaqī yaqīn yaqīnan yaqīni yaqūl yaqūlu yaqūluhu yaqūlūn
-    yaqūlūna yaqūmu yaqṭīn yaqẓān yarbū yarbūʿ yarbūʿī yarfuḍūna yarithunī yarmī yarmūk yarā yarīm
-    yarīsiyyīn yarḍā yarḥamukallāh yarḥamunā yashfīk yashfīka yashkurī yashrī yashtarī yashtarūna
-    yasjudān yastaghnī yastaḥillūn yasāf yasār yasāriyyah yasārī yasīlu yasīr yasūʿ yatabāhā yatafakkarūn
-    yatafakkarūna yatafāʿalu yataghannā yatasallalūna yatasāʾalūn yataʿallamūna yathribī yathrūn
-    yattakhidhūhu yatīhūn yawm yawma yawmaʾidhi yawmaʾidhin yawmaʾidhini yayʾasu yazanī yazdād yazālūna
-    yazīd yazīdu yazīdī yazūru yaʾjūj yaʾtiyānihā yaʾtī yaʾūduhū yaʿbudū yaʿbudūna yaʿfūn yaʿfūr yaʿlamūn
-    yaʿlay yaʿlā yaʿmarī yaʿmurī yaʿnī yaʿnīnī yaʿqūb yaʿqūbī yaʿīsh yaʿūq yaḍriba yaḍribu yaḍurru
-    yaḍurruhum yaḥyā yaḥūlu yaḥḍurūn yaḥṣabī yaḥṣubī yaṣūbu yaṭghā yaṭūfū yaẓlimunī yaẓunnūn yihiddī
-    yikhiṣṣimūna yisāf yubaddilū yuballighunī yubnā yubrīk yubāyiʿūnaka yudammā yudārisuhu yufāʿilu
-    yufẓiʿunā yughayyirū yughayyirūna yughādiru yujāwir yujāwizuhunna yukadhdhibūn yukhbirān yukhlifullāh
-    yukhādiʿūna yukhāmir yuknā yumlī yumīt yumītu yunaqqā yunādī yuqāl yuqḍā yurbī yurwā yurīdu yurīdūna
-    yurḍīka yusammā yusayr yusayrah yusayʿ yushfā yustajābu yuthayʿ yuwaḥḥidū yuʾdhīk yuʾdhīka yuʾminūn
-    yuʾminūna yuʾtiyahū yuʾtīhi yuʿadhdhabu yuʿīnunī yuʿṭīka yuḍilla yuḍlil yuḍāddhuhā yuḥaddithūnah
-    yuḥmadī yuḥmidī yuḥyī yuḥāsibkum yuḥīṭūna yāfith yāfiʿī yākulu yālīl yāmī yāmīn yāqūtah yārid yāsin
-    yāsir yāsīn yātiyahum yāʾ yāʾs yīn yūfannā yūkābid yūlad yūminūn yūnus yūshaʿ yūsuf yūsufu yūthirūna
-    yūḥannah yūḥannas yūḥannā zabbān zabbār zabīdī zabīr zabūlūn zabūr zabūrā zahrānī zahrāwī zajjāj
-    zakariyyā zakariyyāʾ zakariyā zakkihā zakkāhā zakāh zakāt zakātable zamah zamakhsharī zamharīr zamān
-    zamʿah zamʿī zanadiqah zanamah zanjī zanjūyah zanādiqah zaqqūm zarbī zarkashī zarqānī zarqāʾ zarqī
-    zarrād zarīr zawayta zawfī zawiyah zawjihā zawra zawrān zawrāʾ zawwadak zawwajnākahā zawāl zawāli
-    zawāʾid zayd zaydā zaydī zaynab zayt zaytun zaytūn zaytūni zayyannā zayyat zayyinnā zayyāt zaʾī
-    zaʿfarānī zaʿkarah zaʿrāʾ zaʿāfirī zaʿīm zibriqān zidnā zidnī zilzāl zilzālahā zimmānī zimmī zinbāʿ
-    zindīq zinyah zinā zinād zirāʿ ziyarah ziyād ziyādah ziyādī ziyārah zubayb zubayd zubaydī zubayr
-    zubayrī zubālī zuhayr zuhrah zuhriyyūn zuhrī zulaykhā zumayl zunaym zunbūr zurah zuraqī zurayq zurayr
-    zurayʿ zurārah zurʿah zuyayd zād zādahum zādhawayh zādhān zādhī zāfir zāgha zāhid zāhir zāhirah
-    zāhiriyyah zākiyātu zāla zāniyah zānī zāriʿ zāwiya zāwiyah zāy zāīūḥṣḍṭẓʿʾ zāʾid zāʾidah zīnati zīqah
-    zūr ābatil ābāʾihim ābāʾikumu ābī ādam ādama ādamu ādamī ādāb āhumma ājil ājilih ājilihi ājurrī
-    ājurrūm ājurrūmiyyah ākhidhun ākhir ākhirah ākhirahu ākhirati ākhiratī ākhirih ākhirihi ākhirinā
-    ākhiru ākhirūn ākāmi āla āli ālihah ālihi āllāhu ālūsī āmana āmannā āmant āmantu āmanū āmin āminah
-    āminū āmul āmulī āmīn āna āni ānī ārī āsafūnā āsin āsiyah ātaynā ātaynākum āth āthār āthārahum
+    uḥmūsī uḥādhir uḥādhiru uḥṣī uṣayḥābī uṣūl uẓlam uẓlama wabarah wabtighāʾa waddāk waddān wadhakarinā
+    wadāʾiʿuh wadāʿ wadāʿah wadīʿah wadūd wafayāt wafāta wafātu wafāʾ wafāʾi wafīka waghrah wah wahbī
+    wahdinī wahhāb wahhābī wahhābīs wahhājan wahrām wahā wahāb wahāshim wahāʾ wahū wajadahā wajahlī
+    wajaʿī wajburnī wajhuhū wajhī wajzah wajīh wajīz wajūr wajʿalhā wajʿallī wajʿalnā wajʿalnī wakathīr
+    wakhlufnā wakīl wakīʿ wakīʿī waladā walahān walajnā walaylah walaḍ walimah waliyyuhā waliyyullāh
+    wallāhu walmamāti walā walāyah walāʾ walī walīd walīmah walīmahs walḥamdulillāh wamā wanṣurnā
+    wanṣurnī waqdān waqinā waqlibnā waqqāṣ waqā waqār waqīdh warakānī waraqah warawḥ wardān warfaʿnī
+    warqāʾ warrād warrāq warzuqnī warā warāʾ warāʾi warḍa warḥamnā warḥamnī wasaʿdayka wasilah wasiyyah
+    wasmah wassāj wastidbāru waswās waswāsi wasīlah wasīlata wasīm waththāb wathīmah waylaka waylakum
+    wayuknā wayḥaka wayḥakum wazzān wazīr waʾabū waʾājilihi waʿadnā waʿadtah waʿadtanā waʿalayka
+    waʿalaykum waʿthā waʿthāʾi waʿāfinī waʿāqibati waʿīd waḍ waḍaʿ waḍaʿat waḍaʿtu waḍāʾah waḍīn waḍīʾ
+    waḍūʾ waḍḍāʿ waḍḍāḥ waḥajjāj waḥarah waḥdah waḥdāniyyah waḥdī waḥfaẓnī waḥshiyyah waḥshī waḥusayn
+    waṣiyyah waṣlah waṣrifnī waṣābī waṣāliḥ waṣāyā waṣāʾid waṣīd waṣīlah waṣṣābī waṣṣāfī waṭarā waṭbah
+    waṭīḥ waẓ wijādah wijāʾ wildānun wilāyah wiqāyah wiqāʾ wisād wizrā wiṣāl wuhayb wuhbān wuhāthī wujūb
+    wujūd wujūh wujūhakum wujūhun wuqiyyah wuqūf wurūd wusʿahā wusṭā wuthqā wuḍūʾ wuḥāẓī wābil wābiṣah
+    wābiṣī wābn wādis wādiʿī wādī wāfd wāfir wāfī wāhib wāhinah wāhī wājib wājid wāl wālayt wālayta
+    wālibī wālidayh wālidayn wālidayya wālidī wāliq wālkhuzāʿī wālān wālī wāqid wāqifī wāqim wāqiʿ
+    wāqiʿah wāqiʿin wāqī wārith wāritha wārithīn wāshimah wāshiq wāsiʿ wāsiṭ wāsiṭiyyah wāsiṭī wāsmuh
+    wāthilah wāthiq wāw wāws wāziʿ wāʾil wāʾilī wāʿadnā wāʿiyah wāḍiḥ wāḥid wāḥidu wāḥidī wāṣil wāṣilah
+    yabkhalūna yabkūn yadayk yadayka yadayn yadhkurūna yadā yadāhu yadāka yadāni yadʿū yadʿūk yafraḥūna
+    yafūn yafʿalā yafʿalāni yafʿalū yafʿalūna yaghshā yaghūth yahdī yahdīkum yahdīkumu yahdīn yahdīni
+    yahtadī yahāb yahūd yahūdhā yahūdu yajidūnahū yakdhibūn yakhfā yakhshā yakhsifān yakhtalifūn
+    yakhtaṣimān yakhtaṣimūna yakhāfu yakhāmir yaktubāni yaktubūna yakūn yakūnan yakūnu yakūnā yalīk
+    yamamah yamshī yamāmah yamāmī yamān yamāniyah yamānī yamīn yamīnik yamīnika yamīnuka yamīnuki yamīnī
+    yamūt yamūtu yanbaghī yanfaʿunī yannāq yansilūn yanḥajizū yaqī yaqīn yaqīnan yaqīni yaqūl yaqūlu
+    yaqūluhu yaqūlūn yaqūlūna yaqūmu yaqṭīn yaqẓān yarbū yarbūʿ yarbūʿī yarfuḍūna yarithunī yarmī yarmūk
+    yarā yarīm yarīsiyyīn yarḍā yarḥamukallāh yarḥamunā yashfīk yashfīka yashkurī yashrī yashtarī
+    yashtarūna yasjudān yastaghnī yastaḥillūn yasāf yasār yasāriyyah yasārī yasīlu yasīr yasūʿ yatabāhā
+    yatafakkarūn yatafakkarūna yatafāʿalu yataghannā yatasallalūna yatasāʾalūn yataʿallamūna yathribī
+    yathrūn yattakhidhūhu yatīhūn yawm yawma yawmaʾidhi yawmaʾidhin yawmaʾidhini yayʾasu yazanī yazdād
+    yazālūna yazīd yazīdu yazīdī yazūru yaʾjūj yaʾtiyānihā yaʾtī yaʾūduhū yaʿbudū yaʿbudūna yaʿfūn yaʿfūr
+    yaʿlamūn yaʿlay yaʿlā yaʿmarī yaʿmurī yaʿnī yaʿnīnī yaʿqūb yaʿqūbī yaʿīsh yaʿūq yaḍriba yaḍribu
+    yaḍurru yaḍurruhum yaḥyā yaḥūlu yaḥḍurūn yaḥṣabī yaḥṣubī yaṣūbu yaṭghā yaṭūfū yaẓlimunī yaẓunnūn
+    yihiddī yikhiṣṣimūna yisāf yubaddilū yuballighunī yubnā yubrīk yubāyiʿūnaka yudammā yudārisuhu
+    yufāʿilu yufẓiʿunā yughayyirū yughayyirūna yughādiru yujāwir yujāwizuhunna yukadhdhibūn yukhbirān
+    yukhlifullāh yukhādiʿūna yukhāmir yuknā yumlī yumīt yumītu yunaqqā yunādī yuqāl yuqḍā yurbī yurwā
+    yurīdu yurīdūna yurḍīka yusammā yusayr yusayrah yusayʿ yushfā yustajābu yuthayʿ yuwaḥḥidū yuʾdhīk
+    yuʾdhīka yuʾminūn yuʾminūna yuʾtiyahū yuʾtīhi yuʿadhdhabu yuʿīnunī yuʿṭīka yuḍilla yuḍlil yuḍāddhuhā
+    yuḥaddithūnah yuḥmadī yuḥmidī yuḥyī yuḥāsibkum yuḥīṭūna yāfith yāfiʿī yākulu yālīl yāmī yāmīn yāqūtah
+    yārid yāsin yāsir yāsīn yātiyahum yāʾ yāʾs yīn yūfannā yūkābid yūlad yūminūn yūnus yūshaʿ yūsuf
+    yūsufu yūthirūna yūḥannah yūḥannas yūḥannā zabbān zabbār zabīdī zabīr zabūlūn zabūr zabūrā zahrānī
+    zahrāwī zajjāj zakariyyā zakariyyāʾ zakariyā zakkihā zakkāhā zakāh zakāt zakātable zamah zamakhsharī
+    zamharīr zamān zamʿah zamʿī zanadiqah zanamah zanjī zanjūyah zanādiqah zaqqūm zarbī zarkashī zarqānī
+    zarqāʾ zarqī zarrād zarīr zawayta zawfī zawiyah zawjihā zawra zawrān zawrāʾ zawwadak zawwajnākahā
+    zawāl zawāli zawāʾid zayd zaydā zaydī zaynab zayt zaytun zaytūn zaytūni zayyannā zayyat zayyinnā
+    zayyāt zaʾī zaʿfarānī zaʿkarah zaʿrāʾ zaʿāfirī zaʿīm zibriqān zidnā zidnī zilzāl zilzālahā zimmānī
+    zimmī zinbāʿ zindīq zinyah zinā zinād zirāʿ ziyarah ziyād ziyādah ziyādī ziyārah zubayb zubayd
+    zubaydī zubayr zubayrī zubālī zuhayr zuhrah zuhriyyūn zuhrī zulaykhā zumayl zunaym zunbūr zuraqī
+    zurayq zurayr zurayʿ zurārah zurʿah zuyayd zād zādahum zādhawayh zādhān zādhī zāfir zāgha zāhid zāhir
+    zāhirah zāhiriyyah zākiyātu zāla zāniyah zānī zāriʿ zāwiya zāwiyah zāy zāīūḥṣḍṭẓʿʾ zāʾid zāʾidah
+    zīnati zīqah zūr ābatil ābāʾihim ābāʾikumu ābī ādam ādama ādamu ādamī ādāb āhumma ājil ājilih ājilihi
+    ājurrī ājurrūm ājurrūmiyyah ākhidhun ākhir ākhirah ākhirahu ākhirati ākhiratī ākhirih ākhirihi
+    ākhirinā ākhiru ākhirūn ākāmi āla āli ālihah ālihi āllāhu ālūsī āmana āmannā āmant āmantu āmanū āmin
+    āminah āminū āmul āmulī āmīn āna āni ārī āsafūnā āsin āsiyah ātaynā ātaynākum āth āthār āthārahum
     āthāruhā āti ātinā ātiyah ātāhu ātāhā ātāniya ātūnī āwānā āyah āyahs āyat āyata āyatan āyibūn āyibūna
-    āyāt āyāti āyātin āyāts āyātu āzar āzir āḥād āṣada āṣif īfāḍ īlāʾ īmān īmānan īmāni īmānu īmānī īmāʾ
-    īna īqāẓ īshā īshāʿ īta ītinā ītū ītūnī īḍāḥ ūdhū ūlā ūlāt ūminu ūna ūqiyas ūqiyyah ūtumina ūtītum
-    ʾikah ʾislāmi ʾjurnī ʾīl ʿabadah ʿabalāt ʿabasah ʿabbād ʿabbādānī ʿabbās ʿabdah ʿabdallāh ʿabdanā
-    ʿabdawayh ʿabdihī ʿabdillāh ʿabdulkarīm ʿabdullah ʿabdullāh ʿabdullāhs ʿabduwayh ʿabdān ʿabdī ʿabdūs
-    ʿablah ʿablī ʿabshamiyyah ʿabsī ʿabādah ʿabādilah ʿabāyah ʿabāʾ ʿabāʾah ʿabīdah ʿadanī ʿadawiyyah
-    ʿadawī ʿaddāʾ ʿadhabil ʿadhq ʿadhrāʾ ʿadhāb ʿadhāba ʿadhābahā ʿadhābak ʿadhābaka ʿadhāban ʿadhābi
-    ʿadhābih ʿadhābika ʿadhābil ʿadhābin ʿadhābis ʿadhābun ʿadnān ʿadwā ʿadwānī ʿadwī ʿadālah ʿadī ʿaffān
-    ʿaffāq ʿafrāʾ ʿafāf ʿafāfa ʿafāsī ʿafāzah ʿafīf ʿajalah ʿajfāʾ ʿajjāj ʿajlān ʿajlānī ʿajlūnī ʿajmāʾ
-    ʿajmī ʿajwah ʿajīn ʿakkā ʿakkārūn ʿakkī ʿakrī ʿalaqah ʿalaqī ʿalawī ʿalay ʿalayh ʿalayhi ʿalayhim
-    ʿalayhimi ʿalayhimu ʿalayhimū ʿalayhis ʿalayhu ʿalayhum ʿalayhumu ʿalayhā ʿalayhī ʿalayk ʿalayka
-    ʿalaykal ʿalaykat ʿalayki ʿalaykum ʿalaykumu ʿalaykumus ʿalaynal ʿalaynas ʿalaynā ʿalayy ʿalayya
-    ʿalhā ʿaliyyah ʿaliyyā ʿallamtanī ʿallimnī ʿallām ʿallāmah ʿallāmu ʿallāmul ʿallāq ʿallāt ʿalmāniyyah
-    ʿalnī ʿalqamah ʿalqām ʿalwān ʿalā ʿalābī ʿalāmāt ʿalāniyah ʿalāniyatahu ʿalāniyatihā ʿalāniyatī ʿalāʾ
-    ʿalī ʿalīl ʿalīm ʿalīman ʿalīmi ʿalīmun ʿamalalladhī ʿamalī ʿamdī ʿammār ʿammātih ʿammī ʿamrah ʿamwās
-    ʿamyāʾ ʿamāliqah ʿamāʾ ʿamīlah ʿamīrah ʿamīrat ʿamūd ʿamūrah ʿanamah ʿanazah ʿanazī ʿanbarī ʿanbasah
-    ʿanbirī ʿanfaqah ʿanhā ʿankabūt ʿannā ʿannī ʿanqazī ʿansī ʿantarah ʿanzī ʿanān ʿanāq ʿanʿanah ʿaqabah
-    ʿaqadī ʿaqalah ʿaqibayn ʿaqlī ʿaqqār ʿaqīdah ʿaqīl ʿaqīlah ʿaqīlat ʿaqīm ʿaqīq ʿaqīqah ʿaqṣāʾ ʿarabī
-    ʿarafah ʿarafāt ʿaraḍa ʿarfajah ʿariqah ʿariyyah ʿarrāf ʿarzamī ʿarābah ʿarādah ʿarāyā ʿarāʾis ʿarīb
-    ʿarīf ʿarīsh ʿarūbah ʿarūs ʿarʿarah ʿarʿarī ʿarḍ ʿarḍah ʿasharah ʿashshār ʿashī ʿaskarī ʿasqalānī
-    ʿassāl ʿasā ʿasākir ʿasīb ʿatakiyyah ʿatakī ʿatalah ʿatamah ʿathmah ʿaththām ʿattāb ʿatāhiyah ʿatīk
-    ʿatīq ʿatīrah ʿatūd ʿawaqī ʿawdah ʿawdhī ʿawf ʿawfī ʿawjāʾ ʿawl ʿawn ʿawqī ʿawrah ʿawratī ʿawrātī
-    ʿawsajah ʿawsī ʿawwād ʿawwām ʿawālī ʿawāmil ʿawāmir ʿawānah ʿawār ʿawāṣim ʿaydān ʿayfā ʿaylah ʿaylān
-    ʿayn ʿaynayn ʿayni ʿaynin ʿaynu ʿaynā ʿaynāhu ʿaynāni ʿayr ʿayshas ʿayshi ʿayshī ʿayyyn ʿayyyāsh
-    ʿayyāsh ʿayzār ʿayāyāʾ ʿazrah ʿazwarā ʿazwazāʾ ʿazzah ʿazāzīl ʿazāʾak ʿazāʾim ʿazāʾima ʿazīmatar
-    ʿazīz ʿazīzi ʿazīzu ʿazīzun ʿaḍbāʾ ʿaḍhu ʿaḍud ʿaḍudī ʿaṣabah ʿaṣabiyyah ʿaṣabī ʿaṣarī ʿaṣaynā ʿaṣbah
-    ʿaṣrayn ʿaṣwān ʿaṣā ʿaṣāya ʿaṣīdah ʿaṭiyyah ʿaṭshān ʿaṭāʾ ʿaṭāʾi ʿaṭṭāf ʿaṭṭār ʿaẓamah ʿaẓamatika
-    ʿaẓma ʿaẓmī ʿaẓīm ʿaẓīma ʿaẓīmi ʿaẓīmu ʿaẓīmun ʿaẓīmābādī ʿaẓẓim ʿbudū ʿenah ʿibdān ʿibrah ʿibād
-    ʿibādah ʿibādak ʿibādaka ʿibādakaṣ ʿibādatik ʿibādatika ʿibādi ʿibādih ʿibādihi ʿibādika ʿibādillāhi
-    ʿibādillāhiṣ ʿibādinā ʿibādiya ʿibādun ʿibādī ʿiddah ʿidhq ʿiffah ʿifrīt ʿijlī ʿikrimah ʿikrāsh
-    ʿilbāʾ ʿilliyyīn ʿilmihī ʿilminā ʿilmā ʿilmī ʿilāj ʿilāq ʿilāqah ʿimmiyyah ʿimrān ʿimād ʿimāmah
-    ʿimārah ʿinabah ʿinabāt ʿindah ʿindahū ʿindī ʿinān ʿiqābihi ʿiqābihī ʿiqābika ʿiqāl ʿirbāḍ ʿirāk
-    ʿirāq ʿirāqī ʿishrah ʿishrīn ʿishrūn ʿishrūna ʿishāʾ ʿishāʾan ʿitbān ʿiwajā ʿiwaḍ ʿiyāfah ʿiyāl ʿiyāḍ
-    ʿizzah ʿizzatillah ʿizzatillāhi ʿiṣmah ʿiṣābah ʿiṣām ʿiẓāmī ʿlamū ʿlkrimah ʿubayd ʿubaydah ʿubaydat
-    ʿubaydayn ʿubaydiyyūn ʿubaydullāh ʿubaydī ʿubād ʿubādah ʿubūdiyyah ʿubūr ʿudaysah ʿudhayb ʿudhrah
-    ʿudhrī ʿudnā ʿudūl ʿufayr ʿuhūd ʿujayfī ʿujayr ʿujrah ʿukaym ʿukbarī ʿukkāshah ʿuklī ʿukām ʿukāmis
-    ʿukāshah ʿukāẓ ʿulamāʾ ʿulamāʾu ʿulaybah ʿulaymī ʿulayy ʿulayyah ʿulayyyah ʿulbah ʿulwān ʿulyā ʿulā
-    ʿulāthah ʿulāthat ʿulūm ʿumariyyatān ʿumarī ʿumaylah ʿumayr ʿumayrah ʿumays ʿumrah ʿumān ʿumārah
+    āyāt āyāti āyātin āyāts āyātu āzar āzir āḥād āṣada āṣif īfāḍ īliyā īlāʾ īmān īmānan īmāni īmānu īmānī
+    īmāʾ īna īqāẓ īshā īshāʿ īta ītinā ītū ītūnī īḍāḥ ūdhū ūlā ūlāt ūminu ūna ūqiyas ūqiyyah ūqiyyahs
+    ūtumina ūtītum ʾikah ʾislāmi ʾjurnī ʾīl ʿabadah ʿabalāt ʿabasah ʿabbād ʿabbādānī ʿabbās ʿabdah
+    ʿabdallāh ʿabdanā ʿabdawayh ʿabdihī ʿabdillāh ʿabdulkarīm ʿabdullāh ʿabdullāhs ʿabduwayh ʿabdān ʿabdī
+    ʿabdūs ʿablah ʿablī ʿabshamiyyah ʿabsī ʿabādah ʿabādilah ʿabāyah ʿabāʾ ʿabāʾah ʿabīdah ʿadanī
+    ʿadawiyyah ʿadawī ʿaddāʾ ʿadhabil ʿadhq ʿadhrāʾ ʿadhāb ʿadhāba ʿadhābahā ʿadhābak ʿadhābaka ʿadhāban
+    ʿadhābi ʿadhābih ʿadhābika ʿadhābil ʿadhābin ʿadhābis ʿadhābun ʿadnān ʿadwā ʿadwānī ʿadwī ʿadālah
+    ʿadī ʿaffān ʿaffāq ʿafrāʾ ʿafāf ʿafāfa ʿafāsī ʿafāzah ʿafīf ʿajalah ʿajfāʾ ʿajjāj ʿajlān ʿajlānī
+    ʿajlūnī ʿajmāʾ ʿajmī ʿajwah ʿajīn ʿakkā ʿakkārūn ʿakkī ʿakrī ʿalaqah ʿalaqī ʿalawī ʿalay ʿalayh
+    ʿalayhi ʿalayhim ʿalayhimi ʿalayhimu ʿalayhimū ʿalayhis ʿalayhu ʿalayhum ʿalayhumu ʿalayhā ʿalayhī
+    ʿalayk ʿalayka ʿalaykal ʿalaykat ʿalayki ʿalaykum ʿalaykumu ʿalaykumus ʿalaynal ʿalaynas ʿalaynā
+    ʿalayy ʿalayya ʿalhā ʿaliyyah ʿaliyyā ʿallamtanī ʿallimnī ʿallām ʿallāmah ʿallāmu ʿallāmul ʿallāq
+    ʿallāt ʿalmāniyyah ʿalnī ʿalqamah ʿalqām ʿalwān ʿalā ʿalābī ʿalāmāt ʿalāniyah ʿalāniyatahu
+    ʿalāniyatihā ʿalāniyatī ʿalāʾ ʿalī ʿalīl ʿalīm ʿalīman ʿalīmi ʿalīmun ʿamalalladhī ʿamalī ʿamdī
+    ʿammār ʿammātih ʿammī ʿamrah ʿamwās ʿamyāʾ ʿamāliqah ʿamāʾ ʿamīlah ʿamīrah ʿamīrat ʿamūd ʿamūrah
+    ʿanamah ʿanazah ʿanazī ʿanbarī ʿanbasah ʿanbirī ʿanfaqah ʿanhā ʿankabūt ʿannā ʿannī ʿanqazī ʿansī
+    ʿantarah ʿanzī ʿanān ʿanāq ʿanʿanah ʿaqabah ʿaqadī ʿaqalah ʿaqibayn ʿaqlī ʿaqqār ʿaqrāʿ ʿaqīdah ʿaqīl
+    ʿaqīlah ʿaqīlat ʿaqīm ʿaqīq ʿaqīqah ʿaqṣāʾ ʿarabī ʿarafah ʿarafāt ʿaraḍa ʿarfajah ʿariqah ʿariyyah
+    ʿarrāf ʿarzamī ʿarābah ʿarādah ʿarāyā ʿarāʾis ʿarīb ʿarīf ʿarīsh ʿarūbah ʿarūs ʿarūḍ ʿarʿarah ʿarʿarī
+    ʿarḍ ʿarḍah ʿasharah ʿashshār ʿashī ʿaskarī ʿasqalānī ʿassāl ʿasā ʿasākir ʿasīb ʿatakiyyah ʿatakī
+    ʿatalah ʿatamah ʿathmah ʿaththām ʿattāb ʿatāhiyah ʿatīk ʿatīq ʿatīrah ʿatūd ʿawaqī ʿawdah ʿawdhī ʿawf
+    ʿawfī ʿawjāʾ ʿawl ʿawn ʿawqī ʿawrah ʿawratī ʿawrātī ʿawsajah ʿawsī ʿawwād ʿawwām ʿawālī ʿawāmil
+    ʿawāmir ʿawānah ʿawār ʿawāṣim ʿaydān ʿayfā ʿaylah ʿaylān ʿayn ʿaynayn ʿayni ʿaynin ʿaynu ʿaynā
+    ʿaynāhu ʿaynāni ʿayr ʿayshas ʿayshi ʿayshī ʿayyyn ʿayyyāsh ʿayyāsh ʿayzār ʿayāyāʾ ʿazrah ʿazwarā
+    ʿazwazāʾ ʿazzah ʿazāzīl ʿazāʾak ʿazāʾim ʿazāʾima ʿazīmatar ʿazīz ʿazīzi ʿazīzil ʿazīzu ʿazīzun ʿaḍbāʾ
+    ʿaḍhu ʿaḍud ʿaḍudī ʿaṣabah ʿaṣabiyyah ʿaṣabī ʿaṣarī ʿaṣaynā ʿaṣbah ʿaṣrayn ʿaṣwān ʿaṣā ʿaṣāya ʿaṣīdah
+    ʿaṭiyyah ʿaṭshān ʿaṭāʾ ʿaṭāʾi ʿaṭṭāf ʿaṭṭār ʿaẓamah ʿaẓamatika ʿaẓma ʿaẓmī ʿaẓīm ʿaẓīma ʿaẓīmi ʿaẓīmu
+    ʿaẓīmun ʿaẓīmābādī ʿaẓẓim ʿbudū ʿenah ʿibdān ʿibrah ʿibād ʿibādah ʿibādak ʿibādaka ʿibādakaṣ
+    ʿibādatik ʿibādatika ʿibādi ʿibādih ʿibādihi ʿibādika ʿibādillāhi ʿibādillāhiṣ ʿibādinā ʿibādiya
+    ʿibādun ʿibādī ʿiddah ʿidhq ʿiffah ʿifrīt ʿijlī ʿikrimah ʿikrāsh ʿilbāʾ ʿilliyyīn ʿilliyyūn ʿilmihī
+    ʿilminā ʿilmā ʿilmī ʿilāj ʿilāq ʿilāqah ʿimmiyyah ʿimrān ʿimād ʿimāmah ʿimārah ʿinabah ʿinabāt ʿindah
+    ʿindahū ʿindī ʿinān ʿiqābihi ʿiqābihī ʿiqābika ʿiqāl ʿirbāḍ ʿirāk ʿirāq ʿirāqī ʿishrah ʿishrīn
+    ʿishrūn ʿishrūna ʿishāʾ ʿishāʾan ʿitbān ʿithrān ʿiwajā ʿiwaḍ ʿiyāfah ʿiyāl ʿiyāḍ ʿizzah ʿizzatillah
+    ʿizzatillāhi ʿiṣmah ʿiṣābah ʿiṣām ʿiẓāmī ʿlamū ʿlkrimah ʿubayd ʿubaydah ʿubaydat ʿubaydayn
+    ʿubaydiyyūn ʿubaydullāh ʿubaydī ʿubād ʿubādah ʿubūdiyyah ʿubūr ʿudaysah ʿudhayb ʿudhrah ʿudhrī ʿudnā
+    ʿudūl ʿufayr ʿuhūd ʿujayfī ʿujayr ʿujrah ʿukaym ʿukbarī ʿukkāshah ʿuklī ʿukām ʿukāmis ʿukāshah ʿukāẓ
+    ʿulamāʾ ʿulamāʾu ʿulaybah ʿulaymī ʿulayy ʿulayyah ʿulayyyah ʿulbah ʿulwān ʿulyā ʿulā ʿulāthah
+    ʿulāthat ʿulūm ʿumariyyatān ʿumarī ʿumaylah ʿumayr ʿumayrah ʿumays ʿumrah ʿumān ʿumānī ʿumārah
     ʿumūmatih ʿumūmatī ʿunayzah ʿuqayl ʿuqaylī ʿuqbah ʿuqbāhā ʿuqdah ʿuqūbatik ʿuqūbatika ʿuqūd ʿuqūq
     ʿurafāʾ ʿuranah ʿuranī ʿuraynah ʿurayya ʿurfuṭah ʿurfān ʿurwah ʿuryān ʿurūq ʿurūqu ʿurūqī ʿurūḍ
     ʿusaylah ʿusayr ʿusayra ʿusayrah ʿusayrāʾ ʿusfān ʿusharāʾ ʿushayr ʿushayra ʿushayrah ʿushayrāʾ
@@ -623,76 +628,77 @@ enum MarkedWords {
     ʿāfiyata ʿāfiyatika ʿāfānī ʿāhada ʿājilan ʿājili ʿājilihi ʿājiz ʿākif ʿākifīn ʿākifīna ʿākifūna ʿālam
     ʿālamīn ʿālamīna ʿālij ʿālim ʿālima ʿālimal ʿāliyah ʿāliyat ʿālī ʿām ʿāmilah ʿāmilin ʿāmilī ʿāmir
     ʿāmiriyyah ʿāmirī ʿāmmah ʿāmmat ʿāmā ʿānī ʿāqadat ʿāqib ʿāqibah ʿāqibati ʿāqilah ʿāribah ʿārim ʿāriḍ
-    ʿāriḍah ʿāshir ʿāshūr ʿāshūrāʾ ʿātikah ʿāzib ʿāʾid ʿāʾidh ʿāʾidhan ʿāʾidhī ʿāʾin ʿāʾish ʿāʾishah ʿāṣ
-    ʿāṣi ʿāṣifah ʿāṣim ʿāṣiyah ʿāṣī ʿīd ʿīdan ʿīds ʿīm ʿīn ʿīnah ʿīsa ʿīsā ʿīṣ ʿūdhu ʿūj ʿūṭ ʿṣimnī ḍabb
-    ḍabba ḍabbah ḍabbiyyah ḍabbu ḍabbī ḍabī ḍabḥan ḍabḥā ḍabṭ ḍafīr ḍaghābīs ḍajiran ḍajnān ḍajīʿ ḍajīʿu
-    ḍakhm ḍalaʿi ḍalaʿid ḍalla ḍalāl ḍalālah ḍalālata ḍalālin ḍamm ḍammah ḍammahs ḍammatayn ḍammatān
-    ḍamrah ḍamrī ḍamāʾir ḍamāʾiru ḍamīr ḍamʿaj ḍamḍam ḍaraba ḍarar ḍarari ḍarrāʾa ḍarīr ḍarīʿ ḍarīḥa ḍawʾ
-    ḍayf ḍayfu ḍaygham ḍayr ḍaʿ ḍaʿf ḍaʿufa ḍaʿīf ḍaʿīfah ḍaḥikat ḍaḥāyā ḍaḥḥāk ḍibāb ḍibābī ḍidda ḍighth
-    ḍimād ḍimām ḍinnī ḍirghāmah ḍirār ḍiyāʾun ḍiʿf ḍiʿfan ḍubayb ḍubayʿah ḍubaʿī ḍubārah ḍubāʿah ḍumayrah
-    ḍumayrī ḍurays ḍurru ḍuʿafāʾ ḍuʿf ḍuḥan ḍuḥā ḍuḥāhā ḍād ḍāds ḍāl ḍāli ḍāllīn ḍāllīna ḍāqa ḍārr
-    ḍāḥikan ḍāḥikatun ḍīzā ḥabalah ḥabashah ḥabashī ḥabaṭī ḥabbah ḥabbān ḥabwah ḥabābah ḥabīb ḥabībah
-    ḥabḥāb ḥadathān ḥadathānī ḥaddathanā ḥaddathanī ḥaddād ḥaddādd ḥadhaf ḥadhar ḥadhara ḥadhdhāʾ ḥadhf
-    ḥadhlam ḥadhāʾ ḥadāʾiq ḥadīd ḥadīth ḥadīthu ḥadīthun ḥafarī ḥafiẓa ḥafiẓak ḥafiẓta ḥafyāʾ ḥafīẓ
-    ḥafṣah ḥajabah ḥajabī ḥajafah ḥajjah ḥajjāf ḥajjāj ḥajjām ḥajjāḥ ḥajrah ḥajrī ḥajūn ḥakamī ḥakkām
-    ḥakīm ḥakīman ḥakīmā ḥalabī ḥallāj ḥallām ḥalqiyyah ḥalqā ḥalqī ḥalāl ḥalālika ḥalīm ḥalīmah ḥalīmul
-    ḥalīmī ḥalḥalah ḥalḥūl ḥamaltahū ḥamawiyyah ḥamdulillāh ḥamdulillāhh ḥamdulillāhi ḥamdullilāh ḥamdān
-    ḥamidah ḥamiʾah ḥammād ḥammāl ḥammām ḥammāmāt ḥammūyah ḥamnah ḥamnī ḥamrāʾ ḥamsāʾ ḥamzah ḥamādah
-    ḥamāh ḥamālah ḥamī ḥamīd ḥamīdan ḥamīdullāh ḥamīdun ḥamīm ḥamū ḥanafiyyah ḥanafī ḥanafīs ḥanbalī
-    ḥanbalīs ḥannah ḥannāṭ ḥantamah ḥanābilah ḥanān ḥanātim ḥanīf ḥanīfah ḥanīfan ḥanīfiyyah ḥanīfs ḥanūṭ
-    ḥanẓalah ḥanẓaliyyah ḥanẓalī ḥaqīqah ḥaqīqiyyah ḥaqīqī ḥarakah ḥarakāt ḥaramayn ḥaramī ḥarashī ḥarbah
-    ḥarbī ḥarfī ḥarmalah ḥarqūs ḥarrah ḥarrān ḥarrānī ḥarrāth ḥarām ḥarāmik ḥarāmika ḥarāmī ḥarāzī ḥarīqi
-    ḥarīr ḥarīrin ḥarīrī ḥarīsah ḥarīsh ḥarīz ḥarūriyyah ḥarūrāʾ ḥarūrī ḥasanah ḥasanāt ḥasanāti
-    ḥasanātih ḥasbunā ḥasbī ḥashafah ḥashīshah ḥasnāʾ ḥasrah ḥassān ḥasīb ḥasībuh ḥasībuhu ḥasḥās
-    ḥathamah ḥathmah ḥathīth ḥatmī ḥattā ḥawar ḥawbatī ḥawl ḥawla ḥawlahu ḥawlihi ḥawlihī ḥawlin ḥawlāʾ
-    ḥawmal ḥawri ḥawrān ḥawrāʾ ḥawshab ḥawtakiyyah ḥawtharah ḥawwāʾ ḥawālah ḥawālaynā ḥawāriyyūn ḥawārī
-    ḥawāʾ ḥawḍ ḥawḍī ḥaydah ḥays ḥaysah ḥaythu ḥaythumā ḥaywah ḥayy ḥayya ḥayyah ḥayyati ḥayyinā ḥayyu
-    ḥayyul ḥayyun ḥayyā ḥayyān ḥayyū ḥayzūm ḥayā ḥayārā ḥayāt ḥayāta ḥayātu ḥayātī ḥayāʾ ḥazawwar ḥazrah
-    ḥazwarah ḥaḍar ḥaḍara ḥaḍra ḥaḍrah ḥaḍramawt ḥaḍramawtu ḥaḍramī ḥaḍrat ḥaṣbah ḥaṣāh ḥaṣīb ḥaṣīn ḥaṣīr
-    ḥaṣīrah ḥaṣūr ḥaṭīm ḥfaẓhā ḥfaẓnī ḥibarah ḥibbān ḥibbī ḥidhyam ḥifẓ ḥifẓa ḥifẓuhumā ḥijjah ḥijāb
-    ḥijāmah ḥijārah ḥijāz ḥijāzī ḥikmah ḥillah ḥillī ḥilqiyā ḥilyah ḥilāb ḥimdān ḥimmān ḥimmānī ḥimyarī
-    ḥimār ḥimās ḥimāz ḥimṣī ḥinnāʾ ḥiqqah ḥirāsh ḥirāʾ ḥisbah ḥismā ḥisāb ḥisāban ḥizbiyyah ḥizqīl ḥizām
-    ḥizāmī ḥiṭṭah ḥiṭṭān ḥubayq ḥubaysh ḥubbuhū ḥublah ḥubrānī ḥubshī ḥubulah ḥubulī ḥubāb ḥudaybiyah
-    ḥudayj ḥudayr ḥuddān ḥuddānī ḥudhayfah ḥudhayfī ḥudhāfah ḥudāʾ ḥudūd ḥufayd ḥufaydah ḥuffāẓ ḥujayfah
-    ḥujayn ḥujayr ḥujayrah ḥujayyah ḥujjah ḥujjatī ḥujurāt ḥukaym ḥukaymah ḥukmī ḥukrah ḥulayfah ḥullah
-    ḥulwān ḥulwānī ḥulūl ḥumayd ḥumaydah ḥumaydī ḥumayrāʾ ḥumayḍah ḥummarah ḥumrah ḥumrān ḥumrānī ḥumām
-    ḥunafāʾ ḥunayf ḥunayn ḥunaynī ḥuqayq ḥuqubā ḥuqūl ḥuqūq ḥuraqah ḥuraqāt ḥuraqī ḥurays ḥuraysh ḥurayth
-    ḥuraythiyyah ḥurmah ḥurrah ḥurūf ḥurūfu ḥusayl ḥusayn ḥusaynān ḥusaynī ḥusbāna ḥushūsh ḥusnā ḥusām
-    ḥusūman ḥuwayaṣ ḥuwayrith ḥuwayyiṣah ḥuwayṭib ḥuyayy ḥuyayyah ḥuznī ḥuzābah ḥuḍayn ḥuḍayr ḥuḍūru
-    ḥuṣarī ḥuṣayb ḥuṣayn ḥuṭamiyyah ḥuṭaym ḥāb ḥābis ḥābu ḥādithah ḥāffat ḥāfiẓ ḥāfiẓūn ḥāj ḥājah ḥājatī
-    ḥājib ḥājj ḥākam ḥākamtu ḥākim ḥākimīn ḥāl ḥāli ḥālim ḥālin ḥāliqah ḥāls ḥālu ḥām ḥāmi ḥāmid ḥāmidin
-    ḥāmidun ḥāmidūn ḥāmidūna ḥāmiyah ḥāmiʾah ḥāqqah ḥārith ḥārithah ḥārithī ḥāsh ḥāshir ḥāshiyah ḥāsib
-    ḥāsid ḥāsidi ḥāsidin ḥātim ḥāzim ḥāʾ ḥāʾiṭi ḥāʾs ḥāḍir ḥāḍirī ḥāḍirīna ḥāṭib ḥīrah ḥīṭān ḥūl ḥūr ḥūt
-    ṣabarū ṣabaʾnā ṣabbirnī ṣabbāḥ ṣabirah ṣabrah ṣabā ṣabāḥ ṣabāḥāh ṣabīgh ṣabīḥ ṣabīḥah ṣabīḥī ṣabūr
-    ṣabūḥ ṣadafī ṣadaqah ṣadaqāt ṣadriyyah ṣadrī ṣadā ṣadāq ṣadūf ṣadūq ṣafawī ṣaffār ṣaffī ṣafiyyah
-    ṣafiyyullāh ṣafrāʾ ṣafrāʾu ṣafwah ṣafwān ṣafā ṣafī ṣafīf ṣafīr ṣafūrā ṣaghānī ṣaghīr ṣaghīrah
-    ṣaghīratan ṣaghīrinā ṣahbāʾ ṣakharāt ṣakhrah ṣalawāt ṣalawātika ṣalawātu ṣalawātun ṣallallāhu
-    ṣallayta ṣallā ṣallū ṣalāh ṣalālah ṣalāt ṣalāta ṣalātaka ṣalāti ṣalātu ṣalātī ṣalṣāl ṣammāʾ ṣamūd
-    ṣanʿānī ṣanʿāʾ ṣanʿāʾa ṣarīmiyyah ṣarīḥ ṣarūrah ṣawm ṣawti ṣawwarahu ṣawwāf ṣawāf ṣawāmiʿu ṣawāʿiq
-    ṣawāʿiqi ṣayd ṣaydalānī ṣayf ṣayfī ṣayqal ṣayrafī ṣayyib ṣayyiban ṣayyyād ṣayyād ṣayyāḥ ṣayḥah
-    ṣayḥānī ṣaʿbah ṣaʿīd ṣaʿūd ṣaʿṣaʿah ṣaḥābah ṣaḥābiyyah ṣaḥābiyyāt ṣaḥābī ṣaḥīfah ṣaḥīḥ ṣaḥīḥah
-    ṣaḥīḥayn ṣaḥīḥs ṣaḥīḥun ṣbirū ṣibrah ṣiddīq ṣiddīqah ṣiddīqan ṣiddīqīn ṣiddīqūn ṣidqī ṣifah ṣiffīn
-    ṣifāt ṣifātiyyah ṣilah ṣimmah ṣinwān ṣirmah ṣirār ṣirātin ṣirāṭ ṣirāṭa ṣirāṭim ṣirāṭin ṣiyām ṣiyāmu
-    ṣiḥḥah ṣrifnī ṣubayy ṣubayyah ṣubayḥ ṣubaḥī ṣubābah ṣubḥī ṣudayy ṣudrān ṣudāʾ ṣudāʾī ṣudūd ṣudūr
-    ṣudūri ṣufayrā ṣuffah ṣuffī ṣufrah ṣughrā ṣuhayb ṣuhayrah ṣuhbān ṣukhayr ṣulayʿ ṣulayḥ ṣunābiḥ
-    ṣunābiḥī ṣuqayr ṣuraymiyyah ṣuwwarahū ṣuwāʿ ṣuʿayr ṣuḥbah ṣuḥār ṣābir ṣābirīn ṣābirū ṣābiʾ ṣābiʾūn
-    ṣād ṣāda ṣādiq ṣādiqa ṣādiqan ṣāds ṣāf ṣāffāt ṣāfin ṣāfināt ṣāghirīn ṣāghānī ṣāliḥ ṣāliḥah ṣāliḥan
-    ṣāliḥi ṣāliḥu ṣāliḥun ṣāliḥāt ṣāliḥātu ṣāliḥīn ṣāmit ṣārim ṣārūj ṣāʾid ṣāʾidī ṣāʾigh ṣāʾim ṣāʾimūn
-    ṣāʾir ṣāʿ ṣāʿid ṣāʿinā ṣāʿiqah ṣāʿiqatu ṣāʿs ṣāḥib ṣāḥibatan ṣāḥibi ṣāḥibnā ṣāḥibu ṣīd ṣīghat ṣīnī
-    ṣūf ṣūfī ṣūfīs ṣūr ṣūratahu ṣūriyā ṣūrī ṣūḥān ṣṣimūna ṣṭafāki ṭabaqāt ṭabaristān ṭabariyyah ṭabarsī
-    ṭabarānī ṭabarī ṭabbāʿ ṭablāwī ṭabākh ṭabīʿī ṭafīl ṭaghā ṭahhirnī ṭahmān ṭahārah ṭahūr ṭahūrun ṭalāq
-    ṭalīq ṭalʿuhā ṭalḥah ṭalḥī ṭanāfisī ṭarafah ṭarābulsī ṭarāʾifī ṭarīf ṭarīq ṭarīqah ṭarīqahs ṭawd
-    ṭawāf ṭawāfs ṭawāghīt ṭawīl ṭay ṭaybah ṭayfūr ṭayr ṭayra ṭayruk ṭaysalah ṭayyib ṭayyibah ṭayyiban
-    ṭayyibat ṭayyibatan ṭayyibun ṭayyibā ṭayyibāt ṭayyibātu ṭayyiʾ ṭayyāf ṭayālisah ṭayālisī ṭaʿām ṭaʿāma
+    ʿāriḍah ʿāshir ʿāshūr ʿāshūrāʾ ʿātikah ʿāzib ʿāʾid ʿāʾidh ʿāʾidhan ʿāʾidhullāh ʿāʾidhī ʿāʾin ʿāʾish
+    ʿāʾishah ʿāṣ ʿāṣi ʿāṣifah ʿāṣim ʿāṣiyah ʿāṣī ʿīd ʿīdan ʿīds ʿīm ʿīn ʿīnah ʿīsa ʿīsā ʿīṣ ʿūdhu ʿūj ʿūṭ
+    ʿṣimnī ḍabb ḍabba ḍabbah ḍabbiyyah ḍabbu ḍabbī ḍabī ḍabḥan ḍabḥā ḍabṭ ḍafīr ḍaghābīs ḍajiran ḍajnān
+    ḍajīʿ ḍajīʿu ḍakhm ḍalaʿi ḍalaʿid ḍalla ḍalāl ḍalālah ḍalālata ḍalālin ḍamm ḍammah ḍammahs ḍammatayn
+    ḍammatān ḍamrah ḍamrī ḍamāʾir ḍamāʾiru ḍamīr ḍamʿaj ḍamḍam ḍaraba ḍarar ḍarari ḍarrāʾa ḍarīr ḍarīʿ
+    ḍarīḥa ḍawʾ ḍayf ḍayfu ḍaygham ḍayr ḍaʿ ḍaʿf ḍaʿufa ḍaʿīf ḍaʿīfah ḍaḥikat ḍaḥāyā ḍaḥḥāk ḍibāb ḍibābī
+    ḍidda ḍighth ḍimād ḍimām ḍinnī ḍirghāmah ḍirār ḍiyāʾun ḍiʿf ḍiʿfan ḍubayb ḍubayʿah ḍubaʿī ḍubārah
+    ḍubāʿah ḍumayrah ḍumayrī ḍurays ḍurru ḍuʿafāʾ ḍuʿf ḍuḥan ḍuḥā ḍuḥāhā ḍād ḍāds ḍāl ḍāli ḍāllīn ḍāllīna
+    ḍāmir ḍāqa ḍārr ḍāḥikan ḍāḥikatun ḍīzā ḥabalah ḥabashah ḥabashī ḥabaṭī ḥabbah ḥabbān ḥabwah ḥabābah
+    ḥabīb ḥabībah ḥabḥāb ḥadathān ḥadathānī ḥaddathanā ḥaddathanī ḥaddād ḥaddādd ḥadhaf ḥadhar ḥadhara
+    ḥadhdhāʾ ḥadhf ḥadhlam ḥadhāʾ ḥadāʾiq ḥadīd ḥadīth ḥadīthu ḥadīthun ḥafarī ḥafiẓa ḥafiẓak ḥafiẓta
+    ḥafyāʾ ḥafīẓ ḥafṣah ḥajabah ḥajabī ḥajafah ḥajjah ḥajjāf ḥajjāj ḥajjām ḥajjāḥ ḥajrah ḥajrī ḥajūn
+    ḥakamī ḥakkām ḥakīm ḥakīman ḥakīmā ḥalabī ḥallāj ḥallām ḥalqiyyah ḥalqā ḥalqī ḥalāl ḥalālika ḥalīm
+    ḥalīmah ḥalīmul ḥalīmī ḥalḥalah ḥalḥūl ḥamaltahū ḥamawiyyah ḥamdulillāh ḥamdulillāhh ḥamdulillāhi
+    ḥamdullilāh ḥamdān ḥamidah ḥamiʾah ḥammād ḥammāl ḥammām ḥammāmāt ḥammūyah ḥamnah ḥamnī ḥamrāʾ ḥamsāʾ
+    ḥamzah ḥamādah ḥamāh ḥamālah ḥamī ḥamīd ḥamīdan ḥamīdullāh ḥamīdun ḥamīm ḥamū ḥanafiyyah ḥanafī
+    ḥanafīs ḥanbalī ḥanbalīs ḥannah ḥannāṭ ḥantamah ḥanābilah ḥanān ḥanātim ḥanīf ḥanīfah ḥanīfan
+    ḥanīfiyyah ḥanīfs ḥanūṭ ḥanẓalah ḥanẓaliyyah ḥanẓalī ḥaqīqah ḥaqīqiyyah ḥaqīqī ḥarakah ḥarakāt
+    ḥaramayn ḥaramī ḥarashī ḥarbah ḥarbī ḥarfī ḥarmalah ḥarqūs ḥarrah ḥarrān ḥarrānī ḥarrāth ḥarām
+    ḥarāmik ḥarāmika ḥarāmī ḥarāzī ḥarīqi ḥarīr ḥarīrin ḥarīrī ḥarīsah ḥarīsh ḥarīz ḥarūriyyah ḥarūrāʾ
+    ḥarūrī ḥasanah ḥasanāt ḥasanāti ḥasanātih ḥasbunā ḥasbī ḥashafah ḥashīshah ḥasnāʾ ḥasrah ḥassān ḥasīb
+    ḥasībuh ḥasībuhu ḥasḥās ḥathamah ḥathmah ḥathīth ḥatmī ḥattā ḥawar ḥawbatī ḥawl ḥawla ḥawlahu ḥawlahā
+    ḥawlihi ḥawlihī ḥawlin ḥawlāʾ ḥawmal ḥawri ḥawrān ḥawrāʾ ḥawshab ḥawtakiyyah ḥawtharah ḥawwāʾ ḥawābiṭ
+    ḥawālah ḥawālaynā ḥawāriyyūn ḥawārī ḥawāʾ ḥawḍ ḥawḍī ḥawṭī ḥaydah ḥays ḥaysah ḥaythu ḥaythumā ḥaywah
+    ḥayy ḥayya ḥayyah ḥayyati ḥayyinā ḥayyu ḥayyul ḥayyun ḥayyā ḥayyān ḥayyū ḥayzūm ḥayā ḥayārā ḥayāt
+    ḥayāta ḥayātu ḥayātī ḥayāʾ ḥazawwar ḥazrah ḥazwarah ḥaḍar ḥaḍara ḥaḍra ḥaḍrah ḥaḍramawt ḥaḍramawtu
+    ḥaḍramī ḥaḍrat ḥaṣbah ḥaṣāh ḥaṣīb ḥaṣīn ḥaṣīr ḥaṣīrah ḥaṣūr ḥaṭīm ḥfaẓhā ḥfaẓnī ḥibarah ḥibbān ḥibbī
+    ḥidhyam ḥifẓ ḥifẓa ḥifẓuhumā ḥijjah ḥijāb ḥijāmah ḥijārah ḥijārat ḥijāz ḥijāzī ḥikmah ḥillah ḥillī
+    ḥilqiyā ḥilyah ḥilāb ḥimdān ḥimmān ḥimmānī ḥimyarī ḥimār ḥimās ḥimāz ḥimṣī ḥinnāʾ ḥiqqah ḥirāsh ḥirāʾ
+    ḥisbah ḥismā ḥisāb ḥisāban ḥizbiyyah ḥizqīl ḥizām ḥizāmī ḥiṭṭah ḥiṭṭān ḥubayq ḥubaysh ḥubbuhū ḥublah
+    ḥubrānī ḥubshī ḥubulah ḥubulī ḥubāb ḥudaybiyah ḥudayj ḥudayr ḥuddān ḥuddānī ḥudhayfah ḥudhayfī
+    ḥudhāfah ḥudāʾ ḥudūd ḥufayd ḥufaydah ḥuffāẓ ḥujayfah ḥujayn ḥujayr ḥujayrah ḥujayyah ḥujjah ḥujjatī
+    ḥujurāt ḥukaym ḥukaymah ḥukmī ḥukrah ḥulayfah ḥullah ḥulwān ḥulwānī ḥulūl ḥumayd ḥumaydah ḥumaydī
+    ḥumayrāʾ ḥumayḍah ḥummarah ḥumrah ḥumrān ḥumrānī ḥumām ḥunafāʾ ḥunayf ḥunayn ḥunaynī ḥuqayq ḥuqubā
+    ḥuqūl ḥuqūq ḥuraqah ḥuraqāt ḥuraqī ḥurays ḥuraysh ḥurayth ḥuraythiyyah ḥurmah ḥurrah ḥurūf ḥurūfu
+    ḥusayl ḥusayn ḥusaynān ḥusaynī ḥusbāna ḥushūsh ḥusnā ḥusām ḥusūman ḥuwayaṣ ḥuwayrith ḥuwayyiṣah
+    ḥuwayṭib ḥuyayy ḥuyayyah ḥuznī ḥuzābah ḥuḍayn ḥuḍayr ḥuḍūru ḥuṣarī ḥuṣayb ḥuṣayn ḥuṭamiyyah ḥuṭamī
+    ḥuṭaym ḥāb ḥābis ḥābu ḥādithah ḥāffat ḥāfiẓ ḥāfiẓūn ḥāj ḥājah ḥājatī ḥājib ḥājj ḥākam ḥākamtu ḥākim
+    ḥākimīn ḥāl ḥāli ḥālim ḥālin ḥāliqah ḥāll ḥāls ḥālu ḥām ḥāmi ḥāmid ḥāmidin ḥāmidun ḥāmidūn ḥāmidūna
+    ḥāmiyah ḥāmiʾah ḥāqqah ḥārith ḥārithah ḥārithī ḥāsh ḥāshir ḥāshiyah ḥāsib ḥāsid ḥāsidi ḥāsidin ḥātim
+    ḥāzim ḥāʾ ḥāʾiṭi ḥāʾs ḥāḍir ḥāḍirī ḥāḍirīna ḥāṭib ḥīrah ḥīṭān ḥūl ḥūr ḥūt ṣabarū ṣabaʾnā ṣabbirnī
+    ṣabbāḥ ṣabirah ṣabrah ṣabā ṣabāḥ ṣabāḥāh ṣabīgh ṣabīḥ ṣabīḥah ṣabīḥī ṣabūr ṣabūḥ ṣadafī ṣadaqah
+    ṣadaqāt ṣadriyyah ṣadrī ṣadā ṣadāq ṣadūf ṣadūq ṣafawī ṣaffār ṣaffī ṣafiyyah ṣafiyyullāh ṣafrāʾ
+    ṣafrāʾu ṣafwah ṣafwān ṣafā ṣafī ṣafīf ṣafīr ṣafūrā ṣaghānī ṣaghīr ṣaghīrah ṣaghīratan ṣaghīrinā
+    ṣahbāʾ ṣakharāt ṣakhrah ṣalawāt ṣalawātika ṣalawātu ṣalawātun ṣallallāhu ṣallayta ṣallā ṣallū ṣalāh
+    ṣalālah ṣalāt ṣalāta ṣalātaka ṣalāti ṣalātu ṣalātī ṣalṣāl ṣammāʾ ṣamūd ṣanʿānī ṣanʿāʾ ṣanʿāʾa
+    ṣarīmiyyah ṣarīḥ ṣarūrah ṣawm ṣawti ṣawwarahu ṣawwāf ṣawāf ṣawāmiʿu ṣawāʿiq ṣawāʿiqi ṣayd ṣaydalānī
+    ṣayf ṣayfī ṣayqal ṣayrafī ṣayyib ṣayyiban ṣayyyād ṣayyād ṣayyāḥ ṣayḥah ṣayḥānī ṣaʿbah ṣaʿīd ṣaʿūd
+    ṣaʿṣaʿah ṣaḥābah ṣaḥābiyyah ṣaḥābiyyāt ṣaḥābī ṣaḥīfah ṣaḥīḥ ṣaḥīḥah ṣaḥīḥayn ṣaḥīḥs ṣaḥīḥun ṣbirū
+    ṣibrah ṣiddīq ṣiddīqah ṣiddīqan ṣiddīqīn ṣiddīqūn ṣidqī ṣifah ṣiffīn ṣifāt ṣifātiyyah ṣilah ṣimmah
+    ṣinwān ṣirmah ṣirār ṣirātin ṣirāṭ ṣirāṭa ṣirāṭim ṣirāṭin ṣiyām ṣiyāmu ṣiḥḥah ṣrifnī ṣubayy ṣubayyah
+    ṣubayḥ ṣubaḥī ṣubābah ṣubḥī ṣudayy ṣudrān ṣudāʾ ṣudāʾī ṣudūd ṣudūr ṣudūri ṣufayrā ṣuffah ṣuffī ṣufrah
+    ṣughrā ṣuhayb ṣuhayrah ṣuhbān ṣukhayr ṣulayʿ ṣulayḥ ṣunābiḥ ṣunābiḥī ṣuqayr ṣuraymiyyah ṣuwwarahū
+    ṣuwāʿ ṣuʿayr ṣuḥbah ṣuḥār ṣābir ṣābirīn ṣābirū ṣābiʾ ṣābiʾs ṣābiʾūn ṣād ṣāda ṣādiq ṣādiqa ṣādiqan
+    ṣāds ṣāf ṣāffāt ṣāfin ṣāfināt ṣāghirīn ṣāghānī ṣāliḥ ṣāliḥah ṣāliḥan ṣāliḥi ṣāliḥu ṣāliḥun ṣāliḥāt
+    ṣāliḥātu ṣāliḥīn ṣāliḥūn ṣāmit ṣārim ṣārūj ṣāʾid ṣāʾidī ṣāʾigh ṣāʾim ṣāʾimūn ṣāʾir ṣāʿ ṣāʿid ṣāʿinā
+    ṣāʿiqah ṣāʿiqatu ṣāʿs ṣāḥib ṣāḥibatan ṣāḥibi ṣāḥibnā ṣāḥibu ṣīd ṣīghat ṣīnī ṣūf ṣūfī ṣūfīs ṣūr
+    ṣūratahu ṣūriyā ṣūrī ṣūḥān ṣṣimūna ṣṭafāki ṭabaqāt ṭabaristān ṭabariyyah ṭabarsī ṭabarānī ṭabarī
+    ṭabbāʿ ṭablāwī ṭabākh ṭabīʿī ṭafīl ṭaghā ṭahhirnī ṭahmān ṭahārah ṭahūr ṭahūrun ṭalāq ṭalīq ṭalʿuhā
+    ṭalḥah ṭalḥī ṭanāfisī ṭarafah ṭarābulsī ṭarāʾifī ṭarīf ṭarīq ṭarīqah ṭarīqahs ṭawd ṭawāf ṭawāfs
+    ṭawāghīt ṭawīl ṭay ṭaybah ṭayfūr ṭayr ṭayra ṭayruk ṭaysalah ṭayyib ṭayyibah ṭayyiban ṭayyibat
+    ṭayyibatan ṭayyibun ṭayyibā ṭayyibāt ṭayyibātu ṭayyiʾ ṭayyāf ṭayālisah ṭayālisī ṭaʿām ṭaʿāma
     ṭaʿāmakumu ṭaḥlāʾ ṭaḥāwiyyah ṭaḥāwī ṭaḥḥān ṭihrānī ṭikhfah ṭilāʾ ṭiwāl ṭiyarah ṭufayl ṭufyatayn
     ṭufāwah ṭufāwī ṭuhawī ṭuhūr ṭulaqāʾ ṭulayq ṭulayḥah ṭullābu ṭunayjī ṭurūq ṭuwā ṭuwālah ṭuʿaymah
     ṭuʿmah ṭāba ṭābah ṭāghiyah ṭāghūt ṭāgūt ṭāhir ṭāhā ṭālaqānī ṭālib ṭālibatu ṭālibu ṭāliqānī ṭāliʿ
     ṭālqānī ṭālūt ṭālūta ṭāmmah ṭāqata ṭāriq ṭāriqan ṭāriqin ṭāwūs ṭāʾ ṭāʾif ṭāʾifah ṭāʾifahs ṭāʾifī
-    ṭāʾir ṭāʾs ṭāʾī ṭāʿah ṭāʿatika ṭāḥiyah ṭāḥī ṭāṭarī ṭīb ṭīnat ṭūbā ṭūfān ṭūr ṭūsī ẓabyah ẓabyun ẓabyān
-    ẓafarī ẓafār ẓahri ẓahrān ẓahrī ẓalama ẓalamanā ẓalamnā ẓalamtu ẓalamū ẓalimūn ẓalla ẓamaʾu ẓann
-    ẓanna ẓannī ẓarf ẓarfs ẓibāʾ ẓifār ẓihār ẓill ẓillan ẓilāl ẓilālin ẓirāb ẓuhayr ẓuhr ẓuhran ẓulal
-    ẓullah ẓulm ẓulma ẓulman ẓulmun ẓulumāt ẓulumātin ẓunūnā ẓurūf ẓāfirin ẓāfirun ẓāhara ẓāhir
-    ẓāhiriyyah ẓāhiru ẓāhirī ẓāhirīs ẓālim ẓālimun ẓālimīn ẓālimīna ẓālimūn ẓāʾ ẓāʾs
+    ṭāʾir ṭāʾs ṭāʾī ṭāʿah ṭāʿatika ṭāḥiyah ṭāḥī ṭāṭarī ṭīb ṭīnat ṭūbā ṭūfān ṭūl ṭūr ṭūsī ẓabyah ẓabyun
+    ẓabyān ẓafarī ẓafār ẓahri ẓahrān ẓahrī ẓalama ẓalamanā ẓalamnā ẓalamtu ẓalamū ẓalla ẓamaʾu ẓann ẓanna
+    ẓannī ẓarf ẓarfs ẓibāʾ ẓifār ẓihār ẓill ẓillan ẓilāl ẓilālin ẓirāb ẓuhayr ẓuhr ẓuhran ẓulal ẓullah
+    ẓulm ẓulma ẓulman ẓulmun ẓulumāt ẓulumātin ẓunūnā ẓurūf ẓāfirin ẓāfirun ẓāhara ẓāhir ẓāhiriyyah
+    ẓāhiru ẓāhirī ẓāhirīs ẓālim ẓālimun ẓālimīn ẓālimīna ẓālimūn ẓāʾ ẓāʾs
     """
 
     static let english = """
@@ -704,23 +710,23 @@ enum MarkedWords {
     billas biz boo bood boods bool bools boos boud bouds buda budas chaa chaas comatulids congratulant
     dabba dabbas dauds dee deem deems dhabb dhabbs dhai dhais dhan dhans dhas dhaw dhaws dook dooks dool
     dools doom dooms doon doons door doors doum doums dour dours duma dumas durra durras eel elain eland
-    eldin elfin elsin eyah eyahs eyas eyass eyey eyeys fair fairs fardhs fee feel feels feer feers foo
-    fou ghee ghees ghoul ghouls gratulant haab haabs haaf haafs hala halas hamous hanifiyas hanna hannas
-    harmala harmalas haul hauls haus heel heels heer heers heis heys hood hoods hoot hoots hour hours
-    ikra isba isbas jarra jarras jaun jauns jeel jeels jummas kaik kaiks kail kails kais kanoon kanoons
-    keys khairs kou kous kuba kubas lais lama lamas lammas lee leis leys liin liins lina linas loo loot
-    loots loulu loulus lout louts mafoo mafoos maim maims manna mannas masoola masoolas massa massas maud
-    mauds maul mauls maus maza mazas mazy mazys meed meeds meek meeks meet meets milha milhas milla
-    millas moo moos mou mous muley muleys murra murras mushaa mushaas muzz muzzs naam naams nais naiss
-    nakoo nakoos namazs nazir nazirs nee neis noons noun nouns nous nouss out palatalism pennatulids
-    phlobatannin prenatalist qasidas quei queis quey queys raad raads raash raashs radii radiis raiss
-    razees ree reis reiss reit reits risalas rood roods room rooms roub roubs roud rouds saa saas sabra
-    sabras sadh sadhs sain sains sakeens salloo salloos sarra sarras saums saya sayas see seed seeds seel
-    seels seem seems seens seer seers sha shama shee sheens sheer sheers shees sheet sheets shoo shoor
-    shoors shoos shou shous shubas sou soud souds sour sours sous spatulars taa taar taars taas taboo
-    taboos taboots tais tarau taraus taur taurs tawkee tawkees tee teen teens they theys too toom tooms
-    toos toot toots tou tour tours tous tout touts ulla ullas ura utai utais utees waar waars wahoo
-    wahoos wakeels wuzus yahoo yahoos yee yook yooks you youl youls yous youth youths zains zak zar zat
-    zati zatis zee zein zeins zimmis zimmiss zoo
+    eldin elfin elsin eyah eyahs eyey eyeys fair fairs fardhs fee feel feels feer feers foo fou ghee
+    ghees ghoul ghouls gratulant haab haabs haaf haafs hala halas hamous hanifiyas hanna hannas harmala
+    harmalas haul hauls haus heel heels heer heers heis heys hood hoods hoot hoots hour hours ikra isba
+    isbas jarra jarras jaun jauns jeel jeels jummas kaik kaiks kail kails kais kanoon kanoons keys khairs
+    kou kous kuba kubas lais lama lamas lammas lee leis leys liin liins lina linas loo loot loots loulu
+    loulus lout louts mafoo mafoos maim maims manna mannas masoola masoolas massa massas maud mauds maul
+    mauley mauleys mauls maus maza mazas mazy mazys meed meeds meek meeks meet meets milha milhas milla
+    millas moo mood moods moos mou moud mouds mous muley muleys murra murras mushaa mushaas muzz muzzs
+    naam naams nais naiss nakoo nakoos namazs nazir nazirs nee neis noons noun nouns nous nouss out
+    palatalism pennatulids phlobatannin prenatalist qasidas quei queis quey queys raad raads raash raashs
+    radii radiis raiss razees ree reis reiss reit reits risalas rood roods room rooms roub roubs roud
+    rouds saa saas sabra sabras sadh sadhs sain sains sakeens salloo salloos sarra sarras saums saya
+    sayas see seed seeds seel seels seem seems seens seer seers sha shama shee sheens sheer sheers shees
+    sheet sheets shoo shoor shoors shoos shou shous shubas sou soud souds sour sours sous spatulars taa
+    taar taars taas taboo taboos taboots tais tarau taraus taur taurs tawkee tawkees tee teen teens they
+    theys too tool tools toom tooms toos toot toots tou tour tours tous tout touts ulla ullas ura utai
+    utais utees waar waars wahoo wahoos wakeels wuzus yahoo yahoos yee yook yooks you youl youls yous
+    youth youths zains zak zar zat zati zatis zee zein zeins zimmis zimmiss zoo
     """
 }

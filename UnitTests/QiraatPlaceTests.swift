@@ -473,17 +473,17 @@ final class QiraatPlaceTests: XCTestCase {
         XCTAssertEqual(QiraatSiteTerm.form.title, note("B"))
     }
 
-    /// The surah card's Pages tile: the amount alone, on the same grid of quarters and thirds the
-    /// header's label uses.
-    func testASurahsPagesTileIsTheAmountAlone() throws {
+    /// A surah's length in pages, on the grid of quarters and thirds and with its own singular: the
+    /// header and Quran in Numbers write it alike.
+    func testASurahsLengthInPages() throws {
         try XCTSkipIf(AppLanguage.isArabicScript, "the Arabic interface counts pages in words")
-        XCTAssertEqual(SurahPageLength.amount(twelfths: 9), "¾")
-        XCTAssertEqual(SurahPageLength.amount(twelfths: 12), "1")
-        XCTAssertEqual(SurahPageLength.amount(twelfths: 28), "2⅓")
-        XCTAssertEqual(SurahPageLength.amount(twelfths: 48 * 12), "48")
-        // Al-Baqarah: the header's "48 Pages" and the tile's "48".
+        XCTAssertEqual(SurahPageLength.label(twelfths: 9), "¾ Page")
+        XCTAssertEqual(SurahPageLength.label(twelfths: 12), "1 Page")
+        XCTAssertEqual(SurahPageLength.label(twelfths: 28), "2⅓ Pages")
+        XCTAssertEqual(SurahPageLength.label(twelfths: 48 * 12), "48 Pages")
+        // Al-Baqarah: "48 Pages".
         let baqarah = try XCTUnwrap(QuranData.shared.surah(2))
-        XCTAssertTrue(baqarah.pageCountLabel.hasPrefix(SurahPageLength.amount(twelfths: baqarah.pageLengthTwelfths)))
+        XCTAssertEqual(baqarah.pageCountLabel, SurahPageLength.label(twelfths: baqarah.pageLengthTwelfths))
     }
 
     /// Runs `body` with the riwayah text columns loaded. They load only when the details switch (or a

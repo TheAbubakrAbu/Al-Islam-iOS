@@ -278,7 +278,7 @@ struct QuranWidgetEntryView: View {
         // The placeholder entry is already representative sample content, so show it as-is. Left redacted,
         // WidgetKit blurs it into the grey smudge that reads as "this widget is broken".
         .unredacted()
-        .widgetContainerBackground(accessory: isAccessoryRectangularFamily || isInlineFamily)
+        .widgetContainerBackground(accessory: isAccessoryRectangularFamily || isInlineFamily, opensAdhan: false)
         // A tap opens the ayah in the app when the entry knows which one it shows; `widgetURL(nil)`
         // keeps the plain "open the app" tap for the ones that don't.
         .widgetURL(entry.deepLink)

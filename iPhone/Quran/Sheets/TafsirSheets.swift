@@ -353,7 +353,7 @@ struct AyahTafsirSheet: View {
                 // an Arabic title inside an English sentence reorders under bidi ("on 2:2 تفسير ابن كثير").
                 let title = "\(request.author.summarizeSectionLabel) on \(tafsirRangeModelTitle)"
                 let displayTitle = String(localized: "\(request.author.summarizeSectionDisplayLabel) on \(tafsirRangeTitle)")
-                let content = viewModel.tafsirs.first(where: { request.author.matches($0.author) })?.content ?? ""
+                let content = viewModel.tafsirs.first(where: { request.author.matches($0.author) })?.prose ?? ""
                 if request.author.isArabic {
                     // An Arabic edition cannot go in alone: the model rejects a prompt that is mostly
                     // Arabic ("Unsupported language", seen 2026-09-05). It travels as the FOCUSED
@@ -470,7 +470,7 @@ struct AyahTafsirSheet: View {
         let link = AppLink.tafsir(surah: surahNumber, ayah: ayahNumber)
         let title = String(localized: "Tafsir of \(tafsirRangeTitle)")
         let author = selectedAuthor
-        let content = selectedTafsirText
+        let content = selectedTafsirEntry?.prose
         return PageShare(link: link, title: title, text: {
             guard let content else { return nil }
             let prose = AskAIText.stripMarkdown(TafsirMarkdownView.normalizedMarkdown(content))
@@ -1653,7 +1653,7 @@ private struct SurahInfoPlaybackCard: View {
 }
 #endif
 
-private struct TafsirMarkdownView: View {
+struct TafsirMarkdownView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -1667,6 +1667,12 @@ private struct TafsirMarkdownView: View {
     /// text view scrolls it into view - the sheet no longer drives that through a `ScrollViewProxy`,
     /// because with one text container there are no per-block view ids left to scroll to.
     var currentMatchIndex: Int? = nil
+
+    /// The note a tap on its number opened.
+    @State private var openNote: OpenNote?
+    private struct OpenNote: Identifiable {
+        let id: Int
+    }
 
     @Environment(\.sizeCategory) private var sizeCategory
 
@@ -1697,8 +1703,6 @@ private struct TafsirMarkdownView: View {
         }
     }
 
-    private var blocks: [TafsirMarkdownBlock] { Self.blocks(from: markdown) }
-
     static func normalizedMarkdown(_ markdown: String) -> String {
         markdown
             .replacingOccurrences(of: "\r\n", with: "\n")
@@ -1718,19 +1722,26 @@ private struct TafsirMarkdownView: View {
         return cache
     }()
 
-    static func blocks(from markdown: String) -> [TafsirMarkdownBlock] {
+    private static func parsed(_ markdown: String) -> TafsirBlocksBox {
         let key = markdown as NSString
-        if let hit = blocksCache.object(forKey: key) {
-            return hit.value
+        if let hit = blocksCache.object(forKey: key) { return hit }
+        let passage = TafsirNotes.split(normalizedMarkdown(markdown))
+        var blocks: [TafsirMarkdownBlock] = []
+        for block in passage.text.components(separatedBy: "\n\n") {
+            let raw = block.trimmingCharacters(in: .whitespacesAndNewlines)
+            // A full stop left on a line of its own, and a divider with nothing before it to part.
+            guard !raw.isEmpty, raw != "." else { continue }
+            let next = TafsirMarkdownBlock(raw: raw)
+            if next.kind == .divider, blocks.last.map({ $0.kind == .divider }) ?? true { continue }
+            blocks.append(next)
         }
-        let parsed = normalizedMarkdown(markdown)
-            .components(separatedBy: "\n\n")
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .map(TafsirMarkdownBlock.init(raw:))
-        blocksCache.setObject(TafsirBlocksBox(parsed), forKey: key)
-        return parsed
+        if blocks.last?.kind == .divider { blocks.removeLast() }
+        let box = TafsirBlocksBox(blocks, notes: passage.notes)
+        blocksCache.setObject(box, forKey: key)
+        return box
     }
+
+    static func notes(in markdown: String) -> [String] { parsed(markdown).notes }
 
     /// The whole entry as ONE attributed string, plus the ordered ranges of the search matches in it.
     ///
@@ -1752,31 +1763,53 @@ private struct TafsirMarkdownView: View {
         alignment: NSTextAlignment,
         currentMatchIndex: Int?
     ) -> (text: NSAttributedString, currentRange: NSRange?) {
-        let unlinked = baseDocument(markdown: markdown, alignment: alignment)
-        let accentColor = UIColor(accent)
-        // The references are links in the accent: the text view draws a link in its run's own colour.
-        var base = unlinked
-        if Self.hasLinks(unlinked) {
-            let colored = NSMutableAttributedString(attributedString: unlinked)
-            colored.enumerateAttribute(.link, in: NSRange(location: 0, length: colored.length)) { value, range, _ in
-                if value != nil { colored.addAttribute(.foregroundColor, value: accentColor, range: range) }
-            }
-            base = colored
-        }
-        let ranges = findRanges(markdown: markdown, in: base.string, query: searchText)
-        guard !ranges.isEmpty else { return (base, nil) }
+        painted(baseDocument(markdown: markdown, alignment: alignment), ranges: finds(markdown: markdown, query: searchText).text,
+                current: currentMatchIndex, isSearching: isSearching(searchText), accent: accent)
+    }
 
-        let highlighted = NSMutableAttributedString(attributedString: base)
-        for range in ranges {
-            highlighted.addAttribute(.foregroundColor, value: accentColor, range: range)
+    /// The notes under the passage, the same way: `current` counts on from the passage's own matches.
+    static func notesDocument(
+        markdown: String,
+        searchText: String,
+        accent: Color,
+        alignment: NSTextAlignment,
+        currentMatchIndex: Int?
+    ) -> (text: NSAttributedString, currentRange: NSRange?) {
+        let found = finds(markdown: markdown, query: searchText)
+        return painted(baseNotes(markdown: markdown, alignment: alignment), ranges: found.notes,
+                       current: currentMatchIndex.map { $0 - found.text.count }, isSearching: isSearching(searchText), accent: accent)
+    }
+
+    private static func isSearching(_ query: String) -> Bool {
+        !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    private static func painted(_ base: NSAttributedString, ranges: [NSRange], current: Int?, isSearching: Bool,
+                                accent: Color) -> (text: NSAttributedString, currentRange: NSRange?) {
+        let accentColor = UIColor(accent)
+        let page = NSMutableAttributedString(attributedString: base)
+        let whole = NSRange(location: 0, length: page.length)
+        // The references are links in the accent: the text view draws a link in its run's own colour. A note's link lies
+        // under its word too, for a finger to find, and only the number is coloured.
+        page.enumerateAttribute(.link, in: whole) { value, range, _ in
+            if let url = value as? URL, url.scheme != FootnoteStyle.linkScheme {
+                page.addAttribute(.foregroundColor, value: accentColor, range: range)
+            }
         }
+        page.enumerateAttribute(.noteNumber, in: whole) { value, range, _ in
+            if value != nil { page.addAttribute(.foregroundColor, value: accentColor, range: range) }
+        }
+        // The ayahs too, as a printed tafsir sets them in colour, until a search needs the colour for what it found.
+        if !isSearching {
+            page.enumerateAttribute(.quotedAyah, in: whole) { value, range, _ in
+                if value != nil { page.addAttribute(.foregroundColor, value: accentColor, range: range) }
+            }
+        }
+        for range in ranges { page.addAttribute(.foregroundColor, value: accentColor, range: range) }
         // The find bar's "current" hit also gets a soft box, so the up/down arrows are followable.
-        var currentRange: NSRange?
-        if let index = currentMatchIndex, ranges.indices.contains(index) {
-            currentRange = ranges[index]
-            highlighted.addAttribute(.backgroundColor, value: accentColor.withAlphaComponent(0.25), range: ranges[index])
-        }
-        return (highlighted, currentRange)
+        guard let current, ranges.indices.contains(current) else { return (page, nil) }
+        page.addAttribute(.backgroundColor, value: accentColor.withAlphaComponent(0.25), range: ranges[current])
+        return (page, ranges[current])
     }
 
     /// Whether the entry refers to any ayah (a link run in the document).
@@ -1791,17 +1824,19 @@ private struct TafsirMarkdownView: View {
     /// How many matches the find bar should report. Counted on the same rendered text `document` uses, so
     /// the count and the highlights can never disagree.
     static func matchCount(markdown: String, query: String) -> Int {
-        findRanges(markdown: markdown, in: baseDocument(markdown: markdown, alignment: .natural).string, query: query).count
+        let found = finds(markdown: markdown, query: query)
+        return found.text.count + found.notes.count
     }
 
     /// The last search and its answer (2026-12-26): the find bar counts the matches and the page colours them,
     /// both for the same words, and each tap on an arrow asked for them again. The text is the entry as it is
     /// written, so the key is the entry and how its Arabic is written (`baseDocument`'s own key).
     private static let findLock = NSLock()
-    nonisolated(unsafe) private static var lastFind: (markdown: String, writing: Int, query: String, ranges: [NSRange])?
+    nonisolated(unsafe) private static var lastFind: (markdown: String, writing: Int, query: String, ranges: Finds)?
+    typealias Finds = (text: [NSRange], notes: [NSRange])
 
-    private static func findRanges(markdown: String, in text: @autoclosure () -> String, query: String) -> [NSRange] {
-        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return [] }
+    private static func finds(markdown: String, query: String) -> Finds {
+        guard isSearching(query) else { return ([], []) }
         let writing = IslamTashkeel.hidden ? -1 : Settings.shared.arabicWriting.rawValue
         findLock.lock()
         if let lastFind, lastFind.writing == writing, lastFind.query == query, lastFind.markdown == markdown {
@@ -1810,7 +1845,9 @@ private struct TafsirMarkdownView: View {
             return ranges
         }
         findLock.unlock()
-        let ranges = matchRanges(in: text(), query: query)
+        let ranges: Finds = (matchRanges(in: baseDocument(markdown: markdown, alignment: .natural).string, query: query),
+                             notes(in: markdown).isEmpty ? []
+                                 : matchRanges(in: baseNotes(markdown: markdown, alignment: .natural).string, query: query))
         findLock.lock()
         lastFind = (markdown, writing, query, ranges)
         findLock.unlock()
@@ -1862,7 +1899,11 @@ private struct TafsirMarkdownView: View {
         if let hit = documentCache.object(forKey: key) { return hit.value }
 
         let document = NSMutableAttributedString()
-        for block in blocks(from: markdown).map(\.written) {
+        for block in parsed(markdown).value.map(\.written) {
+            if block.kind == .divider {
+                document.append(divider(font: bodyFont))
+                continue
+            }
             let isHeading = block.kind == .heading
             let font = isHeading ? headingFont : bodyFont
             // An Arabic edition's paragraph, or an English one that quotes Arabic.
@@ -1870,6 +1911,11 @@ private struct TafsirMarkdownView: View {
 
             let paragraph = NSMutableParagraphStyle()
             paragraph.alignment = alignment
+            if isArabic, alignment == .natural {
+                // The Arabic an English edition sets on a line of its own: at the right edge, as an ayah is over its translation.
+                paragraph.alignment = .right
+                paragraph.baseWritingDirection = .rightToLeft
+            }
             // The Arabic faces carry their own air between the lines.
             paragraph.lineSpacing = isArabic && arabicFace != Settings.systemArabicFontName ? 0 : isHeading ? 2 : 5
             // What used to be the VStack's 14pt spacing, now carried by the text itself.
@@ -1893,9 +1939,18 @@ private struct TafsirMarkdownView: View {
                 paragraph: paragraph,
                 arabicInline: !isArabic
             ))
-            if isArabic { ArabicPassage.apply(to: prose, size: font.pointSize, face: arabicFace) }
+            if isArabic {
+                ArabicPassage.apply(to: prose, size: font.pointSize, face: arabicFace, isAyah: block.isAyah)
+            } else {
+                // Its short phrases have no-break spaces by now (`ArabicInline`), which would end a run.
+                let page = prose.string.replacingOccurrences(of: "\u{00A0}", with: " ")
+                for (index, run) in QuranicInline.arabicRuns(in: page).enumerated() where block.ayahRuns.contains(index) {
+                    prose.addAttribute(.quotedAyah, value: true, range: run.range)
+                }
+            }
             document.append(prose)
         }
+        raiseNumbers(in: document, size: bodyFont.pointSize)
 
         // The ayahs the prose refers to ("(41:39)") open in the reader (`ScriptureCitations`).
         for hit in ScriptureCitations.tafsirHits(in: document.string) {
@@ -1905,6 +1960,72 @@ private struct TafsirMarkdownView: View {
         documentCache.setObject(TafsirDocumentBox(document), forKey: key)
         return document
     }
+
+    /// The line between two sections of the Arabic editions ("* *"): three quiet dots, with the text's own space round them.
+    private static func divider(font: UIFont) -> NSAttributedString {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        paragraph.paragraphSpacing = 14
+        return NSAttributedString(string: "\n\u{2022}   \u{2022}   \u{2022}", attributes: [
+            .font: font, .foregroundColor: UIColor.tertiaryLabel, .paragraphStyle: paragraph,
+        ])
+    }
+
+    /// Sets the notes' numbers: a little larger than a raised number is by itself, and a link, which lies under the word before
+    /// it too. The number alone is a third of the width a finger needs.
+    private static func raiseNumbers(in document: NSMutableAttributedString, size: CGFloat) {
+        let text = document.string as NSString
+        let font = UIFont.roundedSystemFont(ofSize: size * 1.1, weight: .semibold)
+        for (range, number) in TafsirNotes.numbers(in: document.string) {
+            document.addAttributes([.font: font, .noteNumber: true], range: range)
+            document.removeAttribute(.quotedAyah, range: range)
+            var start = range.location
+            while start > 0, let scalar = Unicode.Scalar(text.character(at: start - 1)), !CharacterSet.whitespacesAndNewlines.contains(scalar),
+                  document.attribute(.noteNumber, at: start - 1, effectiveRange: nil) == nil { start -= 1 }
+            guard let url = URL(string: "\(FootnoteStyle.linkScheme):\(number)") else { continue }
+            document.addAttribute(.link, value: url, range: NSRange(location: start, length: NSMaxRange(range) - start))
+        }
+    }
+
+    /// One note as the page writes it, its number before it.
+    private static func note(_ text: String, number: Int?, size: CGFloat, color: UIColor, alignment: NSTextAlignment) -> NSAttributedString {
+        let arabicFace = Settings.shared.nonQuranArabicFontName
+        let font = UIFont.roundedSystemFont(ofSize: size)
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = alignment
+        paragraph.lineSpacing = arabicFace == Settings.systemArabicFontName ? 3 : 0
+        paragraph.paragraphSpacing = 6
+        let written = ArabicPassage.bracketed(text.components(separatedBy: "\n\n").filter { !TafsirNotes.isDivider($0) }
+            .joined(separator: "\n").shownTashkeel.decomposingAlefMadda)
+        let string = NSMutableAttributedString(string: written, attributes: [
+            .font: font, .foregroundColor: color, .paragraphStyle: paragraph,
+        ])
+        ArabicPassage.apply(to: string, size: size, face: arabicFace)
+        if let number {
+            string.insert(NSAttributedString(string: FootnoteStyle.raised(number) + " ", attributes: [
+                .font: UIFont.roundedSystemFont(ofSize: size * 1.1, weight: .semibold), .foregroundColor: color,
+                .paragraphStyle: paragraph, .noteNumber: true,
+            ]), at: 0)
+        }
+        return string
+    }
+
+    private static func baseNotes(markdown: String, alignment: NSTextAlignment) -> NSAttributedString {
+        let size = notesSize
+        let writing = IslamTashkeel.hidden ? -1 : Settings.shared.arabicWriting.rawValue
+        let key = "notes|\(alignment.rawValue)|\(size)|\(Settings.shared.nonQuranArabicFontName)|\(writing)|\(markdown)" as NSString
+        if let hit = documentCache.object(forKey: key) { return hit.value }
+        let document = NSMutableAttributedString()
+        for (index, text) in notes(in: markdown).enumerated() {
+            if index > 0 { document.append(NSAttributedString(string: "\n", attributes: [.font: UIFont.roundedSystemFont(ofSize: size)])) }
+            document.append(note(text, number: index + 1, size: size, color: .secondaryLabel, alignment: alignment))
+        }
+        documentCache.setObject(TafsirDocumentBox(document), forKey: key)
+        return document
+    }
+
+    /// Under the passage's own size, as the notes under an ayah and a hadith are.
+    private static var notesSize: CGFloat { UIFont.preferredFont(forTextStyle: .body).pointSize * 0.82 }
 
     var body: some View {
         let document = Self.document(
@@ -1916,13 +2037,75 @@ private struct TafsirMarkdownView: View {
         )
 
         let linked = Self.hasLinks(document.text)
-        return SelectableTextView(attributed: document.text, scrollTarget: document.currentRange,
-                                  onLink: linked ? { url in ScriptureCitations.open(url) } : nil,
-                                  linkMenu: linked ? { url in ScriptureCitations.menu(for: url) } : nil)
-            // The fonts are resolved into the document above, so a type-size change must rebuild it.
-            .id(sizeCategory)
-            .frame(maxWidth: .infinity, alignment: frameAlignment)
+        VStack(alignment: stackAlignment, spacing: 14) {
+            SelectableTextView(attributed: document.text, scrollTarget: document.currentRange,
+                               onLink: linked ? { url in open(url) } : nil,
+                               linkMenu: linked ? { url in ScriptureCitations.menu(for: url) } : nil)
+                // The fonts are resolved into the document above, so a type-size change must rebuild it.
+                .id(sizeCategory)
+                .frame(maxWidth: .infinity, alignment: frameAlignment)
+
+            if !Self.notes(in: markdown).isEmpty {
+                FootnotesDisclosure(alignment: stackAlignment, size: Self.notesSize, accent: accent,
+                                    startsOpen: !Self.finds(markdown: markdown, query: searchText).notes.isEmpty) {
+                    let notes = Self.notesDocument(markdown: markdown, searchText: searchText, accent: accent,
+                                                   alignment: nsTextAlignment, currentMatchIndex: currentMatchIndex)
+                    SelectableTextView(attributed: notes.text, scrollTarget: notes.currentRange)
+                        .id(sizeCategory)
+                        .frame(maxWidth: .infinity, alignment: frameAlignment)
+                }
+            }
+        }
+        .sheet(item: $openNote) { open in
+            noteSheet(open.id)
+        }
+        #if DEBUG
+        // "-tafsirNote 3" opens a note a beat after the page: a number in a text view cannot be tapped headlessly.
+        .task {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let at = arguments.firstIndex(of: "-tafsirNote"), at + 1 < arguments.count, let number = Int(arguments[at + 1]),
+                  Self.notes(in: markdown).indices.contains(number - 1) else { return }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            openNote = OpenNote(id: number)
+        }
+        #endif
     }
+
+    private func open(_ url: URL) {
+        guard url.scheme == FootnoteStyle.linkScheme else { return ScriptureCitations.open(url) }
+        guard let number = Int(url.absoluteString.dropFirst(FootnoteStyle.linkScheme.count + 1)) else { return }
+        Settings.shared.hapticFeedback()
+        openNote = OpenNote(id: number)
+    }
+
+    /// One note by itself, over the line it belongs to: the list of them can be some two hundred notes further down.
+    @ViewBuilder
+    private func noteSheet(_ number: Int) -> some View {
+        let notes = Self.notes(in: markdown)
+        if notes.indices.contains(number - 1) {
+            let text = Self.painted(Self.note(notes[number - 1], number: nil, size: UIFont.preferredFont(forTextStyle: .body).pointSize,
+                                              color: .label, alignment: nsTextAlignment),
+                                    ranges: [], current: nil, isSearching: false, accent: accent).text
+            SheetNavigationContainer {
+                ScrollView {
+                    SelectableTextView(attributed: text)
+                        .frame(maxWidth: .infinity, alignment: frameAlignment)
+                        .leftToRightContent()
+                        .padding()
+                }
+                .navigationTitle(String(localized: "Footnote \(number)"))
+                .navigationBarTitleDisplayMode(.inline)
+                .sheetDismissToolbar()
+                .accentWashedBackground()
+            }
+            .smallMediumSheetPresentation()
+        }
+    }
+}
+
+private extension NSAttributedString.Key {
+    /// On the raised number of a note (`TafsirNotes`): the page gives it the accent.
+    static let noteNumber = NSAttributedString.Key("AlIslamNoteNumber")
 }
 
 /// Find in a page of Arabic, where an ayah has the mushaf's spelling and the words round it have everyday spelling. What is
@@ -1978,7 +2161,8 @@ enum ArabicFind {
             case 0x0651:
                 if !out.isEmpty { (out[out.count - 1].doubled, out[out.count - 1].end) = (true, i + 1) }
             case 0x0654 where carrier == 0x0640: add(yaa, or: alif, optional: true)
-            case 0x0640, 0x200C...0x200F: break
+            // The number of a note and the mark before it stand in the middle of a phrase (`TafsirNotes`).
+            case 0x0640, 0x200C...0x200F, 0x2060, 0xB9, 0xB2, 0xB3, 0x2070, 0x2074...0x2079: break
             case _ where isMark(unit):
                 if !out.isEmpty, out[out.count - 1].code != space { out[out.count - 1].end = i + 1 }
             case 0x20, 0x0A, 0x0D, 0x09, 0xA0, 0x2028, 0x2029:
@@ -2062,7 +2246,11 @@ private final class TafsirDocumentBox {
 
 private final class TafsirBlocksBox {
     let value: [TafsirMarkdownBlock]
-    init(_ value: [TafsirMarkdownBlock]) { self.value = value }
+    let notes: [String]
+    init(_ value: [TafsirMarkdownBlock], notes: [String]) {
+        self.value = value
+        self.notes = notes
+    }
 }
 
 private final class TafsirAttributedBox {
@@ -2074,6 +2262,8 @@ private struct TafsirMarkdownBlock {
     enum Kind {
         case heading
         case body
+        /// "* *" between two sections.
+        case divider
     }
 
     let kind: Kind
@@ -2087,20 +2277,33 @@ private struct TafsirMarkdownBlock {
     /// which this leaves alone. What is shared is the stored text.
     var written: TafsirMarkdownBlock {
         guard displayText.containsArabicLetters else { return self }
-        let text = QuranicInline.isMostlyArabic(displayText) ? displayText.shownTashkeel : displayText.shownProseTashkeel
-        return TafsirMarkdownBlock(kind: kind, text: text.decomposingAlefMadda)
+        let isArabic = QuranicInline.isMostlyArabic(displayText)
+        let text = isArabic ? ArabicPassage.bracketed(displayText).shownTashkeel : displayText.shownProseTashkeel
+        return TafsirMarkdownBlock(kind: kind, text: text.decomposingAlefMadda, isAyah: isArabic && ArabicPassage.isAyah(displayText),
+                                   ayahRuns: isArabic ? [] : QuranicInline.arabicRuns(in: displayText.replacingOccurrences(of: "\u{00A0}", with: " "))
+                                       .enumerated().filter(\.element.quranic).map(\.offset))
     }
 
-    private init(kind: Kind, text: String) {
+    /// Of a `written` block, told from the stored text, since the writer gives the scholars' own Arabic the mushaf's sukoon:
+    /// whether it is an ayah and nothing else, and in English which of its runs of Arabic are ayahs.
+    private(set) var isAyah = false
+    private(set) var ayahRuns: [Int] = []
+
+    private init(kind: Kind, text: String, isAyah: Bool, ayahRuns: [Int]) {
         self.kind = kind
         rawText = text
         displayText = text
+        self.isAyah = isAyah
+        self.ayahRuns = ayahRuns
     }
 
     init(raw: String) {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        if trimmed.hasPrefix("## ") {
+        if TafsirNotes.isDivider(trimmed) {
+            kind = .divider
+            rawText = trimmed
+        } else if trimmed.hasPrefix("## ") {
             kind = .heading
             rawText = String(trimmed.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines)
         } else if trimmed.hasPrefix("# ") {

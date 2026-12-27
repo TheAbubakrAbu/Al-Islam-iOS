@@ -401,7 +401,7 @@ HANDMADE = {
     ("mishkat_almasabih", 26): lambda t: by_phrase(t, ("1 i.e. Book XXIV,", None, [("Hypocrisy and Pride", "1")])),
     ("mishkat_almasabih", 2389): lambda t: by_phrase(t, ("2. cf. page", "n. 1.", [("for Thy love, ", "2")])),
     ("mishkat_almasabih", 4074): lambda t: by_phrase(
-        t, ("1. It it noteworthy", "are addressed.", [("hand my soul is, you ", "1")]),
+        t, ("1. It is noteworthy", "are addressed.", [("hand my soul is, you ", "1")]),
         ("2. See p. 684.", None, [("wedding-feast. ", "2")])),
     ("mishkat_almasabih", 4705): lambda t: by_phrase(
         t, ("Quran; 53:11", "53:11", [("what it saw", "[1]")]), ("Quran; 53:13", "53:13", [("another descent", "[2]")]),
@@ -482,7 +482,7 @@ def ibnmajah(t):
     elif n == 1678:
         numbered(t, "n:", before="")
     elif n == 1764:
-        by_phrase(t, ("[1] (65:40),", "(65:40),", [("concerning women", "[l]")]),
+        by_phrase(t, ("[1] (65:40),", "(65:40),", [("concerning women", "[1]")]),
                   ("[2] (2:234)", None, [("after (the Verses", "[2]")]))
     elif n == 2214:
         numbered(t, "[n]", before="")

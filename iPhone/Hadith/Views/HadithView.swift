@@ -881,8 +881,12 @@ struct HadithView: View {
             // into the field once the pop has landed, the way the Quran tab's history chips search.
             .onReceive(HadithSearchHandoff.shared.$pendingTerm) { term in
                 guard let term else { return }
-                HadithSearchHandoff.shared.pendingTerm = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { searchText = term }
+                // Cleared a turn later: a clear made inside the delivery is written over by the value itself, and
+                // the term typed itself in again when an iPad window changed width (2026-12-26).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                    if HadithSearchHandoff.shared.pendingTerm == term { HadithSearchHandoff.shared.pendingTerm = nil }
+                    searchText = term
+                }
             }
             // Every caller in the tab sets one of these two request vars; here they become `bookPath`
             // values, which both containers navigate by (a legacy `destination` link inside a split
@@ -1814,7 +1818,9 @@ struct HadithView: View {
     /// The bookmarks a search held to them lists: every one with nothing typed, else those whose
     /// reference or note carries what was typed. In collection order, as the tab lists them.
     private var bookmarkSearchMatches: [HadithBookmark] {
-        let all = userData.bookmarksInCollectionOrder
+        // From the chosen books only, as the Books filter promises of the whole search (2026-12-26).
+        let books = searchFilters.books
+        let all = userData.bookmarksInCollectionOrder.filter { books.isEmpty || books.contains($0.slug) }
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return all }
         let spellings = LatinSpelling.alternatives(of: query)
@@ -1838,7 +1844,9 @@ struct HadithView: View {
                 accentTitle: true
             )) {
                 if matches.isEmpty {
-                    EmptyStateView("No bookmarks yet. Hold a hadith and choose Bookmark to save it here.", symbol: "bookmark")
+                    EmptyStateView(userData.bookmarks.isEmpty
+                                   ? String(localized: "No bookmarks yet. Hold a hadith and choose Bookmark to save it here.")
+                                   : String(localized: "No chapter or hadith matches with these filters."), symbol: "bookmark")
                 } else {
                     ForEach(matches) { bookmark in
                         HadithBookmarkRow(bookmark: bookmark)

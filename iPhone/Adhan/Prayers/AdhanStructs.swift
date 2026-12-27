@@ -191,6 +191,9 @@ struct HijriDate: Identifiable, Codable {
     /// The interface language `english` was written in (`AppLanguage.code`): outside English that line is the
     /// locale's own Hijri date, so a language change recomputes it the same day. Optional, as above.
     var language: String? = nil
+    /// The time zone it was made in: 8 PM in New York is already the next day in London, so after a flight
+    /// yesterday's line passed for today's (2026-12-26). Optional, as above.
+    var zone: String? = nil
 }
 
 extension HijriDate {

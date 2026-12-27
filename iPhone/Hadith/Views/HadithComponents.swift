@@ -1921,7 +1921,12 @@ struct HadithRow: View, Equatable {
                     settings.hapticFeedback()
                     showSimilarSheet = true
                 } label: {
-                    Label("Similar Hadiths", systemImage: "doc.text.magnifyingglass")
+                    Label {
+                        Text("Similar Hadiths")
+                        Text(verbatim: HadithActionCounts.hadiths(SimilarHadithsStore.shared.matchCount(slug: book.slug, idInBook: hadith.idInBook)))
+                    } icon: {
+                        Image(systemName: "doc.text.magnifyingglass")
+                    }
                 }
             }
 

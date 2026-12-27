@@ -282,25 +282,33 @@ when **every** word of the quote agrees with it: the letters, the alifs, the ham
 
 | Edition | How it marks an ayah | Quotes | Respelled |
 | --- | --- | --- | --- |
-| Ibn Kathir (Arabic) | ﴿ ﴾ | 26,686 | 25,064 |
-| al-Tabari | ﴿ ﴾ | 49,979 | 44,678 |
-| as-Saadi | { } | 17,240 | 14,680 |
+| Ibn Kathir (Arabic) | ﴿ ﴾ | 26,686 | 25,679 |
+| al-Tabari | ﴿ ﴾ | 49,979 | 44,847 |
+| as-Saadi | { } | 17,240 | 14,704 |
 | Ibn Kathir (English) | a run of Arabic, not in « » | 22,307 | 19,766 |
 | Maarif ul-Quran | the same | 7,687 | 5,248 |
-| Surah introductions (Ibn Ashur, `surahinfos.qpk`) | ﴿ ﴾ or { } | 639 | 510 |
+| Surah introductions (Ibn Ashur, `surahinfos.qpk`) | ﴿ ﴾ or { } | 639 | 512 |
+| Hadith Encyclopedia (`HadeethEnc.henc`) | { }, ( ), « » or quotation marks | 693 | 673 |
 
 - **Another reading is not Hafs misspelled.** Where the ten differ (`QiraatVariants`), or the words around the quote speak of a
   reading, the quote has to carry the vowels that decide. ﴿مَلِك يَوْمِ الدِّينِ﴾ stays as Ibn Kathir's page has it.
 - The passage's own ayahs are tried first. Elsewhere all the places that match have to be spelled alike.
 - A run in an English edition needs three words, or a line of its own and a place in the passage's own ayahs.
 - What is left is another reading, a slip of the edition, a hadith, Urdu (Maarif), or the scholar's own words. It is not guessed at.
-- Tazkirul Quran quotes no Arabic. The explanations from HadeethEnc quote about 400 ayahs in ordinary spelling, and keep them:
-  its terms allow no change to the text (`Docs/Tilawa/Tilawa Licences.md`).
+- Tazkirul Quran quotes no Arabic.
+- An editor's note in the middle of an ayah (`[[ ]]`) is lifted out before the words are matched, and put back after the same word.
+- **The Hadith Encyclopedia** (2026-12-26, permission to edit it given to Abu). It has 471 ayahs in { } and 205 more in ( ) or quotation
+  marks, which it uses for hadiths too: those count only where the words before them say it is the Quran, or no hadith has them
+  (`HENC_AYAH`, `HENC_SAID`). A quote that is matched is written in ﴿ ﴾. Its own slips in an ayah are listed by hand (`HENC_PLACES`).
+  The hadiths themselves are never touched. After `Scripts/build_hadeethenc_pack.py`, run `Scripts/tafsir_quran_words.py hadeethenc`.
 
 **The page.** `TafsirMarkdownBlock.written` draws the rest with `ArabicWriting`, and shows no marks when Tashkeel is off.
 `ArabicPassage` sets a quoted ayah whole in the mushaf's face and the prose in the reader's. It used to take each word with a
 Quranic sign for the Quran's, which would now set one sentence in two faces. The mushaf's face has no ﴿ ﴾, so the brackets take the
 reader's face where it has them (IndoPak, Kufi) and the face with dots elsewhere; left alone, one of a pair could be another shape.
+A quoted ayah is in the accent color, brackets and all (`.quotedAyah`), until something is searched for: the color is then for what
+the search found. as-Saadi's { } are drawn as ﴿ ﴾. The Hadith Encyclopedia's explanation, lessons and sources are drawn the same way
+(`ArabicPassageText`), at the hadith's font and size.
 
 **The find bar.** `ArabicFind` finds a word typed the everyday way in either spelling: الصلاة finds ٱلصَّلَوٰةَ, يا أيها finds يَٰٓأَيُّهَا,
 الليل finds ٱلَّيۡلِ, and رضي finds رَضِىَ. The longest page (84,000 characters) takes about 3 milliseconds.

@@ -263,7 +263,25 @@ final class AskAIConversation: ObservableObject {
     }
     /// What the next question is answered from (`AskAIScope`), kept between visits.
     @Published var scope: AskAIScope {
-        didSet { UserDefaults.standard.set(scope.rawValue, forKey: "askAIScope") }
+        didSet { if !opensScope { UserDefaults.standard.set(scope.rawValue, forKey: "askAIScope") } }
+    }
+    /// Set while `openScope` moves the scope for a visit: only a choice of the reader's own is remembered.
+    private var opensScope = false
+
+    /// The scope a new conversation opens with. An article's questions, and one a search brings in, are for the
+    /// whole library: a choice left from another visit answered "patience" with the prayer times (2026-12-26).
+    /// Ask AI opened by itself goes back to the reader's own last choice.
+    func openScope(wholeLibrary: Bool) {
+        let saved = AskAIScope(rawValue: UserDefaults.standard.string(forKey: "askAIScope") ?? "") ?? .everything
+        openScope(wholeLibrary || !AskAIScope.available.contains(saved) ? .everything : saved)
+    }
+
+    /// The scope a visit was left with, for the way back to it from a page that opened Ask AI of its own.
+    func openScope(_ next: AskAIScope) {
+        guard scope != next else { return }
+        opensScope = true
+        scope = next
+        opensScope = false
     }
     /// The scope of the turn in flight, for its prompt.
     private var turnScope: AskAIScope = .everything

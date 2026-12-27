@@ -233,8 +233,10 @@ struct Surah: Codable, Identifiable, Equatable {
         #endif
     }
 
+    /// Hafs's count while the riwayah's text is still loading, never "0 Ayahs".
     func ayahCountLabel(for displayQiraah: String? = nil) -> String {
-        let count = displayQiraah == nil ? numberOfAyahs : numberOfAyahs(for: displayQiraah)
+        let own = displayQiraah == nil ? 0 : numberOfAyahs(for: displayQiraah)
+        let count = own > 0 ? own : numberOfAyahs
         return count == 1 ? String(localized: "1 Ayah") : String(localized: "\(count) Ayahs")
     }
 
@@ -261,23 +263,6 @@ struct Surah: Codable, Identifiable, Equatable {
 enum SurahPageLength {
     static func twelfths(surahID: Int) -> Int? {
         pageLengthTwelfths.indices.contains(surahID - 1) ? pageLengthTwelfths[surahID - 1] : nil
-    }
-
-    /// The amount alone, under a "Pages" heading: "¾", "1", "2⅓". The Arabic interface keeps its
-    /// words ("صفحتان وثلث"), which carry the noun.
-    static func amount(twelfths: Int) -> String {
-        if AppLanguage.isArabicScript { return arabicLabel(twelfths: twelfths) }
-        let whole = twelfths / 12
-        let part: String
-        switch twelfths % 12 {
-        case 3: part = "¼"
-        case 4: part = "⅓"
-        case 6: part = "½"
-        case 8: part = "⅔"
-        case 9: part = "¾"
-        default: part = ""
-        }
-        return whole == 0 && !part.isEmpty ? part : "\(whole.formatted())\(part)"
     }
 
     /// "¾ Page", "1 Page", "2⅓ Pages" ("¾ Pg", "2⅓ Pgs" short, for the watch).

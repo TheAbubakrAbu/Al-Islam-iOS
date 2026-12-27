@@ -682,8 +682,7 @@ struct LegendWordTile<Word: View>: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     word().frame(maxWidth: .infinity)
-                    // A number beside the caption holds the far edge, so the words stay at the near one.
-                    words(centered: LegendAlign.centered && (pill == nil || pillInCorner))
+                    words(centered: rowNames.names.count > 1)
                 }
                 .padding(.top, 6)
                 .padding(.bottom, 10)
@@ -698,7 +697,9 @@ struct LegendWordTile<Word: View>: View {
         .legendTile(wash: surfaceColor, gathers: wide ? .trailing : .top)
     }
 
-    /// `centered`: under the word's own middle instead of from the near edge (`LegendAlign`).
+    /// `centered`: a tile that shares its row sets its name and line under the word's own middle (Abu, 2026-12-26:
+    /// "should for legend it be centered rather than leading?"). A tile as wide as the page keeps the near edge,
+    /// where its longer line reads as a list does.
     private func words(centered: Bool) -> some View {
         VStack(alignment: centered ? .center : .leading, spacing: 1) {
             LegendTileName(title: title, dimmed: dimmed, alignment: centered ? .top : .topLeading, closes: true, dot: dot)
@@ -709,12 +710,21 @@ struct LegendWordTile<Word: View>: View {
                         .foregroundStyle(Color.secondaryOnGlass)
                 }
             }
-            if caption != nil || (pill != nil && !pillInCorner) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    if let caption {
-                        QuotedArabicText(caption, .caption)
-                            .foregroundStyle(Color.secondaryOnGlass)
+            if centered, let pill, !pillInCorner {
+                // Beside a line that wraps, the number would hang at the end of its first words: it goes under.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        line.lineLimit(1).minimumScaleFactor(0.9)
+                        pill
                     }
+                    VStack(spacing: 1) {
+                        line
+                        pill
+                    }
+                }
+            } else if caption != nil || (pill != nil && !pillInCorner) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    line
                     if !centered { Spacer(minLength: 0) }
                     if !pillInCorner { pill }
                 }
@@ -724,20 +734,13 @@ struct LegendWordTile<Word: View>: View {
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
     }
-}
 
-/// Where a tall tile's name and line stand under its word. From the near edge, as on every other tile.
-enum LegendAlign {
-    /// "-legendAlign center" sets them under the word's middle. Headless comparisons only.
-    static let centered: Bool = {
-        #if DEBUG
-        let arguments = ProcessInfo.processInfo.arguments
-        guard let flag = arguments.firstIndex(of: "-legendAlign"), arguments.indices.contains(flag + 1) else { return false }
-        return arguments[flag + 1] == "center"
-        #else
-        return false
-        #endif
-    }()
+    @ViewBuilder private var line: some View {
+        if let caption {
+            QuotedArabicText(caption, .caption)
+                .foregroundStyle(Color.secondaryOnGlass)
+        }
+    }
 }
 
 /// What the tiles of one row are called, in English and in Arabic.

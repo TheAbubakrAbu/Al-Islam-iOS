@@ -153,6 +153,7 @@ enum CloudMergeRules {
         "zakahCash": .fillIfMissing, "zakahGold": .fillIfMissing, "zakahSilver": .fillIfMissing,
         "zakahBusiness": .fillIfMissing, "zakahTradeShares": .fillIfMissing, "zakahLongShares": .fillIfMissing,
         "zakahOwedToYou": .fillIfMissing, "zakahDebts": .fillIfMissing, "zakahMetalPrice": .fillIfMissing,
+        "zakahGoldSilver": .fillIfMissing, "zakahInvestments": .fillIfMissing,
         "zakahGoldPrice": .fillIfMissing, "zakahSilverPrice": .fillIfMissing,
         "zakahNisab": .fillIfMissing, "zakahFitrPeople": .fillIfMissing, "zakahFitrCost": .fillIfMissing,
         "faraidEstate": .fillIfMissing, "faraidDebts": .fillIfMissing, "faraidFuneral": .fillIfMissing,

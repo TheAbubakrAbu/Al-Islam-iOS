@@ -97,6 +97,34 @@ final class QiblaFullScreenTests: XCTestCase {
         XCTAssertTrue(share.waitForNonExistence(timeout: 5), "a tap beside the words did not close the Name")
     }
 
+    /// A request from outside (a prayer widget's tap, the Qiblah control) comes in with a page of the tracker's own
+    /// rows open over the tab: the page gives way at once. The compass used to come up only when the reader next
+    /// went back (2026-12-26).
+    func testTheTrackersPageGivesWayToARequestFromOutside() throws {
+        // The tracker joins the tab once a prayer is marked: the demo's marks, only where there are none.
+        let seeding = XCUIApplication()
+        seeding.launchArguments = ["-skipNotificationPrompt", "-launchTabAdhan", "-openPrayerTracker", "-seedTrackerDemo"]
+        seeding.launch()
+        Thread.sleep(forTimeInterval: 8)
+        let app = launch(["-adhanTrackerFirst"])
+        for (link, answer) in [("alislam://open?tab=adhan", "the prayer times"), ("alislam://open?tab=qibla", "the compass")] {
+            let door = app.buttons["History & Insights"].firstMatch
+            for _ in 0..<6 where !(door.exists && door.isHittable) { app.swipeUp(velocity: .slow) }
+            XCTAssertTrue(door.exists, "the tracker is not on the tab")
+            door.tap()
+            let page = app.navigationBars["Prayer Tracker"]
+            XCTAssertTrue(page.waitForExistence(timeout: 8), "History & Insights did not open")
+            Thread.sleep(forTimeInterval: 1)
+
+            XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: link)))
+            let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            let allow = springboard.buttons["Open"].firstMatch
+            if allow.waitForExistence(timeout: 3) { allow.tap() }
+            XCTAssertTrue(page.waitForNonExistence(timeout: 8), "\(answer) waited under the tracker's page")
+        }
+        XCTAssertTrue(fullScreenHint(app).waitForExistence(timeout: 8), "the compass did not open once the page gave way")
+    }
+
     // MARK: Helpers
 
     private func launch(_ arguments: [String] = [], tab: String = "-launchTabAdhan") -> XCUIApplication {

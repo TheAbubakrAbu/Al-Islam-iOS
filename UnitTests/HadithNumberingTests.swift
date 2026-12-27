@@ -42,6 +42,21 @@ final class HadithNumberingTests: XCTestCase {
         XCTAssertGreaterThan(opening.idInBook, 1)
     }
 
+    /// A number finds its own row in every book, the ones with rows out of order included (Musnad Ahmad has
+    /// fifteen, Mishkat five), and a number no row has finds none (2026-12-26).
+    func testANumberFindsItsOwnRow() throws {
+        for slug in Self.slugs {
+            let data = try book(slug)
+            var wrong: [Int] = []
+            for hadith in data.hadiths where data.hadith(numbered: hadith.idInBook)?.row != hadith.row { wrong.append(hadith.idInBook) }
+            XCTAssertEqual(wrong, [], slug)
+            XCTAssertNil(data.hadith(numbered: 0), slug)
+            XCTAssertNil(data.hadith(numbered: (data.hadiths.map(\.idInBook).max() ?? 0) + 1), slug)
+            XCTAssertNil(data.hadith(numbered: Int.min), slug)
+            XCTAssertNil(data.hadith(numbered: Int.max), slug)
+        }
+    }
+
     /// The place last read is filed a second after it is reached. Leaving the app inside that second
     /// files it at once, and only once (2026-12-25).
     @MainActor

@@ -72,6 +72,19 @@ final class HadithChainPage: ObservableObject {
     }
 }
 
+extension HadithChainPage {
+    /// The number over this hadith's chain, for the hold sheet: the same chain the page draws, decoded
+    /// without its English. 0 where the page draws none of the hadith's own.
+    static func narrators(book: HadithCatalogBook, hadith: HadithBookData.Hadith) -> Int {
+        let store = HadithChainStore.shared
+        let bookData = HadithStore.shared.book(book)
+        let chain = store.joinedChain(slug: book.slug, idInBook: hadith.idInBook, arabic: hadith.arabic, bookTitle: book.displayTitle,
+                                      row: { id in bookData?.hadith(numbered: id).map { ($0.arabic, HadithCatalogBook.displayNumber($0.displayNumber)) } })
+            ?? store.chain(slug: book.slug, idInBook: hadith.idInBook, arabic: hadith.arabic, bookTitle: book.displayTitle)
+        return chain.map(HadithChainSheet.narratorCount) ?? 0
+    }
+}
+
 /// A hadith a chain carries on from, or one that carries on from it, as a door: its reference, and a
 /// tap closes the sheet and opens it in its book (`hadithOpenInBook`). A view of its own because that
 /// request is set by the sheet's root, below the sheet's own environment.
@@ -136,7 +149,7 @@ struct HadithChainSheet: View {
 
     /// The narrators the chain names, the collector among them. The Prophet ﷺ is the chain's
     /// source, not one of its narrators.
-    private static func narratorCount(_ chain: IsnadChain) -> Int {
+    static func narratorCount(_ chain: IsnadChain) -> Int {
         let layers = chain.top + chain.branches.flatMap(\.layers) + chain.bottom
         return layers.reduce(0) { $0 + $1.nodes.filter { $0.role != .prophet }.count }
     }

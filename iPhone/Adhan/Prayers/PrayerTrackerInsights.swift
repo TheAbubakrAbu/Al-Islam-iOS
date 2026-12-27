@@ -181,8 +181,8 @@ struct PrayerTrackerInsights: Equatable {
         let today = calendar.startOfDay(for: today)
         let todayKey = dayKey(today)
         // The whole history is walked back to the first tracked day, under the stats engine's cap
-        // (retention prunes at 1,850 days; a longer walk means a corrupt earliest key).
-        let span = range.days ?? 2_000
+        // (retention prunes at 3,660 days; a longer walk means a corrupt earliest key).
+        let span = range.days ?? 4_000
         let names = Settings.canonicalObligatoryPrayers
         var previousOnTime = 0
         var previousDue = 0

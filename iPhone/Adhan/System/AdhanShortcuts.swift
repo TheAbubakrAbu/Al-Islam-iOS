@@ -56,7 +56,8 @@ private extension Settings {
     }
 
     func spokenPrayerName(for prayer: Prayer) -> String {
-        prayer.nameTransliteration == "Jumuah" ? String(localized: "Jumuah (Dhuhr)") : prayer.nameTransliteration.localizedDisplay
+        prayer.nameTransliteration == "Jumuah" ? String(localized: "Jumuah (Dhuhr)")
+            : customDisplayName(forPrayerKey: prayer.nameTransliteration, marks: false) ?? prayer.nameTransliteration.localizedDisplay
     }
 
     func prayerTimeMessage(prefix: String, prayer: Prayer) -> String {

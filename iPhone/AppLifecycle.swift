@@ -463,6 +463,9 @@ enum MemoryTrim {
         // The Miracles library and its decoded illustrations (a 40-frame animation is ~27 MB).
         MiraclesStore.shared.unload()
         MiracleImageLoader.purgeDecodedImages()
+        // The articles' parsed paragraphs and the citations found in them.
+        ArticleMarkdownCache.purge()
+        ScriptureCitations.purge()
         #if HAS_HADITH
         // The long-narration chunk memo (rebuilt per row on demand).
         HadithArabicChunks.purgeCache()

@@ -48,9 +48,11 @@ struct WidgetsSettingsView: View {
             SettingsToggle(String(localized: "Include Optional Prayers in Widgets"),
                            caption: String(localized: "The countdowns include your optional prayers"),
                            isOn: $adhanSettings.nextIncludesOptionalPrayers)
+            #if HAS_WEATHER
             SettingsToggle(String(localized: "Weather"),
                            caption: String(localized: "Weather on the widgets; uses your location"),
                            isOn: $adhanSettings.skyShowsWeather)
+            #endif
         }
     }
 

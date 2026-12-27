@@ -415,11 +415,19 @@ func ayahStudyMenu(
 
             // The repeated phrases (mutashabihat): the same sheet, opened on its phrases tab.
             if mutashabihat {
+                let phraseCount = SimilarAyahIndex.shared.phraseCount(surah: surah, ayah: ayah)
                 Button {
                     settings.hapticFeedback()
                     open(.mutashabihat)
                 } label: {
-                    Label("Mutashabihat", systemImage: "text.quote")
+                    Label {
+                        Text("Mutashabihat")
+                        if phraseCount > 0 {
+                            Text(verbatim: SimilarAyahCountText.phrases(phraseCount))
+                        }
+                    } icon: {
+                        Image(systemName: "text.quote")
+                    }
                 }
             }
 
@@ -960,7 +968,11 @@ struct AyahTafsirEntry: Identifiable {
     let groupVerse: String?
     /// The ayahs of this surah the passage covers (the pack's own run), the asked ayah always among them.
     let passageAyahs: ClosedRange<Int>
+    /// As the pack has it, with the editors' notes in it (`TafsirNotes`): what the page draws.
     let content: String
+
+    /// The passage without the notes: what is copied, shared, and read by the on-device model.
+    var prose: String { TafsirNotes.without(content) }
 
     var id: String { author }
 }
@@ -1973,7 +1985,10 @@ extension FocusItem {
     static func surah(_ surah: Surah) -> FocusItem {
         // The name honours Hide Tashkeel / Hide Dots like the list rows and toolbar title do.
         let displayName = Settings.shared.cleanedQuranArabic(surah.nameArabic)
-        let footnote = String(localized: "\(surah.type.capitalized.localizedDisplay) · \(surah.numberOfAyahs) ayahs")
+        // Counted as the row that was held counts them: the reader's riwayah.
+        let own = surah.numberOfAyahs(for: Settings.shared.displayQiraahForArabic)
+        let ayahCount = own > 0 ? own : surah.numberOfAyahs
+        let footnote = String(localized: "\(surah.type.capitalized.localizedDisplay) · \(ayahCount) ayahs")
         // In Arabic the hero already IS the name and there is no English meaning: the caption carries
         // the type and length alone, and the share text names the surah once.
         if AppLanguage.isArabicScript {
@@ -1998,7 +2013,7 @@ extension FocusItem {
             shareText: String(localized: """
             Surah \(surah.id) - \(surah.nameTransliteration) (\(displayName))
             \(surah.localizedMeaning)
-            \(surah.type.capitalized.localizedDisplay) · \(surah.numberOfAyahs) ayahs
+            \(surah.type.capitalized.localizedDisplay) · \(ayahCount) ayahs
             """)
         )
         .linked(to: .surah(surah.id), title: String(localized: "Surah \(surah.id): \(surah.displayName)"))

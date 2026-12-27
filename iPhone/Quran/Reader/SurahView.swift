@@ -2506,7 +2506,7 @@ struct SurahView: View {
     /// better"). From 2026-11-30 until then they were the reading rows, shrunk, a card each.
     private func compactResults(_ rows: [FindRow]) -> some View {
         let favorites = Set(settings.favoriteSurahs)
-        let bookmarks = Set(settings.bookmarkedAyahs.map(\.id))
+        let bookmarks = settings.bookmarkedAyahIDs
         return Section {
             ForEach(rows, id: \.key) { row in
                 compactResultRow(row, favorites: favorites, bookmarks: bookmarks)

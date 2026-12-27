@@ -181,6 +181,8 @@ enum QuranWidgetStore {
     static func save(_ snapshot: QuranWidgetSnapshot) {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         defaults?.set(data, forKey: key)
+        // The next load is of these very bytes: without this it decoded what was just written (2026-12-26).
+        memoLock.lock(); memo = (data, snapshot); memoLock.unlock()
         #if DEBUG
         if Settings.debugPublishCounterEnabled { NSLog("SNAPSHOT quran %d bytes", data.count) }
         #endif
