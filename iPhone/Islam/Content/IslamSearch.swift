@@ -4321,7 +4321,7 @@ enum ArticleSources {
             ArticleSource(title: "Ar-Raḥīq al-Makhtūm (The Sealed Nectar)", subtitle: "Ṣafī ar-Raḥmān al-Mubārakpūrī"),
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
             ArticleSource(title: "حَجَّةُ الوَدَاع", subtitle: "IslamQA", url: "https://islamqa.info/ar/answers/175128"),
-            ArticleSource(title: "مُقتَطَفَاتٌ مِن خُطبَةِ حَجَّةِ الوَدَاع", subtitle: "Ibn Bāz", url: "https://binbaz.org.sa/videos/96/مقتطفات-من-خطبة-حجة-الوداع"),
+            ArticleSource(title: "مُقتَطَفَاتٌ مِن خُطبَةِ حَجَّةِ الوَدَاع", subtitle: "Ibn Bāz", url: "https://binbaz.org.sa/videos/96/%D9%85%D9%82%D8%AA%D8%B7%D9%81%D8%A7%D8%AA-%D9%85%D9%86-%D8%AE%D8%B7%D8%A8%D8%A9-%D8%AD%D8%AC%D8%A9-%D8%A7%D9%84%D9%88%D8%AF%D8%A7%D8%B9"),
         ],
         "AhlulBaytView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
@@ -4442,7 +4442,7 @@ enum ArticleSources {
             ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Al-Bāʿith al-Ḥathīth", subtitle: "Ibn Kathīr, on hadith sciences"),
             ArticleSource(title: "تَرجَمَةٌ مُوجَزَةٌ لِلحَافِظِ ابنِ كَثِير", subtitle: "IslamQA", url: "https://islamqa.info/ar/answers/110699"),
-            ArticleSource(title: "التَّعرِيفُ بِكِتَابِ البِدَايَةِ وَالنِّهَايَةِ وَكُتُبٌ يُنصَحُ بِاقتِنَائِهَا", subtitle: "Ibn Bāz", url: "https://binbaz.org.sa/fatwas/12339/التعريف-بكتاب-البداية-والنهاية-وكتب-ينصح-باقتنائها"),
+            ArticleSource(title: "التَّعرِيفُ بِكِتَابِ البِدَايَةِ وَالنِّهَايَةِ وَكُتُبٌ يُنصَحُ بِاقتِنَائِهَا", subtitle: "Ibn Bāz", url: "https://binbaz.org.sa/fatwas/12339/%D8%A7%D9%84%D8%AA%D8%B9%D8%B1%D9%8A%D9%81-%D8%A8%D9%83%D8%AA%D8%A7%D8%A8-%D8%A7%D9%84%D8%A8%D8%AF%D8%A7%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D9%86%D9%87%D8%A7%D9%8A%D8%A9-%D9%88%D9%83%D8%AA%D8%A8-%D9%8A%D9%86%D8%B5%D8%AD-%D8%A8%D8%A7%D9%82%D8%AA%D9%86%D8%A7%D8%A6%D9%87%D8%A7"),
         ],
         "LaterScholarsView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
