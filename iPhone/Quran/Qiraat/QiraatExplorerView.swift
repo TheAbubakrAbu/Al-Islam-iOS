@@ -904,7 +904,7 @@ struct QiraatExplorerView: View {
     }
 
     /// The riwayat still behind the beta switch that the readings table lists as reading a word of this ayah
-    /// otherwise than Hafs. A third of the places Qiraat Stats lists are theirs alone (526 of 1,634), and with
+    /// otherwise than Hafs. A third of the places Qiraat Stats lists are theirs alone (528 of 1,636), and with
     /// the switch off the page said nobody differs at each of them, straight after the list named who does
     /// (2026-12-22).
     private func lockedReaders(_ place: QiraatPlace) -> [String] {
@@ -1106,6 +1106,19 @@ struct QiraatExplorerView: View {
         .buttonStyle(.plain)
     }
 
+    /// A line about some of the readers, then the readers as their pills: names are pills wherever they are
+    /// listed (Abu, 2026-12-28: "how come we not using qiraah pills I thought I told u to use it everywhere").
+    private func readersRow(_ title: String, tags: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            QiraatReadersFlow(tags: tags, accent: accent, compact: true)
+        }
+        .padding(.vertical, 2)
+    }
+
     @ViewBuilder
     private func textsSection(_ place: QiraatPlace) -> some View {
         let differing = place.differingTags
@@ -1117,16 +1130,10 @@ struct QiraatExplorerView: View {
                     riwayahTextRow(tag, place: place)
                 }
                 if !place.alikeTags.isEmpty {
-                    Text.markingBeta(String(localized: "Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags))): \(QiraatReaderNames.qiraatList(place.alikeTags, marksBeta: true))"))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    readersRow(String(localized: "Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags)))"), tags: place.alikeTags)
                 }
                 if !place.unavailableTags.isEmpty {
-                    Text("Not a separate ayah in \(QiraatReaderNames.qiraatList(place.unavailableTags)).")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    readersRow(String(localized: "Not a separate ayah in"), tags: place.unavailableTags)
                 }
             }
         }
@@ -1831,6 +1838,8 @@ struct QiraatReadersFlow: View {
     /// so a list whose words come from elsewhere (the hold sheet's Other Qiraat, from the Quran.com
     /// reference) leaves it off.
     var showsBeta = true
+    /// The rows of chips centered, under a centered word (an article's readings card).
+    var centered = false
     /// The qiraah whose card is up, by its imam.
     @State private var explaining: String?
     /// The imam whose page the card opened.
@@ -1838,7 +1847,8 @@ struct QiraatReadersFlow: View {
 
     var body: some View {
         let qiraat = QiraatReaderNames.qiraat(tags)
-        LeadingChipFlow(spacing: 6) {
+        let flow = centered ? AnyLayout(CenteredChipFlow(spacing: 6)) : AnyLayout(LeadingChipFlow(spacing: 6))
+        flow {
             ForEach(qiraat) { qiraah in
                 chip(qiraah)
             }
@@ -1867,7 +1877,7 @@ struct QiraatReadersFlow: View {
                 Text(qiraah.name)
                     .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
                     // One line, but for a name wider than the space beside the words (`LeadingChipFlow`).
-                    .lineLimit(compact ? 1 : 2)
+                    .lineLimit(compact && !centered ? 1 : 2)
                     .multilineTextAlignment(.leading)
                 if qiraah.beta, showsBeta {
                     BetaBadge()

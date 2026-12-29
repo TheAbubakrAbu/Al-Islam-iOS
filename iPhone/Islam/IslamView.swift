@@ -215,6 +215,8 @@ struct IslamView: View {
         case kaaba3D
         case nabawi3D
         case aqsa3D
+        /// The land of the Hajj as a map in relief, with the days to go through: a full row under the tiles.
+        case hajj3D
 
         // FAITH & KNOWLEDGE, the section of articles: what a Muslim believes and does, and how it
         // reached us. The pillars and beliefs with the two practice libraries beside them (Abu,
@@ -280,6 +282,7 @@ struct IslamView: View {
             case .kaaba3D: return "Kaaba in 3D"
             case .nabawi3D: return "Prophet's Mosque in 3D"
             case .aqsa3D: return "Al-Aqsa in 3D"
+            case .hajj3D: return "Hajj Map in 3D"
             case .pillarsAndBasics: return "Pillars & Beliefs"
             case .howToGuides: return "How-To Guides"
             case .miraclesOfQuran: return "Miracles of the Quran"
@@ -328,6 +331,7 @@ struct IslamView: View {
             case .kaaba3D: return String(localized: "Kaaba in 3D")
             case .nabawi3D: return String(localized: "Prophet's Mosque in 3D")
             case .aqsa3D: return String(localized: "Al-Aqsa in 3D")
+            case .hajj3D: return String(localized: "Hajj Map in 3D")
             case .pillarsAndBasics: return String(localized: "Pillars & Beliefs")
             case .howToGuides: return String(localized: "How-To Guides")
             case .miraclesOfQuran: return String(localized: "Miracles of the Quran")
@@ -375,6 +379,7 @@ struct IslamView: View {
             case .kaaba3D: return "cube"
             case .nabawi3D: return "building.columns"
             case .aqsa3D: return "octagon"
+            case .hajj3D: return "map"
             case .pillarsAndBasics: return "moon.stars"
             case .howToGuides: return "list.bullet.rectangle"
             case .miraclesOfQuran: return "sparkle.magnifyingglass"
@@ -421,6 +426,7 @@ struct IslamView: View {
             #endif
             case .islamicWallpapers: return "Beautiful wallpapers to save"
             case .kaaba3D, .nabawi3D, .aqsa3D: return "Turn it over, or stand it in your room"
+            case .hajj3D: return "From Makkah to Arafah, day by day"
             case .pillarsAndBasics: return "The Five Pillars and Six Beliefs"
             case .howToGuides: return "Wudu, Salah, Jumuah, and more"
             case .miraclesOfQuran: return "Signs in creation, science, and history"
@@ -468,6 +474,7 @@ struct IslamView: View {
             #endif
             case .islamicWallpapers: return String(localized: "Beautiful wallpapers to save")
             case .kaaba3D, .nabawi3D, .aqsa3D: return String(localized: "Turn it over, or stand it in your room")
+            case .hajj3D: return String(localized: "From Makkah to Arafah, day by day")
             case .pillarsAndBasics: return String(localized: "The Five Pillars and Six Beliefs")
             case .howToGuides: return String(localized: "Wudu, Salah, Jumuah, and more")
             case .miraclesOfQuran: return String(localized: "Signs in creation, science, and history")
@@ -524,6 +531,7 @@ struct IslamView: View {
             case .kaaba3D: return String(localized: "Kaaba\nin 3D")
             case .nabawi3D: return String(localized: "Prophet's Mosque\nin 3D")
             case .aqsa3D: return String(localized: "Al-Aqsa\nin 3D")
+            case .hajj3D: return String(localized: "Hajj Map\nin 3D")
             case .pillarsAndBasics: return String(localized: "Pillars &\nBeliefs")
             case .howToGuides: return String(localized: "How-To\nGuides")
             case .miraclesOfQuran: return String(localized: "Miracles of\nthe Quran")
@@ -615,6 +623,9 @@ struct IslamView: View {
             case .aqsa3D: return ["aqsa", "al-aqsa", "masjid al-aqsa", "jerusalem", "al-quds", "quds", "bayt al-maqdis", "dome of the rock",
                                   "qubbat as-sakhrah", "qibli", "first qiblah", "isra", "miraj", "night journey", "buraq", "palestine",
                                   "ar", "augmented reality", "camera", "room", "model", "three dimensions", "haram"]
+            case .hajj3D: return ["hajj", "pilgrimage", "map", "makkah", "mecca", "mina", "muna", "arafah", "arafat", "muzdalifah", "jamarat", "jamrah",
+                                  "stoning", "jabal ar-rahmah", "mount of mercy", "namirah", "khayf", "mashar al-haram", "tents", "mountains",
+                                  "day of arafah", "tarwiyah", "tashreeq", "ar", "augmented reality", "camera", "room", "model", "three dimensions"]
             case .pillarsAndBasics: return ["beliefs", "aqeedah", "articles", "basics", "iman", "faith"] + IslamIndexHero.pillars.words
             case .howToGuides: return ["how to", "guide", "steps", "wudu", "salah", "ghusl"] + IslamIndexHero.guides.words
             case .miraclesOfQuran: return ["miracles", "miracle", "science", "scientific", "signs", "creation", "embryology", "astronomy", "cosmology", "universe", "ijaz"]
@@ -719,7 +730,7 @@ struct IslamView: View {
             // (`resourceRows`; Docs/Engineering/Sibling Sync Guide.md).
             case .commonAdhkar, .commonDuas, .tasbihCounter, .namesOfAllah, .journal, .rakahCounter: return .worship
             case .zakahCalculator, .inheritanceCalculator, .hijriCalendarConverter, .islamicWallpapers: return .tools
-            case .kaaba3D, .nabawi3D, .aqsa3D: return .tools
+            case .kaaba3D, .nabawi3D, .aqsa3D, .hajj3D: return .tools
             // The two location tools come with the prayer times' location (not in Al-Quran).
             #if HAS_ADHAN
             case .masjidLocator, .halalFoodLocator: return .tools
@@ -739,12 +750,12 @@ struct IslamView: View {
 
         /// The resources a subject section draws as a full row under its tiles, in grid mode (Abu,
         /// 2026-11-30, bringing back the rows of 2026-10-04 and 2026-10-24): the Qiraat Explorer under
-        /// the tajweed. The full row carries the caption a tile has no room for. Favorites and the one
+        /// the tajweed, and the map of the Hajj under the tools. The full row carries the caption a tile has no room for. Favorites and the one
         /// ISLAMIC RESOURCES section keep it a tile: there it would break up whole rows. The 99 Names
         /// and the journal were full rows too until 2026-12-01, when they became a row of three with
         /// the Rakah Counter (Abu: "99 names of Allah, Islamic journal, then rakaah counter all
         /// together 3").
-        static let fullRowResources: [IslamDestination] = [.qiraatExplorer]
+        static let fullRowResources: [IslamDestination] = [.qiraatExplorer, .hajj3D]
 
         /// Resources a subject section draws side by side, two to a row, each tile as tall as a tile in
         /// a row of three and only wider (Abu, 2026-12-01: "Make stories of prophets and sahabah 2 per
@@ -768,7 +779,7 @@ struct IslamView: View {
             #endif
         }
 
-        /// The three mosques in 3D (iPhone/AR): everywhere but the Watch, which has no SceneKit page for them.
+        /// The three mosques and the map of the Hajj in 3D (iPhone/AR): everywhere but the Watch, which has no SceneKit page for them.
         static var showsKaaba3D: Bool {
             #if os(iOS)
             return true
@@ -797,7 +808,7 @@ struct IslamView: View {
                 if $0 == .qiraatExplorer { return showsQiraatExplorer }
                 if $0 == .quranWords { return showsQuranWords }
                 // A model drawn with SceneKit: a phone, a tablet or a Mac, not the Watch.
-                if $0 == .kaaba3D || $0 == .nabawi3D || $0 == .aqsa3D { return showsKaaba3D }
+                if $0 == .kaaba3D || $0 == .nabawi3D || $0 == .aqsa3D || $0 == .hajj3D { return showsKaaba3D }
                 // A phone on the prayer mat; a Mac running the iPad app has neither the floor nor the camera.
                 if $0 == .rakahCounter { return !ProcessInfo.processInfo.isiOSAppOnMac }
                 // Phone screens, every one of them (`ArabicTopicCatalog.practiceTopics`).
@@ -2378,6 +2389,12 @@ struct IslamView: View {
             #else
             EmptyView()
             #endif
+        case .hajj3D:
+            #if os(iOS)
+            HolySitePage(site: .hajj)
+            #else
+            EmptyView()
+            #endif
         case .pillarsAndBasics:
             PillarsView()
         case .howToGuides:
@@ -3274,16 +3291,24 @@ struct AlIslamAppsSection: View {
         }
     }
 
+    /// Yellow in one corner and green in the other, with plain ground between them, as on the launch cover:
+    /// run into each other across the whole card they made olive (2026-12-28, Design Grammar 5).
     private var cardBackground: some View {
         RoundedRectangle(cornerRadius: 24)
-            .fill(
-                LinearGradient(
-                    gradient: Gradient(colors: [.yellow.opacity(0.25), .green.opacity(0.25)]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            )
+            .fill(Color.primary.opacity(0.06))
+            .overlay {
+                ZStack {
+                    cornerLight(Color(red: 0.98, green: 0.75, blue: 0.18), at: .topLeading)
+                    cornerLight(.green, at: .bottomTrailing)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 24))
+            }
             .shadow(color: .primary.opacity(0.25), radius: 5, x: 0, y: 1)
+    }
+
+    private func cornerLight(_ color: Color, at corner: UnitPoint) -> some View {
+        RadialGradient(colors: [color.opacity(0.42), color.opacity(0.14), .clear], center: corner,
+                       startRadius: 0, endRadius: WatchMetric.pick(210, watch: 100))
     }
 
     #if os(iOS)

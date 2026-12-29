@@ -65,8 +65,9 @@ enum Celestial {
 
     // MARK: The sun
 
-    /// The sun's apparent place among the stars (Meeus chapter 25, the lower-accuracy method).
-    static func sunEquatorial(julianDay jd: Double) -> Equatorial {
+    /// Where the sun is along its yearly circle, as it appears, in degrees, and how far off it is (Meeus
+    /// chapter 25, the lower-accuracy method).
+    private static func sunEcliptic(julianDay jd: Double) -> (longitude: Double, distance: Double) {
         let t = centuries(jd)
         let meanLongitude = 280.46646 + 36_000.76983 * t + 0.0003032 * t * t
         let anomaly = 357.52911 + 35_999.05029 * t - 0.0001537 * t * t
@@ -77,10 +78,20 @@ enum Celestial {
         let trueLongitude = meanLongitude + centre
         let trueAnomaly = anomaly + centre
         let radius = 1.000001018 * (1 - eccentricity * eccentricity) / (1 + eccentricity * cos(trueAnomaly))
-        let (meanTilt, node) = obliquity(t)
-        let apparent = trueLongitude - 0.00569 - 0.00478 * sin(node)
-        return equatorial(longitude: apparent, latitude: 0, obliquity: meanTilt + 0.00256 * cos(node),
-                          distance: radius * astronomicalUnit)
+        return (trueLongitude - 0.00569 - 0.00478 * sin(obliquity(t).node), radius * astronomicalUnit)
+    }
+
+    /// The same longitude alone, 0 to 360: what the seasons and the new moon are counted by.
+    static func sunLongitude(julianDay jd: Double) -> Double {
+        ARMath.wrapped(sunEcliptic(julianDay: jd).longitude)
+    }
+
+    /// The sun's apparent place among the stars.
+    static func sunEquatorial(julianDay jd: Double) -> Equatorial {
+        let place = sunEcliptic(julianDay: jd)
+        let (meanTilt, node) = obliquity(centuries(jd))
+        return equatorial(longitude: place.longitude, latitude: 0, obliquity: meanTilt + 0.00256 * cos(node),
+                          distance: place.distance)
     }
 
     // MARK: The moon
@@ -185,12 +196,15 @@ enum Celestial {
         return CelestialPoint(azimuth: azimuth, altitude: altitude, distance: body.distance)
     }
 
-    /// How far the air lifts something at this true altitude, in degrees (Saemundsson). Nothing well below
-    /// the horizon, where there is nothing to see.
+    /// How far the air lifts something at this true altitude, in degrees (Saemundsson). Below the horizon,
+    /// where there is nothing to see and the rule does not hold, the lift fades away over a few degrees, so
+    /// that a path drawn on through the ground has no kink in it.
     static func refraction(at altitude: Double) -> Double {
-        guard altitude > -1.5 else { return 0 }
-        let arcminutes = 1.02 / Foundation.tan((altitude + 10.3 / (altitude + 5.11)) * .pi / 180)
-        return max(0, arcminutes) / 60
+        let lowest = -0.6
+        let h = max(altitude, lowest)
+        let lift = max(0, 1.02 / Foundation.tan((h + 10.3 / (h + 5.11)) * .pi / 180)) / 60
+        guard altitude < lowest else { return lift }
+        return lift * max(0, 1 - (lowest - altitude) / 6)
     }
 
     // MARK: What the AR views ask

@@ -71,6 +71,10 @@ final class StopSignTests: XCTestCase {
         XCTAssertEqual(added.scalar, 0x06D9)
         let word = WordTokens.tokens(in: try hafsText(surah: 16, ayah: 32))[added.word]
         XCTAssertEqual(word.arabicLettersOnlyForTest, "طيبين")
+        // It is the one sign with nothing to count, and it says why (Abu, 2026-12-29: "Why is laa stoping
+        // sign not have how many times it is in the Quran").
+        XCTAssertNotNil(sign.absence)
+        XCTAssertEqual(StopSignInfo.all.filter { $0.absence != nil }.map(\.key), ["mustContinue"])
     }
 
     /// The end-of-ayah ring is drawn by the Quran face from the ayah's number, after the last word.

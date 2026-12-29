@@ -334,7 +334,7 @@ struct SettingsView: View {
     /// What a grid-mode tile opens: the pages the list's rows push, by name.
     private enum SettingsGridDoor: Hashable {
         #if HAS_ADHAN
-        case notifications, prayer
+        case prayer
         #endif
         #if HAS_QURAN
         case quran
@@ -349,7 +349,6 @@ struct SettingsView: View {
     private func gridDestination(_ door: SettingsGridDoor) -> some View {
         switch door {
         #if HAS_ADHAN
-        case .notifications: NotificationView()
         case .prayer: SettingsAdhanView(showNotifications: false)
         #endif
         #if HAS_QURAN
@@ -379,7 +378,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var settingsMoreMenu: some View {
         if Self.canPushProgrammatically, settingsSearchText.isEmpty {
-            TabMoreMenu(hold: MenuShortcut(settings.settingsGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
+            TabMoreMenu(tint: settings.adhanInk(.words), hold: MenuShortcut(settings.settingsGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
                 settings.hapticFeedback()
                 withAnimation { settings.settingsGridMode.toggle() }
             }) {
@@ -391,8 +390,8 @@ struct SettingsView: View {
     }
 
     /// The ⓘ in the trailing slot (Abu, 2026-10-25: "top right of settings add an info button that
-    /// shows something about Al-Islam"): opens the About sheet. Trailing wears the second accent, as the
-    /// gear does on the other tabs; the leading ⋯ menu wears the first.
+    /// shows something about Al-Islam"): opens the About sheet. Both of the bar's buttons are in the neutral
+    /// ink, as on the four other tabs (2026-12-28): the color is for the settings, not for the bar.
     private var aboutButton: some View {
         Button {
             settings.hapticFeedback()
@@ -400,7 +399,7 @@ struct SettingsView: View {
         } label: {
             Image(systemName: "info.circle")
         }
-        .tint(settings.accentColor.accent2)
+        .tint(settings.adhanInk(.words))
         // Its own key: the catalog's "About %@" is the letter families' (حول %@), and a bare الإسلام
         // after it would name the religion, not the app ("تطبيق %@", the Localization Guide's rule).
         .accessibilityLabel(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"))
@@ -656,6 +655,8 @@ struct SettingsView: View {
             // bar in settings"), which is the opposite of the Quran tab, where one inset stacks the
             // player above the search row (`QuranView.nowPlayingInset` then `bottomControls`).
             .applyConditionalListStyle(disableNowPlayingInset: disableNowPlayingInset)
+            // As every page behind this one (2026-12-28).
+            .compactListSectionSpacing()
             .adaptiveSafeArea(edge: .bottom) {
                 settingsSearchBarInset
             }
@@ -860,7 +861,7 @@ struct SettingsView: View {
     /// shape (a push on iPhone, a selection in the iPad/Mac split); the watch keeps its own short list.
     ///
     /// The home since 2026-12-13 (Docs/Product/Settings Redesign Design.md, option A): the profile,
-    /// the five areas, then three short cards of doors, GENERAL, HELP and ABOUT, where Appearance,
+    /// the five areas, then three short cards of doors, GENERAL, HELP and THE APP, where Appearance,
     /// Simple Mode, Widgets, the spotlight cards and the credits had been drawn in full (about eight
     /// screens). Each of those is one door now; nothing was taken away.
     @ViewBuilder
@@ -933,7 +934,8 @@ struct SettingsView: View {
         }
     }
 
-    /// How the app looks and reads, and the two things about it that are not one tab's.
+    /// How the whole app looks and reads. What is about the app itself (its storage, its permissions, the
+    /// reset) is on the last card since 2026-12-28: this one had grown to seven rows.
     private func generalSection(split: Bool) -> some View {
         Section(header: SectionIconHeader(String(localized: "GENERAL"), icon: "gearshape.2.fill")) {
             homeDoor(String(localized: "Appearance"), systemImage: "paintpalette.fill",
@@ -954,11 +956,6 @@ struct SettingsView: View {
                 WidgetsSettingsView()
             }
 
-            homeDoor(StorageDoor.title, systemImage: StorageDoor.systemImage,
-                     subtitle: StorageDoor.subtitle, split: split, selection: .storage) {
-                StorageView()
-            }
-
             // The switch lives on its page now, above the list of what it moves and where.
             homeDoor(String(localized: "Simple Mode"), systemImage: "rectangle.compress.vertical",
                      subtitle: String(localized: "Keep each tab to its essentials"),
@@ -966,8 +963,6 @@ struct SettingsView: View {
                      split: split, selection: .simpleMode) {
                 SimpleModeSettingsView()
             }
-
-            openAppSettingsButton
         }
     }
 
@@ -991,10 +986,10 @@ struct SettingsView: View {
         }
     }
 
-    /// The app itself: who made it and how to reach him (the ⓘ's page, pushed), a review, and the
-    /// door to the reset page.
+    /// The app itself: who made it and how to reach him (the ⓘ's page, pushed), a review, what it takes on
+    /// this device, its permissions, and the door to the reset page last.
     private func aboutSection(split: Bool) -> some View {
-        Section(header: SectionIconHeader(String(localized: "ABOUT"), icon: "info.circle.fill")) {
+        Section(header: SectionIconHeader(String(localized: "THE APP"), icon: "info.circle.fill")) {
             homeDoor(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"),
                      systemImage: "scroll.fill",
                      subtitle: String(localized: "Credits, website, contact"),
@@ -1005,6 +1000,13 @@ struct SettingsView: View {
             .id(Self.creditsAnchor)
 
             leaveReviewButton
+
+            homeDoor(StorageDoor.title, systemImage: StorageDoor.systemImage,
+                     subtitle: StorageDoor.subtitle, split: split, selection: .storage) {
+                StorageView()
+            }
+
+            openAppSettingsButton
 
             homeDoor(String(localized: "Reset All Settings"), systemImage: ResetSettingsView.systemImage,
                      subtitle: String(localized: "Keep what you made, or erase everything"),
@@ -1200,26 +1202,24 @@ struct SettingsView: View {
         .rowSelectionHighlight(selectedDestination == value)
     }
 
-    /// The watch's page already says Settings on the clock's line, so its first card has no header.
-    @ViewBuilder
-    private var settingsHubHeader: some View {
-        #if os(iOS)
-        SectionIconHeader(String(localized: "SETTINGS"), icon: "gearshape.fill")
-        #endif
-    }
-
     /// The four settings destinations as ONE card - the old one-row-per-section layout spent most
     /// of the screen on headers. Notifications shown on watchOS too (it supports local notifications).
     /// Each area wears its own fixed colour (`SettingsTint`: prayer yellow, Quran green, hadith blue),
     /// the iOS Settings app's grammar. Every page behind these rows carries its own search bar.
+    ///
+    /// No header, in any of its three shapes (2026-12-28; the watch never had one): SETTINGS under a page
+    /// titled Settings named nothing.
     @ViewBuilder
     private var settingsHubSection: some View {
-        Section(header: settingsHubHeader) {
+        #if HAS_ADHAN && os(iOS)
+        notificationsSection
+        #endif
+
+        Section {
             #if HAS_ADHAN
-            resourceLink(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
-                         subtitle: NotificationView.doorSubtitle, tint: SettingsTint.notifications) {
-                NotificationView()
-            }
+            #if !os(iOS)
+            notificationsRow
+            #endif
             resourceLink(title: String(localized: "Prayer Settings"), systemImage: "safari.fill",
                          subtitle: String(localized: "Calculation, offsets, travel, sky"), tint: SettingsTint.prayer) {
                 SettingsAdhanView(showNotifications: false)
@@ -1248,20 +1248,37 @@ struct SettingsView: View {
         }
     }
 
+    #if HAS_ADHAN
+    private var notificationsRow: some View {
+        resourceLink(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
+                     subtitle: NotificationView.doorSubtitle, tint: SettingsTint.notifications) {
+            NotificationView()
+        }
+    }
+    #endif
+
+    #if HAS_ADHAN && os(iOS)
+    /// Notifications on a card of its own over the four areas, the same row as a list and as a grid (Abu,
+    /// 2026-12-28: "Make notifications distinct"): it is about every tab, and among them it read as a fifth.
+    private var notificationsSection: some View {
+        Section { notificationsRow }
+    }
+    #endif
+
     #if os(iOS)
-    /// The hub in grid mode: Notifications across the top as a banner, because it spans every area,
-    /// then the four areas two by two in the tab bar's order (Prayer, Quran / Hadith, Islam). The same
-    /// five pages as the rows, by name alone: the lines that said what each page holds are the list's
+    /// The hub in grid mode: the four areas two by two in the tab bar's order (Prayer, Quran / Hadith,
+    /// Islam), under Notifications' own card. The same
+    /// pages as the rows, by name alone: the lines that said what each page holds are the list's
     /// (Abu, 2026-11-25: "Get rid of grid mode descriptions for settings like calculation, offsets,
     /// etc"). A tile is a name under its symbol, as on the Islam tab.
+    @ViewBuilder
     private var settingsHubGridSection: some View {
-        Section(header: SectionIconHeader(String(localized: "SETTINGS"), icon: "gearshape.fill")) {
-            VStack(spacing: 8) {
-                #if HAS_ADHAN
-                SettingsGridBanner(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
-                                   tint: SettingsTint.notifications) { openGrid(.notifications) }
-                #endif
+        #if HAS_ADHAN
+        notificationsSection
+        #endif
 
+        Section {
+            VStack(spacing: 8) {
                 #if HAS_ADHAN && HAS_QURAN && HAS_HADITH
                 SettingsGridTileRow {
                     prayerGridTile
@@ -1314,10 +1331,15 @@ struct SettingsView: View {
     @available(iOS 16.0, *)
     @ViewBuilder
     private var settingsHubSectionSplit: some View {
-        Section(header: SectionIconHeader(String(localized: "SETTINGS"), icon: "gearshape.fill")) {
-            #if HAS_ADHAN
+        #if HAS_ADHAN
+        Section {
             splitResourceLink(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
                               subtitle: NotificationView.doorSubtitle, tint: SettingsTint.notifications, value: .notification)
+        }
+        #endif
+
+        Section {
+            #if HAS_ADHAN
             splitResourceLink(title: String(localized: "Prayer Settings"), systemImage: "safari.fill",
                               subtitle: String(localized: "Calculation, offsets, travel, sky"), tint: SettingsTint.prayer, value: .prayerSettings)
             #endif
@@ -1345,7 +1367,7 @@ struct SettingsView: View {
     #endif
 
     #if os(iOS)
-    /// The row `-scrollToCredits` (DEBUG) scrolls to: About Al-Islam on the ABOUT card.
+    /// The row `-scrollToCredits` (DEBUG) scrolls to: About Al-Islam on THE APP card.
     static let creditsAnchor = "settings-credits"
     #else
     /// The watch's ABOUT: one door, as on the phone. The credits, the two addresses, the version and the
@@ -1382,7 +1404,8 @@ struct SettingsView: View {
         Button {
             leaveReview()
         } label: {
-            toolLabel(String(localized: "Leave a Review"), systemImage: "star.bubble.fill")
+            toolLabel(String(localized: "Leave a Review"), systemImage: "star.bubble.fill",
+                      subtitle: String(localized: "On the App Store"))
         }
         .contextMenu {
             Text("Review")
@@ -1408,7 +1431,9 @@ struct SettingsView: View {
             settings.hapticFeedback()
             openAppSettings()
         } label: {
-            toolLabel(String(localized: "Open App Settings"), systemImage: "gearshape.fill", chipTint: SettingsTint.credits)
+            // "App Settings" on a page called Settings says nothing about where it goes: the caption does.
+            toolLabel(String(localized: "Open App Settings"), systemImage: "gearshape.fill",
+                      subtitle: String(localized: "Permissions, in the Settings app"), chipTint: SettingsTint.credits)
         }
         #endif
     }
@@ -1549,10 +1574,7 @@ struct AppearanceSettingsScreen: View {
             if case .appearancePage(let page) = destination { return AnyView(AppearancePageView(page: page)) }
             return nil
         }) {
-            Section(header: Text("APPEARANCE")) {
-                SettingsAppearanceView()
-                LanguageSettingsRow()
-            }
+            SettingsAppearanceView()
         }
         .navigationTitle("Appearance")
     }
@@ -1957,18 +1979,15 @@ struct AppearancePageView: View {
 }
 #endif
 
-/// The APPEARANCE section of the Settings tab: the two controls people reach for (the theme and the
-/// accent swatches), then a door to each sub-screen. The watch has only the swatches and the haptics
-/// switch, so it keeps both inline.
+/// The Appearance page: the two controls people reach for, each its own section (THEME, COLORS), then one
+/// card of doors to the rest. Until 2026-12-28 all of it was one card under an APPEARANCE header, its
+/// controls and its doors mixed and the hadith on green, the page's last line now, in the middle of them. The watch has only the
+/// swatches and the haptics switch, so it keeps both inline on its one list.
 struct SettingsAppearanceView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     #if os(iOS)
-    /// Grid mode (`SettingsView.usesGrid`): the two pages as tiles that hand their page to the list's
-    /// one push. Nil keeps the rows.
-    var openPage: ((SettingsAppearancePage) -> Void)? = nil
-
     /// The iPad sidebar gives the five-segment theme control about 54 pt a segment, and "System"
     /// showed as "Syst..." there (2026-09-06 iPad pass); iPads say "Auto". Keyed on the idiom, not
     /// the size class: a split view's sidebar column reports `.compact` even on a 13-inch iPad.
@@ -1988,11 +2007,13 @@ struct SettingsAppearanceView: View {
     private static let swatchGridVerticalPadding: CGFloat = 2
     private static let swatchGridMaxWidth: CGFloat = .infinity
     #else
-    private static let swatchColumns = 4
+    // The twelve in two rows of six (2026-12-28), each in a 44 pt cell that takes the tap: in three rows of
+    // four the dots stood 100 pt apart and only the 30 pt dot itself could be tapped.
+    private static let swatchColumns = 6
     private static let swatchDiameter: CGFloat = 30
-    private static let swatchSpacing: CGFloat = 12
-    private static let swatchGridVerticalPadding: CGFloat = 16
-    /// See the grid's `.frame(maxWidth:)`: four 30 pt swatches about 100 pt apart.
+    private static let swatchSpacing: CGFloat = 4
+    private static let swatchGridVerticalPadding: CGFloat = 4
+    /// See the grid's `.frame(maxWidth:)`: an iPhone row's width.
     private static let swatchGridMaxWidth: CGFloat = 400
     #endif
 
@@ -2020,7 +2041,6 @@ struct SettingsAppearanceView: View {
                 Circle()
                     .fill(AngularGradient(gradient: Gradient(stops: stops), center: .center, angle: .degrees(-90)))
                     .frame(width: Self.swatchDiameter, height: Self.swatchDiameter)
-                    .overlay(Circle().stroke(isSelected ? Color.primary : Color.clear, lineWidth: 2))
                     .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -2045,27 +2065,32 @@ struct SettingsAppearanceView: View {
     }
     #endif
 
+    /// The ring around the color in use, clear of the dot on the phone so a white or pale one still shows it.
+    private func chosenRing(_ isShown: Bool) -> some View {
+        Circle()
+            .stroke(isShown ? Color.primary : Color.clear, lineWidth: 2)
+            .padding(WatchMetric.pick(-4, watch: 0))
+    }
+
     private func accentSwatch(_ accentColor: AccentColor) -> some View {
         // Every preset is a single colour, so a plain circle is right here.
         Circle()
             // The hue that names the choice, not the deeper shade light mode paints text with.
             .fill(accentColor.swatchColor)
             .frame(width: Self.swatchDiameter, height: Self.swatchDiameter)
-            .overlay(
-                Circle()
-                    .stroke(isChosen(accentColor) ? Color.primary : Color.clear, lineWidth: 2)
-            )
-            #if os(watchOS)
+            .overlay(chosenRing(isChosen(accentColor)))
             // The whole cell takes the tap, not the dot alone.
-            .frame(maxWidth: .infinity, minHeight: 30)
+            .frame(maxWidth: .infinity, minHeight: WatchMetric.pick(44, watch: 30))
             .contentShape(Rectangle())
-            #endif
             .accessibilityLabel(accentColor.displayName)
             // A tap gesture, not a Button: VoiceOver heard "Green" with no word that it is a button
             // or that it is the accent in use.
             .accessibilityAddTraits(isChosen(accentColor) ? [.isButton, .isSelected] : .isButton)
             .onTapGesture {
+                // The phone's tick is the grid's `onChange`, which Multicolor's row shares.
+                #if os(watchOS)
                 settings.hapticFeedback()
+                #endif
 
                 withAnimation {
                     settings.accentColor = accentColor
@@ -2073,11 +2098,29 @@ struct SettingsAppearanceView: View {
             }
     }
 
+    /// The accent colors as dots. Sized per platform: a watch list row is only about 120 pt wide, so the
+    /// phone's columns gave each cell LESS room than the circle it had to hold there, the swatches overflowed
+    /// their cells and the grid grew its row heights to compensate.
+    private var swatchGrid: some View {
+        // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
+        // each self-sizing pass, which iOS 26 traps on.
+        SummaryTileGrid(columns: Self.swatchColumns, spacing: Self.swatchSpacing) {
+            ForEach(accentColors, id: \.self) { accentColor in
+                accentSwatch(accentColor)
+            }
+        }
+        // The columns at an iPhone's spacing, whatever the row's width: an iPad detail column spread the
+        // twelve dots over 1,400 pt with 350 pt between them (2026-10-12). Wider rows centre the cluster.
+        .frame(maxWidth: Self.swatchGridMaxWidth)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Self.swatchGridVerticalPadding)
+    }
+
+    #if os(iOS)
     var body: some View {
-        #if os(iOS)
-        VStack(alignment: .leading, spacing: 4) {
+        Section {
             // Each theme as a page in its own colors. A background of the reader's own (Custom Colors)
-            // is none of the five, so none is ringed then.
+            // is none of the five, so none is ringed then and the footer says why.
             // "Light" has its own key: it is also a letter's weight in the tajweed course (مرقّقة).
             SettingsChoiceTiles([.init("system", systemThemeLabel),
                                  .init("light", String(localized: "appearance.light", defaultValue: "Light")),
@@ -2088,68 +2131,55 @@ struct SettingsAppearanceView: View {
                                 choose: { appearanceSettings.colorSchemeString = $0 }) { theme in
                 ThemePicture(theme: theme)
             }
-
-            SettingsCaption(String(localized: "System follows your device's Light or Dark Mode"))
-                .padding(.vertical, 2)
-        }
-        .rowSeparatorAtTitle(inset: 0)
-
-        if AccentColor.offersMulticolor { multicolorRow }
-        #endif
-
-        VStack(alignment: .leading) {
-            // Sized per platform. A watch list row is only ~120pt wide, so four fixed-width columns with 12pt
-            // gutters gave each cell LESS room than the 30pt circle it had to hold: the swatches overflowed
-            // their cells, the grid grew its row heights to compensate, and `.padding(.vertical)` piled 32pt on
-            // top - which is the "random huge padding" on the watch. The phone has the width for the original
-            // layout, so it keeps it.
-            // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-            // each self-sizing pass, which iOS 26 traps on.
-            SummaryTileGrid(columns: Self.swatchColumns, spacing: Self.swatchSpacing) {
-                ForEach(accentColors, id: \.self) { accentColor in
-                    accentSwatch(accentColor)
-                }
-            }
-            // The four columns at an iPhone's spacing, whatever the row's width: an iPad detail column
-            // spread the twelve dots over 1,400 pt with 350 pt between them (2026-10-12). Narrower than
-            // any iPhone row, so the phone's grid is untouched; wider rows centre the cluster.
-            .frame(maxWidth: Self.swatchGridMaxWidth)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Self.swatchGridVerticalPadding)
-            #if os(iOS)
-            .onChange(of: settings.accentColor) { _ in settings.hapticFeedback() }
-            #endif
-
-            #if os(iOS)
-            SettingsCaption(String(localized: "Anas ibn Malik (may Allah be pleased with him) said, “The most beloved of colors to the Messenger of Allah (peace be upon him) was green.” (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054)"))
-                .padding(.vertical, 2)
-            #endif
+            .rowSeparatorAtTitle(inset: 0)
+        } header: {
+            Text("THEME")
+        } footer: {
+            Text(usesCustomBackground
+                ? String(localized: "Your own background is on. Change it in Custom Colors.")
+                : String(localized: "System follows your device's Light or Dark Mode"))
         }
 
-        #if os(iOS)
-        if let openPage {
-            SettingsGridTileRow {
-                ForEach(SettingsAppearancePage.rootPages, id: \.self) { page in
-                    // By name alone, like the hub's tiles: the list's rows keep the caption.
-                    SettingsGridTile(title: page.title, systemImage: page.systemImage,
-                                     tint: SettingsTint.appearance, prominent: true) { openPage(page) }
-                }
-            }
-            .padding(.vertical, 1)
-        } else {
+        Section {
+            if AccentColor.offersMulticolor { multicolorRow }
+
+            swatchGrid
+                .onChange(of: settings.accentColor) { _ in settings.hapticFeedback() }
+        } header: {
+            Text("COLORS")
+        }
+
+        Section {
             // One List row each: a row may hold only one link.
             ForEach(SettingsAppearancePage.rootPages, id: \.self) { page in
                 NavigationLink(destination: LazyDestination { AppearancePageView(page: page) }) {
                     SettingsRowLabel(title: page.title, systemImage: page.systemImage, subtitle: page.caption,
-                                     tint: SettingsTint.appearance)
+                                     tint: SettingsTint.appearance, value: value(of: page))
                 }
                 .tint(settings.accentColor.color)
             }
+
+            LanguageSettingsRow()
+        } footer: {
+            // It closes the page: under the colors its five lines pushed every door off the first screen.
+            Text(String(localized: "Anas ibn Malik (may Allah be pleased with him) said, “The most beloved of colors to the Messenger of Allah (peace be upon him) was green.” (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054)"))
         }
-        #else
-        SettingsToggle(String(localized: "Haptic Feedback"), isOn: $systemSettings.hapticOn)
-        #endif
     }
+
+    private var usesCustomBackground: Bool { appearanceSettings.colorSchemeString == "custom" }
+
+    /// Custom Colors says when one of its two is in use: nothing above it is ringed then.
+    private func value(of page: SettingsAppearancePage) -> String? {
+        guard page == .customColors, usesCustomBackground || settings.accentColor == .custom else { return nil }
+        return String(localized: "On")
+    }
+    #else
+    var body: some View {
+        swatchGrid
+
+        SettingsToggle(String(localized: "Haptic Feedback"), isOn: $systemSettings.hapticOn)
+    }
+    #endif
 }
 
 #if os(iOS)
@@ -2217,53 +2247,6 @@ struct SettingsGridTile: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.vertical, 8)
             .padding(.horizontal, 6)
-            .contentShape(Rectangle())
-            .contentSurface(clear: true, rectangle: true)
-        }
-        .buttonStyle(.plain)
-        .pointerHighlight()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(caption.map { "\(title). \($0)" } ?? title)
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// A full-width grid tile: the chip beside the title and caption, the Islam tab's Ask AI banner. The
-/// grid mode's one area that spans every other (Notifications) gets the whole row, as Ask AI does.
-struct SettingsGridBanner: View {
-    let title: String
-    let systemImage: String
-    /// A line under the title; the Settings hub's banner has none (the grid's tiles are names alone).
-    var caption: String? = nil
-    var tint: Color? = nil
-    let action: () -> Void
-
-    var body: some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            action()
-        } label: {
-            HStack(spacing: 12) {
-                AccentIconChip(systemImage: systemImage, tint: tint, size: 32)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-
-                    if let caption {
-                        Text(caption)
-                            .font(.caption)
-                            .foregroundColor(.secondaryOnGlass)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-
-                Spacer(minLength: 8)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 12)
             .contentShape(Rectangle())
             .contentSurface(clear: true, rectangle: true)
         }
@@ -2550,6 +2533,10 @@ struct ResetSettingsView: View {
     /// What this device holds, counted when the page opens. Nil until then.
     @State private var inventory: ContentInventory?
     #endif
+    #if HAS_QURAN
+    /// The room the downloaded recitations take, measured when the page opens.
+    @State private var recitationBytes: Int64 = 0
+    #endif
 
     var body: some View {
         List {
@@ -2564,6 +2551,9 @@ struct ResetSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         #if HAS_ICLOUD_BACKUP
         .task { if inventory == nil { inventory = ContentInventory.current(measuringSize: false) } }
+        #endif
+        #if HAS_QURAN
+        .task { recitationBytes = await StorageUse.downloadedRecitations() }
         #endif
     }
 
@@ -2603,6 +2593,13 @@ struct ResetSettingsView: View {
             fact(String(localized: "Everything you made is deleted"), systemImage: "trash.fill", tint: .red,
                  detail: erasedDetail, now: heldNow)
 
+            #if HAS_QURAN
+            if recitationBytes > 0 {
+                fact(String(localized: "Downloaded recitations are deleted"), systemImage: "arrow.down.circle.fill", tint: .red,
+                     detail: String(localized: "You can download them again at any time."), now: StorageUse.text(recitationBytes))
+            }
+            #endif
+
             #if HAS_ICLOUD_BACKUP
             fact(String(localized: "The backup in iCloud stays"), systemImage: "icloud.fill",
                  detail: String(localized: "This \(CloudDevice.kind) forgets its iCloud Backup profile, and the backup already in iCloud stays until you delete it there."))
@@ -2623,6 +2620,10 @@ struct ResetSettingsView: View {
                 #if HAS_QURAN
                 // A recitation still playing writes Last Listened back into the erased app (2026-12-26).
                 QuranPlayer.shared.stop()
+                // The recitations go too, and the audio kept from streaming: a fresh install has neither. They
+                // stayed until 2026-12-28, gigabytes of them, under a page that promised one.
+                ReciterDownloadManager.shared.deleteAllDownloads()
+                PlaybackAudioCache.shared.empty()
                 #endif
                 withAnimation {
                     settings.resetAllSettings(keepingContent: false)

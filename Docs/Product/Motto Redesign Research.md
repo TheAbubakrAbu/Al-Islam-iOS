@@ -31,7 +31,8 @@ The motto: simple, straightforward, easy, clear, beautiful and pretty; following
 - The calm Hadith tab is built (2026-12-24): the Quran tab's form, which he had already approved, so it was not proposed again.
 - The hadith card is built (2026-12-24): B, with A as a setting (see The hadith card). The summary on both tabs was started over the same day.
 - The Islam tab and every page in it are built (2026-12-26), in red: see The Islam tab.
-- Next: the Settings home and Appearance.
+- The Settings home and Appearance are built (2026-12-28): see The Settings home and Appearance.
+- Next: sheets and menus.
 
 ## What is built
 
@@ -94,6 +95,21 @@ Built 2026-12-26, for everyone. What it holds is in the [Handoff](Motto%20Redesi
 - Quiz answers were pale tiles in the accent. On red they looked wrong before they were tapped, so an answer is gray until it is settled.
 
 **One glass for the reader's three buttons costs room** unless they are one toolbar item: three items in a shared glass measured 165 pt across, three separate glasses 157 pt.
+
+## The Settings home and Appearance
+
+Built 2026-12-28, for everyone. The home had been redone on 2026-12-13 (Abu: "I like A"), so this was a tidying, not a new design. What was wrong, and what it became:
+
+- **The bar's ⋯ and ⓘ were green**, when the four other tabs' had become neutral. Now all five match.
+- **SETTINGS stood under a page titled Settings.** Gone.
+- **Notifications was one of five in the tabs' card**, in a red beside Islam's new red (Abu, 2026-12-28: "Make notifications distinct"). It has its own card, the same row as a list and as a grid, and purple: 8.4 from the nearest tab color for the worst-off reader, where the red was 5.7.
+- **GENERAL had grown to seven rows**, half of them about the app and not about how it looks. Storage and Open App Settings went to the last card, which is THE APP (it was ABOUT). Open App Settings and Leave a Review say where they lead.
+- **Appearance was one long card** under a header that repeated its title, with controls, doors and a five-line hadith in the middle. Now it is THEME, COLORS and a card of doors, and the doors start on the first screen. The hadith on green stays, as the page's last line.
+- **The twelve colors took three rows of four**, 100 pt apart, and only the 30 pt dot took a tap. Two rows of six now, each cell 44 pt tall.
+- **With a color or a background of your own, nothing on the page said so.** Custom Colors shows On, and THEME's footer says why no theme is ringed.
+- **The Al-Islamic Apps card** ran yellow into green, the olive that rule 5 of the Design Grammar forbids. It has the launch cover's two corner lights.
+
+Left alone on purpose: Look and Feel and its More Options (the opening tab lives there at Abu's word, 2026-09-25), and the Simple Mode row, which goes when Simple Mode does.
 
 ## The tab bar's colors
 

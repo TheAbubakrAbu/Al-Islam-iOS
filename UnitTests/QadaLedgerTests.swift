@@ -310,8 +310,10 @@ final class QadaTrackerSyncTests: XCTestCase {
     func testAWholeDayClearedAndMarkedMissedAgainIsOwedAgain() throws {
         settings.setWholeDay(.missed, on: day)
         let dayKey = settings.trackerDayKey(for: day)
-        let misses = settings.trackableSlots(for: day).map { dayKey + "|" + $0.nameTransliteration }
-        XCTAssertGreaterThan(misses.count, 2)
+        // The five names the ledger keeps, whatever the day's rows are called: a traveler's read "Dhuhr/Asr".
+        let marks = settings.canonicalMarks(forDayKey: dayKey)
+        let misses = Settings.canonicalObligatoryPrayers.filter { marks[$0] == .missed }.map { dayKey + "|" + $0 }
+        XCTAssertEqual(misses.count, 5)
         settings.saveQadaBaseline(owed: QadaLedger.adding(misses: misses, to: QadaLedger.owedFromDays(0, includeWitr: false)),
                                   importing: misses)
         let owed = settings.qadaLedger.totalRemaining

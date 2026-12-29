@@ -75,6 +75,8 @@ struct MoonViewer: View {
     /// True once the globe has been turned or zoomed away from home, which shows the way back.
     @State private var isAway = false
     @State private var showsHint = true
+    /// Where to look for the next new crescent (iPhone/AR), over this page.
+    @State private var showsAR = false
     /// False until the globe's first frame is on screen; until then the flat moon stands in its place.
     @State private var globeReady = false
     /// The bar and the panel, in global space: the globe sits in what they leave.
@@ -133,6 +135,9 @@ struct MoonViewer: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .statusBarHidden()
         .accessibilityAction(.escape, close)
+        .fullScreenCover(isPresented: $showsAR) {
+            ARExperienceView(kind: .crescent)
+        }
         .task {
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             hideHint()
@@ -223,6 +228,27 @@ struct MoonViewer: View {
                 }
                 .accessibilityLabel("Face Earth")
                 .transition(.scale.combined(with: .opacity))
+            }
+
+            // The same capsule as on the full-screen sky.
+            if ARExperienceKind.crescent.isOffered,
+               LiveState.shared.currentLocation.map({ $0.latitude != 1000 && $0.longitude != 1000 }) == true {
+                Button {
+                    settings.hapticFeedback()
+                    showsAR = true
+                } label: {
+                    Label("AR", systemImage: "arkit")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                        .contentShape(Capsule())
+                        .conditionalGlassEffect()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("New Crescent in AR")
+                .accessibilityIdentifier("moonViewerAR")
             }
 
             Spacer()
@@ -421,7 +447,7 @@ struct MoonViewer: View {
 
     /// The header's Latin-script Hijri format (`Settings.updateDates`): English, or the locale's own in every
     /// other left-to-right language.
-    private static let hijriFormatter: DateFormatter = {
+    static let hijriFormatter: DateFormatter = {
         var calendar = Calendar(identifier: .islamicUmmAlQura)
         calendar.locale = Locale(identifier: "ar")
         let formatter = DateFormatter()

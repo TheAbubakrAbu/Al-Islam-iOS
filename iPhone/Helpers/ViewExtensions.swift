@@ -83,9 +83,6 @@ struct AppearanceEnvironment: Equatable {
     /// `Settings.highlightAllahNamesIslam`: the name of Allah in red across the Islam tab's Arabic.
     /// Rides here for the same reason the faces do; `Text.islamArabic` is what spends it.
     var highlightAllahIslam: Bool
-    /// The tajweed colors an ayah quoted on those pages wears, as the reader's own signature of them (which
-    /// rules show, in which colors); empty while they are off in the reader or in Islam Settings.
-    var quoteTajweed: String
     /// The Quran face (`Settings.fontArabic`) for the ayat quoted on those pages, and its custom flag.
     var quranArabicFontName: String
     var quranUsesCustomArabicFace: Bool
@@ -177,7 +174,6 @@ struct AppearanceEnvironment: Equatable {
             islamUsesCustomArabicFace: settings.islamUsesCustomArabicFace,
             islamArabicScale: settings.islamArabicScale,
             highlightAllahIslam: settings.highlightAllahNamesIslam,
-            quoteTajweed: settings.showTajweedColors && settings.quotesShowTajweed ? settings.tajweedCategoryVisibilitySignature : "",
             quranArabicFontName: settings.quranDisplayFontName,
             quranUsesCustomArabicFace: settings.quranUsesCustomArabicFace,
             quranDisplayFace: settings.quranArabicFontName(for: nil),
@@ -692,6 +688,32 @@ extension EnvironmentValues {
     }
 }
 
+#if os(iOS) && HAS_QURAN
+/// The tajweed colors an ayah quoted in an article wears, as the reader's own signature of them (which rules
+/// show, in which colors); empty while they are off in the reader or in Islam Settings.
+///
+/// An object of its own, observed by the quotes alone. It was a field of `AppearanceEnvironment` until
+/// 2026-12-29, and 600 views read that: turning on a color in the Legend redrew every tab, and the reader
+/// under the Legend five times over with all its ayahs (Abu: "mad lag turning on reading colors").
+final class QuoteTajweedColors: ObservableObject {
+    static let shared = QuoteTajweedColors()
+
+    @Published private(set) var signature: String
+
+    private init() { signature = Self.current(Settings.shared) }
+
+    /// Called by `RootAppearance` after a setting that could change it.
+    func refresh(_ settings: Settings) {
+        let next = Self.current(settings)
+        if next != signature { signature = next }
+    }
+
+    private static func current(_ settings: Settings) -> String {
+        settings.showTajweedColors && settings.quotesShowTajweed ? settings.tajweedCategoryVisibilitySignature : ""
+    }
+}
+#endif
+
 /// The app root's view of `Settings`: the appearance fields above plus `firstLaunch`, re-snapshotted after
 /// each Settings publish and republished ONLY when one of them changed.
 ///
@@ -765,6 +787,9 @@ final class RootAppearance: ObservableObject {
         let settings = Settings.shared
         let next = AppearanceEnvironment.snapshot(settings, profile: PerformanceProfile.shared)
         if next != environment { environment = next }
+        #if os(iOS) && HAS_QURAN
+        QuoteTajweedColors.shared.refresh(settings)
+        #endif
         if settings.firstLaunch != firstLaunch { firstLaunch = settings.firstLaunch }
         let asks = Self.needsAboutYou(settings)
         if asks != needsAboutYou { needsAboutYou = asks }

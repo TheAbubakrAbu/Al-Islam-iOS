@@ -181,13 +181,13 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         XCTFail("the Choose Surah sheet is still open after tapping surah \(id)")
     }
 
-    /// Opens the reader's title menu and taps List, Pages or Printed PDF.
+    /// Opens Reading Options and taps List, Pages or Printed PDF.
     private func switchReadingMode(_ app: XCUIApplication, to item: String) {
-        let menu = app.buttons["readerTitleMenu"]
-        XCTAssertTrue(menu.waitForExistence(timeout: 10), "no title menu on screen")
+        let menu = app.buttons["readerModeButton"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 10), "no Reading Options on screen")
         menu.tap()
         let button = app.buttons[item].firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 5), "the title menu has no \(item)")
+        XCTAssertTrue(button.waitForExistence(timeout: 5), "Reading Options has no \(item)")
         button.tap()
         Thread.sleep(forTimeInterval: 4)
     }

@@ -1,5 +1,8 @@
 import SwiftUI
 import UIKit
+#if os(iOS)
+import UIKit.UIGestureRecognizerSubclass
+#endif
 
 /// The corner radius every rectangular glass surface uses, and that anything drawn ON one of them
 /// (a selection border, a focus ring) must match.
@@ -687,74 +690,51 @@ extension View {
 }
 
 #if os(iOS)
-// MARK: - Cards in popovers
+// MARK: - Cards at their controls
 
-/// A card in a popover at a small control (a chip, a term, a legend row), kept ABOVE or BELOW it on
-/// whichever half of the screen leaves it more room, never beside it. Left to choose, UIKit set a tall
-/// card beside a chip in the middle of the screen, where a 320 pt card got about 276 pt and lost both
-/// its edges (Abu, 2026-12-09, the Asim card in the riwayat sheet: "the sheet gets cut off"). Above or
-/// below, the card has the screen's width and scrolls for height (each card's `ViewThatFits`).
-/// SwiftUI honours the edge on a phone from iOS 18.1; before that the system picks as it always has,
-/// and `popoverCardWidth` lets the card narrow instead of clipping. The edge names the side of the
-/// CARD its arrow sits on, not the side of the control: `.top` opens the card below the chip (measured
-/// on the 17 Pro simulator, 2026-12-09; the other reading sent a lower-half chip's card off the bottom).
-private struct VerticalCardPopover<Card: View>: ViewModifier {
+/// A card at a small control (a chip, a term, a legend tile): above or below it, on whichever side leaves it
+/// more room, with a beak at the control. The app draws it on the control's own screen (`CardStagePresenter`);
+/// UIKit presents nothing.
+///
+/// Until 2026-12-29 each control had the system's popover. Measured that day on the iPhone 17 Pro simulator
+/// (Abu: "Tajweed popover still mad broken and laggy and stupid"):
+/// - Going from one card to another was two presentations end to end, the old card's leaving and then the new
+///   one's arriving, and the second waited on a poll for the first to finish (0.6 to 1.1 s). When the poll ran
+///   out first, SwiftUI dropped the new card and the tile took a second tap.
+/// - A tap on a tile under the open card never landed, and the system's clear glass showed that tile through
+///   the card, so about half the Legend's tiles took two taps.
+/// - Every open built a view controller and a glass popover, and the Legend kept "which card" in the page's own
+///   state, so every open laid the whole page out again, twice.
+/// Here a screen has one stage, kept after its first card. A card is a change of that stage's state: it opens in
+/// one short motion, the next card takes its place in the same motion, and a touch anywhere else closes it and
+/// still reaches what it touched (HIG, Popovers: "let people close one popover and open another with a single
+/// click or tap"). The ground is a thick material, so the page under a card never reads as something to tap.
+private struct CardAtControl<Card: View>: ViewModifier {
     @Binding var isPresented: Bool
-    /// False for a control that does more than show its card (`cardPopover(isPresented:switches:)`).
-    let switches: Bool
     let card: () -> Card
-    @State private var opensBelow = true
 
     func body(content: Content) -> some View {
-        if #available(iOS 18.1, *) {
-            // A flag, not the frame: the action then runs when the control crosses the middle, not on
-            // every frame of a scroll for every chip on screen.
-            let middle = UIScreen.main.bounds.height / 2
-            content
-                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).midY < middle } action: { opensBelow = $0 }
-                .overlay { marker }
-                .popover(isPresented: $isPresented, arrowEdge: opensBelow ? .top : .bottom, content: probedCard)
-        } else {
-            content
-                .overlay { marker }
-                .popover(isPresented: $isPresented, content: probedCard)
+        content.overlay {
+            CardAnchor(isPresented: $isPresented, card: card)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
-    }
-
-    @ViewBuilder
-    private var marker: some View {
-        if switches { CardControlMarker(isPresented: $isPresented).accessibilityHidden(true) }
-    }
-
-    private func probedCard() -> some View {
-        card().background { CardPassthroughProbe().accessibilityHidden(true) }
     }
 }
 
-// MARK: One tap from card to card
+/// `CardAtControl` for a card keyed by an item.
+private struct CardAtControlForItem<Item: Identifiable, Card: View>: ViewModifier {
+    @Binding var item: Item?
+    let card: (Item) -> Card
 
-/// A view over each control that opens a card, so a tap on one control while another's card is up
-/// closes that card AND opens its own.
-///
-/// iOS takes the first tap outside a popover for closing it and never hands it on, so in a grid of
-/// tiles every second tile took two taps (Abu, 2026-12-21: "Sometimes I have to double tap a button for
-/// the popover to pull up like for tajweed legend"). Apple asks for one: "let people close one popover
-/// and open another with a single click or tap" (HIG, Popovers). UIKit has the door for it: the views in
-/// a popover's `passthroughViews` still take touches while it is up. A SwiftUI button is no view of its
-/// own, so this one stands over it, at its exact frame, and answers for it only then: with no card up it
-/// is not there to a touch (`point(inside:)`), and the button takes it. Over it, not behind: iOS passes a
-/// tap on only when the window's own hit test lands on one of those views, and in a List row that test
-/// found the row (the Legend's Themes page). A tap anywhere else still only closes the card.
-private struct CardControlMarker: UIViewRepresentable {
-    @Environment(\.cardControlsReachable) private var isReachable
-    @Binding var isPresented: Bool
-
-    func makeUIView(context: Context) -> CardControlView { CardControlView() }
-
-    func updateUIView(_ view: CardControlView, context: Context) {
-        view.isOpen = isPresented
-        view.isReachable = isReachable
-        view.setOpen = { isPresented = $0 }
+    func body(content: Content) -> some View {
+        content.overlay {
+            CardAnchor(isPresented: Binding(get: { item != nil }, set: { if !$0 { item = nil } })) {
+                if let item { card(item) }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
     }
 }
 
@@ -763,133 +743,481 @@ private struct CardControlsReachableKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// False on a page kept mounted but not shown (the Legend's other two): its controls lie under the
-    /// finger all the same, and a tap meant for the page on screen would open a card on the hidden one.
+    /// False on a page kept mounted but not shown (the Legend's other two): a card asked for there stays down.
     var cardControlsReachable: Bool {
         get { self[CardControlsReachableKey.self] }
         set { self[CardControlsReachableKey.self] = newValue }
     }
 }
 
-final class CardControlView: UIView {
-    var isOpen = false
-    var isReachable = true
-    var setOpen: (Bool) -> Void = { _ in }
+// MARK: The control's side
 
-    /// Every one alive, in every window. Weak: a tile scrolled out of a lazy stack leaves by itself.
-    private static let all = NSHashTable<CardControlView>.weakObjects()
+/// Stands at the control's exact frame: where the card points, and the way to the screen it is drawn on.
+/// It takes no touches, so the control under it is tapped as always.
+private struct CardAnchor<Card: View>: UIViewRepresentable {
+    @Environment(\.cardControlsReachable) private var isReachable
+    @Binding var isPresented: Bool
+    @ViewBuilder let card: () -> Card
+
+    func makeUIView(context: Context) -> CardAnchorView { CardAnchorView() }
+
+    func updateUIView(_ view: CardAnchorView, context: Context) {
+        // The card is drawn in another hosting view, which inherits nothing: it takes the control's whole
+        // environment, as it had inside the system's popover.
+        let environment = context.environment
+        let card = card
+        let isPresented = $isPresented
+        view.setOpen = { if isPresented.wrappedValue != $0 { isPresented.wrappedValue = $0 } }
+        view.makeCard = { AnyView(card().environment(\.self, environment)) }
+        view.sync(open: self.isPresented && isReachable)
+    }
+
+    static func dismantleUIView(_ view: CardAnchorView, coordinator: ()) {
+        view.retire()
+    }
+}
+
+final class CardAnchorView: UIView {
+    var setOpen: (Bool) -> Void = { _ in }
+    var makeCard: () -> AnyView = { AnyView(EmptyView()) }
+    private(set) var isShown = false
+    /// Asked to show before it had a window or a frame (a card opened as its page appears).
+    private var isWaiting = false
+    private weak var stage: CardStagePresenter?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        isUserInteractionEnabled = false
         backgroundColor = .clear
-        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
-        Self.all.add(self)
     }
 
     required init?(coder: NSCoder) { nil }
 
-    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-        guard isReachable, !isOpen, let window else { return false }
-        return super.point(inside: point, with: event) && Self.all.allObjects.contains { $0.isOpen && $0.window === window }
-    }
-
-    /// The controls a tap may reach while a card is up over `screen`: every one on it but the card's own,
-    /// whose tap closes its card as a tap outside does. Never one the screen covers (the reader under a sheet).
-    static func reachable(on screen: UIView?) -> [UIView] {
-        guard let screen else { return [] }
-        return all.allObjects.filter { $0.isReachable && !$0.isOpen && $0.window != nil && $0.isDescendant(of: screen) }
-    }
-
-    /// The card on screen, told by the probe inside it.
-    static weak var openCard: UIViewController?
-
-    @objc private func tapped() {
-        Settings.shared.hapticFeedback()
-        for other in Self.all.allObjects where other !== self && other.isOpen && other.window === window {
-            other.setOpen(false)
+    /// What the control's state says, on every update of it.
+    func sync(open: Bool) {
+        if open {
+            if isShown { stage?.refresh(self) } else { show() }
+        } else {
+            isWaiting = false
+            guard isShown else { return }
+            isShown = false
+            stage?.hide(self)
         }
-        // Its own card once the other has left: asked for in the same moment, SwiftUI drops it when the two
-        // controls share a List row (the Legend's Themes page), and the tile took a second tap after all.
-        Self.whenGone(Self.openCard) { [weak self] in self?.setOpen(true) }
     }
 
-    private static func whenGone(_ card: UIViewController?, tries: Int = 40, then open: @escaping () -> Void) {
-        guard let card, card.presentingViewController != nil, tries > 0 else { return open() }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.025) { whenGone(card, tries: tries - 1, then: open) }
+    private func show() {
+        guard window != nil, bounds.width > 0, let stage = CardStagePresenter.stage(for: self) else {
+            isWaiting = true
+            return
+        }
+        isWaiting = false
+        isShown = true
+        self.stage = stage
+        stage.show(self)
     }
-}
 
-/// Inside a card: hands its popover the controls that may still be tapped. Asked again whenever the card
-/// moves to a window or lays out, since the tiles under it can change while it is up.
-private struct CardPassthroughProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> ProbeView { ProbeView() }
-    func updateUIView(_ view: ProbeView, context: Context) { view.connect() }
-
-    final class ProbeView: UIView {
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            isUserInteractionEnabled = false
+    /// Closed from outside the control: a touch elsewhere, or another control's card. The state is written on
+    /// the next turn of the run loop, since this can be reached from inside a view update.
+    func close() {
+        guard isShown else { return }
+        isShown = false
+        DispatchQueue.main.async { [weak self] in
+            guard let self, !self.isShown else { return }
+            self.setOpen(false)
         }
+    }
 
-        required init?(coder: NSCoder) { nil }
+    func retire() {
+        isWaiting = false
+        guard isShown else { return }
+        isShown = false
+        stage?.hide(self)
+    }
 
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            connect()
-        }
-
-        func connect() {
-            guard window != nil else { return }
-            var responder: UIResponder? = self
-            while let next = responder?.next {
-                responder = next
-                guard let controller = next as? UIViewController, let screen = controller.presentingViewController,
-                      let popover = controller.popoverPresentationController else { continue }
-                CardControlView.openCard = controller
-                popover.passthroughViews = CardControlView.reachable(on: screen.view)
-                return
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil {
+            guard isShown else { return }
+            stage?.hide(self)
+            close()
+        } else if isWaiting {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.isWaiting else { return }
+                self.show()
             }
         }
     }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        if isWaiting { show() }
+    }
 }
 
-/// `VerticalCardPopover` for a popover keyed by an item.
-private struct VerticalCardItemPopover<Item: Identifiable, Card: View>: ViewModifier {
-    @Binding var item: Item?
-    let card: (Item) -> Card
-    @State private var opensBelow = true
+// MARK: The stage
 
-    func body(content: Content) -> some View {
-        if #available(iOS 18.1, *) {
-            let middle = UIScreen.main.bounds.height / 2
-            content
-                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).midY < middle } action: { opensBelow = $0 }
-                .popover(item: $item, arrowEdge: opensBelow ? .top : .bottom, content: card)
-        } else {
-            content.popover(item: $item, content: card)
+private enum CardStageMetrics {
+    /// From the card to the screen's edges and its safe areas.
+    static let margin: CGFloat = 8
+    /// From the control to the beak's tip.
+    static let gap: CGFloat = 2
+    static let beak = CGSize(width: 28, height: 12)
+    static let corner: CGFloat = 24
+    static let space = "cardStage"
+}
+
+final class CardStageModel: ObservableObject {
+    struct Shown {
+        /// A new number for every card, so one card leaves and the next arrives.
+        let id: Int
+        /// The control's frame on the stage.
+        var anchor: CGRect
+        var card: AnyView
+    }
+
+    @Published var shown: Shown?
+    /// The part of the stage a card may stand in: what is on screen, inside the safe areas and above the keyboard.
+    @Published var region: CGRect = .zero
+    @Published var bounds: CGRect = .zero
+    /// Where the card stands, for the stage's hit test. Not published: nothing is drawn from it.
+    var frame: CGRect = .zero
+}
+
+/// One screen's stage: the root of the window or a sheet, whichever the control is on. A sheet has its own, so
+/// a card stays on the sheet that asked for it and goes when that sheet goes.
+final class CardStagePresenter: NSObject {
+    private static var key: UInt8 = 0
+
+    /// The stage of the topmost presented screen that holds `anchor`, made on first use and kept by that screen.
+    static func stage(for anchor: UIView) -> CardStagePresenter? {
+        guard let window = anchor.window, var top = window.rootViewController else { return nil }
+        var root = top
+        while let next = top.presentedViewController, !next.isBeingDismissed {
+            top = next
+            if next.isViewLoaded, anchor.isDescendant(of: next.view) { root = next }
         }
+        if let stage = objc_getAssociatedObject(root, &key) as? CardStagePresenter { return stage }
+        let stage = CardStagePresenter(root: root)
+        objc_setAssociatedObject(root, &key, stage, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        return stage
+    }
+
+    private weak var root: UIViewController?
+    private let model = CardStageModel()
+    private let overlay = CardStageOverlay()
+    private let host: UIHostingController<CardStage>
+    private weak var owner: CardAnchorView?
+    private var watcher: CardTouchWatcher?
+    private var putAway: DispatchWorkItem?
+    private var count = 0
+    private var isInstalled = false
+
+    private init(root: UIViewController) {
+        self.root = root
+        host = UIHostingController(rootView: CardStage(model: model))
+        super.init()
+        host.view.backgroundColor = .clear
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
+        overlay.model = model
+        overlay.laidOut = { [weak self] in self?.follow() }
+        overlay.escaped = { [weak self] in self?.closeOwner() }
+    }
+
+    func show(_ anchor: CardAnchorView) {
+        guard let ground = root?.view else { return }
+        if let owner, owner !== anchor { owner.close() }
+        owner = anchor
+        install(on: ground)
+        putAway?.cancel()
+        measure()
+        count += 1
+        model.shown = CardStageModel.Shown(id: count, anchor: anchor.convert(anchor.bounds, to: overlay), card: anchor.makeCard())
+        watch()
+        overlay.accessibilityViewIsModal = true
+        UIAccessibility.post(notification: .screenChanged, argument: host.view)
+    }
+
+    /// The same card, drawn again from the control's latest state and environment.
+    func refresh(_ anchor: CardAnchorView) {
+        guard owner === anchor, var shown = model.shown else { return }
+        shown.card = anchor.makeCard()
+        shown.anchor = anchor.convert(anchor.bounds, to: overlay)
+        model.shown = shown
+    }
+
+    func hide(_ anchor: CardAnchorView) {
+        guard owner === anchor else { return }
+        owner = nil
+        model.frame = .zero
+        model.shown = nil
+        unwatch()
+        overlay.accessibilityViewIsModal = false
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+        // The stage stays in the screen, hidden once the card has faded: the next card costs no new view.
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.owner == nil else { return }
+            self.overlay.isHidden = true
+        }
+        putAway = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+    }
+
+    private func closeOwner() {
+        guard let owner else { return }
+        owner.close()
+        hide(owner)
+    }
+
+    private func install(on ground: UIView) {
+        if !isInstalled, let root {
+            isInstalled = true
+            overlay.frame = ground.bounds
+            overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            root.addChild(host)
+            ground.addSubview(overlay)
+            host.view.frame = overlay.bounds
+            host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            overlay.addSubview(host.view)
+            host.didMove(toParent: root)
+        } else if overlay.superview !== ground {
+            overlay.frame = ground.bounds
+            ground.addSubview(overlay)
+        }
+        ground.bringSubviewToFront(overlay)
+        overlay.isHidden = false
+    }
+
+    private func measure() {
+        var region = overlay.bounds
+        if let window = overlay.window {
+            var seen = window.bounds.inset(by: window.safeAreaInsets)
+            let keys = window.keyboardLayoutGuide.layoutFrame
+            if keys.minY > seen.minY, keys.minY < seen.maxY { seen.size.height = keys.minY - seen.minY }
+            region = region.intersection(overlay.convert(seen, from: window))
+        }
+        region = region.insetBy(dx: CardStageMetrics.margin, dy: CardStageMetrics.margin)
+        if model.bounds != overlay.bounds { model.bounds = overlay.bounds }
+        if model.region != region { model.region = region }
+    }
+
+    /// The screen was laid out again (a turn of the phone, a sheet at another height): the card goes where its
+    /// control went.
+    private func follow() {
+        guard let owner, owner.window != nil, var shown = model.shown else { return }
+        measure()
+        let anchor = owner.convert(owner.bounds, to: overlay)
+        guard anchor != shown.anchor else { return }
+        shown.anchor = anchor
+        model.shown = shown
+    }
+
+    // MARK: A touch anywhere else
+
+    private func watch() {
+        guard watcher == nil, let window = overlay.window else { return }
+        let watcher = CardTouchWatcher(target: nil, action: nil)
+        watcher.began = { [weak self] in self?.touched($0) }
+        window.addGestureRecognizer(watcher)
+        self.watcher = watcher
+    }
+
+    private func unwatch() {
+        guard let watcher else { return }
+        watcher.view?.removeGestureRecognizer(watcher)
+        self.watcher = nil
+    }
+
+    /// A finger came down. On the card: nothing. On the card's own control: nothing, its own tap closes the card.
+    /// On a screen above this one (a color picker the card opened): nothing. Anywhere else the card goes, and the
+    /// touch carries on to what it landed on, so the next tile opens in that same tap and a drag scrolls at once.
+    private func touched(_ touch: UITouch) {
+        guard let owner, let ground = root?.view, let view = touch.view, view.isDescendant(of: ground) else { return }
+        if model.frame.contains(touch.location(in: overlay)) { return }
+        if owner.bounds.contains(touch.location(in: owner)) { return }
+        closeOwner()
+    }
+}
+
+/// Covers the screen and takes touches only where the card is.
+private final class CardStageOverlay: UIView {
+    weak var model: CardStageModel?
+    var laidOut: () -> Void = {}
+    var escaped: () -> Void = {}
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard let model, model.shown != nil, model.frame.contains(point) else { return nil }
+        return super.hitTest(point, with: event)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        laidOut()
+    }
+
+    override func accessibilityPerformEscape() -> Bool {
+        escaped()
+        return true
+    }
+}
+
+/// Sees every finger come down in the window and claims none: it fails at once, so no other gesture waits on it.
+private final class CardTouchWatcher: UIGestureRecognizer {
+    var began: ((UITouch) -> Void)?
+
+    override init(target: Any?, action: Selector?) {
+        super.init(target: target, action: action)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let touch = touches.first { began?(touch) }
+        state = .failed
+    }
+
+    override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+    override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
+}
+
+private struct CardStage: View {
+    @ObservedObject var model: CardStageModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if let shown = model.shown {
+                // The page steps back a little, so the card reads as the thing in front.
+                Color.black.opacity(colorScheme == .dark ? 0.26 : 0.1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+                CardBubble(shown: shown, region: model.region) { [model] in model.frame = $0 }
+                    .id(shown.id)
+                    .transition(arrival(of: shown))
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .coordinateSpace(name: CardStageMetrics.space)
+        .ignoresSafeArea()
+        // The stage is measured in the screen's own points, left to right; the card inside keeps its language's
+        // direction, which came with its environment.
+        .environment(\.layoutDirection, .leftToRight)
+        // In with a short spring, out faster still: a card that lingers after the tap that sent it away reads as lag.
+        .animation(model.shown == nil || reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.2, dampingFraction: 0.88),
+                   value: model.shown?.id)
+    }
+
+    /// Out of its control and back into nothing: the card grows from the beak's tip, and fades where it stands.
+    private func arrival(of shown: CardStageModel.Shown) -> AnyTransition {
+        guard !reduceMotion, model.bounds.width > 0, model.bounds.height > 0 else { return .opacity }
+        let below = CardPlacement.opensBelow(shown.anchor, in: model.region)
+        let tip = UnitPoint(x: shown.anchor.midX / model.bounds.width,
+                            y: (below ? shown.anchor.maxY : shown.anchor.minY) / model.bounds.height)
+        return .asymmetric(insertion: .scale(scale: 0.9, anchor: tip).combined(with: .opacity), removal: .opacity)
+    }
+}
+
+private struct CardBubble: View {
+    let shown: CardStageModel.Shown
+    let region: CGRect
+    let report: (CGRect) -> Void
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let below = CardPlacement.opensBelow(shown.anchor, in: region)
+        let shape = RoundedRectangle(cornerRadius: CardStageMetrics.corner, style: .continuous)
+        CardPlacement(anchor: shown.anchor, region: region, below: below) {
+            shown.card
+                .background(.thickMaterial)
+                .clipShape(shape)
+                .overlay { shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1).allowsHitTesting(false) }
+                .shadow(color: .black.opacity(colorScheme == .dark ? 0.45 : 0.2), radius: 20, y: 8)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(CardStageMetrics.space)) } action: { report($0) }
+            CardBeak()
+                .fill(.thickMaterial)
+                .frame(width: CardStageMetrics.beak.width, height: CardStageMetrics.beak.height)
+                .rotationEffect(below ? .zero : .degrees(180))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The beak, pointing up: a card under its control. Turned over for a card above it.
+private struct CardBeak: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX - 3, y: rect.minY + 2.5),
+                          control: CGPoint(x: rect.minX + rect.width * 0.3, y: rect.maxY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX + 3, y: rect.minY + 2.5),
+                          control: CGPoint(x: rect.midX, y: rect.minY - 0.5))
+        path.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.maxY),
+                          control: CGPoint(x: rect.maxX - rect.width * 0.3, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Places the card and its beak on the stage: the card as tall as it wants where the side has the room, a scroll
+/// where it has not (the card's own `ViewThatFits`), its middle on the control's and never past the region.
+private struct CardPlacement: Layout {
+    let anchor: CGRect
+    let region: CGRect
+    let below: Bool
+
+    /// The side with more room. A control in the upper half opens its card under it.
+    static func opensBelow(_ anchor: CGRect, in region: CGRect) -> Bool {
+        region.maxY - anchor.maxY >= anchor.minY - region.minY
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2, region.width > 0, region.height > 0 else { return }
+        let beak = CardStageMetrics.beak
+        let reach = CardStageMetrics.gap + beak.height
+        let room = below ? region.maxY - anchor.maxY - reach : anchor.minY - reach - region.minY
+        // A control in the middle of a short screen leaves neither side much: the card then takes what it needs
+        // of the region and covers its control.
+        let tallest = max(room, min(region.height, 220))
+        var size = subviews[0].sizeThatFits(ProposedViewSize(width: region.width, height: nil))
+        if size.height > tallest {
+            size = subviews[0].sizeThatFits(ProposedViewSize(width: region.width, height: tallest))
+            size.height = min(size.height, tallest)
+        }
+        let x = min(max(anchor.midX - size.width / 2, region.minX), max(region.maxX - size.width, region.minX))
+        var y = below ? anchor.maxY + reach : anchor.minY - reach - size.height
+        y = min(max(y, region.minY), max(region.maxY - size.height, region.minY))
+        subviews[0].place(at: CGPoint(x: bounds.minX + x, y: bounds.minY + y), proposal: ProposedViewSize(size))
+
+        let inset = CardStageMetrics.corner + beak.width / 2 - 6
+        let beakX = min(max(anchor.midX, x + inset), max(x + size.width - inset, x + inset))
+        let beakY = below ? y - beak.height + 1 : y + size.height - 1
+        subviews[1].place(at: CGPoint(x: bounds.minX + beakX - beak.width / 2, y: bounds.minY + beakY),
+                          proposal: ProposedViewSize(beak))
     }
 }
 
 extension View {
-    /// A card's popover above or below this control, never beside it (`VerticalCardPopover`).
-    ///
-    /// While one card is up, a tap on another such control closes it and opens the other's
-    /// (`CardControlMarker`), by setting `isPresented` true: a binding made from a shared selection has
-    /// to take a true as well as a false. `switches: false` keeps a control out of that, for one whose
-    /// tap does more than show its card.
+    /// A card at this control, above or below it, never beside it (`CardAtControl`). One card at a time on a
+    /// screen: opening another closes this one and sets `isPresented` false. `switches` is no longer needed
+    /// (every touch outside a card reaches what it touched) and is kept for the callers that pass it.
     func cardPopover<Card: View>(isPresented: Binding<Bool>, switches: Bool = true,
                                  @ViewBuilder card: @escaping () -> Card) -> some View {
-        modifier(VerticalCardPopover(isPresented: isPresented, switches: switches, card: card))
+        modifier(CardAtControl(isPresented: isPresented, card: card))
     }
 
-    /// A card's popover for `item`, above or below this control, never beside it.
+    /// A card for `item` at this control, above or below it, never beside it.
     func cardPopover<Item: Identifiable, Card: View>(item: Binding<Item?>, @ViewBuilder card: @escaping (Item) -> Card) -> some View {
-        modifier(VerticalCardItemPopover(item: item, card: card))
+        modifier(CardAtControlForItem(item: item, card: card))
     }
 
-    /// A popover card's width: `ideal` where the popover has the room, narrower where it has not. A
-    /// fixed width was clipped at both edges by a popover narrower than it.
+    /// A card's width: `ideal` where the screen has the room, narrower where it has not.
     func popoverCardWidth(_ ideal: CGFloat) -> some View {
         frame(minWidth: 0, idealWidth: ideal, maxWidth: ideal, alignment: .leading)
     }

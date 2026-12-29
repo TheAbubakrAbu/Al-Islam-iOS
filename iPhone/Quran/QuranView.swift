@@ -8,9 +8,9 @@ import Combine
 /// Rather than grow a second search engine inside the readers, a reader just hands its query up here; the tab
 /// pops back to the surah list, fills its search bar and focuses it. One search, reachable from everywhere.
 #if os(iOS)
-/// The Quran tab's trailing toolbar buttons (grid toggle, khatm edit, settings gear), declared twice: on
-/// iOS 26 with `ToolbarSpacer`s so each button gets its OWN Liquid Glass capsule instead of all merging
-/// into one pill, and plain on earlier OSes (which never merged them).
+/// The Quran tab's trailing toolbar button, the settings gear. The grid switch is in the leading More menu
+/// (`QuranView.moreMenuItems`, Abu, 2026-10-11), and what the khatm's pencil did is in a surah's hold menu and on the
+/// khatm's own page (2026-12-29).
 private struct QuranTrailingToolbar: ViewModifier {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -19,44 +19,16 @@ private struct QuranTrailingToolbar: ViewModifier {
     /// The Choose Surah sheet (`QuranView.picker`): no grid/list toggle and no gear (Abu, 2026-09-21:
     /// "if grid then show grid if list show list. keep it simple"). It shows what the tab shows.
     var isPicker: Bool = false
-    @Binding var khatmEditMode: Bool
     @Binding var showingSettingsSheet: Bool
     let usesColumnNavigation: Bool
 
     func body(content: Content) -> some View {
         if isPicker {
-            content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { khatmButton }
-            }
-        } else if #available(iOS 26.0, *) {
-            // The grid switch lives in the leading More menu (`QuranView.moreMenuItems`) in both modes
-            // (Abu, 2026-10-11); the khatm edit button (khatm sort only) and the gear keep their places.
-            content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { khatmButton }
-                ToolbarSpacer(.fixed, placement: .navigationBarTrailing)
-                ToolbarItem(placement: .navigationBarTrailing) { gearButton }
-            }
+            content
         } else {
             content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { khatmButton }
                 ToolbarItem(placement: .navigationBarTrailing) { gearButton }
             }
-        }
-    }
-
-    @ViewBuilder
-    private var khatmButton: some View {
-        if settings.quranSortMode == .khatm {
-            Button {
-                settings.hapticFeedback()
-                withAnimation {
-                    khatmEditMode.toggle()
-                }
-            } label: {
-                Image(systemName: khatmEditMode ? "checkmark" : "square.and.pencil")
-            }
-            .accessibilityLabel(khatmEditMode ? "Done" : "Edit")
-            .tint(settings.accentColor.accent2)
         }
     }
 
@@ -109,10 +81,7 @@ private struct QuranLeadingToolbar: ViewModifier {
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// The Choose Surah sheet (`QuranView.picker`): the standard sheet X, inline title, nothing else.
     var isPicker: Bool = false
-    @Binding var showReadingModeConfirm: Bool
-    let pendingReadingLayout: ReadingLayout
     let isPreparingPageMode: Bool
-    let performReadingModeToggle: () -> Void
     let push: (Int, Int?) -> Void
     /// The More menu's items (`QuranView.moreMenuItems`).
     let moreMenuItems: AnyView
@@ -139,59 +108,8 @@ private struct QuranLeadingToolbar: ViewModifier {
                                 }, hidesButton: true, presentRequest: $plannerRequest)
                             }
                         }
-                        // Hung on the menu, so the dialog anchors to it (iPad popover arrows point at
-                        // the button instead of floating mid-screen).
-                        .modifier(readingModeConfirmation)
                 }
             }
-        }
-    }
-
-    /// The reading-mode switch's confirmation: a big context change (the whole surah list becomes a
-    /// mushaf and vice-versa), so it asks first rather than flipping on an accidental tap.
-    private var readingModeConfirmation: ReadingModeConfirmation {
-        ReadingModeConfirmation(isPresented: $showReadingModeConfirm, layout: pendingReadingLayout,
-                                perform: performReadingModeToggle)
-    }
-}
-
-/// "Switch to the Text List?" / "Switch to Mushaf Pages?" / "Switch to the Printed PDF?": a big context
-/// change, so it confirms first.
-private struct ReadingModeConfirmation: ViewModifier {
-    @Binding var isPresented: Bool
-    let layout: ReadingLayout
-    let perform: () -> Void
-
-    private var title: LocalizedStringKey {
-        switch layout {
-        case .list: return "Switch to the Text List?"
-        case .pages: return "Switch to Mushaf Pages?"
-        case .printed: return "Switch to the Printed PDF?"
-        }
-    }
-
-    private var action: LocalizedStringKey {
-        switch layout {
-        case .list: return "Read as Text List"
-        case .pages: return "Read as Mushaf Pages"
-        case .printed: return "Read as Printed PDF"
-        }
-    }
-
-    private var message: LocalizedStringKey {
-        switch layout {
-        case .list: return "Surahs will open as a scrolling list of ayahs, with their translation."
-        case .pages: return "Surahs will open as the mushaf, one page at a time."
-        case .printed: return "Surahs will open as the printed mushaf, one page at a time."
-        }
-    }
-
-    func body(content: Content) -> some View {
-        content.confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible) {
-            Button(action) { perform() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(message)
         }
     }
 }
@@ -476,7 +394,8 @@ struct QuranView: View {
         /// Mode from the More menu (a toolbar menu cannot hold a NavigationLink).
         /// `about` is the About the Quran page (TabAbout.swift), from the summary's About capsule.
         /// `numbers` is Quran Stats, from its Stats capsule.
-        case themes, history, qiraat, daily, about, numbers
+        /// `khatm` is the khatm's own page, from the row under its card.
+        case themes, history, qiraat, daily, about, numbers, khatm
         var id: String { rawValue }
     }
 
@@ -567,11 +486,6 @@ struct QuranView: View {
     /// The List's collection view, found by a probe in each JUZ n header (see `revealSectionHeader`).
     @State private var juzListScroll = ListScrollHolder()
     #endif
-    @State private var khatmEditMode = false
-    @State private var confirmingKhatmReset = false
-    @State private var showKhatmExtraDetails = false
-    @State private var khatmExtraTotals: (words: Int, letters: Int, totalWords: Int, totalLetters: Int)? = nil
-    @State private var khatmExtraLoading = false
     @State private var khatmPageStats: [Int: (completed: Int, total: Int)] = [:]
     @State private var khatmJuzStats: [Int: (completed: Int, total: Int)] = [:]
     @State private var khatmLastTotalSignature: Int = 0
@@ -1068,40 +982,60 @@ struct QuranView: View {
     #endif
     /// True while the page-mode toggle is paginating in the background (the button shows a spinner).
     @State private var isPreparingPageMode = false
-    /// Drives the "Switch to Page/List View?" confirmation before the reading mode actually flips.
-    @State private var showReadingModeConfirm = false
-    #if os(iOS)
-    /// The layout the dialog is asking about.
-    @State private var pendingReadingLayout: ReadingLayout = .pages
-    #endif
     /// Apple Music-style bar minimization: true while the user scrolls down (see `collapseBarsOnScroll`).
     @State private var barsCollapsed = false
 
-    /// Flip between the list reader and the mushaf. Opening the mushaf cold paginates all ~6,236 ayahs, so
-    /// that runs off-main with the toolbar button showing a spinner; the mode flips the moment the pages
-    /// exist. Confirmed via `showReadingModeConfirm` before this runs.
-    private func performReadingModeToggle() {
-        #if os(iOS)
-        let openingMushaf = !settings.quranPageMode
-        pendingReadingLayout.setPageText(settings)
-        if openingMushaf, !MushafPagination.isBuilt(quran: quranData.quran, qiraah: settings.displayQiraahForArabic) {
+    #if os(iOS)
+    /// Flips between the list reader and the mushaf at once, as the reader's own switch does. It asked first until
+    /// 2026-12-29 ("instant but there's a delay when doing it in Quran view"): the dialog came up as the menu went,
+    /// waited for a second tap, and only then were the 604 pages divided, 1.6 s with nothing on screen but a small
+    /// spinner. One tap undoes it, so there was nothing to guard, and the pages are ready long before a finger
+    /// reaches the row (`warmMushafWhereLeftOff`).
+    private func switchReadingMode(to layout: ReadingLayout) {
+        layout.setPageText(settings)
+        guard layout != .list else {
+            withAnimation { settings.quranPageMode = false }
+            return
+        }
+        guard MushafPagination.isBuilt(quran: quranData.quran, qiraah: settings.displayQiraahForArabic) else {
             guard !isPreparingPageMode else { return }
             isPreparingPageMode = true
             Task {
                 await MushafPagination.buildInBackground(quran: quranData.quran, qiraah: settings.displayQiraahForArabic)
                 isPreparingPageMode = false
-                withAnimation { settings.quranPageMode = true }
-                // Not over a summary door opened during the build (two pushes in one instant).
-                if !anyDoorOpen { openMushafWhereLeftOff() }
+                openMushafFromSwitch()
             }
-        } else {
-            withAnimation { settings.quranPageMode.toggle() }
-            if openingMushaf { openMushafWhereLeftOff() }
+            return
         }
-        #else
-        withAnimation { settings.quranPageMode.toggle() }
-        #endif
+        // One turn later: opening the reader is the main thread's for a moment, and in the tap's own turn the menu stood
+        // still for all of it (0.7 s in a debug build on a busy Mac). This way the menu is on its way out first.
+        DispatchQueue.main.async { openMushafFromSwitch() }
     }
+
+    /// The mode and the push in one update, so the reader slides in as the menu goes: the mode alone re-drew the
+    /// whole list for a frame first.
+    private func openMushafFromSwitch() {
+        settings.quranPageMode = true
+        // Not over a summary door opened during the build (two pushes in one instant).
+        if !anyDoorOpen { openMushafWhereLeftOff() }
+    }
+
+    /// In the list, once the tab has settled and again as the More menu opens (another riwayah may be on by then):
+    /// the pages are divided and the one the mushaf would open on is laid out, off the main thread, before anyone
+    /// picks Pages.
+    private func warmMushafWhereLeftOff() {
+        guard !isPicker, !settings.quranPageMode, !quranData.quran.isEmpty, !AppPerformance.shouldAvoidBroadPrewarm else { return }
+        Task { @MainActor in
+            let qiraah = settings.displayQiraahForArabic
+            await MushafPagination.buildInBackground(quran: quranData.quran, qiraah: qiraah)
+            guard qiraah == settings.displayQiraahForArabic else { return }
+            let pages = MushafPagination.pages(quran: quranData.quran, qiraah: qiraah)
+            let place = mushafResumePosition
+            guard let index = MushafPagination.pageIndex(surahID: place?.surah ?? 1, ayahID: place?.ayah, in: pages) else { return }
+            MushafPageRenderCache.prewarmAtLaunch(pages: pages, around: index)
+        }
+    }
+    #endif
 
     /// A reader asked for the Quran search: come back out to the surah list, carry its query into the search
     /// bar and open the keyboard on it. From there the hit rows navigate straight back into whichever reader
@@ -1904,6 +1838,13 @@ struct QuranView: View {
                 // in the same instant is the crash `-openThemes` hit.
                 if !anyDoorOpen { withTransaction(transaction) { openMushafWhereLeftOff() } }
             }
+            // A task of its own: this one goes on to the column's route, and leaving the tab cancels it.
+            if !settings.quranPageMode {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    warmMushafWhereLeftOff()
+                }
+            }
             #endif
             #if os(iOS)
             // Column mode: latch the detail route once the data is there. While `selectedRoute` is nil
@@ -2130,6 +2071,10 @@ struct QuranView: View {
         case .daily:   dailyHubDestination
         case .about:   TabAboutView(tab: .quran)
         case .numbers: quranNumbersDestination
+        case .khatm:
+            LazyDestination {
+                KhatmDetailsView { surahID, ayahID in push(surahID: surahID, ayahID: ayahID) }
+            }
         case .none:    EmptyView()
         }
     }
@@ -2651,10 +2596,7 @@ struct QuranView: View {
         // sheet over the reader is the tab's business.
         .modifier(QuranLeadingToolbar(
             isPicker: isPicker,
-            showReadingModeConfirm: $showReadingModeConfirm,
-            pendingReadingLayout: pendingReadingLayout,
             isPreparingPageMode: isPreparingPageMode,
-            performReadingModeToggle: performReadingModeToggle,
             push: { surahID, ayahID in push(surahID: surahID, ayahID: ayahID) },
             moreMenuItems: AnyView(moreMenuItems),
             gridShortcut: MenuShortcut(settings.gridMode && !listForJump ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
@@ -2671,7 +2613,6 @@ struct QuranView: View {
         // to iOS 15.)
         .modifier(QuranTrailingToolbar(
             isPicker: isPicker,
-            khatmEditMode: $khatmEditMode,
             showingSettingsSheet: $showingSettingsSheet,
             usesColumnNavigation: usesColumnNavigation
         ))
@@ -3181,8 +3122,9 @@ struct QuranView: View {
     /// The sorts whose list opens with its own SURAHS title; the others get one for the sort to stand by.
     private var sortHasNoHeader: Bool {
         switch settings.quranSortMode {
-        case .surah, .revelation, .page, .ayahs, .words, .letters: return false
-        case .juz, .simpleJuz, .khatm, .pages, .sajdah, .muqattaat: return true
+        // The khatm's card has it.
+        case .surah, .revelation, .page, .ayahs, .words, .letters, .khatm: return false
+        case .juz, .simpleJuz, .pages, .sajdah, .muqattaat: return true
         }
     }
 
@@ -3761,17 +3703,32 @@ struct QuranView: View {
     /// 2026-12-13: "get rid of sort top left of Quran just keep it at the bottom and have simple mode
     /// always have it"), and since 2026-12-22 the pill beside SURAHS. The doors left it on 2026-11-24 for the capsules under
     /// the summary (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as
-    /// possible"). Today and Random Surah are here and nowhere else on the page. Items, not NavigationLinks: a link
+    /// possible"). Help first, then the two random openings (Abu, 2026-12-29: "Get rid of today ... add open random
+    /// ayah but put them below tutorial and about and put a divider between them"); Today opens from
+    /// every daily card. Items, not NavigationLinks: a link
     /// activates with every OTHER link in the same List row (Abu, 2026-09-19), so one `@State` + one
     /// destination on the List pushes the door; see `summaryDoorDestination`.
     @ViewBuilder
     var moreMenuItems: some View {
-        TabMoreMenuItem(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill")) { openMenuDoor(.daily) }
+        TutorialMenuItem(tab: .quran)
+            .onAppear { warmMushafWhereLeftOff() }
+
+        Divider()
+
         TabMoreMenuItem(String(localized: "Random Surah"), systemImage: "shuffle") {
             settings.hapticFeedback()
             if let surah = quranData.quran.randomElement() { push(surahID: surah.id, ayahID: nil) }
         }
-        TutorialMenuItem(tab: .quran)
+        TabMoreMenuItem(String(localized: "Random Ayah"), systemImage: "dice") {
+            settings.hapticFeedback()
+            // Any ayah as likely as any other: a surah first would make al-Kawthar's three come up as often as
+            // al-Baqarah's two hundred and eighty six.
+            let qiraah = settings.displayQiraahForArabic
+            let all = quranData.quran.lazy.flatMap { surah in surah.ayahs.lazy.map { (surah: surah, ayah: $0) } }
+            if let pick = all.filter({ $0.ayah.existsInQiraah(qiraah, surahID: $0.surah.id) }).randomElement() {
+                push(surahID: pick.surah.id, ayahID: pick.ayah.id)
+            }
+        }
 
         Divider()
 
@@ -3795,21 +3752,14 @@ struct QuranView: View {
         ReadingLayout.offered(settings).filter { $0 != .pages || !settings.displayBetaTextConsentNeeded }
     }
 
-    /// Between Pages and Printed PDF only the next surah's pages change. Between the list and either of them
-    /// the tab asks first (`ReadingModeConfirmation`): the mushaf opens where it was left.
+    /// Between Pages and Printed PDF only the next surah's pages change. Out of the list, the mushaf opens where it
+    /// was left.
     private func chooseReadingLayout(_ layout: ReadingLayout) {
         if (layout == .list) != settings.quranPageMode {
             layout.setPageText(settings)
         } else {
-            pendingReadingLayout = layout
-            showReadingModeConfirm = true
+            switchReadingMode(to: layout)
         }
-    }
-
-    /// One of the summary doors, raised from the More menu: the tap's haptic, then the capsules' guard.
-    private func openMenuDoor(_ door: SummaryDoor) {
-        settings.hapticFeedback()
-        raiseSummaryDoor(door)
     }
 
     /// One of the summary doors, and only if no other is in flight (a capsule gives its own haptic).
@@ -4300,7 +4250,6 @@ struct QuranView: View {
                 boxed(surahBrowseSection(context: context, showsRevelationOrder: true))
             case .khatm:
                 boxed(khatmProgressSection())
-                boxed(khatmExtraDetailsSection())
                 if settings.khatmGroupByJuz {
                     boxed(openingJuzSections(context: context))
                 } else {
@@ -4509,16 +4458,12 @@ struct QuranView: View {
         return QuranData.wholePercent(khatmCompletedAyahs, of: khatmTotalAyahs)
     }
 
+    /// The khatm's top: the card on the phone (`KhatmCard`), a line and its bar on the wrist. The Hafs text alone is
+    /// counted, so any other riwayah is told why instead of shown a zero.
     @ViewBuilder
     private func khatmProgressSection() -> some View {
         Section {
-            Text("Khatm mode tracks your progress through a complete reading of the Quran. As you read, ayahs are marked as completed so you can see how much of the Quran you have finished by ayah, page, and juz.")
-                .font(.caption)
-                .foregroundColor(.secondary)
-
             if !settings.isHafsDisplay {
-                // Khatm progress is Hafs-only (marking/completion are guarded by `isHafsDisplay`), so the
-                // stats below sit at 0 on any other riwayah. Say why rather than leave it unexplained.
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "info.circle.fill")
                         .font(.subheadline)
@@ -4530,97 +4475,72 @@ struct QuranView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 2)
-            }
+            } else {
+                #if os(iOS)
+                KhatmCard(standing: khatmStanding, next: khatmNext, nextJuz: khatmNextJuz,
+                          openNext: {
+                              guard let next = khatmNext else { return }
+                              settings.hapticFeedback()
+                              push(surahID: next.startSurahID, ayahID: next.startAyah)
+                          },
+                          openJuz: readOnInJuz,
+                          startAgain: {
+                              RemovalConfirmation.present(
+                                title: String(localized: "Start a new khatm?"),
+                                message: String(localized: "Every ayah you marked as read goes back to unread. This cannot be undone."),
+                                confirmTitle: String(localized: "Start Again")
+                              ) { settings.resetAllKhatmProgress() }
+                          })
 
-            SettingsToggle(String(localized: "Automatically Mark Ayahs"),
-                           caption: String(localized: "When on, ayahs are marked as completed as soon as they appear while you read. Turn this off to mark ayahs only when you tap them."),
-                           isOn: $quranDisplay.automaticKhatmCompletion)
-
-            VStack {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(khatmPercent)% completed")
-                        .font(.headline)
-                        .foregroundStyle(settings.accentColor.color)
-
-                    Spacer()
-
-                    Text("\(khatmCompletedAyahs)/\(khatmTotalAyahs) ayahs")
-                        .font(.subheadline.monospacedDigit().weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-
-                ProgressView(value: Double(khatmCompletedAyahs), total: Double(max(khatmTotalAyahs, 1)))
-                    .tint(settings.accentColor.color)
-            }
-
-            // Juz / Pages / Ayahs metrics using cached stats
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    let totalJuz = quranData.juzSections.count
-                    let completedJuz = khatmJuzStats.values.reduce(0) { $0 + ($1.completed == $1.total ? 1 : 0) }
-                    let juzPercent = QuranData.wholePercent(completedJuz, of: totalJuz)
-
-                    // The actual mushaf page range: the last surah's end page IS the max page in
-                    // mushaf order (canonical 604 fallback) - O(1), where this used to flatMap all
-                    // 6,236 ayahs on every render of the khatm section.
-                    let totalPages = totalMushafPages
-                    let completedPages = khatmPageStats.keys.filter { page in
-                        if let stats = khatmPageStats[page] { return stats.completed == stats.total }
-                        return false
-                    }.count
-                    let pagePercent = QuranData.wholePercent(completedPages, of: totalPages)
-
-                    Text("Juz: \(completedJuz)/\(totalJuz) (\(juzPercent)%)")
-                        .font(.subheadline.monospacedDigit())
-                    Text("Pages: \(completedPages)/\(totalPages) (\(pagePercent)%)")
-                        .font(.subheadline.monospacedDigit())
-                }
-
-                Spacer()
-
-                Button("Extra") {
-                    settings.hapticFeedback()
-                    withAnimation {
-                        showKhatmExtraDetails.toggle()
-                    }
-                    if showKhatmExtraDetails && khatmExtraTotals == nil {
-                        loadKhatmExtraTotalsIfNeeded()
-                    }
-                }
-                .font(.subheadline)
-
-                if khatmEditMode {
-                    Divider()
-
-                    Button(role: .destructive) {
+                if !isPicker {
+                    Button {
                         settings.hapticFeedback()
-                        confirmingKhatmReset = true
+                        raiseSummaryDoor(.khatm)
                     } label: {
-                        Label("Reset Khatm Progress", systemImage: "arrow.counterclockwise")
-                    }
-                    // One tap erased the whole khatm, with no question (until 2026-12-16).
-                    .holdToConfirm(String(localized: "Reset Khatm Progress?"), isPresented: $confirmingKhatmReset,
-                                   action: String(localized: "Reset Progress"), systemImage: "arrow.counterclockwise",
-                                   message: String(localized: "Every ayah you marked as read goes back to unread. This cannot be undone.")) {
-                        withAnimation {
-                            settings.resetAllKhatmProgress()
-                            // Extra counted the old progress once and kept it, so it has to go back to
-                            // nothing read along with everything else.
-                            if let totals = khatmExtraTotals {
-                                khatmExtraTotals = (0, 0, totals.totalWords, totals.totalLetters)
-                            }
+                        HStack {
+                            Label("Khatm Details", systemImage: "list.bullet.rectangle")
+                                .foregroundStyle(settings.accentColor.color)
+                            Spacer()
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
                         }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("khatmDetails")
                 }
+                #else
+                VStack {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("\(khatmPercent)% completed")
+                            .font(.headline)
+                            .foregroundStyle(settings.accentColor.color)
+
+                        Spacer()
+
+                        Text("\(khatmCompletedAyahs)/\(khatmTotalAyahs) ayahs")
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    ProgressView(value: Double(khatmCompletedAyahs), total: Double(max(khatmTotalAyahs, 1)))
+                        .tint(settings.accentColor.color)
+                }
+                #endif
             }
-            // Two buttons in one List row: with the default style a tap on either ran both, so Extra,
-            // tapped while editing, reset the khatm as well (until 2026-12-16).
-            .buttonStyle(.borderless)
         } header: {
+            #if os(iOS)
+            SectionHeaderLine(String(localized: "KHATM"), icon: "flag.checkered", accentTitle: true) { sortHeaderControl }
+            #else
             SectionIconHeader(String(localized: "KHATM PROGRESS"), icon: "flag.checkered", accentTitle: true)
-        }
-        .onChange(of: settings.automaticKhatmCompletion) { _ in
-            settings.hapticFeedback()
+            #endif
+        } footer: {
+            #if os(iOS)
+            if settings.isHafsDisplay {
+                Text("Ayahs count as you read them. Tap a juz to read on in it, or hold a surah to mark it as read.")
+            }
+            #endif
         }
         .onReceive(settings.objectWillChange) { _ in
             computeKhatmStatsIfNeeded(force: false)
@@ -4630,91 +4550,38 @@ struct QuranView: View {
         }
     }
 
-    @ViewBuilder
-    private func khatmExtraDetailsSection() -> some View {
-        if showKhatmExtraDetails {
-            let totals = khatmExtraTotals
-            let isLoading = khatmExtraLoading
-
-            Section {
-                VStack {
-                    if isLoading {
-                        LoadingStateView("Calculating…", symbol: "flag.checkered")
-                    } else if let totals {
-                        HStack {
-                            Text("Words: \(totals.words)/\(totals.totalWords)")
-
-                            Spacer()
-
-                            Text(Int((Double(totals.words)/Double(max(totals.totalWords,1))*100)).formatted(.percent))
-                                .monospacedDigit()
-                        }
-
-                        HStack {
-                            Text("Letters: \(totals.letters)/\(totals.totalLetters)")
-
-                            Spacer()
-
-                            Text(Int((Double(totals.letters)/Double(max(totals.totalLetters,1))*100)).formatted(.percent))
-                                .monospacedDigit()
-                        }
-                    } else {
-                        EmptyStateView("No data", symbol: "flag.checkered")
-                    }
-                }
-                .font(.caption)
-            }
-        }
+    #if os(iOS)
+    private var khatmNext: QuranPlannerMath.TodaySpan? {
+        QuranPlannerMath.todaySpan(quran: quranData.quran, settings: settings, count: 1)
     }
 
-    /// `again`: the khatm moved since they were counted. The old numbers stay up until the new ones land.
-    private func loadKhatmExtraTotalsIfNeeded(again: Bool = false) {
-        guard again || khatmExtraTotals == nil, !khatmExtraLoading else { return }
-        khatmExtraLoading = khatmExtraTotals == nil
-        let counted = settings.khatmTotalCompleted(in: quranData.quran)
-
-        // Capture snapshot and completed set on main actor to avoid threading issues.
-        let quranSnapshot = quranData.quran
-        var completedSet = Set<String>()
-        for surah in quranSnapshot {
-            for ayah in surah.ayahs {
-                if settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id) {
-                    completedSet.insert("\(surah.id)-\(ayah.id)")
-                }
-            }
-        }
-
-        Task.detached(priority: .utility) { [quranSnapshot, completedSet] in
-            var wordsCompleted = 0
-            var lettersCompleted = 0
-            var totalWords = 0
-            var totalLetters = 0
-
-            for surah in quranSnapshot {
-                for ayah in surah.ayahs {
-                    // The app's one count of each (`Ayah.counts`), as a surah's facts and Quran Stats print them.
-                    let wordCount = ayah.wordCount
-                    let letterCount = ayah.letterCount
-
-                    totalWords += wordCount
-                    totalLetters += letterCount
-
-                    if completedSet.contains("\(surah.id)-\(ayah.id)") {
-                        wordsCompleted += wordCount
-                        lettersCompleted += letterCount
-                    }
-                }
-            }
-
-            let totals = (wordsCompleted: wordsCompleted, lettersCompleted: lettersCompleted, totalWords: totalWords, totalLetters: totalLetters)
-            await MainActor.run {
-                khatmExtraTotals = (totals.wordsCompleted, totals.lettersCompleted, totals.totalWords, totals.totalLetters)
-                khatmExtraLoading = false
-                // Read on while this was counted: count again.
-                if counted != khatmLastTotalSignature, showKhatmExtraDetails { loadKhatmExtraTotalsIfNeeded(again: true) }
-            }
-        }
+    private var khatmNextJuz: Int? {
+        khatmNext.flatMap { quranData.ayah(surah: $0.startSurahID, ayah: $0.startAyah)?.juz }
     }
+
+    private var khatmStanding: KhatmStanding {
+        func whole(_ stats: [Int: (completed: Int, total: Int)]) -> Int { stats.values.filter { $0.completed == $0.total }.count }
+        return KhatmStanding(
+            read: khatmCompletedAyahs, total: khatmTotalAyahs,
+            surahs: quranData.quran.filter { settings.khatmCompletedCount(for: $0) >= $0.numberOfAyahs }.count,
+            juz: whole(khatmJuzStats), pages: whole(khatmPageStats), allPages: totalMushafPages,
+            juzShares: khatmJuzStats.mapValues { Double($0.completed) / Double(max($0.total, 1)) }
+        )
+    }
+
+    /// A square on the card's board: the juz's first ayah not read yet, or its beginning once all of it is.
+    private func readOnInJuz(_ number: Int) {
+        guard let juz = QuranData.juzList.first(where: { $0.id == number }) else { return }
+        for surah in quranData.quran where (juz.startSurah...juz.endSurah).contains(surah.id) {
+            if let ayah = surah.ayahs.first(where: { $0.juz == number && $0.existsInQiraah(nil, surahID: surah.id)
+                && !settings.isKhatmAyahComplete(surah: surah.id, ayah: $0.id) }) {
+                push(surahID: surah.id, ayahID: ayah.id)
+                return
+            }
+        }
+        push(surahID: juz.startSurah, ayahID: juz.startAyah)
+    }
+    #endif
 
     private func computeKhatmStatsIfNeeded(force: Bool = false) {
         let totalCompleted = settings.khatmTotalCompleted(in: quranData.quran)
@@ -4741,13 +4608,7 @@ struct QuranView: View {
 
         khatmPageStats = pageMap
         khatmJuzStats = juzMap
-
-        // Extra was counted once and kept: its words and letters stood still while everything beside them moved.
-        if khatmExtraTotals != nil {
-            if showKhatmExtraDetails { loadKhatmExtraTotalsIfNeeded(again: true) } else { khatmExtraTotals = nil }
-        }
     }
-
 
     @ViewBuilder
     private func surahBrowseSection(context: SearchDisplayContext, showsRevelationOrder: Bool) -> some View {
@@ -5013,7 +4874,7 @@ struct QuranView: View {
                     ForEach(Array(stride(from: 0, to: rows.count, by: chunk)), id: \.self) { start in
                         SummaryTileGrid(columns: surahGridColumns.count) {
                             ForEach(rows[start..<min(start + chunk, rows.count)]) { row in
-                                juzGridTile(row: row, isOpen: row.id == openRowID, context: context)
+                                juzGridTile(row: row, juz: juz.id, isOpen: row.id == openRowID, context: context)
                                     .floatingJuzMark(juzMark(juz: juz.id, surahID: row.surahID))
                             }
                         }
@@ -5025,13 +4886,13 @@ struct QuranView: View {
                     // a row whose ForEach is already keyed by a String is passed over. The juz rail's
                     // anchor sat here, and the rail did nothing in this list (2026-12-16).
                     ForEach(sectionData.rows.paired { quranData.surah($0.surahID) }, id: \.item.id) { pair in
-                        preprocessedJuzRow(row: pair.item, surah: pair.found, context: context)
+                        preprocessedJuzRow(row: pair.item, juz: juz.id, surah: pair.found, context: context)
                             .floatingJuzMark(FloatingJuzMark(juz: juz.id, surahName: pair.found.displayName))
                     }
                 }
                 #else
                 ForEach(sectionData.rows.paired { quranData.surah($0.surahID) }, id: \.item.id) { pair in
-                    preprocessedJuzRow(row: pair.item, surah: pair.found, context: context)
+                    preprocessedJuzRow(row: pair.item, juz: juz.id, surah: pair.found, context: context)
                 }
                 #endif
             }
@@ -5054,7 +4915,8 @@ struct QuranView: View {
     @ViewBuilder
     private func juzSectionHeader(_ juz: Juz) -> some View {
         #if os(iOS)
-        JuzHeader(juz: juz)
+        JuzHeader(juz: juz, khatmShare: settings.quranSortMode == .khatm && settings.isHafsDisplay
+                  ? khatmJuzStats[juz.id].map { Double($0.completed) / Double(max($0.total, 1)) } ?? 0 : nil)
             .background(ListScrollProbe(holder: juzListScroll))
         #else
         JuzHeader(juz: juz)
@@ -5151,17 +5013,11 @@ struct QuranView: View {
         // Simple Juz always; Khatm only when it groups by juz (the `where` is the second pattern's alone).
         case .simpleJuz,
              .khatm where settings.khatmGroupByJuz:
-            // A surah sits under the juz it opens in, so juz 2 and 5 are a bare header: those land on
-            // the first surah of the next juz down the list (3 and 6, or 1 and 4 reading backwards)
-            // and bring both headers down.
-            let ids = QuranData.juzList.map(\.id)
-            let onward = juzListDescending ? ids.reversed().filter { $0 <= juz } : ids.filter { $0 >= juz }
-            guard let opening = onward.first(where: { !surahsOpening($0).isEmpty }),
-                  let surah = surahsOpening(opening).first else { return nil }
+            // A surah sits under the juz it opens in; juz 2 and 5 hold the row of the surah already under way.
             let id = usesGrid
-                ? Self.surahGridChunkID(prefix: Self.openingJuzGridPrefix(opening), start: 0)
-                : "surah_\(surah.id)"
-            return JuzRailLanding(id: id, headers: abs(opening - juz) + 1)
+                ? Self.surahGridChunkID(prefix: Self.openingJuzGridPrefix(juz), start: 0)
+                : surahsOpening(juz).first.map { "surah_\($0.id)" } ?? Self.underWayRowID(juz)
+            return JuzRailLanding(id: id, headers: 1)
         case .pages:
             // The juz's first page in reading order, its last when the list runs backwards.
             let rows = quranData.pageAyahResults()
@@ -5277,10 +5133,25 @@ struct QuranView: View {
         return juzListDescending ? opened.reversed() : opened
     }
 
+    /// The surah a juz no surah opens in is already in the middle of, and the row of the full Juz list that says where.
+    private func surahUnderWay(in juz: Int) -> (surah: Surah, row: QuranData.JuzSectionData.Row)? {
+        guard let row = quranData.juzSections.first(where: { $0.juz.id == juz })?.rows.first,
+              let surah = quranData.surah(row.surahID) else { return nil }
+        return (surah, row)
+    }
+
+    /// The khatm's juz list shows the surah under way with its ring, as the rows around it.
+    private func khatmCount(_ surah: Surah) -> Int? {
+        settings.quranSortMode == .khatm ? settings.khatmCompletedCount(for: surah) : nil
+    }
+
+    private static func underWayRowID(_ juz: Int) -> String { "underway_\(juz)" }
+
     /// Simple Juz and Khatm's Juz grouping: each surah is listed once, under the juz it *starts* in (via
-    /// `firstJuz`), so a surah that merely continues into later juz isn't repeated. Every juz header is
-    /// still shown, so juz that no surah opens (2 and 5) render empty, as Tarteel draws its list (Abu,
-    /// 2026-10-27: "add a simple juz mode thats similar to tarteel's version"). Simple Juz reads
+    /// `firstJuz`), so a surah that merely continues into later juz isn't repeated (Abu,
+    /// 2026-10-27: "add a simple juz mode thats similar to tarteel's version"). No surah opens juz 2 or 5: the one
+    /// already under way stands there, with the ayah the juz starts at, where an empty header stood until 2026-12-29
+    /// ("No surah found in juz 2 for simple juz"). Simple Juz reads
     /// backwards too, juz 30 first and each juz's last surah first; Khatm keeps mushaf order. Khatm's
     /// rows carry its progress because `surahRow`/`surahGridTile` read `quranSortMode == .khatm`.
     @ViewBuilder
@@ -5289,18 +5160,36 @@ struct QuranView: View {
         let juzList = juzListDescending ? Array(QuranData.juzList.reversed()) : QuranData.juzList
         ForEach(juzList, id: \.id) { juz in
             let surahs = juzListDescending ? Array((opened[juz.id] ?? []).reversed()) : opened[juz.id] ?? []
+            let under = surahs.isEmpty ? surahUnderWay(in: juz.id) : nil
             Section(header: juzSectionHeader(juz)) {
                 #if os(iOS)
-                if usesGrid {
+                if usesGrid, let under {
+                    SummaryTileGrid(columns: surahGridColumns.count) {
+                        juzGridTile(row: under.row, juz: juz.id, isOpen: false, context: context)
+                            .floatingJuzMark(juzMark(juz: juz.id, surahID: under.surah.id))
+                    }
+                    .tileGridChunkRow(start: 0, count: 1, chunk: 1)
+                    .id(Self.surahGridChunkID(prefix: Self.openingJuzGridPrefix(juz.id), start: 0))
+                } else if usesGrid {
                     // Its own chunk ids: every juz's grid starts again at 0.
                     surahGrid(surahs, context: context, chunkPrefix: Self.openingJuzGridPrefix(juz.id))
                 } else {
+                    if let under {
+                        // Through a ForEach, whose ids are what the juz rail's scrollTo finds.
+                        ForEach([Self.underWayRowID(juz.id)], id: \.self) { _ in
+                            preprocessedJuzRow(row: under.row, juz: juz.id, surah: under.surah, context: context)
+                                .floatingJuzMark(juzMark(juz: juz.id, surahID: under.surah.id))
+                        }
+                    }
                     ForEach(surahs, id: \.id) { surah in
                         surahRow(surah: surah, context: context)
                             .floatingJuzMark(Self.juzMark(for: surah))
                     }
                 }
                 #else
+                if let under {
+                    preprocessedJuzRow(row: under.row, juz: juz.id, surah: under.surah, context: context)
+                }
                 ForEach(surahs, id: \.id) { surah in
                     surahRow(surah: surah, context: context)
                 }
@@ -5312,7 +5201,7 @@ struct QuranView: View {
 
     #if os(iOS)
     @ViewBuilder
-    private func juzGridTile(row: QuranData.JuzSectionData.Row, isOpen: Bool, context: SearchDisplayContext) -> some View {
+    private func juzGridTile(row: QuranData.JuzSectionData.Row, juz: Int, isOpen: Bool, context: SearchDisplayContext) -> some View {
         if let surah = quranData.surah(row.surahID) {
             let route = preprocessedJuzRoute(row: row, surah: surah)
             let ayahID: Int? = { if case let .ayahs(_, ayah) = route { return ayah } else { return nil } }()
@@ -5330,7 +5219,7 @@ struct QuranView: View {
                 )
                 #endif
             } label: {
-                juzGridLabel(row: row, surah: surah, isFavorite: context.favoriteSurahs.contains(surah.id))
+                juzGridLabel(row: row, juz: juz, surah: surah, isFavorite: context.favoriteSurahs.contains(surah.id))
                     .gridSelectionRing(isOpen)
             }
             // The single tappable corner star, matching the main surah grid.
@@ -5364,22 +5253,24 @@ struct QuranView: View {
     }
 
     @ViewBuilder
-    private func juzGridLabel(row: QuranData.JuzSectionData.Row, surah: Surah, isFavorite: Bool) -> some View {
+    private func juzGridLabel(row: QuranData.JuzSectionData.Row, juz: Int, surah: Surah, isFavorite: Bool) -> some View {
         switch row.kind {
         case .plain:
             SurahRow(surah: surah, isFavorite: isFavorite, grid: true)
-        case .start(let ayah):
-            SurahRow(surah: surah, ayah: ayah, isFavorite: isFavorite, grid: true)
-        case .end(let ayah):
-            SurahRow(surah: surah, ayah: ayah, end: true, isFavorite: isFavorite, grid: true)
+        case .start:
+            SurahRow(surah: surah, ayah: row.readerAyah, juz: juz, isFavorite: isFavorite,
+                     khatmCompletedAyahs: khatmCount(surah), khatmTotalAyahs: khatmCount(surah) == nil ? nil : surah.numberOfAyahs,
+                     grid: true)
+        case .end:
+            SurahRow(surah: surah, ayah: row.readerAyah, end: true, juz: juz, isFavorite: isFavorite, grid: true)
         }
     }
     #endif
 
     @ViewBuilder
-    private func preprocessedJuzRow(row: QuranData.JuzSectionData.Row, surah: Surah, context: SearchDisplayContext) -> some View {
+    private func preprocessedJuzRow(row: QuranData.JuzSectionData.Row, juz: Int, surah: Surah, context: SearchDisplayContext) -> some View {
         quranNavigationLink(route: preprocessedJuzRoute(row: row, surah: surah)) {
-            preprocessedJuzLabel(row: row, surah: surah, favoriteSurahs: context.favoriteSurahs)
+            preprocessedJuzLabel(row: row, juz: juz, surah: surah, favoriteSurahs: context.favoriteSurahs)
         }
         #if os(iOS)
         .rightSwipeActions(
@@ -5429,9 +5320,9 @@ struct QuranView: View {
         case .plain:
             ayah = nil
         case .start(let startAyah):
-            ayah = startAyah > 1 ? startAyah : nil
+            ayah = startAyah > 1 ? row.readerAyah : nil
         case .end(let endAyah):
-            ayah = endAyah < surah.numberOfAyahs ? endAyah : nil
+            ayah = endAyah < surah.numberOfAyahs ? row.readerAyah : nil
         }
 
         return .ayahs(surahID: surah.id, ayah: ayah)
@@ -5440,16 +5331,18 @@ struct QuranView: View {
     @ViewBuilder
     private func preprocessedJuzLabel(
         row: QuranData.JuzSectionData.Row,
+        juz: Int,
         surah: Surah,
         favoriteSurahs: Set<Int>
     ) -> some View {
         switch row.kind {
         case .plain:
             SurahRow(surah: surah, isFavorite: favoriteSurahs.contains(surah.id)).equatable()
-        case .start(let ayah):
-            SurahRow(surah: surah, ayah: ayah, isFavorite: favoriteSurahs.contains(surah.id)).equatable()
-        case .end(let ayah):
-            SurahRow(surah: surah, ayah: ayah, end: true, isFavorite: favoriteSurahs.contains(surah.id)).equatable()
+        case .start:
+            SurahRow(surah: surah, ayah: row.readerAyah, juz: juz, isFavorite: favoriteSurahs.contains(surah.id),
+                     khatmCompletedAyahs: khatmCount(surah), khatmTotalAyahs: khatmCount(surah) == nil ? nil : surah.numberOfAyahs).equatable()
+        case .end:
+            SurahRow(surah: surah, ayah: row.readerAyah, end: true, juz: juz, isFavorite: favoriteSurahs.contains(surah.id)).equatable()
         }
     }
 
@@ -5539,45 +5432,15 @@ struct QuranView: View {
         completed: Int?,
         total: Int?
     ) -> some View {
-        HStack(spacing: 8) {
-            SurahRow(
-                surah: surah,
-                isFavorite: context.favoriteSurahs.contains(surah.id),
-                khatmCompletedAyahs: completed,
-                khatmTotalAyahs: total,
-                searchQuery: context.isSearching ? searchText : ""
-            )
-            .equatable()
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if khatmEditMode, settings.quranSortMode == .khatm, (completed ?? 0) > 0 {
-                Button(role: .destructive) {
-                    settings.hapticFeedback()
-                    // Asked first: a whole surah's marks went on one tap of an arrow inside a row (2026-12-26).
-                    #if os(iOS)
-                    RemovalConfirmation.present(
-                        title: String(localized: "Reset Khatm Progress?"),
-                        message: surah.displayName,
-                        confirmTitle: String(localized: "Reset Progress")
-                    ) {
-                        settings.resetKhatmProgress(for: surah)
-                    }
-                    #else
-                    withAnimation {
-                        settings.resetKhatmProgress(for: surah)
-                    }
-                    #endif
-                } label: {
-                    Image(systemName: "arrow.counterclockwise.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(.red)
-                }
-                .buttonStyle(.plain)
-                // A bare picture: VoiceOver read the symbol's name (2026-12-25).
-                .accessibilityLabel(Text("Reset Khatm Progress"))
-                .accessibilityValue(Text(surah.displayName))
-            }
-        }
+        SurahRow(
+            surah: surah,
+            isFavorite: context.favoriteSurahs.contains(surah.id),
+            khatmCompletedAyahs: completed,
+            khatmTotalAyahs: total,
+            searchQuery: context.isSearching ? searchText : ""
+        )
+        .equatable()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
@@ -6775,7 +6638,10 @@ struct QuranView: View {
             ?? (columnLayoutActive ? (selectedRoute ?? defaultDetailRoute) : nil)
         let columnDetailJuz = columnDetailRoute.flatMap { route -> Int? in
             switch route {
-            case let .ayahs(surahID, ayah): return quranData.ayah(surah: surahID, ayah: ayah ?? 1)?.juz
+            case let .ayahs(surahID, ayah):
+                // The route counts as the reader does, the juz as Hafs does (2026-12-28).
+                let hafs = ayah.map { QiraahComparison.hafsSpan(forReader: $0, surahID: surahID).lowerBound } ?? 1
+                return quranData.ayah(surah: surahID, ayah: hafs)?.juz
             }
         }
 

@@ -2581,7 +2581,7 @@ struct HadithDetailColumn: View {
 /// Which hadiths are on screen, held OUTSIDE the chapter view's own state. Rows report in on every
 /// viewport crossing while scrolling; when this was `@State` on HadithChapterView, each crossing
 /// re-ran the entire chapter body (the whole List builder plus the pinned header). Only
-/// `ChapterNumberRing` observes it, so a scroll tick now re-renders just that ring.
+/// `ChapterProgressBar` observes it, so a scroll tick now re-renders just that bar.
 @MainActor
 final class ChapterVisibilityModel: ObservableObject {
     @Published var visibleIDs: Set<Int> = [] { didSet { noteTop() } }
@@ -2620,19 +2620,17 @@ final class ChapterVisibilityModel: ObservableObject {
     }
 }
 
-/// The chapter's number in the pinned header, in the small ring the Quran reader's page and juz wear, which
-/// fills as the chapter is read (a 3 pt line across the screen until 2026-12-25). The visible-hadith set
-/// changes on every scroll tick, so this is the one view that subscribes to it.
-struct ChapterNumberRing: View {
+/// How far the chapter has been read, as the Quran readers' 3 pt bar over the pinned header. A ring around the
+/// chapter's number said it from 2026-12-25, and nobody saw it there (Abu, 2026-12-29: "what happened to progressview
+/// showing how far I was in Hadith or Quran?? Bring that back"). The visible-hadith set changes on every scroll tick,
+/// so this is the one view that subscribes to it.
+struct ChapterProgressBar: View {
     @ObservedObject var visibility: ChapterVisibilityModel
-    let number: Int
     let firstID: Int?
     let lastID: Int?
     /// False while searching - the filtered list is not the chapter, so progress means nothing.
     let isActive: Bool
     let color: Color
-    @Environment(\.layoutDirection) private var layoutDirection
-    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 36
 
     /// How far the top-visible hadith is through the chapter - the surah reader's ayah progress,
     /// by hadith. Fills continuously as you scroll; full only once the last hadith is on screen.
@@ -2647,19 +2645,14 @@ struct ChapterNumberRing: View {
     }
 
     var body: some View {
-        Text("\(number)")
-            .font(.footnote.weight(.bold))
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundColor(color)
-            .padding(.horizontal, 5)
-            .frame(width: size, height: size)
-            .background {
-                // The mushaf's ring runs right to left. This one runs the way the page is read.
-                MushafMeterRing(fraction: fraction, color: color, size: size, lineWidth: 2.5)
-                    .scaleEffect(x: layoutDirection == .rightToLeft ? 1 : -1, y: 1)
-            }
+        if isActive {
+            TrackedBar(fraction: fraction, height: 3, color: color)
+                .animation(.easeOut(duration: 0.2), value: fraction)
+                .accessibilityHidden(true)
+                // Air between the bar and the chapter's card under it.
+                .padding(.bottom, 4)
+                .transition(.opacity)
+        }
     }
 }
 
@@ -3064,6 +3057,7 @@ struct HadithChapterView: View {
     @State private var showsChapterHeadings = Settings.shared.showHadithChapterHeadings
     /// The air between the pinned chapter bar and the first card, the surah reader's.
     private static let listTopMargin: CGFloat = 11
+    @ScaledMetric(relativeTo: .footnote) private var chapterNumberSize: CGFloat = 36
     /// The reading list's collection view, handed over by a probe in each heading, so a landing on a
     /// hadith that opens a heading can bring the heading down into view (`revealSectionHeader`).
     @State private var headingListScroll = ListScrollHolder(topMargin: Self.listTopMargin)
@@ -3494,7 +3488,7 @@ struct HadithChapterView: View {
     @State private var pendingMatchLanding: Int?
     /// Which hadiths are on screen - drives the pinned header's progress bar, the surah reader's way.
     /// A plain (NOT observed) reference in @State: rows write into it on every viewport crossing, and
-    /// only ChapterNumberRing subscribes - so scrolling no longer invalidates this whole view.
+    /// only ChapterProgressBar subscribes - so scrolling no longer invalidates this whole view.
     @State private var visibility = ChapterVisibilityModel()
     /// The chapter's reading mode: the scrolling list unless the reader asks for pages (via the title
     /// menu or Hadith Settings). Same key, same default, as the chapters screen declares.
@@ -3670,6 +3664,14 @@ struct HadithChapterView: View {
         // a plain inset the text stood in full ink between the two, and showed through the glass (Abu, 2026-12-25).
         .adaptiveSafeArea(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
+                ChapterProgressBar(
+                    visibility: visibility,
+                    firstID: allChapterHadiths.first?.idInBook,
+                    lastID: allChapterHadiths.last?.idInBook,
+                    isActive: !isSearchActive,
+                    color: settings.accentColor.color
+                )
+
                 floatingChapterHeader
 
                 // The book screen's filter buttons, under the chapter header while a search is live
@@ -4823,14 +4825,15 @@ struct HadithChapterView: View {
     /// A longer name takes the width first, and a longer one still a second line. No name is ever shrunk or cut.
     private var floatingChapterHeaderCard: some View {
         HStack(alignment: .center, spacing: 11) {
-            ChapterNumberRing(
-                visibility: visibility,
-                number: bookData.position(of: chapter),
-                firstID: allChapterHadiths.first?.idInBook,
-                lastID: allChapterHadiths.last?.idInBook,
-                isActive: !isSearchActive,
-                color: settings.accentColor.color
-            )
+            Text("\(bookData.position(of: chapter))")
+                .font(.footnote.weight(.bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundColor(settings.accentColor.color)
+                .padding(.horizontal, 5)
+                .frame(width: chapterNumberSize, height: chapterNumberSize)
+                .background(Circle().fill(settings.accentColor.color.opacity(0.14)))
 
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) {

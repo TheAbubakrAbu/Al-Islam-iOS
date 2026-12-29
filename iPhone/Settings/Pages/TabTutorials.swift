@@ -455,7 +455,7 @@ enum TutorialCatalog {
     /// Worded by the books this app has, as the Arabic font's tip is (`islamFontDetail`).
     private static var readableDetail: InterfaceText {
         #if HAS_QURAN && HAS_HADITH
-        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names. The hadith books use the same face, at a size of their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
+        return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the hadith books use the same face, at a size of their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #elseif HAS_QURAN
         return InterfaceText("“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the Quran keeps its own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings.")
         #else

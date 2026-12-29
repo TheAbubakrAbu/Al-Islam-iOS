@@ -3695,7 +3695,7 @@ private struct BeginnerLettersSection: View {
         VStack(alignment: .leading, spacing: 8) {
             Divider()
                 .padding(.bottom, 4)
-            Text("BEGINNER MODE - LETTER BY LETTER")
+            Text("BEGINNER MODE: LETTER BY LETTER")
                 .font(.caption)
                 .fontWeight(.semibold)
                 .foregroundColor(.secondary)
@@ -5485,7 +5485,7 @@ struct WordMeaningSheet: View {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(rules) { rule in
                         VStack(alignment: .leading, spacing: 8) {
-                            ExplainedRuleRow(ruleID: rule.legendRuleID(cause: causes[rule]), lessonID: rule.lessonID) {
+                            ExplainedRuleRow(ruleID: rule.legendRuleID(cause: causes[rule]), focus: causes[rule]?.legendFocus, lessonID: rule.lessonID) {
                                 HStack(alignment: .top, spacing: 10) {
                                     Circle()
                                         .fill(rule.color)
@@ -5532,6 +5532,10 @@ struct WordMeaningSheet: View {
                 }
             }
         }
+        // The rules that paint nothing stand right under the ones that do (2026-12-29). They were three cards
+        // down, so on Allah's name the note that its first laam is not read was off the screen (Abu: "at least
+        // say the first laam is silent").
+        notesCard(String(localized: "READING NOTES"), notes.filter { $0.group == .reading })
         // Each letter in the shape it takes here, and the ones worth a word: the taa marbuuTah, a yaa
         // or an alif maqSoorah, a letter stacked over a haa.
         if settings.isHafsDisplay {
@@ -5549,7 +5553,7 @@ struct WordMeaningSheet: View {
                 StudyCard(title: String(localized: "HEAVY AND LIGHT")) {
                     VStack(alignment: .leading, spacing: 12) {
                         ForEach(weights) { weight in
-                            ExplainedRuleRow(ruleID: weight.legendRuleID, lessonID: weight.lessonID) {
+                            ExplainedRuleRow(ruleID: weight.legendRuleID, focus: weight.legendFocus, lessonID: weight.lessonID) {
                                 weightRow(weight)
                             }
                         }
@@ -5557,7 +5561,6 @@ struct WordMeaningSheet: View {
                 }
             }
         }
-        notesCard(String(localized: "READING NOTES"), notes.filter { $0.group == .reading })
         notesCard(String(localized: "IF YOU START ON THIS WORD"), notes.filter { $0.group == .starting })
         notesCard(String(localized: "IF YOU STOP ON THIS WORD"), notes.filter { $0.group == .stopping })
     }
@@ -5576,7 +5579,7 @@ struct WordMeaningSheet: View {
             StudyCard(title: title) {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(notes) { note in
-                        ExplainedRuleRow(ruleID: note.legendRuleID, lessonID: note.lessonID) {
+                        ExplainedRuleRow(ruleID: note.legendRuleID, focus: note.legendFocus, lessonID: note.lessonID) {
                             noteRow(note)
                         }
                     }
@@ -5913,7 +5916,8 @@ struct RiwayahWordSheet: View {
     }
 
     /// One rule on the word's card: its color, its two names, and how it is recited.
-    private func wordRuleRow(color: Color, english: String, arabic: String, description: String) -> some View {
+    /// `hafs`: what Hafs does where another riwayah's rule stands, under it as on the Legend's cards.
+    private func wordRuleRow(color: Color, english: String, arabic: String, description: String, hafs: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 10) {
                 Circle()
@@ -5933,6 +5937,7 @@ struct RiwayahWordSheet: View {
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let hafs { QiraahHafsLine(text: hafs).padding(.top, 3) }
         }
     }
 
@@ -6017,7 +6022,8 @@ struct RiwayahWordSheet: View {
                         wordRuleList(String(localized: "IN THIS RIWAYAH")) {
                             ForEach(wordRuleEntries) { entry in
                                 wordRuleRow(color: entry.color, english: entry.english.localizedDisplay, arabic: entry.arabic,
-                                            description: entry.longDescription.isEmpty ? entry.shortDescription : entry.longDescription)
+                                            description: entry.longDescription.isEmpty ? entry.shortDescription : entry.longDescription,
+                                            hafs: QiraahTajweedStore.hafsBeside[entry.key])
                             }
                         }
                     }

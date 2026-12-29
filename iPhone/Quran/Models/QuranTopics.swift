@@ -647,6 +647,7 @@ struct AyahInsightsCard: View {
             if !topics.isEmpty {
                 VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
                     AyahSheetSectionHeader(title: String(localized: "TOPICS"))
+                    topicsInSurah(topics)
                     AyahTopicsList(topics: topics)
                 }
                 .padding(.top, hasCard ? AyahActionsSheet.actionGroupSpacing : 0)
@@ -720,6 +721,36 @@ struct AyahInsightsCard: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(holder.map { "\(place). \($0.rangeLabel.localizedDigits): \($0.title)" } ?? place)
+    }
+
+    /// Where else in the surah the ayah's topics come up (Abu, 2026-12-29: "For themes for long hold ayah add a similar
+    /// theme chart or diagram"): the surah's info sheet's picture of its topics, with this ayah's own topics and a line
+    /// down through them at the ayah. Not drawn when no topic names another ayah of the surah.
+    @ViewBuilder
+    private func topicsInSurah(_ topics: [ThemeTopic]) -> some View {
+        let rows = SurahThemeAtlas.rows(of: topics, surah: surah.id, ayahCount: surah.numberOfAyahs)
+        if rows.contains(where: { $0.ayahs.count > 1 }) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Text("WHERE THEY COME UP")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text(verbatim: String(localized: "Ayah \(ayah.id)").localizedDigits)
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundColor(settings.accentColor.color)
+                }
+                DataTickRowChart(
+                    rows: rows.prefix(SurahThemesPictures.topicRows).map {
+                        .init(id: $0.id, label: AyahTopicsList.displayName($0.topic.name), places: $0.ayahs,
+                              spoken: SurahThemesPictures.spoken($0.ayahs))
+                    },
+                    slots: 1...max(surah.numberOfAyahs, 1),
+                    ends: (first: String(localized: "Ayah \(1)"), last: String(localized: "Ayah \(surah.numberOfAyahs)")),
+                    tint: settings.accentColor.color, marked: ayah.id
+                )
+            }
+            .ayahSheetCard()
+        }
     }
 
     /// Juz, hizb, ruku, manzil and page as a capsule each, in place of one sentence of five numbers

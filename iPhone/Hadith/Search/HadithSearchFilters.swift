@@ -272,6 +272,13 @@ struct HadithSearchFilters: Equatable {
         return { row in pack.rows.indices.contains(row) && ids.contains(Int(pack.rows[row].idInBook)) }
     }
 
+    /// Of a book's bookmarks, the ones the other filters keep: a grade, the narrowest point, whose words, and
+    /// Without, by the same test the hadiths under them pass. Off the main actor: it reads the rows' text blocks.
+    func kept(_ ids: Set<Int>, of book: HadithCatalogBook, data: HadithBookData) -> Set<Int> {
+        guard let passes = narrowingTest(for: book, data: data) else { return ids }
+        return ids.filter { id in data.hadith(numbered: id).map { passes($0.row) } ?? false }
+    }
+
     /// The chapters holding a bookmarked hadith, for the chapter matches under the Bookmarks button
     /// (the Quran search's surah list keeps to the surahs holding one). Nil while the button is off.
     func bookmarkedChapters(for book: HadithCatalogBook, data: HadithBookData) -> Set<Int>? {
@@ -369,6 +376,12 @@ struct HadithSearchFilters: Equatable {
     /// attribution, the bookmarks, words to leave out. The AI and ranked lanes over-fetch then.
     var narrowsRows: Bool {
         exactLetters || !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty || bookmarked != nil || !excludedWords.isEmpty
+    }
+
+    /// Whether one of them narrows the Bookmarks button's own list too. Exact Letters is about the words typed,
+    /// which that list reads against a note or a reference.
+    var narrowsBookmarks: Bool {
+        !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty || !excludedWords.isEmpty
     }
 
     /// The letters every result has to carry as typed (`SearchLetters`), nil with the button off, for a

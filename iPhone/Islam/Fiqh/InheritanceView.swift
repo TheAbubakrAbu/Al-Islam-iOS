@@ -605,6 +605,7 @@ struct InheritanceCalculatorView: View {
     @AppStorage("faraidShowWider") private var showWider = false
 
     @FocusState private var amountFocused: Bool
+    @State private var confirmsReset = false
 
     /// `heir.rawValue:count` pairs. One key rather than twenty-two: the set of heirs is likely to
     /// grow, and a stored dictionary does not need a schema migration each time it does.
@@ -646,6 +647,14 @@ struct InheritanceCalculatorView: View {
             if heir == .wives { next[.husband] = 0 }
         }
         counts = next
+    }
+
+    private func reset() {
+        storedCounts = ""
+        estate = ""
+        funeral = ""
+        debts = ""
+        bequest = ""
     }
 
     private var result: Faraid.Result { Faraid.distribute(counts: counts) }
@@ -818,11 +827,7 @@ struct InheritanceCalculatorView: View {
         .islamSettingsToolbar {
             Button {
                 settings.hapticFeedback()
-                storedCounts = ""
-                estate = ""
-                funeral = ""
-                debts = ""
-                bequest = ""
+                confirmsReset = true
             } label: {
                 // The Tasbih counter's reset glyph, not the word: "Reset" as text beside the gear
                 // left the title too little room, and it truncated to "Inheritance Calcula...".
@@ -830,6 +835,16 @@ struct InheritanceCalculatorView: View {
             }
             .accessibilityLabel("Reset")
             .disabled(storedCounts.isEmpty && estate.isEmpty && funeral.isEmpty && debts.isEmpty && bequest.isEmpty)
+            // Asked, beside the gear as it is: one stray tap cleared a whole family and its figures (2026-12-28).
+            .confirmationDialog("Reset the Calculator?", isPresented: $confirmsReset, titleVisibility: .visible) {
+                Button("Reset", role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation { reset() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The heirs and the amounts you entered are cleared.")
+            }
         }
         }
     }

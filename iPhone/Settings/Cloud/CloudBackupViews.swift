@@ -1018,7 +1018,7 @@ struct CloudBackupSettingsView: View {
     private func refresh() async {
         listing = true
         errorMessage = nil
-        inventory = ContentInventory.current()
+        inventory = await ContentInventory.measured()
         if await manager.refreshAccountStatus() {
             do { _ = try await manager.listProfiles() } catch { errorMessage = error.localizedDescription }
         }
@@ -1207,7 +1207,7 @@ struct CloudContentsView: View {
         .applyConditionalListStyle()
         .navigationTitle("What's Included")
         .navigationBarTitleDisplayMode(.inline)
-        .task { inventory = ContentInventory.current() }
+        .task { inventory = await ContentInventory.measured() }
     }
 
     private var footer: String {

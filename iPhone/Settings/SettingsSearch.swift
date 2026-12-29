@@ -317,7 +317,10 @@ enum SettingsAppearancePage: String, CaseIterable, Hashable {
 /// iOS Settings app's grammar). The three content areas are FIXED whatever accent the user picked
 /// (Abu, 2026-09-16): prayer yellow, Quran green, hadith blue, and Islam red since its tab is (2026-12-26).
 enum SettingsTint {
-    static let notifications = Color(red: 0.93, green: 0.36, blue: 0.32)
+    /// Purple, the one hue no tab wears (Abu, 2026-12-28: "Make notifications distinct"). It was a coral red, which
+    /// sat beside Islam's red and, for a green-blind reader, the Quran's green: 5.7 at worst, and 8.4 now
+    /// (`Scripts/audit_accent_colors.py`).
+    static let notifications = Color(red: 130 / 255, green: 80 / 255, blue: 223 / 255)
     static let prayer = Color(red: 0.98, green: 0.75, blue: 0.18)
     static let hadith = Color(red: 0.24, green: 0.56, blue: 0.96)
     static let quran = Color.green

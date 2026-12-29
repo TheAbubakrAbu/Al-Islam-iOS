@@ -1,0 +1,308 @@
+{
+  "fill-specializations": [
+    {
+      "value": {
+        "solid": "srgb:0.93725,0.76863,0.35294,1.00000"
+      }
+    },
+    {
+      "appearance": "dark",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.14902,0.12549,0.10196,1.00000",
+          "srgb:0.04706,0.05882,0.04314,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": {
+        "linear-gradient": [
+          "srgb:0.16471,0.16471,0.16471,1.00000",
+          "srgb:0.06275,0.06275,0.06275,1.00000"
+        ],
+        "orientation": {
+          "start": {
+            "x": 0.5,
+            "y": 0
+          },
+          "stop": {
+            "x": 0.5,
+            "y": 1
+          }
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "layers": [
+        {
+          "name": "land",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "land.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "land-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "land-mono.svg"
+            }
+          ]
+        }
+      ],
+      "specular": true,
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.5
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "position-specializations": [
+        {
+          "idiom": "watchOS",
+          "value": {
+            "scale": 0.86,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "name": "quran",
+          "glass": true,
+          "image-name": "quran.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.00000,0.00000,0.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:1.00000,0.62745,0.18039,1.00000",
+                  "srgb:0.42353,0.75294,0.37255,1.00000"
+                ],
+                "orientation": {
+                  "start": {
+                    "x": 0,
+                    "y": 0.5
+                  },
+                  "stop": {
+                    "x": 1,
+                    "y": 0.5
+                  }
+                }
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ]
+        },
+        {
+          "name": "minarets",
+          "glass": true,
+          "image-name": "minarets.svg",
+          "fill-specializations": [
+            {
+              "value": {
+                "solid": "srgb:0.00000,0.00000,0.00000,1.00000"
+              }
+            },
+            {
+              "appearance": "dark",
+              "value": {
+                "linear-gradient": [
+                  "srgb:1.00000,0.62745,0.18039,1.00000",
+                  "srgb:0.42353,0.75294,0.37255,1.00000"
+                ],
+                "orientation": {
+                  "start": {
+                    "x": 0,
+                    "y": 0.5
+                  },
+                  "stop": {
+                    "x": 1,
+                    "y": 0.5
+                  }
+                }
+              }
+            },
+            {
+              "appearance": "tinted",
+              "value": {
+                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
+              }
+            }
+          ]
+        }
+      ],
+      "specular": true,
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.45
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "position-specializations": [
+        {
+          "idiom": "watchOS",
+          "value": {
+            "scale": 0.86,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "name": "floor",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "floor.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "floor-dark.svg"
+            },
+            {
+              "appearance": "tinted",
+              "value": "floor-mono.svg"
+            }
+          ]
+        },
+        {
+          "name": "glow",
+          "glass": false,
+          "image-name": "glow.svg",
+          "opacity-specializations": [
+            {
+              "value": 1.0
+            },
+            {
+              "appearance": "dark",
+              "value": 0.24
+            }
+          ],
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "specular": true,
+      "lighting": "individual",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.3
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "position-specializations": [
+        {
+          "idiom": "watchOS",
+          "value": {
+            "scale": 0.86,
+            "translation-in-points": [
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "image-name": "backdrop.svg",
+          "name": "backdrop",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "value": false
+            },
+            {
+              "appearance": "dark",
+              "value": true
+            },
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ],
+          "position-specializations": [
+            {
+              "idiom": "watchOS",
+              "value": {
+                "scale": 1.12,
+                "translation-in-points": [
+                  0,
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "specular": false,
+      "lighting": "individual",
+      "shadow": {
+        "kind": "none",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "circles": [
+      "watchOS"
+    ],
+    "squares": "shared"
+  }
+}

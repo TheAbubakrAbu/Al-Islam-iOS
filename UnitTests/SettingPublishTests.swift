@@ -191,7 +191,7 @@ final class SettingRedrawTests: XCTestCase {
 
     /// The Quran reader asks its list whether a finger is on it. iOS 18 tells it so; before that it needs the list
     /// itself, which `ListFinder` looks for from an overlay. No simulator here runs an iOS that old (2026-12-26).
-    func testTheListIsFoundForOlderSystems() throws {
+    func testTheListIsFoundForOlderSystems() async throws {
         var found: [UIScrollView] = []
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let list = List(0..<60, id: \.self) { Text("Row \($0)") }
@@ -203,8 +203,10 @@ final class SettingRedrawTests: XCTestCase {
         defer { window.isHidden = true }
 
         let deadline = Date().addingTimeInterval(5)
-        while found.isEmpty, Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
-        RunLoop.main.run(until: Date().addingTimeInterval(1.5)) // past its last look, and the rows are laid out
+        // Slept through, not run through a run loop: the finder looks again from the main queue, which waits for this
+        // test to let go of it.
+        while found.isEmpty, Date() < deadline { try await Task.sleep(nanoseconds: 100_000_000) }
+        try await Task.sleep(nanoseconds: 1_500_000_000) // past its last look, and the rows are laid out
         XCTAssertEqual(found.count, 1, "the list must be handed over, and once")
         XCTAssertGreaterThan(try XCTUnwrap(found.first).contentSize.height, 844, "it must be the list with the rows in it")
     }

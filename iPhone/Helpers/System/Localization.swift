@@ -122,12 +122,16 @@ enum AppLanguage {
     /// The language the interface is showing: the per-app choice in Settings > Al-Islam > Language, or the
     /// phone's when there is none. Not `Locale.current`, whose region and formats can differ from it.
     /// English without its marks (`simpleEnglish`) is English here: only `LatinMarks` tells the two apart.
-    static var code: String {
+    ///
+    /// Read once, as everything below that is made from it: the interface's language is settled when the process
+    /// starts (see `choose`), and asking the bundle each time was the reader's largest cost of our own after a
+    /// change of colors (6% of the main thread, 2026-12-29: every row asks it several times).
+    static let code: String = {
         let code = Bundle.main.preferredLocalizations.first ?? "en"
         return code == simpleEnglish ? "en" : code
-    }
+    }()
 
-    static var isArabic: Bool { code.hasPrefix("ar") }
+    static let isArabic = code.hasPrefix("ar")
 
     /// The app's English table as a bundle of its own, with or without the marks as the reader has it. It holds
     /// only the keys whose English differs from the key.
@@ -136,14 +140,14 @@ enum AppLanguage {
         return Bundle.main.path(forResource: table, ofType: "lproj").flatMap(Bundle.init(path:))
     }()
 
-    static var isUrdu: Bool { code.hasPrefix("ur") }
+    static let isUrdu = code.hasPrefix("ur")
 
     /// The interface is English. Indonesian, Malay, Turkish (since 2026-11-19), French, Bangla, Russian, Hindi,
     /// German, Spanish, Malayalam, Tamil and Dutch (2026-11-20) read left to right like English, so they take the English layout everywhere
     /// `isArabicScript` branches; this is for
     /// what only English may do: write a date or a list in its own fixed English form ("Jumada I 13, 1448 AH",
     /// "a, b and c") instead of the locale's.
-    static var isEnglish: Bool { code.hasPrefix("en") }
+    static let isEnglish = code.hasPrefix("en")
 
     /// The Adhan tab's name. In English it is plain, like "Quran", "Hadith" and "Islam" beside it (Abu,
     /// 2026-12-23), while the key "Adhan" by itself is the call and its article, which keep their marks.
@@ -162,7 +166,7 @@ enum AppLanguage {
     /// Arabic name, with no Latin transliteration or English meaning beside it (those would be untranslated
     /// English in either language), and lists take the Arabic comma and semicolon (، ؛), which Urdu writes
     /// too. `isArabic` alone is for what only Arabic does: the name Siri says back.
-    static var isArabicScript: Bool { isArabic || isUrdu }
+    static let isArabicScript = isArabic || isUrdu
 
     /// Letter spacing for a small tracked caption ("AFTER NOON SAKINAH", "NEXT"): none in a script whose letters
     /// join (Arabic, Urdu) or hang from one headline stroke (Hindi, Bangla), where spacing pulls every word
@@ -172,15 +176,15 @@ enum AppLanguage {
     static func letterSpacing(_ points: CGFloat) -> CGFloat { spacesLetters ? points : 0 }
 
     /// The interface script reads well with extra letter spacing (Latin, Cyrillic).
-    static var spacesLetters: Bool { !(isArabicScript || ["hi", "bn", "ml", "ta"].contains(where: code.hasPrefix)) }
+    static let spacesLetters = !(isArabicScript || ["hi", "bn", "ml", "ta"].contains(where: code.hasPrefix))
 
     /// The interface reads right to left. UIKit then lays out paging scroll views from the right on its own.
     /// A list, not `Locale.characterDirection(forLanguage:)`: that is deprecated on the iOS 16 floor, and its
     /// replacement does not exist on the companion apps' iOS 15.
-    static var isRightToLeft: Bool {
+    static let isRightToLeft: Bool = {
         let base = code.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? code
         return rightToLeftLanguages.contains(base)
-    }
+    }()
 
     private static let rightToLeftLanguages: Set<String> = ["ar", "fa", "ur", "he", "ps", "sd", "ug", "yi", "ckb", "dv"]
 

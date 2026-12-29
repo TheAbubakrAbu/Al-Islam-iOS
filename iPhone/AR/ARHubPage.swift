@@ -3,9 +3,9 @@
 // the full-screen compass, the sky's on the full-screen sky, the Kaaba's a tile far down the Islam tab, and
 // none of them could be found without being told where to look.
 //
-// Two kinds of thing, so two sections: what is drawn round you through the camera (the Qiblah, the sky), and
-// the three mosques as models. A row of the first kind opens its view over the whole screen; a row of the
-// second pushes the mosque's page, which has its picture, its two ways in and its places in words.
+// Two kinds of thing: what is drawn round you through the camera (the Qiblah, the sky, the new crescent), and
+// the models: the three mosques, and the map of the Hajj. A row of the first kind opens its view over the whole
+// screen; a row of the second pushes the model's page, which has its picture, its two ways in and its places in words.
 //
 // On a Mac there is no camera to draw over, so the first section is not there and the door and the page are
 // called 3D, with a cube. Apple keeps the AR glyph for what starts ARKit ("The glyph is strictly for
@@ -30,8 +30,8 @@ struct ARHubPage: View {
     @State private var opening: ARExperienceKind?
     @State private var pictures: [HolySite: UIImage] = [:]
 
-    /// The two that show where things are: only on a device that can tell which way it points.
-    private var liveKinds: [ARExperienceKind] { [.qibla, .sky].filter(\.isOffered) }
+    /// What shows where things are: only on a device that can tell which way it points.
+    private var liveKinds: [ARExperienceKind] { [.qibla, .sky, .crescent].filter(\.isOffered) }
 
     var body: some View {
         List {
@@ -58,18 +58,17 @@ struct ARHubPage: View {
             }
 
             Section {
-                ForEach(HolySite.allCases) { site in
-                    NavigationLink(destination: LazyDestination { HolySitePage(site: site) }) {
-                        SettingsRowLabel(title: site.title, systemImage: site.symbol,
-                                         subtitle: ARAvailability.modelLine,
-                                         chip: AnyView(thumbnail(site)), subtitleLineLimit: 2)
-                    }
-                    .accessibilityIdentifier("arHub.\(site.rawValue)")
-                }
+                ForEach(HolySite.mosques) { site in row(site, line: ARAvailability.modelLine) }
             } header: {
                 Text("THE THREE MOSQUES")
             } footer: {
                 Text("The three mosques a journey is made for (Sahih al-Bukhari 1189), each built in 3D from its measurements.")
+            }
+
+            Section {
+                row(.hajj, line: String(localized: "The mountains and the way from Makkah to Arafah, day by day"))
+            } header: {
+                Text("THE HAJJ")
             }
         }
         .islamPageBar()
@@ -78,6 +77,16 @@ struct ARHubPage: View {
         .fullScreenCover(item: $opening) { kind in
             ARExperienceView(kind: kind)
         }
+        #if DEBUG
+        // `-arHubOpen crescent`: that view over this page, once the page is up, for screenshot runs.
+        .task {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let i = arguments.firstIndex(of: "-arHubOpen"), arguments.indices.contains(i + 1),
+                  let kind = ARExperienceKind(rawValue: arguments[i + 1]) else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            opening = kind
+        }
+        #endif
         .task {
             // One after the other, the Kaaba first: it is the quickest to draw.
             let scale = UIScreen.main.scale
@@ -88,10 +97,18 @@ struct ARHubPage: View {
         }
     }
 
+    private func row(_ site: HolySite, line: String) -> some View {
+        NavigationLink(destination: LazyDestination { HolySitePage(site: site) }) {
+            SettingsRowLabel(title: site.title, systemImage: site.symbol, subtitle: line,
+                             chip: AnyView(thumbnail(site)), subtitleLineLimit: 2)
+        }
+        .accessibilityIdentifier("arHub.\(site.rawValue)")
+    }
+
     private static let chipSize: CGFloat = 44
 
     /// The model's own picture where a row elsewhere has a symbol, the size of the chips above it, so the
-    /// five rows line up. Its symbol stands in until the picture is drawn.
+    /// rows line up. Its symbol stands in until the picture is drawn.
     private func thumbnail(_ site: HolySite) -> some View {
         ZStack {
             AccentIconChip(systemImage: site.symbol, size: Self.chipSize)
@@ -111,6 +128,7 @@ struct ARHubPage: View {
         switch kind {
         case .qibla: return "location.north.line.fill"
         case .sky: return "sun.max.fill"
+        case .crescent: return "moon.fill"
         case .kaaba: return "cube"
         }
     }
@@ -119,6 +137,7 @@ struct ARHubPage: View {
         switch kind {
         case .qibla: return String(localized: "A line across your floor to the Kaaba, and a prayer mat to lay along it")
         case .sky: return String(localized: "The sun at each prayer today, the moon, and the stars by name")
+        case .crescent: return String(localized: "Where to look for the next new moon after sunset, and how long it stays up")
         case .kaaba: return ARAvailability.modelLine
         }
     }

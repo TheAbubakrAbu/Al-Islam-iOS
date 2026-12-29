@@ -340,10 +340,22 @@ struct QiraatMaddsInAyah: View {
     let fontSize: Double
 
     /// Those who read these madds, or those who do not, whichever is shorter to say.
-    private func who(_ group: QiraatMaddEntry.Group) -> String {
+    private func who(_ group: QiraatMaddEntry.Group) -> some View {
         let others = compared.filter { !group.tags.contains($0) }
-        return others.count * 2 < group.tags.count ? String(localized: "Everyone but \(QiraatRoster.readers(others))")
-            : String(localized: "Read by \(QiraatRoster.readers(group.tags))")
+        let fewer = others.count * 2 < group.tags.count
+        return readersLine(Text(fewer ? String(localized: "Everyone but") : String(localized: "Read by")).foregroundColor(.secondary),
+                           tags: fewer ? others : group.tags)
+    }
+
+    /// A few words, then the readers they are about as their pills, on the line where they fit.
+    private func readersLine(_ title: Text, tags: [String]) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            title
+                .font(.caption)
+                .fixedSize()
+            QiraatReadersFlow(tags: tags, accent: accent, compact: true, showsBeta: false)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     var body: some View {
@@ -373,28 +385,31 @@ struct QiraatMaddsInAyah: View {
                     .environment(\.layoutDirection, .rightToLeft)
                     // Warsh's two are his alone, and the lengths under them say so.
                     if !group.isEveryone, entry.kind != .badal, entry.kind != .lin {
-                        Text(who(group))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        who(group)
                     }
                 }
             }
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 6) {
                 ForEach(QiraatMaddLengths.holds(entry.kind, entry.readers)) { hold in
-                    (Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent)
-                        + Text(verbatim: "  ")
-                        + Text(hold.readers).foregroundColor(.secondary))
-                        .font(.caption)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if hold.isTheRest {
+                        (Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent)
+                            + Text(verbatim: "  ")
+                            + Text(hold.readers).foregroundColor(.secondary))
+                            .font(.caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        readersLine(Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent), tags: hold.tags)
+                    }
                 }
                 if !entry.dropped.isEmpty {
-                    Text("\(QiraatRoster.readers(entry.dropped)): the first of two hamzahs is dropped or softened here, so the madd may be 2 or keep its length.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("The first of two hamzahs is dropped or softened here by these readers, so the madd may be 2 or keep its length.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        QiraatReadersFlow(tags: entry.dropped, accent: accent, compact: true, showsBeta: false)
+                    }
                 }
             }
         }

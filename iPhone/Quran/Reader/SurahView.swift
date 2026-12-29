@@ -813,7 +813,7 @@ struct BoundaryDividerFacts: Identifiable {
     /// The place of the ayah before it; nil at the start of the Quran.
     let before: ReaderPlace?
 
-    /// One plain line in place of the paragraph that explained the divider's colors (until 2026-12-24).
+    /// What the divider's colors say here, in one plain line; the card's last two lines say it of every divider.
     var title: String {
         let newPage = before?.page != place.page, newJuz = before?.juz != place.juz
         if newPage, newJuz { return String(localized: "A New Page and Juz") }
@@ -861,7 +861,8 @@ struct BoundaryDividerRow<Label: View>: View {
 }
 
 /// The divider's card (Abu, 2026-12-24: "have a better popup for when I touch it"): what is new here, how far
-/// the page is into the surah and into the juz, and the pages either side.
+/// the page is into the surah and into the juz, the pages either side, and what the divider's two colors mean
+/// (Abu, 2026-12-29: "For page and juz dividers explain what gray versus accent color means").
 struct BoundaryDividerCard: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
@@ -889,9 +890,33 @@ struct BoundaryDividerCard: View {
                 step(to: place.page + 1, back: false)
             }
             .fixedSize(horizontal: false, vertical: true)
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                meaning(tint, String(localized: "In color: a new one starts here", comment: "What a divider's page or juz means when it is drawn in the accent color."))
+                meaning(.secondary, String(localized: "In gray: the same one goes on", comment: "What a divider's page or juz means when it is drawn in gray."))
+            }
         }
         .padding(16)
         .popoverCardWidth(280)
+    }
+
+    /// A piece of the divider in one of its colors, and what that color says.
+    private func meaning(_ color: Color, _ words: String) -> some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 3) {
+                Capsule().fill(color.opacity(0.55)).frame(height: 1.5)
+                Circle().fill(color).frame(width: 7, height: 7)
+                Capsule().fill(color.opacity(0.55)).frame(height: 1.5)
+            }
+            .frame(width: 30)
+            .accessibilityHidden(true)
+            Text(verbatim: words)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func fact(_ title: String, _ detail: String, position: Int, of total: Int) -> some View {
@@ -1336,6 +1361,8 @@ struct SurahView: View {
     @State private var searchRoots: QuranRankedSearch.Outcome?
     /// How far the search reaches (`ReaderFindScope`), one search at a time: the next opens on the surah again.
     @State private var findScope: ReaderFindScope = .surah
+    /// The match the search bar's arrows stand on, lit in the results; nil until the first step.
+    @State private var steppedMatch: HighlightedAyahRef?
     /// What the whole-Quran engines last answered (`landWideFind`): the Page and Quran scopes' matches, and under
     /// Root this surah's too (Abu, 2026-12-21: Word or Root at the top of every Quran search).
     @State private var wideFind = ReaderWideFind()
@@ -1410,6 +1437,35 @@ struct SurahView: View {
         guard scope != findScope else { return }
         settings.hapticFeedback()
         findScope = scope
+        steppedMatch = nil
+    }
+
+    /// The previous or next match, as on the page: lit and brought to the middle, round from the last to the first.
+    /// The rows here are the matches themselves, so the reader stays among them; a tap opens the one in hand.
+    private func stepMatch(_ by: Int, proxy: ScrollViewProxy) {
+        guard let matches = listedSearchResults.matches, !matches.isEmpty else { return }
+        settings.hapticFeedback()
+        endEditing()
+        let at = steppedMatch.flatMap { matches.firstIndex(of: $0) }
+        let next = matches[at.map { ($0 + by + matches.count) % matches.count } ?? (by > 0 ? 0 : matches.count - 1)]
+        withAnimation(.easeInOut(duration: 0.15)) { steppedMatch = next }
+        guard let key = quranData.surah(next.surahID)?.ayahKey(next.ayahID) else { return }
+        // After the update that lights it: a List scrolled in the update that changes its rows can crash.
+        DispatchQueue.main.async {
+            withAnimation {
+                proxy.scrollTo(key, anchor: .center)
+                if next.surahID == surah.id { proxy.scrollTo(next.ayahID, anchor: .center) }
+            }
+        }
+    }
+
+    /// The arrows, once words are typed. Not for "page" and "juz" alone, which list the dividers.
+    @ViewBuilder
+    private func matchStepper(proxy: ScrollViewProxy) -> some View {
+        if let matches = listedSearchResults.matches {
+            ReaderFindStepper(current: steppedMatch.flatMap { matches.firstIndex(of: $0) }.map { $0 + 1 } ?? 0,
+                              count: matches.count) { stepMatch($0, proxy: proxy) }
+        }
     }
 
     /// The roots of the text now in the field, or nil while the answer in hand is for another text.
@@ -2475,6 +2531,13 @@ struct SurahView: View {
         let ayah: Ayah
     }
 
+    /// An AI match under a name of its own: the matching ayahs right below go by their numbers, and a scroll to one
+    /// stopped at its twin up here.
+    private struct AIMatchRow: Identifiable {
+        let ayah: Ayah
+        var id: String { "ai_\(ayah.id)" }
+    }
+
     private func surahScopedAyahs(_ ayahs: [Ayah]) -> [SurahScopedAyah] {
         let surah = self.surah
         return ayahs.map { SurahScopedAyah(key: surah.ayahKey($0.id), ayah: $0) }
@@ -2592,7 +2655,7 @@ struct SurahView: View {
             },
             including: isSelectingAyahs ? .all : .subviews
         )
-        .rowWash(here ? ayahWash(ayah.id) : picked ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
+        .rowWash(here ? ayahWash(ayah.id) : picked || steppedMatch == HighlightedAyahRef(surahID: surah.id, ayahID: ayah.id) ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
     }
     #endif
 
@@ -2667,7 +2730,12 @@ struct SurahView: View {
     }
 
     private func isAyahHighlighted(_ ayahID: Int) -> Bool {
-        highlightedAyah?.surahID == surah.id && highlightedAyah?.ayahID == ayahID
+        let ref = HighlightedAyahRef(surahID: surah.id, ayahID: ayahID)
+        #if os(iOS)
+        return highlightedAyah == ref || steppedMatch == ref
+        #else
+        return highlightedAyah == ref
+        #endif
     }
 
     // Three of the row's inputs as plain calls: inline, the twenty-argument `AyahRow` init tipped
@@ -3772,11 +3840,17 @@ struct SurahView: View {
         // results, and the AI MATCHES listed over them, which select on a tap as the rows do.
         if cleanQuery.isEmpty {
             listedSearchResults.refs = nil
+            listedSearchResults.matches = nil
         } else {
             var listed = filteredAyahs.map { HighlightedAyahRef(surahID: surah.id, ayahID: $0.id) }
             #if os(iOS)
             if listsWide {
                 listed = wideRows.map { HighlightedAyahRef(surahID: $0.surah.id, ayahID: $0.ayah.id) }
+            }
+            // What the search bar's arrows step through: the words' own matches, without the AI's.
+            listedSearchResults.matches = isDividerKeywordSearch && !listsWide ? nil : listed
+            if listsWide {
+                // Nothing more to list.
             } else if !isDividerKeywordSearch {
                 var seen = Set(listed)
                 for hit in surahAIHits where ayahByID[hit.ayah] != nil {
@@ -3999,8 +4073,8 @@ struct SurahView: View {
                     Section {
                         // Each hit's ayah is found before the ForEach, so a row is never an
                         // `if let` (see `OneRow`).
-                        ForEach(surahAIHits.paired { hit in ayahsForQiraah.first(where: { $0.id == hit.ayah }) }, id: \.item.ayah) { pair in
-                            surahAIHitRow(pair.found)
+                        ForEach(surahAIHits.compactMap { hit in ayahsForQiraah.first { $0.id == hit.ayah }.map(AIMatchRow.init) }) { row in
+                            surahAIHitRow(row.ayah)
                         }
                     } header: {
                         SectionPillHeader(title: String(localized: "AI MATCHES"), count: surahAIHits.count, icon: "sparkles")
@@ -4158,9 +4232,12 @@ struct SurahView: View {
             #if os(iOS)
             .handsOverListBeforeScrollPhases { userTouching.list = $0 }
             #endif
-            // Feeds the pinned header's progress bar its true scroll position. `visibility` is
-            // deliberately unobserved by this view, so these writes re-render only the header strip.
+            // Feeds the progress bar and the place its true scroll position. `visibility` is
+            // deliberately unobserved by this view, so these writes re-render only those two.
             .trackScrollFraction { visibility.setScrollFraction($0) }
+            #if os(iOS)
+            .overlay(alignment: .top) { listProgressBar }
+            #endif
             .compactListSectionSpacing()
             #if DEBUG && os(iOS)
             .debugCompactPress($compactRows)
@@ -4209,6 +4286,7 @@ struct SurahView: View {
                 }
             }
             .onChange(of: searchText) { newValue in
+                steppedMatch = nil
                 runSurahAISearch(query: newValue)
             }
             .task(id: wideAsk) { await landWideFind(wideAsk) }
@@ -4385,6 +4463,38 @@ struct SurahView: View {
         if shouldShowKhatmProgress {
             Section {
                 if settings.isHafsDisplay {
+                    #if os(iOS)
+                    // The khatm's card in small: the ring is this surah, the line under it the whole Quran.
+                    HStack(spacing: 14) {
+                        KhatmRing(fraction: Double(khatmCompletedAyahCount) / Double(max(surah.numberOfAyahs, 1)),
+                                  color: settings.accentColor.color, size: 52, lineWidth: 5) {
+                            if khatmCompletedAyahCount >= surah.numberOfAyahs {
+                                Image(systemName: "checkmark")
+                                    .font(.headline.weight(.bold))
+                            } else {
+                                Text(verbatim: DataChartFormat.percent(Double(khatmCompletionPercent), digits: 0))
+                                    .font(.footnote.weight(.bold))
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                            }
+                        }
+                        .foregroundStyle(settings.accentColor.color)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(khatmCompletedAyahCount) of \(surah.numberOfAyahs) ayahs read")
+                                .font(.headline)
+                            Text("\(khatmOverviewPercent)% of the Quran")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 2)
+                    .accessibilityElement(children: .combine)
+                    .onAppear { computeKhatmOverviewIfNeeded(force: false) }
+                    #else
                     VStack(alignment: .leading, spacing: 10) {
                         Color.clear.frame(height: 0).onAppear { computeKhatmOverviewIfNeeded(force: false) }
 
@@ -4403,14 +4513,12 @@ struct SurahView: View {
                         ProgressView(value: Double(khatmCompletedAyahCount), total: Double(max(surah.numberOfAyahs, 1)))
                             .tint(settings.accentColor.color)
 
-                        HStack {
-                            Text("Overall: \(khatmOverviewPercent)% completed")
-                                .font(.subheadline)
-                                .foregroundStyle(settings.accentColor.color)
-                            Spacer()
-                        }
+                        Text("Overall: \(khatmOverviewPercent)% completed")
+                            .font(.subheadline)
+                            .foregroundStyle(settings.accentColor.color)
                     }
                     .padding(.vertical, 4)
+                    #endif
                 } else {
                     // Khatm tracking is Hafs-only (see `markKhatmAyahComplete` / `isKhatmAyahComplete`, both
                     // guarded by `isHafsDisplay`). On any other riwayah the bar would just sit at 0, so say
@@ -4428,7 +4536,7 @@ struct SurahView: View {
                     .padding(.vertical, 4)
                 }
             } header: {
-                SectionIconHeader(String(localized: "KHATM PROGRESS"), icon: "flag.checkered", accentTitle: true)
+                SectionIconHeader(String(localized: "KHATM"), icon: "flag.checkered", accentTitle: true)
             }
             .onReceive(settings.objectWillChange) { _ in computeKhatmOverviewIfNeeded(force: false) }
             .id(Self.khatmTopAnchorID)
@@ -5114,10 +5222,7 @@ struct SurahView: View {
         // nothing is colored.
         let tajweedPossible = arabicPage && (language.isPDF
             || settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
-        // The picker ALWAYS shows when the reader is on a non-Hafs riwayah: being in another qiraah
-        // is itself the comparison context, and it's also the way back. The toggle only decides
-        // whether Hafs - the default everyone starts on - carries the extra control.
-        let comparisonVisible = arabicPage && (settings.qiraatComparisonMode || !settings.isHafsDisplay)
+        let comparisonVisible = arabicPage && showsQiraahInBar
         return (ReaderLegendMenu.isVisible(tajweedApplies: tajweedLegendApplies, themesApply: themesApply),
                 comparisonVisible, tajweedLegendApplies, themesApply, tajweedPossible)
     }
@@ -5134,7 +5239,10 @@ struct SurahView: View {
         return place
     }
 
-    private var showsQiraahInBar: Bool { settings.qiraatComparisonMode || !settings.isHafsDisplay }
+    /// The qiraah is on the bar, and changes from it, whenever the riwayat are shown at all, Hafs included
+    /// (Abu, 2026-12-28: "regardless of when I'm in another qiraah or not if show qiraah is on allow me to
+    /// change qiraah"). Another riwayah keeps it whatever the switch says: it is the way back.
+    private var showsQiraahInBar: Bool { settings.showQiraahDetails || !settings.isHafsDisplay }
 
     private var qiraahPart: some View {
         ArabicTextRiwayahPicker(selection: $quranDisplay.displayQiraah, omitsDefaultSuffix: true, aboutCard: true, inPlaceBar: true)
@@ -5153,6 +5261,27 @@ struct SurahView: View {
             showSurahPickerSheet = true
         } qiraah: {
             qiraahPart
+        }
+    }
+
+    /// How far down the surah the list is, as a 3 pt bar under the title: gone with the banner on 2026-12-26 and
+    /// missed at once (Abu, 2026-12-29: "Yooo what happened to progressview showing how far I was"). Over the list's
+    /// own top margin, so no row moves for it. A search shows ayahs from all over the surah, so there it steps aside.
+    @ViewBuilder
+    private var listProgressBar: some View {
+        if searchText.isEmpty {
+            let first = listAyahs.ayahs.first?.id, last = listAyahs.ayahs.last?.id
+            ReaderPinnedHeader(visibility: visibility) { anchorID, lastAyahVisible, footerVisible, scrollFraction in
+                if let first, let last, last > first {
+                    // The real scroll position from iOS 18 on. Before it, the ayah at the top, which is full only at
+                    // the surah's own end: the button to the next one, or its last ayah where there is no next.
+                    let ended = footerVisible || (surah.id == 114 && lastAyahVisible)
+                    let byAyah = ended ? 1 : min(CGFloat((anchorID ?? first) - first) / CGFloat(last - first), 0.97)
+                    TrackedBar(fraction: scrollFraction.map { CGFloat($0) } ?? byAyah, height: 3, color: settings.accentColor.color)
+                        .accessibilityHidden(true)
+                }
+            }
+            .transition(.opacity)
         }
     }
 
@@ -5288,10 +5417,15 @@ struct SurahView: View {
                         focusRequestID: listSearchFocus,
                         placeholder: findScope.placeholder,
                         keepsCancel: true,
-                        accessory: isSearchingList && verticalSizeClass == .compact ? AnyView(
-                            ReaderFindMenu(filters: $searchFilters, text: searchText, scopes: findScopes, scope: findScope,
-                                           counts: { findCounts }, openFilters: { showSearchFilterSheet = true },
-                                           choose: chooseFindScope)
+                        accessory: isSearchingList && (verticalSizeClass == .compact || !searchText.isEmpty) ? AnyView(
+                            HStack(spacing: 8) {
+                                if verticalSizeClass == .compact {
+                                    ReaderFindMenu(filters: $searchFilters, text: searchText, scopes: findScopes, scope: findScope,
+                                                   counts: { findCounts }, openFilters: { showSearchFilterSheet = true },
+                                                   choose: chooseFindScope)
+                                }
+                                matchStepper(proxy: proxy)
+                            }
                         ) : nil,
                         onCancel: { withAnimation(.easeInOut) { listSearchOpen = false } },
                         onFocusChanged: { focused in
@@ -5501,7 +5635,7 @@ struct SurahView: View {
                 Button {
                     confirmBetaTextSwitch = true
                 } label: {
-                    Label("Arabic - Beta Text…", systemImage: NewerSymbol.named("flask"))
+                    Label("Arabic: Beta Text…", systemImage: NewerSymbol.named("flask"))
                 }
             }
         case .printed:
@@ -5529,22 +5663,12 @@ struct SurahView: View {
         }
     }
 
-    /// What goes with the layout in use, one level down in the title's menu. Test Mode
-    /// is not in here: it has a line of its own on the menu (Abu, 2026-12-23: "Test mode shouldn't be hidden").
-    private var readingOptionsMenu: some View {
-        Menu {
-            readingLayoutOptions
-        } label: {
-            Label("Reading Options", systemImage: "textformat.size")
-        }
-    }
-
     /// The title is a `Menu`. Note that a Menu sizes its label to the label's *intrinsic* width, so
     /// `surahTitleLabel` must stay intrinsically sized - an expanding `Spacer()` in there collapses to nothing
     /// and squeezes the whole title into a pill.
     private var surahTitlePickerButton: some View {
         Menu {
-            // The three things about the surah, side by side, then how it is laid out.
+            // The three things about the surah, side by side. How it is laid out has its own button (`readingOptionsButton`).
             MenuRow {
                 // Names that keep to one line each (Abu, 2026-12-23: "'choose Surah' looks out of wack cause it's 2
                 // lines but everything else is 1").
@@ -5565,9 +5689,6 @@ struct SurahView: View {
                 // The printed mushaf is an image of the print: nothing on it can be selected (Abu, 2026-10-20).
                 .disabled(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF)
             }
-
-            readingLayoutRow
-            readingOptionsMenu
 
             // The surah's star: here, and beside the name of a favorite.
             let isFavorite = settings.isSurahFavorite(surah: displayedSurah.id)
@@ -5775,7 +5896,7 @@ struct SurahView: View {
     private var readerBarButtons: some View {
         HStack(spacing: 0) {
             if barLegend.applies { legendButton }
-            readingModeButton
+            readingOptionsButton
             navBarTitle
         }
         .buttonStyle(ReaderBarButtonStyle())
@@ -5792,16 +5913,28 @@ struct SurahView: View {
         .accessibilityLabel("Settings")
     }
 
-    /// The list to the pages and back in one tap, beside Settings (Abu, 2026-12-25: "maybe add the book icon too next to
-    /// settings"). It wears the symbol of the layout it goes to, the one that layout has in the title's menu, where the
-    /// printed mushaf and the rest of the reading choices are.
-    private var readingModeButton: some View {
+    /// How the Quran looks, in one menu: the layout, what goes with it (text sizes and Compact, the page's language, the
+    /// print's lighting and edition) and the ground it is read on (Abu, 2026-12-29: "I don't mean a button to switch
+    /// between the two but rather a button edit what Quran should look like with reading options there as well as
+    /// maybe background color"). It wears the open book in both readers, as this menu did when it was new (Abu, the same day:
+    /// "Instead of aa top right make it back into the book", "use the original book"), and never the symbol of a layout.
+    /// The options left the title's menu for it, and a hold still turns the list into the pages and back.
+    private var readingOptionsButton: some View {
         let other = settings.quranPageMode ? ReadingLayout.list : .pages
-        return Button(action: toggleReadingMode) {
-            Image(systemName: other.systemImage)
+        return ShortcutMenu(hold: MenuShortcut(String(localized: "Switch to \(other.title)", comment: "Read by VoiceOver after \"Hold to\": switch the reader to List or Pages."),
+                                               action: toggleReadingMode)) {
+            readingLayoutRow
+            readingLayoutOptions
+            // The print has its own lighting, just above.
+            if readingLayout != .printed { ReaderBackgroundRow() }
+        } label: {
+            Image(systemName: "book")
+                .imageScale(.large)
+                .frame(width: ReaderBarButtonStyle.width, height: 44)
+                .contentShape(Rectangle())
         }
         .tint(settings.adhanInk(.words))
-        .accessibilityLabel(Text(verbatim: other.title))
+        .accessibilityLabel("Reading Options")
         .accessibilityIdentifier("readerModeButton")
     }
 
@@ -6672,6 +6805,82 @@ enum ReaderLegendPage: String, CaseIterable {
     case themes
 }
 
+/// The ground the Quran is read on, in the reading options: Appearance's five themes as dots in their own colors, on one
+/// line under the name of the one in use, as the highlighter's are.
+private struct ReaderBackgroundRow: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    private static var themes: [(id: String, name: String)] {
+        [("system", String(localized: "System")), ("light", String(localized: "appearance.light", defaultValue: "Light")),
+         ("dark", String(localized: "Dark")), ("gray", String(localized: "Gray")), ("sepia", String(localized: "Sepia"))]
+    }
+
+    var body: some View {
+        // A background of the reader's own (Appearance, Custom Colors) is a dot here only while it is on.
+        let custom = appearanceSettings.colorSchemeString == "custom"
+        let themes = Self.themes + (custom ? [("custom", String(localized: "Custom"))] : [])
+        let chosen = appearanceSettings.colorSchemeString
+        if #available(iOS 17.0, *) {
+            ControlGroup {
+                ForEach(themes, id: \.id) { theme in
+                    Button {
+                        choose(theme.id)
+                    } label: {
+                        Label { Text(verbatim: theme.name) } icon: { Self.dot(theme.id, chosen: theme.id == chosen) }
+                    }
+                    .accessibilityAddTraits(theme.id == chosen ? .isSelected : [])
+                }
+            } label: {
+                Text("Background: \(themes.first { $0.id == chosen }?.name ?? "")")
+            }
+            .controlGroupStyle(.palette)
+            // A palette stays open under a tap, still showing the one from before it (`HighlightMenuRow`).
+            .menuActionDismissBehavior(.enabled)
+        } else {
+            Picker("Background", selection: Binding(get: { chosen }, set: choose)) {
+                ForEach(themes, id: \.id) { Text(verbatim: $0.name).tag($0.id) }
+            }
+            .pickerStyle(.menu)
+        }
+    }
+
+    private func choose(_ theme: String) {
+        Settings.shared.hapticFeedback()
+        withAnimation(.easeInOut) { appearanceSettings.colorSchemeString = theme }
+    }
+
+    /// The theme's own ground in a ringed dot; System's is half of each. Drawn as a picture, the one thing a menu
+    /// shows in its own colors.
+    private static func dot(_ theme: String, chosen: Bool) -> Image {
+        let size = CGSize(width: 24, height: 24), circle = CGRect(origin: .zero, size: size).insetBy(dx: 1.5, dy: 1.5)
+        let settings = Settings.shared
+        let ground: UIColor = switch theme {
+        case "light", "system": .white
+        case "dark": .black
+        // Its cards' gray: the ground's own reads as a second black at this size.
+        case "gray": UIColor(Settings.readingThemeColors(theme)?.row ?? .gray)
+        case "custom": UIColor(Color(hex: settings.customBackgroundColorHex) ?? .gray)
+        default: UIColor(Settings.readingThemeColors(theme)?.ground ?? .clear)
+        }
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let path = UIBezierPath(ovalIn: circle)
+            ground.setFill()
+            path.fill()
+            if theme == "system" {
+                context.cgContext.saveGState()
+                path.addClip()
+                UIColor.black.setFill()
+                context.fill(CGRect(x: size.width / 2, y: 0, width: size.width / 2, height: size.height))
+                context.cgContext.restoreGState()
+            }
+            (chosen ? UIColor(settings.accentColor.color) : UIColor.gray).setStroke()
+            path.lineWidth = chosen ? 3 : 1
+            path.stroke()
+        }
+        return Image(uiImage: image.withRenderingMode(.alwaysOriginal))
+    }
+}
+
 /// A button of the reader's top bar (`readerBarButtons`).
 private struct ReaderBarButtonStyle: ButtonStyle {
     /// The narrowest a tap target may be, side by side (HIG: 44 pt tall).
@@ -7094,6 +7303,8 @@ private struct ReaderLegendSheet: View {
 /// `SurahView.listedSearchResults`).
 final class ListedAyahs {
     var refs: [HighlightedAyahRef]?
+    /// The words' own matches in the order they are listed, for the search bar's arrows.
+    var matches: [HighlightedAyahRef]?
     var inSurah: Int?
 }
 

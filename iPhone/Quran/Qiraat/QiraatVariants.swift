@@ -2,7 +2,7 @@
 import SwiftUI
 
 // The variant readings of an ayah, annotated: from `Resources/Data/Quran/QiraatVariants.json.xz`
-// (Scripts/build_qiraat_variants.py), the Quran.com qiraat matrix - for each of the 1,409 ayahs
+// (Scripts/build_qiraat_variants.py), the Quran.com qiraat matrix - for each of the 1,411 ayahs
 // that carry a difference between the Ten, the word read differently (the JUNCTURE), each READING
 // of it with who reads it, a transliteration, an English rendering and, often, why it matters.
 //
@@ -232,6 +232,16 @@ final class QiraatVariantsStore: @unchecked Sendable {
                 words.formUnion(hafs.indices.filter { named.contains(hafs[$0].folded) })
             }
         }
+        // The matrix gives some words once, at the first ayah they come in (القُرح at 3:140, not again at 3:172).
+        #if os(iOS)
+        if !writtenAlike {
+            let canonical = Settings.Riwayah.canonicalTag(tag)
+            for word in QiraatWordCounts.shared?.alike(surah: surah, ayah: ayah) ?? []
+            where word.tags.contains(canonical) && hafs.indices.contains(word.token) {
+                words.insert(word.token)
+            }
+        }
+        #endif
         return words
     }
 

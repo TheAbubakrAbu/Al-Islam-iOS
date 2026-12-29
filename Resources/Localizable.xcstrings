@@ -4011,6 +4011,16 @@
       },
       "extractionState" : "stale"
     },
+    "%@\n\nStarts: %@ %lld:%lld\nEnds: %@ %lld:%lld\n\nAyahs: %lld\nPages: %lld\nWords: %lld\nLetters: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@\n\nStarts: %@ %lld:%lld\nEnds: %@ %lld:%lld\n\nĀyahs: %lld\nPages: %lld\nWords: %lld\nLetters: %lld"
+          }
+        }
+      }
+    },
     "%@\n\nThe color change means both the page and the juz change here." : {
       "localizations" : {
         "ar" : {
@@ -24465,6 +24475,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@، اور آپ کہاں سے شروع کر سکتے ہیں۔"
+          }
+        }
+      }
+    },
+    "%@, ayah %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, āyah %lld"
           }
         }
       }
@@ -50785,6 +50805,16 @@
         }
       }
     },
+    "%lld of %lld Ayahs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld Āyahs"
+          }
+        }
+      }
+    },
     "%lld of %lld agreed upon" : {
       "localizations" : {
         "ar" : {
@@ -59062,6 +59092,245 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld പേര് മാറ്റി"
+          }
+        }
+      }
+    },
+    "%lld repeated phrases" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "عبارة متكررة واحدة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "عبارتان متكررتان"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld عبارات متكررة"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld عبارةً متكررة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld عبارة متكررة"
+                }
+              }
+            }
+          }
+        },
+        "ur" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دہرائی گئی عبارت"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld دہرائی گئی عبارتیں"
+                }
+              }
+            }
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld frasa berulang"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld frasa berulang"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld tekrarlanan ifade"
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld expression répétée"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld expressions répétées"
+                }
+              }
+            }
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldটি পুনরাবৃত্ত বাক্যাংশ"
+          }
+        },
+        "ru" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторяющаяся фраза"
+                }
+              },
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторяющиеся фразы"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторяющихся фраз"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld повторяющейся фразы"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दोहराया गया वाक्यांश"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld दोहराए गए वाक्यांश"
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wiederholte Wendung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld wiederholte Wendungen"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld frase repetida"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld frases repetidas"
+                }
+              }
+            }
+          }
+        },
+        "ml" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ആവർത്തിക്കുന്ന %lld വാക്യം"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ആവർത്തിക്കുന്ന %lld വാക്യങ്ങൾ"
+                }
+              }
+            }
+          }
+        },
+        "ta" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld திரும்ப வரும் சொற்றொடர்"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld திரும்ப வரும் சொற்றொடர்கள்"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld herhaalde zinsnede"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld herhaalde zinsneden"
+                }
+              }
+            }
           }
         }
       }
@@ -88136,6 +88405,95 @@
         }
       }
     },
+    "1 repeated phrase" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عبارة متكررة واحدة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 دہرائی گئی عبارت"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 frasa berulang"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 frasa berulang"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tekrarlanan ifade"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 expression répétée"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1টি পুনরাবৃত্ত বাক্যাংশ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 повторяющаяся фраза"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 दोहराया गया वाक्यांश"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 wiederholte Wendung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 frase repetida"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആവർത്തിക്കുന്ന 1 വാക്യം"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 திரும்ப வரும் சொற்றொடர்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 herhaalde zinsnede"
+          }
+        }
+      }
+    },
     "1 right in %lld seconds" : {
       "localizations" : {
         "ar" : {
@@ -93909,6 +94267,16 @@
         }
       }
     },
+    "10 Dhul-Hijjah, the Day of Sacrifice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 Dhul-Ḥijjah, the Day of Sacrifice"
+          }
+        }
+      }
+    },
     "10 Qiraat (Recitations)" : {
       "localizations" : {
         "en" : {
@@ -95275,6 +95643,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "തസ്ബീഹിൽ 100,000 തവണ എണ്ണി"
+          }
+        }
+      }
+    },
+    "11 to 13 Dhul-Hijjah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "11 to 13 Dhul-Ḥijjah"
           }
         }
       }
@@ -109457,6 +109835,26 @@
         }
       }
     },
+    "8 Dhul-Hijjah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 Dhul-Ḥijjah"
+          }
+        }
+      }
+    },
+    "8 to 13 Dhul-Hijjah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "8 to 13 Dhul-Ḥijjah"
+          }
+        }
+      }
+    },
     "80% coverage over at least 30 days" : {
       "localizations" : {
         "ar" : {
@@ -109818,6 +110216,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "85 ഗ്രാം സ്വർണ്ണം, ഇരുപത് മിസ്ഖാൽ."
+          }
+        }
+      }
+    },
+    "9 Dhul-Hijjah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "9 Dhul-Ḥijjah"
           }
         }
       }
@@ -114532,6 +114940,16 @@
         }
       }
     },
+    "A Map of the Hajj in 3D" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Map of the Ḥajj in 3D"
+          }
+        }
+      }
+    },
     "A Merge never removes anything from this %@. Something you deleted here that is still in the backup comes back." : {
       "localizations" : {
         "ar" : {
@@ -118160,6 +118578,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ആയിരം തവണ ദിക്ർ"
+          }
+        }
+      }
+    },
+    "A Tidier Ayah Sheet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Tidier Āyah Sheet"
           }
         }
       }
@@ -195046,6 +195474,16 @@
         }
       }
     },
+    "A surah’s words and letters now read the same on its facts, in Quran Stats, in Your Stats and on Letters in the Quran: 77,430 words and 322,604 letters in all. Each tajweed rule has one count on the wheel, in the course and on How Often Each Rule Comes, which now says what each color covers. The picture of how large each hadith book is matches the Hadith tab, and hadith grades count the same in charts and on badges, whichever grader you follow. Where two counts are both right, such as Abu Hurayrah’s 10,277 across every book here and the 5,374 usually quoted from one, the page gives both and says why. A very long number pasted into the Zakah Calculator or Qada Prayers no longer closes the app. A hadith you come back to counts once in Your Stats, and a chapter’s heading names the same hadith numbers as its tile. “Hadiths opened” agrees with the By Book chart under it, “Counted today” agrees with the Dhikr ring after midnight, and the Read ring’s goal matches Today’s target. The Tafsir sheet names the ayahs a passage really covers, where a passage running into the next surah used to name the wrong ones. Under another riwayah, the list of surahs and an ayah you share count its ayahs the way that riwayah does, and the distance to Makkah is the same on the compass and in At a Glance. One of anything reads as one: 1 book, not 1 books." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sūrah’s words and letters now read the same on its facts, in Quran Stats, in Your Stats and on Letters in the Quran: 77,430 words and 322,604 letters in all. Each tajwīd rule has one count on the wheel, in the course and on How Often Each Rule Comes, which now says what each color covers. The picture of how large each hadith book is matches the Hadith tab, and hadith grades count the same in charts and on badges, whichever grader you follow. Where two counts are both right, such as Abū Hurayrah’s 10,277 across every book here and the 5,374 usually quoted from one, the page gives both and says why. A very long number pasted into the Zakāh Calculator or Qaḍāʾ Prayers no longer closes the app. A hadith you come back to counts once in Your Stats, and a chapter’s heading names the same hadith numbers as its tile. “Hadiths opened” agrees with the By Book chart under it, “Counted today” agrees with the Dhikr ring after midnight, and the Read ring’s goal matches Today’s target. The Tafsīr sheet names the āyahs a passage really covers, where a passage running into the next sūrah used to name the wrong ones. Under another riwāyah, the list of sūrahs and an āyah you share count its āyahs the way that riwāyah does, and the distance to Makkah is the same on the compass and in At a Glance. One of anything reads as one: 1 book, not 1 books."
+          }
+        }
+      }
+    },
     "A surah’s words and letters now read the same on its facts, in Quran Stats, in Your Stats and on Letters in the Quran: 77,430 words and 322,604 letters in all. The picture of how large each hadith book is matches the Hadith tab, and the count of books on the shelf is the same wherever it appears." : {
       "localizations" : {
         "en" : {
@@ -197158,6 +197596,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "അതിന് മുമ്പുള്ള ദാലിൽ തൻവീൻ: ഒറ്റയ്ക്കുള്ള അലിഫ് മഖ്സ്വൂറ. ചേർത്ത് ഓതുമ്പോൾ “hudan”; അതിൽ നിർത്തിയാൽ “hudā”."
+          }
+        }
+      }
+    },
+    "A tap on any prayer widget, or on the Ramadan countdown, opens your prayer times. The Name of Allah widget opens the name it shows, and the ayah you chose for a widget opens at that very ayah in every riwayah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tap on any prayer widget, or on the Ramaḍān countdown, opens your prayer times. The Name of Allah widget opens the name it shows, and the āyah you chose for a widget opens at that very āyah in every riwāyah."
           }
         }
       }
@@ -249794,6 +250242,16 @@
         }
       }
     },
+    "After sunrise they go on to Arafah. They pray Dhuhr and Asr together, then stand in supplication until the sun has set. The Prophet ﷺ said: Hajj is Arafah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After sunrise they go on to ʿArafah. They pray Dhuhr and Asr together, then stand in supplication until the sun has set. The Prophet ﷺ said: Ḥajj is ʿArafah."
+          }
+        }
+      }
+    },
     "After the definite article" : {
       "localizations" : {
         "ar" : {
@@ -259972,6 +260430,16 @@
         }
       }
     },
+    "Al-Mash‘ar al-Haram" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Mashʿar al-Ḥarām"
+          }
+        }
+      }
+    },
     "Al-Masjid al-Aqsa" : {
       "localizations" : {
         "en" : {
@@ -259988,6 +260456,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al-Masjid al-Aqṣā, drawn in 3D"
+          }
+        }
+      }
+    },
+    "Al-Masjid al-Haram, with the Kaaba in it. The pilgrims come back to it from Mina for the tawaf that follows Arafah, and tawaf is the last thing they do before they leave." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Masjid al-Ḥarām, with the Kaʿbah in it. The pilgrims come back to it from Minā for the ṭawāf that follows ʿArafah, and ṭawāf is the last thing they do before they leave."
           }
         }
       }
@@ -268054,6 +268532,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All %@, sūrah by sūrah, with who reads each way"
+          }
+        }
+      }
+    },
+    "All %lld Ayahs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All %lld Āyahs"
           }
         }
       }
@@ -323700,94 +324188,6 @@
         }
       }
     },
-    "Arabic - Beta Text…" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العربية: نص تجريبي…"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عربی: آزمائشی متن…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arab - Teks Beta…"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arab - Teks Beta…"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arapça - Beta Metin…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabe : texte bêta…"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আরবি - বেটা লেখা…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Арабский: бета-текст…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Árabe: texto beta…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabisch: Beta-Text …"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अरबी: बीटा टेक्स्ट…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabisch - bètatekst…"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "அரபி: பீட்டா உரை…"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "അറബി - ബീറ്റ ടെക്സ്റ്റ്…"
-          }
-        }
-      }
-    },
     "Arabic Alphabet" : {
       "localizations" : {
         "ar" : {
@@ -330623,6 +331023,16 @@
         }
       }
     },
+    "Arabic words in English now show exactly which letters they have: ṣ, ḥ, ṭ and ʿ are not s, h, t and nothing, and ā, ī and ū are long. Sūrahs, duʿāʾs, articles, the 99 Names, and now the hadiths and their chapters all follow it, and the prayers keep their everyday names, like Dhuhr and Isha. Every hadith book now spells a name the same way too: always Abū Hurayrah, never Abu Huraira. The other languages follow it too, and thousands of typing slips are corrected in the hadiths, the English tafsīrs and the introductions to the sūrahs, such as a capital in the middle of a word, two words run together, a misspelt name, or a paragraph said twice. More than 2,000 questions in Ibn Kathir's tafsīr, printed without their question marks, have them back. The Arabic quoted in the Maarif Ul Quran tafsīr, where many letters showed as white dots, now reads as it should. Search still finds a word however you type it: with the marks, without them, as saheeh for ṣaḥīḥ, or as Huraira for Hurayrah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabic words in English now show exactly which letters they have: ṣ, ḥ, ṭ and ʿ are not s, h, t and nothing, and ā, ī and ū are long. Sūrahs, duʿāʾs, articles, the 99 Names, and now the hadiths and their chapters all follow it, and the prayers keep their everyday names, like Dhuhr and Isha. Every hadith book now spells a name the same way too: always Abū Hurayrah, never Abū Huraira. The other languages follow it too, and thousands of typing slips are corrected in the hadiths, the English tafsīrs and the introductions to the sūrahs, such as a capital in the middle of a word, two words run together, a misspelt name, or a paragraph said twice. More than 2,000 questions in Ibn Kathīr's tafsīr, printed without their question marks, have them back. The Arabic quoted in the Maarif Ul Quran tafsīr, where many letters showed as white dots, now reads as it should. Search still finds a word however you type it: with the marks, without them, as ṣaḥīḥ for ṣaḥīḥ, or as Huraira for Hurayrah."
+          }
+        }
+      }
+    },
     "Arabic words in English now show exactly which letters they have: ṣ, ḥ, ṭ and ʿ are not s, h, t and nothing, and ā, ī and ū are long. Sūrahs, duʿāʾs, articles, the 99 Names, and now the hadiths and their chapters all follow it, and the prayers keep their everyday names, like Dhuhr and Isha. Every hadith book now spells a name the same way too: always Abū Hurayrah, never Abu Huraira. The other languages follow it too, and thousands of typing slips are corrected in the hadiths, the English tafsīrs and the introductions to the sūrahs, such as a capital in the middle of a word, two words run together, a misspelt name, or a paragraph said twice. The Arabic quoted in the Maarif Ul Quran tafsīr, where many letters showed as white dots, now reads as it should. Search still finds a word however you type it: with the marks, without them, as saheeh for ṣaḥīḥ, or as Huraira for Hurayrah." : {
       "localizations" : {
         "en" : {
@@ -330994,6 +331404,114 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "അറബി, രണ്ട് ഇംഗ്ലീഷ് പരിഭാഷകളും, ലിപ്യന്തരണവും"
+          }
+        }
+      }
+    },
+    "Arabic: Beta Text…" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العربية: نص تجريبي…"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عربی: آزمائشی متن…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arab: Teks Beta…"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arab: Teks Beta…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arapça: Beta Metin…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabe : texte bêta…"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আরবি: বেটা লেখা…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Арабский: бета-текст…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Árabe: texto beta…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabisch: Beta-Text …"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अरबी: बीटा टेक्स्ट…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabisch: bètatekst…"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அரபி: பீட்டா உரை…"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അറബി: ബീറ്റ ടെക്സ്റ്റ്…"
+          }
+        }
+      }
+    },
+    "Arafah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ʿArafah"
+          }
+        }
+      }
+    },
+    "Arafah to Muzdalifah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ʿArafah to Muzdalifah"
           }
         }
       }
@@ -347125,6 +347643,16 @@
         }
       }
     },
+    "At-Tirmidhi 219 (graded Sahih by al-Albani)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At-Tirmidhī 219 (graded Ṣaḥīḥ by al-Albānī)"
+          }
+        }
+      }
+    },
     "At-Tirmidhi dies" : {
       "localizations" : {
         "ar" : {
@@ -354634,6 +355162,16 @@
         }
       }
     },
+    "Ayahs count as you read them. Tap a juz to read on in it, or hold a surah to mark it as read." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Āyahs count as you read them. Tap a juzʾ to read on in it, or hold a sūrah to mark it as read."
+          }
+        }
+      }
+    },
     "Ayahs default to %@." : {
       "localizations" : {
         "ar" : {
@@ -357536,7 +358074,7 @@
         }
       }
     },
-    "BEGINNER MODE - LETTER BY LETTER" : {
+    "BEGINNER MODE: LETTER BY LETTER" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -357553,19 +358091,19 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MODE PEMULA - HURUF DEMI HURUF"
+            "value" : "MODE PEMULA: HURUF DEMI HURUF"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MOD PEMULA - HURUF DEMI HURUF"
+            "value" : "MOD PEMULA: HURUF DEMI HURUF"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BAŞLANGIÇ MODU - HARF HARF"
+            "value" : "BAŞLANGIÇ MODU: HARF HARF"
           }
         },
         "fr" : {
@@ -357589,13 +358127,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MODO PRINCIPIANTE - LETRA POR LETRA"
+            "value" : "MODO PRINCIPIANTE: LETRA POR LETRA"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ANFÄNGERMODUS - BUCHSTABE FÜR BUCHSTABE"
+            "value" : "ANFÄNGERMODUS: BUCHSTABE FÜR BUCHSTABE"
           }
         },
         "hi" : {
@@ -357607,13 +358145,13 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "BEGINNERSMODUS - LETTER VOOR LETTER"
+            "value" : "BEGINNERSMODUS: LETTER VOOR LETTER"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "தொடக்கநிலைப் பயன்முறை - எழுத்து எழுத்தாக"
+            "value" : "தொடக்கநிலைப் பயன்முறை: எழுத்து எழுத்தாக"
           }
         },
         "ml" : {
@@ -375482,6 +376020,16 @@
         }
       }
     },
+    "Before sunrise they leave for Mina and throw seven pebbles at the largest jamrah, the one nearest Makkah. Then come the sacrifice, shaving or trimming the hair, and tawaf round the Kaaba, with sa'y for those who still have it to do." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Before sunrise they leave for Minā and throw seven pebbles at the largest jamrah, the one nearest Makkah. Then come the sacrifice, shaving or trimming the hair, and ṭawāf round the Kaʿbah, with saʿy for those who still have it to do."
+          }
+        }
+      }
+    },
     "Before the Eid prayer. Ibn ‘Abbas said the Prophet (peace and blessings be upon him) made it obligatory as a purification for the fasting person from idle talk and obscenity, and as food for the poor: whoever gives it before the prayer, it is an accepted zakaah, and whoever gives it after the prayer, it is one charity among charities (Sunan Abi Dawud 1609; graded hasan by al-Albani)." : {
       "localizations" : {
         "ar" : {
@@ -387055,6 +387603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بک مارکس تلاش کو آپ کے اپنے ذخیرے تک محدود رکھتا ہے۔ کچھ نہ لکھا ہو تو سب بک مارکس دکھاتا ہے۔"
+          }
+        }
+      }
+    },
+    "Bookmarks with Makki, Madani or a juz lists only those bookmarks, and in the Hadith tab only the ones from the books you chose. A search for a reciter your settings are hiding offers to show the hidden ones, and the Hadith Encyclopedia lists every match instead of the first 60." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bookmarks with Makkī, Madanī or a juzʾ lists only those bookmarks, and in the Hadith tab only the ones from the books you chose. A search for a reciter your settings are hiding offers to show the hidden ones, and the Hadith Encyclopedia lists every match instead of the first 60."
           }
         }
       }
@@ -425283,6 +425841,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "വ്യക്തം, ل അല്ലെങ്കിൽ ر തുടർന്നുവന്നാലൊഴികെ"
+          }
+        }
+      }
+    },
+    "Clearer Juz Lists" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clearer Juzʾ Lists"
           }
         }
       }
@@ -498500,6 +499068,16 @@
         }
       }
     },
+    "Downloaded Only lists the reciters of other riwayat you downloaded. The Your Progress tile in Settings follows a prayer you just marked, and Read Each Hadith In shows the choice in use. The Inheritance Calculator waits for an heir before it shows its notes, the Rakahs tile stays through the morning with the optional times on, a double tap in the welcome no longer skips a page, and the Journal’s days follow the time zone you are in. The Rakah Counter opens on the prayer whose time it is, even when that prayer came in while you were on another tab. A guided dua session starts each dua at the count Hisn al-Muslim gives, such as three or seven times. With a distance chosen, the Masjid and Halal locators still find places in another city you look up. The gold, silver and investments you typed into the Zakah Calculator in an older version are back in the total. In the Hijri calendar, a night such as Laylat al-Qadr is marked on the evening it begins. After a flight the Hijri date is the one where you landed, the Prayer Tracker and the Journal go to the new day when it begins, and a Quran theme you lit keeps its color. And one of something now reads as one: 1 day, 1 lesson, 1 page." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Only lists the reciters of other riwāyāt you downloaded. The Your Progress tile in Settings follows a prayer you just marked, and Read Each Hadith In shows the choice in use. The Inheritance Calculator waits for an heir before it shows its notes, the Rakʿahs tile stays through the morning with the optional times on, a double tap in the welcome no longer skips a page, and the Journal’s days follow the time zone you are in. The Rakʿah Counter opens on the prayer whose time it is, even when that prayer came in while you were on another tab. A guided duʿāʾ session starts each duʿāʾ at the count Ḥiṣn al-Muslim gives, such as three or seven times. With a distance chosen, the Masjid and Halal locators still find places in another city you look up. The gold, silver and investments you typed into the Zakāh Calculator in an older version are back in the total. In the Hijrī calendar, a night such as Laylat al-Qadr is marked on the evening it begins. After a flight the Hijrī date is the one where you landed, the Prayer Tracker and the Journal go to the new day when it begins, and a Quran theme you lit keeps its color. And one of something now reads as one: 1 day, 1 lesson, 1 page."
+          }
+        }
+      }
+    },
     "Downloaded recitations" : {
       "localizations" : {
         "ar" : {
@@ -498584,6 +499162,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഡൗൺലോഡ് ചെയ്ത പാരായണങ്ങൾ"
+          }
+        }
+      }
+    },
+    "Downloaded recitations are deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تُحذف التلاوات المُنزَّلة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ڈاؤن لوڈ شدہ تلاوتیں حذف ہو جاتی ہیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bacaan yang diunduh dihapus"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bacaan yang dimuat turun dipadam"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İndirilen tilavetler silinir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les récitations téléchargées sont supprimées"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ডাউনলোড করা তিলাওয়াত মুছে যায়"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загруженные чтения удаляются"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड की गई तिलावतें मिटा दी जाती हैं"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geladene Rezitationen werden gelöscht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las recitaciones descargadas se eliminan"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഡൗൺലോഡ് ചെയ്ത പാരായണങ്ങൾ ഇല്ലാതാക്കപ്പെടും"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பதிவிறக்கிய ஓதுதல்கள் நீக்கப்படும்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gedownloade recitaties worden verwijderd"
           }
         }
       }
@@ -503311,6 +503978,16 @@
         }
       }
     },
+    "Dua on Seeing It" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duʿāʾ on Seeing It"
+          }
+        }
+      }
+    },
     "Dual" : {
       "localizations" : {
         "es" : {
@@ -505426,6 +506103,16 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "Duhaa is now shown as the optional prayer it is, with its time, how many rakahs it has and why to pray it. The sunnah prayers, Witr and Tahajjud are explained beside it, and their guides, with those to Taraweeh and Eid, now say where the schools differ. With optional times on, the Compact layout centers its second line under the first. A prayer’s card now lists its rakahs in the order you pray them: the sunnah before, the fard, then the sunnah after." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duha is now shown as the optional prayer it is, with its time, how many rakʿahs it has and why to pray it. The sunnah prayers, Witr and Tahajjud are explained beside it, and their guides, with those to Tarāwīḥ and ʿĪd, now say where the schools differ. With optional times on, the Compact layout centers its second line under the first. A prayer’s card now lists its rakʿahs in the order you pray them: the sunnah before, the farḍ, then the sunnah after."
+          }
+        }
+      }
     },
     "Duhaa is now shown as the optional prayer it is, with its time, how many rakahs it has and why to pray it. The sunnah prayers, Witr and Tahajjud are explained beside it. With optional times on, Compact Rows lines the prayer times up in straight columns." : {
       "extractionState" : "stale",
@@ -527705,6 +528392,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld:%lld എന്നതിൽ അവസാനിക്കുന്നു"
+          }
+        }
+      }
+    },
+    "Ends at ayah %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends at āyah %lld"
           }
         }
       }
@@ -596181,6 +596878,16 @@
         }
       }
     },
+    "Follow the Hajj across the land" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the Ḥajj across the land"
+          }
+        }
+      }
+    },
     "Follow the Print" : {
       "localizations" : {
         "ar" : {
@@ -615703,6 +616410,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GPS വഴി, ഇപ്പോൾ"
+          }
+        }
+      }
+    },
+    "From Makkah to Arafah, day by day" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From Makkah to ʿArafah, day by day"
           }
         }
       }
@@ -658264,6 +658981,46 @@
         }
       }
     },
+    "Hajj Map\nin 3D" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥajj Map\nin 3D"
+          }
+        }
+      }
+    },
+    "Hajj Map in 3D" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥajj Map in 3D"
+          }
+        }
+      }
+    },
+    "Hajj Map in 3D is the real ground from Makkah to Arafah, mountains and all. The arrows go through the days from the 8th to the 13th, light the way walked on each, and say what is done there. Tap a name to read about a place, or lay the whole map on your table." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥajj Map in 3D is the real ground from Makkah to ʿArafah, mountains and all. The arrows go through the days from the 8th to the 13th, light the way walked on each, and say what is done there. Tap a name to read about a place, or lay the whole map on your table."
+          }
+        }
+      }
+    },
+    "Hajj Map in 3D, on the Islam tab, is the real ground from Makkah to Mina, Muzdalifah and Arafah. Go through the days and see the way walked on each, tap a place to read about it, or lay the map on your table." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥajj Map in 3D, on the Islam tab, is the real ground from Makkah to Minā, Muzdalifah and ʿArafah. Go through the days and see the way walked on each, tap a place to read about it, or lay the map on your table."
+          }
+        }
+      }
+    },
     "Hajj and Eid end" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -658277,6 +659034,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ḥajj and ʿĪd end"
+          }
+        }
+      }
+    },
+    "Hajj map, the ground: NASA's Shuttle Radar Topography Mission" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥajj map, the ground: NASA's Shuttle Radar Topography Mission"
+          }
+        }
+      }
+    },
+    "Hajj map, the places: OpenStreetMap (ODbL)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥajj map, the places: OpenStreetMap (ODbL)"
           }
         }
       }
@@ -703049,6 +703826,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മെനുവിനായി ഒരു ടൈലിൽ തൊട്ടുപിടിക്കൂ"
+          }
+        }
+      }
+    },
+    "Hold an ayah and everything for listening is in one place: play it, play from it, repeat it, choose a range or hear it word by word, with your reciter named underneath. The icons below now line up, and holding a hadith looks the same way. Its Arabic now shows in the font you chose." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold an āyah and everything for listening is in one place: play it, play from it, repeat it, choose a range or hear it word by word, with your reciter named underneath. The icons below now line up, and holding a hadith looks the same way. Its Arabic now shows in the font you chose."
           }
         }
       }
@@ -765562,6 +766349,16 @@
         }
       }
     },
+    "In the juz lists, a flag marks where each juz starts and ends, such as “Juz 2 starts at ayah 142.” In Simple Juz, juz 2 and juz 5 now show the surah they begin inside, where they stood empty, and a random surah is found in every juz." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the juzʾ lists, a flag marks where each juzʾ starts and ends, such as “Juzʾ 2 starts at āyah 142.” In Simple Juzʾ, juzʾ 2 and juzʾ 5 now show the sūrah they begin inside, where they stood empty, and a random sūrah is found in every juzʾ."
+          }
+        }
+      }
+    },
     "In the khaishum, the nasal passage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -765758,6 +766555,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the list reader, the play button beside an āyah now holds every way to play it, with Play From Āyah right there: to the end of the page, the sūrah, the juzʾ or the whole Quran. The ⋯ next to it is for everything else, with the highlight colors, Add Note, See Tafsīr and Study Āyah. Hold an āyah in the Quran tab and one menu has both. A double tap on an āyah still plays it."
+          }
+        }
+      }
+    },
+    "In the list reader, the play button beside an ayah now holds every way to play it: the reciter and Repeat Ayah, then Play From Ayah, to the end of the page, the surah, the juz or the whole Quran, and at the bottom Play This, By Word and Range. The ⋯ next to it is for everything else, with the highlight colors, Add Note, See Tafsir and Study Ayah. Hold an ayah in the Quran tab and one menu has both. A double tap on an ayah still plays it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the list reader, the play button beside an āyah now holds every way to play it: the reciter and Repeat Āyah, then Play From Āyah, to the end of the page, the sūrah, the juzʾ or the whole Quran, and at the bottom Play This, By Word and Range. The ⋯ next to it is for everything else, with the highlight colors, Add Note, See Tafsīr and Study Āyah. Hold an āyah in the Quran tab and one menu has both. A double tap on an āyah still plays it."
           }
         }
       }
@@ -792098,6 +792905,16 @@
         }
       }
     },
+    "Islam tab, Hajj Map in 3D" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Islam tab, Ḥajj Map in 3D"
+          }
+        }
+      }
+    },
     "Islam tab, Hijri Date Converter" : {
       "localizations" : {
         "ar" : {
@@ -817655,6 +818472,16 @@
       },
       "extractionState" : "stale"
     },
+    "Jabal ar-Rahmah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jabal ar-Raḥmah"
+          }
+        }
+      }
+    },
     "Jabal is a feminine word" : {
       "localizations" : {
         "es" : {
@@ -825098,6 +825925,46 @@
       },
       "extractionState" : "stale"
     },
+    "Juz %lld ends at ayah %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juzʾ %lld ends at āyah %lld"
+          }
+        }
+      }
+    },
+    "Juz %lld ends here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juzʾ %lld ends here"
+          }
+        }
+      }
+    },
+    "Juz %lld starts at ayah %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juzʾ %lld starts at āyah %lld"
+          }
+        }
+      }
+    },
+    "Juz %lld starts here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juzʾ %lld starts here"
+          }
+        }
+      }
+    },
     "Juz %lld to %lld" : {
       "localizations" : {
         "ar" : {
@@ -826151,6 +827018,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ജുസ്അ് 30"
+          }
+        }
+      }
+    },
+    "Juz Info" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juzʾ Info"
           }
         }
       }
@@ -871870,7 +872747,7 @@
         }
       }
     },
-    "Letters pronounced heavily (elevated tongue): خ، ص، ض، غ، ط، ق، ظ. Also raa, and the laam of ٱللَّه after a fatha or damma (ٱللَّهُ) - it is light after a kasra (بِٱللَّهِ)" : {
+    "Letters pronounced heavily (elevated tongue): خ، ص، ض، غ، ط، ق، ظ. Also raa, and the laam of ٱللَّه after a fatha or damma (ٱللَّهُ); it is light after a kasra (بِٱللَّهِ)" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -871881,7 +872758,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Letters pronounced heavily (elevated tongue): خ، ص، ض، غ، ط، ق، ظ. Also rāʾ, and the lām of ٱللَّه after a fatḥah or ḍammah (ٱللَّهُ) - it is light after a kasrah (بِٱللَّهِ)"
+            "value" : "Letters pronounced heavily (elevated tongue): خ، ص، ض، غ، ط، ق، ظ. Also rāʾ, and the lām of ٱللَّه after a fatḥah or ḍammah (ٱللَّهُ); it is light after a kasrah (بِٱللَّهِ)"
           }
         },
         "ur" : {
@@ -871905,7 +872782,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalın okunan harfler (dil yükselir): خ، ص، ض، غ، ط، ق، ظ. Ayrıca rāʾ ve üstün ya da ötreden sonra ٱللَّه lafzının lāmı (ٱللَّهُ) - esreden sonra incedir (بِٱللَّهِ)"
+            "value" : "Kalın okunan harfler (dil yükselir): خ، ص، ض، غ، ط، ق، ظ. Ayrıca rāʾ ve üstün ya da ötreden sonra ٱللَّه lafzının lāmı (ٱللَّهُ); esreden sonra incedir (بِٱللَّهِ)"
           }
         },
         "fr" : {
@@ -894376,6 +895253,16 @@
         }
       }
     },
+    "Look only once the sun is fully down, above all through binoculars. This shows where to look: the month begins when the crescent is seen (Sahih al-Bukhari 1909)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Look only once the sun is fully down, above all through binoculars. This shows where to look: the month begins when the crescent is seen (Ṣaḥīḥ al-Bukhārī 1909)."
+          }
+        }
+      }
+    },
     "Look-alike letters joined, a mark on each" : {
       "localizations" : {
         "ar" : {
@@ -916231,6 +917118,16 @@
         }
       }
     },
+    "Makkah to Mina" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makkah to Minā"
+          }
+        }
+      }
+    },
     "Makkan" : {
       "localizations" : {
         "ar" : {
@@ -921338,6 +922235,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നിസ്കാരം രേഖപ്പെടുത്തൂ"
+          }
+        }
+      }
+    },
+    "Mark Surah as Read" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Sūrah as Read"
+          }
+        }
+      }
+    },
+    "Mark Surah as Unread" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark Sūrah as Unread"
           }
         }
       }
@@ -935361,6 +936278,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Min, -ൽ നിന്ന്."
+          }
+        }
+      }
+    },
+    "Mina" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minā"
+          }
+        }
+      }
+    },
+    "Mina to Arafah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minā to ʿArafah"
           }
         }
       }
@@ -955411,6 +956348,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മുവത്വ മാലിക്"
+          }
+        }
+      }
+    },
+    "Muzdalifah to Mina and Makkah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muzdalifah to Minā and Makkah"
           }
         }
       }
@@ -1037211,6 +1038158,16 @@
         }
       }
     },
+    "On the Adhan tab of your Apple Watch, the countdown keeps clear of the sun and the moon, every prayer has space around its name, and a small AM or PM follows each time if your clock shows it. The sun you were moving lets go however your touch ends, and two switches that did nothing on the Watch are gone from its Quran settings. The Arabic Font you pick on the Watch stays picked, and no longer changes the font on your iPhone. A surah playing on the Watch keeps its place when the app closes, settings changed on the Watch reach the iPhone sooner, and installing or removing the iPhone app hands the adhan notifications over at once. Choosing a reciter whose riwayah the Watch cannot show no longer turns the Quran on your iPhone back to Hafs, and what you choose there for your prayer notifications now counts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Adhan tab of your Apple Watch, the countdown keeps clear of the sun and the moon, every prayer has space around its name, and a small AM or PM follows each time if your clock shows it. The sun you were moving lets go however your touch ends, and two switches that did nothing on the Watch are gone from its Quran settings. The Arabic Font you pick on the Watch stays picked, and no longer changes the font on your iPhone. A sūrah playing on the Watch keeps its place when the app closes, settings changed on the Watch reach the iPhone sooner, and installing or removing the iPhone app hands the adhān notifications over at once. Choosing a reciter whose riwāyah the Watch cannot show no longer turns the Quran on your iPhone back to Ḥafṣ, and what you choose there for your prayer notifications now counts."
+          }
+        }
+      }
+    },
     "On the Alphabet" : {
       "localizations" : {
         "ar" : {
@@ -1069174,6 +1070131,16 @@
         }
       }
     },
+    "Open Reading Options, the book beside Settings at the top of the reader, and choose Printed PDF, wherever that riwayah's mushaf is included. Appearance, in the same menu, sets its lighting: Automatic, Light, or Dark." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Reading Options, the book beside Settings at the top of the reader, and choose Printed PDF, wherever that riwāyah's muṣḥaf is included. Appearance, in the same menu, sets its lighting: Automatic, Light, or Dark."
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "ar" : {
@@ -1085805,6 +1086772,16 @@
         }
       }
     },
+    "PLACES OF THE HAJJ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PLACES OF THE ḤAJJ"
+          }
+        }
+      }
+    },
     "PLAN" : {
       "localizations" : {
         "ar" : {
@@ -1088385,6 +1089362,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "പേജ് %lld / %lld  %@"
+          }
+        }
+      }
+    },
+    "Page %lld · Juz %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld · Juzʾ %lld"
           }
         }
       }
@@ -1103580,6 +1104567,16 @@
         }
       }
     },
+    "Pilgrims go out to Mina in ihram. They pray Dhuhr, Asr, Maghrib, Isha and the next Fajr there, each in its time, with the prayers of four rakahs shortened to two." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilgrims go out to Minā in iḥrām. They pray Dhuhr, Asr, Maghrib, Isha and the next Fajr there, each in its time, with the prayers of four rakʿahs shortened to two."
+          }
+        }
+      }
+    },
     "Pilgrims set out for Mina" : {
       "localizations" : {
         "ar" : {
@@ -1107596,7 +1108593,92 @@
       }
     },
     "Play Arabic" : {
-      "localizations" : {}
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل العربية"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عربی سنیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Putar Bahasa Arab"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mainkan Bahasa Arab"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arapçasını Dinle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter en arabe"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আরবি শুনুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушать на арабском"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अरबी सुनें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabisch anhören"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir en árabe"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അറബി കേൾക്കൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அரபியில் கேள்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speel Arabisch af"
+          }
+        }
+      }
     },
     "Play Automatically" : {
       "localizations" : {
@@ -1108240,7 +1109322,92 @@
       }
     },
     "Play English" : {
-      "localizations" : {}
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تشغيل الإنجليزية"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "انگریزی سنیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Putar Bahasa Inggris"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mainkan Bahasa Inggeris"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İngilizcesini Dinle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter en anglais"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ইংরেজি শুনুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слушать на английском"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी सुनें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Englisch anhören"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reproducir en inglés"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഇംഗ്ലീഷ് കേൾക്കൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஆங்கிலத்தில் கேள்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speel Engels af"
+          }
+        }
+      }
     },
     "Play Forever" : {
       "localizations" : {
@@ -1154758,6 +1155925,26 @@
         }
       }
     },
+    "Quran 22:29, Sahih Muslim 1218, Sahih Muslim 1305" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quran 22:29, Ṣaḥīḥ Muslim 1218, Ṣaḥīḥ Muslim 1305"
+          }
+        }
+      }
+    },
+    "Quran 22:29, Sahih al-Bukhari 1755" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quran 22:29, Ṣaḥīḥ al-Bukhārī 1755"
+          }
+        }
+      }
+    },
     "Quran 2:121" : {
       "localizations" : {
         "ar" : {
@@ -1154950,6 +1156137,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഖുർആൻ 2:152"
+          }
+        }
+      }
+    },
+    "Quran 2:198, Sahih Muslim 1218" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quran 2:198, Ṣaḥīḥ Muslim 1218"
+          }
+        }
+      }
+    },
+    "Quran 2:203, Sahih al-Bukhari 1746, 1751 and 1755" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quran 2:203, Ṣaḥīḥ al-Bukhārī 1746, 1751 and 1755"
           }
         }
       }
@@ -1187529,6 +1188736,16 @@
         }
       }
     },
+    "Reading Options, the book beside Settings at the top of the reader, switches between List, Pages and Printed PDF and stays on the same ayah; hold it to go from the list to the pages and back. In the list, the small letters in it make the Arabic or the English smaller and larger, and the menu stays open while you try sizes. The background is there too." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading Options, the book beside Settings at the top of the reader, switches between List, Pages and Printed PDF and stays on the same āyah; hold it to go from the list to the pages and back. In the list, the small letters in it make the Arabic or the English smaller and larger, and the menu stays open while you try sizes. The background is there too."
+          }
+        }
+      }
+    },
     "Reading Rules in the Other Riwayat" : {
       "localizations" : {
         "en" : {
@@ -1214006,6 +1215223,95 @@
         }
       }
     },
+    "Reset the Calculator?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إعادة تعيين الحاسبة؟"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیلکولیٹر ری سیٹ کریں؟"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atur Ulang Kalkulator?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Semula Kalkulator?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplayıcı Sıfırlansın mı?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser le calculateur ?"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ক্যালকুলেটর রিসেট করবেন?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить калькулятор?"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैलकुलेटर रीसेट करें?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechner zurücksetzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Restablecer la calculadora?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കാൽക്കുലേറ്റർ റീസെറ്റ് ചെയ്യണോ?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கணிப்பானை மீட்டமைக்கவா?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel de calculator opnieuw in?"
+          }
+        }
+      }
+    },
     "Reset the color for %@" : {
       "localizations" : {
         "ar" : {
@@ -1222049,18 +1223355,18 @@
         }
       }
     },
-    "Riwayah: %@ – %@" : {
+    "Riwayah: %@ (%@)" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "الرواية: %@ – %@"
+            "value" : "الرواية: %@ (%@)"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riwāyah: %@ – %@"
+            "value" : "Riwāyah: %@ (%@)"
           }
         },
         "ur" : {
@@ -1222072,43 +1223378,43 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riwayat: %@ – %@"
+            "value" : "Riwayat: %@ (%@)"
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riwayat: %@ – %@"
+            "value" : "Riwayat: %@ (%@)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Rivayet: %@ – %@"
+            "value" : "Rivayet: %@ (%@)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riwaya : %@ – %@"
+            "value" : "Riwaya : %@ (%@)"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "রিওয়ায়াত: %@ – %@"
+            "value" : "রিওয়ায়াত: %@ (%@)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Риваят: %@ – %@"
+            "value" : "Риваят: %@ (%@)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riwaya: %@ – %@"
+            "value" : "Riwaya: %@ (%@)"
           }
         },
         "de" : {
@@ -1222126,19 +1223432,19 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Riwayah: %@ – %@"
+            "value" : "Riwayah: %@ (%@)"
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ரிவாயத்: %@ – %@"
+            "value" : "ரிவாயத்: %@ (%@)"
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "റിവായത്ത്: %@ – %@"
+            "value" : "റിവായത്ത്: %@ (%@)"
           }
         }
       }
@@ -1237219,6 +1238525,36 @@
         }
       }
     },
+    "Sahih Muslim 1218" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ṣaḥīḥ Muslim 1218"
+          }
+        }
+      }
+    },
+    "Sahih Muslim 1218, Sahih al-Bukhari 1083" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ṣaḥīḥ Muslim 1218, Ṣaḥīḥ al-Bukhārī 1083"
+          }
+        }
+      }
+    },
+    "Sahih Muslim 1218, at-Tirmidhi 889 (graded Sahih by al-Albani)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ṣaḥīḥ Muslim 1218, at-Tirmidhī 889 (graded Ṣaḥīḥ by al-Albānī)"
+          }
+        }
+      }
+    },
     "Sahih Muslim 162" : {
       "localizations" : {
         "en" : {
@@ -1237453,6 +1238789,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ṣaḥīḥ al-Bukhārī 1609, Ṣaḥīḥ Muslim 1267"
+          }
+        }
+      }
+    },
+    "Sahih al-Bukhari 1751, Sahih Muslim 1218" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ṣaḥīḥ al-Bukhārī 1751, Ṣaḥīḥ Muslim 1218"
           }
         }
       }
@@ -1264117,6 +1265463,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مصحف موڈ کی تلاش میں اب یہ چننے کے لیے ایک ہی سوئچ ہے کہ کہاں تلاش کیا جائے: «صفحہ»، «سورت» یا «قرآن»، اور ہر ایک بتاتا ہے کہ اس میں کتنے نتائج ہیں۔ تیر آپ کو اسی صفحے سے نتائج میں آگے لے جاتے ہیں جس پر آپ ہیں، اور صفحے خود پلٹتے ہیں۔ «لفظ» یا «مادہ» وہاں بھی ہے، سورت کے اندر تلاش میں بھی، اور اب یہ قرآن ٹیب کے نتائج اور «تلاش کے فلٹرز» میں سب سے اوپر ہے؛ پہلے سے «لفظ» چنا ہوتا ہے۔"
+          }
+        }
+      }
+    },
+    "Searching in page mode has one switch for where to look: Page, Surah or Quran, each showing how many matches it holds. The arrows step through them, while you type too, in the list and on the pages, and turn the pages for you. Word or Root is there too, and in the search inside a surah, and it now sits at the top of the Quran tab's results and of Search Filters, with Word as the default." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching in page mode has one switch for where to look: Page, Sūrah or Quran, each showing how many matches it holds. The arrows step through them, while you type too, in the list and on the pages, and turn the pages for you. Word or Root is there too, and in the search inside a sūrah, and it now sits at the top of the Quran tab's results and of Search Filters, with Word as the default."
           }
         }
       }
@@ -1327178,6 +1328534,16 @@
         }
       }
     },
+    "Sort the surahs by Khatm and one card shows how much of the Quran you have read, where to read next, and all thirty juz filling as you go; tap a juz to read on in it. Every surah has a ring that fills as you read it, in the list and in the tiles. Hold a surah to mark it as read. Your pages, words and letters are under Khatm Details." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sort the sūrahs by Khatm and one card shows how much of the Quran you have read, where to read next, and all thirty juzʾ filling as you go; tap a juzʾ to read on in it. Every sūrah has a ring that fills as you read it, in the list and in the tiles. Hold a sūrah to mark it as read. Your pages, words and letters are under Khatm Details."
+          }
+        }
+      }
+    },
     "Sound" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1342724,6 +1344090,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld:%lld എന്നതിൽ തുടങ്ങുന്നു"
+          }
+        }
+      }
+    },
+    "Starts at ayah %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starts at āyah %lld"
           }
         }
       }
@@ -1368426,6 +1369802,16 @@
         }
       }
     },
+    "Surah Info now draws the surah from its first ayah to its last, with a colored block for each passage, so you can see how its themes change. Tap a passage to open it. Under it, the topics that name the most of its ayahs are marked where they fall, and a tap opens the topic. The same strip is in the theme legend over a surah’s passages, and when you hold an ayah, a pin on it shows where that ayah falls, over a picture of where else in the surah its topics come up." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sūrah Info now draws the sūrah from its first āyah to its last, with a colored block for each passage, so you can see how its themes change. Tap a passage to open it. Under it, the topics that name the most of its āyahs are marked where they fall, and a tap opens the topic. The same strip is in the theme legend over a sūrah’s passages, and when you hold an āyah, a pin on it shows where that āyah falls, over a picture of where else in the sūrah its topics come up."
+          }
+        }
+      }
+    },
     "Surah Info now draws the surah from its first ayah to its last, with a colored block for each passage, so you can see how its themes change. Tap a passage to open it. Under it, the topics that name the most of its ayahs are marked where they fall, and a tap opens the topic. The same strip is in the theme legend over a surah’s passages, and when you hold an ayah, a pin on it shows where that ayah falls." : {
       "localizations" : {
         "en" : {
@@ -1373766,6 +1375152,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "സൂര്യനെ ഓരോ നിസ്കാര സമയത്തേക്കും നീക്കാൻ മുകളിലേക്കോ താഴേക്കോ സ്വൈപ്പ് ചെയ്യൂ."
+          }
+        }
+      }
+    },
+    "Swiping away a bookmark that has a note now asks first. So does resetting one surah’s khatm progress, ending a plan you finished, deleting a reminder of your own, and taking a city, a reciter, a riwayah or a translation out of your favorites." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiping away a bookmark that has a note now asks first. So does resetting one sūrah’s khatm progress, ending a plan you finished, deleting a reminder of your own, and taking a city, a reciter, a riwāyah or a translation out of your favorites."
           }
         }
       }
@@ -1380842,6 +1382238,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഹദീസ്"
+          }
+        }
+      }
+    },
+    "THE HAJJ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "THE ḤAJJ"
           }
         }
       }
@@ -1413233,6 +1414639,16 @@
         }
       }
     },
+    "Tap a prayer's bell to switch between no notification, one “On Time” and one “Also Before”, or hold it to choose. In the Compact, Grid and Columns layouts, open the prayer first. “Adhan Sound” and everything else is in Notifications." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a prayer's bell to switch between no notification, one “On Time” and one “Also Before”, or hold it to choose. In the Compact, Grid and Columns layouts, open the prayer first. “Adhān Sound” and everything else is in Notifications."
+          }
+        }
+      }
+    },
     "Tap a prayer's bell to switch between no notification, one “On Time” and one “Also Before”, or hold it to choose. In the Grid and Split layouts, open the prayer first. “Adhan Sound” and everything else is in Notifications." : {
       "localizations" : {
         "en" : {
@@ -1416989,6 +1418405,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap the ring of colored dots at the bottom of the reader for the full tajwīd guide. Touch and hold it for a quick reminder of what the colors mean. With tajwīd colors and theme highlights both off, the dots turn grey and a tap opens the switches that bring them back."
+          }
+        }
+      }
+    },
+    "Tap the ring of colored dots at the top of the reader for the full tajweed guide. Touch and hold it for a quick reminder of what the colors mean. With tajweed colors and theme highlights both off, the dots turn grey and a tap opens the switches that bring them back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the ring of colored dots at the top of the reader for the full tajwīd guide. Touch and hold it for a quick reminder of what the colors mean. With tajwīd colors and theme highlights both off, the dots turn grey and a tap opens the switches that bring them back."
           }
         }
       }
@@ -1434759,6 +1436185,16 @@
         }
       }
     },
+    "The AR button under your city, beside About, lists every AR view: the Qiblah on your floor, the sky around you, where to look for the new crescent, the three mosques in 3D, and a map of the Hajj. The Islam tab has the same button under Today." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The AR button under your city, beside About, lists every AR view: the Qiblah on your floor, the sky around you, where to look for the new crescent, the three mosques in 3D, and a map of the Ḥajj. The Islam tab has the same button under Today."
+          }
+        }
+      }
+    },
     "The AT A GLANCE tiles all open something. Qiblah opens a large compass, Daylight and Fasting Window open the Prayer Calendar, Moon opens the Hijri Calendar, and Prayer Calculation and Distance From Home open their settings." : {
       "localizations" : {
         "ar" : {
@@ -1442441,6 +1443877,16 @@
         }
       }
     },
+    "The Hadith tab now matches the Quran tab. Each hadith leads with its grade, and the line beside it, like “24 chains · 7 books”, opens everything known about it. Prefer shorter cards? Turn on One-Line Chains in Hadith Settings. The chapter under the title is easier to read, and tapping it opens Choose Chapter. Chapters are tiles or a list, whichever the books are. The previous and next chapter are at both ends of a chapter. Every chapter of Sunan ad-Darimi now has an English name. A star marks only your favorites; hold a book or a chapter to add one. Random Hadith and Today are in the ⋯ menu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Hadith tab now matches the Quran tab. Each hadith leads with its grade, and the line beside it, like “24 chains · 7 books”, opens everything known about it. Prefer shorter cards? Turn on One-Line Chains in Hadith Settings. The chapter under the title is easier to read, and tapping it opens Choose Chapter. Chapters are tiles or a list, whichever the books are. The previous and next chapter are at both ends of a chapter. Every chapter of Sunan ad-Dārimī now has an English name. A star marks only your favorites; hold a book or a chapter to add one. Random Hadith and Today are in the ⋯ menu."
+          }
+        }
+      }
+    },
     "The Hadith tab now matches the Quran tab. Each hadith leads with its grade, and the line beside it, like “24 chains · 7 books”, opens everything known about it. Prefer shorter cards? Turn on One-Line Chains in Hadith Settings. The chapter under the title is easier to read, with a ring that fills as you go; tap it to open Choose Chapter, which shows tiles when the book does. The previous and next chapter are at both ends of a chapter. Every chapter of Sunan ad-Darimi now has an English name. A star marks only your favorites; hold a book or a chapter to add one. Random Hadith and Today are in the ⋯ menu." : {
       "localizations" : {
         "en" : {
@@ -1444506,6 +1445952,16 @@
         }
       }
     },
+    "The Jamarat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Jamarāt"
+          }
+        }
+      }
+    },
     "The Kaaba" : {
       "localizations" : {
         "en" : {
@@ -1444814,6 +1446270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‎ال എന്നതിലെ ലാം: ശംസിയ്യയും ഖമരിയ്യയും"
+          }
+        }
+      }
+    },
+    "The Land of the Hajj" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Land of the Ḥajj"
           }
         }
       }
@@ -1449571,6 +1451037,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നിലവിലെ നിസ്കാര സമയത്തെ ആകാശ നിറങ്ങളിൽ ‘നിസ്കാര വലയം’"
+          }
+        }
+      }
+    },
+    "The Prayer Tracker now keeps ten years of what you mark; it used to keep five. If you set so many reminders of your own that iPhone cannot hold them all, your prayers come first and the page tells you so. CarPlay lists the ayahs you bookmarked last." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Prayer Tracker now keeps ten years of what you mark; it used to keep five. If you set so many reminders of your own that iPhone cannot hold them all, your prayers come first and the page tells you so. CarPlay lists the āyahs you bookmarked last."
           }
         }
       }
@@ -1476352,6 +1477828,16 @@
         }
       }
     },
+    "The book beside Settings at the top of the reader opens how the Quran looks: List, Pages or Printed PDF, the text sizes, a page’s language, the PDF’s lighting, and the background, from light and dark to gray and sepia. The surah’s name beside them opens All Surahs, Surah Info, Select, the star and Test Mode. Where and when a surah was revealed is in Surah Info." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The book beside Settings at the top of the reader opens how the Quran looks: List, Pages or Printed PDF, the text sizes, a page’s language, the PDF’s lighting, and the background, from light and dark to gray and sepia. The sūrah’s name beside them opens All Sūrahs, Sūrah Info, Select, the star and Test Mode. Where and when a sūrah was revealed is in Sūrah Info."
+          }
+        }
+      }
+    },
     "The book button at the top of the reader switches between List, Pages and Printed PDF, and keeps you on the same ayah. In the list, the small letters under them make the Arabic or the English smaller and larger, and the menu stays open while you try sizes." : {
       "localizations" : {
         "en" : {
@@ -1490276,6 +1491762,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "സൂര്യപഥത്തിൽ ദിവസത്തെ നിസ്കാരങ്ങൾ, നിലവിലെ നിസ്കാരത്തിന്റെ കൗണ്ട്ഡൗണോടെ"
+          }
+        }
+      }
+    },
+    "The days of Mina" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The days of Minā"
           }
         }
       }
@@ -1517262,6 +1518758,95 @@
         }
       }
     },
+    "The heirs and the amounts you entered are cleared." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيُمسح الورثة والمبالغ التي أدخلتها."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے درج کیے ہوئے ورثا اور رقمیں مٹ جائیں گی۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahli waris dan jumlah yang Anda masukkan akan dihapus."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waris dan jumlah yang anda masukkan akan dikosongkan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girdiğiniz mirasçılar ve tutarlar temizlenir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les héritiers et les montants que vous avez saisis sont effacés."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার দেওয়া উত্তরাধিকারী ও পরিমাণগুলো মুছে যাবে।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введённые вами наследники и суммы будут удалены."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके दर्ज किए हुए वारिस और रक़में मिट जाएँगी।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die eingegebenen Erben und Beträge werden gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borran los herederos y los importes que has introducido."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങൾ നൽകിയ അനന്തരാവകാശികളും തുകകളും മായ്ക്കപ്പെടും."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நீங்கள் உள்ளிட்ட வாரிசுகளும் தொகைகளும் அழிக்கப்படும்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De erfgenamen en bedragen die je hebt ingevoerd, worden gewist."
+          }
+        }
+      }
+    },
     "The help is the one doing it." : {
       "localizations" : {
         "es" : {
@@ -1528489,6 +1530074,16 @@
         }
       }
     },
+    "The land from Makkah to Arafah, drawn in 3D" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The land from Makkah to ʿArafah, drawn in 3D"
+          }
+        }
+      }
+    },
     "The large idgham: a word's last letter merges into the same or a near letter at the start of the next word, قَال رَّبُّكَ, رَبِحَت تِّجَٰرَتُهُمۡ, لَذَهَب بِّسَمۡعِهِمۡ. As-Susi's mushaf writes it at about a thousand places; ad-Doori does not read it by the Shaatibiyyah route." : {
       "localizations" : {
         "ar" : {
@@ -1536907,6 +1538502,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ചുണ്ടുകൾ ലഘുവായി സ്പർശിക്കുന്നു, ഒരിക്കലും പൂർണമായി അടയുന്നില്ല."
+          }
+        }
+      }
+    },
+    "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juz, each with a small ring that fills as you read; tap one to jump, in the list too, and the qiraah joins them when you read another one. The name at the top always says what it means, how many ayahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the surah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juz begins to see where you are in both, and what its colors mean. The previous and next surah are there before the first ayah too." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juzʾ, each with a small ring that fills as you read; tap one to jump, in the list too, and the qirāʾah joins them when you read another one. The name at the top always says what it means, how many āyahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the sūrah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juzʾ begins to see where you are in both, and what its colors mean. The previous and next sūrah are there before the first āyah too."
           }
         }
       }
@@ -1547431,6 +1549036,26 @@
         }
       }
     },
+    "The mosque at the edge of Arafah, named for the place where a tent was pitched for the Prophet ﷺ until noon on the 9th. The front of it lies outside the bounds of Arafah." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mosque at the edge of ʿArafah, named for the place where a tent was pitched for the Prophet ﷺ until noon on the 9th. The front of it lies outside the bounds of ʿArafah."
+          }
+        }
+      }
+    },
+    "The mosque of Mina, at the foot of the mountain near the smallest jamrah. The Prophet ﷺ led Fajr in it on his Hajj." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mosque of Minā, at the foot of the mountain near the smallest jamrah. The Prophet ﷺ led Fajr in it on his Ḥajj."
+          }
+        }
+      }
+    },
     "The mosque the Prophet ﷺ built in Madinah. A prayer in it is better than a thousand elsewhere, except in al-Masjid al-Haram (Sahih al-Bukhari 1190). Tap a name to read about it." : {
       "localizations" : {
         "en" : {
@@ -1548312,6 +1549937,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The mother takes a third of what the husband leaves, so the father has twice her share. ʿUmar judged it so."
+          }
+        }
+      }
+    },
+    "The mountains and the way from Makkah to Arafah, day by day" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mountains and the way from Makkah to ʿArafah, day by day"
+          }
+        }
+      }
+    },
+    "The mountains and valleys from Makkah to Arafah. Go through the days with the arrows, or tap a name to read about it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mountains and valleys from Makkah to ʿArafah. Go through the days with the arrows, or tap a name to read about it."
+          }
+        }
+      }
+    },
+    "The mountains and valleys of Hajj Map in 3D are the heights measured by NASA's Shuttle Radar Topography Mission, courtesy of the U.S. Geological Survey, through the open Terrain Tiles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The mountains and valleys of Ḥajj Map in 3D are the heights measured by NASA's Shuttle Radar Topography Mission, courtesy of the U.S. Geological Survey, through the open Terrain Tiles"
           }
         }
       }
@@ -1567460,6 +1569115,16 @@
         }
       }
     },
+    "The open ground between Arafah and Mina, also called Jam‘. Pilgrims spend the night before the 10th here, and all of it is a place to stay." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The open ground between ʿArafah and Minā, also called Jamʿ. Pilgrims spend the night before the 10th here, and all of it is a place to stay."
+          }
+        }
+      }
+    },
     "The open mouth" : {
       "localizations" : {
         "ar" : {
@@ -1574420,6 +1576085,16 @@
         }
       }
     },
+    "The places and bounds on Hajj Map in 3D are © OpenStreetMap contributors, available under the Open Database License" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The places and bounds on Ḥajj Map in 3D are © OpenStreetMap contributors, available under the Open Database License"
+          }
+        }
+      }
+    },
     "The places where Hafs does not read a word the way its own rules would. Each page shows what usually happens, what Hafs does instead, how to read it, and every place it comes in the Quran." : {
       "localizations" : {
         "ar" : {
@@ -1574793,6 +1576468,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ശുദ്ധ ധാതു. അതിന്റെ വർത്തമാനകാല സ്വരവും മസ്വ്ദറും ഓരോ ക്രിയയിലും വ്യത്യാസപ്പെടുന്നു"
+          }
+        }
+      }
+    },
+    "The plain where the pilgrims stand on the 9th, about 18 km from the Kaaba in a straight line. The Prophet ﷺ stood near its rocks and said that all of Arafah is a place to stand. A line on the map shows its bounds, and whoever stands must be inside them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The plain where the pilgrims stand on the 9th, about 18 km from the Kaʿbah in a straight line. The Prophet ﷺ stood near its rocks and said that all of ʿArafah is a place to stand. A line on the map shows its bounds, and whoever stands must be inside them."
           }
         }
       }
@@ -1614161,6 +1615846,16 @@
         }
       }
     },
+    "The small hill in Arafah, by the rocks the Prophet ﷺ stood near. He did not climb it, and climbing it is not part of the Hajj." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The small hill in ʿArafah, by the rocks the Prophet ﷺ stood near. He did not climb it, and climbing it is not part of the Ḥajj."
+          }
+        }
+      }
+    },
     "The small letters" : {
       "localizations" : {
         "nl" : {
@@ -1632073,6 +1633768,16 @@
         }
       }
     },
+    "The three places where the pebbles are thrown, one after another at the Makkah end of Mina. A bridge of several floors now carries people past them. On the 10th only the largest is stoned, and on the days after it all three." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The three places where the pebbles are thrown, one after another at the Makkah end of Minā. A bridge of several floors now carries people past them. On the 10th only the largest is stoned, and on the days after it all three."
+          }
+        }
+      }
+    },
     "The three rules are:" : {
       "localizations" : {
         "ar" : {
@@ -1643446,6 +1645151,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "അക്ഷരത്തിന് ഇല്ലാത്ത ഒരു സ്വരം നൽകുന്നതാണ് സാധാരണ പിഴവ്. സുകൂൻ ഉണ്ടെങ്കിൽ വ്യഞ്ജനത്തിന് ശേഷം ഒന്നും വരുന്നില്ല."
+          }
+        }
+      }
+    },
+    "The valley of tents, about 7 km from the Kaaba in a straight line. Pilgrims pray here on the 8th and come back for the nights that follow the 10th. The Prophet ﷺ sacrificed here and said that all of Mina is a place for sacrifice." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The valley of tents, about 7 km from the Kaʿbah in a straight line. Pilgrims pray here on the 8th and come back for the nights that follow the 10th. The Prophet ﷺ sacrificed here and said that all of Minā is a place for sacrifice."
           }
         }
       }
@@ -1672299,6 +1674014,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "അവ പൂർണ്ണ അക്ഷരങ്ങളെപ്പോലെ തന്നെ ഉച്ചരിക്കുന്നു. എഴുത്ത് മാത്രമാണ് ചെറുത്."
+          }
+        }
+      }
+    },
+    "They spend the nights in Mina. Each day, once the sun has passed its highest, they throw seven pebbles at each of the three jamarat, the smallest first. Whoever is in a hurry may leave on the 12th, before sunset. The last thing done in Makkah is the farewell tawaf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They spend the nights in Minā. Each day, once the sun has passed its highest, they throw seven pebbles at each of the three jamarāt, the smallest first. Whoever is in a hurry may leave on the 12th, before sunset. The last thing done in Makkah is the farewell ṭawāf."
           }
         }
       }
@@ -1773743,6 +1775468,16 @@
         }
       }
     },
+    "VoiceOver now reaches pause, next and previous on the player, offers the actions of every ayah on a page, and says what each swipe action does. It stays on the welcome, or on a card you opened, until you close it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver now reaches pause, next and previous on the player, offers the actions of every āyah on a page, and says what each swipe action does. It stays on the welcome, or on a card you opened, until you close it."
+          }
+        }
+      }
+    },
     "Voluntary Charity" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1820946,6 +1822681,16 @@
         }
       }
     },
+    "When a tafsir quotes the Quran, the words are now spelled the way the mushaf spells them: about 109,000 quotes in five tafsirs, Arabic and English. A quote from another qiraah stays as it was written. The scholars' own Arabic is written like the hadiths, and searching a tafsir finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a tafsīr quotes the Quran, the words are now spelled the way the muṣḥaf spells them: about 109,000 quotes in five tafsīrs, Arabic and English. A quote from another qirāʾah stays as it was written. The scholars' own Arabic is written like the hadiths, and searching a tafsīr finds a word however you type it, so الصَّلَاة also finds ٱلصَّلَوٰة."
+          }
+        }
+      }
+    },
     "When a time ends" : {
       "localizations" : {
         "nl" : {
@@ -1839337,6 +1841082,16 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "Where you left off now comes first, then the last surah and ayah you listened to, then the Ayah of the Day. Tap one to open it, tap its play button to hear it, or hold it for the rest. The Hadith tab’s summary works the same way. The sort is a button beside Surahs that shows whether it is ascending or descending, so more surahs fit on the screen, and its menu can show each surah’s place in the order of revelation. A star marks only your favorites; hold a surah to add one. Random Surah and Random Ayah are in the ⋯ menu, List and Pages switch at once there, and earlier ayahs are in History." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where you left off now comes first, then the last sūrah and āyah you listened to, then the Āyah of the Day. Tap one to open it, tap its play button to hear it, or hold it for the rest. The Hadith tab’s summary works the same way. The sort is a button beside Sūrahs that shows whether it is ascending or descending, so more sūrahs fit on the screen, and its menu can show each sūrah’s place in the order of revelation. A star marks only your favorites; hold a sūrah to add one. Random Sūrah and Random Āyah are in the ⋯ menu, List and Pages switch at once there, and earlier āyahs are in History."
+          }
+        }
+      }
     },
     "Where you left off now comes first, then the last surah and ayah you listened to, then the Ayah of the Day. Tap one to open it, tap its play button to hear it, or hold it for the rest. The Hadith tab’s summary works the same way. The sort is a button beside Surahs that shows whether it is ascending or descending, so more surahs fit on the screen, and its menu can show each surah’s place in the order of revelation. A star marks only your favorites; hold a surah to add one. Today and Random Surah are in the ⋯ menu, and earlier ayahs are in History." : {
       "localizations" : {
@@ -1871092,6 +1872847,26 @@
         }
       }
     },
+    "With Show Arabic off, the Arabic pages keep their tajweed colors and the settings for them stay open to you. Your Custom Prayer Names reach nagging, the sky’s adhan button and Siri. With Haptic Feedback off, the compass is still too, and turning AM and PM off reaches the last places that ignored it. Highlight Words off takes effect in the middle of a surah, and Keep Sheet Open works in your bookmarks and search results. Copy always gives an ayah in its everyday spelling." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Show Arabic off, the Arabic pages keep their tajwīd colors and the settings for them stay open to you. Your Custom Prayer Names reach nagging, the sky’s adhān button and Siri. With Haptic Feedback off, the compass is still too, and turning AM and PM off reaches the last places that ignored it. Highlight Words off takes effect in the middle of a sūrah, and Keep Sheet Open works in your bookmarks and search results. Copy always gives an āyah in its everyday spelling."
+          }
+        }
+      }
+    },
+    "With Show Arabic off, the Arabic pages keep their tajweed colors and the settings for them stay open to you. Your Custom Prayer Names reach nagging, the sky’s adhan button and Siri. With Haptic Feedback off, the compass is still too, and turning AM and PM off reaches the last places that ignored it. Highlight Words off takes effect in the middle of a surah, the Arabic numbers follow the letter size you choose, and Keep Sheet Open works in your bookmarks and search results. Copy always gives an ayah in its everyday spelling." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With Show Arabic off, the Arabic pages keep their tajwīd colors and the settings for them stay open to you. Your Custom Prayer Names reach nagging, the sky’s adhān button and Siri. With Haptic Feedback off, the compass is still too, and turning AM and PM off reaches the last places that ignored it. Highlight Words off takes effect in the middle of a sūrah, the Arabic numbers follow the letter size you choose, and Keep Sheet Open works in your bookmarks and search results. Copy always gives an āyah in its everyday spelling."
+          }
+        }
+      }
+    },
     "With Waaw (و)" : {
       "localizations" : {
         "ar" : {
@@ -1876287,6 +1878062,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Without a connection, the Masjid Locator and the city search now say so and offer Try Again, where they used to say nothing was found. The translations of an āyah have Try Again too, and a picture that did not load on a Quran miracle’s page loads with a tap. A duʿāʾ’s recitation that cannot load says so, and saving a wallpaper to Photos says whether it worked. Without a connection, City Prayer Times still uses the method of the city’s own region, and a summary that stops part way now says so."
+          }
+        }
+      }
+    },
+    "Without a connection, the Masjid Locator and the city search now say so and offer Try Again, where they used to say nothing was found. The translations of an ayah have Try Again too, and a picture that did not load on a Quran miracle’s page loads with a tap. A dua’s recitation that cannot load says so, and saving a wallpaper to Photos says whether it worked. Without a connection, City Prayer Times still uses the method of the city’s own region, and a summary that stops part way now says so. With location turned off, the compass and the Masjid Locator say that too and take you to iOS Settings, and a word or a reading that needs the internet no longer stays silent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a connection, the Masjid Locator and the city search now say so and offer Try Again, where they used to say nothing was found. The translations of an āyah have Try Again too, and a picture that did not load on a Quran miracle’s page loads with a tap. A duʿāʾ’s recitation that cannot load says so, and saving a wallpaper to Photos says whether it worked. Without a connection, City Prayer Times still uses the method of the city’s own region, and a summary that stops part way now says so. With location turned off, the compass and the Masjid Locator say that too and take you to iOS Settings, and a word or a reading that needs the internet no longer stays silent."
           }
         }
       }
@@ -1902913,6 +1904698,16 @@
       },
       "extractionState" : "stale"
     },
+    "You are reading in Pages, and a page always shows its own text, chosen under Reading Options at the top of the reader. This switch is for ayah sheets, search results and the List layout." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are reading in Pages, and a page always shows its own text, chosen under Reading Options at the top of the reader. This switch is for āyah sheets, search results and the List layout."
+          }
+        }
+      }
+    },
     "You are reading in Pages, and a page always shows its own text, chosen under Reading Options in the menu under the surah's name. This switch is for ayah sheets, search results and the List layout." : {
       "localizations" : {
         "en" : {
@@ -1903028,6 +1904823,16 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "You are reading in Pages. A page shows one text, chosen under Reading Options at the top of the reader. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You are reading in Pages. A page shows one text, chosen under Reading Options at the top of the reader. The settings here do not change the page; they still apply to āyah sheets, search results and the List layout."
+          }
+        }
+      }
     },
     "You are reading in Pages. A page shows one text, chosen under Reading Options in the menu under the surah's name. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout." : {
       "localizations" : {
@@ -1905581,6 +1907386,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je kunt kiezen hoe de app hem schrijft, bij elke riwayah: Koraninstellingen → Arabische tekst → Meer opties → Hamzat al-wasl. “Volg de druk” schrijft elke riwayah zoals de eigen mushaf ervan dat doet, “ṣād” zet bij elke riwayah de kleine ṣād, en “Punt” gebruikt bij elke riwayah de Maghribi-tekens."
+          }
+        }
+      }
+    },
+    "You can download them again at any time." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك تنزيلها من جديد في أي وقت."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ انہیں کسی بھی وقت دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda dapat mengunduhnya lagi kapan saja."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda boleh memuat turunnya semula pada bila-bila masa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onları istediğiniz zaman yeniden indirebilirsiniz."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez les télécharger à nouveau à tout moment."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনি যেকোনো সময় এগুলো আবার ডাউনলোড করতে পারবেন।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Их можно загрузить снова в любое время."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप उन्हें कभी भी दोबारा डाउनलोड कर सकते हैं।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst sie jederzeit erneut laden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a descargarlas en cualquier momento."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എപ്പോൾ വേണമെങ്കിലും അവ വീണ്ടും ഡൗൺലോഡ് ചെയ്യാം."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அவற்றை எப்போது வேண்டுமானாலும் மீண்டும் பதிவிறக்கலாம்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt ze op elk moment opnieuw downloaden."
           }
         }
       }
@@ -2108194,6 +2110088,16 @@
         }
       }
     },
+    "“Arabic Text” sets the face and size of the Arabic in the duas, the dhikr and the 99 Names; the hadith books use the same face, at a size of their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Arabic Text” sets the face and size of the Arabic in the duʿāʾs, the dhikr and the 99 Names; the hadith books use the same face, at a size of their own. The rest of the tab follows your phone’s text size. The gear at the top of the tab opens Islam Settings."
+          }
+        }
+      }
+    },
     "“Authentic through others”: its own chain falls a little short of Ṣaḥīḥ, and other chains raise it." : {
       "localizations" : {}
     },
@@ -2109123,6 +2111027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“Show Tajwīd Colors” is on from the start. Tap the ring of colored dots at the bottom of the reader for the full guide to the colors, or hold it for a quick look."
+          }
+        }
+      }
+    },
+    "“Show Tajweed Colors” is on from the start. Tap the ring of colored dots at the top of the reader for the full guide to the colors, or hold it for a quick look." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Show Tajwīd Colors” is on from the start. Tap the ring of colored dots at the top of the reader for the full guide to the colors, or hold it for a quick look."
           }
         }
       }

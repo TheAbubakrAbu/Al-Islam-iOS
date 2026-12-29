@@ -1861,6 +1861,71 @@ final class ReadingNoteTests: XCTestCase {
             .map { "\($0.kind.rawValue) \(bare($0.letter))" }
     }
 
+    /// ٱللَّهُ: the first of the name's two laams is written and not read (Abu, 2026-12-29: "For double tap name
+    /// of Allah for tajweed at least say the first laam is silent"). No color says it: the name is kept out of
+    /// the sun letters' grey, as the King Fahd Complex's tajweed mushaf prints it.
+    func testTheNamesFirstLaamIsSaidNotToBeRead() async throws {
+        let name = try await notes(2, 255, "ٱلله")
+        XCTAssertTrue(name.contains("firstLaamOfAllah ل"), "\(name)")
+        XCTAssertEqual(name.filter { $0.hasPrefix("firstLaamOfAllah") }.count, 1, "\(name)")
+        // لِلَّهِ (1:2): its first laam is the preposition, read with its kasra.
+        let forHim = try await notes(1, 2, "لله")
+        XCTAssertFalse(forHim.contains { $0.hasPrefix("firstLaamOfAllah") }, "\(forHim)")
+        // ٱلَّيۡلِ (92:1): one laam, and ٱللَّطِيفُ (67:14): a sun-letter laam, which has its color.
+        let kind = try await notes(67, 14, "ٱللطيف")
+        XCTAssertFalse(kind.contains { $0.hasPrefix("firstLaamOfAllah") }, "\(kind)")
+        // The row opens the Legend's card on the kind that says it.
+        let note = TajweedReadingNote(kind: .firstLaamOfAllah, letter: "", detail: "", offset: 0)
+        XCTAssertEqual(note.legendRuleID, "laamAllah")
+        let rule = try XCTUnwrap(LegendRuleSection.rule("laamAllah"))
+        XCTAssertTrue(rule.kinds.contains { $0.id == note.legendFocus?.kind })
+    }
+
+    /// بَسَطتَ, أَحَطتُ, فَرَّطتُمۡ, فَرَّطتُ: the ط of an incomplete merge is half read, its heaviness still heard, so it
+    /// is never the grey of a letter that is not read (Abu, 2026-12-29: "For idgham naqis why is it not grayed
+    /// out? ... how do masaahif do it"). Two public tajweed texts modelled on the printed tajweed mushaf leave
+    /// it unmarked in all four places.
+    func testTheTaaOfAnIncompleteMergeIsNotGrey() async throws {
+        guard TajweedLegendCategory.allCases.allSatisfy(Settings.shared.isTajweedCategoryVisible) else {
+            throw XCTSkip("a tajweed category is hidden in this simulator's settings")
+        }
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        for (surah, ayah) in [(5, 28), (27, 22), (12, 80), (39, 56)] {
+            let raw = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah)).rawArabicText(surahId: surah, qiraahOverride: "")
+            let units = Array(raw.utf16)
+            // The bare ط with a ت straight after it.
+            let taa = try XCTUnwrap(units.indices.first { $0 + 1 < units.count && units[$0] == 0x0637 && units[$0 + 1] == 0x062A },
+                                    "\(surah):\(ayah) has no bare ط before a ت")
+            let rules = TajweedStore.shared.ruleCategories(surah: surah, ayah: ayah, text: raw, wordRange: NSRange(location: taa, length: 1))
+            XCTAssertFalse(rules.contains(.droppedLetter), "\(surah):\(ayah) \(rules)")
+        }
+        // A merge that is complete still is: the daal of قَد تَّبَيَّنَ (2:256).
+        let raw = try XCTUnwrap(data.ayah(surah: 2, ayah: 256)).rawArabicText(surahId: 2, qiraahOverride: "")
+        let units = Array(raw.utf16)
+        let daal = try XCTUnwrap(units.indices.first { $0 + 2 < units.count && units[$0] == 0x062F && units[$0 + 1] == 0x0020 && units[$0 + 2] == 0x062A })
+        XCTAssertEqual(TajweedStore.shared.ruleCategories(surah: 2, ayah: 256, text: raw, wordRange: NSRange(location: daal, length: 1)),
+                       [.droppedLetter])
+    }
+
+    /// وَتَبَّ (111:1): stopped on at the ayah's end, the doubled letter bounces with its shaddah, so the shaddah
+    /// wears the color too (Abu, 2026-12-29: "For qalqalah Akbar color the shaddah too").
+    func testQalqalahAkbarColorsItsShaddah() async throws {
+        guard TajweedLegendCategory.allCases.allSatisfy(Settings.shared.isTajweedCategoryVisible) else {
+            throw XCTSkip("a tajweed category is hidden in this simulator's settings")
+        }
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let raw = try XCTUnwrap(data.ayah(surah: 111, ayah: 1)).rawArabicText(surahId: 111, qiraahOverride: "")
+        let units = Array(raw.utf16)
+        let shaddah = try XCTUnwrap(units.lastIndex(of: 0x0651))
+        XCTAssertEqual(units[shaddah - 1], 0x0628)
+        for index in [shaddah - 1, shaddah] {
+            let rules = TajweedStore.shared.ruleCategories(surah: 111, ayah: 1, text: raw, wordRange: NSRange(location: index, length: 1))
+            XCTAssertTrue(rules.contains(.qalqalah), "the character at \(index): \(rules)")
+        }
+    }
+
     func testAWordWithNoColorStillHasItsRules() async throws {
         // أَنۡعَمۡتَ (1:7) wears no color: its noon is read clearly before the ayn, its meem before the taa.
         let favoured = try await notes(1, 7, "أنعمت")
@@ -2275,5 +2340,9 @@ final class ReadingNoteTests: XCTestCase {
         "stopTanweenDropped 4212", "stopDoubled 3381",
         // Either way: مِصۡرَ four times, ٱلۡقِطۡرِ, أَسۡرِ five times, يَسۡرِ.
         "stopRaaHeavy 405", "stopRaaLight 539", "stopRaaEitherWay 11", "stopEitherWay 2",
+        // The name of Allah written with its alif (2026-12-29): ٱللَّهِ 828, ٱللَّهُ 733, ٱللَّهَ 592, وَٱللَّهُ 239,
+        // بِٱللَّهِ 139 and the rarer forms, ٱللَّهُمَّ and ءَآللَّهُ among them. A count over the engine's Quran.json
+        // gave the same. لِلَّهِ has no such laam.
+        "firstLaamOfAllah 2555",
     ]
 }

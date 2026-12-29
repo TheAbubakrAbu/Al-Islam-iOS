@@ -1706,7 +1706,9 @@ struct FlightCountdown: View {
     var ended: () -> Void = {}
 
     var body: some View {
-        TimelineView(.explicit(timeline.events.map(\.time))) { _ in
+        // A schedule's last time never draws (measured 2026-12-28), so one that never comes stands after the
+        // flight's last prayer: that one came in without this being drawn again, and `ended` was not called.
+        TimelineView(.explicit(timeline.events.map(\.time) + [.distantFuture])) { _ in
             if let pair = Self.pair(in: timeline, at: Date()) {
                 PrayerCountdown(presentation: .flight, flight: pair)
                     .equatable()

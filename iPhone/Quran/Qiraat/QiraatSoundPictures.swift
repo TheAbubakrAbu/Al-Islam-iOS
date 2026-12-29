@@ -219,10 +219,7 @@ struct QiraatSurahBridges: View {
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
-            Text(QiraatRoster.readers(tags))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            QiraatReadersFlow(tags: tags, accent: accent, compact: true, showsBeta: false)
         }
         .accessibilityElement(children: .combine)
     }

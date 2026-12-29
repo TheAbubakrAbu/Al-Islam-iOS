@@ -264,6 +264,374 @@ struct PlannerPages: View {
     }
 }
 
+// MARK: - The khatm on the Quran tab
+//
+// Abu, 2026-12-29: "Make khatm surha look better list and grid. Not just the row but also everything else regarding
+// it". A ring is how much of a thing is read, everywhere: the whole Quran on the card, a juz's square, a surah's
+// number. The switches, the words and letters and the reset are one page down (`KhatmDetailsView`).
+
+/// A ring filled the way the interface is read, with whatever stands in it.
+struct KhatmRing<Middle: View>: View {
+    let fraction: Double
+    let color: Color
+    let size: CGFloat
+    let lineWidth: CGFloat
+    @ViewBuilder let middle: Middle
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    var body: some View {
+        middle
+            .padding(.horizontal, lineWidth + 2)
+            .frame(width: size, height: size)
+            .background {
+                // The mushaf's ring runs right to left; this one the way the page is read.
+                MushafMeterRing(fraction: fraction, color: color, size: size, lineWidth: lineWidth)
+                    .scaleEffect(x: layoutDirection == .rightToLeft ? 1 : -1, y: 1)
+            }
+    }
+}
+
+/// A surah's number in the khatm: the ring round it fills as the surah is read, and it is a full disc once all of it is.
+struct KhatmSurahRing: View {
+    let number: Int
+    let read: Int
+    let total: Int
+    let color: Color
+    let size: CGFloat
+
+    private var done: Bool { total > 0 && read >= total }
+
+    var body: some View {
+        KhatmRing(fraction: total > 0 ? Double(read) / Double(total) : 0, color: color, size: size, lineWidth: 3) {
+            Text(verbatim: "\(number)".localizedDigits)
+                .font(.caption.weight(.bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(done ? Color.white : color)
+        }
+        .background { if done { Circle().fill(color) } }
+    }
+}
+
+/// How the khatm stands, worked out once for the card and the page behind it.
+struct KhatmStanding: Equatable {
+    var read = 0
+    var total = 0
+    var surahs = 0
+    var juz = 0
+    var pages = 0
+    var allPages = 604
+    /// Each juz's share read, 0 to 1, by its number.
+    var juzShares: [Int: Double] = [:]
+
+    var percent: Int { total > 0 ? QuranData.wholePercent(read, of: total) : 0 }
+    var done: Bool { total > 0 && read >= total }
+    var fraction: Double { total > 0 ? Double(read) / Double(total) : 0 }
+}
+
+/// The top of the khatm: how much is read, where to read next, the thirty juz, and three counts.
+struct KhatmCard: View {
+    let standing: KhatmStanding
+    /// The first ayah not read yet; nil once the whole Quran is.
+    let next: QuranPlannerMath.TodaySpan?
+    let nextJuz: Int?
+    let openNext: () -> Void
+    let openJuz: (Int) -> Void
+    let startAgain: () -> Void
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .title3) private var ring: CGFloat = 76
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if standing.done { finished } else { readNext }
+            KhatmJuzBoard(shares: standing.juzShares, current: standing.done ? nil : nextJuz, open: openJuz)
+            counts
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var ringed: some View {
+        KhatmRing(fraction: standing.fraction, color: appearance.accent, size: min(ring, 110), lineWidth: 7) {
+            if standing.done {
+                Image(systemName: "checkmark")
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(appearance.accent)
+            } else {
+                Text(verbatim: DataChartFormat.percent(Double(standing.percent), digits: 0))
+                    .font(.title3.weight(.bold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(appearance.accent)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var readNext: some View {
+        Button(action: openNext) {
+            HStack(spacing: 14) {
+                ringed
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(standing.read == 0 ? "Start your khatm" : "Read next")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(appearance.accent)
+                    if let next {
+                        Text("\(QuranData.shared.surah(next.startSurahID)?.displayName ?? next.startSurahName), ayah \(next.startAyah)")
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let page = next.startPage, let nextJuz {
+                            Text("Page \(page) · Juz \(nextJuz)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(Text("\(standing.percent)% completed"))
+        .accessibilityIdentifier("khatmReadNext")
+    }
+
+    private var finished: some View {
+        HStack(spacing: 14) {
+            ringed
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Khatm complete")
+                    .font(.headline)
+                Button(action: startAgain) {
+                    Label("Start Again", systemImage: "arrow.counterclockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(appearance.accent)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
+                        .background(appearance.accent.opacity(0.14), in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    /// Three counts side by side, one under another at the accessibility text sizes.
+    @ViewBuilder
+    private var counts: some View {
+        let items = [(standing.surahs, 114, String(localized: "Surahs")), (standing.juz, 30, String(localized: "Juz")),
+                     (standing.pages, standing.allPages, String(localized: "Pages"))]
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(items, id: \.2) { item in
+                    HStack {
+                        Text(verbatim: item.2).foregroundStyle(.secondary)
+                        Spacer()
+                        number(item.0, of: item.1)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(items, id: \.2) { item in
+                    VStack(spacing: 2) {
+                        number(item.0, of: item.1)
+                        Text(verbatim: item.2)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func number(_ done: Int, of all: Int) -> some View {
+        (Text(verbatim: done.formatted()).font(.title3.weight(.bold)).foregroundColor(done > 0 ? appearance.accent : .primary)
+         + Text(verbatim: " / " + all.formatted()).font(.footnote).foregroundColor(.secondary))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+    }
+}
+
+/// The thirty juz as a board, each square filled by how much of it is read. A tap reads on in that juz.
+struct KhatmJuzBoard: View {
+    let shares: [Int: Double]
+    /// The juz to read next in, ringed.
+    let current: Int?
+    let open: (Int) -> Void
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let columns = dynamicTypeSize.isAccessibilitySize ? 5 : 10
+        Grid(horizontalSpacing: 5, verticalSpacing: 5) {
+            ForEach(Array(stride(from: 1, through: 30, by: columns)), id: \.self) { first in
+                GridRow {
+                    ForEach(first..<(first + columns), id: \.self) { square($0) }
+                }
+            }
+        }
+    }
+
+    private func square(_ juz: Int) -> some View {
+        let share = min(max(shares[juz] ?? 0, 0), 1), full = share >= 1
+        let shape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        return Button {
+            Settings.shared.hapticFeedback()
+            open(juz)
+        } label: {
+            Text(verbatim: "\(juz)".localizedDigits)
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .foregroundStyle(full ? Color.white : .primary)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .background {
+                    // Filled from the bottom, as a glass is; the full ones are solid.
+                    GeometryReader { proxy in
+                        appearance.accent.opacity(full ? 1 : 0.45)
+                            // A single ayah read still shows.
+                            .frame(height: share > 0 ? max(proxy.size.height * share, 3) : 0)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                    }
+                    .background(appearance.accent.opacity(0.1))
+                }
+                .clipShape(shape)
+                .overlay { if juz == current { shape.strokeBorder(appearance.accent, lineWidth: 1.5) } }
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Juz \(juz)")
+        .accessibilityValue(Text("\(Int((share * 100).rounded(.down)))% completed"))
+        .accessibilityIdentifier("khatmJuz\(juz)")
+    }
+}
+
+/// The khatm in full: every measure of it, the mushaf's pages filled in, whether reading marks it, and the reset.
+struct KhatmDetailsView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranContent = QuranContent.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var quranData = QuranData.shared
+    @Environment(\.appearance) private var appearance
+
+    let open: (_ surah: Int, _ ayah: Int) -> Void
+
+    @State private var confirmingReset = false
+
+    private struct Measure: Identifiable {
+        let name: String
+        var done = 0
+        var all = 0
+        var id: String { name }
+    }
+
+    private var measures: [Measure] {
+        var surahs = Measure(name: String(localized: "Surahs")), ayahs = Measure(name: String(localized: "Ayahs"))
+        var words = Measure(name: String(localized: "Words")), letters = Measure(name: String(localized: "Letters"))
+        var pages: [Int: Bool] = [:], juz: [Int: Bool] = [:]
+        for surah in quranData.quran {
+            var whole = true
+            for ayah in surah.ayahs where ayah.existsInQiraah(nil, surahID: surah.id) {
+                let read = settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id)
+                let (w, l) = (ayah.wordCount, ayah.letterCount)
+                ayahs.all += 1; words.all += w; letters.all += l
+                if read { ayahs.done += 1; words.done += w; letters.done += l } else { whole = false }
+                if let page = ayah.page { pages[page] = (pages[page] ?? true) && read }
+                if let number = ayah.juz { juz[number] = (juz[number] ?? true) && read }
+            }
+            surahs.all += 1
+            if whole { surahs.done += 1 }
+        }
+        return [surahs,
+                Measure(name: String(localized: "Juz"), done: juz.values.filter { $0 }.count, all: juz.count),
+                Measure(name: String(localized: "Pages"), done: pages.values.filter { $0 }.count, all: pages.count),
+                ayahs, words, letters]
+    }
+
+    var body: some View {
+        List {
+            Section(header: SectionIconHeader(String(localized: "HOW MUCH YOU HAVE READ"), icon: "flag.checkered", accentTitle: true)) {
+                ForEach(measures) { row($0) }
+            }
+            .themedListRowBackground()
+
+            Section {
+                PlannerPages(kind: .read, atlas: PlannerPages.atlas(quranData.quran, key: "all") { _, _ in true },
+                             share: PlannerPages.share(quranData.quran, holds: { _, _ in true },
+                                                       done: { settings.isKhatmAyahComplete(surah: $0, ayah: $1) })) { sheet in
+                    settings.hapticFeedback()
+                    open(sheet.firstSurah, sheet.firstAyah)
+                }
+            }
+            .themedListRowBackground()
+
+            Section(header: SectionIconHeader(String(localized: "OPTIONS"), icon: "slider.horizontal.3")) {
+                SettingsToggle(String(localized: "Automatically Mark Ayahs"),
+                               caption: String(localized: "When on, ayahs are marked as completed as soon as they appear while you read. Turn this off to mark ayahs only when you tap them."),
+                               isOn: $quranDisplay.automaticKhatmCompletion)
+                    .onChange(of: settings.automaticKhatmCompletion) { _ in settings.hapticFeedback() }
+
+                Button(role: .destructive) {
+                    settings.hapticFeedback()
+                    confirmingReset = true
+                } label: {
+                    Label("Reset Khatm Progress", systemImage: "arrow.counterclockwise")
+                        .foregroundStyle(.red)
+                }
+                .disabled(settings.khatmCompletedAyahCount == 0)
+                .holdToConfirm(String(localized: "Reset Khatm Progress?"), isPresented: $confirmingReset,
+                               action: String(localized: "Reset Progress"), systemImage: "arrow.counterclockwise",
+                               message: String(localized: "Every ayah you marked as read goes back to unread. This cannot be undone.")) {
+                    withAnimation { settings.resetAllKhatmProgress() }
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Khatm Details")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func row(_ measure: Measure) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: measure.name)
+                    .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                Text("\(measure.done.formatted()) of \(measure.all.formatted())")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                Text(verbatim: DataChartFormat.percent(Double(QuranData.wholePercent(measure.done, of: measure.all)), digits: 0))
+                    .font(.subheadline.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(appearance.accent)
+                    .frame(minWidth: 44, alignment: .trailing)
+            }
+            TinyProgressBar(fraction: measure.all > 0 ? Double(measure.done) / Double(measure.all) : 0, color: appearance.accent)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 extension QuranRevisionPlan.Scope {
     /// Whether an ayah of this surah and juz is one of the set.
     func holds(surah: Int, juz: Int?) -> Bool {

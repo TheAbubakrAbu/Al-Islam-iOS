@@ -1078,7 +1078,7 @@ struct PlayCustomRangeSheet: View {
 
                 Spacer()
 
-                Text(pageNumber.map { "\($0)" } ?? "- ")
+                Text(pageNumber.map { "\($0)" } ?? "-")
                     .font(.title2.monospacedDigit().weight(.semibold))
                     .foregroundColor(.primary)
                     .frame(minWidth: 44, alignment: .center)

@@ -462,6 +462,8 @@ struct DataTickRowChart: View {
     var labelLimit: CGFloat = 150
     /// The marks' colour where it means something on the page; nil is the accent.
     var tint: Color? = nil
+    /// A slot a line runs down through every row at: the ayah the rows are about.
+    var marked: Int? = nil
     /// A tap on a row, where the row stands for something that opens.
     var select: ((Row) -> Void)? = nil
 
@@ -486,6 +488,11 @@ struct DataTickRowChart: View {
                                 let block = CGRect(x: span.lowerBound, y: size.height * 0.24,
                                                    width: span.upperBound - span.lowerBound, height: size.height * 0.52)
                                 context.fill(Path(roundedRect: block, cornerRadius: 1.5), with: .color(accent))
+                            }
+                            if let marked {
+                                let span = Self.span(of: marked...marked, in: slots, width: size.width, mirrored: mirrored)
+                                let line = CGRect(x: (span.lowerBound + span.upperBound) / 2 - 0.75, y: 0, width: 1.5, height: size.height)
+                                context.fill(Path(line), with: .color(.primary.opacity(0.75)))
                             }
                         }
                         Text(row.places.count.formatted())

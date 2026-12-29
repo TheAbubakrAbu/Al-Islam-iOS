@@ -62,6 +62,9 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "moon-globe", title: String(localized: "3D moon maps: NASA's Scientific Visualization Studio"),
                    detail: String(localized: "The 3D moon opened from the sky card is drawn with the CGI Moon Kit by NASA's Scientific Visualization Studio (Ernie Wright, with Noah Petro): its color map from the Lunar Reconnaissance Orbiter Camera and its elevation map from the Lunar Orbiter Laser Altimeter"),
                    url: "https://svs.gsfc.nasa.gov/4720", group: .adhan, keywords: "nasa lro lroc lola lunar globe texture 3d moon"),
+        CreditItem(id: "crescent-visibility", title: String(localized: "Seeing the new crescent: HM Nautical Almanac Office"),
+                   detail: String(localized: "New Crescent in AR judges whether the crescent can be seen by the test B. D. Yallop drew from 295 recorded sightings, published by HM Nautical Almanac Office as Technical Note 69"),
+                   url: "https://webspace.science.uu.nl/~gent0113/islam/downloads/naotn_69.pdf", group: .adhan, keywords: "hilal moon sighting yallop crescent ar"),
 
         // Quran
         CreditItem(id: "kfgqpc-text", title: String(localized: "Arabic text and qiraat data: KFGQPC"),
@@ -220,6 +223,12 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "miracles-of-quran", title: String(localized: "Miracles of the Quran: miracles-of-quran.com and Tilawa"),
                    detail: String(localized: "Credit for the Miracles of the Quran articles goes to miracles-of-quran.com, whose author waived rights on the site's own prose; the illustrations stream from Tilawa's copy, by my friend Jamil Hammoudeh, with his permission, and third-party excerpts are kept short and attributed to their sources"),
                    url: "https://www.miracles-of-quran.com/", group: .islam, keywords: "science miracles articles tilawa"),
+        CreditItem(id: "hajj-map-ground", title: String(localized: "Hajj map, the ground: NASA's Shuttle Radar Topography Mission"),
+                   detail: String(localized: "The mountains and valleys of Hajj Map in 3D are the heights measured by NASA's Shuttle Radar Topography Mission, courtesy of the U.S. Geological Survey, through the open Terrain Tiles"),
+                   url: "https://registry.opendata.aws/terrain-tiles/", group: .islam, keywords: "nasa srtm elevation mina arafah muzdalifah mountains 3d"),
+        CreditItem(id: "hajj-map-places", title: String(localized: "Hajj map, the places: OpenStreetMap (ODbL)"),
+                   detail: String(localized: "The places and bounds on Hajj Map in 3D are © OpenStreetMap contributors, available under the Open Database License"),
+                   url: "https://www.openstreetmap.org/copyright", group: .islam, keywords: "osm mina arafah muzdalifah jamarat namirah bounds 3d"),
         CreditItem(id: "islamqa", title: String(localized: "Islam articles and Ask AI: IslamQA"),
                    detail: String(localized: "Credit for the answers the Islam articles and Ask AI link out to, and for the views Ask AI's written answers follow where scholars differ, goes to IslamQA; the articles and the answers themselves are written for this app in its own words"),
                    url: "https://islamqa.info/en", group: .islam, keywords: "fatwa answers questions articles further reading ask ai"),
@@ -715,7 +724,7 @@ struct AboutAppView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The ⓘ's sheet, or pushed from the Settings home's ABOUT card (2026-12-13), where it is a page
+    /// The ⓘ's sheet, or pushed from the Settings home's last card (2026-12-13), where it is a page
     /// of the stack with no container or Done of its own.
     var presentedAsSheet = true
 

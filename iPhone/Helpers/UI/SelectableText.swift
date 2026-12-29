@@ -158,7 +158,10 @@ struct SelectableTextView: UIViewRepresentable {
             textView.invalidateIntrinsicContentSize()
         }
 
-        guard let scrollTarget, scrollTarget != context.coordinator.lastScrollTarget else { return }
+        // Nil: the match stands in the page's other text (a tafsir's footnotes). Coming back to the same place
+        // after that is a new request (2026-12-28: the arrows went back to a match and the page stayed put).
+        guard let scrollTarget else { context.coordinator.lastScrollTarget = nil; return }
+        guard scrollTarget != context.coordinator.lastScrollTarget else { return }
         context.coordinator.lastScrollTarget = scrollTarget
         // Deferred a runloop: when the text changed just above, the new glyph positions aren't laid
         // out yet and the rect would be measured against the old layout.

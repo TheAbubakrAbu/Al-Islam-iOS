@@ -699,8 +699,12 @@ extension IslamArticle {
             let text = passage.text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return nil }
             // The heading is searched with the words under it: "mistakes" finds the Common Mistakes card.
+            // An ayah in the mushaf's spelling is read a second time with its small alif as a full one, as the
+            // corpus is (2026-12-28: a typed القيامة did not find ٱلۡقِيَٰمَةِ on a hadith's explanation).
+            let hasSmallAlif = text.unicodeScalars.contains { $0.value == 0x0670 }
             return Section(heading: passage.heading, text: text, folded: IslamArticles.fold(passage.heading + "\n" + text),
-                           anchor: passage.anchor)
+                           anchor: passage.anchor, arabic: hasSmallAlif ? text : "",
+                           foldedArabic: hasSmallAlif ? IslamArticles.foldedArabicLanes(text) : "")
         }
         return IslamArticle(id: id, title: title, sections: sections, foldedTitle: IslamArticles.fold(title))
     }

@@ -48,6 +48,12 @@ struct TinyProgressBar: View {
     }
 }
 
+extension Juz {
+    /// Where the juz begins and ends in the reader's own count: `startAyah` and `endAyah` are Hafs's.
+    var readerStart: Int { QiraahComparison.readerNumber(forHafs: startAyah, surahID: startSurah) }
+    var readerEnd: Int { QiraahComparison.readerSpan(forHafs: endAyah, surahID: endSurah).upperBound }
+}
+
 struct SurahRow: View, Equatable {
     /// Read wherever this view bakes a text style's size into a fixed font (`textStyleSize`): nothing
     /// else re-renders it when the user's text size changes (Quality Guide G9).
@@ -67,8 +73,10 @@ struct SurahRow: View, Equatable {
 
     @ObservedObject private var systemSettings = SystemSettings.shared
     let surah: Surah
+    /// Where a juz starts in the surah, or ends in it (`end`), and which juz.
     var ayah: Int?
     var end: Bool?
+    var juz: Int?
     let favoriteState: Bool
     let showInfo: Bool
     let accentColor: AccentColor
@@ -105,6 +113,7 @@ struct SurahRow: View, Equatable {
         surah: Surah,
         ayah: Int? = nil,
         end: Bool? = nil,
+        juz: Int? = nil,
         isFavorite: Bool? = nil,
         hideInfo: Bool? = nil,
         accentColor: AccentColor = Settings.shared.accentColor,
@@ -118,6 +127,7 @@ struct SurahRow: View, Equatable {
         self.surah = surah
         self.ayah = ayah
         self.end = end
+        self.juz = juz
         self.favoriteState = isFavorite ?? Settings.shared.isSurahFavorite(surah: surah.id)
         self.showInfo = hideInfo.map { !$0 } ?? Settings.shared.showFullSurahRow
         self.accentColor = accentColor
@@ -209,59 +219,79 @@ struct SurahRow: View, Equatable {
         String(localized: "Page \(startPageNumber) • \(pageCountLabel)")
     }
 
+    /// Where the juz starts or ends in this surah, naming both: "Starts at 2:142" over the surah's name read as the
+    /// surah starting there (Abu, 2026-12-29: "For starts at and ends at for juz make it clearer").
     private var positionContextLine: String? {
         guard let ayah else { return nil }
-        if end != nil {
-            return String(localized: "Ends at \(surah.id):\(ayah)")
+        let ends = end != nil
+        #if os(iOS)
+        if let juz {
+            if ends {
+                return ayah >= ayahCount ? String(localized: "Juz \(juz) ends here") : String(localized: "Juz \(juz) ends at ayah \(ayah)")
+            }
+            return ayah <= 1 ? String(localized: "Juz \(juz) starts here") : String(localized: "Juz \(juz) starts at ayah \(ayah)")
         }
-        return String(localized: "Starts at \(surah.id):\(ayah)")
+        #endif
+        // The wrist's row is a word narrower, under a header that already names the juz.
+        return ends ? String(localized: "Ends at ayah \(ayah)") : String(localized: "Starts at ayah \(ayah)")
     }
+
+    #if os(iOS)
+    /// That line as the row draws it, under the name and the meaning: a flag where the juz starts, the checkered one
+    /// where it ends, in the accent.
+    private func positionLine(_ line: String) -> some View {
+        (Text(Image(systemName: end == nil ? "flag.fill" : "flag.checkered")) + Text(verbatim: "\u{00A0}" + line))
+            .font(.caption.weight(.semibold))
+            .foregroundColor(accentColor.color)
+            .lineLimit(2)
+    }
+
+    /// "12 of 286 Ayahs" in the khatm, once any of it is read, in the place and the words of the surah's own length,
+    /// which says it all before that. One line in a tile too: "286 of 286 ayahs read" broke in two.
+    private var khatmFact: Text? {
+        guard let khatmCompletedAyahs, let khatmTotalAyahs, khatmCompletedAyahs > 0 else { return nil }
+        return isKhatmComplete
+            ? Text(Image(systemName: "checkmark")) + Text(verbatim: "\u{00A0}") + Text("All \(khatmTotalAyahs) Ayahs")
+            : Text("\(khatmCompletedAyahs) of \(khatmTotalAyahs) Ayahs")
+    }
+
+    private func khatmFactLine(_ fact: Text) -> some View {
+        fact
+            .font(.caption2.weight(.semibold))
+            .monospacedDigit()
+            .foregroundColor(accentColor.color)
+            .lineLimit(2)
+    }
+    #endif
 
     private var badgeWidth: CGFloat {
         BadgeWidthCache.width(template: "100")
     }
+
+    /// The khatm's ring curves away from the corners the star and the book stand on, and is half the pill's height.
+    private var onRing: Bool { khatmTotalAyahs != nil }
 
     private var isKhatmComplete: Bool {
         guard let khatmCompletedAyahs, let khatmTotalAyahs else { return false }
         return khatmTotalAyahs > 0 && khatmCompletedAyahs >= khatmTotalAyahs
     }
 
-    private var isKhatmPartiallyComplete: Bool {
-        guard let khatmCompletedAyahs, let khatmTotalAyahs else { return false }
-        return khatmCompletedAyahs > 0 && khatmCompletedAyahs < khatmTotalAyahs
-    }
-
+    /// The number on its pill, or in the khatm inside the ring that fills as the surah is read.
     @ViewBuilder
-    private var khatmProgressLine: some View {
+    private var surahNumber: some View {
+        #if os(iOS)
         if let khatmCompletedAyahs, let khatmTotalAyahs {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 5) {
-                    Image(systemName: isKhatmComplete ? "checkmark.circle.fill" : "circle.dashed")
-                        .font(.caption2.weight(.semibold))
-                    Text("\(khatmCompletedAyahs)/\(khatmTotalAyahs) ayahs")
-                        .font(.caption2.weight(isKhatmComplete ? .semibold : .regular))
-                }
-                .foregroundStyle(
-                    isKhatmComplete ? accentColor.color :
-                    isKhatmPartiallyComplete ? accentColor.color.opacity(0.72) :
-                    .secondaryOnGlass
-                )
-
-                // Per-surah progress bar (shown in both Surah and Juz khatm grouping).
-                ProgressView(
-                    value: Double(min(max(khatmCompletedAyahs, 0), khatmTotalAyahs)),
-                    total: Double(max(khatmTotalAyahs, 1))
-                )
-                .progressViewStyle(.linear)
-                .tint(accentColor.color)
-            }
-            // Fill the content column so the bar uses its full width (leading-aligned).
-            .frame(maxWidth: .infinity, alignment: .leading)
+            KhatmSurahRing(number: surah.id, read: khatmCompletedAyahs, total: khatmTotalAyahs, color: accentColor.color, size: badgeWidth + 2)
+                .contentShape(Circle())
+        } else {
+            numberOnPill
         }
+        #else
+        numberOnPill
+        #endif
     }
-    
-    @ViewBuilder
-    private var surahNumberPill: some View {
+
+    private var numberOnPill: some View {
         Text("\(surah.id)")
             .font(.caption.weight(.bold))
             .foregroundColor(accentColor.color)
@@ -272,6 +302,11 @@ struct SurahRow: View, Equatable {
                 customTint: favoriteState ? accentColor.color : nil,
                 inRow: true
             )
+    }
+
+    @ViewBuilder
+    private var surahNumberPill: some View {
+        surahNumber
             .onTapGesture {
                 settings.hapticFeedback()
                 settings.toggleSurahFavoriteOrConfirm(surah: surah.id)
@@ -288,7 +323,7 @@ struct SurahRow: View, Equatable {
                         .foregroundStyle(settings.accentColor.color)
                         .confirmPulse(.surah(surah.id), color: settings.accentColor.color)
                         .padding(4)
-                        .offset(x: 8, y: -6)
+                        .offset(x: onRing ? 10 : 8, y: onRing ? -10 : -6)
                 }
             }
             .overlay(alignment: .topLeading) {
@@ -297,13 +332,13 @@ struct SurahRow: View, Equatable {
                         .font(.caption2)
                         .foregroundStyle(settings.accentColor.color)
                         .padding(4)
-                        .offset(x: -6, y: -6)
+                        .offset(x: onRing ? -9 : -6, y: onRing ? -11 : -6)
                 } else if isLastListened {
                     Image(systemName: "speaker.wave.2.fill")
                         .font(.caption2)
                         .foregroundStyle(settings.accentColor.color)
                         .padding(4)
-                        .offset(x: -6, y: -6)
+                        .offset(x: onRing ? -9 : -6, y: onRing ? -11 : -6)
                 }
             }
             .padding(.vertical, {
@@ -421,17 +456,7 @@ struct SurahRow: View, Equatable {
             surahNumberPill
                 .padding(.trailing, 2)
 
-            // Khatm progress lives INSIDE this content column so the column (and therefore the full-height
-            // number pill beside it, plus the vertically-centered Arabic name) grows to include it - rather
-            // than hanging below the row where the pill wouldn't reach it.
             VStack(alignment: .leading, spacing: 2) {
-                if let context = positionContextLine {
-                    Text(context)
-                        .font(.caption2)
-                        .foregroundColor(.secondaryOnGlass)
-                        .lineLimit(1)
-                }
-
                 if AppLanguage.isArabicScript {
                     // The Arabic interface names the surah once: the Arabic name leads the column
                     // (carrying the revelation symbol the English meaning line carries), and neither
@@ -477,14 +502,21 @@ struct SurahRow: View, Equatable {
                     )
                 }
 
+                if let context = positionContextLine { positionLine(context) }
+
                 if showInfo {
                     Text(pageLine)
                         .font(.caption2)
                         .foregroundColor(.secondaryOnGlass)
 
-                    ayahAndRevelationLine
-                        .font(.caption2)
-                        .foregroundColor(.secondaryOnGlass)
+                    // In the khatm the surah's length is what has been read of it, with the same sign after it.
+                    if let khatmFact {
+                        khatmFactLine(khatmFact + Text(verbatim: "\u{00A0}") + revelationMark)
+                    } else {
+                        ayahAndRevelationLine
+                            .font(.caption2)
+                            .foregroundColor(.secondaryOnGlass)
+                    }
 
                     if let sortedMetricLine,
                        settings.quranSortMode == .words || settings.quranSortMode == .letters {
@@ -496,9 +528,9 @@ struct SurahRow: View, Equatable {
                     Text(sortedMetricLine)
                         .font(.caption2)
                         .foregroundColor(.secondaryOnGlass)
+                } else if let khatmFact {
+                    khatmFactLine(khatmFact)
                 }
-
-                khatmProgressLine
             }
             .lineLimit(2)
             .minimumScaleFactor(0.85)
@@ -526,8 +558,9 @@ struct SurahRow: View, Equatable {
                         .foregroundColor(accentColor.color)
                 }
                 .minimumScaleFactor(0.5)
+            // As wide as it is, up to half the row: given half whatever it held, it broke "Juz 2 starts at ayah 142"
+            // in two beside an empty stretch.
             .padding(.leading, 8)
-            .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .lineLimit(1)
@@ -551,11 +584,15 @@ struct SurahRow: View, Equatable {
             // Symmetric 20pt insets, not one trailing Spacer: the star overlay still needs its corner
             // kept clear, but a centered line has to be inset the SAME amount on both sides or the
             // text centers off the tile's true middle.
-            HStack(spacing: 4) {
-                Text(surah.idArabic)
-                    .font(.custom(Settings.hafsUthmaniFontName, size: textStyleSize(.title3)))
-                    .arabicFontDesign(custom: true)
-                    .foregroundColor(accentColor.color)
+            HStack(spacing: khatmTotalAyahs == nil ? 4 : 8) {
+                if let khatmCompletedAyahs, let khatmTotalAyahs {
+                    KhatmSurahRing(number: surah.id, read: khatmCompletedAyahs, total: khatmTotalAyahs, color: accentColor.color, size: badgeWidth - 2)
+                } else {
+                    Text(surah.idArabic)
+                        .font(.custom(Settings.hafsUthmaniFontName, size: textStyleSize(.title3)))
+                        .arabicFontDesign(custom: true)
+                        .foregroundColor(accentColor.color)
+                }
 
                 HighlightedSnippet(
                     source: Settings.shared.cleanedQuranArabic(surah.nameArabic),
@@ -574,17 +611,13 @@ struct SurahRow: View, Equatable {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.5)
+            // At the height the Arabic asks for: held to the ring's, it was drawn at half its size.
+            .fixedSize(horizontal: false, vertical: true)
             // The star overlay sits in the trailing corner, so this line alone needs room for it.
             // Taking that room from BOTH edges keeps it on the tile's true centre - the same centre
             // the transliteration and English lines below use, which carry no inset. An inset on the
             // trailing side only would clear the star but shift this line left of the other two.
             .padding(.horizontal, 20)
-
-            if let context = positionContextLine {
-                Text(context)
-                    .font(.caption2)
-                    .foregroundColor(.secondaryOnGlass)
-            }
 
             // "107: Al-Ma'un" is one piece of English content: its own digits and its own direction, or
             // the Arabic interface turned it into ":١٠٧ Al-Ma'un". The Arabic interface draws neither it
@@ -600,7 +633,8 @@ struct SurahRow: View, Equatable {
                     font: .subheadline.weight(.semibold),
                     accent: accentColor.color,
                     fg: .primary,
-                    leadingPrefix: "\(surah.id): ",
+                    // The khatm's ring has the number.
+                    leadingPrefix: khatmTotalAyahs == nil ? "\(surah.id): " : "",
                     leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
                     leadingPrefixColor: accentColor.color,
                     lineLimit: 2
@@ -621,16 +655,22 @@ struct SurahRow: View, Equatable {
                 .minimumScaleFactor(0.85)
             }
 
+            if let context = positionContextLine { positionLine(context) }
+
             if showInfo {
                 Text(pageLine)
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
                     .lineLimit(2)
 
-                ayahAndRevelationLine
-                    .font(.caption2)
-                    .foregroundColor(.secondaryOnGlass)
-                    .lineLimit(2)
+                if let khatmFact {
+                    khatmFactLine(khatmFact + Text(verbatim: "\u{00A0}") + revelationMark)
+                } else {
+                    ayahAndRevelationLine
+                        .font(.caption2)
+                        .foregroundColor(.secondaryOnGlass)
+                        .lineLimit(2)
+                }
 
                 if let sortedMetricLine,
                    settings.quranSortMode == .words || settings.quranSortMode == .letters {
@@ -644,9 +684,9 @@ struct SurahRow: View, Equatable {
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
                     .lineLimit(2)
+            } else if let khatmFact {
+                khatmFactLine(khatmFact)
             }
-
-            khatmProgressLine
 
             Spacer(minLength: 0)
         }
@@ -670,6 +710,7 @@ struct SurahRow: View, Equatable {
         lhs.surah == rhs.surah &&
         lhs.ayah == rhs.ayah &&
         lhs.end == rhs.end &&
+        lhs.juz == rhs.juz &&
         lhs.favoriteState == rhs.favoriteState &&
         lhs.showInfo == rhs.showInfo &&
         lhs.accentColor == rhs.accentColor &&

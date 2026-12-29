@@ -1600,11 +1600,12 @@ struct AyahActionsSheet: View {
             // The menu of how far to carry on (page, surah, juz, on and on).
             short("playFrom", String(localized: "Play From"), "forward.fill"),
             // Whole names, which is what the two lines are for (Abu, 2026-12-21: "Repeat ayah custom range
-            // word by word that's why I wanted two lines"); they were Repeat, Range and By Word.
-            short("repeat", String(localized: "Repeat Ayah")),
-            short("customRange", String(localized: "Custom Range")),
+            // word by word that's why I wanted two lines"); they were Repeat, Range and By Word. Word by Word stands
+            // third (Abu, 2026-12-29: "should come after play from before repeat ayah").
             short("wordByWord", wordsPlaying ? String(localized: "Stop") : String(localized: "Word by Word"),
                   wordsPlaying ? "stop.fill" : nil),
+            short("repeat", String(localized: "Repeat Ayah")),
+            short("customRange", String(localized: "Custom Range")),
         ].compactMap { $0 }
     }
 

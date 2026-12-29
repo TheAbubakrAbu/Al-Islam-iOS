@@ -50,10 +50,10 @@ extension ArticleFigures {
         "warshLengths": ArticleFigure("Three lengths, all from Warsh", note: "The long vowel that comes after a hamzah, as in āmanū, “they believed”. Nothing on the page shows it but the colour.", .bars(FigureBars(bars: [
             .init("Every other reading", 2, "2 counts", 7), .init("Warsh, the short way", 2, "2 counts", 1), .init("Warsh, the middle way", 4, "4 counts", 1), .init("Warsh, the long way", 6, "6 counts", 1),
         ]))),
-        "wordBuckets": ArticleFigure("How each word was sorted", note: "Every word of a riwāyah’s print was laid beside Ḥafṣ. The numbers are Warsh’s, read by a program from the printed page.", .ask(FigureAsk(questions: [
-            .init("The same letters and the same vowels?", "Yes", "Identical", "Warsh: 54,562 words", paint: 5, on: "No"), .init("The same skeleton of letters?", "Yes", "Same skeleton", "Other vowels, or another way to write it. Warsh: 21,367", paint: 3, on: "No"),
-        ], end: "A different word", endNote: "Warsh: 1,544, every one of them transmitted", endPaint: 2))),
-        "sixCounts": ArticleFigure("Six counts of one text", note: "The words do not change, 77,424 to 77,468 in all twenty, only where an āyah ends; this app counts as the Kufans do. The names of the two Madinan counts follow ad-Dānī.", .bars(FigureBars(bars: [
+        "wordBuckets": ArticleFigure("How each word was sorted", note: "Every word of a riwāyah was laid beside Ḥafṣ’s. The numbers are Warsh’s, counted by a program from the printed page.", .ask(FigureAsk(questions: [
+            .init("Said just as Ḥafṣ says it?", "Yes", "Said alike", "Warsh: 67,500 words", paint: 5, on: "No"), .init("Said by a rule the reader keeps everywhere?", "Yes", "By rule", "A hamzah eased, a vowel leaned, a mīm joined. Warsh: 9,186", paint: 3, on: "No"),
+        ], end: "Another form or word", endNote: "Warsh: 744, every one of them transmitted", endPaint: 2))),
+        "sixCounts": ArticleFigure("Six counts of one text", note: "The words do not change, 77,430 to 77,435 in all twenty, only where an āyah ends; this app counts as the Kufans do. The names of the two Madinan counts follow ad-Dānī.", .bars(FigureBars(bars: [
             .init("Kufan", 6236, "6,236 āyahs", 2), .init("Syrian", 6226, "6,226", 1), .init("Makkan", 6220, "6,220", 1), .init("Earlier Madinan", 6217, "6,217", 1), .init("Later Madinan", 6214, "6,214", 1), .init("Basran", 6204, "6,204", 1),
         ]))),
 

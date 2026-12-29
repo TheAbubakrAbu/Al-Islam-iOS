@@ -1893,8 +1893,23 @@ struct SurahPageReader<Controls: View>: View {
         .modifier(ReaderSidebarClearance())
         // Over the PAGE only (before the insets), so the bars and the wheel itself stay tappable.
         .overlay { jumpPickerDismissScrim }
-        // Nothing stands under the title: the place is in the bottom row, with rings of its own (Abu, 2026-12-23:
-        // "get rid of the whole top banner in general").
+        // Nothing stands under the title but the thin progress bar: the place is in the bottom row, with rings of its
+        // own (Abu, 2026-12-23: "get rid of the whole top banner in general"). The bar floats in the air between the
+        // title and the page, so the page is not a point smaller for it; where there is no such air it has a row.
+        .overlay(alignment: .top) {
+            if progressBarFloats {
+                mushafProgressBar(pages: pages)
+                    .padding(.horizontal, settings.defaultView ? 20 : 16)
+                    .offset(y: -5)
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if !progressBarFloats {
+                mushafProgressBar(pages: pages)
+                    .padding(.horizontal, settings.defaultView ? 20 : 16)
+                    .padding(.bottom, verticalSizeClass == .compact ? 0 : 4)
+            }
+        }
         // The controls, always there: folding them away went on 2026-12-24 (see the note over
         // `MushafPagerSizeReader`), and the chevron strip under them with it.
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -2656,8 +2671,8 @@ struct SurahPageReader<Controls: View>: View {
     }
 
     /// The in-page find bar: the app's search field with its round ✕, the list reader's to the point (Abu,
-    /// 2026-12-23: "Search for page looks hideous it should still match the same search bar"), and once the
-    /// keyboard is down, the match counter with up/down between them. How far
+    /// 2026-12-23: "Search for page looks hideous it should still match the same search bar"), and once
+    /// something is typed, the match counter with up/down between them (`ReaderFindStepper`). How far
     /// it reaches (this page, the surah, the whole Quran) is one switch in the card that hangs over
     /// it while the field is focused (`ReaderFindCard`), each scope with its count, so a page with nothing
     /// on it is never a dead end: the switch says where the matches are.
@@ -2675,9 +2690,9 @@ struct SurahPageReader<Controls: View>: View {
         let compact = verticalSizeClass == .compact
 
         // ONE row, drawn over the controls row (`findBarOverlay`). The card HANGS above it, over the page,
-        // while the field is focused (`findHangingRows`); once the keyboard goes, this row alone stays, with
-        // the matches to step through. While typing, the card's switch counts them.
-        let steps = hasQuery && (compact || !pageSearchFocused)
+        // while the field is focused (`findHangingRows`); once the keyboard goes, this row alone stays. The
+        // matches are there to step through either way: they waited for the keyboard to go until 2026-12-29.
+        let steps = hasQuery
         return SearchBar(
             text: $pageSearchText,
             focusRequestID: findFocusRequest,
@@ -2689,7 +2704,13 @@ struct SurahPageReader<Controls: View>: View {
                                    counts: { hasQuery ? findCounts(in: pages, scopeSurah: scopeSurah) : nil },
                                    openFilters: { showFindFilterSheet = true }) { setFindScope($0, pages: pages) }
                 }
-                if steps { findStepper(pages: pages, matches: matches) }
+                if steps {
+                    ReaderFindStepper(current: matches.isEmpty ? 0 : currentMatchIndex + 1, count: matches.count) { by in
+                        // The keyboard covers the lower half of the page, where the match may be.
+                        endFindTyping()
+                        goToMatch(by, pages: pages)
+                    }
+                }
             }) : nil,
             fieldID: "pageFindField",
             // The keyboard goes first, outside the close's animation (see `searchActive`'s onChange): dropped
@@ -2717,38 +2738,6 @@ struct SurahPageReader<Controls: View>: View {
             QuranSearchFilterSheet(filters: $findFilters, surahs: [], inReader: true)
                 .smallMediumSheetPresentation()
         }
-    }
-
-    /// Which match this is of how many, and the two ways on, in one piece of glass beside the field.
-    private func findStepper(pages: [MushafPage], matches: [MushafFindMatch]) -> some View {
-        func step(_ by: Int, _ symbol: String, _ label: LocalizedStringKey) -> some View {
-            Button { goToMatch(by, pages: pages) } label: {
-                Image(systemName: symbol)
-                    .font(.body.weight(.semibold))
-                    .frame(width: 32, height: 50)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .disabled(matches.isEmpty)
-            .opacity(matches.isEmpty ? 0.4 : 1)
-            .accessibilityLabel(label)
-        }
-        return HStack(spacing: 0) {
-            Text("\(matches.isEmpty ? 0 : currentMatchIndex + 1)/\(matches.count)")
-                .font(.footnote.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(matches.isEmpty ? .secondary : .primary)
-                // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.trailing, 2)
-            step(-1, "chevron.up", "Previous match")
-            step(1, "chevron.down", "Next match")
-        }
-        .foregroundStyle(settings.accentColor.color)
-        .padding(.leading, 12)
-        .padding(.trailing, 4)
-        .conditionalGlassEffect()
     }
 
     /// How many matches each scope holds, for the switch: the page, the surah on screen (the one the
@@ -3107,6 +3096,28 @@ struct SurahPageReader<Controls: View>: View {
         headerSurah.flatMap { header in
             page.segments.contains { $0.surah.id == header.id } ? header : nil
         } ?? page.displayedSurah
+    }
+
+    /// How far through the mushaf the page is, as the list reader's 3 pt bar in the list reader's place: it was dropped
+    /// with the banner on 2026-12-26 and missed at once (Abu, 2026-12-29: "Bring that back"). Each reader's bar measures
+    /// what that reader holds, the list one surah and this one the mushaf, and it fills from the right, the way the
+    /// pages turn.
+    @ViewBuilder
+    private func mushafProgressBar(pages: [MushafPage]) -> some View {
+        if pages.indices.contains(pageIndex) {
+            TrackedBar(fraction: CGFloat(pages[pageIndex].page) / CGFloat(max(pages.last?.page ?? pages.count, 1)),
+                       height: 3, color: settings.accentColor.color, rightToLeft: true)
+                .animation(.easeInOut(duration: 0.25), value: pageIndex)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// An upright phone or iPad on iOS 26 has 14 pt between the title's pill and the page. A phone on its side has
+    /// none, and before iOS 26 the page starts flush under the bar.
+    private var progressBarFloats: Bool {
+        guard verticalSizeClass != .compact else { return false }
+        if #available(iOS 26.0, *) { return true }
+        return false
     }
 
     @ViewBuilder

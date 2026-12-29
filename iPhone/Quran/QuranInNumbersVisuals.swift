@@ -1628,21 +1628,26 @@ struct SurahThemeAtlas {
 
         var rows: [TopicRow] = []
         if ThematicTopicsStore.isBundled, ayahCount > 0 {
-            let prefix = "\(surah):"
-            for topic in ThematicTopicsStore.shared.topics() {
-                var mine = Set<Int>()
-                for key in topic.ayahs where key.hasPrefix(prefix) {
-                    if let ayah = Int(key.dropFirst(prefix.count)), (1...ayahCount).contains(ayah) { mine.insert(ayah) }
-                }
-                if !mine.isEmpty { rows.append(TopicRow(topic: topic, ayahs: mine.sorted())) }
-            }
-            rows.sort { one, other in
-                if one.ayahs.count != other.ayahs.count { return one.ayahs.count > other.ayahs.count }
-                if one.ayahs[0] != other.ayahs[0] { return one.ayahs[0] < other.ayahs[0] }
-                return one.topic.name < other.topic.name
-            }
+            rows = Self.rows(of: ThematicTopicsStore.shared.topics(), surah: surah, ayahCount: ayahCount)
         }
         topics = rows
+    }
+
+    /// The given topics with the surah's ayahs each one names, the one naming the most first.
+    static func rows(of topics: [ThemeTopic], surah: Int, ayahCount: Int) -> [TopicRow] {
+        let prefix = "\(surah):"
+        return topics.compactMap { topic -> TopicRow? in
+            var mine = Set<Int>()
+            for key in topic.ayahs where key.hasPrefix(prefix) {
+                if let ayah = Int(key.dropFirst(prefix.count)), (1...max(ayahCount, 1)).contains(ayah) { mine.insert(ayah) }
+            }
+            return mine.isEmpty ? nil : TopicRow(topic: topic, ayahs: mine.sorted())
+        }
+        .sorted { one, other in
+            if one.ayahs.count != other.ayahs.count { return one.ayahs.count > other.ayahs.count }
+            if one.ayahs[0] != other.ayahs[0] { return one.ayahs[0] < other.ayahs[0] }
+            return one.topic.name < other.topic.name
+        }
     }
 }
 

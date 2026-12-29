@@ -1498,11 +1498,16 @@ private struct QiraatReadingsCardBody: View {
                 .fill(accent.opacity(0.25))
                 .frame(width: 28, height: 1)
 
-            Text(verbatim: readers(of: reading))
-                .font(.caption2)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            let tags = QiraatVariantsStore.shared.transmitters(following: reading).map(\.tag)
+            if tags.isEmpty {
+                Text(verbatim: readers(of: reading))
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                QiraatReadersFlow(tags: tags, accent: accent, compact: true, showsBeta: false, centered: true)
+            }
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 8)

@@ -60,9 +60,7 @@ struct StorageUse: Equatable {
             use.bytes[.app] = size(Bundle.main.bundleURL)
             let support = folder(.applicationSupportDirectory), caches = folder(.cachesDirectory)
             let downloads = support?.appendingPathComponent("ReciterDownloads", isDirectory: true)
-            // The timings of a surah that was only streamed sit in its reciter's folder too. Nobody downloaded
-            // those, and they stood here as a downloaded recitation over "Nothing is downloaded".
-            let recitations = downloads.map { size($0) { $0.pathExtension != "json" } } ?? 0
+            let recitations = recitationBytes()
             let timings = downloads.map { size($0) { $0.pathExtension == "json" } } ?? 0
             let translations = support.map { size($0.appendingPathComponent("QuranTranslations", isDirectory: true)) } ?? 0
             let streamed = caches.map { size($0.appendingPathComponent("PlaybackAudio", isDirectory: true)) } ?? 0
@@ -73,6 +71,19 @@ struct StorageUse: Equatable {
             use.bytes[.yours] = (folder(.documentDirectory).map { size($0) } ?? 0) + max(0, (support.map { size($0) } ?? 0) - recitations - timings - translations)
             return use
         }.value
+    }
+
+    /// The downloaded recitations alone. The timings of a surah that was only streamed sit in its reciter's
+    /// folder too: nobody downloaded those, and they stood here as a downloaded recitation over "Nothing is
+    /// downloaded".
+    private static func recitationBytes() -> Int64 {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            .map { size($0.appendingPathComponent("ReciterDownloads", isDirectory: true)) { $0.pathExtension != "json" } } ?? 0
+    }
+
+    /// The same number for a page that needs no other (Reset All Settings).
+    static func downloadedRecitations() async -> Int64 {
+        await Task.detached(priority: .userInitiated) { recitationBytes() }.value
     }
 
     /// Every file under a folder, by the room it takes on the disk. A file in two folders at once is counted
@@ -261,11 +272,11 @@ private struct KeptRecitationRow: View {
 }
 #endif
 
-/// The Storage row on the Settings home's GENERAL card.
+/// The Storage row on the Settings home's last card, THE APP.
 enum StorageDoor {
     static let title = String(localized: "Storage")
     static let systemImage = "internaldrive"
-    static var subtitle: String { String(localized: "What the app takes on this device, and how to free some").namingThisDevice }
+    static var subtitle: String { String(localized: "See what takes space, and free some") }
 }
 
 extension SettingsSearchEntry {

@@ -20,8 +20,8 @@ failure mode. Instead the alignment happens HERE, once, and the pack stores one
 gloss per token IN THIS APP'S OWN TOKEN ORDER. The reader then splits the ayah
 on whitespace and indexes straight in - no matching, no normalization, no drift.
 
-A token that has no gloss of its own (the ۞ mark; the tail of a word upstream
-merged) stores "" and the reader shows no card for it.
+Where upstream gives two words one gloss, both have it or it is shared out
+(`SHARED_GLOSSES`), so every word has English. A token that is no word (the ۞ mark) stores "" and the reader shows no card for it.
 
 OUTPUT FORMAT
 -------------
@@ -202,6 +202,30 @@ def align(tokens: list[str], words: list[dict], key: str = "e") -> list[str] | N
     return out if j == len(words) else None
 
 
+# The four words the source leaves without English, because the word before carries both ("after what" on بَعۡدَ and
+# nothing on مَا). Shared out the way the source itself does it elsewhere: بَعۡدَ مَا is "after", "what" seven times, and
+# a name in two words has its English on each (1,225 neighbours share one). The Quranic Arabic Corpus reads all four
+# the same: "after what" and "Elijah". (ayah, token): the token's English and the one after it.
+SHARED_GLOSSES = {
+    ("2:181", 2): ("after", "what"),
+    ("8:6", 3): ("after", "what"),
+    ("13:37", 7): ("after", "what"),
+    ("37:130", 2): ("Elijah", "Elijah"),
+}
+
+
+def share_glosses(packed: dict) -> None:
+    """Give the four words their own English. A token that no longer has the gloss it was split from stops the build."""
+    for (ref, token), pair in SHARED_GLOSSES.items():
+        surah, ayah = ref.split(":")
+        row = packed[surah][int(ayah) - 1]
+        if (row[token], row[token + 1]) == pair:
+            continue
+        if row[token] != ("after what" if pair[1] == "what" else pair[0]) or row[token + 1]:
+            raise SystemExit(f"ERROR: {ref} token {token + 1} is {row[token]!r}, {row[token + 1]!r}")
+        row[token], row[token + 1] = pair
+
+
 def build_layer(quran: list, source: dict, key: str, label: str) -> tuple[dict, list[str], int, int]:
     """Align one layer against the app's tokens. Returns (packed, failures, tokens, filled)."""
     packed: dict[str, list[list[str]]] = {}
@@ -229,7 +253,22 @@ def build_layer(quran: list, source: dict, key: str, label: str) -> tuple[dict, 
             rows.append(aligned)
         packed[str(surah["id"])] = rows
 
+    if key == "e" and not failures:
+        filled += sum(1 for (ref, token) in SHARED_GLOSSES
+                      if not packed[ref.split(":")[0]][int(ref.split(":")[1]) - 1][token + 1])
+        share_glosses(packed)
+
     return packed, failures, total_tokens, filled
+
+
+def patch() -> None:
+    """Only the four shared glosses, set on the pack as it stands: its names carry marks a build from the source
+    would undo (Scripts/transliteration_packs.py)."""
+    pack = json.loads(lzma.decompress(OUT.read_bytes()).decode("utf-8"))
+    share_glosses(pack["en"])
+    body = json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    OUT.write_bytes(xz_compress(body))
+    print(f"{OUT.name}: every word of the Quran has its English")
 
 
 def main() -> None:
@@ -271,4 +310,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    patch() if "--shared" in sys.argv[1:] else main()

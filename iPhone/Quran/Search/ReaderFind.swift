@@ -199,6 +199,53 @@ struct ReaderFindCard: View {
     }
 }
 
+/// Which match this is of how many, and the two ways on, in one piece of glass between the field and its ✕: the
+/// same control in the list and on the page, there from the first letter, keyboard up or down (Abu, 2026-12-29:
+/// "I can't see back and forward buttons when searching in surahview or page").
+struct ReaderFindStepper: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    /// The match in hand, counted from 1; 0 before the first step.
+    let current: Int
+    let count: Int
+    /// -1 is the match before, 1 the one after.
+    let step: (Int) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(verbatim: "\(current)/\(count)")
+                .font(.footnote.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(count == 0 ? .secondary : .primary)
+                // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.trailing, 2)
+                .accessibilityLabel("Match \(current) of \(count)")
+            button(-1, "chevron.up", "Previous match", id: "findPrevious")
+            button(1, "chevron.down", "Next match", id: "findNext")
+        }
+        .foregroundStyle(Settings.shared.accentColor.color)
+        .padding(.leading, 12)
+        .padding(.trailing, 4)
+        .conditionalGlassEffect()
+    }
+
+    private func button(_ by: Int, _ symbol: String, _ label: LocalizedStringKey, id: String) -> some View {
+        Button { step(by) } label: {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .frame(width: 32, height: 50)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(count == 0)
+        .opacity(count == 0 ? 0.4 : 1)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
+    }
+}
+
 /// A phone in landscape: the card's choices in ONE chip, a menu (`pop-up-buttons.md`: a pop-up
 /// button "when space is limited"). The field's row there is about 240 pt, and the switch, the
 /// filters button and the field did not fit it together: the field was squeezed to nothing and the

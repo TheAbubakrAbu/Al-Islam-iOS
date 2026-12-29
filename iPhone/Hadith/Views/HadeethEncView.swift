@@ -466,8 +466,25 @@ final class HadeethEncStore: @unchecked Sendable {
         append(layer.body)
         blob.headEnds.append(blob.bytes.count)
         append(layer.explanation)
+        if arabic { append(typedSpelling([layer.title, layer.body, layer.explanation].joined(separator: " "))) }
         blob.starts.append(blob.bytes.count)
         _ = start
+    }
+
+    /// The words of `text` that carry the mushaf's small alif, once more as they are typed: without it (الرحمن),
+    /// or with a full alif for a waw that carries it (الحياة). The fold itself reads the small alif as a full one,
+    /// so once the ayahs took the mushaf's spelling those two were found no more (2026-12-28).
+    static func typedSpelling(_ text: String) -> String {
+        text.split(whereSeparator: \.isWhitespace).compactMap { word -> String? in
+            var out = String.UnicodeScalarView()
+            var carries = false
+            for scalar in word.unicodeScalars {
+                guard scalar.value == 0x0670 else { out.append(scalar); continue }
+                carries = true
+                if out.last?.value == 0x0648 { out.removeLast(); out.append("\u{0627}") }
+            }
+            return carries ? String(out) : nil
+        }.joined(separator: " ")
     }
 
     // MARK: Folds

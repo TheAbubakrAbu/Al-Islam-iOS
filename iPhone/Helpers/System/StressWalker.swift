@@ -1661,6 +1661,25 @@ enum TransitionProbe {
             if let link = appLink(rawArg) { action = { AppLinkRouter.open(link); return true } }
         case "mode":
             action = { Settings.shared.quranPageMode.toggle(); return true }
+        case "flip":
+            // "flip:tajweed", "flip:reading", "flip:full", "flip:qiraat": the switches that recolor the reader,
+            // written as their Toggles write them (Abu, 2026-12-28: "mad lag turning on reading colors").
+            action = {
+                let settings = Settings.shared
+                switch rawArg {
+                case "tajweed":
+                    let on = !settings.showTajweedColors
+                    withAnimation {
+                        settings.showTajweedColors = on
+                        TajweedLegendCategory.allCases.forEach { settings.setTajweedCategory($0, visible: on) }
+                    }
+                case "reading": withAnimation { settings.showRiwayahReadingRules.toggle() }
+                case "full": withAnimation { settings.riwayahReadingRulesFullColor.toggle() }
+                case "qiraat": withAnimation { settings.showQiraahDetails.toggle() }
+                default: return false
+                }
+                return true
+            }
         case "settings":
             // "settings:<page>": the page `-settingsOpen <page>` opens at launch, pushed on the Settings
             // tab's stack mid-walk, so the push itself is on the clock (a tap needs the accessibility

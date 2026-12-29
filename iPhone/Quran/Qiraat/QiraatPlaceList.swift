@@ -15,7 +15,7 @@ import SwiftUI
 // explorer"). There a tapped place goes back to that Explorer, now at the place, rather than pushing a
 // second one, and the list opens again where it was left (`QiraatPlaceListSpot`).
 //
-// The surahs are the sections (114 at most): a section for every place would be 1,634 of them, and a List
+// The surahs are the sections (114 at most): a section for every place would be 1,636 of them, and a List
 // lays its sections out at the square of their number.
 
 /// Where the Explorer's list was left: its filters and the place taken from it.
@@ -173,7 +173,7 @@ struct QiraatPlaceListView: View {
         }
     }
 
-    /// "1,634 places", and the ayahs they stand in where those are fewer.
+    /// "1,636 places", and the ayahs they stand in where those are fewer.
     private func counted(_ places: [QiraatWordNumbers.Place]) -> String {
         let ayahs = Set(places.map { $0.surah * 1_000 + $0.ayah }).count
         let count = String(localized: "\(places.count.formatted()) places")
@@ -322,12 +322,13 @@ struct QiraatSurahCountsView: View {
     /// The surah a tapped tile stood for: the list opens on it.
     var focus: Int? = nil
 
+    @Environment(\.appearance) private var appearance
     @State private var counts: QiraatCountNumbers?
 
     private struct Row: Identifiable {
         let id: Int
         /// Each count of the surah and who counts so, the most ayahs first.
-        let counts: [(ayahs: Int, names: String, colors: [Color])]
+        let counts: [(ayahs: Int, tags: [String])]
     }
 
     private static func rows(_ counts: QiraatCountNumbers) -> [Row] {
@@ -335,10 +336,8 @@ struct QiraatSurahCountsView: View {
             guard counts.range[surah].lowerBound != counts.range[surah].upperBound else { return nil }
             var groups: [Int: [QiraatCountNumbers.Line]] = [:]
             for line in counts.lines { groups[line.perSurah[surah], default: []].append(line) }
-            let listed = groups.keys.sorted(by: >).map { ayahs -> (ayahs: Int, names: String, colors: [Color]) in
-                let lines = groups[ayahs] ?? []
-                let tags = lines.flatMap { $0.voices.map { QiraatRoster.voices[$0].tag } }
-                return (ayahs, QiraatRoster.readers(tags), lines.map(\.color))
+            let listed = groups.keys.sorted(by: >).map { ayahs -> (ayahs: Int, tags: [String]) in
+                (ayahs, (groups[ayahs] ?? []).flatMap { $0.voices.map { QiraatRoster.voices[$0].tag } })
             }
             return Row(id: surah + 1, counts: listed)
         }
@@ -369,10 +368,8 @@ struct QiraatSurahCountsView: View {
                                                 .font(.subheadline.weight(.semibold))
                                                 .monospacedDigit()
                                                 .frame(minWidth: 34, alignment: .leading)
-                                            Text(count.names)
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                                .fixedSize(horizontal: false, vertical: true)
+                                            QiraatReadersFlow(tags: count.tags, accent: appearance.accent, compact: true, showsBeta: false)
+                                                .frame(maxWidth: .infinity, alignment: .leading)
                                         }
                                     }
                                 }

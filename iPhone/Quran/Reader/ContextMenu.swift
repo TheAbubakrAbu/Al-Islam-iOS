@@ -305,7 +305,7 @@ func ayahPlayFromMenuItems(
 }
 
 #if os(iOS)
-/// Play This, Range and By Word side by side, each in a word or two that keep to one line: every ayah menu that plays an ayah has this
+/// Play This, By Word and Range side by side, each in a word or two that keep to one line, in the ayah sheet's order: every ayah menu that plays an ayah has this
 /// row (in the reader that is the ▶ alone, not the ⋯ beside it). The ayah's sheet has the same three with their longer names, where there is room for them (Abu, 2026-12-23: "for context menu/menu we need play this and custom
 /// range at least").
 struct AyahPlayMenuRow: View {
@@ -320,8 +320,6 @@ struct AyahPlayMenuRow: View {
                 QuranPlayer.shared.playAyah(surahNumber: surah, ayahNumber: ayah)
             }
 
-            MenuRowButton(String(localized: "Range", comment: "A button that plays a range of ayahs the reader chooses, between Play This and By Word. One short word."), systemImage: "slider.horizontal.3", action: onCustomRange)
-
             // Each word's own clip in turn, lit as it sounds (WordClipPlayer); the same button stops it.
             Button {
                 Settings.shared.hapticFeedback()
@@ -329,13 +327,33 @@ struct AyahPlayMenuRow: View {
             } label: {
                 WordByWordMenuLabel(surah: surah, ayah: ayah)
             }
+
+            MenuRowButton(String(localized: "Range", comment: "A button that plays a range of ayahs the reader chooses, between Play This and By Word. One short word."), systemImage: "slider.horizontal.3", action: onCustomRange)
         }
     }
 }
 
+/// How every ayah menu that plays ends (Abu, 2026-12-29: "Play from ayah should probably just be a menu and it and play
+/// this and range and whatnot should be at the bottom"): Play From Ayah behind its own line, over the row of three.
+struct AyahPlayMenuGroup: View {
+    let surah: Int
+    let ayah: Int
+    let onCustomRange: () -> Void
+
+    var body: some View {
+        Menu {
+            ayahPlayFromMenuItems(surah: surah, ayah: ayah, settings: .shared, quranPlayer: .shared)
+        } label: {
+            Label("Play From Ayah", systemImage: "forward")
+        }
+
+        AyahPlayMenuRow(surah: surah, ayah: ayah, onCustomRange: onCustomRange)
+    }
+}
+
 /// An ayah's own play menu, under the ▶ on its row, and the only one in the reader since the ⋯ beside it stopped playing
-/// (Abu, 2026-12-25: "that's all for the play button and in the play button I want play from here"): the row every ayah
-/// menu has, then how far on from here, open in the menu where it was the last line's submenu, then who recites and how often.
+/// (Abu, 2026-12-25: "that's all for the play button and in the play button I want play from here"): who recites and how
+/// often, then the playing itself, last (`AyahPlayMenuGroup`).
 struct AyahPlaybackMenuItems: View {
     private let settings = Settings.shared
     private var quranPlayer: QuranPlayer { .shared }
@@ -346,13 +364,6 @@ struct AyahPlaybackMenuItems: View {
     let onCustomRange: () -> Void
 
     var body: some View {
-        AyahPlayMenuRow(surah: surah, ayah: ayah, onCustomRange: onCustomRange)
-
-        ayahPlayFromMenuItems(title: String(localized: "Play From Ayah"), surah: surah, ayah: ayah,
-                              settings: settings, quranPlayer: quranPlayer)
-
-        Divider()
-
         Button {
             settings.hapticFeedback()
             onChooseReciter()
@@ -367,6 +378,10 @@ struct AyahPlaybackMenuItems: View {
         } label: {
             Label("Repeat Ayah", systemImage: "repeat")
         }
+
+        Divider()
+
+        AyahPlayMenuGroup(surah: surah, ayah: ayah, onCustomRange: onCustomRange)
     }
 }
 
@@ -796,6 +811,33 @@ struct SurahContextMenu: View {
                 isFavorite ? "Unfavorite Surah" : "Favorite Surah",
                 systemImage: isFavorite ? "star.fill" : "star"
             )
+        }
+        #endif
+
+        #if os(iOS)
+        // In the khatm, the surah as a whole: read elsewhere, or to be read again.
+        if settings.quranSortMode == .khatm, settings.isHafsDisplay, let surah = quranData.surah(surahID) {
+            let read = settings.khatmCompletedCount(for: surah)
+            Divider()
+            if read < surah.numberOfAyahs {
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation { settings.markKhatmSurahComplete(surah) }
+                } label: {
+                    Label("Mark Surah as Read", systemImage: "checkmark.circle")
+                }
+            }
+            if read > 0 {
+                Button {
+                    settings.hapticFeedback()
+                    RemovalConfirmation.present(title: String(localized: "Reset Khatm Progress?"), message: surah.displayName,
+                                                confirmTitle: String(localized: "Reset Progress")) {
+                        settings.resetKhatmProgress(for: surah)
+                    }
+                } label: {
+                    Label("Mark Surah as Unread", systemImage: "arrow.counterclockwise")
+                }
+            }
         }
         #endif
 
@@ -1308,41 +1350,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
 
         studyMenu
 
-        if settings.isHafsDisplay {
-            Divider()
-
-            // Play This Ayah on the menu itself, one tap from the hold (Abu, 2026-10-27: "For the menu
-            // long hold ayah replace play ayah with play this ayah"); it was the last row of a Play Ayah
-            // submenu. The rest of the reader rows' playback list stays one submenu below it, who is
-            // reciting first, since no ▶ sits beside a Quran tab row to hold it.
-            AyahPlayMenuRow(surah: surah, ayah: ayah) { showCustomRangeSheet = true }
-
-            Menu {
-                chooseReciterButton
-
-                Divider()
-
-                Menu {
-                    RepeatCountMenuItems { count in
-                        quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah, repeatCount: count)
-                    }
-                } label: {
-                    Label("Repeat Ayah", systemImage: "repeat")
-                }
-
-                Menu {
-                    ayahPlayFromMenuItems(surah: surah, ayah: ayah, settings: settings,
-                                          quranPlayer: quranPlayer)
-                } label: {
-                    Label("Play From Ayah", systemImage: "play.circle.fill")
-                }
-            } label: {
-                Label("Ayah Playback", systemImage: "music.note.list")
-            }
-        }
-
-        Divider()
-
         Button {
             settings.hapticFeedback()
             showSelectTextSheet = true
@@ -1354,8 +1361,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
 
         // The surah's seven actions behind its name, where they used to run on inline under the ayah's.
         if let surah = surahObj {
-            Divider()
-
             Menu {
                 SurahContextMenu(
                     surahID: surah.id,
@@ -1367,6 +1372,28 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             } label: {
                 Label("Surah \(surah.displayName)", systemImage: "book.closed")
             }
+        }
+
+        // Playing is the menu's last group, as in the reader's ▶ (Abu, 2026-12-29). Who recites and how often stay one
+        // submenu, since no ▶ sits beside a Quran tab row to hold them.
+        if settings.isHafsDisplay {
+            Divider()
+
+            Menu {
+                chooseReciterButton
+
+                Menu {
+                    RepeatCountMenuItems { count in
+                        quranPlayer.playAyah(surahNumber: surah, ayahNumber: ayah, repeatCount: count)
+                    }
+                } label: {
+                    Label("Repeat Ayah", systemImage: "repeat")
+                }
+            } label: {
+                Label("Ayah Playback", systemImage: "music.note.list")
+            }
+
+            AyahPlayMenuGroup(surah: surah, ayah: ayah) { showCustomRangeSheet = true }
         }
     }
     #endif

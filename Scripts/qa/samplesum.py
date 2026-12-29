@@ -26,7 +26,8 @@ import collections
 
 IDLE = ("mach_msg2_trap", "mach_msg_trap", "__CFRunLoopServiceMachPort", "semaphore_wait_trap",
         "__psynch_cvwait", "kevent_id", "__workq_kernreturn", "start_wqthread", "__semwait_signal")
-APP_MODULE = "iPhone"
+# A Debug build keeps its code in a library beside the launcher.
+APP_MODULES = ("iPhone", "iPhone.debug.dylib")
 
 
 def main():
@@ -125,18 +126,18 @@ def main():
         busy += own
         paths[tuple(s_name for _, s_name, _ in stack)] += own
         if callers:
-            names = [s_name for _, s_name, s_module in stack if s_module == APP_MODULE and s_name != "main"]
+            names = [s_name for _, s_name, s_module in stack if s_module in APP_MODULES and s_name != "main"]
             hit = next((n_ for n_, s_name in enumerate(names) if callers in s_name), None)
             if hit is not None:
                 app_paths[" < ".join(reversed(names[max(0, hit - 5):hit + 1]))] += own
         self_time[f"{name}  ({module})"] += own
         seen = set()
         for _, s_name, s_module in stack:
-            if s_module == APP_MODULE and s_name not in seen:
+            if s_module in APP_MODULES and s_name not in seen:
                 seen.add(s_name)
                 inclusive[s_name] += own
         for _, s_name, s_module in reversed(stack):
-            if s_module == APP_MODULE:
+            if s_module in APP_MODULES:
                 innermost_app[s_name] += own
                 break
         else:

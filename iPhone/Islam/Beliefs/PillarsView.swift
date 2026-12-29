@@ -379,7 +379,7 @@ private struct QuranQuoteView: View {
 
     @State private var late: QuranQuoteText?
     #if os(iOS) && HAS_QURAN
-    @Environment(\.appearance) private var appearance
+    @ObservedObject private var colors = QuoteTajweedColors.shared
     /// Bumped when a paint this quote was waiting for is ready.
     @State private var paints = 0
     #endif
@@ -389,7 +389,7 @@ private struct QuranQuoteView: View {
     /// reader does).
     private var painted: AttributedString? {
         #if os(iOS) && HAS_QURAN
-        guard !appearance.quoteTajweed.isEmpty else { return nil }
+        guard !colors.signature.isEmpty else { return nil }
         // Read here, or a bump would not draw the quote again.
         _ = paints
         return QuranQuoteTajweed.text(reference) { paints &+= 1 }

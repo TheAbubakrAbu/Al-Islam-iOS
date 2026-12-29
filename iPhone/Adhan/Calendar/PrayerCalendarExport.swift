@@ -83,7 +83,7 @@ enum PrayerCalendarExport {
                         y += headerHeight
                         drawSeparator(at: y - 4)
                     }
-                    let cells = [String(day.dayOfMonth).localizedDigits] + columns.map { day.time($0) ?? "- " }
+                    let cells = [String(day.dayOfMonth).localizedDigits] + columns.map { day.time($0) ?? "-" }
                     drawRow(cells, y: y,
                             font: day.isToday ? .boldSystemFont(ofSize: 9) : .systemFont(ofSize: 9),
                             color: .black)
@@ -135,7 +135,7 @@ enum PrayerCalendarExport {
         let slug = city
             .components(separatedBy: CharacterSet.alphanumerics.inverted)
             .filter { !$0.isEmpty }
-            .joined(separator: "- ")
+            .joined(separator: "-")
             .lowercased()
         return slug.isEmpty ? "prayer-calendar.\(ext)" : "prayer-calendar-\(slug).\(ext)"
     }

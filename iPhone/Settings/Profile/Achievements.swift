@@ -988,7 +988,13 @@ private struct AchievementBannerCard: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
         .background(background(accent))
-        .overlay(shineSweep(accent))
+        // What VoiceOver reads ends here, under the shine: the sweep runs past the card's edge, and an element made
+        // around it had an outline that left the screen (2026-12-28).
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Achievement unlocked. \(badge.title). \(badge.detail).")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { AchievementsStore.shared.dismissCurrent() }
+        .overlay(shineSweep(accent).accessibilityHidden(true))
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -1011,10 +1017,6 @@ private struct AchievementBannerCard: View {
                 }
         )
         .onTapGesture { AchievementsStore.shared.dismissCurrent() }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Achievement unlocked. \(badge.title). \(badge.detail).")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { AchievementsStore.shared.dismissCurrent() }
         .background(BannerFrameReporter { AchievementBannerPresenter.shared.setInteractiveFrame($0) })
         .onAppear(perform: animateIn)
     }

@@ -4,9 +4,57 @@
     "version": 1
   },
   "properties": {
-    "grid-size": "large"
+    "grid-size": "regular"
   },
   "stickers": [
+    {
+      "filename": "Assalamu Alaikum.sticker"
+    },
+    {
+      "filename": "Alhamdulillah.sticker"
+    },
+    {
+      "filename": "MashaAllah.sticker"
+    },
+    {
+      "filename": "InshaAllah.sticker"
+    },
+    {
+      "filename": "JazakAllahu Khayran.sticker"
+    },
+    {
+      "filename": "Ameen.sticker"
+    },
+    {
+      "filename": "Praying.sticker"
+    },
+    {
+      "filename": "On My Way.sticker"
+    },
+    {
+      "filename": "Friday.sticker"
+    },
+    {
+      "filename": "Ramadan Mubarak.sticker"
+    },
+    {
+      "filename": "Eid Mubarak.sticker"
+    },
+    {
+      "filename": "Hajj Mabrur.sticker"
+    },
+    {
+      "filename": "Makkah.sticker"
+    },
+    {
+      "filename": "Madinah.sticker"
+    },
+    {
+      "filename": "Al-Aqsa.sticker"
+    },
+    {
+      "filename": "Palestine.sticker"
+    },
     {
       "filename": "Al-Islam.sticker"
     },
@@ -15,18 +63,6 @@
     },
     {
       "filename": "Al-Adhan.sticker"
-    },
-    {
-      "filename": "Phone Wallpaper.sticker"
-    },
-    {
-      "filename": "Desktop Wallpaper.sticker"
-    },
-    {
-      "filename": "Laptop Wallpaper.sticker"
-    },
-    {
-      "filename": "Free Palestine.sticker"
     }
   ]
 }

@@ -326,7 +326,9 @@ struct CenteredChipFlow: Layout {
         var rows: [[(index: Int, size: CGSize)]] = [[]]
         var x: CGFloat = 0
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
+            var size = subviews[index].sizeThatFits(.unspecified)
+            // A chip wider than the whole row wraps inside it instead of running past both edges.
+            if size.width > width { size = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)) }
             if !rows[rows.count - 1].isEmpty, x + size.width > width {
                 rows.append([])
                 x = 0

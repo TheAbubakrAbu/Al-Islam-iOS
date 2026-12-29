@@ -3,7 +3,7 @@ import SwiftUI
 
 // What Qiraat Stats draws (Abu, 2026-12-15: "artwork and graphics and diagrams and charts for
 // everything regarding qiraat"), counted from what the app already ships and nothing else:
-// - the readings table (`QiraatVariantsStore`): the 1,634 places where the ten part, every way each is
+// - the readings table (`QiraatVariantsStore`): the 1,636 places where the ten part, every way each is
 //   read and who reads it so;
 // - the place index (`QiraatPlacesStore`): the ayahs where each printed text has another word than Hafs;
 // - the prints' colour codes (`QiraahTajweedStore`): what each marks, and how it counts its ayahs;
@@ -486,6 +486,8 @@ enum QiraatPlaceSet: Hashable {
     case aloneVoice(Int)
     /// Where two of the twenty part.
     case part(Int, Int)
+    /// One surah's, from its Qiraah Stats (About this Surah).
+    case surah(Int)
 
     static let all = QiraatPlaceSet.browse(ways: nil, kind: nil)
 
@@ -497,6 +499,7 @@ enum QiraatPlaceSet: Hashable {
         case let .aloneImam(imam): return !place.aloneReadings(imam: imam).isEmpty
         case let .aloneVoice(voice): return !place.aloneReadings(voice: voice).isEmpty
         case let .part(a, b): return place.parts(a, b)
+        case let .surah(surah): return place.surah == surah
         }
     }
 
@@ -521,6 +524,7 @@ enum QiraatPlaceSet: Hashable {
         case let .aloneImam(imam): return String(localized: "\(QiraatRoster.imams[imam].name) Alone")
         case let .aloneVoice(voice): return String(localized: "\(QiraatRoster.voices[voice].fullName) Alone")
         case let .part(a, b): return String(localized: "\(QiraatRoster.voices[a].name) and \(QiraatRoster.voices[b].name)")
+        case let .surah(surah): return QiraatPrintNumbers.surahName(surah)
         }
     }
 
@@ -540,6 +544,8 @@ enum QiraatPlaceSet: Hashable {
         case let .part(a, b):
             let alike = numbers.alike[a][b], named = numbers.named[a][b]
             return String(localized: "The two are both named at \(named.formatted()) of the places where the ten part, and read alike at \(alike.formatted()) of them. These are the rest. Tap a place to set the two side by side.")
+        case .surah:
+            return String(localized: "Every word of this surah the ten read in more than one way, with who reads each way. Tap a place to open it in the Qiraat Explorer.")
         }
     }
 }

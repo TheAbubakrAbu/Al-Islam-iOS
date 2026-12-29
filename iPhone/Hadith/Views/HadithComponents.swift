@@ -3274,11 +3274,11 @@ extension FocusItem {
             id: "hadith-book-\(book.slug)",
             arabic: HadithTashkeel.name(book.arabicTitle),
             title: "\(book.number) · \(book.markedTitle)",
-            subtitle: "\(book.markedAuthor) - \(book.eraDisplay)",
+            subtitle: "\(book.markedAuthor) (\(book.eraDisplay))",
             shareLabel: String(localized: "Share Book"),
             shareText: """
             \(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle)))
-            \(book.markedAuthor) - \(book.era)
+            \(book.markedAuthor) (\(book.era))
             """
         )
         .copying(HadithTashkeel.sentName(book.arabicTitle))

@@ -2739,6 +2739,9 @@ struct QiraatStudyDoors: View {
         // qiraat explorer somewhere"): the Explorer's foot, The 10 Qiraat and Preservation all list it.
         QiraatTreeDoor()
         Self.statistics
+        #if HAS_QURAN
+        QiraatBareLettersDoorRow()
+        #endif
     }
 
     static var readers: some View {
@@ -2763,7 +2766,7 @@ struct QiraatStudyDoors: View {
     static var statistics: some View {
         NavigationLink(destination: LazyDestination { QiraatTextAnalysisView() }) {
             QiraatDoorRow(systemImage: NewerSymbol.named("flask"), title: "Riwāyah Statistics",
-                          subtitle: "How far each riwāyah's printed text differs from Ḥafṣ, counted word by word")
+                          subtitle: "How many words each riwāyah says differently from Ḥafṣ, counted word by word")
         }
     }
 }
@@ -2989,9 +2992,9 @@ struct QiraatView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("WHAT IS A QIRĀʾAH?")) {
-                        ArticleParagraph(verbatim: "A Qirāʾah (قِرَاءَة) is a canonical, authenticated way of reciting the Quran that meets three criteria: (1) agreement with the Uthmanic rasm (الرَّسم العُثمَانِي), (2) sound Arabic language, and (3) authentic, widespread transmission (tawātur تَوَاتُر).")
+                        ArticleParagraph(verbatim: "A Qirāʾah (قِرَاءَة) is a canonical, authenticated way of reciting the Quran that meets three criteria: (1) agreement with the Uthmanic rasm (الرَّسم العُثمَانِي), as at least one of ʿUthmān’s copies has it, (2) sound Arabic language, and (3) authentic, widespread transmission (tawātur تَوَاتُر).")
                         ArticleChecklist([
-                            "Agreement with the **Uthmanic rasm**",
+                            "Agreement with the **Uthmanic rasm**, in at least one of ʿUthmān’s copies",
                             "Sound **Arabic** language",
                             "Authentic, widespread transmission (**tawātur**)",
                         ], title: "Three criteria of a canonical Qirāʾah")
@@ -3042,9 +3045,9 @@ struct QiraatView: View {
                     }
 
                     Section(header: ArticleHeader("WHAT IS A QIRĀʾAH?")) {
-                        ArticleParagraph(verbatim: "A Qirāʾah (قِرَاءَة) is a canonical, authenticated way of reciting the Quran that meets three criteria: (1) agreement with the Uthmanic rasm (الرَّسم العُثمَانِي), (2) sound Arabic language, and (3) authentic, widespread transmission (tawātur تَوَاتُر).")
+                        ArticleParagraph(verbatim: "A Qirāʾah (قِرَاءَة) is a canonical, authenticated way of reciting the Quran that meets three criteria: (1) agreement with the Uthmanic rasm (الرَّسم العُثمَانِي), as at least one of ʿUthmān’s copies has it, (2) sound Arabic language, and (3) authentic, widespread transmission (tawātur تَوَاتُر).")
                         ArticleChecklist([
-                            "Agreement with the **Uthmanic rasm**",
+                            "Agreement with the **Uthmanic rasm**, in at least one of ʿUthmān’s copies",
                             "Sound **Arabic** language",
                             "Authentic, widespread transmission (**tawātur**)",
                         ], title: "Three criteria of a canonical Qirāʾah")
@@ -3397,6 +3400,9 @@ struct QiraatView: View {
         .debugPushDestination(isPresented: $debugOpenNumbers) {
             if ProcessInfo.processInfo.arguments.contains("-openQiraatStatistics") { QiraatTextAnalysisView() }
             else if ProcessInfo.processInfo.arguments.contains("-openQiraatMadds") { QiraatMaddsView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatBareLetters") { QiraatBareLettersView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatLetterPlaces") { QiraatLetterPlacesView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatAcrossApp") { QiraatAcrossAppView() }
             else { StatsHost(.qiraat) }
         }
         #endif
@@ -3415,8 +3421,9 @@ struct QiraatView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenExplorer = true }
             } else if ProcessInfo.processInfo.arguments.contains("-openQiraatTree") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenTree = true }
-            } else if !Set(["-openQiraatNumbers", "-openQiraatStatistics", "-openQiraatMadds"]).isDisjoint(with: ProcessInfo.processInfo.arguments) {
+            } else if !Set(["-openQiraatNumbers", "-openQiraatStatistics", "-openQiraatMadds", "-openQiraatBareLetters", "-openQiraatLetterPlaces", "-openQiraatAcrossApp"]).isDisjoint(with: ProcessInfo.processInfo.arguments) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenNumbers = true }
+                DebugPageScroll.run()
             } else if Self.debugImamID != nil {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenImam = true }
             } else if Self.debugNarratorTag != nil {
@@ -3561,7 +3568,8 @@ struct QiraatContradictView: View {
             .markdown("The copies of the Quran that ʿUthmān (may Allah be pleased with him) sent to the cities were written in the **rasm (رَسم)**, the bare skeleton of the letters, without the dots that tell bāʾ from tāʾ or rāʾ from zāy, and without vowel marks. Ibn al-Jazarī records that the Companions left the copies bare on purpose, so that one written form would hold the readings the Prophet had taught."),
             .longOnly(.markdown("Look at the examples above with the dots taken away, as each card’s skeleton shows them. **ننشزها** and **ننشرها** are one skeleton, differing only by the dot on the zāy. **فتبينوا** and **فتثبتوا** are the same row of teeth. **ملك** is written without its alif, so it carries both **māliki**, “Owner,” and **maliki**, “King.” The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
             .shortOnly(.markdown("Look at the example above in the bare skeleton: **ملك** is written without its alif, so it carries both **māliki**, “Owner,” and **maliki**, “King.” The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
-            .text("That is the opposite of what a corrupted book looks like. When copyists change a text, the result is two texts that disagree, and a later scholar has to decide which one is original. With the Quran the readings were received from the Prophet first, then written in one rasm the Companions agreed on, and every canonical reading fits inside it. A reading that does not fit the rasm is not counted as Quran at all."),
+            .text("That is the opposite of what a corrupted book looks like. When copyists change a text, the result is two texts that disagree, and a later scholar has to decide which one is original. With the Quran the readings were received from the Prophet first, then written in the copies the Companions agreed on, and every canonical reading fits the letters of at least one of them. A reading that fits none of them is not recited as Quran."),
+            .longOnly(.markdown("**When a letter is added.** ʿUthmān’s copies were not letter for letter the same. In 44 places one has a letter or a small word that another does not: the copy of Shām has no wāw before **قالوا** in 2:116, and the copy of Makkah adds **من** in 9:100. Ad-Dānī explains why: ʿUthmān knew that both forms were revealed and heard from the Prophet ﷺ, and one copy could not hold both without writing the word twice, so he spread them among the copies for the Ummah to keep (al-Muqniʿ, pp. 118–119). The Bare Letters, among the doors of The 10 Qirāʾāt, lists every one of them.")),
             .door(.article("CompileView")),
         ]),
         ArticleSection("WHEN THE READINGS TOUCH A RULING", only: .long, [
@@ -3582,18 +3590,18 @@ struct QiraatContradictView: View {
         ArticleSection("WHY MORE THAN ONE READING?", only: .long, [
             .markdown("**Ease.** The Prophet (peace be upon him) kept asking for ease for his ummah, as Ubayy’s narration above says, because the Arabs spoke many dialects and many of them were old, unlettered, or unused to the speech of Quraysh."),
             .markdown("**More meaning in fewer words.** A second reading is a second āyah in the space of one. Instead of “He is King of the Day and He is Owner of the Day,” one word, read two ways, says both."),
-            .markdown("**A proof of preservation.** The readings were carried by different chains, in different cities, by teachers who never met, and they all fit the one rasm and agree in every meaning. A book that men had altered could not survive that test."),
+            .markdown("**A proof of preservation.** The readings were carried by different chains, in different cities, by teachers who never met, and they all fit the letters of ʿUthmān’s copies, and none contradicts another. A book that men had altered could not survive that test."),
             .markdown("**An honour for this ummah.** No other people kept their scripture with such care that they can say, for every letter, which reader recited it and from whom he took it, back to the Prophet."),
             .table("Why more than one reading", columns: ["Reason", "What it means"], rows: [
                 ["Ease", "The Arabs spoke many dialects; many were old or unlettered"],
                 ["More meaning", "A second āyah in the space of one"],
-                ["Preservation", "Different chains and cities, all fitting the one rasm"],
+                ["Preservation", "Different chains and cities, all fitting ʿUthmān’s copies"],
                 ["Honour", "Every letter’s reader is known, back to the Prophet ﷺ"],
             ]),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Are the ten qirāʾāt ten different Qurans?**"),
-            .text("No. There is one Quran, one rasm, and one meaning; the readings are the ways that one Quran was revealed to be recited. A Ḥafṣ muṣḥaf and a Warsh muṣḥaf are the same book, and a scholar of the readings recites all ten."),
+            .text("No. There is one Quran, written in the copies the Companions agreed on; the readings are the ways that one Quran was revealed to be recited. A Ḥafṣ muṣḥaf and a Warsh muṣḥaf are the same book, and a scholar of the readings recites all ten."),
             .markdown("**Is Ḥafṣ the “real” Quran and the others variants?**"),
             .text("No. Ḥafṣ is simply the most widespread riwāyah today. Warsh is read across North and West Africa, Qālūn in Libya and Tunisia, and ad-Dūrī from Abū ʿAmr in parts of Sudan, and each is as fully the Quran as Ḥafṣ. Preferring one in your own recitation is fine; treating the others as less than Quran is not."),
             .markdown("**Are the qirāʾāt the same as the seven aḥruf?**"),
@@ -3615,7 +3623,7 @@ struct QiraatContradictView: View {
         ArticleSection("KEY TERMS", only: .long, [
             .markdown("**Qirāʾah (قِرَاءَة)**, plural **qirāʾāt**: from **ق-ر-أ**, to recite: one of the canonical ways of reciting the Quran, named after the imām who taught it, such as the qirāʾah of ʿĀṣim."),
             .markdown("**Riwāyah (رِوَايَة)**: from **ر-و-ي**, to transmit: one transmitter’s line of a qirāʾah, such as Ḥafṣ from ʿĀṣim or Warsh from Nāfiʿ."),
-            .markdown("**Rasm (رَسم)**: the written skeleton of the Uthmanic muṣḥaf, its letters without later dots and vowels, which every canonical reading must fit."),
+            .markdown("**Rasm (رَسم)**: the written skeleton of the Uthmanic muṣḥaf, its letters without later dots and vowels, which every canonical reading must fit in at least one of the copies he sent."),
             .markdown("**Ikhtilāf at-tanawwuʿ (اختِلَاف التَّنَوُّع)**: a difference of variety, from **ن-و-ع**, kind: two sayings that are both true and sit together. Every difference between the canonical readings is of this kind."),
             .markdown("**Ikhtilāf at-taḍādd (اختِلَاف التَّضَادّ)**: a difference of contradiction, from **ض-د-د**, opposite: two sayings of which one must be false. It is not found in the speech of Allah."),
             .markdown("**Mutawātir (مُتَوَاتِر)**: from **و-ت-ر**, to follow one after another: transmitted by so many, at every stage, that error or collusion is ruled out. The canonical readings are carried this way."),

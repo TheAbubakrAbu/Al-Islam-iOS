@@ -25,6 +25,32 @@ final class WordSimplifierTests: XCTestCase {
         XCTAssertEqual(WordSimplifier.letterRanges(in: simple.text).count, 3)
     }
 
+    /// مِا۟ئَةَ (2:259): the simple word, مِئَتَ, leaves the silent alif out and writes the taa marbuuTah as the ت it
+    /// is read as. In the simple word only the ت can be marked: the alif has no place there. In the written word
+    /// both are, the alif left out and the ة respelled (Abu, 2026-12-29: "underline on both before and after
+    /// and sometimes there is no underlining at all").
+    func testALetterLeftOutIsMarkedOnTheWrittenWord() throws {
+        let hundred = "\u{0645}\u{0650}\u{0627}\u{0652}\u{0626}\u{064E}\u{0629}\u{064E}"
+        let written = WordSimplifier.simplify(hundred, options: .asWritten)
+        let simple = WordSimplifier.simplify(hundred, options: all)
+        XCTAssertNotEqual(simple.text, written.text)
+        XCTAssertEqual(WordSimplifier.changedLetters(in: simple, from: written), [false, false, true], simple.text)
+        let marked = WordSimplifier.changedLetters(in: written, from: simple)
+        XCTAssertEqual(marked, [false, true, false, true])
+        let ranges = WordSimplifier.letterRanges(in: written.text)
+        XCTAssertEqual(ranges.count, marked.count)
+        let alif = try XCTUnwrap(zip(ranges, marked).first { $0.1 }?.0)
+        XCTAssertEqual((written.text as NSString).substring(with: alif).unicodeScalars.first?.value, 0x0627)
+
+        // A run stopped on this word keeps its ة, so the alif left out is all that is marked, on the mushaf's spelling.
+        let phrase = try XCTUnwrap(WordSimplifier.phrase([hundred], span: 0...0, options: all))
+        XCTAssertTrue(phrase.changed.isEmpty)
+        XCTAssertEqual(phrase.writtenChanged.count, 1)
+        for range in phrase.writtenChanged {
+            XCTAssertLessThanOrEqual(range.location + range.length, (phrase.written as NSString).length)
+        }
+    }
+
     /// A run of words as read: مِن رَّبِّهِمۡ loses the merged noon's shaddah work, and says it differs.
     func testPhraseRespellsARunOfWords() throws {
         // مِن رَّبِّهِمۡ
@@ -35,6 +61,11 @@ final class WordSimplifierTests: XCTestCase {
         XCTAssertEqual(phrase.text.split(separator: " ").count, 2)
         for range in phrase.changed {
             XCTAssertLessThanOrEqual(range.location + range.length, (phrase.text as NSString).length)
+        }
+        // The mushaf's words are marked on their side of the same differences.
+        XCTAssertFalse(phrase.writtenChanged.isEmpty)
+        for range in phrase.writtenChanged {
+            XCTAssertLessThanOrEqual(range.location + range.length, (phrase.written as NSString).length)
         }
         // Out of range, and a word with a sign Simple cannot spell (imaalah, 11:41).
         XCTAssertNil(WordSimplifier.phrase(tokens, span: 1...2, options: all))

@@ -1,8 +1,9 @@
-// The three AR views, each a model that puts a scene on the stage (ARStage.swift) and tells the screen
+// The AR views, each a model that puts a scene on the stage (ARStage.swift) and tells the screen
 // (ARExperienceView.swift) what to say about it:
 //
 //  - the Qiblah: a line on the floor from your feet to Makkah, and a prayer mat to lay along it
 //  - the sky: where the sun is at each prayer today, and where the moon is
+//  - the new crescent: where to look for it, on the evening a month may begin (ARCrescent.swift)
 //  - the Kaaba: a model to turn over, or to stand on a table, in a room, or at its true size; and the
 //    Prophet's Mosque and al-Masjid al-Aqsa the same way (HolySite.swift says what each is)
 //
@@ -13,7 +14,7 @@ import SceneKit
 import CoreLocation
 
 enum ARExperienceKind: String, Identifiable, CaseIterable {
-    case qibla, sky, kaaba
+    case qibla, sky, crescent, kaaba
 
     var id: String { rawValue }
 
@@ -22,15 +23,16 @@ enum ARExperienceKind: String, Identifiable, CaseIterable {
         switch self {
         case .qibla: return String(localized: "Qiblah in AR")
         case .sky: return String(localized: "Sky in AR")
+        case .crescent: return String(localized: "New Crescent in AR")
         case .kaaba: return String(localized: "Kaaba in 3D")
         }
     }
 
-    /// Whether it is offered here at all. The two that show where things ARE need a phone that knows which
+    /// Whether it is offered here at all. The three that show where things ARE need a phone that knows which
     /// way it points; the model of the Kaaba can be turned over anywhere, a Mac included.
     var isOffered: Bool {
         switch self {
-        case .qibla, .sky:
+        case .qibla, .sky, .crescent:
             #if HAS_ADHAN
             return ARAvailability.offersLiveViews
             #else
@@ -167,6 +169,13 @@ class ARExperienceModel: NSObject, ObservableObject, ARStageDriver {
         return inView
     }
 
+    /// The eight winds round the horizon, as the sky's labels: the marks are `ARSkyScene`'s.
+    fileprivate static var windLabels: [String: ARLabel] {
+        let winds = [("N", String(localized: "N")), ("NE", String(localized: "NE")), ("E", String(localized: "E")), ("SE", String(localized: "SE")),
+                     ("S", String(localized: "S")), ("SW", String(localized: "SW")), ("W", String(localized: "W")), ("NW", String(localized: "NW"))]
+        return Dictionary(uniqueKeysWithValues: winds.map { ("wind.\($0.0)", ARLabel(title: $0.1, isPlain: true)) })
+    }
+
     /// The four winds' letters in the reader's language.
     fileprivate static var windLetters: [String] {
         [String(localized: "N"), String(localized: "E"), String(localized: "S"), String(localized: "W")]
@@ -183,6 +192,29 @@ private func arLocation() -> Location? {
     guard let here = LiveState.shared.currentLocation, here.latitude != 1000, here.longitude != 1000,
           abs(here.latitude) <= 90, abs(here.longitude) <= 180 else { return nil }
     return here
+}
+
+/// The painted sky behind the lines when there is no camera: day, dusk or night as the sun is.
+private final class ARPaintedSky {
+    private var node: SCNNode?
+    private var altitude = 0.0
+
+    func paint(on anchor: SCNNode, sunAltitude: Double) {
+        guard node == nil || abs(altitude - sunAltitude) > 1.5 else { return }
+        altitude = sunAltitude
+        if let node {
+            node.geometry?.firstMaterial?.diffuse.contents = ARBackdrop.picture(sunAltitude: sunAltitude)
+        } else {
+            let made = ARBackdrop.make(sunAltitude: sunAltitude)
+            anchor.addChildNode(made)
+            node = made
+        }
+    }
+
+    func takeDown() {
+        node?.removeFromParentNode()
+        node = nil
+    }
 }
 
 // MARK: - The Qiblah
@@ -481,13 +513,18 @@ final class ARSkyModel: ARExperienceModel {
     /// The bright stars come out at night. Kept from one visit to the next.
     @Published private(set) var showsStars = UserDefaults.standard.object(forKey: ARSkyModel.starsKey) as? Bool ?? true
     static let starsKey = "arSkyShowsStars"
+    /// The sun's path on the longest and the shortest day, beside today's. Kept too; off until asked for.
+    @Published private(set) var showsYear = UserDefaults.standard.bool(forKey: ARSkyModel.yearKey)
+    static let yearKey = "arSkyShowsYear"
+    /// How long today is beside those two, in words, while they are shown.
+    @Published private(set) var yearNote: String?
+    private var yearDays: [ARSkyScene.YearDay] = []
 
     private let latitude: Double
     private let longitude: Double
     private let sky: ARSkyScene
     private var player: Timer?
-    private var backdrop: SCNNode?
-    private var backdropAltitude = 1_000.0
+    private let painted = ARPaintedSky()
     private(set) var dayStart = Date()
     private var stops: [(id: String, name: String, date: Date, azimuth: Double, altitude: Double)] = []
     private var lastTick: TimeInterval = 0
@@ -552,8 +589,10 @@ final class ARSkyModel: ARExperienceModel {
             qibla = Qibla(coordinates: Coordinates(latitude: latitude, longitude: longitude)).direction
         }
         qiblaAzimuth = qibla
+        yearDays = showsYear ? Self.yearDays(near: dayStart.addingTimeInterval(43_200), latitude: latitude, longitude: longitude) : []
+        yearNote = showsYear ? todaysLengthNote() : nil
         sky.rebuild(dayStart: dayStart, latitude: latitude, longitude: longitude,
-                    stops: stops.map { ARSkyScene.Stop(id: $0.id, date: $0.date) }, qiblaAzimuth: qibla)
+                    stops: stops.map { ARSkyScene.Stop(id: $0.id, date: $0.date) }, qiblaAzimuth: qibla, yearDays: yearDays)
 
         func prayer(_ name: String) -> Prayer? {
             prayers.first { $0.nameTransliteration == name && $0.time >= dayStart && $0.time < dayEnd }
@@ -613,13 +652,15 @@ final class ARSkyModel: ARExperienceModel {
             labels["moon"] = ARLabel(title: String(localized: "Moon"), subtitle: "\(moonPhase), \(moonPercent)%".localizedDigits,
                                      symbol: "moon.fill", tint: UIColor(red: 0.86, green: 0.9, blue: 1, alpha: 1))
         }
-        let winds = [("N", String(localized: "N")), ("NE", String(localized: "NE")), ("E", String(localized: "E")), ("SE", String(localized: "SE")),
-                     ("S", String(localized: "S")), ("SW", String(localized: "SW")), ("W", String(localized: "W")), ("NW", String(localized: "NW"))]
-        for (id, letter) in winds { labels["wind.\(id)"] = ARLabel(title: letter, isPlain: true) }
+        labels.merge(Self.windLabels) { _, wind in wind }
         labels["qibla"] = ARLabel(title: String(localized: "Qiblah"), symbol: "location.north.fill", tint: ARColor.gold.platform)
         for event in sky.moonEvents {
             let title = event.id == "moonrise" ? String(localized: "Moonrise") : String(localized: "Moonset")
             labels[event.id] = ARLabel(title: title, subtitle: settings.formatDate(event.date))
+        }
+        for day in yearDays {
+            labels[day.id] = ARLabel(title: Self.name(of: day, in: yearDays), subtitle: "\(Self.shortDate(day.noon)), \(Self.length(of: day, latitude: latitude))",
+                                     tint: day.isLongest ? UIColor(red: 1, green: 0.76, blue: 0.4, alpha: 1) : UIColor(red: 0.6, green: 0.83, blue: 1, alpha: 1))
         }
         let starsShown = sky.starsShown
         if !starsShown.isEmpty {
@@ -662,18 +703,9 @@ final class ARSkyModel: ARExperienceModel {
         return simd_length(simd_float2(landing.x - foot.x, landing.z - foot.z)) < ARShadowStick.stoneRadius
     }
 
-    /// The painted sky behind the lines when there is no camera: day, dusk or night as the sun is.
     private func paintBackdrop() {
         guard world == .drawn, hasLocation else { return }
-        guard backdrop == nil || abs(backdropAltitude - sun.altitude) > 1.5 else { return }
-        backdropAltitude = sun.altitude
-        if let backdrop {
-            backdrop.geometry?.firstMaterial?.diffuse.contents = ARBackdrop.picture(sunAltitude: sun.altitude)
-        } else {
-            let node = ARBackdrop.make(sunAltitude: sun.altitude)
-            stage.skyAnchor.addChildNode(node)
-            backdrop = node
-        }
+        painted.paint(on: stage.skyAnchor, sunAltitude: sun.altitude)
     }
 
     override func worldChanged() {
@@ -684,12 +716,7 @@ final class ARSkyModel: ARExperienceModel {
             stick.setWorld(drawn: world == .drawn)
             reloadLabels()
         }
-        if world == .drawn {
-            paintBackdrop()
-        } else {
-            backdrop?.removeFromParentNode()
-            backdrop = nil
-        }
+        if world == .drawn { paintBackdrop() } else { painted.takeDown() }
     }
 
     #if DEBUG
@@ -785,6 +812,54 @@ final class ARSkyModel: ARExperienceModel {
         UserDefaults.standard.set(showsStars, forKey: Self.starsKey)
         sky.showsStars = showsStars
         show(moment)
+    }
+
+    // MARK: The longest and the shortest day
+
+    /// Lays the sun's paths on those two days beside today's, or takes them up.
+    func toggleYear() {
+        showsYear.toggle()
+        UserDefaults.standard.set(showsYear, forKey: Self.yearKey)
+        rebuildDay(for: dayStart)
+        show(moment)
+    }
+
+    /// The two days of the year nearest this one on which the sun stands furthest north and furthest south:
+    /// the longest and the shortest day, which way round depending on the half of the Earth.
+    static func yearDays(near date: Date, latitude: Double, longitude: Double) -> [ARSkyScene.YearDay] {
+        [90.0, 270.0].map { place in
+            let noon = Celestial.solarNoon(near: Celestial.sunReaches(place, near: date), longitude: longitude)
+            let light = Celestial.daylight(around: noon, latitude: latitude, longitude: longitude)
+            let isLongest = (place == 90) == (latitude >= 0)
+            return ARSkyScene.YearDay(id: isLongest ? "longestDay" : "shortestDay", noon: noon, rise: light?.rise, set: light?.set, isLongest: isLongest)
+        }
+    }
+
+    /// Longest and shortest, except right by the equator, where the two are the same length to the minute
+    /// and only the side of the sky differs.
+    private static func name(of day: ARSkyScene.YearDay, in days: [ARSkyScene.YearDay]) -> String {
+        let lengths = days.compactMap { day in day.rise.flatMap { rise in day.set.map { $0.timeIntervalSince(rise) } } }
+        if lengths.count == 2, abs(lengths[0] - lengths[1]) < 300 {
+            return Calendar(identifier: .gregorian).component(.month, from: day.noon) == 6 ? String(localized: "June Solstice") : String(localized: "December Solstice")
+        }
+        return day.isLongest ? String(localized: "Longest Day") : String(localized: "Shortest Day")
+    }
+
+    /// How long the sun is up on it, or that it does not set or rise at all.
+    private static func length(of day: ARSkyScene.YearDay, latitude: Double) -> String {
+        if let rise = day.rise, let set = day.set { return FlightFormat.duration(set.timeIntervalSince(rise)) }
+        return day.isLongest ? String(localized: "the sun does not set") : String(localized: "the sun does not rise")
+    }
+
+    private static func shortDate(_ date: Date) -> String {
+        date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    private func todaysLengthNote() -> String? {
+        let noon = Celestial.solarNoon(near: dayStart.addingTimeInterval(43_200), longitude: longitude)
+        guard let light = Celestial.daylight(around: noon, latitude: latitude, longitude: longitude) else { return nil }
+        let today = FlightFormat.duration(light.set.timeIntervalSince(light.rise))
+        return String(localized: "Today the sun is up for \(today). Every other day of the year, its path lies between these two.")
     }
 
     // MARK: The shadow stick
@@ -958,11 +1033,274 @@ final class ARSkyModel: ARExperienceModel {
         }
     }
 }
+
+// MARK: - The new crescent
+
+/// Where to look for the new moon on the evenings a month may begin: the sun going down, the young moon
+/// after it, and a bar to move through the time between. What it works out is in ARCrescent.swift.
+final class ARCrescentModel: ARExperienceModel {
+    let hasLocation: Bool
+    let place: String
+    /// The evenings after this new moon, up to three.
+    let evenings: [CrescentEvening]
+    @Published private(set) var index = 0
+    @Published private(set) var moment = Date()
+    /// Following the clock: only while the evening shown is happening.
+    @Published private(set) var isLive = false
+    @Published private(set) var isPlaying = false
+    @Published private(set) var isSeeking = false
+
+    private let latitude: Double
+    private let longitude: Double
+    private let sky: ARSkyScene
+    private let painted = ARPaintedSky()
+    private var player: Timer?
+    private var lastTick: TimeInterval = 0
+    /// What the arrow is after, for the render thread. Under the lock.
+    private var sought: simd_float3?
+
+    init() {
+        let here = arLocation()
+        hasLocation = here != nil
+        latitude = here?.latitude ?? 0
+        longitude = here?.longitude ?? 0
+        place = here?.displayCity ?? ""
+        let next = here.flatMap { Celestial.nextCrescent(from: Date(), latitude: $0.latitude, longitude: $0.longitude) }
+        evenings = next?.evenings ?? []
+        sky = ARSkyScene(moonTexture: Bundle.main.url(forResource: "MoonColor", withExtension: "jpg"))
+        super.init(stage: ARStage(prefersCamera: true, wantsPlanes: false))
+        guard let next else { return }
+        // The stars come out around it as they will that evening.
+        stage.skyAnchor.addChildNode(sky.root)
+        var first = next.first
+        #if DEBUG
+        // `-arEvening 0`: that evening of the three, for a picture.
+        let arguments = ProcessInfo.processInfo.arguments
+        if let i = arguments.firstIndex(of: "-arEvening"), arguments.indices.contains(i + 1), let asked = Int(arguments[i + 1]),
+           evenings.indices.contains(asked) { first = asked }
+        #endif
+        open(first)
+        seek(true)
+        worldChanged()
+    }
+
+    var evening: CrescentEvening? { evenings.indices.contains(index) ? evenings[index] : nil }
+
+    /// The stretch of the evening that is shown: from just before the first of the two goes down to just
+    /// after the second.
+    private static func span(of evening: CrescentEvening) -> (start: Date, end: Date) {
+        (min(evening.sunset, evening.moonset).addingTimeInterval(-600), max(evening.sunset, evening.moonset).addingTimeInterval(300))
+    }
+
+    /// Whether the evening shown is this one, now.
+    var isHappening: Bool {
+        guard let evening else { return false }
+        let span = Self.span(of: evening), now = Date()
+        return now >= span.start && now <= span.end
+    }
+
+    /// How far through the evening the moment is.
+    var fraction: Double {
+        guard let evening else { return 0 }
+        let span = Self.span(of: evening)
+        return min(1, max(0, moment.timeIntervalSince(span.start) / span.end.timeIntervalSince(span.start)))
+    }
+
+    /// Shows one of the evenings, at its best moment, or at this one if it is happening.
+    func open(_ new: Int) {
+        guard evenings.indices.contains(new) else { return }
+        pause()
+        index = new
+        let evening = evenings[new], span = Self.span(of: evening)
+        sky.rebuildEvening(from: span.start, to: span.end, sunset: evening.sunset, moonset: evening.moonset,
+                           best: evening.chance.isWorthLooking ? evening.best : nil, latitude: latitude, longitude: longitude)
+        setMarks(sky.marks)
+        isLive = isHappening
+        // An evening with nothing to look for opens as the sun goes down, with the moon by it or gone.
+        show(isLive ? Date() : evening.chance.isWorthLooking ? evening.best : min(evening.sunset, evening.moonset))
+        let toward = sky.moonNow
+        // A little under the horizon: the card covers the lower part of the screen, so this puts the line the
+        // moon goes down to in the middle of what is left.
+        stage.look(azimuth: toward.azimuth, altitude: -4)
+        worldChanged()
+    }
+
+    private func show(_ date: Date) {
+        moment = date
+        sky.setMoment(date)
+        // Through the camera, on the evening itself, the real one is there to be found: only the ring is drawn.
+        sky.showsMoonBody = !(isLive && world == .camera)
+        if isSeeking {
+            let direction = self.direction
+            locked { self.sought = direction }
+        }
+        paintBackdrop()
+        reloadLabels()
+    }
+
+    private var direction: simd_float3 { ARMath.direction(azimuth: sky.moonNow.azimuth, altitude: sky.moonNow.altitude) }
+
+    private func reloadLabels() {
+        guard let evening else { return }
+        let settings = Settings.shared
+        var labels = Self.windLabels
+        labels["moon"] = ARLabel(title: evening.chance.isWorthLooking ? String(localized: "New Crescent") : String(localized: "Moon"),
+                                 subtitle: isLive ? nil : settings.formatDate(moment),
+                                 symbol: "moon.fill", tint: UIColor(red: 0.86, green: 0.9, blue: 1, alpha: 1))
+        labels["sunset"] = ARLabel(title: String(localized: "Sunset"), subtitle: settings.formatDate(evening.sunset),
+                                   symbol: "sunset.fill", tint: UIColor(red: 1, green: 0.72, blue: 0.38, alpha: 1))
+        labels["moonset"] = ARLabel(title: String(localized: "Moonset"), subtitle: settings.formatDate(evening.moonset))
+        if evening.chance.isWorthLooking {
+            labels["best"] = ARLabel(title: String(localized: "Best Time"), subtitle: settings.formatDate(evening.best))
+        }
+        stage.reloadLabels(labels)
+    }
+
+    private func paintBackdrop() {
+        guard world == .drawn, !evenings.isEmpty else { return }
+        painted.paint(on: stage.skyAnchor, sunAltitude: sky.sunNow.altitude)
+    }
+
+    override func worldChanged() {
+        guard !evenings.isEmpty else { return }
+        sky.grid.isHidden = world == .camera
+        sky.showsMoonBody = !(isLive && world == .camera)
+        if world == .drawn { paintBackdrop() } else { painted.takeDown() }
+    }
+
+    override func stop() {
+        pause()
+        super.stop()
+    }
+
+    // MARK: The time bar
+
+    func scrub(to fraction: Double) {
+        pause()
+        move(to: fraction)
+    }
+
+    private func move(to fraction: Double) {
+        guard let evening else { return }
+        isLive = false
+        let span = Self.span(of: evening)
+        let seconds = min(1, max(0, fraction)) * span.end.timeIntervalSince(span.start)
+        show(span.start.addingTimeInterval((seconds / 60).rounded() * 60))
+    }
+
+    /// Plays the evening through in about ten seconds, from the start if the bar is at its end.
+    func togglePlaying() {
+        if isPlaying { pause(); return }
+        guard let evening else { return }
+        let span = Self.span(of: evening), whole = span.end.timeIntervalSince(span.start)
+        isLive = false
+        if fraction >= 0.99 { show(span.start) }
+        isPlaying = true
+        let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            let next = self.moment.addingTimeInterval(whole / 200)
+            self.show(min(next, span.end))
+            if next >= span.end { self.pause() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        player = timer
+    }
+
+    private func pause() {
+        player?.invalidate()
+        player = nil
+        if isPlaying { isPlaying = false }
+    }
+
+    func goLive() {
+        guard isHappening else { return }
+        pause()
+        isLive = true
+        show(Date())
+    }
+
+    // MARK: Finding it
+
+    func seek(_ on: Bool) {
+        isSeeking = on
+        let direction = on ? self.direction : nil
+        locked { self.sought = direction }
+    }
+
+    override func stage(_ stage: ARStage, frame pose: ARPose, at time: TimeInterval) {
+        let sought = locked { self.sought }
+        let found = point(at: pose.hasNorth ? sought : nil, pose: pose, time: time)
+        if found, sought != nil {
+            locked { self.sought = nil }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.isSeeking else { return }
+                self.isSeeking = false
+                Settings.shared.hapticSuccess()
+            }
+        }
+        if time - lastTick > 20 {
+            lastTick = time
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.isLive else { return }
+                // Once the evening is over it stays where it ended, and stops saying "now".
+                if self.isHappening { self.show(Date()) } else { self.isLive = false; self.show(self.moment) }
+            }
+        }
+    }
+
+    // MARK: In words
+
+    /// The day, as people arrange to meet on it.
+    var dayText: String {
+        guard let evening else { return "" }
+        return evening.sunset.formatted(.dateTime.weekday(.wide).month(.wide).day())
+    }
+
+    /// The Hijri day that ends with this sunset, by the app's calendar and the reader's adjustment of it.
+    var hijriText: String? {
+        guard let evening else { return nil }
+        let settings = Settings.shared
+        // Some hours before the sun goes down, so that the day is the one ending whatever is chosen for Maghrib.
+        guard let day = settings.hijriCalendar.date(byAdding: .day, value: settings.hijriOffset, to: evening.sunset.addingTimeInterval(-4 * 3_600)) else { return nil }
+        let text = AppLanguage.isArabicScript ? settings.arabicHijriText(for: day).localizedDigits : MoonViewer.hijriFormatter.string(from: day)
+        return String(localized: "After sunset on \(text)")
+    }
+
+    /// Whether it can be seen, in one line.
+    var verdict: String {
+        switch evening?.chance {
+        case .easy: return String(localized: "Easy to see in a clear sky")
+        case .clearSky: return String(localized: "Can be seen in a very clear sky")
+        case .binoculars: return String(localized: "Binoculars may be needed to find it")
+        case .telescope: return String(localized: "Only through binoculars or a telescope")
+        case .tooThin: return String(localized: "Too thin and too near the sun to be seen")
+        case .setsFirst: return String(localized: "The moon sets before the sun")
+        case .notYet: return String(localized: "The new moon has not come yet")
+        case nil: return ""
+        }
+    }
+
+    /// Where it stands at the best moment, measured from things a person can see.
+    var whereText: String? {
+        guard let evening, evening.chance.isWorthLooking else { return nil }
+        let time = Settings.shared.formatDate(evening.best)
+        let up = Int(evening.place.altitude.rounded()), side = Int(abs(evening.turnFromSunset).rounded())
+        let first: String
+        if side == 0 {
+            first = String(localized: "At \(time), the best time, it stands \(up)° above the horizon, right over where the sun went down.")
+        } else if evening.turnFromSunset > 0 {
+            first = String(localized: "At \(time), the best time, it stands \(up)° above the horizon, \(side)° to the right of where the sun went down.")
+        } else {
+            first = String(localized: "At \(time), the best time, it stands \(up)° above the horizon, \(side)° to the left of where the sun went down.")
+        }
+        return first + " " + String(localized: "A fist at arm's length covers about 10°.")
+    }
+}
 #endif
 
 // MARK: - A model: the Kaaba, the Prophet's Mosque, al-Masjid al-Aqsa (HolySite.swift)
 
-/// One of the three mosques as a model: on its turntable, or standing in the room through the camera.
+/// One of the three mosques, or the map of the Hajj, as a model: on its turntable, or standing in the room through the camera.
 final class ARSiteModel: ARExperienceModel {
     let site: HolySite
     /// How large it can stand in the room: the first is where it starts.
@@ -979,10 +1317,14 @@ final class ARSiteModel: ARExperienceModel {
     @Published var selected: SitePartInfo? {
         didSet { if selected != oldValue { goNear() } }
     }
+    /// The days of the Hajj, for its map: which is being read, or nil while the whole of it is in view.
+    let steps: [HajjGuide.Step]
+    @Published private(set) var stepIndex: Int?
+    var step: HajjGuide.Step? { stepIndex.flatMap { steps.indices.contains($0) ? steps[$0] : nil } }
 
     private let holder = SCNNode()
     private let model: SCNNode
-    /// The way round the Kaaba. The other two have nothing that goes round them.
+    /// The way round the Kaaba. The others have nothing that goes round them.
     private let ring: SCNNode?
     private var pinch: Float = 1
     private var latestPose: ARPose?
@@ -995,6 +1337,7 @@ final class ARSiteModel: ARExperienceModel {
     /// - Parameter startsInRoom: opens through the camera rather than on the turntable, where there is one.
     init(site: HolySite = .kaaba, startsInRoom: Bool = false) {
         self.site = site
+        steps = site.steps
         sizes = site.sizes
         size = sizes[0]
         self.startsInRoom = startsInRoom && ARAvailability.cameraWorks
@@ -1046,9 +1389,27 @@ final class ARSiteModel: ARExperienceModel {
         guard !isInRoom else { return }
         if let id = selected?.id, let near = site.near(id), let part = site.parts.first(where: { $0.id == id }) {
             stage.nearOrbit(on: part.position - simd_float3(0, near.drop, 0), reach: near.reach, rise: near.rise)
+        } else if let step {
+            stage.nearOrbit(on: step.middle, reach: step.near.reach, rise: step.near.rise)
         } else {
             stage.wholeOrbit()
         }
+    }
+
+    /// Whether there is a day to go to that way: before the first is the whole of the way.
+    func canStep(_ offset: Int) -> Bool {
+        offset < 0 ? stepIndex != nil : (stepIndex ?? -1) + 1 < steps.count
+    }
+
+    /// The next day of the Hajj, or the one before: its part of the way is lit, and on the turntable the view
+    /// goes to it.
+    func goStep(_ offset: Int) {
+        guard canStep(offset) else { return }
+        let next = (stepIndex ?? -1) + offset
+        stepIndex = next < 0 ? nil : next
+        HajjModel.light(step?.legs, in: model)
+        // Closing a place's card already moves the view, and to the day this now is.
+        if selected != nil { selected = nil } else { goNear() }
     }
 
     override func start() {
@@ -1061,6 +1422,10 @@ final class ARSiteModel: ARExperienceModel {
         let arguments = ProcessInfo.processInfo.arguments
         if let i = arguments.firstIndex(of: "-kaabaPart"), arguments.indices.contains(i + 1) {
             selected = site.info(arguments[i + 1])
+        }
+        // `-hajjStep 2`: that many days on, for a picture.
+        if let i = arguments.firstIndex(of: "-hajjStep"), arguments.indices.contains(i + 1), let days = Int(arguments[i + 1]) {
+            for _ in 0 ..< days { goStep(1) }
         }
         #endif
     }
@@ -1102,6 +1467,10 @@ final class ARSiteModel: ARExperienceModel {
         } else {
             // From near one place, starting over is also closing its card.
             if stage.orbitIsNear { selected = nil }
+            if stepIndex != nil {
+                stepIndex = nil
+                HajjModel.light(nil, in: model)
+            }
             stage.resetOrbit()
         }
     }

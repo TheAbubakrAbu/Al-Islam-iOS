@@ -2059,7 +2059,7 @@ struct AyahRow: View, Equatable {
         #endif
         // Named under the ayah only beside a second translation, to tell the two apart. Alone, the list
         // names it once, after the last ayah.
-        let saheehCaption: String? = showEnglishMustafa && namesTranslation ? "\u{2014} Saheeh International" : nil
+        let saheehCaption: String? = showEnglishMustafa && namesTranslation ? "Saheeh International" : nil
 
         VStack(alignment: .leading, spacing: compact ? 4 : Self.textGap) {
             if !currentNote.isEmpty {
@@ -2399,7 +2399,7 @@ struct AyahRow: View, Equatable {
                     }
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
-                    translationFooter(footnotes, caption: namesTranslation ? "— Clear Quran (Mustafa Khattab)" : nil,
+                    translationFooter(footnotes, caption: namesTranslation ? "Clear Quran (Mustafa Khattab)" : nil,
                                       place: other == nil ? place : nil, englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
@@ -2424,7 +2424,7 @@ struct AyahRow: View, Equatable {
                     // Named in every full row: it is the translation someone chose, and its publisher asks
                     // to be named. The compact row and the watch name it where an English one stands beside it.
                     footerLine(caption: WatchMetric.pick(!compact, watch: false) || showEnglishSaheeh || showEnglishMustafa
-                                   ? "— \(other.name)" : nil,
+                                   ? other.name : nil,
                                place: place, englishSize: fontSizeEN)
                 }
                 .quranTestVeiledIfAvailable(testHidesEverything)

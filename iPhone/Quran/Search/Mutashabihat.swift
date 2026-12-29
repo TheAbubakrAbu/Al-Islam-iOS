@@ -538,6 +538,9 @@ struct PhraseOccurrencesView: View {
     @State private var rowSheet: AyahRowSheetRequest?
     /// The reader's Compact switch (`SurahView.compactRows`, the same key), at the top of the ayahs.
     @AppStorage("quranSurahSearchCompact") private var compactRows = false
+    /// What each ayah says differently, and the map, worked out once: every tap on the page compared all the ayahs
+    /// again, word by word (up to 70 of them; 2026-12-28).
+    @State private var memo = YouMemo()
 
     private struct Row: Identifiable {
         let key: String
@@ -566,13 +569,15 @@ struct PhraseOccurrencesView: View {
             let tokens = (phrase.occurrences[key] ?? []).flatMap { Array($0) }
             var contrast: [Int] = []
             if key != originKey, let originText {
-                let text = ayah.rawArabicText(surahId: parts[0], qiraahOverride: "")
-                let shared = Set(tokens)
-                let diff = QiraatWordDiff.compare(hafs: originText, riwayah: text)
-                let differing = diff.riwayahOnly.filter { !shared.contains($0) }
-                // Only near-twins get the orange: on an ayah that merely shares a short phrase, most
-                // words differ and tinting them all would say nothing. At most half may differ.
-                if differing.count * 2 <= max(1, diff.riwayah.count) { contrast = differing }
+                contrast = memo("contrast.\(key)") { () -> [Int] in
+                    let text = ayah.rawArabicText(surahId: parts[0], qiraahOverride: "")
+                    let shared = Set(tokens)
+                    let diff = QiraatWordDiff.compare(hafs: originText, riwayah: text)
+                    let differing = diff.riwayahOnly.filter { !shared.contains($0) }
+                    // Only near-twins get the orange: on an ayah that merely shares a short phrase, most
+                    // words differ and tinting them all would say nothing. At most half may differ.
+                    return differing.count * 2 <= max(1, diff.riwayah.count) ? differing : []
+                }
             }
             return Row(key: key, surah: surah, ayah: ayah, tokens: tokens, contrast: contrast)
         }
@@ -580,7 +585,10 @@ struct PhraseOccurrencesView: View {
 
     /// Where the phrase's ayahs part, for the map.
     private var junction: PhraseJunction? {
-        PhraseJunction.of(phrase, originKey: originKey ?? phrase.sourceKey, text: PhraseJunction.hafsText)
+        // In an array: the memo cannot hold "no map" (nil) by itself.
+        memo("junction.\(quranData.quran.count)") {
+            [PhraseJunction.of(phrase, originKey: originKey ?? phrase.sourceKey, text: PhraseJunction.hafsText)]
+        }[0]
     }
 
     var body: some View {

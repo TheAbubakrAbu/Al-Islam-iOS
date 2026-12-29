@@ -33,8 +33,9 @@ final class TasbihCounters: ObservableObject {
     /// time this build runs, so nobody's history starts at zero.
     private(set) var lifetimeCount: Int { didSet { dirty.insert(.lifetime) } }
 
-    /// Counts tapped per local calendar day, keyed "yyyy-MM-dd". The keys ARE the days the tasbih was
-    /// used, which is what the streak walks; the values give today's count.
+    /// Counts tapped per day, keyed "yyyy-MM-dd". The keys ARE the days the tasbih was used, which is
+    /// what the streak walks; the values give today's count. A day turns over where the app's day does
+    /// (`today`): at Fajr, or at midnight for whoever chose that.
     private(set) var countsByDay: [String: Int] { didSet { dirty.insert(.days) } }
 
     private struct Dirty: OptionSet {
@@ -164,10 +165,15 @@ final class TasbihCounters: ObservableObject {
         return calendar
     }()
 
-    static func dayKey(_ date: Date = Date()) -> String {
+    static func dayKey(_ date: Date) -> String {
         let parts = keyCalendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
+
+    /// The day a count belongs to now, as the activity log and every daily card have it (`DailyRollover`).
+    /// It was the calendar's until 2026-12-28: after midnight Today went back to 0 here, while the Dhikr
+    /// ring on Your Progress went on with the evening's count until Fajr.
+    static var today: Date { Settings.shared.dailyAnchor() }
 
     private static func date(fromDayKey key: String) -> Date? {
         let bits = key.split(separator: "-").compactMap { Int($0) }
@@ -217,7 +223,7 @@ final class TasbihCounters: ObservableObject {
     }
 
     /// Counts tapped today.
-    var todayCount: Int { countsByDay[Self.dayKey()] ?? 0 }
+    var todayCount: Int { countsByDay[Self.dayKey(Self.today)] ?? 0 }
 
     /// Days on which the tasbih was used at all.
     var activeDayCount: Int { countsByDay.count }
@@ -228,7 +234,7 @@ final class TasbihCounters: ObservableObject {
     private var streakCache: (day: String, dayCount: Int, current: Int, best: Int)?
 
     private func streaks() -> (current: Int, best: Int) {
-        let today = Self.dayKey()
+        let today = Self.dayKey(Self.today)
         if let cached = streakCache, cached.day == today, cached.dayCount == countsByDay.count {
             return (cached.current, cached.best)
         }
@@ -247,8 +253,7 @@ final class TasbihCounters: ObservableObject {
 
     private func computeCurrentStreak() -> Int {
         let calendar = Self.keyCalendar
-        let today = calendar.startOfDay(for: Date())
-        var day = today
+        var day = calendar.startOfDay(for: Self.today)
         if countsByDay[Self.dayKey(day)] == nil {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day),
                   countsByDay[Self.dayKey(yesterday)] != nil else { return 0 }
@@ -285,7 +290,7 @@ final class TasbihCounters: ObservableObject {
         guard amount > 0 else { return }
         UsageLog.count(.dhikr(phrase: index), by: amount)
         lifetimeCount += amount
-        countsByDay[Self.dayKey(), default: 0] += amount
+        countsByDay[Self.dayKey(Self.today), default: 0] += amount
         ActivityLog.shared.record(.dhikr, count: amount)
     }
 
@@ -324,20 +329,23 @@ struct TasbihStatsStrip: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var counts = TasbihCounters.shared
-    /// Moved when the date turns: Today and the streak are read against the clock, and nothing else redraws
-    /// a strip left open past midnight.
-    @State private var day = Date()
+    #if os(iOS)
+    /// Today and the streak are read against the clock: this redraws a strip left open as the day turns.
+    @ObservedObject private var day = DailyTurn.shared
+    #endif
 
     var body: some View {
+        #if os(iOS)
         content
-            .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
-                day = Date()
-            }
+        #else
+        // The watch has no `DailyTurn`: drawn now, and again at the moment the day turns. A schedule's last time
+        // never draws (measured 2026-12-28), so one that never comes stands after it.
+        TimelineView(.explicit([.distantPast, Settings.shared.nextDailyRollover(), .distantFuture])) { _ in content }
+        #endif
     }
 
     @ViewBuilder
     private var content: some View {
-        let _ = day
         #if os(iOS)
         // The four are equals: they shrink together, then go two by two, rather than each shrinking
         // on its own (Abu, 2026-12-10: "it's chopped").

@@ -15,6 +15,16 @@ import SwiftUI
 // before where we didn't need to scroll"). `LegendRuleTests` holds every example to its words, every
 // color to an entry and every colored rule to one tile.
 
+/// The kind of a rule that a word is, for a card asked for from that word (`LegendRuleCard.focus`).
+struct LegendRuleFocus: Hashable {
+    /// A `TajweedRuleKind.id` of the rule.
+    let kind: String
+    /// The kind is known by a name of its own (Madd al-Farq), so the card is named for it and says which rule
+    /// it is a kind of. False for a case of the rule (a raa heavy by its own vowel): the card keeps the rule's
+    /// names and puts the case first.
+    var takesNames = false
+}
+
 struct LegendRule: Identifiable {
     let id: String
     /// Romanized, as the rest of the app names rules.
@@ -45,6 +55,10 @@ struct LegendRule: Identifiable {
     var kinds: [TajweedRuleKind] = []
     /// The example its tile and its card lead with, where that is not its first: one of the above.
     var hero: TajweedPhraseExample? = nil
+
+    /// Its name as a sentence says it: the two necessary madds and the hukmi one are listed under "Madd", so
+    /// their short names leave the word out.
+    var fullName: String { ["laazimKalimi", "laazimHarfi", "munfasilHukmi"].contains(id) ? "Madd " + name : name }
 
     var allExamples: [TajweedPhraseExample] { examples + kinds.flatMap(\.examples) }
     var lead: TajweedPhraseExample? { hero ?? allExamples.first }
@@ -344,7 +358,7 @@ struct LegendRuleSection: Identifiable {
                 id: "idghaamNaaqis", name: "Idghām Nāqiṣ", arabic: "إِدغَامٌ نَاقِص",
                 meaning: String(localized: "An incomplete merge"), sample: "طت",
                 gist: String(localized: "The heavy letter ط merges into the ت after it but keeps its heaviness: clamp the tongue for ط, then release a ت."),
-                tip: String(localized: "The ط has no mark, and the ت after it has no shaddah: that is the sign that the merge is not complete."),
+                tip: String(localized: "Why it is not grey: grey is for a letter that is not read at all, and this ط is half read, its heaviness is still heard. The printed tajweed mushaf leaves it black too. Its sign is in the marks: the ط has no sukoon, and the ت after it has no shaddah, so the merge is not complete."),
                 examples: [TajweedPhraseExample(5, 28, 1, paints: []),
                            TajweedPhraseExample(27, 22, 4, paints: []),
                            TajweedPhraseExample(12, 80, 20, paints: [])]
@@ -470,6 +484,10 @@ struct LegendRuleSection: Identifiable {
                                     detail: String(localized: "The laam of Allah's name is light after a kasra."),
                                     examples: [TajweedPhraseExample(1, 1, 0, 1, paints: []),
                                                TajweedPhraseExample(1, 2, 1, paints: [])]),
+                    // Abu, 2026-12-29: "For double tap name of Allah for tajweed at least say the first laam is silent".
+                    TajweedRuleKind(id: "first", name: String(localized: "The First Laam"), arabic: "",
+                                    detail: String(localized: "The name is written with two laams. The first is not read on its own: it merges into the second, so the second has the shaddah and the first has no mark at all."),
+                                    examples: [TajweedPhraseExample(2, 255, 0, paints: [])]),
                 ]
             ),
             LegendRule(
@@ -636,7 +654,9 @@ struct LegendRuleSection: Identifiable {
                 meaning: String(localized: "The soft letters, at a stop"), sample: "ـَيۡ", color: .maddSukoon,
                 length: .init(2, 4, 6),
                 gist: detail(.maddSukoon, "leen"),
-                tip: String(localized: "Read on and there is no madd at all: a soft sound, not lengthened."),
+                // Abu, 2026-12-29: "Doesn't hafs have madd lin?" He does, at a stop; the one a riwayah's legend
+                // names is Warsh's, before a hamzah.
+                tip: String(localized: "Hafs has this madd, at a stop only. Read on and there is no madd at all: a soft sound, not lengthened. Warsh has one more on the soft letters: before a hamzah in the same word, as in شَيۡء, he holds them four or six counts even reading on."),
                 families: ["leen"], examples: examples(.maddSukoon, "leen")
             ),
         ])
@@ -768,7 +788,7 @@ struct LegendKeySection: Identifiable {
                       color: .maddSeparated, counts: QiraatMaddLength(2, 4, 5),
                       gist: String(localized: "A long vowel ends one word and a hamzah begins the next, even where the two are written as one word."),
                       ruleIDs: ["munfasil", "munfasilHukmi", "silahKubra"]),
-            LegendKey(id: "aarid", name: "Madd ʿĀriḍ", arabic: "مَدٌّ عَارِضٌ لِلسُّكُون", brief: String(localized: "At a stop"), mark: LegendMark(("ـِي", .maddSukoon), ("ن", nil)),
+            LegendKey(id: "aarid", name: "ʿĀriḍ & Līn", arabic: "المَدُّ العَارِضُ وَاللِّين", brief: String(localized: "Madds at a stop"), mark: LegendMark(("ـِي", .maddSukoon), ("ن", nil)),
                       color: .maddSukoon, counts: QiraatMaddLength(2, 4, 6),
                       gist: String(localized: "Your stop takes the last letter's vowel away, so the long vowel or soft letter before it may be held longer."),
                       ruleIDs: ["aarid", "leen"]),

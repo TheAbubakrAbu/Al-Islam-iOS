@@ -8,6 +8,11 @@
 //
 // The moon is a ball lit from where the sun is, so its phase and the tilt of its bright edge come out as
 // they are in the real sky without being worked out.
+//
+// The same shell draws one evening on its own for the New Crescent view (`rebuildEvening`): the sun going
+// down, the young moon following it, and nothing else. There the moon is a drawn crescent and not the ball: a
+// day-old edge is a hundredth of the disc, which is less than a line on the screen and dimmer than the dusk
+// behind it. How it lies is worked out from where the sun is, so its tilt is the real one.
 import Foundation
 import SceneKit
 import simd
@@ -42,6 +47,17 @@ final class ARSkyScene {
         let azimuth: Double
     }
 
+    /// A day of the year laid beside today's: the longest, or the shortest.
+    struct YearDay: Equatable {
+        let id: String
+        /// When the sun is highest on it.
+        let noon: Date
+        /// Nil where the sun stays up, or down, all that day.
+        let rise: Date?
+        let set: Date?
+        let isLongest: Bool
+    }
+
     let root = SCNNode()
     /// The lines of the dome, for when there is no camera behind them.
     let grid = SCNNode()
@@ -56,6 +72,8 @@ final class ARSkyScene {
     private let moonNode = SCNNode()
     private let moonRing = SCNNode()
     private let moonLight = SCNNode()
+    /// The evening's crescent, in place of the ball.
+    private let crescent = SCNNode()
     private var latitude = 0.0, longitude = 0.0
     /// The bright stars, out once the sun is well down.
     private let stars: ARStarField
@@ -90,20 +108,28 @@ final class ARSkyScene {
 
     // MARK: Building
 
-    /// Draws the day: `dayStart` is the local midnight it begins at.
-    func rebuild(dayStart: Date, latitude: Double, longitude: Double, stops: [Stop], qiblaAzimuth: Double?) {
-        self.latitude = latitude
-        self.longitude = longitude
-        for child in root.childNodes where child !== sunNode && child !== moonNode && child !== moonRing && child !== moonLight
-            && child !== stars.root {
+    /// Takes down what the last day or evening drew. The sun, the moon and the stars stay: they only move.
+    private func clear() {
+        for child in root.childNodes where child !== sunNode && child !== moonNode && child !== moonRing && child !== crown && child !== moonLight
+            && child !== crescent && child !== stars.root {
             child.removeFromParentNode()
         }
         grid.childNodes.forEach { $0.removeFromParentNode() }
         marks = []
+        moonEvents = []
+    }
+
+    /// Draws the day: `dayStart` is the local midnight it begins at. `yearDays` are laid beside it.
+    func rebuild(dayStart: Date, latitude: Double, longitude: Double, stops: [Stop], qiblaAzimuth: Double?, yearDays: [YearDay] = []) {
+        self.latitude = latitude
+        self.longitude = longitude
+        clear()
 
         buildHorizon(qiblaAzimuth: qiblaAzimuth)
         buildGrid()
         root.addChildNode(grid)
+        // Under today's own path, so that near a solstice, when they all but meet, today's is the one seen.
+        for day in yearDays { addYearDay(day) }
 
         let dayEnd = dayStart.addingTimeInterval(86_400)
         let sunPath = Celestial.path(from: dayStart, to: dayEnd, step: 300) { Celestial.sun(at: $0, latitude: latitude, longitude: longitude) }
@@ -136,6 +162,96 @@ final class ARSkyScene {
         marks.append(contentsOf: stars.marks)
     }
 
+    /// Draws one evening: the sun's last hour and its going down, and the young moon after it, from `start`
+    /// to `end`. `best` is ringed on the moon's path when there is anything to look for.
+    func rebuildEvening(from start: Date, to end: Date, sunset: Date, moonset: Date, best: Date?, latitude: Double, longitude: Double) {
+        self.latitude = latitude
+        self.longitude = longitude
+        clear()
+
+        buildHorizon(qiblaAzimuth: nil)
+        buildGrid()
+        root.addChildNode(grid)
+
+        let sun: (Date) -> CelestialPoint = { Celestial.sun(at: $0, latitude: latitude, longitude: longitude) }
+        let moon: (Date) -> CelestialPoint = { Celestial.moon(at: $0, latitude: latitude, longitude: longitude) }
+        let down = sun(sunset)
+        // The glow the sun leaves behind it. In the drawing alone: outside, the sky has its own.
+        let glow = ARDraw.billboard(ARDraw.glow(ARColor(1, 0.55, 0.28, 0.55), core: 0.02), width: span(110), height: span(46))
+        glow.renderingOrder = -50
+        grid.adding(glow, at: place(azimuth: down.azimuth, altitude: 0, out: 1.02))
+
+        // An hour of both before the evening begins, so each is seen to come down to where it goes.
+        let before = start.addingTimeInterval(-3_600)
+        addPath(Celestial.path(from: before, to: end, step: 180, of: sun).map(\.point), width: span(0.5), color: Self.sunColor, name: "sunPath")
+        let moonPath = Celestial.path(from: before, to: end.addingTimeInterval(1_200), step: 180, of: moon)
+        addPath(moonPath.map(\.point), width: span(0.32), color: Self.moonColor, name: "moonPath")
+
+        // A bead every ten minutes from sunset to moonset: how long there is, counted out.
+        let bead = ARDraw.glow(ARColor(0.93, 0.96, 1), core: 0.5, pixels: 64)
+        for (_, point) in Celestial.path(from: sunset, to: max(sunset, moonset), step: 600, of: moon) where point.altitude > 0.3 {
+            let node = ARDraw.billboard(bead, width: span(0.8), height: span(0.8))
+            root.adding(node, at: place(azimuth: point.azimuth, altitude: point.altitude, out: 0.995))
+        }
+        if let best {
+            let point = moon(best)
+            let node = ARDraw.billboard(bead, width: span(1.9), height: span(1.9))
+            root.adding(node, at: place(azimuth: point.azimuth, altitude: point.altitude, out: 0.99), named: "best")
+            bestNode = node
+            marks.append(ARMark(id: "best", node: root, local: place(azimuth: point.azimuth, altitude: point.altitude), rank: 10))
+        }
+        // The two often go down at nearly the same place: the sun's name stands under the line, the moon's over it.
+        marks.append(ARMark(id: "sunset", node: root, local: place(azimuth: down.azimuth, altitude: -4.5), rank: 3))
+        // Beside the place and not over it, on the side the moon is not coming from, so that it never covers the
+        // lit edge.
+        let gone = moon(moonset).azimuth
+        let onward: Double = ARMath.turn(from: moon(moonset.addingTimeInterval(-1_200)).azimuth, to: gone) >= 0 ? 1 : -1
+        marks.append(ARMark(id: "moonset", node: root, local: place(azimuth: gone + 6 * onward, altitude: 0), rank: 4))
+        // Its name stands over it and not on it.
+        if crown.parent == nil { root.addChildNode(crown) }
+        marks.append(ARMark(id: "moon", node: crown, local: simd_float3(0, 0, 0), rank: 0))
+        if crescent.parent == nil {
+            let plane = SCNPlane(width: span(Self.eveningSize), height: span(Self.eveningSize))
+            plane.materials = [ARDraw.flat(Self.crescentPicture() as Any)]
+            crescent.geometry = plane
+            crescent.name = "crescent"
+            crescent.renderingOrder = 22
+            root.addChildNode(crescent)
+        }
+        moonNode.isHidden = true
+        moonRing.simdScale = simd_float3(repeating: 1.2)
+    }
+
+    /// How large the evening's moon is drawn, in degrees: the real one is half a degree.
+    private static let eveningSize = 5.4
+    private weak var bestNode: SCNNode?
+    /// The top of the ring round the evening's moon.
+    private let crown = SCNNode()
+
+    /// Whether the moon itself is drawn, or only the circle round its place. Through the camera, on the
+    /// evening itself, the drawn moon would sit exactly over the real one.
+    var showsMoonBody = true {
+        didSet {
+            if crescent.parent == nil { moonNode.isHidden = !showsMoonBody } else { crescent.isHidden = !showsMoonBody }
+        }
+    }
+
+    /// The sun's path on the longest or the shortest day: the part of it above the horizon, thinner than
+    /// today's and in one colour, warm for the one and cool for the other.
+    private func addYearDay(_ day: YearDay) {
+        let start = day.rise ?? day.noon.addingTimeInterval(-43_200), end = day.set ?? day.noon.addingTimeInterval(43_200)
+        let shade = day.isLongest ? ARColor(1, 0.72, 0.30, 0.8) : ARColor(0.55, 0.80, 1, 0.8)
+        let path = Celestial.path(from: start, to: end, step: 300) { Celestial.sun(at: $0, latitude: latitude, longitude: longitude) }
+            .map(\.point).filter { $0.altitude >= -0.5 }
+        addPath(path.map { CelestialPoint(azimuth: $0.azimuth, altitude: max(0, $0.altitude), distance: $0.distance) },
+                width: span(0.3), color: { _ in shade }, name: day.id)
+        // Its name stands halfway up the morning, where no prayer's name is. A day the sun never comes up on
+        // is named at noon, just over the horizon it stays under.
+        let named = day.rise.map { $0.addingTimeInterval(day.noon.timeIntervalSince($0) / 2) } ?? day.noon
+        let point = Celestial.sun(at: named, latitude: latitude, longitude: longitude)
+        marks.append(ARMark(id: day.id, node: root, local: place(azimuth: point.azimuth, altitude: max(1, point.altitude)), rank: 15))
+    }
+
     /// Moves the sun, the moon and the stars to where they are at `date`.
     func setMoment(_ date: Date) {
         let sun = Celestial.sun(at: date, latitude: latitude, longitude: longitude)
@@ -162,6 +278,22 @@ final class ARSkyScene {
         let fromSun: simd_float3 = ARMath.direction(azimuth: sun.azimuth, altitude: sun.altitude)
         moonLight.simdPosition = simd_float3(0, 0, 0)
         moonLight.simdLook(at: -fromSun * 10, up: simd_float3(0, 1, 0), localFront: simd_float3(0, 0, -1))
+
+        guard crescent.parent != nil else { return }
+        crown.simdPosition = place(azimuth: moon.azimuth, altitude: moon.altitude + 2.4)
+        crescent.simdPosition = toMoon * radius * 0.968
+        // The picture is lit on its right: turned until that is the side the sun is on.
+        let side = fromSun - simd_dot(fromSun, toMoon) * toMoon
+        if simd_length(side) > 1e-5 {
+            let right = simd_normalize(side)
+            crescent.simdOrientation = simd_quatf(simd_float3x3(columns: (right, simd_cross(back, right), back)))
+        }
+        crescent.opacity = moon.altitude > -0.8 ? 1 : 0.5
+        // The bead at the best moment steps aside while the moon is on it.
+        if let bestNode {
+            let away = ARMath.degrees(Double(acos(min(1, max(-1, simd_dot(simd_normalize(bestNode.simdPosition), toMoon))))))
+            bestNode.opacity = CGFloat(min(1, max(0, (away - 2.2) / 1.2)))
+        }
     }
 
     private func buildBodies(moonTexture: URL?) {
@@ -335,6 +467,37 @@ final class ARSkyScene {
             context.setStrokeColor(ARColor(0.96, 0.60, 0.12).cg)
             context.setLineWidth(4)
             context.strokeEllipse(in: disc)
+        }
+    }
+
+    /// The young moon, lit on its right: a clean edge of light with a little glow, and the rest of the disc
+    /// just told apart from the sky, as the Earth's own light shows it.
+    private static func crescentPicture() -> CGImage? {
+        ARDraw.image(CGSize(width: 256, height: 256), scale: 1) { context, size in
+            let centre = CGPoint(x: size.width / 2, y: size.height / 2), reach: CGFloat = 104
+            let disc = CGRect(x: centre.x - reach, y: centre.y - reach, width: reach * 2, height: reach * 2)
+            context.setFillColor(ARColor(0.34, 0.32, 0.42, 0.86).cg)
+            context.fillEllipse(in: disc)
+            // The outer edge is half the disc; the inner is half an ellipse, as a ball lit from behind its side
+            // shows it.
+            let inner: CGFloat = 0.74
+            let lit = CGMutablePath()
+            for step in 0 ... 60 {
+                let t = CGFloat.pi * (CGFloat(step) / 60 - 0.5)
+                let point = CGPoint(x: centre.x + reach * cos(t), y: centre.y + reach * sin(t))
+                if step == 0 { lit.move(to: point) } else { lit.addLine(to: point) }
+            }
+            for step in 0 ... 60 {
+                let t = CGFloat.pi * (0.5 - CGFloat(step) / 60)
+                lit.addLine(to: CGPoint(x: centre.x + reach * inner * cos(t), y: centre.y + reach * sin(t)))
+            }
+            lit.closeSubpath()
+            context.saveGState()
+            context.setShadow(offset: .zero, blur: 18, color: ARColor(1, 0.97, 0.86, 0.9).cg)
+            context.setFillColor(ARColor(1, 0.985, 0.93).cg)
+            context.addPath(lit)
+            context.fillPath()
+            context.restoreGState()
         }
     }
 

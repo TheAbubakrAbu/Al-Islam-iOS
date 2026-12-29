@@ -11,6 +11,9 @@ adhan-ar-qibla|11|-openQiblaSheet -qiblaAR -arDrawn
 adhan-ar-sky|12|-openSkyViewer -skyAR -arDrawn
 adhan-ar-sky-stick|13|-openSkyViewer -skyAR -arDrawn -arStick -arSkyHour 14.5 -arLook 55,-30
 adhan-ar-sky-stars|13|-openSkyViewer -skyAR -arDrawn -arSkyHour 21 -arLook 128,28
+adhan-ar-sky-year|13|-openSkyViewer -skyAR -arDrawn -arSkyHour 14 -arLook 215,35 -arSkyShowsYear YES
+adhan-ar-crescent|12|-launchTabIslam -openARHub -arHubOpen crescent -arDrawn
+adhan-ar-crescent-early|12|-launchTabIslam -openARHub -arHubOpen crescent -arDrawn -arEvening 0
 adhan-glance-calc|7|-glanceAction calculation
 adhan-glance-prayercal|7|-glanceAction prayerCalendar
 adhan-glance-hijri|7|-glanceAction hijriCalendar
@@ -89,6 +92,10 @@ islam-nabawi3D-part|11|-launchTabIslam -islamDestination nabawi3D -kaabaOpen mod
 islam-aqsa3D|9|-launchTabIslam -islamDestination aqsa3D
 islam-aqsa3D-model|11|-launchTabIslam -islamDestination aqsa3D -kaabaOpen model
 islam-aqsa3D-part|11|-launchTabIslam -islamDestination aqsa3D -kaabaOpen model -kaabaPart domeOfRock
+islam-hajj3D|9|-launchTabIslam -islamDestination hajj3D
+islam-hajj3D-model|12|-launchTabIslam -islamDestination hajj3D -kaabaOpen model
+islam-hajj3D-day|13|-launchTabIslam -islamDestination hajj3D -kaabaOpen model -hajjStep 2
+islam-hajj3D-part|12|-launchTabIslam -islamDestination hajj3D -kaabaOpen model -kaabaPart jamarat
 islam-arHub|9|-launchTabIslam -openARHub
 islam-commonAdhkar|8|-launchTabIslam -islamDestination commonAdhkar
 islam-commonDuas|8|-launchTabIslam -islamDestination commonDuas

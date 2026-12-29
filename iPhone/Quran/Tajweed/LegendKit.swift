@@ -174,6 +174,38 @@ struct LegendLeadRow<Detail: View, Trailing: View>: View {
     }
 }
 
+/// Half of a lead card that holds two switches side by side: a name, a few words under it, and the switch. The
+/// page of tiles stands on one screen and has no room for a second row (Abu, 2026-12-22: "I liked that short
+/// compact look we had before where we didn't need to scroll"), so its two switches share one. Both halves are
+/// set in the same smaller type, so neither is shrunk alone. Its words stay on one line and it is never
+/// narrower than they are: wrapped, the card was 16 points taller than the one row it replaced and the page
+/// scrolled. The page shows the two as rows where they do not fit side by side.
+struct LegendLeadHalf<Trailing: View>: View {
+    let title: String
+    let caption: String
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+                Text(caption)
+                    .font(.caption2)
+                    .foregroundStyle(Color.secondaryOnGlass)
+            }
+            .lineLimit(1)
+            .fixedSize()
+            Spacer(minLength: 0)
+            trailing()
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, 10)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
 extension LegendLeadRow where Detail == LegendCaption {
     init(title: String, beta: Bool = false, caption: String, @ViewBuilder trailing: @escaping () -> Trailing) {
         self.init(title: title, beta: beta, detail: { LegendCaption(text: caption) }, trailing: trailing)
@@ -245,6 +277,10 @@ struct LegendHeading: View {
     var note: String? = nil
     /// Over the small tiles, where every point counts.
     var tight = false
+    /// The riwayah these are the rules of, as its pill at the row's end: a legend that is not Hafs's says whose it
+    /// is before anything else (Abu, 2026-12-28: "for tajweed legend whenever it's not hafs make sure to mention
+    /// what qiraah im in").
+    var riwayah: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -259,6 +295,9 @@ struct LegendHeading: View {
                         .font(.caption2)
                         .padding(.trailing, 4)
                 }
+                #if HAS_QURAN
+                if let riwayah { LegendRiwayahPill(tag: riwayah) }
+                #endif
             }
             .foregroundStyle(Color.secondaryOnGlass)
             if let caption {
@@ -868,43 +907,35 @@ struct LegendTileRows<Item: Identifiable, Tile: View>: View {
     }
 }
 
-/// A tile that opens its card: the button, the haptic, the popover at the tile, one card at a time.
+/// A tile that opens its card: the button, the haptic, the card at the tile, one card at a time.
 struct LegendCardTile<Tile: View, Card: View>: View {
     let id: String
-    /// The entry whose card is up, shared by the page.
+    /// Set by the page to raise this entry's card from outside (a launch argument, for pictures). A tap never
+    /// writes it: whether the card is up is the tile's own state. Kept on the page, every open and every close
+    /// drew and laid out all of the page's tiles again (measured 2026-12-29: two such passes for one card).
     @Binding var inspected: String?
     let hint: String
     @ViewBuilder let card: () -> Card
     @ViewBuilder let tile: () -> Tile
+    @State private var showsCard = false
 
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
-            inspected = id
+            showsCard.toggle()
         } label: {
             tile()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(hint)
-        .cardPopover(isPresented: Binding(
-            get: { inspected == id },
-            set: { up in
-                if up { inspected = id } else if inspected == id { inspected = nil }
-            }
-        )) {
-            if #available(iOS 16.4, *) {
-                popoverCard.presentationCompactAdaptation(.popover)
-            } else {
-                // Pre-16.4 a popover adapts to a sheet on iPhone anyway: give it a sensible height.
-                popoverCard.smallMediumSheetPresentation()
-            }
+        .cardPopover(isPresented: $showsCard) {
+            LegendCardBody(card: card)
+                .popoverCardWidth(LegendMetrics.cardWidth)
         }
-    }
-
-    private var popoverCard: some View {
-        LegendCardBody(card: card)
-            .popoverCardWidth(LegendMetrics.cardWidth)
+        .onChange(of: inspected) { showsCard = $0 == id }
+        // A tile of a lazy page made after the page asked for its card.
+        .onAppear { if inspected == id { showsCard = true } }
     }
 }
 

@@ -88,6 +88,8 @@ struct FootnotesDisclosure<Caption: View, Notes: View>: View {
             }
             if hasNotes, isOpen { notes() }
         }
+        // Closed by hand before a search: they open again when it finds its words in them (2026-12-28).
+        .onChange(of: startsOpen) { opens in if opens, choice == false { choice = nil } }
     }
 
     private var button: some View {

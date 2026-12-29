@@ -160,7 +160,7 @@ struct SettingsQuranView: View {
     /// The English Text page's note to a Pages reader: none of its switches reach the page itself.
     private var englishTextPagesNote: String? {
         guard ReaderLayout.pages.isOnScreen(settings) else { return nil }
-        return String(localized: "You are reading in Pages. A page shows one text, chosen under Reading Options in the menu under the surah's name. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout.")
+        return String(localized: "You are reading in Pages. A page shows one text, chosen under Reading Options at the top of the reader. The settings here do not change the page; they still apply to ayah sheets, search results and the List layout.")
     }
 
     /// The Arabic Text page's note to a Pages reader. An Arabic page reads everything here but the
@@ -170,7 +170,7 @@ struct SettingsQuranView: View {
         guard ReaderLayout.pages.isOnScreen(settings) else { return nil }
         let pageText = settings.resolvedMushafPageLanguage
         if pageText == .arabic {
-            return String(localized: "You are reading in Pages, and a page always shows its own text, chosen under Reading Options in the menu under the surah's name. This switch is for ayah sheets, search results and the List layout.")
+            return String(localized: "You are reading in Pages, and a page always shows its own text, chosen under Reading Options at the top of the reader. This switch is for ayah sheets, search results and the List layout.")
         }
         return String(localized: "Your pages are set to \(pageText.displayName) under Reading Options in the reader, so the Arabic font, tajweed colors and marks set here do not change your pages. They still apply to ayah sheets, search results and the List layout.")
     }
@@ -1530,7 +1530,7 @@ struct SettingsQuranView: View {
     }
 
     /// Two sections (2026-11-25). The riwayah's own controls: the switch that brings the riwayat
-    /// into the app, the riwayah on screen, Comparison Mode and, under it, the beta text. Then
+    /// into the app, what it adds, the riwayah on screen, Comparison Mode and, under it, the beta text. Then
     /// ABOUT QIRAAT: the three doors. What a qiraah is reads as the first section's footer, directly
     /// over the doors it sends the reader to; the app's own notes close the second.
     ///
@@ -1539,9 +1539,9 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var qiraahSection: some View {
         Section {
-            SettingsToggle(String(localized: "Show Riwayah / Qiraah"),
-                           caption: String(localized: "Read the Quran in the other recognized readings besides Hafs an Asim, and compare them."),
-                           isOn: showQiraahDetailsBinding)
+            SettingsPictureToggle(String(localized: "Show Riwayah / Qiraah"),
+                                  caption: String(localized: "Read the Quran in the other recognized readings besides Hafs an Asim, and compare them across the app."),
+                                  isOn: showQiraahDetailsBinding, picture: .qiraahComparison)
                 // On the switch that asks, so the dialog comes out of it (Abu, 2026-12-12).
                 .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
                     Button("Yes") {
@@ -1559,6 +1559,15 @@ struct SettingsQuranView: View {
                 } message: {
                     Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
                 }
+
+            // On or off: what the switch brings, before it is turned on (Abu, 2026-12-28).
+            #if os(iOS) && HAS_QURAN
+            NavigationLink(destination: LazyDestination { QiraatAcrossAppView() }) {
+                SettingsRowLabel(title: String(localized: "What This Adds"), systemImage: "square.grid.2x2.fill",
+                                 subtitle: String(localized: "Every place in the app the qiraat appear"), tint: SettingsTint.quran)
+            }
+            .tint(settings.accentColor.color)
+            #endif
 
             if settings.showQiraahDetails {
                 qiraahPicker
@@ -1699,8 +1708,10 @@ struct SettingsQuranView: View {
     }
 
     private var comparisonModeGroup: some View {
-        SettingsPictureToggle(String(localized: "Comparison Mode"), caption: String(localized: "Always shows the qiraah, on Hafs too"),
-                              isOn: $quranDisplay.qiraatComparisonMode, picture: .qiraahComparison)
+        // The reader's bar shows the qiraah with Show Riwayah / Qiraah alone (2026-12-28); what is left to this
+        // switch is the offer of the beta text.
+        SettingsToggle(String(localized: "Comparison Mode"), caption: String(localized: "Offers the beta text of 12 riwayat, to compare them word by word"),
+                       isOn: $quranDisplay.qiraatComparisonMode)
     }
 
 }

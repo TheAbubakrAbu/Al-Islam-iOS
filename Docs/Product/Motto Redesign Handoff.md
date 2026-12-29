@@ -1,12 +1,12 @@
 # Motto Redesign Handoff
 
-Written 2026-12-25, brought up to date 2026-12-26, for the chat that takes the redesign over. It says what Abu wants, what is done, what is next, and what to watch out for. Everything listed as done is in the commit "Version 4.7.0 - Save 6" (2026-12-26).
+Written 2026-12-25, brought up to date 2026-12-28, for the chat that takes the redesign over. It says what Abu wants, what is done, what is next, and what to watch out for. Everything listed as done is in the commit "Version 4.7.0 - Save 6" (2026-12-26), except the Settings home and Appearance (2026-12-28, not committed yet).
 
 ## In one minute
 
 - **The goal.** Simple Mode goes away. Every screen follows Abu's motto by itself instead: simple on top, powerful underneath. One screen at a time.
-- **Done:** Multicolor as the default accent, the Adhan tab, the Quran tab, both Quran readers, the Hadith tab with its book and chapter pages, the hadith card, the summary on both tabs, and the Islam tab with every page in it.
-- **Next:** the Settings home and Appearance, then sheets and menus, the welcome, and Simple Mode deleted last.
+- **Done:** Multicolor as the default accent, the Adhan tab, the Quran tab, both Quran readers, the Hadith tab with its book and chapter pages, the hadith card, the summary on both tabs, the Islam tab with every page in it, and the Settings home with Appearance.
+- **Next:** sheets and menus, the welcome, and Simple Mode deleted last.
 
 ## Read first
 
@@ -29,6 +29,7 @@ Written 2026-12-25, brought up to date 2026-12-26, for the chat that takes the r
 | Summary, both tabs | One row shape: tap opens, ▶ plays, a hold has the rest | "Start from scratch", then no further comment |
 | Hadith names | Marked, and spelled one way in every book | "Yes" |
 | Islam tab and every page in it | Red, one top bar, one bottom bar, sort pills, one grid choice | Not seen yet |
+| Settings home and Appearance | Neutral bar, no SETTINGS header, THE APP card; THEME, COLORS, then the doors | Not seen yet |
 
 The names and marks have their own document: [Transliteration Handoff](Transliteration%20Handoff.md).
 
@@ -36,7 +37,7 @@ The names and marks have their own document: [Transliteration Handoff](Translite
 
 - **The surah's menu** ends with Favorite Surah, then Test Mode under it. It said "Favorite".
 - **The chapter pinned under a hadith reader's title** opens Choose Chapter.
-- **Comparison Mode** has an Off and On picture in Quran Settings.
+- **Show Riwayah / Qiraah** has the Off and On picture in Quran Settings (it was Comparison Mode's until 2026-12-29): with it on, the reader's bar shows the qiraah on Hafs too.
 - **The launch screen** is yellow and green in Multicolor, on every tab.
 - **The title's background** is the color of the round buttons beside it (`barTitleGlass()`), in every theme.
 
@@ -68,11 +69,22 @@ Abu asked for it in one message ("get started on and finish Al Islam Islamic res
 
 Kept as decided earlier: TODAY in one compact row, resources by subject in rows of three, the short ⋯ menu, and Tutorial, About and Need a Hand? first among the capsules.
 
+## The Quran, second look, done on 2026-12-29
+
+Thirteen notes from Abu after using the redesigned Quran. The rules are in the [Design Grammar](../Engineering/Design%20Grammar.md), sections 9d and 19.
+
+- **The book beside Settings is Reading Options**: List, Pages, Printed PDF, text sizes, language, lighting and background. A hold switches the list and the pages. The surah's name no longer holds any of it.
+- **The progress bar is back** under the title of the list, the pages and a hadith chapter, and is new in articles and lessons.
+- **The Quran tab's ⋯**: help first, then Random Surah and Random Ayah, then how the tab looks. Today is gone. Switching to the pages there no longer asks, and the pages are made ready ahead of the tap.
+- **Khatm is redrawn** in the list, the tiles, by juz, on its card, on its details page and inside a surah.
+- **Juz lists**: each juz's first and last ayah in words, a popover for its info, and juz 2 and 5 are never empty in Simple Juz.
+- **An ayah's ▶** has Play From Ayah as a menu and Play This, By Word and Range at the bottom. The hold sheet has Word by Word after Play From, and its topics as a chart.
+- **Tried and turned down before, so do not bring back**: a button that only switches list and pages, Today in the ⋯ menu, a question before switching, a ring in place of the progress bar.
+
 ## Next
 
-1. The Settings home and the Appearance page. Settings pages already follow Design Grammar section 8 (2026-12-13).
-2. Sheets and menus, then the welcome.
-3. **Delete Simple Mode.** It still exists and must not be extended. It has 31 trims left in [SimpleTrims.swift](../../iPhone/Settings/Model/SimpleTrims.swift):
+1. Sheets and menus, then the welcome.
+2. **Delete Simple Mode.** It still exists and must not be extended. It has 31 trims left in [SimpleTrims.swift](../../iPhone/Settings/Model/SimpleTrims.swift):
 
 | Where | Left |
 |---|---|
@@ -127,4 +139,4 @@ The simulator used so far is iPhone 17 Pro (Claude About Page), already slim. Af
 
 Paste this:
 
-> Read Docs/Product/Motto Redesign Handoff.md and the files it lists under "Read first". Then start on the Settings home and the Appearance page: check the inventory against the code, take before pictures, and show me real screens with your recommendation. Don't commit anything.
+> Read Docs/Product/Motto Redesign Handoff.md and the files it lists under "Read first". Then start on the sheets and menus: list them, take before pictures, and show me real screens with your recommendation. Don't commit anything.

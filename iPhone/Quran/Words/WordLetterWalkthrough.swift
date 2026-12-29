@@ -69,6 +69,8 @@ struct WordLetterWalkthrough: View {
     @State private var mode: Mode = .letters
     @State private var letterIndex = 0
     @State private var ruleIndex = 0
+    /// The letter under the finger that is reading the folded card's word; nil with no finger on it.
+    @State private var fingerLetter: Int?
 
     private var accent: Color { settings.accentColor.color }
 
@@ -141,11 +143,14 @@ struct WordLetterWalkthrough: View {
                 }
             }
 
-            Text(litWord)
-                .font(Font.arabic(fontName, size: CGFloat(settings.fontArabicSize) + 16))
-                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
+            // By letter, a finger slid over the word moves the step with it, and the page below follows.
+            WordUnderFinger(text: litWord, spans: letterSpans, font: wordFont,
+                            usesCustomFace: settings.quranUsesCustomArabicFace,
+                            reads: !inRuleMode,
+                            onLetter: { letter in
+                                guard let letter, letter != clampedLetter else { return }
+                                letterIndex = letter
+                            })
                 .padding(.vertical, 4)
                 .accessibilityLabel(Text(counterTitle))
 
@@ -167,8 +172,19 @@ struct WordLetterWalkthrough: View {
     /// Start (or By Rule). Small enough to sit at the top of the Tajweed tab without pushing the rules down.
     private var foldedCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Go through the word one letter at a time, the rest greyed: its shape, where it is said, its marks and the rules on it. Tap a letter to start there.")
-                .font(.subheadline)
+            // The word as the page colors it, read with a finger the way a chart is (Abu, 2026-12-29: "have the
+            // word colored and then I move around it similar like I do with a chart and it tells me each tajweed
+            // rule of the letter I'm hovering on"): the letter under the finger stays lit, the rest go grey, and
+            // a callout over it names the letter and the rules on it. A tap opens the walk at that letter.
+            WordUnderFinger(text: fingerLetter.map { word(lit: Set(steps.letters[$0].range)) } ?? coloredWord,
+                            spans: letterSpans, font: wordFont,
+                            usesCustomFace: settings.quranUsesCustomArabicFace,
+                            onLetter: { fingerLetter = $0 },
+                            onTap: { open(mode: .letters, at: $0) },
+                            callout: callout(for:))
+                .accessibilityLabel(Text(steps.word))
+            Text("Slide a finger over the word to see the rules on each letter. Start goes through it one letter at a time: its shape, where it is said and its marks.")
+                .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             letterStrip
@@ -241,19 +257,20 @@ struct WordLetterWalkthrough: View {
     /// wins with the rest of their letters half lit. A glyph takes the color of its first character, so where
     /// the face draws the lit character inside a glyph that starts earlier (لا), the whole glyph is lit.
     private var litWord: AttributedString {
+        guard inRuleMode else { return word(lit: Set(steps.letters[clampedLetter].range)) }
+        let rule = steps.rules[clampedRule]
+        var half = Set<Int>()
+        for letter in steps.letters where letter.rules.contains(rule) {
+            half.formUnion(letter.range)
+        }
+        return word(lit: steps.slots(of: rule), half: half)
+    }
+
+    /// The word with the `lit` slots in their colors, the `half` ones half lit and the rest greyed.
+    private func word(lit: Set<Int>, half: Set<Int> = []) -> AttributedString {
         let text = NSMutableAttributedString(string: steps.word)
         let length = text.length
         guard length == steps.painters.count else { return AttributedString(steps.word) }
-        var lit = Set<Int>(), half = Set<Int>()
-        if inRuleMode {
-            let rule = steps.rules[clampedRule]
-            lit = steps.slots(of: rule)
-            for letter in steps.letters where letter.rules.contains(rule) {
-                half.formUnion(letter.range)
-            }
-        } else {
-            lit = Set(steps.letters[clampedLetter].range)
-        }
         // Dim enough that a letter lit in a silent rule's own grey still stands out.
         let dim = UIColor.label.withAlphaComponent(0.13)
         let halfColor = UIColor.label.withAlphaComponent(0.5)
@@ -283,6 +300,37 @@ struct WordLetterWalkthrough: View {
             text.addAttribute(.foregroundColor, value: color, range: NSRange(location: start, length: 1))
         }
         return AttributedString(text)
+    }
+
+    // MARK: The word under a finger
+
+    private var wordFont: Font { Font.arabic(fontName, size: CGFloat(settings.fontArabicSize) + 16) }
+
+    /// Every letter lit: the word as the page colors it.
+    private var coloredWord: AttributedString {
+        TajweedStore.shared.paintedWord(steps.word, painters: steps.painters, fontName: fontName)
+    }
+
+    private var letterSpans: [ClosedRange<CGFloat>] {
+        WordLetterSpans.spans(word: steps.word, letters: steps.letters.map(\.range), fontName: fontName)
+    }
+
+    /// What the callout says of the letter under the finger: its name, then each rule on it beside its color,
+    /// its weight where no color says it, and what the card's notes say of it.
+    private func callout(for index: Int) -> DataCallout? {
+        guard steps.letters.indices.contains(index) else { return nil }
+        let letter = steps.letters[index]
+        var lines = letter.rules.map { DataCallout.Line(value: $0.englishTitle, color: $0.color) }
+        let isPaintedHeavy = letter.rules.contains { $0.category == .tafkhim }
+        for weight in weights where letter.range.contains(weight.offset) && !isPaintedHeavy {
+            lines.append(DataCallout.Line(value: weight.title,
+                                          color: weight.kind == .light ? nil : TajweedLegendCategory.tafkhim.color))
+        }
+        for note in notes where letter.range.contains(note.offset) {
+            lines.append(DataCallout.Line(value: Self.noteTitle(note)))
+        }
+        if lines.isEmpty { lines = [DataCallout.Line(value: String(localized: "No rule on this letter"))] }
+        return DataCallout(Self.title(WordLetterBreakdown.name(of: letter.base)), lines: lines)
     }
 
     // MARK: Stepping
@@ -488,13 +536,13 @@ struct WordLetterWalkthrough: View {
                 }
             }
             ForEach(weighed) { weight in
-                ExplainedRuleRow(ruleID: weight.legendRuleID, lessonID: weight.lessonID) {
+                ExplainedRuleRow(ruleID: weight.legendRuleID, focus: weight.legendFocus, lessonID: weight.lessonID) {
                     infoRowContent(symbol: "scalemass", title: weight.title, detail: weight.reason,
                                    tint: weight.kind == .light ? .secondary : TajweedLegendCategory.tafkhim.color)
                 }
             }
             ForEach(mine) { note in
-                ExplainedRuleRow(ruleID: note.legendRuleID, lessonID: note.lessonID) {
+                ExplainedRuleRow(ruleID: note.legendRuleID, focus: note.legendFocus, lessonID: note.lessonID) {
                     infoRowContent(symbol: Self.symbol(for: note.group),
                                    title: Self.noteTitle(note), detail: note.detail, tint: .secondary)
                 }
@@ -574,7 +622,7 @@ struct WordLetterWalkthrough: View {
     /// A rule: its color, names and lesson, then what sets it off and the letter groups behind it.
     private func ruleBlock(_ rule: TajweedWordRule) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            ExplainedRuleRow(ruleID: rule.legendRuleID(cause: causes[rule]), lessonID: rule.lessonID) {
+            ExplainedRuleRow(ruleID: rule.legendRuleID(cause: causes[rule]), focus: causes[rule]?.legendFocus, lessonID: rule.lessonID) {
                 HStack(alignment: .top, spacing: 10) {
                     Circle()
                         .fill(rule.color)
@@ -827,6 +875,118 @@ private extension String {
 /// One Quran word, letter by letter, on a sheet of its own (Abu, 2026-12-12: "I like the letter by letter thing
 /// see if there's anywhere else we can add that"): a page that teaches with a Quran word opens it here, the
 /// walkthrough already open. Read from the Hafs text, as the word card's walkthrough is.
+// MARK: - A word read with a finger
+
+/// Where each letter of a word stands along its line, for the finger that reads it.
+enum WordLetterSpans {
+    /// Each letter's span from the line's left edge, as fractions of the line's width. `letters` are their utf16
+    /// ranges in `word`, in reading order; the face shapes the word, so a letter is as wide as it is drawn, and
+    /// the letters of a joined glyph share its width. A face that does not load gives equal spans, right to left.
+    static func spans(word: String, letters: [Range<Int>], fontName: String) -> [ClosedRange<CGFloat>] {
+        let count = CGFloat(max(letters.count, 1))
+        let even = letters.indices.map { index -> ClosedRange<CGFloat> in
+            let right = 1 - CGFloat(index) / count
+            return (right - 1 / count)...right
+        }
+        guard let font = QuranFontCache.font(name: fontName, size: 40) else { return even }
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [.font: font]))
+        let width = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil))
+        let length = (word as NSString).length
+        guard width > 0, letters.allSatisfy({ $0.lowerBound >= 0 && $0.upperBound <= length }) else { return even }
+        return letters.map { range in
+            let start = CTLineGetOffsetForStringIndex(line, range.lowerBound, nil) / width
+            let end = CTLineGetOffsetForStringIndex(line, range.upperBound, nil) / width
+            let low = min(max(min(start, end), 0), 1), high = min(max(max(start, end), 0), 1)
+            return low...high
+        }
+    }
+
+    /// The letter at `place` (a fraction of the line's width from its left): the one whose span holds it, else
+    /// the one nearest, so a finger past either end reads the end letter.
+    static func letter(at place: CGFloat, in spans: [ClosedRange<CGFloat>]) -> Int? {
+        guard !spans.isEmpty else { return nil }
+        if let inside = spans.firstIndex(where: { $0.contains(place) && $0.upperBound > $0.lowerBound }) { return inside }
+        func distance(_ span: ClosedRange<CGFloat>) -> CGFloat {
+            abs((span.lowerBound + span.upperBound) / 2 - place)
+        }
+        return spans.indices.min { distance(spans[$0]) < distance(spans[$1]) }
+    }
+}
+
+/// A word that a finger reads the way it reads a chart (`DataScrubSurface`, the charts' own): a sideways slide
+/// or a touch held still reports the letter under it, a tick marks each new letter, and an up or down swipe
+/// stays the page's scroll. The whole row answers, so a finger need not start on the word itself.
+struct WordUnderFinger: View {
+    let text: AttributedString
+    let spans: [ClosedRange<CGFloat>]
+    let font: Font
+    let usesCustomFace: Bool
+    /// False: the word is only drawn.
+    var reads = true
+    /// The letter under the finger, nil when it lifts.
+    let onLetter: (Int?) -> Void
+    var onTap: ((Int) -> Void)? = nil
+    /// What to say over the letter; nil draws no callout.
+    var callout: ((Int) -> DataCallout?)? = nil
+
+    @Environment(\.layoutDirection) private var direction
+    /// The word's own width, inside the row.
+    @State private var wordWidth: CGFloat = 0
+    @State private var shown: Shown?
+
+    private struct Shown: Equatable {
+        var letter: Int
+        var finger: CGPoint
+    }
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .arabicFontDesign(custom: usesCustomFace)
+            .multilineTextAlignment(.center)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { wordWidth = $0 }
+            .frame(maxWidth: .infinity)
+            .overlay {
+                if reads, !spans.isEmpty {
+                    GeometryReader { geometry in
+                        ZStack(alignment: .topLeading) {
+                            DataScrubSurface(track: { location in
+                                let next = location.flatMap { place in
+                                    letter(at: place.x, in: geometry.size.width).map { Shown(letter: $0, finger: place) }
+                                }
+                                DataScrubFeedback.step(from: shown.map { AnyHashable($0.letter) },
+                                                       to: next.map { AnyHashable($0.letter) })
+                                if next?.letter != shown?.letter { onLetter(next?.letter) }
+                                shown = next
+                            }, tap: onTap.map { tap in
+                                { place in
+                                    if let letter = letter(at: place.x, in: geometry.size.width) { tap(letter) }
+                                }
+                            })
+                            if let shown, spans.indices.contains(shown.letter), let said = callout?(shown.letter) {
+                                let span = spans[shown.letter]
+                                let left = (geometry.size.width - wordWidth) / 2
+                                DataCalloutPlacement(x: left + (span.lowerBound + span.upperBound) / 2 * wordWidth, top: 0) {
+                                    DataCalloutView(callout: said)
+                                        .environment(\.layoutDirection, direction)
+                                }
+                                .allowsHitTesting(false)
+                            }
+                        }
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityHidden(true)
+                }
+            }
+    }
+
+    /// The letter under `x` of a row `width` wide, the word centered in it.
+    private func letter(at x: CGFloat, in width: CGFloat) -> Int? {
+        guard wordWidth > 0 else { return nil }
+        return WordLetterSpans.letter(at: (x - (width - wordWidth) / 2) / wordWidth, in: spans)
+    }
+}
+
 struct QuranWordLettersSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared

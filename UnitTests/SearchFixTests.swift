@@ -497,9 +497,9 @@ final class SearchFixTests: XCTestCase {
         XCTAssertEqual(inOrder.rowWords.count, 21)
         let verse = try XCTUnwrap(snapshot.surahs.first { $0.id == 7 }?.ayahs.first { $0.id == 8 })
         for clean in [false, true] {
-            let shown = verse.displayArabicText(surahId: 7, clean: clean)
+            let shown = verse.displayArabicText(surahId: 7, clean: clean, removeDots: false)
             let lit = try XCTUnwrap(CrossLanguageWordHighlight.quranSpans(
-                litWords: [0, 5], surah: 7, ayah: 8, rawText: verse.displayArabicText(surahId: 7, clean: false),
+                litWords: [0, 5], surah: 7, ayah: 8, rawText: verse.displayArabicText(surahId: 7, clean: false, removeDots: false),
                 displayText: shown, saheeh: verse.textEnglishSaheeh, mustafa: verse.textEnglishMustafa))
             let words = lit.arabic.map { (shown as NSString).substring(with: $0).removingArabicDiacriticsAndSigns }
             XCTAssertEqual(words.count, 2)
@@ -512,7 +512,7 @@ final class SearchFixTests: XCTestCase {
         }
         // The text without its marks spells the second word another way: its spelling follows
         let cleanRows = QuranRankedSearch.rootSearch(scale, snapshot: snapshot, ranked: false, cleanText: true, limit: .max)
-        let cleanSpans = HighlightedSnippet.matchSpans(in: verse.displayArabicText(surahId: 7, clean: true),
+        let cleanSpans = HighlightedSnippet.matchSpans(in: verse.displayArabicText(surahId: 7, clean: true, removeDots: false),
                                                        term: try XCTUnwrap(cleanRows.rowHighlights["7:8"]), guaranteeMatch: true, wordRule: .wholeWord)
         XCTAssertEqual(cleanSpans.count, 2)
 
@@ -760,6 +760,52 @@ final class SearchFixTests: XCTestCase {
             guard case .ayah(let surah, let ayah)? = DailyReminderTarget(encoded: spelling) else { return XCTFail(spelling) }
             XCTAssertEqual([surah, ayah], [2, 255])
         }
+    }
+
+    /// The Bookmarks list keeps to the grades picked, by the test the hadiths under it pass (2026-12-28).
+    @MainActor
+    func testTheBookmarksFollowTheGradeFilter() throws {
+        func open(_ slug: String) throws -> (HadithCatalogBook, HadithBookData) {
+            let book = try XCTUnwrap(HadithCatalogBook.bySlug[slug])
+            return (book, try XCTUnwrap(HadithStore.shared.book(book)))
+        }
+        var filters = HadithSearchFilters()
+        filters.grader = .all
+        let (tirmidhi, data) = try open("tirmidhi")
+        let ids = Set(data.hadiths.prefix(120).map(\.idInBook))
+        XCTAssertFalse(filters.narrowsBookmarks)
+        XCTAssertEqual(filters.kept(ids, of: tirmidhi, data: data), ids, "no filter keeps them all")
+
+        filters.grades = [.daif]
+        XCTAssertTrue(filters.narrowsBookmarks)
+        let weak = filters.kept(ids, of: tirmidhi, data: data)
+        XCTAssertFalse(weak.isEmpty)
+        XCTAssertLessThan(weak.count, ids.count)
+        for id in ids {
+            let row = try XCTUnwrap(data.hadith(numbered: id)).row
+            let classes = HadithSearchFilters.classes(slug: "tirmidhi", grades: data.pack.grades(row: row), grader: .all)
+            XCTAssertEqual(weak.contains(id), classes.contains(.daif), "tirmidhi \(id)")
+        }
+        let (bukhari, sahih) = try open("bukhari")
+        XCTAssertTrue(filters.kept([1, 2, 3], of: bukhari, data: sahih).isEmpty, "nothing of al-Bukhari is among the weak")
+        filters.grades = [.sahih]
+        XCTAssertEqual(filters.kept([1, 2, 3], of: bukhari, data: sahih), [1, 2, 3])
+        XCTAssertTrue(filters.kept([9_999_999], of: bukhari, data: sahih).isEmpty, "a bookmark the book does not hold")
+    }
+
+    /// Reset All Settings names the room the downloads take: the audio, not the timings of a streamed surah.
+    func testTheDownloadsSizeIsTheAudioAlone() async throws {
+        let support = try XCTUnwrap(FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first)
+        let folder = support.appendingPathComponent("ReciterDownloads/unit-test", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let before = await StorageUse.downloadedRecitations()
+        try Data(count: 400_000).write(to: folder.appendingPathComponent("001.timings.json"))
+        let timings = await StorageUse.downloadedRecitations()
+        XCTAssertEqual(timings, before)
+        try Data(count: 400_000).write(to: folder.appendingPathComponent("001.mp3"))
+        let audio = await StorageUse.downloadedRecitations()
+        XCTAssertGreaterThanOrEqual(audio, before + 400_000)
     }
 
     /// Only a place, a speaker or a tag is still something written.

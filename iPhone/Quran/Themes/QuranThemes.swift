@@ -503,19 +503,42 @@ struct ThemesBrowseView: View {
         searchText.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// Each corpus's groups, and each topic's words folded for the search: made once for the page (2026-12-28).
+    /// Every letter folded them all again, up to 6,000 folds in the Index.
+    private final class Corpus {
+        var groups: [ThemeBrowseFamily: [(domain: String, topics: [ThemeTopic])]] = [:]
+        var folds: [String: (words: [String], arabic: String)] = [:]
+    }
+    @State private var corpus = Corpus()
+
+    private var familyGroups: [(domain: String, topics: [ThemeTopic])] {
+        if let kept = corpus.groups[family] { return kept }
+        let made: [(domain: String, topics: [ThemeTopic])]
+        if let qul = family.qulFamily {
+            let store = QuranTopicsStore.shared
+            made = store.sections(for: qul).map { section in
+                (section.title, section.topics.map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) })
+            }
+        } else {
+            made = ThematicTopicsStore.shared.topicsByDomain()
+        }
+        if !made.isEmpty { corpus.groups[family] = made }
+        return made
+    }
+
+    private func folds(of topic: ThemeTopic) -> (words: [String], arabic: String) {
+        if let kept = corpus.folds[topic.id] { return kept }
+        let made = (words: [topic.name, topic.description, topic.category].map { settings.cleanSearch($0, whitespace: true) },
+                    arabic: topic.arabicName.isEmpty ? "" : settings.cleanSearch(topic.arabicName, whitespace: true))
+        corpus.folds[topic.id] = made
+        return made
+    }
+
     /// The memoized store grouping of the chosen family, filtered in the view (the store's comment:
     /// never re-group per render). Searching matches a topic's name, description, category, or its
     /// domain's name.
     private var displayedGroups: [(domain: String, topics: [ThemeTopic])] {
-        let groups: [(domain: String, topics: [ThemeTopic])]
-        if let qul = family.qulFamily {
-            let store = QuranTopicsStore.shared
-            groups = store.sections(for: qul).map { section in
-                (section.title, section.topics.map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) })
-            }
-        } else {
-            groups = ThematicTopicsStore.shared.topicsByDomain()
-        }
+        let groups = familyGroups
         let query = settings.cleanSearch(trimmedQuery, whitespace: true)
         guard !query.isEmpty else { return groups }
         let spellings = LatinSpelling.alternatives(of: query)
@@ -525,11 +548,10 @@ struct ThemesBrowseView: View {
                 return group
             }
             let topics = group.topics.filter { topic in
-                settings.cleanSearch(topic.name, whitespace: true).containsAny(of: spellings)
-                || settings.cleanSearch(topic.description, whitespace: true).containsAny(of: spellings)
-                || settings.cleanSearch(topic.category, whitespace: true).containsAny(of: spellings)
-                // The QUL topics' Arabic name, now on the row itself: قلب finds Heart.
-                || (!topic.arabicName.isEmpty && settings.cleanSearch(topic.arabicName, whitespace: true).contains(query))
+                let fold = folds(of: topic)
+                // The last is the QUL topics' Arabic name, now on the row itself: قلب finds Heart.
+                return fold.words.contains { $0.containsAny(of: spellings) }
+                    || (!fold.arabic.isEmpty && fold.arabic.contains(query))
             }
             return topics.isEmpty ? nil : (group.domain, topics)
         }

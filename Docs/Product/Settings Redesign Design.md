@@ -59,6 +59,8 @@ Sub-pages with more than about one screen of settings split at step 2: the every
 
 ### Settings home
 
+Changed 2026-12-28: Notifications has a card and a color (purple) of its own, the areas' card has no header, and Storage (added since), Open App Settings and Reset All Settings are on the last card, now THE APP. Design Grammar 8b has the rule.
+
 1. Profile tiles, as now; since 2026-12-15 the Your Stats card (You in Numbers until 2026-12-16) (the week drawn small) sits under the three in the same row.
 2. The five areas, as now (grid by default, list in list mode, the sidebar on iPad and Mac).
 3. **GENERAL**: Appearance ›, Language, Widgets ›, Simple Mode › (value On or Off), Open App Settings (the Settings app's page for Al-Islam: permissions and the system's own language choice).

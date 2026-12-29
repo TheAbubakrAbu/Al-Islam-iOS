@@ -99,12 +99,23 @@ fi
 # stopwatch that is in no commit yet. A build from a commit that already holds the change is the better
 # one. Name only files that hold nothing but that change (each line below says how far the file is from
 # the commit); the rest of the working tree stays out, and a widget file is refused (the handoff has why).
+# A Swift file the commit does not have yet (iPhone/ only) is also entered in the copy's project, beside a
+# file of its own folder: the project lists every file by name.
 : > $O/phone/overlay.txt
 for f in ${=QA_OVERLAY}; do
-  [[ -f $repo/$f && -f $src/$f ]] || { echo "overlay: $f is not in both places, not building"; exit 1; }
+  [[ -f $repo/$f ]] || { echo "overlay: there is no $f, not building"; exit 1; }
   [[ $f == Widget/* || $f == Complication/* ]] && { echo "overlay: never a widget file ($f), not building"; exit 1; }
-  cp $repo/$f $src/$f || exit 1
-  echo "overlay: $f ($(git -C $repo diff --shortstat $(cat $O/phone/commit.txt) -- $f | sed 's/^ *//'))"
+  if git -C $repo cat-file -e "$(cat $O/phone/commit.txt):$f" 2>/dev/null; then
+    said=$(git -C $repo diff --shortstat $(cat $O/phone/commit.txt) -- $f | sed 's/^ *//')
+  else
+    [[ $f == iPhone/*.swift ]] || { echo "overlay: $f is not in the commit, not building"; exit 1; }
+    beside=$(git -C $repo ls-tree --name-only $(cat $O/phone/commit.txt) ${f:h}/ | grep '\.swift$' | head -1)
+    [[ -n $beside ]] && python3 $repo/../add_file_to_islam_pbxproj.py $proj/$pb $f --sibling ${beside:t} --targets iPhone >/dev/null \
+      && grep -q "/\* ${f:t} in Sources \*/" $proj/$pb || { echo "overlay: $f could not be entered in the project, not building"; exit 1; }
+    said="a new file, entered in the project"
+  fi
+  mkdir -p $src/${f:h} && cp $repo/$f $src/$f || exit 1
+  echo "overlay: $f ($said)"
   echo $f >> $O/phone/overlay.txt
 done
 

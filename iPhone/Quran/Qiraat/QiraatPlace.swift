@@ -532,6 +532,7 @@ enum QiraatPlaceBuilder {
     static func annotate(_ sites: inout [QiraatSite], surah: Int, hafsAyah: Int) -> Bool {
         let variants = QiraatVariantsStore.shared
         let junctures = variants.junctures(surah: surah, ayah: hafsAyah)
+        defer { giveMeaning(&sites, surah: surah, hafsAyah: hafsAyah) }
         guard !junctures.isEmpty else { return false }
         let key = "\(surah):\(hafsAyah)"
         var used = Set<Int>()
@@ -558,19 +559,65 @@ enum QiraatPlaceBuilder {
             } : nil
             guard let juncture = overlapping ?? unplaced ?? (sites.count == 1 && junctures.count == 1 ? junctures.first : nil) else { continue }
             used.insert(juncture.id)
-            sites[index].caption = juncture.categoryCaption
-            sites[index].category = juncture.category
-            sites[index].note = juncture.note
-            for reading in sites[index].readings.indices {
-                let followed = sites[index].readings[reading].tags.lazy
-                    .compactMap { variants.reading(in: juncture, followedBy: $0) }
-                    .first
-                sites[index].readings[reading].english = followed?.english ?? ""
-                sites[index].readings[reading].transliteration = followed?.transliteration ?? ""
-                sites[index].readings[reading].explanation = QiraatVariantsStore.cleanedExplanation(followed?.explanation ?? "")
-            }
+            describe(&sites[index], by: juncture)
         }
         return true
+    }
+
+    /// What a row of the reference says of a site: its caption and note, and each reading's own English.
+    private static func describe(_ site: inout QiraatSite, by juncture: QiraatVariantsStore.Juncture) {
+        site.caption = juncture.categoryCaption
+        site.category = juncture.category
+        site.note = juncture.note
+        for reading in site.readings.indices {
+            let followed = site.readings[reading].tags.lazy
+                .compactMap { QiraatVariantsStore.shared.reading(in: juncture, followedBy: $0) }
+                .first
+            site.readings[reading].english = followed?.english ?? ""
+            site.readings[reading].transliteration = followed?.transliteration ?? ""
+            site.readings[reading].explanation = QiraatVariantsStore.cleanedExplanation(followed?.explanation ?? "")
+        }
+    }
+
+    /// The meaning of a site no row of the ayah stands at: a row that quotes its word among others, another
+    /// ayah's row that explains the same two readings, or the word's own English where it is only said another
+    /// way. Every word any of the twenty reads differently is one of these or has a row
+    /// (`QiraatWordCounts.Meanings`).
+    private static func giveMeaning(_ sites: inout [QiraatSite], surah: Int, hafsAyah: Int) {
+        #if os(iOS)
+        guard let counts = QiraatWordCounts.shared else { return }
+        let alike = counts.alike(surah: surah, ayah: hafsAyah)
+        let own = QiraatVariantsStore.shared.junctures(surah: surah, ayah: hafsAyah)
+        for index in sites.indices where sites[index].category == nil && sites[index].note.isEmpty {
+            let range = sites[index].range
+            if let quoting = range.lazy.compactMap({ counts.quotingRow(surah: surah, ayah: hafsAyah, token: $0) }).first,
+               own.indices.contains(quoting) {
+                describe(&sites[index], by: own[quoting])
+                continue
+            }
+            let explained = alike.filter { range.contains($0.token) }
+            if let first = explained.first {
+                let rows = QiraatVariantsStore.shared.junctures(surah: first.surah, ayah: first.ayah)
+                guard rows.indices.contains(first.row) else { continue }
+                let row = rows[first.row]
+                sites[index].caption = row.categoryCaption
+                sites[index].category = row.category
+                for reading in sites[index].readings.indices {
+                    let tags = sites[index].readings[reading].tags
+                    let followed = sites[index].readings[reading].isHafs ? first.hafs
+                        : explained.first { !$0.tags.isDisjoint(with: tags) }?.other
+                    guard let followed, row.readings.indices.contains(followed) else { continue }
+                    sites[index].readings[reading].english = row.readings[followed].english
+                    sites[index].readings[reading].explanation = QiraatVariantsStore.cleanedExplanation(row.readings[followed].explanation)
+                }
+                sites[index].note = String(localized: "The same two readings stand at \(first.surah):\(first.ayah), and their English is from there.")
+            } else if let glosses = WordByWordStore.shared.glosses(surah: surah, ayah: hafsAyah) {
+                let english = range.compactMap { glosses.indices.contains($0) ? glosses[$0] : nil }.filter { !$0.isEmpty }
+                guard !english.isEmpty else { continue }
+                sites[index].note = String(localized: "The same word said another way, and the meaning stays: “\(english.joined(separator: " "))”.")
+            }
+        }
+        #endif
     }
 
     // MARK: Two riwayat

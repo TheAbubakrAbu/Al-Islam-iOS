@@ -8,10 +8,16 @@ import Charts
 //
 // WHY IT LEADS WITH THE CAVEAT. Everything else in the Qiraat guide is the settled biographical and
 // historical record. This page is not: it is the output of a program that read the printed mushafs
-// and diffed them, and while the method is sound the numbers carry the extraction's own errors. A
+// and compared them, and while the method is sound the numbers carry the reading's own errors. A
 // reader who meets a table of "how much each riwayah differs" without that context can badly misread
 // it, so the page opens with the caveat rather than the data. (Until 2026-09-04 it also hid behind
 // seven taps on the guide's closing line; Abu could not find it, so it is a plain row now.)
+//
+// WHAT IS COUNTED. How a word is SAID, and apart from that what its letters are. The first version of
+// this page (to 2026-12-28) compared the prints sign by sign, so a print's own way of marking counted
+// as a difference: Ibn Wardan stood at 63.86 percent "identical" and 1,561 "different words", most of
+// them the Maghribi spelling of a long vowel. `Scripts/build_qiraat_word_counts.py` counts now, and
+// `QiraatWordCountsTests` holds these tables to its pack.
 //
 // SOURCING. The figures are this app's own measurements, described in "How these numbers were
 // produced" below. The framing around them (why the counting traditions differ, what a printed
@@ -25,23 +31,26 @@ struct QiraahComparisonRow: Identifiable {
     let ayahs: Int
     /// Words in the whole Quran, pause marks and ayah numbers excluded.
     let words: Int
-    /// Words identical to Hafs, out of Hafs's 77,430.
-    let identical: Int
-    /// Same consonantal skeleton, different vowels or spelling.
-    let sameSkeleton: Int
-    /// A different consonantal skeleton: a genuinely different word form.
-    let differentWord: Int
+    /// Words said exactly as Hafs says them, out of his 77,430.
+    let alike: Int
+    /// Words said otherwise only by one of the reader's own rules (a hamzah eased, a vowel leaned, a meem joined).
+    let byRule: Int
+    /// Another form of the word, or another word.
+    let otherForm: Int
+    /// Words whose bare letters, without dots or marks, are not Hafs's.
+    let letters: Int
 
-    var identicalPercent: Double { 100.0 * Double(identical) / 77_430.0 }
+    var alikePercent: Double { 100.0 * Double(alike) / 77_430.0 }
 }
 
 struct QiraahPairRow: Identifiable {
     let id = UUID()
     let imam: String
     let narrators: String
-    let identical: Int
+    /// Words the two say exactly alike.
+    let alike: Int
     let percent: Double
-    let differentWord: Int
+    let otherForm: Int
 }
 
 enum QiraatTextAnalysis {
@@ -51,70 +60,70 @@ enum QiraatTextAnalysis {
 
     /// In mushaf order, imam by imam, each imam's two narrators together.
     static let rows: [QiraahComparisonRow] = [
-        .init(narrator: String(localized: "Qaaloon"), imam: String(localized: "Naafi al-Madani"), ayahs: 6214, words: 77430,
-              identical: 56971, sameSkeleton: 19649, differentWord: 822),
-        .init(narrator: String(localized: "Warsh"), imam: String(localized: "Naafi al-Madani"), ayahs: 6214, words: 77427,
-              identical: 54562, sameSkeleton: 21367, differentWord: 1544),
-        .init(narrator: String(localized: "al-Bazzi"), imam: String(localized: "Ibn Kathir al-Makki"), ayahs: 6220, words: 77432,
-              identical: 65019, sameSkeleton: 12040, differentWord: 380),
-        .init(narrator: String(localized: "Qunbul"), imam: String(localized: "Ibn Kathir al-Makki"), ayahs: 6220, words: 77433,
-              identical: 65064, sameSkeleton: 12035, differentWord: 337),
-        .init(narrator: String(localized: "ad-Doori"), imam: String(localized: "Abu Amr al-BaSri"), ayahs: 6217, words: 77426,
-              identical: 61241, sameSkeleton: 15881, differentWord: 311),
-        .init(narrator: String(localized: "as-Soosi"), imam: String(localized: "Abu Amr al-BaSri"), ayahs: 6217, words: 77468,
-              identical: 55599, sameSkeleton: 20809, differentWord: 1093),
-        .init(narrator: String(localized: "Hishaam"), imam: String(localized: "Ibn Aamir ash-Shaami"), ayahs: 6226, words: 77425,
-              identical: 76039, sameSkeleton: 1152, differentWord: 244),
-        .init(narrator: String(localized: "Ibn Dhakwaan"), imam: String(localized: "Ibn Aamir ash-Shaami"), ayahs: 6226, words: 77425,
-              identical: 76000, sameSkeleton: 1194, differentWord: 240),
+        .init(narrator: String(localized: "Qaaloon"), imam: String(localized: "Naafi al-Madani"), ayahs: 6214, words: 77435,
+              alike: 72066, byRule: 4401, otherForm: 963, letters: 248),
+        .init(narrator: String(localized: "Warsh"), imam: String(localized: "Naafi al-Madani"), ayahs: 6214, words: 77432,
+              alike: 67500, byRule: 9186, otherForm: 744, letters: 249),
+        .init(narrator: String(localized: "al-Bazzi"), imam: String(localized: "Ibn Kathir al-Makki"), ayahs: 6220, words: 77431,
+              alike: 65078, byRule: 11536, otherForm: 816, letters: 38),
+        .init(narrator: String(localized: "Qunbul"), imam: String(localized: "Ibn Kathir al-Makki"), ayahs: 6220, words: 77432,
+              alike: 65125, byRule: 11490, otherForm: 815, letters: 38),
+        .init(narrator: String(localized: "ad-Doori"), imam: String(localized: "Abu Amr al-BaSri"), ayahs: 6217, words: 77430,
+              alike: 74357, byRule: 2082, otherForm: 991, letters: 20),
+        .init(narrator: String(localized: "as-Soosi"), imam: String(localized: "Abu Amr al-BaSri"), ayahs: 6217, words: 77432,
+              alike: 68163, byRule: 8240, otherForm: 1027, letters: 19),
+        .init(narrator: String(localized: "Hishaam"), imam: String(localized: "Ibn Aamir ash-Shaami"), ayahs: 6226, words: 77432,
+              alike: 76271, byRule: 419, otherForm: 740, letters: 38),
+        .init(narrator: String(localized: "Ibn Dhakwaan"), imam: String(localized: "Ibn Aamir ash-Shaami"), ayahs: 6226, words: 77432,
+              alike: 76182, byRule: 555, otherForm: 693, letters: 36),
         .init(narrator: String(localized: "Shu‘bah"), imam: String(localized: "Aasim al-Koofi"), ayahs: 6236, words: 77431,
-              identical: 76756, sameSkeleton: 540, differentWord: 136),
+              alike: 76800, byRule: 161, otherForm: 469, letters: 7),
         .init(narrator: String(localized: "Hafs"), imam: String(localized: "Aasim al-Koofi"), ayahs: 6236, words: 77430,
-              identical: 77430, sameSkeleton: 0, differentWord: 0),
-        .init(narrator: String(localized: "Khalaf"), imam: String(localized: "Hamzah az-Zayyaat"), ayahs: 6236, words: 77433,
-              identical: 70871, sameSkeleton: 6327, differentWord: 242),
+              alike: 77430, byRule: 0, otherForm: 0, letters: 0),
+        .init(narrator: String(localized: "Khalaf"), imam: String(localized: "Hamzah az-Zayyaat"), ayahs: 6236, words: 77431,
+              alike: 71174, byRule: 5663, otherForm: 593, letters: 7),
         .init(narrator: String(localized: "Khallaad"), imam: String(localized: "Hamzah az-Zayyaat"), ayahs: 6236, words: 77431,
-              identical: 74031, sameSkeleton: 3183, differentWord: 222),
-        .init(narrator: String(localized: "Abu al-Haarith"), imam: String(localized: "al-Kisaa’i"), ayahs: 6236, words: 77434,
-              identical: 74155, sameSkeleton: 3022, differentWord: 264),
-        .init(narrator: String(localized: "ad-Doori an al-Kisaa’i"), imam: String(localized: "al-Kisaa’i"), ayahs: 6236, words: 77433,
-              identical: 73828, sameSkeleton: 3351, differentWord: 260),
-        .init(narrator: String(localized: "Ruways"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6204, words: 77428,
-              identical: 59053, sameSkeleton: 18107, differentWord: 278),
-        .init(narrator: String(localized: "RawH"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6206, words: 77425,
-              identical: 59311, sameSkeleton: 17889, differentWord: 233),
-        .init(narrator: String(localized: "Ibn Wardaan"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77424,
-              identical: 49447, sameSkeleton: 26552, differentWord: 1561),
-        .init(narrator: String(localized: "Ibn Jammaaz"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77425,
-              identical: 49452, sameSkeleton: 26551, differentWord: 1557),
-        .init(narrator: String(localized: "Ishaq"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77432,
-              identical: 74395, sameSkeleton: 2834, differentWord: 208),
-        .init(narrator: String(localized: "Idris"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77432,
-              identical: 74395, sameSkeleton: 2834, differentWord: 208),
+              alike: 74347, byRule: 2490, otherForm: 593, letters: 7),
+        .init(narrator: String(localized: "Abu al-Haarith"), imam: String(localized: "al-Kisaa’i"), ayahs: 6236, words: 77431,
+              alike: 74420, byRule: 2072, otherForm: 938, letters: 8),
+        .init(narrator: String(localized: "ad-Doori an al-Kisaa’i"), imam: String(localized: "al-Kisaa’i"), ayahs: 6236, words: 77431,
+              alike: 74082, byRule: 2410, otherForm: 938, letters: 8),
+        .init(narrator: String(localized: "Ruways"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6204, words: 77431,
+              alike: 72410, byRule: 4277, otherForm: 743, letters: 10),
+        .init(narrator: String(localized: "RawH"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6206, words: 77431,
+              alike: 72793, byRule: 3942, otherForm: 695, letters: 10),
+        .init(narrator: String(localized: "Ibn Wardaan"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77433,
+              alike: 64195, byRule: 12230, otherForm: 1005, letters: 244),
+        .init(narrator: String(localized: "Ibn Jammaaz"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77433,
+              alike: 64197, byRule: 12231, otherForm: 1002, letters: 244),
+        .init(narrator: String(localized: "Ishaq"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77431,
+              alike: 74709, byRule: 2142, otherForm: 579, letters: 5),
+        .init(narrator: String(localized: "Idris"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77431,
+              alike: 74709, byRule: 2142, otherForm: 579, letters: 5),
     ]
 
     /// Each imam's two narrators measured against each other rather than against Hafs.
     static let pairs: [QiraahPairRow] = [
         .init(imam: String(localized: "Naafi"), narrators: String(localized: "Qaaloon and Warsh"),
-              identical: 65972, percent: 85.20, differentWord: 852),
+              alike: 66072, percent: 85.33, otherForm: 370),
         .init(imam: String(localized: "Ibn Kathir"), narrators: String(localized: "al-Bazzi and Qunbul"),
-              identical: 77233, percent: 99.74, differentWord: 59),
+              alike: 77240, percent: 99.75, otherForm: 27),
         .init(imam: String(localized: "Abu Amr"), narrators: String(localized: "ad-Doori and as-Soosi"),
-              identical: 70484, percent: 90.98, differentWord: 724),
+              alike: 70529, percent: 91.09, otherForm: 48),
         .init(imam: String(localized: "Ibn Aamir"), narrators: String(localized: "Hishaam and Ibn Dhakwaan"),
-              identical: 76676, percent: 99.03, differentWord: 23),
+              alike: 76752, percent: 99.12, otherForm: 128),
         .init(imam: String(localized: "Aasim"), narrators: String(localized: "Shu‘bah and Hafs"),
-              identical: 76756, percent: 99.13, differentWord: 136),
+              alike: 76800, percent: 99.19, otherForm: 469),
         .init(imam: String(localized: "Hamzah"), narrators: String(localized: "Khalaf and Khallaad"),
-              identical: 73959, percent: 95.51, differentWord: 48),
+              alike: 74094, percent: 95.69, otherForm: 0),
         .init(imam: String(localized: "al-Kisaa’i"), narrators: String(localized: "Abu al-Haarith and ad-Doori"),
-              identical: 77059, percent: 99.51, differentWord: 7),
+              alike: 77077, percent: 99.54, otherForm: 0),
         .init(imam: String(localized: "Ya‘qub"), narrators: String(localized: "Ruways and RawH"),
-              identical: 76959, percent: 99.39, differentWord: 77),
+              alike: 76930, percent: 99.35, otherForm: 132),
         .init(imam: String(localized: "Abu Ja‘far"), narrators: String(localized: "Ibn Wardaan and Ibn Jammaaz"),
-              identical: 77400, percent: 99.97, differentWord: 5),
+              alike: 77414, percent: 99.98, otherForm: 7),
         .init(imam: String(localized: "Khalaf al-Aashir"), narrators: String(localized: "Ishaq and Idris"),
-              identical: 77432, percent: 100.00, differentWord: 0),
+              alike: 77430, percent: 100.00, otherForm: 0),
     ]
 
     /// The counting traditions, in the order the table above uses them.
@@ -192,12 +201,14 @@ struct QiraatTextAnalysisView: View {
         ScrollViewReader { scroll in
             List {
                 disclaimerSection
-                methodSection
-                ayahCountSection
                 againstHafsSection
+                lettersSection
                 withinPairSection
                 surahSection
+                englishSection
+                ayahCountSection
                 sharedSection
+                methodSection
                 caveatSection
                 readingSection
             }
@@ -233,7 +244,6 @@ struct QiraatTextAnalysisView: View {
         Section {
             ArticleCallout(paragraphs: [
                 String(localized: "This page is not a work of scholarship. It is the output of a program that read the printed mushaf of each riwayah, letter by letter, and compared it against Hafs an Aasim. It may not be one hundred percent accurate."),
-                String(localized: "Everywhere else in this guide reports the settled record of the qurra: names, chains, dates, what each reading is known for. This page does not. It reports measurements, and a measurement can be wrong in ways a biography cannot: a mark misread off the page, two words joined where the print separated them, a rule applied one letter too wide."),
                 String(localized: "Nothing here is a ruling, and none of it replaces a qualified teacher or the classical works. Where a scholar disagrees with a number on this page, the scholar is right and the number is wrong."),
             ], title: String(localized: "Read This First"), systemImage: "exclamationmark.triangle.fill")
             .articleCardRow()
@@ -248,12 +258,15 @@ struct QiraatTextAnalysisView: View {
             Text("Ayah numbering is itself one of the things that differs, so nothing was compared ayah against ayah. Each riwayah's whole text was flattened into one ordered list of words, and that list was aligned against Hafs's 77,430 words. The alignment does not care where anyone puts an ayah boundary.")
                 .font(.prose)
 
-            Text("Every word then falls into one of three buckets:")
+            Text("Every word then falls into one of three groups:")
                 .font(.prose)
 
-            bullet("Identical", "the same word, spelled and voweled exactly as Hafs spells it.")
-            bullet("Same skeleton", "the same consonantal outline, written with different vowels or a different orthographic convention. This is the large middle: a fathah where Hafs has a dammah, the Madani prints' اَ۬ where Hafs writes ٱ, a drawn-out pronoun vowel.")
-            bullet("Different word", "the consonantal outline itself differs, after setting aside the hamzah seats, alif maqsurah against ya, and the silah waw and ya. This is the narrow bucket, and it is the one that corresponds to what a reader would hear as a different word.")
+            bullet("Said alike", "the same word with the same sounds, however the print happens to write them.")
+            bullet("By the reader's own rule", "the same word, said the way this reader says such words everywhere: a hamzah eased or dropped, a fathah leaned, a meem joined, two letters merged, a vowel held longer.")
+            bullet("Another form or word", "a change in this word alone: another vowel, another letter, another build. This is the narrow group, and it is the one a listener would hear as a different word.")
+
+            Text("A print's own habits count for nothing: the Madani prints' اَ۬ where Hafs has ٱ is the same sound, and so is a long vowel written small in one and as a letter in another.")
+                .font(.prose)
 
             Text("Pause marks, ayah numbers and the sajdah signs were excluded throughout: they are editorial furniture of a particular print, not the reading.")
                 .font(.prose)
@@ -293,39 +306,35 @@ struct QiraatTextAnalysisView: View {
                 .foregroundColor(.secondary)
                 .id("qiraatAnalysis.ayahCounts")
 
-            Text("The proof that this is boundary-drawing and not more or less Quran is the word count. Across all twenty the whole text runs between 77,424 and 77,468 words: a spread of 44 words, well under a tenth of one percent, against an ayah-count spread of 32.")
+            Text("The proof that this is boundary-drawing and not more or less Quran is the word count. Across all twenty the whole text runs between 77,430 and 77,435 words, and those five are words one print joins and another writes apart, against an ayah-count spread of 32.")
                 .font(.prose)
         }
     }
 
     private var againstHafsSection: some View {
         Section(header: Text("EACH RIWAAYAH AGAINST HAFS")) {
-            Text("Reading across: how many of Hafs's 77,430 words this riwayah writes identically, how many it writes with the same skeleton but different vowelling, and how many are a different word form.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
-
             // The rows below as two charts (Abu, 2026-12-06: "diagrams and histograms ... qiraat and
-            // analysis of that"): everything written differently, then the narrow bucket alone, on its
-            // own scale, because beside the vowel differences it is too thin to read.
-            let others = QiraatTextAnalysis.rows.filter { $0.identical < QiraatTextAnalysis.hafsWords }
-            DataChartBlock(title: String(localized: "Words written differently from Hafs"),
-                           note: String(localized: "Imam by imam, each imam's two narrators together. Almost all of it is vowelling and spelling on the same skeleton.")) {
+            // analysis of that"): everything said differently, then the narrow group alone, on its
+            // own scale, because beside the rules it is too thin to read.
+            let others = QiraatTextAnalysis.rows.filter { $0.alike < QiraatTextAnalysis.hafsWords }
+            DataChartBlock(title: String(localized: "Words said differently from Hafs"),
+                           note: String(localized: "Out of Hafs's 77,430 words, imam by imam. Most of it is each reader's own rules: a hamzah eased, a vowel leaned, a meem joined, a length held.")) {
                 DataStackedRowChart(
                     rows: others.map { row in
                         DataStackRow(id: row.narrator, label: row.narrator,
-                                     parts: [Double(row.sameSkeleton), Double(row.differentWord)],
-                                     spoken: String(localized: "\(row.sameSkeleton) same skeleton, \(row.differentWord) different word"))
+                                     parts: [Double(row.byRule), Double(row.otherForm)],
+                                     spoken: String(localized: "\(row.byRule) by rule, \(row.otherForm) another form or word"))
                     },
-                    partNames: [String(localized: "Same skeleton"), String(localized: "Different word")],
+                    partNames: [String(localized: "By rule"), String(localized: "Another form or word")],
                     figure: { Int($0.parts.reduce(0, +)).formatted() }
                 )
             }
 
-            DataChartBlock(title: String(localized: "Different words only"),
-                           note: String(localized: "The bucket a listener would hear as another word: from 136 words in Shu‘bah to 1,561 in Ibn Wardaan, never more than two percent of the text.")) {
+            DataChartBlock(title: String(localized: "Another form or word only"),
+                           note: String(localized: "What a listener would hear as a different word: from 469 words in Shu‘bah to 1,027 in as-Susi, never more than 1.4 percent of the text.")) {
                 DataRowChart(bars: others.map { row in
-                    DataBar(id: row.narrator, label: row.narrator, value: Double(row.differentWord),
-                            spoken: String(localized: "\(row.differentWord) different words"))
+                    DataBar(id: row.narrator, label: row.narrator, value: Double(row.otherForm),
+                            spoken: String(localized: "\(row.otherForm) words"))
                 }, rowHeight: 28)
             }
 
@@ -335,24 +344,63 @@ struct QiraatTextAnalysisView: View {
                         Text(row.narrator)
                             .font(.subheadline.weight(.semibold))
                         Spacer(minLength: 8)
-                        Text((row.identicalPercent / 100).formatted(.percent.precision(.fractionLength(2))))
+                        Text((row.alikePercent / 100).formatted(.percent.precision(.fractionLength(2))))
                             .font(.subheadline.monospacedDigit())
                             .foregroundColor(settings.accentColor.color)
                     }
                     Text("\(row.imam.shownMarks) · \(row.ayahs) ayahs · \(row.words) words")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    Text("identical \(row.identical) · same skeleton \(row.sameSkeleton) · different word \(row.differentWord)")
+                    Text("alike \(row.alike) · by rule \(row.byRule) · another form \(row.otherForm)")
                         .font(.caption.monospacedDigit())
                         .foregroundColor(.secondary)
                 }
                 .padding(.vertical, 2)
             }
 
-            Text("The percentage is not a measure of how much of the Quran a riwayah shares with Hafs: it is a measure of how much of it is spelled identically in print. Ibn Wardaan sits lowest at 63.86 percent because the Madani print writes almost every definite article differently, not because a third of his reading is different.")
+            Text("The percentage is how many of Hafs's words this riwayah says exactly as he does. It is not how much of the Quran they share: that is all of it.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
         }
+    }
+
+    /// What is left of the differences without the dots and the marks, and the page about it.
+    @ViewBuilder
+    private var lettersSection: some View {
+        #if HAS_QURAN
+        Section(header: Text("THE LETTERS THEMSELVES")) {
+            Text("Take off every dot and mark, and from 5 to 249 of the 77,430 words are left with other letters than Hafs's. Nearly all of that is spelling: a long vowel written as a letter in one print and small in another. In 49 places it is more, and 44 of those stand in the copies Uthman sent to the cities, a letter in one copy and not in another.")
+                .font(.prose)
+            QiraatBareLettersDoorRow()
+        }
+        #endif
+    }
+
+    /// How many of the words read differently have their English, and where it is.
+    @ViewBuilder
+    private var englishSection: some View {
+        #if HAS_QURAN
+        if let meanings = QiraatWordCounts.shared?.meanings {
+            Section {
+                DataChartBlock(title: String(localized: "\(meanings.words.formatted()) words read as another form or word"),
+                               note: String(localized: "Every one of them has its English: in its own row of the readings, at another ayah that explains the same two readings, or in Hafs's own word where the meaning is the same.")) {
+                    DataRowChart(bars: [
+                        DataBar(label: String(localized: "Its own row"), value: Double(meanings.row),
+                                spoken: String(localized: "\(meanings.row) words")),
+                        DataBar(label: String(localized: "Another ayah's row"), value: Double(meanings.elsewhere),
+                                spoken: String(localized: "\(meanings.elsewhere) words")),
+                        DataBar(label: String(localized: "The same meaning"), value: Double(meanings.same),
+                                spoken: String(localized: "\(meanings.same) words")),
+                    ], rowHeight: 30)
+                }
+                Text("This count, made in December 2026, found what was missing: four of the Quran's 77,430 words had no English of their own, and three readings had none, at 19:35, 26:137 and 41:44. All seven have it now, each from a named source.")
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            } header: {
+                Text("ENGLISH FOR EVERY WORD")
+            }
+        }
+        #endif
     }
 
     private var withinPairSection: some View {
@@ -361,11 +409,11 @@ struct QiraatTextAnalysisView: View {
                 .font(.footnote)
                 .foregroundColor(.secondary)
 
-            DataChartBlock(title: String(localized: "Words the two narrators write differently")) {
+            DataChartBlock(title: String(localized: "Words the two narrators say differently")) {
                 DataRowChart(bars: QiraatTextAnalysis.pairs.map { pair in
-                    let apart = max(0, QiraatTextAnalysis.hafsWords - pair.identical)
+                    let apart = max(0, QiraatTextAnalysis.hafsWords - pair.alike)
                     return DataBar(id: pair.imam, label: pair.imam, value: Double(apart),
-                                   spoken: String(localized: "\(apart) words written differently"))
+                                   spoken: String(localized: "\(apart) words said differently"))
                 }, rowHeight: 28)
             }
 
@@ -382,14 +430,14 @@ struct QiraatTextAnalysisView: View {
                     Text(pair.narrators)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                    Text("identical \(pair.identical) · different word \(pair.differentWord)")
+                    Text("alike \(pair.alike) · another form \(pair.otherForm)")
                         .font(.caption.monospacedDigit())
                         .foregroundColor(.secondary)
                 }
                 .padding(.vertical, 2)
             }
 
-            Text("Naafi's two narrators are the furthest apart of any pair, and even there 85 percent of the words are spelled identically. At the other end, the printed texts of Ishaq and Idris are the same text.")
+            Text("Naafi's two narrators are the furthest apart of any pair, and even there 85 percent of the words are said alike. At the other end, the printed texts of Ishaq and Idris are the same text.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
         }
@@ -436,15 +484,15 @@ struct QiraatTextAnalysisView: View {
 
     private var sharedSection: some View {
         Section(header: Text("WHAT ALL TWENTY SHARE")) {
-            bullet("The same rasm", "the consonantal skeleton of the copies Uthman sent to the cities. Every reading among the twenty agrees with it; where those copies differ by a letter or a word, as they do in a few dozen places, each reading agrees with one of them, which is exactly the point the copies were written to serve.")
+            bullet("The same rasm", "the bare letters of the copies Uthman sent to the cities. In 44 places those copies differ by a letter or a small word, and each reading there agrees with one of them, which is the purpose the copies were written to serve.")
             bullet("The same 114 surahs", "in the same order, with the same names and the same openings.")
-            bullet("The same length", "77,424 to 77,468 words end to end.")
+            bullet("The same length", "77,430 to 77,435 words end to end, the five being words written joined or apart.")
             #if os(iOS) && HAS_QURAN
             QiraatPillarsBlock()
             #endif
             bullet("The same subject matter, ayah for ayah", "the boundary disagreements move where a number is printed; no riwayah has an ayah another lacks.")
 
-            Text("Set against Hafs, the different-word bucket runs from 136 words (Shu‘bah, who studied under the same teacher) to 1,561 (Ibn Wardaan). Even the largest is two percent of the text, and every one of those words was transmitted, not chosen.")
+            Text("Set against Hafs, another form or word stands in 469 places in Shu‘bah, who studied under the same teacher, and in 1,027 in as-Susi. Even the largest is 1.4 percent of the text, and every one of those words was transmitted, not chosen.")
                 .font(.prose)
         }
     }
@@ -461,7 +509,7 @@ struct QiraatTextAnalysisView: View {
             bullet("Idghaam, ikhfa and ghunnah", "junction behaviour between words, only partly reflected in the writing.")
             bullet("Where to stop and start", "waqf and ibtida, which belong to the recitation rather than to the text.")
 
-            Text("Khalaf al-Aashir is the clearest case. Ishaq and Idris come out of this comparison as one identical text, 77,432 words with not a single difference, and that is genuinely what the printed mushafs say. It does not mean the two transmissions are the same recitation. What separates them, and much of what separates Khalaf al-Aashir from Hamzah whose riwayah he himself narrated, lives in sakt, in stopping, and in the other recitation-level matters listed above. Ibn al-Jazari's ad-Durrah records Khalaf al-Aashir's usul as differences from ash-ShaaTibiyyah for the same reason: the reading is defined by how it is recited, not only by how it is written.")
+            Text("Khalaf al-Aashir is the clearest case. Ishaq and Idris come out of this comparison as one identical text, 77,431 words with not a single difference, and that is genuinely what the printed mushafs say. It does not mean the two transmissions are the same recitation. What separates them, and much of what separates Khalaf al-Aashir from Hamzah whose riwayah he himself narrated, lives in sakt, in stopping, and in the other recitation-level matters listed above. Ibn al-Jazari's ad-Durrah records Khalaf al-Aashir's usul as differences from ash-ShaaTibiyyah for the same reason: the reading is defined by how it is recited, not only by how it is written.")
                 .font(.prose)
 
             Text("So read the tables as a comparison of printed texts, which is all they are, and never as a measure of how far apart two recitations sound.")

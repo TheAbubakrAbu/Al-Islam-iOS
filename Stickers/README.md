@@ -1,19 +1,23 @@
 # Al-Islam Stickers
 
-An iMessage sticker pack: the three Al-Islam-family app icons and the four wallpapers the app already ships.
+An iMessage sticker pack of nineteen: sixteen drawn for it (2026-12-29) and the three Al-Islam-family app icons, last.
 
-| Sticker | Source | Size | Corners |
-|---|---|---:|---:|
-| Al-Islam | `Resources/Images.xcassets/Apps/Al-Islam` | 618×618 | 138 |
-| Al-Quran | `Resources/Images.xcassets/Apps/Al-Quran` | 618×618 | 138 |
-| Al-Adhan | `Resources/Images.xcassets/Apps/Al-Adhan` | 618×618 | 138 |
-| Phone Wallpaper | `Resources/Images.xcassets/Wallpapers` | 285×618 | 40 |
-| Desktop Wallpaper | `Resources/Images.xcassets/Wallpapers` | 618×261 | 40 |
-| Laptop Wallpaper | `Resources/Images.xcassets/Wallpapers` | 618×399 | 40 |
-| Free Palestine | `Resources/Images.xcassets/Wallpapers` | 285×618 | 40 |
+| Stickers | What they are drawn on |
+|---|---|
+| Assalamu Alaikum, Alhamdulillah, MashaAllah, InshaAllah, JazakAllahu Khayran, Ameen | a doorway, a sun, an eight-pointed star, a sky at dawn, a flower, a ring of 33 beads |
+| Praying, On My Way, Friday | a prayer mat, a map pin, a cave with the Quran open in it |
+| Ramadan Mubarak, Eid Mubarak, Hajj Mabrur | a lantern, a crescent, a luggage tag |
+| Makkah, Madinah, Al-Aqsa | the buildings of the app icons, one height and one floor in all three |
+| Palestine | the flag of the Al-Adhan icon |
+| Al-Islam, Al-Quran, Al-Adhan | `Resources/Images.xcassets/Apps`, 618×618, corners 138 |
 
-All seven are regenerated from art already in the app: nothing new was drawn, and nothing is borrowed from another project.
-Every sticker has rounded corners (2026-10-13), so none of them lands in a conversation as a sharp-cornered rectangle.
+Rules the set keeps:
+
+- **No ayah is a sticker.** A sticker can be peeled onto any message, at any angle.
+- **The Arabic has no vowel marks** (only the tanwin of خيرًا): جزاك then reads right to a man and to a woman.
+- **A cream edge goes round every shape**, so it stays clear on a white chat, a black one and a colored bubble.
+
+The four wallpapers that used to be here went on 2026-12-29: nobody could read them at sticker size.
 
 ## How it is wired up
 
@@ -26,6 +30,9 @@ bundle ID `com.Quran.Elmallah.Islamic-Pillars.Stickers`. It is source-less: one 
 - The `iPhone` target depends on it and embeds `Stickers.appex` through **Embed Foundation Extensions**,
   so it rides along in every app build; there is no separate scheme to remember.
 - `INFOPLIST_KEY_NSStickerSharingLevel = OS` lets stickers be shared out of Messages.
+- `MSSupportedPresentationContexts` names both contexts, Messages and Media: the second is what puts the pack
+  with the stickers of the emoji keyboard, in FaceTime and in the Messages camera (Apple, "Adding Sticker packs
+  and iMessage apps to the system Stickers app").
 
 ## The iMessage app icon
 
@@ -47,34 +54,34 @@ xcrun swiftc -O Stickers/mkstickericon.swift -o /tmp/mkstickericon
                    "Stickers/Stickers.xcassets/iMessage App Icon.stickersiconset"
 ```
 
-## Why these sizes
+## Sizes
 
-iMessage caps a sticker at **500 KB** and 618×618. The wallpapers ship at 542 KB – 1 MB and are not square, so each is scaled so its **longest** side is 618. Aspect ratio is preserved rather than cropped or letterboxed: a wallpaper sticker should show the whole wallpaper, and a tall sticker reads perfectly well in Messages.
+iMessage caps a sticker at **500 KB** and 618×618. Every sticker here is 618×618 and between 79 and 288 KB.
+`grid-size` is `regular`, three to a row; `large` is two and `small` four. Each is a PNG, since the outline is cut
+to transparency.
 
-The app icons are already square 1024², so they scale straight to 618².
+## Drawing the sixteen again
 
-`grid-size` is `large`, matching the 618 px art. Changing it to `regular` or `small` makes Messages show more per row and downscale the images.
+[`generator/stickers.py`](generator/stickers.py) draws them: each sticker is one short function that returns SVG,
+and `kit.py` cuts the cream edge, fits the shape to 618 and adds the shadow. The Arabic is
+[Rakkas](generator/fonts/rakkas-OFL.txt) and the English [Nunito](generator/fonts/nunito-OFL.txt), both under the
+Open Font License; the letters go into the picture as outlines, so no font ships.
 
-## Rounded corners
+```bash
+cd Stickers/generator
+python3 stickers.py            # all, or name some: python3 stickers.py eid salam
+python3 touch.py               # the gap between every two lines of a phrase
+```
 
-The corners are cut to transparency with continuous (squircle) curves, the shape iOS uses for app icons and screens, so every sticker is a **PNG**: JPEG has no alpha channel.
+Copy what changed from `generator/out/` over the PNG in its `.sticker` folder, then `oxipng -o 4 --strip safe` it.
 
-- The three app icons use a radius of **138 px**, 22.37% of 618: the home screen icon shape, so the sticker looks like the icon on the phone.
-- The four wallpapers share one radius of **40 px**, so they look alike side by side in the drawer. On the 285 px phone wallpapers that is about a phone screen's own corner.
+## Drawing the three icons again
 
-## Regenerating
-
-If the wallpapers or icons change, rebuild the images with `Stickers/mkroundsticker.swift` (scales the longest side to 618, cuts the corners, writes PNG):
+The app icons are cut to the home screen's continuous corner, 138 px (22.37% of 618), with `mkroundsticker.swift`:
 
 ```bash
 xcrun swiftc -O Stickers/mkroundsticker.swift -o /tmp/mkroundsticker
 P="Stickers/Stickers.xcassets/Al-Islam.stickerpack"
 /tmp/mkroundsticker "Resources/Images.xcassets/Apps/Al-Islam.imageset/al-islam.jpg" "$P/Al-Islam.sticker/Al-Islam.png" 138
-/tmp/mkroundsticker "Resources/Images.xcassets/Wallpapers/Phone Wallpaper.dataset/Phone Wallpaper.jpg" \
-                    "$P/Phone Wallpaper.sticker/Phone Wallpaper.png" 40
-# ...and the same for the other five (radius 138 for an app icon, 40 for a wallpaper)
 oxipng -o 4 --strip safe "$P"/*.sticker/*.png
 ```
-
-Then confirm every file is under 500 KB; Messages silently refuses oversized stickers. Lossless oxipng brings
-them to 152–369 KB today; if one ever goes over, `pngquant --quality 85-98` it rather than shrinking the art.

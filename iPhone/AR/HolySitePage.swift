@@ -1,4 +1,4 @@
-// The page for one of the three mosques in 3D (the Kaaba, the Prophet's Mosque, al-Masjid al-Aqsa): a
+// The page for one of the models (the three mosques, and the map of the Hajj): a
 // picture of the model, the two ways into it, and under them every named place in words, for whoever would
 // rather read than turn a model over (and for VoiceOver). HolySite.swift says what each one is.
 #if os(iOS)
@@ -54,28 +54,32 @@ struct HolySitePage: View {
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("sitePageRoom")
                 }
+
+                if let article = site.article {
+                    NavigationLink(destination: LazyDestination {
+                        IslamArticles.destination(for: article.id) ?? AnyView(EmptyView())
+                    }) {
+                        SettingsRowLabel(title: article.title, systemImage: article.symbol,
+                                         subtitle: String(localized: "The guide, step by step"))
+                    }
+                    .accessibilityIdentifier("sitePageArticle")
+                }
+            }
+
+            if !site.steps.isEmpty {
+                Section {
+                    ForEach(site.steps) { step in
+                        entry(title: step.name, detail: step.detail, source: step.source, over: step.day)
+                    }
+                } header: {
+                    Text("DAY BY DAY")
+                }
             }
 
             Section {
                 ForEach(site.parts) { part in
                     if let info = site.info(part.id) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(info.name)
-                                .font(.headline)
-
-                            Text(info.detail)
-                                .font(.subheadline)
-                                .fixedSize(horizontal: false, vertical: true)
-
-                            if let source = info.source {
-                                Text(source)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                        .padding(.vertical, 4)
-                        .accessibilityElement(children: .combine)
+                        entry(title: info.name, detail: info.detail, source: info.source)
                     }
                 }
             } header: {
@@ -112,6 +116,33 @@ struct HolySitePage: View {
     private func open(_ way: Opening) {
         settings.hapticFeedback()
         opening = way
+    }
+
+    /// A place, or a day, in words.
+    private func entry(title: String, detail: String, source: String?, over: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let over {
+                Text(over.localizedDigits)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(settings.accentColor.color)
+            }
+
+            Text(title)
+                .font(.headline)
+
+            Text(detail)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let source {
+                Text(source)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     /// The model's picture, in the shape it keeps before the picture is there, so nothing moves when it arrives.
@@ -162,8 +193,8 @@ enum SitePicture {
         camera.zFar = 3_000
         eye.camera = camera
         let rest = site.rest
-        let a = rest.azimuth * .pi / 180, h = rest.altitude * .pi / 180
         let look = pictureLook(site)
+        let a = rest.azimuth * .pi / 180, h = (look.altitude ?? rest.altitude) * .pi / 180
         eye.simdPosition = rest.target + look.distance * simd_float3(cos(h) * sin(a), sin(h), cos(h) * cos(a))
         eye.simdLook(at: rest.target - simd_float3(0, look.drop, 0), up: simd_float3(0, 1, 0), localFront: simd_float3(0, 0, -1))
         scene.rootNode.addChildNode(eye)
@@ -181,18 +212,23 @@ enum SitePicture {
 
     /// How far off the picture's eye stands, and how far under the resting target it looks. The picture is
     /// wide where the screen is tall: the Kaaba, which is tall, is seen from a little nearer than the
-    /// turntable rests; the other two are wide and low, and are fitted across the picture's width.
-    static func pictureLook(_ site: HolySite) -> (distance: Float, drop: Float) {
+    /// turntable rests; the other mosques are wide and low, and are fitted across the picture's width.
+    /// `altitude` is how high it stands, in degrees, where that is not as high as the turntable rests.
+    static func pictureLook(_ site: HolySite) -> (distance: Float, drop: Float, altitude: Float?) {
         switch site {
         case .kaaba:
-            return (site.rest.distance * 1.18, 2.2)
+            return (site.rest.distance * 1.18, 2.2, nil)
         // Half the picture's width, at this field of view, is 0.43 of the distance. Each stands a little
         // farther off than fits its width, and is looked at a little under its middle, so that its near
         // corner is not cut off by the picture's lower edge.
         case .nabawi:
-            return (site.rest.halfWidth / 0.43 * 1.14, 1.5)
+            return (site.rest.halfWidth / 0.43 * 1.14, 1.5, nil)
         case .aqsa:
-            return (site.rest.halfWidth / 0.43 * 1.16, 3.0)
+            return (site.rest.halfWidth / 0.43 * 1.16, 3.0, nil)
+        case .hajj:
+            // Longer than it is wide, so it is seen from lower down: both ends of the way fit, and the
+            // mountains stand up.
+            return (57, 0.6, 34)
         }
     }
 }

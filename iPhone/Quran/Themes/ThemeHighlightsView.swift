@@ -58,6 +58,12 @@ struct ThemeHighlightsView: View {
         .navigationTitle("Highlight Themes")
         .navigationBarTitleDisplayMode(.inline)
         .onChange(of: detailed?.wrappedValue) { _ in inspected = nil }
+        // "Highlight Every Passage" colors all 747 passages at the tap: they are made ready here, off the main thread
+        // (2026-12-28; the launch does it only for a reader who has the switch on). The Legend's page has no such switch.
+        .task {
+            guard detailed == nil else { return }
+            await Task.detached(priority: .utility) { SurahSectionsStore.shared.prewarmColors() }.value
+        }
         #if DEBUG
         // "-themesDetailed" starts the Legend's Themes page on its full form. Headless screenshots only.
         .onAppear {

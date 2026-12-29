@@ -477,7 +477,9 @@ extension View {
     /// height of the rows it has not laid out, and guesses low for a grid's tiles, so the scrolled
     /// share of the content ran ahead of the truth (measured 2026-11-15 on the Quran grid: 36% shown
     /// at surah 17, where 23% of the list lay above).
-    func scrollProgressBar(_ shown: Bool, following railSwitch: JumpRailSwitch = .lists) -> some View {
+    ///
+    /// `railSwitch` nil is a page that has no rail: an article and a lesson, which show it always.
+    func scrollProgressBar(_ shown: Bool, following railSwitch: JumpRailSwitch? = .lists) -> some View {
         modifier(ScrollProgressBarModifier(shown: shown, railSwitch: railSwitch))
     }
 }
@@ -546,13 +548,13 @@ enum TopProgressBar {
 /// wraps is never asked to redraw by its own scrolling.
 private struct ScrollProgressBarModifier: ViewModifier {
     let shown: Bool
-    let railSwitch: JumpRailSwitch
+    let railSwitch: JumpRailSwitch?
     @State private var model = ScrollProgressModel()
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     func body(content: Content) -> some View {
-        let barOn = shown && railSwitch.isOn(systemSettings)
+        let barOn = shown && railSwitch?.isOn(systemSettings) != false
         content
             .modifier(TopProgressBarClearance(isOn: barOn))
             .overlay(alignment: .top) {

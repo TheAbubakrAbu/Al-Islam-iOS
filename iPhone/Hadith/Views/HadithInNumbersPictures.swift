@@ -1094,6 +1094,9 @@ struct NarratorRings: View {
     var open: ((Int) -> Void)? = nil
 
     @State private var finger: Int?
+    /// Where every dot stands, kept for the size it was laid out at: a finger on the rings draws this view again at
+    /// each narrator it passes, and each time all 13,000 of them were laid out again (2026-12-28).
+    @State private var memo = YouMemo()
 
     private var generations: Int { narrators.map(\.generation).max() ?? 1 }
 
@@ -1160,7 +1163,7 @@ struct NarratorRings: View {
     }
 
     private func rings(in size: CGSize) -> some View {
-        let laid = seeds(in: size)
+        let laid = memo("\(size.width)x\(size.height) \(narrators.count)") { seeds(in: size) }
         let shown = laid.seeds.first { narrators[$0.index].id == finger }
         return ZStack(alignment: .topLeading) {
             NarratorRingsInk(seeds: laid.seeds, narrators: narrators, generations: generations, core: laid.core,

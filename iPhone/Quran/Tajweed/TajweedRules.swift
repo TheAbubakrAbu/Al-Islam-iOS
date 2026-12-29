@@ -236,7 +236,7 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
         case .qalqalah:
             return String(localized: "Letters that bounce when they have sukoon or are stopped on: ق، ط، ب، ج، د")
         case .tafkhim:
-            return String(localized: "Letters pronounced heavily (elevated tongue): خ، ص، ض، غ، ط، ق، ظ. Also raa, and the laam of ٱللَّه after a fatha or damma (ٱللَّهُ) - it is light after a kasra (بِٱللَّهِ)")
+            return String(localized: "Letters pronounced heavily (elevated tongue): خ، ص، ض، غ، ط، ق، ظ. Also raa, and the laam of ٱللَّه after a fatha or damma (ٱللَّهُ); it is light after a kasra (بِٱللَّهِ)")
             
         case .maddNatural:
             return String(localized: "Occurs on madd letters: ا، و، ي (normal 2-count elongation)")
@@ -574,6 +574,9 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case startSingle, startEitherWay
         case stopTanweenDropped, stopDoubled
         case stopRaaHeavy, stopRaaLight, stopRaaEitherWay, stopEitherWay
+        // The first of the two laams Allah's name is written with (Abu, 2026-12-29: "at least say the first
+        // laam is silent"). The name is kept out of the sun letters' grey, so no color says it.
+        case firstLaamOfAllah
     }
 
     /// The card a note is listed in.
@@ -639,6 +642,7 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .stopRaaHeavy: return String(localized: "Raa Turns Heavy")
         case .stopRaaLight: return String(localized: "Raa Turns Light")
         case .stopEitherWay: return String(localized: "Two Ways to Stop")
+        case .firstLaamOfAllah: return String(localized: "First Laam Not Read")
         }
     }
 
@@ -674,7 +678,7 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .stopRaaHeavy: return "Tafkhīm"
         case .stopRaaLight: return "Tarqīq"
         case .saadAsSeen, .saadOrSeen, .fathaOrDamma, .raaEitherWay, .startSingle, .startEitherWay,
-             .stopTanweenDropped, .stopDoubled, .stopRaaEitherWay, .stopEitherWay:
+             .stopTanweenDropped, .stopDoubled, .stopRaaEitherWay, .stopEitherWay, .firstLaamOfAllah:
             return ""
         }
     }
@@ -686,7 +690,7 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .clearNoon: return "idhhar"
         case .clearNoonOneWord: return "idhhar-mutlaq"
         case .clearMeem: return "mim-sakin-rules"
-        case .moonLetter: return "lam-shamsiyyah-qamariyyah"
+        case .moonLetter, .firstLaamOfAllah: return "lam-shamsiyyah-qamariyyah"
         case .lesserQalqalah, .greaterQalqalah, .stopQalqalah: return "qalqalah"
         case .softLetter, .stopLeen: return "madd-leen"
         case .heavyAlif: return "heavy-light-letters"
@@ -737,7 +741,7 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .stopRaaHeavy: return "تَفخِيم"
         case .stopRaaLight: return "تَرقِيق"
         case .saadAsSeen, .saadOrSeen, .fathaOrDamma, .raaEitherWay, .startSingle, .startEitherWay,
-             .stopTanweenDropped, .stopDoubled, .stopRaaEitherWay, .stopEitherWay:
+             .stopTanweenDropped, .stopDoubled, .stopRaaEitherWay, .stopEitherWay, .firstLaamOfAllah:
             return ""
         }
     }

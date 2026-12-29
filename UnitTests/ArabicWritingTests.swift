@@ -483,6 +483,26 @@ final class TafsirArabicTests: XCTestCase {
         for absent in ["كتاب", "موسي", "", " "] { XCTAssertNil(found(absent, in: prose), absent) }
     }
 
+    /// Two notes in a row stand apart by a narrow space, which is not a letter of the phrase around them.
+    func testAPhraseIsFoundAcrossTwoNotes() {
+        let page = TafsirNotes.split("الطرق [[في ج: الطريق.]] [[زيادة من أ.]] ثم قال").text
+        XCTAssertTrue(page.contains("\u{202F}"), page)
+        XCTAssertNotNil(found("الطرق ثم قال", in: page), page)
+    }
+
+    /// The encyclopedia quotes the mushaf, whose small alif a reader types as a full one or not at all.
+    func testTheEncyclopediaIsSearchedInEverydaySpelling() {
+        for (typed, id) in [("الرحمن", "10911"), ("الحياة", "3695")] {
+            XCTAssertTrue(HadeethEncStore.shared.search(typed, limit: 1_000).contains { "\($0.id)" == id }, typed)
+        }
+        let page = IslamArticle.searchable(id: "x", title: "", passages: [
+            .init(heading: "", anchor: "body", text: "قال تعالى: ﴿يَوۡمَ ٱلۡقِيَٰمَةِ﴾"),
+        ])
+        for typed in ["القيامة", "القيمة", "تعالى"] {
+            XCTAssertEqual(IslamArticleSearch.sectionHits(typed, articleID: "x", page: page).count, 1, typed)
+        }
+    }
+
     func testAQuotedAyahIsSpelledAsInTheMushaf() throws {
         XCTAssertTrue(try text("ar-tafsir-as-saadi", 2, 6).contains("إِنَّ ٱلَّذِينَ كَفَرُواْ"))
         XCTAssertTrue(try text("ar-tafsir-al-tabari", 2, 6).contains("سَوَآءٌ عَلَيۡهِمۡ ءَأَنذَرۡتَهُمۡ أَمۡ لَمۡ تُنذِرۡهُمۡ لَا يُؤۡمِنُونَ"))

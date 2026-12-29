@@ -11,8 +11,8 @@ Quran text, so a stale or partially-rewritten pack cannot slip through:
      the invariant the reader indexes on. A short array would silently show the
      wrong word's meaning or the wrong word's transliteration;
   5. the two layers agree token for token on which entries are empty, so a word
-     that has a gloss also has a transliteration (four words are glossed with their
-     neighbour, and have a transliteration alone);
+     that has a gloss also has a transliteration, and a word that is read has its
+     English (the four the source leaves out are `SHARED_GLOSSES` in the builder);
   6. rebuilding the glosses from source reproduces them.
 
 Run:  python3 Scripts/verify_wordbyword.py [word-by-word-en.json]
@@ -83,6 +83,8 @@ def main() -> None:
             glosses, latin = entries["en"], entries["tr"]
             if len(glosses) == len(latin):
                 for position, (gloss, translit) in enumerate(zip(glosses, latin)):
+                    if translit and not gloss:
+                        problems.append(f"{surah['id']}:{ayah['id']} token {position + 1}: {translit!r} has no English")
                     if gloss and not translit:
                         problems.append(
                             f"{surah['id']}:{ayah['id']} token {position + 1}: "

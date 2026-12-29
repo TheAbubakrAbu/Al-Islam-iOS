@@ -217,6 +217,8 @@ struct HadithView: View {
     @State private var isGlobalSearching = false
     /// The button row's filters (HadithSearchFilters.swift): books, gradings, word mode, order, sections.
     @State private var searchFilters = HadithSearchFilters.restored()
+    /// The bookmarks the filters keep, by book (`keepBookmarks`). Nil while nothing narrows them.
+    @State private var keptBookmarks: [String: Set<Int>]?
     @State private var showSearchFilterSheet = false
     @State private var globalSearchRanFor = ""
     @State private var globalSearchTask: Task<Void, Never>?
@@ -1218,6 +1220,7 @@ struct HadithView: View {
             // The Bookmarks button holds a copy of the bookmarks (the scans carry it off the main
             // actor): a bookmark made or removed while it is on reaches the search here.
             .onChange(of: userData.bookmarks) { _ in refreshBookmarkFilter() }
+            .task(id: searchFilters) { await keepBookmarks() }
             // A corpus finishing its build mid-query (from a book view) surfaces here immediately.
             .onChange(of: semanticEngine.readyCorpora) { _ in
                 runGlobalAISearch(query: searchText)
@@ -1808,6 +1811,23 @@ struct HadithView: View {
         if searchFilters.bookmarked != index { searchFilters.bookmarked = index }
     }
 
+    /// Works out `keptBookmarks` for the filters in force, off the main actor. The last answer stays on the
+    /// screen until the new one is here, so a grade tapped never blinks the whole list in between.
+    private func keepBookmarks() async {
+        let filters = searchFilters
+        guard let bookmarked = filters.bookmarked, filters.narrowsBookmarks else {
+            if keptBookmarks != nil { keptBookmarks = nil }
+            return
+        }
+        var kept: [String: Set<Int>] = [:]
+        for (slug, ids) in bookmarked {
+            guard let book = HadithCatalogBook.bySlug[slug], let data = await store.openOffMain(book) else { continue }
+            kept[slug] = await Task.detached(priority: .userInitiated) { filters.kept(ids, of: book, data: data) }.value
+            guard !Task.isCancelled else { return }
+        }
+        keptBookmarks = kept
+    }
+
     /// The BOOKMARKS header's magnifier: the Bookmarks button on, the field focused (the Quran tab's
     /// `startCollectionSearch`).
     private func startBookmarkSearch() {
@@ -1818,9 +1838,13 @@ struct HadithView: View {
     /// The bookmarks a search held to them lists: every one with nothing typed, else those whose
     /// reference or note carries what was typed. In collection order, as the tab lists them.
     private var bookmarkSearchMatches: [HadithBookmark] {
-        // From the chosen books only, as the Books filter promises of the whole search (2026-12-26).
+        // From the chosen books only, as the Books filter promises of the whole search (2026-12-26), and only
+        // what the grade and the other filters keep, as they do of the hadiths below (2026-12-28).
         let books = searchFilters.books
-        let all = userData.bookmarksInCollectionOrder.filter { books.isEmpty || books.contains($0.slug) }
+        let kept = searchFilters.narrowsBookmarks ? keptBookmarks : nil
+        let all = userData.bookmarksInCollectionOrder.filter { bookmark in
+            (books.isEmpty || books.contains(bookmark.slug)) && (kept.map { $0[bookmark.slug]?.contains(bookmark.idInBook) ?? false } ?? true)
+        }
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return all }
         let spellings = LatinSpelling.alternatives(of: query)
@@ -2902,7 +2926,7 @@ struct HadithView: View {
             return "\(book.displayTitle)\n\n\(book.displayAuthor)\n\(book.eraDisplay)\n\n"
                 + String(localized: "Full title: \(fullArabic)") + "\n\n\(book.longDescription)"
         }
-        return "\(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle))): “\(name.meaning)”\n\n\(book.markedAuthor) - \(book.era)\n\n"
+        return "\(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle))): “\(name.meaning)”\n\n\(book.markedAuthor) (\(book.era))\n\n"
             + String(localized: "Full title: \(fullArabic)") + "\n\(name.fullTransliteration)\n“\(name.fullMeaning)”\n\n\(book.longDescription)"
     }
 

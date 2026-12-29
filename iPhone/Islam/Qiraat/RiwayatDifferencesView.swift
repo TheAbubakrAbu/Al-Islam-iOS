@@ -32,17 +32,17 @@ struct RiwayatDifferencesView: View {
                 ArticleLengthSection()
 
                 Section(header: ArticleHeader("SUMMARY")) {
-                    ArticleLead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣād, and dots under the letters where a vowel tilts.")
+                    ArticleLead("In short: under the marks all twenty riwāyāt have the letters of ʿUthmān’s copies, which differ among themselves in 44 places by a letter or a small word. What changes everywhere else on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣād, and dots under the letters where a vowel tilts.")
                     ArticleRootCard("riwayah")
                 }
 
-                Section(header: ArticleHeader("ONE SKELETON, DIFFERENT MARKS")) {
-                    ArticleParagraph(verbatim: "The Companions wrote the muṣḥaf without dots or vowel signs, and that one consonantal skeleton, the rasm (رَسم), carries every canonical reading. The marks came after them: the vowel dots attributed to Abū al-Aswad ad-Duʾalī (d. 69 AH), the dots that tell one letter from another, and later the signs of al-Khalīl ibn Aḥmad (d. 170 AH) that became today’s ḥarakāt. A muṣḥaf printed for a riwāyah adds the marks its pronunciation needs, in the conventions of the lands that recite it, which is why two correct muṣḥafs can look different on the same line.")
+                Section(header: ArticleHeader("ONE TEXT, DIFFERENT MARKS")) {
+                    ArticleParagraph(verbatim: "The Companions wrote the muṣḥaf without dots or vowel signs, and that bare skeleton, the rasm (رَسم), carries the canonical readings. In 44 places one of ʿUthmān’s copies has a letter or a small word that another does not, and each reading there follows one of them. The marks came after them: the vowel dots attributed to Abū al-Aswad ad-Duʾalī (d. 69 AH), the dots that tell one letter from another, and later the signs of al-Khalīl ibn Aḥmad (d. 170 AH) that became today’s ḥarakāt. A muṣḥaf printed for a riwāyah adds the marks its pronunciation needs, in the conventions of the lands that recite it, which is why two correct muṣḥafs can look different on the same line.")
 
                     ArticleStatGrid([
                         ArticleStat("20", "riwāyāt, each with its own printed muṣḥaf"),
                         ArticleStat("10", "qirāʾāt, two riwāyāt each"),
-                        ArticleStat("1", "Uthmanic skeleton under all of them"),
+                        ArticleStat("44", "places where ʿUthmān’s copies differ by a letter or a small word"),
                     ])
 
                     ArticleParagraph(verbatim: "Below are the differences you will actually see when you switch the Quran tab to another riwāyah: the hamzah, the dot that stands in for it, hamzat al-waṣl, the dots under letters, the small wāw after a mīm, and the madd sign. Where the readings differ in a word or a vowel, the Qirāʾāt Explorer in The 10 Qirāʾāt walks through every place, āyah by āyah.")
@@ -53,6 +53,9 @@ struct RiwayatDifferencesView: View {
                     ArticleFigureCard("pageLayers")
                     #endif
                     ArticleDoorRow(door: .article("QiraatView"))
+                    #if os(iOS) && HAS_QURAN
+                    QiraatBareLettersDoorRow()
+                    #endif
                 }
 
                 Section(header: ArticleHeader("THE HAMZAH: PRONOUNCED, EASED, OR DROPPED")) {
@@ -448,11 +451,11 @@ struct RiwayatDifferencesView: View {
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
-                    ArticleClosing("The twenty riwāyāt share one skeleton and one Quran. What their muṣḥafs add, the hamzah or the dot that stands for it, a small ṣād or a dot on the joining alif, a filled dot or a hollow ring for a tilted vowel, a small wāw, a madd sign, is each reading’s pronunciation written down faithfully, so that it can be recited exactly as it was taught. The colors of each print are that pronunciation written down a second time, as a legend any reader can follow.")
+                    ArticleClosing("The twenty riwāyāt are one Quran, on the letters of the copies ʿUthmān sent out. What their muṣḥafs add, the hamzah or the dot that stands for it, a small ṣād or a dot on the joining alif, a filled dot or a hollow ring for a tilted vowel, a small wāw, a madd sign, is each reading’s pronunciation written down faithfully, so that it can be recited exactly as it was taught. The colors of each print are that pronunciation written down a second time, as a legend any reader can follow.")
                 }
 
                 Section(header: ArticleHeader("KEY TERMS")) {
-                    ArticleTermCard("Rasm", arabic: "رَسم", meaning: "The skeleton of the muṣḥaf as the Companions wrote it, without dots or vowels. It is the same in every riwāyah, apart from a few dozen places where the copies ʿUthmān sent to the cities differ by a letter or a word, each reading agreeing with one of those copies.")
+                    ArticleTermCard("Rasm", arabic: "رَسم", meaning: "The skeleton of the muṣḥaf as the Companions wrote it, without dots or vowels. It is the same in every riwāyah, apart from the spelling of some long vowels and 44 places where the copies ʿUthmān sent to the cities differ by a letter or a word, each reading agreeing with one of those copies.")
                     ArticleTermCard("Ḍabṭ", arabic: "ضَبط", meaning: "From **ض-ب-ط**, to make exact: the marks added to the rasm (vowels, sukūn, shaddah, madd and the signs for hamzah and waṣl), which differ from one riwāyah’s muṣḥaf to another.")
                     ArticleTermCard("Tas-hīl", arabic: "تَسهِيل", meaning: "From **س-ه-ل**, to make easy: pronouncing a hamzah between itself and the long vowel it leans towards. Its muṣḥafs draw a dot in its place.")
                     ArticleTermCard("Ibdāl", arabic: "إِبدَال", meaning: "From **ب-د-ل**, to exchange: turning a hamzah into a long vowel, as in يُومِنُونَ.")

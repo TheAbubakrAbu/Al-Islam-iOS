@@ -216,6 +216,15 @@ struct ContentInventory {
         ContentInventory(CloudSnapshot.capture(deviceID: "inventory"), bytes: measuringSize ? nil : 0)
     }
 
+    /// This device with the backup's size, for the two pages that print it: what the backup holds is read here, and
+    /// the compressing is done off the main thread (2026-12-28: it ran on it as the page slid in).
+    @MainActor
+    static func measured() async -> ContentInventory {
+        let snapshot = CloudSnapshot.capture(deviceID: "inventory")
+        let bytes = await Task.detached(priority: .userInitiated) { (try? snapshot.encoded().count) ?? 0 }.value
+        return ContentInventory(snapshot, bytes: bytes)
+    }
+
     var sizeLine: String { ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }
 
     var settingsLine: String {

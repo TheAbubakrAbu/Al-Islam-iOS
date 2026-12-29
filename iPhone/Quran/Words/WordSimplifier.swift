@@ -855,7 +855,8 @@ struct WordSimplifier {
     }
 
     /// Which letters of the simple word are not the written word's (Abu, 2026-12-25: "Underline what changes
-    /// for simple"): one answer for each letter of `simple`, in order. A letter counts whole, with its marks,
+    /// for simple"): one answer for each letter of `simple`, in order. Asked the other way round (the written
+    /// word's letters against the simple word) it also answers for a letter the simple word leaves out. A letter counts whole, with its marks,
     /// and has changed when the written word has no letter in its place spelled the same: a shaddah's two
     /// letters, a tanween's vowel and its noon, a small alif written in full and the letter it sat on. A letter
     /// left out leaves nothing to mark.
@@ -886,6 +887,10 @@ struct WordSimplifier {
         let changed: [NSRange]
         /// The same words as the mushaf writes them, read the same way: their pause signs gone.
         let written: String
+        /// The mushaf's letters the simple spelling writes another way or leaves out, as ranges of `written`
+        /// (Abu, 2026-12-29: "underline on both before and after and sometimes there is no underlining at
+        /// all": a letter the simple word leaves out has nothing there to underline, only here).
+        var writtenChanged: [NSRange] = []
         /// Whether the simple spelling says anything the mushaf's own does not.
         var differs: Bool { text != written }
     }
@@ -905,7 +910,7 @@ struct WordSimplifier {
         guard span.lowerBound >= 0, span.upperBound < tokens.count else { return nil }
         func isWord(_ token: String) -> Bool { units(of: token).contains(where: isLetter) }
         var text = "", written = ""
-        var changed: [NSRange] = []
+        var changed: [NSRange] = [], writtenChanged: [NSRange] = []
         var first = true
         for index in span where isWord(tokens[index]) {
             let word = tokens[index]
@@ -924,11 +929,15 @@ struct WordSimplifier {
             for (letter, isChanged) in zip(letters(of: simple), changedLetters(in: simple, from: normal)) where isChanged {
                 changed.append(NSRange(location: offset + letter.range.location, length: letter.range.length))
             }
+            let writtenOffset = written.utf16.count
+            for (letter, isChanged) in zip(letters(of: normal), changedLetters(in: normal, from: simple)) where isChanged {
+                writtenChanged.append(NSRange(location: writtenOffset + letter.range.location, length: letter.range.length))
+            }
             text += simple.text
             written += normal.text
             first = false
         }
-        return text.isEmpty ? nil : Phrase(text: text, changed: changed, written: written)
+        return text.isEmpty ? nil : Phrase(text: text, changed: changed, written: written, writtenChanged: writtenChanged)
     }
 
     /// The face the simple spelling is set in. The Hafs face writes a word's last yaa without dots; the simple
@@ -1746,7 +1755,7 @@ struct WordSimplePage: View {
         let spelling: Spelling
         let reading: Reading
         /// The word, and dimmed after it the word it is read into where that one changes it.
-        let text: AttributedString
+        var text: AttributedString
         let fontName: String
         /// The rules it is colored for, in the word's order, and why each is there.
         var rules: [TajweedWordRule] = []
@@ -1795,7 +1804,8 @@ struct WordSimplePage: View {
     private struct Draft: Equatable {
         let text: String
         var worn: [TajweedWordRule?] = []
-        /// The simple word's letters that are not the normal word's, as ranges of `text`.
+        /// The letters the other spelling does not have as they are here, as ranges of `text`: the simple word's
+        /// that are not the normal word's, and the normal word's the simple one changes or leaves out.
         var changed: [NSRange] = []
     }
 
@@ -1825,7 +1835,9 @@ struct WordSimplePage: View {
                 if spelling == .simple { changes[reading] = result.changes } else { written = result }
                 var draft = Draft(text: result.text)
                 if spelling == .simple, let written {
-                    draft.changed = changedLetters(of: result, from: written, source: source, context: context)
+                    let marked = changedLetters(of: result, from: written, source: source, context: context)
+                    draft.changed = marked.simple
+                    drafts[reading]?[.written]?.changed = marked.written
                 }
                 if showsTajweed, let place {
                     // The simple word opens on the hamza it is started with, so nothing before it is read.
@@ -1877,9 +1889,19 @@ struct WordSimplePage: View {
                 var text = showsTajweed
                     ? TajweedStore.shared.paintedWord(draft.text, painters: draft.worn, fontName: font)
                     : lit(draft.text, against: drafts[other]?[spelling]?.text ?? draft.text)
-                if spelling == .simple, !draft.changed.isEmpty {
-                    underline(&text, draft.changed)
-                    out.underlines = true
+                if spelling == .simple {
+                    if !draft.changed.isEmpty {
+                        underline(&text, draft.changed)
+                        out.underlines = true
+                    }
+                    // The mushaf's word over it wears the same underline on its side of every difference, a
+                    // letter the simple word leaves out included. Its ranges are the word's own, which stands
+                    // first in the form's text.
+                    if let normal = drafts[reading]?[.written], !normal.changed.isEmpty,
+                       let first = row.forms.indices.first, row.forms[first].spelling == .written {
+                        underline(&row.forms[first].text, normal.changed)
+                        out.underlines = true
+                    }
                 }
                 if let after {
                     var dimmed = AttributedString(" " + after)
@@ -1916,18 +1938,25 @@ struct WordSimplePage: View {
     /// text (Abu, 2026-12-25: "Underline what changes for simple"). Everyday Print Marks redraws the same
     /// letters in another print's signs, all through the word, so the letters are compared without it and the
     /// answers laid on the word as it is shown: only what is read differently is marked.
+    ///
+    /// `written`: the same for the normal word, its letters the simple word changes or leaves out, as ranges of
+    /// its own text (Abu, 2026-12-29: "underline on both before and after and sometimes there is no underlining
+    /// at all": a letter left out has nothing under it in the simple word, so it is marked where it is written).
     private func changedLetters(of simple: WordSimplifier.Result, from written: WordSimplifier.Result,
-                                source: String, context: WordSimplifier.Context) -> [NSRange] {
+                                source: String, context: WordSimplifier.Context) -> (simple: [NSRange], written: [NSRange]) {
         var compared = simple
         if printMarks {
             var plain = options
             plain.printMarks = false
             compared = WordSimplifier.simplify(source, options: plain, context: context)
         }
-        let flags = WordSimplifier.changedLetters(in: compared, from: written)
-        let ranges = WordSimplifier.letterRanges(in: simple.text)
-        guard flags.count == ranges.count else { return [] }
-        return zip(ranges, flags).compactMap { $1 ? $0 : nil }
+        func marked(_ text: String, _ flags: [Bool]) -> [NSRange] {
+            let ranges = WordSimplifier.letterRanges(in: text)
+            guard flags.count == ranges.count else { return [] }
+            return zip(ranges, flags).compactMap { $1 ? $0 : nil }
+        }
+        return (marked(simple.text, WordSimplifier.changedLetters(in: compared, from: written)),
+                marked(written.text, WordSimplifier.changedLetters(in: written, from: compared)))
     }
 
     /// The underline, in the accent over whatever color the letters wear.
@@ -2055,7 +2084,7 @@ struct WordSimplePage: View {
                 VStack(spacing: 14) {
                     readings(content)
                     if content.underlines {
-                        Text("Underlined: the letters Simple writes differently.")
+                        Text("Underlined in both: the letters Simple writes differently or leaves out.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)

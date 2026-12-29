@@ -2276,7 +2276,17 @@ HEADING = [(re.compile(pattern), new) for pattern, new in (
 
 
 def heading(fields, shape=True):
-    """The six texts of a chapter heading, as `hadith_english_marks.heading` takes them."""
+    """The six texts of a chapter heading, as `hadith_english_marks.heading` takes them. An article is lowered by the
+    word before it as it stands spelled, so a second pass can still find one: gone over until nothing changes."""
+    for _ in range(4):
+        out = _heading(fields, shape)
+        if out == list(fields):
+            break
+        fields = out
+    return out
+
+
+def _heading(fields, shape):
     out = MARKS.heading(fields)
     for own in (1, 3, 5):
         if out[own]:

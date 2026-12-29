@@ -156,7 +156,7 @@ struct PrayerCalendarView: View {
             .frame(width: dayColumnWidth, alignment: .leading)
 
             ForEach(Self.columns, id: \.self) { column in
-                Text(day.time(column) ?? "- ")
+                Text(day.time(column) ?? "-")
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     // Six times across a phone is tight; let them shrink rather than wrap onto a second line.
                     .lineLimit(1)

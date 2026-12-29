@@ -1,4 +1,5 @@
 import XCTest
+import SceneKit
 import simd
 import Adhan
 @testable import iPhone
@@ -384,6 +385,129 @@ final class ARMathTests: XCTestCase {
         XCTAssertTrue(field.shown.isEmpty)
     }
 
+    // MARK: The new crescent
+
+    private static let utc: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        return calendar
+    }()
+
+    private func moment(_ year: Int, _ month: Int, _ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
+        Self.utc.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
+    }
+
+    /// The worked evenings of the test's own paper (Yallop, NAO Technical Note 69, appendix A: London, 1998):
+    /// the birth of the moon, then each evening's sunset, moonset and verdict.
+    func testCrescentAgreesWithThePaper() {
+        typealias Row = (birth: Date, evenings: [(sunset: (Int, Int), moonset: (Int, Int), chance: CrescentEvening.Chance)])
+        let rows: [Row] = [
+            (moment(1998, 1, 28, 6, 1), [((16, 43), (17, 21), .tooThin), ((16, 44), (18, 39), .easy)]),
+            (moment(1998, 2, 26, 17, 26), [((17, 35), (17, 30), .setsFirst), ((17, 37), (18, 51), .easy)]),
+            (moment(1998, 3, 28, 3, 14), [((18, 27), (19, 4), .tooThin), ((18, 29), (20, 26), .easy)]),
+            (moment(1998, 5, 25, 19, 32), [((20, 0), (19, 25), .setsFirst), ((20, 1), (20, 37), .tooThin), ((20, 2), (21, 40), .easy)]),
+            (moment(1998, 8, 22, 2, 3), [((19, 9), (19, 22), .tooThin), ((19, 7), (19, 47), .clearSky)]),
+            (moment(1998, 9, 20, 17, 1), [((18, 4), (18, 14), .tooThin), ((18, 2), (18, 36), .tooThin), ((18, 0), (18, 58), .easy)]),
+        ]
+        for row in rows {
+            let birth = Celestial.newMoon(after: row.birth.addingTimeInterval(-5 * 86_400))
+            XCTAssertEqual(birth.timeIntervalSince(row.birth), 0, accuracy: 180, "\(row.birth)")
+            let evenings = Celestial.crescentEvenings(after: birth, latitude: 51.5, longitude: -10.0 / 60)
+            XCTAssertGreaterThanOrEqual(evenings.count, row.evenings.count)
+            for (mine, theirs) in zip(evenings, row.evenings) {
+                func at(_ time: (Int, Int)) -> Date {
+                    Self.utc.date(bySettingHour: time.0, minute: time.1, second: 0, of: mine.sunset)!
+                }
+                XCTAssertEqual(mine.sunset.timeIntervalSince(at(theirs.sunset)), 0, accuracy: 120, "\(mine.sunset)")
+                XCTAssertEqual(mine.moonset.timeIntervalSince(at(theirs.moonset)), 0, accuracy: 150, "\(mine.sunset)")
+                XCTAssertEqual(mine.chance, theirs.chance, "\(mine.sunset)")
+                XCTAssertEqual(mine.best.timeIntervalSince(mine.sunset), mine.lag * 4 / 9, accuracy: 1)
+            }
+        }
+    }
+
+    /// January 2027 from Irvine: nothing on the 7th, the crescent in a very clear sky on the 8th, easy on the
+    /// 9th. Whoever asks is shown the first evening still ahead.
+    func testNextCrescent() throws {
+        let latitude = 33.6846, longitude = -117.8265
+        let before = try XCTUnwrap(Celestial.nextCrescent(from: moment(2026, 12, 28), latitude: latitude, longitude: longitude))
+        XCTAssertEqual(before.evenings.map(\.chance), [.setsFirst, .clearSky, .easy])
+        XCTAssertEqual(before.first, 1)
+        let evening = before.evenings[1]
+        XCTAssertEqual(evening.lag / 60, 55, accuracy: 2)
+        XCTAssertEqual(evening.place.altitude, 5, accuracy: 0.7)
+        XCTAssertLessThan(evening.turnFromSunset, 0, "to the left of where the sun went down")
+        // While it is up it is still that evening; once it is down, the next one; after the third, next month's.
+        let during = try XCTUnwrap(Celestial.nextCrescent(from: evening.best, latitude: latitude, longitude: longitude))
+        XCTAssertEqual(during.first, 1)
+        let after = try XCTUnwrap(Celestial.nextCrescent(from: evening.moonset.addingTimeInterval(60), latitude: latitude, longitude: longitude))
+        XCTAssertEqual(after.first, 2)
+        let later = try XCTUnwrap(Celestial.nextCrescent(from: before.evenings[2].moonset.addingTimeInterval(60), latitude: latitude, longitude: longitude))
+        XCTAssertEqual(later.evenings[0].conjunction.timeIntervalSince(evening.conjunction) / 86_400, 29.5, accuracy: 0.4)
+        // Where the sun does not come up all day, or does not go down, there may be no evening: never a crash.
+        for month in [1, 6] { _ = Celestial.nextCrescent(from: moment(2027, month, 5), latitude: 78.2, longitude: 15.6) }
+    }
+
+    /// The solstices of 2026 and 2027 as published (20:50 on 21 December, 14:11 on 21 June, UTC), and how
+    /// long the days are then: which is which turns over with the half of the Earth.
+    func testLongestAndShortestDay() throws {
+        let now = moment(2026, 12, 27, 20)
+        XCTAssertEqual(Celestial.sunReaches(270, near: now).timeIntervalSince(moment(2026, 12, 21, 20, 50)), 0, accuracy: 600)
+        XCTAssertEqual(Celestial.sunReaches(90, near: now).timeIntervalSince(moment(2027, 6, 21, 14, 11)), 0, accuracy: 600)
+        #if HAS_ADHAN
+        func hours(_ day: ARSkyScene.YearDay) -> Double? {
+            day.rise.flatMap { rise in day.set.map { $0.timeIntervalSince(rise) / 3_600 } }
+        }
+        let irvine = ARSkyModel.yearDays(near: now, latitude: 33.6846, longitude: -117.8265)
+        XCTAssertEqual(irvine.map(\.isLongest), [true, false])
+        XCTAssertEqual(try XCTUnwrap(hours(irvine[0])), 14.4, accuracy: 0.05)
+        XCTAssertEqual(try XCTUnwrap(hours(irvine[1])), 9.9, accuracy: 0.05)
+        let sydney = ARSkyModel.yearDays(near: now, latitude: -33.87, longitude: 151.2)
+        XCTAssertEqual(sydney.map(\.isLongest), [false, true])
+        XCTAssertGreaterThan(try XCTUnwrap(hours(sydney[1])), try XCTUnwrap(hours(sydney[0])))
+        for day in ARSkyModel.yearDays(near: now, latitude: 69.6, longitude: 18.95) { XCTAssertNil(day.rise) }
+        #endif
+    }
+
+    // MARK: The map of the Hajj
+
+    func testHajjGroundUnpacks() {
+        XCTAssertEqual(HajjTerrain.heights.count, 36_738)
+        XCTAssertEqual(Int(HajjTerrain.heights.min() ?? 0), 208)
+        XCTAssertEqual(Int(HajjTerrain.heights.max() ?? 0), 937)
+    }
+
+    /// Every part of the way the days name is on the map, every one on the map is in some day, and lighting a
+    /// day's part changes the one map it is asked of and no other.
+    func testHajjDaysLightTheWay() {
+        XCTAssertEqual(HolySite.hajj.steps.count, 5)
+        XCTAssertTrue(HolySite.mosques.allSatisfy { $0.steps.isEmpty })
+        XCTAssertFalse(HolySite.mosques.contains(.hajj))
+        XCTAssertEqual(Set(HajjGuide.steps.flatMap(\.legs)), Set(HajjModel.legs))
+        XCTAssertEqual(Set(HajjGuide.steps.map(\.id)).count, 5)
+        for step in HajjGuide.steps { XCTAssertLessThan(simd_length(simd_float2(step.middle.x, step.middle.z)), HajjModel.radius, step.id) }
+
+        func look(_ root: SCNNode) -> [String: CGFloat] {
+            var out: [String: CGFloat] = [:]
+            root.enumerateHierarchy { node, _ in
+                if let name = node.name, name.hasPrefix("leg.") { out[name] = node.isHidden ? 0 : node.opacity }
+            }
+            return out
+        }
+        let map = HolySite.hajj.makeModel(), other = HolySite.hajj.makeModel()
+        let whole = look(map)
+        XCTAssertEqual(Set(whole.keys), Set(HajjModel.legs.map { "leg." + $0 }))
+        HajjModel.light(["toArafah"], in: map)
+        let lit = look(map)
+        XCTAssertEqual(lit["leg.toArafah"], whole["leg.toArafah"])
+        for leg in HajjModel.legs where leg != "toArafah" {
+            XCTAssertLessThan(lit["leg." + leg] ?? 1, whole["leg." + leg] ?? 0, leg)
+        }
+        XCTAssertEqual(look(other), whole, "another map on another screen is not touched")
+        HajjModel.light(nil, in: map)
+        XCTAssertEqual(look(map), whole)
+    }
+
     func testEveryPartIsExplained() {
         for site in HolySite.allCases {
             XCTAssertFalse(site.parts.isEmpty, site.rawValue)
@@ -421,6 +545,7 @@ final class ARMathTests: XCTestCase {
         XCTAssertNotNil(HolySite.kaaba.sizes.last?.standsOff)
         XCTAssertNil(HolySite.nabawi.sizes.last?.standsOff)
         XCTAssertNil(HolySite.aqsa.sizes.last?.standsOff)
+        XCTAssertNil(HolySite.hajj.sizes.last?.standsOff)
         XCTAssertNotNil(HolySite.kaaba.makeRing())
         XCTAssertNil(HolySite.nabawi.makeRing())
     }

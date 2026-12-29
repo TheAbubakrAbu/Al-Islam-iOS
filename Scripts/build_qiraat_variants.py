@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build Resources/Data/Quran/QiraatVariants.json.xz: the annotated variant readings of the
-1,409 ayahs that carry them, from the Quran.com qiraat matrix (Quran Foundation), kept as one
+1,411 ayahs that carry them, from the Quran.com qiraat matrix (Quran Foundation), kept as one
 compacted source at Quran-Tajweed-Engine/sources/Qiraat/quran-com-qiraat.json.xz.
 
 Each ayah lists its JUNCTURES (the word or words read differently), and each juncture the
@@ -25,7 +25,7 @@ The source is a scrape of Quran.com's own page data, not a published API: the fa
 are Quran.com's editorial text - clear their use with the Quran Foundation before a release.
 
     python3 Scripts/build_qiraat_variants.py             # from the source
-    python3 Scripts/build_qiraat_variants.py --readers   # only the reader errata and the spelling, on the table as it stands
+    python3 Scripts/build_qiraat_variants.py --readers   # only the reader errata, the spelling and our own places, on the table as it stands
 """
 
 from __future__ import annotations
@@ -373,9 +373,54 @@ def main() -> None:
         row["t"] = meant
 
     respell(ayahs)
+    complete(ayahs)
     corrected = correct_readers(ayahs, transmitters)
     write({"v": 1, "readers": readers, "transmitters": transmitters, "ayahs": ayahs})
     print(f"{len(ayahs)} ayahs, {junctures} junctures ({placed} segments placed, {unplaced} unplaced, {moved} set on Hafs's own word), {readings} readings, {corrected} places corrected")
+
+
+# Places the source leaves out though the sense changes, found by setting the app's twenty texts against its table
+# (Scripts/build_qiraat_letters.py, 2026-12-29). Who reads what is the printed mushafs' and an-Nashr's; the English of
+# khalq is Ibn Kathir's (abridged: "nothing but the tales of the ancients"), the rest is Saheeh International's.
+OWN_PLACES = {
+    "26:137": {
+        "t": "خُلُقُ", "c": "A", "seg": [["26:137", 3, 3]],
+        "note": "Khuluq is a custom or a way of life; khalq here is something made up. (an-Nashr 2/335; Ibn Kathīr on 26:137.)",
+        "readings": [
+            {"t": "خُلُقُ", "tr": "khuluqu", "en": "“This is only the custom of the former peoples”", "ex": "", "rd": [1, 2, 3, 5, 7], "tm": []},
+            {"t": "خَلۡقُ", "tr": "khalqu", "en": "“This is only the tales of the former peoples”", "ex": "", "rd": [4, 6, 8, 9, 10], "tm": []},
+        ],
+    },
+    "41:44": {
+        "t": "ءَأَعۡجَمِيّٞ", "c": "A", "seg": [["41:44", 8, 8]],
+        "note": "Two hamzahs ask a question; one hamzah makes it a statement. (an-Nashr 1/366.)",
+        "readings": [
+            {"t": "ءَأَعۡجَمِيّٞ وَعَرَبِيّٞ", "tr": "ʾa-ʾaʿjamiyyun wa-ʿarabiyyun", "en": "“Is it foreign, and he an Arab?”", "ex": "",
+             "rd": [2, 3, 4, 5, 6, 7, 8, 9, 10], "tm": [10]},
+            {"t": "أَعۡجَمِيّٞ وَعَرَبِيّٞ", "tr": "ʾaʿjamiyyun wa-ʿarabiyyun", "en": "“It is foreign, and he is an Arab”", "ex": "", "rd": [], "tm": [9]},
+        ],
+    },
+}
+
+# The English of the one place the source gives without any: 19:35, both readings (Saheeh International).
+OWN_ENGLISH = {("19:35", "كُن فَيَكُونُ"): "“‘Be,’ and it is”", ("19:35", "كُن فَيَكُونَ"): "“‘Be,’ and it is”"}
+
+
+def complete(ayahs: dict) -> int:
+    """Set the app's own places and English on a table. A reading still without English stops the run."""
+    added = 0
+    for key, place in OWN_PLACES.items():
+        if key in ayahs and all(p["t"] != place["t"] for p in ayahs[key]):
+            raise SystemExit(f"ERROR: the source has {key} now: drop it from OWN_PLACES")
+        added += key not in ayahs
+        ayahs[key] = [json.loads(json.dumps(place, ensure_ascii=False))]
+    for key, places in ayahs.items():
+        for place in places:
+            for reading in place["readings"]:
+                reading["en"] = OWN_ENGLISH.get((key, reading["t"]), reading["en"])
+                if not reading["en"]:
+                    raise SystemExit(f"ERROR: {key} {reading['t']} has no English")
+    return added
 
 
 def write(table: dict) -> None:
@@ -390,6 +435,7 @@ def patch() -> None:
     corrections of their own (the transliteration pass) that a build from the source would undo."""
     table = json.loads(lzma.decompress(OUT.read_bytes()).decode("utf-8"))
     print(f"{respell(table['ayahs'])} texts respelled")
+    print(f"{complete(table['ayahs'])} places of our own added")
     print(f"{correct_readers(table['ayahs'], table['transmitters'])} places corrected")
     write(table)
 

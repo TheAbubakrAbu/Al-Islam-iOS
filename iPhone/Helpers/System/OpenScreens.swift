@@ -40,6 +40,8 @@ enum OpenScreen: String, Hashable, CaseIterable {
     /// Qiraat Stats: its pictures open the Explorer and the narrators' pages, and the Explorer's foot
     /// offers it back.
     case qiraatNumbers
+    /// The Bare Letters: its places open the Explorer, whose foot offers it back.
+    case qiraatBareLetters
     /// The Madds of the Ten: its words open the Explorer, which lists an ayah's madds with a door back.
     case qiraatMadds
 
@@ -132,6 +134,7 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .qiraatExplorer:   return String(localized: "You are in the Qiraat Explorer")
         case .qiraatIsnadIndex: return String(localized: "You are in the chains index")
         case .qiraatNumbers:    return String(localized: "You are in Qiraat Stats")
+        case .qiraatBareLetters: return String(localized: "You are in The Bare Letters")
         case .qiraatMadds:      return String(localized: "You are in The Madds of the Ten")
         case .tajweedArticle:      return String(localized: "You are reading this article")
         case .tajweedFoundations:  return String(localized: "You are in Tajweed Foundations")

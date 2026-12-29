@@ -198,7 +198,8 @@ private struct DhikrNecklace: View {
 struct TasbihPicturesView: View {
     @Environment(\.appearance) private var appearance
     @State private var past = TasbihPast.known
-    private let today = Settings.dayKey()
+    /// The day the counter is on (`TasbihCounters.today`).
+    private let today = TasbihCounters.dayKey(TasbihCounters.today)
 
     /// Read ahead of the page, for its door.
     static func warm() async { _ = await TasbihPast.read() }

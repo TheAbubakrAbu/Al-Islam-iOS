@@ -1391,9 +1391,14 @@ final class TajweedStore {
                     continue
                 }
                 guard verseFinalQalqalahIndex == idx else { continue }
-                // Verse-final: letter only.
+                // Verse-final: the letter, and its shaddah where it has one (وَتَبَّ, 111:1). The doubling is what
+                // makes a stop on it the strongest bounce, so the mark that says "doubled" wears the color with
+                // its letter (Abu, 2026-12-29: "For qalqalah Akbar color the shaddah too").
                 let letterRange = primaryArabicLetterScalarRange(in: cluster) ?? nsRange(for: cluster)
                 ops.append(PaintOp(range: letterRange, priority: PaintPriority.qalqalah, category: .qalqalah))
+                if let doubled = scalarRange(in: cluster, scalar: Self.shadda) {
+                    ops.append(PaintOp(range: doubled, priority: PaintPriority.qalqalah, category: .qalqalah))
+                }
             }
         }
 
@@ -2446,6 +2451,11 @@ final class TajweedStore {
                     add(.moonLetter, i, String(localized: "A moon letter follows, so the laam of al- is read clearly.")
                         + " " + String(localized: "The marks tell you: the laam has a sukoon on it, and the letter after it has no shaddah."))
                 }
+            }
+            // The first laam of Allah's name: written, and not read on its own.
+            if unit.base == "ل", unit.isBare, isUnreadLaamOfAllah(at: unit.start, in: text) {
+                add(.firstLaamOfAllah, i, String(localized: "The name is written with two laams. This first one is not read on its own: it merges into the second, which is doubled.")
+                    + " " + String(localized: "The marks tell you: this laam has none on it, and the laam after it has a shaddah."))
             }
             // Which qalqalah. A letter name of the opening letters (قٓ) ends on another sound.
             if let base = unit.base, TajweedRules.qalqalahLetters.contains(base), !unit.has(Self.maddah) {
@@ -4004,6 +4014,15 @@ final class TajweedStore {
             }
             if isFathataynHelperBeforeIdghamBilaGhunnah(clusters: clusters, index: index) { continue }
             if base == "ل", isLamConnectedToAllahWord(clusters: clusters, index: index) { continue }
+            // بَسَطتَ, أَحَطتُ, فَرَّطتُمۡ, فَرَّطتُ: the ط of an incomplete merge. It wears no sukoon, like a merged
+            // letter, but the ت after it wears no shaddah either, and that is the mushaf's sign that the ط is still
+            // half read (its heaviness stays). Grey says "not read", so the printed tajweed mushaf leaves it black,
+            // and so does this: checked 2026-12-29 against two public tajweed texts drawn from that print, neither
+            // of which marks the ط in any of the four (Abu: "why is it not grayed out? ... how do masaahif do it").
+            if base == "ط", clusters.indices.contains(index + 1), clusters[index + 1].primaryArabicLetter == "ت",
+               !hasShadda(clusters[index + 1]) {
+                continue
+            }
             // The ayah-FINAL bare consonant (e.g. the meem of أَمۡثَٰلَكُم at waqf) has no tashkeel and meets no
             // other rule - it is pronounced with a waqf sukoon, not dropped, so leave it in the default color.
             // This exception is limited to the ayah's final letter: word-final bare consonants elsewhere in the
@@ -4934,6 +4953,16 @@ final class TajweedStore {
         return isFirstLam || isSecondLam
     }
 
+    /// The laam of Allah's name that is written and not read: the first of the two in ٱللَّه, which merges into
+    /// the second. `start` is the laam's place in `text` (utf16). لِلَّهِ has no such laam: its first is the
+    /// preposition, read with its kasra.
+    private func isUnreadLaamOfAllah(at start: Int, in text: String) -> Bool {
+        let clusters = characterClusters(in: text)
+        guard let index = clusters.firstIndex(where: { $0.utf16Range.lowerBound == start }) else { return false }
+        return !hasAnyArabicMark(clusters[index]) && isLamInAllahWord(clusters: clusters, index: index)
+            && !isPronouncedLamOfAllah(clusters: clusters, index: index)
+    }
+
     private func isFirstLamOfAllahWord(clusters: [CharacterClusterInfo], index: Int) -> Bool {
         guard clusters[index].primaryArabicLetter == "ل" else { return false }
         if index + 2 < clusters.count,
@@ -5465,6 +5494,16 @@ final class QuranData: ObservableObject {
                     return "\(surahID)-start-\(ayah)"
                 case .end(let ayah):
                     return "\(surahID)-end-\(ayah)"
+                }
+            }
+
+            /// The ayah the row says and opens, in the reader's own count. The juz table counts as Hafs does, and
+            /// Juz 3 begins at 2:251 in Warsh, not 2:253 (2026-12-28: the row said 2:253 and opened there).
+            var readerAyah: Int? {
+                switch kind {
+                case .plain: return nil
+                case .start(let ayah): return QiraahComparison.readerNumber(forHafs: ayah, surahID: surahID)
+                case .end(let ayah): return QiraahComparison.readerSpan(forHafs: ayah, surahID: surahID).upperBound
                 }
             }
         }

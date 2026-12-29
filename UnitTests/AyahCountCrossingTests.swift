@@ -37,6 +37,22 @@ final class AyahCountCrossingTests: XCTestCase {
         XCTAssertEqual(QiraahComparison.readerSpan(forHafs: 256, surahID: 2), 255...255)
     }
 
+    /// The juz table counts as Hafs does; its rows say and open the reader's own number.
+    func testAJuzBeginsAndEndsAtTheReadersOwnNumber() async throws {
+        for _ in 0..<150 where QuranData.shared.juzSections.count < 30 { try await Task.sleep(nanoseconds: 200_000_000) }
+        func ends(_ juz: Int) throws -> [Int] {
+            try XCTUnwrap(QuranData.shared.juzSections.first { $0.juz.id == juz }).rows.compactMap(\.readerAyah)
+        }
+        XCTAssertEqual(try ends(2), [142, 252])
+        XCTAssertEqual(try ends(3), [253, 92])
+        settings.displayQiraah = warsh
+        XCTAssertEqual(try ends(2), [141, 250])
+        XCTAssertEqual(try ends(3).first, 251)
+        let opened = try XCTUnwrap(QuranData.shared.ayah(surah: 2, ayah: 251))
+        let words = opened.displayArabicText(surahId: 2, clean: true)
+        XCTAssertTrue(words.contains("تلك"), words)
+    }
+
     func testAnAyahWarshReadsOutOfTwoKeepsBothTranslations() throws {
         let entry = try XCTUnwrap(resolver(read: warsh, share: warsh).entries([ref(2, 1)]).first)
         XCTAssertEqual(entry.hafsAyahs.map(\.id), [1, 2], "Alif Lam Meem, and This is the Book")

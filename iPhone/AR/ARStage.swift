@@ -431,6 +431,7 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
         } else {
             world = .camera
             sceneView.allowsCameraControl = false
+            labelLayer.letsTouchesThrough = false
             // The camera's own picture goes behind the scene; the drawn world's must not be left in its way.
             scene.background.contents = nil
             install(ARSCNView(frame: view.bounds))
@@ -590,6 +591,7 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
         sceneView.pointOfView = eye
         sceneView.allowsCameraControl = true
         sceneView.isUserInteractionEnabled = true
+        labelLayer.letsTouchesThrough = true
         let controller = sceneView.defaultCameraController
         controller.interactionMode = .orbitTurntable
         controller.target = SCNVector3(orbitTarget)
@@ -634,9 +636,13 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
     }
 
     /// Where the turntable's eye is now, from the point it turns about. A finger that has turned the view
-    /// has moved SceneKit's own eye, which is a copy of ours.
+    /// has moved SceneKit's own eye, which is a copy of ours. Until the first frame is drawn SceneKit has
+    /// nothing to present and answers with the origin, which would send the eye in from a side nobody was on;
+    /// what it was set to is the answer then.
     private var orbitSight: simd_float3 {
-        let from = (sceneView.pointOfView ?? eye).presentation.simdWorldPosition
+        let node = sceneView.pointOfView ?? eye
+        let shown = node.presentation.simdWorldPosition
+        let from = shown == simd_float3(0, 0, 0) ? node.simdWorldPosition : shown
         return from - simd_float3(sceneView.defaultCameraController.target)
     }
 
@@ -1035,6 +1041,10 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
     // MARK: Touches
 
     @objc private func tapped(_ gesture: UITapGestureRecognizer) {
+        if labelLayer.letsTouchesThrough, let id = labelLayer.label(at: gesture.location(in: labelLayer)) {
+            onLabelTap?(id)
+            return
+        }
         onTap?(gesture.location(in: view))
     }
 
@@ -1046,6 +1056,17 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
         let perPoint = 63.0 / Double(max(view.bounds.height, 1))
         lookAzimuth = ARMath.wrapped(lookAzimuth - Double(move.x) * perPoint)
         lookAltitude = max(-89, min(89, lookAltitude + Double(move.y) * perPoint))
+    }
+
+    /// Turns the drawn world to face a place in the sky, where a finger is what turns it. With the camera, or
+    /// the sensors, the phone itself says which way it looks.
+    func look(azimuth: Double, altitude: Double) {
+        #if DEBUG
+        // `-arLook` has the last word, for a picture.
+        if ProcessInfo.processInfo.arguments.contains("-arLook") { return }
+        #endif
+        lookAzimuth = ARMath.wrapped(azimuth)
+        lookAltitude = max(-89, min(89, altitude))
     }
 
     @objc private func pinched(_ gesture: UIPinchGestureRecognizer) {
@@ -1107,10 +1128,20 @@ final class ARLabelLayer: UIView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// On the turntable a name lets the finger through, so a drag that starts on one turns the thing under it
+    /// like any other drag. The stage then asks `label(at:)` what a tap landed on.
+    var letsTouchesThrough = false
+
     /// Only the labels take touches; everything else falls through to the stage.
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard !letsTouchesThrough else { return nil }
         let hit = super.hitTest(point, with: event)
         return hit === self ? nil : hit
+    }
+
+    /// The label showing at a point, if it is one that can be tapped.
+    func label(at point: CGPoint) -> String? {
+        (super.hitTest(point, with: nil) as? ARLabelView)?.id
     }
 
     func setLabels(_ contents: [String: ARLabel]) {
@@ -1143,6 +1174,8 @@ final class ARLabelLayer: UIView {
     func place(_ placed: [(String, CGPoint, Int)]) {
         var taken: [CGRect] = []
         var shown = Set<String>()
+        // The clock and the Dynamic Island stand over the top of the picture.
+        let top = window.map { convert(CGPoint(x: 0, y: $0.safeAreaInsets.top), from: $0).y } ?? bounds.minY
         for (id, point, _) in placed.sorted(by: { $0.2 < $1.2 }) {
             guard let view = views[id] else { continue }
             let size = view.fittedSize
@@ -1159,6 +1192,8 @@ final class ARLabelLayer: UIView {
                 frame.origin.x = min(max(frame.minX, bounds.minX + Self.edgeMargin), bounds.maxX - Self.edgeMargin - size.width)
             }
             guard bounds.insetBy(dx: -size.width / 2, dy: -size.height).intersects(frame) else { continue }
+            // Whole at the top as well: not cut by the screen's edge, and not behind the Dynamic Island.
+            guard frame.minY >= top - (view.alpha > 0 ? 6 : 0) else { continue }
             if taken.contains(where: { $0.insetBy(dx: -4, dy: -2).intersects(frame) }) { continue }
             taken.append(frame)
             shown.insert(id)
@@ -1269,6 +1304,13 @@ final class ARLabelView: UIControl {
         guard previous?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory, let content else { return }
         self.content = nil
         show(content)
+    }
+
+    /// VoiceOver's double tap goes straight to the label's own action, whoever takes the touches.
+    override func accessibilityActivate() -> Bool {
+        guard isUserInteractionEnabled else { return false }
+        sendActions(for: .touchUpInside)
+        return true
     }
 
     /// A finger is wider than a short label: the touch area is never under 44 points either way.

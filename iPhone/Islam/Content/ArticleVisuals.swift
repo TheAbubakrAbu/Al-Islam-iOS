@@ -3248,7 +3248,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("WHAT IS A QIRĀʾAH?", [
             .checklist([
-                "Agreement with the **Uthmanic rasm**",
+                "Agreement with the **Uthmanic rasm**, in at least one of ʿUthmān’s copies",
                 "Sound **Arabic** language",
                 "Authentic, widespread transmission (**tawātur**)",
             ], title: "Three criteria of a canonical Qirāʾah"),
@@ -3547,14 +3547,14 @@ enum ArticleVisuals {
 
     private static let riwayatDifferencesView: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .lead("In short: all twenty riwāyāt share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣād, and dots under the letters where a vowel tilts."),
+            .lead("In short: under the marks all twenty riwāyāt have the letters of ʿUthmān’s copies, which differ among themselves in 44 places by a letter or a small word. What changes everywhere else on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alif where Ḥafṣ writes a small ṣād, and dots under the letters where a vowel tilts."),
             .root("riwayah"),
         ]),
-        ArticleSection("ONE SKELETON, DIFFERENT MARKS", [
+        ArticleSection("ONE TEXT, DIFFERENT MARKS", [
             .stats([
                 ArticleStat("20", "riwāyāt, each with its own printed muṣḥaf"),
                 ArticleStat("10", "qirāʾāt, two riwāyāt each"),
-                ArticleStat("1", "Uthmanic skeleton under all of them"),
+                ArticleStat("44", "places where ʿUthmān’s copies differ by a letter or a small word"),
             ]),
             .figure("pageLayers"),
             .door(.article("QiraatView")),
@@ -3595,7 +3595,7 @@ enum ArticleVisuals {
             .figure("pathThreeWays"),
         ]),
         ArticleSection("KEY TERMS", [
-            .term("Rasm", arabic: "رَسم", meaning: "The skeleton of the muṣḥaf as the Companions wrote it, without dots or vowels. It is the same in every riwāyah, apart from a few dozen places where the copies ʿUthmān sent to the cities differ by a letter or a word, each reading agreeing with one of those copies."),
+            .term("Rasm", arabic: "رَسم", meaning: "The skeleton of the muṣḥaf as the Companions wrote it, without dots or vowels. It is the same in every riwāyah, apart from the spelling of some long vowels and 44 places where the copies ʿUthmān sent to the cities differ by a letter or a word, each reading agreeing with one of those copies."),
             .term("Ḍabṭ", arabic: "ضَبط", meaning: "From **ض-ب-ط**, to make exact: the marks added to the rasm (vowels, sukūn, shaddah, madd and the signs for hamzah and waṣl), which differ from one riwāyah’s muṣḥaf to another."),
             .term("Tas-hīl", arabic: "تَسهِيل", meaning: "From **س-ه-ل**, to make easy: pronouncing a hamzah between itself and the long vowel it leans towards. Its muṣḥafs draw a dot in its place."),
             .term("Ibdāl", arabic: "إِبدَال", meaning: "From **ب-د-ل**, to exchange: turning a hamzah into a long vowel, as in يُومِنُونَ."),

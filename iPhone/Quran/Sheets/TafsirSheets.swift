@@ -1,7 +1,6 @@
 import SwiftUI
 
 #if os(iOS)
-import Charts
 
 @MainActor
 final class AyahTafsirViewModel: ObservableObject {
@@ -639,7 +638,7 @@ private struct TafsirEditionPickers: View {
 /// row. Five surah info sources crushed segments into "Outline (…" and "Passage…" (Abu, 2026-09-07:
 /// "the picker is too crowded"). The selected chip scrolls into view when the row appears, since the
 /// remembered choice may be the last one.
-private struct ChoiceChipRow<ID: Hashable>: View {
+struct ChoiceChipRow<ID: Hashable>: View {
     struct Choice: Identifiable {
         let id: ID
         let title: String
@@ -1016,8 +1015,26 @@ struct SurahInfoSheet: View {
                     // "-openSurahTafsir" pushes the whole-surah tafsir a beat after the sheet appears
                     // (the door cannot be tapped headlessly).
                     .navigationDestination(isPresented: $debugOpenSurahTafsir) {
-                        if let surah = quranData.surah(surahNumber) { SurahTafsirView(surah: surah) }
+                        if let surah = quranData.surah(surahNumber) {
+                            // "-openSurahStats surah" or "qiraat": one of the two pages of numbers instead.
+                            #if os(iOS) && HAS_QURAN
+                            switch DebugPageScroll.value("-openSurahStats") {
+                            case "surah": SurahStatsView(surah: surah)
+                            case "qiraat": SurahQiraahStatsView(surah: surah)
+                            default: SurahTafsirView(surah: surah)
+                            }
+                            #else
+                            SurahTafsirView(surah: surah)
+                            #endif
+                        }
                     }
+                    #if os(iOS) && HAS_QURAN
+                    .onAppear {
+                        guard DebugPageScroll.value("-openSurahStats") != nil else { return }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { debugOpenSurahTafsir = true }
+                        DebugPageScroll.run()
+                    }
+                    #endif
                     .onAppear {
                         guard ProcessInfo.processInfo.arguments.contains("-openSurahTafsir") else { return }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { debugOpenSurahTafsir = true }
@@ -1189,82 +1206,6 @@ struct SurahInfoSheet: View {
         }
     }
 
-    /// Every ayah's length in words as a column, in order (Abu, 2026-12-07: "theres gotta be even more
-    /// places"), the longest in full ink and named. The words as read (`Ayah.spokenWordCount`: the Hafs
-    /// text split at its spaces, without the ۞ the pack's own count took for a word). Not for a surah
-    /// of under five ayahs, where the sentence alone says it.
-    ///
-    /// Each column runs from zero (2026-12-14): `BarMark(xStart:xEnd:y:)` drew only a dash at the
-    /// ayah's height, so the chart read as floating blocks. A `RectangleMark` names all four edges.
-    /// "1 word", "12 words".
-    private func ayahWordsText(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 word") : String(localized: "\(count) words")
-    }
-
-    @ViewBuilder
-    private func ayahLengths(_ surah: Surah) -> some View {
-        // Hafs's own ayahs: the list also holds the places another riwayah numbers an ayah Hafs does
-        // not (al-Baqarah's 287th), which carry no Hafs text and no words.
-        let ayahs = surah.ayahs.filter { $0.existsInQiraah(nil) }
-        let words = Dictionary(uniqueKeysWithValues: ayahs.map { ($0.id, $0.spokenWordCount) })
-        if ayahs.count >= 5,
-           let longest = ayahs.max(by: { (words[$0.id] ?? 0) < (words[$1.id] ?? 0) }),
-           let shortest = ayahs.min(by: { (words[$0.id] ?? 0) < (words[$1.id] ?? 0) }) {
-            let accent = settings.accentColor.color
-            VStack(alignment: .leading, spacing: 6) {
-                Label("Ayah Lengths", systemImage: "chart.bar.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(accent)
-
-                Chart(ayahs, id: \.id) { ayah in
-                    let count: Int = words[ayah.id] ?? 0
-                    let from: Double = Double(ayah.id) - 0.42
-                    let to: Double = Double(ayah.id) + 0.42
-                    let ink: Color = ayah.id == longest.id ? accent : accent.opacity(0.5)
-                    let spoken: String = ayahWordsText(count)
-                    let name: String = String(localized: "Ayah \(ayah.id)")
-                    let zero: Double = 0
-                    let height: Double = Double(count)
-                    RectangleMark(xStart: .value("From", from), xEnd: .value("To", to),
-                                  yStart: .value("Words", zero), yEnd: .value("Words", height))
-                        .foregroundStyle(ink)
-                        .accessibilityLabel(name)
-                        .accessibilityValue(spoken)
-                }
-                .chartXScale(domain: 0.5...(Double(ayahs.count) + 0.5))
-                .chartXAxis {
-                    AxisMarks(values: .automatic(desiredCount: 5)) { value in
-                        AxisValueLabel(anchor: .top) {
-                            if let number = value.as(Double.self), number >= 1 { Text(Int(number).formatted()) }
-                        }
-                    }
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
-                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
-                        AxisValueLabel(anchor: .trailing) {
-                            if let number = value.as(Int.self) { Text(number.formatted()) }
-                        }
-                    }
-                }
-                .dataChartScrub { proxy, location in
-                    guard let near = proxy.dataNearest(ayahs, toX: location.x, at: { Double($0.id) }) else { return nil }
-                    let ayah = near.item
-                    return DataScrubPoint(id: ayah.id, x: near.x,
-                                          callout: DataCallout(String(localized: "Ayah \(ayah.id)"),
-                                                               value: ayahWordsText(words[ayah.id] ?? 0)))
-                }
-                .frame(height: 96)
-
-                Text(String(localized: "Words in each ayah, in order. The longest is ayah \(longest.id), with \(words[longest.id] ?? 0) words; the shortest is ayah \(shortest.id), with \(words[shortest.id] ?? 0).").localizedDigits)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.top, 6)
-        }
-    }
-
     @ViewBuilder
     private var surahHeaderCard: some View {
         if let surah = quranData.surah(surahNumber) {
@@ -1274,84 +1215,11 @@ struct SurahInfoSheet: View {
 
                 Divider()
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("Revelation Info", systemImage: "book.closed")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(settings.accentColor.color)
-
-                    Text("Revelation order: #\(surah.revelationOrder.map { String($0).localizedDigits } ?? String(localized: "Unknown"))")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    if let exceptions = surah.revelationExceptions?.trimmingCharacters(in: .whitespacesAndNewlines),
-                       !exceptions.isEmpty {
-                        Text("Exceptions: \(exceptions)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    // Where it stands, as two strips (Abu, 2026-12-14: "diagrams galore for Quran"):
-                    // its pages among the 30 juz, and its place in the order of revelation.
-                    SurahPlaceStrips(surah: surah, quran: quranData.quran, accent: settings.accentColor.color)
-                }
-
-                // Precomputed at build time (Scripts/generate_surah_stats.py) and bundled as
-                // surah-stats.json - decoded once into SurahStatsStore, never counted at runtime.
-                if let stats = SurahStatsStore.stats(for: surahNumber) {
-                    Divider()
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Label("Surah Facts", systemImage: "number")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(settings.accentColor.color)
-
-                        Text("Ayahs: \(stats.ayahs.formatted())")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        Text("Words: \(stats.words.formatted())")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        Text("Letters: \(stats.letters.formatted())")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        Text(stats.juzLabel)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        Text("Revelation: \(stats.revelationLabel)")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-
-                        // The mushaf's heading, where the essays above it on this page hold the other view.
-                        if [13, 55, 76, 99].contains(surahNumber) {
-                            Text("The mushaf heads it Madinan; many scholars hold that it is Makkan.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-
-                    ayahLengths(surah)
-                }
-
-                Divider()
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("Your Stats", systemImage: "chart.bar")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(settings.accentColor.color)
-
-                    Text(settings.surahOpenCount(surahNumber) == 1 ? String(localized: "Opened: \(settings.surahOpenCount(surahNumber)) time") : String(localized: "Opened: \(settings.surahOpenCount(surahNumber)) times"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-
-                    Text(settings.surahPlayCount(surahNumber) == 1 ? String(localized: "Played: \(settings.surahPlayCount(surahNumber)) time") : String(localized: "Played: \(settings.surahPlayCount(surahNumber)) times"))
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
+                // What is counted about it is a page away, so the card stays short and the reading is near the
+                // top (Abu, 2026-12-28: "the stats for surah info is very long").
+                #if os(iOS) && HAS_QURAN
+                SurahStatsDoors(surah: surah, accent: settings.accentColor.color, showsQiraat: settings.showQiraahDetails)
+                #endif
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2162,7 +2030,7 @@ enum ArabicFind {
                 if !out.isEmpty { (out[out.count - 1].doubled, out[out.count - 1].end) = (true, i + 1) }
             case 0x0654 where carrier == 0x0640: add(yaa, or: alif, optional: true)
             // The number of a note and the mark before it stand in the middle of a phrase (`TafsirNotes`).
-            case 0x0640, 0x200C...0x200F, 0x2060, 0xB9, 0xB2, 0xB3, 0x2070, 0x2074...0x2079: break
+            case 0x0640, 0x200C...0x200F, 0x202F, 0x2060, 0xB9, 0xB2, 0xB3, 0x2070, 0x2074...0x2079: break
             case _ where isMark(unit):
                 if !out.isEmpty, out[out.count - 1].code != space { out[out.count - 1].end = i + 1 }
             case 0x20, 0x0A, 0x0D, 0x09, 0xA0, 0x2028, 0x2029:

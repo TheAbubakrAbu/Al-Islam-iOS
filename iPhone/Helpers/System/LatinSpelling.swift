@@ -591,17 +591,22 @@ enum LatinSpelling {
     nonisolated(unsafe) private static var cache: [String: [String]] = [:]
 }
 
+/// What `foldedForLatinSearch` needs on every call, made once: it runs for each row a search looks at (2026-12-28).
+private enum LatinSearchFold {
+    static let marks: Set<Unicode.Scalar> = ["'", "\u{2019}", "\u{2018}", "`", "\u{00B4}"]
+    static let locale = Locale(identifier: "en_US_POSIX")
+}
+
 extension String {
     /// Lower case, without accents, and without apostrophes or the ʿ and ʾ that no keyboard has ("du'a" and
     /// "duʿāʾ" are both "dua"): what both sides of an English search are compared in. Arabic letters stay.
     var foldedForLatinSearch: String {
-        let marks: Set<Unicode.Scalar> = ["'", "\u{2019}", "\u{2018}", "`", "\u{00B4}"]
         var plain = foldingLatinDiacritics
-        if plain.unicodeScalars.contains(where: marks.contains) {
-            plain = String(String.UnicodeScalarView(plain.unicodeScalars.filter { !marks.contains($0) }))
+        if plain.unicodeScalars.contains(where: LatinSearchFold.marks.contains) {
+            plain = String(String.UnicodeScalarView(plain.unicodeScalars.filter { !LatinSearchFold.marks.contains($0) }))
         }
         return plain.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
-                             locale: Locale(identifier: "en_US_POSIX"))
+                             locale: LatinSearchFold.locale)
     }
 
     /// With its first letter capital, past the ʿ or ʾ a name may open with ("ʿayn" gives "ʿAyn").

@@ -10,7 +10,7 @@ Quran.com qiraat matrix (Quran Foundation), kept at `Quran-Tajweed-Engine/source
 |---|---|---|---|
 | Riwayah texts | 20: Hafs + 7 KFGQPC-verified + 12 beta (Islamweb extraction) | 8: Hafs + 5 official KFGQPC v2.x + Bazzi/Qunbul copied from this app; the 12 beta only feed its examples | none (word forms only) |
 | Printed mushafs | 20 facsimiles, per-riwayah page and line tables | KFGQPC page and line data for its 5 | none |
-| Who reads what | the matrix pack (1,409 ayahs, 1,634 junctures, 3,503 readings) | none | the source of it |
+| Who reads what | the matrix pack (1,411 ayahs, 1,636 junctures, 3,507 readings) | none | the source of it |
 | Meanings and notes | from the matrix | none | yes |
 | Where a riwayah differs | place index for all 19 non-Hafs riwayat, word- and letter-level | word-level index for its 7 | none |
 | Hear both readings | 4 riwayat (Tilawa's table) | 4 riwayat | none |

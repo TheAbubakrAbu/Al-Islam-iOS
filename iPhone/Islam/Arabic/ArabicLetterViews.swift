@@ -4448,6 +4448,9 @@ struct StopSignInfo: Identifiable {
     var places: [Place] = []
     /// What else the same mark says, where it has a second use.
     var also: String? = nil
+    /// Why its count is zero, for a sign the app's text prints nowhere: said on its card, under what it asks
+    /// (Abu, 2026-12-29: "Why is laa stoping sign not have how many times it is in the Quran").
+    var absence: String? = nil
     /// Where the Hafs mushaf prints it. Every sign has one since 2026-11-18 (Abu: "give examples for each").
     var example: Example? = nil
     /// More places, so the sign is seen in more than one sentence (Abu, 2026-12-22: "give multiple examples");
@@ -4513,9 +4516,10 @@ struct StopSignInfo: Identifiable {
                      meaning: String(localized: "Do not stop here. If you run out of breath, go back a word or two and join the words again."),
                      gist: String(localized: "Do not stop here"),
                      arabicName: "الوَقفُ المَمنُوع", transliteration: "Waqf Mamnūʿ", marks: [0x06D9],
+                     absence: String(localized: "It has no count because the Madinah mushaf, whose text this app shows, no longer prints the لا sign. Its older print and many other mushafs do."),
                      // The place the Madinah mushaf's own guide to its signs gives for لا.
                      example: Example(surah: 16, ayah: 32, words: 0...6,
-                                      note: String(localized: "The angels take them while saying “Peace be upon you”, so the reciter reads on. The text in this app does not print this sign; it is shown where the prints that use it set it."),
+                                      note: String(localized: "The angels take them while saying “Peace be upon you”, so the reciter reads on. The sign is shown here where the prints that use it set it."),
                                       addsMark: (word: 3, scalar: 0x06D9))),
         StopSignInfo(key: "stopAtOne", title: String(localized: "Stop at One"), symbol: "∴ ∴",
                      meaning: String(localized: "Two triplets close together: stop at one of them or the other, never at both. You may also read on through both without stopping."),

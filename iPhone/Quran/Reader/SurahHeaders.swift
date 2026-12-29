@@ -35,8 +35,9 @@ struct JuzHeader: View {
     #endif
 
     let juz: Juz
+    /// How much of the juz is read, 0 to 1, in the khatm's list; nil in every other.
+    var khatmShare: Double? = nil
 
-    @State private var randomSurah: Surah?
     #if os(iOS)
     @State private var showInfo = false
     /// The juz names in Latin letters instead of Arabic, in every juz header at once, remembered.
@@ -90,27 +91,16 @@ struct JuzHeader: View {
                 surahCountBadge
             }
             infoButton
-            // Khatm's Juz grouping is about tracking a full read-through, so the random "shuffle to a surah"
-            // jump doesn't belong there - hide it in khatm mode.
-            if settings.quranSortMode != .khatm {
+            // Khatm's Juz grouping is about tracking a full read-through, so how much of the juz is read stands
+            // where the random "shuffle to a surah" jump does in the others.
+            if let khatmShare {
+                khatmShareBadge(khatmShare)
+            } else if settings.quranSortMode != .khatm {
                 randomSurahLink
                     .hiddenInSimple(.sectionShuffles)
             }
             #endif
         }
-        .onAppear {
-            if randomSurah == nil {
-                randomSurah = randomSurahInJuz
-            }
-        }
-    }
-
-    private var surahsInRange: [Surah] {
-        quranData.quran.filter { $0.id >= juz.startSurah && $0.id <= juz.endSurah }
-    }
-
-    private var randomSurahInJuz: Surah? {
-        surahsInRange.randomElement()
     }
 
     #if os(iOS)
@@ -156,21 +146,6 @@ struct JuzHeader: View {
         .accessibilityHint(Text("Switches every juz name between Arabic and transliteration"))
     }
 
-    private var infoMessage: String {
-        let stats = quranData.juzStats(for: juz)
-        return String(localized: """
-        \(Settings.shared.cleanedQuranArabic(juz.nameArabic))
-
-        Ayahs: \(stats.ayahCount)
-        Pages: \(stats.pageCount)
-        Words: \(stats.wordCount)
-        Letters: \(stats.letterCount)
-
-        Starts: Surah \(juz.startSurah):\(juz.startAyah)
-        Ends: Surah \(juz.endSurah):\(juz.endAyah)
-        """)
-    }
-
     private var surahCountBadge: some View {
         Text("\(surahCount)")
             .font(.caption2.weight(.semibold))
@@ -181,6 +156,25 @@ struct JuzHeader: View {
             .contentSurface(inRow: true)
             .accessibilityLabel("\(surahCount) surahs")
             .hiddenInSimple(.sectionCounts)
+    }
+
+    private func khatmShareBadge(_ share: Double) -> some View {
+        let full = share >= 1
+        return Group {
+            if full {
+                Image(systemName: "checkmark")
+            } else {
+                Text(verbatim: DataChartFormat.percent((share * 100).rounded(.down), digits: 0))
+            }
+        }
+        .font(.caption2.weight(.semibold))
+        .monospacedDigit()
+        .foregroundStyle(full ? Color.white : settings.accentColor.color)
+        .padding(.horizontal, 8)
+        .padding(.vertical, full ? 5 : 4)
+        .background { if full { Capsule().fill(settings.accentColor.color) } }
+        .contentSurface(inRow: true)
+        .accessibilityLabel(Text("\(Int((share * 100).rounded(.down)))% completed"))
     }
 
     private var infoButton: some View {
@@ -194,39 +188,17 @@ struct JuzHeader: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(settings.accentColor.color)
-        // Anchored to the info button itself, so the dialog pops from where the tap happened.
-        // In Arabic the message's first line already names the juz in Arabic: the title is the number.
-        .confirmationDialog(
-            AppLanguage.isArabicScript ? String(localized: "Juz \(juz.id)") : String(localized: "Juz \(juz.id) - \(juz.nameTransliteration)"),
-            isPresented: $showInfo,
-            titleVisibility: .visible
-        ) {
-            Button("Copy Info") {
-                settings.hapticFeedback()
-                AppClipboard.copy(AppLanguage.isArabicScript
-                    ? String(localized: "Juz \(juz.id)") + "\n" + infoMessage
-                    : String(localized: "Juz \(juz.id) - \(juz.nameTransliteration)\n\(infoMessage)"))
-            }
-            Button("OK") {}
-        } message: {
-            Text(infoMessage)
+        // A card at the button (Abu, 2026-12-29: "when I click info it opens a confirmation dialog instead do popover").
+        .accessibilityLabel("Juz Info")
+        .cardPopover(isPresented: $showInfo) {
+            JuzInfoCard(juz: juz)
+                .compactPopover()
         }
     }
 
     private var randomSurahLink: some View {
         NavigationLink {
-            LazyDestination {
-                Group {
-                    if let randomSurah {
-                        ShuffledSurahReader(surah: randomSurah)
-                    } else {
-                        EmptyStateView("No surah found in Juz \(juz.id).", symbol: "book", size: .page)
-                    }
-                }
-                .onDisappear {
-                    randomSurah = randomSurahInJuz
-                }
-            }
+            LazyDestination { ShuffledSurahReader(juz: juz) }
         } label: {
             Image(systemName: "shuffle.circle")
                 .padding(4)
@@ -239,15 +211,152 @@ struct JuzHeader: View {
 }
 
 #if os(iOS)
-/// The surah a shuffle opened, kept while its reader is up: the header picks the next one as this screen
-/// disappears, and a switch to another tab is a disappear too, so the open reader turned into another surah
-/// (2026-12-26).
+/// The surah a shuffle opened, picked as the reader opens and kept while it is up: the header used to pick the
+/// next one as this screen disappeared, and a switch to another tab is a disappear too, so the open reader turned
+/// into another surah (2026-12-26). Picked by the header as it came on screen, the choice could also be missing:
+/// in Simple Juz, juz 2 and 5 answered "No surah found" (Abu, 2026-12-29).
 private struct ShuffledSurahReader: View {
-    @State private var surah: Surah
+    let juz: Juz
+    @State private var surah: Surah?
 
-    init(surah: Surah) { _surah = State(initialValue: surah) }
+    init(juz: Juz) {
+        self.juz = juz
+        _surah = State(initialValue: QuranData.shared.quran.filter { (juz.startSurah...juz.endSurah).contains($0.id) }.randomElement())
+    }
 
-    var body: some View { SurahView(surah: surah) }
+    var body: some View {
+        if let surah {
+            // A surah already under way when the juz begins opens where the juz does, not at its own first ayah.
+            SurahView(surah: surah, ayah: surah.id == juz.startSurah && juz.startAyah > 1 ? juz.readerStart : nil)
+        } else {
+            EmptyStateView("No surah found in Juz \(juz.id).", symbol: "book", size: .page)
+        }
+    }
+}
+
+/// A juz's card, from the info button beside its name: where it starts and ends, by the surah's name, and how much is
+/// in it.
+struct JuzInfoCard: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    let juz: Juz
+
+    private var tint: Color { Settings.shared.accentColor.color }
+    private var arabicName: String { Settings.shared.cleanedQuranArabic(juz.nameArabic) }
+
+    private func surahName(_ id: Int) -> String {
+        QuranData.shared.surah(id)?.displayName ?? String(localized: "Surah \(id)")
+    }
+
+    var body: some View {
+        let stats = QuranData.shared.juzStats(for: juz)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Juz \(juz.id)")
+                        .font(.headline)
+                    // The Arabic interface names the juz once, in Arabic.
+                    if !AppLanguage.isArabicScript {
+                        Text(verbatim: juz.nameTransliteration.shownMarks)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 8)
+                Text(verbatim: arabicName)
+                    .arabicName(.title3, face: .quran)
+                    .foregroundStyle(tint)
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                end(String(localized: "Starts"), "flag.fill", surah: juz.startSurah, ayah: juz.readerStart)
+                end(String(localized: "Ends"), "flag.checkered", surah: juz.endSurah, ayah: juz.readerEnd)
+            }
+
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 8) {
+                    count(stats.ayahCount, String(localized: "Ayahs"))
+                    count(stats.pageCount, String(localized: "Pages"))
+                    count(stats.wordCount, String(localized: "Words"))
+                    count(stats.letterCount, String(localized: "Letters"))
+                }
+                VStack(spacing: 10) {
+                    HStack(alignment: .top, spacing: 8) {
+                        count(stats.ayahCount, String(localized: "Ayahs"))
+                        count(stats.pageCount, String(localized: "Pages"))
+                    }
+                    HStack(alignment: .top, spacing: 8) {
+                        count(stats.wordCount, String(localized: "Words"))
+                        count(stats.letterCount, String(localized: "Letters"))
+                    }
+                }
+            }
+
+            Button {
+                Settings.shared.hapticFeedback()
+                AppClipboard.copy(copiedText(stats))
+            } label: {
+                Label("Copy", systemImage: "doc.on.doc")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 11)
+                    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(16)
+        .popoverCardWidth(300)
+    }
+
+    /// Where the juz starts or ends: the surah by name, and the ayah in the reader's own count.
+    private func end(_ title: String, _ symbol: String, surah: Int, ayah: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(tint)
+                .frame(width: 18)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(verbatim: String(localized: "\(surahName(surah)), ayah \(ayah)").localizedDigits)
+                    .font(.body.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func count(_ number: Int, _ label: String) -> some View {
+        VStack(spacing: 1) {
+            Text(verbatim: number.formatted())
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+            Text(verbatim: label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func copiedText(_ stats: QuranData.JuzStats) -> String {
+        let title = AppLanguage.isArabicScript ? String(localized: "Juz \(juz.id)") : String(localized: "Juz \(juz.id) - \(juz.nameTransliteration)")
+        return title + "\n" + String(localized: """
+        \(arabicName)
+
+        Starts: \(surahName(juz.startSurah)) \(juz.startSurah):\(juz.readerStart)
+        Ends: \(surahName(juz.endSurah)) \(juz.endSurah):\(juz.readerEnd)
+
+        Ayahs: \(stats.ayahCount)
+        Pages: \(stats.pageCount)
+        Words: \(stats.wordCount)
+        Letters: \(stats.letterCount)
+        """)
+    }
 }
 #endif
 

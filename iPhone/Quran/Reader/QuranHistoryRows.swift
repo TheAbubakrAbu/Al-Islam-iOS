@@ -1121,14 +1121,7 @@ struct LastListenedAyahRow: View {
                     Label("Remove", systemImage: "minus.circle")
                 }
 
-                AyahPlayMenuRow(surah: surah.id, ayah: ayah.id) { showCustomRangeSheet = true }
-
-                Menu {
-                    ayahPlayFromMenuItems(surah: surah.id, ayah: ayah.id, settings: settings,
-                                          quranPlayer: quranPlayer)
-                } label: {
-                    Label("Play From Ayah", systemImage: "play.circle.fill")
-                }
+                AyahPlayMenuGroup(surah: surah.id, ayah: ayah.id) { showCustomRangeSheet = true }
             }
             .sheet(isPresented: $showCustomRangeSheet) {
                 PlayCustomRangeSheet(

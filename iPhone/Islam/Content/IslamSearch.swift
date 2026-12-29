@@ -3429,6 +3429,9 @@ struct ArticleSearchChrome: ViewModifier {
             }
             // Apple Music-style: the bottom bar minimizes while scrolling down, restores on scroll-up.
             .collapseBarsOnScroll($barsCollapsed)
+            // How far down it is read, as in the Quran's and the hadiths' readers (Abu, 2026-12-29: "Bring that back
+            // and add it anywhere else it belongs"): what is read from top to bottom, not a page of tools.
+            .scrollProgressBar(!searching && (kind == .article || steps != nil), following: nil)
             .articleListStyle(disableNowPlayingInset: disableNowPlayingInset, topContentMargin: topContentMargin)
             .adaptiveSafeArea(edge: .bottom) {
                 SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),

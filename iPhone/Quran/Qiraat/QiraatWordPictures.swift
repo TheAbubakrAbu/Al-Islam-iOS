@@ -2,7 +2,7 @@
 import SwiftUI
 
 // The words of Qiraat Stats, drawn: the twenty as a night sky where those who read alike stand
-// together, every pair of them as a quilt, the 1,634 places as a field of dots by what changes, how many
+// together, every pair of them as a quilt, the 1,636 places as a field of dots by what changes, how many
 // ways a word is read, how the twenty divide, who reads alone, and the Quran end to end for each text.
 // All of it is `QiraatWordNumbers` and `QiraatPrintNumbers`; a tap opens the place itself.
 
@@ -290,7 +290,7 @@ private struct QiraatQuiltInk: View, Equatable {
 
 // MARK: - Every place
 
-/// A dot for each of the 1,634 places, gathered by what changes, in the order of the mushaf.
+/// A dot for each of the 1,636 places, gathered by what changes, in the order of the mushaf.
 struct QiraatPlacesField: View {
     let numbers: QiraatWordNumbers
     let accent: Color

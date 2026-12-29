@@ -357,6 +357,12 @@ extension Settings {
             return lower
         }
 
+        /// `narratorSortKey` of every riwayah, made once: each is a name spelled, searched and folded, and sorting
+        /// asked for two of them at every comparison. The riwayah picker sorts whenever the reader redraws, and that
+        /// was its largest cost there (2026-12-29).
+        private static let narratorSortKeys: [String: String] =
+            Dictionary(allOptions.map { ($0.tag, narratorSortKey($0)) }, uniquingKeysWith: { first, _ in first })
+
         /// `live` in `sort`'s order: the flat sorts' one list, and the order within a qiraah's submenu
         /// for the grouped ones (its narrators by the year each died).
         static func sortedOptions(_ live: [Option], by sort: PickerSort) -> [Option] {
@@ -364,7 +370,7 @@ extension Settings {
             case .classical:
                 return live.sorted { $0.order < $1.order }
             case .alphabetical:
-                return live.sorted { narratorSortKey($0) < narratorSortKey($1) }
+                return live.sorted { (narratorSortKeys[$0.tag] ?? "") < (narratorSortKeys[$1.tag] ?? "") }
             case .mostCommon:
                 return live.sorted { mostCommonRank($0) < mostCommonRank($1) }
             case .date, .sevenPlusThree:
@@ -1457,6 +1463,12 @@ extension Settings {
         khatmCompletedSurahCountsCache[surah, default: 0] += 1
         if immediate { settingWillChange("khatmCompletedAyahsData") }
         scheduleKhatmProgressSaveAndRefresh(refresh: !immediate)
+    }
+
+    /// A whole surah read away from the app, or before the khatm was kept.
+    func markKhatmSurahComplete(_ surah: Surah) {
+        let left = surah.ayahs.filter { $0.existsInQiraah(nil, surahID: surah.id) && !isKhatmAyahComplete(surah: surah.id, ayah: $0.id) }
+        for ayah in left { markKhatmAyahComplete(surah: surah.id, ayah: ayah.id, immediate: ayah.id == left.last?.id) }
     }
 
     func khatmCompletedCount(for surah: Surah) -> Int {

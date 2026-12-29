@@ -1835,6 +1835,10 @@ struct ArabicTopicPill: View {
 /// section under the special letters again since 2026-12-01. Rows or tiles, as the alphabet is.
 struct ArabicNumbersView: View {
     private let settings = Settings.shared
+    /// The letters' size, Hide English and the font, which the example rows are handed (2026-12-27): changed in
+    /// Settings, they stayed as they were on this page.
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 

@@ -10,7 +10,7 @@ import SwiftUI
 /// Opens one AR view over the whole screen.
 struct ARExperienceView: View {
     let kind: ARExperienceKind
-    /// Which of the three mosques the model is, where the kind is the model.
+    /// Which model it is, where the kind is the model.
     var site: HolySite = .kaaba
     /// The model opens through the camera rather than on its turntable.
     var startsInRoom = false
@@ -20,8 +20,9 @@ struct ARExperienceView: View {
         #if HAS_ADHAN
         case .qibla: ARQiblaScreen()
         case .sky: ARSkyScreen()
+        case .crescent: ARCrescentScreen()
         #else
-        case .qibla, .sky: EmptyView()
+        case .qibla, .sky, .crescent: EmptyView()
         #endif
         case .kaaba: ARSiteScreen(site: site, startsInRoom: startsInRoom)
         }
@@ -40,7 +41,7 @@ private struct ARStageView: UIViewRepresentable {
 private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View, Middle: View>: View {
     @ObservedObject var model: ARExperienceModel
     let closeIdentifier: String
-    /// A line over the card, for a hint that fades once it has been read.
+    /// How to move about, beside the buttons at the top: over the card it ran into the names on the horizon.
     var hint: String? = nil
     /// Whether "finding north" is worth saying: only where the view is about directions.
     var needsNorth = true
@@ -131,15 +132,6 @@ private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View
                         Spacer(minLength: 0)
                     }
                 } else {
-                    if let hint {
-                        Text(hint)
-                            .font(.caption)
-                            .foregroundStyle(.white.opacity(0.75))
-                            .shadow(color: .black.opacity(0.6), radius: 2)
-                            .multilineTextAlignment(.center)
-                            .padding(.bottom, 10)
-                            .allowsHitTesting(false)
-                    }
                     card.frame(maxWidth: 560)
                 }
             }
@@ -208,7 +200,17 @@ private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View
 
     private var topBar: some View {
         HStack(spacing: 10) {
-            Spacer()
+            if let hint {
+                Text(hint)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .shadow(color: .black.opacity(0.6), radius: 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .allowsHitTesting(false)
+                    .opacity(model.isCoaching ? 0 : 1)
+            }
+
+            Spacer(minLength: 0)
 
             if hasMenu {
                 Menu {
@@ -358,6 +360,35 @@ private struct ARCardButtonPair<First: View, Second: View>: View {
                 second()
             }
         }
+    }
+}
+
+/// One of the two arrows either side of something gone through in order: the evenings, the days of the Hajj.
+private struct ARStepButton: View {
+    let isBack: Bool
+    let label: String
+    let identifier: String
+    /// Whether there is one to go to that way. The arrow stays where it is when there is not, only fainter.
+    let isThere: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            Image(systemName: isBack ? "chevron.backward" : "chevron.forward")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(isThere ? Settings.shared.accentColor.color : Color.secondary.opacity(0.4))
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(Color.white.opacity(0.09)))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isThere)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(identifier)
     }
 }
 
@@ -618,6 +649,50 @@ private struct ARSight: View {
     }
 }
 
+/// Starts and stops the time bar beside it.
+private struct ARPlayButton: View {
+    let isPlaying: Bool
+    /// What it plays, for VoiceOver.
+    let plays: String
+    let identifier: String
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isPlaying ? Settings.shared.accentColor.color : Color.primary)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(Color.white.opacity(isPlaying ? 0.16 : 0.09)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(isPlaying ? String(localized: "Pause") : plays)
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+/// What has to be said when a sky hung on north may not be where the real one is, or is a drawing.
+private struct ARSkyNotes: View {
+    @ObservedObject var model: ARExperienceModel
+
+    var body: some View {
+        if let trouble = model.trouble {
+            ARCameraNote(trouble: trouble, instead: String(localized: "the sky is a drawing"))
+        } else if model.stage.usesMagneticNorth, !model.stage.turnsByFinger {
+            // The sky is hung on north, and so are the Qiblah's beam and the stick's shadow.
+            ARNote(text: model.stage.isLocated
+                   ? String(localized: "True north is not ready yet, so north is the compass's own and the sky may be turned by several degrees.")
+                   : String(localized: "Location is turned off, so north is the compass's own and the sky may be turned by several degrees. Turn Location on for true north."))
+        } else if !QiblaView.isTrustworthy(accuracy: model.accuracy), !model.stage.turnsByFinger {
+            ARNote(text: String(localized: "The compass is unsure, so the sky may be turned. Move away from metal and magnets."))
+        }
+    }
+}
+
 // MARK: - The sky
 
 private struct ARSkyScreen: View {
@@ -648,6 +723,16 @@ private struct ARSkyScreen: View {
                         Label("Show the Stars", systemImage: "sparkles")
                     }
                 }
+
+                Button {
+                    model.toggleYear()
+                } label: {
+                    if model.showsYear {
+                        Label("Hide the Longest and Shortest Day", systemImage: "calendar")
+                    } else {
+                        Label("Show the Longest and Shortest Day", systemImage: "calendar")
+                    }
+                }
             }
             ARCameraMenuItems(model: model)
         } middle: {
@@ -660,6 +745,9 @@ private struct ARSkyScreen: View {
                 ARValueTile(title: String(localized: "Moon"), value: "\(model.moonPhase), \(model.moonPercent)%")
             }
             .fixedSize(horizontal: false, vertical: true)
+
+            // How today compares with the two days laid beside it.
+            if let note = model.yearNote { ARNote(text: note) }
 
             // What the stick is showing, in words.
             if model.stickIsOut, let note = model.shadowNote {
@@ -708,20 +796,7 @@ private struct ARSkyScreen: View {
     @ViewBuilder
     private var panel: some View {
         HStack(spacing: 12) {
-            Button {
-                settings.hapticFeedback()
-                model.togglePlaying()
-            } label: {
-                Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(model.isPlaying ? settings.accentColor.color : Color.primary)
-                    .frame(width: 40, height: 40)
-                    .background(Circle().fill(Color.white.opacity(model.isPlaying ? 0.16 : 0.09)))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(model.isPlaying ? "Pause" : "Play the Day")
-            .accessibilityIdentifier("arSkyPlay")
+            ARPlayButton(isPlaying: model.isPlaying, plays: String(localized: "Play the Day"), identifier: "arSkyPlay") { model.togglePlaying() }
 
             Slider(value: Binding(get: { model.dayFraction }, set: { model.scrub(to: $0) }), in: 0 ... 1)
                 .tint(settings.accentColor.color)
@@ -742,22 +817,183 @@ private struct ARSkyScreen: View {
             }
         }
 
-        if let trouble = model.trouble {
-            ARCameraNote(trouble: trouble, instead: String(localized: "the sky is a drawing"))
-        } else if model.stage.usesMagneticNorth, !model.stage.turnsByFinger {
-            // The sky is hung on north, and so are the Qiblah's beam and the stick's shadow.
-            ARNote(text: model.stage.isLocated
-                   ? String(localized: "True north is not ready yet, so north is the compass's own and the sky may be turned by several degrees.")
-                   : String(localized: "Location is turned off, so north is the compass's own and the sky may be turned by several degrees. Turn Location on for true north."))
-        } else if !QiblaView.isTrustworthy(accuracy: model.accuracy), !model.stage.turnsByFinger {
-            ARNote(text: String(localized: "The compass is unsure, so the sky may be turned. Move away from metal and magnets."))
-        }
+        ARSkyNotes(model: model)
     }
 
     /// How high something stands, in words.
     static func height(_ altitude: Double) -> String {
         let degrees = Int(abs(altitude).rounded())
         return altitude >= 0 ? String(localized: "\(degrees)° above the horizon") : String(localized: "\(degrees)° below the horizon")
+    }
+}
+
+// MARK: - The new crescent
+
+private struct ARCrescentScreen: View {
+    /// What the menu opens over the view: the words said on seeing the crescent, or how a month begins.
+    private enum Reading: String, Identifiable {
+        case dua, sighting
+        var id: String { rawValue }
+    }
+
+    @StateObject private var model = ARCrescentModel()
+    @State private var reading: Reading?
+    private let settings = Settings.shared
+
+    var body: some View {
+        ARScreen(model: model, closeIdentifier: "arCrescentClose", hint: hint, hasDetails: model.evening != nil) {
+            Button {
+                reading = .dua
+            } label: {
+                Label("Dua on Seeing It", systemImage: "hands.sparkles")
+            }
+
+            Button {
+                reading = .sighting
+            } label: {
+                Label("Sighting the New Month", systemImage: "book")
+            }
+
+            ARCameraMenuItems(model: model)
+        } middle: {
+            EmptyView()
+        } title: {
+            if model.evening != nil { title }
+        } details: {
+            details
+        } panel: {
+            if model.evening != nil {
+                panel
+            } else if model.hasLocation {
+                ARPanelTitle(title: String(localized: "New Crescent"),
+                             detail: String(localized: "Where you are, the sun or the moon does not set on the evenings after the new moon, so there is no evening to look on."))
+            } else {
+                ARPanelTitle(title: String(localized: "New Crescent"),
+                             detail: String(localized: "Your sky is drawn from where you are. Set your location on the Adhan tab first."))
+            }
+        }
+        .sheet(item: $reading) { reading in
+            NavigationView {
+                Group {
+                    switch reading {
+                    case .dua:
+                        if let entry = SunnahView.entries.first(where: { $0.id == "new-moon-dua" }) { SunnahArticleView(entry: entry) }
+                    case .sighting:
+                        IslamArticles.destination(for: "MoonSightingView") ?? AnyView(EmptyView())
+                    }
+                }
+                .sheetDismissToolbar()
+            }
+            .navigationViewStyle(.stack)
+        }
+    }
+
+    private var hint: String? {
+        guard model.evening != nil else { return nil }
+        return model.stage.turnsByFinger ? String(localized: "Drag to look around") : nil
+    }
+
+    /// The evening, with the one before and the one after either side of it, and whether it can be seen then.
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                ARStepButton(isBack: true, label: String(localized: "Previous Evening"), identifier: "arCrescentBack",
+                             isThere: model.evenings.indices.contains(model.index - 1)) { model.open(model.index - 1) }
+
+                VStack(spacing: 3) {
+                    Text(model.dayText.localizedDigits)
+                        .font(.title3.weight(.bold))
+
+                    if let hijri = model.hijriText {
+                        Text(hijri.localizedDigits)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
+
+                ARStepButton(isBack: false, label: String(localized: "Next Evening"), identifier: "arCrescentNext",
+                             isThere: model.evenings.indices.contains(model.index + 1)) { model.open(model.index + 1) }
+            }
+
+            Text(model.verdict)
+                .font(.headline)
+                .foregroundStyle(model.evening?.chance.isWorthLooking == true ? settings.accentColor.color : .secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .accessibilityIdentifier("arCrescentVerdict")
+        }
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        if let evening = model.evening {
+            let isAfter = evening.lag > 0
+            SummaryTileGrid(columns: 2, spacing: 10) {
+                ARValueTile(title: String(localized: "Sunset"), value: settings.formatDate(evening.sunset))
+                ARValueTile(title: String(localized: "Moonset"), value: settings.formatDate(evening.moonset))
+                ARValueTile(title: isAfter ? String(localized: "Stays Up After") : String(localized: "Gone Before"), value: FlightFormat.duration(abs(evening.lag)))
+                ARValueTile(title: String(localized: "Age at Sunset"), value: Self.hours(evening.age))
+            }
+
+            if let line = model.whereText { ARNote(text: line) }
+            ARNote(text: model.place.isEmpty ? String(localized: "Drawn larger than it looks in the sky. Cloud, haze and hills in the west are not counted.")
+                   : String(localized: "Worked out for \(model.place), and drawn larger than it looks in the sky. Cloud, haze and hills in the west are not counted."))
+        }
+    }
+
+    /// The moon's age is told in hours, however many: "28 hours" is how sightings are written down.
+    private static func hours(_ interval: TimeInterval) -> String {
+        let hours = Int((interval / 3_600).rounded())
+        return String(localized: "\(hours) hours")
+    }
+
+    @ViewBuilder
+    private var panel: some View {
+        HStack(spacing: 12) {
+            ARPlayButton(isPlaying: model.isPlaying, plays: String(localized: "Play the Evening"), identifier: "arCrescentPlay") { model.togglePlaying() }
+
+            Slider(value: Binding(get: { model.fraction }, set: { model.scrub(to: $0) }), in: 0 ... 1)
+                .tint(settings.accentColor.color)
+                .accessibilityLabel("Time of the evening")
+                .accessibilityValue(settings.formatDate(model.moment))
+                .accessibilityIdentifier("arCrescentTime")
+
+            Text(model.isLive ? String(localized: "Now") : settings.formatDate(model.moment))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .fixedSize()
+                // Holds the bar's end still while the time runs.
+                .frame(minWidth: 66, alignment: .trailing)
+                .accessibilityHidden(true)
+        }
+
+        // The way back to this moment is there only on the evening itself.
+        if model.isHappening, !model.isLive {
+            ARCardButtonPair { find(isPaired: true) } second: {
+                ARCardButton(title: String(localized: "Back to Now"), systemImage: "arrow.uturn.backward", identifier: "arCrescentNow", isPaired: true) {
+                    model.goLive()
+                }
+            }
+        } else {
+            find(isPaired: false).fixedSize(horizontal: false, vertical: true)
+        }
+
+        // Always said, not behind Details: what this is not, and the one thing that could hurt an eye.
+        ARNote(text: String(localized: "Look only once the sun is fully down, above all through binoculars. This shows where to look: the month begins when the crescent is seen (Sahih al-Bukhari 1909)."))
+
+        ARSkyNotes(model: model)
+    }
+
+    private func find(isPaired: Bool) -> some View {
+        ARCardButton(title: model.evening?.chance.isWorthLooking == true ? String(localized: "Find the Crescent") : String(localized: "Find the Moon"),
+                     systemImage: "moon.fill", isOn: model.isSeeking, identifier: "arFindCrescent", isPaired: isPaired) {
+            model.seek(!model.isSeeking)
+        }
     }
 }
 #endif
@@ -791,7 +1027,9 @@ private struct ARSiteScreen: View {
     }
 
     private var hint: String? {
-        if !model.isInRoom { return String(localized: "Drag to turn, pinch to zoom") }
+        // With a place's card open, or a day of the Hajj, the view is up against pale stone or sand, where these
+        // words cannot be read, and whoever got there has already found out how to move about.
+        if !model.isInRoom { return model.selected == nil && model.step == nil ? String(localized: "Drag to turn, pinch to zoom") : nil }
         return model.isPlaced ? String(localized: "Tap to move it. Pinch to resize, twist to turn.") : nil
     }
 
@@ -824,8 +1062,12 @@ private struct ARSiteScreen: View {
     @ViewBuilder
     private var panel: some View {
         if model.isInRoom {
-            ARPanelTitle(title: model.site.name,
-                         detail: model.isPlaced ? model.size.line : String(localized: "Point the phone at the floor or a table."))
+            if model.isPlaced, !model.steps.isEmpty {
+                days
+            } else {
+                ARPanelTitle(title: model.site.name,
+                             detail: model.isPlaced ? model.size.line : String(localized: "Point the phone at the floor or a table."))
+            }
 
             Picker("Size", selection: Binding(get: { model.size.id }, set: { id in
                 if let size = model.sizes.first(where: { $0.id == id }) { model.choose(size) }
@@ -842,9 +1084,14 @@ private struct ARSiteScreen: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         } else {
-            ARPanelTitle(title: model.site.name, detail: model.site.about)
+            if model.steps.isEmpty {
+                ARPanelTitle(title: model.site.name, detail: model.site.about)
+            } else {
+                days
+            }
 
-            if model.canUseCamera, model.trouble != .denied, model.trouble != .restricted {
+            // While a day is being read, its words have the card to themselves.
+            if model.step == nil, model.canUseCamera, model.trouble != .denied, model.trouble != .restricted {
                 ARCardButton(title: String(localized: "See It in Your Room"), systemImage: "arkit", identifier: "arSiteRoom") {
                     model.setInRoom(true)
                 }
@@ -854,6 +1101,41 @@ private struct ARSiteScreen: View {
             if let trouble = model.trouble {
                 ARCameraNote(trouble: trouble, instead: String(localized: "the model stays on its own"))
             }
+        }
+    }
+
+    /// The days of the Hajj, one at a time, with the whole of the way before the first.
+    @ViewBuilder
+    private var days: some View {
+        HStack(spacing: 8) {
+            ARStepButton(isBack: true, label: String(localized: "Previous Day"), identifier: "arHajjBack", isThere: model.canStep(-1)) { model.goStep(-1) }
+
+            VStack(spacing: 3) {
+                Text(model.step?.name ?? model.site.name)
+                    .font(.title3.weight(.bold))
+
+                Text((model.step?.day ?? String(localized: "8 to 13 Dhul-Hijjah")).localizedDigits)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("arHajjDay")
+
+            ARStepButton(isBack: false, label: String(localized: "Next Day"), identifier: "arHajjNext", isThere: model.canStep(1)) { model.goStep(1) }
+        }
+
+        Text((model.step?.detail ?? model.site.about).localizedDigits)
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+
+        if let source = model.step?.source {
+            Text(source.localizedDigits)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

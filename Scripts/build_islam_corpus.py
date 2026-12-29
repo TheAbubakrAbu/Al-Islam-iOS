@@ -290,7 +290,7 @@ LEAD_RE = re.compile(r"(?<![\w.])ArticleLead\(\s*(?:verbatim:\s*|articleMarkdown
 # transliteration (Scripts/transliteration_marks.py), which ALL-CAPS headings cannot show.
 CONTENTS_SMALL = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "the", "to",
                   "with", "vs", "ibn", "bint"}
-CONTENTS_UPPER = {"ce", "bce", "ah", "bh", "ai", "ii", "iii", "iv", "dna", "uk", "us"}
+CONTENTS_UPPER = {"ce", "bce", "ah", "bh", "ai", "ii", "iii", "iv", "dna", "uk"}
 # The article, alone or after "wa" (and): al-, ar-, as- ... wal-, was- ...
 ARTICLE_PREFIX_RE = re.compile(r"^((?:w)?a(?:l|r|s|sh|t|th|d|dh|z|n|ṣ|ḍ|ṭ|ẓ))-(?=\w)")
 QUOTE_RE = re.compile(r"(?:ScriptureQuote|(?<!\w)\.quote)\(\s*text:\s*(" + STR + r")", re.S)
@@ -1044,11 +1044,11 @@ def page_hits(src: str, body: str):
             for call in _calls(block, r"\.init"):
                 a = _swift_args(call, {})
                 if m.group(1) == "rows":
-                    rows.append(f"{a['narrator']} {100 * a['identical'] / words:.2f}%: {a['imam']} · {a['ayahs']} ayahs · {a['words']} words; "
-                                f"identical {a['identical']} · same skeleton {a['sameSkeleton']} · different word {a['differentWord']}.")
+                    rows.append(f"{a['narrator']} {100 * a['alike'] / words:.2f}%: {a['imam']} · {a['ayahs']} ayahs · {a['words']} words; "
+                                f"alike {a['alike']} · by rule {a['byRule']} · another form {a['otherForm']}.")
                 else:
-                    rows.append(f"{a['imam']} {float(a['percent']):.2f}%: {a['narrators']}; identical {a['identical']} · "
-                                f"different word {a['differentWord']}.")
+                    rows.append(f"{a['imam']} {float(a['percent']):.2f}%: {a['narrators']}; alike {a['alike']} · "
+                                f"another form {a['otherForm']}.")
         if not rows:
             raise SystemExit(f"ERROR: could not read QiraatTextAnalysis.{m.group(1)}")
         hits += [(m.start(), "computed", row) for row in rows]

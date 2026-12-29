@@ -31,6 +31,8 @@ struct ExplainButton<Label: View>: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     let term: ExplainedTerm
+    /// The kind of the rule the tapped word is: its card leads with that kind.
+    var focus: LegendRuleFocus? = nil
     /// The lesson of the Tajweed course that teaches it.
     var lessonID: String? = nil
     @ViewBuilder let label: () -> Label
@@ -56,13 +58,13 @@ struct ExplainButton<Label: View>: View {
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
-            showsCard = true
+            showsCard.toggle()
         } label: {
             label().contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint(Text("Explains what this means"))
-        .cardPopover(isPresented: $showsCard) { card.qiraahCardPresentation() }
+        .cardPopover(isPresented: $showsCard) { card }
         .sheet(item: $page) { page in
             SheetNavigationContainer { destination(page) }
                 .smallMediumSheetPresentation(startLarge: true)
@@ -100,7 +102,7 @@ struct ExplainButton<Label: View>: View {
         Group {
             switch term {
             case .rule(let id):
-                if let rule = LegendRuleSection.rule(id) { LegendRuleCard(rule: rule) }
+                if let rule = LegendRuleSection.rule(id) { LegendRuleCard(rule: rule, focus: focus) }
             case .sign(let key):
                 if let sign = StopSignInfo.all.first(where: { $0.key == key }) {
                     StopSignDetail(sign: sign, accent: accent)
@@ -123,12 +125,12 @@ struct ExplainButton<Label: View>: View {
         }
     }
 
-    /// Closes the card, then opens the page: a sheet raised under a popover is refused.
+    /// Closes the card and opens the page as the card fades.
     private func door(_ title: String, systemImage: String, to page: Page) -> some View {
         Button {
             Settings.shared.hapticFeedback()
             showsCard = false
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.page = page }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { self.page = page }
         } label: {
             SwiftUI.Label(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
@@ -160,12 +162,14 @@ struct ExplainButton<Label: View>: View {
 struct ExplainedRuleRow<Row: View>: View {
     /// `LegendRule.id`.
     let ruleID: String?
+    /// The kind of that rule the row's word is.
+    var focus: LegendRuleFocus? = nil
     let lessonID: String?
     @ViewBuilder let row: () -> Row
 
     var body: some View {
         if let ruleID, ExplainedTerm.rule(ruleID).isListed {
-            ExplainButton(term: .rule(ruleID), lessonID: lessonID) { ExplainMark(alignment: .top) { row() } }
+            ExplainButton(term: .rule(ruleID), focus: focus, lessonID: lessonID) { ExplainMark(alignment: .top) { row() } }
         } else if let lessonID, TajweedLessonsStore.isBundled {
             TajweedLessonLink(lessonID: lessonID) {
                 ExplainMark(symbol: "chevron.forward", alignment: .top) { row() }.contentShape(Rectangle())
@@ -258,6 +262,30 @@ extension TajweedRuleCause {
         }
     }
 
+    /// The kind of its Legend rule this word is, where that rule lists kinds: the card leads with it. A kind the
+    /// word's row already names for itself (`named`) takes the card's names too.
+    var legendFocus: LegendRuleFocus? {
+        let letter = bases.indices.contains(paintedIndex) ? bases[paintedIndex] : bases.first
+        switch kind {
+        case .maddQuestion: return LegendRuleFocus(kind: "farq", takesNames: true)
+        // Every necessary madd inside a word of the Hafs text is followed by a shaddah, but for ءَآلۡـَٰٔنَ,
+        // which is `maddQuestion`.
+        case .maddNecessary: return LegendRuleFocus(kind: "muthaqqal")
+        case .maddSeparatedInOne(let particle): return LegendRuleFocus(kind: particle == .call ? "yaa" : "haa")
+        case .noonMerge(ghunnah: true, let complete): return LegendRuleFocus(kind: complete ? "kaamil" : "naaqis")
+        case .heavyLaam: return LegendRuleFocus(kind: "heavy")
+        case .silentSecondYaa: return LegendRuleFocus(kind: "yaa")
+        case .silentLetter:
+            switch letter {
+            case "ا": return LegendRuleFocus(kind: "alif")
+            case "و": return LegendRuleFocus(kind: "waaw")
+            case "ي", "ى": return LegendRuleFocus(kind: "yaa")
+            default: return nil
+            }
+        default: return nil
+        }
+    }
+
     /// Two alike, two from one place in the mouth, or two from places close to each other.
     private var mergedLettersRuleID: String {
         guard bases.count > 1 else { return "mutamaathilayn" }
@@ -275,6 +303,11 @@ extension TajweedLetterWeight {
         default: return "heavyLetters"
         }
     }
+
+    /// Heavy or light, on the laam of the Name: that card lists the two.
+    var legendFocus: LegendRuleFocus? {
+        base == "ل" ? LegendRuleFocus(kind: kind == .light ? "light" : "heavy") : nil
+    }
 }
 
 extension TajweedReadingNote {
@@ -285,6 +318,7 @@ extension TajweedReadingNote {
         case .clearNoonOneWord: return "idhaarMutlaq"
         case .clearMeem: return "idhaarShafawi"
         case .moonLetter: return "laamQamariyyah"
+        case .firstLaamOfAllah: return "laamAllah"
         case .lesserQalqalah: return "qalqalahSughra"
         case .greaterQalqalah, .stopQalqalah: return "qalqalahKubra"
         case .softLetter, .stopLeen: return "leen"
@@ -306,6 +340,11 @@ extension TajweedReadingNote {
              .startEitherWay, .stopTanweenDropped, .stopDoubled, .stopEitherWay:
             return nil
         }
+    }
+
+    /// The kind of its rule the note is about, where the rule's card lists more than one.
+    var legendFocus: LegendRuleFocus? {
+        kind == .firstLaamOfAllah ? LegendRuleFocus(kind: "first") : nil
     }
 }
 #endif

@@ -564,7 +564,7 @@ struct ShareAyahSheet: View {
 
         if settings.showSurahInformation {
             if settings.showQiraahDetails && shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(surah.ayahCountLabel(for: shareSettings.arabic ? arabicQiraah : nil)) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
+            s += "\(surah.ayahCountLabel(for: shareSettings.arabic ? arabicQiraah : nil)) · \(surah.pageCountLabel) · \(surah.type.capitalized.localizedDisplay)"
         }
 
         return s
@@ -611,7 +611,7 @@ struct ShareAyahSheet: View {
     /// beta mode please make it clear that this is beta and can be wrong").
     static func riwayahLines(_ tag: String) -> (riwayah: String, beta: String?) {
         let labels = qiraahLabels(displayQiraah: tag)
-        let riwayah = String(localized: "Riwayah: \(labels.english) – \(labels.arabic)")
+        let riwayah = String(localized: "Riwayah: \(labels.english) (\(labels.arabic))")
         guard Settings.Riwayah.option(for: tag).beta else { return (riwayah, nil) }
         return (riwayah, String(localized: "Beta text: read from its printed mushaf by machine, and it may contain errors."))
     }
@@ -1541,7 +1541,7 @@ extension ShareAyahSheet {
         }
         if settings.showSurahInformation {
             if shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(surah.ayahCountLabel(for: shareSettings.arabic ? entry.arabicQiraah : nil)) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay)"
+            s += "\(surah.ayahCountLabel(for: shareSettings.arabic ? entry.arabicQiraah : nil)) · \(surah.pageCountLabel) · \(surah.type.capitalized.localizedDisplay)"
         }
         return s
     }
@@ -1835,7 +1835,7 @@ extension ShareAyahSheet {
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah
             addText(NSAttributedString(
-                string: "\(only.ayahCountLabel(for: shareSettings.arabic ? entries[0].arabicQiraah : nil)) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)",
+                string: "\(only.ayahCountLabel(for: shareSettings.arabic ? entries[0].arabicQiraah : nil)) · \(only.pageCountLabel) · \(only.type.capitalized.localizedDisplay)",
                 attributes: captionAttr), gap: hasCitation ? 4 : 20)
         }
 
@@ -1974,7 +1974,7 @@ extension ShareAyahSheet {
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah
             if includeRiwayah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
-            s += "\(only.ayahCountLabel(for: shareSettings.arabic ? entries[0].arabicQiraah : nil)) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay)"
+            s += "\(only.ayahCountLabel(for: shareSettings.arabic ? entries[0].arabicQiraah : nil)) · \(only.pageCountLabel) · \(only.type.capitalized.localizedDisplay)"
         }
         return s
     }

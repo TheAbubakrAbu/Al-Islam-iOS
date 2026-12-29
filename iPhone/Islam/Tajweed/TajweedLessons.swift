@@ -1153,20 +1153,23 @@ struct TajweedExampleCard: View {
                 // The words the lesson points at, lifted out of the ayah by the pack's span, so a
                 // learner can find them by eye before pressing play.
                 if !word.isEmpty {
+                    let readAs = readAs(text, lifted: word)
                     VStack(spacing: 8) {
-                        Text(word)
+                        // Underlined where the reading below spells it another way or leaves it out.
+                        Text(readAs?.written ?? AttributedString(word))
                             .font(Font.arabic(appearance.quranDisplayFace, size: 26))
                             .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
                             .foregroundColor(accent)
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity)
-                        if let readAs = readAs(text) {
+                        if let readAs {
                             // The same words the way the tongue says them, in the word card's Simple spelling, the
                             // letters it writes differently underlined (Abu, 2026-12-25: "Would be cool to use
-                            // stuff from simple in Arabic and tajweed stuff").
+                            // stuff from simple in Arabic and tajweed stuff"), in both lines (2026-12-29:
+                            // "underline on both before and after").
                             VStack(spacing: 2) {
                                 TajweedCapsLabel(String(localized: "Read as"))
-                                Text(readAs)
+                                Text(readAs.simple)
                                     .font(Font.arabic(WordSimplifier.simpleFaceName(for: appearance.quranDisplayFace), size: 22))
                                     .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
                                     .foregroundColor(.primary)
@@ -1224,19 +1227,44 @@ struct TajweedExampleCard: View {
     /// tanween as its noon, a merged letter as the one it merges into, by the word card's own Simple switches.
     /// Nil when the reading adds nothing to the spelling (a madd, a heavy letter), and for a sign the spelling
     /// cannot say (`WordSimplifier.phrase`).
-    private func readAs(_ ayahText: String) -> AttributedString? {
+    ///
+    /// `written` is the lifted words themselves (`word`), underlined on their side of every difference: the
+    /// letters the reading changes, and the ones it leaves out, which have nothing under them in the line below.
+    private func readAs(_ ayahText: String, lifted word: String) -> (written: AttributedString, simple: AttributedString)? {
         guard let span = example.wordSpan else { return nil }
         let tokens = ayahText.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         let startVowel = WaslSignStore.shared.hafsStartVowel(surah: example.surahId, ayah: example.ayahNumber,
                                                              wordIndex: span.lowerBound)
         guard let phrase = WordSimplifier.phrase(tokens, span: span, options: .chosen, startVowel: startVowel),
               phrase.differs else { return nil }
-        var text = AttributedString(phrase.text)
-        for range in phrase.changed {
-            guard let place = Range(range, in: text) else { continue }
-            text[place].underlineStyle = Text.LineStyle(pattern: .solid, color: accent)
+        func underlined(_ string: String, _ ranges: [NSRange]) -> AttributedString {
+            var text = AttributedString(string)
+            for range in ranges {
+                guard let place = Range(range, in: text) else { continue }
+                text[place].underlineStyle = Text.LineStyle(pattern: .solid, color: accent)
+            }
+            return text
         }
-        return text
+        return (underlined(word, Self.places(of: phrase.writtenChanged, in: phrase.written, on: word)),
+                underlined(phrase.text, phrase.changed))
+    }
+
+    /// `ranges` of `written` (the lifted words with their pause signs gone, and what a stop drops) as ranges of
+    /// `word`, the same words whole. Empty when `written` is not `word` with characters left out.
+    private static func places(of ranges: [NSRange], in written: String, on word: String) -> [NSRange] {
+        let short = Array(written.utf16), whole = Array(word.utf16)
+        var place = [Int](repeating: 0, count: short.count)
+        var next = 0
+        for (index, unit) in whole.enumerated() where next < short.count && unit == short[next] {
+            place[next] = index
+            next += 1
+        }
+        guard next == short.count else { return [] }
+        return ranges.compactMap { range in
+            guard range.length > 0, range.location >= 0, NSMaxRange(range) <= short.count else { return nil }
+            let start = place[range.location], end = place[NSMaxRange(range) - 1] + 1
+            return NSRange(location: start, length: end - start)
+        }
     }
 
     private func togglePlayback() {

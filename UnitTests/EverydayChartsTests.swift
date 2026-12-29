@@ -358,6 +358,10 @@ final class EverydayChartsTests: XCTestCase {
         let out = ProcessInfo.processInfo.environment["CHARTS_OUT"].map { URL(fileURLWithPath: $0) }
         for (name, view) in pictures {
             for dark in [false, true] {
+                // A long run can lock the simulator's screen, and then every picture is blank (2026-12-28).
+                guard scene.activationState != .background else {
+                    throw XCTSkip("the simulator's screen is locked, so nothing can be drawn: run this class alone (stopped at \(name))")
+                }
                 let host = UIHostingController(rootView: view.padding(16).frame(width: name == "places" ? 790 : 370).background(Color(.secondarySystemGroupedBackground))
                     .environment(\.colorScheme, dark ? .dark : .light).appearanceEnvironment())
                 if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
@@ -378,6 +382,38 @@ final class EverydayChartsTests: XCTestCase {
                 if let out { try image.pngData()?.write(to: out.appendingPathComponent("\(name)-\(dark ? "dark" : "light").png")) }
             }
         }
+    }
+
+    /// A dhikr counted between midnight and Fajr is the evening's: the tasbih's Today and its streak turn when the
+    /// Dhikr ring does, and at midnight for whoever chose that (2026-12-28: the two disagreed until Fajr).
+    @MainActor
+    func testTheTasbihsDayTurnsWithTheDhikrRing() throws {
+        let settings = Settings.shared
+        let saved = (location: settings.currentLocation, atFajr: settings.dailyRolloverAtFajr)
+        defer {
+            settings.currentLocation = saved.location
+            settings.dailyRolloverAtFajr = saved.atFajr
+        }
+        // Far enough west that the date's Fajr is still to come here: the small hours, whatever the clock says.
+        settings.currentLocation = Location(city: "Far West", latitude: 0, longitude: -179)
+        settings.dailyRolloverAtFajr = true
+        let fajr = try XCTUnwrap(settings.dailyFajr())
+        try XCTSkipIf(fajr <= Date(), "too late in this day for its Fajr to be ahead anywhere")
+
+        let counters = TasbihCounters.shared
+        let calendarDay = Settings.dayKey(), evening = settings.dailyDayKey()
+        XCTAssertNotEqual(evening, calendarDay)
+        let before = (evening: counters.countsByDay[evening] ?? 0, calendar: counters.countsByDay[calendarDay] ?? 0)
+        counters.binding(for: TasbihCounters.freeIndex).wrappedValue += 1
+        XCTAssertEqual(counters.countsByDay[evening], before.evening + 1, "the count belongs to the evening before")
+        XCTAssertEqual(counters.countsByDay[calendarDay] ?? 0, before.calendar, "the date's own day has not begun")
+        XCTAssertEqual(counters.todayCount, before.evening + 1)
+        XCTAssertEqual(TasbihCounters.dayKey(TasbihCounters.today), ActivityLog.shared.todayKey, "one day for the counter and the ring")
+        XCTAssertGreaterThanOrEqual(counters.currentStreak, 1)
+
+        settings.dailyRolloverAtFajr = false
+        XCTAssertEqual(counters.todayCount, before.calendar, "at midnight, by choice")
+        XCTAssertEqual(TasbihCounters.dayKey(TasbihCounters.today), ActivityLog.shared.todayKey)
     }
 
     /// How many different colors a small copy of the picture holds.

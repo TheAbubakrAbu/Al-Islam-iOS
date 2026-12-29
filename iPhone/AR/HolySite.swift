@@ -1,7 +1,7 @@
-// The three mosques a journey is made for, each as a model to turn over and to stand in a room: which model
-// it is, what its named places are called and what there is to say of each, where the turntable's eye rests,
-// and how large it stands on a table or a floor. The models themselves are KaabaModel, NabawiModel and
-// AqsaModel; the viewer (ARExperiences.swift) and the page (HolySitePage.swift) ask everything here.
+// The three mosques a journey is made for, and the land of the Hajj, each as a model to turn over and to stand
+// in a room: which model it is, what its named places are called and what there is to say of each, where the
+// turntable's eye rests, and how large it stands on a table or a floor. The models themselves are KaabaModel,
+// NabawiModel, AqsaModel and HajjModel; the viewer (ARExperiences.swift) and the page (HolySitePage.swift) ask everything here.
 //
 // What is said of a place rests on a text wherever one is named under it, and only on sahih or hasan
 // narrations. Sizes and dates are the published ones, rounded, and "about" where the sources differ.
@@ -20,8 +20,21 @@ struct SitePartInfo: Identifiable, Equatable {
 
 enum HolySite: String, CaseIterable, Identifiable {
     case kaaba, nabawi, aqsa
+    /// Not a mosque but a map: the ground from Makkah to Arafah, and the way of the Hajj across it.
+    case hajj
 
     var id: String { rawValue }
+
+    /// The three mosques a journey is made for (Sahih al-Bukhari 1189).
+    static let mosques: [HolySite] = [.kaaba, .nabawi, .aqsa]
+
+    /// The days to go through one by one, for the map of the Hajj. The others have none.
+    var steps: [HajjGuide.Step] { self == .hajj ? HajjGuide.steps : [] }
+
+    /// An article of the Islam tab that goes with it: its id and its title.
+    var article: (id: String, title: String, symbol: String)? {
+        self == .hajj ? ("HowToHajjView", String(localized: "How to Perform Hajj"), "list.number") : nil
+    }
 
     /// The name on its door: a tile, a row, its page's title.
     var title: String {
@@ -29,6 +42,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return String(localized: "Kaaba in 3D")
         case .nabawi: return String(localized: "Prophet's Mosque in 3D")
         case .aqsa: return String(localized: "Al-Aqsa in 3D")
+        case .hajj: return String(localized: "Hajj Map in 3D")
         }
     }
 
@@ -38,6 +52,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return String(localized: "The Kaaba")
         case .nabawi: return String(localized: "The Prophet's Mosque")
         case .aqsa: return String(localized: "Al-Masjid al-Aqsa")
+        case .hajj: return String(localized: "The Land of the Hajj")
         }
     }
 
@@ -50,6 +65,8 @@ enum HolySite: String, CaseIterable, Identifiable {
             return String(localized: "The mosque the Prophet ﷺ built in Madinah. A prayer in it is better than a thousand elsewhere, except in al-Masjid al-Haram (Sahih al-Bukhari 1190). Tap a name to read about it.")
         case .aqsa:
             return String(localized: "The first Qiblah, and where the Night Journey led (Quran 17:1). Everything inside its walls is the mosque. Tap a name to read about it.")
+        case .hajj:
+            return String(localized: "The mountains and valleys from Makkah to Arafah. Go through the days with the arrows, or tap a name to read about it.")
         }
     }
 
@@ -59,6 +76,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return "cube"
         case .nabawi: return "building.columns"
         case .aqsa: return "octagon"
+        case .hajj: return "map"
         }
     }
 
@@ -68,6 +86,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return String(localized: "The Kaaba, drawn in 3D")
         case .nabawi: return String(localized: "The Prophet's Mosque, drawn in 3D")
         case .aqsa: return String(localized: "Al-Masjid al-Aqsa, drawn in 3D")
+        case .hajj: return String(localized: "The land from Makkah to Arafah, drawn in 3D")
         }
     }
 
@@ -75,7 +94,7 @@ enum HolySite: String, CaseIterable, Identifiable {
     var roomLine: String {
         switch self {
         case .kaaba: return String(localized: "On a table, as tall as a child, or at its true size")
-        case .nabawi, .aqsa: return String(localized: "On a table, or across the floor of a room")
+        case .nabawi, .aqsa, .hajj: return String(localized: "On a table, or across the floor of a room")
         }
     }
 
@@ -85,6 +104,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return String(localized: "PARTS OF THE KAABA")
         case .nabawi: return String(localized: "PLACES IN THE PROPHET'S MOSQUE")
         case .aqsa: return String(localized: "PLACES IN AL-MASJID AL-AQSA")
+        case .hajj: return String(localized: "PLACES OF THE HAJJ")
         }
     }
 
@@ -97,6 +117,8 @@ enum HolySite: String, CaseIterable, Identifiable {
             return String(localized: "The model is drawn from published measurements, with its plan squared up. Nothing inside the mosque is shown.")
         case .aqsa:
             return String(localized: "The model is drawn from published measurements, with its plan squared up. The writing on the Dome of the Rock is left plain rather than imitated.")
+        case .hajj:
+            return String(localized: "The ground is NASA's survey of the land, drawn twice as tall as it is. The mosques, the bridge, the tents and the hill are drawn larger than life so they can be seen, and the gold lines show the way from place to place, not the roads. The places and bounds are from OpenStreetMap (© OpenStreetMap contributors). Ask the scholars and the signs there, not this map, whether a spot is inside the bounds.")
         }
     }
 
@@ -108,6 +130,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return KaabaModel.parts
         case .nabawi: return NabawiModel.parts
         case .aqsa: return AqsaModel.parts
+        case .hajj: return HajjModel.parts
         }
     }
 
@@ -116,6 +139,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return KaabaModel.make(.full)
         case .nabawi: return NabawiModel.make()
         case .aqsa: return AqsaModel.make()
+        case .hajj: return HajjModel.make()
         }
     }
 
@@ -139,7 +163,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         lock.lock(); built.removeAll(); lock.unlock()
     }
 
-    /// What moves round it: the way of tawaf round the Kaaba. The other two have nothing of the kind.
+    /// What moves round it: the way of tawaf round the Kaaba. The others have nothing of the kind.
     func makeRing() -> SCNNode? {
         self == .kaaba ? KaabaModel.tawafRing() : nil
     }
@@ -166,20 +190,23 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .aqsa:
             return Rest(target: AqsaModel.restTarget, distance: AqsaModel.restDistance, azimuth: AqsaModel.restAzimuth,
                         altitude: AqsaModel.restAltitude, halfWidth: AqsaModel.restHalfWidth)
+        case .hajj:
+            return Rest(target: HajjModel.restTarget, distance: HajjModel.restDistance, azimuth: HajjModel.restAzimuth,
+                        altitude: HajjModel.restAltitude, halfWidth: HajjModel.restHalfWidth)
         }
     }
 
     /// How the turntable goes in on a place when its name is tapped: how far to either side of the place
     /// and above and below it the view reaches, and how far under the name the middle of the place is, all
     /// in the model's units.
-    struct Near {
+    struct Near: Equatable {
         let reach: Float
         let rise: Float
         let drop: Float
     }
 
     /// The near view of a part. The Kaaba has none: all of it is in view at once, and its names stay where
-    /// they are. The other two are hundreds of metres across, so a building in them is a speck on a phone
+    /// they are. The others are hundreds of metres across, or kilometres, so a building in them is a speck on a phone
     /// until the eye goes to it.
     func near(_ id: String) -> Near? {
         switch self {
@@ -213,6 +240,19 @@ enum HolySite: String, CaseIterable, Identifiable {
             case "marwani": return Near(reach: 2.4, rise: 1.4, drop: 0.4)
             default: return nil
             }
+        case .hajj:
+            switch id {
+            case "makkah": return Near(reach: 2.6, rise: 1.8, drop: 0.6)
+            case "mina": return Near(reach: 3.4, rise: 2.6, drop: 0.2)
+            case "jamarat": return Near(reach: 1.5, rise: 1.1, drop: 0.45)
+            case "khayf": return Near(reach: 0.9, rise: 0.7, drop: 0.35)
+            case "muzdalifah": return Near(reach: 2.4, rise: 1.7, drop: 0.2)
+            case "mashar": return Near(reach: 0.9, rise: 0.7, drop: 0.35)
+            case "arafah": return Near(reach: 5.8, rise: 4.6, drop: 0.2)
+            case "jabalRahmah": return Near(reach: 1.3, rise: 1.0, drop: 0.6)
+            case "namirah": return Near(reach: 1.0, rise: 0.8, drop: 0.4)
+            default: return nil
+            }
         }
     }
 
@@ -222,15 +262,16 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return KaabaModel.floorRadius
         case .nabawi: return NabawiModel.radius
         case .aqsa: return AqsaModel.radius
+        case .hajj: return HajjModel.radius
         }
     }
 
     /// The side that turns to whoever stands it in a room, as an angle in the model's own frame, from +x
-    /// toward -z. The Kaaba shows the wall with its door; the other two show the side the turntable rests on.
+    /// toward -z. The Kaaba shows the wall with its door; the others show the side the turntable rests on.
     var frontAngle: Float {
         switch self {
         case .kaaba: return 0
-        case .nabawi, .aqsa: return (rest.azimuth - 90) * .pi / 180
+        case .nabawi, .aqsa, .hajj: return (rest.azimuth - 90) * .pi / 180
         }
     }
 
@@ -248,8 +289,8 @@ enum HolySite: String, CaseIterable, Identifiable {
         var standsOff: Float? = nil
     }
 
-    /// The Kaaba can stand at its true size, forty metres off. The other two are hundreds of metres across:
-    /// at their true size the phone would be standing inside a wall.
+    /// The Kaaba can stand at its true size, forty metres off. The others are hundreds of metres across, or
+    /// more: at their true size the phone would be standing inside a wall.
     var sizes: [Size] {
         let table = String(localized: "Table"), room = String(localized: "Room")
         switch self {
@@ -265,6 +306,11 @@ enum HolySite: String, CaseIterable, Identifiable {
                 Size(id: "table", title: table, line: String(localized: "Small enough for a table"), scale: 0.4 / radius),
                 Size(id: "room", title: room, line: String(localized: "About three metres across"), scale: 1.5 / radius),
             ]
+        case .hajj:
+            return [
+                Size(id: "table", title: table, line: String(localized: "Small enough for a table"), scale: 0.4 / radius),
+                Size(id: "room", title: room, line: String(localized: "About three metres across"), scale: 1.6 / radius),
+            ]
         }
     }
 
@@ -275,6 +321,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return KaabaGuide.info(id)
         case .nabawi: return NabawiGuide.info(id)
         case .aqsa: return AqsaGuide.info(id)
+        case .hajj: return HajjGuide.info(id)
         }
     }
 
@@ -284,6 +331,7 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .kaaba: return KaabaGuide.label(id)
         case .nabawi: return NabawiGuide.label(id)
         case .aqsa: return AqsaGuide.label(id)
+        case .hajj: return HajjGuide.label(id)
         }
     }
 }
