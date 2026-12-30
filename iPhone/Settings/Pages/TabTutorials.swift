@@ -239,7 +239,7 @@ enum TutorialCatalog {
                      place: InterfaceText("Settings › Prayer Settings › Traveling Mode"),
                      actions: [.homeCity, .setting(.prayerPage(.travelingMode), label: InterfaceText("Traveling Mode Settings"))],
                      showsHomeCity: true),
-        TutorialStep(id: "adhan.travel", tab: .adhan, systemImage: "airplane",
+        TutorialStep(id: "adhan.travel", tab: .adhan, systemImage: "suitcase.fill",
                      title: InterfaceText("Traveling Mode"),
                      detail: InterfaceText("More than 48 mi from home, with “Automatic Traveling Mode” on, Traveling Mode turns on and asks you to “Keep On” or “Turn Off” (which also stops the automatic switch). Prayers then show shortened and combined, and “Show Full Prayers” on its page brings each back to its own time."),
                      place: InterfaceText("Settings › Prayer Settings › Traveling Mode"),

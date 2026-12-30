@@ -70,17 +70,14 @@ struct MaqsurahOrYaaView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "maqsurahYaa")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("maqsurahYaa"))
         #endif
     }
 
@@ -592,7 +589,7 @@ struct MaqsurahPracticeView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle(current.title)
         .onAppear { if questions.isEmpty { start(current) } }
         .onDisappear { ArabicSpeech.shared.stop() }

@@ -152,7 +152,7 @@ final class SystemSettings: ObservableObject, SettingsSlice {
         "helpDoorsCollapsed", "helpDoorsHidden", "keepScreenOn", "launchTab",
         "launchTabChosen", "needAHandOpened", "quranGridMode", "showJumpRail",
         "showJuzRail", "simpleMode", "startHereHidden", "startHereVisited",
-        "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen",
+        "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen", "whatsNew.welcomeVersionSeen",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -279,6 +279,13 @@ final class SystemSettings: ObservableObject, SettingsSlice {
         get { Settings.shared.tutorialNudgesSeenRaw }
         set { Settings.shared.tutorialNudgesSeenRaw = newValue }
     }
+
+    #if HAS_ICLOUD_BACKUP
+    var welcomeVersionSeen: Int {
+        get { Settings.shared.welcomeVersionSeen }
+        set { Settings.shared.welcomeVersionSeen = newValue }
+    }
+    #endif
 }
 
 /// Prayer times, notifications, nagging, adhan sounds, travel, calculation, the sky and the permission alerts: the Adhan tab and its settings pages.
@@ -286,37 +293,39 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     static let shared = AdhanSettings()
     static let label = "AdhanSettings"
     static let keys: Set<String> = [
-        "adhanAutoPlayInApp", "adhanNotificationSound", "adhanOverridesSilentMode", "adhanSoundAsr",
-        "adhanSoundDhuhr", "adhanSoundFajr", "adhanSoundIsha", "adhanSoundMaghrib",
-        "alertToneSound", "calculationAutoAnsweredCountryCode", "calculationAutoAnsweredMethod", "calculationAutoChanged",
-        "calculationAutoDetectedCountryCode", "calculationAutoDetectedMethod", "calculationAutoPreviousMethod", "calculationAutomatic",
-        "changedDate", "clockHours", "clockShowsPeriod", "currentCountryCode",
-        "customFajrAngle", "customIshaAngle", "customPrayerNames", "dateFullPrayers",
-        "dateNotifications", "dateNotificationsDayBefore", "datePrayers", "favoriteLocations",
-        "flightAskSnoozedUntil", "flightAutomatic", "flightLastNotificationAt", "flightPlanData",
-        "hanafiMadhab", "highLatitudeRule", "hijriDate", "hijriOffset",
-        "homeLocation", "lastCalculationNotificationAt", "lastScheduledHijriYear", "lastTravelingNotificationAt",
-        "locationAlertSnoozedUntil", "locationNeverAskAgain", "naggingAsr", "naggingAyahInLastCall",
-        "naggingDeadlineStarts", "naggingDhuhr", "naggingDuha", "naggingFajr",
-        "naggingFollowUpMinutes", "naggingInterval", "naggingIsha", "naggingIslamicMidnight",
-        "naggingLastCalls", "naggingLastThird", "naggingLoudLastCall", "naggingMaghrib",
-        "naggingMode", "naggingPausedUntil", "naggingPerDeadlineStart", "naggingSound",
-        "naggingStartOffset", "naggingSunrise", "nextIncludesOptionalPrayers", "notificationAlertSnoozedUntil",
-        "notificationAsr", "notificationDhuhr", "notificationDuha", "notificationFajr",
-        "notificationIsha", "notificationIslamicMidnight", "notificationLastThird", "notificationMaghrib",
-        "notificationNeverAskAgain", "notificationPreviewHidden", "notificationSunrise", "notificationsEnabled",
-        "offsetAsr", "offsetDhuhr", "offsetFajr", "offsetIsha",
-        "offsetMaghrib", "offsetSunrise", "prayerCalculation", "prayerNameMarks",
-        "prayerNotificationEndTimes", "prayerNotificationEnglishNames", "prayerNotificationIshaEndsAtFajr", "preNotificationAsr",
-        "preNotificationDhuhr", "preNotificationDuha", "preNotificationFajr", "preNotificationIsha",
-        "preNotificationIslamicMidnight", "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise",
-        "shortAdhanAsr", "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha",
-        "shortAdhanMaghrib", "showDuha", "showIslamicMidnight", "showLastThird",
-        "showLocationAlert", "showNotificationAlert", "showPrayerInfo", "showSkyScene",
-        "showSkyView", "skyCountdownStyle", "skyFillsAdhanTab", "skyGradients",
-        "skySceneStyle", "skyShowsWeather", "switchHijriDateAtMaghrib", "travelAutomatic",
-        "travelTurnOffAutomatic", "travelTurnOnAutomatic", "travelingIntroNotified", "travelingMode",
-        "travelingModeExplained", "travelingModeOnSince", "travelingShowFullPrayers",
+        "adhanAutoPlayInApp", "adhanCounter", "adhanNotificationSound", "adhanOverridesSilentMode",
+        "adhanSoundAsr", "adhanSoundDhuhr", "adhanSoundFajr", "adhanSoundIsha",
+        "adhanSoundMaghrib", "alertToneSound", "calculationAutoAnsweredCountryCode", "calculationAutoAnsweredMethod",
+        "calculationAutoChanged", "calculationAutoDetectedCountryCode", "calculationAutoDetectedMethod", "calculationAutoPreviousMethod",
+        "calculationAutomatic", "changedDate", "cityChosenByHand", "clockHours",
+        "clockShowsPeriod", "currentCountryCode", "customFajrAngle", "customIshaAngle",
+        "customPrayerNames", "dateFullPrayers", "dateNotifications", "dateNotificationsDayBefore",
+        "datePrayers", "favoriteLocations", "flightAskSnoozedUntil", "flightAutomatic",
+        "flightLastNotificationAt", "flightPlanData", "hanafiMadhab", "highLatitudeRule",
+        "hijriDate", "hijriOffset", "homeLocation", "iqamahEnabled",
+        "iqamahNotification", "iqamahNotificationLead", "iqamahTimes", "lastCalculationNotificationAt",
+        "lastScheduledHijriYear", "lastTravelingNotificationAt", "locationAlertSnoozedUntil", "locationNeverAskAgain",
+        "naggingAsr", "naggingAyahInLastCall", "naggingDeadlineStarts", "naggingDhuhr",
+        "naggingDuha", "naggingFajr", "naggingFollowUpMinutes", "naggingInterval",
+        "naggingIsha", "naggingIslamicMidnight", "naggingLastCalls", "naggingLastThird",
+        "naggingLoudLastCall", "naggingMaghrib", "naggingMode", "naggingPausedUntil",
+        "naggingPerDeadlineStart", "naggingSound", "naggingStartOffset", "naggingSunrise",
+        "nextIncludesOptionalPrayers", "notificationAlertSnoozedUntil", "notificationAsr", "notificationDhuhr",
+        "notificationDuha", "notificationFajr", "notificationIsha", "notificationIslamicMidnight",
+        "notificationLastThird", "notificationMaghrib", "notificationNeverAskAgain", "notificationPreviewHidden",
+        "notificationSunrise", "notificationsEnabled", "offsetAsr", "offsetDhuhr",
+        "offsetFajr", "offsetIsha", "offsetMaghrib", "offsetSunrise",
+        "prayerCalculation", "prayerNameMarks", "prayerNotificationEndTimes", "prayerNotificationEnglishNames",
+        "prayerNotificationIshaEndsAtFajr", "preNotificationAsr", "preNotificationDhuhr", "preNotificationDuha",
+        "preNotificationFajr", "preNotificationIsha", "preNotificationIslamicMidnight", "preNotificationLastThird",
+        "preNotificationMaghrib", "preNotificationSunrise", "shortAdhanAsr", "shortAdhanDhuhr",
+        "shortAdhanFajr", "shortAdhanIsha", "shortAdhanMaghrib", "showDuha",
+        "showIslamicMidnight", "showLastThird", "showLocationAlert", "showNotificationAlert",
+        "showPrayerInfo", "showSkyScene", "showSkyView", "skyCountdownStyle",
+        "skyFillsAdhanTab", "skyGradients", "skySceneStyle", "skyShowsWeather",
+        "switchHijriDateAtMaghrib", "travelAutomatic", "travelTurnOffAutomatic", "travelTurnOnAutomatic",
+        "travelingIntroNotified", "travelingMode", "travelingModeExplained", "travelingModeOnSince",
+        "travelingShowFullPrayers",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -329,6 +338,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     var adhanAutoPlayInApp: Bool {
         get { Settings.shared.adhanAutoPlayInApp }
         set { Settings.shared.adhanAutoPlayInApp = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var adhanCounter: String {
+        get { Settings.shared.adhanCounter }
+        set { Settings.shared.adhanCounter = newValue }
     }
     #endif
 
@@ -441,6 +457,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     var changedDate: Bool {
         get { Settings.shared.changedDate }
         set { Settings.shared.changedDate = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var cityChosenByHand: Bool {
+        get { Settings.shared.cityChosenByHand }
+        set { Settings.shared.cityChosenByHand = newValue }
     }
     #endif
 
@@ -567,6 +590,34 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     var homeLocation: Location? {
         get { Settings.shared.homeLocation }
         set { Settings.shared.homeLocation = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var iqamahEnabled: Bool {
+        get { Settings.shared.iqamahEnabled }
+        set { Settings.shared.iqamahEnabled = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var iqamahNotification: Bool {
+        get { Settings.shared.iqamahNotification }
+        set { Settings.shared.iqamahNotification = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var iqamahNotificationLead: Int {
+        get { Settings.shared.iqamahNotificationLead }
+        set { Settings.shared.iqamahNotificationLead = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var iqamahTimes: String {
+        get { Settings.shared.iqamahTimes }
+        set { Settings.shared.iqamahTimes = newValue }
     }
     #endif
 
@@ -1148,9 +1199,11 @@ final class PrayerTracker: ObservableObject, SettingsSlice {
     static let shared = PrayerTracker()
     static let label = "PrayerTracker"
     static let keys: Set<String> = [
-        "mensesPauseActive", "mensesPauseStartStamp", "prayerTrackerCongregationData", "prayerTrackerData",
-        "prayerTrackerExemptDaysData", "prayerTrackerResumeDaysData", "prayerTrackerSunnahData", "qadaBaselineData",
-        "qadaGoalPerDay", "qadaLogData", "trackerCongregationEnabled", "trackerSunnahEnabled",
+        "fastingLogData", "fastingOwedData", "fastingRemindBeforeFajr", "fastingRemindMakeUp",
+        "fastingRemindShawwal", "fastingRemindWeekly", "fastingRemindWhiteDays", "mensesPauseActive",
+        "mensesPauseStartStamp", "prayerTrackerCongregationData", "prayerTrackerData", "prayerTrackerExemptDaysData",
+        "prayerTrackerResumeDaysData", "prayerTrackerSunnahData", "qadaBaselineData", "qadaGoalPerDay",
+        "qadaLogData", "trackerCongregationEnabled", "trackerSunnahEnabled",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1158,6 +1211,55 @@ final class PrayerTracker: ObservableObject, SettingsSlice {
     var willChange: AnyPublisher<Void, Never> { objectWillChange.eraseToAnyPublisher() }
 
     func publish() { objectWillChange.send() }
+
+    #if HAS_ADHAN
+    var fastingLogData: Data {
+        get { Settings.shared.fastingLogData }
+        set { Settings.shared.fastingLogData = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var fastingOwedData: Data {
+        get { Settings.shared.fastingOwedData }
+        set { Settings.shared.fastingOwedData = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var fastingRemindBeforeFajr: Bool {
+        get { Settings.shared.fastingRemindBeforeFajr }
+        set { Settings.shared.fastingRemindBeforeFajr = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var fastingRemindMakeUp: Bool {
+        get { Settings.shared.fastingRemindMakeUp }
+        set { Settings.shared.fastingRemindMakeUp = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var fastingRemindShawwal: Bool {
+        get { Settings.shared.fastingRemindShawwal }
+        set { Settings.shared.fastingRemindShawwal = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var fastingRemindWeekly: Bool {
+        get { Settings.shared.fastingRemindWeekly }
+        set { Settings.shared.fastingRemindWeekly = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var fastingRemindWhiteDays: Bool {
+        get { Settings.shared.fastingRemindWhiteDays }
+        set { Settings.shared.fastingRemindWhiteDays = newValue }
+    }
+    #endif
 
     #if HAS_ADHAN
     var mensesPauseActive: Bool {
@@ -1256,23 +1358,23 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "fontArabicSize", "highlightAllahNames", "highlightPlayingWords", "keepAyahSheetOpenOnPlay",
         "khatmGroupByJuz", "mushafFitPage", "mushafHafsPDFEdition", "mushafPDFAppearance",
         "mushafPageLanguage", "mushafTwoPageSpread", "qiraatComparisonMode", "quranArabicScriptStyle",
-        "quranPageMode", "quranSortDirection", "quranSortMode", "quranTestModeEndsOnLeave",
-        "quranTestModeHides", "quranTestModeOn", "quranTestModeReveals", "quranTestModeRevealsRecited",
-        "quranTranslationID", "quranTranslationStamp", "quranWaslSign", "reciteType",
-        "reciter", "reciterId", "removeArabicDots", "riwayahReadingRulesFullColor",
-        "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah", "saveLastReadAyah",
-        "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation", "showArabicText",
-        "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa", "showEnglishSaheeh",
-        "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters",
-        "showPageJuzDividers", "showRevelationNumber", "showRiwayahReadingRules", "showSimilarAyahCounts",
-        "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah", "showTajweedHamzatWaslSilent",
-        "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa", "showTajweedIqlab",
-        "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected", "showTajweedMaddNatural2",
-        "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6", "showTajweedMaddSeparated", "showTajweedQalqalah",
-        "showTajweedSukoonJazm", "showTajweedTafkhim", "showTranslationFootnotes", "showTransliteration",
-        "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst", "translationVoiceID",
-        "useFontArabic", "westernAyahNumbers", "wordByWordInline", "wordByWordInlineTranslation",
-        "wordByWordInlineTransliteration", "wordByWordMeanings",
+        "quranBackground", "quranPageMode", "quranSortDirection", "quranSortMode",
+        "quranTestModeEndsOnLeave", "quranTestModeHides", "quranTestModeOn", "quranTestModeReveals",
+        "quranTestModeRevealsRecited", "quranTranslationID", "quranTranslationStamp", "quranWaslSign",
+        "reciteType", "reciter", "reciterId", "removeArabicDots",
+        "riwayahReadingRulesFullColor", "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah",
+        "saveLastReadAyah", "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation",
+        "showArabicText", "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa",
+        "showEnglishSaheeh", "showFavorites", "showFullSurahRow", "showMuqattaatHelper",
+        "showOtherQiraatReciters", "showPageJuzDividers", "showRevelationNumber", "showRiwayahReadingRules",
+        "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah",
+        "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa",
+        "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected",
+        "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6", "showTajweedMaddSeparated",
+        "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim", "showTranslationFootnotes",
+        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst",
+        "translationVoiceID", "useFontArabic", "westernAyahNumbers", "wordByWordInline",
+        "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1437,6 +1539,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var qiraatComparisonMode: Bool {
         get { Settings.shared.qiraatComparisonMode }
         set { Settings.shared.qiraatComparisonMode = newValue }
+    }
+
+    var quranBackground: String {
+        get { Settings.shared.quranBackground }
+        set { Settings.shared.quranBackground = newValue }
     }
 
     var quranPageMode: Bool {

@@ -52,7 +52,7 @@ enum ThemeColorGuide {
 
     /// The meaning a topic's text lands on, memoized by topic id (Browse by Theme asks per row).
     static func color(for topic: ThemeTopic) -> ThemeWashColor {
-        color(forTopicNamed: topic.name, id: topic.id, extra: [topic.description, topic.domain, topic.category])
+        color(forTopicNamed: topic.sourceName.isEmpty ? topic.name : topic.sourceName, id: topic.id, extra: [topic.description, topic.domain, topic.category])
     }
 
     /// The same match from a name alone: a lit theme saved before the legend carries only its name.

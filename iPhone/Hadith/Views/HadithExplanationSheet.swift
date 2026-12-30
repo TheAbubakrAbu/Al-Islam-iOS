@@ -66,8 +66,7 @@ struct HadithExplanationSheet: View {
                     }
                     .applyConditionalListStyle()
                 } else {
-                    LoadingStateView(message: nil, symbol: "text.book.closed", size: .page)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    LoadingPage(symbol: "text.book.closed")
                 }
             }
             .navigationTitle(Text(verbatim: title))

@@ -243,7 +243,7 @@ struct QiraatThreadsPlot: Equatable {
                     let set = Self.set(word, face: reading.face, from: todaySize, width: room - 14)
                     let name = min(DataTextWidth.widest([reading.names], size: 10 * scale, weight: .medium), room - 14)
                     let wide = min(max(set.width, name, 34) + 14, room)
-                    let high = CGFloat(set.lines.count) * set.size * 1.62 + 16 * scale + 7
+                    let high = CGFloat(set.lines.count) * set.size * 1.62 + 19 * scale + 8
                     tall = max(tall, high)
                     // At the ends of a two-row knot a plate may be wider than its lane: it stays inside.
                     let left = min(max(middle - wide / 2, 0), width - wide)
@@ -394,6 +394,7 @@ struct QiraatThreads: View {
     /// Opens the card of a word: its `QiraatSite.id`.
     var open: ((Int) -> Void)? = nil
 
+    @Environment(\.appearance) private var appearance
     @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 1
 
     struct Spot: Hashable {
@@ -408,7 +409,7 @@ struct QiraatThreads: View {
     var body: some View {
         HeightFromWidth(height: { plot($0).height }) {
             ScrubPicture(
-                ink: { size in QiraatThreadsInk(model: model, plot: plot(size.width), scale: scale, lit: nil).equatable() },
+                ink: { size in QiraatThreadsInk(model: model, plot: plot(size.width), scale: scale, accent: appearance.accent, lit: nil).equatable() },
                 find: { point, size -> Spot? in
                     let plot = plot(size.width)
                     return plot.thread(at: point).map { Spot(thread: $0, knot: plot.knot(at: point.y)) }
@@ -418,7 +419,7 @@ struct QiraatThreads: View {
                         // The others step back behind the page's own colour.
                         ZStack {
                             Rectangle().fill(Color(.secondarySystemGroupedBackground).opacity(0.84))
-                            QiraatThreadsInk(model: model, plot: plot(size.width), scale: scale, lit: spot.thread).equatable()
+                            QiraatThreadsInk(model: model, plot: plot(size.width), scale: scale, accent: appearance.accent, lit: spot.thread).equatable()
                         }
                         .allowsHitTesting(false)
                     }
@@ -465,6 +466,7 @@ private struct QiraatThreadsInk: View, Equatable {
     let model: QiraatThreadsModel
     let plot: QiraatThreadsPlot
     let scale: CGFloat
+    let accent: Color
     /// One thread alone, with the words its reader reads.
     let lit: Int?
 
@@ -479,8 +481,8 @@ private struct QiraatThreadsInk: View, Equatable {
             if lit == nil {
                 for stretch in plot.stretches {
                     let x = plot.ropeEdge + 10
-                    context.inkLabel(String(localized: "Same words: \(stretch.words)"), at: CGPoint(x: rightToLeft ? plot.width - x : x, y: stretch.y),
-                                     anchor: rightToLeft ? .trailing : .leading, size: 10.5 * scale)
+                    context.countPill(String(localized: "Same words: \(stretch.words)"), at: CGPoint(x: rightToLeft ? plot.width - x : x, y: stretch.y),
+                                      anchor: rightToLeft ? .trailing : .leading, size: 10.5 * scale, accent: accent)
                 }
             }
             for (index, band) in plot.bands.enumerated() {
@@ -517,8 +519,7 @@ private struct QiraatThreadsInk: View, Equatable {
                             : context.mushafWord(words, face: lane.face, size: set.size)
                         context.draw(word, at: CGPoint(x: set.box.midX, y: top + (CGFloat(row) + 0.5) * line), anchor: .center)
                     }
-                    let name = name(lane, width: set.box.width - 10, in: context)
-                    context.draw(name, at: CGPoint(x: set.box.midX, y: set.box.maxY - 4 - 7 * scale), anchor: .center)
+                    write(lane, at: CGPoint(x: set.box.midX, y: set.box.maxY - 5 - 8.5 * scale), width: set.box.width - 10, on: context)
                 }
             }
         }
@@ -538,17 +539,31 @@ private struct QiraatThreadsInk: View, Equatable {
         context.stroke(shape, with: .color(stroke), lineWidth: 1)
     }
 
-    /// Who reads it so, by name where the names fit under the word, else how many they are.
-    private func name(_ lane: QiraatThreadsModel.Lane, width: CGFloat, in context: GraphicsContext) -> GraphicsContext.ResolvedText {
+    /// Who reads it so, by name where the names fit under the word, else how many they are, in the app's count pill.
+    private func write(_ lane: QiraatThreadsModel.Lane, at point: CGPoint, width: CGFloat, on context: GraphicsContext) {
         // One reader's name is worth a smaller size; a number alone is what a narrow lane has room for.
         let readers = lane.voices.map { QiraatRoster.voices[$0] }
         // "ad-Duri (Abu Amr)" is "ad-Duri" where that is all there is room for: his thread has his city's color.
         let alone = readers.count == 1 ? readers.map(\.name) : []
-        for text in [lane.names] + alone + [QiraatReaderNames.count(readers.map(\.tag))] {
+        for text in [lane.names] + alone {
             let name = context.fitted(text, size: 10 * scale, least: (readers.count <= 2 ? 8 : 9) * scale, weight: .medium, color: .secondary, width: width)
-            if name.size.width <= width { return name.text }
+            if name.size.width <= width { return context.draw(name.text, at: point, anchor: .center) }
         }
-        return context.fitted(lane.voices.count.formatted(), size: 10 * scale, weight: .medium, color: .secondary, width: width).text
+        let words = QiraatReaderNames.count(readers.map(\.tag))
+        let fits = DataTextWidth.widest([words], size: 10 * scale, weight: .semibold) + 12 <= width
+        context.countPill(fits ? words : lane.voices.count.formatted(), at: point, anchor: .center, size: 10 * scale, accent: accent)
+    }
+}
+
+extension GraphicsContext {
+    /// `CountPill` inside a drawing: the same accent figure on the same quiet surface.
+    func countPill(_ text: String, at point: CGPoint, anchor: UnitPoint, size: CGFloat, accent: Color) {
+        let words = resolve(Text(text.localizedDigits).font(.system(size: size, weight: .semibold)).monospacedDigit().foregroundColor(accent))
+        let measured = words.measure(in: CGSize(width: 1_000, height: 100))
+        let box = CGSize(width: measured.width + size * 1.2, height: measured.height + size * 0.36)
+        let origin = CGPoint(x: point.x - box.width * anchor.x, y: point.y - box.height * anchor.y)
+        fill(Path(roundedRect: CGRect(origin: origin, size: box), cornerRadius: box.height / 2, style: .continuous), with: .color(.primary.opacity(0.09)))
+        draw(words, at: CGPoint(x: origin.x + box.width / 2, y: origin.y + box.height / 2), anchor: .center)
     }
 }
 

@@ -46,6 +46,18 @@ full at the pause as well, "like Hafs", and the Durrah gives him no sakt (the Mu
 allow it from Idris through al-Mutawwi'i). Hisham lightens only the final hamza at the pause and reads
 the rest in full.
 
+### Where the app says so (2026-12-29)
+
+Abu met it from the other side: a recording of Khalaf says al-mūminūn while the page writes ٱلۡمُؤۡمِنُونَ. Both are his. A
+reciter stops at the end of every ayah, and 311 of Hafs's 6,236 ayahs end on a word whose hamzah Hamzah eases
+(`QiraatHamzah.ayahsEndingOnOne`). The app says it where the question comes up: the card of such a word, his narrators'
+recordings, their pages, and Who Eases a Hamzah (`QiraatHamzah.swift`), which goes through all twenty.
+
+- Checked again at the source: ash-Shatibiyyah 214 to 216 with Abu Shamah (Warsh eases the resting hamzah that is a word's first
+  root letter, as-Susi nearly every resting one) and 235 (Hamzah, at a stop); an-Nashr 1/352; Ithaf p. 89 for Hisham, whose
+  easing of a final hamzah at a stop is transmitted alongside sounding it in full.
+- Abu Jafar's habit is read off his two printed texts. No page of a book was found for it in this round.
+
 ### What our Khalaf data does
 
 The text is a continuous-reading text with Hamzah's farsh and nothing missing:

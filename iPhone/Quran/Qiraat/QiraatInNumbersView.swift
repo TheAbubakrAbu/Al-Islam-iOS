@@ -196,6 +196,7 @@ struct QiraatInNumbersView: View {
                     case .words:
                         if let words {
                             waysSection(words)
+                            meaningSection(words)
                             placesSection(words)
                             skySection(words)
                             quiltSection(words)
@@ -447,6 +448,16 @@ struct QiraatInNumbersView: View {
         }
     }
 
+    /// How many of the places change the meaning, and who parts from whom the most.
+    private func meaningSection(_ words: QiraatWordNumbers) -> some View {
+        Section {
+            QiraatSenseBlock(places: words.places, note: String(localized: "As the Quran.com reference marks each place. Every way of a word is the Quran, and where the meanings differ they stand together: neither cancels the other."), open: open)
+            QiraatFurthestDoorRow()
+        } header: {
+            Text("THE MEANING")
+        }
+    }
+
     private func placesSection(_ words: QiraatWordNumbers) -> some View {
         let alike = words.places.filter { $0.kind != .letter }.count
         let share = (Double(alike) / Double(max(words.places.count, 1))).formatted(.percent.precision(.fractionLength(0)))
@@ -538,6 +549,7 @@ struct QiraatInNumbersView: View {
                            note: String(localized: "The separated madd: a long vowel at the end of a word, before a hamzah that opens the next. A bead is one count. Open beads are the longer of two lengths, both transmitted. By ash-Shatibiyyah and ad-Durrah.")) {
                 QiraatMaddWaves(accent: appearance.accent)
             }
+            QiraatRulesDoorRow()
             QiraatMaddsDoorRow()
         } header: {
             Text("THE LONG VOWEL")
@@ -715,6 +727,10 @@ struct QiraatClosenessSection: View {
                     picture(numbers)
                 }
                 .pushDestination(item: $door) { QiraatNumbersDestination(door: $0) }
+                if case let .narrator(tag) = subject {
+                    QiraatFurthestBlock(tag: tag, places: numbers.places, brief: true)
+                    QiraatFurthestDoorRow(tag: tag)
+                }
             } else {
                 // The table is parsed off the main thread; the row keeps its place.
                 Color.clear.frame(height: 320)

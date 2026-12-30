@@ -143,6 +143,15 @@ final class PhraseJunctionTests: XCTestCase {
                                 .map(PhraseWay.plainWord).filter { !$0.isEmpty }.map(PhraseWay.compared).joined(separator: " ")
                             XCTAssertTrue(" \(said) ".contains(" \(line) "), "phrase \(phrase.id), \(key)")
                             if way.ends { XCTAssertTrue(said.hasSuffix(line), "phrase \(phrase.id), \(key)") }
+                            // The words painted in the ayah's row are the way's words, at their own places.
+                            let tokens = WordTokens.tokens(in: try XCTUnwrap(bundledText(key)))
+                            let painted = try XCTUnwrap(way.places[key]).map { PhraseWay.compared(PhraseWay.plainWord(tokens[$0])) }
+                            let words = way.words.map(PhraseWay.compared)
+                            XCTAssertEqual(painted.isEmpty, words.isEmpty, "phrase \(phrase.id), \(key)")
+                            XCTAssertTrue(words.isEmpty || painted.count % words.count == 0, "phrase \(phrase.id), \(key)")
+                            for (index, word) in painted.enumerated() {
+                                XCTAssertEqual(word, words[index % words.count], "phrase \(phrase.id), \(key)")
+                            }
                         }
                     }
                 }

@@ -765,6 +765,13 @@ struct PrayerTrackerSection: View {
                             QadaDoorLabel(showsSubtitle: false)
                         }
                     }
+
+                    // The Fasting Tracker (FastingViews.swift), the third of the trackers' doors.
+                    NavigationLink {
+                        LazyDestination { FastingView().openScreen(.fastingTracker).closesForAdhanRequest() }
+                    } label: {
+                        FastingDoorLabel()
+                    }
                 }
             }
         }

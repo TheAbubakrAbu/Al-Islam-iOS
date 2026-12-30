@@ -454,7 +454,7 @@ struct SpecialRulesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle(ArabicTopic.Section.specialRules.title)
         .arabicDoorDestination($door)
     }
@@ -513,17 +513,14 @@ struct SpecialRuleView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: rule.topicID)
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic(rule.topicID))
     }
 
     // MARK: The rule

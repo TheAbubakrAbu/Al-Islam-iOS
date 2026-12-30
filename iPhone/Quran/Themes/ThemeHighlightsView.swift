@@ -405,10 +405,7 @@ struct ThemeHighlightsView: View {
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Text("\(theme.count)")
-                        .font(.caption.weight(.semibold).monospacedDigit())
-                        .foregroundStyle(.secondary)
-                        .hiddenInSimple(.sectionCounts)
+                    CountPill(count: theme.count, inRow: true)
                     Button {
                         settings.hapticFeedback()
                         withAnimation(.easeInOut) { themeHighlights.remove(theme.id) }

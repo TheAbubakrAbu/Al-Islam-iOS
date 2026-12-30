@@ -169,6 +169,25 @@ struct SkyArch: Equatable {
             return CGPoint(x: point.x, y: point.y - top)
         }
     }
+
+    /// How far from its middle the path is at `y`, to either side.
+    func halfWidth(at y: CGFloat) -> CGFloat {
+        let edge = cos(.pi * share), risen = min(max(Double((foot - y) / max(foot - peak, 1)), 0), 1)
+        return CGFloat(acos(min(max(risen * (1 - edge) + edge, -1), 1)) / (2 * .pi * share)) * (right - left)
+    }
+
+    /// The highest place on the path's middle for words that can be set in any of `sizes`, the first that fits: between
+    /// its two sides, over `land`, and clear of `others`. Nil when there is none.
+    func room(for sizes: [CGSize], over land: CGFloat, clearOf others: [CGRect]) -> CGRect? {
+        for size in sizes {
+            for y in stride(from: peak, through: land - size.height, by: 2) {
+                let place = CGRect(x: (left + right - size.width) / 2, y: y, width: size.width, height: size.height)
+                let clear = place.insetBy(dx: -10, dy: -5)
+                if halfWidth(at: clear.minY) >= clear.width / 2, !others.contains(where: clear.intersects) { return place }
+            }
+        }
+        return nil
+    }
 }
 
 /// Where everything goes on a screen of a given size.
@@ -394,6 +413,17 @@ private struct SkyViewerPage: View {
 
             stops(on: dayArch, from: place.day.sunrise, to: place.day.sunset, shown: dayShown)
             stops(on: nightArch, from: place.nightStart, to: place.nightEnd, shown: nightShown)
+
+            // Inside the arc whose top it is about, under Dhuhr's name and wherever Asr's leaves room.
+            if !isBare, let height = sunHeight(place.day),
+               let room = dayArch.room(for: SkySunHeight.widths.map { SkySunHeight.size(of: height, width: $0) }, over: ground - 74 * scale,
+                                       clearOf: marks(from: place.day.sunrise, to: place.day.sunset).map { SkyStops.frame(of: $0, on: dayArch) }) {
+                SkySunHeight(text: height, width: room.width)
+                    .equatable()
+                    .position(x: room.midX, y: room.midY)
+                    .opacity(dayShown)
+                    .allowsHitTesting(false)
+            }
         }
         .contentShape(Rectangle())
         .gesture(
@@ -414,7 +444,8 @@ private struct SkyViewerPage: View {
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("skyViewer")
         .accessibilityLabel("Day Preview")
-        .accessibilityValue([dragged == nil ? String(localized: "Now") : nil, headline?.name, settings.formatDate(moment)]
+        .accessibilityValue([dragged == nil ? String(localized: "Now") : nil, headline?.name, settings.formatDate(moment),
+                             dragged == nil && place.isDay ? sunHeight(place.day) : nil]
             .compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint("Swipe up or down to move the sun to each prayer time.")
         .accessibilityAdjustableAction(step)
@@ -422,6 +453,19 @@ private struct SkyViewerPage: View {
         // Or VoiceOver's double tap would stand in for a tap on the sky, and close it.
         .accessibilityAction { if isBare { showWords(true) } }
         .accessibilityAction(.escape, close)
+    }
+
+    /// How high the sun really is at the top of the arc (Abu, 2026-12-29: "the sun isn't directly above me but in the
+    /// solar graph it shows it at the top"). The arc is the day, not the sky: its top is the sun's highest point,
+    /// which outside the tropics is never overhead. Nil in the air, where the sky is the plane's.
+    private func sunHeight(_ day: SkyAlmanac.Day) -> String? {
+        guard let here = live.currentLocation, here.latitude != 1000, here.longitude != 1000,
+              FlightMode.shared.aircraftLocation() == nil else { return nil }
+        let height = SunQibla.position(at: day.noon, latitude: here.latitude, longitude: here.longitude).altitude
+        guard height >= 1.5 else { return nil }
+        return height < SunQibla.overhead
+            ? String(localized: "At the top of its arc the sun is \(Int(height.rounded()))° up. Straight overhead is 90°.")
+            : String(localized: "At the top of its arc the sun is straight overhead.")
     }
 
     /// One half's path: dashes from side to side, lit as far as the marker has come.
@@ -455,18 +499,22 @@ private struct SkyViewerPage: View {
     }
 
     private func stops(on arch: SkyArch, from start: Date, to end: Date, shown: Double) -> some View {
-        let length = end.timeIntervalSince(start)
         let next = almanac.stop(after: moment).flatMap { next in almanac.stops.first { $0.isOnPath && $0.time >= next.time } }
         return SkyStops(
             arch: arch,
-            stops: almanac.stops(from: start, to: end).map {
-                .init(stop: $0, at: $0.time.timeIntervalSince(start) / length, timeText: settings.formatDate($0.time))
-            },
+            stops: marks(from: start, to: end),
             next: next?.time, showsWords: !isBare
         )
         .equatable()
         .opacity(shown)
         .allowsHitTesting(false)
+    }
+
+    private func marks(from start: Date, to end: Date) -> [SkyStops.Mark] {
+        let length = end.timeIntervalSince(start)
+        return almanac.stops(from: start, to: end).map {
+            .init(stop: $0, at: $0.time.timeIntervalSince(start) / length, timeText: settings.formatDate($0.time))
+        }
     }
 
     // MARK: Moving the sun
@@ -808,6 +856,33 @@ private struct SkyViewerHeading: View, Equatable {
     }
 }
 
+/// What the top of the arc stands for, in words.
+private struct SkySunHeight: View, Equatable {
+    let text: String
+    let width: CGFloat
+
+    /// Narrower, on more lines, where a late Asr's name takes the room.
+    static let widths: [CGFloat] = [210, 170, 140]
+
+    static func size(of text: String, width: CGFloat) -> CGSize {
+        let bounds = (text.localizedDigits as NSString).boundingRect(
+            with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin, .usesFontLeading],
+            attributes: [.font: UIFont.preferredFont(forTextStyle: .caption1)], context: nil)
+        return CGSize(width: width, height: bounds.height.rounded(.up))
+    }
+
+    var body: some View {
+        Text(text.localizedDigits)
+            .font(.caption)
+            .foregroundStyle(.white.opacity(0.92))
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: width)
+            .skyLegibility()
+            .flattened(bleed: 12)
+    }
+}
+
 // MARK: - The prayers on the path
 
 /// The prayers on one path, each a dot with its name and time beside it. The two ends stand under the
@@ -850,33 +925,46 @@ private struct SkyStops: View, Equatable {
         .animation(.easeInOut(duration: 0.2), value: next)
     }
 
-    @ViewBuilder
     private func words(_ mark: Mark, at point: CGPoint) -> some View {
-        let half = Self.room / 2
+        let spot = Self.spot(of: mark, on: arch)
+        return label(mark, spot.side).position(spot.centre)
+    }
+
+    /// Which side of its column a prayer's name keeps to, and the middle of that column.
+    private static func spot(of mark: Mark, on arch: SkyArch) -> (side: HorizontalAlignment, centre: CGPoint) {
+        let half = room / 2, point = arch.point(mark.at)
+        // A phone held sideways: the path is far wider than it is tall.
+        let isFlat = arch.foot - arch.peak < (arch.right - arch.left) * 0.5
+        // How far below its dot a name on the inside of the path stands: lower where the path lies flat, and a
+        // little higher beside a steep one's foot, or it would stand on the pyramids.
+        let drop: CGFloat = isFlat ? 16 : (arch.rise(mark.at) < 0.3 ? -9 : 2)
         if mark.at < 0.02 {
-            label(mark, .leading).position(x: max(point.x - 8, 16) + half, y: arch.foot + 30)
+            return (.leading, CGPoint(x: max(point.x - 8, 16) + half, y: arch.foot + 30))
         } else if mark.at > 0.98 {
-            label(mark, .trailing).position(x: min(point.x + 8, arch.left + arch.right - 16) - half, y: arch.foot + 30)
+            return (.trailing, CGPoint(x: min(point.x + 8, arch.left + arch.right - 16) - half, y: arch.foot + 30))
         } else if isFlat, arch.rise(mark.at) < 0.35 {
             // Low on a flat path the land is right under the dot, and the open sky is on its outside.
             let side: CGFloat = mark.at < 0.5 ? -1 : 1
-            label(mark, side < 0 ? .trailing : .leading).position(x: point.x + side * (14 + half), y: point.y - 14)
+            return (side < 0 ? .trailing : .leading, CGPoint(x: point.x + side * (14 + half), y: point.y - 14))
         } else if mark.at < 0.3 {
-            label(mark, .leading).position(x: point.x + 20 + half, y: point.y + drop(at: mark.at))
+            return (.leading, CGPoint(x: point.x + 20 + half, y: point.y + drop))
         } else if mark.at > 0.7 {
-            label(mark, .trailing).position(x: point.x - 20 - half, y: point.y + drop(at: mark.at))
+            return (.trailing, CGPoint(x: point.x - 20 - half, y: point.y + drop))
         } else {
-            label(mark, .center).position(x: point.x, y: point.y + 38)
+            return (.center, CGPoint(x: point.x, y: point.y + 38))
         }
     }
 
-    /// A phone held sideways: the path is far wider than it is tall.
-    private var isFlat: Bool { arch.foot - arch.peak < (arch.right - arch.left) * 0.5 }
-
-    /// How far below its dot a name on the inside of the path stands: lower where the path lies flat, and a
-    /// little higher beside a steep one's foot, or it would stand on the pyramids.
-    private func drop(at t: Double) -> CGFloat {
-        isFlat ? 16 : (arch.rise(t) < 0.3 ? -9 : 2)
+    /// Where a prayer's name and time are drawn.
+    static func frame(of mark: Mark, on arch: SkyArch) -> CGRect {
+        let spot = spot(of: mark, on: arch), small = UIFont.preferredFont(forTextStyle: .caption1)
+        let name = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
+        let width = min(max((mark.stop.name as NSString).size(withAttributes: [.font: name]).width,
+                            (mark.timeText as NSString).size(withAttributes: [.font: small]).width), room)
+        let column = spot.centre.x - room / 2
+        let x = spot.side == .leading ? column : spot.side == .trailing ? column + room - width : spot.centre.x - width / 2
+        let height = name.lineHeight + small.lineHeight + 1
+        return CGRect(x: x, y: spot.centre.y - height / 2, width: width, height: height)
     }
 
     private func label(_ mark: Mark, _ side: HorizontalAlignment) -> some View {

@@ -161,7 +161,8 @@ struct AppearanceEnvironment: Equatable {
             themeRowBackground: custom ? settings.themeRowBackgroundColor : nil,
             glassTint: settings.themeGlassTint,
             showAccentGlow: settings.showAccentGlow,
-            alIslamGlow: settings.alIslamGlow,
+            // Not under Multicolor, whatever is stored: there each tab glows in its own color (Abu, 2026-12-29).
+            alIslamGlow: settings.alIslamGlow && !settings.wearsMulticolor,
             multicolor: settings.wearsMulticolor,
             flattenMaterials: profile.shouldFlattenMaterials,
             dropShadows: profile.shouldDropShadows,
@@ -533,7 +534,9 @@ enum QuotedArabic {
             // A phrase of two or three words (a root's و ق ي) stays on one line.
             var words = string.substring(with: run.range)
             if (1...2).contains(words.filter { $0 == " " }.count) { words = words.replacingOccurrences(of: " ", with: "\u{00A0}") }
-            result.append(Piece(text: words, start: run.range.location, font: run.quranic ? quranic : plain))
+            // A word of Urdu, Persian or Kurdish: the Arabic faces lack its letters, the system's draws all of it.
+            result.append(Piece(text: words, start: run.range.location,
+                                font: QuranicInline.isForeign(words) ? nil : run.quranic ? quranic : plain))
             cursor = run.range.location + run.range.length
         }
         if cursor < string.length { english(string.substring(from: cursor), at: cursor) }
@@ -738,17 +741,42 @@ final class RootAppearance: ObservableObject {
     /// after the launch screen as on a first launch, and the pages open on the reader's own settings.
     /// Never saved, and `firstLaunch` is never touched, so a replay left halfway does not come back.
     @Published private(set) var replayingWelcome = false
+    /// The replay is the redone welcome, met by someone who had the app before it (`Settings.showsWelcomeToEveryone`).
+    private(set) var welcomesBack = false
+    /// This launch showed it: the iCloud page after it is talking to someone who had the app already.
+    private(set) var returned = false
 
     /// Settings › Appearance › Look and Feel (Abu, 2026-11-29: "Option to reopen splash and launch
     /// screen"): the launch screen again, then, with `welcome`, the welcome's pages.
     func replayLaunch(welcome: Bool) {
         replayingWelcome = welcome
+        welcomesBack = false
         launchReplay += 1
     }
 
     /// The replayed welcome's last page has gone (`SplashScreen.finishFirstLaunch`).
     func endWelcomeReplay() {
+        #if os(iOS) && HAS_ICLOUD_BACKUP
+        if welcomesBack {
+            Settings.shared.welcomeVersionSeen = Settings.welcomeCurrentVersion
+            returned = true
+        }
+        #endif
         replayingWelcome = false
+        welcomesBack = false
+    }
+
+    private static func welcomesBack(_ settings: Settings) -> Bool {
+        #if os(iOS) && HAS_ICLOUD_BACKUP
+        guard Settings.showsWelcomeToEveryone, !settings.firstLaunch else { return false }
+        #if DEBUG
+        let arguments = ProcessInfo.processInfo.arguments
+        if !arguments.contains("-welcomeEveryone"), arguments.contains("-skipNotificationPrompt") { return false }
+        #endif
+        return settings.welcomeVersionSeen < Settings.welcomeCurrentVersion
+        #else
+        return false
+        #endif
     }
 
     private var cancellable: AnyCancellable?
@@ -760,6 +788,8 @@ final class RootAppearance: ObservableObject {
         firstLaunch = settings.firstLaunch
         needsAboutYou = Self.needsAboutYou(settings)
         needsCloudOffer = Self.needsCloudOffer(settings)
+        welcomesBack = Self.welcomesBack(settings)
+        replayingWelcome = welcomesBack
         // Re-snapshot when a slice that feeds the snapshot publishes (the chrome, the system flags,
         // the reading faces and sizes): never for a prayer change, a tracker mark or a bookmark, which
         // used to re-run this through the whole-object publish (Performance Guide, section 18).
@@ -825,6 +855,86 @@ final class RootAppearance: ObservableObject {
         #endif
     }
 }
+
+extension AppearanceEnvironment {
+    /// This appearance on the Quran's own ground: everything else (the accent, the glass, the faces) stays the app's.
+    func on(_ ground: QuranGround) -> AppearanceEnvironment {
+        guard ground != .app else { return self }
+        var copy = self
+        let colors = Settings.readingThemeColors(ground.rawValue)
+        copy.colorScheme = ground.colorScheme
+        copy.hasCustomTheme = colors != nil
+        copy.themeBackground = colors?.ground
+        copy.themeRowBackground = colors?.row
+        copy.glassTint = Settings.readingThemeGlassTint(ground.rawValue)
+        return copy
+    }
+}
+
+#if os(iOS)
+/// Draws a Quran reader on the Quran's own ground, for the reader alone: written into its environment rather than at
+/// the app's root, so its page slides in already on that ground and the tabs behind it never change color. The bars
+/// over it follow. Always the same modifiers, whichever ground: a branch here would rebuild the reader and lose its place.
+private struct QuranGroundModifier: ViewModifier {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let ground = QuranGround(rawValue: quranDisplay.quranBackground) ?? .app
+        content
+            .toolbarColorScheme(ground.colorScheme, for: .navigationBar, .tabBar)
+            .environment(\.injectedAppearance, appearance.on(ground))
+            .environment(\.colorScheme, ground.colorScheme ?? colorScheme)
+            .background(ScreenStyle(scheme: ground.colorScheme).accessibilityHidden(true))
+    }
+}
+
+/// Sets light or dark on the one pushed screen it stands in, for what SwiftUI's environment does not reach: the page's
+/// text view, and the bare ground of Pages and Printed PDF on Light and Dark, which is the screen's own. Without it a
+/// dark Quran in a light app was white letters on white.
+private struct ScreenStyle: UIViewRepresentable {
+    let scheme: ColorScheme?
+
+    func makeUIView(context: Context) -> Probe { Probe() }
+
+    func updateUIView(_ probe: Probe, context: Context) {
+        probe.style = scheme.map { $0 == .dark ? .dark : .light } ?? .unspecified
+    }
+
+    final class Probe: UIView {
+        var style = UIUserInterfaceStyle.unspecified {
+            didSet { if style != oldValue { apply() } }
+        }
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            isHidden = true
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            apply()
+        }
+
+        private func apply() {
+            guard window != nil else { return }
+            let screens = sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }
+            // The screen the navigation pushed; never the navigation itself, whose other screens keep the app's look.
+            guard let screen = screens.first(where: { $0.parent is UINavigationController }),
+                  screen.overrideUserInterfaceStyle != style else { return }
+            screen.overrideUserInterfaceStyle = style
+        }
+    }
+}
+
+extension View {
+    func onQuranGround() -> some View { modifier(QuranGroundModifier()) }
+}
+#endif
 
 #if DEBUG
 /// `-printChanges` companion: logs WHICH `AppearanceEnvironment` fields differ between consecutive
@@ -1331,12 +1441,12 @@ struct SheetNavigationContainer<Content: View>: View {
                 .environment(\.nowPlayingBarByContainer, inSheet)
                 .environment(\.sheetNowPlayingClaims, inSheet ? claims : nil)
 
-            if inSheet, claims.isEmpty, playback.showsNowPlaying, let bar = playback.barContent {
-                NowPlayingBarStack(bar: bar, shown: playback.showsNowPlaying)
+            if inSheet, claims.isEmpty, playback.showsBar, let bar = playback.barContent {
+                NowPlayingBarStack(bar: bar, shown: playback.showsBar)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.easeInOut, value: playback.showsNowPlaying)
+        .animation(.easeInOut, value: playback.showsBar)
         .animation(.easeInOut, value: claims.isEmpty)
         // This container manages the bar: the sheet host around it draws none.
         .preference(key: NowPlayingBarProvidedKey.self, value: inSheet)
@@ -1384,8 +1494,8 @@ private struct SheetNowPlayingBar: ViewModifier {
         content
             .onPreferenceChange(NowPlayingBarProvidedKey.self) { innerDrawsNowPlaying = $0 }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if inSheet, !byContainer, !innerDrawsNowPlaying, playback.showsNowPlaying, let bar = playback.barContent {
-                    NowPlayingBarStack(bar: bar, shown: playback.showsNowPlaying)
+                if inSheet, !byContainer, !innerDrawsNowPlaying, playback.showsBar, let bar = playback.barContent {
+                    NowPlayingBarStack(bar: bar, shown: playback.showsBar)
                 }
             }
             .preference(key: NowPlayingBarProvidedKey.self, value: inSheet)
@@ -1463,13 +1573,13 @@ struct SheetBottomBarPlayer<Bar: View>: View {
         var body: some View {
             VStack(spacing: 0) {
                 // Drawn once the claim has landed, so the container's copy and this one never show together.
-                if claims.contains(id), playback.showsNowPlaying, let content = playback.barContent {
-                    NowPlayingBarStack(bar: content, shown: playback.showsNowPlaying)
+                if claims.contains(id), playback.showsBar, let content = playback.barContent {
+                    NowPlayingBarStack(bar: content, shown: playback.showsBar)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 bar
             }
-            .animation(.easeInOut, value: playback.showsNowPlaying)
+            .animation(.easeInOut, value: playback.showsBar)
             .onAppear {
                 isVisible = true
                 update(standsDown: standsDown)
@@ -1816,8 +1926,8 @@ extension View {
     /// corpus does not carry (a prophecy, a prophet's sign): the bar scans those instead, and a hit
     /// scrolls to the same `ArticleHeader` heading.
     ///
-    /// `pageSearch` false keeps the Share and AI buttons an `article` id brings but leaves out the
-    /// search bar at the foot.
+    /// `pageSearch` false keeps the Share and AI an `article` id brings but leaves out the search bar at
+    /// the foot.
     ///
     /// `kind` `.page` is a translated page the corpus carries in English (the Tajweed Foundations
     /// pages, Abu, 2026-11-24: "add a search bar to those pages with no search bar"): its bar reads
@@ -1832,7 +1942,7 @@ extension View {
 
     #if os(iOS)
     /// A page of the app's own that the corpus does not carry, as an article page: its search bar at
-    /// the foot with its share circle beside it, and the AI alone at the top right (Abu, 2026-11-24:
+    /// the foot, and Share and the AI in the bar's ⋯ (`PageBar`; Abu, 2026-11-24:
     /// "add a search bar to those pages with no search bar like tajweed foundations, Hadith
     /// explanations, miracles. Tajweed course if possible"). A Tajweed Course lesson, a hadith's
     /// explanation, a Miracles of the Quran article.
@@ -1846,8 +1956,8 @@ extension View {
     /// `visuals` is how many diagrams and key terms the page draws, for a page that has a Diagrams
     /// version of its own (a Miracles of the Quran article, `MiracleCard`): it gives the page its switch.
     ///
-    /// `steps` are the pages before and after this one, at the two ends of the bar (a lesson). `settingsGear`
-    /// false leaves the Islam Settings gear off, for a page of another tab.
+    /// `steps` are the pages before and after this one, at the two ends of the bar (a lesson, whose bar says
+    /// which it is). `settingsGear` false leaves Islam Settings out of the menu, for a page of another tab.
     func searchablePage(id: String, kind: ArticleSearchKind = .page, share: PageShare?,
                         page: @escaping () -> IslamArticle?, ai: @escaping () -> IslamArticle?,
                         disableNowPlayingInset: Bool = false, visuals: Int = 0,
@@ -1859,38 +1969,14 @@ extension View {
     }
     #endif
 
-    /// The Islam Settings gear at the right end of the bar, for a page that is not an article's
-    /// (`IslamSettingsToolbar`). Before the page's own `.toolbar`, whose button then stands left of it. Nothing on
-    /// the watch.
+    /// The bar of a page that is not an article's (`PageBar`): its name whole, and one ⋯ with Share, what the page
+    /// alone has (`pageBarItems`, `pageBarHidesEnglish`), and Islam Settings. `resource` is the resource of the
+    /// Islam tab whose link its Share sends, under the page's own name; nil for a page that is the reader's own
+    /// (the journal), which has nothing to link to. Nothing on the watch.
     @ViewBuilder
-    func islamPageBar() -> some View {
+    func islamPageBar(resource: String? = nil, fitsTitle: Bool = true) -> some View {
         #if os(iOS)
-        islamSettingsToolbar()
-        #else
-        self
-        #endif
-    }
-
-    /// An article page's Share button in the navigation bar, for a page with no search bar to share
-    /// from beside: the Arabic Grammar pages (`ArabicGrammarTopic.pageID`). `article` is the id
-    /// `AppLink.articlePage(id:)` reads. Nothing on the watch.
-    @ViewBuilder
-    func articleShareButton(article: String) -> some View {
-        #if os(iOS)
-        modifier(ArticleShareLink(articleID: article))
-        #else
-        self
-        #endif
-    }
-
-    /// An article page's AI button (Summarize with AI, Ask AI) on a screen that is not a
-    /// `selectableArticleList`: a Miracles of the Quran article, which keeps its own ⋯ menu for
-    /// copying and sharing. `text` builds the page's text, when the button is tapped and not before,
-    /// for a page the corpus does not carry.
-    @ViewBuilder
-    func articleAIButton(article: String, text: @escaping () -> IslamArticle?) -> some View {
-        #if os(iOS)
-        modifier(ArticleAskAI(articleID: article, fallback: nil, makeFallback: text))
+        modifier(PageBar(resource: resource, fitsTitle: fitsTitle))
         #else
         self
         #endif
@@ -2124,7 +2210,7 @@ enum BottomBarCushion {
 /// Lives in HELPERS - not next to QuranPlayer - so shared files never name a Quran type: this is what
 /// lets the Adhan/Hadith/Islam folders plus Helpers compile in sibling apps (Al-Adhan, Al-Hadith) that
 /// don't ship the Quran module at all. Apps WITH recitation wire it up from their player: QuranPlayer's
-/// `isPlaying`/`isPaused` didSets call `update(showsBar:)`, and `QuranPlayer.init` installs `barContent`.
+/// `isPlaying`/`isPaused`/`isLoading` didSets call `update(live:loading:)`, and `QuranPlayer.init` installs `barContent`.
 /// Apps without simply never touch it - the flag stays false, the closure stays nil, everything compiles.
 ///
 /// Publishes only when the bar actually appears or disappears (the narrow slice, NOT the whole player:
@@ -2136,13 +2222,21 @@ final class PlaybackVisibility: ObservableObject {
 
     @Published private(set) var showsNowPlaying = false
 
+    /// The same, and while the first sound of what was just asked for is on its way: a sheet and a plain list show the
+    /// bar from the tap, with "Loading…" on it, so a press is never in doubt (Abu, 2026-12-29: "whenever I play an ayah
+    /// or surah in a sheet u gotta make it clear that its loading cause sometimes im like woah did i press it??"). The
+    /// Quran tab and the readers go by `showsNowPlaying`: their own play button turns meanwhile.
+    @Published private(set) var showsBar = false
+
     /// The bar view itself, installed once by the module that owns it (`QuranPlayer.init` returns
     /// `AnyView(NowPlayingView())`). Nil means this app has no bar.
     var barContent: (() -> AnyView)? = nil
 
-    func update(showsBar: Bool) {
-        guard showsBar != showsNowPlaying else { return }
-        showsNowPlaying = showsBar
+    /// `live`: playing or paused.
+    func update(live: Bool, loading: Bool = false) {
+        if showsNowPlaying != live { showsNowPlaying = live }
+        let bar = live || loading
+        if showsBar != bar { showsBar = bar }
     }
 }
 
@@ -2197,8 +2291,8 @@ extension EnvironmentValues {
 /// pair for the Al-Islam glow, the app icon's palette split across the top corners. Everything
 /// collapses to invisible when the glow is off or a custom reading theme owns the background.
 ///
-/// Under Multicolor each tab washes in its own color, and the yellow and green stay with the app's own
-/// pages, unless Al-Islam Glow puts them on every tab.
+/// Under Multicolor each tab washes in its own color, and the yellow and green stay with the app's own pages.
+/// Al-Islam Glow is for an app of one color.
 struct AccentGlowOverlay: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.accentPlace) private var accentPlace
@@ -2556,7 +2650,7 @@ struct ConditionalListStyle: ViewModifier {
     }
 
     private var shouldShowNowPlaying: Bool {
-        playback.showsNowPlaying
+        playback.showsBar
     }
 
     func body(content: Content) -> some View {
@@ -2603,7 +2697,9 @@ struct ConditionalListStyle: ViewModifier {
     // itself lives in `AccentWashedBackground` - one implementation for lists, sheets, and the watch.)
     @ViewBuilder
     private func styledContent(_ content: Content) -> some View {
-        let base = (usesDefaultView ? AnyView(content) : AnyView(content.listStyle(.plain)))
+        // A page on its way in holds its list back until its skeleton is up (`PageOpening`).
+        let held = content.modifier(OpensOnSkeleton())
+        let base = (usesDefaultView ? AnyView(held) : AnyView(held.listStyle(.plain)))
             // The style the rows are drawn in, for a row that paints its own cell (`rowWash`).
             .environment(\.listUsesDefaultView, usesDefaultView)
 
@@ -2670,11 +2766,11 @@ private struct SelectableArticleList: ViewModifier {
     /// The page's text as the AI reads it (see `searchablePage`).
     var ai: (() -> IslamArticle?)? = nil
     #if os(iOS)
-    /// The share circle beside the bar, for a page `AppLink.articlePage(id:)` does not know.
+    /// What the page's Share sends, for a page `AppLink.articlePage(id:)` does not know.
     var share: PageShare? = nil
     /// The pages before and after this one, at the ends of the bar.
     var steps: PageSteps? = nil
-    /// The Islam Settings gear, on every article but another tab's.
+    /// Islam Settings in the menu, on every article but another tab's.
     var settingsGear = true
     #endif
     /// The cards of a page that counts its own (`searchablePage(visuals:)`).
@@ -2689,21 +2785,18 @@ private struct SelectableArticleList: ViewModifier {
     func body(content: Content) -> some View {
         ScrollViewReader { proxy in
             styled(content, proxy: proxy)
+                #if os(iOS)
+                .environment(\.skeletonShape, .article)
+                #endif
                 // The page's versions, its switch and the question it asks, and its contents' jumps
                 // (ArticleLength.swift).
                 .modifier(ArticleLengthPage(article: article, handle: handle, proxy: proxy, fallback: fallback,
                                             counted: visuals))
                 .environment(\.articleScrollHandle, handle)
                 #if os(iOS)
-                // A page with its search bar shares from beside the bar (Abu, 2026-11-24: "top right
-                // is always ai and to the right of search bar ... is share"); one without keeps the
-                // button in the bar, beside the AI's.
-                // The gear first, so the AI's button lands left of it and the gear keeps the corner: an outer
-                // toolbar's items come before an inner one's (`IslamSettingsToolbar`). All of them are
-                // `.topBarTrailing`; a `.primaryAction` takes the corner whatever the order.
-                .modifier(ArticleSettingsGear(isShown: settingsGear))
-                .modifier(ArticleShareLink(articleID: sharesFromSearchBar ? nil : article))
-                .modifier(ArticleAskAI(articleID: article, fallback: fallback, makeFallback: ai))
+                .modifier(PageBar(share: share ?? article.flatMap { PageShare.article(id: $0, page: shownPage($0)) },
+                                  article: article.map { PageBarArticle(id: $0, fallback: fallback, make: ai) },
+                                  settings: settingsGear, fitsTitle: steps == nil))
                 #endif
                 .onAppear {
                     // Once per page: `onAppear` runs again on the way back from a page this one pushed
@@ -2715,8 +2808,6 @@ private struct SelectableArticleList: ViewModifier {
         }
     }
 
-    private var sharesFromSearchBar: Bool { article != nil && pageSearch }
-
     /// What the bar reads: the page's own text, or for a translated page the corpus carries in
     /// English, that text in the reader's language. Nil for an article, which the corpus has as shown.
     private func searchedPage(_ article: String) -> (() -> IslamArticle?)? {
@@ -2724,6 +2815,13 @@ private struct SelectableArticleList: ViewModifier {
         guard kind == .page else { return nil }
         return { IslamArticles.all.first { $0.id == article }?.translatedForSearch() }
     }
+
+    #if os(iOS)
+    /// The page's words as Share sends them: as the page shows them.
+    private func shownPage(_ article: String) -> (() -> IslamArticle?)? {
+        searchedPage(article) ?? fallback.map { page in { page } }
+    }
+    #endif
 
     @ViewBuilder
     private func styled(_ content: Content, proxy: ScrollViewProxy) -> some View {
@@ -2736,7 +2834,6 @@ private struct SelectableArticleList: ViewModifier {
                                                  disableNowPlayingInset: disableNowPlayingInset,
                                                  topContentMargin: topContentMargin, veiled: veiled,
                                                  fallback: fallback, page: searchedPage(article), kind: kind,
-                                                 share: share ?? AppLink.articlePage(id: article).map { PageShare(link: $0.link, title: $0.title) },
                                                  steps: steps))
         } else {
             veiledPage(content)
@@ -2754,178 +2851,6 @@ private struct SelectableArticleList: ViewModifier {
             .animation(.easeOut(duration: 0.2), value: veiled)
     }
 }
-
-#if os(iOS)
-/// The Islam Settings gear of an article page. Constant for a page, so the branch never swaps under it.
-private struct ArticleSettingsGear: ViewModifier {
-    let isShown: Bool
-
-    func body(content: Content) -> some View {
-        if isShown { content.islamSettingsToolbar() } else { content }
-    }
-}
-
-/// Every article page's link (Abu, 2026-11-15: "share links for specific thing in Al Islam like an
-/// article where it opens the article on their Al Islam app"): a share button in the navigation bar
-/// that hands the system share sheet the page's link (AppLink.swift). It opens this article in the
-/// app for anyone who has it, and the App Store for anyone who does not. Pages with no place of their
-/// own to open (the index pages, the tajweed and Arabic lessons) go without.
-private struct ArticleShareLink: ViewModifier {
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    let articleID: String?
-
-    func body(content: Content) -> some View {
-        if let articleID, let page = AppLink.articlePage(id: articleID) {
-            content.toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        AppLinkShare.share(page.link, title: page.title)
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.body.weight(.semibold))
-                    }
-                    .tint(Settings.shared.accentColor.color)
-                    .accessibilityLabel("Share Link")
-                    .accessibilityHint("Shares a link that opens this article")
-                }
-            }
-        } else {
-            content
-        }
-    }
-}
-
-/// Every article page's AI (Abu, 2026-10-31: "Ask AI for each article and how to guide and prophecy
-/// and whatnot, literally every one"; 2026-11-23: "and also support ai summary"): a sparkles button in
-/// the navigation bar with two choices. Summarize with AI hands the whole page to `SummarizeSheet`
-/// (`IslamArticle.summarySource`: every section, each cut to its share when the page is long, so the
-/// summary covers the page and not just its opening), with follow-up questions grounded on the same
-/// text. Ask AI opens the chat on the article, its questions about the article and every answer
-/// reading its sections first (`AskAIChatView.focusArticle`). Pages with no article identity (the
-/// index pages, the Arabic lessons) have nothing to work from and go without; so does a device
-/// without Apple Intelligence, the OnDeviceAsk rule.
-private struct ArticleAskAI: ViewModifier {
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    let articleID: String?
-    let fallback: IslamArticle?
-    /// The page's text built on the tap, for a page that would pay to build it on every render.
-    var makeFallback: (() -> IslamArticle?)? = nil
-    /// The open sheet and the article it is about, as one item: a `focus` read only inside a
-    /// `sheet(isPresented:)` closure is not a dependency of the body, so the sheet was built with
-    /// the value from before the tap and opened unfocused.
-    @State private var request: Request?
-
-    private struct Request: Identifiable {
-        enum Kind { case chat, summary }
-        let id = UUID()
-        let kind: Kind
-        let article: IslamArticle?
-    }
-
-    func body(content: Content) -> some View {
-        if let articleID, OnDeviceAsk.isAvailable {
-            content
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        // A plain Menu: it opens on the tap (no double-tap shortcut to wait out).
-                        Menu {
-                            MenuRow {
-                                #if canImport(FoundationModels)
-                                MenuRowButton(String(localized: "Summarize with AI"), systemImage: "text.append", columns: 2) {
-                                    open(articleID, .summary)
-                                }
-                                #endif
-                                MenuRowButton(String(localized: "Ask AI"), systemImage: "sparkles", columns: 2) {
-                                    open(articleID, .chat)
-                                }
-                            }
-                        } label: {
-                            Image(systemName: "sparkles")
-                                .font(.body.weight(.semibold))
-                        }
-                        .tint(Settings.shared.accentColor.color)
-                        .accessibilityLabel("Ask AI")
-                        .accessibilityHint("Summarize this page, or ask about it")
-                    }
-                }
-                .sheet(item: $request) { request in
-                    switch request.kind {
-                    case .chat:
-                        AskAIChatSheet(focusArticle: request.article)
-                    case .summary:
-                        #if canImport(FoundationModels)
-                        if let article = request.article {
-                            ArticleSummarySheet(article: article)
-                        }
-                        #endif
-                    }
-                }
-                #if DEBUG
-                // "-articleAskAI" / "-articleSummarize": open the chat or the summary as the page
-                // appears (with `-islamOpenArticle <id>`; `-askAI "q"` then asks inside the chat).
-                // Once per launch: onAppear runs again on every pop.
-                .onAppear {
-                    let arguments = ProcessInfo.processInfo.arguments
-                    let kind: Request.Kind? = arguments.contains("-articleSummarize") ? .summary
-                        : arguments.contains("-articleAskAI") ? .chat : nil
-                    guard let kind, !Self.debugOpened else { return }
-                    Self.debugOpened = true
-                    debugOpen(articleID, kind, tries: 8)
-                }
-                #endif
-        } else {
-            content
-        }
-    }
-
-    /// The corpus's article for the page, or the page's own generated one (a prophecy, a prophet's
-    /// sign, a Miracles article); unfocused if neither has it, which the corpus verifier keeps from
-    /// happening.
-    ///
-    /// A page whose text is still loading (a hadith's explanation, read off the main thread) has
-    /// nothing to summarize yet: the summary waits for the next tap rather than open empty.
-    private func open(_ articleID: String, _ kind: Request.Kind) {
-        let article = IslamArticles.all.first { $0.id == articleID } ?? fallback ?? makeFallback?()
-        if kind == .summary, article == nil { return }
-        request = Request(kind: kind, article: article)
-    }
-
-    #if DEBUG
-    private static var debugOpened = false
-
-    /// The launch argument's open, a second at a time until the page's text has loaded.
-    private func debugOpen(_ articleID: String, _ kind: Request.Kind, tries: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            let ready = IslamArticles.all.contains { $0.id == articleID } || fallback != nil || makeFallback?() != nil
-            if ready || tries <= 1 { open(articleID, kind) } else { debugOpen(articleID, kind, tries: tries - 1) }
-        }
-    }
-    #endif
-}
-
-#if canImport(FoundationModels)
-/// "Summarize with AI" on an article page: `SummarizeSheet` over the whole page. The model reads
-/// English (`OnDeviceAsk.supportsArabic`), so while it has no Arabic the page's Arabic words are left
-/// out of what it reads; the reader sees only the summary, never the source, so nothing on screen
-/// changes. A Tajweed Foundations page is translated, so its title is shown in the reader's language;
-/// the articles are English and keep theirs.
-private struct ArticleSummarySheet: View {
-    let article: IslamArticle
-
-    var body: some View {
-        // The whole page, every section under its heading: the sheet reads a long one in parts.
-        let source = article.summarySource(limit: .max, keepArabic: OnDeviceAsk.supportsArabic)
-        SummarizeSheet(
-            title: article.title,
-            displayTitle: TajweedTopic.topic(pageID: article.id) != nil || article.id.hasPrefix(IslamArticle.lessonPrefix)
-                ? article.title.localizedDisplay : nil,
-            sourceText: source.text,
-            isPage: true
-        )
-    }
-}
-#endif
-#endif
 
 /// Paints the per-row background for the Sepia / Gray reading themes. Must be applied to rows/sections inside
 /// a `List` so `.listRowBackground` actually reaches the cells. No-op for Light/Dark/System (system colors).
@@ -3296,7 +3221,8 @@ struct ReciterCaptionedMenuLabel: View {
 /// 2026-12-19: "Any time there is choose reciter it should mention who the current reciter is").
 /// Put `.accessibilityLabel("Reciter: ...")` on the button that wears it.
 struct ChooseReciterRowLabel: View {
-    /// The height the surah's sheet gives the row, beside its square play button.
+    /// The height the surah's sheet gives the row, beside its square play button. It grows with the words at the
+    /// larger text sizes, where a fixed 52 cut them off.
     static let height: CGFloat = 52
 
     private let settings = Settings.shared
@@ -3331,8 +3257,8 @@ struct ChooseReciterRowLabel: View {
                 .foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 14)
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.height)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: Self.height)
         .contentShape(Rectangle())
     }
 }

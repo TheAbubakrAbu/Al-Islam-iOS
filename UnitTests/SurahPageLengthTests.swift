@@ -51,6 +51,33 @@ final class ReaderPlaceTests: XCTestCase {
         await QuranData.shared.waitUntilLoaded()
     }
 
+    /// The title menu's page and juz buttons, pressed from one end of the mushaf to the other and back in every riwayah:
+    /// each press moves on, none is skipped in Hafs, and both ways end where the mushaf does.
+    func testSteppingWalksTheWholeMushafInEveryRiwayah() throws {
+        let quran = QuranData.shared.quran
+        for tag in Set(Settings.Riwayah.allOptions.map(\.tag)).union([""]) {
+            let qiraah = tag.isEmpty ? nil : tag
+            let own = quran.map { surah in surah.ayahs.filter { $0.existsInQiraah(qiraah, surahID: surah.id) } }
+            for (unit, count) in [(ReaderJumpTarget.juz, 30), (.page, MushafPagination.madinahPages)] {
+                for forward in [true, false] {
+                    var surah = try XCTUnwrap(forward ? quran.first : quran.last)
+                    var ayah = try XCTUnwrap(forward ? own[0].first : own[113].last)
+                    var numbers: [Int] = []
+                    while let next = MushafPagination.neighbor(unit, forward: forward, of: ayah, in: surah, quran: quran, qiraah: qiraah) {
+                        let there = try XCTUnwrap(own[next.surah.id - 1].first { $0.id == next.ayahID }, "\(tag) has no \(next.surah.id):\(next.ayahID)")
+                        XCTAssertTrue(forward ? (next.surah.id, there.id) > (surah.id, ayah.id) : (next.surah.id, there.id) < (surah.id, ayah.id))
+                        numbers.append(next.number)
+                        guard numbers.count <= count else { return XCTFail("\(tag) does not come to an end") }
+                        (surah, ayah) = (next.surah, there)
+                    }
+                    XCTAssertEqual(numbers.last, forward ? count : 1, "\(tag) stops short")
+                    XCTAssertEqual(numbers, forward ? numbers.sorted() : numbers.sorted(by: >), tag)
+                    XCTAssertGreaterThanOrEqual(numbers.count, count - (tag.isEmpty ? 1 : 6), "\(tag) skips too many")
+                }
+            }
+        }
+    }
+
     private func place(_ surahID: Int, _ ayahID: Int) -> ReaderPlace? {
         let quran = QuranData.shared.quran
         guard let surah = quran.first(where: { $0.id == surahID }),
@@ -759,7 +786,8 @@ final class MushafShortSectionTests: XCTestCase {
             var moment: CGFloat = 0
             stack.manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: stack.manager.numberOfGlyphs)) { fragment, _, _, glyphs, _ in
                 let first = stack.manager.characterIndexForGlyph(at: glyphs.location)
-                guard first < string.length,
+                // A surah's heading has a fixed height too, and is not running text.
+                guard first < string.length, page.text.attribute(.mushafHeadingPlate, at: first, effectiveRange: nil) == nil,
                       let style = page.text.attribute(.paragraphStyle, at: first, effectiveRange: nil) as? NSParagraphStyle,
                       style.maximumLineHeight > 0, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 else {
                     lines.append((fragment, glyphs, fragment.height, 0, false))
@@ -832,7 +860,14 @@ final class MushafShortSectionTests: XCTestCase {
     func testAHighlightHasAirRoundItsWordsAndRoundCorners() async {
         typealias Stack = (storage: NSTextStorage, manager: MushafPageLayoutManager, container: NSTextContainer)
         let pages = await pages()
-        let page = drawn(pages[601], height: Self.heights[1])
+        // A page whose lines carry leading: the folded page's height, or the first over it that leaves some.
+        var page = drawn(pages[601], height: Self.heights[1])
+        for more in stride(from: CGFloat(12), through: 120, by: 12) {
+            let ayah = page.ranges.first { $0.surahID == 106 && $0.ayahID == 1 }?.range.location ?? 0
+            let style = page.text.attribute(.paragraphStyle, at: ayah, effectiveRange: nil) as? NSParagraphStyle
+            if let style, style.lineSpacing > 3 { break }
+            page = drawn(pages[601], height: Self.heights[1] + more)
+        }
         func range(_ surah: Int, _ ayah: Int) -> NSRange {
             page.ranges.first { $0.surahID == surah && $0.ayahID == ayah }?.range ?? NSRange(location: 0, length: 0)
         }
@@ -868,7 +903,8 @@ final class MushafShortSectionTests: XCTestCase {
         var boxes: [CGFloat] = []
         stack.manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: stack.manager.numberOfGlyphs)) { _, _, _, glyphs, _ in
             let first = stack.manager.characterIndexForGlyph(at: glyphs.location)
-            guard first < lit.length, let style = lit.attribute(.paragraphStyle, at: first, effectiveRange: nil) as? NSParagraphStyle,
+            guard first < lit.length, lit.attribute(.mushafHeadingPlate, at: first, effectiveRange: nil) == nil,
+                  let style = lit.attribute(.paragraphStyle, at: first, effectiveRange: nil) as? NSParagraphStyle,
                   style.maximumLineHeight > 0, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 else { return }
             boxes.append(style.maximumLineHeight)
         }
@@ -881,7 +917,7 @@ final class MushafShortSectionTests: XCTestCase {
             XCTFail("Quraysh is not set on several lines of page 602")
             return
         }
-        XCTAssertGreaterThan(style.lineSpacing, 3, "page 602 folded no longer carries leading under its lines: pick another page")
+        XCTAssertGreaterThan(style.lineSpacing, 3, "page 602 carries no leading under its lines at any height: pick another page")
         // The page's own line box sets the padding and the rounding, as it does in the painter.
         let body = boxes[boxes.count / 2]
         let padding = MushafPageLayoutManager.sidePadding(forLineBox: body)

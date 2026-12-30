@@ -27,6 +27,47 @@ struct CloudSnapshot: @unchecked Sendable {
     var defaults: [String: Any] = [:]
     var appGroup: [String: Any] = [:]
     var files: [String: Data] = [:]
+    /// Only in a backup devices share (`CloudSyncMerge`): what they need to tell each other's changes apart.
+    /// An older version of the app reads past it. Nil in a backup file and in a backup made before 2026-12-29.
+    var sync: SyncPart?
+
+    struct SyncPart {
+        /// Every key the device that wrote this knows. A known key the backup lacks was taken back to its default
+        /// or deleted; an unknown one says nothing.
+        var knownKeys: [String] = []
+        /// When each key last changed, by the changing device's clock: which of two settings is the later.
+        var stamps: [String: Double] = [:]
+        /// The devices that share it, by device id.
+        var devices: [String: Device] = [:]
+        /// The last upload each device made that is part of this backup, by device id: how a device whose upload
+        /// arrived without the answer reaching it finds out (`CloudSyncRound`).
+        var landed: [String: String] = [:]
+        /// What each of them keeps to itself (`CloudSyncMerge.staysOnDevice`), for the device that replaces it.
+        var deviceSettings: [String: [String: Any]] = [:]
+
+        struct Device: Equatable {
+            var kind = ""
+            var savedAt = Date(timeIntervalSince1970: 0)
+        }
+
+        var plist: [String: Any] {
+            ["knownKeys": knownKeys, "stamps": stamps, "deviceSettings": deviceSettings, "landed": landed,
+             "devices": devices.mapValues { ["kind": $0.kind, "savedAt": $0.savedAt] as [String: Any] }]
+        }
+
+        init() {}
+
+        init?(plist: Any?) {
+            guard let plist = plist as? [String: Any] else { return nil }
+            knownKeys = plist["knownKeys"] as? [String] ?? []
+            stamps = plist["stamps"] as? [String: Double] ?? [:]
+            deviceSettings = plist["deviceSettings"] as? [String: [String: Any]] ?? [:]
+            landed = plist["landed"] as? [String: String] ?? [:]
+            devices = (plist["devices"] as? [String: [String: Any]] ?? [:]).mapValues {
+                Device(kind: $0["kind"] as? String ?? "", savedAt: $0["savedAt"] as? Date ?? Date(timeIntervalSince1970: 0))
+            }
+        }
+    }
 
     enum Failure: LocalizedError {
         case unreadable
@@ -97,7 +138,7 @@ struct CloudSnapshot: @unchecked Sendable {
     private static let magic = Data("AIB1".utf8)
 
     func encoded() throws -> Data {
-        let plist: [String: Any] = [
+        var plist: [String: Any] = [
             "schemaVersion": schemaVersion,
             "createdAt": createdAt,
             "deviceKind": deviceKind,
@@ -107,6 +148,7 @@ struct CloudSnapshot: @unchecked Sendable {
             "appGroup": appGroup,
             "files": files,
         ]
+        if let sync { plist["sync"] = sync.plist }
         let raw = try PropertyListSerialization.data(fromPropertyList: plist, format: .binary, options: 0)
         let compressed = try (raw as NSData).compressed(using: .zlib) as Data
         return Self.magic + compressed
@@ -129,6 +171,7 @@ struct CloudSnapshot: @unchecked Sendable {
         snapshot.defaults = plist["defaults"] as? [String: Any] ?? [:]
         snapshot.appGroup = plist["appGroup"] as? [String: Any] ?? [:]
         snapshot.files = plist["files"] as? [String: Data] ?? [:]
+        snapshot.sync = SyncPart(plist: plist["sync"])
         return snapshot
     }
 
@@ -143,7 +186,16 @@ struct CloudSnapshot: @unchecked Sendable {
         Self.feed(defaults, into: &hasher)
         Self.feed(appGroup, into: &hasher)
         Self.feed(files, into: &hasher)
+        // Only where there is one, so a device's own digest is what it always was.
+        if let settings = sync?.deviceSettings, !settings.isEmpty { Self.feed(settings, into: &hasher) }
         return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// The same for one value: whether a setting that already differed has changed again.
+    static func digest(of value: Any?) -> String {
+        var hasher = SHA256()
+        if let value { feed(value, into: &hasher) }
+        return hasher.finalize().prefix(8).map { String(format: "%02x", $0) }.joined()
     }
 
     private static func feed(_ value: Any, into hasher: inout SHA256) {
@@ -266,7 +318,7 @@ struct CloudSnapshot: @unchecked Sendable {
     /// in, and a Merge keeps this device's riwayah: Last Read 2:255 from a device on Hafs opened Warsh two ayahs
     /// further on, and the history gained rows that pointed at other ayahs (2026-12-25). A Replace needs none
     /// of it: the riwayah comes along with the places. The bookmarks say their own count (`settledBookmarks`).
-    private static func readingPlacesRenumbered(_ defaults: [String: Any], from: String, to: String) -> [String: Any] {
+    static func readingPlacesRenumbered(_ defaults: [String: Any], from: String, to: String) -> [String: Any] {
         guard Settings.Riwayah.canonicalTag(from) != Settings.Riwayah.canonicalTag(to) else { return defaults }
         var defaults = defaults
         func number(_ surah: Int, _ ayah: Int) -> Int {
@@ -299,6 +351,11 @@ struct CloudSnapshot: @unchecked Sendable {
 enum CloudDevice {
     static var kind: String {
         #if os(iOS)
+        #if DEBUG
+        // "-cloudKind Mac": a simulator that says it is a Mac or an iPad, for two devices over "-cloudFolder".
+        if let index = ProcessInfo.processInfo.arguments.firstIndex(of: "-cloudKind"),
+           ProcessInfo.processInfo.arguments.indices.contains(index + 1) { return ProcessInfo.processInfo.arguments[index + 1] }
+        #endif
         if ProcessInfo.processInfo.isiOSAppOnMac { return "Mac" }
         return UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
         #else

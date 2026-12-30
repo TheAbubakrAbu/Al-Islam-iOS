@@ -526,6 +526,8 @@ struct MushafPDFPageBody: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.colorScheme) private var colorScheme
+    /// The reader's ground: the Quran's own, or the app's (`onQuranGround`).
+    @Environment(\.appearance) private var ground
 
     private var appearance: MushafPDFAppearance {
         MushafPDFAppearance(rawValue: settings.mushafPDFAppearance) ?? .auto
@@ -538,8 +540,7 @@ struct MushafPDFPageBody: View {
     /// The reading theme's paper color (Sepia / Gray / Custom), honored on Auto only - an explicit
     /// Light or Night pick in the page menu keeps the plain white/black page it always meant.
     private var paperTint: Color? {
-        guard appearance == .auto, settings.hasCustomThemeColors else { return nil }
-        return settings.themeBackgroundColor
+        appearance == .auto ? ground.themeBackground : nil
     }
 
     var body: some View {

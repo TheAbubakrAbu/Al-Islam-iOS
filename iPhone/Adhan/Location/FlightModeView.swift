@@ -1900,7 +1900,7 @@ struct FlightLocationRow<Compass: View>: View {
                     AppClipboard.copy(String(format: "%.4f, %.4f", reading.coordinate.latitude,
                                                          reading.coordinate.longitude))
                 } label: {
-                    Label("Copy Coordinates", systemImage: "location.circle")
+                    Label("Copy Coordinates", systemImage: "doc.on.doc")
                 }
             }
         }

@@ -117,6 +117,8 @@ final class WhatsNewCenter {
     /// notes, waits for a free screen and hands them to `present`.
     func appOpened(present: @escaping @MainActor ([WhatsNewRelease]) -> Void) {
         guard !finished, waiting == nil else { return }
+        // The welcome is up again for everyone: the notes keep for the next time the app opens.
+        guard !RootAppearance.shared.welcomesBack else { finished = true; return }
         let installed = Self.installedVersion
         var forced = false
         #if DEBUG

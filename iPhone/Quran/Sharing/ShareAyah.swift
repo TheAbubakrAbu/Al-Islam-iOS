@@ -198,6 +198,7 @@ struct ShareAyahSheet: View {
     @State private var shareQiraah: String = Settings.normalizeLegacyRiwayahTag(Settings.shared.displayQiraah)
     /// The shared riwayah's qiraah card, raised from the options menu at its button.
     @State private var showsRiwayahCard = false
+    @State private var showsRiwayahPicker = false
 
     // The reader's riwayah at open time - the numbering `ayahNumber` was tapped under. Smart matching
     // anchors through Hafs from this origin; `shareQiraah` moves with the picker, this never does.
@@ -213,8 +214,6 @@ struct ShareAyahSheet: View {
     @State private var generatedImage: UIImage?
     @State private var activityItems: [Any] = []
     @State private var showingActivityView = false
-    /// Whether the last system share actually completed (vs. cancelled) - see the activity sheet below.
-    @State private var didCompleteShare = false
     @State private var includeNote: Bool = false
     @State private var isGeneratingImage = false
     @State private var isSharing = false
@@ -634,7 +633,7 @@ struct ShareAyahSheet: View {
     /// the list under the preview, since those are flipped while watching it. Before, twelve rows
     /// scrolled in a 200 pt box between the preview and the buttons.
     private var optionsMenu: some View {
-        Menu {
+        ShareOptionsMenu {
             if shareSettings.arabic {
                 if actionMode == .image {
                     // The face is a property of the drawn card, not of the text.
@@ -689,21 +688,14 @@ struct ShareAyahSheet: View {
                 // Any riwayah but Hafs always names itself (Abu, 2026-12-01: "if the qiraah isn't hafs
                 // an assim HAS to show qiraah"): the switch stays on, greyed.
                 .disabled(!isHafsShare)
-                // Which riwayah the shared Arabic is taken from.
-                Picker("Riwayah", selection: $shareQiraah) {
-                    ForEach(Settings.Riwayah.textOptions, id: \.tag) { option in
-                        Text(AppLanguage.isArabicScript ? option.displayLabel(omitsDefaultSuffix: true) : option.label.markedName)
-                            .tag(option.tag)
-                    }
-                }
-                .pickerStyle(.menu)
-                // Who the shared riwayah is: its imam and its two narrators, in a card at this menu's button.
+                // Which riwayah the shared Arabic is taken from: the app's one picker, at this menu's button. It
+                // tells who that riwayah is too.
                 Button {
                     settings.hapticFeedback()
-                    showsRiwayahCard = true
+                    showsRiwayahPicker = true
                 } label: {
-                    Label(String(localized: "About \(Settings.Riwayah.option(for: shareQiraah).displayLabel(omitsDefaultSuffix: true))"),
-                          systemImage: "info.circle")
+                    Label("Riwayah", systemImage: "person.wave.2")
+                    Text(Settings.Riwayah.option(for: shareQiraah).displayLabel(omitsDefaultSuffix: true))
                 }
                 // The same words across riwayat (anchored through Hafs, like the comparison sheet)
                 // vs. whatever verse sits at the raw tapped number. Only shown once the picker has
@@ -717,12 +709,11 @@ struct ShareAyahSheet: View {
                     .toggleStyle(.automatic)
                 }
             }
-        } label: {
-            Image(systemName: "slider.horizontal.3")
         }
-        .fixedMenuOrder()
-        .tint(settings.accentColor.color)
-        .accessibilityLabel("Share options")
+        .qiraahPicker(isPresented: $showsRiwayahPicker, current: shareQiraah, about: { showsRiwayahCard = true }) { option in
+            settings.hapticFeedback()
+            shareQiraah = option.tag
+        }
         .riwayahCard(isPresented: $showsRiwayahCard, tag: shareQiraah, accent: settings.accentColor.color, shared: true)
     }
 
@@ -791,138 +782,17 @@ struct ShareAyahSheet: View {
     }
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                // What is being made comes first, the picture, the words or a link; the preview and
-                // the choices under it follow. It sat between the switches and the buttons before.
-                Picker("Action Mode", selection: $actionMode) {
-                    if imageAllowed { Text("Image").tag(ActionMode.image) }
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
-
-                // The preview takes every point the controls leave it.
-                GeometryReader { slot in
-                    ZStack {
-                        switch actionMode {
-                        case .link:
-                            // A run of ayahs links the run; a scattered selection its first ayah.
-                            ShareLinkPreview(title: linkTitle, link: shareLink)
-                        case .image:
-                            if let img = generatedImage {
-                                // The PREVIOUS image stays on screen while a regeneration runs (it is never
-                                // nilled mid-flight), dimmed slightly so the swap reads as an update, not a
-                                // teardown: this is what stopped the sheet's jump-and-reflow on every toggle.
-                                cardPreview(img, in: slot.size)
-                            } else {
-                                // First render only.
-                                LoadingStateView(message: nil, symbol: "photo", size: .page)
-                            }
-                        case .text:
-                            // Long text scrolls rather than shrinking to fit; short text rests in the middle.
-                            ScrollView {
-                                textPreview
-                                    .padding(.vertical, 12)
-                                    .frame(maxWidth: .infinity, minHeight: slot.size.height)
-                            }
-                        }
-                    }
-                    .frame(width: slot.size.width, height: slot.size.height)
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut(duration: 0.2), value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                // Hafs's words standing in for the share riwayah's (`hafsFallbackNotice`), under the
-                // preview in both modes: the copied text carries the same Arabic as the card.
-                if actionMode != .link, let notice = hafsFallbackNotice {
-                    Text(notice)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 4)
-                        .transition(.opacity)
-                }
-
-                if !imageAllowed {
-                    // Past `imageAyahLimit` there is no card, and the sheet says why instead of greying a segment.
-                    Text("Image cards are for up to \(Self.imageAyahLimit) ayahs; a longer selection shares as text.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 4)
-                }
-
-                // The card's design and what goes on it (or into the text); a link carries neither.
-                // Everything that shapes the card rather than choosing what goes on it (the face,
-                // tajweed, the cleanup switches, the information lines, the riwayah) is in the
-                // toolbar menu: `optionsMenu`.
-                if actionMode != .link {
-                    VStack(spacing: 12) {
-                        if actionMode == .image { styleRow }
-                        includeRow
-                    }
-                    .padding(.top, 10)
-                }
-
-                HStack(spacing: 12) {
-                    Button {
-                        performCopyOrGenerate()
-                    } label: {
-                        Label("Copy", systemImage: "doc.on.doc")
-                            .font(.headline)
-                    }
-                    .buttonStyle(.glassAction(tinted: false))
-
-                    Button {
-                        settings.hapticFeedback()
-                        performShareOrGenerate()
-                    } label: {
-                        Label("Share", systemImage: "square.and.arrow.up")
-                            .font(.headline)
-                            .scaleEffect(isSharing ? 0.96 : 1)
-                    }
-                    .buttonStyle(.glassAction)
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 14)
-                .padding(.bottom, 12)
-                .sheet(isPresented: $showingActivityView) {
-                    // didCompleteShare gates the auto-dismiss below: cancelling the share sheet used to
-                    // dismiss ShareAyahSheet too, throwing away the user's configured preview ("it reset").
-                    if #available(iOS 16.0, *) {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                            .presentationDetents([.medium])
-                    } else {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                    }
-                }
-            }
-            .navigationTitle(sheetTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    if actionMode != .link { optionsMenu }
-                }
-            }
-            // This sheet had no dismiss control at all - you could only swipe it away or complete a share.
-            .sheetDismissToolbar()
-            // Full-size before the wash so the background always covers the whole sheet.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
+        ShareSheetFrame(title: isMultiple ? sheetTitle : String(localized: "Share Ayah"), mode: $actionMode, modes: imageAllowed ? [.image, .text, .link] : [.text, .link], backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        notes: notes,
+                        showsOptions: true,
+                        copy: performCopyOrGenerate, share: performShareOrGenerate) { slot in
+            preview(in: slot)
+        } includes: {
+            includeRow
+        } options: {
+            optionsMenu
         }
-        // Switched to the card in a sheet that opened at the medium detent (on Text): the card is
-        // drawn at its real size, so the sheet rises to show it.
-        .sheetPrefersLarge(didFinishInitialSetup && actionMode == .image && imageAllowed)
-        .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
             didInit = true
@@ -1018,19 +888,40 @@ struct ShareAyahSheet: View {
                 shareSettings = updatedShareSettings(includeQiraah: false)
             }
         }
-        .onChange(of: showingActivityView) { open in
-            // Close the whole sheet only after a COMPLETED share. On cancel, stay put with the configured
-            // preview intact.
-            if !open && didCompleteShare {
-                closeAfterSharing()
+    }
+
+    @ViewBuilder
+    private func preview(in slot: CGSize) -> some View {
+        switch actionMode {
+        case .link:
+            // A run of ayahs links the run; a scattered selection its first ayah.
+            ShareLinkPreview(title: linkTitle, link: shareLink)
+        case .image:
+            if let img = generatedImage {
+                // The PREVIOUS image stays on screen while a regeneration runs (it is never
+                // nilled mid-flight), dimmed slightly so the swap reads as an update, not a
+                // teardown: this is what stopped the sheet's jump-and-reflow on every toggle.
+                cardPreview(img, in: slot)
+            } else {
+                // First render only.
+                LoadingStateView(message: nil, symbol: "photo", size: .page)
+            }
+        case .text:
+            // Long text scrolls rather than shrinking to fit; short text rests in the middle.
+            ScrollView {
+                textPreview
+                    .padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, minHeight: slot.height)
             }
         }
     }
 
-    /// The image card's design: one small picture per backdrop (`ShareStyleRow`). The choice is
-    /// remembered and Copy Image from the actions sheet follows it.
-    private var styleRow: some View {
-        ShareStyleRow(selection: $storedBackdrop)
+    /// Why the card or the text is not what was asked for: Hafs's words standing in for the share riwayah's
+    /// (`hafsFallbackNotice`; the copied text carries the same Arabic as the card), and past
+    /// `imageAyahLimit` why there is no card.
+    private var notes: [String] {
+        [actionMode == .link ? nil : hafsFallbackNotice,
+         imageAllowed ? nil : String(localized: "Image cards are for up to \(Self.imageAyahLimit) ayahs; a longer selection shares as text.")].compactMap { $0 }
     }
 
     /// How many of the parts (Arabic, transliteration, each translation) are on. The last
@@ -1195,7 +1086,6 @@ struct ShareAyahSheet: View {
 
     private func presentShareSheet(with items: [Any]) {
         animateShare {
-            didCompleteShare = false
             activityItems = items
             showingActivityView = true
         }

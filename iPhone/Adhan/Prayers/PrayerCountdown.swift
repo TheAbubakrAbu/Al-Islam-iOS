@@ -167,7 +167,7 @@ struct PrayerCountdown: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 settings.hapticFeedback()
-                withAnimation { settings.showPrayerInfo.toggle() }
+                RowGrowth.toggle { settings.showPrayerInfo.toggle() }
             }
     }
 
@@ -213,13 +213,10 @@ struct PrayerCountdown: View {
 
     @ViewBuilder
     private func prayerSummary(current: Prayer, next: Prayer) -> some View {
-        VStack {
-            summaryRow(current: current, next: next)
-            
-            if settings.showPrayerInfo {
+        summaryRow(current: current, next: next)
+            .opensBelow(settings.showPrayerInfo, spacing: 8, alignment: .center) {
                 prayerInfoRow(current: current, next: next)
             }
-        }
         .padding(.bottom, -2)
     }
 

@@ -12,6 +12,8 @@ struct AlIslamApp: App {
     /// Before everything, so before any store is read: a run started while the phone has not been
     /// unlocked since it was switched on ends here (`LockedStores`, AppLifecycle.swift).
     private let lockedStoresGuard: Void = LockedStores.leaveIfLocked()
+    /// Before the first text is asked for, which settles this run's language.
+    private let retiredTableMoved: Void = AppLanguage.retiredTableMoved
     /// Declared next so it starts next: stored properties are initialized in this order, and
     /// `Settings.shared` below already asks for a string. The interface's strings table is read on a
     /// background thread while the stores come up (`StringsTablePrewarm`).
@@ -187,6 +189,8 @@ struct AlIslamApp: App {
             // splash → main hand-off a real cross-fade. It's unmounted a beat after the fade completes.
             if splashPresented {
                 SplashScreen()
+                    // The app's own color under Multicolor; unsaid, it wore whichever tab stood behind it.
+                    .environment(\.accentPlace, .app)
                     .opacity(rootStage == .splash ? 1 : 0)
                     .allowsHitTesting(rootStage == .splash)
                     .accessibilityHidden(rootStage != .splash)
@@ -199,6 +203,8 @@ struct AlIslamApp: App {
             // own way out, by the same explicit opacity as the splash and for the same reason.
             if aboutYouPresented {
                 AboutYouView(isNewInstall: sawSplashThisLaunch)
+                    .coverOwnsStatusBar()
+                    .environment(\.accentPlace, .app)
                     .opacity(rootStage == .main || rootStage == .cloudOffer ? 0 : 1)
                     .allowsHitTesting(rootStage == .aboutYou)
                     .accessibilityHidden(rootStage != .aboutYou)
@@ -210,6 +216,8 @@ struct AlIslamApp: App {
             #if HAS_ICLOUD_BACKUP
             if cloudOfferPresented {
                 CloudOfferView(followsWelcome: sawSplashThisLaunch, isShowing: rootStage != .splash)
+                    .coverOwnsStatusBar()
+                    .environment(\.accentPlace, .app)
                     .opacity(rootStage == .main ? 0 : 1)
                     .allowsHitTesting(rootStage == .cloudOffer)
                     .accessibilityHidden(rootStage != .cloudOffer)
@@ -693,6 +701,17 @@ private struct MainTabView: View {
                     guard !Task.isCancelled else { return }
                 }
                 await QiraatPlacesExport.run()
+            }
+            // "-exportQiraatRules" - count every rule of every ayah by riwayah (see QiraatRulesExport), into
+            // Documents/qiraat-rules.json, for Scripts/build_qiraat_rule_counts.py.
+            .task {
+                guard ProcessInfo.processInfo.arguments.contains("-exportQiraatRules") else { return }
+                await AppReveal.waitUntilRevealed()
+                while QuranData.shared.quran.count < 114 {
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                    guard !Task.isCancelled else { return }
+                }
+                await QiraatRulesExport.run()
             }
             // "-qiraatBench [places]" - time the Qiraat Explorer's Next tap over the real place
             // list, alignment split from the resolve and diff (see QiraatExplorerBench). Build with
@@ -1391,9 +1410,19 @@ private struct TabBarPlaces: UIViewRepresentable {
 // A view with no stored properties is the same value every time, so SwiftUI stops here and never asks
 // for its body again: the tab under it only ever answers to its own state and what it observes.
 
+/// A tab the launch did not prepare (Low Power Mode prepares none but the first) opens on its skeleton the
+/// first time it is tapped, as a pushed page does. One prepared behind the cover is there whole.
+private struct TabOpening: ViewModifier {
+    @State private var opening: PageOpening? = LaunchWarmup.shared.isWarm ? PageOpening() : nil
+
+    func body(content: Content) -> some View {
+        content.environment(\.pageOpening, opening)
+    }
+}
+
 private struct AdhanTabRoot: View {
     var body: some View {
-        AdhanView().environment(\.accentPlace, .adhan)
+        AdhanView().environment(\.accentPlace, .adhan).modifier(TabOpening())
     }
 }
 
@@ -1401,7 +1430,7 @@ private struct QuranTabRoot: View {
     /// Whether the Quran tab is the one on screen: the only thing the root is told.
     let isActive: Bool
 
-    var body: some View { QuranView(isActiveTab: isActive).environment(\.accentPlace, .quran) }
+    var body: some View { QuranView(isActiveTab: isActive).environment(\.accentPlace, .quran).modifier(TabOpening()) }
 }
 
 // The three light tabs also say when they have appeared: the walk behind the launch cover waits for
@@ -1409,19 +1438,19 @@ private struct QuranTabRoot: View {
 
 private struct HadithTabRoot: View {
     var body: some View {
-        HadithView().environment(\.accentPlace, .hadith).onAppear { LaunchWarmup.shared.markTabBuilt("hadith") }
+        HadithView().environment(\.accentPlace, .hadith).modifier(TabOpening()).onAppear { LaunchWarmup.shared.markTabBuilt("hadith") }
     }
 }
 
 private struct IslamTabRoot: View {
     var body: some View {
-        IslamView().environment(\.accentPlace, .islam).onAppear { LaunchWarmup.shared.markTabBuilt("islam") }
+        IslamView().environment(\.accentPlace, .islam).modifier(TabOpening()).onAppear { LaunchWarmup.shared.markTabBuilt("islam") }
     }
 }
 
 private struct SettingsTabRoot: View {
     var body: some View {
-        SettingsView().environment(\.accentPlace, .app).onAppear { LaunchWarmup.shared.markTabBuilt("settings") }
+        SettingsView().environment(\.accentPlace, .app).modifier(TabOpening()).onAppear { LaunchWarmup.shared.markTabBuilt("settings") }
     }
 }
 

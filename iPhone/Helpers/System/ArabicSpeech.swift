@@ -187,6 +187,53 @@ final class ArabicSpeech: NSObject, ObservableObject {
         }
     }
 
+    /// The voices that say what Arabic does not (`ForeignSound`), by language code. Resolved with the other two.
+    @Published private var foreignVoices: [String: AVSpeechSynthesisVoice] = [:]
+
+    nonisolated private static func bestForeignVoices() -> [String: AVSpeechSynthesisVoice] {
+        let voices = AVSpeechSynthesisVoice.speechVoices()
+        return ForeignSound.languages.reduce(into: [:]) { found, language in
+            found[language] = voices
+                .filter { $0.language == language || $0.language.hasPrefix(language + "-") }
+                .max { $0.quality.rawValue < $1.quality.rawValue }
+        }
+    }
+
+    /// The voice that says `sound`, and the spelling to hand it: the first of its languages this device has.
+    private func foreignVoice(for sound: ForeignSound) -> (voice: AVSpeechSynthesisVoice, text: String)? {
+        for spelling in sound.spellings {
+            if let voice = spelling.language == "en" ? englishVoice : foreignVoices[spelling.language] {
+                return (voice, spelling.text)
+            }
+        }
+        return nil
+    }
+
+    func canSay(_ sound: ForeignSound) -> Bool { foreignVoice(for: sound) != nil }
+
+    /// Says a sound Arabic does not have, in the voice of a language that has it. `currentText` is the word as the
+    /// page writes it, so its row lights like any other. Silent on a device with none of the voices.
+    func speak(_ sound: ForeignSound, rate: Float = 0.35) {
+        if !voiceResolved {
+            resolveVoice(then: { _ in ArabicSpeech.shared.speak(sound, rate: rate) })
+            return
+        }
+        guard let (voice, text) = foreignVoice(for: sound), !reentering else { return }
+        reentering = true
+        defer { reentering = false }
+
+        Self.quietOtherAudio?()
+        stop()
+        currentText = sound.shown
+        activateSession { [self] in
+            let item = AVSpeechUtterance(string: text)
+            item.voice = voice
+            item.rate = rate
+            utteranceOwners[item] = sound.shown
+            synthesizer.speak(item)
+        }
+    }
+
     /// Resolved once and kept, and resolved OFF the main thread.
     ///
     /// `speechVoices()` is documented above as 5-30 ms, which is what it costs on a phone. On a Mac it
@@ -221,10 +268,12 @@ final class ArabicSpeech: NSObject, ObservableObject {
         Self.voiceQueue.async {
             let resolved = Self.bestArabicVoice()
             let english = Self.bestEnglishVoice()
+            let foreign = Self.bestForeignVoices()
             Task { @MainActor in
                 let speech = ArabicSpeech.shared
                 speech.arabicVoice = resolved
                 speech.englishVoice = english
+                speech.foreignVoices = foreign
                 speech.voiceResolved = true
                 speech.voiceResolving = false
                 ArabicVoiceAvailability.shared.update(resolved != nil)

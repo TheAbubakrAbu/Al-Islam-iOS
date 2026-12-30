@@ -79,7 +79,7 @@ struct GuidesView: View {
             .islamArticleIndexSearch(.guides, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
-        .islamPageBar()
+        .islamPageBar(resource: "howToGuides")
         .navigationTitle("How-To Guides")
         .onAppear {
             IslamArticleSearchModel.prewarm()
@@ -103,7 +103,7 @@ struct GuidesView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "howToGuides")
         .navigationTitle("How-To Guides")
         #endif
     }
@@ -144,7 +144,7 @@ struct GuideSourcesSection: View {
 
                         Spacer(minLength: 4)
 
-                        Image(systemName: "arrow.up.right")
+                        Image(systemName: "arrow.up.forward")
                             .font(.caption2)
                             .foregroundColor(.secondary)
                     }
@@ -273,6 +273,7 @@ struct HowToPrayView: View {
                     ArticleStep("8. **Taslīm (تَسلِيم)**: end the prayer by turning the face to the right, then the left, saying each time “As-salāmu ʿalaykum wa-raḥmatu llāh.”")
                     #if os(iOS)
                     ArticleFigureCard("sevenBones")
+                    ArticleDoorRow(door: .resource("rakahCounter"))
                     #endif
                 }
 
@@ -407,6 +408,7 @@ struct HowToFastView: View {
                         ArticleBranch("Made up later", "The missed fasts are made up later."),
                         ArticleBranch("Fidyah", arabic: "فِديَة", "Feeding a needy person per day, given by those unable to fast at all."),
                     ])
+                    ArticleDoorRow(door: .fastingTracker)
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -470,6 +472,9 @@ struct HowToZakahView: View {
                             ArticleStat("595 g", "of silver: about the Niṣāb"),
                             ArticleStat("1 year", "lunar, held in full (Ḥawl)"),
                         ])
+                        #if os(iOS)
+                        ArticleDoorRow(door: .resource("zakahCalculator"))
+                        #endif
                     }
                 }
 
@@ -482,6 +487,9 @@ struct HowToZakahView: View {
                             ArticleStat("595 g", "of silver: about the Niṣāb"),
                             ArticleStat("1 year", "lunar, held in full (Ḥawl)"),
                         ])
+                        #if os(iOS)
+                        ArticleDoorRow(door: .resource("zakahCalculator"))
+                        #endif
                     }
                 }
 
@@ -542,6 +550,7 @@ struct HowToHajjView: View {
                     ], title: "Ḥajj: 8th to 13th of Dhul-Ḥijjah")
                     #if os(iOS)
                     ArticleFigureCard("hajjMap")
+                    HolySiteCard("hajj")
                     #endif
                 }
 
@@ -628,6 +637,7 @@ struct HowToUmrahView: View {
                     #endif
                     #if os(iOS)
                     ArticleFigureCard("kabahParts")
+                    HolySiteCard("kaaba")
                     #endif
                 }
 
@@ -4392,7 +4402,7 @@ struct ArticleSourcesSection: View {
             Spacer(minLength: 4)
 
             if linked {
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "arrow.up.forward")
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }

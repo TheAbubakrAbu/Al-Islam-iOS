@@ -466,12 +466,12 @@ struct WallpaperMakerView: View {
                     }
                 }
             }
-            .islamPageBar()
+            .islamPageBar(resource: "islamicWallpapers")
             .navigationTitle(String(localized: "Make a Wallpaper"))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
             .accentWashedBackground()
-            .confirmationDialog("Photos is off for Al-Islam", isPresented: $refused, titleVisibility: .visible) {
+            .questionDialog("Photos is off for Al-Islam", isPresented: $refused, titleVisibility: .visible) {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }

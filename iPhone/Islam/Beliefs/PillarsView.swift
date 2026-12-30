@@ -90,7 +90,7 @@ struct PillarsView: View {
             .islamArticleIndexSearch(.pillars, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
-        .islamPageBar()
+        .islamPageBar(resource: "pillarsAndBasics")
         .navigationTitle("Pillars & Beliefs")
         .onAppear {
             IslamArticleSearchModel.prewarm()
@@ -114,7 +114,7 @@ struct PillarsView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "pillarsAndBasics")
         .navigationTitle("Pillars & Beliefs")
         #endif
     }

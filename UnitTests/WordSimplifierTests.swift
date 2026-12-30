@@ -51,6 +51,47 @@ final class WordSimplifierTests: XCTestCase {
         }
     }
 
+    /// نَبَأَ ٱبۡنَيۡ (5:27): reading on changes nothing in the first word, so `juncture` is plain, yet the second
+    /// opens on a connecting alif that is not said. The page shows the pair for that (Abu, 2026-12-29: "next word
+    /// I believe is with a hamzatul wasl but not shown").
+    func testAWordBeforeAConnectingAlifIsReadIntoIt() {
+        let story = "\u{0646}\u{064E}\u{0628}\u{064E}\u{0623}\u{064E}"
+        let twoSons = "\u{0671}\u{0628}\u{06E1}\u{0646}\u{064E}\u{064A}\u{06E1}"
+        let adam = "\u{0621}\u{064E}\u{0627}\u{062F}\u{064E}\u{0645}\u{064E}"
+        XCTAssertEqual(WordSimplifier.juncture(story, into: twoSons), .plain)
+        XCTAssertTrue(WordSimplifier.opensOnWasl(twoSons))
+        XCTAssertFalse(WordSimplifier.opensOnWasl(adam))
+        XCTAssertFalse(WordSimplifier.opensOnWasl(nil))
+        // Read into, the simple spelling leaves the alif out; the mushaf's keeps it, and marks it as the letter
+        // the other spelling does not have.
+        let written = WordSimplifier.simplify(twoSons, options: .asWritten)
+        let simple = WordSimplifier.simplify(twoSons, options: all, context: .readInto(.joined))
+        XCTAssertEqual(written.text.unicodeScalars.first?.value, 0x0671)
+        XCTAssertEqual(simple.text.unicodeScalars.first?.value, 0x0628, simple.text)
+        XCTAssertEqual(WordSimplifier.changedLetters(in: written, from: simple).first, true)
+    }
+
+    /// Letters Apart (the Simple tab's Beginner Mode): one space between letters, each keeping its marks, and
+    /// three between two words, as `String.beginnerSpaced` writes the reader's text.
+    func testLettersApartSpacesTheLettersAsBeginnerModeDoes() {
+        let story = "\u{0646}\u{064E}\u{0628}\u{064E}\u{0623}\u{064E}"
+        let pair = story + " \u{0628}\u{06E1}\u{0646}\u{064E}\u{064A}\u{06E1}"
+        for text in [story, pair] {
+            let apart = WordSimplePage.lettersApart(AttributedString(text))
+            XCTAssertEqual(String(apart.characters), text.beginnerSpaced)
+        }
+        XCTAssertEqual(String(WordSimplePage.lettersApart(AttributedString(story)).characters).split(separator: " ").count, 3)
+        XCTAssertTrue(String(WordSimplePage.lettersApart(AttributedString(pair)).characters).contains("   "))
+        // What a letter wears (its color, its underline) stays on it and off the gap after it.
+        var marked = AttributedString(story)
+        let first = marked.characters.index(after: marked.startIndex)
+        marked[marked.startIndex..<first].link = URL(string: "letter:1")
+        let spaced = WordSimplePage.lettersApart(marked)
+        let runs = spaced.runs.filter { $0.link != nil }
+        XCTAssertEqual(runs.count, 1)
+        XCTAssertEqual(runs.first.map { String(spaced[$0.range].characters) }, "\u{0646}\u{064E}")
+    }
+
     /// A run of words as read: مِن رَّبِّهِمۡ loses the merged noon's shaddah work, and says it differs.
     func testPhraseRespellsARunOfWords() throws {
         // مِن رَّبِّهِمۡ

@@ -314,7 +314,7 @@ private struct NamesThreads: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(AppLanguage.isArabicScript ? NamePair.arabic(lit).shownTashkeel : NamePair.said(lit)).font(.headline)
                     Spacer(minLength: 8)
-                    Text("\(Self.totals[lit] ?? 0) ayahs").font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(.secondary)
+                    CountPill(count: Self.totals[lit] ?? 0, countText: String(localized: "\(Self.totals[lit] ?? 0) ayahs"))
                 }
                 // Every pair, so the bars add up to the count over them.
                 DataRowChart(bars: mine.map { DataBar(id: $0.id, label: $0.title, value: Double($0.places.count), spoken: String(localized: "\($0.places.count) ayahs")) },
@@ -356,7 +356,7 @@ private struct NamePairAyahs: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "namesOfAllah")
         .navigationTitle(pair.title)
         .navigationBarTitleDisplayMode(.inline)
         .listedAyahSheets($rowSheet)
@@ -643,7 +643,7 @@ struct NamesPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "namesOfAllah")
         .navigationTitle(String(localized: "The Names in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { NamesDetailsStore.shared.prewarm(); namesData.retryIfNeeded() }

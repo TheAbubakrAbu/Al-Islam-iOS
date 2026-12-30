@@ -6,17 +6,17 @@ import SwiftUI
 import SceneKit
 import Metal
 
+/// The two ways into a model: on its turntable, or standing in the room.
+private enum SiteOpening: String, Identifiable {
+    case model, room
+    var id: String { rawValue }
+}
+
 struct HolySitePage: View {
     let site: HolySite
 
-    private enum Opening: String, Identifiable {
-        case model, room
-        var id: String { rawValue }
-    }
-
     private let settings = Settings.shared
-    @State private var opening: Opening?
-    @State private var picture: UIImage?
+    @State private var opening: SiteOpening?
 
     var body: some View {
         List {
@@ -24,7 +24,7 @@ struct HolySitePage: View {
                 Button {
                     open(.model)
                 } label: {
-                    hero
+                    SiteHero(site: site)
                 }
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
@@ -88,32 +88,25 @@ struct HolySitePage: View {
                 Text(site.partsFooter)
             }
         }
-        .islamPageBar()
+        .islamPageBar(resource: site.resource)
         .navigationTitle(site.title)
         .applyConditionalListStyle()
         .fullScreenCover(item: $opening) { opening in
             ARExperienceView(kind: .kaaba, site: site, startsInRoom: opening == .room)
-        }
-        .task {
-            guard picture == nil else { return }
-            let scale = UIScreen.main.scale
-            let site = site
-            let made = await Task.detached(priority: .userInitiated) { SitePicture.make(site, scale: scale) }.value
-            withAnimation(.easeOut(duration: 0.25)) { picture = made }
         }
         #if DEBUG
         // `-kaabaOpen model` (or `room`): the viewer over this page, once the page is up, for screenshot runs.
         .task {
             let arguments = ProcessInfo.processInfo.arguments
             guard let i = arguments.firstIndex(of: "-kaabaOpen"), arguments.indices.contains(i + 1),
-                  let way = Opening(rawValue: arguments[i + 1]) else { return }
+                  let way = SiteOpening(rawValue: arguments[i + 1]) else { return }
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             opening = way
         }
         #endif
     }
 
-    private func open(_ way: Opening) {
+    private func open(_ way: SiteOpening) {
         settings.hapticFeedback()
         opening = way
     }
@@ -144,40 +137,151 @@ struct HolySitePage: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
+}
 
-    /// The model's picture, in the shape it keeps before the picture is there, so nothing moves when it arrives.
-    private var hero: some View {
+/// The model's picture, in its own shape.
+private struct SiteHero: View {
+    let site: HolySite
+
+    var body: some View {
         Color(red: 0.06, green: 0.07, blue: 0.10)
             .aspectRatio(SitePicture.shape, contentMode: .fit)
             .overlay {
-                if let picture {
-                    Image(uiImage: picture)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .transition(.opacity)
-                }
+                SitePicture.whole(site)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
             }
             .clipped()
             .contentShape(Rectangle())
     }
 }
 
-/// A still of a model from where its turntable rests, drawn off screen once and kept.
+/// One of the models as an article's card: its picture, which opens it, and under it the ways in. It stands on
+/// the pages of the three mosques, where a painting of each stood until 2026-12-29, and on the pages about the
+/// Hajj and the Umrah. The viewer covers the page instead of being pushed, so an article and a model's own page
+/// can never lead round to each other. Its words are the articles' language (`AppLanguage.article`).
+struct HolySiteCard: View {
+    @Environment(\.appearance) private var appearance
+
+    private let site: HolySite?
+    @State private var opening: SiteOpening?
+
+    /// `key` is a `HolySite`'s raw value, as an article's block names it (`ArticleBlock.holySite`).
+    init(_ key: String) {
+        site = HolySite(rawValue: key)
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        ZStack {
+            if let site {
+                VStack(alignment: .leading, spacing: 11) {
+                    ArticleCardTitle(text: site.articleName, systemImage: site.symbol, accent: accent)
+
+                    Button {
+                        open(.model)
+                    } label: {
+                        SiteHero(site: site)
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(site.pictureLabel)
+                    .accessibilityHint("Opens the model")
+                    .accessibilityIdentifier("siteCardPicture")
+
+                    ways(accent)
+                }
+                // At its own height: the buttons fill their row, and offered more they took it from the picture.
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(.vertical, 13).padding(.horizontal, 14)
+                .frame(maxWidth: .infinity)
+                .fullScreenCover(item: $opening) { opening in
+                    ARExperienceView(kind: .kaaba, site: site, startsInRoom: opening == .room)
+                }
+            }
+        }
+        .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .articleCardMargin()
+    }
+
+    /// The two ways in side by side, or the one a device without the camera's view of the room has.
+    @ViewBuilder
+    private func ways(_ accent: Color) -> some View {
+        if Self.offersRoom {
+            ShrinkTogether {
+                SummaryTileGrid(columns: 2, spacing: 8) {
+                    way(.model, accent).lineLimit(1)
+                    way(.room, accent).lineLimit(1)
+                }
+            } fallback: {
+                VStack(spacing: 8) {
+                    way(.model, accent)
+                    way(.room, accent)
+                }
+            }
+        } else {
+            way(.model, accent)
+        }
+    }
+
+    private func way(_ way: SiteOpening, _ accent: Color) -> some View {
+        Button {
+            open(way)
+        } label: {
+            // Not a `Label`: in a list one keeps extra room for its icon, which the fit above does not count, and
+            // the words were cut.
+            HStack(spacing: 5) {
+                Image(systemName: way == .model ? "cube" : "arkit")
+                Text(AppLanguage.article(way == .model ? "Open the Model" : "See It in Your Room"))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(accent)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 6).padding(.vertical, 6)
+                .frame(maxWidth: .infinity, minHeight: 40, maxHeight: .infinity)
+                .background(ChipShape(.subheadline).fill(accent.opacity(0.14)))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(way == .model ? "siteCardModel" : "siteCardRoom")
+    }
+
+    private func open(_ way: SiteOpening) {
+        Settings.shared.hapticFeedback()
+        opening = way
+    }
+
+    private static var offersRoom: Bool {
+        #if DEBUG
+        // `-siteCardRoom`: both ways on a simulator, which has no camera, so the pair can be pictured.
+        if ProcessInfo.processInfo.arguments.contains("-siteCardRoom") { return true }
+        #endif
+        return ARAvailability.cameraWorks
+    }
+}
+
+/// A still of a model from where its turntable rests, finished and in the app (Resources/Images.xcassets/Models).
+///
+/// Until 2026-12-29 each was drawn when it was first wanted: the whole model built and rendered, four of them for
+/// the 44 point pictures of the AR page. That page waited for them on the main thread, 1.8 s of its first 12 on a
+/// simulator (Abu: "opening AR has crazy lag"). Nothing draws one in the app any more. After a change to a model
+/// `testTheModelsPicturesAreTheModels` fails and says how to put its new picture in.
 enum SitePicture {
     /// Width over height.
     static let shape: CGFloat = 16.0 / 10.0
-    private static let lock = NSLock()
-    private static var kept: [HolySite: UIImage] = [:]
 
-    /// The picture already drawn, if there is one, without drawing it.
-    static func ready(_ site: HolySite) -> UIImage? {
-        lock.lock(); defer { lock.unlock() }
-        return kept[site]
-    }
+    /// The whole picture, for a page or a card.
+    static func whole(_ site: HolySite) -> Image { Image(name(site)) }
+    /// Its middle, small, for a row.
+    static func tile(_ site: HolySite) -> Image { Image(name(site) + " Tile") }
 
-    static func make(_ site: HolySite, scale: CGFloat) -> UIImage? {
-        lock.lock(); defer { lock.unlock() }
-        if let made = kept[site] { return made }
+    static func name(_ site: HolySite) -> String { site.rawValue.capitalized + " Model" }
+
+    #if DEBUG
+    /// Draws the picture from the model itself. Slow: for the test, never for a page.
+    static func make(_ site: HolySite) -> UIImage? {
         guard let device = MTLCreateSystemDefaultDevice() else { return nil }
         let scene = SCNScene()
         scene.background.contents = KaabaModel.studioBackdrop()
@@ -204,10 +308,8 @@ enum SitePicture {
         renderer.pointOfView = eye
         renderer.autoenablesDefaultLighting = false
         let width: CGFloat = 400
-        let size = CGSize(width: width * min(scale, 3), height: width / shape * min(scale, 3))
-        let image = renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
-        kept[site] = image
-        return image
+        let size = CGSize(width: width * 3, height: width / shape * 3)
+        return renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
     }
 
     /// How far off the picture's eye stands, and how far under the resting target it looks. The picture is
@@ -231,5 +333,6 @@ enum SitePicture {
             return (57, 0.6, 34)
         }
     }
+    #endif
 }
 #endif

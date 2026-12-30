@@ -51,11 +51,10 @@ struct GrammarPracticeView: View {
             }
             .themedListRowBackground()
         }
-        .pageFindBar(String(localized: "Search tests and drills"),
-                     share: PageShare(link: .resource("grammarPractice"), title: String(localized: "Grammar Practice"))) { query in
+        .pageFindBar(String(localized: "Search tests and drills")) { query in
             PracticeResults(query: query, parts: Self.parts)
         }
-        .islamPageBar()
+        .islamPageBar(resource: "grammarPractice")
         .navigationTitle("Grammar Practice")
         .openScreen(.grammarPractice)
         #if DEBUG

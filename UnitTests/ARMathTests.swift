@@ -527,6 +527,22 @@ final class ARMathTests: XCTestCase {
         }
     }
 
+    /// A phone held sideways has the card at its side: the model stands beside it, whole.
+    func testAModelStandsClearOfTheCardOnAWideScreen() {
+        for size in [CGSize(width: 874, height: 402), CGSize(width: 667, height: 375), CGSize(width: 1194, height: 834)] {
+            let clear = ARStage.clearWidth(size)
+            XCTAssertLessThanOrEqual(clear + ARStage.sideCard, size.width)
+            for site in HolySite.allCases {
+                let rest = site.rest
+                let eye = ARStage.orbitRest(size: size, target: rest.target, distance: rest.distance, halfWidth: rest.halfWidth)
+                let across = eye.distance * tan(21 * .pi / 180) * Float(clear / size.height)
+                XCTAssertGreaterThan(across, rest.halfWidth, "\(site.rawValue) is wider than what the card leaves at \(size)")
+            }
+        }
+        let tall = CGSize(width: 402, height: 874)
+        XCTAssertEqual(ARStage.clearWidth(tall), tall.width, "the card is across the foot of a tall screen")
+    }
+
     func testEveryModelStandsInARoom() {
         for site in HolySite.allCases {
             let sizes = site.sizes

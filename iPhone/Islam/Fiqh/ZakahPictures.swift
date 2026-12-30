@@ -369,7 +369,7 @@ struct ZakahPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "zakahCalculator")
         .navigationTitle(String(localized: "Zakaah in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
     }

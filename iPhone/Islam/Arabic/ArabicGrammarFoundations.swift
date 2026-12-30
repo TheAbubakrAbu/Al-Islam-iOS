@@ -126,9 +126,8 @@ struct ArabicGrammarView: View {
         .applyConditionalListStyle()
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search lessons"),
-                               share: PageShare(link: .resource("arabicGrammar"), title: String(localized: "Grammar Course")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search lessons"))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -137,7 +136,7 @@ struct ArabicGrammarView: View {
         }
         #endif
         .scrollDownHost($searchText)
-        .islamPageBar()
+        .islamPageBar(resource: "arabicGrammar")
         .navigationTitle("Grammar Course")
         .openScreen(.grammarCourse)
         #if DEBUG
@@ -299,10 +298,8 @@ struct ArabicGrammarView: View {
                 .font(.headline.weight(.heavy))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            Text(done > 0 ? String(localized: "\(done) of \(topics.count) done")
-                          : (topics.count == 1 ? String(localized: "1 lesson") : String(localized: "\(topics.count) lessons")))
-                .font(.caption2.weight(.bold))
-                .foregroundColor(done == topics.count ? accent : .secondary)
+            CountPill(count: topics.count, countText: done > 0 ? String(localized: "\(done) of \(topics.count) done")
+                        : (topics.count == 1 ? String(localized: "1 lesson") : String(localized: "\(topics.count) lessons")))
         }
         .padding(.vertical, 4)
     }

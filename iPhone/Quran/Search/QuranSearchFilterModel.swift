@@ -674,6 +674,15 @@ struct QuranBooleanQuery {
             case contains, startsWith, endsWith, exact
             /// Whole words, or a run of whole words: "رب" matches the word رب but not "ربهم".
             case wholeWord
+
+            var wordRule: SearchWordRule {
+                switch self {
+                case .contains: return .anywhere
+                case .startsWith: return .startsWith
+                case .endsWith: return .endsWith
+                case .exact, .wholeWord: return .wholeWord
+                }
+            }
         }
 
         let value: String
@@ -693,7 +702,12 @@ struct QuranBooleanQuery {
         /// Set when the word was typed with a bare ء: it counts only where the ayah's hamza lane
         /// carries it, or "Without: ماء" would read as the particle ما and empty the list.
         var hamza: Settings.HamzaPrecisionFilter? = nil
+        /// The word as it may have been typed from the ear (`HeardSearch`); nil for a letter-for-letter term.
+        var heard: HeardSearch? = nil
     }
+
+    /// Whether any word asked for could be one typed from the ear: worth a second look when nothing was found.
+    var mayBeHeard: Bool { groups.contains { $0.contains { !$0.isNegated && $0.heard != nil } } }
 
     /// Empty = a query made of operators alone, which matches nothing.
     let groups: [[Term]]
@@ -790,6 +804,7 @@ struct QuranBooleanQuery {
                 if joinedSilent != silent { built.joinedSilentValue = joinedSilent }
             }
             built.hamza = Settings.HamzaPrecisionFilter(query: term)
+            if !letterForLetter { built.heard = HeardSearch(term) }
         }
         return built
     }
@@ -802,7 +817,11 @@ struct QuranBooleanQuery {
     /// gives the ayah's hamza-keeping fold (`Settings.HamzaPrecisionFilter.corpusLanes`), asked only
     /// by a word typed with a bare ء. With both, a term reads every lane the plain scan reads, so a
     /// word means the same ayahs under Without or All Words as it does typed alone.
-    func matches(haystack: String, tokens: [String], silent: String? = nil, hamzaLanes: (() -> String?)? = nil,
+    ///
+    /// `heard`, the ayah's own Arabic, is given only when a first pass found nothing: a word may then be one
+    /// typed from the ear, under Without too.
+    func matches(haystack: String, tokens: [String], silent: String? = nil, heard: HeardSearch.Line? = nil,
+                 hamzaLanes: (() -> String?)? = nil,
                  tashkeel: () -> String, exactEnglish: () -> String) -> Bool {
         groups.contains { andTerms in
             andTerms.allSatisfy { term in
@@ -815,6 +834,7 @@ struct QuranBooleanQuery {
                 } else {
                     found = Self.carries(term, haystack: haystack, tokens: tokens, silent: silent)
                     if found, let hamza = term.hamza, let hamzaLanes { found = hamza.matches(lanes: hamzaLanes()) }
+                    if !found, let heard, let word = term.heard { found = word.isIn(heard, rule: term.matchMode.wordRule) }
                     if found, term.requiresTashkeelMatch {
                         found = term.tashkeelPattern.isEmpty || tashkeel().contains(term.tashkeelPattern)
                     }

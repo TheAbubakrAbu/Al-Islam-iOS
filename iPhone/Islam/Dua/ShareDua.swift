@@ -65,7 +65,6 @@ struct DuaShareSheet: View {
     @State private var generatedImage: UIImage?
     @State private var activityItems: [Any] = []
     @State private var showingActivityView = false
-    @State private var didCompleteShare = false
     @State private var didInit = false
     @State private var didFinishInitialSetup = false
     @State private var isGeneratingImage = false
@@ -134,57 +133,16 @@ struct DuaShareSheet: View {
     }
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                Picker("Action Mode", selection: $actionMode) {
-                    Text("Image").tag(ActionMode.image)
-                    Text("Text").tag(ActionMode.text)
-                    if content.link != nil {
-                        Text("Link").tag(ActionMode.link)
-                    }
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
-
-                GeometryReader { slot in
-                    preview(in: slot.size)
-                        .frame(width: slot.size.width, height: slot.size.height)
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut(duration: 0.2), value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                if actionMode != .link {
-                    VStack(spacing: 12) {
-                        if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
-                        includeRow
-                    }
-                    .padding(.top, 10)
-                }
-
-                ShareSheetActions(isSharing: isSharing, copy: performCopy, share: performShare)
-                    .sheet(isPresented: $showingActivityView) {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                            .presentationDetents([.medium])
-                    }
-            }
-            .navigationTitle(content.title)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    // The options only shape the Arabic: nothing to offer without it, or for a link.
-                    if usesArabic, actionMode != .link {
-                        optionsMenu
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
+        ShareSheetFrame(title: content.title, mode: $actionMode, modes: content.link == nil ? [.image, .text] : [.image, .text, .link], backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        showsOptions: usesArabic,
+                        copy: performCopy, share: performShare) { slot in
+            preview(in: slot)
+        } includes: {
+            includeRow
+        } options: {
+            optionsMenu
         }
-        .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
             didInit = true
@@ -213,13 +171,6 @@ struct DuaShareSheet: View {
             if didFinishInitialSetup { settings.hapticFeedback() }
             if newValue != .link { storedActionModeRaw = newValue.rawValue }
             if newValue == .image && generatedImage == nil { generatePreviewImage() }
-        }
-        .onChange(of: showingActivityView) { open in
-            // Close only after a COMPLETED share; on cancel the preview stays as it was set up.
-            if !open && didCompleteShare {
-                AppReviewManager.shared.notePause()
-                presentationMode.wrappedValue.dismiss()
-            }
         }
     }
 
@@ -278,7 +229,7 @@ struct DuaShareSheet: View {
     /// What shapes the Arabic, the hadith sheet's toolbar menu: the face on the card, and the
     /// tashkeel switch for the card and the text alike.
     private var optionsMenu: some View {
-        Menu {
+        ShareOptionsMenu {
             if actionMode == .image {
                 ArabicFaceMenuRows(
                     uthmani: String(localized: "Uthmaani"), indopak: String(localized: "IndoPak"),
@@ -292,12 +243,7 @@ struct DuaShareSheet: View {
                 Label("Hide Tashkeel and Signs", systemImage: "textformat")
             }
             .toggleStyle(.automatic)
-        } label: {
-            Image(systemName: "slider.horizontal.3")
         }
-        .fixedMenuOrder()
-        .tint(settings.accentColor.color)
-        .accessibilityLabel("Share options")
     }
 
     private func animateShare(completion: @escaping () -> Void) {
@@ -310,7 +256,6 @@ struct DuaShareSheet: View {
 
     private func presentShareSheet(with items: [Any]) {
         animateShare {
-            didCompleteShare = false
             activityItems = items
             showingActivityView = true
         }

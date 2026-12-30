@@ -128,8 +128,12 @@ enum QiraatLetters {
         if letter.raised == "ء" { return Sign.softened }
         let values = Set(letter.raw.unicodeScalars.map(\.value))
         if letter.raised != nil { return values.contains(0x06EC) ? Sign.softened : nil }
-        guard let base = letter.raw.unicodeScalars.first(where: isLetter) else { return nil }
         let next = letters.indices.contains(index + 1) ? letters[index + 1] : nil
+        guard let base = letter.raw.unicodeScalars.first(where: isLetter) else {
+            // A hamzah on a stroke of its own that leans while the noon before it does not: وَنَـٜٔا (17:83).
+            guard hasHamzah(letter), !hasVowel(letter), next.map(pairing) == "ا" else { return nil }
+            return values.contains(0x065C) ? Sign.lean : values.contains(0x06EA) ? Sign.slightLean : nil
+        }
         if values.contains(0x06DC) {
             guard base == "ص" else { return Sign.held }
             return letters.dropFirst(index + 1).prefix(4).map(pairing) == ["ي", "ط", "ر", "و"] ? Sign.smallSeen : Sign.asSeen
@@ -156,7 +160,9 @@ enum QiraatLetters {
             // The ra of رٜءٜا leans with its hamzah; and the letters that open some surahs (طٜه) are written
             // without vowels, and lean as they stand.
             let leansOn = next.map { hasHamzah($0) && !hasVowel($0) && $0.raw.unicodeScalars.contains(where: isLow) } ?? false
-            if beforeAlef || leansOn || !letters.contains(where: hasVowel) { return values.contains(0x065C) ? Sign.lean : Sign.slightLean }
+            // Before a joined word the ra of رَءَا leans alone (رٜءَا ٱلۡقَمَرَ).
+            let leansAlone = base == "ر" && next.map(hasHamzah) ?? false
+            if beforeAlef || leansOn || leansAlone || !letters.contains(where: hasVowel) { return values.contains(0x065C) ? Sign.lean : Sign.slightLean }
         }
         if long.contains(base) { return Sign.softened }
         // Before a doubled letter a vowel passed over (يَه۬دِّي); elsewhere the lips rounded (س۬يٓءَ, لَّد۬نِهِۦ).
@@ -217,6 +223,96 @@ enum QiraatLetters {
         }
         return level(one) == level(other)
     }
+
+    // MARK: Heard alone
+
+    // What makes a difference real (Abu, 2026-12-29: "for no real changes it doesn't consider hamza a real change
+    // like mu'minun versus muuminun what do you think?"): the word is said differently on its own. What only the
+    // word before or after it makes (a hamzah that gives its vowel away, a meem drawn out, a letter merged in) and
+    // how a print writes the joining alef are left to Every Difference.
+
+    /// Whether a word is heard to differ when it is said on its own, begun with and stopped at.
+    static func isHeardApart(_ word: String, from hafs: String) -> Bool {
+        guard var a = alone(hafs), var b = alone(word) else { return false }
+        guard a != b, let firstA = a.first, let firstB = b.first else { return a != b }
+        // A hamzah a word opens with is lost or eased only after another word; begun with, it is said.
+        let opened: (Key, Key) -> Bool = { full, other in
+            full.base == "ء" && !full.marks.contains(Sign.softened) && (other.base == "ا" && other.marks.isEmpty || other.marks.contains(Sign.softened))
+        }
+        if opened(firstA, firstB) || opened(firstB, firstA) { a.removeFirst(); b.removeFirst() }
+        if a == b { return false }
+        // The hamzah a word ends in goes only before a hamzah that opens the next: جَآءَ أَمۡرُنَا.
+        if let last = a.last, last.base == "ء", Array(a.dropLast()) == b { return false }
+        // The meem and the haa of a pronoun, drawn out with a full letter where the copies write one.
+        func drawn(_ long: [Key], _ short: [Key]) -> Bool {
+            guard long.count == short.count + 1, let end = long.last, end.base == "و" || end.base == "ي", end.marks.isEmpty,
+                  let held = short.last, held.base == "م" || held.base == "ه" else { return false }
+            return Array(long.dropLast()) == short
+        }
+        return !drawn(a, b) && !drawn(b, a)
+    }
+
+    /// Whether two words end on different vowels, each written with one (كَيۡدِ, كَيۡدَ; دَرَجَٰتٖ, دَرَجَٰتِ): heard by whoever
+    /// reads on, and no word before or after them makes it.
+    static func endsOtherwise(_ word: String, than hafs: String) -> Bool {
+        // The closed tanween and the open one are one vowel: which is written is the next word's doing.
+        let vowels: [UInt32: UInt32] = [0x064B: 0x064B, 0x064C: 0x064C, 0x064D: 0x064D, 0x064E: 0x064E, 0x064F: 0x064F, 0x0650: 0x0650,
+                                        0x08F0: 0x064B, 0x08F1: 0x064C, 0x08F2: 0x064D, 0x0657: 0x064B, 0x065E: 0x064C, 0x0656: 0x064D]
+        func closing(_ text: String) -> UInt32? { letters(of: text).last?.raw.unicodeScalars.compactMap { vowels[$0.value] }.first }
+        guard let a = closing(hafs), let b = closing(word) else { return false }
+        return a != b
+    }
+
+    /// The word's sounds as it is said alone. Nil for the letters that open some surahs: they are said by name.
+    private static func alone(_ text: String) -> [Key]? {
+        let letters = letters(of: text)
+        guard letters.contains(where: hasVowel) else { return nil }
+        var keys: [Key] = []
+        for (at, letter) in letters.enumerated() {
+            let scalars = letter.raw.unicodeScalars
+            var key = key(letter)
+            // Written and never read (جِاْيٓءَ, the alef after a plural's waw), or only the seat of a resting hamzah
+            // (فَٱدَّٰرَٰءۡتُمۡ).
+            if key.base == "ا", scalars.contains(where: { $0.value == 0x0652 }) { continue }
+            if letter.raised == "ا", letters.indices.contains(at + 1), hasHamzah(letters[at + 1]), letters[at + 1].raw.unicodeScalars.contains(where: { $0.value == 0x06E1 }) { continue }
+            let low = !hasVowel(letter) && !softens.contains(key.base) && scalars.contains(where: isLow)
+            if key.marks.remove(Sign.lean) != nil || key.marks.remove(Sign.slightLean) != nil || low {
+                // A vowel leaned is still that vowel.
+                key.marks.remove(Sign.clipped)
+                key.marks.insert(Sign.fathah)
+            }
+            // A long alef written as a ya: جَنَى, جَنَا.
+            if key.base == "ي", key.marks.isEmpty, keys.last?.marks.contains(Sign.fathah) ?? false { key.base = "ا" }
+            // A resting letter rests with its sign or without it; and what only joining makes (a breath held, an
+            // alef read by one who stops) is not heard alone.
+            key.marks.subtract([Sign.sukoon, Sign.held, Sign.silent, Sign.joined, Sign.carried])
+            if key.base == "ة" { key.base = "ت" }
+            // A long ya or waw written small inside a word (إِۦلَٰفِهِمۡ) is the long vowel written large.
+            let small: Unicode.Scalar? = key.marks.contains(Sign.smallYaa) ? "ي" : key.marks.contains(Sign.smallWaw) ? "و" : nil
+            key.marks.subtract([Sign.smallYaa, Sign.smallWaw])
+            keys.append(key)
+            if let small, at + 1 < letters.count { keys.append(Key(base: small, marks: [])) }
+        }
+        // Stopped at, a tanween after a fathah is a long alef: قَوۡمَۢا and قَوۡماَۢ.
+        if keys.count > 2, keys.last == Key(base: "ا", marks: []) {
+            let before = keys.count - 2
+            if keys[before].marks.remove(0x064B) != nil || keys[before].marks.isSubset(of: [Sign.shaddah]) { keys[before].marks.insert(Sign.fathah) }
+        }
+        // Begun with, a hamzah resting after a joining alef is a long vowel for everyone: ٱئۡتِنَا.
+        if keys.count > 1, keys[0] == Key(base: "ا", marks: []), keys[1].marks.isEmpty, ["ء", "ي", "و"].contains(keys[1].base) { keys[1].base = "ي" }
+        // The held lam of ٱللَّهِ and ٱلَّذِينَ, which some prints leave bare.
+        for at in keys.indices.dropFirst() where keys[at] == Key(base: "ل", marks: [Sign.shaddah, Sign.fathah]) {
+            if keys[at - 1].base == "ل" || keys[at - 1] == Key(base: "ا", marks: []) || at == 1 && keys[0].base == "ء" { keys[at].marks = [] }
+        }
+        // A shaddah on the first letter is the word before it, merged in; and a word stopped at loses the vowel
+        // of its last letter.
+        if let first = keys.indices.first { keys[first].marks.remove(Sign.shaddah) }
+        if let last = keys.indices.last { keys[last].marks.formIntersection([Sign.shaddah]) }
+        return keys
+    }
+
+    /// The letters a low dot softens (a hamzah's seat), where on any other it leans.
+    private static let softens: Set<Unicode.Scalar> = ["ا", "ٱ", "ي", "ى", "و"]
 
     // MARK: What a print only colours
 
@@ -516,7 +612,7 @@ struct QiraatLetterGrid: View, Equatable {
         /// The size of the names under the cells, before the text size.
         static let points: CGFloat = 10
 
-        var head: CGFloat { 18 * scale }
+        var head: CGFloat { 20 * scale }
         var box: CGFloat { 44 * scale }
         var foot: CGFloat { notes * 12 * scale + 4 }
         var row: CGFloat { head + box + foot + 8 }
@@ -591,10 +687,13 @@ private struct QiraatLetterGridInk: View, Equatable {
             for (row, reading) in table.rows.enumerated() {
                 // Everyone's name where the line holds them, else how many they are: the card above names them.
                 let named = context.fitted(reading.names, size: 11 * plot.scale, least: 9 * plot.scale, weight: .medium, color: .secondary, width: size.width)
-                let name = named.size.width <= size.width ? named
-                    : context.fitted(String(localized: "\(reading.voices) riwayat"), size: 11 * plot.scale, weight: .medium, color: .secondary, width: size.width)
-                context.draw(name.text, in: CGRect(x: rightToLeft ? max(size.width - name.size.width, 0) : 0, y: CGFloat(row) * plot.row,
-                                                   width: min(name.size.width + 1, size.width), height: plot.head))
+                if named.size.width <= size.width {
+                    context.draw(named.text, in: CGRect(x: rightToLeft ? max(size.width - named.size.width, 0) : 0, y: CGFloat(row) * plot.row,
+                                                        width: min(named.size.width + 1, size.width), height: plot.head))
+                } else {
+                    context.countPill(String(localized: "\(reading.voices) riwayat"), at: CGPoint(x: rightToLeft ? size.width : 0, y: CGFloat(row) * plot.row),
+                                      anchor: rightToLeft ? .topTrailing : .topLeading, size: 11 * plot.scale, accent: accent)
+                }
                 for column in 0..<table.columns {
                     let box = plot.rect(row, column)
                     let shape = Path(roundedRect: box, cornerRadius: 8, style: .continuous)

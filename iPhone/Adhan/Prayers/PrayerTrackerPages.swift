@@ -1187,7 +1187,7 @@ struct TrackerHelpView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     row("person.3", String(localized: "Jumuah (Friday prayer) counts as Dhuhr; marking either one covers that day's noon prayer."))
 
-                    row("airplane", String(localized: "While traveling, the combined Dhuhr/Asr and Maghrib/Isha each count as both of their prayers."))
+                    row("suitcase.fill", String(localized: "While traveling, the combined Dhuhr/Asr and Maghrib/Isha each count as both of their prayers."))
 
                     row("clock.arrow.circlepath", String(localized: "Missed a prayer? Pray it as soon as you remember. The Prophet ﷺ said: \"Whoever forgets a prayer, let him pray it when he remembers it\" (Bukhari 597). Then mark it here as prayed late."))
 

@@ -108,6 +108,8 @@ struct QiraatSiteReading: Identifiable, Equatable {
     var letters: [NSRange]? = nil
     /// The reference's word on the reading's form ("This is a passive form IV verb."), or "".
     var explanation = ""
+    /// Its form and root as the reference files them, or "".
+    var form = ""
     /// Each changed word's own rules from the reading's print (a joined mim, a lengthened pronoun ha,
     /// an imalah), word by word: what the reference, which notes one juncture, leaves unsaid (Abu,
     /// 2026-12-09: "not each change in qiraah is mentioned for each word").
@@ -157,6 +159,8 @@ struct QiraatSite: Identifiable {
     /// explain each part of it (`QiraatSiteTerm`).
     var category: String?
     var note = ""
+    /// The reference's row for it among the ayah's own (`QiraatVariantsStore.junctures`).
+    var row: Int?
 
     var id: Int { range.lowerBound }
 
@@ -205,6 +209,18 @@ struct QiraatPlace {
     var riwayahTints: [String: QiraatTint.Spec] = [:]
     /// Every madd of the ayah, reader by reader (Hafs is ""), each found in his own text.
     var madds: [String: [QiraatMaddSpot]] = [:]
+    /// Every other rule of the readings in the ayah, reader by reader, each found in his own text.
+    var rules: [String: QiraatRuleSpots] = [:]
+    /// Riwayat whose own text is not shown (the beta twelve, while they are off) and that the reference
+    /// names on these sites, in its spelling.
+    var referenceTags: [String] = []
+
+    /// Whose threads the ayah's picture draws: everyone with a text here, and those the reference speaks for
+    /// at every site (on the others he would be drawn beside Hafs on nobody's word).
+    var threadTags: [String] {
+        [Settings.Riwayah.hafsTag] + sides.filter { $0.change != nil }.map(\.tag)
+            + referenceTags.filter { tag in sites.allSatisfy { $0.reading(of: tag) != nil } }
+    }
 
     var key: String { "\(surah):\(hafsAyah)" }
 
@@ -291,12 +307,16 @@ enum QiraatPlaceBuilder {
                 audioTags = tags.filter { QiraatVariantAudioStore.shared.pair(tag: $0, surah: surah, ayah: hafsAyah) != nil }
             }
         }
-        let tints = Self.tints(hafsText: hafsText, hafsTokens: hafsTokens, sides: sides, sites: sites)
+        let referenceTags = annotate ? Self.addUnshown(&sites, surah: surah, hafsAyah: hafsAyah, hafsTokens: hafsTokens, shown: tags) : []
+        var tints = Self.tints(hafsText: hafsText, hafsTokens: hafsTokens, sides: sides, sites: sites)
+        for site in sites where site.changedHafs.isEmpty && site.changedRiwayah.isEmpty { tints.hafs.words.formUnion(site.range) }
         return QiraatPlace(surah: surah, hafsAyah: hafsAyah, everyDifference: everyDifference,
                            hafsText: hafsText, hafsTokens: hafsTokens, english: ayah?.textEnglishSaheeh ?? "",
                            sides: sides, sites: sites, audioTags: audioTags, hasReference: hasReference,
                            hafsTint: tints.hafs, riwayahTints: tints.riwayah,
-                           madds: annotate ? QiraatMaddSpot.spots(hafsTokens: hafsTokens, sides: sides) : [:])
+                           madds: annotate ? QiraatMaddSpot.spots(hafsTokens: hafsTokens, sides: sides) : [:],
+                           rules: annotate ? QiraatRuleFinder.spots(hafsTokens: hafsTokens, sides: sides, sites: sites) : [:],
+                           referenceTags: referenceTags)
     }
 
     /// Each riwayah resolved and diffed against Hafs, side by side on every core: the first place in
@@ -559,9 +579,87 @@ enum QiraatPlaceBuilder {
             } : nil
             guard let juncture = overlapping ?? unplaced ?? (sites.count == 1 && junctures.count == 1 ? junctures.first : nil) else { continue }
             used.insert(juncture.id)
+            sites[index].row = juncture.id
             describe(&sites[index], by: juncture)
         }
         return true
+    }
+
+    /// The riwayat whose own text is not shown (the beta twelve, while they are off), on the words the
+    /// reference gives them: a place names all twenty whichever texts are on, and a word only they read
+    /// differently has its card. One riwayah against another (`duel`) stays between the two.
+    private static func addUnshown(_ sites: inout [QiraatSite], surah: Int, hafsAyah: Int,
+                                   hafsTokens: [QiraatWordDiff.Token], shown tags: [String]) -> [String] {
+        guard tags.count > 2 else { return [] }
+        let known = Set(tags + [Settings.Riwayah.hafsTag])
+        let others = Settings.Riwayah.allOptions.sorted { $0.order < $1.order }.map(\.tag).filter { !known.contains($0) }
+        let variants = QiraatVariantsStore.shared
+        let rows = variants.junctures(surah: surah, ayah: hafsAyah)
+        guard !others.isEmpty, !rows.isEmpty else { return [] }
+        var named = Set<String>()
+
+        func add(_ tag: String, reading own: QiraatVariantsStore.Reading, to site: inout QiraatSite, row: QiraatVariantsStore.Juncture) {
+            named.insert(tag)
+            let at = site.readings.firstIndex { reading in
+                reading.tags.contains { variants.reading(in: row, followedBy: $0)?.id == own.id }
+            }
+            if let at {
+                site.readings[at].tags.append(tag)
+            } else {
+                var reading = QiraatSiteReading(id: (site.readings.map(\.id).max() ?? 0) + 1, text: own.text,
+                                                fontTag: Settings.Riwayah.hafsTag, tags: [tag], sound: QiraatLetters.sound(own.text))
+                describe(&reading, by: own)
+                site.readings.append(reading)
+            }
+        }
+
+        for index in sites.indices {
+            guard let row = sites[index].row, rows.indices.contains(row) else { continue }
+            for tag in others {
+                guard let own = variants.reading(in: rows[row], followedBy: tag) else { continue }
+                add(tag, reading: own, to: &sites[index], row: rows[row])
+            }
+        }
+        let taken = Set(sites.compactMap(\.row))
+        for row in rows where !taken.contains(row.id) {
+            let ranges = row.segments.filter { $0.key == "\(surah):\(hafsAyah)" }.compactMap(\.range)
+            guard let standard = variants.reading(in: row, followedBy: Settings.Riwayah.hafsTag),
+                  others.contains(where: { variants.reading(in: row, followedBy: $0).map { $0.id != standard.id } ?? false }),
+                  let low = ranges.map(\.lowerBound).min(), let high = ranges.map(\.upperBound).max(),
+                  high < hafsTokens.count, !sites.contains(where: { $0.range.overlaps(low...high) }) else { continue }
+            let words = (low...high).map { shown(hafsTokens[$0].text) }.filter { !$0.isEmpty }.joined(separator: " ")
+            var site = QiraatSite(range: low...high, readings: [
+                QiraatSiteReading(id: 0, text: words, fontTag: Settings.Riwayah.hafsTag, tags: [Settings.Riwayah.hafsTag] + tags,
+                                  sound: QiraatLetters.sound(words)),
+            ], changedHafs: [:], changedRiwayah: [:], aligned: [:])
+            site.row = row.id
+            describe(&site, by: row)
+            for tag in others {
+                guard let own = variants.reading(in: row, followedBy: tag) else { continue }
+                if own.id == standard.id {
+                    named.insert(tag)
+                    site.readings[0].tags.append(tag)
+                } else {
+                    add(tag, reading: own, to: &site, row: row)
+                }
+            }
+            sites.append(site)
+        }
+        let order = Dictionary(uniqueKeysWithValues: Settings.Riwayah.allOptions.map { ($0.tag, $0.order) })
+        for site in sites.indices {
+            for reading in sites[site].readings.indices {
+                sites[site].readings[reading].tags.sort { order[$0] ?? 99 < order[$1] ?? 99 }
+            }
+        }
+        sites.sort { $0.range.lowerBound < $1.range.lowerBound }
+        return others.filter(named.contains)
+    }
+
+    private static func describe(_ reading: inout QiraatSiteReading, by row: QiraatVariantsStore.Reading?) {
+        reading.english = row?.english ?? ""
+        reading.transliteration = row?.transliteration ?? ""
+        reading.explanation = QiraatVariantsStore.cleanedExplanation(row?.explanation ?? "")
+        reading.form = [row?.grammaticalForm ?? "", row?.rootLetters ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// What a row of the reference says of a site: its caption and note, and each reading's own English.
@@ -573,9 +671,7 @@ enum QiraatPlaceBuilder {
             let followed = site.readings[reading].tags.lazy
                 .compactMap { QiraatVariantsStore.shared.reading(in: juncture, followedBy: $0) }
                 .first
-            site.readings[reading].english = followed?.english ?? ""
-            site.readings[reading].transliteration = followed?.transliteration ?? ""
-            site.readings[reading].explanation = QiraatVariantsStore.cleanedExplanation(followed?.explanation ?? "")
+            describe(&site.readings[reading], by: followed)
         }
     }
 
@@ -592,6 +688,7 @@ enum QiraatPlaceBuilder {
             let range = sites[index].range
             if let quoting = range.lazy.compactMap({ counts.quotingRow(surah: surah, ayah: hafsAyah, token: $0) }).first,
                own.indices.contains(quoting) {
+                sites[index].row = quoting
                 describe(&sites[index], by: own[quoting])
                 continue
             }

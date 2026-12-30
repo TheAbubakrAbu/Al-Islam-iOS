@@ -263,7 +263,7 @@ final class TransliterationMarksTests: XCTestCase {
     }
 }
 
-/// Settings › Tashkeel and Marks: the English without its transliteration marks (`LatinMarks`, `en-simple.lproj`),
+/// Settings › Tashkeel and Marks: the English without its transliteration marks (`LatinMarks`, `en-GS.lproj`),
 /// and the Arabic without its vowel marks.
 final class LatinMarksTests: XCTestCase {
 
@@ -374,8 +374,57 @@ final class LatinMarksTests: XCTestCase {
 
     /// The table is never offered as a language, and the app calls itself English under it.
     func testTheTableIsNotALanguage() {
-        XCTAssertFalse(AppLanguage.choices.contains { $0.code.contains("simple") })
-        XCTAssertFalse(AppLanguage.code.contains("simple"))
+        XCTAssertFalse(AppLanguage.choices.contains { $0.code == AppLanguage.simpleEnglish })
+        XCTAssertNotEqual(AppLanguage.code, AppLanguage.simpleEnglish)
+    }
+
+    /// App Store Connect refuses a folder that is not a language with, at most, a script and a real country (ITMS-90176:
+    /// `en-simple`, and in other apps `es-formal` and `sr-SP`). Every bundle this build ships, and every folder in it.
+    func testEveryLanguageFolderHasANameAppleTakes() throws {
+        let app = Bundle.main.bundleURL
+        let bundles = [app] + ["PlugIns", "Watch"].flatMap { folder in
+            (FileManager.default.enumerator(at: app.appendingPathComponent(folder), includingPropertiesForKeys: nil)?
+                .compactMap { $0 as? URL } ?? []).filter { ["appex", "app"].contains($0.pathExtension) }
+        }
+        let countries = Set(Locale.isoRegionCodes).subtracting(["XK"]), languages = Set(Locale.isoLanguageCodes)
+        var checked = 0
+        for bundle in bundles {
+            for folder in try FileManager.default.contentsOfDirectory(atPath: bundle.path) where folder.hasSuffix(".lproj") {
+                let name = String(folder.dropLast(6)), parts = name.split(separator: "-").map(String.init)
+                checked += 1
+                guard name != "Base" else { continue }
+                XCTAssertTrue(languages.contains(parts[0]), "\(bundle.lastPathComponent)/\(folder)")
+                for part in parts.dropFirst() {
+                    XCTAssertTrue(part.count == 4 || countries.contains(part), "\(bundle.lastPathComponent)/\(folder)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 15)
+        XCTAssertGreaterThan(bundles.count, 1, "the widget's bundle was not found")
+    }
+
+    /// No phone opens the table by accident: every language this iOS knows, and English in every country.
+    func testNoPhoneFallsIntoTheTable() {
+        let shipped = Bundle.main.localizations.filter { $0 != "Base" }
+        XCTAssertTrue(shipped.contains(AppLanguage.simpleEnglish))
+        let phones = Set(Locale.availableIdentifiers.map { $0.replacingOccurrences(of: "_", with: "-") })
+            .union((Locale.isoRegionCodes + ["001", "150"]).map { "en-\($0)" })
+        XCTAssertGreaterThan(phones.count, 1_000)
+        let caught = phones.filter {
+            Bundle.preferredLocalizations(from: shipped, forPreferences: [$0]).first == AppLanguage.simpleEnglish
+        }
+        XCTAssertEqual(caught.sorted(), [AppLanguage.simpleEnglish], "only a phone set to that place itself")
+        XCTAssertEqual(Bundle.preferredLocalizations(from: shipped, forPreferences: [AppLanguage.simpleEnglish, "en-US"]).first,
+                       AppLanguage.simpleEnglish, "and the app can ask for it")
+    }
+
+    /// A phone whose marks were off under the table's old name keeps them off under the new one.
+    func testTheOldNameMovesOver() {
+        XCTAssertEqual(AppLanguage.movingRetiredTable(["en-simple", "en-US", "fr-FR"]), [AppLanguage.simpleEnglish, "en-US", "fr-FR"])
+        XCTAssertEqual(AppLanguage.movingRetiredTable(["en-simple", "en", "fr-FR"]), [AppLanguage.simpleEnglish, "en", "fr-FR"])
+        for own in [nil, [], ["en-US"], ["fr", "en-US"], [AppLanguage.simpleEnglish, "en-US"]] as [[String]?] {
+            XCTAssertNil(AppLanguage.movingRetiredTable(own))
+        }
     }
 
     /// What the app asks the system for, by the language chosen, the phone's own and the switch.
@@ -384,21 +433,21 @@ final class LatinMarksTests: XCTestCase {
             AppLanguage.preferences(chosen: chosen, phone: phone, phoneCode: code, hidesMarks: hides)
         }
         XCTAssertNil(asked(nil, ["en-US"], "en", false), "nothing to say: the app follows the phone")
-        XCTAssertEqual(asked(nil, ["en-US", "fr-FR"], "en", true), ["en-simple", "en-US", "fr-FR"])
+        XCTAssertEqual(asked(nil, ["en-US", "fr-FR"], "en", true), [AppLanguage.simpleEnglish, "en-US", "fr-FR"])
         XCTAssertNil(asked(nil, ["fr-FR", "en-US"], "fr", true), "French has no marked table of its own")
         XCTAssertEqual(asked("fr", ["en-US"], "en", true), ["fr", "en-US"])
-        XCTAssertEqual(asked("en", ["fr-FR"], "fr", true), ["en-simple", "en", "fr-FR"])
+        XCTAssertEqual(asked("en", ["fr-FR"], "fr", true), [AppLanguage.simpleEnglish, "en", "fr-FR"])
         XCTAssertEqual(asked("en", ["fr-FR"], "fr", false), ["en", "fr-FR"])
     }
 
-    /// The Settings app lists the table too ("English (SIMPLE)"): a pick there moves the switch, and nothing else does.
+    /// The Settings app lists the table too: a pick there moves the switch, and nothing else does.
     func testAPickInTheSettingsAppMovesTheSwitch() {
         func hides(_ own: [String]?, _ code: String, _ hidden: Bool, _ wrote: Bool) -> Bool? {
             AppLanguage.marksHidden(byPick: own, code: code, hidden: hidden, wroteSimple: wrote)
         }
-        XCTAssertEqual(hides(["en-simple", "en-US"], "en", false, false), true, "picked there")
+        XCTAssertEqual(hides([AppLanguage.simpleEnglish, "en-US"], "en", false, false), true, "picked there")
         XCTAssertEqual(hides(nil, "en", true, true), false, "English picked there, after the switch was off")
-        XCTAssertNil(hides(["en-simple", "en-US"], "en", true, true), "as the switch left it")
+        XCTAssertNil(hides([AppLanguage.simpleEnglish, "en-US"], "en", true, true), "as the switch left it")
         XCTAssertNil(hides(nil, "en", false, false))
         XCTAssertNil(hides(nil, "en", true, false), "a switch that came from iCloud: the table is still to be chosen")
         XCTAssertNil(hides(["fr", "en-US"], "fr", true, true), "another language says nothing about the marks")

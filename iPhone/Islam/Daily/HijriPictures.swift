@@ -683,7 +683,7 @@ struct HijriPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "hijriCalendarConverter")
         .navigationTitle(String(localized: "The Calendar in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
     }

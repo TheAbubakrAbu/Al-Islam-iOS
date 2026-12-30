@@ -1474,6 +1474,8 @@ enum ScrollProbe {
 /// - `first`: until the first frame after the action; `worst`: the longest gap between two frames, the
 ///   freeze a person sees (the bar is 100); `over50` / `over100`: how many gaps were that long;
 ///   `late`: the ms of late frames in all.
+/// - `answer`: until the first frame with another page in front (a push, a sheet, a tab): how long the tap
+///   seemed to do nothing. 0 when no other page came.
 /// - `busy`: until the main thread went quiet (three 100 ms windows in a row under 8% busy);
 ///   `settled=0` when it never did inside six seconds (a clock, a player).
 /// - `main`: main-thread CPU spent in that time. The number to compare two builds by, and the one a
@@ -1660,7 +1662,7 @@ enum TransitionProbe {
         case "link":
             if let link = appLink(rawArg) { action = { AppLinkRouter.open(link); return true } }
         case "mode":
-            action = { Settings.shared.quranPageMode.toggle(); return true }
+            action = { NotificationCenter.default.post(name: Notification.Name("AlIslamDebugReadingMode"), object: nil); return true }
         case "flip":
             // "flip:tajweed", "flip:reading", "flip:full", "flip:qiraat": the switches that recolor the reader,
             // written as their Toggles write them (Abu, 2026-12-28: "mad lag turning on reading colors").
@@ -1708,6 +1710,7 @@ enum TransitionProbe {
         }
 
         let recorder = Recorder()
+        recorder.front = { [weak walk] in frontPage(of: walk?.keyWindow()?.rootViewController) }
         recorder.start()
         try? await Task.sleep(nanoseconds: 60_000_000)
         _ = RenderCounter.drain()
@@ -1793,6 +1796,7 @@ enum TransitionProbe {
         fields.append(("did", did ? "1" : "0"))
         fields.append(("settled", settled ? "1" : "0"))
         fields.append(("first", ms(first)))
+        fields.append(("answer", ms(recorder.answeredAt.map { max(0, $0 - fired) } ?? 0)))
         fields.append(("worst", ms(gaps.max() ?? 0)))
         fields.append(("over50", "\(gaps.filter { $0 > 0.05 }.count)"))
         fields.append(("over100", "\(gaps.filter { $0 > 0.1 }.count)"))
@@ -1857,12 +1861,31 @@ enum TransitionProbe {
         }
     }
 
+    /// The page in front: the sheet on top, else the chosen tab's, else the last one pushed.
+    private static func frontPage(of root: UIViewController?) -> ObjectIdentifier? {
+        guard var page = root else { return nil }
+        while true {
+            if let sheet = page.presentedViewController, !sheet.isBeingDismissed { page = sheet; continue }
+            if let tabs = page as? UITabBarController, let chosen = tabs.selectedViewController { page = chosen; continue }
+            if let stack = page as? UINavigationController, let top = stack.topViewController { page = top; continue }
+            guard let inner = page.children.last(where: { $0 is UINavigationController || $0 is UITabBarController })
+                ?? page.children.last(where: { !$0.children.isEmpty }) else { return ObjectIdentifier(page) }
+            page = inner
+        }
+    }
+
     /// Every frame's stamp while a transition runs, from a display link.
     @MainActor private final class Recorder: NSObject {
         private(set) var stamps: [(time: Double, frame: Double)] = []
         private var link: CADisplayLink?
+        /// What page is in front, asked at every frame until it changes.
+        var front: (() -> ObjectIdentifier?)?
+        private var opened: ObjectIdentifier?
+        private(set) var answeredAt: Double?
+        private var arrived = false
 
         func start() {
+            opened = front?()
             let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
             ProbeRate.apply(to: link)
             link.add(to: .main, forMode: .common)
@@ -1876,6 +1899,9 @@ enum TransitionProbe {
 
         @objc private func tick(_ link: CADisplayLink) {
             stamps.append((link.timestamp, max(link.targetTimestamp - link.timestamp, 1.0 / 120)))
+            guard answeredAt == nil, let front else { return }
+            // The frame after the one that found it: the page's first layout runs in between.
+            if arrived { answeredAt = link.timestamp } else { arrived = front() != opened }
         }
     }
 }

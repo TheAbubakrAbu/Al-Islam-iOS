@@ -1,36 +1,10 @@
 import XCTest
 @testable import iPhone
 
-/// The edges of a day: what is left of a plan once today is read, the evening after a reading past midnight, a
+/// The edges of a day (a plan's own are `PlannerPortionTests`): a date that goes back, the evening after a reading past midnight, a
 /// pause carried into another time zone, and "100%" kept for the whole of it.
 @MainActor
 final class DayEdgeTests: XCTestCase {
-    private func plan(_ perDay: Int) -> QuranPlan {
-        QuranPlan(startDate: Date(), endDate: nil, ayahsPerDay: perDay, dayKey: "", dayStartCompleted: 0, startCompleted: 0)
-    }
-
-    private func days(_ perDay: Int, remaining: Int, doneToday: Int) -> Int? {
-        QuranPlannerMath.projectedFinish(plan: plan(perDay), remaining: remaining, doneToday: doneToday).flatMap {
-            Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: $0).day
-        }
-    }
-
-    /// Today's own portion is today's until the day is over: reading part of it is being on the plan, and
-    /// "ahead" is only what is read past it (2026-12-25). Ten days, a hundred ayahs a day, two days gone.
-    func testThePaceIsAheadOnlyPastTodaysPortion() {
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: Date())
-        let plan = QuranPlan(startDate: calendar.date(byAdding: .day, value: -2, to: today)!,
-                             endDate: calendar.date(byAdding: .day, value: 7, to: today)!,
-                             ayahsPerDay: nil, dayKey: "", dayStartCompleted: 0, startCompleted: 0)
-        func pace(_ completed: Int) -> Int? { QuranPlannerMath.paceDelta(plan: plan, totalAyahs: 1_000, totalCompleted: completed) }
-        XCTAssertEqual(pace(150), -50, "behind is still behind")
-        XCTAssertEqual(pace(200), 0)
-        XCTAssertEqual(pace(250), 0, "half of today's hundred is on the plan, not fifty ahead")
-        XCTAssertEqual(pace(300), 0)
-        XCTAssertEqual(pace(350), 50, "past today's portion is ahead")
-    }
-
     /// The date can go back as well as forward (a flight west across midnight): the day returned to keeps
     /// what was read in it, and the day left keeps its own count (2026-12-25).
     func testADayReturnedToKeepsWhatWasReadInIt() {
@@ -47,16 +21,6 @@ final class DayEdgeTests: XCTestCase {
         XCTAssertEqual(plan?.dayStartCompleted, 310, "today already holds 40 of the 350")
         XCTAssertEqual(plan?.history?[tomorrow], 10, "the day left keeps what was read in it")
         XCTAssertNil(plan?.history?[today], "today is counted from the plan's own day again")
-    }
-
-    func testReadingTodaysAmountDoesNotMoveTheFinish() {
-        XCTAssertEqual(days(104, remaining: 6_236, doneToday: 0), 59)
-        XCTAssertEqual(days(104, remaining: 6_186, doneToday: 50), 59)
-        XCTAssertEqual(days(104, remaining: 6_132, doneToday: 104), 59)
-        XCTAssertEqual(days(104, remaining: 5_736, doneToday: 500), 56, "what is read ahead brings it nearer")
-        XCTAssertEqual(days(104, remaining: 100, doneToday: 104), 1, "tomorrow, when today's is already done")
-        XCTAssertEqual(days(104, remaining: 100, doneToday: 0), 0)
-        XCTAssertNil(days(104, remaining: 0, doneToday: 104))
     }
 
     // MARK: Reminders

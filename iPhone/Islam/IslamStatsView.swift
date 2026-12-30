@@ -924,7 +924,7 @@ struct IslamStatsView: View {
     private func pictureDoor<Destination: View, Label: View>(_ destination: Destination,
                                                              @ViewBuilder label: () -> Label) -> some View {
         NavigationLink {
-            destination.carryingOpenScreens(openScreens.union([.islamStats]), openScreenInstances)
+            LazyDestination { destination.carryingOpenScreens(openScreens.union([.islamStats]), openScreenInstances) }
         } label: {
             label()
         }

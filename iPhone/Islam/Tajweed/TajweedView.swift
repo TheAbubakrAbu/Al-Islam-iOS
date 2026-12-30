@@ -115,7 +115,7 @@ struct TajweedCourseView: View {
                         }
                     }
 
-                    if course == nil, TajweedLessonsStore.isBundled { loadingSection(.row) }
+                    if course == nil, TajweedLessonsStore.isBundled { loadingSection }
 
                     if let course, shows("stages") {
                         ForEach(Array(course.stages.enumerated()), id: \.element.id) { stageIndex, stage in
@@ -136,7 +136,7 @@ struct TajweedCourseView: View {
                     if shows("learnmore") { alsoInTheAppSection }
                 } else if course == nil, TajweedLessonsStore.isBundled {
                     // Typed before the pack landed: the spinner, not "no lessons match".
-                    loadingSection(.page)
+                    loadingSection
                 } else {
                     let matches = results(in: lessons)
                     if matches.isEmpty {
@@ -160,9 +160,8 @@ struct TajweedCourseView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             // The course's link beside its search (Abu, 2026-11-24: "allow me to share ... tajweed course").
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search lessons"),
-                               share: PageShare(link: .resource("tajweedCourse"), title: String(localized: "Tajweed Course")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search lessons"))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -396,9 +395,7 @@ struct TajweedCourseView: View {
                         .font(.headline.weight(.heavy))
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Text(chapter.lessons.count == 1 ? String(localized: "1 lesson") : String(localized: "\(chapter.lessons.count) lessons"))
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
+                    CountPill(count: chapter.lessons.count, countText: chapter.lessons.count == 1 ? String(localized: "1 lesson") : String(localized: "\(chapter.lessons.count) lessons"))
                 }
                 if !chapter.subtitle.isEmpty {
                     Text(chapter.subtitle.localizedDisplay)
@@ -423,11 +420,11 @@ struct TajweedCourseView: View {
         }
     }
 
-    /// The spinner that stands in for the course until the pack is parsed: a row among the index's
-    /// sections, or the whole page for a search typed before the pack landed.
-    private func loadingSection(_ size: EmptyStateView.Size) -> some View {
+    /// The outline that stands in for the course until the pack is parsed, among the index's sections and
+    /// for a search typed before the pack landed.
+    private var loadingSection: some View {
         Section {
-            LoadingStateView(message: nil, symbol: "graduationcap", size: size)
+            LoadingRows(symbol: "graduationcap")
         }
     }
 
@@ -566,7 +563,7 @@ struct TajweedCourseView: View {
             }
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedCourse")
         .navigationTitle("Tajweed Course")
         .task {
             guard course == nil, TajweedLessonsStore.isBundled else { return }

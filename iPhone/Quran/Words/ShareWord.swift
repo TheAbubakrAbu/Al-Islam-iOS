@@ -161,7 +161,6 @@ struct ShareWordSheet: View {
     @State private var generatedImage: UIImage?
     @State private var activityItems: [Any] = []
     @State private var showingActivityView = false
-    @State private var didCompleteShare = false
     @State private var didInit = false
     @State private var didFinishInitialSetup = false
     @State private var isGeneratingImage = false
@@ -178,47 +177,15 @@ struct ShareWordSheet: View {
     private var composed: String { word.composed(parts) }
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                Picker("Action Mode", selection: $actionMode) {
-                    Text("Image").tag(ActionMode.image)
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
-
-                GeometryReader { slot in
-                    preview(in: slot.size)
-                        .frame(width: slot.size.width, height: slot.size.height)
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut(duration: 0.2), value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                if actionMode != .link {
-                    VStack(spacing: 12) {
-                        if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
-                        includeRow
-                    }
-                    .padding(.top, 10)
-                }
-
-                ShareSheetActions(isSharing: isSharing, copy: performCopy, share: performShare)
-                    .sheet(isPresented: $showingActivityView) {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                            .presentationDetents([.medium])
-                    }
-            }
-            .navigationTitle("Share Word")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
+        ShareSheetFrame(title: String(localized: "Share Word"), mode: $actionMode, backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        copy: performCopy, share: performShare) { slot in
+            preview(in: slot)
+        } includes: {
+            includeRow
+        } options: {
+            EmptyView()
         }
-        .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
             didInit = true
@@ -241,13 +208,6 @@ struct ShareWordSheet: View {
             if didFinishInitialSetup { settings.hapticFeedback() }
             if newValue != .link { storedActionModeRaw = newValue.rawValue }
             if newValue == .image && generatedImage == nil { generatePreviewImage() }
-        }
-        .onChange(of: showingActivityView) { open in
-            // Close only after a COMPLETED share; on cancel the preview stays as it was set up.
-            if !open && didCompleteShare {
-                AppReviewManager.shared.notePause()
-                presentationMode.wrappedValue.dismiss()
-            }
         }
     }
 
@@ -307,7 +267,6 @@ struct ShareWordSheet: View {
 
     private func presentShareSheet(with items: [Any]) {
         animateShare {
-            didCompleteShare = false
             activityItems = items
             showingActivityView = true
         }

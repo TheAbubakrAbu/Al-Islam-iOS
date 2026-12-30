@@ -107,7 +107,8 @@ final class PrayerNotificationCategoryTests: XCTestCase {
         let categories = Settings.shared.prayerNotificationCategories()
         let byID = Dictionary(uniqueKeysWithValues: categories.map { ($0.identifier, $0) })
         XCTAssertNotNil(byID[Settings.nagCategoryIdentifier])
-        XCTAssertEqual(categories.count, 1 + 2 * Settings.trackablePrayerNames.count)
+        // The app keeps one set for all its notifications: the Quran Planner's reminder is in it too.
+        XCTAssertEqual(categories.count, 1 + 2 * Settings.trackablePrayerNames.count + Settings.otherNotificationCategories.count)
 
         let ask = try? XCTUnwrap(byID["PRAYER_ASK:Dhuhr"])
         // Every prayer notification ends with Pause for Today and Notification Settings (2026-12-14).

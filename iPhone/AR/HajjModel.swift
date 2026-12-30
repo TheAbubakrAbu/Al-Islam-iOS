@@ -117,7 +117,7 @@ enum HajjModel {
         plain(kit)
 
         root.adding(ground(kit), named: "ground")
-        let shadow = kit.shadow.node(ARDraw.flat(ARColor.white.platform, doubleSided: false))
+        let shadow = kit.shadow.node(shadowSurface())
         shadow.renderingOrder = -10
         root.adding(shadow, named: "shadow")
         root.adding(kit.earth.node(earthSurface()), named: "earth")
@@ -574,15 +574,33 @@ extension HajjModel {
             }
         }
         // The corners are walked from the south-east round by the north, and each spoke turns the same way.
-        let steps: [(Float, Float)] = [(-0.3, 0.55), (0.35, 0.50), (0.6, 0.26), (0.95, 0.09), (1.4, 0)]
+        let first = shadowSteps[0].reach, last = shadowSteps[shadowSteps.count - 1].reach
+        let white = simd_float4(repeating: 1)
         for i in spokes.indices {
             let a = spokes[i], b = spokes[(i + 1) % spokes.count]
-            for k in 1 ..< steps.count {
-                func spot(_ s: (at: simd_float2, out: simd_float2), _ d: Float) -> simd_float3 { simd_float3(s.at.x + s.out.x * d, 0.006, s.at.y + s.out.y * d) }
-                let near = simd_float4(0, 0, 0, steps[k - 1].1), far = simd_float4(0, 0, 0, steps[k].1)
-                kit.shadow.quad(spot(a, steps[k - 1].0), spot(b, steps[k - 1].0), spot(b, steps[k].0), spot(a, steps[k].0), simd_float3(0, 1, 0), tints: [near, near, far, far])
-            }
+            func spot(_ s: (at: simd_float2, out: simd_float2), _ d: Float) -> simd_float3 { simd_float3(s.at.x + s.out.x * d, 0.006, s.at.y + s.out.y * d) }
+            kit.shadow.quad(spot(a, first), spot(b, first), spot(b, last), spot(a, last), simd_float3(0, 1, 0),
+                            uv: [simd_float2(0, 0), simd_float2(1, 0), simd_float2(1, 1), simd_float2(0, 1)], tints: [white, white, white, white])
         }
+    }
+
+    /// How dark the foot's shadow is, by how far out from the frame.
+    private static let shadowSteps: [(reach: Float, dark: CGFloat)] = [(-0.3, 0.55), (0.35, 0.50), (0.6, 0.26), (0.95, 0.09), (1.4, 0)]
+
+    /// The shadow's fade, as a picture from the frame outwards. Not as tints of its corners: once the phone had been
+    /// turned SceneKit drew those without their see-through, and the map lay on a solid black slab (seen 2026-12-29).
+    private static func shadowSurface() -> SCNMaterial {
+        let first = shadowSteps[0].reach, whole = shadowSteps[shadowSteps.count - 1].reach - first
+        let picture = ARDraw.image(CGSize(width: 4, height: 256), scale: 1) { context, size in
+            let colors = shadowSteps.map { ARColor(white: 0, $0.dark).cg } as CFArray
+            let places = shadowSteps.map { CGFloat(($0.reach - first) / whole) }
+            guard let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: places) else { return }
+            context.drawLinearGradient(fade, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+        }
+        let material = ARDraw.flat(picture as Any, doubleSided: false)
+        material.diffuse.wrapS = .clamp
+        material.diffuse.wrapT = .clamp
+        return material
     }
 
     /// Layers of earth and stone, as a cut through the ground shows them. Its lowest line is plain white, for

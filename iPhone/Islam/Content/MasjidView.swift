@@ -172,6 +172,9 @@ struct PlaceLocatorQuickSearch: Identifiable, Hashable {
 
 /// Everything that distinguishes one place locator from another.
 struct PlaceLocatorProfile {
+    /// The tile it opens from (`IslamDestination`'s raw value), which its page's Share links to.
+    var resource: String { homeCacheKey == Self.masjid.homeCacheKey ? "masjidLocator" : "halalFoodLocator" }
+
     let title: String
     /// Shown next to the spinner in the results header.
     let loadingText: String
@@ -629,7 +632,7 @@ struct PlaceLocatorView: View {
             .adaptiveSafeArea(edge: .bottom, groundsBar: false) {
                 bottomStack
             }
-            .islamPageBar()
+            .islamPageBar(resource: profile.resource)
             .navigationTitle(profile.title)
             .navigationBarTitleDisplayMode(.inline)
             .onAppear {
@@ -1355,9 +1358,11 @@ struct PlaceLocatorView: View {
                 .accessibilityLabel(Text("Website"))
             }
 
-            ShareLink(item: Self.mapsURL(for: item, fallbackName: profile.fallbackName),
-                      subject: Text(item.name ?? profile.fallbackName),
-                      message: Text(formattedAddress(for: item))) {
+            Button {
+                AppLinkShare.share(PageShare(address: Self.mapsURL(for: item, fallbackName: profile.fallbackName),
+                                             title: item.name ?? profile.fallbackName, sheetTitle: String(localized: "Share Place"),
+                                             words: { formattedAddress(for: item) }))
+            } label: {
                 actionLabel(nil, systemImage: "square.and.arrow.up", filled: false, grows: false)
             }
             .accessibilityLabel("Share")
@@ -1417,7 +1422,7 @@ struct PlaceLocatorView: View {
                 settings.hapticFeedback()
                 AppClipboard.copy(phone)
             } label: {
-                Label("Copy Phone Number", systemImage: "phone")
+                Label("Copy Phone Number", systemImage: "doc.on.doc")
             }
         }
     }

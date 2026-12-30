@@ -1237,20 +1237,14 @@ struct RefrainGroupView: View {
                 Text(String(localized: "Surah \(group.id), \(group.name)"))
                     .font(.subheadline.weight(.semibold))
                 Spacer(minLength: 8)
-                Text(String(localized: "\(group.ayahs) ayahs"))
-                    .font(.caption)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                CountPill(count: group.ayahs, countText: String(localized: "\(group.ayahs) ayahs"))
             }
             ForEach(group.refrains) { refrain in
                 VStack(alignment: .leading, spacing: 5) {
                     words(refrain)
                     HStack(spacing: 8) {
                         RefrainBarcode(ayahs: group.ayahs, marks: refrain.positions, accent: accent)
-                        Text(String(localized: "\(refrain.positions.count) times"))
-                            .font(.caption.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(accent)
+                        CountPill(count: refrain.positions.count, countText: String(localized: "\(refrain.positions.count) times"))
                             .fixedSize()
                     }
                     if !refrain.elsewhere.isEmpty {
@@ -1628,7 +1622,7 @@ struct SurahThemeAtlas {
 
         var rows: [TopicRow] = []
         if ThematicTopicsStore.isBundled, ayahCount > 0 {
-            rows = Self.rows(of: ThematicTopicsStore.shared.topics(), surah: surah, ayahCount: ayahCount)
+            rows = Self.rows(of: TopicLibrary.shared.once(ThematicTopicsStore.shared.topics()), surah: surah, ayahCount: ayahCount)
         }
         topics = rows
     }
@@ -1769,15 +1763,16 @@ struct SurahThemesPictures: View {
 
         var body: some View {
             let long = segments.count > SurahThemesPictures.foldsPast
-            let folded = long && folds && !showsEvery
+            let first = long && folds ? SurahThemesPictures.foldedPassages : segments.count
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(folded ? Array(segments.prefix(SurahThemesPictures.foldedPassages)) : segments) { segment in
-                    row(segment)
-                }
+                ForEach(segments.prefix(first)) { row($0) }
                 if long, folds {
+                    GrowsInPlace(isOpen: showsEvery) {
+                        VStack(alignment: .leading, spacing: 0) { ForEach(segments.dropFirst(first)) { row($0) } }
+                    }
                     Button {
                         Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut) { showsEvery.toggle() }
+                        RowGrowth.toggle { showsEvery.toggle() }
                     } label: {
                         HStack(spacing: 6) {
                             Image(systemName: showsEvery ? "chevron.up.circle" : "chevron.down.circle")
@@ -1821,10 +1816,7 @@ struct SurahThemesPictures: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 8)
-                    Text(count.localizedDigits)
-                        .font(.caption2.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                    CountPill(count: segment.ayahCount, countText: count)
                 }
                 .padding(.vertical, 5)
                 .contentShape(Rectangle())

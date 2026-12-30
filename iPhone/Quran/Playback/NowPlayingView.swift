@@ -23,7 +23,15 @@ struct NowPlayingView: View {
     /// One row even when big: the page reader lays the bar across its whole width when it is wide
     /// (`PageReaderControlsPart.nowPlaying`), where the big player's three stacked rows only cost the
     /// page height.
-    private let singleRow: Bool
+    private let hostWantsOneRow: Bool
+    #if os(iOS)
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// The open player on one row: where its host is wide (the page reader), and everywhere on a phone held sideways,
+    /// whose height the stacked card would take whole.
+    private var singleRow: Bool { hostWantsOneRow || verticalSizeClass == .compact }
+    #else
+    private var singleRow: Bool { hostWantsOneRow }
+    #endif
 
     @State private var confirmClearQueue = false
     /// The range sheet (`CustomRangeAyahsSheet`): every ayah of the playing custom range. Raised by a
@@ -47,13 +55,15 @@ struct NowPlayingView: View {
     private final class RetainedContext { var value: PlaybackContext? }
     @State private var retained = RetainedContext()
 
-    /// Small (default) vs. big player. Stored on `settings` (not @AppStorage) so `withAnimation` animates it.
+    /// The player whole (the default since 2026-12-29), or folded to one slim row (`collapsedPlayerRow`). There were a
+    /// small player and a big one until then, close in height and far apart in use (Abu: "maybe we should just only
+    /// have expanded and collapsed, and collapsed actually collapses it").
     /// The page reader hands the size in instead (`expandedOverride`): there the card's room is the
     /// reader's to change in one step, so the card draws the size it has room for and follows the setting
     /// a beat late, through the reader (`SurahPageReader.applyPlayerExpanded`).
     private var isExpanded: Bool { expandedOverride ?? settings.nowPlayingExpanded }
     /// The size to draw, when the host decides it (see `isExpanded`); nil follows the setting. With an
-    /// override the small / big switch is NOT animated here: the host fades the card out and in around a
+    /// override the switch is NOT animated here: the host fades the card out and in around a
     /// one-step size change, and an animated height would sweep its inset under the page.
     private let expandedOverride: Bool?
 
@@ -68,7 +78,7 @@ struct NowPlayingView: View {
         self.quranView = quranView
         _scrollDown = scrollDown
         _searchText = searchText
-        self.singleRow = singleRow
+        self.hostWantsOneRow = singleRow
         self.expandedOverride = expanded
         self.onOpenPlayback = onOpenPlayback
     }
@@ -126,24 +136,15 @@ struct NowPlayingView: View {
                         playerRow(isPlaying: nowPlaying.isPlaying)
                     }
                 }
-                // Pin a stable full width so the small and big players are the same size and only the
-                // height animates - keeps the card from resizing sideways when expanding/collapsing.
-                // Centred on the one-row bar, which is only as tall as its controls.
-                .overlay(alignment: singleRow ? .trailing : .topTrailing) {
+                // The two card controls, in the same two places at both sizes: the ✕ that stops it at the leading
+                // corner, the chevron that folds and unfolds it at the trailing one. In the middle of a bar one row
+                // tall. The small player had no ✕, so in a sheet, where there is no other stop button, it could not
+                // be turned off (Abu, 2026-12-29).
+                .overlay(alignment: isOneRow ? .trailing : .topTrailing) {
                     expandToggleButton
                 }
-                // The quit button takes the corner opposite the expand button, on the same alignment
-                // rule, so the pair reads as one row of card controls.
-                //
-                // BIG PLAYER ONLY (Abu, 2026-10-07: "remove it from small playing view only keep it for
-                // big"). The compact bar is narrow and its title already runs close to both corners, so
-                // a second corner control there crowded the one line that matters. Stopping playback
-                // from the small bar is still a long press away ("Stop Playing" in the context menu),
-                // and expanding puts the button back.
-                .overlay(alignment: singleRow ? .leading : .topLeading) {
-                    if isExpanded {
-                        quitButton
-                    }
+                .overlay(alignment: isOneRow ? .leading : .topLeading) {
+                    quitButton
                 }
                 // The big player's speed menu, over its chip beside the reciter (`speedMark`).
                 .overlayPreferenceValue(RecitationSpeedChipBounds.self) { anchor in
@@ -152,12 +153,12 @@ struct NowPlayingView: View {
                 .contextMenu {
                     contextMenu(for: ctx)
                 }
-                .confirmationDialog("Clear the queue?", isPresented: $confirmClearQueue, titleVisibility: .visible) {
+                .questionDialog("Clear the queue?", isPresented: $confirmClearQueue, titleVisibility: .visible) {
                     Button("Clear Queue", role: .destructive) {
                         settings.hapticFeedback()
                         quranPlayer.clearSurahQueue()
                     }
-                    Button("Cancel") {}
+                    Button("Cancel", role: .cancel) {}
                 } message: {
                     Text("This removes all surahs you've queued up. This can't be undone.")
                 }
@@ -217,7 +218,7 @@ struct NowPlayingView: View {
         guard
             let surahNumber = nowPlaying.currentSurahNumber,
             let surah = quranPlayer.quranData.quran.first(where: { $0.id == surahNumber }),
-            nowPlaying.isPlaying || nowPlaying.isPaused
+            nowPlaying.isPlaying || nowPlaying.isPaused || nowPlaying.isStarting
         else {
             return nil
         }
@@ -279,19 +280,18 @@ struct NowPlayingView: View {
                 settings.hapticFeedback()
                 quranPlayer.seek(by: -10)
             }
-        #endif
 
+        playPauseButton(isPlaying: isPlaying, font: .title)
+        #else
         Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-            .font(WatchMetric.pick(.title, watch: .system(size: 26)))
+            .font(.system(size: 26))
             .foregroundColor(settings.accentColor.color)
             .contentShape(Rectangle())
             .onTapGesture {
                 settings.hapticFeedback()
-                // No withAnimation: wrapping play/pause in an animation transaction made the glass card
-                // briefly flash a black backing behind the (expanded) player. The icon swap alone needs
-                // no animation, and isPlaying||isPaused stays true across pause/resume so nothing else moves.
                 isPlaying ? quranPlayer.pause() : quranPlayer.resume()
             }
+        #endif
 
         #if os(iOS)
         Image(systemName: "goforward.10")
@@ -376,6 +376,9 @@ struct NowPlayingView: View {
                 .foregroundColor(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                // Past this the buttons, big already, took the times' room and left "0(" of each. The name over
+                // them grows on.
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
             // Media transport never mirrors: rewind stays left of play, the bar fills left to right,
             // elapsed time on the left (the Arabic interface flipped all of it).
@@ -467,7 +470,7 @@ struct NowPlayingView: View {
     }
 
     /// The lines the title block stacks, which are what set the card's height: the title, the reciter,
-    /// a custom range's range line, and (the small card only) that range's repeat counts.
+    /// a custom range's range line, and (the Watch's card only) that range's repeat counts.
     ///
     /// The page reader holds the card's band at the height it measured (`MushafReader.playerBand`) and
     /// measures again when this changes. Until 2026-11-21 nothing did: a range started over a recitation
@@ -477,7 +480,7 @@ struct NowPlayingView: View {
         var title = false
         var reciter = false
         var range = false
-        /// The range repeats: its own line on the small card, folded into the range line on the big one.
+        /// The range repeats: folded into the range line, or a line of its own on the Watch.
         var repeats = false
     }
 
@@ -488,8 +491,8 @@ struct NowPlayingView: View {
         let rangeTitle = nowPlaying.isPlayingCustomRange
             && nowPlaying.currentSurahNumber != nil && nowPlaying.currentAyahNumber != nil
         return TitleLines(
-            title: rangeTitle || nowPlaying.nowPlayingTitle != nil,
-            reciter: nowPlaying.nowPlayingReciter != nil,
+            title: rangeTitle || nowPlaying.nowPlayingTitle != nil || nowPlaying.isStarting,
+            reciter: nowPlaying.nowPlayingReciter != nil || nowPlaying.isStarting,
             range: range,
             repeats: range && rangeRepeats(nowPlaying)
         )
@@ -504,10 +507,39 @@ struct NowPlayingView: View {
            let surah = quranPlayer.quranData.quran.first(where: { $0.id == surahNumber }) {
             return "\(surah.displayName) \(surahNumber):\(ayahNumber)"
         }
+        #if os(iOS)
+        if nowPlaying.isStarting { return startingTitle }
+        #endif
         return nowPlaying.nowPlayingTitle
     }
 
-    /// Top-LEFT button that stops playback and dismisses the bar, mirroring the expand button opposite
+    #if os(iOS)
+    /// What was asked for, by name, while it loads: the player writes its own title once there is something to hear,
+    /// and until then still holds the last one's.
+    private var startingTitle: String? {
+        guard let number = nowPlaying.currentSurahNumber,
+              let surah = quranPlayer.quranData.quran.first(where: { $0.id == number }) else { return nil }
+        guard let ayah = nowPlaying.currentAyahNumber else { return String(localized: "Surah \(number): \(surah.displayName)") }
+        return "\(surah.displayName) \(number):\(ayah)"
+    }
+    #endif
+
+    #if os(iOS)
+    /// A bar one row tall: folded, or the wide reader's.
+    private var isOneRow: Bool { singleRow || !isExpanded }
+
+    /// The room each card control takes at its end of a one-row bar, and its touch target at both sizes.
+    private static let cardControl: CGFloat = 40
+
+    private func cardControlLabel(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.footnote.weight(.semibold))
+            .foregroundColor(.secondary)
+            .frame(width: Self.cardControl, height: Self.cardControl)
+            .contentShape(Rectangle())
+    }
+
+    /// Leading button that stops playback and dismisses the bar, mirroring the size button opposite
     /// it (Abu, 2026-10-07: "top left should be quit button"). Same action as the context menu's "Stop
     /// Playing", including the deferred `stop()`: this bar is the button's own host, so tearing it down
     /// synchronously inside the action cancels the action before it runs.
@@ -516,36 +548,45 @@ struct NowPlayingView: View {
             settings.hapticFeedback()
             DispatchQueue.main.async { quranPlayer.stop() }
         } label: {
-            Image(systemName: "xmark")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
-                .padding(8)
-                .contentShape(Rectangle())
+            cardControlLabel("xmark")
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Stop playing")
     }
 
-    /// Top-right button that toggles between the small and big player.
+    /// Trailing button that folds the player to one row and opens it again.
     private var expandToggleButton: some View {
         Button {
             settings.hapticFeedback()
             // Toggle WITHOUT a global withAnimation. A global transaction animated the whole enclosing
             // List, which squished the ayah/surah rows and scrolled the Quran list back to the top. The
-            // compact<->expanded size change is animated locally by `.animation(value: isExpanded)` on
+            // collapsed<->expanded size change is animated locally by `.animation(value: isExpanded)` on
             // playerRow, so only this card animates.
             settings.nowPlayingExpanded.toggle()
         } label: {
-            Image(systemName: isExpanded
-                  ? "arrow.down.right.and.arrow.up.left"
-                  : "arrow.up.left.and.arrow.down.right")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
-                .padding(8)
-                .contentShape(Rectangle())
+            cardControlLabel(isExpanded ? "chevron.down" : "chevron.up")
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(isExpanded ? "Collapse player" : "Expand player")
+        .accessibilityIdentifier("nowPlayingSize")
     }
+
+    /// Play or pause, and a turning mark in its place while there is nothing to hear yet.
+    private func playPauseButton(isPlaying: Bool, font: Font) -> some View {
+        PlayPauseMark(isPlaying: isPlaying, isLoading: nowPlaying.isLoading, isStarting: nowPlaying.isStarting,
+                      font: font, color: settings.accentColor.color)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                // Nothing to pause yet: the ✕ is the way out.
+                guard !nowPlaying.isStarting else { return }
+                settings.hapticFeedback()
+                // No withAnimation: wrapping play/pause in an animation transaction made the glass card
+                // briefly flash a black backing behind the (expanded) player. The icon swap alone needs
+                // no animation, and isPlaying||isPaused stays true across pause/resume so nothing else moves.
+                isPlaying ? quranPlayer.pause() : quranPlayer.resume()
+            }
+    }
+    #endif
 
     @ViewBuilder
     private func playerRow(isPlaying: Bool) -> some View {
@@ -556,14 +597,14 @@ struct NowPlayingView: View {
             } else if isExpanded {
                 expandedPlayerRow(isPlaying: isPlaying)
             } else {
-                compactPlayerRow(isPlaying: isPlaying)
+                collapsedPlayerRow(isPlaying: isPlaying)
             }
         }
         .transition(.opacity)
         // No `.animation(value: isPlaying || isPaused)` here: the appearance/disappearance of the player on
         // start/stop is already animated by the enclosing inset (`nowPlayingInset`), and a second animation
         // at this level fought with it - producing the weird morph when resuming and when playback ended.
-        // Animate only the compact<->expanded size change locally, from this single source. The expand button
+        // Animate only the collapsed<->expanded size change locally, from this single source. The expand button
         // no longer wraps the toggle in a global `withAnimation` (that animated the whole List - squishing
         // rows and resetting the Quran scroll), so there's no longer a second animation to fight with.
         // No animation at all under a host-driven size (`expandedOverride`): see `isExpanded`.
@@ -600,14 +641,14 @@ struct NowPlayingView: View {
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .multilineTextAlignment(.center)
-            // Horizontal inset keeps the centered title clear of the top-right expand button.
-            .padding(.horizontal, 24)
+            // Horizontal inset keeps the centered title clear of the two card controls.
+            .padding(.horizontal, 30)
 
             // Under a host-driven size (`expandedOverride`) the progress row stays through the card's
             // fade-out: the page reader removes the card's room only once it has faded, and dropping
             // this row the moment playback ends made the card 9 pt shorter mid-fade, which moved the
             // page under it and taught the reader a band it never rests at (2026-10-11).
-            if nowPlaying.isPlaying || nowPlaying.isPaused || expandedOverride != nil {
+            if nowPlaying.isPlaying || nowPlaying.isPaused || nowPlaying.isStarting || expandedOverride != nil {
                 transportRowWithProgress(isPlaying: isPlaying)
             } else {
                 HStack(spacing: 14) {
@@ -688,67 +729,82 @@ struct NowPlayingView: View {
         }
     }
 
-    /// Small player (matches 4.4.4): one row, three controls, no seek, no progress bar.
-    private func compactPlayerRow(isPlaying: Bool) -> some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                titleBlock(expanded: false)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // No leading clearance: the quit button is BIG-PLAYER ONLY now (Abu, 2026-10-07), so this
-            // corner is empty on the small bar and the title takes the 30pt back. The trailing
-            // clearance below stays - the expand button is still in that corner.
+    /// Folded: the least the player can be and still be one, a slim row with what is playing, play or pause, and how
+    /// far along it is as a hairline under them. A tap on the name opens it again; previous, next and the 10 second
+    /// steps are in its hold menu.
+    private func collapsedPlayerRow(isPlaying: Bool) -> some View {
+        HStack(spacing: 4) {
+            collapsedTitle
+                .frame(maxWidth: .infinity, minHeight: Self.cardControl, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    settings.hapticFeedback()
+                    settings.nowPlayingExpanded = true
+                }
 
-            HStack(spacing: 10) {
-                compactTransportButtons(isPlaying: isPlaying)
-            }
-            // Media transport never mirrors (rewind left of play in every language).
-            .environment(\.layoutDirection, .leftToRight)
-            // Clearance for the top-right expand button lives on the controls (not the row) so the row keeps
-            // the SAME horizontal padding as the expanded player.
-            .padding(.trailing, 30)
+            speedMark(expanded: false)
+
+            playPauseButton(isPlaying: isPlaying, font: .title3)
+                .frame(width: 44, height: Self.cardControl)
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, Self.cardControl)
+        .overlay(alignment: .bottom) {
+            collapsedProgress(isPlaying: isPlaying)
+                .padding(.horizontal, 20)
+        }
     }
 
-    @ViewBuilder
-    private func compactTransportButtons(isPlaying: Bool) -> some View {
-        Image(systemName: "backward.fill")
-            .font(.title3)
-            .foregroundColor(settings.accentColor.color)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                settings.hapticFeedback()
-                quranPlayer.skipBackward()
+    /// The name, and after it whoever recites, or where a range has got to, when the row has room for both.
+    private var collapsedTitle: some View {
+        let title = Text((displayTitle ?? "").localizedDigits)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(.primary)
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                title.fixedSize()
+                if let beside = collapsedDetail {
+                    Text(beside)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize()
+                }
             }
+            title.minimumScaleFactor(0.7)
+        }
+        .lineLimit(1)
+    }
 
-        Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-            .font(.title2)
-            .foregroundColor(settings.accentColor.color)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                settings.hapticFeedback()
-                // No withAnimation: wrapping play/pause in an animation transaction made the glass card
-                // briefly flash a black backing behind the (expanded) player. The icon swap alone needs
-                // no animation, and isPlaying||isPaused stays true across pause/resume so nothing else moves.
-                isPlaying ? quranPlayer.pause() : quranPlayer.resume()
-            }
+    private var collapsedDetail: String? {
+        if nowPlaying.isStarting { return String(localized: "Loading…") }
+        if Self.titleLines(nowPlaying).range,
+           let current = nowPlaying.customRangeCurrentIndex, let total = nowPlaying.customRangeTotalItems {
+            return "\(current)/\(total)".localizedDigits
+        }
+        return nowPlaying.nowPlayingReciter
+    }
 
-        Image(systemName: "forward.fill")
-            .font(.title3)
-            .foregroundColor(settings.accentColor.color)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                settings.hapticFeedback()
-                quranPlayer.skipForward()
-            }
+    private func collapsedProgress(isPlaying: Bool) -> some View {
+        PlaybackClock(isPlaying: isPlaying) {
+            // The observer-fed playhead, never `currentTime()` (see `transportRowWithProgress`).
+            let elapsed = quranPlayer.lastKnownSeconds
+            let total = CMTimeGetSeconds(quranPlayer.player?.currentItem?.duration ?? .zero)
+            let known = total.isFinite && total > 0 && elapsed.isFinite && !nowPlaying.isStarting
+            Capsule()
+                .fill(settings.accentColor.color)
+                .frame(height: 2)
+                .scaleEffect(x: known ? min(1, max(0, elapsed / total)) : 0, anchor: .leading)
+                .background(Capsule().fill(settings.accentColor.color.opacity(0.18)))
+                .environment(\.layoutDirection, .leftToRight)
+                .transaction { $0.animation = nil }
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
     }
     #endif
 
     @ViewBuilder
     private func titleBlock(expanded: Bool) -> some View {
-        // The short "Name S:A" title in BOTH sizes. The big player used to mirror Control Center's full
+        // The short "Name S:A" title. The big player used to mirror Control Center's full
         // title, which for a range packs "(Ayah 1/3) (Sec 1/2)" into the bold headline over a caption
         // reciter: the detail was the biggest thing on the card and the reciter the smallest (Abu,
         // 2026-10-19: "reciter is small but the range is big"). The detail now sits under the reciter
@@ -767,7 +823,7 @@ struct NowPlayingView: View {
                 #endif
         }
 
-        if let reciter = nowPlaying.nowPlayingReciter {
+        if let reciter = reciterLine {
             #if os(iOS)
             // The speed rides the reciter line: how it is being recited sits beside who recites it.
             HStack(spacing: 6) {
@@ -788,8 +844,8 @@ struct NowPlayingView: View {
             #endif
         }
 
-        // Custom range: the "Ayahs 1–10 · 3/30" line under the reciter in BOTH sizes, opening the range
-        // sheet. The big player folds the repeat counts into it (it has the width); the small player
+        // Custom range: the "Ayahs 1–10 · 3/30" line under the reciter, opening the range
+        // sheet. The player folds the repeat counts into it (it has the width); the Watch's card
         // keeps them on their own line, and only while something repeats. Drawn from `titleLines`,
         // the account the page reader sizes the card's band by, so the two cannot disagree.
         let lines = Self.titleLines(nowPlaying)
@@ -808,13 +864,21 @@ struct NowPlayingView: View {
         }
     }
 
+    /// Who recites, or that it is still loading.
+    private var reciterLine: String? {
+        #if os(iOS)
+        if nowPlaying.isStarting { return String(localized: "Loading…") }
+        #endif
+        return nowPlaying.nowPlayingReciter
+    }
+
     #if os(iOS)
     /// The recitation speed beside the reciter (RecitationSpeed.swift).
     ///
     /// On the big player it is always there, and it is a control. The chip drawn here only holds
     /// the place: it is hidden, and reports where it is. The one that shows is the label of the menu
     /// `speedMenu(over:)` lays over that spot from OUTSIDE the bar's own button, the way the two
-    /// corner buttons sit, so a tap on it opens the speeds and never reaches the bar. The small
+    /// corner buttons sit, so a tap on it opens the speeds and never reaches the bar. Folded, the
     /// player shows the chip only for a speed that is not 1×, and there it is a read-out: the hold
     /// menu's Speed row changes it.
     @ViewBuilder
@@ -932,28 +996,39 @@ struct NowPlayingView: View {
         return QiraahComparison.readerNumber(forHafs: ayah, surahID: surah)
     }
 
-    /// The ±10s seek pair, as a palette-style row at the top of the compact player's context menu.
+    /// Previous, the ±10s seek pair and next, as a palette-style row of the folded player's context menu.
     ///
-    /// Compact-only on purpose: the big player already shows `gobackward.10` / `goforward.10` inline, so
-    /// there it would be a duplicate. Small player has room for three controls, and long-pressing is how
-    /// you reach the rest - fine seeking included. Calls the player's own `seek(by:)`, the same API the
-    /// expanded transport row uses.
+    /// Folded only: the open player already shows all four inline. The slim row has room for play and pause,
+    /// and long-pressing is how you reach the rest. Calls the player's own API, as the open player's row does.
     @ViewBuilder
     private var seekControlGroup: some View {
         // iOS-only: watchOS has no `ControlGroup` at all, and no context menu on this bar either.
         #if os(iOS)
         if #available(iOS 16.4, *) {
             ControlGroup {
+                skipButton(forward: false)
                 seekButton(by: -10)
                 seekButton(by: 10)
+                skipButton(forward: true)
             }
             .controlGroupStyle(.compactMenu)
         } else {
-            // Pre-16.4 has no compact/palette control group; the same two actions as ordinary menu rows.
+            // Pre-16.4 has no compact/palette control group; the same actions as ordinary menu rows.
+            skipButton(forward: false)
             seekButton(by: -10)
             seekButton(by: 10)
+            skipButton(forward: true)
         }
         #endif
+    }
+
+    private func skipButton(forward: Bool) -> some View {
+        Button {
+            settings.hapticFeedback()
+            forward ? quranPlayer.skipForward() : quranPlayer.skipBackward()
+        } label: {
+            Label(forward ? "Next" : "Previous", systemImage: forward ? "forward.fill" : "backward.fill")
+        }
     }
 
     private func seekButton(by seconds: Double) -> some View {
@@ -1000,7 +1075,7 @@ struct NowPlayingView: View {
         }
 
         #if os(iOS)
-        // The speed, in both sizes: the small player has no chip to tap, and here the big one's
+        // The speed, in both sizes: folded there is no chip to tap, and here the open one's
         // choice is a hold away too.
         Menu {
             RecitationSpeedPicker()
@@ -1110,8 +1185,8 @@ struct NowPlayingView: View {
             }
         }
 
-        // Last, nearest the thumb: the compact player has no inline transport, so these are the
-        // scrub controls. The expanded player already shows them inline and skips this.
+        // Last, nearest the thumb: folded there is no transport but play and pause, so these are the
+        // rest of it. The open player already shows them inline and skips this.
         if !isExpanded {
             Divider()
 
@@ -1153,6 +1228,41 @@ private struct PlaybackClock<Content: View>: View {
         .onDisappear { isOnScreen = false }
     }
 }
+
+#if os(iOS)
+/// Play, pause, or a turning mark while there is nothing to hear. At once for something just asked for; for a stall
+/// or the join between two ayahs only once it has lasted, so an ordinary recitation never blinks.
+private struct PlayPauseMark: View {
+    let isPlaying: Bool
+    let isLoading: Bool
+    let isStarting: Bool
+    let font: Font
+    let color: Color
+
+    @State private var stalled = false
+
+    var body: some View {
+        let waits = isStarting || (isLoading && stalled)
+        // The two symbols share one box, so nothing beside them moves for the swap.
+        ZStack {
+            Image(systemName: "pause.fill").hidden()
+            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                .opacity(waits ? 0 : 1)
+        }
+        .font(font)
+        .foregroundColor(color)
+        .overlay {
+            if waits { ProgressView().tint(color).accessibilityLabel("Loading…") }
+        }
+        .task(id: isLoading) {
+            stalled = false
+            guard isLoading else { return }
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if !Task.isCancelled { stalled = true }
+        }
+    }
+}
+#endif
 
 struct PlaybackContext {
     let surah: Surah
@@ -1300,21 +1410,20 @@ private func seedNowPlaying(expanded: Bool,
             : []
     }
     // The bar only mounts under a list when playback is live.
-    PlaybackVisibility.shared.update(showsBar: playing)
+    PlaybackVisibility.shared.update(live: playing)
     return surah
 }
 
-/// Both corners at once - the quit button added 2026-10-07 (top LEFT) against the expand button it
-/// mirrors (top RIGHT) - in the two shapes that position them differently. Compact pins them to the
-/// top corners over a leading-aligned title; the one-row player centres them vertically at the edges.
-/// Check in this preview that neither button overlaps the title at its longest.
-#Preview("Player - compact vs expanded") {
+/// Both card controls at once, in the shapes that position them differently: the open card pins them to
+/// its top corners over a centred title; the folded row and the wide one-row player centre them
+/// vertically at the edges. Check in this preview that neither overlaps the title at its longest.
+#Preview("Player - collapsed vs expanded") {
     let surah = seedNowPlaying(expanded: false)
     return AlIslamPreviewContainer(embedInNavigation: false) {
         ScrollView {
             VStack(spacing: 28) {
                 Group {
-                    Text("Compact - quit (top left) + expand (top right)")
+                    Text("Collapsed - quit, title, play or pause, expand")
                     NowPlayingView(quranView: true)
 
                     Text("Expanded - transport, scrubber, both corner buttons")

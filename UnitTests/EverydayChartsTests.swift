@@ -15,30 +15,36 @@ final class EverydayChartsTests: XCTestCase {
                   dayStartCompleted: 0, startCompleted: 0, completedDate: nil, history: history)
     }
 
+    /// Pages counted one for one with ayahs, so the numbers here can be read.
+    private func length(_ total: Int, read: Int) -> KhatmLength {
+        KhatmLength(total: Double(total), begun: 0, completed: Double(read), at: { Double($0) })
+    }
+
     /// The plan's line runs from its first morning to the end of its last day, and the reading ends at now.
     func testTheRoadBeginsAndEndsWhereThePlanDoes() throws {
         let now = Date()
         let history = Dictionary(uniqueKeysWithValues: (1...9).map { (QuranPlan.dayKey(for: day(-$0, from: now)), 100) })
-        let lines = KhatmRoad.lines(plan: plan(started: 10, lasting: 60, history: history, now: now), totalAyahs: 6236, completed: 1050, doneToday: 50, now: now)
-        XCTAssertEqual(lines.planned.first?.ayahs, 0)
-        XCTAssertEqual(lines.planned.last?.ayahs, 6236)
+        let lines = KhatmRoad.lines(plan: plan(started: 10, lasting: 60, history: history, now: now), length: length(6236, read: 1050), completed: 1050, doneToday: 50, now: now)
+        XCTAssertEqual(lines.planned.first?.pages, 0)
+        XCTAssertEqual(lines.planned.last?.pages, 6236)
         XCTAssertEqual(lines.planned.last?.date, day(50, from: now))
         XCTAssertEqual(lines.perDay, 6236.0 / 60, accuracy: 0.01)
-        XCTAssertEqual(lines.walked.last?.ayahs, 1050)
-        XCTAssertEqual(lines.walked.first?.ayahs, 0)
+        XCTAssertEqual(lines.walked.last?.pages, 1050)
+        XCTAssertEqual(lines.walked.first?.pages, 0)
         XCTAssertEqual(lines.walked, lines.walked.sorted { $0.date < $1.date })
-        for (before, after) in zip(lines.walked, lines.walked.dropFirst()) { XCTAssertLessThanOrEqual(before.ayahs, after.ayahs) }
-        XCTAssertEqual(lines.walked.first { $0.date == day(0, from: now) }?.ayahs, 1000, "this morning is what stands less today's")
+        for (before, after) in zip(lines.walked, lines.walked.dropFirst()) { XCTAssertLessThanOrEqual(before.pages, after.pages) }
+        XCTAssertEqual(lines.walked.first { $0.date == day(0, from: now) }?.pages, 1000, "this morning is what stands less today's")
         XCTAssertNotNil(lines.arrives)
     }
 
     func testTheRoadSaysAheadAndBehind() {
         let noon = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: Date())!
         let plan = plan(started: 10, lasting: 100, now: noon)
-        func ahead(_ completed: Int) -> Double { KhatmRoad.lines(plan: plan, totalAyahs: 1000, completed: completed, doneToday: 0, now: noon).daysAhead }
+        func ahead(_ completed: Int) -> Double { KhatmRoad.lines(plan: plan, length: length(1000, read: completed), completed: completed, doneToday: 0, now: noon).daysAhead }
         // Ten days gone at ten a day: a hundred are owed, and today's ten are not late until tonight.
         XCTAssertEqual(ahead(100), 0, accuracy: 0.01)
         XCTAssertEqual(ahead(110), 0, accuracy: 0.01)
+        XCTAssertEqual(ahead(105), 0, accuracy: 0.01, "half of today's part is on the plan, not ahead of it")
         XCTAssertEqual(ahead(140), 3, accuracy: 0.01)
         XCTAssertEqual(ahead(70), -3, accuracy: 0.01)
     }
@@ -46,7 +52,7 @@ final class EverydayChartsTests: XCTestCase {
     /// One good morning does not promise the end of the week.
     func testANewPlanPromisesNoFinish() {
         let now = Date()
-        let lines = KhatmRoad.lines(plan: plan(started: 1, lasting: 30, now: now), totalAyahs: 6236, completed: 900, doneToday: 900, now: now)
+        let lines = KhatmRoad.lines(plan: plan(started: 1, lasting: 30, now: now), length: length(6236, read: 900), completed: 900, doneToday: 900, now: now)
         XCTAssertNil(lines.arrives)
         XCTAssertTrue(lines.ahead.isEmpty)
     }
@@ -179,6 +185,74 @@ final class EverydayChartsTests: XCTestCase {
         try files.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path)
         manager.deleteDownloads(for: reciter)
         XCTAssertEqual(manager.state(for: reciter).completedSurahs, 0)
+    }
+    #endif
+
+    // MARK: One surah at a time
+
+    #if HAS_QURAN
+    /// A surah picked on its own is the only one asked for, and stopping it leaves the others alone.
+    @MainActor
+    func testAPickedSurahIsTheOnlyOneAskedFor() {
+        let reciter = Reciter(name: "Test Picked", ayahIdentifier: "", ayahBitrate: "", surahLink: "https://example.invalid/picked/")
+        let manager = ReciterDownloadManager.shared
+        let kept = { (UserDefaults.standard.dictionary(forKey: "reciterDownloadSurahs") as? [String: [Int]])?[reciter.id] }
+        defer { manager.deleteDownloads(for: reciter) }
+        manager.beginDownload(surah: 36, for: reciter)
+        manager.beginDownload(surah: 2, for: reciter)
+        manager.beginDownload(surah: 2, for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).singleSurahs, [2, 36])
+        XCTAssertTrue(manager.state(for: reciter).isDownloading)
+        XCTAssertFalse(manager.isDownloadingAll(reciter))
+        XCTAssertEqual(kept(), [2, 36], "carried on after a relaunch")
+
+        manager.cancelDownload(surah: 2, for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).singleSurahs, [36])
+        XCTAssertTrue(manager.state(for: reciter).isDownloading)
+        manager.cancelDownload(surah: 36, for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).singleSurahs, [])
+        XCTAssertFalse(manager.state(for: reciter).isDownloading)
+        XCTAssertNil(kept())
+    }
+
+    /// Download All with a few picked surahs under way takes them in, and stopping it stops everything.
+    @MainActor
+    func testDownloadAllTakesThePickedSurahsIn() {
+        let reciter = Reciter(name: "Test Taken In", ayahIdentifier: "", ayahBitrate: "", surahLink: "https://example.invalid/taken/")
+        let manager = ReciterDownloadManager.shared
+        defer { manager.deleteDownloads(for: reciter) }
+        manager.beginDownload(surah: 112, for: reciter)
+        manager.beginDownloadAll(for: reciter)
+        XCTAssertTrue(manager.isDownloadingAll(reciter))
+        XCTAssertEqual(manager.state(for: reciter).singleSurahs, [])
+        manager.beginDownload(surah: 113, for: reciter)
+        XCTAssertEqual(manager.state(for: reciter).singleSurahs, [], "it is coming with the rest already")
+        manager.cancelDownload(for: reciter)
+        XCTAssertFalse(manager.isDownloadingAll(reciter))
+        XCTAssertFalse(manager.state(for: reciter).isDownloading)
+    }
+
+    /// One surah removed gives back its own room and leaves the others; one that is here is not asked for again.
+    @MainActor
+    func testRemovingOneSurahKeepsTheOthers() async throws {
+        let reciter = try downloadedReciter("Pair", bytes: 400_000)
+        let manager = ReciterDownloadManager.shared
+        defer { manager.deleteDownloads(for: reciter) }
+        let second = FileManager.default.temporaryDirectory.appendingPathComponent("CFNetworkDownload_PairTwo.tmp")
+        try Data((0..<700_000).map { _ in UInt8.random(in: 0...255) }).write(to: second)
+        let folder = manager.timingsFileURL(reciter: reciter, surahNumber: 1).deletingLastPathComponent()
+        try manager.installDownloadedFile(from: second, to: folder.appendingPathComponent("002.mp3"), reciter: reciter)
+        XCTAssertEqual(manager.downloadedSurahs(for: reciter), [1: 400_000, 2: 700_000])
+        manager.beginDownload(surah: 2, for: reciter)
+        XCTAssertFalse(manager.state(for: reciter).isDownloading)
+
+        let before = await StorageUse.measure().bytes[.recitations] ?? 0
+        manager.deleteDownload(surah: 1, for: reciter)
+        let after = await StorageUse.measure().bytes[.recitations] ?? 0
+        XCTAssertEqual(manager.downloadedSurahs(for: reciter), [2: 700_000])
+        XCTAssertEqual(manager.state(for: reciter).completedSurahs, 1)
+        XCTAssertEqual(manager.state(for: reciter).totalBytes, 700_000)
+        XCTAssertEqual(Double(before - after), 400_000, accuracy: 20_000)
     }
     #endif
 
@@ -320,7 +394,7 @@ final class EverydayChartsTests: XCTestCase {
             ("methods-makkah", AnyView(VStack { CalculationPictures(day: day, method: makkah) })),
             ("weather", AnyView(WeatherDayChart(hours: SkyWeatherHour.fake(for: reading), prayers: prayers))),
             ("spread", AnyView(SurahSpread(counts: [2: 36, 3: 21, 4: 18, 7: 22, 9: 14, 20: 8, 26: 17, 28: 12, 55: 4, 112: 1], unit: { "\($0) times" }, go: { _ in }))),
-            ("road", AnyView(KhatmRoad(plan: self.plan(started: 18, lasting: 60, history: history, now: now), totalAyahs: 6236, completed: read, doneToday: 64))),
+            ("road", AnyView(KhatmRoad(plan: self.plan(started: 18, lasting: 60, history: history, now: now), length: length(6236, read: read), completed: read, doneToday: 64))),
             ("pages", AnyView(PlannerPages(kind: .revised, atlas: PlannerPages.atlas(quran, key: "test-26", holds: last.holds),
                                            share: PlannerPages.share(quran, holds: last.holds, done: { surah, ayah in surah < 60 || (surah == 60 && ayah < 5) }), open: { _ in }))),
             ("home-far", AnyView(DataChartBlock(title: "How Far From Home") { HomeDistancePicture(home: "Chicago", away: 663_000) })),

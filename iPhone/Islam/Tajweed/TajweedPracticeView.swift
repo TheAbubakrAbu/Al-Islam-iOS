@@ -49,7 +49,7 @@ struct TajweedPracticeView: View {
 
                 if skills.isEmpty {
                     if TajweedLessonsStore.isBundled {
-                        Section { LoadingStateView(message: nil, symbol: "checklist", size: .row) }
+                        Section { LoadingRows(symbol: "checklist", count: 4) }
                     }
                 } else {
                     Section {
@@ -82,11 +82,10 @@ struct TajweedPracticeView: View {
             }
             .themedListRowBackground()
         }
-        .pageFindBar(String(localized: "Search tests and drills"),
-                     share: PageShare(link: .resource("tajweedPractice"), title: String(localized: "Tajweed Practice"))) { query in
+        .pageFindBar(String(localized: "Search tests and drills")) { query in
             PracticeResults(query: query, parts: parts(tiers))
         }
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedPractice")
         .navigationTitle("Tajweed Practice")
         .openScreen(.tajweedPractice)
         .task {

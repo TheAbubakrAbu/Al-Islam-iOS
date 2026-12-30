@@ -1263,22 +1263,31 @@ enum CrossLanguageWordHighlight {
         }
 
         // Lane 2: the morphological sweep over the ayah's own tokens.
-        let queryWords = HighlightedSnippet.normalizeForSearchText(query, trimWhitespace: true)
-            .split(separator: " ").map(String.init)
-            .filter { $0.count >= 3 }
+        let queryWords = familyWords(of: query, knownMatches: !tokenIndices.isEmpty)
         if !queryWords.isEmpty {
             let ns = displayText as NSString
             for (index, tokenRange) in tokenRanges.enumerated() where !seenTokens.contains(index) {
-                let folded = HighlightedSnippet.normalizeForSearchText(
-                    ns.substring(with: tokenRange), trimWhitespace: true)
+                let token = ns.substring(with: tokenRange)
+                let folded = HighlightedSnippet.normalizeForSearchText(token, trimWhitespace: true)
                 guard folded.count >= 3 else { continue }
-                if queryWords.contains(where: { arabicWordsMatch($0, folded) }),
+                if queryWords.contains(where: { arabicWordsMatch($0.word, folded) && (!$0.needsHamza || HighlightedSnippet.hasHamza(token[...])) }),
                    seenTokens.insert(index).inserted {
                     tokenIndices.append(index)
                 }
             }
         }
         return tokenIndices.sorted()
+    }
+
+    /// The typed words whose family is swept for, each with whether a word has to have a hamza to belong to it: one typed
+    /// with a bare ء does (ءالله is not every ٱللَّه), once the plain match has lit something.
+    private static func familyWords(of query: String, knownMatches: Bool) -> [(word: String, needsHamza: Bool)] {
+        query.split(whereSeparator: \.isWhitespace).flatMap { typed in
+            HighlightedSnippet.normalizeForSearchText(String(typed), trimWhitespace: true)
+                .split(separator: " ").map(String.init)
+                .filter { $0.count >= 3 }
+                .map { ($0, knownMatches && String(typed).containsBareHamza) }
+        }
     }
 
     /// ARABIC query → the English gloss content-words of the Arabic tokens the query names
@@ -1327,11 +1336,6 @@ enum CrossLanguageWordHighlight {
         defer { spansCache.setObject(SpansEntry(spans), forKey: key) }
 
         guard query.containsArabicLetters else { return spans }
-        let queryWords = HighlightedSnippet.normalizeForSearchText(query, trimWhitespace: true)
-            .split(separator: " ").map(String.init)
-            .filter { $0.count >= 3 }
-        guard !queryWords.isEmpty else { return spans }
-
         // Tokens the base highlighter already colors are excluded - these spans are ADDITIVE.
         var covered = Set<Int>()
         let tokenRanges = WordTokens.ranges(in: displayText)
@@ -1342,13 +1346,15 @@ enum CrossLanguageWordHighlight {
                 covered.insert(index)
             }
         }
+        let queryWords = familyWords(of: query, knownMatches: !covered.isEmpty)
+        guard !queryWords.isEmpty else { return spans }
 
         let ns = displayText as NSString
         for (index, tokenRange) in tokenRanges.enumerated() where !covered.contains(index) {
-            let folded = HighlightedSnippet.normalizeForSearchText(
-                ns.substring(with: tokenRange), trimWhitespace: true)
+            let token = ns.substring(with: tokenRange)
+            let folded = HighlightedSnippet.normalizeForSearchText(token, trimWhitespace: true)
             guard folded.count >= 3 else { continue }
-            if queryWords.contains(where: { arabicWordsMatch($0, folded) }) {
+            if queryWords.contains(where: { arabicWordsMatch($0.word, folded) && (!$0.needsHamza || HighlightedSnippet.hasHamza(token[...])) }) {
                 spans.append(tokenRange)
             }
         }
@@ -3712,67 +3718,9 @@ private struct BeginnerLettersSection: View {
 
 // MARK: - The same word across the riwayat
 
-/// One spelling of a tapped word, and every riwayah that prints it that way. Riwayat are GROUPED
-/// by identical spelling on purpose: most words read the same in most riwayat, and twenty identical
-/// rows would bury the one or two that actually differ.
-private struct WordRiwayahReading: Identifiable {
-    let word: String
-    let options: [Settings.Riwayah.Option]
-    /// True for the reading the card was opened in - its row (and its qiraah's cell) gets the
-    /// accent-tinted background.
-    let includesCurrent: Bool
-    /// True when this spelling is not what Hafs prints for the same word - the word itself wears
-    /// the accent wherever it is shown (Abu, 2026-09-07: "every time you show the word color
-    /// different from hafs no matter where"). The Hafs baseline, not the reader's riwayah: that is
-    /// the reference every reader knows, and the one the khilaf coloring in the prints uses too.
-    let differsFromHafs: Bool
-
-    var id: String { (options.first?.tag ?? "") + "|" + word }
-
-    /// "Asim (Hafs and Shu'bah), Nafi (Warsh and Qalun) and Ibn Dhakwan an Ibn Amir (Beta)": every
-    /// riwayah sharing this spelling, as the Explorer names them (`QiraatReaderNames.grouped`: a qiraah
-    /// whose two riwayat both read it first, then the lone riwayat).
-    var names: String {
-        QiraatReaderNames.list(QiraatReaderNames.grouped(options.map(\.tag), marksBeta: true))
-    }
-
-    /// "4 riwayat": how many riwayat print this spelling.
-    var countLabel: String {
-        QiraatReaderNames.count(options.map(\.tag))
-    }
-
-    /// "Warsh · Qalun" - the rawis' own names without the "an <imam>" tail, for the by-qiraah grid
-    /// whose cell header already says which imam these are.
-    var rawiNames: String {
-        options.map { option in
-            let label = (option.tag.isEmpty ? "Hafs an Asim" : option.label).markedName
-            guard let cut = label.range(of: " \u{02BF}an ") ?? label.range(of: " an ") else { return label }
-            return String(label[..<cut.lowerBound])
-        }
-        .joined(separator: " · ")
-    }
-}
-
-/// One qiraah's cell in the by-qiraah grid: the imam, and what his two rawis print. A qiraah is
-/// wholly beta or wholly not (the twelve beta riwayat are the two rawis each of six qiraat), so the
-/// "(Beta)" marker belongs on the cell rather than on every name inside it.
-private struct WordQiraahCell: Identifiable {
-    let teacher: String
-    let teacherArabic: String
-    let isBeta: Bool
-    let readings: [WordRiwayahReading]
-
-    var id: String { teacher }
-
-    /// True when the card was opened in one of this qiraah's riwayat - the cell gets the accent tint.
-    var isCurrent: Bool { readings.contains(where: \.includesCurrent) }
-}
-
-/// Maps ONE tapped word onto its counterpart in every other riwayah, pivoting through Hafs: the
-/// tapped ayah is aligned to the Hafs ayah(s) it spans (`QiraahComparison`), the word is located in
-/// those Hafs words by a token-level LCS over letter skeletons, and each riwayah's own text for the
-/// same Hafs span is then walked back the other way. Going through Hafs (rather than riwayah to
-/// riwayah directly) means one alignment per riwayah instead of one per pair.
+/// Finds the Hafs word a tapped word answers to: the tapped ayah is aligned to the Hafs ayah(s) it spans
+/// (`QiraahComparison`), and the word is located in those Hafs words by a token-level LCS over letter
+/// skeletons. What every riwayah reads there is then the Explorer's own answer (`QiraatPlace`).
 // Not main-actor bound: the word card runs it detached. What it reads is thread-safe: QuranData's
 // lookups are published under a lock, the comparison's caches sit behind its own (Quality Guide C5).
 private enum WordAcrossRiwayat {
@@ -3880,84 +3828,34 @@ private enum WordAcrossRiwayat {
         return joined.isEmpty ? nil : joined
     }
 
-    /// The tapped word as every riwayah prints it, one entry per riwayah, in the qiraat's own order.
-    ///
-    /// Only riwayat whose TEXT may render: the beta twelve stay out until their text is unlocked,
-    /// so nothing here is a silent Hafs stand-in.
-    static func spellings(_ context: Context, word: String)
-        -> [(option: Settings.Riwayah.Option, spelling: String)] {
-        guard let hafsRange = context.hafsRange else { return [] }
-
-        var options = Settings.Riwayah.textOptions
-        if !options.contains(where: { Settings.Riwayah.canonicalTag($0.tag) == context.tag }) {
-            // The one being read is always included - but never a BETA riwayah while beta text is
-            // locked. Its text cannot be on screen in that state, so this would be the one place
-            // a locked riwayah leaked into the card.
-            let current = Settings.Riwayah.option(for: context.tag)
-            if !current.beta || Settings.shared.betaQiraatEnabled { options.append(current) }
-        }
-        options.sort { $0.order < $1.order }
-
-        var out: [(option: Settings.Riwayah.Option, spelling: String)] = []
-        for option in options {
-            let canonical = Settings.Riwayah.canonicalTag(option.tag)
-            let spelling: String?
-            if canonical == context.tag {
-                // The word already on screen - no round trip through the alignment for it.
-                spelling = word.trimmingCharacters(in: .whitespacesAndNewlines)
-            } else if canonical.isEmpty {
-                spelling = context.hafsTokens[hafsRange].joined(separator: " ")
-            } else {
-                let target = tokens(context: context, optionTag: canonical)
-                spelling = counterpart(of: hafsRange, source: context.hafsTokens, target: target)
-                    .map { target[$0].joined(separator: " ") }
-            }
-            guard let spelling, !spelling.isEmpty else { continue }
-            out.append((option, spelling))
-        }
-        return out
-    }
-
-    /// The Hafs ayah a word stands in, its words there, and how many words that ayah has.
+    /// The Hafs ayah a word stands in, and which of its words it is, as the Explorer counts them
+    /// (`QiraatWordDiff.tokens`).
     struct HafsPlace: Hashable {
         let surah: Int
         let ayah: Int
-        let words: Range<Int>
-        let count: Int
+        let words: ClosedRange<Int>
     }
 
+    /// The card counts words by `WordTokens`, where a lone stop sign is a word of its own, so each word is
+    /// mapped to the Explorer's token holding its first character.
     static func hafsPlace(_ context: Context) -> HafsPlace? {
         guard let range = context.hafsRange else { return nil }
         var start = 0
-        for ayah in context.hafsSpan {
-            let count = hafsTokens(surah: context.surah, span: ayah...ayah).count
-            if range.lowerBound < start + count {
-                return HafsPlace(surah: context.surah, ayah: ayah,
-                                 words: (range.lowerBound - start)..<min(range.upperBound - start, count), count: count)
+        for number in context.hafsSpan {
+            guard let ayah = QuranData.shared.ayah(surah: context.surah, ayah: number) else { continue }
+            let text = ayah.rawArabicText(surahId: context.surah, qiraahOverride: "")
+            let words = WordTokens.ranges(in: text)
+            defer { start += words.count }
+            guard range.lowerBound < start + words.count else { continue }
+            let tokens = QiraatWordDiff.tokens(of: text)
+            let found = range.filter { $0 >= start && $0 < start + words.count }.compactMap { word -> Int? in
+                Range(NSRange(location: words[word - start].location, length: 0), in: text)
+                    .flatMap { at in tokens.firstIndex { $0.range.contains(at.lowerBound) } }
             }
-            start += count
+            guard let low = found.min(), let high = found.max() else { return nil }
+            return HafsPlace(surah: context.surah, ayah: number, words: low...high)
         }
         return nil
-    }
-
-    /// One word's answer for the Qiraat tab, under both of the Qiraat Explorer's tiers, so its
-    /// Every Difference switch changes the block at once.
-    struct Found {
-        struct Grouping {
-            let readings: [WordRiwayahReading]
-            let cells: [WordQiraahCell]
-        }
-        /// The real differences only: a spelling that is not one reads as Hafs's word.
-        let real: Grouping
-        /// Every spelling apart.
-        let every: Grouping
-        /// Where Hafs has the word, for its madds.
-        let hafsPlace: HafsPlace?
-
-        func grouping(everyDifference: Bool) -> Grouping { everyDifference ? every : real }
-
-        /// Spellings the real tier folds into another reading (a madd sign, a hamzah's seat, a vowel).
-        var hidesSpellings: Bool { every.readings.count > real.readings.count }
     }
 
     struct Key: Hashable {
@@ -3965,22 +3863,20 @@ private enum WordAcrossRiwayat {
         let ayah: Int
         let tag: String
         let tokenIndex: Int
-        let word: String
     }
 
-    /// Answers kept for the session (Abu, 2026-12-12: "progress view loading why?"). The first word of a
-    /// surah pays for lining every riwayah up against it, about half a second for Al-Baqarah; the card now
-    /// starts that as it opens (`prewarm`), so the tab finds the answer waiting instead of a spinner.
+    /// Answers kept for the session (Abu, 2026-12-12: "progress view loading why?"): the first word of a surah
+    /// pays for lining the reader's riwayah up against Hafs, so the card starts that as it opens (`prewarm`).
     private final class Store: @unchecked Sendable {
         private let lock = NSLock()
-        private var found: [Key: Found] = [:]
+        private var found: [Key: HafsPlace] = [:]
 
-        func get(_ key: Key) -> Found? {
+        func get(_ key: Key) -> HafsPlace? {
             lock.lock(); defer { lock.unlock() }
             return found[key]
         }
 
-        func put(_ value: Found, for key: Key) {
+        func put(_ value: HafsPlace, for key: Key) {
             lock.lock(); defer { lock.unlock() }
             if found.count > 256 { found.removeAll() }
             found[key] = value
@@ -3989,252 +3885,65 @@ private enum WordAcrossRiwayat {
 
     private static let store = Store()
 
-    static func cached(_ key: Key) -> Found? { store.get(key) }
+    static func kept(_ key: Key) -> HafsPlace? { store.get(key) }
 
-    /// The answer for one word, from the store or worked out (slow the first time in a surah: call it off
-    /// the main thread). Nil when the word has no counterpart to compare. `places` is the Qiraat
-    /// Explorer's place index (`QiraatPlacesStore.shared`, handed over by the main-actor caller), which
-    /// says where a print counts a change at word level.
-    static func found(_ key: Key, sourceTokens: [String], places: QiraatPlacesStore?) -> Found? {
+    /// Nil when the word has no counterpart in Hafs.
+    static func place(_ key: Key, sourceTokens: [String]) -> HafsPlace? {
         if let hit = store.get(key) { return hit }
-        let context = WordCardTrace.measure("riwayat.context") {
-            Self.context(surah: key.surah, ayahNumber: key.ayah, tag: key.tag,
-                         tokenIndex: key.tokenIndex, sourceTokens: sourceTokens)
+        let found = WordCardTrace.measure("riwayat.context") {
+            context(surah: key.surah, ayahNumber: key.ayah, tag: key.tag, tokenIndex: key.tokenIndex, sourceTokens: sourceTokens)
+                .flatMap(hafsPlace)
         }
-        guard let context else { return nil }
-        // Every riwayah's word once (it was worked out twice, for the list and again for the grid).
-        let pairs = WordCardTrace.measure("riwayat.spellings") { spellings(context, word: key.word) }
-        let hafs = hafsCounterpart(context)
-        let realKey = WordCardTrace.measure("riwayat.realTier") {
-            readingKey(pairs: pairs, context: context, hafsSpelling: hafs, places: places)
-        }
-        func grouping(_ keyOf: @escaping (String) -> String) -> Found.Grouping {
-            Found.Grouping(
-                readings: group(pairs, currentTag: context.tag, hafsSpelling: hafs, keyOf: keyOf, showsHafsSpelling: true),
-                cells: byQiraah(pairs, currentTag: context.tag, hafsSpelling: hafs, keyOf: keyOf)
-            )
-        }
-        let value = Found(real: grouping(realKey), every: grouping(spellingKey), hafsPlace: hafsPlace(context))
-        store.put(value, for: key)
-        return value
+        if let found { store.put(found, for: key) }
+        return found
     }
 
-    /// Works the answer out in the background so the Qiraat tab has it before it is opened.
-    static func prewarm(_ key: Key, sourceTokens: [String], places: QiraatPlacesStore?) {
-        guard store.get(key) == nil else { return }
-        Task.detached(priority: .utility) { _ = found(key, sourceTokens: sourceTokens, places: places) }
-    }
-
-    /// One cell per QIRAAH, in the classical order of the Ten, each carrying what its two rawis
-    /// print. Grouped inside the cell as well, so the usual case - both rawis agreeing - is one
-    /// word with both names under it rather than the same word twice. A cell shows its own print's
-    /// spelling even where the real tier counts it as Hafs's word: it says what each print has.
-    private static func byQiraah(_ pairs: [(option: Settings.Riwayah.Option, spelling: String)],
-                                 currentTag: String, hafsSpelling: String?,
-                                 keyOf: @escaping (String) -> String) -> [WordQiraahCell] {
-        Settings.Riwayah.teacherOrder.compactMap { teacher in
-            let mine = pairs.filter { $0.option.teacher == teacher }
-            guard let first = mine.first else { return nil }
-            return WordQiraahCell(teacher: teacher,
-                                  teacherArabic: first.option.teacherArabic,
-                                  isBeta: mine.allSatisfy { $0.option.beta },
-                                  readings: group(mine, currentTag: currentTag, hafsSpelling: hafsSpelling,
-                                                  keyOf: keyOf, showsHafsSpelling: false))
+    /// Finds the word and builds its ayah's place in the background, so the Qiraat tab opens on them.
+    @MainActor
+    static func prewarm(_ key: Key, sourceTokens: [String]) {
+        let every = UserDefaults.standard.bool(forKey: "qiraatExplorerEveryDifference")
+        Task.detached(priority: .utility) {
+            guard let place = place(key, sourceTokens: sourceTokens) else { return }
+            await QiraatPlaceRequest(surah: place.surah, hafsAyah: place.ayah, everyDifference: every).warm()
         }
-    }
-
-    /// The Qiraat Explorer's default tier for one word (Abu, 2026-12-12: "same thing as qiraat
-    /// explorer show every difference or real difference like إلا versus إلآ"). A spelling stands
-    /// apart from Hafs's only when it is a real difference: another word form or other letters (its
-    /// folded letters differ, where a silah spelled out with a full waw or ya is not one), or a change
-    /// the place index counts at word level for any riwayah that prints it (the print's whole-word
-    /// khilaf: 2:10's يُكَذِّبُونَ, whose letters fold the same as Hafs's). Every other spelling, a madd sign,
-    /// a hamzah's seat or one vowel, reads as Hafs's word, which is what the explorer leaves out
-    /// until Every Difference is on.
-    private static func readingKey(pairs: [(option: Settings.Riwayah.Option, spelling: String)],
-                                   context: Context, hafsSpelling: String?,
-                                   places: QiraatPlacesStore?) -> (String) -> String {
-        guard let hafsSpelling else { return spellingKey }
-        let hafsKey = spellingKey(hafsSpelling)
-        let hafsFolded = folded(hafsSpelling)
-        var real = Set<String>()
-        var checkedTags = Set<String>()
-        for (option, spelling) in pairs {
-            let key = spellingKey(spelling)
-            guard key != hafsKey, !real.contains(key) else { continue }
-            let letters = folded(spelling)
-            // A word only leaned is left to the index, as in the explorer: Abu Amr's copies give his ٱلۡمَوۡت۪يٰ a
-            // dotted ya, which folds as another letter.
-            if letters != hafsFolded, !QiraatChange.isSilahPair(hafs: hafsFolded, riwayah: letters),
-               !QiraatLetters.sameButForALean(hafsSpelling, spelling) {
-                real.insert(key)
-                continue
-            }
-            let tag = Settings.Riwayah.canonicalTag(option.tag)
-            guard !tag.isEmpty, let places, checkedTags.insert(tag).inserted else { continue }
-            if countsAtWordLevel(tag: tag, context: context, places: places) { real.insert(key) }
-        }
-        return { spelling in
-            let key = spellingKey(spelling)
-            return key == hafsKey || real.contains(key) ? key : hafsKey
-        }
-    }
-
-    /// A spelling's letters as the explorer's word diff folds them (marks off, hamzah seats folded).
-    private static func folded(_ spelling: String) -> String {
-        QiraatWordDiff.tokens(of: spelling).map(\.folded).joined(separator: " ")
-    }
-
-    /// Whether the place index counts `tag`'s change at the tapped Hafs word(s) at word level: its
-    /// lists hold, per Hafs ayah, the word-diff token indices that differ (a word-level one as itself, a
-    /// letter-level one negative). The card counts words by `WordTokens`, where a lone stop sign is a
-    /// word of its own, so each word is mapped to the diff token holding its first character, as the
-    /// explorer maps the print's words.
-    private static func countsAtWordLevel(tag: String, context: Context, places: QiraatPlacesStore) -> Bool {
-        guard let range = context.hafsRange else { return false }
-        let table = places.placesOffMain(surah: context.surah, tag: tag)
-        var offset = 0
-        for number in context.hafsSpan {
-            guard let ayah = QuranData.shared.ayah(surah: context.surah, ayah: number) else { continue }
-            let text = ayah.rawArabicText(surahId: context.surah, qiraahOverride: "")
-            let words = WordTokens.ranges(in: text)
-            defer { offset += words.count }
-            guard let list = table[number], list.contains(where: { $0 >= 0 }) else { continue }
-            let local = range.filter { $0 >= offset && $0 < offset + words.count }.map { $0 - offset }
-            guard !local.isEmpty else { continue }
-            let tokens = QiraatWordDiff.tokens(of: text)
-            for word in local {
-                guard let start = Range(NSRange(location: words[word].location, length: 0), in: text)?.lowerBound,
-                      let index = tokens.firstIndex(where: { $0.range.contains(start) }) else { continue }
-                if list.contains(index) { return true }
-            }
-        }
-        return false
-    }
-
-    /// Collapse per-riwayah spellings into one entry per distinct spelling, first-seen order kept.
-    /// `hafsSpelling` is the Hafs word(s) for the same span (nil when Hafs has no counterpart, in
-    /// which case nothing is marked as differing - there is nothing to differ from).
-    /// `keyOf` decides which spellings are one reading (`spellingKey` for every difference, the real
-    /// tier's key otherwise); `showsHafsSpelling` shows the reading Hafs is in by Hafs's own spelling.
-    private static func group(_ pairs: [(option: Settings.Riwayah.Option, spelling: String)],
-                              currentTag: String, hafsSpelling: String?,
-                              keyOf: (String) -> String, showsHafsSpelling: Bool) -> [WordRiwayahReading] {
-        // Grouped by the spelling KEY, the same one the Hafs comparison below uses. The groups
-        // were keyed on the printed bytes, so Hafs's كَفَرُواْ and every other riwayah's كَفَرُوا (the
-        // same word, its silent letter ring stripped from all texts but Hafs's) made two rows
-        // and "2 spellings". A group shows the first spelling seen for it.
-        var order: [String] = []
-        var shown: [String: String] = [:]
-        var byKey: [String: [Settings.Riwayah.Option]] = [:]
-        var currentKey: String?
-        for (option, spelling) in pairs {
-            let key = keyOf(spelling)
-            if byKey[key] == nil {
-                order.append(key)
-                shown[key] = spelling
-            }
-            byKey[key, default: []].append(option)
-            if Settings.Riwayah.canonicalTag(option.tag) == currentTag { currentKey = key }
-        }
-        let hafsKey = hafsSpelling.map(keyOf)
-        if showsHafsSpelling, let hafsSpelling, let hafsKey, shown[hafsKey] != nil {
-            shown[hafsKey] = hafsSpelling
-        }
-        return order.map { key in
-            WordRiwayahReading(word: shown[key] ?? "", options: byKey[key] ?? [],
-                               includesCurrent: key == currentKey,
-                               differsFromHafs: hafsKey.map { key != $0 } ?? false)
-        }
-    }
-
-    /// Two spellings are the same reading when their shared keys match (`QiraahSpelling.key`, the
-    /// one the explorer and the comparison sheet compare under): marks are kept, a vowel being a
-    /// reading, while the silent letter ring, the stop signs, the tatweel and the byte order of
-    /// the marks are not.
-    static func spellingKey(_ word: String) -> String {
-        QiraahSpelling.key(word)
-    }
-
-    /// One riwayah's own words for the Hafs span, resolved ayah by ayah through
-    /// `QiraahAyahResolver` - the comparison sheet's own resolver, so a reading that merges or
-    /// splits verses yields exactly the words its comparison row shows, never a wrongly-numbered
-    /// ayah (a split's pieces come joined, a merge's one ayah comes once).
-    private static func tokens(context: Context, optionTag: String) -> [String] {
-        var texts: [String] = []
-        for hafsNumber in context.hafsSpan {
-            guard let resolved = QiraahAyahResolver.resolve(
-                surahNumber: context.surah,
-                ayahNumber: context.ayahNumber,
-                anchorHafsAyah: hafsNumber,
-                optionTag: optionTag,
-                clean: false
-            ) else { continue }
-            // A merged ayah resolves identically for every Hafs number it spans - keep it once.
-            if texts.last != resolved.text { texts.append(resolved.text) }
-        }
-        return WordTokens.tokens(in: texts.joined(separator: " "))
     }
 }
 
-/// The bottom block of both word cards when the reader has qiraat on: the same word in every
-/// riwayah, each spelling shown once with the riwayat that print it. Computed on appear, not in
-/// `body` - it touches every riwayah's text and alignment.
+/// The bottom block of both word cards when the reader has qiraat on: the word as every riwayah reads it, in
+/// the pieces the Explorer draws it with (`QiraatReadings.swift`). It grouped the riwayat by how their prints
+/// spell the word until 2026-12-29, which set ٱللَّهُ apart in two prints for the dot on its joining alef.
 private struct WordAcrossRiwayatSection: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let surah: Surah
     let ayah: Ayah
     /// Riwayah the word was tapped in ("" = Hafs).
     let tag: String
-    let word: String
     let tokenIndex: Int
     let sourceTokens: [String]
 
-    /// The Qiraat Explorer's own switch, shared with it: every spelling apart, or only the real
-    /// differences (Abu, 2026-12-12: "same thing as qiraat explorer show every difference or real
-    /// difference").
     @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
-    @State private var found: WordAcrossRiwayat.Found?
-    /// The comparison runs OFF the main thread (2026-09-16: a cold Al-Baqarah cost 550 ms on it, paid
-    /// inside the sheet's own appearance, so "double tapping a word takes a while to open the sheet").
-    /// The card opens at once; this block fills in when the comparison lands.
-    @State private var comparing = false
-    @State private var compareTask: Task<Void, Never>?
-    /// The madds in this word, with who has them and how long each holds them, and everyone asked.
-    @State private var madds: [QiraatMaddEntry] = []
-    @State private var maddReaders: [String] = []
-
-    private var readings: [WordRiwayahReading] { found?.grouping(everyDifference: everyDifference).readings ?? [] }
-    private var cells: [WordQiraahCell] { found?.grouping(everyDifference: everyDifference).cells ?? [] }
-
-    private var riwayahCount: Int { readings.reduce(0) { $0 + $1.options.count } }
+    @State private var word: WordAcrossRiwayat.HafsPlace?
+    @State private var place: QiraatPlace?
+    /// Looked for and not found: the word has no counterpart in Hafs.
+    @State private var isMissing = false
 
     private var accent: Color { settings.accentColor.color }
 
-    private var summary: String {
-        if everyDifference {
-            return readings.count == 1
-                ? String(localized: "All \(riwayahCount) riwayat print this word the same way.")
-                : String(localized: "\(readings.count) spellings across \(riwayahCount) riwayat. A word in the accent color differs from Hafs an Asim.")
-        }
-        return readings.count == 1
-            ? String(localized: "All \(riwayahCount) riwayat read this word the same way.")
-            : String(localized: "\(readings.count) readings across \(riwayahCount) riwayat. A word in the accent color differs from Hafs an Asim.")
-    }
-
     /// The words at the reader's Arabic size, held between a size that still reads and one that leaves
-    /// the readers' chips their room (they were the reader's size plus four, centred over a paragraph
-    /// of names: Abu, 2026-12-12: "a huge hard mess").
-    private var wordFontSize: CGFloat {
-        min(max(CGFloat(settings.fontArabicSize), 22), 32)
+    /// the readers' pills their room (Abu, 2026-12-12: "a huge hard mess").
+    private var fontSize: Double { min(max(settings.fontArabicSize, 22), 32) }
+
+    private var sites: [QiraatSite] {
+        guard let word, let place else { return [] }
+        return place.sites.filter { $0.range.overlaps(word.words) }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if !readings.isEmpty {
+            if let place, word != nil {
+                let sites = sites
                 Divider()
                     .padding(.bottom, 4)
                 VStack(alignment: .leading, spacing: 4) {
@@ -4242,315 +3951,122 @@ private struct WordAcrossRiwayatSection: View {
                         .font(.caption)
                         .fontWeight(.semibold)
                         .foregroundColor(.secondary)
-                    Text(summary)
-                        .font(.caption2)
+                    Text(summary(sites, in: place))
+                        .font(.footnote)
                         .foregroundColor(.secondary)
-                    // A beta riwayah is among the spellings: its chip below says Beta in orange, and
+                        .fixedSize(horizontal: false, vertical: true)
+                    // A beta riwayah is among the readings: its pill below says Beta in orange, and
                     // this says what that means (2026-12-05: "make it clear when its beta").
-                    if readings.contains(where: { $0.options.contains(where: \.beta) }) {
+                    if sites.contains(where: { $0.readings.contains { $0.tags.contains(where: Settings.Riwayah.isBeta) } }), settings.betaQiraatEnabled {
                         BetaTextNote()
                             .padding(.top, 2)
                     }
                 }
 
-                Picker(String(localized: "Differences"), selection: $everyDifference) {
-                    Text("Real Differences").tag(false)
-                    Text("Every Difference").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: everyDifference) { _ in settings.hapticFeedback() }
+                QiraatTierPicker()
+                    .onChange(of: everyDifference) { _ in settings.hapticFeedback() }
 
-                // One card, a row per reading: who reads it as the explorer names them (a chip per
-                // qiraah, which opens to its riwayat and its imam), and the word beside them.
-                VStack(spacing: 0) {
-                    ForEach(Array(readings.enumerated()), id: \.element.id) { index, reading in
-                        if index > 0 {
-                            Divider()
-                                .padding(.leading, 14)
-                        }
-                        readingRow(reading)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(Color.primary.opacity(0.05))
-                )
-
-                if !everyDifference, found?.hidesSpellings == true {
-                    Text("Every Difference also lists the spellings that differ only in a vowel, a hamzah or a sign.")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                if !sites.isEmpty {
+                    QiraatReadingsStack(sites: sites, place: place, look: .everyone(accent: accent, fontSize: fontSize), ofWord: true)
                 }
 
-                // Keyed on the cells so the uniform height starts over for every word (a height
-                // measured for one word must not carry to the next).
-                WordByQiraahGrid(cells: cells)
-                    .id(cells.map(\.id).joined(separator: "|") + (everyDifference ? "|every" : "|real"))
-
-                maddLengths
-            } else if comparing {
+                rules(place)
+                maddLengths(place)
+            } else if !isMissing {
                 Divider()
                     .padding(.bottom, 4)
-                LoadingStateView("Comparing the riwayat…", symbol: "arrow.left.and.right.text.vertical")
+                LoadingStateView("Lining up the riwayat…", symbol: "arrow.left.and.right.text.vertical")
             }
         }
         .padding(.top, 4)
-        .onAppear(perform: compare)
-        .onDisappear {
-            compareTask?.cancel()
-            compareTask = nil
-        }
-        .task(id: found?.hafsPlace) { await findMadds() }
+        .task(id: everyDifference) { await find() }
     }
 
-    /// A word with a madd says how long each riwayah holds it (Abu, 2026-12-20: "Mention madd lengths in
-    /// tajweed legend and in comparing"), as the Explorer says it for a whole ayah. Last, so nothing on the
-    /// card moves when it lands; a word with only natural vowels has nothing to compare and shows nothing.
+    private func summary(_ sites: [QiraatSite], in place: QiraatPlace) -> String {
+        guard let site = sites.first else {
+            let everyone = place.sides.filter { $0.resolved != nil }.count + 1
+            return everyDifference
+                ? String(localized: "All \(everyone) riwayat say this word the same way.")
+                : String(localized: "All \(everyone) riwayat read this word the same way.")
+        }
+        guard sites.count == 1 else { return String(localized: "\(sites.count) of these words are read more than one way.") }
+        let riwayat = site.readings.reduce(0) { $0 + $1.tags.count }
+        return String(localized: "\(site.readings.count) readings across \(riwayat) riwayat. A word in the accent color differs from Hafs an Asim.")
+    }
+
+    /// The rules on the word that the riwayat do not all share, as the Explorer lists a whole ayah's.
     @ViewBuilder
-    private var maddLengths: some View {
-        if !madds.isEmpty {
+    private func rules(_ place: QiraatPlace) -> some View {
+        let here = place.rules.mapValues { $0.at(Set(word.map { Array($0.words) } ?? [])) }
+        let compared = ([Settings.Riwayah.hafsTag] + place.sides.map(\.tag)).filter { here[$0] != nil }
+        let entries = QiraatRuleEntry.entries(here, tags: compared)
+        if !entries.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
-                Text("HOW LONG THE MADDS ARE HELD")
+                Text("RULES IN THIS WORD")
                     .font(.caption)
                     .fontWeight(.semibold)
                     .foregroundColor(.secondary)
-                ForEach(madds) { entry in
-                    QiraatMaddsInAyah(entry: entry, compared: maddReaders, accent: accent,
+                ForEach(entries) { entry in
+                    QiraatRulesInAyah(entry: entry, compared: compared, accent: accent,
                                       face: { settings.quranArabicFontName(for: $0) },
-                                      customFace: settings.quranUsesCustomArabicFace, fontSize: Double(wordFontSize))
+                                      customFace: settings.quranUsesCustomArabicFace, fontSize: fontSize)
                 }
             }
             .padding(.top, 4)
         }
     }
 
-    /// The madds that begin in this word, out of the ayah's as the Explorer finds them, each in its own
-    /// riwayah's text. The place is built off the main thread and shared with the Explorer.
-    @MainActor
-    private func findMadds() async {
-        guard let at = found?.hafsPlace else { return }
-        let tags = QiraatPlacesStore.shared.enabledTags, every = everyDifference, data = QuranData.shared
-        let key = QiraatPlaceCache.key(surah: at.surah, ayah: at.ayah, tags: tags, everyDifference: every)
-        let place = await QiraatPlaceCache.shared.place(key) {
-            await QiraatPlaceBuilder.build(surah: at.surah, hafsAyah: at.ayah, tags: tags, everyDifference: every, quranData: data)
-        }
-        guard !Task.isCancelled, place.hafsTokens.count == at.count else { return }
-        let here = place.madds.mapValues { spots in spots.filter { at.words.contains($0.word) } }
+    /// A word with a madd says how long each riwayah holds it (Abu, 2026-12-20: "Mention madd lengths in
+    /// tajweed legend and in comparing"), as the Explorer says it for a whole ayah; a word with only natural
+    /// vowels has nothing to compare and shows nothing.
+    @ViewBuilder
+    private func maddLengths(_ place: QiraatPlace) -> some View {
+        let here = place.madds.mapValues { spots in spots.filter { word?.words.contains($0.word) ?? false } }
         let compared = ([Settings.Riwayah.hafsTag] + place.sides.map(\.tag)).filter { here[$0] != nil }
-        maddReaders = compared
-        madds = QiraatMaddEntry.entries(here, tags: compared)
-    }
-
-    /// One reading: its readers as qiraah chips and how many riwayat that is, the word across from
-    /// them (above them when it is several words, or at the accessibility sizes). The word wears the
-    /// accent when it is not Hafs's reading; the reading the card was opened in is tinted.
-    private func readingRow(_ reading: WordRiwayahReading) -> some View {
-        let readers = VStack(alignment: .leading, spacing: 5) {
-            QiraatReadersFlow(tags: reading.options.map(\.tag), accent: accent)
-            Text(reading.countLabel)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        let word = Text(reading.word)
-            .font(Font.arabic(settings.quranArabicFontName(for: reading.options.first?.tag), size: wordFontSize))
-            .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-            .foregroundColor(reading.differsFromHafs ? accent : .primary)
-            .multilineTextAlignment(.trailing)
-        let stacked = reading.word.contains(" ") || dynamicTypeSize.isAccessibilitySize
-        return OneRow {
-            if stacked {
-                VStack(alignment: .leading, spacing: 8) {
-                    word
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-                        .environment(\.layoutDirection, .leftToRight)
-                    readers
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            } else {
-                HStack(alignment: .center, spacing: 14) {
-                    readers
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    word
-                        .fixedSize()
+        let madds = QiraatMaddEntry.entries(here, tags: compared)
+        if !madds.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("MADDS IN THIS WORD")
+                    .font(.caption)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.secondary)
+                ForEach(madds) { entry in
+                    QiraatMaddsInAyah(entry: entry, compared: compared, accent: accent,
+                                      face: { settings.quranArabicFontName(for: $0) },
+                                      customFace: settings.quranUsesCustomArabicFace, fontSize: fontSize)
                 }
             }
+            .padding(.top, 4)
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(accent.opacity(reading.includesCurrent ? 0.10 : 0))
-        .accessibilityElement(children: .contain)
     }
 
-    /// The comparison, detached: the alignment of this surah for every riwayah (the cold cost, cached
-    /// for the session behind `QiraahComparison`'s lock), then the word's counterpart in each. Usually
-    /// already in `WordAcrossRiwayat`'s store, started when the card opened.
-    private func compare() {
-        guard found == nil, compareTask == nil else { return }
-        let key = WordAcrossRiwayat.Key(surah: surah.id, ayah: ayah.id, tag: tag, tokenIndex: tokenIndex, word: word)
-        // Already worked out (the card starts it as it opens): shown at once, no spinner.
-        if let hit = WordAcrossRiwayat.cached(key) {
+    /// The word's place in Hafs, then its ayah's readings: both usually kept already, from the moment the
+    /// card opened, and never worked out on the main thread.
+    private func find() async {
+        let key = WordAcrossRiwayat.Key(surah: surah.id, ayah: ayah.id, tag: tag, tokenIndex: tokenIndex)
+        let at: WordAcrossRiwayat.HafsPlace?
+        if let kept = WordAcrossRiwayat.kept(key) {
             WordCardTrace.stamp("riwayat.cached")
-            found = hit
-            return
+            at = kept
+        } else {
+            let sourceTokens = sourceTokens
+            at = await Task.detached(priority: .userInitiated) { WordAcrossRiwayat.place(key, sourceTokens: sourceTokens) }.value
         }
-        comparing = true
-        let sourceTokens = sourceTokens
-        let places = QiraatPlacesStore.shared
-        compareTask = Task.detached(priority: .userInitiated) {
-            let result = WordAcrossRiwayat.found(key, sourceTokens: sourceTokens, places: places)
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    comparing = false
-                    found = result
-                }
-                #if DEBUG
-                // Headless verification: the block sits below the fold of the Hafs card, so its data
-                // goes to the console too.
-                print("WORD CARD \(key.surah):\(key.ayah) [\(key.tag.isEmpty ? "Hafs" : key.tag)] \(key.word): \(summary)")
-                for reading in readings { print("  \(reading.word) <- \(reading.names)") }
-                for cell in cells {
-                    let says = cell.readings.map { "\($0.rawiNames): \($0.word)" }.joined(separator: " | ")
-                    print("  [\(cell.teacher)\(cell.isBeta ? " beta" : "")] \(says)")
-                }
-                fflush(stdout)
-                #endif
-            }
-        }
-    }
-}
-
-/// The same word laid out by QIRAAH rather than by spelling. The block above answers "who reads it
-/// this way"; this one answers "what does each qiraah say", which is where a reader comparing the
-/// Ten actually starts. Classical order of the Ten here rather than the menus' alphabetical order:
-/// this is a comparison table, not a picker, and the order is part of what it teaches.
-private struct WordByQiraahGrid: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var quranDisplay = QuranDisplay.shared
-    let cells: [WordQiraahCell]
-
-    /// Every cell the height of the tallest (Abu, 2026-09-07: "make sure each grid is the same
-    /// height"): each cell reports its natural height through a preference, the maximum goes back
-    /// to all of them as a minimum height, and the words center in whatever room that leaves. Stable
-    /// by construction: a cell only ever reports the larger of its own content and the height it was
-    /// already given, so the maximum settles after one pass. A qiraah whose two rawis disagree used
-    /// to stack its two words, which made EVERY cell two words tall (Abu, 2026-09-16: "sometimes each
-    /// grid is too big"); the two now sit side by side, so a cell is always one word tall.
-    @State private var uniformHeight: CGFloat = 0
-
-    private let columns = [GridItem(.adaptive(minimum: 140), spacing: 8, alignment: .top)]
-
-    /// Deliberately smaller than the reader's Arabic size and clamped at both ends: ten cells of a
-    /// title-sized word is a screen and a half of scrolling, and the grid is for comparing spellings
-    /// at a glance, not for reading from.
-    private var cellFontSize: CGFloat {
-        min(max(CGFloat(settings.fontArabicSize) - 10, 15), 24)
-    }
-
-    private var anyDiffersFromHafs: Bool {
-        cells.contains { $0.readings.contains(where: \.differsFromHafs) }
-    }
-
-    private var caption: String {
-        let count = cells.count == 1
-            ? String(localized: "The one qiraah with its riwayat.")
-            : String(localized: "Each of the \(cells.count) qiraat with its two riwayat.")
-        return anyDiffersFromHafs ? String(localized: "\(count) A word in the accent color differs from Hafs an Asim.") : count
-    }
-
-    var body: some View {
-        if !cells.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Divider()
-                    .padding(.top, 6)
-                    .padding(.bottom, 4)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("BY QIRAAH")
-                        .font(.caption)
-                        .fontWeight(.semibold)
-                        .foregroundColor(.secondary)
-                    Text(caption)
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                }
-                // Not lazy (`SummaryTileGrid`, as `columns` above): a lazy grid in a List row can
-                // answer a different height on each self-sizing pass, which iOS 26 traps on.
-                SummaryTileGrid(adaptiveMinimum: 140, spacing: 8, alignment: .top) {
-                    ForEach(cells) { cell in
-                        cellView(cell)
-                    }
-                }
-                .onPreferenceChange(WordQiraahCellHeightKey.self) { tallest in
-                    if tallest > uniformHeight { uniformHeight = tallest }
-                }
-            }
-        }
-    }
-
-    private func cellView(_ cell: WordQiraahCell) -> some View {
-        VStack(alignment: .center, spacing: 6) {
-            // The qiraah as the Qiraat Explorer names it: its pill, tinted, with the BETA badge, that
-            // opens to its riwayat and its imam (Abu, 2026-12-12: "use the pills though like in
-            // qiraat explorer"). It was the imam's name and his Arabic name in plain text.
-            QiraatReadersFlow(tags: cell.readings.flatMap { $0.options.map(\.tag) },
-                              accent: settings.accentColor.color, compact: true)
-                // Its own width, so the tile centres it (the flow takes the width offered and sets
-                // its chips at the leading edge).
-                .fixedSize(horizontal: true, vertical: false)
-            Spacer(minLength: 0)
-            HStack(alignment: .top, spacing: 8) {
-                ForEach(cell.readings) { reading in
-                    VStack(alignment: .center, spacing: 0) {
-                        // Accent = not Hafs's spelling, in every cell alike; the reader's own qiraah is
-                        // told by the cell's tinted background and name, never by the word's color.
-                        Text(reading.word)
-                            .font(Font.arabic(
-                                settings.quranArabicFontName(for: reading.options.first?.tag),
-                                size: cellFontSize
-                            ))
-                            .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-                            .foregroundColor(reading.differsFromHafs ? settings.accentColor.color : .primary)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(1)
-                        Text(reading.rawiNames)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, 7)
-        .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity)
-        .background(
-            GeometryReader { geometry in
-                Color.clear.preference(key: WordQiraahCellHeightKey.self, value: geometry.size.height)
-            }
-        )
-        .frame(minHeight: uniformHeight > 0 ? uniformHeight : nil)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill((cell.isCurrent ? settings.accentColor.color : Color.secondary).opacity(0.10))
-        )
-    }
-}
-
-/// The tallest by-qiraah cell, for `WordByQiraahGrid`'s uniform cell height.
-private struct WordQiraahCellHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
+        guard !Task.isCancelled else { return }
+        guard let at else { isMissing = true; return }
+        let request = QiraatPlaceRequest(surah: at.surah, hafsAyah: at.ayah, everyDifference: everyDifference)
+        let built: QiraatPlace
+        if let kept = request.kept { built = kept } else { built = await request.place() }
+        guard !Task.isCancelled else { return }
+        word = at
+        place = built
+        #if DEBUG
+        // Headless verification: the block sits below the fold of the Hafs card, so its data goes to the
+        // console too.
+        print("WORD CARD \(key.surah):\(key.ayah) [\(key.tag.isEmpty ? "Hafs" : key.tag)] word \(key.tokenIndex): \(summary(sites, in: built))")
+        for site in sites { for reading in site.readings { print("  \(reading.text) <- \(QiraatRoster.readers(reading.tags))") } }
+        fflush(stdout)
+        #endif
     }
 }
 
@@ -4566,6 +4082,68 @@ private let wordLettersAnchorID = "wordLettersTop"
 /// The tab bar and the page under it, for `-scrollWordCardToTabs` (any page: the anchors above sit
 /// inside pages the lazy stack has not built while they are off screen).
 private let wordTabsAnchorID = "wordTabsTop"
+/// The word's own card at the head of the word card: the pinned preview's word scrolls back to it.
+private let wordCardTopAnchorID = "wordCardTop"
+
+/// Whether the word's own card has scrolled off the top of the word card, so the small preview stands in for
+/// it. Only that preview watches this, so a flip redraws one row and not the whole card.
+private final class WordPreviewPin: ObservableObject {
+    @Published private(set) var isOn = false
+
+    /// The bottom of the word's card and the top of the scrolling area, both in the screen's coordinates.
+    var cardBottom: CGFloat = .greatestFiniteMagnitude { didSet { update() } }
+    var top: CGFloat = 0 { didSet { update() } }
+
+    /// In once the card's words have gone under the bar: the band is a see-through material, and brought in
+    /// sooner it showed the card's large meaning through its own small one. Two lines a little apart, so a card
+    /// resting on one cannot flick the preview in and out.
+    private func update() {
+        let showing = cardBottom - top
+        if !isOn, showing < 18 {
+            withAnimation(.easeOut(duration: 0.15)) { isOn = true }
+        } else if isOn, showing > 28 {
+            withAnimation(.easeOut(duration: 0.15)) { isOn = false }
+        }
+    }
+}
+
+/// The bottom edge of the word's own card on the screen; nil while the lazy stack has let the card go, which
+/// it only does far above the fold, so the last answer stands.
+private struct WordCardBottomKey: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
+}
+
+/// The top edge of the word card's scrolling area on the screen, under its bar.
+private struct WordCardTopKey: PreferenceKey {
+    static let defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) { value = nextValue() ?? value }
+}
+
+/// The band over the word card's pages, where the small preview stands once the word's own card has gone. It is
+/// always there and always as tall, clear and out of the finger's way until then, so the pages never move when
+/// the preview comes or goes (an inset that appeared pushed them down by its height). Its top edge is the top
+/// of the scrolling area.
+private struct WordPreviewBand<Preview: View>: View {
+    @ObservedObject var pin: WordPreviewPin
+    let height: CGFloat
+    @ViewBuilder let preview: () -> Preview
+
+    var body: some View {
+        // Empty until then, and not merely unseen: a row at no opacity still stood in VoiceOver's list.
+        ZStack {
+            if pin.isOn {
+                preview()
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height)
+        .background(GeometryReader { geometry in
+            Color.clear.preference(key: WordCardTopKey.self, value: geometry.frame(in: .global).minY)
+        })
+    }
+}
 
 private extension View {
     func scrollsToWordCardEnd(_ proxy: ScrollViewProxy) -> some View {
@@ -4675,6 +4253,15 @@ struct WordMeaningSheet: View {
     /// The Tajweed tab's LETTER BY LETTER card, folded until Start or a letter opens it; held here so it
     /// stays open from word to word in this card.
     @State private var lettersOpen = false
+    /// The same for the Simple tab's own LETTER BY LETTER, over the simple word.
+    @State private var simpleLettersOpen = false
+    /// Whether the small preview is pinned (the word's own card has scrolled off). A plain reference: the
+    /// preview band watches it, the card does not.
+    @State private var previewPin = WordPreviewPin()
+    /// The pinned preview's height: a 44 point row of buttons with the word and its meaning between them.
+    @ScaledMetric(relativeTo: .caption) private var previewHeight: CGFloat = 60
+    /// Listen and Share's discs in it.
+    @ScaledMetric(relativeTo: .caption) private var previewDisc: CGFloat = 44
 
     enum WordStudyTab: String, CaseIterable, Identifiable {
         // Simple right after Meaning: the word as it is read, before the grammar of it.
@@ -4853,7 +4440,7 @@ struct WordMeaningSheet: View {
         return SheetNavigationContainer {
             Group {
                 if let focus {
-                    studyBody(focus)
+                    MadeBehindSkeleton(shape: .article) { studyBody(focus) }
                 } else {
                     // The tap could not be placed in the raw text (it never should): the word and its
                     // meaning, as the card always showed them.
@@ -4924,9 +4511,8 @@ struct WordMeaningSheet: View {
               let focus = focus(at: location, tapped: location == tappedLocation) else { return }
         WordAcrossRiwayat.prewarm(
             WordAcrossRiwayat.Key(surah: focus.surah.id, ayah: focus.ayah.id, tag: Settings.Riwayah.hafsTag,
-                                  tokenIndex: focus.location.token, word: focus.rawToken),
-            sourceTokens: focus.rawTokens,
-            places: QiraatPlacesStore.shared
+                                  tokenIndex: focus.location.token),
+            sourceTokens: focus.rawTokens
         )
     }
 
@@ -4999,6 +4585,9 @@ struct WordMeaningSheet: View {
                             RoundedRectangle(cornerRadius: 26, style: .continuous)
                                 .strokeBorder(settings.accentColor.color.opacity(0.22), lineWidth: 1)
                         )
+                        .background(GeometryReader { geometry in
+                            Color.clear.preference(key: WordCardBottomKey.self, value: geometry.frame(in: .global).maxY)
+                        })
 
                         factChips(grammar: grammar, root: rootInfo?.root)
                         actionRow(focus)
@@ -5007,6 +4596,7 @@ struct WordMeaningSheet: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal)
+                    .id(wordCardTopAnchorID)
 
                     wordStrip(strip, focus: focus)
 
@@ -5022,8 +4612,24 @@ struct WordMeaningSheet: View {
 
                     Color.clear.frame(height: 1).id(wordCardEndAnchorID)
                 }
-                .padding(.vertical, 8)
+                // The band over the pages is clear until the preview stands in it, so the card starts under it,
+                // where it always started.
+                .padding(.top, 8 - previewHeight)
+                .padding(.bottom, 8)
                 .scrollsToWordCardEnd(proxy)
+            }
+            // The word stays in sight once its card has scrolled off. A band of the safe area and not a taller
+            // pinned header: the tab pills pin under it, and the pages keep their place.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                WordPreviewBand(pin: previewPin, height: previewHeight) {
+                    pinnedPreview(focus, styled: heroStyled, plain: heroPlain, strip: strip, proxy: proxy)
+                }
+            }
+            .onPreferenceChange(WordCardBottomKey.self) { bottom in
+                if let bottom { previewPin.cardBottom = bottom }
+            }
+            .onPreferenceChange(WordCardTopKey.self) { top in
+                if let top { previewPin.top = top }
             }
         }
     }
@@ -5172,29 +4778,11 @@ struct WordMeaningSheet: View {
     /// in the reader behind the card; the system voice reads it only when the clip cannot play (no
     /// network, nothing cached) or the word has no clip.
     private func actionRow(_ focus: Focus) -> some View {
-        let clipPosition = Self.clipPosition(of: focus)
-        let speechAvailable = ArabicSpeech.shared.isAvailable
-        let speaking = speech.currentText == focus.rawToken || speech.currentText == focus.shown
-        let clipPlaying = clipPosition.map { wordClips.isPlaying(surah: focus.surah.id, ayah: focus.ayah.id, position: $0) } ?? false
-        let listening = speaking || clipPlaying
+        let listen = listening(focus)
         // Three to a row; at the large text sizes they wrap rather than lose their words.
         return CenteredPillFlow(spacing: 10) {
-            if clipPosition != nil || speechAvailable {
-                actionButton(listening ? String(localized: "Stop") : String(localized: "Listen"), system: listening ? "stop.fill" : "speaker.wave.2.fill") {
-                    settings.hapticFeedback()
-                    if listening {
-                        if speaking { ArabicSpeech.shared.stop() }
-                        if clipPlaying { WordClipPlayer.shared.stop() }
-                    } else if let clipPosition {
-                        ArabicSpeech.shared.stop()
-                        let spoken = focus.shown
-                        WordClipPlayer.shared.playWord(surah: focus.surah.id, ayah: focus.ayah.id, position: clipPosition) {
-                            if ArabicSpeech.shared.isAvailable { ArabicSpeech.shared.speak(spoken) }
-                        }
-                    } else {
-                        ArabicSpeech.shared.speak(focus.shown)
-                    }
-                }
+            if listen.isOffered {
+                actionButton(listen.title, system: listen.symbol) { toggleListening(focus, listen) }
             }
             actionButton(String(localized: "Copy"), system: "doc.on.doc") {
                 settings.hapticFeedback()
@@ -5202,14 +4790,146 @@ struct WordMeaningSheet: View {
                     ? focus.shown
                     : "\(focus.shown): \(focus.meaning)\n\(focus.surah.displayName) \(focus.surah.id):\(focus.ayah.id)")
             }
-            actionButton(String(localized: "Share"), system: "square.and.arrow.up") {
-                settings.hapticFeedback()
-                shared = SharedWord.make(surah: focus.surah, ayah: focus.ayah, token: focus.location.token,
-                                         text: focus.shown, meaning: focus.meaning)
-            }
+            actionButton(String(localized: "Share"), system: "square.and.arrow.up") { share(focus) }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
+    }
+
+    /// What Listen would do now, for the button under the word and the one in the pinned preview.
+    private struct Listening {
+        let clipPosition: Int?
+        let speaking: Bool
+        let clipPlaying: Bool
+        let isOffered: Bool
+
+        var isOn: Bool { speaking || clipPlaying }
+        var title: String { isOn ? String(localized: "Stop") : String(localized: "Listen") }
+        var symbol: String { isOn ? "stop.fill" : "speaker.wave.2.fill" }
+    }
+
+    private func listening(_ focus: Focus) -> Listening {
+        let clipPosition = Self.clipPosition(of: focus)
+        return Listening(
+            clipPosition: clipPosition,
+            speaking: speech.currentText == focus.rawToken || speech.currentText == focus.shown,
+            clipPlaying: clipPosition.map { wordClips.isPlaying(surah: focus.surah.id, ayah: focus.ayah.id, position: $0) } ?? false,
+            isOffered: clipPosition != nil || ArabicSpeech.shared.isAvailable
+        )
+    }
+
+    private func toggleListening(_ focus: Focus, _ listen: Listening) {
+        settings.hapticFeedback()
+        if listen.isOn {
+            if listen.speaking { ArabicSpeech.shared.stop() }
+            if listen.clipPlaying { WordClipPlayer.shared.stop() }
+        } else if let clipPosition = listen.clipPosition {
+            ArabicSpeech.shared.stop()
+            let spoken = focus.shown
+            WordClipPlayer.shared.playWord(surah: focus.surah.id, ayah: focus.ayah.id, position: clipPosition) {
+                if ArabicSpeech.shared.isAvailable { ArabicSpeech.shared.speak(spoken) }
+            }
+        } else {
+            ArabicSpeech.shared.speak(focus.shown)
+        }
+    }
+
+    private func share(_ focus: Focus) {
+        settings.hapticFeedback()
+        shared = SharedWord.make(surah: focus.surah, ayah: focus.ayah, token: focus.location.token,
+                                 text: focus.shown, meaning: focus.meaning)
+    }
+
+    /// The word kept in sight once its own card has scrolled off (Abu, 2026-12-29: "when I scroll down I still
+    /// want the preview to show at the top but we obviously have to shrink the preview so I can always see the
+    /// word then play and share buttons and allow me to switch words"): the word and its meaning, small, between
+    /// Listen and Share, and the words on either side of it at the two ends. The next word is on the left, where
+    /// the line has it. A tap on the word goes back up to its card.
+    private func pinnedPreview(_ focus: Focus, styled: AttributedString?, plain: String, strip: [StripWord],
+                               proxy: ScrollViewProxy) -> some View {
+        let listen = listening(focus)
+        let place = strip.firstIndex { $0.token == focus.location.token }
+        let before = place.flatMap { $0 > 0 ? strip[$0 - 1] : nil }
+        let after = place.flatMap { $0 + 1 < strip.count ? strip[$0 + 1] : nil }
+        func go(to word: StripWord?) {
+            guard let word else { return }
+            settings.hapticFeedback()
+            current = WordLocation(surah: focus.surah.id, ayah: focus.ayah.id, token: word.token)
+        }
+        return HStack(spacing: 2) {
+            previewStep("chevron.left", label: String(localized: "Next Word"), enabled: after != nil) { go(to: after) }
+            if listen.isOffered {
+                previewButton(listen.symbol, label: listen.title) { toggleListening(focus, listen) }
+            }
+            Button {
+                settings.hapticFeedback()
+                withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(wordCardTopAnchorID, anchor: .top) }
+            } label: {
+                VStack(spacing: 0) {
+                    // The Quran face's line is taller than its letters: it keeps its own height (or the word
+                    // would shrink to fit a short slot) and stands centred in a slot the letters fill.
+                    Text(styled ?? AttributedString(plain))
+                        .font(.custom(hafsFontName, size: 24))
+                        .arabicFontDesign(custom: true)
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(height: 34)
+                    if !focus.meaning.isEmpty {
+                        Text(focus.meaning)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                            .leftToRightContent()
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(focus.meaning.isEmpty ? plain : "\(plain), \(focus.meaning)"))
+            .accessibilityHint(Text("Goes back up to the word"))
+            previewButton("square.and.arrow.up", label: String(localized: "Share")) { share(focus) }
+            previewStep("chevron.right", label: String(localized: "Previous Word"), enabled: before != nil) { go(to: before) }
+        }
+        // The line's own order whatever the interface's: the next word stays on the left.
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(.horizontal, 6)
+        .frame(maxHeight: .infinity)
+        .background(.bar)
+    }
+
+    /// Listen and Share in the pinned preview: the disc is the whole 44 point target, and it grows with the text as
+    /// its symbol does. At 36 with a small symbol the two looked cut off by their own discs (Abu, 2026-12-29: "Share
+    /// and play look kinda small with padding like padding cutting it off").
+    private func previewButton(_ system: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: system)
+                .font(.system(size: previewDisc * 0.45, weight: .semibold))
+                .foregroundColor(settings.accentColor.color)
+                .frame(width: previewDisc, height: previewDisc)
+                .background(Circle().fill(settings.accentColor.color.opacity(0.15)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(label))
+    }
+
+    /// The words either side, at the two ends: a bare chevron, so the two actions beside the word stand out.
+    private func previewStep(_ system: String, label: String, enabled: Bool,
+                             action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: system)
+                .font(.body.weight(.semibold))
+                .foregroundColor(enabled ? settings.accentColor.color : Color.secondary.opacity(0.4))
+                .frame(width: 38, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text(label))
     }
 
     /// One chip per word of the ayah (ornaments like ۞ skipped), word 1 on the RIGHT as the line
@@ -5338,7 +5058,8 @@ struct WordMeaningSheet: View {
                 fontName: hafsFontName,
                 startVowel: startVowel(focus),
                 passage: WordSimplePage.Passage(surah: focus.surah.id, ayah: focus.ayah.id,
-                                                text: focus.rawText, range: focus.range)
+                                                text: focus.rawText, range: focus.range),
+                lettersOpen: $simpleLettersOpen
             )
             .id(pageID(focus))
             .background(Color.clear.id(wordPageAnchorID))
@@ -5362,11 +5083,6 @@ struct WordMeaningSheet: View {
                     surah: focus.surah,
                     ayah: focus.ayah,
                     tag: Settings.Riwayah.hafsTag,
-                    // The RAW token, like every other riwayah's spelling in the block: the
-                    // displayed form loses its tashkeel under Hide Tashkeel, and Hafs's own row
-                    // then stood apart from the riwayat that print the word identically, tinted
-                    // as "differs from Hafs".
-                    word: focus.rawToken,
                     tokenIndex: focus.location.token,
                     sourceTokens: focus.rawTokens
                 )
@@ -6027,6 +5743,8 @@ struct RiwayahWordSheet: View {
                             }
                         }
                     }
+                    // What a recording does with the word that the page does not write.
+                    HamzahStopNote(text: rawWord.map { WordTokens.tokens(in: $0.text)[$0.tokenIndex] } ?? word, tag: tag)
                     // And the reading rules on it, when those are showing: the same rows, in the
                     // names and colors Hafs's Legend gives them.
                     if !wordReadingRules.isEmpty {
@@ -6065,7 +5783,9 @@ struct RiwayahWordSheet: View {
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                             if WordAcrossRiwayat.skeleton(hafs) == WordAcrossRiwayat.skeleton(word) {
-                                Text("Written the same; the coloring above marks how this riwayah recites it.")
+                                Text(QiraatLetters.isHeardApart(word, from: hafs)
+                                     ? "The same bare letters, said differently."
+                                     : "Written the same; the coloring above marks how this riwayah recites it.")
                                     .font(.caption2)
                                     .foregroundColor(.secondary)
                             }
@@ -6077,15 +5797,11 @@ struct RiwayahWordSheet: View {
 
                     // And the same word in every OTHER riwayah, under the Hafs one.
                     if settings.showQiraahDetails, let located = rawWord {
-                        // The RAW token, not the tapped display form: under Hide Tashkeel the
-                        // reader's own riwayah was compared stripped against every other text's
-                        // full spelling, and always came out as differing from Hafs.
                         let rawTokens = WordTokens.tokens(in: located.text)
                         WordAcrossRiwayatSection(
                             surah: surah,
                             ayah: ayah,
                             tag: tag,
-                            word: rawTokens.indices.contains(located.tokenIndex) ? rawTokens[located.tokenIndex] : word,
                             tokenIndex: located.tokenIndex,
                             sourceTokens: rawTokens
                         )
@@ -6096,6 +5812,7 @@ struct RiwayahWordSheet: View {
                 .scrollsToWordCardEnd(proxy)
                 }
             }
+            .opensOnSkeleton(.article)
             .navigationTitle("Word")
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()

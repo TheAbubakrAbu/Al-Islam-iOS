@@ -1,8 +1,9 @@
 // The welcome (Abu, 2026-10-19: "for splash screen force them to go through it"): a first launch walks
 // the pages in `SplashScreen.pages`, each ending in the same bar (WelcomePages.swift), Skip skipping its
 // own page; the Islam tab's "Learn More" shows the first page alone as a sheet. The pages after the first
-// are other files' views, embedded: AboutYouView.swift, WelcomePages.swift (permissions, Simple or Full),
-// and on Al-Islam the iCloud offer follows as the next root stage (CloudBackupViews.swift). Each page is
+// are other files' views, embedded: AboutYouView.swift, WelcomePages.swift (permissions), and on Al-Islam its own
+// first page and questions (WelcomeQuestions.swift); there the iCloud offer follows as the next root stage
+// (CloudBackupViews.swift). Each page is
 // one idea that fits the screen without scrolling (Abu, 2026-11-05: "make them look beautiful make them
 // simple make them clear"); what was cut from the walk that day (the four tab cards, the Tips & Tricks
 // card, the tutorials list) still lives in the app, behind Need a Hand? and the tabs' menus.
@@ -33,7 +34,12 @@ struct SplashScreen: View {
         // A replay from Settings opens on the reader's own choice, so Continue changes nothing.
         let replaying = !presentedAsSheet && RootAppearance.shared.replayingWelcome
         isReplay = replaying
-        _choosesSimple = State(initialValue: replaying && Settings.shared.simpleMode)
+        var walk = replaying && RootAppearance.shared.welcomesBack ? Self.returningPages : Self.pages
+        #if HAS_ICLOUD_BACKUP
+        // What makes the app special closes the welcome: after the iCloud page, which shows it itself, or here without one.
+        if !RootAppearance.shared.needsCloudOffer { walk.append(.features) }
+        #endif
+        _pages = State(initialValue: walk)
     }
 
     /// The pages replayed from Settings › Look and Feel (`RootAppearance.replayLaunch`): each opens on
@@ -42,34 +48,56 @@ struct SplashScreen: View {
     private let isReplay: Bool
 
     /// The welcome's pages, in order (Abu, 2026-10-19: "for splash screen force them to go through it"):
-    /// what the app is, About You, Location and Notifications (the apps with prayer times), then the
-    /// Simple or Full choice (Al-Islam: the companions keep Full and skip the question, Abu,
-    /// 2026-10-14; the flag is the one his gate used, since no flag names Al-Islam itself). On Al-Islam
-    /// the iCloud offer is the stage after the last page (CloudBackupViews.swift), so it reads as one
-    /// more page. Nothing dismisses the welcome; every page after the first can be skipped, and a skip
-    /// skips that page alone.
+    /// what the app is, About You, Al-Islam's questions (Color and Sky, List or Pages, Arabic Font and
+    /// Translation, 2026-12-29; `HAS_ICLOUD_BACKUP` because no flag names Al-Islam itself), then Location and
+    /// Notifications (the apps with prayer times). On Al-Islam the iCloud offer is the stage after the last page
+    /// (CloudBackupViews.swift), so it reads as one more page, and a page of the app's standout features closes the walk
+    /// (`WelcomeFeatures`, 2026-12-30: there, or here when there is no iCloud page). Nothing dismisses the welcome; every page after the
+    /// first can be skipped, and a skip skips that page alone. Simple or Full was asked here until 2026-12-29.
     enum Page: Equatable {
-        case welcome, aboutYou, permissions, simpleOrFull
+        case welcome, aboutYou, look, reading, words, permissions, features
     }
 
     static let pages: [Page] = {
         var pages: [Page] = [.welcome, .aboutYou]
+        #if HAS_ICLOUD_BACKUP
+        pages += [.look, .reading, .words]
+        #endif
         #if HAS_ADHAN
         pages.append(.permissions)
-        #endif
-        #if HAS_ICLOUD_BACKUP
-        pages.append(.simpleOrFull)
         #endif
         return pages
     }()
 
+    /// What there is to ask someone who has the app already: nothing they have answered.
+    private static var returningPages: [Page] {
+        pages.filter { page in
+            switch page {
+            case .aboutYou: return Settings.shared.aboutYouVersionSeen < Settings.aboutYouCurrentVersion
+            #if HAS_ADHAN
+            case .permissions: return Settings.locationManager.authorizationStatus == .notDetermined
+            #endif
+            default: return true
+            }
+        }
+    }
+
+    /// Settled when the walk begins: an answer given on the way must not take its page out from under the reader.
+    @State private var pages: [Page]
+    /// The pages of the walk that ran last, for the iCloud page after it.
+    private(set) static var walked = pages
+    /// The welcome has been shown since the app opened: the iCloud page ends on the features as its last page.
+    private(set) static var hasWalked = false
+
     @State private var pageIndex = 0
+    #if HAS_ICLOUD_BACKUP
+    /// The first page's scroll, which its sky follows.
+    @State private var skyOffset: CGFloat = 0
+    #endif
+    /// Which way the pages are moving, for their drift.
+    @State private var goesBack = false
     /// When the page last moved on (`advance`). Never read by the body.
     @State private var lastAdvance = Date.distantPast
-    /// The Simple or Full page's choice, Full preselected: the 10-07 "off by default for everyone" stands,
-    /// so the question offers Simple Mode rather than deciding it (Docs/Product/Simple Mode Guide.md).
-    /// A replay preselects the mode the reader is in.
-    @State private var choosesSimple = false
     @State private var popCenter = false
     @State private var popLeft = false
     @State private var popRight = false
@@ -87,15 +115,25 @@ struct SplashScreen: View {
     /// whole, the splash's last page and the offer's stood half on top of each other.
     @State private var lastPageGone = false
 
-    /// A page's bar and which page it came from: About You's Continue and Skip read exactly like
-    /// Simple or Full's, and the actions are not the same.
+    /// A page's bar and which page it came from: two questions' Continue and Skip read exactly alike, and
+    /// the actions are not the same.
     private struct HostedBar: Equatable {
         let page: Int
         let bar: WelcomeActionBar
     }
 
     private var page: Page {
-        Self.pages[min(max(pageIndex, 0), Self.pages.count - 1)]
+        pages[min(max(pageIndex, 0), pages.count - 1)]
+    }
+
+    /// Al-Islam's first page, under the sky (WelcomeQuestions.swift); the "Learn More" sheet and the companion apps
+    /// have the family of apps on theirs.
+    private var opensOnSky: Bool {
+        #if HAS_ICLOUD_BACKUP
+        return !presentedAsSheet
+        #else
+        return false
+        #endif
     }
 
     private var currentColorScheme: ColorScheme {
@@ -144,11 +182,14 @@ struct SplashScreen: View {
         dynamicTypeSize.isAccessibilitySize || fraction < Self.smallestStandingHero
     }
 
-    /// One dot per page, and on Al-Islam one more for the iCloud offer that follows (CloudBackupViews.swift
-    /// carries the same row with its last dot lit).
-    static var dotCount: Int {
+    /// One dot per page, and on Al-Islam two more when the iCloud offer follows: its own and the features page's
+    /// (CloudBackupViews.swift carries the same row on).
+    static var dotCount: Int { walked.count + 2 }
+
+    private static func dotCount(of pages: [Page]) -> Int {
         #if HAS_ICLOUD_BACKUP
-        return pages.count + 1
+        // A replay from Settings ends with its last page.
+        return pages.count + (RootAppearance.shared.needsCloudOffer ? 2 : 0)
         #else
         return pages.count
         #endif
@@ -161,7 +202,7 @@ struct SplashScreen: View {
     /// The next page drifts in from the trailing side as the one before drifts off toward the leading
     /// side; the bar under them stays (WelcomePages.swift, `welcomePage`).
     private var pageTransition: AnyTransition {
-        .welcomePage(enteringFrom: .trailing, leavingTo: .leading)
+        goesBack ? .welcomePage(enteringFrom: .leading, leavingTo: .trailing) : .welcomePage(enteringFrom: .trailing, leavingTo: .leading)
     }
 
     var body: some View {
@@ -172,23 +213,51 @@ struct SplashScreen: View {
                 let column = min(geo.size.width - 40, 520 * min(s, 1.3))
                 ZStack {
                     splashBackdrop(scale: s)
+                    #if HAS_ICLOUD_BACKUP
+                    skyGround(in: geo)
+                    #endif
 
                     VStack(spacing: 0) {
                         ZStack {
                             Group {
                                 switch page {
                                 case .welcome:
+                                    #if HAS_ICLOUD_BACKUP
+                                    if opensOnSky {
+                                        WelcomeSalaamPage(skyHeight: skyHeight(in: geo), isReturning: isReplay, onNext: advance,
+                                                          onRestored: skipToPermissions) { featureCard }
+                                    } else {
+                                        welcomePage(scale: s, column: column, height: geo.size.height)
+                                    }
+                                    #else
                                     welcomePage(scale: s, column: column, height: geo.size.height)
+                                    #endif
                                 case .aboutYou:
                                     AboutYouView(isNewInstall: !isReplay, embedded: true) { advance() }
                                 case .permissions:
                                     #if HAS_ADHAN
+                                    #if HAS_ICLOUD_BACKUP
+                                    WelcomePermissionsPage(onFinished: advance, onBack: goBack)
+                                    #else
                                     WelcomePermissionsPage { advance() }
+                                    #endif
                                     #else
                                     EmptyView()
                                     #endif
-                                case .simpleOrFull:
-                                    modePage(scale: s, column: column)
+                                case .look, .reading, .words, .features:
+                                    #if HAS_ICLOUD_BACKUP
+                                    if page == .look {
+                                        WelcomeLookPage(onFinished: advance, onBack: goBack)
+                                    } else if page == .reading {
+                                        WelcomeReadingPage(onFinished: advance, onBack: goBack)
+                                    } else if page == .features {
+                                        WelcomeFeaturesPage(onFinished: advance, onBack: goBack)
+                                    } else {
+                                        WelcomeWordsPage(onFinished: advance, onBack: goBack)
+                                    }
+                                    #else
+                                    EmptyView()
+                                    #endif
                                 }
                             }
                             // Each page hands its buttons to the one bar below (WelcomePages.swift).
@@ -215,6 +284,9 @@ struct SplashScreen: View {
                 .frame(width: geo.size.width, height: geo.size.height)
                 // A new page's title, a choice made, a permission answered: the bar animates the
                 // change itself (`WelcomeActionBar`).
+                #if HAS_ICLOUD_BACKUP
+                .onPreferenceChange(WelcomeSkyOffset.self) { if skyOffset != $0 { skyOffset = $0 } }
+                #endif
                 .onPreferenceChange(WelcomeBarPreference.self) { bars in
                     guard let bar = bars[pageIndex] else { return }
                     let next = HostedBar(page: pageIndex, bar: bar)
@@ -229,11 +301,14 @@ struct SplashScreen: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     if !presentedAsSheet {
-                        WelcomeProgressDots(count: Self.dotCount, index: pageIndex)
+                        WelcomeProgressDots(count: Self.dotCount(of: pages), index: pageIndex, onSky: opensOnSky && page == .welcome)
                             .opacity(contentShown ? 1 : 0)
                     }
                 }
             }
+            #if HAS_ICLOUD_BACKUP
+            .toolbarColorScheme(opensOnSky && page == .welcome ? .dark : nil, for: .navigationBar)
+            #endif
             // As a sheet ("Learn More") this had NO dismiss control at all: the only way out was the
             // full-width hero button at the bottom of a scroll view (Abu, 2026-09-18). The hero button
             // stays - it is the screen's own call to action, and on first launch it reads "Get
@@ -247,7 +322,7 @@ struct SplashScreen: View {
                 let args = ProcessInfo.processInfo.arguments
                 if !presentedAsSheet, let index = args.firstIndex(of: "-splashStep"), index + 1 < args.count,
                    let step = Int(args[index + 1]) {
-                    pageIndex = min(max(step - 1, 0), Self.pages.count - 1)
+                    pageIndex = min(max(step - 1, 0), pages.count - 1)
                 }
             }
             #endif
@@ -300,34 +375,6 @@ struct SplashScreen: View {
         )
     }
 
-    // MARK: Simple or Full
-
-    /// The last page (WelcomePages.swift), then the first launch ends: Continue writes the Simple or
-    /// Full choice, Skip leaves Full.
-    private func modePage(scale s: CGFloat, column: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                WelcomeModePage(choosesSimple: $choosesSimple)
-                    .frame(width: column)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
-            }
-
-            WelcomePageBar(bar: WelcomeActionBar(
-                primaryTitle: String(localized: "Continue"),
-                primaryAction: finishFirstLaunch,
-                secondaryTitle: String(localized: "Skip"),
-                secondaryIdentifier: "welcomeSkip",
-                secondaryAction: {
-                    // Skipped in a replay, the choice stays as the reader has it.
-                    choosesSimple = isReplay && settings.simpleMode
-                    finishFirstLaunch()
-                }
-            ))
-        }
-    }
-
     // MARK: Moving on
 
     /// The first page moves on; a sheet opened from "Learn More" over the running app has no first
@@ -347,22 +394,66 @@ struct SplashScreen: View {
         let now = Date()
         guard now.timeIntervalSince(lastAdvance) > 0.5 else { return }
         lastAdvance = now
-        if pageIndex + 1 < Self.pages.count {
-            // Not in a `withAnimation`: its curve would replace the page transition's own timing (out,
-            // then in) with one shared cross-fade, two pages half there at once. The dots and the bar
-            // animate themselves.
-            pageIndex += 1
+        if pageIndex + 1 < pages.count {
+            move(to: pageIndex + 1)
         } else {
             finishFirstLaunch()
         }
     }
 
-    /// The choice is written once, here, and then the first launch ends as it always has, once the
-    /// last page has left the way every page before it did (`lastPageGone`).
-    private func finishFirstLaunch() {
-        if settings.simpleMode != choosesSimple {
-            settings.simpleMode = choosesSimple
+    private func goBack() {
+        let now = Date()
+        guard pageIndex > 0, now.timeIntervalSince(lastAdvance) > 0.5 else { return }
+        lastAdvance = now
+        move(to: pageIndex - 1)
+    }
+
+    /// Not in a `withAnimation`: its curve would replace the page transition's own timing (out, then in) with one
+    /// shared cross-fade, two pages half there at once. The dots and the bar animate themselves. A turn of direction
+    /// is drawn first: the page leaving goes the way it was last drawn to go.
+    private func move(to index: Int) {
+        let back = index < pageIndex
+        guard back != goesBack else { pageIndex = index; return }
+        goesBack = back
+        DispatchQueue.main.async { pageIndex = index }
+    }
+
+    #if HAS_ICLOUD_BACKUP
+    /// A backup was taken on the first page. It holds the answers to the questions, so only what a backup cannot
+    /// carry is left: what this device is allowed to do.
+    private func skipToPermissions() {
+        settings.aboutYouVersionSeen = Settings.aboutYouCurrentVersion
+        settings.cloudOfferVersionSeen = Settings.cloudOfferCurrentVersion
+        if let index = pages.firstIndex(of: .permissions) { move(to: index) } else { finishFirstLaunch() }
+    }
+
+    /// The sky behind the first page, up to the top of the screen. It stands under the pages, not in one, so it fades
+    /// where it is while the page drifts off it.
+    @ViewBuilder
+    private func skyGround(in geo: GeometryProxy) -> some View {
+        VStack(spacing: 0) {
+            if opensOnSky, page == .welcome {
+                WelcomeSky(height: skyHeight(in: geo) + geo.safeAreaInsets.top, topInset: geo.safeAreaInsets.top)
+                    .transition(.opacity)
+            }
+            Spacer(minLength: 0)
         }
+        .offset(y: min(0, skyOffset))
+        .opacity(contentShown ? 1 : 0)
+        .animation(.easeInOut(duration: 0.35), value: page)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+    }
+
+    private func skyHeight(in geo: GeometryProxy) -> CGFloat {
+        // A returning reader's page has no promises under it, so its sky is taller; a short phone's is lower.
+        geo.size.height * (isReplay ? 0.56 : geo.size.height < 640 ? 0.3 : 0.37)
+    }
+    #endif
+
+    /// The first launch ends as it always has, once the last page has left the way every page before it did
+    /// (`lastPageGone`).
+    private func finishFirstLaunch() {
         withAnimation(.easeIn(duration: welcomePageExit)) {
             lastPageGone = true
         }
@@ -371,6 +462,9 @@ struct SplashScreen: View {
                 if isReplay {
                     RootAppearance.shared.endWelcomeReplay()
                 } else {
+                    #if HAS_ICLOUD_BACKUP
+                    settings.welcomeVersionSeen = Settings.welcomeCurrentVersion
+                    #endif
                     settings.firstLaunch = false
                 }
             }
@@ -384,6 +478,10 @@ struct SplashScreen: View {
     /// behind the promises in a recorded frame), then comes in, and the family's pop plays where it
     /// can be seen.
     private func enter() {
+        if !presentedAsSheet {
+            Self.walked = pages
+            Self.hasWalked = true
+        }
         guard !contentShown else {
             runHeroPopAnimation()
             return
@@ -601,7 +699,7 @@ struct SplashScreen: View {
     }
 
     /// What every app in the family promises, and what only Al-Islam has: three rows, one line each.
-    /// iCloud Backup is Al-Islam's alone (`HAS_ICLOUD_BACKUP`, which the companion apps do not define),
+    /// iCloud is Al-Islam's alone (`HAS_ICLOUD_BACKUP`, which the companion apps do not define),
     /// so their third row names the family instead (Abu, 2026-10-11: "mention in splash screen al Islam
     /// has iCloud support amongst other things"). In Al-Islam the family is the three apps drawn below.
     private var features: [Feature] {
@@ -613,9 +711,10 @@ struct SplashScreen: View {
         ]
         #if HAS_ICLOUD_BACKUP
         return shared + [
-            Feature(icon: "icloud.fill", title: String(localized: "iCloud Backup"),
+            Feature(icon: "icloud.fill", title: String(localized: "The same on every device"),
                     text: String(localized: "Optional, in your own private iCloud."),
-                    tag: String(localized: "Only in Al-Islam")),
+                    // Beside its companions, drawn under the card on this sheet alone.
+                    tag: presentedAsSheet ? String(localized: "Only in Al-Islam") : nil),
         ]
         #else
         return shared + [

@@ -129,7 +129,7 @@ struct ZakatAlFitrView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "zakahCalculator")
         .navigationTitle("Zakaat al-FiTr")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

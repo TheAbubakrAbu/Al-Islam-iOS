@@ -408,7 +408,7 @@ struct DailyHubView: View {
                     }
 
                     capsuleRow(centered: true) {
-                        doorCapsule(String(localized: "Open in the 99 Names"), symbol: "arrow.up.right.square") {
+                        doorCapsule(String(localized: "Open in the 99 Names"), symbol: "arrow.up.forward.app") {
                             settings.hapticFeedback()
                             AppNavigation.shared.openIslam(.names(name.number))
                         }

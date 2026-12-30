@@ -191,10 +191,6 @@ struct PronounRow: View {
         let ending = GrammarTint.ranges(of: [entry.ending], in: entry.example)
 
         return HStack(alignment: .center, spacing: PronounColumns.spacing) {
-            if isSelected {
-                PracticeListenButton(text: "\(entry.alone)، \(entry.example)")
-            }
-
             if !hideEnglish {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.person)
@@ -214,12 +210,13 @@ struct PronounRow: View {
 
             cell(Text(entry.alone).foregroundColor(appearance.accent), reading: entry.readingAlone)
         }
+        .opensBeside(isSelected, spacing: PronounColumns.spacing) { PracticeListenButton(text: "\(entry.alone)، \(entry.example)") }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
         .onTapGesture {
             Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut) { selection.toggle(id) }
+            RowGrowth.toggle { selection.toggle(id) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
@@ -917,10 +914,6 @@ struct BrokenPluralRow: View {
         let isSelected = selection.isSelected(id)
 
         return HStack(alignment: .center, spacing: 12) {
-            if isSelected {
-                PracticeListenButton(text: "\(singular)، \(plural)")
-            }
-
             if !hideEnglish {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: reading)
@@ -945,12 +938,13 @@ struct BrokenPluralRow: View {
             }
             .environment(\.layoutDirection, .rightToLeft)
         }
+        .opensBeside(isSelected, spacing: 12) { PracticeListenButton(text: "\(singular)، \(plural)") }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
         .onTapGesture {
             Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut) { selection.toggle(id) }
+            RowGrowth.toggle { selection.toggle(id) }
         }
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(isSelected ? String(localized: "\(reading), \(gloss), selected") : String(localized: "\(reading), \(gloss)"))
@@ -1369,7 +1363,7 @@ struct GrammarTermsView: View {
                     Section {
                         ForEach(group.terms, id: \.term.id) { item in
                             NavigationLink {
-                                item.topic.pagedDestination
+                                LazyDestination { item.topic.pagedDestination }
                             } label: {
                                 GrammarTermRow(term: item.term, lesson: item.topic.number ?? 0)
                             }
@@ -1381,7 +1375,7 @@ struct GrammarTermsView: View {
             }
             .themedListRowBackground()
         }
-        .islamPageBar()
+        .islamPageBar(resource: "arabicGrammar")
         .navigationTitle(page.title)
         .openScreen(.arabicGrammar, id: page.rawValue)
     }

@@ -31,14 +31,28 @@ enum WhatsNewCatalog {
                 symbol: "paintpalette.fill",
                 tint: SettingsTint.appearance,
                 title: String(localized: "A Color for Every Tab", comment: "What's New"),
-                detail: String(localized: "The app now comes in Multicolor: the Adhan tab is gold, Quran green, Hadith blue, and Islam red. Each prayer also has the color of its time of day. Prefer one color everywhere? Pick it under Appearance in Settings, where Multicolor is too. In Multicolor the app also opens in yellow and green. Custom Colors there can also put Al-Islam’s yellow and green glow on every tab.", comment: "What's New")
+                detail: String(localized: "The app now comes in Multicolor: the Adhan tab is gold, Quran green, Hadith blue, and Islam red. Each prayer also has the color of its time of day. Prefer one color everywhere? Pick it under Appearance in Settings, where Multicolor is too. In Multicolor the app also opens in yellow and green, and the glow at the top of each tab is always that tab’s own color.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-devices-agree",
+                symbol: "ipad.and.iphone",
+                tint: SettingsTint.credits,
+                title: String(localized: "The Same on Every Device", comment: "What's New"),
+                detail: String(localized: "Your iPhone, iPad and Mac can now share one iCloud backup. Open iCloud in Settings and tap Use the Same as My iPhone: what is on both is put together, nothing is lost, and from then on your bookmarks, prayers, khatm, journal and settings stay the same. Text sizes, notifications and location stay with each device. Family on the same Apple Account can keep theirs separate.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-welcome",
+                symbol: "hand.wave.fill",
+                tint: SettingsTint.appearance,
+                title: String(localized: "A New Welcome", comment: "What's New"),
+                detail: String(localized: "A few quick pages with live pictures set up the app the way you like it: your color, the sky, list or pages, the Arabic font and your translation. The last page shows a few things to try, such as Word Study and Flight Mode. To walk through it yourself, open Tutorials in Settings and tap Show the Welcome Again.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-app-icon",
                 symbol: "app.fill",
                 tint: SettingsTint.brand,
                 title: String(localized: "A New App Icon", comment: "What's New"),
-                detail: String(localized: "Al-Islam has a new icon, drawn fresh for Liquid Glass: the Kaaba, the Quran and the minarets, with light rising behind them. On iOS 26 and later it follows your Home Screen's dark, tinted and clear looks, and your Apple Watch has it too. The launch screen, the Credits page and the stickers show the new icons as well.", comment: "What's New")
+                detail: String(localized: "Al-Islam has a new icon, drawn fresh for Liquid Glass: the Kaaba, the Quran and the minarets, on the gold and green you know. On iOS 26 and later it follows your Home Screen's dark, tinted and clear looks, and your Apple Watch has it too. The launch screen, the Credits page and the stickers show the new icons as well.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-ar",
@@ -59,14 +73,56 @@ enum WhatsNewCatalog {
                 symbol: "cube",
                 tint: SettingsTint.islam,
                 title: String(localized: "The Three Mosques in 3D", comment: "What's New"),
-                detail: String(localized: "Kaaba in 3D, Prophet's Mosque in 3D and Al-Aqsa in 3D are new on the Islam tab, and behind the AR button on the Adhan and Islam tabs. Turn each one over, tap a name to read about that place, and stand it on a table or across the floor of your room. The Kaaba also stands at its true size.", comment: "What's New")
+                detail: String(localized: "Kaaba in 3D, Prophet's Mosque in 3D and Al-Aqsa in 3D are new on the Islam tab, and behind the AR button on the Adhan and Islam tabs. Turn each one over, tap a name to read about that place, and stand it on a table or across the floor of your room. The Kaaba also stands at its true size. The pages about the three mosques in Pillars & Beliefs show them too, in place of the old paintings.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-hajj-map",
                 symbol: "map",
                 tint: SettingsTint.islam,
                 title: String(localized: "A Map of the Hajj in 3D", comment: "What's New"),
-                detail: String(localized: "Hajj Map in 3D, on the Islam tab, is the real ground from Makkah to Mina, Muzdalifah and Arafah. Go through the days and see the way walked on each, tap a place to read about it, or lay the map on your table.", comment: "What's New")
+                detail: String(localized: "Hajj Map in 3D, on the Islam tab, is the real ground from Makkah to Mina, Muzdalifah and Arafah. Go through the days and see the way walked on each, tap a place to read about it, or lay the map on your table. It is on the Hajj page and in How to Hajj too.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-pillar-tools",
+                symbol: "checklist",
+                tint: SettingsTint.islam,
+                title: String(localized: "Pillars That Open Their Tools", comment: "What's New"),
+                detail: String(localized: "The page about each pillar now opens what you need for it: the Rakah Counter from Salah, the Zakah Calculator from Zakah, the Fasting Tracker from Sawm, and the step by step guides to praying, giving Zakah, fasting, the Hajj and the Umrah.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-fasting-tracker",
+                symbol: "moon.stars.fill",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Fasting Tracker", comment: "What's New"),
+                detail: String(localized: "Mark the days you fast, in Ramadan and through the year, and keep count of the days you still have to make up. It shows which fasts are coming, like the white days and Arafah, and can remind you the evening before. Find it in Prayer Settings, under Sky and Trackers, and beside your Prayer Tracker on the Adhan tab.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-iqamah",
+                symbol: "person.3.fill",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Iqamah Times and a Counter", comment: "What's New"),
+                detail: String(localized: "Enter when each prayer begins at your mosque and get a reminder before it. After the adhan, the Adhan tab counts down to the iqamah, or up from the adhan if you prefer. Find it under Notifications, Iqamah.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-mishary-adhan",
+                symbol: "speaker.wave.2.fill",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Mishary Alafasy’s Adhan", comment: "What's New"),
+                detail: String(localized: "Mishary Alafasy’s call to prayer is now among the adhans you can choose, under Notifications, Adhan Sound. To hear only its opening takbir at a prayer, open that prayer under Prayer Notifications and turn on Short Adhan.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-choose-city",
+                symbol: "mappin.and.ellipse",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Prayer Times Without Your Location", comment: "What's New"),
+                detail: String(localized: "You can keep location off and still see prayer times: tap Choose a City on the Adhan tab and pick yours on the map. Change it there, or under City for Prayer Times in Prayer Settings.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-download-surah",
+                symbol: "icloud.and.arrow.down",
+                tint: SettingsTint.quran,
+                title: String(localized: "Download One Surah", comment: "What's New"),
+                detail: String(localized: "Listening offline no longer takes a whole reciter. In the reciter list, tap the cloud beside a name, then Choose Surahs, and download only the ones you want. You can remove them one at a time as well.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-stickers",
@@ -122,14 +178,21 @@ enum WhatsNewCatalog {
                 symbol: "moon.stars.fill",
                 tint: SettingsTint.islam,
                 title: String(localized: "A Calmer Islam Tab", comment: "What's New"),
-                detail: String(localized: "The Islam tab now matches the Quran and Hadith tabs, and a star marks only your favorites: hold a tile to add one. Tiles or a list is one choice for the whole tab, in its ⋯ menu.", comment: "What's New")
+                detail: String(localized: "The Islam tab now matches the Quran and Hadith tabs, and a star marks only your favorites: hold a tile to add one. Tiles or a list is one choice for the whole tab, in its ⋯ menu. The Tasbih Counter shrinks to a slim bar as you scroll, still ready to count.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-islam-bars",
                 symbol: "rectangle.bottomthird.inset.filled",
                 tint: SettingsTint.islam,
                 title: String(localized: "The Same Bars on Every Page", comment: "What's New"),
-                detail: String(localized: "Every page of the Islam tab has Settings at the top right. Search and Share are at the bottom of every article, foundation, course and practice, and lessons have the previous and next one there too. As in the Quran and the hadiths, a thin bar at the top shows how far you have read.", comment: "What's New")
+                detail: String(localized: "Every page of the Islam tab has one ⋯ at the top right, always in the same order: Share, Ask AI, Hide English, Show as Slides and Islam Settings. A long title is now shown whole. Search is at the bottom, and lessons have the previous and next one there too. As in the Quran and the hadiths, a thin bar at the top shows how far you have read.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-one-share",
+                symbol: "square.and.arrow.up",
+                tint: SettingsTint.appearance,
+                title: String(localized: "One Way to Share", comment: "What's New"),
+                detail: String(localized: "Share now opens the same screen everywhere: for an ayah or a hadith, and now also for an article, a lesson, a surah, a tafsir, a hadith chapter, a Zakah result or today’s date. Choose a picture, text or a link, pick its look, tick what goes with it, then copy or send it.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-islam-sort",
@@ -143,7 +206,7 @@ enum WhatsNewCatalog {
                 symbol: "paintpalette",
                 tint: SettingsTint.appearance,
                 title: String(localized: "A Calmer Settings Tab", comment: "What's New"),
-                detail: String(localized: "Appearance is easier to read: themes, then colors with all twelve in view, then Custom Colors, Look and Feel and Language. On the Settings tab, Notifications has a card and a color of its own, and everything about the app itself is on one card at the end: Storage, permissions, reviews and Reset All Settings.", comment: "What's New")
+                detail: String(localized: "Appearance is easier to read: themes, then colors with all twelve in view, then Custom Colors, Look and Feel and Language. On the Settings tab, Notifications has a card and a color of its own, and everything about the app itself is on one card at the end: Storage, permissions, reviews and Reset All Settings. Credits is a short first page now, with a page for each kind of source that says what it is, whose it is and its license. Each tip is one sentence, with the rest behind Show More. Your Progress keeps your prayer streak with your prayers and names your activity streak.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-compare-step",
@@ -192,7 +255,7 @@ enum WhatsNewCatalog {
                 symbol: "sun.max.circle",
                 tint: SettingsTint.sky,
                 title: String(localized: "The Whole Day Around Your Countdown", comment: "What's New"),
-                detail: String(localized: "The countdown on the Adhan tab now has a button in its corner that switches between Horizon and Dial. Dial puts the time left inside a ring of the day’s sky: turn it to look ahead, and let go to come back to now. Horizon, Dial and None are also side by side in the ⋯ menu. Clouds, rain and snow now move over the countdown alone, so nothing falls behind your prayer times. With Weather on, the countdown also shows UV, humidity, wind or the chance of rain where there is room.", comment: "What's New")
+                detail: String(localized: "The countdown on the Adhan tab now has a button in its corner that switches between Horizon and Dial. Dial puts the time left inside a ring of the day’s sky: turn it to look ahead, and let go to come back to now. Horizon, Dial and None are also side by side in the ⋯ menu. Clouds, rain and snow now move over the countdown alone, so nothing falls behind your prayer times. With Weather on, the countdown also shows the UV index by day; tap it for everything else.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-time-format",
@@ -241,7 +304,7 @@ enum WhatsNewCatalog {
                 symbol: "note.text",
                 tint: SettingsTint.quran,
                 title: String(localized: "Footnotes", comment: "What's New"),
-                detail: String(localized: "The translators' own notes on Saheeh International and the Clear Quran: a small number in the text, and a Footnotes button under the ayah that opens them. Turn them off in Quran Settings, under English Text. The Clear Quran now also reads word for word as the printed book does. Notes that used to run on inside a hadith, as in Mishkat al-Masabih and Bulugh al-Maram, now wait behind the same button.", comment: "What's New")
+                detail: String(localized: "The translators’ own notes on Saheeh International and the Clear Quran. Tap a small number in the text to read its note right there, or tap Footnotes under the ayah, which says how many there are, to open them all. The numbers in the other languages’ translations open their notes too. Turn them off in Quran Settings, under English Text. The Clear Quran now also reads word for word as the printed book does. Notes that used to run on inside a hadith, as in Mishkat al-Masabih and Bulugh al-Maram, now wait behind the same button.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-prayer-names",
@@ -297,21 +360,35 @@ enum WhatsNewCatalog {
                 symbol: "questionmark.circle",
                 tint: SettingsTint.islam,
                 title: String(localized: "More Answers in the Arabic Alphabet", comment: "What's New"),
-                detail: String(localized: "Why a word ends in ى and not ا, how to tell ة from ه, and why a start needs a vowel while a stop needs a sukūn each have a section now, on the pages for alif maqṣūrah, tāʾ marbūṭah and hamzat al-waṣl. The tanween of the fatḥah is shown before an alif maqṣūrah too, and six Urdu letters join the Non-Arabic Letters.", comment: "What's New")
+                detail: String(localized: "Why a word ends in ى and not ا, how to tell ة from ه, and why a start needs a vowel while a stop needs a sukūn each have a section now, on the pages for alif maqṣūrah, tāʾ marbūṭah and hamzat al-waṣl. The tanween of the fatḥah is shown before an alif maqṣūrah too, on every letter, and six Urdu letters join the Non-Arabic Letters.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-hamzah-seats",
+                symbol: "chair.fill",
+                tint: SettingsTint.islam,
+                title: String(localized: "Why the Hamzah Sits Where It Does", comment: "What's New"),
+                detail: String(localized: "A new page on the Learn side of the Arabic Alphabet explains why a hamzah is written on an alif, a wāw, a yāʾ or nothing, with how often the Quran writes each. Another shows why a wāw becomes a yāʾ or an alif, as in qaffaynā and ṣalāh. The page on the connecting alif says what a dot in place of its ṣād tells you: the vowel to start on.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-letter-pages",
+                symbol: "character.book.closed",
+                tint: SettingsTint.islam,
+                title: String(localized: "Clearer Letter Pages", comment: "What's New"),
+                detail: String(localized: "Each letter’s page is now in order: how it is written, its words, the letter with every mark, and how it sounds, with how many times the Quran writes it at the top. The non-Arabic letters can be heard, each in a voice of a language that has it. The kasrah under a yāʾ no longer touches its dots.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-qiraah-anywhere",
                 symbol: "character.book.closed.fill",
                 tint: SettingsTint.quran,
                 title: String(localized: "Change the Qiraah While You Read", comment: "What's New"),
-                detail: String(localized: "With Show Riwayah / Qiraah on, the qiraah now stands at the bottom of the reader in Hafs too, so you can read in another at any time. What This Adds, under that switch in Quran settings, lists every place in the app the qiraat appear. The readers are named as pills in more of those places: tap one to meet the imam.", comment: "What's New")
+                detail: String(localized: "With Show Riwayah / Qiraah on, the qiraah now stands at the bottom of the reader in Hafs too, so you can read in another at any time. You pick it on one card: the ten readers, each with his city and his two narrators, one tap away. What This Adds, under that switch in Quran settings, lists every place in the app the qiraat appear. The readers are named as pills in more of those places: tap one to meet the imam.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-legend-qiraat",
                 symbol: "paintpalette.fill",
                 tint: SettingsTint.quran,
                 title: String(localized: "The Legend Explains Every Qiraah", comment: "What's New"),
-                detail: String(localized: "Reading in a riwayah other than Hafs, the Legend now names it at the top, and each of its rules says what Hafs does in the same place. Its Own Ways lists what no color can show: whether it reads the basmalah between two surahs, what it does with a resting hamzah, how it stops, and more. Turning the colors on and off is faster too.", comment: "What's New")
+                detail: String(localized: "Reading in a riwayah other than Hafs, the Legend now names it at the top, and each of its rules says what Hafs does in the same place. Its Own Ways, for every riwayah and for Hafs too, lists what no color can show: the basmalah between two surahs, how it stops, and the few words Hafs reads against his own rules, like his four short pauses and his one tilted vowel. Turning the colors on and off is faster too.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-bare-letters",
@@ -326,6 +403,34 @@ enum WhatsNewCatalog {
                 tint: SettingsTint.quran,
                 title: String(localized: "A Surah’s Numbers, a Tap Away", comment: "What's New"),
                 detail: String(localized: "About this Surah is shorter: its numbers moved to Surah Stats, with a new picture of its length beside the other 113. With the qiraat on, Qiraah Stats shows the same surah in all twenty riwayat: how each counts its ayahs, how many words change and in what way, and every place the ten part.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-readings-one-view",
+                symbol: "point.3.connected.trianglepath.dotted",
+                tint: SettingsTint.quran,
+                title: String(localized: "One Picture for Every Reading", comment: "What's New"),
+                detail: String(localized: "Hold an ayah, double-tap a word, compare, or open the Qiraat Explorer: a word read more than one way is now drawn the same everywhere. The twenty riwayat run as threads that part at the word and meet again, with a card for each reading. On the sheet of an ayah you hold, they come last, after its themes. Real Differences now counts what you would hear, so مُومِنُونَ beside مُؤۡمِنُونَ is one, and leaves out how a print writes its letters. Where a riwayah ends an ayah sooner than Hafs, both are now compared whole. An ayah no riwayah reads another way now says so, its rules and madds are on every one of these pages, and the two riwayat you compare are the same two on all of them. How many there are of anything, here and across the app, stands in a small pill.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-rules-of-the-ten",
+                symbol: "slider.horizontal.3",
+                tint: SettingsTint.quran,
+                title: String(localized: "Who Does What With Each Word", comment: "What's New"),
+                detail: String(localized: "An ayah's other rules are now listed the way its madds are: a hamzah eased or moved, a vowel that leans, a meem joined, letters merged, a light raa or a heavy laam, a breath held. Each has its words, and the readers who do it. Find them in the Qiraat Explorer, when you compare an ayah and when you double-tap a word. The Rules of the Ten, in The 10 Qiraat, goes through all eighteen.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-who-differs-most",
+                symbol: "arrow.left.and.right",
+                tint: SettingsTint.quran,
+                title: String(localized: "Which Qiraah Differs Most", comment: "What's New"),
+                detail: String(localized: "Who Differs Most shows how far every riwayah stands from Hafs or from the one you are reading, who has the most readings no one else shares, and how often the meaning changes: in 673 of the 1,636 places. It opens from The 10 Qiraat, the Qiraat Explorer and Riwayah Statistics, and Surah Info answers it for each surah.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-hamzah-stops",
+                symbol: "pause.circle",
+                tint: SettingsTint.quran,
+                title: String(localized: "Why Khalaf Seems to Drop a Hamzah", comment: "What's New"),
+                detail: String(localized: "The narrators of Hamzah sound a hamzah while they read on, as the page writes it, and ease it where they stop, which is what a recording has at the end of every ayah. The app now says so beside their words and their recordings, and Who Eases a Hamzah goes through all twenty riwayat. The articles on the seven ahruf and the ten qiraat have new examples and pictures.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-riwayah-numbers",
@@ -444,7 +549,7 @@ enum WhatsNewCatalog {
                 symbol: "suitcase.fill",
                 tint: SettingsTint.prayer,
                 title: String(localized: "Traveling and Flight Cards", comment: "What's New"),
-                detail: String(localized: "Traveling Mode and Flight Mode now share one card on the Adhan tab, under the countdown, with your way from home drawn on it. Far from home or at an airport it asks, even with the automatic switches off, and you can change your home city right there. With those off, nothing turns on by itself and no notification is sent. In the air, the tab now has a countdown to the next prayer too. Prayer Settings can hide either card. A new trip starts with the shortened prayers again, on a Friday the joined Dhuhr and Asr row lists both times, and the card about a new calculation method names the method you had at home.", comment: "What's New")
+                detail: String(localized: "Traveling Mode and Flight Mode now share one card on the Adhan tab, under the countdown, with your way from home drawn on it: the farther you are, the closer to home its 48 mi line stands. Traveling now has a suitcase and flying a plane, everywhere in the app. Far from home or at an airport it asks, even with the automatic switches off, and you can change your home city right there. With those off, nothing turns on by itself and no notification is sent. When Traveling Mode, Flight Mode or the calculation method does change by itself, a small card at your city asks whether to keep it, only on the Adhan tab, and waits there until you answer. In the air, the tab now has a countdown to the next prayer too. Prayer Settings can hide either card. A new trip starts with the shortened prayers again, on a Friday the joined Dhuhr and Asr row lists both times, and the card about a new calculation method names the method you had at home.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-calendar-and-streak",
@@ -493,14 +598,14 @@ enum WhatsNewCatalog {
                 symbol: "location.north.line.fill",
                 tint: SettingsTint.prayer,
                 title: String(localized: "A New Qiblah Compass", comment: "What's New"),
-                detail: String(localized: "The compass is redrawn at every size, with the Kaaba on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. In a moving car, where an iPhone’s compass can stop following the phone, the needle keeps turning with you and the compass says it is unreliable until you stop. Touch and hold the one beside your city on the Adhan tab, or tap a Qiblah tile in At a Glance, to see it full screen.", comment: "What's New")
+                detail: String(localized: "The compass is redrawn at every size, with the Kaaba on the dial and an arc that shows how far there is to turn. It stays still while it tells you to move away from metal or magnets. In a moving car, where an iPhone’s compass can stop following the phone, the needle keeps turning with you and the compass says it is unreliable until you stop: at every size, out loud with VoiceOver, and also when the phone lies still. Touch and hold the one beside your city on the Adhan tab, or tap a Qiblah tile in At a Glance, to see it full screen.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-sky-drag",
                 symbol: "sun.max",
                 tint: SettingsTint.prayer,
                 title: String(localized: "Move the Sky Any Way You Like", comment: "What's New"),
-                detail: String(localized: "On the full-screen sky, drag anywhere, in any direction, to move through the day and the night, and tap the eye for only the sky. On the Adhan tab you can take hold of the sun or the moon itself. The Earth now turns evenly with your finger, as the Moon does.", comment: "What's New")
+                detail: String(localized: "On the full-screen sky, drag anywhere, in any direction, to move through the day and the night, and tap the eye for only the sky. Under the top of the sun’s arc it now says how high the sun really gets, since that is rarely straight overhead. On the Adhan tab you can take hold of the sun or the moon itself. The Earth now turns evenly with your finger, as the Moon does.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-ayah-sheet",
@@ -563,7 +668,42 @@ enum WhatsNewCatalog {
                 symbol: "rectangle.split.3x1.fill",
                 tint: SettingsTint.quran,
                 title: String(localized: "A Surah’s Themes at a Glance", comment: "What's New"),
-                detail: String(localized: "Surah Info now draws the surah from its first ayah to its last, with a colored block for each passage, so you can see how its themes change. Tap a passage to open it. Under it, the topics that name the most of its ayahs are marked where they fall, and a tap opens the topic. The same strip is in the theme legend over a surah’s passages, and when you hold an ayah, a pin on it shows where that ayah falls, over a picture of where else in the surah its topics come up.", comment: "What's New")
+                detail: String(localized: "Surah Info now draws the surah from its first ayah to its last, with a colored block for each passage, so you can see how its themes change. Tap a passage to open it. Under it, the topics that name the most of its ayahs are marked where they fall, and a tap opens the topic. A topic filed under several names, like Lut and Lot, is now shown once, with the ayahs of all of them. The same strip is in the theme legend over a surah’s passages, and when you hold an ayah, a pin on it shows where that ayah falls, over a picture of where else in the surah its topics come up.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-planner-today",
+                symbol: "calendar.badge.clock",
+                tint: SettingsTint.quran,
+                title: String(localized: "Today’s Reading, by Name", comment: "What's New"),
+                detail: String(localized: "The Quran Planner now lists exactly what to read today, for a khatm or a revision, and stops at the end of a surah or a page. Tap a circle to check off a surah, a page or a juz; tap the rest of the row to read it. The daily reminder names the surahs and pages, has a Mark as Done button, and stays quiet once you have finished. Today’s part is on the Quran tab too, and Every Day of the Plan shows the rest. After days away, it catches up a little at a time.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-planner-surahs",
+                symbol: "checklist",
+                tint: SettingsTint.quran,
+                title: String(localized: "Choose What You Revise, Juz by Juz", comment: "What's New"),
+                detail: String(localized: "The Quran Planner lists every surah under its juz. Tap a juz to take all of it, then tap any surah you want to leave out: all of Juz 30 except An-Naba, for example. Marked something as revised by mistake? Tap its circle again, or Undo. What You Have Revised lists every mark, so you can take any of it back. What You Have Read does the same for your khatm.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-surah-frame",
+                symbol: "book.closed.fill",
+                tint: SettingsTint.quran,
+                title: String(localized: "Each Surah Opens in Its Frame", comment: "What's New"),
+                detail: String(localized: "In Pages, a surah now begins as it does in the printed mushaf: its name in the frame, its number on one side, its ayah count on the other, and the basmalah in a soft panel joined to it.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-larger-letters",
+                symbol: "textformat.size.larger",
+                tint: SettingsTint.quran,
+                title: String(localized: "Larger Letters in Pages", comment: "What's New"),
+                detail: String(localized: "The Arabic in Pages is now a little larger, and larger still when you tap the page to hide the bars.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-opens-smoothly",
+                symbol: "list.bullet.indent",
+                tint: SettingsTint.appearance,
+                title: String(localized: "Lists That Open Smoothly", comment: "What's New"),
+                detail: String(localized: "Whatever opens inside a list, on every tab, now unrolls in one motion and the rows under it move with it: footnotes, an Arabic letter you tap, a grammar question’s answer, About This Book, the prayer information and more.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-planner-road",
@@ -577,7 +717,7 @@ enum WhatsNewCatalog {
                 symbol: "airplane.departure",
                 tint: SettingsTint.prayer,
                 title: String(localized: "Traveling and Flying, in Pictures", comment: "What's New"),
-                detail: String(localized: "How Traveling Mode Works shows how far you are from home and which prayers are shortened or joined. How Flight Mode Works draws why the sun sets later from a plane, how fast the day passes flying east or west, and where you can pray.", comment: "What's New")
+                detail: String(localized: "How Traveling Mode Works shows how far you are from home, more to scale, and which prayers are shortened or joined. How Flight Mode Works draws why the sun sets later from a plane, how fast the day passes flying east or west, and where you can pray.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-medals",
@@ -599,13 +739,6 @@ enum WhatsNewCatalog {
                 tint: SettingsTint.credits,
                 title: String(localized: "Restores and Resets, Done Right", comment: "What's New"),
                 detail: String(localized: "Restore a backup on a new phone and your planner reminder, your glow and your grids come back with it. After Erase Everything, the choices you make next stay as you made them, and Reset Settings keeps the language you chose. Reset Settings also keeps your progress in the tests and sets the search filters back at once, a restore reaches the hadith widgets, and Erase Everything ends a flight under way and deletes your downloaded recitations too, showing you their size first. The Inheritance Calculator asks before it resets. The Prayer Times button in Control Center now follows your city and your settings.", comment: "What's New")
-            ),
-            WhatsNewItem(
-                id: "4.7.0-devices-agree",
-                symbol: "ipad.and.iphone",
-                tint: SettingsTint.credits,
-                title: String(localized: "Two Devices, Nothing Lost", comment: "What's New"),
-                detail: String(localized: "Use the app on two devices and what you did on each is kept when iCloud brings them together: your notes, the start of a khatm, the pages you revised, your dhikr count and your best scores. Ayahs revised on the other device are not counted as revised today. A new phone set up from an old one is counted as its own device.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-taps-land",
@@ -647,7 +780,7 @@ enum WhatsNewCatalog {
                 symbol: "hand.raised",
                 tint: SettingsTint.appearance,
                 title: String(localized: "Asks Before It Removes", comment: "What's New"),
-                detail: String(localized: "Swiping away a bookmark that has a note now asks first. So does resetting one surah’s khatm progress, ending a plan you finished, deleting a reminder of your own, and taking a city, a reciter, a riwayah or a translation out of your favorites.", comment: "What's New")
+                detail: String(localized: "Swiping away a bookmark that has a note now asks first. So does resetting one surah’s khatm progress, ending a plan you finished, deleting a reminder of your own, and taking a city, a reciter, a riwayah or a translation out of your favorites. The question is a small card where you tapped, no longer an alert in the middle of the screen.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-widget-taps",
@@ -787,7 +920,7 @@ enum WhatsNewCatalog {
                 symbol: "arrow.triangle.branch",
                 tint: SettingsTint.quran,
                 title: String(localized: "See Where Similar Ayahs Part", comment: "What's New"),
-                detail: String(localized: "Memorizing? Open Similar Ayahs from an ayah. When the same words go on differently in other ayahs, tap Where They Part for a small map of what comes next in each, so you know where to slow down. Tap a line to find that ayah in the list. The ayah’s other repeated phrases are under Mutashabihat.", comment: "What's New")
+                detail: String(localized: "Memorizing? Open Similar Ayahs from an ayah. The words an ayah has that yours does not are now colored in every ayah of the list. When the same words go on differently in other ayahs, tap Where They Part for a small map of what comes next in each, so you know where to slow down. Tap a line to find that ayah in the list. The ayah’s other repeated phrases are under Mutashabihat.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-grammar-translated",
@@ -899,7 +1032,21 @@ enum WhatsNewCatalog {
                 symbol: "hand.point.up.left",
                 tint: SettingsTint.quran,
                 title: String(localized: "Read a Word With Your Finger", comment: "What's New"),
-                detail: String(localized: "On the Tajweed page of a word’s card, the word now stands large in its colors. Slide a finger over it, as you would over a chart, and each letter names itself and the tajweed rules on it. Tap a letter to go through the word from there, and with Letter by Letter open the same slide moves from letter to letter.", comment: "What's New")
+                detail: String(localized: "On the Tajweed page of a word’s card, the word now stands large in its colors. Slide a finger over it, as you would over a chart, and each letter names itself and the tajweed rules on it. Tap a letter to go through the word from there, and with Letter by Letter open the same slide moves from letter to letter. Each letter’s step now says how the letter sounds, in the words of its own page in the Arabic Alphabet, and a tap on the letter opens that page.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-word-stays-in-sight",
+                symbol: "pin",
+                tint: SettingsTint.quran,
+                title: String(localized: "The Word Stays in Sight", comment: "What's New"),
+                detail: String(localized: "Scroll down the card of a word and a small copy of the word stays at the top, with its meaning, Listen and Share, and an arrow at each end for the word before and the word after. Tap the small word to go back up.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-simple-letters",
+                symbol: "textformat.abc.dottedunderline",
+                tint: SettingsTint.quran,
+                title: String(localized: "Simple, a Letter at a Time", comment: "What's New"),
+                detail: String(localized: "The Simple page of a word’s card can now put a space between the letters, as Arabic Beginner Mode does: turn on Letters Apart under How Simple. It follows Beginner Mode until you change it there. The page also has its own Letter by Letter, over the simple word: each letter’s shape, its sound, where it is said and its marks.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-tap-to-explain",
@@ -948,7 +1095,21 @@ enum WhatsNewCatalog {
                 symbol: "book",
                 tint: SettingsTint.quran,
                 title: String(localized: "Reading Options, One Tap Away", comment: "What's New"),
-                detail: String(localized: "The book beside Settings at the top of the reader opens how the Quran looks: List, Pages or Printed PDF, the text sizes, a page’s language, the PDF’s lighting, and the background, from light and dark to gray and sepia. The surah’s name beside them opens All Surahs, Surah Info, Select, the star and Test Mode. Where and when a surah was revealed is in Surah Info.", comment: "What's New")
+                detail: String(localized: "The book beside Settings at the top of the reader opens how the Quran looks: List, Pages or Printed PDF, the text sizes, a page’s language, the PDF’s lighting, and the background, from light and dark to gray and sepia. The background you pick there is only for the Quran, so the rest of the app keeps its own; that one is in Appearance. The surah’s name beside them opens Choose Surah, Select Ayahs, buttons to the surah and juz before and after (and in the list, the page), Favorite Surah, Surah Info and Test Mode. Where and when a surah was revealed is in Surah Info.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-player",
+                symbol: "play.circle",
+                tint: SettingsTint.quran,
+                title: String(localized: "A Player That Folds Away", comment: "What's New"),
+                detail: String(localized: "The Now Playing bar opens with all its controls. Tap the arrow at its corner to fold it to one line, which keeps play and pause and how far along it is; tap the name to open it again. The X that stops it is there either way. When you play an ayah or a surah, the player says Loading at once, in a sheet too, and an ayah’s Play This button says it as well and then becomes Stop.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-heard-search",
+                symbol: "ear",
+                tint: SettingsTint.quran,
+                title: String(localized: "Search the Quran the Way You Hear It", comment: "What's New"),
+                detail: String(localized: "Search in the reader finds Arabic words typed the way they are recited, without the letters that joining drops: نبأ بني finds نبأ ابني. While the whole Quran is still being searched, a small loading mark stands where the count will be, and the X closes the search smoothly.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-menu-rows",
@@ -997,7 +1158,7 @@ enum WhatsNewCatalog {
                 symbol: "play.circle",
                 tint: SettingsTint.quran,
                 title: String(localized: "Play Last Listened, Always There", comment: "What's New"),
-                detail: String(localized: "The play button in the Quran now always offers the surah you last listened to, by name. In the reader its menu is one plain list, with nothing tucked away under Other Options. It picks up where you left off, even if you went on to another surah or ayah without pausing.", comment: "What's New")
+                detail: String(localized: "The play button in the Quran now always offers the surah you last listened to, by name. In the reader its menu is one plain list, with nothing tucked away under Other Options, and a page about one surah offers that surah only. It picks up where you left off, even if you went on to another surah or ayah without pausing.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-journal-favorites",
@@ -1011,7 +1172,7 @@ enum WhatsNewCatalog {
                 symbol: "text.magnifyingglass",
                 tint: SettingsTint.quran,
                 title: String(localized: "A Sharper Quran Search", comment: "What's New"),
-                detail: String(localized: "Search for الصلاة, الزكاة, الحياة or الليل as they are written today and every ayah is listed, though the mushaf spells them its own way. Without leaves those ayahs out too. Type an Arabic word and choose, right above the ayahs, what to list: Word is the word you typed, and Root is every word from its root, so الميزان also finds الوزن and العلم finds يعلمون, each lit in its ayah. Words that only share a few letters with yours are left out. Write a place in words, like surah 2 ayah 255, and it goes straight there.", comment: "What's New")
+                detail: String(localized: "Search for الصلاة, الزكاة, الحياة or الليل as they are written today and every ayah is listed, though the mushaf spells them its own way. Without leaves those ayahs out too. Type an Arabic word and choose, right above the ayahs, what to list: Word is the word you typed, and Root is every word from its root, so الميزان also finds الوزن and العلم finds يعلمون, each lit in its ayah. Words that only share a few letters with yours are left out. Type a hamza, as in ءالله, and only the words that have it there are lit. Write a place in words, like surah 2 ayah 255, and it goes straight there.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-steady-search",
@@ -1025,7 +1186,7 @@ enum WhatsNewCatalog {
                 symbol: "square.grid.2x2",
                 tint: SettingsTint.quran,
                 title: String(localized: "How a Word Changes as You Read", comment: "What's New"),
-                detail: String(localized: "Tap a word and open Simple: it shows the word as the mushaf writes it and written simply, on its own, read into the next word, and stopped on. So khayrun becomes khayrul before lakum, and khayr when you stop, spelled with the same marks as everywhere else. The end of an ayah is read into the next one, and it tells you whether the mushaf says to stop there. Anything that comes out the same is shown once, and the letters Simple writes differently or leaves out are underlined in both spellings, here and on the Read As line of the tajweed lessons. Tap a color’s name or a stop sign to learn it, or turn the tajweed colors off right there.", comment: "What's New")
+                detail: String(localized: "Tap a word and open Simple: it shows the word as the mushaf writes it and written simply, on its own, read into the next word, and stopped on. So khayrun becomes khayrul before lakum, and khayr when you stop, spelled with the same marks as everywhere else. A word before a connecting alif is shown with the word after it, because the two are read as one and that alif is not said. The end of an ayah is read into the next one, and it tells you whether the mushaf says to stop there. Anything that comes out the same is shown once, and the letters Simple writes differently or leaves out are underlined in both spellings, here and on the Read As line of the tajweed lessons. Tap a color’s name or a stop sign to learn it, or turn the tajweed colors off right there.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-meaning-in-translation",
@@ -1089,6 +1250,13 @@ enum WhatsNewCatalog {
                 tint: SettingsTint.islam,
                 title: String(localized: "Arabic That Reads Cleanly", comment: "What's New"),
                 detail: String(localized: "Duas no longer stretch their letters out of shape, so every yaa keeps its dots in place. Each juz in the Quran list is named once, on one line: tap the name to switch between Arabic and English letters. In the grammar course, a sentence's parts move to a second line instead of being cut short.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.7.0-arabic-in-english",
+                symbol: "text.alignleft",
+                tint: SettingsTint.islam,
+                title: String(localized: "Even Lines Around Arabic", comment: "What's New"),
+                detail: String(localized: "Where an article or a tafsir quotes Arabic inside the English, the lines around it now keep the same spacing as the rest of the page.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-side-by-side",

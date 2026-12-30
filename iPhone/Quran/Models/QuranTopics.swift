@@ -184,10 +184,7 @@ final class QuranTopicsStore: @unchecked Sendable {
         case .index:
             var byLetter: [String: [Topic]] = [:]
             for root in roots where !root.ayahs.isEmpty || !(table.children[root.id] ?? []).isEmpty {
-                // By its first letter without marks: "ʿĀd" files under A, "Ṣāliḥ" under S.
-                let first = root.name.foldingLatinDiacritics.uppercased().first.map(String.init) ?? "#"
-                let letter = first.rangeOfCharacter(from: .letters) != nil ? first : "#"
-                byLetter[letter, default: []].append(root)
+                byLetter[Self.indexLetter(of: root.name), default: []].append(root)
             }
             for letter in byLetter.keys.sorted() {
                 let members = (byLetter[letter] ?? []).sorted {
@@ -200,6 +197,12 @@ final class QuranTopicsStore: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         if sectionsCache[family] == nil, !built.isEmpty { sectionsCache[family] = built }
         return sectionsCache[family] ?? built
+    }
+
+    /// By its first letter without marks: "ʿĀd" files under A, "Ṣāliḥ" under S.
+    static func indexLetter(of name: String) -> String {
+        let first = name.foldingLatinDiacritics.uppercased().first.map(String.init) ?? "#"
+        return first.rangeOfCharacter(from: .letters) != nil ? first : "#"
     }
 
     /// The subtree under a node, depth first, keeping only the topics that annotate ayahs.
@@ -260,7 +263,7 @@ final class QuranTopicsStore: @unchecked Sendable {
 
     static func prewarm() {
         guard isBundled else { return }
-        Task.detached(priority: .utility) { _ = QuranTopicsStore.shared.topics() }
+        Task.detached(priority: .utility) { TopicLibrary.shared.build() }
     }
 
     func unload() {
@@ -321,6 +324,400 @@ final class QuranTopicsStore: @unchecked Sendable {
             for key in topic.ayahs { byAyah[key, default: []].append(topic.id) }
         }
         return Table(topics: topics, byID: byID, children: children, byAyah: byAyah)
+    }
+}
+
+// MARK: - One topic, one name
+
+/// Both topic libraries as one, with each topic in it once.
+///
+/// They were joined as they came, so an ayah about Lūṭ listed "Lūṭ 27", "Lot 51" and "Lūṭ 27" (Abu, 2026-12-29, a
+/// screenshot of 11:81: "Next one has lut mentioned multiple times"). The libraries file one topic under an Arabic and
+/// an English name, in the singular and the plural, and the general index lists a single Arabic word under each of its
+/// English meanings ("Mockery" and "Ridicule", the same 39 ayahs). Here those are one topic, with one name and the
+/// ayahs of every entry, wherever a topic is shown: an ayah's sheet, the search, Browse by Theme, a surah's pictures
+/// and a topic's own page.
+///
+/// Two entries are one topic when their names fold alike (marks, capitals, a plural s and anything in brackets set
+/// aside), or when `TopicNames.sameTopic` says so. That table was read through by hand, entry by entry: two entries
+/// under one Arabic word are not always one topic (الأيمان is "Oaths", الإيمان is "Faith").
+final class TopicLibrary: @unchecked Sendable {
+    static let shared = TopicLibrary()
+    private init() {}
+
+    private struct Table {
+        /// Every topic that names an ayah or gathers subtopics, each once.
+        let topics: [ThemeTopic]
+        /// Either library's id -> the topic it is shown as.
+        let place: [String: Int]
+        /// The ids of either library each topic gathers, the app's own library first.
+        let members: [[String]]
+    }
+
+    private let lock = NSLock()
+    private var kept: Table?
+
+    /// The topic an id of either library is shown as.
+    func topic(id: String) -> ThemeTopic? {
+        let table = table()
+        return table.place[id].map { table.topics[$0] }
+    }
+
+    /// The list with each topic once, in its order, as the library shows it.
+    func once(_ topics: [ThemeTopic]) -> [ThemeTopic] {
+        let table = table()
+        var seen = Set<String>()
+        return topics.map { topic in table.place[topic.id].map { table.topics[$0] } ?? topic }
+            .filter { seen.insert($0.id).inserted }
+    }
+
+    /// One of the second library's topics as it is shown.
+    func shown(_ topic: QuranTopicsStore.Topic) -> ThemeTopic {
+        self.topic(id: "qul-\(topic.id)") ?? topic.asThemeTopic(parentName: QuranTopicsStore.shared.parent(of: topic)?.name)
+    }
+
+    /// The topics naming an ayah, the app's own library first.
+    func topics(forSurah surah: Int, ayah: Int) -> [ThemeTopic] {
+        once(ThematicTopicsStore.shared.topics(forSurah: surah, ayah: ayah)
+             + QuranTopicsStore.shared.topics(forSurah: surah, ayah: ayah).map(shown))
+    }
+
+    /// The second library's topics a shown topic gathers, the one with the most to say first (an Arabic name, then a
+    /// page to read more on, then the most ayahs).
+    func qulMembers(of id: String) -> [QuranTopicsStore.Topic] {
+        let table = table()
+        guard let place = table.place[id] else { return [] }
+        return table.members[place].compactMap { Self.qulNumber($0) }.compactMap { QuranTopicsStore.shared.topic(id: $0) }
+            .sorted { one, other in
+                let oneSays = (one.arabic.isEmpty ? 0 : 2) + (one.wiki.isEmpty ? 0 : 1)
+                let otherSays = (other.arabic.isEmpty ? 0 : 2) + (other.wiki.isEmpty ? 0 : 1)
+                if oneSays != otherSays { return oneSays > otherSays }
+                return one.ayahs.count == other.ayahs.count ? one.id < other.id : one.ayahs.count > other.ayahs.count
+            }
+    }
+
+    /// One of the second library's lists for Browse by Theme, each topic once in a section. The index is filed again
+    /// by the names shown: "Lot" stands under L as Lūṭ, and "Devil" under S with Satan.
+    func sections(for family: QuranTopicsStore.Family) -> [(domain: String, topics: [ThemeTopic])] {
+        let sections = QuranTopicsStore.shared.sections(for: family)
+        guard family == .index else { return sections.map { ($0.title, once($0.topics.map(shown))) } }
+        var byLetter: [String: [ThemeTopic]] = [:]
+        for topic in once(sections.flatMap { $0.topics.map(shown) }) {
+            byLetter[QuranTopicsStore.indexLetter(of: topic.name), default: []].append(topic)
+        }
+        return byLetter.keys.sorted().map { letter in
+            (letter, (byLetter[letter] ?? []).sorted {
+                $0.name.foldingLatinDiacritics.localizedCaseInsensitiveCompare($1.name.foldingLatinDiacritics) == .orderedAscending
+            })
+        }
+    }
+
+    func build() { _ = table() }
+
+    func unload() {
+        lock.lock(); defer { lock.unlock() }
+        kept = nil
+    }
+
+    private static func qulNumber(_ id: String) -> Int? { id.hasPrefix("qul-") ? Int(id.dropFirst(4)) : nil }
+
+    private func table() -> Table {
+        lock.lock()
+        if let kept { lock.unlock(); return kept }
+        lock.unlock()
+        let made = Self.make()
+        lock.lock(); defer { lock.unlock() }
+        // Nothing is kept of a run in which a pack did not load.
+        if kept == nil, !made.topics.isEmpty { kept = made }
+        return kept ?? made
+    }
+
+    private static func make() -> Table {
+        let store = QuranTopicsStore.shared
+        let all = ThematicTopicsStore.shared.topics()
+            + store.topics().map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) }
+
+        var order: [String] = []
+        var groups: [String: [ThemeTopic]] = [:]
+        for topic in all {
+            let key = TopicNames.key(of: topic)
+            if groups[key] == nil { order.append(key) }
+            groups[key, default: []].append(topic)
+        }
+
+        var topics: [ThemeTopic] = []
+        var place: [String: Int] = [:]
+        var members: [[String]] = []
+        topics.reserveCapacity(order.count)
+        for key in order {
+            guard let group = groups[key], let first = group.first else { continue }
+            for topic in group { place[topic.id] = topics.count }
+            members.append(group.map(\.id))
+            let name = TopicNames.name(for: key, of: group)
+            guard group.count > 1 || name != first.name else { topics.append(first); continue }
+
+            var ayahs = first.ayahs
+            if group.count > 1 {
+                var seen = Set<String>()
+                ayahs = group.flatMap(\.ayahs).filter { seen.insert($0).inserted }
+                    .map { (key: $0, place: Self.placeInQuran($0)) }
+                    .sorted { $0.place < $1.place }.map(\.key)
+            }
+            topics.append(ThemeTopic(
+                id: first.id, name: name,
+                description: group.first { !$0.description.isEmpty }?.description ?? "",
+                domain: first.domain, category: first.category, ayahs: ayahs,
+                arabicName: group.first { !$0.arabicName.isEmpty }?.arabicName ?? "",
+                otherNames: Array(Set(group.map(\.name)).subtracting([name])).sorted(),
+                sourceName: first.name
+            ))
+        }
+        return Table(topics: topics, place: place, members: members)
+    }
+
+    private static func placeInQuran(_ key: String) -> Int {
+        let parts = key.split(separator: ":").compactMap { Int($0) }
+        return parts.count == 2 ? parts[0] * 1000 + parts[1] : 0
+    }
+}
+
+/// What a topic is called, and which names are one topic.
+enum TopicNames {
+    /// Names that are one topic, under the name it is shown by. A person or a place the two languages call differently
+    /// is shown by the app's spelling with the English one in brackets, as "Maryam (Mary)" always was, so either is
+    /// recognised. Read through against both libraries by hand on 2026-12-29.
+    static let sameTopic: [(name: String, names: [String])] = [
+        // The prophets and the people of the stories.
+        ("Ibrāhīm (Abraham)", ["Ibrahim", "Abraham"]),
+        ("Mūsā (Moses)", ["Musa", "Moses"]),
+        ("Hārūn (Aaron)", ["Harun", "Aaron"]),
+        ("Nūḥ (Noah)", ["Nuh", "Noah"]),
+        ("Yūsuf (Joseph)", ["Yusuf", "Joseph", "in the story of his son Joseph"]),
+        ("ʿĪsā (Jesus)", ["Isa", "Jesus"]),
+        ("Lūṭ (Lot)", ["Lut", "Lot"]),
+        ("Yaʿqūb (Jacob)", ["Yaqub", "Jacob"]),
+        ("Isḥāq (Isaac)", ["Ishaq", "Isaac"]),
+        ("Ismāʿīl (Ishmael)", ["Ismail", "Ishmael"]),
+        ("Dāwūd (David)", ["Dawud", "David"]),
+        ("Sulaymān (Solomon)", ["Sulayman", "Solomon"]),
+        ("Ilyās (Elijah)", ["Ilyas", "Elijah", "Elias"]),
+        ("Al-Yasaʿ (Elisha)", ["Al-Yasa", "Elisha"]),
+        ("Zakariyyā (Zechariah)", ["Zakariyya", "Zechariah", "Zachariah"]),
+        ("Yaḥyā (John)", ["Yahya", "John baptist", "John the Baptist"]),
+        ("Yūnus (Jonah)", ["Yunus", "Jonah"]),
+        ("Ayyūb (Job)", ["Ayyub", "Job"]),
+        ("Idrīs (Enoch)", ["Idris", "Enoch"]),
+        ("Maryam (Mary)", ["Maryam", "Mary"]),
+        ("Ṭālūt (Saul)", ["Talut", "Saul"]),
+        ("Jālūt (Goliath)", ["Jalut", "Goliath"]),
+        ("Qārūn (Korah)", ["Qarun", "Korah"]),
+        ("ʿUzayr (Ezra)", ["Uzayr", "Ezra"]),
+        ("Jibrīl (Gabriel)", ["Jibril", "Gabriel"]),
+        ("Mīkāʾīl (Michael)", ["Mikail", "Michael"]),
+        ("Satan (Iblīs)", ["Satan", "Iblis", "Devil", "Shaitan"]),
+        ("Qābīl and Hābīl (Cain and Abel)", ["Cain", "Abel", "Cain and Abel", "Abel and Cain"]),
+        ("Hārūt and Mārūt", ["Harut and Marut", "Harut", "Marut"]),
+        ("Sāmirī", ["Samiri", "Samaritan"]),
+        ("Luqmān", ["Luqman", "Luqman's advice to his son"]),
+        ("Queen of Sheba (Bilqīs)", ["Queen of Sheba", "and the Queen of Sheba", "story with the Queen of Sheba"]),
+        ("Hoopoe", ["Hoopoe", "story with the hoopoe"]),
+        ("Sabians", ["Sabians", "Sabeans"]),
+        ("Romans (Byzantines)", ["Romans", "Byzantines"]),
+        ("Bedouins", ["Bedouin", "Arabs"]),
+        ("Jews and Judaism", ["Jews", "Jewish", "Judaism"]),
+        ("Christians and Christianity", ["Christians", "Christianity"]),
+
+        // Places and books.
+        ("Sabaʾ (Sheba)", ["Saba", "Sheba", "people of Sheba"]),
+        ("Makkah", ["Makkah", "Mecca"]),
+        ("Masjid al-Ḥarām (Sacred Mosque)", ["Masjid al-Haram", "Sacred mosque"]),
+        ("Mount Sinai", ["Mount Sinai", "Sinai", "Sinai, Mt."]),
+        ("Garden of Eden", ["Garden of Eden", "Eden"]),
+        ("Battle of the Trench", ["Battle of the Trench", "Trench"]),
+        ("Torah", ["Torah", "Old testament"]),
+        ("Gospel (Injīl)", ["Gospel", "Injil"]),
+        ("Psalms (Zabūr)", ["Psalms", "Zabur"]),
+        ("Scriptures", ["Scriptures", "Pages"]),
+
+        // What is believed.
+        ("Faith (Īmān)", ["Faith", "Belief"]),
+        ("Islam", ["Islam", "Submission"]),
+        ("Disbelief (Kufr)", ["Disbelief", "Kufr", "Infidelity"]),
+        ("Day of Judgment", ["Day of Resurrection", "Judgement day", "Last Day"]),
+        ("Laylat al-Qadr (Night of Decree)", ["Laylat al-Qadr", "Night of Decree"]),
+        // Not "Throne of Allah": the index's list holds the queen's throne and Yūsuf's too.
+        ("Throne", ["Throne of Allah", "Allah's Throne", "Throne"]),
+        ("Paradise", ["Paradise", "Heaven"]),
+        ("Ḥūr ʿĪn (Houris)", ["Hur in", "Houries"]),
+        ("Keepers", ["Keepers", "Custodian"]),
+        ("Destination", ["Destination", "Destiny"]),
+        ("Allah Brings Their Scheming to Nought", ["Allah brings their scheming to nought", "brings disbelievers schemes to nought"]),
+        ("Parables", ["Parables and Similitudes", "Parable", "Example"]),
+        ("Religion", ["Religion", "Religious"]),
+
+        // Worship and law.
+        ("Prayer (Ṣalāh)", ["Prayer", "Salat", "Namaz"]),
+        ("Prayer Times", ["Prayer Times", "times of day of"]),
+        ("Zakāh and Charity", ["Charity", "Zakat"]),
+        ("Ḥajj (Pilgrimage)", ["Hajj", "Pilgrimage", "Pilgrimage to Makkah"]),
+        ("Ramaḍān", ["Ramadan", "during Ramadan"]),
+        ("Supplication (Duʿāʾ)", ["Supplication", "Dua"]),
+        ("Ribā (Usury)", ["Riba", "Usury", "Prohibition of Riba"]),
+        ("Lawful (Ḥalāl)", ["Lawful", "Halal"]),
+        ("Jizyah", ["Jizyah", "Tax"]),
+        ("Veil (Ḥijāb)", ["Hijab", "Veil", "Partition"]),
+        ("Jihād", ["Jihad", "Strive", "striving hard in Allah's cause"]),
+        ("Wine and Intoxicants", ["Intoxicants", "Alcohol", "Wine"]),
+        ("Pigs and Pork", ["Pork", "Pig", "Swine"]),
+        ("Retribution (Qiṣāṣ)", ["Qisas"]),
+        ("Recompense", ["Retribution", "Repayment"]),
+        ("Reward", ["Reward", "Recompense"]),
+        ("Covenants", ["Covenant", "Agreement"]),
+        ("Theft", ["Theft", "Stealing"]),
+        ("Girls Buried Alive", ["female children buried alive will ask for what crime she'd been killed",
+                                "female offspring buried alive will ask for what crime she'd been slain"]),
+        ("Fighting Only While It Lasts", ["killing only during hostilities in progress", "only during hostilities in progress"]),
+        ("Killing and Murder", ["Killing", "Murder"]),
+        ("Magic", ["Magic", "Sorcery", "Magician"]),
+        ("Trade and Sale", ["Trade", "Sale", "Transaction"]),
+        ("What Is Right (Maʿrūf)", ["Acceptable", "Exactitude"]),
+        ("Slavery", ["Slavery", "Slave"]),
+
+        // The heart and conduct.
+        ("Taqwā (Consciousness of Allah)", ["Consciousness of Allah", "Piety", "Pious"]),
+        ("Patience", ["Patience", "Patient", "Endurance"]),
+        ("Humility", ["Humility", "Humble"]),
+        ("Righteousness", ["Righteousness", "Righteous"]),
+        ("Trustworthiness", ["Trustworthiness", "Trustworthy", "Trust"]),
+        ("Heedlessness", ["Heedlessness", "Heedless"]),
+        ("Contemplation and Reflection", ["Contemplation", "Reflection"]),
+        ("Obedience", ["Obedience", "Obedient"]),
+        ("Purification", ["Purification", "Purity"]),
+        ("Greed", ["Greed", "Materialism"]),
+        ("Mockery", ["Mockery", "Ridicule"]),
+        ("Backbiting and Gossip", ["Backbiting", "Gossiping"]),
+        ("Boasting and Pride", ["Boasting", "Pride"]),
+        ("Immorality", ["Immorality", "Obscenity"]),
+        ("Humiliation", ["Humiliation", "Abasement"]),
+        ("Dissension", ["Dissension", "Hostility"]),
+        ("Assumption", ["Assumption", "Conjecture"]),
+        ("Anger", ["Anger", "Angry", "Rage"]),
+        ("Joy", ["Joy", "Rejoice"]),
+        ("Loss", ["Loss", "Loser"]),
+        ("Advice", ["Advice", "Advisor"]),
+        ("Hospitality", ["Hospitality", "Accommodation"]),
+        ("Allies", ["Allies", "Alliances"]),
+        ("Questions and Requests", ["Question", "Questionning", "Request"]),
+        ("Interpretation", ["Interpretation", "Meaning"]),
+        ("Clear Evidence", ["Evidence", "Clear"]),
+        ("News", ["News", "Tidings"]),
+        ("Warning", ["Warning", "Warner"]),
+
+        // People and their lives.
+        ("Fathers and Forefathers", ["Father", "Ancestors"]),
+        ("Brotherhood", ["Brotherhood", "Brother"]),
+        ("Relatives", ["Relatives", "Clan"]),
+        ("Nations and Communities", ["Nation", "Community"]),
+        ("Pairs and Spouses", ["Pair", "Spouse", "Wives"]),
+        ("Sexuality", ["Sexuality", "Sex", "Sexes"]),
+        ("Infertility", ["Infertility", "Barren"]),
+        ("Nursing", ["Nursing", "Nurse"]),
+        ("Youth", ["Youth", "Young"]),
+        ("Wealth", ["Wealth", "Money"]),
+        ("Poverty", ["Poverty", "Poor"]),
+        ("Safety and Security", ["Safety", "Security"]),
+        ("Powerlessness", ["Powerlessness", "Failure"]),
+        ("Calamity", ["Calamity", "Disaster"]),
+        ("Illness", ["Disease", "Sickness"]),
+        ("Leprosy", ["Leprosy", "Leper"]),
+        ("The Soul", ["Soul", "Self"]),
+        ("The Human Body", ["Human Body", "Body Parts"]),
+        ("Embryology and Reproduction", ["Embryology", "Reproduction"]),
+        ("Poets", ["Poet"]),
+
+        // The world.
+        ("Earth and Land", ["Earth", "Land"]),
+        ("East and West", ["East", "West"]),
+        ("Motion of the Universe", ["Universe Motion", "motion of objects in the Universe"]),
+        ("Sunrise", ["Sunrise", "Daybreak"]),
+        ("Sunset", ["Sunset", "Dusk"]),
+        ("Palaces", ["Palace", "Castle"]),
+        ("Stairways", ["Stairway", "Ladder"]),
+        ("Ships", ["Ship", "Boat"]),
+        ("Golden Calf", ["Golden Calf", "Calf"]),
+        ("Grain and Seeds", ["Grain", "Seed"]),
+        ("Date Palms", ["Date Palm", "Palm"]),
+        ("Grapes", ["Grape", "Grapevines"]),
+    ]
+
+    /// Entries whose name says one thing and whose ayahs are about another: the first library's "Retribution" is the
+    /// law of qiṣāṣ, the index's is recompense; its "guardian" is an angel's title, its "Religious" a kind of imposter.
+    private static let keyByID: [String: String] = [
+        "retribution": fold("Qisas"), "qul-881": fold("Qisas"),
+        "qul-355": "qul-355", "qul-751": "qul-751",
+    ]
+
+    /// Words a heading cannot open or close on its own: the index's sub-entries are read under the entry they stand in
+    /// ("Adultery", then "punishment for"), so on an ayah's list two of them could be the same words about two things.
+    private static let hangingWords: Set<String> = ["of", "for", "to", "by", "with", "and", "in", "on", "from", "during", "against"]
+
+    private static let shownKeys: [String: (key: String, name: String)] = {
+        var table: [String: (key: String, name: String)] = [:]
+        for entry in sameTopic {
+            let key = fold(entry.names[0])
+            for name in entry.names { table[fold(name)] = (key, entry.name) }
+        }
+        return table
+    }()
+
+    /// The name without its marks, capitals, brackets and plural endings.
+    static func fold(_ name: String) -> String {
+        name.replacingOccurrences(of: "\\([^)]*\\)", with: "", options: .regularExpression)
+            .foldingLatinDiacritics.lowercased()
+            .replacingOccurrences(of: "[ʿʾ‘’'`]", with: "", options: .regularExpression)
+            .split { !($0.isLetter || $0.isNumber) }
+            .map { word -> Substring in
+                guard word.count > 3, word.hasSuffix("s") else { return word }
+                return word.dropLast()
+            }
+            .joined(separator: " ")
+    }
+
+    /// Whether the name only means something under the entry above it.
+    static func hangs(_ name: String) -> Bool {
+        let words = name.replacingOccurrences(of: "\\([^)]*\\)", with: "", options: .regularExpression).split(separator: " ")
+        guard let first = words.first?.lowercased(), let last = words.last?.lowercased() else { return false }
+        return hangingWords.contains(first) || hangingWords.contains(last)
+    }
+
+    /// What two entries of one topic share.
+    static func key(of topic: ThemeTopic) -> String {
+        if let own = keyByID[topic.id] { return own }
+        let folded = fold(topic.name)
+        if let shown = shownKeys[folded] { return shown.key }
+        return folded.isEmpty || hangs(topic.name) ? topic.id : folded
+    }
+
+    /// The name the group is shown by: the table's, else the app's own library's, else the plainest of them (one
+    /// without brackets, starting with a capital).
+    static func name(for key: String, of group: [ThemeTopic]) -> String {
+        if let shown = shownKeys[key], shown.key == key { return shown.name }
+        guard let first = group.first else { return "" }
+        if hangs(first.name), first.name.first?.isLowercase == true, !first.category.isEmpty { return "\(capitalized(first.category)): \(first.name)" }
+        guard first.id.hasPrefix("qul-") else { return first.name }
+        let plain = group.map(\.name).filter { !$0.contains("(") }
+        return capitalized(plain.first { $0.first?.isUppercase == true } ?? plain.first ?? first.name)
+    }
+
+    /// A subtopic's name on the page of the entry it stands under, which has said the first half already.
+    static func nameUnderItsEntry(_ topic: ThemeTopic) -> String {
+        !topic.sourceName.isEmpty && hangs(topic.sourceName) ? topic.sourceName : topic.name
+    }
+
+    /// The index's sub-entries are in lower case ("lawful", "clouds").
+    static func capitalized(_ name: String) -> String {
+        guard let first = name.first, first.isLowercase else { return name }
+        return first.uppercased() + name.dropFirst()
     }
 }
 
@@ -583,15 +980,8 @@ struct AyahInsightsCard: View {
     /// and other toggles explain what the theme is"). Word Study's Themes tab names it already.
     var explains: Bool = false
 
-    /// QSAC and QUL topics together, QSAC first (the app's own Browse by Theme corpus).
-    private var topics: [ThemeTopic] {
-        var out: [ThemeTopic] = ThematicTopicsStore.shared.topics(forSurah: surah.id, ayah: ayah.id)
-        for topic in QuranTopicsStore.shared.topics(forSurah: surah.id, ayah: ayah.id) {
-            let parentName = QuranTopicsStore.shared.parent(of: topic)?.name
-            out.append(topic.asThemeTopic(parentName: parentName))
-        }
-        return out
-    }
+    /// The topics naming the ayah in either library, the app's own first, each once.
+    private var topics: [ThemeTopic] { TopicLibrary.shared.topics(forSurah: surah.id, ayah: ayah.id) }
 
     private var passage: AyahThemesStore.Theme? {
         AyahThemesStore.shared.theme(surah: surah.id, ayah: ayah.id)

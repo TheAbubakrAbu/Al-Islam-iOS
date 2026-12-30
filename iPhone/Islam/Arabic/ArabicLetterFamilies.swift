@@ -91,7 +91,7 @@ private struct ArabicDoorDestination: ViewModifier {
         case .family(let family): LetterFamilyView(family: family)
         case .axes(let title, let axes): LetterFamiliesView(title: title, axes: axes)
         // The catalogue's pages open through its one switch, whichever door: there each one carries
-        // its Share Link (`ArabicTopicShareButton`).
+        // its Share Link (`PageShare.arabicTopic`).
         case .families: ArabicTopicDestination(id: "families")
         case .soundAlikes: ArabicTopicDestination(id: "soundAlikes")
         case .quiz: quizDestination
@@ -572,7 +572,7 @@ struct LetterFamiliesView: View {
     var title: String = String(localized: "Letter Families")
     var axes: [LetterAxis]? = nil
     #if os(iOS)
-    /// The article id of the page's share circle beside the search bar (`AppLink.articlePage(id:)`):
+    /// The article id of the page's Share (`AppLink.articlePage(id:)`):
     /// the Sifaat shelf, which Tajweed Foundations lists as one of its pages and shares like them.
     var shareArticle: String? = nil
     #endif
@@ -669,9 +669,8 @@ struct LetterFamiliesView: View {
         .applyConditionalListStyle()
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search families"),
-                               share: shareArticle.flatMap { AppLink.articlePage(id: $0) }.map { PageShare(link: $0.link, title: $0.title) })
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search families"))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -680,7 +679,10 @@ struct LetterFamiliesView: View {
         }
         #endif
         .scrollDownHost($searchText)
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
+        #if os(iOS)
+        .pageBarShare(shareArticle.flatMap { PageShare.article(id: $0) })
+        #endif
         .navigationTitle(title)
         .openScreen(.letterFamilies)
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -785,7 +787,7 @@ struct LetterFamilyView: View {
         }
         .applyConditionalListStyle()
         .arabicDoorDestination($door)
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle(family.displayName)
         .openScreen(.letterFamily, id: family.id)
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -1012,6 +1014,8 @@ struct LetterTajweedProfile: View {
     /// The letter the tables are read by (the hamza, for every seat a hamza sits on).
     let letter: String
     let letterData: LetterData
+    /// The part of the letter's page it opens (`LetterPartHeader`), where no section comes before it there.
+    var part: LetterPart? = nil
 
     private var makharij: [LetterMakhraj] { LetterTraits.makharij(of: letter) }
     private var sifaat: [LetterFamily] { LetterTraits.sifaat(of: letter) }
@@ -1137,7 +1141,7 @@ struct LetterTajweedProfile: View {
             }
         } header: {
             HStack(alignment: .firstTextBaseline) {
-                Text("TAJWEED PROFILE")
+                LetterPartHeader(part: part, title: String(localized: "TAJWEED PROFILE"))
 
                 #if os(iOS)
                 Spacer(minLength: 8)
@@ -1171,8 +1175,10 @@ struct LetterTajweedProfile: View {
         return noonRule.legendColor
     }
 
+    /// `hasExample`: its example is the next row, and the two are read as one, so no line comes between them.
     private func ruleRow(
-        _ family: LetterFamily, lead: String, tint: Color? = nil, caption: String? = nil, letters: [String] = []
+        _ family: LetterFamily, lead: String, tint: Color? = nil, caption: String? = nil, letters: [String] = [],
+        hasExample: Bool = false
     ) -> some View {
         LetterFamilyLink(family: family) {
             LetterTraitRow(
@@ -1185,6 +1191,9 @@ struct LetterTajweedProfile: View {
                 letters: letters
             )
         }
+        #if os(iOS)
+        .listRowSeparator(hasExample ? .hidden : .automatic, edges: .bottom)
+        #endif
     }
 
     /// The rule's example in the rule's own color (Abu, 2026-12-05: "Use tajweed ... for the tajweed
@@ -1235,17 +1244,20 @@ struct LetterTajweedProfile: View {
         if noonRule != nil || meemRule != nil || lamRule != nil || maddRule != nil || openerRule != nil {
             Section {
                 if let noonRule {
-                    ruleRow(noonRule, lead: String(localized: "After noon sakinah or tanween"), tint: noonTint)
+                    ruleRow(noonRule, lead: String(localized: "After noon sakinah or tanween"), tint: noonTint,
+                            hasExample: LetterTraits.noonExamples[letter] != nil)
                     exampleRow(LetterTraits.noonExamples[letter], category: noonCategory)
                 }
 
                 if let meemRule {
-                    ruleRow(meemRule, lead: String(localized: "After meem sakinah"), tint: meemCategory?.color)
+                    ruleRow(meemRule, lead: String(localized: "After meem sakinah"), tint: meemCategory?.color,
+                            hasExample: LetterTraits.meemExamples[letter] != nil)
                     exampleRow(LetterTraits.meemExamples[letter], category: meemCategory)
                 }
 
                 if let lamRule {
-                    ruleRow(lamRule, lead: String(localized: "After the definite article"))
+                    ruleRow(lamRule, lead: String(localized: "After the definite article"),
+                            hasExample: LetterTraits.lamExamples[letter] != nil)
                     exampleRow(LetterTraits.lamExamples[letter], category: lamRule.legend)
                 }
 
@@ -1422,7 +1434,7 @@ struct SoundAlikeLettersView: View {
         }
         .applyConditionalListStyle()
         .arabicDoorDestination($door)
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle("Sound-Alike Letters")
         .openScreen(.soundAlikes)
         .onDisappear { ArabicSpeech.shared.stop() }
@@ -1657,7 +1669,7 @@ struct LetterQuizView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle(mode?.title ?? String(localized: "Letter Quiz"))
         .onDisappear { ArabicSpeech.shared.stop() }
     }

@@ -242,6 +242,20 @@ final class MulticolorAdoptionTests: XCTestCase {
         XCTAssertTrue(Settings.isResetSpared(sentinel))
     }
 
+    /// Under Multicolor each tab glows in its own color, whatever Al-Islam Glow was left at (Abu, 2026-12-29).
+    @MainActor
+    func testAlIslamGlowIsForAnAppOfOneColor() {
+        let settings = Settings.shared
+        let accent = settings.accentColor, glow = settings.alIslamGlow
+        defer { settings.accentColor = accent; settings.alIslamGlow = glow }
+        settings.accentColor = .multicolor
+        settings.alIslamGlow = true
+        XCTAssertFalse(AppearanceEnvironment.snapshot(settings, profile: PerformanceProfile.shared).alIslamGlow)
+        settings.accentColor = .green
+        settings.alIslamGlow = true
+        XCTAssertTrue(AppearanceEnvironment.snapshot(settings, profile: PerformanceProfile.shared).alIslamGlow)
+    }
+
     /// The Al-Islam Glow stored on from the green days would paint every tab under Multicolor.
     func testTheOldGlowIsDroppedOnceUnderMulticolorOnly() {
         group.set(true, forKey: "alIslamGlow")

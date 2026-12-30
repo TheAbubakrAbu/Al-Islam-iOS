@@ -2,16 +2,16 @@
 import SwiftUI
 import UserNotifications
 
-// The Quran Planner: set a finish goal ("finish in 2 months") and get a daily ayah amount that
-// recomputes every day from what is ACTUALLY left - miss a day and tomorrow's amount grows to absorb
-// it, read ahead and it shrinks. Progress is the khatm store itself: ayahs auto-mark as you read in
-// the app (or can be marked in bulk here for reading done outside the app), so the plan advances
-// without any separate check-in. Lives behind the calendar button in the Quran tab's leading toolbar.
+// The Quran Planner: set a finish goal ("finish in 2 months") and each day hands out what to read, by
+// name and page (`PlannerPortion`), worked out from what is ACTUALLY left - miss a day and the days
+// after it grow to absorb it, read ahead and they shrink. Progress is the khatm store itself: ayahs
+// auto-mark as you read in the app (or are ticked here, by surah, page or juz, for reading done
+// elsewhere), so the plan advances without any separate check-in. Lives behind the calendar button in the Quran tab's leading toolbar.
 //
 // Since 2026-10-12 the sheet holds a second plan beside the khatm: the Revision plan
 // (QuranRevisionPlan.swift), a set the reader knows gone through every N days, with its own per-cycle
-// progress. The two share the sheet (a Khatm | Revision picker), the ring, the tiles and the one
-// daily reminder, whose body carries a line for each plan that is running.
+// progress. The two share the sheet (a Khatm | Revision picker), the Today list, the tiles and the one
+// daily reminder (PlannerReminder.swift), which names what each running plan asks for that day.
 
 // MARK: - Model
 
@@ -20,7 +20,8 @@ struct QuranPlan: Codable, Equatable {
     var startDate: Date
     /// Date-goal mode: the day the khatm should be finished, inclusive. nil = fixed-pace mode.
     var endDate: Date?
-    /// Fixed-pace mode: ayahs per day. nil = date-goal mode.
+    /// Fixed-pace mode, as plans held it before 2026-12-29: ayahs per day. Still written beside `pagesPerDay`, for a
+    /// phone on an older version that shares the plan. nil = date-goal mode.
     var ayahsPerDay: Int?
     /// Which day `dayStartCompleted` belongs to ("yyyy-MM-dd"). Together they make "read today" a pure
     /// subtraction from the khatm total - no per-mark bookkeeping anywhere else.
@@ -33,6 +34,19 @@ struct QuranPlan: Codable, Equatable {
     /// Ayahs read per past day ("yyyy-MM-dd" → count), recorded when the day rolls over and pruned to
     /// the most recent 30. Optional so plans saved before the field existed still decode.
     var history: [String: Int]?
+    /// Each tap of "Mark as Read", so it can be taken back (`PlannerMark`).
+    var marks: [PlannerMark]?
+    /// Fixed-pace mode: pages per day.
+    var pagesPerDay: Int?
+    /// The pages read when the plan began (`KhatmLength`).
+    var startPages: Double?
+    /// What today asks for.
+    var portion: PlannerPortion?
+
+    /// The fixed pace in pages, whichever way it was chosen.
+    var dailyPages: Double {
+        pagesPerDay.map(Double.init) ?? Double(ayahsPerDay ?? 100) * Double(PlannerBook.pages) / 6236
+    }
 
     static func dayKey(for date: Date) -> String {
         Self.dayKeyFormatter.string(from: date)
@@ -77,13 +91,23 @@ extension Settings {
         }
     }
 
-    /// Rolls the plan's "today" forward when a new day has begun, so "read today" restarts at zero.
-    /// Also stamps completion (once) when the khatm total reaches the full Quran. Safe to call from
-    /// onAppear/onReceive as often as needed - it only writes when something actually changed.
+    /// Both plans brought up to date: the day, what it asks for, and a plan or a cycle that is finished.
+    @MainActor
+    func settlePlanner() {
+        let quran = QuranData.shared.quran
+        settleQuranPlan(totalCompleted: khatmCompletedAyahCount, totalAyahs: QuranPlannerMath.totalAyahs(quran: quran))
+        settleQuranRevisionPlan(quran: quran)
+    }
+
+    /// Rolls the plan's "today" forward when a new day has begun, so "read today" restarts at zero, and
+    /// hands out the new day's portion. Also stamps completion (once) when the khatm total reaches the
+    /// full Quran. Safe to call from onAppear/onReceive as often as needed - it only writes when
+    /// something actually changed.
     @MainActor
     func settleQuranPlan(totalCompleted: Int, totalAyahs: Int) {
         guard var plan = quranPlan else { return }
-        var changed = false
+        let quran = QuranData.shared.quran
+        var changed = false, remake = false
 
         let todayKey = QuranPlan.dayKey(for: Date())
         if plan.dayKey != todayKey {
@@ -108,16 +132,15 @@ extension Settings {
         // Marks taken away with the plan running (Reset Progress, a surah's own reset): the day and the plan
         // count from what is left. Above it, "read today" sat at zero until the old total was passed again,
         // and the day was banked as a day with nothing read (2026-12-25).
-        if plan.dayStartCompleted > totalCompleted { plan.dayStartCompleted = totalCompleted; changed = true }
-        if plan.startCompleted > totalCompleted { plan.startCompleted = totalCompleted; changed = true }
+        // The day's portion moves to the first ayah that is unread again.
+        if plan.dayStartCompleted > totalCompleted { plan.dayStartCompleted = totalCompleted; changed = true; remake = true }
+        if plan.startCompleted > totalCompleted { plan.startCompleted = totalCompleted; plan.startPages = nil; changed = true }
+        if plan.startPages == nil, quran.count == 114 { plan.startPages = KhatmLength.of(plan, quran: quran).begun; changed = true }
 
         if totalAyahs > 0, totalCompleted >= totalAyahs {
             if plan.completedDate == nil {
                 plan.completedDate = Date()
                 changed = true
-                // The khatm is done: no more daily amounts to nag about (unless a revision plan still
-                // shares the reminder; the planner refreshes its body on the next visit).
-                if quranRevisionPlan == nil { QuranPlannerReminder.cancel() }
                 // A finished khatm is the single best moment this app will ever have to ask for a
                 // rating. Banked, not asked on the spot: this settle also runs when the last ayah is
                 // marked by scrolling past it, mid-reading. The asking waits for the next pause
@@ -132,6 +155,8 @@ extension Settings {
         }
 
         if changed { quranPlan = plan }
+        guard plan.completedDate == nil, quran.count == 114 else { return }
+        if plan.portion?.day != todayKey { PlannerKind.khatm.beginPortion(quran) } else if remake { PlannerKind.khatm.remakePortion(quran) }
     }
 }
 
@@ -172,51 +197,6 @@ enum QuranPlannerMath {
         let startDay = calendar.startOfDay(for: start)
         let today = calendar.startOfDay(for: date)
         return max(0, calendar.dateComponents([.day], from: startDay, to: today).day ?? 0)
-    }
-
-    /// Today's quota, computed from what was left when today began. Date mode: remaining / days left,
-    /// rounded up. Fixed mode: the chosen amount, clamped to what's left.
-    static func todayTarget(plan: QuranPlan, totalAyahs: Int, dayStartCompleted: Int) -> Int {
-        let remaining = max(0, totalAyahs - dayStartCompleted)
-        guard remaining > 0 else { return 0 }
-
-        if let perDay = plan.ayahsPerDay {
-            return min(perDay, remaining)
-        }
-        guard let end = plan.endDate else { return remaining }
-        return Int((Double(remaining) / Double(daysLeft(until: end))).rounded(.up))
-    }
-
-    /// Date mode only: how far ahead (+) or behind (-) the original straight-line schedule the reader
-    /// is right now. Purely informational - the daily target above already self-corrects.
-    static func paceDelta(plan: QuranPlan, totalAyahs: Int, totalCompleted: Int) -> Int? {
-        guard let end = plan.endDate else { return nil }
-        let calendar = Calendar.current
-        let startDay = calendar.startOfDay(for: plan.startDate)
-        let endDay = calendar.startOfDay(for: end)
-        let totalDays = max(1, (calendar.dateComponents([.day], from: startDay, to: endDay).day ?? 0) + 1)
-        let elapsed = min(daysElapsed(since: plan.startDate), totalDays)
-
-        let span = max(0, totalAyahs - plan.startCompleted)
-        let expected = plan.startCompleted + Int((Double(span) * Double(elapsed) / Double(totalDays)).rounded())
-        // Today's own portion is today's until the day is over, as the picture on the same page draws it
-        // (`PlannerPictures`): reading part of it is being on the plan, not ahead of it. Counted from the
-        // start of the day alone, ten ayahs of today's hundred read "+10, Ahead" beside a picture that
-        // said "You are on your plan" (2026-12-25). Ahead is what is read past today's portion.
-        let behind = totalCompleted - expected
-        guard behind > 0, elapsed < totalDays else { return behind }
-        let throughToday = plan.startCompleted + Int((Double(span) * Double(elapsed + 1) / Double(totalDays)).rounded())
-        return max(0, totalCompleted - throughToday)
-    }
-
-    /// Fixed-pace mode: the day the khatm lands if the pace holds. `remaining` leaves out what was read
-    /// today, so only the rest of today's amount is still to come out of it today: counted as a whole day
-    /// again, the date jumped a day nearer each time the day's reading was done, and back the next morning.
-    static func projectedFinish(plan: QuranPlan, remaining: Int, doneToday: Int = 0) -> Date? {
-        guard let perDay = plan.ayahsPerDay, perDay > 0, remaining > 0 else { return nil }
-        let after = max(0, remaining - max(0, perDay - doneToday))
-        let days = Int((Double(after) / Double(perDay)).rounded(.up))
-        return Calendar.current.date(byAdding: .day, value: days, to: Calendar.current.startOfDay(for: Date()))
     }
 
     /// Consecutive days with any reading, counting back from today (or yesterday, so an unread morning
@@ -324,186 +304,6 @@ enum QuranPlannerMath {
         spanCache = (khatmRevision, count, span)
         return span
     }
-
-    /// Marks the next `count` unread ayahs complete, for reading done outside the app (a physical
-    /// mushaf, another app). Rides the khatm store's debounced save.
-    static func markNextUnreadAyahs(quran: [Surah], settings: Settings, count: Int) {
-        var targets: [(surah: Int, ayah: Int)] = []
-        outer: for surah in quran where count > 0 {
-            for ayah in surah.ayahs where ayah.existsInQiraah(nil, surahID: surah.id) {
-                guard !settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id) else { continue }
-                targets.append((surah.id, ayah.id))
-                if targets.count >= count { break outer }
-            }
-        }
-        // The last mark is `immediate` so the UI snaps to the new state now; the earlier ones ride the
-        // debounced save (one disk write for the whole batch). The last of what is LEFT, not the
-        // count-th: with fewer unread ayahs than the amount asked for, the batch used to end without
-        // an immediate mark and the ring stayed stale for the debounce.
-        for (index, target) in targets.enumerated() {
-            settings.markKhatmAyahComplete(surah: target.surah, ayah: target.ayah,
-                                           immediate: index == targets.count - 1)
-        }
-        spanCache = nil
-    }
-
-    static func spanLabel(_ span: TodaySpan) -> String {
-        var label = String(localized: "\(span.startDisplayName) \(span.startAyah) to \(span.endDisplayName) \(span.endAyah)")
-        if let startPage = span.startPage, let endPage = span.endPage {
-            label += startPage == endPage ? String(localized: " · page \(startPage)") : String(localized: " · pages \(startPage)-\(endPage)")
-        }
-        return label
-    }
-}
-
-// MARK: - Daily reminder
-
-/// The planner's single repeating daily notification. One stable identifier means every schedule
-/// call REPLACES the pending request (same id in `UNUserNotificationCenter.add`), so re-scheduling
-/// on toggle/time/goal changes never stacks duplicates.
-enum QuranPlannerReminder {
-    static let identifier = "quran-planner-daily"
-    /// The planner's Daily Reminder switch (`QuranPlannerView.reminderEnabled`).
-    static let enabledKey = "quranPlannerReminderEnabled"
-    /// 6:00 PM, stored as minutes past midnight (matches the @AppStorage key's Int encoding).
-    static let defaultMinutes = 18 * 60
-
-    /// The khatm plan's line: today's target when computable (quran loaded), else a generic line
-    /// built from the plan's stored pace/finish date.
-    struct KhatmLine {
-        let plan: QuranPlan
-        let todayTarget: Int?
-        let pagesEquivalent: Int?
-    }
-
-    /// The revision plan's line: today's portion of the set.
-    struct RevisionLine {
-        let todayTarget: Int
-        let pages: Int?
-        let setLabel: String
-    }
-
-    /// Schedules (replacing any pending) the daily reminder at `minutes` past midnight, one line per
-    /// plan that is running. The body is frozen at schedule time. Nothing to say cancels instead.
-    static func schedule(minutes: Int, khatm: KhatmLine?, revision: RevisionLine?) {
-        var lines: [String] = []
-        if let khatm {
-            lines.append(body(plan: khatm.plan, todayTarget: khatm.todayTarget, pagesEquivalent: khatm.pagesEquivalent))
-        }
-        if let revision {
-            lines.append(revisionBody(revision))
-        }
-        guard !lines.isEmpty else {
-            cancel()
-            return
-        }
-        add(minutes: minutes, body: lines.joined(separator: " "))
-    }
-
-    /// The request as last scheduled (its time and body), kept so Allow Notifications can bring it back
-    /// when it comes on again (`rearmIfKept`, from `Settings.notificationsEnabledDidChange`); the planner
-    /// refreshes the body on its next visit, as it always has.
-    private static let lastScheduledKey = "quranPlannerReminderLast"
-
-    private static func add(minutes: Int, body: String) {
-        UserDefaults.standard.set(["minutes": minutes, "body": body], forKey: lastScheduledKey)
-        // Allow Notifications off: the copy waits, nothing is pending.
-        guard Settings.shared.notificationsEnabled else { return }
-        let content = UNMutableNotificationContent()
-        content.title = String(localized: "Quran Planner")
-        content.body = body
-        content.sound = .default
-
-        var components = DateComponents()
-        components.hour = minutes / 60
-        components.minute = minutes % 60
-        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
-
-        UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-        )
-    }
-
-    /// Re-adds the reminder as it was last scheduled, if one was and it has not been cancelled since.
-    /// The switch decides, not the kept copy: a Reset (which spares the device-only copy) or an iCloud
-    /// restore can turn the switch off without cancelling, and an OFF switch must mean no reminder.
-    static func rearmIfKept() {
-        guard UserDefaults.standard.bool(forKey: enabledKey) else {
-            // Off the main thread: a removal waits for the notification service to answer, this runs at
-            // every launch, and the switch is off for most people. A slow answer froze the app until iOS
-            // closed it (2026-12-25, a crash report). The switch is asked again for one just turned on.
-            if UserDefaults.standard.object(forKey: lastScheduledKey) != nil {
-                UserDefaults.standard.removeObject(forKey: lastScheduledKey)
-            }
-            DispatchQueue.global(qos: .utility).async {
-                guard !UserDefaults.standard.bool(forKey: enabledKey) else { return }
-                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
-            }
-            return
-        }
-        let chosen = UserDefaults.standard.object(forKey: "quranPlannerReminderMinutes") as? Int
-        if let last = UserDefaults.standard.dictionary(forKey: lastScheduledKey),
-           let minutes = last["minutes"] as? Int, let body = last["body"] as? String {
-            // The kept words name the day to finish by; once it has passed they no longer hold.
-            // And once the khatm is finished they ask for an amount nobody owes: with a revision
-            // plan sharing the reminder, it went on saying how much to read to finish (2026-12-25).
-            let plan = Settings.shared.quranPlan
-            let isOver = plan?.completedDate != nil
-                || (plan?.endDate.map { Calendar.current.startOfDay(for: Date()) > $0 } ?? false)
-            add(minutes: chosen ?? minutes, body: isOver ? String(localized: "Time for today's Quran reading.") : body)
-            return
-        }
-        // Switched on with no copy: a backup restored on another phone, since the copy never leaves the
-        // phone that scheduled it. A plain line until the planner is next opened.
-        let settings = Settings.shared
-        let khatm = settings.quranPlan.flatMap { $0.completedDate == nil ? $0 : nil }
-        guard khatm != nil || settings.quranRevisionPlan != nil else { return }
-        add(
-            minutes: chosen ?? defaultMinutes,
-            body: khatm.map { body(plan: $0, todayTarget: nil, pagesEquivalent: nil) }
-                ?? String(localized: "Time for today's Quran reading.")
-        )
-    }
-
-    static func cancel() {
-        // Only when there is a copy: a defaults write republishes Settings, and this runs on every
-        // planner open with the reminder off (and at launch).
-        if UserDefaults.standard.object(forKey: lastScheduledKey) != nil {
-            UserDefaults.standard.removeObject(forKey: lastScheduledKey)
-        }
-        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [identifier])
-    }
-
-    private static func body(plan: QuranPlan, todayTarget: Int?, pagesEquivalent: Int?) -> String {
-        if let target = todayTarget, target > 0 {
-            var line = String(localized: "Time for today's Quran reading: \(target) ayahs")
-            if let pages = pagesEquivalent { line += pages == 1 ? String(localized: " (~\(pages) page)") : String(localized: " (~\(pages) pages)") }
-            if let end = plan.endDate { line += String(localized: " to finish by \(mediumDate.string(from: end)).") } else { line += "." }
-            return line
-        }
-        if let end = plan.endDate {
-            return String(localized: "Time for today's Quran reading. Keep your pace to finish by \(mediumDate.string(from: end)).")
-        }
-        if let perDay = plan.ayahsPerDay {
-            return String(localized: "Time for today's Quran reading: \(perDay) ayahs a day at your chosen pace.")
-        }
-        return String(localized: "Time for today's Quran reading.")
-    }
-
-    private static func revisionBody(_ line: RevisionLine) -> String {
-        guard line.todayTarget > 0 else {
-            return String(localized: "Revision: \(line.setLabel) is done for this cycle.")
-        }
-        var text = String(localized: "Revision: \(line.todayTarget) ayahs")
-        if let pages = line.pages { text += pages == 1 ? String(localized: " (~\(pages) page)") : String(localized: " (~\(pages) pages)") }
-        return text + String(localized: " of \(line.setLabel) today.")
-    }
-
-    private static let mediumDate: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        return formatter
-    }()
 }
 
 // MARK: - Toolbar entry point
@@ -517,7 +317,7 @@ struct QuranPlannerToolbarButton: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var quranData = QuranData.shared
 
-    let openReader: (Int, Int) -> Void
+    let openReader: PlannerRead
     /// Simple Mode: the planner stays mounted (its settle hooks below stamp a finished plan, which is
     /// what the planner DOES, so they must keep running) but draws no button; the Quran tab's More menu
     /// opens it through `presentRequest` (Docs/Product/Simple Mode Guide.md, rule 1).
@@ -526,10 +326,6 @@ struct QuranPlannerToolbarButton: View {
 
     @State private var showingPlanner = false
     @State private var pendingRead: QuranPlannerPendingRead?
-
-    private var totalAyahs: Int {
-        QuranPlannerMath.totalAyahs(quran: quranData.quran)
-    }
 
     var body: some View {
         Group {
@@ -554,8 +350,7 @@ struct QuranPlannerToolbarButton: View {
             showingPlanner = true
         }
         .onAppear {
-            settings.settleQuranPlan(totalCompleted: settings.khatmCompletedAyahCount, totalAyahs: totalAyahs)
-            settings.settleQuranRevisionPlan(quran: quranData.quran)
+            settings.settlePlanner()
             #if DEBUG
             // "-openQuranPlanner" opens the sheet on launch, for headless screenshots. After a beat:
             // this view sits in a toolbar item's background, and a sheet asked for before the window
@@ -568,15 +363,20 @@ struct QuranPlannerToolbarButton: View {
         // Midnight rollover while the app stays open: the system posts a significant-time-change at
         // day boundaries, so "today" resets without waiting for the next onAppear.
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            settings.settleQuranPlan(totalCompleted: settings.khatmCompletedAyahCount, totalAyahs: totalAyahs)
-            settings.settleQuranRevisionPlan(quran: quranData.quran)
+            settings.settlePlanner()
+            QuranPlannerReminder.refreshSoon()
+        }
+        // The app left: what was just read or ticked is out of the reminder before it can ring.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+            settings.settlePlanner()
+            QuranPlannerReminder.refresh()
         }
         // Completion stamping right when the final ayah is marked (settle no-ops otherwise). Async
         // hop: settle may write settings, which must not publish from inside a view update.
         .onReceive(settings.objectWillChange) { _ in
             DispatchQueue.main.async {
-                settings.settleQuranPlan(totalCompleted: settings.khatmCompletedAyahCount, totalAyahs: totalAyahs)
-                settings.settleQuranRevisionPlan(quran: quranData.quran)
+                settings.settlePlanner()
+                QuranPlannerReminder.refreshSoon()
             }
         }
         .sheet(isPresented: $showingPlanner, onDismiss: {
@@ -657,7 +457,7 @@ struct QuranPlannerView: View {
     // Setup state
     @State private var goalMode: GoalMode = .byDate
     @State private var targetDate = Calendar.current.date(byAdding: .day, value: 59, to: Date()) ?? Date()
-    @State private var ayahsPerDay = 104
+    @State private var pagesPerDay = 10
 
     @State private var showingEndPlanConfirmation = false
     @State private var showingRestartConfirmation = false
@@ -675,21 +475,14 @@ struct QuranPlannerView: View {
 
     // Revision setup state
     @State private var editingRevision = false
-    private enum RevisionScopeMode: String, CaseIterable, Identifiable {
-        case juz = "Juz Range"
-        case surahs = "Surahs"
-        var id: String { rawValue }
-    }
-    @State private var revisionScopeMode: RevisionScopeMode = .juz
-    @State private var revisionJuzFrom = 30
-    @State private var revisionJuzTo = 30
-    @State private var revisionSurahs: Set<Int> = []
+    /// What the plan being made or adjusted will hold (`RevisionPart.id`).
+    @State private var revisionParts = RevisionPart.lastJuz
     @State private var revisionCycleDays = 7
     @State private var showingEndRevisionConfirmation = false
 
     // Daily reminder (local to the planner - Settings is owned elsewhere, so plain @AppStorage keys)
     @AppStorage(QuranPlannerReminder.enabledKey) private var reminderEnabled = false
-    @AppStorage("quranPlannerReminderMinutes") private var reminderMinutes = QuranPlannerReminder.defaultMinutes
+    @AppStorage(QuranPlannerReminder.minutesKey) private var reminderMinutes = QuranPlannerReminder.defaultMinutes
     @State private var showingReminderDeniedAlert = false
 
     private enum GoalMode: String, CaseIterable, Identifiable {
@@ -709,11 +502,10 @@ struct QuranPlannerView: View {
     private var accent: Color { settings.accentColor.color }
     private var accent2: Color { settings.accentColor.accent2 }
 
-    /// Rough mushaf-page equivalent for an ayah count (604 pages / 6236 ayahs).
-    private func pagesEquivalent(_ ayahs: Int) -> Int {
-        guard totalAyahs > 0 else { return 0 }
-        let totalPages = quranData.surah(114)?.pageEnd ?? 604
-        return max(1, Int((Double(ayahs) * Double(totalPages) / Double(totalAyahs)).rounded()))
+    /// Opens the reader, once the sheet is down.
+    private func read(_ surah: Int, _ ayah: Int) {
+        pendingRead = QuranPlannerPendingRead(surah: surah, ayah: ayah)
+        presentationMode.wrappedValue.dismiss()
     }
 
     var body: some View {
@@ -741,12 +533,14 @@ struct QuranPlannerView: View {
                 }
             }
             .applyConditionalListStyle()
+            // A plan begun, changed or ended is another page, so it opens at its top. Start is the last button of
+            // its page, and the plan it began used to open scrolled past Today, with only its foot in view.
+            .id(pageShown)
             .navigationTitle("Quran Planner")
             .sheetDismissToolbar()
         }
         .onAppear {
-            settings.settleQuranPlan(totalCompleted: totalCompleted, totalAyahs: totalAyahs)
-            settings.settleQuranRevisionPlan(quran: quranData.quran)
+            settings.settlePlanner()
             if let plan = settings.quranPlan {
                 prefillSetup(from: plan)
             }
@@ -764,12 +558,15 @@ struct QuranPlannerView: View {
                 }
                 #endif
             }
-            // The notification body is frozen at schedule time; refresh it each visit so "today's
-            // target" tracks the plan's self-correcting amount (also cancels if the plan is gone).
             // Unconditionally: with the switch off it cancels, which clears a request a Reset or an
             // iCloud restore turned the switch off under without cancelling.
-            rescheduleReminder()
+            QuranPlannerReminder.refresh()
         }
+    }
+
+    /// Which of its pages each tab shows. The tab is left out: its switch sits in the list and must slide.
+    private var pageShown: [Bool] {
+        [settings.quranPlan == nil, editingGoal, settings.quranRevisionPlan == nil, editingRevision]
     }
 
     private var riwayahNotice: some View {
@@ -792,9 +589,9 @@ struct QuranPlannerView: View {
     // MARK: Setup
 
     private func prefillSetup(from plan: QuranPlan) {
-        if let perDay = plan.ayahsPerDay {
+        if plan.endDate == nil {
             goalMode = .fixedPace
-            ayahsPerDay = perDay
+            pagesPerDay = min(max(Int(plan.dailyPages.rounded()), 1), 60)
         } else if let end = plan.endDate {
             goalMode = .byDate
             // A date already past is no goal to save again: the picker cannot show it, so it showed today
@@ -816,7 +613,7 @@ struct QuranPlannerView: View {
                 Text(editingGoal ? "Adjust Your Goal" : "Plan Your Khatm")
                     .font(.title3.weight(.semibold))
 
-                Text("Pick a goal and get a daily reading amount that adjusts itself whenever you miss a day; you still finish on time.")
+                Text("Pick a goal, and each day tells you which surahs and pages to read. Miss a day and the days after it make room; you still finish on time.")
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -856,25 +653,17 @@ struct QuranPlannerView: View {
                 .font(.subheadline)
                 .listRowSeparator(.hidden)
 
-                let remaining = max(1, totalAyahs - totalCompleted)
-                let perDay = Int((Double(remaining) / Double(QuranPlannerMath.daysLeft(until: targetDate))).rounded(.up))
-                summaryLine([String(localized: "\(perDay) ayahs a day"), String(localized: "about \(pagesEquivalent(perDay)) pages")].joined(separator: JoinSeparator.dot))
+                let left = PlannerKind.khatm.left(quranData.quran)
+                setupLines(left, share: PlannerBook.length(left) / Double(QuranPlannerMath.daysLeft(until: targetDate)))
             } else {
-                Stepper(value: $ayahsPerDay, in: 5...600, step: 5) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("\(ayahsPerDay) ayahs a day")
-                            .monospacedDigit()
-
-                        Text("about \(pagesEquivalent(ayahsPerDay)) pages")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
+                Stepper(value: $pagesPerDay, in: 1...60) {
+                    Text(pagesPerDay == 1 ? String(localized: "\(pagesPerDay) page a day") : String(localized: "\(pagesPerDay) pages a day"))
+                        .monospacedDigit()
                 }
                 .listRowSeparator(.hidden)
 
-                let remaining = max(1, totalAyahs - totalCompleted)
-                let days = Int((Double(remaining) / Double(max(1, ayahsPerDay))).rounded(.up))
-                summaryLine(days == 1 ? String(localized: "Finishes in about \(days) day.") : String(localized: "Finishes in about \(days) days."))
+                let left = PlannerKind.khatm.left(quranData.quran), share = Double(pagesPerDay)
+                setupLines(left, share: share, finish: PlannerPortions.days(left, from: Date(), limit: .max) { _, _ in share }.last?.date)
             }
         } header: {
             Text("GOAL")
@@ -888,6 +677,8 @@ struct QuranPlannerView: View {
             .font(.caption)
         }
         .themedListRowBackground()
+
+        if !editingGoal { reminderSection }
 
         Section {
             Button {
@@ -940,14 +731,24 @@ struct QuranPlannerView: View {
         .themedListRowBackground()
     }
 
+    /// What the goal comes to: the pace, the day it ends, and what the first day would ask for.
+    private func setupLines(_ left: [PlannerBook.Ref], share: Double, finish: Date? = nil) -> some View {
+        let first = Array(left.prefix(PlannerPortions.cut(left, share: share)))
+        let pace = finish.map { String(localized: "You finish on \(Self.longDate.string(from: $0)).") } ?? String(localized: "That is \(PlannerWords.pace(share)).")
+        let today = first.isEmpty || editingGoal || editingRevision ? nil
+            : String(localized: "Today: \(PlannerWords.names(first, quran: quranData.quran)), \(PlannerWords.pages(first)).")
+        return summaryLine([pace, today].compactMap { $0 }.joined(separator: "\n"))
+    }
+
     private func summaryLine(_ text: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Image(systemName: "sparkles")
-                .font(.caption)
+                .font(.footnote)
                 .foregroundColor(accent2)
+                .accessibilityHidden(true)
 
             Text(text)
-                .font(.caption)
+                .font(.footnote)
                 .foregroundColor(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -971,10 +772,12 @@ struct QuranPlannerView: View {
         if editingGoal, var plan = settings.quranPlan {
             // Adjusting keeps history (start date, today's progress) and only changes the goal.
             plan.endDate = goalMode == .byDate ? targetDate : nil
-            plan.ayahsPerDay = goalMode == .fixedPace ? ayahsPerDay : nil
+            plan.pagesPerDay = goalMode == .fixedPace ? pagesPerDay : nil
+            plan.ayahsPerDay = plan.pagesPerDay.map(Self.ayahs)
             settings.quranPlan = plan
+            PlannerKind.khatm.remakePortion(quranData.quran)
             withAnimation { editingGoal = false }
-            rescheduleReminder()
+            QuranPlannerReminder.refresh()
             return
         }
 
@@ -982,16 +785,22 @@ struct QuranPlannerView: View {
             settings.quranPlan = QuranPlan(
                 startDate: Date(),
                 endDate: goalMode == .byDate ? targetDate : nil,
-                ayahsPerDay: goalMode == .fixedPace ? ayahsPerDay : nil,
+                ayahsPerDay: goalMode == .fixedPace ? Self.ayahs(pagesPerDay) : nil,
                 dayKey: todayKey,
                 dayStartCompleted: totalCompleted,
                 startCompleted: totalCompleted,
                 completedDate: nil,
-                history: [:]
+                history: [:],
+                pagesPerDay: goalMode == .fixedPace ? pagesPerDay : nil,
+                startPages: KhatmLength.now(quranData.quran)
             )
+            settings.settlePlanner()
         }
-        rescheduleReminder()
+        QuranPlannerReminder.refresh()
     }
+
+    /// A pace in ayahs, for a phone on an older version that shares the plan.
+    private static func ayahs(_ pages: Int) -> Int { Int((Double(pages) * 6236 / Double(PlannerBook.pages)).rounded()) }
 
     // MARK: Plan picker
 
@@ -1011,26 +820,13 @@ struct QuranPlannerView: View {
     // MARK: Revision setup
 
     private func prefillRevisionSetup(from plan: QuranRevisionPlan) {
-        switch plan.scope {
-        case .juzRange(let from, let to):
-            revisionScopeMode = .juz
-            revisionJuzFrom = from
-            revisionJuzTo = to
-        case .surahs(let ids):
-            revisionScopeMode = .surahs
-            revisionSurahs = Set(ids)
-        }
+        revisionParts = RevisionPart.ids(in: plan.scope, quran: quranData.quran)
         revisionCycleDays = plan.cycleDays
     }
 
     /// The set as the setup controls currently describe it.
     private var revisionDraftScope: QuranRevisionPlan.Scope {
-        switch revisionScopeMode {
-        case .juz:
-            return .juzRange(from: min(revisionJuzFrom, revisionJuzTo), to: max(revisionJuzFrom, revisionJuzTo))
-        case .surahs:
-            return .surahs(revisionSurahs.sorted())
-        }
+        RevisionPart.scope(of: revisionParts, quran: quranData.quran)
     }
 
     @ViewBuilder
@@ -1038,7 +834,6 @@ struct QuranPlannerView: View {
         let scope = revisionDraftScope
         let refs = QuranRevisionMath.ayahs(in: scope, quran: quranData.quran)
         let pages = QuranRevisionMath.pageCount(of: refs)
-        let perDay = refs.isEmpty ? 0 : Int((Double(refs.count) / Double(max(1, revisionCycleDays))).rounded(.up))
 
         Section {
             VStack(spacing: 10) {
@@ -1051,7 +846,7 @@ struct QuranPlannerView: View {
                 Text(editingRevision ? "Adjust Your Revision" : "Plan Your Revision")
                     .font(.title3.weight(.semibold))
 
-                Text("Choose what you already know and how often to go through it. Each day gets the next portion; miss a day and the rest spreads over the days left in the cycle.")
+                Text("Choose what you already know and how often to go through it. Each day tells you which surahs and pages to revise; miss a day and the rest spreads over the days left.")
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -1064,78 +859,44 @@ struct QuranPlannerView: View {
         .themedListRowBackground()
 
         Section {
-            Picker("Revise", selection: $revisionScopeMode) {
-                ForEach(RevisionScopeMode.allCases) { mode in
-                    Text(mode.rawValue.localizedDisplay).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
-            .listRowSeparator(.hidden)
+            NavigationLink(destination: LazyDestination { RevisionPicker(chosen: $revisionParts) }) {
+                // Not a Label: at the largest text sizes a list wraps its text around the icon, this page's caption too.
+                HStack(spacing: 12) {
+                    Image(systemName: "checklist")
+                        .foregroundStyle(accent)
+                        .frame(minWidth: 29)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("Choose Surahs by Juz")
+                            .font(.body.weight(.medium))
 
-            if revisionScopeMode == .juz {
-                // Equals: the three shrink together, then stack, never one alone (Abu, 2026-12-10:
-                // "it's chopped"). Equal columns, so the fit is judged by the widest.
-                ShrinkTogether {
-                    SummaryTileGrid(columns: 3, spacing: 8) { juzPresetButtons }
-                } fallback: {
-                    VStack(spacing: 8) { juzPresetButtons }
-                }
-                .padding(.vertical, 2)
-                .listRowSeparator(.hidden)
-
-                Picker("From", selection: $revisionJuzFrom) {
-                    ForEach(1...30, id: \.self) { Text("Juz \($0)").tag($0) }
-                }
-                .pickerStyle(.menu)
-                .font(.subheadline)
-                .listRowSeparator(.hidden)
-                .onChange(of: revisionJuzFrom) { from in
-                    if revisionJuzTo < from { revisionJuzTo = from }
-                }
-
-                Picker("To", selection: $revisionJuzTo) {
-                    ForEach(1...30, id: \.self) { Text("Juz \($0)").tag($0) }
-                }
-                .pickerStyle(.menu)
-                .font(.subheadline)
-                .listRowSeparator(.hidden)
-                .onChange(of: revisionJuzTo) { to in
-                    if revisionJuzFrom > to { revisionJuzFrom = to }
-                }
-            } else {
-                NavigationLink(destination: RevisionSurahPicker(selection: $revisionSurahs)) {
-                    HStack {
-                        Label("Choose Surahs", systemImage: "list.bullet")
-                        Spacer()
-                        Text(revisionSurahs.isEmpty ? "None" : (revisionSurahs.count == 1 ? "1 surah" : "\(revisionSurahs.count) surahs"))
+                        Text(refs.isEmpty
+                             ? String(localized: "Pick at least one surah to revise.")
+                             : pages == 1
+                             ? String(localized: "\(refs.count) ayahs across \(pages) page: \(QuranRevisionMath.scopeLabel(scope, quran: quranData.quran)).")
+                             : String(localized: "\(refs.count) ayahs across \(pages) pages: \(QuranRevisionMath.scopeLabel(scope, quran: quranData.quran))."))
+                            .font(.subheadline)
                             .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .listRowSeparator(.hidden)
+                .padding(.vertical, 4)
+            }
+            .listRowSeparator(.hidden)
+            .accessibilityIdentifier("revisionChooseSurahs")
 
-                if !settings.favoriteSurahs.isEmpty, Set(settings.favoriteSurahs) != revisionSurahs {
-                    Button {
-                        settings.hapticFeedback()
-                        revisionSurahs = Set(settings.favoriteSurahs)
-                    } label: {
-                        Label("Use Favorite Surahs", systemImage: "star.fill")
-                            .foregroundColor(accent)
-                    }
-                    .listRowSeparator(.hidden)
+            KhatmJuzBoard(shares: revisionShares, current: nil, isChoosing: true) { juz in
+                let ids = RevisionJuz.all(quranData.quran).first { $0.id == juz }?.ids ?? []
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    if ids.isSubset(of: revisionParts) { revisionParts.subtract(ids) } else { revisionParts.formUnion(ids) }
                 }
             }
-
-            if refs.isEmpty {
-                summaryLine(String(localized: "Pick at least one surah to revise."))
-            } else {
-                summaryLine(pages == 1
-                    ? String(localized: "\(refs.count) ayahs across \(pages) page: \(QuranRevisionMath.scopeLabel(scope, quran: quranData.quran)).")
-                    : String(localized: "\(refs.count) ayahs across \(pages) pages: \(QuranRevisionMath.scopeLabel(scope, quran: quranData.quran))."))
-            }
+            .padding(.vertical, 4)
+            .listRowSeparator(.hidden)
         } header: {
             Text("REVISE")
         } footer: {
-            Text("Ayahs are counted as revised when you read them in the app, in any mode, or when you mark them here.")
+            Text("Tap a juz to choose all of it, then leave out any surah you do not know in the list above. A surah that runs into the next juz is listed in both, each with its own ayahs.\n\nAyahs are counted as revised when you read them in the app, in any mode, or when you mark them here.")
         }
         .themedListRowBackground()
 
@@ -1162,14 +923,14 @@ struct QuranPlannerView: View {
             .listRowSeparator(.hidden)
 
             if !refs.isEmpty {
-                summaryLine(revisionCycleDays == 1
-                    ? String(localized: "About \(perDay) ayahs a day to go through it every \(revisionCycleDays) day.")
-                    : String(localized: "About \(perDay) ayahs a day to go through it every \(revisionCycleDays) days."))
+                setupLines(refs, share: PlannerBook.length(refs) / Double(max(1, revisionCycleDays)))
             }
         } header: {
             Text("CYCLE")
         }
         .themedListRowBackground()
+
+        if !editingRevision { reminderSection }
 
         Section {
             Button {
@@ -1204,24 +965,13 @@ struct QuranPlannerView: View {
         .themedListRowBackground()
     }
 
-    @ViewBuilder
-    private var juzPresetButtons: some View {
-        juzPresetButton(String(localized: "Juz 30"), from: 30)
-        juzPresetButton(String(localized: "Juz 29 to 30"), from: 29)
-        juzPresetButton(String(localized: "Juz 28 to 30"), from: 28)
-    }
-
-    private func juzPresetButton(_ label: String, from: Int) -> some View {
-        Button {
-            settings.hapticFeedback()
-            revisionJuzFrom = from
-            revisionJuzTo = 30
-        } label: {
-            Text(label.localizedDigits)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
+    /// How much of each juz is chosen, by its ayahs.
+    private var revisionShares: [Int: Double] {
+        RevisionJuz.all(quranData.quran).reduce(into: [:]) { shares, juz in
+            let all = juz.parts.reduce(0) { $0 + $1.count }
+            let chosen = juz.parts.reduce(0) { $0 + (revisionParts.contains($1.id) ? $1.count : 0) }
+            shares[juz.id] = all > 0 ? Double(chosen) / Double(all) : 0
         }
-        .buttonStyle(.accentChip)
     }
 
     private func cyclePresetButton(_ label: String, days: Int) -> some View {
@@ -1244,7 +994,7 @@ struct QuranPlannerView: View {
             // Adjusting keeps the cycle and its progress; marks outside a changed set are dropped.
             if plan.scope != scope {
                 settings.pruneRevisionProgress(to: scope)
-                plan.scope = scope
+                plan.narrow(to: scope, revised: settings.revisionRevisedCache)
             }
             plan.cycleDays = revisionCycleDays
             // Still past its length with the days just chosen: they are counted from today, the marks kept.
@@ -1252,8 +1002,9 @@ struct QuranPlannerView: View {
             // 90 days no number helped (2026-12-26).
             if plan.daysOverdue() > 0 { plan.cycleStartDate = today }
             settings.quranRevisionPlan = plan
+            PlannerKind.revision.remakePortion(quranData.quran)
             withAnimation { editingRevision = false }
-            rescheduleReminder()
+            QuranPlannerReminder.refresh()
             return
         }
 
@@ -1268,150 +1019,28 @@ struct QuranPlannerView: View {
                 dayKey: QuranPlan.dayKey(for: Date()),
                 dayStartRevised: 0,
                 carriedToday: 0,
-                history: [:]
+                history: [:],
+                revisedBeforeToday: []
             )
+            settings.settlePlanner()
         }
-        rescheduleReminder()
+        QuranPlannerReminder.refresh()
     }
 
     // MARK: Revision dashboard
 
-    /// Today's numbers for the revision plan, computed once per render for the ring, the tiles and the
-    /// reminder body. A stale dayKey (first render after midnight, before settle lands) reads as a
-    /// fresh day.
-    private struct RevisionProgress {
-        let refs: [QuranRevisionMath.AyahRef]
-        let scopeCount: Int
-        let revised: Int
-        let target: Int
-        let doneToday: Int
-        let leftToday: Int
-        let span: QuranPlannerMath.TodaySpan?
-    }
-
-    private func revisionProgress(plan: QuranRevisionPlan) -> RevisionProgress {
-        let refs = QuranRevisionMath.ayahs(in: plan.scope, quran: quranData.quran)
-        let revised = settings.revisionRevisedCount
-        let freshDay = plan.dayKey != QuranPlan.dayKey(for: Date())
-        let dayStart = freshDay ? revised : min(plan.dayStartRevised, revised)
-        let carried = freshDay ? 0 : plan.carriedToday
-        let target = QuranRevisionMath.todayTarget(plan: plan, scopeCount: refs.count, dayStartRevised: dayStart)
-        let doneToday = carried + max(0, revised - dayStart)
-        let leftToday = max(0, target - doneToday)
-        let span = leftToday > 0
-            ? QuranRevisionMath.todaySpan(refs: refs, scope: plan.scope, settings: settings, count: leftToday)
-            : nil
-        return RevisionProgress(refs: refs, scopeCount: refs.count, revised: revised, target: target,
-                                doneToday: doneToday, leftToday: leftToday, span: span)
-    }
-
-    /// Distinct mushaf pages of the ayahs today's span names: the next `leftToday` unrevised ayahs of
-    /// the set, the walk `QuranRevisionMath.todaySpan` makes. First page to last overcounted a set with
-    /// gaps (a surah list, or ayahs already revised out of order): the end of Al-Kahf through Al-Mulk
-    /// read as "~259 pages".
-    private func todayPages(_ progress: RevisionProgress) -> Int? {
-        guard progress.span != nil else { return nil }
-        let today = progress.refs.lazy
-            .filter { !settings.isRevisionAyahRevised(surah: $0.surahID, ayah: $0.ayahID) }
-            .prefix(max(1, progress.leftToday))
-        let pages = QuranRevisionMath.pageCount(of: Array(today))
-        return pages > 0 ? pages : nil
-    }
-
     @ViewBuilder
     private func revisionDashboardSections(plan: QuranRevisionPlan) -> some View {
-        let progress = revisionProgress(plan: plan)
+        let refs = QuranRevisionMath.ayahs(in: plan.scope, quran: quranData.quran), revised = settings.revisionRevisedCount
         let setLabel = QuranRevisionMath.scopeLabel(plan.scope, quran: quranData.quran)
+        // A day not settled yet (the first look after midnight) has nothing done in it.
+        let doneToday = plan.dayKey == QuranPlan.dayKey(for: Date()) ? QuranRevisionMath.doneToday(plan: plan, revisedCount: revised) : 0
 
-        Section(header: Text("TODAY")) {
-            VStack(spacing: 14) {
-                HStack(spacing: 16) {
-                    PlannerRing(
-                        progress: progress.target > 0 ? min(1, Double(progress.doneToday) / Double(progress.target)) : 1,
-                        accent1: accent,
-                        accent2: accent2
-                    )
-                    .frame(width: 64, height: 64)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        if progress.scopeCount == 0 {
-                            Text("Nothing to revise")
-                                .font(.title3.weight(.bold))
-
-                            Text("The chosen set has no ayahs. Adjust it below.")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else if progress.doneToday >= progress.target {
-                            Text("Done for today")
-                                .font(.title3.weight(.bold))
-
-                            Text("\(progress.doneToday) revised; anything more brings the cycle in early.")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else {
-                            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                                Text("\(progress.doneToday)")
-                                    .font(.title.weight(.bold).monospacedDigit())
-                                    .foregroundColor(accent)
-
-                                Text("of \(progress.target) ayahs")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.secondary)
-                            }
-
-                            if let span = progress.span {
-                                Text(QuranPlannerMath.spanLabel(span))
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-
-                    Spacer(minLength: 0)
-                }
-
-                weekStrip(history: plan.history, doneToday: progress.doneToday)
-            }
-            .padding(.vertical, 8)
-            .listRowSeparator(.hidden)
-
-            if progress.leftToday > 0, let span = progress.span {
-                HStack(spacing: 10) {
-                    actionTile(
-                        title: String(localized: "Continue Revising"),
-                        subtitle: String(localized: "from \(span.startDisplayName) \(span.startAyah)"),
-                        symbol: "book.fill"
-                    ) {
-                        pendingRead = QuranPlannerPendingRead(surah: span.startSurahID, ayah: span.startAyah)
-                        presentationMode.wrappedValue.dismiss()
-                    }
-
-                    actionTile(
-                        title: String(localized: "Mark as Revised"),
-                        subtitle: String(localized: "revised from memory"),
-                        symbol: "checkmark.circle.fill"
-                    ) {
-                        withAnimation {
-                            QuranRevisionMath.markNextUnrevisedAyahs(refs: progress.refs, settings: settings, count: progress.leftToday)
-                        }
-                        // Today's revision is done: a small win for the review prompt, asked about
-                        // when the planner closes (AppReview.swift).
-                        AppReviewManager.shared.bank(.small)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 2)
-                .listRowSeparator(.hidden)
-            }
-        }
-        .themedListRowBackground()
+        todaySections(.revision)
 
         Section(header: Text("CYCLE")) {
             let overdue = plan.daysOverdue()
-            if overdue > 0, progress.scopeCount > 0 {
+            if overdue > 0, !refs.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.subheadline)
@@ -1428,12 +1057,16 @@ struct QuranPlannerView: View {
                 .listRowSeparator(.hidden)
             }
 
-            revisionStatsGrid(plan: plan, progress: progress)
+            weekStrip(history: plan.history, doneToday: doneToday)
+                .padding(.vertical, 6)
+                .listRowSeparator(.hidden)
+
+            revisionStatsGrid(plan: plan, doneToday: doneToday)
                 .padding(.vertical, 6)
                 .listRowSeparator(.hidden)
 
             VStack(spacing: 6) {
-                let percent = QuranData.wholePercent(progress.revised, of: progress.scopeCount)
+                let percent = QuranData.wholePercent(revised, of: refs.count)
                 // The count drops under the line when the two miss one line, never the line shrunk
                 // (Abu, 2026-12-10: "it's chopped").
                 BesideOrBelow(spacing: 24) {
@@ -1441,16 +1074,16 @@ struct QuranPlannerView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(accent)
                 } value: {
-                    Text("\(progress.revised)/\(progress.scopeCount)")
+                    Text("\(revised)/\(refs.count)")
                         .font(.caption.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
 
-                ProgressView(value: Double(progress.revised), total: Double(max(progress.scopeCount, 1)))
+                ProgressView(value: Double(min(revised, max(refs.count, 1))), total: Double(max(refs.count, 1)))
                     .tint(accent)
 
-                let pages = QuranRevisionMath.pageCount(of: progress.refs)
-                Text("\(progress.scopeCount) ayahs · \(pages == 1 ? String(localized: "\(pages) page") : String(localized: "\(pages) pages")) · \(plan.cycleDays == 1 ? String(localized: "every \(plan.cycleDays) day") : String(localized: "every \(plan.cycleDays) days")) since \(Self.mediumDate.string(from: plan.startDate))")
+                let pages = QuranRevisionMath.pageCount(of: refs)
+                Text("\(refs.count) ayahs · \(pages == 1 ? String(localized: "\(pages) page") : String(localized: "\(pages) pages")) · \(plan.cycleDays == 1 ? String(localized: "every \(plan.cycleDays) day") : String(localized: "every \(plan.cycleDays) days")) since \(Self.mediumDate.string(from: plan.startDate))")
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -1458,14 +1091,27 @@ struct QuranPlannerView: View {
             }
             .padding(.vertical, 4)
             .listRowSeparator(.hidden)
+
+            NavigationLink(destination: LazyDestination { PlannerDonePage(kind: .revision) }) {
+                Label("What You Have Revised", systemImage: "checklist")
+            }
+            .accessibilityIdentifier("plannerDonePage")
         }
         .themedListRowBackground()
 
         revisionPagesSection(plan.scope)
 
-        reminderSection
-
         revisionManageSection
+    }
+
+    /// The top of both plans: today, the days after it, and the reminder.
+    @ViewBuilder
+    private func todaySections(_ kind: PlannerKind) -> some View {
+        if let today = PlannerToday(kind, quran: quranData.quran) {
+            PlannerTodaySection(kind: kind, today: today, read: read)
+            PlannerComingSection(kind: kind, isTodayDone: today.isDone)
+        }
+        reminderSection
     }
 
     // MARK: The pages
@@ -1497,17 +1143,19 @@ struct QuranPlannerView: View {
     /// Opens the reader on a page tapped in the picture, once the sheet is down.
     private func openPage(_ sheet: MushafAtlas.Sheet) {
         settings.hapticFeedback()
-        pendingRead = QuranPlannerPendingRead(surah: sheet.firstSurah, ayah: sheet.firstAyah)
-        presentationMode.wrappedValue.dismiss()
+        read(sheet.firstSurah, sheet.firstAyah)
     }
 
-    private func revisionStatsGrid(plan: QuranRevisionPlan, progress: RevisionProgress) -> some View {
-        let streak = QuranPlannerMath.streak(history: plan.history, doneToday: progress.doneToday)
+    private func revisionStatsGrid(plan: QuranRevisionPlan, doneToday: Int) -> some View {
+        let streak = QuranPlannerMath.streak(history: plan.history, doneToday: doneToday)
+        let begins = Calendar.current.isDateInTomorrow(plan.cycleStartDate)
         let daysLeft = plan.daysLeftInCycle()
         let day = min(plan.cycleDay(), plan.cycleDays)
 
         return SummaryTileGrid(columns: 2) {
-            statTile(value: String(localized: "Day \(day)"), unit: String(localized: "of \(plan.cycleDays)"),
+            // The last cycle was finished today, and this one is tomorrow's to begin.
+            statTile(value: begins ? String(localized: "Tomorrow") : String(localized: "Day \(day)"),
+                     unit: begins ? "" : String(localized: "of \(plan.cycleDays)"),
                      label: String(localized: "Cycle \(plan.cyclesCompleted + 1)"), symbol: "arrow.triangle.2.circlepath")
             statTile(value: "\(daysLeft)", unit: daysLeft == 1 ? String(localized: "day") : String(localized: "days"),
                      label: String(localized: "Days Left"), symbol: "calendar")
@@ -1549,7 +1197,7 @@ struct QuranPlannerView: View {
                 Text("The set and this cycle's progress are removed. Khatm marks are not touched.")
             }
         } footer: {
-            Text("An ayah of the set counts as revised when you read it in the app, in any mode, or when you mark it here. Once the whole set is done, the next cycle starts from the top.")
+            Text("An ayah of the set counts as revised when you read it in the app, in any mode, or when you mark it here. Once the whole set is done, the next cycle starts from the top. Marked something by mistake? Take it back in What You Have Revised.")
         }
         .themedListRowBackground()
     }
@@ -1558,93 +1206,11 @@ struct QuranPlannerView: View {
 
     @ViewBuilder
     private func dashboardSections(plan: QuranPlan) -> some View {
-        let todayKey = QuranPlan.dayKey(for: Date())
-        // Stale dayKey (first render after midnight, before settle lands): treat the day as fresh.
-        let dayStart = plan.dayKey == todayKey ? min(plan.dayStartCompleted, totalCompleted) : totalCompleted
-        let target = QuranPlannerMath.todayTarget(plan: plan, totalAyahs: totalAyahs, dayStartCompleted: dayStart)
-        let doneToday = max(0, totalCompleted - dayStart)
-        let leftToday = max(0, target - doneToday)
-        // One walk serves the label and both buttons (same frontier) - different `count` values would
-        // thrash the single-entry span memo on every render.
-        let span = leftToday > 0 ? QuranPlannerMath.todaySpan(quran: quranData.quran, settings: settings, count: leftToday) : nil
+        // A day not settled yet (the first look after midnight) has nothing done in it.
+        let doneToday = plan.dayKey == QuranPlan.dayKey(for: Date()) ? max(0, totalCompleted - plan.dayStartCompleted) : 0
+        let length = KhatmLength.of(plan, quran: quranData.quran)
 
-        Section(header: Text("TODAY")) {
-            VStack(spacing: 14) {
-                HStack(spacing: 16) {
-                    PlannerRing(
-                        progress: target > 0 ? min(1, Double(doneToday) / Double(target)) : 1,
-                        accent1: accent,
-                        accent2: accent2
-                    )
-                    .frame(width: 64, height: 64)
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        if doneToday >= target {
-                            Text("Done for today")
-                                .font(.title3.weight(.bold))
-
-                            Text("\(doneToday) read; anything more is a head start on tomorrow.")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        } else {
-                            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                                Text("\(doneToday)")
-                                    .font(.title.weight(.bold).monospacedDigit())
-                                    .foregroundColor(accent)
-
-                                Text("of \(target) ayahs")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundColor(.secondary)
-                            }
-
-                            if let span {
-                                Text(QuranPlannerMath.spanLabel(span))
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                        }
-                    }
-
-                    Spacer(minLength: 0)
-                }
-
-                weekStrip(history: plan.history, doneToday: doneToday)
-            }
-            .padding(.vertical, 8)
-            .listRowSeparator(.hidden)
-
-            if leftToday > 0, let span {
-                HStack(spacing: 10) {
-                    actionTile(
-                        title: String(localized: "Continue Reading"),
-                        subtitle: String(localized: "from \(span.startDisplayName) \(span.startAyah)"),
-                        symbol: "book.fill"
-                    ) {
-                        pendingRead = QuranPlannerPendingRead(surah: span.startSurahID, ayah: span.startAyah)
-                        presentationMode.wrappedValue.dismiss()
-                    }
-
-                    actionTile(
-                        title: String(localized: "Mark as Read"),
-                        subtitle: String(localized: "read outside the app"),
-                        symbol: "checkmark.circle.fill"
-                    ) {
-                        withAnimation {
-                            QuranPlannerMath.markNextUnreadAyahs(quran: quranData.quran, settings: settings, count: leftToday)
-                        }
-                        // Today's reading is done: a small win for the review prompt, asked about
-                        // when the planner closes (AppReview.swift).
-                        AppReviewManager.shared.bank(.small)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 2)
-                .listRowSeparator(.hidden)
-            }
-        }
-        .themedListRowBackground()
+        todaySections(.khatm)
 
         Section(header: Text("PLAN")) {
             if let end = plan.endDate, Calendar.current.startOfDay(for: end) < Calendar.current.startOfDay(for: Date()) {
@@ -1662,7 +1228,11 @@ struct QuranPlannerView: View {
                 .listRowSeparator(.hidden)
             }
 
-            statsGrid(plan: plan, doneToday: doneToday)
+            weekStrip(history: plan.history, doneToday: doneToday)
+                .padding(.vertical, 6)
+                .listRowSeparator(.hidden)
+
+            statsGrid(plan: plan, length: length, doneToday: doneToday)
                 .padding(.vertical, 6)
                 .listRowSeparator(.hidden)
 
@@ -1694,22 +1264,25 @@ struct QuranPlannerView: View {
             .padding(.vertical, 4)
             .listRowSeparator(.hidden)
 
-            KhatmRoad(plan: plan, totalAyahs: totalAyahs, completed: totalCompleted, doneToday: doneToday)
+            KhatmRoad(plan: plan, length: length, completed: totalCompleted, doneToday: doneToday)
                 .listRowSeparator(.hidden)
+
+            NavigationLink(destination: LazyDestination { PlannerDonePage(kind: .khatm) }) {
+                Label("What You Have Read", systemImage: "checklist")
+            }
+            .accessibilityIdentifier("plannerDonePage")
         }
         .themedListRowBackground()
 
         khatmPagesSection
-
-        reminderSection
 
         manageSection
     }
 
     // MARK: Daily reminder
 
-    /// Toggle + time picker for the repeating daily reminder. Only rendered while a plan is active
-    /// (this lives in `dashboardSections`), so there is never a reminder without a plan behind it.
+    /// The daily reminder: its switch, its time, and the next one as it will arrive. On the page a plan is made on too,
+    /// where nothing is scheduled until the plan starts.
     private var reminderSection: some View {
         Section {
             SettingsToggle(String(localized: "Daily Reminder"), isOn: reminderToggleBinding)
@@ -1752,13 +1325,34 @@ struct QuranPlannerView: View {
                     displayedComponents: .hourAndMinute
                 )
                 .environment(\.locale, ClockFormat.locale)
-                .font(.subheadline)
                 .listRowSeparator(.hidden)
+
+                if let next = QuranPlannerReminder.upcoming(minutes: reminderMinutes, quran: quranData.quran).first {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: "bell.badge.fill")
+                            .foregroundStyle(accent)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(PlannerWords.day(next.date)) at \(ClockFormat.string(next.date))")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                            Text(verbatim: next.message.title)
+                                .font(.subheadline.weight(.semibold))
+                            Text(verbatim: next.message.body)
+                                .font(.subheadline)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.vertical, 4)
+                    .listRowSeparator(.hidden)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("plannerNextReminder")
+                }
             }
         } header: {
             Text("REMINDER")
         } footer: {
-            Text("A daily notification at the chosen time with your reading amount. It re-schedules whenever the goal or time changes, and stops when the plan ends.")
+            Text("Each day's notification names the surahs and pages to read that day. It stays quiet once you are done, and stops when the plan ends.")
         }
         .themedListRowBackground()
     }
@@ -1785,7 +1379,7 @@ struct QuranPlannerView: View {
                     }
                     if allowed {
                         withAnimation { reminderEnabled = true }
-                        rescheduleReminder()
+                        QuranPlannerReminder.refresh()
                     } else {
                         withAnimation { reminderEnabled = false }
                         showingReminderDeniedAlert = true
@@ -1809,45 +1403,16 @@ struct QuranPlannerView: View {
             set: { date in
                 let components = Calendar.current.dateComponents([.hour, .minute], from: date)
                 reminderMinutes = (components.hour ?? 18) * 60 + (components.minute ?? 0)
-                rescheduleReminder()
+                QuranPlannerReminder.refresh()
             }
         )
-    }
-
-    /// Replaces (never stacks: stable identifier) the pending reminder with one matching each running
-    /// plan's current pace and the chosen time. No-op cancel when the reminder is off or no plan runs.
-    private func rescheduleReminder() {
-        guard reminderEnabled else {
-            QuranPlannerReminder.cancel()
-            return
-        }
-        var khatmLine: QuranPlannerReminder.KhatmLine?
-        if let plan = settings.quranPlan, plan.completedDate == nil {
-            var target: Int?
-            if totalAyahs > 0 {
-                let todayKey = QuranPlan.dayKey(for: Date())
-                let dayStart = plan.dayKey == todayKey ? min(plan.dayStartCompleted, totalCompleted) : totalCompleted
-                target = QuranPlannerMath.todayTarget(plan: plan, totalAyahs: totalAyahs, dayStartCompleted: dayStart)
-            }
-            khatmLine = QuranPlannerReminder.KhatmLine(plan: plan, todayTarget: target, pagesEquivalent: target.map(pagesEquivalent))
-        }
-        var revisionLine: QuranPlannerReminder.RevisionLine?
-        if let plan = settings.quranRevisionPlan {
-            let progress = revisionProgress(plan: plan)
-            revisionLine = QuranPlannerReminder.RevisionLine(
-                todayTarget: progress.target,
-                pages: todayPages(progress),
-                setLabel: QuranRevisionMath.scopeLabel(plan.scope, quran: quranData.quran)
-            )
-        }
-        QuranPlannerReminder.schedule(minutes: reminderMinutes, khatm: khatmLine, revision: revisionLine)
     }
 
     /// After a plan ends: the reminder stays for a plan still running, and switches off with the last.
     private func reminderAfterPlanChange() {
         let khatmRunning = settings.quranPlan.map { $0.completedDate == nil } ?? false
         if khatmRunning || settings.quranRevisionPlan != nil {
-            rescheduleReminder()
+            QuranPlannerReminder.refresh()
         } else {
             reminderEnabled = false
             QuranPlannerReminder.cancel()
@@ -1856,7 +1421,7 @@ struct QuranPlannerView: View {
 
     /// Four stat tiles in the Prayer Tracker's visual language - the two features should feel like
     /// siblings.
-    private func statsGrid(plan: QuranPlan, doneToday: Int) -> some View {
+    private func statsGrid(plan: QuranPlan, length: KhatmLength, doneToday: Int) -> some View {
         let streak = QuranPlannerMath.streak(plan: plan, doneToday: doneToday)
 
         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
@@ -1868,27 +1433,28 @@ struct QuranPlannerView: View {
                          label: String(localized: "Days Left"), symbol: "calendar")
                 statTile(value: Self.shortDate.string(from: end), unit: "",
                          label: String(localized: "Finish By"), symbol: "flag.checkered")
-            } else if let perDay = plan.ayahsPerDay {
-                statTile(value: "\(perDay)", unit: String(localized: "ayahs"),
+            } else {
+                let perDay = max(1, Int(plan.dailyPages.rounded()))
+                statTile(value: "\(perDay)", unit: perDay == 1 ? String(localized: "page") : String(localized: "pages"),
                          label: String(localized: "Daily Amount"), symbol: "book")
-                statTile(
-                    value: QuranPlannerMath.projectedFinish(plan: plan, remaining: max(0, totalAyahs - totalCompleted), doneToday: doneToday)
-                        .map { Self.shortDate.string(from: $0) } ?? "-",
-                    unit: "",
-                    label: String(localized: "Projected"), symbol: "flag.checkered"
-                )
+                // The last day of the list behind Every Day of the Plan, so the two never disagree.
+                statTile(value: Self.shortDate.string(from: PlannerKind.khatm.comingDays(quranData.quran).last?.date ?? Date()), unit: "",
+                         label: String(localized: "Projected"), symbol: "flag.checkered")
             }
 
             statTile(value: "\(streak)", unit: streak == 1 ? String(localized: "day") : String(localized: "days"),
                      label: String(localized: "Streak"), symbol: "flame.fill")
 
-            if let delta = QuranPlannerMath.paceDelta(plan: plan, totalAyahs: totalAyahs, totalCompleted: totalCompleted) {
-                if delta >= -5 && delta <= 5 {
+            if plan.endDate != nil {
+                // The same days the chart under it speaks of.
+                let ahead = KhatmRoad.lines(plan: plan, length: length, completed: totalCompleted, doneToday: doneToday).daysAhead
+                let days = Int(ahead.magnitude.rounded()), unit = days == 1 ? String(localized: "day") : String(localized: "days")
+                if days < 1 {
                     statTile(value: String(localized: "On track"), unit: "", label: String(localized: "Pace"), symbol: "checkmark.circle.fill")
-                } else if delta > 0 {
-                    statTile(value: "+\(delta)", unit: String(localized: "ayahs"), label: String(localized: "Ahead"), symbol: "hare.fill")
+                } else if ahead > 0 {
+                    statTile(value: "\(days)", unit: unit, label: String(localized: "Ahead"), symbol: "hare.fill")
                 } else {
-                    statTile(value: "\(delta)", unit: String(localized: "ayahs"), label: String(localized: "Behind"), symbol: "tortoise.fill")
+                    statTile(value: "\(days)", unit: unit, label: String(localized: "Behind"), symbol: "tortoise.fill")
                 }
             } else {
                 statTile(value: "\(doneToday)", unit: String(localized: "ayahs"), label: String(localized: "Read Today"), symbol: "text.book.closed.fill")
@@ -1930,36 +1496,6 @@ struct QuranPlannerView: View {
         .contentSurface(rectangle: true)
     }
 
-    private func actionTile(title: String, subtitle: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.title3)
-                    .foregroundColor(accent)
-
-                // The pair are equals, one height: a second line rather than a shrink (Abu,
-                // 2026-12-10: "it's chopped").
-                Text(title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .lineLimit(2)
-
-                Text(subtitle)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .lineLimit(2)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(12)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .contentSurface(rectangle: true)
-    }
-
     /// The last 7 days as mini bars - a glanceable "did I keep up this week".
     private func weekStrip(history: [String: Int]?, doneToday: Int) -> some View {
         let days = QuranPlannerMath.lastSevenDays(history: history, doneToday: doneToday)
@@ -1980,7 +1516,8 @@ struct QuranPlannerView: View {
                 .accessibilityLabel("\(day.label): \(day.count) ayahs")
             }
         }
-        .frame(height: 44, alignment: .bottom)
+        // Nothing read this week yet: no room kept for bars that are not there.
+        .frame(height: days.contains { $0.count > 0 } ? 44 : nil, alignment: .bottom)
     }
 
     private var manageSection: some View {
@@ -2074,7 +1611,7 @@ struct QuranPlannerView: View {
                     }
                     // The switch stays for the plan about to be made: starting again turned the daily reminder off
                     // without a word (2026-12-26). With no plan running this only cancels.
-                    rescheduleReminder()
+                    QuranPlannerReminder.refresh()
                 }
             } message: {
                 Text("This resets khatm progress to zero so a fresh plan can begin.")
@@ -2108,6 +1645,12 @@ struct QuranPlannerView: View {
     private static let mediumDate: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
+        return formatter
+    }()
+
+    private static let longDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .long
         return formatter
     }()
 

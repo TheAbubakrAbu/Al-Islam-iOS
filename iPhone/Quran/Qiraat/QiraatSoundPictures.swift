@@ -116,14 +116,17 @@ struct QiraatMaddWaves: View {
             ForEach(holds) { hold in
                 VStack(alignment: .leading, spacing: 3) {
                     QiraatMaddBar(length: hold.length, beside: beside ?? holds.map(\.length), accent: accent)
-                    if hold.isTheRest || hold.tags.count < tags.count || tags.count == QiraatRoster.voices.count {
-                        Text(hold.tags.count == QiraatRoster.voices.count ? String(localized: "All ten readers") : hold.readers)
+                    if hold.isTheRest || hold.tags.count == QiraatRoster.voices.count {
+                        Text(hold.isTheRest ? hold.readers : String(localized: "All ten readers"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else if hold.tags.count < tags.count || tags.count == QiraatRoster.voices.count {
+                        QiraatReadersFlow(tags: hold.tags, accent: accent, compact: true, showsBeta: false)
+                            .padding(.top, 2)
                     }
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .contain)
             }
         }
     }

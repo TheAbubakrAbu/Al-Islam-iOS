@@ -139,6 +139,31 @@ final class SkyViewerTests: XCTestCase {
             XCTAssertLessThanOrEqual(spans.east.upperBound, size.width, "\(size)")
         }
     }
+
+    /// How high the sun gets is said inside its arc: never on the arc, on a prayer's name or on the land, wherever
+    /// the season puts Asr.
+    func testTheSunsHeightHasRoomInsideItsArc() {
+        let words = [CGSize(width: 210, height: 32), CGSize(width: 170, height: 48), CGSize(width: 140, height: 48)]
+        for (size, safeTop) in [(CGSize(width: 402, height: 874), 62.0), (CGSize(width: 440, height: 956), 62), (CGSize(width: 874, height: 402), 0),
+                                (CGSize(width: 1032, height: 1376), 24)] {
+            let layout = SkyViewerLayout(size: size, safeTop: safeTop), land = layout.groundY - 74 * layout.scale
+            for hours in stride(from: 8.0, through: 16, by: 1) {
+                let arch = layout.arch(lasting: hours * 3600), top = arch.point(0.5)
+                for asr in stride(from: 0.7, through: 0.9, by: 0.02) {
+                    let dot = arch.point(asr)
+                    let names = [CGRect(x: top.x - 30, y: top.y + 21, width: 60, height: 34), CGRect(x: dot.x - 76, y: dot.y - 15, width: 56, height: 34)]
+                    guard let place = arch.room(for: words, over: land, clearOf: names) else {
+                        XCTFail("no room on \(size), a day of \(hours) hours, Asr at \(asr)"); continue
+                    }
+                    XCTAssertFalse(names.contains(where: place.intersects), "\(size), \(hours) hours, Asr at \(asr)")
+                    XCTAssertLessThanOrEqual(place.maxY, land)
+                    XCTAssertGreaterThan(arch.halfWidth(at: place.minY), place.width / 2)
+                }
+            }
+            let arch = layout.arch(lasting: 10 * 3600)
+            for t in [0.1, 0.3, 0.45] { XCTAssertEqual(arch.halfWidth(at: arch.point(t).y), arch.point(0.5).x - arch.point(t).x, accuracy: 0.01) }
+        }
+    }
 }
 
 /// Turning the Earth full screen (`EarthGlobeController`): the moon's way, each direction on its own.

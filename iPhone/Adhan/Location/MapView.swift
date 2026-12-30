@@ -130,7 +130,7 @@ struct MapView: View {
                         .accessibilityLabel("Close")
                     }
                 }
-                .confirmationDialog("Location Access Denied", isPresented: $showAlert) {
+                .questionDialog("Location Access Denied", isPresented: $showAlert, titleVisibility: .visible) {
                     Button("Open Settings") { settings.hapticFeedback(); openSettings() }
                     Button("Never Ask Again", role: .destructive) { settings.hapticFeedback(); settings.locationNeverAskAgain = true }
                     Button("Ignore") { settings.hapticFeedback() }

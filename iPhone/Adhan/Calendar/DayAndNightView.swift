@@ -101,6 +101,15 @@ struct SunDay {
         return (position.altitude, position.azimuth)
     }
 
+    /// When the sun stands highest, to the minute, and how high that is.
+    @MainActor
+    var peak: (date: Date, altitude: Double)? {
+        guard let top = samples.max(by: { $0.altitude < $1.altitude })?.date else { return nil }
+        return (-5...5).map { top.addingTimeInterval(Double($0) * 60) }
+            .map { (date: $0, altitude: sun(at: $0).altitude) }
+            .max { $0.altitude < $1.altitude }
+    }
+
     func marker(_ key: String) -> Marker? { markers.first { $0.key == key } }
 
     /// The sample at `date`, read off the five-minute grid the samples stand on.
@@ -384,7 +393,7 @@ struct DayAndNightView: View {
                     }
                     Section {
                         NavigationLink {
-                            PrayerYearView(place: place, other: other)
+                            LazyDestination { PrayerYearView(place: place, other: other) }
                         } label: {
                             Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
                         }
@@ -612,6 +621,16 @@ struct DayAndNightView: View {
         lines.append(settings.hanafiMadhab
                      ? String(localized: "Dhuhr comes just after the sun's highest point, Asr when a shadow is twice as long as what casts it, and Maghrib as the sun sets.")
                      : String(localized: "Dhuhr comes just after the sun's highest point, Asr when a shadow is as long as what casts it, and Maghrib as the sun sets."))
+        // The top of the curve is not overhead (Abu, 2026-12-29: "It's dhuhr time about to hit but the sun isn't
+        // directly above me but in the solar graph it shows it at the top").
+        if let peak = day.peak, peak.altitude >= 1.5 {
+            let time = settings.formatDate(peak.date)
+            if peak.altitude < SunQibla.overhead {
+                lines.append(String(localized: "At its highest, at \(time), the sun is \(Int(peak.altitude.rounded()))° up, and straight overhead would be 90°. It only ever stands right above you between the tropics, on a day or two a year."))
+            } else {
+                lines.append(String(localized: "At its highest, at \(time), the sun stands right above you: that only happens between the tropics, on a day or two a year."))
+            }
+        }
         return lines.joined(separator: " ")
     }
 

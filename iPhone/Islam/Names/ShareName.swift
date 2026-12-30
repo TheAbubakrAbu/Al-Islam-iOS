@@ -76,8 +76,6 @@ struct NameShareSheet: View {
     @State private var generatedImage: UIImage?
     @State private var activityItems: [Any] = []
     @State private var showingActivityView = false
-    /// Whether the last system share actually completed (vs. cancelled) - gates the auto-dismiss.
-    @State private var didCompleteShare = false
     @State private var didInit = false
     @State private var didFinishInitialSetup = false
     @State private var isGeneratingImage = false
@@ -159,65 +157,16 @@ struct NameShareSheet: View {
     }
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                // What is being made comes first, the picture, the words or a link; the preview and
-                // the choices under it follow.
-                Picker("Action Mode", selection: $actionMode) {
-                    Text("Image").tag(ActionMode.image)
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
-
-                // The preview takes every point the controls leave it.
-                GeometryReader { slot in
-                    preview(in: slot.size)
-                        .frame(width: slot.size.width, height: slot.size.height)
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut(duration: 0.2), value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                // The card's design and what goes on it (or into the text); a link carries neither.
-                // The face shapes the card rather than choosing what goes on it: it is in the
-                // toolbar menu (`optionsMenu`).
-                if actionMode != .link {
-                    VStack(spacing: 12) {
-                        if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
-                        includeRow
-                    }
-                    .padding(.top, 10)
-                }
-
-                ShareSheetActions(isSharing: isSharing, copy: performCopyOrGenerate, share: performShareOrGenerate)
-                    .sheet(isPresented: $showingActivityView) {
-                        if #available(iOS 16.0, *) {
-                            ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                                .presentationDetents([.medium])
-                        } else {
-                            ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                        }
-                    }
-            }
-            .navigationTitle(name.transliteration)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    // The face only matters on the drawn card with Arabic on it.
-                    if includeArabic, actionMode == .image {
-                        optionsMenu
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
+        ShareSheetFrame(title: String(localized: "Share Name"), mode: $actionMode, backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        showsOptions: includeArabic && actionMode == .image,
+                        copy: performCopyOrGenerate, share: performShareOrGenerate) { slot in
+            preview(in: slot)
+        } includes: {
+            includeRow
+        } options: {
+            optionsMenu
         }
-        .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
             didInit = true
@@ -249,16 +198,6 @@ struct NameShareSheet: View {
             // A link is a one-off, never the mode the sheet reopens in (`ActionMode.restored`).
             if newValue != .link { storedActionModeRaw = newValue.rawValue }
             if newValue == .image && generatedImage == nil { generatePreviewImage() }
-        }
-        .onChange(of: showingActivityView) { open in
-            // Close the whole sheet only after a COMPLETED share. On cancel, stay put with the
-            // configured preview intact.
-            if !open && didCompleteShare {
-                // A finished share with the sheet on its way out: a natural break for the review
-                // prompt (AppReview.swift). `ActivityView` has already counted the share itself.
-                AppReviewManager.shared.notePause()
-                presentationMode.wrappedValue.dismiss()
-            }
         }
     }
 
@@ -315,18 +254,13 @@ struct NameShareSheet: View {
 
     /// The card's face, as the toolbar options menu (Design Grammar 6, the ayah share sheet's layout).
     private var optionsMenu: some View {
-        Menu {
+        ShareOptionsMenu {
             ArabicFaceMenuRows(
                 uthmani: String(localized: "Uthmaani"), indopak: String(localized: "IndoPak"),
                 hijazi: String(localized: "Hijaazi"), kufi: String(localized: "Koofi"),
                 selection: shareFaceBinding.wrappedValue
             ) { shareFaceBinding.wrappedValue = $0 }
-        } label: {
-            Image(systemName: "slider.horizontal.3")
         }
-        .fixedMenuOrder()
-        .tint(settings.accentColor.color)
-        .accessibilityLabel("Share options")
     }
 
     private func animateShare(completion: @escaping () -> Void) {
@@ -339,7 +273,6 @@ struct NameShareSheet: View {
 
     private func presentShareSheet(with items: [Any]) {
         animateShare {
-            didCompleteShare = false
             activityItems = items
             showingActivityView = true
         }

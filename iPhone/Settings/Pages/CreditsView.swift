@@ -1,13 +1,13 @@
 #if os(iOS)
 import SwiftUI
 
-/// One credited source, as data: the line the Credits page prints, its link, and the words a searcher
-/// types for it. Shared by the page's own search and by the Settings search (`SettingsSearchEntry.creditEntries`),
-/// whose results open the page scrolled to the row.
+/// One credited source, as data: what it is, whose it is, the line the Credits pages print, its link, and the
+/// words a searcher types for it. Shared by the pages' own search and by the Settings search
+/// (`SettingsSearchEntry.creditEntries`), whose results open the credit's page on its row.
 struct CreditItem: Identifiable, Hashable {
-    /// The section a credit belongs to. The page prints one section per group, in this order,
+    /// The tab a credit belongs to. The Credits page prints one card of doors per group, in this order,
     /// and skips a group no credit in this app belongs to (Al-Adhan has no hadith books, so it
-    /// prints no HADITH section at all).
+    /// prints no HADITH card at all).
     enum Group: String, CaseIterable {
         case adhan = "Prayer Times"
         case quran = "Quran"
@@ -15,234 +15,394 @@ struct CreditItem: Identifiable, Hashable {
         /// The Islam tab's own libraries: the Names, Hisn al-Muslim, the Miracles articles,
         /// the hadith encyclopedia behind the topic pages, and the Journal.
         case islam = "Islam"
+
+        /// The tab's own color, on its doors' chips.
+        var tint: Color {
+            switch self {
+            case .adhan: return SettingsTint.prayer
+            case .quran: return SettingsTint.quran
+            case .hadith: return SettingsTint.hadith
+            case .islam: return SettingsTint.islam
+            }
+        }
+
+        /// The parts of this group that this app credits, in `Part`'s own order.
+        var parts: [Part] { CreditItem.partsPresent.filter { $0.group == self } }
     }
 
-    /// Stable slug: the row id on the page and the Settings search destination.
+    /// One door on the Credits page, and the page behind it (Abu, 2026-12-29: "make it split up and divided
+    /// and make it beautiful"). It was one page of 66 credits under four headers, forty of them under
+    /// QURAN; a part holds seven at most, so a page is read without hunting. A new credit joins the part it
+    /// fits; a new part needs at least three of its own. The raw value is the English title, which the
+    /// Settings search's breadcrumb translates by the word.
+    enum Part: String, CaseIterable, Identifiable {
+        case sky = "Prayer Times and Moon"
+        case sounds = "Adhan and Alert Sounds"
+        case arabicText = "Arabic Text and Qiraat"
+        case fonts = "Fonts"
+        case translations = "Translations"
+        case recitations = "Recitations"
+        case words = "Words and Grammar"
+        case topics = "Topics and Similar Ayahs"
+        case tafsir = "Tafsir and Surah Info"
+        case tajweed = "Tajweed and Search"
+        case books = "Books and Gradings"
+        case musnad = "Musnad Ahmad"
+        case library = "Names, Duas and Articles"
+        case tools = "Maps and Tools"
+
+        var id: String { rawValue }
+
+        var group: Group {
+            switch self {
+            case .sky, .sounds: return .adhan
+            case .arabicText, .fonts, .translations, .recitations, .words, .topics, .tafsir, .tajweed: return .quran
+            case .books, .musnad: return .hadith
+            case .library, .tools: return .islam
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .sky: return String(localized: "Prayer Times and Moon")
+            case .sounds: return String(localized: "Adhan and Alert Sounds")
+            case .arabicText: return String(localized: "Arabic Text and Qiraat")
+            case .fonts: return String(localized: "Fonts")
+            case .translations: return String(localized: "Translations")
+            case .recitations: return String(localized: "Recitations")
+            case .words: return String(localized: "Words and Grammar")
+            case .topics: return String(localized: "Topics and Similar Ayahs")
+            case .tafsir: return String(localized: "Tafsir and Surah Info")
+            case .tajweed: return String(localized: "Tajweed and Search")
+            case .books: return String(localized: "Books and Gradings")
+            case .musnad: return String(localized: "Musnad Ahmad")
+            case .library: return String(localized: "Names, Duas and Articles")
+            case .tools: return String(localized: "Maps and Tools")
+            }
+        }
+
+        /// What is behind the door, on one line.
+        var caption: String {
+            switch self {
+            case .sky: return String(localized: "The calculations, the moon, the crescent")
+            case .sounds: return String(localized: "Every adhan and every alert tone")
+            case .arabicText: return String(localized: "The mushaf's words, pages and readings")
+            case .fonts: return String(localized: "Uthmani, Indopak, Kufi, Hijazi and Amiri")
+            case .translations: return String(localized: "English, other languages, footnotes")
+            case .recitations: return String(localized: "Surahs, ayahs and their timings")
+            case .words: return String(localized: "Word by word, roots, Word of the Day")
+            case .topics: return String(localized: "Themes, concepts, repeated phrases")
+            case .tafsir: return String(localized: "Commentary, introductions, outlines")
+            case .tajweed: return String(localized: "Lessons, search, themes, reminders")
+            case .books: return String(localized: "The collections and their gradings")
+            case .musnad: return String(localized: "Its Arabic text, numbers and open copy")
+            case .library: return String(localized: "The 99 Names, Hisn al-Muslim, answers")
+            case .tools: return String(localized: "Hajj Map, Journal, Rakah Counter")
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .sky: return "moon.stars.fill"
+            case .sounds: return "speaker.wave.2.fill"
+            case .arabicText: return "book.fill"
+            case .fonts: return NewerSymbol.named("textformat.ar")
+            case .translations: return "character.book.closed.fill"
+            case .recitations: return "headphones"
+            case .words: return "text.magnifyingglass"
+            case .topics: return "square.stack.3d.up.fill"
+            case .tafsir: return "text.book.closed.fill"
+            case .tajweed: return "graduationcap.fill"
+            case .books: return "books.vertical.fill"
+            case .musnad: return "scroll.fill"
+            case .library: return "hands.sparkles.fill"
+            case .tools: return "map.fill"
+            }
+        }
+    }
+
+    /// The license a source is used under, where its line names one. The badge repeats what the line says in
+    /// full; it never says more than the line, so a source whose line names no license has no badge.
+    enum License: String {
+        case cc0 = "CC0"
+        case ccBy = "CC BY 4.0"
+        case ccBySA = "CC BY-SA 4.0"
+        case ccByNC = "CC BY-NC 4.0"
+        case ccByNCSA = "CC BY-NC-SA 4.0"
+        case ofl = "SIL OFL 1.1"
+        case odbl = "ODbL 1.0"
+        case permission
+
+        var label: String {
+            self == .permission ? String(localized: "With Permission") : rawValue
+        }
+    }
+
+    /// Stable slug: the row id on its page and the Settings search destination.
     let id: String
-    /// The short name a Settings search result shows ("Arabic text and qiraat data: KFGQPC").
+    /// "What it is: whose it is", the name a Settings search result shows ("Arabic text and qiraat data:
+    /// KFGQPC"). A credit's row sets the two halves on two lines (`work`, `people`).
     let title: String
-    /// The full credit line the page prints.
+    /// The full credit line, word for word: some licenses ask for these words.
     let detail: String
     let url: String
-    let group: Group
+    let part: Part
+    var license: License? = nil
+    /// Whose it is, for a title that does not say it after a colon, or says it in the middle of a sentence.
+    var who: String? = nil
     /// Words the line does not carry but a searcher might type.
     var keywords: String = ""
 
+    var group: Group { part.group }
     var rowID: String { "credit_\(id)" }
+
+    /// The title's two halves, cut at its colon. Every translation of a title keeps one (French with a space
+    /// before it), and `CreditsTests` holds every title to it, so the rows needed no new strings.
+    private var halves: (work: String, people: String?) {
+        guard let colon = title.firstIndex(where: { $0 == ":" || $0 == "\u{FF1A}" }) else { return (title, nil) }
+        return (title[..<colon].trimmingCharacters(in: .whitespacesAndNewlines),
+                title[title.index(after: colon)...].trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    /// What it is: "Kufi Quran font".
+    var work: String {
+        let halves = halves
+        return halves.people == nil ? withoutLicense(halves.work) : halves.work
+    }
+
+    /// Whose it is: "Noto Kufi Arabic".
+    var people: String? { who ?? halves.people.map(withoutLicense) }
+
+    /// A title ends with its license in brackets where it has one ("Adam-synagda (CC0)"); on the row the
+    /// badge says it.
+    private func withoutLicense(_ text: String) -> String {
+        guard let license, license != .permission, let last = text.last, last == ")" || last == "\u{FF09}",
+              let open = text.lastIndex(where: { $0 == "(" || $0 == "\u{FF08}" }) else { return text }
+        return text[..<open].trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// The site the row opens: "github.com".
+    var site: String {
+        let host = URL(string: url)?.host ?? url
+        return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
 
     static let all: [CreditItem] = [
         // Prayer times
         CreditItem(id: "adhan-calculations", title: String(localized: "Adhan calculations: Batoul Apps"),
                    detail: String(localized: "Credit for the Adhan calculations, which does everything offline on the device, goes to Batoul Apps"),
-                   url: "https://github.com/batoulapps/adhan-swift", group: .adhan, keywords: "prayer times library swift"),
+                   url: "https://github.com/batoulapps/adhan-swift", part: .sky, keywords: "prayer times library swift"),
         CreditItem(id: "adhan-sounds", title: String(localized: "Adhan sounds: Omar Al-Ejel"),
                    detail: String(localized: "Credit for the Adhan sounds goes to Omar Al-Ejel"),
-                   url: "https://github.com/oalejel/Athan-Utility", group: .adhan, keywords: "audio athan utility"),
+                   url: "https://github.com/oalejel/Athan-Utility", part: .sounds, keywords: "audio athan utility"),
         CreditItem(id: "serene-adhan", title: String(localized: "Serene adhan: Adam-synagda (CC0)"),
                    detail: String(localized: "The Serene adhan is \"Beautiful adhan\" by Adam-synagda (CC0, via Wikimedia Commons), trimmed and loudness-normalized"),
-                   url: "https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg", group: .adhan, keywords: "audio sound license"),
+                   url: "https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg", part: .sounds, license: .cc0, keywords: "audio sound license"),
         CreditItem(id: "aaqib-adhan", title: String(localized: "Aaqib Azeez adhan (CC BY-SA 4.0)"),
                    detail: String(localized: "The Aaqib Azeez adhan is by Aaqib Azeez (CC BY-SA 4.0, via Wikimedia Commons), trimmed and loudness-normalized; the clips remain CC BY-SA 4.0"),
-                   url: "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3", group: .adhan, keywords: "audio sound license"),
+                   url: "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3", part: .sounds, license: .ccBySA, who: "Aaqib Azeez", keywords: "audio sound license"),
+        CreditItem(id: "mishary-adhan", title: String(localized: "Adhan: Mishary Alafasy"),
+                   detail: String(localized: "The adhan by Mishary Alafasy comes from Islamic Network (aladhan.com)"),
+                   url: "https://aladhan.com/download-adhans", part: .sounds, keywords: "audio sound rashid afasy mishari"),
         CreditItem(id: "takbir-tone", title: String(localized: "Takbir alert tone: Aaqib Azeez (CC BY-SA 4.0)"),
                    detail: String(localized: "The Takbir alert tone is the opening takbir pair of the Aaqib Azeez adhan (CC BY-SA 4.0, via Wikimedia Commons), trimmed and loudness-normalized; the clip remains CC BY-SA 4.0"),
-                   url: "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3", group: .adhan, keywords: "notification sound reminder"),
+                   url: "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3", part: .sounds, license: .ccBySA, keywords: "notification sound reminder"),
         CreditItem(id: "chime-tone", title: String(localized: "Chime alert tone: GabFitzgerald (CC0)"),
                    detail: String(localized: "The Chime alert tone is \"[UI Sound] Approval - High Pitched Bell Synth\" by GabFitzgerald (CC0, via Freesound), trimmed, repeated, and loudness-normalized"),
-                   url: "https://freesound.org/people/GabFitzgerald/sounds/625174/", group: .adhan, keywords: "notification sound reminder"),
+                   url: "https://freesound.org/people/GabFitzgerald/sounds/625174/", part: .sounds, license: .cc0, keywords: "notification sound reminder"),
         CreditItem(id: "ring-tone", title: String(localized: "Ring alert tone: Vendarro (CC0)"),
                    detail: String(localized: "The Ring alert tone is \"Signal-Ring 1\" by Vendarro (CC0, via Freesound), trimmed, repeated, and loudness-normalized"),
-                   url: "https://freesound.org/people/Vendarro/sounds/399315/", group: .adhan, keywords: "notification sound reminder"),
+                   url: "https://freesound.org/people/Vendarro/sounds/399315/", part: .sounds, license: .cc0, keywords: "notification sound reminder"),
         CreditItem(id: "alarm-tone", title: String(localized: "Alarm alert tone: Kesu (CC0)"),
                    detail: String(localized: "The Alarm alert tone is \"Alarm clock beep\" by Kesu (CC0, via Freesound), trimmed, repeated, and loudness-normalized"),
-                   url: "https://freesound.org/people/Kesu/sounds/182351/", group: .adhan, keywords: "notification sound reminder"),
+                   url: "https://freesound.org/people/Kesu/sounds/182351/", part: .sounds, license: .cc0, keywords: "notification sound reminder"),
         CreditItem(id: "moon-phase", title: String(localized: "Moon phase algorithm: SunCalc"),
                    detail: String(localized: "Credit for the moon phase algorithm behind the sky card and the Moon widgets goes to SunCalc by Vladimir Agafonkin, built on the lunar theory in Meeus' Astronomical Algorithms"),
-                   url: "https://github.com/mourner/suncalc", group: .adhan, keywords: "lunar hijri widget sky"),
+                   url: "https://github.com/mourner/suncalc", part: .sky, keywords: "lunar hijri widget sky"),
         CreditItem(id: "moon-globe", title: String(localized: "3D moon maps: NASA's Scientific Visualization Studio"),
                    detail: String(localized: "The 3D moon opened from the sky card is drawn with the CGI Moon Kit by NASA's Scientific Visualization Studio (Ernie Wright, with Noah Petro): its color map from the Lunar Reconnaissance Orbiter Camera and its elevation map from the Lunar Orbiter Laser Altimeter"),
-                   url: "https://svs.gsfc.nasa.gov/4720", group: .adhan, keywords: "nasa lro lroc lola lunar globe texture 3d moon"),
+                   url: "https://svs.gsfc.nasa.gov/4720", part: .sky, keywords: "nasa lro lroc lola lunar globe texture 3d moon"),
         CreditItem(id: "crescent-visibility", title: String(localized: "Seeing the new crescent: HM Nautical Almanac Office"),
                    detail: String(localized: "New Crescent in AR judges whether the crescent can be seen by the test B. D. Yallop drew from 295 recorded sightings, published by HM Nautical Almanac Office as Technical Note 69"),
-                   url: "https://webspace.science.uu.nl/~gent0113/islam/downloads/naotn_69.pdf", group: .adhan, keywords: "hilal moon sighting yallop crescent ar"),
+                   url: "https://webspace.science.uu.nl/~gent0113/islam/downloads/naotn_69.pdf", part: .sky, keywords: "hilal moon sighting yallop crescent ar"),
 
         // Quran
         CreditItem(id: "kfgqpc-text", title: String(localized: "Arabic text and qiraat data: KFGQPC"),
                    detail: String(localized: "Credit for all the Quranic Arabic text and all qiraat/riwayaat data goes to quran-data-kfgqpc (KFGQPC)"),
-                   url: "https://github.com/thetruetruth/quran-data-kfgqpc", group: .quran, keywords: "king fahd complex uthmani hafs warsh qaloon riwayah readings"),
+                   url: "https://github.com/thetruetruth/quran-data-kfgqpc", part: .arabicText, keywords: "king fahd complex uthmani hafs warsh qaloon riwayah readings"),
         CreditItem(id: "islamweb", title: String(localized: "Printed mushaf PDFs and beta qiraat text: Islamweb"),
                    detail: String(localized: "Credit for the printed mushaf PDFs of the nineteen riwayat other than Hafs, the Islamweb edition of the Hafs printed mushaf, and the beta qiraat text goes to Islamweb"),
-                   url: "https://www.islamweb.net", group: .quran, keywords: "mushaf pdf riwayah beta"),
+                   url: "https://www.islamweb.net", part: .arabicText, keywords: "mushaf pdf riwayah beta"),
         CreditItem(id: "hafs-facsimile-layout", title: String(localized: "Hafs printed-mushaf page layout: Quran.com"),
                    detail: String(localized: "The Hafs printed mushaf is set by this app from its own KFGQPC text; its line breaks follow the Madinah Mushaf (1421 AH print) as published in the Quran.com word-by-word data"),
-                   url: "https://quran.com", group: .quran, keywords: "mushaf pdf hafs madinah lines layout"),
-        CreditItem(id: "amiri-font", title: String(localized: "Amiri font (frame labels of the Hafs printed mushaf)"),
-                   detail: String(localized: "The surah and juz labels, surah banners' notes and page numbers of the Hafs printed mushaf are set in Amiri by Khaled Hosny, SIL Open Font License 1.1"),
-                   url: "https://github.com/aliftype/amiri", group: .quran, keywords: "naskh font ofl mushaf pdf"),
+                   url: "https://quran.com", part: .arabicText, keywords: "mushaf pdf hafs madinah lines layout"),
         CreditItem(id: "quran-com-qiraat", title: String(localized: "Readings of the Ten: Quran.com (Quran Foundation)"),
                    detail: String(localized: "Credit for the annotated variant readings under an ayah (who among the Ten reads which form, with its meaning and notes) goes to the qiraat reference of Quran.com by the Quran Foundation"),
-                   url: "https://quran.com/1:4/qiraat", group: .quran, keywords: "qiraat readings variants ten imams transmitters"),
+                   url: "https://quran.com/1:4/qiraat", part: .arabicText, keywords: "qiraat readings variants ten imams transmitters"),
         CreditItem(id: "qiraathub", title: String(localized: "Qiraat companion reference: QiraatHub"),
                    detail: String(localized: "Credit for the qiraat guide's companion reference on the ten imams and twenty narrators goes to QiraatHub"),
-                   url: "https://qiraathub.com/", group: .quran, keywords: "imams narrators readings"),
+                   url: "https://qiraathub.com/", part: .arabicText, keywords: "imams narrators readings"),
         CreditItem(id: "tilawa-qiraat-explorer", title: String(localized: "Qiraat Explorer and place index: Tilawa and Quran.com"),
                    detail: String(localized: "Credit for the Qiraat Explorer's idea (every place the riwayat differ, by ayah and by surah) and for the worked examples on each narrator's page (where he differs from Hafs, with a recording where one exists) goes to Tilawa, by my friend Jamil Hammoudeh; the place index is computed from this app's own riwayah texts, and the readings' meanings draw on Quran.com's qiraat reference"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "qiraat explorer riwayat differences tilawa"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .arabicText, keywords: "qiraat explorer riwayat differences tilawa"),
         CreditItem(id: "saheeh", title: String(localized: "Saheeh International translation: Global Quran"),
                    detail: String(localized: "Credit for the English Saheeh International translation of the Quran data goes to Global Quran"),
-                   url: "https://globalquran.com/", group: .quran, keywords: "english translation"),
+                   url: "https://globalquran.com/", part: .translations, keywords: "english translation"),
         CreditItem(id: "saheeh-footnotes", title: String(localized: "Saheeh International footnotes: QuranEnc.com"),
                    detail: String(localized: "Credit for the footnotes in Saheeh International goes to its publisher, Noor International Center, and to QuranEnc.com (Encyclopedia of the Noble Quran), version \(TranslationFootnotes.saheeh.version ?? "1.1.2"). Their words are as published; the app numbers them from 1 in each ayah"),
-                   url: "https://quranenc.com/en/browse/english_saheeh", group: .quran, keywords: "english translation footnotes notes noor international"),
+                   url: "https://quranenc.com/en/browse/english_saheeh", part: .translations, keywords: "english translation footnotes notes noor international"),
         CreditItem(id: "clear-quran", title: String(localized: "Clear Quran translation and footnotes: Dr. Mustafa Khattab"),
                    detail: String(localized: "The Clear Quran® by Dr. Mustafa Khattab, the translation and its footnotes, used with permission. The words are the book's; the app numbers the footnotes from 1 in each ayah"),
-                   url: "https://theclearquran.org/", group: .quran, keywords: "english translation footnotes notes khattab"),
+                   url: "https://theclearquran.org/", part: .translations, license: .permission, keywords: "english translation footnotes notes khattab"),
         CreditItem(id: "transliteration", title: String(localized: "English transliteration: the app's own"),
                    detail: String(localized: "The ayah transliteration is made by the app from its own Arabic text of Ḥafṣ, in the spelling every other page uses, and checked against Risan Bagja Pradana's quran-json, where the app's first transliteration came from"),
-                   url: "https://github.com/risan/quran-json", group: .quran, keywords: "quran json latin pronunciation tarteel qul"),
+                   url: "https://github.com/risan/quran-json", part: .translations, who: String(localized: "The app's own"), keywords: "quran json latin pronunciation tarteel qul"),
         CreditItem(id: "translation-api", title: String(localized: "Translation comparison API: Al Quran Cloud"),
                    detail: String(localized: "Credit for the English Quran translation comparison API goes to Al Quran Cloud"),
-                   url: "https://alquran.cloud/api", group: .quran, keywords: "translations compare"),
+                   url: "https://alquran.cloud/api", part: .translations, keywords: "translations compare"),
         CreditItem(id: "uthmani-fonts", title: String(localized: "Uthmani Quran fonts: KFGQPC"),
                    detail: String(localized: "Credit for the Uthmani Quran fonts (the Hafs face, and the Warsh face behind the Maghribi script style) goes to King Fahad Complex (KFGQPC)"),
-                   url: "https://qul.tarteel.ai/resources/font/245", group: .quran, keywords: "font typeface script hafs warsh maghribi"),
+                   url: "https://qul.tarteel.ai/resources/font/245", part: .fonts, keywords: "font typeface script hafs warsh maghribi"),
         CreditItem(id: "indopak-font", title: String(localized: "Indopak Nastaleeq font: Ayman Siddiqui and R. Siddiqua"),
                    detail: String(localized: "Credit for the Indopak Nastaleeq Quran font goes to Ayman Siddiqui and R. Siddiqua"),
-                   url: "https://qul.tarteel.ai/resources/font/242", group: .quran, keywords: "font typeface script urdu"),
+                   url: "https://qul.tarteel.ai/resources/font/242", part: .fonts, keywords: "font typeface script urdu"),
         CreditItem(id: "kufi-font", title: String(localized: "Kufi Quran font: Noto Kufi Arabic"),
                    detail: String(localized: "Credit for the Kufi Quran font (Noto Kufi Arabic) goes to the Noto Project Authors at Google, used under the SIL Open Font License 1.1"),
-                   url: "https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic", group: .quran, keywords: "font typeface script google"),
+                   url: "https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic", part: .fonts, license: .ofl, keywords: "font typeface script google"),
         CreditItem(id: "hijazi-font", title: String(localized: "Hijazi Quran font: Khalid Alabdullah"),
                    detail: String(localized: "Credit for the Hijazi Quran font goes to Khalid Alabdullah, whose hijazifont models the hand of the earliest mushafs (CC BY-NC 4.0, used with the author's permission); the vowel marks, hamza, digits and mark positioning of Al-Islam Hijazi, in its light, bold and dot-vowel styles, were added by this app"),
-                   url: "https://github.com/khalidalabdullah/hijazifont", group: .quran, keywords: "font typeface script early mushaf"),
+                   url: "https://github.com/khalidalabdullah/hijazifont", part: .fonts, license: .ccByNC, keywords: "font typeface script early mushaf"),
+        CreditItem(id: "amiri-font", title: String(localized: "Amiri font (frame labels of the Hafs printed mushaf)"),
+                   detail: String(localized: "The surah and juz labels, surah banners' notes and page numbers of the Hafs printed mushaf are set in Amiri by Khaled Hosny, SIL Open Font License 1.1"),
+                   url: "https://github.com/aliftype/amiri", part: .fonts, license: .ofl, who: "Khaled Hosny", keywords: "naskh font ofl mushaf pdf"),
         CreditItem(id: "mp3quran", title: String(localized: "Surah recitations: MP3 Quran"),
                    detail: String(localized: "Credit for the Surah Quran Recitations goes to MP3 Quran"),
-                   url: "https://mp3quran.net/eng", group: .quran, keywords: "audio reciters reciter listen"),
+                   url: "https://mp3quran.net/eng", part: .recitations, keywords: "audio reciters reciter listen"),
         CreditItem(id: "quranenc", title: String(localized: "The Quran in other languages: QuranEnc.com"),
                    detail: String(localized: "Credit for most of the downloaded translations, their footnotes, and the Translation Audio of twelve languages goes to their publishers and to QuranEnc.com (Encyclopedia of the Noble Quran). The text is shown as published, and the translator and version are named under it"),
-                   url: "https://quranenc.com", group: .quran, keywords: "translation languages urdu french indonesian audio noble encyclopedia hilali khan rowwad english"),
+                   url: "https://quranenc.com", part: .translations, keywords: "translation languages urdu french indonesian audio noble encyclopedia hilali khan rowwad english"),
         CreditItem(id: "alquran-cloud-translations", title: String(localized: "The Quran in other languages: Al Quran Cloud"),
                    detail: String(localized: "Credit for the remaining downloaded translations, and for the Translation Audio in English, Kazakh, Russian, Turkish, Urdu and Uzbek, goes to Al Quran Cloud; the Bosnian audio comes from EveryAyah"),
-                   url: "https://alquran.cloud/api", group: .quran, keywords: "translation languages turkish russian audio yusuf ali pickthall mubarakpuri english"),
+                   url: "https://alquran.cloud/api", part: .translations, keywords: "translation languages turkish russian audio yusuf ali pickthall mubarakpuri english"),
         CreditItem(id: "alquran-cloud-audio", title: String(localized: "Ayah recitations: Al Quran Cloud"),
                    detail: String(localized: "Credit for the Ayah Quran Recitations goes to Al Quran"),
-                   url: "https://alquran.cloud/cdn", group: .quran, keywords: "audio reciters reciter listen verse"),
+                   url: "https://alquran.cloud/cdn", part: .recitations, keywords: "audio reciters reciter listen verse"),
         CreditItem(id: "everyayah", title: String(localized: "Additional ayah recitations: EveryAyah"),
                    detail: String(localized: "Credit for additional Ayah Quran Recitations goes to EveryAyah"),
-                   url: "https://everyayah.com/", group: .quran, keywords: "audio reciters reciter listen verse"),
+                   url: "https://everyayah.com/", part: .recitations, keywords: "audio reciters reciter listen verse"),
         CreditItem(id: "qdc-timings", title: String(localized: "Ayah audio timings: Quran.com (Quran Foundation)"),
                    detail: String(localized: "Credit for the ayah audio timings that power offline ayah playback goes to the QDC audio API by Quran.com (Quran Foundation)"),
-                   url: "https://api-docs.quran.foundation/", group: .quran, keywords: "audio offline playback segments"),
+                   url: "https://api-docs.quran.foundation/", part: .recitations, keywords: "audio offline playback segments"),
         CreditItem(id: "word-by-word-meanings", title: String(localized: "Word-by-word meanings: Quran.com and the Quranic Arabic Corpus"),
                    detail: String(localized: "Credit for the word-by-word English meanings, shown when you tap a word while reading, goes to the QDC content API by Quran.com (Quran Foundation), whose per-word glosses come from the Quranic Arabic Corpus by Kais Dukes"),
-                   url: "https://corpus.quran.com/", group: .quran, keywords: "gloss word card translation"),
+                   url: "https://corpus.quran.com/", part: .words, keywords: "gloss word card translation"),
         CreditItem(id: "tilawa-word-by-word", title: String(localized: "Word-by-word reader: Tilawa, by Jamil Hammoudeh"),
                    detail: String(localized: "Credit for the word-by-word reader itself (the idea, and the assembled gloss corpus this app's pack was built from) goes to Tilawa, by my friend Jamil Hammoudeh"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "gloss word card"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .words, keywords: "gloss word card"),
         CreditItem(id: "qac-morphology", title: String(localized: "Roots, dictionary forms and grammar: Quranic Arabic Corpus"),
                    detail: String(localized: "Credit for the root, dictionary form and grammar of every word (its prefixes, stem and suffixes, part of speech and analysis), on the Word Study card and behind the root search, goes to the Quranic Arabic Corpus morphology by Kais Dukes, via the Quranic Universal Library and Tilawa; Word Study itself follows Tilawa's, by my friend Jamil Hammoudeh"),
-                   url: "https://corpus.quran.com/", group: .quran, keywords: "root lemma morphology grammar word study prefix suffix"),
+                   url: "https://corpus.quran.com/", part: .words, keywords: "root lemma morphology grammar word study prefix suffix"),
         CreditItem(id: "tilawa-word-of-day", title: String(localized: "Word of the Day: Tilawa and Quran.com"),
                    detail: String(localized: "Credit for the Word of the Day's first 149 words goes to my friend Jamil Hammoudeh, who chose them for Tilawa and gave his permission to bring them here; the other 151 were chosen for this app. Each meaning starts from Quran.com's word-by-word English, and every occurrence is located in this app's own Hafs text"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "vocabulary word of the day tilawa gloss"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .words, license: .permission, keywords: "vocabulary word of the day tilawa gloss"),
         CreditItem(id: "similar-ayahs", title: String(localized: "Similar Ayahs: qurani.ai, Tilawa and QUL"),
                    detail: String(localized: "Credit for the verified Similar Ayahs matches goes to qurani.ai's similar-ayah corpus; the phrase-overlap matches come from Tilawa's generator, built on the Quranic Arabic Corpus morphology by Kais Dukes; the tinted shared words and further pairs come from the similar-ayah table of the Quranic Universal Library"),
-                   url: "https://qurani.ai/", group: .quran, keywords: "verses related shared words"),
+                   url: "https://qurani.ai/", part: .topics, keywords: "verses related shared words"),
         CreditItem(id: "qul-mutashabihat", title: String(localized: "Repeated phrases (Mutashabihat): QUL (Tarteel)"),
                    detail: String(localized: "Credit for the repeated phrases of the Quran, every occurrence with its words marked, goes to the Mutashabihat ul Quran dataset of the Quranic Universal Library by Tarteel"),
-                   url: "https://qul.tarteel.ai/resources/mutashabihat", group: .quran, keywords: "mutashabihat phrases memorisation hifz"),
+                   url: "https://qul.tarteel.ai/resources/mutashabihat", part: .topics, keywords: "mutashabihat phrases memorisation hifz"),
         CreditItem(id: "clear-quran-topics", title: String(localized: "Thematic topics: The Clear Quran"),
                    detail: String(localized: "Credit for the Topics corpus of Browse by Theme (Doctrine, Stories, The Unseen) goes to the thematic index of The Clear Quran by Dr. Mustafa Khattab, via the Quranic Universal Library"),
-                   url: "https://theclearquran.org/", group: .quran, keywords: "topics themes doctrine stories unseen khattab"),
+                   url: "https://theclearquran.org/", part: .topics, keywords: "topics themes doctrine stories unseen khattab"),
         CreditItem(id: "quran-ontology", title: String(localized: "Quranic concepts: Quranic Arabic Corpus ontology"),
                    detail: String(localized: "Credit for the Concepts corpus of Browse by Theme goes to the Quranic Ontology of the Quranic Arabic Corpus by Kais Dukes, via the Quranic Universal Library"),
-                   url: "https://corpus.quran.com/ontology.jsp", group: .quran, keywords: "concepts ontology named entities"),
+                   url: "https://corpus.quran.com/ontology.jsp", part: .topics, keywords: "concepts ontology named entities"),
         CreditItem(id: "qul-index", title: String(localized: "Topic index, passage themes and mushaf divisions: QUL (Tarteel)"),
                    detail: String(localized: "Credit for the general A-Z topic index, the passage themes (one line per run of ayahs) and the hizb, ruku and manzil boundaries goes to the Quranic Universal Library by Tarteel"),
-                   url: "https://qul.tarteel.ai/", group: .quran, keywords: "index passages themes hizb ruku manzil"),
+                   url: "https://qul.tarteel.ai/", part: .topics, keywords: "index passages themes hizb ruku manzil"),
         CreditItem(id: "qsac-themes", title: String(localized: "Browse by Theme topics: QSAC by Ahmad Bilal"),
                    detail: String(localized: "Credit for the Browse by Theme topics goes to the Quran Semantic Annotation Corpus (QSAC) by Ahmad Bilal, used under CC BY 4.0"),
-                   url: "https://github.com/dev-ahmadbilal/quran-semantic-annotation-corpus", group: .quran, keywords: "topics themes subjects"),
+                   url: "https://github.com/dev-ahmadbilal/quran-semantic-annotation-corpus", part: .topics, license: .ccBy, keywords: "topics themes subjects"),
         CreditItem(id: "surah-info", title: String(localized: "Surah Info: Quran.com (Quran Foundation)"),
                    detail: String(localized: "Credit for the Surah Info goes to Quran.com (Quran Foundation)"),
-                   url: "https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/get-chapter-info/#get-chapter-info", group: .quran, keywords: "about this surah chapter"),
+                   url: "https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/get-chapter-info/#get-chapter-info", part: .tafsir, keywords: "about this surah chapter"),
 
         CreditItem(id: "quranpedia-outlines", title: String(localized: "Surah outlines: Quranpedia"),
                    detail: String(localized: "Credit for the surah outlines (the Outline source in About this Surah) goes to Quranpedia"),
-                   url: "https://quranpedia.net/", group: .quran, keywords: "surah info sections"),
+                   url: "https://quranpedia.net/", part: .tafsir, keywords: "surah info sections"),
         CreditItem(id: "tafsir-api", title: String(localized: "English Tafsir API: Quran API Pages"),
                    detail: String(localized: "Credit for the English Tafsir API goes to Quran API Pages"),
-                   url: "https://quranapi.pages.dev/", group: .quran, keywords: "tafseer commentary"),
+                   url: "https://quranapi.pages.dev/", part: .tafsir, keywords: "tafseer commentary"),
         CreditItem(id: "arabic-tafsir-api", title: String(localized: "Arabic Tafsirs: Tafsir API by spa5k"),
                    detail: String(localized: "Credit for the Arabic Tafsirs (Ibn Kathir, al-Tabari, as-Sa'di) goes to the Tafsir API by spa5k, built from QUL (Tarteel) data"),
-                   url: "https://github.com/spa5k/tafsir_api", group: .quran, keywords: "tafseer commentary ibn kathir tabari saadi"),
+                   url: "https://github.com/spa5k/tafsir_api", part: .tafsir, keywords: "tafseer commentary ibn kathir tabari saadi"),
         CreditItem(id: "tajweed-lessons", title: String(localized: "Tajweed Lessons course: Jamil Hammoudeh (Tilawa)"),
                    detail: String(localized: "Credit for the Tajweed Lessons course (every chapter, lesson, drill, and example) goes to my friend Jamil Hammoudeh, who wrote it for Tilawa and gave his permission to bring it here"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "tajwid rules course"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .tajweed, license: .permission, keywords: "tajwid rules course"),
         CreditItem(id: "tilawa-theme-wash", title: String(localized: "Theme wash and share backdrops: Tilawa"),
                    detail: String(localized: "Credit for lighting the ayahs of a theme in the reader (the theme wash) and for the four share backdrop designs goes to Tilawa, by my friend Jamil Hammoudeh, with his permission; the wash here is fainter than Tilawa's, like the bookmark highlighter"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "highlight theme wash share image backdrop tilawa"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .tajweed, license: .permission, keywords: "highlight theme wash share image backdrop tilawa"),
         CreditItem(id: "tilawa-ranked-search", title: String(localized: "Ranked search lanes: Tilawa"),
                    detail: String(localized: "Credit for the ranked, forgiving search of the Quran and the hadith shelf (stems, spelling correction, consonant skeletons and the strict-then-relaxed passes) goes to Tilawa's search engines, by my friend Jamil Hammoudeh, ported with his permission onto this app's own indexes"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "search ranked typo correction skeleton tilawa"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .tajweed, license: .permission, keywords: "search ranked typo correction skeleton tilawa"),
         CreditItem(id: "tilawa-daily", title: String(localized: "Reminder of the Day, Names depth, hadith topics, qiraat clips: Tilawa"),
                    detail: String(localized: "Credit for the Reminder of the Day corpus, the themes, roots, explanations and living lines behind the 99 Names, the hadith topic library, the paired riwayah recordings table, and the reminder kinds goes to my friend Jamil Hammoudeh, who built them for Tilawa and gave his permission to bring them here; the Quran and hadith text in every one of them is this app's own"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "tilawa daily reminder names topics qiraat audio streak"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .tajweed, license: .permission, keywords: "tilawa daily reminder names topics qiraat audio streak"),
 
         // Hadith
         CreditItem(id: "hadith-json", title: String(localized: "Hadith collections: hadith-json by Ahmed Baset"),
                    detail: String(localized: "Credit for the Hadith collections goes to hadith-json by Ahmed Baset"),
-                   url: "https://github.com/AhmedBaset/hadith-json", group: .hadith, keywords: "bukhari muslim books"),
+                   url: "https://github.com/AhmedBaset/hadith-json", part: .books, keywords: "bukhari muslim books"),
         CreditItem(id: "hadith-restored", title: String(localized: "Restored English narrations: sunnah.com scrapes"),
                    detail: String(localized: "The English narrations that hadith-json truncated are restored from the clean scrapes of fawazahmed0/hadith-api and CheeseWithSauce/HadithsJSONFormat; all of them trace back to sunnah.com"),
-                   url: "https://sunnah.com", group: .hadith, keywords: "translation english text"),
+                   url: "https://sunnah.com", part: .books, keywords: "translation english text"),
         CreditItem(id: "hadith-gradings", title: String(localized: "Hadith gradings and numbering: sunnah.com"),
                    detail: String(localized: "The scholar gradings (sahih, hasan, da'if) and the standard hadith numbering shown throughout the app also come from those two scrapes of sunnah.com, which quotes the published verdicts of Al-Albani, Zubair Ali Zai, Ahmad Muhammad Shakir, Shuaib Al Arnaut, the Darussalam editors, and others"),
-                   url: "https://sunnah.com", group: .hadith, keywords: "grade authentic weak albani"),
+                   url: "https://sunnah.com", part: .books, keywords: "grade authentic weak albani"),
         // The Musnad past its sunnah.com slice (2026-11-10). Open-Hadith-Data is under the Open Database
         // License, which asks for a notice carrying the license's address (the first row) and an open copy
         // of the rows as arranged here (the third, the Hadith-JSON-Engine). The second credits the copy
         // the numbers and the Arabic section headings were read from, under its own license.
         CreditItem(id: "musnad-arabic", title: String(localized: "Full Arabic text of Musnad Ahmad: Open-Hadith-Data (ODbL)"),
                    detail: String(localized: "The Arabic text of Musnad Ahmad, apart from the 1,359 narrations that carry an English translation, contains information from Open-Hadith-Data by Muhammad Hashim, which is made available under the Open Database License (ODbL) 1.0, opendatacommons.org/licenses/odbl, with its contents under the Database Contents License 1.0"),
-                   url: "https://github.com/mhashim6/Open-Hadith-Data", group: .hadith, keywords: "ahmad ahmed ibn hanbal musnad arabic odbl open database license mhashim6"),
+                   url: "https://github.com/mhashim6/Open-Hadith-Data", part: .musnad, license: .odbl, keywords: "ahmad ahmed ibn hanbal musnad arabic odbl open database license mhashim6"),
         CreditItem(id: "musnad-numbering", title: String(localized: "Musnad Ahmad numbering and section headings: ar-Risalah edition, via OpenITI (CC BY-NC-SA 4.0)"),
                    detail: String(localized: "The numbers and section headings of Musnad Ahmad follow the ar-Risalah edition (Shuaib Al Arnaut, Adil Murshid and others, 2001), read from the OpenITI corpus's copy of the Shamela text, which is released under CC BY-NC-SA 4.0; the Arabic section headings come from that copy, the narrations' wording does not"),
-                   url: "https://github.com/OpenITI/0250AH", group: .hadith, keywords: "ahmad ahmed ibn hanbal musnad risalah arnaut shamela numbers chapters companions creative commons license"),
+                   url: "https://github.com/OpenITI/0250AH", part: .musnad, license: .ccByNCSA, keywords: "ahmad ahmed ibn hanbal musnad risalah arnaut shamela numbers chapters companions creative commons license"),
         CreditItem(id: "musnad-open-copy", title: String(localized: "Musnad Ahmad as arranged here, open copy: Hadith-JSON-Engine (ODbL)"),
                    detail: String(localized: "The Musnad Ahmad narrations taken from Open-Hadith-Data, as this app arranges and numbers them, are published with the method that built them under the same Open Database License in the Hadith-JSON-Engine, the open data behind this app's Hadith tab"),
-                   url: "https://github.com/TheAbubakrAbu/Hadith-JSON-Engine", group: .hadith, keywords: "ahmad ahmed musnad odbl open database license share alike source data github"),
+                   url: "https://github.com/TheAbubakrAbu/Hadith-JSON-Engine", part: .musnad, license: .odbl, keywords: "ahmad ahmed musnad odbl open database license share alike source data github"),
 
         // Islam
         CreditItem(id: "names-of-allah", title: String(localized: "99 Names of Allah: MyIslam"),
                    detail: String(localized: "Credit for the 99 Names of Allah goes to MyIslam"),
-                   url: "https://myislam.org/99-names-of-allah/", group: .islam, keywords: "asma ul husna"),
+                   url: "https://myislam.org/99-names-of-allah/", part: .library, keywords: "asma ul husna"),
         CreditItem(id: "hisn-al-muslim", title: String(localized: "Hisn al-Muslim: islamic.app and hisnmuslim.com"),
                    detail: String(localized: "Credit for the Hisn al-Muslim texts, transliterations, translations and references goes to the Dhikr API of islamic.app; the recitations stream from hisnmuslim.com; the library came to the app from Tilawa, by my friend Jamil Hammoudeh, with his permission"),
-                   url: "https://www.hisnmuslim.com/", group: .islam, keywords: "fortress of the muslim dua dhikr audio tilawa"),
+                   url: "https://www.hisnmuslim.com/", part: .library, license: .permission, keywords: "fortress of the muslim dua dhikr audio tilawa"),
         CreditItem(id: "miracles-of-quran", title: String(localized: "Miracles of the Quran: miracles-of-quran.com and Tilawa"),
                    detail: String(localized: "Credit for the Miracles of the Quran articles goes to miracles-of-quran.com, whose author waived rights on the site's own prose; the illustrations stream from Tilawa's copy, by my friend Jamil Hammoudeh, with his permission, and third-party excerpts are kept short and attributed to their sources"),
-                   url: "https://www.miracles-of-quran.com/", group: .islam, keywords: "science miracles articles tilawa"),
+                   url: "https://www.miracles-of-quran.com/", part: .library, keywords: "science miracles articles tilawa"),
         CreditItem(id: "hajj-map-ground", title: String(localized: "Hajj map, the ground: NASA's Shuttle Radar Topography Mission"),
                    detail: String(localized: "The mountains and valleys of Hajj Map in 3D are the heights measured by NASA's Shuttle Radar Topography Mission, courtesy of the U.S. Geological Survey, through the open Terrain Tiles"),
-                   url: "https://registry.opendata.aws/terrain-tiles/", group: .islam, keywords: "nasa srtm elevation mina arafah muzdalifah mountains 3d"),
+                   url: "https://registry.opendata.aws/terrain-tiles/", part: .tools, keywords: "nasa srtm elevation mina arafah muzdalifah mountains 3d"),
         CreditItem(id: "hajj-map-places", title: String(localized: "Hajj map, the places: OpenStreetMap (ODbL)"),
                    detail: String(localized: "The places and bounds on Hajj Map in 3D are © OpenStreetMap contributors, available under the Open Database License"),
-                   url: "https://www.openstreetmap.org/copyright", group: .islam, keywords: "osm mina arafah muzdalifah jamarat namirah bounds 3d"),
+                   url: "https://www.openstreetmap.org/copyright", part: .tools, license: .odbl, keywords: "osm mina arafah muzdalifah jamarat namirah bounds 3d"),
         CreditItem(id: "islamqa", title: String(localized: "Islam articles and Ask AI: IslamQA"),
                    detail: String(localized: "Credit for the answers the Islam articles and Ask AI link out to, and for the views Ask AI's written answers follow where scholars differ, goes to IslamQA; the articles and the answers themselves are written for this app in its own words"),
-                   url: "https://islamqa.info/en", group: .islam, keywords: "fatwa answers questions articles further reading ask ai"),
+                   url: "https://islamqa.info/en", part: .library, keywords: "fatwa answers questions articles further reading ask ai"),
         CreditItem(id: "hadeeth-encyclopedia", title: String(localized: "Hadith Encyclopedia: hadeethenc.com"),
                    detail: String(localized: "Credit for the Hadith Encyclopedia's 2,328 narrations with their explanations, lessons, gradings and sources goes to hadeethenc.com, prepared under the supervision of the Dawah and Guidance Association and the Association for Serving Islamic Content in Languages, with the ayahs it quotes set in the mushaf's spelling, with permission; the pack was assembled from Tilawa's capture, by my friend Jamil Hammoudeh, with his permission"),
-                   url: "https://hadeethenc.com/", group: .islam, keywords: "encyclopedia explained hadeeth enc tilawa"),
+                   url: "https://hadeethenc.com/", part: .library, license: .permission, keywords: "encyclopedia explained hadeeth enc tilawa"),
         CreditItem(id: "tilawa-journal", title: String(localized: "Islamic Journal: Tilawa"),
                    detail: String(localized: "Credit for the Islamic Journal (its kinds, prompts, tags, attachments and the margin notes drawn from bookmarks) goes to Tilawa, by my friend Jamil Hammoudeh, with his permission"),
-                   url: "https://github.com/jamilhammoudeh/quran-app", group: .islam, keywords: "journal notes khutbah tilawa"),
+                   url: "https://github.com/jamilhammoudeh/quran-app", part: .tools, license: .permission, keywords: "journal notes khutbah tilawa"),
         // The idea only: his repository has no license, so the counter is the app's own code (Abu,
         // 2026-12-01: "can we use it and credit him").
         CreditItem(id: "rakah-counter-idea", title: String(localized: "Rakah Counter idea: Rak'ah Counter by Belal"),
                    detail: String(localized: "Credit for the idea behind the Rakah Counter, a phone lying face up on the prayer mat that counts each sujood, goes to Rak'ah Counter, an Android app by Belal; Al-Islam's version is its own code and counts with the Face ID camera's distance sensor"),
-                   url: "https://github.com/3dBelal/rakah-counter", group: .islam, keywords: "rakah rakat counter sujood prayer camera android 3dbelal"),
+                   url: "https://github.com/3dBelal/rakah-counter", part: .tools, keywords: "rakah rakat counter sujood prayer camera android 3dbelal"),
     ]
 
     static let byID: [String: CreditItem] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -252,32 +412,42 @@ struct CreditItem: Identifiable, Hashable {
         all.filter { $0.group == group }
     }
 
-    /// The groups this app actually credits, in `Group`'s own order. An app that ships no
-    /// hadith books contributes no hadith credits, so that section never appears.
+    /// The credits of one part, in the order `all` lists them.
+    static func inPart(_ part: Part) -> [CreditItem] {
+        all.filter { $0.part == part }
+    }
+
+    /// The groups and the parts this app actually credits, in their own order. An app that ships no
+    /// hadith books contributes no hadith credits, so that card never appears.
     static let groupsPresent: [Group] = Group.allCases.filter { !inGroup($0).isEmpty }
+    static let partsPresent: [Part] = Part.allCases.filter { !inPart($0).isEmpty }
 
     /// Case- and diacritic-insensitive, the Settings search's folding.
     static func fold(_ text: String) -> String {
         text.foldedForLatinSearch
     }
 
-    /// True when every word of the query appears in the title, the line or the keywords.
+    /// True when every word of the query appears in the title, the line, the part's name, the license or
+    /// the keywords.
     func matches(_ terms: [[String]]) -> Bool {
-        let haystack = Self.fold("\(title) \(detail) \(keywords)")
+        let haystack = Self.fold("\(title) \(detail) \(part.title) \(license?.label ?? "") \(keywords)")
         return terms.allSatisfy { haystack.containsAny(of: $0) }
     }
 }
 
+/// The Credits page: who made what the app is built on, one door for each part, in the colors of the tabs the
+/// parts belong to. The credits themselves are on the pages behind the doors (`CreditPartView`), the app's
+/// story and its maker's other apps behind two more.
 struct CreditsView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    @Environment(\.presentationMode) private var presentationMode
 
     /// True as the sheet the Settings tab presents (its own NavigationView + dismiss X); false when
-    /// PUSHED from a Settings search result, where the surrounding navigation provides the chrome.
+    /// PUSHED from the About page or a Settings search result, where the surrounding navigation provides
+    /// the chrome.
     var presentedAsSheet: Bool = true
-    /// A credit to land on (`CreditItem.id`): a Settings search result opens the page scrolled to it.
+    /// A credit to land on (`CreditItem.id`): a Settings search result opens the credit's own part, on it.
     var scrollTo: String? = nil
 
     /// The page's own search: credits, apps and bots whose text carries every word typed. Results
@@ -285,76 +455,212 @@ struct CreditsView: View {
     @State private var searchText = ""
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
-    /// The row a result asked to scroll to, consumed once the search has cleared.
-    @State private var scrollTarget: String?
-    /// The row tinted for a moment after a landing, so the reader sees which credit they searched for.
-    @State private var highlighted: String?
+    /// The credit whose part a result's menu opened.
+    @State private var shownInPart: CreditItem?
 
     var body: some View {
         if presentedAsSheet {
             SheetNavigationContainer {
-                creditsList
+                page
                     // Dismisses through the same X every other sheet uses, instead of a full-width "Done"
                     // button pinned over the bottom of the content.
                     .sheetDismissToolbar()
             }
         } else {
-            creditsList
+            page
+        }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        if let scrollTo, let item = CreditItem.byID[scrollTo] {
+            CreditPartView(part: item.part, landingOn: item.rowID)
+        } else {
+            home
         }
     }
 
     private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    private var creditsList: some View {
-        ScrollViewReader { proxy in
-            List {
+    private var home: some View {
+        List {
+            Group {
                 if query.isEmpty {
-                    headerSection
-                    storySection
-                    versionSection
-                    creditsLinksSection
-                    appsSection
-                    botsSection
-                    intentSection
+                    heroSection
+                    partSections
+                    appSection
                 } else {
                     searchResults
                 }
             }
-            .applyConditionalListStyle()
-            .navigationTitle("Credits")
-            // Apple Music-style: the bottom bar minimizes while scrolling down, restores on scroll-up.
-            .collapseBarsOnScroll($barsCollapsed)
-            .adaptiveSafeArea(edge: .bottom) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
-                          placeholder: String(localized: "Search credits"))
-                    .minimizedBarStyle(barsCollapsed)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, BottomBarCushion.standard)
-                    .background(Color.white.opacity(0.00001))
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .compactListSectionSpacing()
+        .navigationTitle("Credits")
+        .pushDestination(item: $shownInPart) { item in
+            CreditPartView(part: item.part, landingOn: item.rowID)
+        }
+        // Apple Music-style: the bottom bar minimizes while scrolling down, restores on scroll-up.
+        .collapseBarsOnScroll($barsCollapsed)
+        .adaptiveSafeArea(edge: .bottom) {
+            SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                      placeholder: String(localized: "Search credits"))
+                .minimizedBarStyle(barsCollapsed)
+                .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
+                .padding(.horizontal, 24)
+                .padding(.bottom, BottomBarCushion.standard)
+                .background(Color.white.opacity(0.00001))
+        }
+        #if DEBUG
+        // `-creditsSearch <query>`: seeds the page's search a moment after it appears.
+        .onAppear {
+            let arguments = ProcessInfo.processInfo.arguments
+            if let idx = arguments.firstIndex(of: "-creditsSearch"), arguments.indices.contains(idx + 1), searchText.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { searchText = arguments[idx + 1] }
             }
-            .onChange(of: searchText) { text in
-                if !text.isEmpty { scrollTarget = nil }
-            }
-            .onChange(of: scrollTarget) { target in
-                guard let target else { return }
-                // The result rows are still animating out; scroll once the page is back.
-                land(on: target, proxy: proxy, after: 0.2)
-            }
-            .onAppear {
-                #if DEBUG
-                // `-creditsSearch <query>`: seeds the page's search a moment after it appears.
-                let arguments = ProcessInfo.processInfo.arguments
-                if let idx = arguments.firstIndex(of: "-creditsSearch"), arguments.indices.contains(idx + 1), searchText.isEmpty {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { searchText = arguments[idx + 1] }
+        }
+        #endif
+    }
+
+    // MARK: - The page
+
+    private var heroSection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Built on the Work of Many")
+                        .font(.headline)
+                    Spacer(minLength: 8)
+                    CountPill(count: CreditItem.all.count, countText: String(localized: "\(CreditItem.all.count) credits"))
                 }
-                #endif
-                guard let scrollTo, let item = CreditItem.byID[scrollTo] else { return }
-                // The pushed page lays its rows out first; scrolling in the same frame lands on nothing.
-                land(on: item.rowID, proxy: proxy, after: 0.45)
+
+                Text("Here is each of them, what their work does in the app, and the license it comes with.")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .listRowSeparator(.hidden)
+        }
+    }
+
+    /// One card per tab, one door per part, each with how many it holds.
+    private var partSections: some View {
+        ForEach(CreditItem.groupsPresent, id: \.self) { group in
+            Section(header: Text(group.rawValue.localizedDisplay.localizedUppercase)) {
+                ForEach(group.parts) { part in
+                    NavigationLink(destination: LazyDestination { CreditPartView(part: part) }) {
+                        SettingsRowLabel(title: part.title, systemImage: part.symbol, subtitle: part.caption, tint: group.tint,
+                                         accessory: AnyView(CountPill(count: CreditItem.inPart(part).count, inRow: true)))
+                    }
+                }
             }
         }
     }
+
+    private var appSection: some View {
+        Section(header: Text("THE APP"), footer: Text(String(localized: "Version \(CreditsStoryView.version)").localizedDigits)) {
+            NavigationLink(destination: LazyDestination { CreditsStoryView() }) {
+                SettingsRowLabel(title: String(localized: "The Story"), systemImage: "heart.text.square.fill",
+                                 subtitle: String(localized: "Who made this app, and why"),
+                                 tint: SettingsTint.brand, secondaryTint: SettingsTint.brandSecondary)
+            }
+
+            NavigationLink(destination: LazyDestination { MoreByAbubakrView() }) {
+                SettingsRowLabel(title: String(localized: "Apps and Discord Bots"), systemImage: "square.grid.2x2.fill",
+                                 subtitle: String(localized: "More by Abubakr Elmallah"),
+                                 tint: SettingsTint.brand, secondaryTint: SettingsTint.brandSecondary)
+            }
+        }
+    }
+
+    // MARK: - Search
+
+    @ViewBuilder
+    private var searchResults: some View {
+        let words = LatinSpelling.terms(of: query)
+        let credits = SearchRank.sorted(CreditItem.all.filter { $0.matches(words) }, by: query) { [$0.title] }
+        let apps = appsByAbubakr.filter { app in words.allSatisfy { CreditItem.fold(app.title).containsAny(of: $0) } }
+        let bots = botsByAbubakr.filter { bot in words.allSatisfy { CreditItem.fold(bot.title).containsAny(of: $0) } }
+
+        if credits.isEmpty, apps.isEmpty, bots.isEmpty {
+            Section {
+                EmptyStateView("Nothing in the credits matches your search.", symbol: "magnifyingglass", size: .page)
+            }
+        }
+
+        if !credits.isEmpty {
+            Section(header: SectionPillHeader(title: String(localized: "CREDITS"), count: credits.count)) {
+                ForEach(LinkedCredit.all(in: credits)) { credit in
+                    CreditRow(credit: credit, query: query) { shownInPart = credit.item }
+                }
+            }
+        }
+
+        if !apps.isEmpty {
+            Section(header: SectionPillHeader(title: String(localized: "APPS"), count: apps.count)) {
+                ForEach(apps) { app in
+                    AppLinkRow(imageName: app.imageName, title: app.title, url: app.url, query: query)
+                }
+            }
+        }
+
+        if !bots.isEmpty {
+            Section(header: SectionPillHeader(title: String(localized: "DISCORD BOTS"), count: bots.count)) {
+                ForEach(bots) { bot in
+                    AppLinkRow(imageName: bot.imageName, title: bot.title, url: bot.url, query: query)
+                }
+            }
+        }
+    }
+}
+
+/// One part of the credits: a card for each, so every source stands apart from the next.
+struct CreditPartView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
+    let part: CreditItem.Part
+    /// The row a search asked for (`CreditItem.rowID`): the page opens on it.
+    var landingOn: String? = nil
+
+    /// The row tinted for a moment after a landing, so the reader sees which credit they searched for.
+    @State private var highlighted: String?
+    /// A page that comes back from the browser or a push stays where it was left.
+    @State private var hasLanded = false
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List {
+                Group {
+                    ForEach(LinkedCredit.all(in: CreditItem.inPart(part))) { credit in
+                        Section {
+                            CreditRow(credit: credit)
+                                .id(credit.item.rowID)
+                                .rowWash(highlighted == credit.item.rowID ? settings.accentColor.color.opacity(0.16) : nil,
+                                         fade: Self.landingFade)
+                        }
+                    }
+                }
+                .themedListRowBackground()
+            }
+            .applyConditionalListStyle()
+            .compactListSectionSpacing()
+            .navigationTitle(part.title)
+            .onAppear {
+                guard let landingOn, !hasLanded else { return }
+                hasLanded = true
+                // The pushed page lays its rows out first; scrolling in the same frame lands on nothing.
+                land(on: landingOn, proxy: proxy, after: 0.45)
+            }
+        }
+    }
+
+    /// The landing tint comes and goes slowly: it is a pointer, not a state.
+    private static let landingFade = 0.45
 
     /// Jumps to a row three times a third of a second apart (the article pages' rule, `ArticleScroll`: an
     /// animated scroll measures rows on its way and overshoots a far row, a jump lands and the next jump
@@ -373,131 +679,174 @@ struct CreditsView: View {
             }
         }
     }
+}
 
-    /// The landing tint: the accent, faint, over the whole row a search asked for (`rowWash`). It
-    /// replaced the row's ground until 2026-10-09, so on a card it read darker than the cards around it.
-    private func landingWash(_ rowID: String) -> Color? {
-        highlighted == rowID ? settings.accentColor.color.opacity(0.16) : nil
-    }
+/// A credit: what it is, whose it is, the whole credit line, then its license and the site a tap opens.
+/// The same row on a part's page and in the search, where the match is colored.
+private struct CreditRow: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
-    /// The landing tint comes and goes slowly: it is a pointer, not a state.
-    private static let landingFade = 0.45
+    let credit: LinkedCredit
+    var query: String = ""
+    /// A search result's way to its own part of the page.
+    var onShowInPart: (() -> Void)? = nil
 
-    // MARK: - Search
+    private var item: CreditItem { credit.item }
 
-    /// Clears the search and scrolls the page to `rowID`, the Quran list's "Scroll To" grammar.
-    private func scrollToRow(_ rowID: String) {
-        settings.hapticFeedback()
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        withAnimation { searchText = "" }
-        scrollTarget = rowID
-    }
-
-    private var terms: [[String]] {
-        LatinSpelling.terms(of: query)
-    }
-
-    @ViewBuilder
-    private var searchResults: some View {
-        let words = terms
-        let credits = SearchRank.sorted(CreditItem.all.filter { $0.matches(words) }, by: query) { [$0.title] }
-        let apps = appsByAbubakr.filter { app in words.allSatisfy { CreditItem.fold(app.title).containsAny(of: $0) } }
-        let bots = botsByAbubakr.filter { bot in words.allSatisfy { CreditItem.fold(bot.title).containsAny(of: $0) } }
-
-        if credits.isEmpty, apps.isEmpty, bots.isEmpty {
-            Section {
-                EmptyStateView("Nothing in the credits matches your search.", symbol: "magnifyingglass", size: .page)
-            }
-        }
-
-        if !credits.isEmpty {
-            Section(header: SectionPillHeader(title: String(localized: "CREDITS"), count: credits.count)) {
-                ForEach(LinkedCredit.all(in: credits)) { credit in
-                    creditResultRow(credit)
-                }
-            }
-        }
-
-        if !apps.isEmpty {
-            Section(header: SectionPillHeader(title: String(localized: "APPS"), count: apps.count)) {
-                ForEach(apps) { app in
-                    AppLinkRow(imageName: app.imageName, title: app.title, url: app.url, query: query)
-                        .creditRowActions(label: String(localized: "Scroll To App")) { scrollToRow(Self.appRowID(app)) }
-                }
-            }
-        }
-
-        if !bots.isEmpty {
-            Section(header: SectionPillHeader(title: String(localized: "DISCORD BOTS"), count: bots.count)) {
-                ForEach(bots) { bot in
-                    AppLinkRow(imageName: bot.imageName, title: bot.title, url: bot.url, query: query)
-                        .creditRowActions(label: String(localized: "Scroll To Bot")) { scrollToRow(Self.botRowID(bot)) }
-                }
-            }
-        }
-    }
-
-    /// A credit as a search result: the line with the match coloured. Tapping opens the link, as on the
-    /// page; the menu and the leading swipe scroll the page back to the credit's own row.
-    private func creditResultRow(_ credit: LinkedCredit) -> some View {
+    var body: some View {
         Link(destination: credit.destination) {
-            HighlightedSnippet(
-                source: credit.item.detail,
-                term: query,
-                font: .body,
-                accent: settings.accentColor.color,
-                fg: .primary
-            )
-            .padding(.vertical, 2)
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    line(item.work, font: .body.weight(.semibold), color: .primary)
+
+                    if let people = item.people {
+                        line(people, font: .subheadline.weight(.medium), color: query.isEmpty ? settings.accentColor.color : .primary)
+                    }
+                }
+
+                line(item.detail.localizedDigits, font: .footnote, color: .secondary)
+
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { licenseAndSite }
+                    VStack(alignment: .leading, spacing: 6) { licenseAndSite }
+                }
+            }
+            .padding(.vertical, 4)
+            .contentShape(Rectangle())
         }
-        .creditRowActions(label: String(localized: "Scroll To Credit"), copyURL: credit.item.url) { scrollToRow(credit.item.rowID) }
+        .contextMenu {
+            Text(item.work)
+                .foregroundStyle(.secondary)
+
+            if let onShowInPart {
+                Button(action: onShowInPart) {
+                    Label(String(localized: "Show in \(item.part.title)"), systemImage: item.part.symbol)
+                }
+            }
+
+            Button {
+                settings.hapticFeedback()
+                AppClipboard.copy(item.url)
+            } label: {
+                Label("Copy Link", systemImage: "doc.on.doc")
+            }
+        }
     }
 
-    private static func appRowID(_ app: AppItem) -> String { "app_\(app.title)" }
-    private static func botRowID(_ bot: AppItem) -> String { "bot_\(bot.title)" }
+    /// The last line: the license as a badge where the credit names one, and the site a tap opens.
+    @ViewBuilder
+    private var licenseAndSite: some View {
+        if let license = item.license {
+            Text(license.label)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(Color.secondaryOnGlass)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .contentSurface()
+                .accessibilityLabel(Text("License: \(license.label)"))
+        }
 
-    // MARK: - The page
+        HStack(spacing: 4) {
+            Text(verbatim: item.site)
+            Image(systemName: "arrow.up.forward")
+                .imageScale(.small)
+                .accessibilityHidden(true)
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(settings.accentColor.color)
+    }
 
-    private var headerSection: some View {
-        VStack(alignment: .center, spacing: 10) {
-            AppIconHero()
+    private func line(_ text: String, font: Font, color: Color) -> some View {
+        HighlightedSnippet(source: text, term: query, font: font, accent: settings.accentColor.color, fg: color)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
 
-            Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits.shownProseTashkeel)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, alignment: .center)
+/// A credit with its link already parsed. The rows are built from these, so each row is one view by
+/// its type. They used to be `if let destination = URL(string:) { Link }` inside the ForEach, and a
+/// row that is a branch makes the List delete and re-insert its section's off-screen rows the next
+/// time the page's body runs after a scroll (measured 2026-11-17: 23 of the Quran group's 36 rows at
+/// once; see `SummaryTileGrid.body`). A credit whose link does not parse gives no row, as before.
+private struct LinkedCredit: Identifiable {
+    let item: CreditItem
+    let destination: URL
 
-            if let url = URL(string: "https://abubakrelmallah.com/") {
-                Link(destination: url) {
-                    Text("abubakrelmallah.com")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                }
-                .conditionalGlassEffect()
-                .contextMenu {
-                    Text("Copy")
-                        .foregroundStyle(.secondary)
+    var id: CreditItem.ID { item.id }
 
-                    Button {
-                        settings.hapticFeedback()
-                        AppClipboard.copy("https://abubakrelmallah.com/")
-                    } label: {
-                        HStack {
-                            Image(systemName: "doc.on.doc")
-                            Text("Copy Website")
+    static func all(in items: [CreditItem]) -> [LinkedCredit] {
+        items.compactMap { item in
+            URL(string: item.url).map { LinkedCredit(item: item, destination: $0) }
+        }
+    }
+}
+
+/// The app's story, behind its door on the Credits page: who made it and when, why, its source code, and the
+/// note on intent. Word for word what the Credits page opened and closed with until 2026-12-29.
+struct CreditsStoryView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
+    static var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+    }
+
+    var body: some View {
+        List {
+            Group {
+                makerSection
+                storySection
+                sourceSection
+                intentSection
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .compactListSectionSpacing()
+        .navigationTitle("The Story")
+    }
+
+    private var makerSection: some View {
+        Section {
+            VStack(alignment: .center, spacing: 10) {
+                AppIconHero()
+
+                Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits.shownProseTashkeel)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
+
+                if let url = URL(string: "https://abubakrelmallah.com/") {
+                    Link(destination: url) {
+                        Text("abubakrelmallah.com")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(settings.accentColor.color)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                    }
+                    .conditionalGlassEffect()
+                    .contextMenu {
+                        Text("Website")
+                            .foregroundStyle(.secondary)
+
+                        Button {
+                            settings.hapticFeedback()
+                            AppClipboard.copy("https://abubakrelmallah.com/")
+                        } label: {
+                            Label("Copy Website", systemImage: "doc.on.doc")
                         }
                     }
                 }
-            }
 
-            ornamentalDivider
-                .padding(.top, 6)
+                ornamentalDivider
+                    .padding(.top, 6)
+            }
+            .frame(maxWidth: .infinity)
+            .listRowSeparator(.hidden)
         }
-        .frame(maxWidth: .infinity)
-        .listRowSeparator(.hidden)
     }
 
     /// The plain accent line, dressed up: gradient strands fading toward the edges around a small
@@ -534,162 +883,68 @@ struct CreditsView: View {
 
             I also want to express my gratitude to my high school teacher, Mr. Joe Silvey, who, despite not being Muslim, stood with our Muslim Student Association and helped us organize weekly Jumuah prayers.
             """))
+        }
+    }
 
-            let urlText = "https://github.com/TheAbubakrAbu/Al-Islam-iOS"
-            if let url = URL(string: urlText) {
-                Link(
-                    "View the source code: \(urlText)",
-                    destination: url
-                )
-                .font(.body)
-                .foregroundColor(settings.accentColor.color)
+    private var sourceSection: some View {
+        Section {
+            if let url = URL(string: Self.source) {
+                Link(destination: url) {
+                    SettingsActionLabel(title: String(localized: "View the Source Code"),
+                                        systemImage: "chevron.left.forwardslash.chevron.right",
+                                        caption: "github.com/TheAbubakrAbu/Al-Islam-iOS")
+                }
                 .contextMenu {
-                    Text("Copy")
+                    Text("Source Code")
                         .foregroundStyle(.secondary)
 
                     Button {
                         settings.hapticFeedback()
-                        AppClipboard.copy(urlText)
+                        AppClipboard.copy(Self.source)
                     } label: {
-                        HStack {
-                            Image(systemName: "doc.on.doc")
-                            Text("Copy Website")
-                        }
+                        Label("Copy Link", systemImage: "doc.on.doc")
                     }
                 }
             }
         }
     }
 
-    private var versionSection: some View {
-        Section {
-            VersionNumber()
-                .font(.caption)
-                .padding(.vertical, 2)
-        }
-    }
-
-    /// The credited sources, one section per `CreditItem.Group`: prayer times, then Quran, then
-    /// hadith, then the Islam tab. It was a single flat list of every credit until 2026-09-16;
-    /// fifty-one rows under one header gave a reader no way to find the one they were after.
-    /// A group with no credits in this app is skipped rather than printed empty.
-    @ViewBuilder
-    private var creditsLinksSection: some View {
-        ForEach(CreditItem.groupsPresent, id: \.self) { group in
-            Section(header: Text(group.rawValue.localizedDisplay.localizedUppercase)) {
-                ForEach(LinkedCredit.all(in: CreditItem.inGroup(group))) { credit in
-                    creditLink(credit)
-                        .id(credit.item.rowID)
-                        .rowWash(landingWash(credit.item.rowID), fade: Self.landingFade)
-                }
-                .foregroundColor(settings.accentColor.color)
-                .font(.body)
-            }
-        }
-    }
-
-    private var appsSection: some View {
-        Section(header: Text("APPS BY ABUBAKR ELMALLAH")) {
-            ForEach(appsByAbubakr) { app in
-                AppLinkRow(imageName: app.imageName, title: app.title, url: app.url)
-                    .id(Self.appRowID(app))
-                    .rowWash(landingWash(Self.appRowID(app)), fade: Self.landingFade)
-            }
-        }
-    }
-
-    private var botsSection: some View {
-        Section(header: Text("DISCORD BOTS BY ABUBAKR ELMALLAH")) {
-            ForEach(botsByAbubakr) { bot in
-                AppLinkRow(imageName: bot.imageName, title: bot.title, url: bot.url)
-                    .id(Self.botRowID(bot))
-                    .rowWash(landingWash(Self.botRowID(bot)), fade: Self.landingFade)
-            }
-        }
-    }
+    private static let source = "https://github.com/TheAbubakrAbu/Al-Islam-iOS"
 
     private var intentSection: some View {
         Section(header: Text("A NOTE ON INTENT")) {
             ProseText(text: String(localized: "This app is offered as *sadaqah jariyah*, a contribution for the benefit of the Muslim community and anyone building tools to read, learn, and listen to the Quran. If it helps you, please keep the chain of attribution intact and consider contributing improvements back."))
         }
     }
-
-    private func creditLink(_ credit: LinkedCredit) -> some View {
-        Link(credit.item.detail.localizedDigits, destination: credit.destination)
-            .contextMenu {
-                Text("Copy")
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy(credit.item.url)
-                } label: {
-                    Label("Copy Link", systemImage: "doc.on.doc")
-                }
-            }
-    }
 }
 
-/// A credit with its link already parsed. The rows are built from these, so each row is one view by
-/// its type. They used to be `if let destination = URL(string:) { Link }` inside the ForEach, and a
-/// row that is a branch makes the List delete and re-insert its section's off-screen rows the next
-/// time the page's body runs after a scroll (measured 2026-11-17: 23 of the Quran group's 36 rows at
-/// once; see `SummaryTileGrid.body`). A credit whose link does not parse gives no row, as before.
-private struct LinkedCredit: Identifiable {
-    let item: CreditItem
-    let destination: URL
-
-    var id: CreditItem.ID { item.id }
-
-    static func all(in items: [CreditItem]) -> [LinkedCredit] {
-        items.compactMap { item in
-            URL(string: item.url).map { LinkedCredit(item: item, destination: $0) }
-        }
-    }
-}
-
-/// The Quran list's row grammar on a Credits search result: a context menu (scroll to the row's place on
-/// the page, copy the link) and a leading swipe that does the same scroll.
-private struct CreditRowActions: ViewModifier {
-    let label: String
-    let copyURL: String?
-    let onScrollTo: () -> Void
-
-    func body(content: Content) -> some View {
-        content
-            .contextMenu {
-                Text("Credit Actions")
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    onScrollTo()
-                } label: {
-                    Label(label, systemImage: "arrow.down.circle")
+/// The maker's other apps and Discord bots, behind their door on the Credits page.
+struct MoreByAbubakrView: View {
+    var body: some View {
+        List {
+            Group {
+                Section(header: Text("APPS BY ABUBAKR ELMALLAH")) {
+                    ForEach(appsByAbubakr) { app in
+                        AppLinkRow(imageName: app.imageName, title: app.title, url: app.url)
+                    }
                 }
 
-                if let copyURL {
-                    Divider()
-
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        AppClipboard.copy(copyURL)
-                    } label: {
-                        Label("Copy Link", systemImage: "doc.on.doc")
+                Section(header: Text("DISCORD BOTS BY ABUBAKR ELMALLAH")) {
+                    ForEach(botsByAbubakr) { bot in
+                        AppLinkRow(imageName: bot.imageName, title: bot.title, url: bot.url)
                     }
                 }
             }
-            .swipeActions(edge: .leading) { ScrollDownButton(action: onScrollTo) }
-    }
-}
-
-private extension View {
-    func creditRowActions(label: String, copyURL: String? = nil, onScrollTo: @escaping () -> Void) -> some View {
-        modifier(CreditRowActions(label: label, copyURL: copyURL, onScrollTo: onScrollTo))
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .compactListSectionSpacing()
+        .navigationTitle("Apps and Discord Bots")
     }
 }
 
 /// The app icon as the hero, in the splash screen's card language, with the app's name under it.
-/// The Credits page's header and the About sheet's.
+/// The About sheet's header, and the Credits page's and its story's.
 struct AppIconHero: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -782,7 +1037,7 @@ struct AboutAppView: View {
             // The one door, in a card of its own: a card holds a door or actions, never both
             // (Design Grammar, section 8), and the chevron and the accent tell the two apart.
             Section {
-                NavigationLink(destination: CreditsView(presentedAsSheet: false)) {
+                NavigationLink(destination: LazyDestination { CreditsView(presentedAsSheet: false) }) {
                     SettingsRowLabel(title: String(localized: "View Credits"), systemImage: "scroll.fill",
                                      tint: SettingsTint.credits)
                 }
@@ -913,13 +1168,13 @@ struct AppLinkRow: View {
 
 extension SettingsSearchEntry {
     /// The Credits page's rows in the Settings search: the page itself, then one row per credited source,
-    /// each opening the page scrolled to that credit - so "kfgqpc", "hijazi" or "sunnah.com" typed into
+    /// each opening its part of the page on that credit - so "kfgqpc", "hijazi" or "sunnah.com" typed into
     /// the Settings search finds the credit that names it.
     static let creditEntries: [SettingsSearchEntry] =
         [.init(title: "Credits & Contact", path: "Credits",
                keywords: "about version website email review sources attribution licenses thanks", destination: .credits)]
         + CreditItem.all.map {
-            .init(title: $0.title, path: "Credits \u{2192} \($0.group.rawValue)",
+            .init(title: $0.title, path: "Credits \u{2192} \($0.part.rawValue)",
                   keywords: "\($0.detail) \($0.keywords)", destination: .credit($0.id))
         }
 }

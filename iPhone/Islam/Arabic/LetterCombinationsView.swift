@@ -443,29 +443,27 @@ struct LetterCombinationsView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle("Letter Combinations")
         // The Arabic follows the alphabet's size slider, like every page of the Arabic Alphabet.
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "letterCombinations")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    Settings.shared.hapticFeedback()
-                    revealed = []
-                    apart = []
-                    seed = UInt64.random(in: 1...UInt64.max)
-                } label: {
-                    Image(systemName: "shuffle")
-                }
-                .accessibilityLabel(Text("New Rows"))
+        .pageBarShare(.arabicTopic("letterCombinations"))
+        .pageBarItems {
+            Button {
+                Settings.shared.hapticFeedback()
+                revealed = []
+                apart = []
+                seed = UInt64.random(in: 1...UInt64.max)
+            } label: {
+                Label("New Rows", systemImage: "shuffle")
             }
         }
         .onChange(of: levelRaw) { _ in startOver() }
@@ -593,14 +591,10 @@ private struct LetterCombinationRowView: View {
 
                 Spacer(minLength: 0)
             }
-
-            if revealed {
-                soundedOut(quranicSukoon: quranicSukoon)
-                    .transition(.opacity)
-            }
+            .opensBelow(revealed, spacing: 10) { soundedOut(quranicSukoon: quranicSukoon) }
         }
         .padding(.vertical, 6)
-        .animation(.easeInOut(duration: 0.2), value: revealed)
+        .animation(.easeInOut(duration: RowGrowth.duration), value: revealed)
     }
 
     /// The row a piece at a time, each piece over how it is read, from the right as Arabic is read:

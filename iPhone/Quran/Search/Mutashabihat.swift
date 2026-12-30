@@ -147,7 +147,7 @@ struct PhraseJunction: Equatable {
     /// Nil where there is nothing to show: fewer than two words are shared by all, or every ayah goes on
     /// the same way. `text` gives an ayah's raw Hafs text for its key.
     static func of(_ phrase: MutashabihatStore.Phrase, originKey: String, text: (String) -> String?) -> PhraseJunction? {
-        typealias Word = (shown: String, compared: String)
+        typealias Word = (shown: String, compared: String, token: Int)
         var places: [(key: String, words: [Word], phraseCount: Int)] = []
         for key in phrase.orderedKeys {
             guard let raw = text(key) else { continue }
@@ -156,7 +156,10 @@ struct PhraseJunction: Equatable {
                 guard span.upperBound < tokens.count else { continue }
                 // A sajdah or quarter sign standing alone is not a word.
                 func words(_ range: ArraySlice<String>) -> [Word] {
-                    range.map(PhraseWay.plainWord).filter { !$0.isEmpty }.map { ($0, PhraseWay.compared($0)) }
+                    range.indices.compactMap { index in
+                        let word = PhraseWay.plainWord(range[index])
+                        return word.isEmpty ? nil : (word, PhraseWay.compared(word), index)
+                    }
                 }
                 let inside = words(tokens[span])
                 places.append((key, inside + words(tokens[(span.upperBound + 1)...]), inside.count))
@@ -182,13 +185,16 @@ struct PhraseJunction: Equatable {
             let next = Array(place.words.dropFirst(end).prefix(depth))
             let stops = place.words.count - end <= depth
             let way = next.map(\.compared)
+            var places = found[way]?.places ?? [:]
+            places[place.key, default: []] += next.map(\.token)
             if let known = found[way] {
                 found[way] = PhraseWay(id: 0, words: place.key == originKey ? next.map(\.shown) : known.words,
                                        keys: known.keys.last == place.key ? known.keys : known.keys + [place.key],
+                                       places: places,
                                        ends: known.ends && stops, isOrigin: known.isOrigin || place.key == originKey)
             } else {
                 order.append(way)
-                found[way] = PhraseWay(id: 0, words: next.map(\.shown), keys: [place.key], ends: stops,
+                found[way] = PhraseWay(id: 0, words: next.map(\.shown), keys: [place.key], places: places, ends: stops,
                                        isOrigin: place.key == originKey)
             }
         }
@@ -203,8 +209,8 @@ struct PhraseJunction: Equatable {
         return PhraseJunction(
             shared: places[from].words[(ends[from] - length)..<ends[from]].map(\.shown),
             ways: ways.enumerated().map { place, way in
-                PhraseWay(id: place, words: way.element.words, keys: way.element.keys, ends: way.element.ends,
-                          isOrigin: way.element.isOrigin)
+                PhraseWay(id: place, words: way.element.words, keys: way.element.keys, places: way.element.places,
+                          ends: way.element.ends, isOrigin: way.element.isOrigin)
             }
         )
     }
@@ -250,10 +256,27 @@ struct PhraseWay: Identifiable, Equatable {
     let words: [String]
     /// The ayahs that take it, in mushaf order, each once.
     let keys: [String]
+    /// Where the way's words stand in each of those ayahs (tokens of its Hafs text), for its row in the list.
+    let places: [String: [Int]]
     /// The ayah is over by the last of these words.
     let ends: Bool
     /// The ayah the page was opened from takes this way.
     let isOrigin: Bool
+
+    /// The way's colour, on the map and on its words in the ayahs under it. Text colours, 4.5:1 and over on their
+    /// card in light and dark: the system's own teal, mint and orange are too faint for words on white.
+    var color: Color { Self.colors[id % Self.colors.count] }
+
+    private static let colors: [Color] = [
+        (0x0B5CC4, 0x6CB2FF), (0xB04A00, 0xFFA24D), (0x8232B8, 0xCF9BFF), (0x00737F, 0x4FD2DC),
+        (0xBF1D5C, 0xFF85B0), (0x4442C2, 0xA5A3FF), (0x7A5532, 0xD3AE85), (0x08754F, 0x5FDDAE),
+    ].map { light, dark in
+        Color(UIColor { traits in
+            let hex = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
 
     /// A word without its waqf signs, or "" for a sign that stands alone.
     static func plainWord(_ word: String) -> String {
@@ -303,7 +326,6 @@ private struct PhraseWaysMap: View {
     /// How many ways show before "Show All", and how many of the shared words lead to the junction.
     private static let shortCount = 5
     private static let leadCount = 4
-    private static let colors: [Color] = [.blue, .orange, .purple, .teal, .pink, .indigo, .brown, .mint]
 
     private var ways: [PhraseWay] { junction.ways }
     private var shown: [PhraseWay] { showsAll || ways.count <= Self.shortCount + 1 ? ways : Array(ways.prefix(Self.shortCount)) }
@@ -361,7 +383,7 @@ private struct PhraseWaysMap: View {
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    arabic(way.words, color: .primary)
+                    arabic(way.words, color: way.color)
                 }
                 Text(places(way))
                     .font(.caption)
@@ -373,7 +395,7 @@ private struct PhraseWaysMap: View {
             .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.vertical, 8)
 
-            PhraseWayRail(color: Self.colors[way.id % Self.colors.count], trunk: appearance.accent,
+            PhraseWayRail(color: way.color, trunk: appearance.accent,
                           part: .way(ends: way.ends, isLast: isLast))
                 .frame(width: PhraseWayRail.width)
         }
@@ -547,39 +569,26 @@ struct PhraseOccurrencesView: View {
         let surah: Surah
         let ayah: Ayah
         let tokens: [Int]
-        /// Words this occurrence reads that the origin ayah does not (the folded-word diff).
-        var contrast: [Int] = []
+        /// The words it goes its own way with, in its way's colour on the map.
+        var contrast: [PaintedWords] = []
         var id: String { key }
     }
 
-    private var rows: [Row] {
-        // The occurrence the list was opened from (or the phrase's own source ayah) is the yardstick:
-        // every other row tints the words it does NOT share with it, so what changes between two
-        // near-identical ayahs is the first thing the eye lands on.
-        let originKey = originKey ?? phrase.sourceKey
-        let originText: String? = {
-            let parts = originKey.split(separator: ":").compactMap { Int($0) }
-            guard parts.count == 2, let ayah = quranData.ayah(surah: parts[0], ayah: parts[1]) else { return nil }
-            return ayah.rawArabicText(surahId: parts[0], qiraahOverride: "")
-        }()
-        return phrase.orderedKeys.compactMap { key in
+    /// Every ayah's words where it goes its own way, in the colour its way has on the map: the ayah you came from
+    /// too, and every other, so the same words are the same colour in both places. It used to be orange on what an
+    /// ayah says that yours does not, and only where at most half its words differed, so one ayah of a list was
+    /// coloured and the ones beside it were not (Abu, 2026-12-29: "why is only one of them colored but not the
+    /// others").
+    private func rows(_ junction: PhraseJunction?) -> [Row] {
+        phrase.orderedKeys.compactMap { key in
             let parts = key.split(separator: ":").compactMap { Int($0) }
             guard parts.count == 2, let surah = quranData.surah(parts[0]),
                   let ayah = quranData.ayah(surah: parts[0], ayah: parts[1]) else { return nil }
-            let tokens = (phrase.occurrences[key] ?? []).flatMap { Array($0) }
-            var contrast: [Int] = []
-            if key != originKey, let originText {
-                contrast = memo("contrast.\(key)") { () -> [Int] in
-                    let text = ayah.rawArabicText(surahId: parts[0], qiraahOverride: "")
-                    let shared = Set(tokens)
-                    let diff = QiraatWordDiff.compare(hafs: originText, riwayah: text)
-                    let differing = diff.riwayahOnly.filter { !shared.contains($0) }
-                    // Only near-twins get the orange: on an ayah that merely shares a short phrase, most
-                    // words differ and tinting them all would say nothing. At most half may differ.
-                    return differing.count * 2 <= max(1, diff.riwayah.count) ? differing : []
-                }
+            let contrast = (junction?.ways ?? []).compactMap { way in
+                way.places[key].flatMap { $0.isEmpty ? nil : PaintedWords(words: $0, color: way.color) }
             }
-            return Row(key: key, surah: surah, ayah: ayah, tokens: tokens, contrast: contrast)
+            return Row(key: key, surah: surah, ayah: ayah, tokens: (phrase.occurrences[key] ?? []).flatMap { Array($0) },
+                       contrast: contrast)
         }
     }
 
@@ -592,7 +601,8 @@ struct PhraseOccurrencesView: View {
     }
 
     var body: some View {
-        let list = rows
+        let junction = junction
+        let list = rows(junction)
         ScrollViewReader { proxy in
         List {
             Section {
@@ -631,8 +641,8 @@ struct PhraseOccurrencesView: View {
             }
 
             Section(header: SectionPillHeader(title: String(localized: "OCCURRENCES"), count: list.count, compactToggle: $compactRows)) {
-                // The reader's own row (`ListedAyahRow`), the phrase in the accent and what differs in
-                // orange: the ⋯ and the hold carry Share, Copy, Tafsir and the rest, as in the Quran tab.
+                // The reader's own row (`ListedAyahRow`), the phrase in the accent and the way the ayah goes on
+                // in the map's colour: the ⋯ and the hold carry Share, Copy, Tafsir and the rest, as in the Quran tab.
                 ForEach(list) { row in
                     ListedAyahRow(surah: row.surah, ayah: row.ayah,
                                   caption: row.key == (originKey ?? phrase.sourceKey) ? String(localized: "This ayah") : nil,
@@ -643,7 +653,9 @@ struct PhraseOccurrencesView: View {
             }
 
             Section(footer:
-                Text("Repeated phrases from the Quranic Universal Library's Mutashabihat ul Quran. The accent words are the shared phrase; the orange words are what each occurrence says differently from the ayah you came from.")
+                Text(junction == nil
+                     ? "Repeated phrases from the Quranic Universal Library's Mutashabihat ul Quran. The words in the app's color are the shared phrase."
+                     : "Repeated phrases from the Quranic Universal Library's Mutashabihat ul Quran. The words in the app's color are the shared phrase. The words in another color are where each ayah goes its own way, in the color it has at the top.")
             ) { EmptyView() }
         }
         .applyConditionalListStyle()

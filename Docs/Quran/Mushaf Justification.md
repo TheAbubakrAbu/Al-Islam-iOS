@@ -101,17 +101,36 @@ overridden for one launch (`-sectionShrinkFloor 0.9`, `-sectionSettingsOff YES`,
 names are the constants' with a `section` prefix), so a change can be measured and looked at
 without a rebuild. The overrides salt the persisted fit numbers.
 
-One more switch, for looking at a choice rather than tuning one: `-surahHeadingScale 0.8`
-sets every surah heading's name line at that share of its size.
+One more switch: `-pageLineBox 0.86` sets how much of the face's line box a fitted page keeps. With
+`-auditTouch`, `-auditPageStretch` also counts the pixels each line's ink shares with the
+line under it (its `touch` column, at 3x).
 
-**A smaller surah heading does not help (measured 2026-12-12).** The heading's name line is
-0.8 of the page's text, one size for every heading on the page. Setting it 20% smaller frees
-about 7 points a heading, and the fit spends them on text size: 1% more on the 98 pages that
-hold a heading (22.08 to 22.31pt with the bars shown, 24.35 to 24.49 folded). The word
-spacing does not improve (lines opened past 0.45 em: 93 to 100 with the bars shown, 146 to
-153 folded) and on the pages of short surahs it gets worse, because the larger text pushes a
-word down a line: page 603's an-Nasr went from two full lines back to three, page 602's
-al-Ma'un from four to five. The heading stays as it is.
+**A surah's name takes less than a line of the page's text (2026-12-29).** The heading is the
+printed mushaf's frame (`SurahHeadingPlate`), 1.4 times the letters' size tall and never past a
+tenth of the page's width, over a soft panel that holds the basmalah. Abu picked it from three
+looks ("1 for the surah name but less vertical and 3 for the basmalah"). Its height comes out of
+the letters. Two lines tall it cost page 604, which opens three surahs, 6 points (28.4 to
+22.0) and the 83 pages that hold a heading 3% between them. As it is now, page 604 is set at
+24.5, those pages lose 2%, and the panel is 0.2 points of that. The other way round does not help either (measured 2026-12-12 on the
+heading before this one): a heading 20% smaller gave those pages 1%, no better word spacing,
+and on the pages of short surahs a line more.
+
+**What holds the letters down is the height (2026-12-29).** Abu: "Why is our Arabic font for
+mushaf still smaller than other apps??" Other apps show the printed page as wide as the phone:
+15 lines, letters of 23.4 points, and a page 667 points tall that the bars lie over or that
+scrolls. Ours stops at the bars, which leaves 534. Averages over pages 3 to 581 on an iPhone 17
+Pro:
+
+| | Bars shown | Folded |
+|---|---|---|
+| Before | 22.1 | 24.1 |
+| Now | 22.8 | 24.9 |
+
+Two things gave the points: the side margins went from 12 to 8 (1%), and the line box from 0.90
+to 0.86 of the face's own (2%). What bounds the second is ink of one line touching the next: on
+50 sample pages, 6 lines in 747 share a few pixels at 0.86 and 2 in 733 did at 0.90, each the
+tail of an ع beside a small stop mark. Following the print's own line breaks would give the
+last 2%, and was tried and withdrawn (2026-08-31).
 
 ### 2. Loosen the whole page a little: `balancedSpaceTracking`
 

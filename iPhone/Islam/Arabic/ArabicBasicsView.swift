@@ -205,6 +205,7 @@ struct DefaultTashkeelView: View {
                 meaningSection
                 vowelLetterSection
                 exceptionsSection
+                tanweenEndingSection
                 forcedMarksSection
                 quranSection
             }
@@ -221,17 +222,14 @@ struct DefaultTashkeelView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "defaultTashkeel")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("defaultTashkeel"))
         #endif
     }
 
@@ -369,6 +367,33 @@ struct DefaultTashkeelView: View {
             Text("BEFORE A VOWEL LETTER")
         } footer: {
             Text("The mark that matches the vowel letter is the default: a fatha before alif, a kasra before yaa, a damma before waaw. Together the pair is a long vowel, held for 2 counts.")
+        }
+    }
+
+    /// The "an" tanween a bare ending can hide, in its two spellings (Abu, 2026-12-29: "for بًا also add بًى for
+    /// all Arabic letters and for default tashkeel"). A guess from the ending, not a forced mark, so it says
+    /// what else the ending can be.
+    private var tanweenEndingSection: some View {
+        Section {
+            ArabicExampleRow(
+                arabic: "\u{0643}\u{062A}\u{0627}\u{0628}\u{0627} \u{2190} \u{0643}\u{0650}\u{062A}\u{064E}\u{0627}\u{0628}\u{064B}\u{0627}",
+                transliteration: "kitāban",
+                note: String(localized: "A book: an alif added after the last letter is usually the seat of this tanwīn")
+            )
+            ArabicExampleRow(
+                arabic: "\u{0647}\u{062F}\u{0649} \u{2190} \u{0647}\u{064F}\u{062F}\u{064B}\u{0649}",
+                transliteration: "hudan",
+                note: String(localized: "Guidance: the word already ends in ى, so the tanwīn goes before it and no alif is added")
+            )
+            ArabicExampleRow(
+                arabic: "\u{0627}\u{0644}\u{0647}\u{062F}\u{0649} \u{2190} \u{0627}\u{0644}\u{0652}\u{0647}\u{064F}\u{062F}\u{064E}\u{0649}",
+                transliteration: "al-hudā",
+                note: String(localized: "The guidance: with \u{201C}al-\u{201D} in front there is never a tanwīn, so it is a long ā")
+            )
+        } header: {
+            Text("AN ENDING THAT CAN BE \u{201C}AN\u{201D}")
+        } footer: {
+            Text("The two spellings are said the same, so بًا and بًى are both \u{201C}ban\u{201D}. A bare ending does not force the tanwīn: كتابا can also be \u{201C}two books\u{201D} before another noun, so the sentence decides.")
         }
     }
 
@@ -511,17 +536,14 @@ struct BaaHaaShapesView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "baaHaa")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("baaHaa"))
         #endif
     }
 
@@ -862,17 +884,14 @@ struct LaamAlifShapesView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "laamAlif")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("laamAlif"))
         #endif
     }
 
@@ -1266,11 +1285,10 @@ struct ArabicPracticeView: View {
             }
             .themedListRowBackground()
         }
-        .pageFindBar(String(localized: "Search tests and drills"),
-                     share: PageShare(link: .resource("arabicPractice"), title: String(localized: "Arabic Practice"))) { query in
+        .pageFindBar(String(localized: "Search tests and drills")) { query in
             PracticeResults(query: query, parts: Self.parts)
         }
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle("Arabic Practice")
     }
 

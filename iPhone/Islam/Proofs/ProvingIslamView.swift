@@ -79,7 +79,7 @@ struct ProvingIslamView: View {
             .islamArticleIndexSearch(.proving, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
-        .islamPageBar()
+        .islamPageBar(resource: "provingIslam")
         .navigationTitle("Proving Islam")
         .onAppear {
             IslamArticleSearchModel.prewarm()

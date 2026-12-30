@@ -194,9 +194,8 @@ struct PropheciesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: "Search prophecies",
-                               share: PageShare(link: .resource("propheciesOfProphet"), title: AppLanguage.article("Prophecies of the Prophet")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: "Search prophecies")
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)

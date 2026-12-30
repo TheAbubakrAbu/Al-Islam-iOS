@@ -97,7 +97,7 @@ struct ReadingTestView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle("Reading Test")
         .navigationBarTitleDisplayMode(.inline)
         // A missed word the bank no longer has could never be read right.
@@ -292,7 +292,7 @@ struct ReadingTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
@@ -549,7 +549,7 @@ struct ReadingSessionView: View {
                         questionSections(questions[index])
                     } else {
                         Section {
-                            LoadingStateView(message: nil, symbol: "text.book.closed", size: .page)
+                            LoadingRows(symbol: "text.book.closed")
                         }
                     }
                 }
@@ -564,7 +564,7 @@ struct ReadingSessionView: View {
                 }
             }
         }
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
@@ -1403,7 +1403,7 @@ struct ReadingSessionView: View {
 
             if total > 0 {
                 StudyResultButton(title: String(localized: "Share Result"), systemImage: "square.and.arrow.up") {
-                    presentSystemShareSheet(items: [Self.sharedResult(tier: tier, right: right, total: total, percent: percent, outcome: outcome)])
+                    AppLinkShare.share(Self.sharedResult(tier: tier, right: right, total: total, percent: percent, outcome: outcome))
                 }
             }
 
@@ -1417,12 +1417,11 @@ struct ReadingSessionView: View {
 
     /// A round's score as Share Result sends it: the test and tier, the score, the outcome, and the
     /// link that opens Arabic Practice.
-    private static func sharedResult(tier: ReadingTier?, right: Int, total: Int, percent: Int, outcome: StudyOutcome?) -> String {
-        var lines = [tier.map { String(localized: "Arabic Reading Test: \($0.title)") } ?? String(localized: "Arabic Reading Test")]
-        lines.append(String(localized: "\(right) of \(total) right (\(percent)%)"))
-        if let outcome, outcome != .failed { lines.append(outcome.title) }
-        lines.append(AppLink.resource("arabicPractice").url.absoluteString)
-        return lines.joined(separator: "\n")
+    private static func sharedResult(tier: ReadingTier?, right: Int, total: Int, percent: Int, outcome: StudyOutcome?) -> PageShare {
+        PageShare(link: .resource("arabicPractice"), title: String(localized: "\(right) of \(total) right (\(percent)%)"),
+                  sheetTitle: String(localized: "Share Result"),
+                  source: tier.map { String(localized: "Arabic Reading Test: \($0.title)") } ?? String(localized: "Arabic Reading Test"),
+                  words: { outcome.flatMap { $0 == .failed ? nil : $0.title } })
     }
 
     private var speedMessage: String {

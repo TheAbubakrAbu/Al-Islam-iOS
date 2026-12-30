@@ -294,10 +294,20 @@ struct LegendRuleSection: Identifiable {
                 meaning: String(localized: "Read only at a stop"), sample: "نَا۠", color: .droppedLetter,
                 gist: String(localized: "Seven words end in an alif that is not read when you read on, and is read as a long aa when you stop on the word. The first is أَنَا۠, \"I\", wherever it comes."),
                 tip: String(localized: "A small upright oval over the alif marks them. سَلَٰسِلَاْ has the round circle instead, since you may also stop on its laam."),
-                examples: [TajweedPhraseExample(109, 4, 1, paints: [.droppedLetter]), TajweedPhraseExample(18, 38, 0, paints: [.droppedLetter]),
-                           TajweedPhraseExample(33, 10, 15, paints: []), TajweedPhraseExample(33, 66, 10, paints: []),
-                           TajweedPhraseExample(33, 67, 7, paints: []), TajweedPhraseExample(76, 4, 3, paints: [.droppedLetter]),
-                           TajweedPhraseExample(76, 15, 7, paints: [])]
+                // Which are gray and which are not, and why (Abu, 2026-12-29: "The seven alifs some are grayed in
+                // the example some arent"): the color follows what is read where the word stands.
+                kinds: [
+                    TajweedRuleKind(id: "inside", name: String(localized: "Inside an Āyah: Gray"), arabic: "",
+                                    detail: String(localized: "You read on from these words, so the alif is not said, and it is gray. Stop on one of them and it is said."),
+                                    examples: [TajweedPhraseExample(109, 4, 1, paints: [.droppedLetter]),
+                                               TajweedPhraseExample(18, 38, 0, paints: [.droppedLetter]),
+                                               TajweedPhraseExample(76, 4, 3, paints: [.droppedLetter])]),
+                    TajweedRuleKind(id: "ayahEnd", name: String(localized: "At the End of an Āyah: Not Gray"), arabic: "",
+                                    detail: String(localized: "These four words end their āyah, where you stop, so the alif is said, and it keeps its own color. Join one to the next āyah and it is not said."),
+                                    examples: [TajweedPhraseExample(33, 10, 15, paints: []), TajweedPhraseExample(33, 66, 10, paints: []),
+                                               TajweedPhraseExample(33, 67, 7, paints: []), TajweedPhraseExample(76, 15, 7, paints: [])]),
+                ],
+                hero: TajweedPhraseExample(109, 4, 1, paints: [.droppedLetter])
             ),
             LegendRule(
                 id: "tanweenAlif", name: String(localized: "Alif of the Tanween"), arabic: "أَلِفُ تَنوِينِ الفَتح",
@@ -788,7 +798,7 @@ struct LegendKeySection: Identifiable {
                       color: .maddSeparated, counts: QiraatMaddLength(2, 4, 5),
                       gist: String(localized: "A long vowel ends one word and a hamzah begins the next, even where the two are written as one word."),
                       ruleIDs: ["munfasil", "munfasilHukmi", "silahKubra"]),
-            LegendKey(id: "aarid", name: "ʿĀriḍ & Līn", arabic: "المَدُّ العَارِضُ وَاللِّين", brief: String(localized: "Madds at a stop"), mark: LegendMark(("ـِي", .maddSukoon), ("ن", nil)),
+            LegendKey(id: "aarid", name: "ʿĀriḍ & Līn", arabic: "المَدُّ العَارِضُ وَاللِّين", brief: String(localized: "At a stop"), mark: LegendMark(("ـِي", .maddSukoon), ("ن", nil)),
                       color: .maddSukoon, counts: QiraatMaddLength(2, 4, 6),
                       gist: String(localized: "Your stop takes the last letter's vowel away, so the long vowel or soft letter before it may be held longer."),
                       ruleIDs: ["aarid", "leen"]),

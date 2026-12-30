@@ -758,7 +758,7 @@ struct RakahCounterPhoneView: View {
                 }
             #endif
         }
-        .islamPageBar()
+        .islamPageBar(resource: "rakahCounter")
         .navigationTitle("Rakah Counter")
         .onAppear(perform: matchCurrentPrayer)
         .fullScreenCover(isPresented: $isPraying, onDismiss: askAboutLastPrayer) {
@@ -918,7 +918,7 @@ struct RakahCounterPhoneView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
-                        Image(systemName: "arrow.up.right")
+                        Image(systemName: "arrow.up.forward")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(.secondary)
                     }

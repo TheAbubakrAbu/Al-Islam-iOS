@@ -73,7 +73,7 @@ struct WallpaperView: View {
         }
         .applyConditionalListStyle()
         // The tile's name, so the screen a tile opens is titled as the tile is (Design Grammar section 9).
-        .islamPageBar()
+        .islamPageBar(resource: "islamicWallpapers")
         .navigationTitle("Islamic Wallpapers")
         #if DEBUG
         .onAppear { MemoryFootprint.logLater("wallpapers") }

@@ -33,7 +33,7 @@ struct GrammarTestView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "grammarPractice")
         .navigationTitle("Grammar Test")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { progress.forgetUnreachable() }
@@ -203,7 +203,7 @@ struct GrammarTestTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "grammarPractice")
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
@@ -354,7 +354,7 @@ struct GrammarTestSessionView: View {
                         questionSections(questions[index])
                     } else {
                         Section {
-                            LoadingStateView(message: nil, symbol: "checkmark.seal", size: .page)
+                            LoadingRows(symbol: "checkmark.seal")
                         }
                     }
                 }
@@ -368,7 +368,7 @@ struct GrammarTestSessionView: View {
                 }
             }
         }
-        .islamPageBar()
+        .islamPageBar(resource: "grammarPractice")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         // The questions teach the marks, so the marks stay on whatever the reader has chosen elsewhere.

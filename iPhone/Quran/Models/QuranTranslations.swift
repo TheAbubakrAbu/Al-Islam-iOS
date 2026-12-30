@@ -187,6 +187,8 @@ struct QuranTranslation: Identifiable, Equatable {
     /// has more: Maududi's and Daryabadi's are left out because its copies have words broken in two on their
     /// pages ("protec-tors", "bro ther"), and a text is shown as published; the rest are outside the app's scope
     /// or barely read. Translation Comparison still lists them all, an ayah at a time.
+    /// Maududi's Urdu (`ur.maududi`) is left out for the same reason, counted on 2026-12-29: 273 words broken by a
+    /// space in 252 ayahs, against 8 in Jalandhry's, and not one full stop. Quran.com's copy (97) has 272.
     static let english: [QuranTranslation] = [
         .init(id: "english_hilali_khan", language: "en", translator: "Hilali & Khan", source: .quranEnc),
         .init(id: "en.yusufali", language: "en", translator: "Abdullah Yusuf Ali", source: .alQuranCloud),

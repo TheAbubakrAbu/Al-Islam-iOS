@@ -26,6 +26,7 @@ struct QiraatPlaceListSpot: Equatable {
 
 struct QiraatPlaceListView: View {
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @Environment(\.pageOpening) private var pageOpening
 
     private let start: QiraatPlaceSet
     /// The Explorer's own way to a place; nil pushes an Explorer.
@@ -42,21 +43,23 @@ struct QiraatPlaceListView: View {
     @State private var numbers = QiraatWordNumbers.ifMade
     @State private var ways: Int?
     @State private var kind: QiraatChangeKind?
+    @State private var sense: QiraatSense?
     @State private var door: QiraatNumbersDoor?
 
     init(_ set: QiraatPlaceSet, at spot: Int? = nil, pick: ((QiraatWordNumbers.Place, QiraatPlaceListSpot) -> Void)? = nil) {
         start = set
         self.spot = spot
         self.pick = pick
-        if case let .browse(ways, kind) = set {
+        if case let .browse(ways, kind, sense) = set {
             _ways = State(initialValue: ways)
             _kind = State(initialValue: kind)
+            _sense = State(initialValue: sense)
         }
     }
 
-    /// The set shown: the one asked for, or the whole list held to its two filters.
+    /// The set shown: the one asked for, or the whole list held to its three filters.
     private var set: QiraatPlaceSet {
-        if case .browse = start { return .browse(ways: ways, kind: kind) }
+        if case .browse = start { return .browse(ways: ways, kind: kind, sense: sense) }
         return start
     }
 
@@ -116,6 +119,7 @@ struct QiraatPlaceListView: View {
             }
         }
         .applyConditionalListStyle()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle(start.title)
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $door) {
@@ -128,7 +132,7 @@ struct QiraatPlaceListView: View {
                 // The rows are in the List before it is asked to scroll among them.
                 if spot != nil { try? await Task.sleep(nanoseconds: 80_000_000) }
             }
-            if let spot { proxy.scrollTo(Self.rowID(spot), anchor: .center) }
+            if let spot { pageOpening.whenBuilt { proxy.scrollTo(Self.rowID(spot), anchor: .center) } }
         }
         }
     }
@@ -146,7 +150,7 @@ struct QiraatPlaceListView: View {
 
     // MARK: What the list is
 
-    /// What the list holds and how much of it, and the whole list's two filters.
+    /// What the list holds and how much of it, and the whole list's three filters.
     @ViewBuilder
     private func summary(_ numbers: QiraatWordNumbers, _ places: [QiraatWordNumbers.Place]) -> some View {
         Section {
@@ -155,6 +159,9 @@ struct QiraatPlaceListView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if browses {
+                filter(String(localized: "Does the meaning change?"),
+                       choices: QiraatSense.allCases.map { (Optional($0), $0.title) },
+                       chosen: sense) { sense = $0 }
                 filter(String(localized: "How many ways a word is read"),
                        choices: numbers.ways.keys.sorted().map { (Optional($0), String(localized: "\($0) ways")) },
                        chosen: ways) { ways = $0 }
@@ -233,9 +240,10 @@ private struct QiraatPlaceRow: View, Equatable {
                 Text(verbatim: place.reference)
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
-                Text(place.kind.title)
+                Text(place.sense == .unmarked ? place.kind.title : place.kind.title + JoinSeparator.dot + place.sense.title)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
@@ -248,9 +256,7 @@ private struct QiraatPlaceRow: View, Equatable {
                     VStack(alignment: .leading, spacing: 5) {
                         QiraatReaderPills(tags: tags, accent: accent)
                         FlowLayout(spacing: 8) {
-                            Text(QiraatReaderNames.count(tags))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            CountPill(count: tags.count, countText: QiraatReaderNames.count(tags))
                             QiraatReaderBeads(tags: tags).equatable()
                         }
                     }
@@ -363,14 +369,8 @@ struct QiraatSurahCountsView: View {
                                     Text(verbatim: "\(row.id.formatted()). \(QiraatPrintNumbers.surahName(row.id))".interfaceParagraph)
                                         .font(.subheadline.weight(.semibold))
                                     ForEach(row.counts, id: \.ayahs) { count in
-                                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                            Text(verbatim: count.ayahs.formatted())
-                                                .font(.subheadline.weight(.semibold))
-                                                .monospacedDigit()
-                                                .frame(minWidth: 34, alignment: .leading)
-                                            QiraatReadersFlow(tags: count.tags, accent: appearance.accent, compact: true, showsBeta: false)
-                                                .frame(maxWidth: .infinity, alignment: .leading)
-                                        }
+                                        QiraatLabelledReaders(Text(verbatim: count.ayahs.formatted()).fontWeight(.semibold), tags: count.tags,
+                                                              accent: appearance.accent, font: .subheadline.monospacedDigit(), column: 34)
                                     }
                                 }
                                 .padding(.vertical, 3)
@@ -394,6 +394,7 @@ struct QiraatSurahCountsView: View {
                 proxy.scrollTo(focus, anchor: .center)
             }
         }
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle(String(localized: "Surah by Surah"))
         .navigationBarTitleDisplayMode(.inline)
     }

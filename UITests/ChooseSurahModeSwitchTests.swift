@@ -182,6 +182,49 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     }
 
     /// Opens Reading Options and taps List, Pages or Printed PDF.
+    /// The title menu's pairs (Abu, 2026-12-29: "left and right Surah left and right juz and only on list left and right
+    /// page"): the menu stays open from tap to tap and its names move with the reader. Then the next surah opens at its own
+    /// first ayah, whatever was landed on in the one before it (it opened at 3:142 after 2:142 and a step to juz 3).
+    func testTheTitleMenuStepsBySurahJuzAndPage() {
+        var app = launch(["-quranListMode", "-lastRead", "2:142"])
+        openTitleMenu(app)
+        XCTAssertTrue(step(app, "Page 21").exists)
+        step(app, "Page 23").tap()
+        XCTAssertTrue(step(app, "Page 24").waitForExistence(timeout: 5), "the menu closed, or did not move on to page 23")
+        XCTAssertTrue(step(app, "Page 22").exists)
+        step(app, "3", of: "Juz").tap()
+        XCTAssertTrue(step(app, "Page 43").waitForExistence(timeout: 5), "juz 3 begins on page 42")
+        step(app, "Imrān").tap()
+        XCTAssertTrue(step(app, "Page 51").waitForExistence(timeout: 5), "Ali Imran did not open at its beginning, page 50")
+        step(app, "Al-Baqarah").tap()
+        step(app, "Al-Fātiḥah").tap()
+        XCTAssertTrue(step(app, "Page 2").waitForExistence(timeout: 5))
+        let end = app.buttons.matching(NSPredicate(format: "label CONTAINS 'First Sūrah'")).firstMatch
+        XCTAssertTrue(end.exists && !end.isEnabled, "nothing is before al-Fatihah, and the button says so")
+
+        app = launch(["-quranPageMode", "-mushafPageLanguage", "arabic", "-lastRead", "60:1"])
+        openTitleMenu(app)
+        XCTAssertFalse(step(app, "Page 550").exists, "a page is turned by a swipe")
+        step(app, "29", of: "Juz").tap()
+        XCTAssertTrue(step(app, "30", of: "Juz").waitForExistence(timeout: 8))
+        XCTAssertTrue(step(app, "Al-Qalam").exists, "juz 29 opens on al-Mulk")
+    }
+
+    private func openTitleMenu(_ app: XCUIApplication) {
+        let title = app.buttons["readerTitleMenu"]
+        XCTAssertTrue(title.waitForExistence(timeout: 15), "no reader on screen")
+        Thread.sleep(forTimeInterval: 3)
+        title.tap()
+        XCTAssertTrue(app.buttons["Choose Sūrah"].waitForExistence(timeout: 5), "the title opened no menu")
+    }
+
+    /// A side of a pair: the arrow is part of its words, so "Page 2" is not "Page 21".
+    private func step(_ app: XCUIApplication, _ name: String, of unit: String = "") -> XCUIElement {
+        let tail = "[^0-9]*$"
+        return app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s)(\u{2039}|Previous|Next|\(unit)).*" + name + tail))
+            .firstMatch
+    }
+
     private func switchReadingMode(_ app: XCUIApplication, to item: String) {
         let menu = app.buttons["readerModeButton"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10), "no Reading Options on screen")

@@ -70,11 +70,13 @@ struct TajweedLessonDetailView: View {
                 }
                 .themedListRowBackground()
             }
-            // The lesson's search bar at the foot with its share circle beside it, and the AI alone at
-            // the top right (Abu, 2026-11-24: "add a search bar to those pages with no search bar
-            // ... Tajweed course if possible"). Its words as shown for the bar, in English for the AI.
+            // The lesson's search bar at the foot, and Share and the AI in its ⋯ (Abu, 2026-11-24: "add a
+            // search bar to those pages with no search bar ... Tajweed course if possible"). Its words as
+            // shown for the bar, in English for the AI.
             .searchablePage(id: IslamArticle.lessonPrefix + lesson.id,
-                            share: PageShare(link: .lesson(lesson.id), title: lesson.titleEn.localizedDisplay),
+                            share: PageShare(link: .lesson(lesson.id), title: lesson.titleEn.localizedDisplay, sheetTitle: String(localized: "Share Lesson"),
+                                             source: String(localized: "Tajweed Course"),
+                                             text: { [lesson] in lesson.searchPage(quranData: QuranData.shared).plainWords }),
                             page: { [lesson] in lesson.searchPage(quranData: QuranData.shared) },
                             ai: { [lesson] in lesson.aiArticle },
                             disableNowPlayingInset: true, steps: steps)
@@ -359,11 +361,7 @@ struct TajweedLessonDetailView: View {
                             QuotedArabicText(set.label.localizedDisplay, .subheadline, weight: .bold)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 8)
-                            Text("\(set.letters.count)")
-                                .font(.caption.weight(.bold))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                                .hiddenInSimple(.sectionCounts)
+                            CountPill(count: set.letters.count, inRow: true)
                         }
                         if !set.note.isEmpty {
                             TajweedNoteText(text: set.note)
@@ -1405,7 +1403,7 @@ struct TajweedQuizCards: View {
                     choiceButton(choice, index: choiceIndex, question: question, questionIndex: index, chosen: chosen)
                 }
             }
-            if let chosen {
+            .opensBelow(chosen, spacing: 11) { chosen in
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
@@ -1437,9 +1435,7 @@ struct TajweedQuizCards: View {
         return Button {
             guard answers[questionIndex] == nil else { return }
             Settings.shared.hapticFeedback()
-            withAnimation(appearance.reduceAnimations ? nil : .easeOut(duration: 0.18)) {
-                answers[questionIndex] = index
-            }
+            RowGrowth.toggle { answers[questionIndex] = index }
         } label: {
             HStack(spacing: 10) {
                 if isArabic {

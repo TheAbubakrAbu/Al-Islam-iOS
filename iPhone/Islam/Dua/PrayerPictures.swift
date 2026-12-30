@@ -423,7 +423,7 @@ struct PrayerPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "rakahCounter")
         .navigationTitle(String(localized: "The Prayer in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
     }

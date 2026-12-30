@@ -20,18 +20,12 @@ struct SettingsAdhanView: View {
     /// "How Traveling Mode Works", raised by the first Traveling Mode On card's third button.
     @State private var showTravelingExplainer = false
 
-    @State private var showAlert: AlertType?
-    enum AlertType: Identifiable {
-        case travelTurnOnAutomatic, travelTurnOffAutomatic, calculationAutomaticChanged
-
-        var id: Int {
-            switch self {
-            case .travelTurnOnAutomatic: return 1
-            case .travelTurnOffAutomatic: return 2
-            case .calculationAutomaticChanged: return 3
-            }
-        }
-    }
+    #if os(iOS)
+    /// What a switch here just changed by itself, asked on a card at that switch (`AutomaticQuestion`).
+    @State private var asking: AutomaticQuestion?
+    #else
+    @State private var showAlert = false
+    #endif
 
     @State var showNotifications: Bool
     private let presentedAsSheet: Bool
@@ -47,20 +41,6 @@ struct SettingsAdhanView: View {
         self._showNotifications = State(initialValue: showNotifications)
         self.presentedAsSheet = presentedAsSheet
         self.standalonePage = standalonePage
-    }
-
-    /// The card's copy, shared with the Adhan tab's copy of these dialogs (`Settings.AutoChangeCard`).
-    private var autoChangeCard: Settings.AutoChangeCard? {
-        switch showAlert {
-        case .travelTurnOnAutomatic: return settings.autoChangeCard(.travelOn)
-        case .travelTurnOffAutomatic: return settings.autoChangeCard(.travelOff)
-        case .calculationAutomaticChanged: return settings.autoChangeCard(.calculation)
-        case .none: return nil
-        }
-    }
-
-    private var dialogTitle: String {
-        autoChangeCard?.title ?? ""
     }
 
     var body: some View {
@@ -92,10 +72,10 @@ struct SettingsAdhanView: View {
         // location, or switching one of the automatic modes on - and only once the resulting refresh has
         // settled. It is deliberately NOT driven by an `.onChange` on the travel/calculation flags themselves:
         // watching those means the dialog fires the moment a background location update flips one, over and
-        // over, whether or not this screen is on screen. The dialog's buttons clear the flags.
+        // over, whether or not this screen is on screen. Its two answers clear the flags.
         .onChange(of: settings.homeLocation) { _ in
             settings.fetchPrayerTimes {
-                presentAutoChangeDialogIfPending()
+                askWhatChanged()
             }
         }
         .onChange(of: settings.travelAutomatic) { newValue in
@@ -104,124 +84,50 @@ struct SettingsAdhanView: View {
                 if settings.homeLocation == nil {
                     settings.setTravelingModeManually(false)
                 } else {
-                    presentAutoChangeDialogIfPending()
+                    askWhatChanged()
                 }
             }
         }
         .onChange(of: settings.calculationAutomatic) { newValue in
             guard newValue else { return }
             settings.fetchPrayerTimes(force: true) {
-                presentAutoChangeDialogIfPending()
+                askWhatChanged()
             }
         }
         .onChange(of: settings.prayerCalculation) { _ in
             guard settings.calculationAutoChanged else { return }
-            presentAutoChangeDialogIfPending()
+            askWhatChanged()
         }
-        // NOTE: Confirmation-dialog buttons intentionally avoid `role: .cancel`. On iOS 26+ a `.cancel`
-        // button is hidden from the action sheet (the system expects you to cancel by tapping outside / the
-        // dim background instead), so a meaningful "Confirm: Keep On"-style choice would silently disappear.
-        // Plain buttons always render; tapping outside still cancels. Applies to all confirmation dialogs.
-        .confirmationDialog(dialogTitle, isPresented: autoChangeDialogBinding, titleVisibility: .visible) {
-            autoChangeDialogButtons
-        } message: {
-            autoChangeDialogMessage
+        #if os(iOS)
+        // Answered here or on the Adhan tab, or turned round by a new verdict: the card goes.
+        .onChange(of: AutomaticQuestion.standing(settings)) { standing in
+            if asking != standing { asking = nil }
         }
+        #else
+        .modifier(WatchMethodQuestion(isAsking: $showAlert))
+        #endif
     }
 
-    /// A dialog anchored only to the root list cannot present while the user is on a *pushed* sub-screen - 
-    /// which is exactly why the Traveling Mode confirmation never appeared (the toggle lives on the pushed
-    /// "Traveling Mode" screen). The binding and content are shared so the same dialog can also be attached
-    /// to the sub-screens, and whichever one is actually on screen presents it.
-    private var autoChangeDialogBinding: Binding<Bool> {
-        Binding(
-            get: { showAlert != nil },
-            set: { if !$0 { showAlert = nil } }
-        )
-    }
-
-    /// Raise the auto-change confirmation if one is pending. Deferred a beat, so the dialog doesn't try to
-    /// present while the toggle that triggered it is still animating - presenting into a mid-flight layout is
-    /// how a confirmation ends up silently dropped.
-    private func presentAutoChangeDialogIfPending() {
+    /// Asks about what the switch just changed, if it changed anything. A beat later, so the card does not
+    /// come up while the switch is still moving.
+    private func askWhatChanged() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            guard showAlert == nil else { return }
-            // Travel dialogs only on the device that owns the auto-check - never on a paired watch, where
-            // the phone decides and these buttons would flip the just-synced value straight back.
-            if settings.ownsTravelingModeAutoCheck, settings.travelTurnOnAutomatic {
-                showAlert = .travelTurnOnAutomatic
-            } else if settings.ownsTravelingModeAutoCheck, settings.travelTurnOffAutomatic {
-                showAlert = .travelTurnOffAutomatic
-            } else if settings.ownsAutomaticCalculationCheck, settings.calculationAutoChanged {
-                // Same rule for the calculation card: a paired watch takes the phone's method, so its
-                // buttons would fight the value it was just handed.
-                showAlert = .calculationAutomaticChanged
-            }
-        }
-    }
-
-    /// Accept first, put back second, no destructive red (see `AutoChangeCard`).
-    @ViewBuilder
-    private var autoChangeDialogButtons: some View {
-        switch showAlert {
-        case .travelTurnOnAutomatic:
-            Button(settings.autoChangeCard(.travelOn).confirmTitle) {
-                settings.hapticFeedback()
-                settings.confirmTravelAutomaticChange()
-            }
-
-            Button(settings.autoChangeCard(.travelOn).overrideTitle) {
-                settings.hapticFeedback()
-                settings.overrideTravelingMode(keepOn: false)
-            }
-
-            // The first card only: the explanation, which ends in these same two answers (see the
-            // Adhan tab's copy of this card). Asking keeps the mode on, as "Keep On" does.
             #if os(iOS)
-            if let explain = settings.autoChangeCard(.travelOn).explainTitle {
-                Button(explain) {
-                    settings.hapticFeedback()
-                    settings.confirmTravelAutomaticChange()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showTravelingExplainer = true }
-                }
-            }
+            if asking == nil { asking = AutomaticQuestion.standing(settings) }
+            #else
+            // Only on the watch that owns the region detection: a paired one takes the phone's method, so
+            // its buttons would fight the value it was just handed.
+            if settings.ownsAutomaticCalculationCheck, settings.calculationAutoChanged { showAlert = true }
             #endif
-
-        case .travelTurnOffAutomatic:
-            Button(settings.autoChangeCard(.travelOff).confirmTitle) {
-                settings.hapticFeedback()
-                settings.confirmTravelAutomaticChange()
-            }
-
-            Button(settings.autoChangeCard(.travelOff).overrideTitle) {
-                settings.hapticFeedback()
-                settings.overrideTravelingMode(keepOn: true)
-            }
-
-        case .calculationAutomaticChanged:
-            Button(settings.autoChangeCard(.calculation).confirmTitle) {
-                settings.hapticFeedback()
-                settings.confirmAutomaticCalculationChange()
-            }
-
-            Button(settings.autoChangeCard(.calculation).overrideTitle) {
-                settings.hapticFeedback()
-                settings.overrideAutomaticCalculationKeepingPrevious()
-            }
-
-        case .none:
-            EmptyView()
         }
     }
 
-    @ViewBuilder
-    private var autoChangeDialogMessage: some View {
-        if let card = autoChangeCard {
-            Text(card.message)
-        } else {
-            EmptyView()
-        }
+    #if os(iOS)
+    /// The question while it is one of `kinds`: each switch asks only about what it changes.
+    private func question(_ kinds: Set<AutomaticQuestion>) -> Binding<AutomaticQuestion?> {
+        Binding(get: { asking.flatMap { kinds.contains($0) ? $0 : nil } }, set: { asking = $0 })
     }
+    #endif
 
     /// Shared scaffold for each Adhan settings sub-screen: themed list + standard style + title.
     @ViewBuilder
@@ -239,26 +145,19 @@ struct SettingsAdhanView: View {
         .navigationTitle(title)
     }
 
-    // The confirmation is attached to these pushed screens as well as the root list. The toggles that trigger
-    // it live *here*, and a dialog anchored only to the (now off-screen) root list could never present - 
-    // which is why the Traveling Mode confirmation appeared to do nothing.
     private var prayerCalculationDestination: some View {
+        #if os(iOS)
+        PrayerCalculationListView(asking: question([.calculation]))
+        #else
+        // On this pushed page as well as the root: a dialog on the page under it could never come up.
         PrayerCalculationListView()
-            .confirmationDialog(dialogTitle, isPresented: autoChangeDialogBinding, titleVisibility: .visible) {
-                autoChangeDialogButtons
-            } message: {
-                autoChangeDialogMessage
-            }
+            .modifier(WatchMethodQuestion(isAsking: $showAlert))
+        #endif
     }
 
     private var travelingModeDestination: some View {
         adhanSettingsSubList(title: String(localized: "Traveling Mode")) {
             travelingModeSection
-        }
-        .confirmationDialog(dialogTitle, isPresented: autoChangeDialogBinding, titleVisibility: .visible) {
-            autoChangeDialogButtons
-        } message: {
-            autoChangeDialogMessage
         }
         #if os(iOS)
         .sheet(isPresented: $showTravelingExplainer) {
@@ -351,6 +250,8 @@ struct SettingsAdhanView: View {
         Section(header: Text("PRAYER TIMES").phoneHeader()) {
             #if !os(iOS)
             adhanPageLink(.prayerCalculation) { prayerCalculationDestination }
+            #else
+            PrayerCityRow()
             #endif
             adhanPageLink(.travelingMode) { travelingModeDestination }
             #if os(iOS)
@@ -371,12 +272,18 @@ struct SettingsAdhanView: View {
         // someone who marked a prayer in the last fourteen days, and ON THE ADHAN TAB below can put
         // it away in either mode, so this is its door the rest of the time (Docs/Product/Simple Mode
         // Guide.md, rule 3); with the tracker on the tab it is a second way in.
-        Section(header: Text("SKY AND TRACKER")) {
+        Section(header: Text("SKY AND TRACKERS")) {
             adhanPageLink(.sky, tint: SettingsTint.sky) { skyDestination }
 
             NavigationLink(destination: LazyDestination { PrayerTrackerView() }) {
                 SettingsRowLabel(title: String(localized: "Prayer Tracker"), systemImage: "checklist",
                                  subtitle: String(localized: "History, streaks and insights"), tint: SettingsTint.prayer)
+            }
+            .tint(settings.accentColor.color)
+
+            NavigationLink(destination: LazyDestination { FastingView().openScreen(.fastingTracker) }) {
+                SettingsRowLabel(title: String(localized: "Fasting Tracker"), systemImage: "moon.stars.fill",
+                                 subtitle: String(localized: "Ramadan, voluntary fasts and days to make up"), tint: SettingsTint.prayer)
             }
             .tint(settings.accentColor.color)
         }
@@ -724,6 +631,9 @@ struct SettingsAdhanView: View {
         SettingsToggle(String(localized: "Automatic Traveling Mode"),
                        caption: String(localized: "On past 48 mi (77 km) from home, off once back"),
                        isOn: $adhanSettings.travelAutomatic)
+            .asksAutomaticQuestion(question([.travelOn, .travelOff]), explain: {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { showTravelingExplainer = true }
+            })
         #endif
     }
 
@@ -854,7 +764,7 @@ struct SettingsAdhanView: View {
 
 
 #if os(iOS)
-/// The adhan choices in two groups, not one run of nineteen names: the tones (with Default, the same
+/// The adhan choices in two groups, not one run of twenty names: the tones (with Default, the same
 /// six the ALERT TONE picker offers) and then the calls to prayer. The one list behind both Adhan
 /// Sound rows, on Notifications and in Prayer Settings' ESSENTIALS.
 struct AdhanSoundOptions: View {
@@ -1081,7 +991,7 @@ struct NotificationView: View {
             guard phase == .active else { return }
             requestAuthorizationAndFetchPrayerTimes()
         }
-        .confirmationDialog("Notifications Off", isPresented: $showAlert, titleVisibility: .visible) {
+        .questionDialog("Notifications Off", isPresented: $showAlert, titleVisibility: .visible) {
             // The phone's alone: no app can open the watch's Settings, so the button did nothing there.
             #if os(iOS)
             Button("Open Settings") {
@@ -1205,6 +1115,13 @@ struct NotificationView: View {
                                          tint: SettingsTint.notifications, value: prayerNotificationsSummary.localizedDigits)
                     }
 
+                    // The mosque's own times, their reminder and the counter after the adhan (IqamahPages.swift).
+                    NavigationLink(destination: LazyDestination { IqamahSettingsView() }) {
+                        SettingsRowLabel(title: SettingsNotificationsPage.iqamah.title,
+                                         systemImage: SettingsNotificationsPage.iqamah.systemImage,
+                                         tint: SettingsTint.notifications, value: settings.iqamahSummary)
+                    }
+
                     SettingsMenuRow(String(localized: "Adhan Sound"), systemImage: "speaker.wave.2.fill",
                                     tint: SettingsTint.notifications, selection: $adhanSettings.adhanNotificationSound) {
                         AdhanSoundOptions()
@@ -1316,6 +1233,17 @@ struct NotificationView: View {
                         SettingsToggle(String(localized: "Remind a Day Before"), caption: String(localized: "The evening before each Islamic date"), isOn: $adhanSettings.dateNotificationsDayBefore)
                         .settingsDependent()
                     }
+
+                    // The fasts the calendar does not announce, each with its own switch (FastingPages.swift).
+                    #if os(iOS)
+                    NavigationLink(destination: LazyDestination { FastingRemindersView() }) {
+                        SettingsRowLabel(title: SettingsNotificationsPage.fastingReminders.title,
+                                         systemImage: SettingsNotificationsPage.fastingReminders.systemImage,
+                                         subtitle: SettingsNotificationsPage.fastingReminders.caption,
+                                         tint: SettingsTint.notifications, value: settings.fastingRemindersSummary)
+                    }
+                    .tint(settings.accentColor.color)
+                    #endif
                 }
 
                 #if os(iOS)
@@ -1352,6 +1280,8 @@ struct NotificationView: View {
         case .prayerRemindersMore: PrayerNotificationWordingView()
         case .naggingMode: MoreNotificationView()
         case .naggingOptions: NaggingOptionsView()
+        case .fastingReminders: FastingRemindersView()
+        case .iqamah: IqamahSettingsView()
         #if HAS_QURAN
         case .sunnahReminders: SunnahRemindersView()
         #endif
@@ -1668,7 +1598,12 @@ struct NotificationView: View {
         let current = await center.notificationSettings()
         switch current.authorizationStatus {
         case .authorized, .provisional, .ephemeral:
+            // Nothing to answer, so nothing asks: the notice at the top says it and goes (2026-12-29).
+            #if os(iOS)
+            AppNotice.shared.done(String(localized: "Notifications are already turned on."))
+            #else
             requestAccessAlertMessage = String(localized: "Notifications are already turned on.")
+            #endif
         case .denied:
             requestAccessAlertMessage = String(localized: "Notifications are turned off. Open Settings to enable them.")
         case .notDetermined:
@@ -1864,7 +1799,7 @@ struct MoreNotificationView: View {
 
     /// The symbol each prayer's row wears: the Manual Offsets steppers' for the daily prayers, the
     /// Optional Prayers switches' for the optional times.
-    private static func symbol(for prayer: String) -> String {
+    static func symbol(for prayer: String) -> String {
         switch prayer {
         case "Fajr": return "sunrise"
         case "Shurooq": return "sunrise.fill"
@@ -1998,7 +1933,7 @@ struct MoreNotificationView: View {
         .onDisappear {
             settings.fetchPrayerTimes(notification: true)
         }
-        .confirmationDialog("Notifications Off", isPresented: $showAlert, titleVisibility: .visible) {
+        .questionDialog("Notifications Off", isPresented: $showAlert, titleVisibility: .visible) {
             #if os(iOS)
             Button("Open Settings") {
                 settings.hapticFeedback()
@@ -2684,6 +2619,9 @@ extension SettingsSearchEntry {
         .init(title: "Alert Tone", path: "Notifications", keywords: "tone chime ding sound reminder alert", destination: .notifications),
         .init(title: "Hijri Calendar Notifications", path: "Notifications", keywords: "islamic events eid ramadan reminders", destination: .notifications),
         .init(title: "Remind a Day Before", path: "Notifications", keywords: "islamic dates day before tomorrow ramadan eid heads up early", destination: .notifications),
+        .init(title: "Fasting Reminders", path: "Notifications", keywords: "fast fasting sawm siyam roza monday thursday white days ayyam al-bid beed 13 14 15 shawwal six make up qada missed ramadan suhoor", destination: .notificationsPage(.fastingReminders)),
+        .init(title: "Iqamah", path: "Notifications", keywords: "iqama iqaamah iqamat jamaah congregation mosque masjid time times minutes after adhan reminder notification second call", destination: .notificationsPage(.iqamah)),
+        .init(title: "Counter After the Adhan", path: "Notifications → Iqamah", keywords: "counter timer count up countdown since adhan until iqamah minutes elapsed how long ago", destination: .notificationsPage(.iqamah)),
         .init(title: "Prayer Reminders & Pre-Notifications", path: "Notifications → Prayer Notifications", keywords: "before minutes early alert all prayers prenotification remind", destination: .notificationsPage(.prayerReminders)),
         .init(title: "Per-Prayer Notifications & Adhan", path: "Notifications → Prayer Notifications", keywords: "per prayer each fajr dhuhr asr maghrib isha own sound short adhan play adhan prenotification duhaa midnight last third", destination: .notificationsPage(.prayerReminders)),
         .init(title: "Today's Notifications", path: "Notifications → Prayer Notifications", keywords: "preview today day schedule times list every prayer notification what will i get hide show", destination: .notificationsPage(.prayerReminders)),
@@ -2722,6 +2660,7 @@ extension SettingsSearchEntry {
         .init(title: "Prayer Settings", path: "Al-Adhan", keywords: "salah salat times adhan", destination: .prayerSettings),
         .init(title: "Traveling Mode on the Adhan Tab", path: "Prayer Settings → Traveling Mode", keywords: "traveling travel card show hide remove put away qasr home city ask question adhan tab", destination: .prayerPage(.travelingMode)),
         .init(title: "Flight Mode on the Adhan Tab", path: "Prayer Settings → Flight Mode", keywords: "flight plane card show hide remove put away airport ask question adhan tab", destination: .prayerPage(.flightMode)),
+        .init(title: "Fasting Tracker", path: "Prayer Settings", keywords: "fast fasting sawm siyam roza ramadan voluntary sunnah make up missed days qada owed white days ayyam al-bid monday thursday shawwal arafah ashura calendar", destination: .fastingTracker),
         .init(title: "Prayer Tracker on the Adhan Tab", path: "Prayer Settings", keywords: "prayer tracker show hide remove collapse fold put away card streak checklist marks adhan tab", destination: .prayerSettings),
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
         .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .helpAndTips(.adhan), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
@@ -2731,6 +2670,7 @@ extension SettingsSearchEntry {
         .init(title: "Traveling Mode (Qasr)", path: "Prayer Settings → Traveling Mode", keywords: "travel shorten combine journey safar 48 miles automatic", destination: .prayerPage(.travelingMode)),
         .init(title: "Show Full Prayers", path: "Prayer Settings → Traveling Mode", keywords: "full prayers qasr shorten combine traveling travel", destination: .prayerPage(.travelingMode)),
         .init(title: "Automatic Traveling Mode", path: "Prayer Settings → Traveling Mode", keywords: "automatic auto detect 48 miles 77 km home city away location turn on by itself", destination: .prayerPage(.travelingMode)),
+        .init(title: "City for Prayer Times", path: "Prayer Settings", keywords: "choose pick city manually manual location off no gps without location permission place town set change", destination: .prayerSettings),
         .init(title: "Set Home City", path: "Prayer Settings → Traveling Mode", keywords: "home city hometown where i live change home location traveling distance", destination: .prayerPage(.travelingMode)),
         .init(title: "Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "plane airplane aeroplane flying flight in the air prayer times on a plane airport takeoff landing altitude sunset later qibla seat", destination: .prayerPage(.flightMode)),
         .init(title: "Turn On Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "start flight plane flying now gps follow no airport one tap", destination: .prayerPage(.flightMode)),
@@ -2818,6 +2758,30 @@ struct TimeFormatView: View {
 ///
 /// It replaced a wheel `Picker`, which could show neither the angles nor a search field, and which offered
 /// only the dozen methods the Adhan package's enum happened to contain.
+#if os(watchOS)
+/// The watch's dialog for a method it brought in by itself: accept first, put back second.
+private struct WatchMethodQuestion: ViewModifier {
+    @Binding var isAsking: Bool
+    private let settings = Settings.shared
+
+    func body(content: Content) -> some View {
+        let card = settings.autoChangeCard(.calculation)
+        content.confirmationDialog(card.title, isPresented: $isAsking, titleVisibility: .visible) {
+            Button(card.confirmTitle) {
+                settings.hapticFeedback()
+                settings.confirmAutomaticCalculationChange()
+            }
+            Button(card.overrideTitle) {
+                settings.hapticFeedback()
+                settings.overrideAutomaticCalculationKeepingPrevious()
+            }
+        } message: {
+            Text(card.message)
+        }
+    }
+}
+#endif
+
 struct PrayerCalculationListView: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -2828,6 +2792,8 @@ struct PrayerCalculationListView: View {
 
     @State private var searchText = ""
     #if os(iOS)
+    /// The method Choose Automatically just brought in, asked about at that switch.
+    @Binding var asking: AutomaticQuestion?
     /// Fajr and Isha today by every method, for the pictures and beside each method's name.
     @State private var methodDay: MethodDay?
 
@@ -2953,6 +2919,9 @@ struct PrayerCalculationListView: View {
     private var automaticSection: some View {
         Section(header: Text("AUTOMATIC").phoneHeader()) {
             SettingsToggle(String(localized: "Choose Automatically"), caption: String(localized: "The method customary where you are"), isOn: $adhanSettings.calculationAutomatic)
+                #if os(iOS)
+                .asksAutomaticQuestion($asking)
+                #endif
         }
     }
 
@@ -2960,14 +2929,7 @@ struct PrayerCalculationListView: View {
         HStack(spacing: 10) {
             Text("Search Results")
             Spacer()
-            Text("\(results.count + (matches(customMethod) ? 1 : 0))")
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(settings.accentColor.color)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentSurface()
-                .padding(.vertical, -16)
+            CountPill(count: results.count + (matches(customMethod) ? 1 : 0))
         }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(.secondary)

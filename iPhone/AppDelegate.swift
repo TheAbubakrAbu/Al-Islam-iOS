@@ -66,6 +66,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         // an alert or a share sheet, and not while someone is typing. A good moment that lands while
         // one of those is in the way is kept for ten minutes, and the next pause asks.
         KeyboardPresence.install()
+        // Where the finger last was, so a question stands there (RemovalConfirmation.swift).
+        LastTouch.install()
         DailyTurnFollowers.install()
         AppReviewManager.shared.isInterfaceReady = {
             AppReveal.revealed && !ModalPresence.isPresenting && !KeyboardPresence.isUp
@@ -85,6 +87,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         }
         #endif
         UNUserNotificationCenter.current().delegate = self
+        #if HAS_QURAN
+        #if HAS_ADHAN
+        // Registered with the prayers' own, just below and on every scheduling pass: each registration replaces the last.
+        Settings.otherNotificationCategories = QuranPlannerReminder.categories
+        #else
+        UNUserNotificationCenter.current().setNotificationCategories(QuranPlannerReminder.categories)
+        #endif
+        #endif
 
         #if HAS_ADHAN
         // The selected adhan's notification cuts live in Library/Sounds, rendered from the bundled
@@ -193,6 +203,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         }
         #endif
         #if HAS_QURAN
+        // The Quran Planner's two buttons, answered without opening the app. A tap on the notification itself opens the
+        // planner, by the target it carries (just below).
+        if response.actionIdentifier == QuranPlannerReminder.doneAction {
+            let done = OnceOnly(completionHandler), info = response.notification.request.content.userInfo
+            Task { @MainActor in
+                await QuranPlannerReminder.markDone(info)
+                done.run()
+            }
+            return
+        }
+        if response.actionIdentifier == QuranPlannerReminder.laterAction {
+            QuranPlannerReminder.remindLater(response.notification.request.content)
+            completionHandler()
+            return
+        }
         // A Sunnah reminder: open the Quran where the reminder points (`SunnahReminderStore`). The
         // target is parked on `AppNavigation`; the tab view and the Quran tab take it from there.
         if let encoded = response.notification.request.content.userInfo[SunnahReminderStore.targetUserInfoKey] as? String,
@@ -201,18 +226,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             completionHandler()
             return
         }
-        // Two reminders that carried no place to open, so a tap on one opened whatever screen the app had
-        // been left on (2026-12-25): a dua or a dhikr opens that list on the Islam tab, and the Quran
-        // Planner's daily reminder opens the Quran tab, where the plan is.
+        // A reminder that carried no place to open, so a tap on one opened whatever screen the app had
+        // been left on (2026-12-25): a dua or a dhikr opens that list on the Islam tab.
         let reminderID = response.notification.request.identifier
         if reminderID.hasPrefix(ExtraRemindersStore.duaPrefix) {
             let isDhikr = response.notification.request.content.title == String(localized: "A dhikr from the Sunnah")
             DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.openIslam(isDhikr ? .adhkar : .duas) }
-            completionHandler()
-            return
-        }
-        if reminderID == QuranPlannerReminder.identifier {
-            DispatchQueue.main.async { AppLinkRouter.closeWhatIsOpen(); AppNavigation.shared.open(.tab) }
             completionHandler()
             return
         }
@@ -473,9 +492,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     #endif
 }
 
-#if HAS_ADHAN
-// MARK: - "Did you pray X?" after a notification tap
-
 /// Runs a completion handler once, whichever of its callers arrives first; the rest find it spent.
 /// Main thread only (a notification response's handler and the two things it waits on).
 private final class OnceOnly: @unchecked Sendable {
@@ -487,6 +503,9 @@ private final class OnceOnly: @unchecked Sendable {
         handler?()
     }
 }
+
+#if HAS_ADHAN
+// MARK: - "Did you pray X?" after a notification tap
 
 /// The question a tapped prayer notification raises once the app is open (Abu, 2026-09-20: "always
 /// show the did you pray X confirmation dialog if one clicks on a prayer notification").
@@ -551,15 +570,13 @@ enum PrayerNotificationPrompt {
         print("PRAYER TAP \(moment.name)-\(moment.minutesBefore): asks \(question.prayerName) on \(question.trackerDay.formatted(date: .numeric, time: .omitted)), window ends \(question.windowEnd?.formatted(date: .omitted, time: .shortened) ?? "unknown"), late offered \(offersLate)")
         #endif
 
-        // iPad (and the Mac) get an alert: their action sheets are popovers, which need an anchor
-        // this question does not have and which drop the Cancel button - and Dismiss is always
-        // there (Abu, 2026-09-20). iPhone keeps the sheet that slides up from the bottom.
-        let alert = UIAlertController(
+        // The same sheet on every device, and Dismiss is always there (Abu, 2026-09-20): see `question`.
+        let alert = UIAlertController.question(
             title: questionTitle(for: question),
             message: settings.naggingMode
                 ? String(localized: "Answering yes marks it in the prayer tracker and stops the remaining reminders.")
                 : String(localized: "Answering yes marks it in the prayer tracker."),
-            preferredStyle: UIDevice.current.userInterfaceIdiom == .phone ? .actionSheet : .alert
+            over: top
         )
         func answer(_ mark: PrayerMark) -> (UIAlertAction) -> Void {
             { _ in
@@ -578,8 +595,7 @@ enum PrayerNotificationPrompt {
         if offersLate {
             alert.addAction(UIAlertAction(title: String(localized: "Yes, but late"), style: .default, handler: answer(.late)))
         }
-        alert.addAction(UIAlertAction(title: String(localized: "Dismiss"), style: .cancel))
-        alert.view.tintColor = UIColor(settings.accentColor.color)
+        alert.addWayOut(String(localized: "Dismiss"))
 
         top.present(alert, animated: true)
         presented = alert

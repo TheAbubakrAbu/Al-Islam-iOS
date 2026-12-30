@@ -431,6 +431,9 @@ struct QiblaView: View {
             topMark
         }
         .frame(width: size, height: size)
+        #if os(iOS)
+        .overlay(alignment: .bottom) { lostStamp }
+        #endif
         .contentShape(Circle())
         // A compass points at the world, not along the reading direction. A right-to-left layout
         // mirrors its rotations, so in Arabic and Urdu the needle stood as far LEFT of straight up as
@@ -444,6 +447,29 @@ struct QiblaView: View {
         .accessibilityLabel(accessibilityDescription)
         .accessibilityAddTraits(.updatesFrequently)
     }
+
+    #if os(iOS)
+    /// The row's resting dial has no words under it, and in a car it looked like any other (Abu, 2026-12-29:
+    /// "it says it doesn't work whether small or big or biggest"). So the word is laid over its foot, where it
+    /// moves nothing: not the dial, the row, or what is under them. A tap grows the dial, and the reason is
+    /// written there.
+    @ViewBuilder
+    private var lostStamp: some View {
+        if isSmall, compass.isLost, hasUsableLocation, !isAtKaaba {
+            Text("Unreliable", comment: "On the small Qiblah compass, when it cannot be trusted, as in a moving car. One short word.")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(Color(.systemBackground))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Capsule().fill(Color.primary))
+                .frame(width: size + 32)
+                .offset(y: 5)
+                .transition(.opacity)
+        }
+    }
+    #endif
 
     /// The arc, the needle and the Kaaba: what every reading moves. Drawn here and moved by this view's
     /// own body at each reading, or, where `usesLayerNeedle`, drawn once and moved by `QiblaLayerParts`.
@@ -605,6 +631,11 @@ struct QiblaView: View {
     /// say is always laid out, unseen, and what they do say is drawn on top of that from the first line
     /// down. Anything new said here goes into `widest` too.
     private var words: some View {
+        // In the row the compass is one button, and the dial's own label says them all (`accessibilityDescription`).
+        wordsUnderDial.accessibilityHidden(!isFullScreen)
+    }
+
+    private var wordsUnderDial: some View {
         ZStack(alignment: .top) {
             ForEach(Array(widest.enumerated()), id: \.offset) { _, words in
                 words.hidden()
@@ -1592,6 +1623,160 @@ struct CompassFollow {
     static func signed(_ degrees: Double) -> Double { wrapped(degrees + 180) - 180 }
 }
 
+/// Whether the phone is riding in something, by its speed. A phone that is turned in a moving car gives itself
+/// away (`CompassFollow`); one that lies still in it turns with the road exactly as the heading it is told does,
+/// so only the speed can tell (Abu, 2026-12-29: "when it's frozen or doesn't work like in a car then it says it").
+struct CompassRide {
+    /// Metres a second. Faster than anyone holds a phone out on foot, and slow enough to count as stopped.
+    private static let (riding, stopped): (Double, Double) = (5, 2)
+    /// How long a stop has to last, and how long a ride is believed without one valid speed (a tunnel).
+    private static let (pause, blind): (TimeInterval, TimeInterval) = (3, 90)
+
+    private(set) var isRiding = false
+    /// The last time it was, so the watching goes on through a red light.
+    private(set) var lastRode: TimeInterval?
+
+    private var fastReadings = 0
+    private var stoppedSince: TimeInterval?
+    private var lastValid: TimeInterval?
+
+    /// A fix at `time`, in seconds. Core Location gives a negative speed, or accuracy, when it does not know.
+    mutating func read(speed: Double, accuracy: Double, at time: TimeInterval) {
+        guard speed >= 0, accuracy >= 0 else { expire(at: time); return }
+        lastValid = time
+        // Two in a row, and fast even if it is off by as much as it says: indoors a fix can jump a street.
+        if speed >= Self.riding, speed - accuracy >= Self.stopped {
+            fastReadings += 1
+            stoppedSince = nil
+            if fastReadings >= 2 { isRiding = true }
+            if isRiding { lastRode = time }
+            return
+        }
+        fastReadings = 0
+        guard isRiding else { return }
+        guard speed < Self.stopped else {
+            (stoppedSince, lastRode) = (nil, time)
+            return
+        }
+        let since = stoppedSince ?? time
+        stoppedSince = since
+        if time - since >= Self.pause { isRiding = false }
+    }
+
+    /// No speed is known any more: after a while nothing is claimed from the last one.
+    mutating func expire(at time: TimeInterval) {
+        fastReadings = 0
+        guard isRiding, time - (lastValid ?? time) >= Self.blind else { return }
+        isRiding = false
+    }
+}
+
+#if os(iOS)
+/// Asks for the speed while a compass is on screen, and tells it when the phone is riding. One for them all, so
+/// the full-screen compass opens knowing what the row's one found out.
+///
+/// It never asks for permission, and it takes nothing from the needle: every heading is drawn as before. The GPS is
+/// on for a few seconds at a time, and stays on only during a ride, to see it end.
+final class CompassRideWatch: NSObject, CLLocationManagerDelegate {
+    static let shared = CompassRideWatch()
+
+    let riding = CurrentValueSubject<Bool, Never>(false)
+
+    /// Seconds a look lasts, the rest between two, and how long after a ride it goes on without one.
+    private static let (look, rest, after): (TimeInterval, TimeInterval, TimeInterval) = (12, 45, 180)
+
+    private lazy var manager: CLLocationManager = {
+        let manager = CLLocationManager()
+        manager.delegate = self
+        // Cell towers and Wi-Fi know no speed; ten metres is what turns the GPS on.
+        manager.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        manager.distanceFilter = kCLDistanceFilterNone
+        return manager
+    }()
+    private var ride = CompassRide()
+    private var watchers = 0
+    private var next: DispatchWorkItem?
+    private var lookEnds: TimeInterval = 0
+    private var slowReadings = 0
+
+    func begin() {
+        watchers += 1
+        guard watchers == 1 else { return }
+        startLook()
+    }
+
+    func end() {
+        watchers = max(watchers - 1, 0)
+        // A compass handing over to another (the row's to the full screen) stops and starts in one go.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self, self.watchers == 0 else { return }
+            self.next?.cancel()
+            self.next = nil
+            self.manager.stopUpdatingLocation()
+        }
+    }
+
+    private static var now: TimeInterval { Date().timeIntervalSince1970 }
+
+    private func startLook() {
+        next?.cancel()
+        update { $0.expire(at: Self.now) }
+        let status = manager.authorizationStatus
+        if status == .authorizedWhenInUse || status == .authorizedAlways {
+            lookEnds = Self.now + Self.look
+            slowReadings = 0
+            manager.startUpdatingLocation()
+        }
+        schedule(after: Self.look)
+    }
+
+    private func schedule(after seconds: TimeInterval) {
+        let work = DispatchWorkItem { [weak self] in self?.turnOver() }
+        next = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
+    /// The look is over: on a ride it goes on, otherwise the GPS rests until the next.
+    private func turnOver() {
+        guard watchers > 0 else { return }
+        update { $0.expire(at: Self.now) }
+        if ride.isRiding || ride.lastRode.map({ Self.now - $0 < Self.after }) == true {
+            schedule(after: Self.look)
+        } else if Self.now + 1 >= lookEnds + Self.rest {
+            startLook()
+        } else {
+            manager.stopUpdatingLocation()
+            schedule(after: max(lookEnds + Self.rest - Self.now, 1))
+        }
+    }
+
+    private func update(_ change: (inout CompassRide) -> Void) {
+        change(&ride)
+        if riding.value != ride.isRiding { riding.send(ride.isRiding) }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard watchers > 0 else { return }
+        // The first one is often an old one, kept from before.
+        for fix in locations where abs(fix.timestamp.timeIntervalSinceNow) < 10 {
+            #if targetEnvironment(simulator)
+            // `simctl location start --speed=20` tells the speed, but calls its own accuracy unknown.
+            let accuracy = max(fix.speedAccuracy, 0)
+            #else
+            let accuracy = fix.speedAccuracy
+            #endif
+            update { $0.read(speed: fix.speed, accuracy: accuracy, at: fix.timestamp.timeIntervalSince1970) }
+            slowReadings = fix.speed >= 0 && fix.speed < 2 ? slowReadings + 1 : 0
+        }
+        // Known to stand still or walk: the look need not run its time.
+        guard slowReadings >= 3, !ride.isRiding, ride.lastRode.map({ Self.now - $0 >= Self.after }) ?? true else { return }
+        manager.stopUpdatingLocation()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+}
+#endif
+
 /// Turns heading samples into the needle angle.
 ///
 /// Every sample is smoothed and published, as the compass did before the 2026-09-04 performance pass.
@@ -1625,8 +1810,9 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     /// sample, which would republish this object 10+ times a second for a string that never changes.
     @Published private(set) var accuracyDegrees: Double?
 
-    /// The heading does not follow the phone (`CompassFollow`): the needle goes by the phone's own turning until
-    /// it does again, and nothing may be claimed from it.
+    /// The heading does not follow the phone (`CompassFollow`), and the needle goes by the phone's own turning until
+    /// it does again; or the phone is riding in a car (`CompassRide`), and the needle goes on as it was. Either way
+    /// nothing may be claimed from it.
     @Published private(set) var isLost = false
     private var follow = CompassFollow()
     #if os(iOS)
@@ -1634,6 +1820,9 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     /// The rate of turn in the last motion sample, in degrees a second.
     private var lastTurn: (time: TimeInterval, rate: Double)?
     private var lastHeadingAt: TimeInterval = 0
+    /// Follows `CompassRideWatch` while this compass runs.
+    private var rideWatch: AnyCancellable?
+    private var isRiding = false
     #endif
 
     private let locationManager = CLLocationManager()
@@ -1697,7 +1886,11 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     private var lastOrientationCheck: TimeInterval = 0
     #endif
 
-    init(locationProvider: @escaping () -> Location?) {
+    /// False where nothing is said about the compass (the globe's beam), so no speed is asked for.
+    private let watchesRide: Bool
+
+    init(watchesRide: Bool = true, locationProvider: @escaping () -> Location?) {
+        self.watchesRide = watchesRide
         self.locationProvider = locationProvider
         super.init()
         locationManager.delegate = self
@@ -1725,6 +1918,10 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
             accuracyDegrees = UserDefaults.standard.string(forKey: "fakeHeadingAccuracy").flatMap(Double.init) ?? 5
             isLost = UserDefaults.standard.bool(forKey: "fakeCompassLost")
             hasHeading = true
+            #if os(iOS)
+            // A simulated drive (`simctl location <sim> start --speed=20 ...`) loses this one as a real one would.
+            if !isLost { watchRide() }
+            #endif
             return
         }
         // `-compassOff 1`: the compass never starts. The transition stopwatch on a phone times a rest on
@@ -1765,12 +1962,38 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         locationManager.startUpdatingHeading()
         #if os(iOS)
         followTurning()
+        watchRide()
         #endif
     }
+
+    #if os(iOS)
+    private func watchRide() {
+        guard watchesRide, rideWatch == nil else { return }
+        CompassRideWatch.shared.begin()
+        rideWatch = CompassRideWatch.shared.riding.sink { [weak self] riding in
+            guard let self else { return }
+            // In the air the row under the compass gives the Qiblah from the plane's nose, and the two were seen to
+            // agree on a real flight (2026-12-21): there only a heading that does not turn with the phone is lost.
+            self.isRiding = riding && FlightMode.shared.aircraftLocation() == nil
+            self.publishLost()
+        }
+    }
+
+    private func endRide() {
+        guard rideWatch != nil else { return }
+        rideWatch = nil
+        isRiding = false
+        publishLost()
+        CompassRideWatch.shared.end()
+    }
+    #endif
 
     var isRunning: Bool { started }
 
     func stop() {
+        #if os(iOS)
+        endRide()
+        #endif
         guard started else { return }
         started = false
         #if DEBUG
@@ -1784,6 +2007,7 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         motion.stopDeviceMotionUpdates()
         #endif
         follow = CompassFollow()
+        isCarried = false
         if isLost { isLost = false }
     }
 
@@ -1816,7 +2040,7 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         }
         follow.turn(by: (last.rate + rate) / 2 * seconds, in: seconds)
         publishLost()
-        guard isLost, let magnetic = follow.carried, let location = usableLocation() else { return }
+        guard follow.isLost, let magnetic = follow.carried, let location = usableLocation() else { return }
         let declination = Self.learnedDeclination.flatMap {
             $0.covers(latitude: location.latitude, longitude: location.longitude) ? $0.degrees : nil
         } ?? 0
@@ -1824,13 +2048,22 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
     }
     #endif
 
+    /// Whether the needle goes by the phone's own turning, as `publishLost` last left it.
+    private var isCarried = false
+
     private func publishLost() {
-        guard isLost != follow.isLost else { return }
-        isLost = follow.isLost
         #if os(iOS)
-        motion.deviceMotionUpdateInterval = isLost ? 1.0 / 30 : 0.1
+        let lost = follow.isLost || isRiding
+        #else
+        let lost = follow.isLost
+        #endif
+        if isLost != lost { isLost = lost }
+        guard isCarried != follow.isLost else { return }
+        isCarried = follow.isLost
+        #if os(iOS)
+        motion.deviceMotionUpdateInterval = isCarried ? 1.0 / 30 : 0.1
         // Not one reading while the phone turned: the updates themselves have stopped.
-        guard isLost, ProcessInfo.processInfo.systemUptime - lastHeadingAt > 1 else { return }
+        guard isCarried, ProcessInfo.processInfo.systemUptime - lastHeadingAt > 1 else { return }
         locationManager.stopUpdatingHeading()
         locationManager.startUpdatingHeading()
         #endif
@@ -2012,8 +2245,8 @@ final class LocalQiblaCompass: NSObject, ObservableObject, CLLocationManagerDele
         let quantizedAccuracy = newHeading.headingAccuracy.rounded(.up)
         if accuracyDegrees != quantizedAccuracy { accuracyDegrees = quantizedAccuracy }
 
-        // Lost, the needle goes by the phone's own turning (`phoneTurned`).
-        guard !isLost else { return }
+        // Not following the phone, the needle goes by the phone's own turning (`phoneTurned`).
+        guard !follow.isLost else { return }
         point(at: qiblaBearing(latitude: location.latitude, longitude: location.longitude) - heading)
     }
 

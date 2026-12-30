@@ -491,82 +491,493 @@ extension Settings {
 
 // MARK: - The way in from the Al-Islam tab
 
-/// The Islam Settings gear at the top right of the Al-Islam tab and of every resource it opens (Abu,
-/// 2026-09-20), the way the Quran and Hadith tabs carry theirs. Before this the screen could only be
-/// reached by leaving for the Settings tab, which is a long way to go to change the face of the dua
-/// you are reading.
+/// The Islam Settings gear at the top right of the Al-Islam tab, as the Quran and Hadith tabs carry theirs
+/// (Abu, 2026-09-20). Before it the screen could only be reached by leaving for the Settings tab, which is a
+/// long way to go to change the face of the dua you are reading.
 ///
-/// One modifier rather than a button per screen: `IslamView` applies it at the single door every
-/// resource is opened through, so a new resource gets the gear without being told to. It reads the
-/// accent from the appearance snapshot instead of observing `Settings`, because it sits on the
-/// article pages too, and those are the trees a Settings publish must not re-diff.
-///
-/// The same right end on every page (Abu, 2026-12-26: "I want consistency everywhere whether top bar bottom
-/// bar everywhere articles foundations courses practices"): the page's own button if it has one, then the
-/// gear, together in ONE glass, the gear always last. Each page places its own gear: the article pages through
-/// `selectableArticleList` and `searchablePage`, the rest with `islamPageBar()` (until then only the page a
-/// resource opened on had one, put on at the tab's door, and everything opened from it had none). An outer
-/// `.toolbar`'s items land BEFORE an inner one's, so a page's own `.toolbar` goes after `islamPageBar()`, or its
-/// button is handed in as `own`. No gear inside a sheet, whose bar closes it.
-struct IslamSettingsToolbar<Own: View>: ViewModifier {
+/// The tab's own page only: every page it opens has Islam Settings at the foot of its ⋯ (`PageBar`). It reads
+/// the accent from the appearance snapshot instead of observing `Settings`, whose publishes must not re-diff
+/// the tab.
+private struct IslamSettingsGear: ViewModifier {
     @Environment(\.appearance) private var appearance
     @Environment(\.isSidebarColumn) private var isSidebarColumn
-    @Environment(\.nowPlayingInSheet) private var inSheet
     @State private var showIslamSettings = false
-    /// The screen's own trailing button, nil when it has none.
-    let own: (() -> Own)?
 
     func body(content: Content) -> some View {
-        toolbar(on: content)
+        content
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    // iPad and Mac: the page open beside the sidebar has it, so the sidebar's own was the same
+                    // door twice in one row (the Quran and Hadith tabs' rule).
+                    if !isSidebarColumn {
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            showIslamSettings = true
+                        } label: {
+                            Image(systemName: "gear")
+                        }
+                        .accessibilityLabel("Islam settings")
+                        // The other tabs' gears' ink: a tool of the bar, quiet beside the page's own color.
+                        .tint(Settings.shared.adhanInk(.words))
+                    }
+                }
+            }
             .sheet(isPresented: $showIslamSettings) {
                 SettingsIslamView(presentedAsSheet: true)
                     .smallMediumSheetPresentation()
             }
     }
+}
 
-    /// Two shapes and no `if` inside the toolbar builder: conditional toolbar content needs iOS 16. No spacer
-    /// between the two, so iOS 26 draws them in one glass, as on the Quran reader's bar.
-    @ViewBuilder
-    private func toolbar(on content: Content) -> some View {
-        if let own {
-            content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { own() }
-                ToolbarItem(placement: .navigationBarTrailing) { gearButton }
-            }
-        } else {
-            content.toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { gearButton }
-            }
-        }
+extension View {
+    /// The gear, on the tab's own page only: every page inside it has the same settings in its ⋯ (`PageBar`).
+    func islamSettingsToolbar() -> some View { modifier(IslamSettingsGear()) }
+}
+
+// MARK: - The bar of every page
+
+extension View {
+    /// The same bar on a sheet or a page of another tab: no Islam Settings in its menu (a tafsir, a comparison).
+    func pageBar(share: PageShare?, fitsTitle: Bool = true) -> some View {
+        modifier(PageBar(share: share, settings: false, fitsTitle: fitsTitle))
     }
+}
 
-    @ViewBuilder
-    private var gearButton: some View {
-        // iPad and Mac: the resource open beside the sidebar carries the gear, so the sidebar's own
-        // was the same button twice in one row (the Quran and Hadith tabs' rule).
-        if !isSidebarColumn && !inSheet {
-            Button {
-                Settings.shared.hapticFeedback()
-                showIslamSettings = true
-            } label: {
-                Image(systemName: "gear")
-            }
-            .accessibilityLabel("Islam settings")
-            // The other tabs' gears' ink: a tool of the bar, quiet beside the page's own color.
-            .tint(Settings.shared.adhanInk(.words))
-        }
+/// What a page hands its bar from outside it (`View.pageBarShare`, `.pageBarSlides`, `.pageBarHidesEnglish`,
+/// `.pageBarItems`), for a page whose bar is put on by the list it is in.
+struct PageBarOwn {
+    var share: PageShare?
+    /// The page has a share screen of its own (a letter's card), opened instead of the page's.
+    var shareAction: (() -> Void)?
+    /// The page has readings to hide (`Settings.hideEnglishInArabicLetters`).
+    var hidesEnglish = false
+    /// The page's own summary, for a page the AI reads in its own way (a tafsir's editions, a comparison).
+    var summarize: (() -> Void)?
+    /// The page's slides (LessonSlides.swift).
+    var slides: (() -> Void)?
+    /// The page's own rows, above Islam Settings.
+    var items: (() -> AnyView)?
+}
+
+private struct PageBarOwnKey: EnvironmentKey {
+    static let defaultValue = PageBarOwn()
+}
+
+extension EnvironmentValues {
+    var pageBarOwn: PageBarOwn {
+        get { self[PageBarOwnKey.self] }
+        set { self[PageBarOwnKey.self] = newValue }
     }
 }
 
 extension View {
-    /// The gear alone, for a screen with no trailing button of its own.
-    func islamSettingsToolbar() -> some View {
-        modifier(IslamSettingsToolbar<EmptyView>(own: nil))
+    /// What the page's Share sends, for a page whose bar does not know it.
+    func pageBarShare(_ share: PageShare?, action: (() -> Void)? = nil) -> some View {
+        transformEnvironment(\.pageBarOwn) { own in
+            if let share { own.share = share }
+            if let action { own.shareAction = action }
+        }
     }
 
-    /// The screen's own trailing button, then the gear.
-    func islamSettingsToolbar<Own: View>(@ViewBuilder own: @escaping () -> Own) -> some View {
-        modifier(IslamSettingsToolbar(own: own))
+    /// Show as Slides in the page's menu.
+    func pageBarSlides(_ show: @escaping () -> Void) -> some View {
+        transformEnvironment(\.pageBarOwn) { $0.slides = show }
+    }
+
+    /// Summarize with AI in the page's menu, for a page with a summary of its own. Nil takes the row out.
+    func pageBarSummarize(_ summarize: (() -> Void)?) -> some View {
+        transformEnvironment(\.pageBarOwn) { $0.summarize = summarize }
+    }
+
+    /// Hide English in the page's menu, on a page of letters whose readings it hides.
+    func pageBarHidesEnglish(_ offered: Bool = true) -> some View {
+        transformEnvironment(\.pageBarOwn) { $0.hidesEnglish = offered }
+    }
+
+    /// The page's own rows in its menu: New Rows, Reset, Sort.
+    func pageBarItems<Items: View>(@ViewBuilder _ items: @escaping () -> Items) -> some View {
+        transformEnvironment(\.pageBarOwn) { $0.items = { AnyView(items()) } }
+    }
+}
+
+/// The page an article's AI reads (`selectableArticleList(article:)`, `searchablePage`).
+struct PageBarArticle {
+    let id: String
+    /// A generated page's own sections (a prophecy, a prophet's sign), for an id the corpus does not carry.
+    var fallback: IslamArticle?
+    /// The page's text built on the tap, for a page that would pay to build it on every render.
+    var make: (() -> IslamArticle?)?
+
+    /// The corpus's article, or the page's own.
+    var text: IslamArticle? { IslamArticles.all.first { $0.id == id } ?? fallback ?? make?() }
+}
+
+/// The bar of every page the tabs open: Back on the left, the page's whole name in the middle, one ⋯ on the
+/// right (Abu, 2026-12-29: "I want consistency with buttons toolbars and everything, reuse shared components",
+/// and the pick of three layouts shown on real pages).
+///
+/// The menu reads the same on every page, top to bottom: Share and Copy Link, Summarize with AI and Ask AI, what
+/// the page alone has, Islam Settings. A row a page has no use for is not there; the order never changes. The foot
+/// of the page holds only its tool (a search field, a size slider) and Previous and Next.
+///
+/// Until then the bar held what each page had thought of: ✦ and a gear on an article, an eye and a gear on a letter,
+/// a gear standing LEFT of Share on the pages whose Share was a `.primaryAction`, which takes the corner whatever
+/// the order. One button cannot be in the wrong order, and it leaves a long name room.
+///
+/// `searchablePage` and `selectableArticleList` put it on their pages; the rest take `islamPageBar(share:)`. In a sheet
+/// it stands across from the sheet's ✕ and leaves Islam Settings out, as it does on a page of another tab.
+struct PageBar: ViewModifier {
+    @Environment(\.pageBarOwn) private var own
+    @Environment(\.isSidebarColumn) private var isSidebarColumn
+    @Environment(\.nowPlayingInSheet) private var inSheet
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    var share: PageShare? = nil
+    /// The resource of the Islam tab the page belongs to (`IslamDestination`'s raw value), for a page with no
+    /// link of its own: Share sends the resource's, under the page's name.
+    var resource: String? = nil
+    /// Nil for a page the AI has no text of.
+    var article: PageBarArticle? = nil
+    /// False on a page of another tab, where Islam Settings changes nothing.
+    var settings = true
+    /// False for a page that writes its own middle ("Lesson 3 of 25").
+    var fitsTitle = true
+
+    @State private var showIslamSettings = false
+    @State private var title: PageTitleFit?
+    /// The page's name as the bar has it, read by the probe.
+    @State private var name = PageName()
+    /// The open AI sheet and the article it is about, as one item: a value read only inside a
+    /// `sheet(isPresented:)` closure is not a dependency of the body, so the sheet was built with the one from
+    /// before the tap and opened unfocused.
+    @State private var request: Request?
+
+    private struct Request: Identifiable {
+        enum Kind { case chat, summary }
+        let id = UUID()
+        let kind: Kind
+        let article: IslamArticle?
+    }
+
+    private var link: AppLink? { (share ?? own.share)?.link ?? (own.share == nil ? resource.map { .resource($0) } : nil) }
+    private var canShare: Bool { share != nil || own.share != nil || own.shareAction != nil || resource != nil }
+    /// Hidden without Apple Intelligence, the OnDeviceAsk rule.
+    private var hasAI: Bool { (article != nil || own.summarize != nil) && OnDeviceAsk.isAvailable }
+    private var hasSettings: Bool { settings && !inSheet && !isSidebarColumn }
+    private var hasOwn: Bool { own.hidesEnglish || own.slides != nil || own.items != nil }
+
+    func body(content: Content) -> some View {
+        content
+            // For this page's bar and no other: a page opened in a sheet over this one has its own.
+            .environment(\.pageBarOwn, PageBarOwn())
+            .background(PageTitleProbe(isOn: fitsTitle, name: name, fit: $title))
+            .toolbar {
+                if let title {
+                    ToolbarItem(placement: .principal) { PageTitle(fit: title) }
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if canShare || hasAI || hasOwn || hasSettings { menu }
+                }
+            }
+            .sheet(isPresented: $showIslamSettings) {
+                SettingsIslamView(presentedAsSheet: true)
+                    .smallMediumSheetPresentation()
+            }
+            .sheet(item: $request) { request in
+                switch request.kind {
+                case .chat:
+                    AskAIChatSheet(focusArticle: request.article)
+                case .summary:
+                    #if canImport(FoundationModels)
+                    if let article = request.article { ArticleSummarySheet(article: article) }
+                    #endif
+                }
+            }
+            #if DEBUG
+            .onAppear(perform: debugOpen)
+            #endif
+    }
+
+    private var menu: some View {
+        // A plain Menu: it opens on the tap (no double-tap shortcut to wait out).
+        Menu {
+            if canShare {
+                MenuRow {
+                    MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up", columns: 2, action: openShare)
+                    if let link {
+                        MenuRowButton(String(localized: "Copy Link"), systemImage: "link", columns: 2) { AppLinkShare.copy(link) }
+                    }
+                }
+            }
+            if hasAI, article == nil, let summarize = own.summarize {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    summarize()
+                } label: {
+                    Label("Summarize with AI", systemImage: "text.append")
+                }
+            } else if hasAI {
+                MenuRow {
+                    #if canImport(FoundationModels)
+                    MenuRowButton(String(localized: "Summarize with AI"), systemImage: "text.append", columns: 2) { ask(.summary) }
+                    #endif
+                    MenuRowButton(String(localized: "Ask AI"), systemImage: "sparkles", columns: 2) { ask(.chat) }
+                }
+            }
+            if let items = own.items { items() }
+            if own.hidesEnglish { HideEnglishMenuItem() }
+            if let slides = own.slides {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    slides()
+                } label: {
+                    Label("Show as Slides", systemImage: "play.rectangle")
+                }
+            }
+            if hasSettings {
+                if canShare || hasAI || hasOwn { Divider() }
+                Button {
+                    Settings.shared.hapticFeedback()
+                    showIslamSettings = true
+                } label: {
+                    Label("Islam Settings", systemImage: "gear")
+                }
+            }
+        } label: {
+            MoreGlyph()
+        }
+        .fixedMenuOrder()
+        // The tabs' gears' ink: a tool of the bar, quiet beside the page's own color.
+        .tint(Settings.shared.adhanInk(.words))
+        .accessibilityLabel("More")
+        .accessibilityIdentifier("pageMoreMenu")
+    }
+
+    private func openShare() {
+        if let action = own.shareAction {
+            Settings.shared.hapticFeedback()
+            action()
+        } else if let sent = share ?? own.share {
+            AppLinkShare.share(sent)
+        } else if let resource {
+            AppLinkShare.share(.resource(resource, title: name.title))
+        }
+    }
+
+    /// Summarize hands the whole page to `SummarizeSheet`, with follow-up questions grounded on the same text; Ask AI
+    /// opens the chat on the article, every answer reading its sections first (`AskAIChatView.focusArticle`). A
+    /// page whose text is still loading (a hadith's explanation, read off the main thread) has nothing to
+    /// summarize yet: the summary waits for the next tap rather than open empty.
+    private func ask(_ kind: Request.Kind) {
+        let text = article?.text
+        if kind == .summary, text == nil { return }
+        request = Request(kind: kind, article: text)
+    }
+
+    #if DEBUG
+    private static var debugOpened = false
+    private static var debugShare = 0
+
+    /// `-articleAskAI`, `-articleSummarize`, `-pageShare`: open the chat, the summary or the share screen as the page
+    /// appears (with `-islamOpenArticle <id>`; `-askAI "q"` then asks inside the chat). Once per launch:
+    /// onAppear runs again on every pop.
+    private func debugOpen() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard !Self.debugOpened else { return }
+        if arguments.contains("-pageShare"), canShare {
+            // The page asked for is the last to appear: the library it is in comes first.
+            Self.debugShare += 1
+            let mine = Self.debugShare
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                guard mine == Self.debugShare else { return }
+                Self.debugOpened = true
+                openShare()
+            }
+        } else if hasAI, arguments.contains("-articleSummarize") || arguments.contains("-articleAskAI") {
+            Self.debugOpened = true
+            debugAsk(arguments.contains("-articleSummarize") ? .summary : .chat, tries: 8)
+        }
+    }
+
+    /// A second at a time until the page's text has loaded.
+    private func debugAsk(_ kind: Request.Kind, tries: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            if article?.text != nil || tries <= 1 { ask(kind) } else { debugAsk(kind, tries: tries - 1) }
+        }
+    }
+    #endif
+}
+
+/// The ⋯ of every bar in the app: the three dots alone, inside the circle the system draws for a bar's button
+/// (icons.md: "More" is `ellipsis`). `ellipsis.circle` drew a second circle inside that one.
+struct MoreGlyph: View {
+    var body: some View { Image(systemName: "ellipsis") }
+}
+
+/// Hide English or Show English, as a row of a page's menu. One setting, so hiding the readings on any page of
+/// letters hides them on all; Islam Settings has the same switch. A view of its own, so the flag redraws it alone.
+private struct HideEnglishMenuItem: View {
+    private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { settings.hideEnglishInArabicLetters.toggle() }
+        } label: {
+            Label(settings.hideEnglishInArabicLetters ? String(localized: "Show English") : String(localized: "Hide English"),
+                  systemImage: settings.hideEnglishInArabicLetters ? "eye" : "eye.slash")
+        }
+    }
+}
+
+#if canImport(FoundationModels)
+/// "Summarize with AI" on an article page: `SummarizeSheet` over the whole page. The model reads
+/// English (`OnDeviceAsk.supportsArabic`), so while it has no Arabic the page's Arabic words are left
+/// out of what it reads; the reader sees only the summary, never the source, so nothing on screen
+/// changes. A Tajweed Foundations page is translated, so its title is shown in the reader's language;
+/// the articles are English and keep theirs.
+private struct ArticleSummarySheet: View {
+    let article: IslamArticle
+
+    var body: some View {
+        // The whole page, every section under its heading: the sheet reads a long one in parts.
+        let source = article.summarySource(limit: .max, keepArabic: OnDeviceAsk.supportsArabic)
+        SummarizeSheet(
+            title: article.title,
+            displayTitle: TajweedTopic.topic(pageID: article.id) != nil || article.id.hasPrefix(IslamArticle.lessonPrefix)
+                ? article.title.localizedDisplay : nil,
+            sourceText: source.text,
+            isPage: true
+        )
+    }
+}
+#endif
+
+// MARK: - A name that fits
+
+/// How a page's name is set where the bar would cut it: the type, the lines, and the width it is given.
+struct PageTitleFit: Equatable {
+    let title: String
+    let font: UIFont
+    let lines: Int
+    let width: CGFloat
+
+    /// Nil when the bar holds `title` on one line at its own size, and the system's title is left alone. Otherwise the
+    /// largest type that keeps every word: a little smaller on one line, then on two (a bar is 44 points tall:
+    /// two lines of 14), in the narrowest width that still does, so the two come out about even.
+    static func fitting(_ title: String, in room: CGFloat, font: UIFont) -> PageTitleFit? {
+        guard !title.isEmpty, room > 60 else { return nil }
+        func lines(_ font: UIFont, _ width: CGFloat) -> Int {
+            let box = (title as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                                                       options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                                       attributes: [.font: font], context: nil)
+            return Int((box.height / font.lineHeight).rounded())
+        }
+        if lines(font, room) <= 1 { return nil }
+        for (step, most) in [(1, 1), (2, 1), (3, 2), (4, 2), (5, 2), (6, 2)] as [(CGFloat, Int)] {
+            let smaller = font.withSize(font.pointSize - step)
+            guard lines(smaller, room - 2) <= most else { continue }
+            guard most == 2 else { return PageTitleFit(title: title, font: smaller, lines: 1, width: room) }
+            var width = room
+            while width > 90, lines(smaller, width - 8) <= 2 { width -= 6 }
+            return PageTitleFit(title: title, font: smaller, lines: 2, width: width)
+        }
+        return PageTitleFit(title: title, font: font.withSize(font.pointSize - 6), lines: 2, width: room)
+    }
+}
+
+/// A page's name, whole. The bar offers its middle one line of height, so two lines take their own
+/// (`fixedSize`), and `minimumScaleFactor` alone would only shrink them into it.
+private struct PageTitle: View {
+    let fit: PageTitleFit
+
+    var body: some View {
+        Text(verbatim: fit.title)
+            .font(Font(fit.font))
+            .lineLimit(fit.lines)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: fit.width)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The page's name, kept for Share without redrawing the page.
+private final class PageName { var title = "" }
+
+/// Reads the name the page gave its bar and the bar's width, and says when the two do not fit. Read from UIKit
+/// so that every page has it without naming itself twice: 419 pages write `.navigationTitle`, in fifteen languages,
+/// and which of them are too long is only known on the screen.
+private struct PageTitleProbe: UIViewRepresentable {
+    let isOn: Bool
+    let name: PageName
+    @Binding var fit: PageTitleFit?
+
+    func makeUIView(context: Context) -> Probe { Probe() }
+
+    func updateUIView(_ probe: Probe, context: Context) {
+        probe.name = name
+        probe.report = { next in
+            let next = isOn ? next : nil
+            if fit != next { fit = next }
+        }
+        probe.measure()
+    }
+
+    final class Probe: UIView {
+        var report: ((PageTitleFit?) -> Void)?
+        weak var name: PageName?
+        private var measured: (title: String, room: CGFloat)?
+        private var waiting = false
+
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+            isAccessibilityElement = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            measure()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            measure()
+        }
+
+        /// A turn later: SwiftUI hands the bar its title after the page's views are made, and a state is not set
+        /// from inside an update.
+        func measure() {
+            guard report != nil, window != nil, !waiting else { return }
+            waiting = true
+            DispatchQueue.main.async { [weak self] in
+                self?.waiting = false
+                self?.measureNow()
+            }
+        }
+
+        private func measureNow() {
+            guard let report, window != nil else { return }
+            let screens = sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }
+            guard let screen = screens.first(where: { $0.parent is UINavigationController }),
+                  let bar = screen.navigationController?.navigationBar,
+                  let title = screen.navigationItem.title, !title.isEmpty else { return }
+            name?.title = title
+            // Back on one side and ⋯ on the other, and the title centred between them, so it has what is left
+            // of the wider side twice. Before iOS 26, Back wears a word.
+            var sides: CGFloat = 142
+            if #unavailable(iOS 26.0) { sides = 200 }
+            let room = bar.bounds.width - bar.safeAreaInsets.left - bar.safeAreaInsets.right - sides
+            guard measured?.title != title || measured?.room != room else { return }
+            measured = (title, room)
+            let own = bar.standardAppearance.titleTextAttributes[.font] as? UIFont
+            report(PageTitleFit.fitting(title, in: room, font: own ?? .systemFont(ofSize: 17, weight: .semibold)))
+        }
     }
 }
 

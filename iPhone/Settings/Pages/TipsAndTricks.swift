@@ -209,6 +209,24 @@ struct AppTip: Identifiable {
         english = (group: group.english, title: title.english, detail: detail.english, place: place.english)
     }
 
+    /// The first sentence, which says what the tip is, and the rest, which says how (2026-12-30: two hundred
+    /// tips stood in full, 73 of them over forty words). Split where the reader's own language ends its
+    /// sentence, so no text had to be written twice.
+    var parts: (lead: String, rest: String) { Self.parts(of: detail) }
+
+    static func parts(of text: String) -> (lead: String, rest: String) {
+        var end = text.endIndex
+        text.enumerateSubstrings(in: text.startIndex..., options: [.bySentences, .substringNotRequired]) { _, range, _, stop in
+            end = range.upperBound
+            // A question does not end it: a tip never opens with one of its own, so it is one the app asks,
+            // quoted in the middle of a sentence, or a name ("Need a Hand? is among the buttons...").
+            let last = text[..<end].last { !$0.isWhitespace } ?? "."
+            stop = !"\u{201D}\u{201C}\u{00BB}\u{2019}\"?\u{061F}".contains(last)
+        }
+        return (text[..<end].trimmingCharacters(in: .whitespacesAndNewlines),
+                text[end...].trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     fileprivate var searchBlob: String { Self.searchBlobs[id] ?? "\(title) \(detail) \(place) \(group)".foldedForLatinSearch }
 
     /// Every tip's words folded once, on the first search (2026-12-26): each letter typed folded every tip's
@@ -569,7 +587,7 @@ enum TipCatalog {
                detail: InterfaceText("The Hijri Calendar's toolbar button switches between a month grid and the list of Islamic dates. Tap a day for its details, and touch and hold an Islamic date to copy it."),
                place: InterfaceText("Adhan tab, Hijri Calendar")),
 
-        AppTip(id: "adhan.travel", area: .adhan, group: InterfaceText("TRAVEL AND CALCULATION"), systemImage: "airplane",
+        AppTip(id: "adhan.travel", area: .adhan, group: InterfaceText("TRAVEL AND CALCULATION"), systemImage: "suitcase.fill",
                title: InterfaceText("Traveling mode turns itself on"),
                detail: InterfaceText("Set a home city and the app notices when you are more than 48 miles (about 77 km) from it, offers to shorten and combine your prayers, and offers to switch back when you return."),
                place: InterfaceText("Prayer Settings, Traveling Mode"), destination: .prayerPage(.travelingMode), tour: true, card: (InterfaceText("Auto Traveling Mode"), InterfaceText("Notices when you are 48 miles from home and offers to shorten your prayers."))),
@@ -703,11 +721,10 @@ enum TipCatalog {
                title: InterfaceText("Pinch an ayah to zoom in"),
                detail: pinchZoomDetail,
                place: InterfaceText("Quran list reader")),
-        // Checked against `ArabicTextRiwayahPicker.qiraahMenuContent` and `Settings.Riwayah.PickerSort`
-        // (2026-11-01).
+        // Checked against `QiraahPickerCard` and `Settings.Riwayah.PickerSort` (2026-12-29).
         AppTip(id: "quran.riwayahsort", area: .quran, group: InterfaceText("READING"), systemImage: "arrow.up.arrow.down",
                title: InterfaceText("Sort the riwayah picker"),
-               detail: InterfaceText("Every riwayah picker ends in Sort By. Default keeps one submenu per qiraah, the imams in alphabetical order. Alphabetical and Most Common list every riwayah in one list, by the narrator's name or by how widely it is recited. Date orders the qiraat by the year each imam died, and 7 + 3 does the same with the Seven before the Three. Hafs an Asim stays the first row in every order."),
+               detail: InterfaceText("Every riwayah picker is one card: each reader with his city and his two narrators as buttons. The two arrows at its top change the order. Default lists the readers alphabetically. Alphabetical and Most Common list the narrators alone, by name or by how widely each is recited. Date orders the readers by the year each died and shows the years, and 7 + 3 does the same with the Seven before the Three."),
                place: InterfaceText("Riwayah picker"), isAvailable: { Settings.shared.showQiraahDetails }),
         // Checked against `TajweedLegendExamples` (2026-11-01).
         AppTip(id: "quran.legendexamples", area: .quran, group: InterfaceText("READING"), systemImage: "text.magnifyingglass",
@@ -727,7 +744,7 @@ enum TipCatalog {
                place: InterfaceText("Quran Settings, English Text"), destination: .quranPage(.englishText), beginner: true),
         AppTip(id: "quran.holdtitle", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "hand.tap.fill",
                title: InterfaceText("Hold the title to choose a surah"),
-               detail: InterfaceText("In the reader, touch and hold the title at the top to go straight to Choose Surah. In page mode, holding the pill at the foot of the page does the same. A plain tap on the title opens its whole menu."),
+               detail: InterfaceText("In the reader, touch and hold the title at the top to go straight to Choose Surah. In page mode, holding the pill at the foot of the page does the same. A plain tap on the title opens its whole menu, with buttons to the surah and juz before and after, and in the list the page too."),
                place: InterfaceText("Quran reader"), tour: true),
         AppTip(id: "quran.modes", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "book",
                title: InterfaceText("Pages or a list, same place"),
@@ -795,9 +812,9 @@ enum TipCatalog {
                title: InterfaceText("Choose your own tajweed colors"),
                detail: InterfaceText("Open the tajweed guide from the reader's Legend button, or from Customize Tajweed Colors in Quran Settings. Under More Detail, tap a rule's card to show or hide that rule, and use the color well on the card to recolor it."),
                place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicText), card: (InterfaceText("Your Tajweed Colors"), InterfaceText("Show, hide, and recolor every tajweed rule."))),
-        AppTip(id: "quran.compare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "rectangle.split.2x1",
+        AppTip(id: "quran.compare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "character.book.closed.fill.ar",
                title: InterfaceText("Compare the riwayat"),
-               detail: InterfaceText("With Comparison mode on, the riwayah stands beside the page and the juz in the reader, a tap away from another one, and an ayah's Compare Ayah sets the readings side by side. The Qiraat Explorer steps through every place the riwayat differ."),
+               detail: InterfaceText("With Show Riwayah / Qiraah on, the riwayah stands beside the page and the juz in the reader, a tap away from another one, and an ayah's Qiraah Comparison sets the readings side by side. The Qiraat Explorer steps through every place the riwayat differ."),
                place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicTextMore), card: (InterfaceText("Compare Riwayat"), InterfaceText("Read the riwayat side by side and step through where they differ."))),
         AppTip(id: "quran.qiraatnumbers", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "chart.bar.xaxis",
                title: InterfaceText("The ten readings, drawn"),
@@ -810,6 +827,10 @@ enum TipCatalog {
         AppTip(id: "quran.madds", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "waveform.path",
                title: InterfaceText("How long each reader holds a madd"),
                detail: InterfaceText("The Madds of the Ten gives every reader's counts for each madd, and when Warsh stretches a long vowel after a hamzah. The Qiraat Explorer lists the madds of any ayah, word by word. Tap the heading there to fold them away."),
+               place: InterfaceText("Islam tab, The 10 Qiraat")),
+        AppTip(id: "quran.rulesoften", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "slider.horizontal.3",
+               title: InterfaceText("What each reader does with a letter"),
+               detail: InterfaceText("The Rules of the Ten goes through what the readers do all through the Quran, from easing a hamzah to a heavy laam, with words to open and how often each does it. The Qiraat Explorer lists the rules of any ayah, over its madds."),
                place: InterfaceText("Islam tab, The 10 Qiraat")),
         AppTip(id: "quran.bare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "textformat.abc.dottedunderline",
                title: InterfaceText("The text without its marks"),
@@ -851,11 +872,11 @@ enum TipCatalog {
                place: InterfaceText("Quran reader, play menu")),
         AppTip(id: "quran.nowplaying", area: .quran, group: InterfaceText("LISTENING"), systemImage: "waveform.circle.fill",
                title: InterfaceText("Hold the Now Playing bar"),
-               detail: InterfaceText("Touch and hold the player for Stop Playing, Play from Beginning, the queue, and favoriting the surah or bookmarking the ayah. While a custom range plays it adds Range Ayahs. Inside the reader, tapping the player jumps to the ayah being recited."),
+               detail: InterfaceText("Touch and hold the player for Play from Beginning, the queue, and favoriting the surah or bookmarking the ayah. The arrow at its corner folds it to one line and opens it again, and the X stops the recitation. While a custom range plays it adds Range Ayahs. Inside the reader, tapping the open player jumps to the ayah being recited."),
                place: InterfaceText("Now Playing bar")),
         AppTip(id: "quran.speed", area: .quran, group: InterfaceText("LISTENING"), systemImage: "speedometer",
                title: InterfaceText("Slow the recitation down, or speed it up"),
-               detail: InterfaceText("Touch and hold the player and choose Speed for anything from half speed to double. The reciter's voice keeps its pitch. On the big player, the speed sits beside the reciter's name: tap it to change it. The speed stays as you set it until you change it again."),
+               detail: InterfaceText("Tap the speed on the Now Playing bar, such as 1x, for anything from half speed to double. The reciter's voice keeps its pitch. The speed stays as you set it until you change it again."),
                place: InterfaceText("Now Playing bar")),
         AppTip(id: "quran.dots", area: .quran, group: InterfaceText("LISTENING"), systemImage: "circle.fill",
                title: InterfaceText("What a line under a reciter means"),
@@ -888,7 +909,7 @@ enum TipCatalog {
                place: InterfaceText("Quran tab, beside Surahs")),
         AppTip(id: "quran.planner", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "calendar.badge.clock",
                title: InterfaceText("Plan a khatm, or a revision"),
-               detail: InterfaceText("The Quran Planner, a button under YOUR SUMMARY at the top of the Quran tab, holds two plans. Khatm sets a finish of one, two, or three months and recomputes each day's amount from what is left, so a missed day is absorbed. Revision keeps a juz range or chosen surahs in rotation, revised in full every week, two weeks, or month, with Continue Revising and Mark as Revised. One Daily Reminder covers both."),
+               detail: InterfaceText("The Quran Planner, a button under YOUR SUMMARY at the top of the Quran tab, holds two plans: a khatm, finished by a date or by so many pages a day, and a revision of the surahs you know, gone through every week or as often as you like. Each day lists the surahs and pages to read. Tap a circle to check off a surah, a page or a juz, and the rest of the row to read it. After a missed day, the rest makes room. One Daily Reminder names what to read from both."),
                place: InterfaceText("Quran tab, Your Summary")),
         AppTip(id: "quran.history", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "clock.arrow.circlepath",
                title: InterfaceText("What you read, heard, and searched"),
@@ -1093,7 +1114,7 @@ enum TipCatalog {
 
         AppTip(id: "islam.letters", area: .islam, group: InterfaceText("LEARNING"), systemImage: "textformat.size.ar",
                title: InterfaceText("Hear every letter"),
-               detail: InterfaceText("On a letter's page, tap a syllable and press play to hear it. The eye button hides the English readings, so the marks can be practiced from the Arabic alone."),
+               detail: InterfaceText("On a letter's page, tap a syllable and press play to hear it. Hide English, in the ⋯ menu, leaves only the Arabic, so the marks can be practiced without help."),
                place: InterfaceText("Islam tab, Arabic Alphabet"), destination: .islamPage(.alphabet), tour: true, beginner: true),
         AppTip(id: "islam.letterfamilies", area: .islam, group: InterfaceText("LEARNING"), systemImage: "wind",
                title: InterfaceText("Group the alphabet by tajweed"),
@@ -1124,7 +1145,7 @@ enum TipCatalog {
                place: InterfaceText("Islam tab, Grammar Foundations")),
         AppTip(id: "islam.slides", area: .islam, group: InterfaceText("LEARNING"), systemImage: "play.rectangle",
                title: InterfaceText("Show a page as slides"),
-               detail: InterfaceText("On any page of Tajweed Foundations or Grammar Foundations, the slides button at the top right fills the screen with one picture or ayah at a time, in larger type. Swipe or tap the arrows to move on, which makes it easy to show a student."),
+               detail: InterfaceText("On any page of Tajweed Foundations or Grammar Foundations, Show as Slides in the ⋯ menu fills the screen with one picture or ayah at a time, in larger type. Swipe or tap the arrows to move on, which makes it easy to show a student."),
                place: InterfaceText("Islam tab, Tajweed Foundations")),
         AppTip(id: "islam.names", area: .islam, group: InterfaceText("LEARNING"), systemImage: "signature",
                title: InterfaceText("A Name, full screen"),
@@ -1335,17 +1356,17 @@ enum TipCatalog {
     #if HAS_ICLOUD_BACKUP
     private static let backupTips: [AppTip] = [
         AppTip(id: "app.icloud", area: .app, group: InterfaceText("YOU"), systemImage: "icloud.fill",
-               title: InterfaceText("Back up to your own iCloud"),
-               detail: InterfaceText("iCloud Backup keeps your bookmarks, prayer tracker, khatm, tasbih counts, journal and settings in your private iCloud. Up to six people or devices on one account each get a profile of their own, and a new iPhone can restore any of them, replacing what is there or merging with it. Your location is never included."),
-               place: InterfaceText("Settings tab, iCloud Backup"), destination: .cloudBackup),
+               title: InterfaceText("The same on your iPhone, iPad, and Mac"),
+               detail: InterfaceText("Turn on Sync with iCloud and your bookmarks, prayer tracker, khatm, tasbih counts, journal and settings stay in your private iCloud, the same on every device that shares the backup. Text sizes and notifications stay with each device, your location is never included, and a family on one account can each keep a backup of their own."),
+               place: InterfaceText("Settings tab, iCloud"), destination: .cloudBackup),
         AppTip(id: "app.icloudIncluded", area: .app, group: InterfaceText("YOU"), systemImage: "list.bullet.rectangle.fill",
                title: InterfaceText("See exactly what a backup holds"),
-               detail: InterfaceText("What's Included, on the iCloud Backup page, lists every kind of thing a backup of this iPhone carries right now, with counts and the size, and everything a backup never includes. Every restore shows the same categories side by side, here against the backup, before you choose Replace or Merge."),
-               place: InterfaceText("Settings tab, iCloud Backup, What's Included"), destination: .cloudBackup),
+               detail: InterfaceText("What's Included, under More Options on the iCloud page, lists every kind of thing a backup of this iPhone carries right now, with counts and the size, and everything a backup never includes. Every restore shows the same categories side by side, here against the backup, before you choose Replace or Merge."),
+               place: InterfaceText("Settings tab, iCloud, More Options"), destination: .cloudBackupMore),
         AppTip(id: "app.backupFile", area: .app, group: InterfaceText("YOU"), systemImage: "square.and.arrow.up",
                title: InterfaceText("Keep a backup as a file"),
                detail: InterfaceText("Export a Backup File writes the same backup to a file you keep yourself: AirDrop it to a family member's iPhone or save it in Files. Restore from a File reads one back. No iCloud needed on either side."),
-               place: InterfaceText("Settings tab, iCloud Backup, Backup File"), destination: .cloudBackup),
+               place: InterfaceText("Settings tab, iCloud, More Options"), destination: .cloudBackupMore),
     ]
     #else
     private static let backupTips: [AppTip] = []
@@ -1354,7 +1375,7 @@ enum TipCatalog {
     /// Reset's tip names the iCloud claim a keep-content reset spares only where there is one.
     private static var resetTipDetail: InterfaceText {
         #if HAS_ICLOUD_BACKUP
-        return InterfaceText("Reset All Settings offers two choices: put every option back and keep your bookmarks, favorites, progress and this iPhone's iCloud Backup, or erase everything. Both say exactly what they keep and what they remove.")
+        return InterfaceText("Reset All Settings offers two choices: put every option back and keep your bookmarks, favorites, progress and this iPhone's iCloud backup, or erase everything. Both say exactly what they keep and what they remove.")
         #else
         return InterfaceText("Reset All Settings offers two choices: put every option back and keep your bookmarks, favorites and progress, or erase everything. Both say exactly what they keep and what they remove.")
         #endif
@@ -1376,7 +1397,7 @@ enum TipCatalog {
                place: InterfaceText("Settings tab, Appearance, Look and Feel"), destination: .appearancePage(.lookAndFeel), isAvailable: { hasLiquidGlass }),
         AppTip(id: "app.glow", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "sun.haze.fill",
                title: InterfaceText("The glow at the top"),
-               detail: InterfaceText("Top Accent Glow washes the top of each screen in its color, and turning it off gives a flat background. Al-Islam Glow paints it yellow and green on every tab instead."),
+               detail: InterfaceText("Top Accent Glow washes the top of each screen in its color, and turning it off gives a flat background. With one color for the whole app, Al-Islam Glow makes it yellow and green instead."),
                place: InterfaceText("Settings tab, Appearance, Custom Colors"), destination: .appearancePage(.customColors)),
         AppTip(id: "app.launchtab", area: .app, group: InterfaceText("HOW IT LOOKS"), systemImage: "rectangle.portrait.and.arrow.forward",
                title: InterfaceText("Choose the tab the app opens on"),
@@ -1667,22 +1688,28 @@ struct TipsView: View {
                     }
                     .revealsAdvancedSettings(tip.advanced)
                 }) {
-                    TipRow(tip: tip)
+                    TipRow(tip: tip, showsAll: !trimmedQuery.isEmpty)
                 }
                 .tint(settings.accentColor.color)
             } else {
-                TipRow(tip: tip)
+                TipRow(tip: tip, showsAll: !trimmedQuery.isEmpty)
             }
         }
     }
 }
 
+/// A tip: what it is in one sentence and where it is, with the rest behind Show More.
 struct TipRow: View {
     @Environment(\.appearance) private var appearance
 
     let tip: AppTip
+    /// While searching, the whole text: the word that matched may be in the part that is put away.
+    var showsAll = false
+
+    @State private var isOpen = false
 
     var body: some View {
+        let parts = tip.parts
         HStack(alignment: .top, spacing: 12) {
             AccentIconChip(systemImage: tip.systemImage, tint: tip.area.tint)
 
@@ -1692,16 +1719,17 @@ struct TipRow: View {
                     .foregroundColor(.primary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Text(tip.detail.localizedDigits)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                text(showsAll ? tip.detail : parts.lead)
+                    .opensBelow(isOpen && !showsAll, spacing: 4) { text(parts.rest) }
 
-                // HStacks, not Labels: inside a List a Label's icon takes the row's full icon column,
-                // which left a 30 pt gap between a 10 pt pin and its text.
-                caption(tip.place, systemImage: "mappin.and.ellipse",
-                        color: tip.destination == nil ? appearance.accent : .secondary)
-                    .padding(.top, 1)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    // HStacks, not Labels: inside a List a Label's icon takes the row's full icon column,
+                    // which left a 30 pt gap between a 10 pt pin and its text.
+                    caption(tip.place, systemImage: "mappin.and.ellipse", color: .secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if !showsAll, !parts.rest.isEmpty { moreButton }
+                }
+                .padding(.top, 1)
 
                 if tip.destination != nil {
                     caption(tip.advanced ? String(localized: "Opens the setting (Advanced Settings)") : String(localized: "Opens the setting"),
@@ -1710,6 +1738,37 @@ struct TipRow: View {
             }
         }
         .padding(.vertical, 4)
+    }
+
+    private func text(_ string: String) -> some View {
+        Text(string.localizedDigits)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Its own button in a row that may itself open a setting, so `.borderless`.
+    private var moreButton: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            RowGrowth.toggle { isOpen.toggle() }
+        } label: {
+            HStack(spacing: 4) {
+                Text(isOpen ? "Show Less" : "Show More")
+                Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                    .font(.caption2.weight(.bold))
+                    .imageScale(.small)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundColor(appearance.accent)
+            .fixedSize()
+            .padding(.leading, 16)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        // A finger's height to touch, a line's height in the row.
+        .padding(.vertical, -14)
     }
 
     private func caption(_ text: String, systemImage: String, color: Color) -> some View {
@@ -1982,7 +2041,7 @@ struct TipsHubView: View {
                     ForEach(matches, id: \.area.id) { match in
                         Section(header: Text(match.area.title.localizedUppercase)) {
                             ForEach(match.tips) { tip in
-                                TipRow(tip: tip)
+                                TipRow(tip: tip, showsAll: true)
                             }
                         }
                     }

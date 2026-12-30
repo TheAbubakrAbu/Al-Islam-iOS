@@ -7,7 +7,7 @@ import CoreLocation
 /// 2026-11-25: someone meeting four combined prayers for the first time had a one-line card and a
 /// footer to go on, and could wait for an Asr notification that was never going to come).
 ///
-/// Three doors lead here: the third button of the first "Traveling Mode On" card, which raises it
+/// Three doors lead here: the link on the first "Traveling Mode On" card, which raises it
 /// as a sheet that ends in the card's two answers (`answersCard`); the LEARN MORE group of the
 /// Traveling Mode settings page, which pushes it; and the Learn More button under the prayer list
 /// while traveling (Abu, 2026-12-09: "should be a button or something that says learn more"),
@@ -21,7 +21,7 @@ struct TravelingModeExplainer: View {
     @Environment(\.dismiss) private var dismiss
 
     /// Raised from the "Traveling Mode On" card: a sheet with a close button, ending in the card's
-    /// own two answers. Closing it any other way keeps the mode on, as dismissing the card does.
+    /// own two answers. Closed without one, the card still asks (`AutomaticQuestions`).
     var answersCard = false
     /// Raised as a sheet with nothing to answer: the close button alone.
     var asSheet = false
@@ -137,6 +137,7 @@ struct TravelingModeExplainer: View {
                 footer: Text("Turn Off also turns off Automatic Traveling Mode, so it stays off until you turn it back on.")) {
             Button {
                 settings.hapticFeedback()
+                settings.confirmTravelAutomaticChange()
                 dismiss()
             } label: {
                 Text(settings.autoChangeCard(.travelOn).confirmTitle)

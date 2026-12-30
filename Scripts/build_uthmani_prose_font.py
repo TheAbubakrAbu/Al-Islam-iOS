@@ -24,6 +24,10 @@ WHAT THIS BUILD CHANGES (and nothing else; the Quran keeps Uthmani.ttf):
   * a kasra, a kasratayn or a hamza under that ya hangs from the dots, centred below them. The face puts it where
     the dots now are, and it was drawn over them (Abu, 2026-12-24, on أَيِّ: "yaa with two dots with kasra looks
     chopped"): 45,000 times in the hadiths, most of them in النَّبِيِّ
+  * the kasra of the letter BEFORE that ya stands clear of its dots, and one under them hangs as far below as the face
+    hangs it below the dots of a baa (Abu, 2026-12-29, on the alphabet: "check all ... yaa kasra some are still
+    overlapping"): in تِي and ثِي it touched them, in نِي, قِي, فِي and لِي it nearly did, and at a table's size they were one
+    blot. Too light a touch for patch_crowded_marks.py, which counts ink that is covered
   * the punctuation the mushaf has no use for and prose does: . : ! « » " - { } … and the rest (prose_signs.py)
   * new names, so the app can register both faces: "KFGQPC HAFS Uthmanic Prose",
     PostScript KFGQPCHAFSUthmanicProse-Regular
@@ -67,12 +71,16 @@ TAIL_LOWEST = {
 # the lowest point (toward the tail's tip, away from a kasra on the letter before, which this face
 # hangs under the right half of the bowl) and its top 110 units below it.
 DOTS_WIDTH, DOTS_HEIGHT, DOTS_GAP, DOTS_SHIFT = 442, 248, 110, 40
-TAIL_DOTS = {name: (x - DOTS_SHIFT - DOTS_WIDTH // 2, y - DOTS_GAP - DOTS_HEIGHT)
+# The two narrow tails, whose letter can hang a kasra right beside them: a little further left again.
+NARROW = {"jbuf1": 50, "jluf4": 50}
+TAIL_DOTS = {name: (x - DOTS_SHIFT - NARROW.get(name, 0) - DOTS_WIDTH // 2, y - DOTS_GAP - DOTS_HEIGHT)
              for name, (x, y) in TAIL_LOWEST.items()}
 ISOLATED_DOTS = (471, -560)
 # What is written under a ya, and the air between it and the dots.
 UNDER = ["afii57456", "afii57453", "uni0656", "uni0655", "uni0655_afii57456", "uni0655_uni0656", "uni065C", "uni06EA"]
-UNDER_GAP = 40
+UNDER_GAP = 100
+# Of the em, the least the kasra of the letter before keeps from the dots beside it.
+BESIDE = 0.07
 
 
 def component(name: str, x: int, y: int) -> GlyphComponent:
@@ -229,6 +237,43 @@ def hang_under_dots(font: TTFont) -> None:
     assert found == 1, found
 
 
+def step_aside(path: Path, words: list[str], tool: Path) -> None:
+    """The kasra of the letter before a last ya moves right, back under its own letter, until it stands clear of the
+    dots. Written for that run of glyphs alone: the letter, the kasra, the tail, the dots."""
+    import patch_crowded_marks as crowded
+
+    def apart(one, other):
+        step, best = one.ink.step, float("inf")
+        theirs = other.strips()
+        for column, spans in one.strips().items():
+            for near, others in theirs.items():
+                across = max(0, abs(column - near) - 1) * step
+                if across < best:
+                    best = min([best, *((across ** 2 + max(0, a - d, c - b) ** 2) ** 0.5 for a, b in spans for c, d in others)])
+        return best
+
+    font = TTFont(path, lazy=False)
+    room, asked = BESIDE * font["head"].unitsPerEm, {}
+    for _, glyphs in crowded.shaped(path, words, tool, font):
+        for i, dots in enumerate(glyphs):
+            if dots.name != DOTS or i < 3 or glyphs[i - 2].name != "afii57456":
+                continue
+            kasra, first = glyphs[i - 2], i - 3
+            while first > 0 and glyphs[first].name in ("afii57457", "afii57457_afii57455"):
+                first -= 1
+            key = (tuple(g.name for g in glyphs[first:i - 2]), kasra.name, (glyphs[i - 1].name, DOTS))
+            if key in asked or not kasra.near(dots, room):
+                continue
+            aside = 0
+            while apart(kasra.moved(aside, 0), dots) < room:
+                aside += 10
+            if aside:
+                asked[key] = (aside, 0)
+    crowded.write(font, asked)
+    font.save(path)
+    print(f"{len(asked)} letters whose kasra stood too near the dots: " + ", ".join(f"{'+'.join(k[0])} {v[0]}" for k, v in sorted(asked.items())))
+
+
 def anchor(x: int, y: int) -> ot.Anchor:
     a = ot.Anchor()
     a.Format, a.XCoordinate, a.YCoordinate = 1, x, y
@@ -253,7 +298,9 @@ if __name__ == "__main__":
     import patch_crowded_marks
     build()
     # The signs around the ya once it has dots; every other word is as Uthmani.ttf has it.
-    patch_crowded_marks.patch(OUT, [word for word in patch_crowded_marks.every_word() if "ي" in word], patch_crowded_marks.shaper())
+    with_ya, tool = [word for word in patch_crowded_marks.every_word() if "ي" in word], patch_crowded_marks.shaper()
+    step_aside(OUT, [word for word in with_ya if "\u0650ي" in word], tool)
+    patch_crowded_marks.patch(OUT, with_ya, tool)
     if "--check" in sys.argv:
         import subprocess, tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:

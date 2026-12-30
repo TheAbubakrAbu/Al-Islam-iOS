@@ -224,7 +224,9 @@ final class QiraatVariantsStore: @unchecked Sendable {
             guard let own = reading(in: juncture, followedBy: tag),
                   let standard = reading(in: juncture, followedBy: Settings.Riwayah.hafsTag),
                   own.id != standard.id, !writtenAlike || own.text == standard.text else { continue }
-            let named = Set(juncture.readings.flatMap { QiraatWordDiff.tokens(of: $0.text) }.map(\.folded).filter { $0.count > 1 })
+            // A reading of two words apart is written with dots between them (45:4's ءَايَٰتٖ...ءَايَٰتٖ).
+            let named = Set(juncture.readings.flatMap { QiraatWordDiff.tokens(of: $0.text.replacingOccurrences(of: "...", with: " ").replacingOccurrences(of: "…", with: " ")) }
+                .map(\.folded).filter { $0.count > 1 })
             let placed = juncture.segments.filter { $0.key == key }.compactMap(\.range)
                 .flatMap { range in range.filter { hafs.indices.contains($0) } }
             words.formUnion(placed)
@@ -385,46 +387,51 @@ final class QiraatVariantsStore: @unchecked Sendable {
 
 // MARK: - Under the ayah: the other readings
 
-/// The OTHER QIRAAT block of an ayah's actions sheet: each juncture with its readings, who reads
-/// them and what they mean, the reader's own riwayah marked. Compact by design; the full page
-/// (explanations, notes, transliterations) is one push away.
+/// The OTHER QIRAAT block of an ayah's actions sheet: the threads and a card for each word read more than one
+/// way, as the Explorer draws them (`QiraatReadings.swift`), with the rest of each card one push away. It drew
+/// the reference's rows in a layout of its own until 2026-12-29, and so said less than the Explorer did.
 struct AyahQiraatVariantsSection: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
     let surah: Surah
     /// The reader's row: its id is the DISPLAYED riwayah's own ayah number.
     let ayah: Ayah
+    @State private var places: [QiraatPlace] = []
 
     /// The Hafs ayah(s) this row spans: the pack's key (see `QiraatVariantsStore.hafsSpan`).
     private var hafsAyahs: ClosedRange<Int>? {
         QiraatVariantsStore.hafsSpan(surah: surah.id, readerAyah: ayah.id)
     }
 
-    private var junctures: [QiraatVariantsStore.Juncture] {
-        guard let span = hafsAyahs else { return [] }
-        return QiraatVariantsStore.shared.junctures(surah: surah.id, hafsAyahs: span)
-    }
-
-    private var currentTag: String { Settings.Riwayah.canonicalTag(settings.displayQiraah) }
-
     /// Headed, carded and buttoned like the sheet's action groups above it (Abu, 2026-12-09, of this
-    /// block under the new pills: "why isn't it [applied] there? Looks so ugly right now"): the word
-    /// over the group, a card per word read differently, the full page behind a pill.
+    /// block under the new pills: "why isn't it [applied] there? Looks so ugly right now").
     var body: some View {
-        let junctures = junctures
-        if !junctures.isEmpty {
-            VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
+        let changed = places.filter { !$0.sites.isEmpty }
+        let words = changed.reduce(0) { $0 + $1.sites.count }
+        let look = QiraatReadingsLook.everyone(accent: settings.accentColor.color)
+        VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
+            // An ayah no riwayah reads another way says so, with the same door under it: until 2026-12-30 the
+            // whole block was missing there, and the way to the readings and the rules with it.
+            if let first = places.first {
                 AyahSheetSectionHeader(
                     title: String(localized: "OTHER QIRAAT"),
-                    trailing: junctures.count == 1
+                    trailing: words == 0 ? String(localized: "Same words")
+                        : words == 1
                         ? String(localized: "1 word read differently")
-                        : String(localized: "\(junctures.count) words read differently")
+                        : String(localized: "\(words) words read differently")
                 )
 
                 VStack(spacing: AyahActionsSheet.actionTileSpacing) {
-                    ForEach(junctures) { juncture in
-                        junctureCard(juncture)
+                    ForEach(changed, id: \.key) { place in
+                        QiraatReadingsStack(sites: place.sites, place: place, look: look, brief: true)
+                    }
+                    if changed.isEmpty {
+                        QiraatAlikeNote(place: first, look: look, offersTier: false)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 6)
+                            .qiraatCard()
                     }
 
                     NavigationLink {
@@ -439,127 +446,42 @@ struct AyahQiraatVariantsSection: View {
                 }
             }
         }
+        .task(id: "\(surah.id):\(ayah.id)|\(everyDifference)|\(QiraatPlacesStore.shared.enabledTags.count)") {
+            places = await QiraatPlaceRequest.places(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: everyDifference)
+        }
+    }
+}
+
+extension QiraatPlaceRequest {
+    /// The places of the Hafs ayahs a reader's row spans.
+    @MainActor
+    static func places(surah: Int, hafsAyahs: ClosedRange<Int>?, everyDifference: Bool) async -> [QiraatPlace] {
+        var places: [QiraatPlace] = []
+        for ayah in hafsAyahs.map(Array.init) ?? [] {
+            places.append(await QiraatPlaceRequest(surah: surah, hafsAyah: ayah, everyDifference: everyDifference).place())
+        }
+        return places
     }
 
-    /// One word read differently, drawn as the word card's Qiraat tab draws a word (Abu, 2026-12-13: "Hold
-    /// down ayah qiraat looks chopped I thought we said all qiraat should look like qiraat
-    /// explorer/double tap word with the pills"): one card, a row per reading, who reads it as the
-    /// Explorer's qiraah pills with how many riwayat that is, the word across from them, and the row
-    /// holding the reader's own riwayah tinted. What a reading means runs the card's full width under
-    /// its row; beside the Arabic it had wrapped every two or three words. The kind of difference heads
-    /// the card, and a meaning the readings share closes it.
-    private func junctureCard(_ juncture: QiraatVariantsStore.Juncture) -> some View {
-        let mine = QiraatVariantsStore.shared.reading(in: juncture, followedBy: currentTag)
-        let hafs = QiraatVariantsStore.shared.reading(in: juncture, followedBy: "")
-        let oneMeaning = juncture.oneMeaning
-
-        return VStack(alignment: .leading, spacing: 0) {
-            if let caption = juncture.categoryCaption {
-                Text(caption)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .padding(.top, 12)
-                    .padding(.bottom, 4)
-            }
-
-            ForEach(Array(juncture.readings.enumerated()), id: \.element.id) { index, reading in
-                if index > 0 {
-                    Divider()
-                        .padding(.leading, 14)
-                }
-                readingRow(reading, isMine: mine?.id == reading.id,
-                           differsFromHafs: hafs.map { $0.id != reading.id } ?? false,
-                           saysMeaning: oneMeaning == nil)
-            }
-
-            if let oneMeaning {
-                Divider()
-                    .padding(.leading, 14)
-                Text(QiraatVariantsStore.oneMeaningLine(oneMeaning))
-                    .font(.footnote)
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: AyahActionsSheet.cardCornerRadius, style: .continuous))
-        .background(
-            RoundedRectangle(cornerRadius: AyahActionsSheet.cardCornerRadius, style: .continuous)
-                .fill(Color.primary.opacity(0.05))
-        )
-    }
-
-    /// One reading, as `WordAcrossRiwayatSection.readingRow` lays one out: the qiraah pills and the count
-    /// of riwayat, the word across from them in the accent when it is not Hafs's, then what it means.
-    /// The pills leave off the BETA badge: these words are the Quran.com reference's, not the app's
-    /// machine-read text the badge speaks of.
-    private func readingRow(_ reading: QiraatVariantsStore.Reading, isMine: Bool, differsFromHafs: Bool,
-                            saysMeaning: Bool) -> some View {
-        let accent = settings.accentColor.color
-        let tags = QiraatVariantsStore.shared.transmitters(following: reading).map(\.tag)
-        let note: String = {
-            if saysMeaning { return reading.english }
-            return QiraatVariantsStore.cleanedExplanation(reading.explanation)
-        }()
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 14) {
-                VStack(alignment: .leading, spacing: 5) {
-                    if tags.isEmpty {
-                        Text(QiraatVariantsStore.shared.attribution(for: reading))
-                            .font(.subheadline.weight(.semibold))
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        QiraatReadersFlow(tags: tags, accent: accent, showsBeta: false)
-                        Text(QiraatReaderNames.count(tags))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(reading.text)
-                    .font(.custom(settings.quranArabicFontName(for: nil), size: 24))
-                    .arabicFontDesign(custom: true)
-                    .foregroundColor(differsFromHafs ? accent : .primary)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: 150, alignment: .trailing)
-                    // Wrapped lines keep the right edge (`.trailing` is the left in Arabic).
-                    .environment(\.layoutDirection, .leftToRight)
-            }
-
-            if !note.isEmpty {
-                Text(note)
-                    .font(saysMeaning ? .subheadline : .footnote)
-                    .foregroundStyle(saysMeaning ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    // English content keeps its own direction in the Arabic interface.
-                    .leftToRightContent()
-            }
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .background(accent.opacity(isMine ? 0.10 : 0))
-        .accessibilityElement(children: .contain)
-        .accessibilityValue(isMine ? Text("Your riwayah") : Text(""))
+    /// Those already built, or none unless all of them are.
+    @MainActor
+    static func kept(surah: Int, hafsAyahs: ClosedRange<Int>?, everyDifference: Bool) -> [QiraatPlace]? {
+        let kept = (hafsAyahs.map(Array.init) ?? []).map { QiraatPlaceRequest(surah: surah, hafsAyah: $0, everyDifference: everyDifference).kept }
+        return kept.contains { $0 == nil } ? nil : kept.compactMap { $0 }
     }
 }
 
 // MARK: - The full page
 
-/// Every juncture of the ayah with its readings in full: the form, who reads it, how it is said, what
-/// it means, and the source's explanation and note. Pushed from the actions sheet.
+/// Every word of the ayah read more than one way, in full: the threads, then each word's card with who reads
+/// it each way, how it is said, what it means, the reference's note, its letters, and its word in each qiraah,
+/// then the ayah's rules and madds.
+/// Pushed from the actions sheet and from the Explorer.
 struct AyahQiraatVariantsView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
     let surah: Surah
     /// The ayah as the READER numbers it (the preview card draws it in the displayed riwayah).
     let ayah: Ayah
@@ -567,134 +489,71 @@ struct AyahQiraatVariantsView: View {
     /// it holds: the pack is Hafs-numbered and `ayah.id` is not once another riwayah is displayed.
     /// Nil when the displayed riwayah's ayah answers to no Hafs ayah.
     let hafsAyahs: ClosedRange<Int>?
+    @State private var places: [QiraatPlace]?
+    /// The card a tapped thread asked for.
+    @State private var sought: String?
 
-    private var junctures: [QiraatVariantsStore.Juncture] {
-        guard let span = hafsAyahs else { return [] }
-        return QiraatVariantsStore.shared.junctures(surah: surah.id, hafsAyahs: span)
-    }
-
-    private var currentTag: String { Settings.Riwayah.canonicalTag(settings.displayQiraah) }
-
-    /// The riwayah's name without the picker's "(default)" suffix, in the reader's language (`displayLabel`).
-    private var currentLabel: String {
-        if AppLanguage.isArabicScript { return Settings.Riwayah.option(for: currentTag).displayLabel(omitsDefaultSuffix: true) }
-        return Settings.Riwayah.option(for: currentTag).label
-            .replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
+    init(surah: Surah, ayah: Ayah, hafsAyahs: ClosedRange<Int>?) {
+        self.surah = surah
+        self.ayah = ayah
+        self.hafsAyahs = hafsAyahs
+        let every = UserDefaults.standard.bool(forKey: "qiraatExplorerEveryDifference")
+        // The sheet that pushes this page has built the places already.
+        _places = State(initialValue: QiraatPlaceRequest.kept(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: every))
     }
 
     var body: some View {
-        List {
-            Section {
-                AyahPreviewCard(surah: surah, ayahs: [ayah])
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            }
-
-            ForEach(junctures) { juncture in
-                Section(header: Text(junctures.count == 1 ? "THE WORD" : "WORD \(juncture.id + 1) OF \(junctures.count)")) {
-                    Text(juncture.text)
-                        .font(.custom(settings.quranArabicFontName(for: nil), size: CGFloat(settings.fontArabicSize)))
-                        .arabicFontDesign(custom: true)
-                        .foregroundColor(settings.accentColor.color)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-                        .environment(\.layoutDirection, .leftToRight)
-                        .padding(.vertical, 4)
-
-                    if let caption = juncture.categoryCaption {
-                        Text(caption)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    ForEach(juncture.readings) { reading in
-                        readingRow(reading, mine: QiraatVariantsStore.shared.reading(in: juncture, followedBy: currentTag)?.id == reading.id,
-                                   showsEnglish: juncture.oneMeaning == nil)
-                    }
-
-                    if let one = juncture.oneMeaning {
-                        Text(QiraatVariantsStore.oneMeaningLine(one))
-                            .font(.footnote)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .leftToRightContent()
-                    }
-
-                    if !juncture.note.isEmpty {
-                        QuotedArabicText(juncture.note, .footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            // English content: the left edge in the Arabic interface too (and the
-                            // reading's rendering and explanation below).
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .leftToRightContent()
-                    }
+        ScrollViewReader { proxy in
+            List {
+                Section {
+                    AyahPreviewCard(surah: surah, ayahs: [ayah])
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
                 }
-            }
 
-            Section(footer:
-                Text("Readings of the Ten and their meanings from the Quran.com qiraat reference (Quran Foundation). The app's Qiraah Comparison shows the full text of every riwayah from its printed mushaf.")
-            ) { EmptyView() }
+                Section {
+                    QiraatTierPicker()
+                        .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+                        .listRowBackground(Color.clear)
+                }
+
+                ForEach(places ?? [], id: \.key) { place in
+                    placeSections(place)
+                }
+
+                Section(footer:
+                    Text("Who reads each word so is from the printed mushaf of each riwayah. The meanings and notes are from the Quran.com qiraat reference (Quran Foundation).")
+                ) { EmptyView() }
+            }
+            .applyConditionalListStyle()
+            .compactListSectionSpacing()
+            .onChange(of: sought) { card in
+                guard let card else { return }
+                withAnimation(.easeInOut) { proxy.scrollTo(card, anchor: .top) }
+                sought = nil
+            }
         }
-        .applyConditionalListStyle()
         .navigationTitle("Readings of \(ayahSheetTitle(surahNumber: surah.id, ayahNumber: ayah.id))")
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: "\(everyDifference)|\(QiraatPlacesStore.shared.enabledTags.count)") {
+            places = await QiraatPlaceRequest.places(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: everyDifference)
+        }
+        .onChange(of: everyDifference) { _ in settings.hapticFeedback() }
     }
 
-    private func readingRow(_ reading: QiraatVariantsStore.Reading, mine: Bool, showsEnglish: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: 8) {
-                VStack(alignment: .leading, spacing: 3) {
-                    if mine {
-                        Text("YOUR RIWAYAH · \(currentLabel.localizedUppercase)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundColor(settings.accentColor.color)
-                    }
-                    Text(QiraatVariantsStore.shared.attribution(for: reading))
-                        .font(.subheadline.weight(.medium))
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !reading.transliteration.isEmpty {
-                        Text(marked: reading.transliteration)
-                            .font(.caption.italic())
-                            .foregroundStyle(.secondary)
-                            .leftToRightContent()
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Text(reading.text)
-                    .font(.custom(settings.quranArabicFontName(for: nil), size: 22))
-                    .arabicFontDesign(custom: true)
-                    .foregroundColor(mine ? settings.accentColor.color : .primary)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    // Wrapped lines keep the right edge (`.trailing` is the left in Arabic).
-                    .environment(\.layoutDirection, .leftToRight)
-            }
-
-            if showsEnglish, !reading.english.isEmpty {
-                Text(reading.english)
-                    .font(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
-            }
-
-            if !reading.explanation.isEmpty {
-                QuotedArabicText(QiraatVariantsStore.cleanedExplanation(reading.explanation), .caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
-            }
-
-            if !reading.grammaticalForm.isEmpty || !reading.rootLetters.isEmpty {
-                QuotedArabicText([reading.grammaticalForm, reading.rootLetters].filter { !$0.isEmpty }.joined(separator: " · "), .caption2)
-                    .foregroundStyle(.tertiary)
-            }
+    @ViewBuilder
+    private func placeSections(_ place: QiraatPlace) -> some View {
+        let look = QiraatReadingsLook.everyone(accent: settings.accentColor.color, fontSize: min(max(settings.fontArabicSize, 22), 34))
+        Section {
+            QiraatThreadsBlock(model: QiraatThreadsModel(sites: place.sites, words: place.hafsTokens, tags: place.threadTags, face: look.face),
+                               open: place.sites.isEmpty ? nil : { sought = QiraatSiteCards.row($0, of: place.key) })
         }
-        .padding(.vertical, 4)
-        .textSelection(.enabled)
+        if place.sites.isEmpty {
+            Section { QiraatAlikeNote(place: place, look: look) }
+        }
+        QiraatSiteCards(place: place.key, sites: place.sites, look: look)
+        QiraatListenSection(place: place)
+        QiraatHabitSections(place: place, tags: place.comparedTags, look: look)
     }
 }
 #endif

@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import iPhone
 
@@ -82,6 +83,25 @@ final class NotificationBudgetTests: XCTestCase {
         defaults.set(Data("[1,2".utf8), forKey: Budget.extraKey)
         defaults.set("a string", forKey: Budget.defaultsKey)
         XCTAssertEqual(Budget.enabledCount(in: defaults), 0)
+    }
+
+    // MARK: The sounds a notification carries
+
+    /// Every adhan on the list is really in the app, and both cuts a notification can carry fit: inside the
+    /// recording, and under the 30 seconds past which iOS plays its own sound instead.
+    func testEveryAdhanIsInTheAppAndItsCutsFit() throws {
+        for adhan in Settings.supportedAdhanRecordings {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: adhan.id, withExtension: "caf"), adhan.id)
+            let file = try AVAudioFile(forReading: url)
+            let seconds = Double(file.length) / file.processingFormat.sampleRate
+            let cuts = try XCTUnwrap(AdhanClipStore.cuts[adhan.id], adhan.id)
+            for cut in [cuts.thirty, cuts.short] {
+                XCTAssertLessThan(cut.length, 30, adhan.id)
+                XCTAssertLessThan(cut.start + cut.length, seconds, adhan.id)
+            }
+            XCTAssertLessThan(cuts.short.length, cuts.thirty.length, adhan.id)
+        }
+        XCTAssertEqual(Set(AdhanClipStore.cuts.keys), Set(Settings.supportedAdhanRecordings.map(\.id)))
     }
 
     // MARK: A simulator stays quiet

@@ -6,25 +6,20 @@ import Combine
 import UIKit
 #endif
 
-/// The iCloud half of the backup (Docs/Engineering/iCloud Sync Guide.md, sections 4 and 8): profiles in the
-/// user's private CloudKit database, one record each, and this device's claim on one of them.
+/// The iCloud half of the backup (Docs/Engineering/iCloud Sync Guide.md, sections 4, 8 and 14): backups in the
+/// user's private CloudKit database, one record each, and the one this device uses.
 ///
 /// The rules that matter, from the guide:
-/// - **A device writes one profile, its own.** It never touches another without the user picking
-///   it in a restore, and picking one always restores first and claims after (nothing in iCloud is
-///   destroyed except by Delete).
-/// - **A takeover is detected, not fought.** A save uses `.ifServerRecordUnchanged`; when the server
-///   copy moved and its `ownerDeviceID` is not ours, another device took the profile over (a new
-///   phone), and this one stops saving and says so, rather than the two overwriting each other.
-/// - **Failures are a status line.** No iCloud account, no network, quota, taken over: all end up in
-///   `status`, shown in Settings, never as a modal in the middle of reading.
-/// - **Nothing is sent that did not change.** The snapshot's content digest is compared with the
-///   last one saved; a background pass with nothing new costs no upload.
+/// - **Devices share a backup** (Abu, 2026-12-29: "I want my Mac to be synced with my phone"). Every pass brings
+///   iCloud and this device to the same thing (`CloudSyncRound`), so two devices on one backup are in step, and a
+///   device alone on its own is backed up by the same pass. Until then a device wrote one backup of its own and
+///   stopped when another wrote to it.
+/// - **A device never touches a backup it was not told to use.** A family on one Apple ID each has their own.
+/// - **Failures are a status line.** No iCloud account, no network, no room: all end up in `status`, shown on the
+///   page, never as a modal in the middle of reading.
+/// - **Nothing is sent that did not change**, and nothing is brought down that did not either.
+/// - **Everything is written down.** `history` keeps the last 30 events on the device, for the History page.
 ///
-/// - **Everything is written down.** `history` keeps the last 30 events (a save and its size, a
-///   skipped save, a restore, an export, a failure and why) on the device, for the History page.
-///
-/// Everything here is main-actor state; CloudKit calls hop off and come back.
 @MainActor
 final class CloudBackupManager: ObservableObject {
     static let shared = CloudBackupManager()
@@ -36,10 +31,12 @@ final class CloudBackupManager: ObservableObject {
     nonisolated static let nicknameLimit = 40
     nonisolated static let recordType = "Profile"
     nonisolated static let zoneName = "Profiles"
-    /// Automatic saves: on leaving the foreground when something changed and the last save is
-    /// older than this, and on coming to the foreground when it is older than `staleInterval`.
+    /// A device alone on its backup saves on leaving the app when the last save is older than this, and on opening
+    /// it when it is older than `staleInterval`. One that shares it passes every time it is opened or left, and every
+    /// `openInterval` while it stays open.
     static let backgroundInterval: TimeInterval = 5 * 60
     static let staleInterval: TimeInterval = 6 * 60 * 60
+    static let openInterval: TimeInterval = 3 * 60
 
     /// The columns of the `Profile` record type. Every key here is also in
     /// `Resources/CloudKit/Profile.ckdb`, the schema that has to be deployed to CloudKit's
@@ -72,21 +69,24 @@ final class CloudBackupManager: ObservableObject {
         /// `identifierForVendor` as it was when this phone last looked: never sent anywhere.
         static let hardwareID = "cloudBackup.hardwareID"
         static let lastSavedAt = "cloudBackup.lastSavedAt"
-        static let lastSavedDigest = "cloudBackup.lastSavedDigest"
+        /// Before 2026-12-29: what this device last saved, on its own. The first pass since knows its backup by it
+        /// (`CloudSyncHere.recognizes`).
+        static let lastSavedDigest = CloudBackupManager.lastSavedDigestKey
         static let zoneReady = "cloudBackup.zoneReady"
+        /// Before 2026-12-29: another device wrote to this device's backup, and this one stopped.
         static let takenOver = "cloudBackup.takenOver"
         static let lastSavedBytes = "cloudBackup.lastSavedBytes"
         static let lastSavedAutomatically = "cloudBackup.lastSavedAutomatically"
         static let history = "cloudBackup.history"
-        /// The owner a restore-and-switch is taking the profile over from, kept until the first save
-        /// that lands: a claim whose first save failed (offline, rate limited) used to forget it, and
-        /// the next automatic save read the old phone's ownership as "taken over" and stopped for good.
-        static let pendingTakeoverOwner = "cloudBackup.pendingTakeoverOwner"
+        static let hasUnsent = "cloudBackup.hasUnsent"
+        /// Backups the person chose to keep apart from this device's.
+        static let keptApart = "cloudBackup.keptApart"
     }
 
-    /// This install, for the profile's `ownerDeviceID`. Made once; a reinstall is a new device,
-    /// which is right: it would restore before claiming, like any other new device. A full erase
-    /// mints a new one for the same reason (`forgetEverything`).
+    nonisolated static let lastSavedDigestKey = "cloudBackup.lastSavedDigest"
+
+    /// This install, for the backup's list of devices and its `ownerDeviceID` (whoever wrote it last). Made once; a
+    /// reinstall is a new device, and so is one that was erased (`forgetEverything`).
     private(set) var deviceID: String
 
     @Published private(set) var isEnabled: Bool
@@ -103,6 +103,11 @@ final class CloudBackupManager: ObservableObject {
     @Published private(set) var accountAvailable: Bool?
     /// What happened, newest first (`Event`), kept on the device.
     @Published private(set) var history: [Event] = []
+    /// The devices on this backup, this one included, as it last said.
+    @Published private(set) var devices: [String: CloudSnapshot.SyncPart.Device] = [:]
+    /// Something from another device is in iCloud, waiting for the reader to finish.
+    @Published private(set) var changesAreWaiting = false
+    @Published private(set) var keptApart: Set<String> = []
 
     enum Status: Equatable {
         case idle
@@ -118,12 +123,12 @@ final class CloudBackupManager: ObservableObject {
         var line: String {
             switch self {
             case .idle: return ""
-            case .saving: return String(localized: "Backing up...")
+            case .saving: return String(localized: "Syncing...")
             case .saved: return String(localized: "Backed up")
             case .noAccount: return String(localized: "Not backed up: sign in to iCloud in Settings")
             case .offline: return String(localized: "Not backed up yet: no connection")
             case .quotaExceeded: return String(localized: "Not backed up: iCloud storage is full")
-            case .takenOver: return String(localized: "Another device now backs up to this profile. Choose a profile to continue on this device.")
+            case .takenOver: return String(localized: "Another device took this backup over. Tap Sync Now to share it.")
             case .failed(let message): return String(localized: "Not backed up: \(message)")
             }
         }
@@ -146,7 +151,7 @@ final class CloudBackupManager: ObservableObject {
     /// One line of the History page.
     struct Event: Identifiable, Codable, Equatable {
         enum Kind: String, Codable {
-            case backedUp, unchanged, restored, exported, started, switched, renamed, stopped, deleted, failed, takenOver, erased
+            case backedUp, unchanged, restored, exported, started, switched, renamed, stopped, deleted, failed, takenOver, erased, received
         }
 
         let at: Date
@@ -160,6 +165,7 @@ final class CloudBackupManager: ObservableObject {
             case .backedUp: return "checkmark.icloud.fill"
             case .unchanged: return "icloud"
             case .restored: return "arrow.down.circle.fill"
+            case .received: return "arrow.clockwise.icloud.fill"
             case .exported: return "square.and.arrow.up"
             case .started, .switched: return "icloud.and.arrow.up"
             case .renamed: return "pencil"
@@ -183,6 +189,10 @@ final class CloudBackupManager: ObservableObject {
         case profileLimit
         case notEnabled
         case notFound
+        /// Another device kept saving first.
+        case busy
+        /// No room left for the copy a device makes of itself before another one's changes come in.
+        case noRoom
         /// The build talks to CloudKit's production environment and the `Profile` schema is not
         /// deployed there (a TestFlight or App Store build before the deploy, or a new field
         /// before its deploy). The string is the server's own line, kept for the History page.
@@ -194,10 +204,12 @@ final class CloudBackupManager: ObservableObject {
             case .noAccount: return String(localized: "Sign in to iCloud in the Settings app to back up.")
             case .offline: return String(localized: "No connection. Try again when you are online.")
             case .quotaExceeded: return String(localized: "Your iCloud storage is full.")
-            case .takenOver: return String(localized: "Another device now backs up to this profile.")
-            case .profileLimit: return String(localized: "You already have \(CloudBackupManager.maxProfiles) profiles. Delete one to add another.")
-            case .notEnabled: return String(localized: "iCloud Backup is off on this device.")
-            case .notFound: return String(localized: "That profile is no longer in iCloud.")
+            case .takenOver: return String(localized: "Another device took this backup over.")
+            case .busy: return String(localized: "Another device is saving at the same moment. Try again.")
+            case .noRoom: return String(localized: "There is no room left on this device to keep a copy first, so nothing was changed. Free some space and try again.")
+            case .profileLimit: return String(localized: "You already have \(CloudBackupManager.maxProfiles) backups. Delete one to add another.")
+            case .notEnabled: return String(localized: "iCloud is off on this device.")
+            case .notFound: return String(localized: "That backup is no longer in iCloud.")
             case .schemaNotDeployed: return String(localized: "iCloud is not ready for this version of the app yet: its backup format has not been published. Nothing is lost, and everything stays on this device. Try again later.")
             case .other(let message): return message
             }
@@ -217,6 +229,18 @@ final class CloudBackupManager: ObservableObject {
     private var database: CKDatabase { container.privateCloudDatabase }
     private var zoneID: CKRecordZone.ID { CKRecordZone.ID(zoneName: Self.zoneName, ownerName: CKCurrentUserDefaultName) }
     private var observers: [NSObjectProtocol] = []
+    private let files = CloudSyncFiles.standard
+    /// The last pass did not end well, or something was restored since. What is only changed since goes up when the
+    /// app is left, so opening the app with nothing new in iCloud costs one small question and no work.
+    private var hasUnsent: Bool {
+        get { defaults.object(forKey: Key.hasUnsent) as? Bool ?? true }
+        set { if newValue != hasUnsent { defaults.set(newValue, forKey: Key.hasUnsent) } }
+    }
+    private var lastPassAt: Date?
+    private var lastUploadAt: Date?
+    /// Passes while the app stays open, and the one waiting for the reader to finish.
+    private var openLoop: Task<Void, Never>?
+    private var quietWait: Task<Void, Never>?
 
     private init() {
         if let stored = defaults.string(forKey: Key.deviceID) {
@@ -239,6 +263,8 @@ final class CloudBackupManager: ObservableObject {
         lastSavedBytes = defaults.integer(forKey: Key.lastSavedBytes)
         lastSavedAutomatically = defaults.bool(forKey: Key.lastSavedAutomatically)
         history = defaults.data(forKey: Key.history).flatMap { try? JSONDecoder().decode([Event].self, from: $0) } ?? []
+        devices = files.devices
+        keptApart = Set(defaults.stringArray(forKey: Key.keptApart) ?? [])
         if defaults.bool(forKey: Key.takenOver) { status = .takenOver } else if lastSavedAt != nil { status = .saved }
         #if DEBUG
         // "-cloudFakeEnabled": this device already backs up to the first fake profile (in memory
@@ -266,10 +292,9 @@ final class CloudBackupManager: ObservableObject {
         #endif
         ObjectPublishCounter.attach(self, label: "CloudBackupManager")
 
-        // (No "something changed" flag any more: it was armed only by the activity log and by
-        // restores, so bookmarks, notes, the tracker, the journal and every setting never triggered
-        // the leaving-foreground backup. Every pass now captures and compares the digest locally,
-        // before any network call, and uploads only a snapshot that differs. Quality Guide C9.)
+        // (No "something changed" flag from the stores: one was armed only by the activity log and by restores, so
+        // bookmarks, notes, the tracker, the journal and every setting never triggered the leaving-foreground
+        // backup. A pass compares everything and uploads only what differs. Quality Guide C9.)
         // A full erase (posted on the main thread, delivered inside the post): the defaults domain
         // that held the claim is already gone; memory follows, before the erase's own reload lands.
         observers.append(NotificationCenter.default.addObserver(
@@ -277,23 +302,17 @@ final class CloudBackupManager: ObservableObject {
         ) { [weak self] _ in MainActor.assumeIsolated { self?.forgetEverything() } })
     }
 
-    /// A new iPhone set up from an old one gets the old one's defaults, this device's id among them: both
-    /// phones then passed for the profile's owner, and whichever saved last replaced the other's whole
-    /// backup without a word. When the phone underneath has changed, this one takes a new id and takes the
-    /// profile over from the old, whose next save finds that out (`Failure.takenOver`). Nil when it has not.
+    /// A new iPhone set up from an old one gets the old one's defaults, this device's id among them: both phones then
+    /// passed for one device. When the phone underneath has changed, this one takes a new id. Everything else it
+    /// brought stands: it goes on from what the old phone and iCloud last agreed on, as a second device. Nil when it
+    /// has not changed.
     static func deviceIDAfterTransfer(hardware: String?, in defaults: UserDefaults) -> String? {
         guard let hardware else { return nil }   // Not known until the phone's first unlock.
         let known = defaults.string(forKey: Key.hardwareID)
         if known != hardware { defaults.set(hardware, forKey: Key.hardwareID) }
-        guard let known, known != hardware, let old = defaults.string(forKey: Key.deviceID) else { return nil }
+        guard let known, known != hardware, defaults.string(forKey: Key.deviceID) != nil else { return nil }
         let fresh = UUID().uuidString
         defaults.set(fresh, forKey: Key.deviceID)
-        if defaults.bool(forKey: Key.enabled), !defaults.bool(forKey: Key.takenOver) {
-            // A transfer while a take-over was still waiting for its first save keeps the owner it waits on.
-            if defaults.string(forKey: Key.pendingTakeoverOwner) == nil { defaults.set(old, forKey: Key.pendingTakeoverOwner) }
-            // Unchanged since the old phone's last save, it would otherwise never write itself in.
-            defaults.removeObject(forKey: Key.lastSavedDigest)
-        }
         return fresh
     }
 
@@ -311,10 +330,14 @@ final class CloudBackupManager: ObservableObject {
         status = .idle
         profiles = []
         history = []
+        devices = [:]
+        keptApart = []
+        changesAreWaiting = false
+        files.eraseEverything()
         deviceID = UUID().uuidString
         defaults.set(deviceID, forKey: Key.deviceID)
         if wasEnabled {
-            record(.erased, String(localized: "Erased everything on this \(CloudDevice.kind); it no longer backs up to \u{201C}\(name)\u{201D}. The profile stays in iCloud."))
+            record(.erased, String(localized: "Erased everything on this \(CloudDevice.kind); it no longer syncs with \u{201C}\(name)\u{201D}. The backup stays in iCloud."))
         }
     }
 
@@ -334,7 +357,7 @@ final class CloudBackupManager: ObservableObject {
     @discardableResult
     func refreshAccountStatus() async -> Bool {
         #if DEBUG
-        if Self.fakeProfileCount != nil {
+        if Self.fakeProfileCount != nil || CloudFolderStore.root != nil {
             accountAvailable = true
             return true
         }
@@ -383,21 +406,80 @@ final class CloudBackupManager: ObservableObject {
 
     // MARK: Turning on: a new profile, or an existing one
 
-    /// Starts a new profile with this device's content and claims it.
+    /// Starts a new backup with this device's content, and uses it.
     func createProfile(nickname rawNickname: String) async throws {
-        try await ensureZone()
+        guard await refreshAccountStatus() else { throw Failure.noAccount }
         let existing = try await listProfiles()
         guard existing.count < Self.maxProfiles else { throw Failure.profileLimit }
         let name = Self.cleanNickname(rawNickname)
-        let id = UUID().uuidString
-        setClaim(profileID: id, nickname: name)
+        setClaim(profileID: UUID().uuidString, nickname: name)
         do {
-            try await save(force: true, creating: true, automatic: false)
+            try await pass(.asked)
         } catch {
             clearClaim()
             throw error
         }
         record(.started, String(localized: "Started backing up as \u{201C}\(name)\u{201D}"))
+        followWhileOpen()
+    }
+
+    /// Uses a backup another device made: the two share it from now on. Everything on this device joins what it
+    /// holds, and nothing is deleted on either (`CloudSyncMerge.Joining`). This device's old backup, if it had one,
+    /// stays in iCloud until someone deletes it.
+    func join(_ profile: ProfileSummary, isNew: Bool = false) async throws {
+        guard !profile.isNewerThanThisApp else { throw CloudSnapshot.Failure.newerSchema(profile.schemaVersion) }
+        while isBusy { try await Task.sleep(nanoseconds: 100_000_000) }
+        let before = (isEnabled: isEnabled, id: profileID, name: nickname, agreed: defaults.string(forKey: CloudSyncFiles.Key.agreed))
+        setClaim(profileID: profile.id, nickname: profile.nickname)
+        do {
+            try await pass(.asked, joining: isNew ? .isNew : .inUse)
+        } catch {
+            // Nothing was joined yet: back to the backup it had, or to none. Once it has been, only the upload is
+            // missing, and the next pass sends it.
+            if files.agreedTag(for: profile.id) == nil {
+                if before.isEnabled, let id = before.id {
+                    setClaim(profileID: id, nickname: before.name)
+                    if let agreed = before.agreed { defaults.set(agreed, forKey: CloudSyncFiles.Key.agreed) }
+                } else {
+                    clearClaim()
+                }
+                throw error
+            }
+        }
+        record(.switched, String(localized: "Started sharing \u{201C}\(nickname)\u{201D}"))
+        followWhileOpen()
+    }
+
+    /// Another device's backup this one could share: the newest that is neither its own, nor left behind by a device
+    /// already on it, nor one the person chose to keep apart. An iPhone's first.
+    var offeredProfile: ProfileSummary? {
+        guard !isEnabled || devices.count <= 1 else { return nil }
+        let others = profiles.filter {
+            !isOwn($0) && !keptApart.contains($0.id) && !$0.isNewerThanThisApp && $0.ownerDeviceID != deviceID && devices[$0.ownerDeviceID] == nil
+        }
+        return others.first { $0.deviceKind == "iPhone" } ?? others.first
+    }
+
+    func keepApart(_ profile: ProfileSummary) {
+        keptApart.insert(profile.id)
+        defaults.set(keptApart.sorted(), forKey: Key.keptApart)
+    }
+
+    /// The kinds of the other devices on this backup, each once, for a sentence: ["iPhone"], ["iPhone", "iPad"].
+    var otherDeviceKinds: [String] {
+        let others = devices.filter { $0.key != deviceID }.values.map(\.kind).filter { !$0.isEmpty }
+        return ["iPhone", "iPad", "Mac"].filter(others.contains)
+    }
+
+    var isShared: Bool { devices.keys.contains { $0 != deviceID } }
+
+    /// One or two words, for the tile on the Settings tab.
+    var shortLine: String {
+        guard isEnabled else { return String(localized: "Off") }
+        switch status {
+        case .idle, .saving, .saved: return isShared ? String(localized: "In sync") : String(localized: "On")
+        default: return isShared ? String(localized: "Not in sync") : String(localized: "Not backed up")
+        }
     }
 
     /// The backup behind a profile, downloaded and decoded but not applied: the restore sheet shows
@@ -427,42 +509,33 @@ final class CloudBackupManager: ObservableObject {
     }
     #endif
 
-    /// Restores a downloaded profile onto this device. With `claim`, this device then writes the
-    /// profile from now on (the old writer notices at its next save); without it, "bring that
-    /// profile's things here" while this device keeps writing its own profile (or none).
-    func restore(_ snapshot: CloudSnapshot, from profile: ProfileSummary, mode: CloudSnapshot.RestoreMode, claim: Bool) async throws {
-        if claim { try await ensureZone() }
+    /// Brings a backup's things onto this device, which goes on using its own.
+    func restore(_ snapshot: CloudSnapshot, from profile: ProfileSummary, mode: CloudSnapshot.RestoreMode) {
         snapshot.apply(mode)
+        hasUnsent = true
         let how = mode == .replace ? String(localized: "Replace") : String(localized: "backup.merge", defaultValue: "Merge")
-        guard claim else {
-            record(.restored, String(localized: "Restored \u{201C}\(profile.nickname)\u{201D} with \(how)"))
-            return
-        }
-        setClaim(profileID: profile.id, nickname: profile.nickname)
-        // Kept until a save lands (`markSaved`), so a failed first save can be retried by any
-        // later one instead of reading as a takeover (Quality Guide C10).
-        defaults.set(profile.ownerDeviceID, forKey: Key.pendingTakeoverOwner)
-        // Claim by writing: the record's owner becomes this device, with this device's content
-        // (which, after the restore, includes the profile's). `force` because the digest we last
-        // saved is not this profile's.
-        try await save(force: true, creating: false, automatic: false, expectOwner: profile.ownerDeviceID)
-        record(.switched, String(localized: "Restored \u{201C}\(profile.nickname)\u{201D} with \(how) and switched to it"))
+        record(.restored, String(localized: "Restored \u{201C}\(profile.nickname)\u{201D} with \(how)"))
     }
 
     /// Restores a backup file (`importFile`) onto this device. Never claims anything: a file has no
     /// profile behind it.
     func restore(file snapshot: CloudSnapshot, named name: String, mode: CloudSnapshot.RestoreMode) {
         snapshot.apply(mode)
+        hasUnsent = true
         record(.restored, String(localized: "Restored the file \u{201C}\(name)\u{201D} with \(mode == .replace ? String(localized: "Replace") : String(localized: "backup.merge", defaultValue: "Merge"))"))
     }
 
-    /// Stops backing up from this device. The profile stays in iCloud for a restore later.
+    /// This device stops using iCloud. The backup stays there, and the devices that share it go on.
     func disable() {
         let name = nickname
         clearClaim()
         status = .idle
-        record(.stopped, String(localized: "Stopped backing up to \u{201C}\(name)\u{201D} from this \(CloudDevice.kind)"))
+        record(.stopped, String(localized: "Stopped syncing \u{201C}\(name)\u{201D} on this \(CloudDevice.kind)"))
     }
+
+    /// This device as it was before other devices' changes came in, newest first.
+    func earlierCopies() -> [CloudSyncFiles.Copy] { files.copies() }
+    func remove(_ copy: CloudSyncFiles.Copy) { files.remove(copy) }
 
     func rename(_ rawNickname: String) async throws {
         let name = Self.cleanNickname(rawNickname)
@@ -472,8 +545,13 @@ final class CloudBackupManager: ObservableObject {
         guard let profileID else { return }
         let record: CKRecord
         do {
-            // A save in flight carries the old name and would write it back over this one.
+            // A pass in flight carries the old name and would write it back over this one.
             while isBusy { try await Task.sleep(nanoseconds: 100_000_000) }
+            isBusy = true
+            defer { isBusy = false }
+            #if DEBUG
+            if CloudFolderStore.root != nil { return try CloudFolderStore(profileID: profileID, nickname: name).rename() }
+            #endif
             record = try await fetchRecord(profileID: profileID, keys: Field.listed)
             record[Field.nickname] = name as NSString
             _ = try await modify(record, policy: .changedKeys)
@@ -506,7 +584,13 @@ final class CloudBackupManager: ObservableObject {
         }
         defer { if holdsSaves { isBusy = false } }
         do {
+            #if DEBUG
+            if CloudFolderStore.root != nil { CloudFolderStore(profileID: profile.id, nickname: "").delete() } else {
+                _ = try await database.deleteRecord(withID: CKRecord.ID(recordName: profile.id, zoneID: zoneID))
+            }
+            #else
             _ = try await database.deleteRecord(withID: CKRecord.ID(recordName: profile.id, zoneID: zoneID))
+            #endif
         } catch {
             throw Self.failure(from: error)
         }
@@ -516,7 +600,7 @@ final class CloudBackupManager: ObservableObject {
             clearClaim()
             status = .idle
         }
-        record(.deleted, own ? String(localized: "Deleted \u{201C}\(profile.nickname)\u{201D} from iCloud; this \(CloudDevice.kind) stopped backing up") : String(localized: "Deleted \u{201C}\(profile.nickname)\u{201D} from iCloud"))
+        record(.deleted, own ? String(localized: "Deleted \u{201C}\(profile.nickname)\u{201D} from iCloud; this \(CloudDevice.kind) stopped syncing") : String(localized: "Deleted \u{201C}\(profile.nickname)\u{201D} from iCloud"))
     }
 
     // MARK: The backup file
@@ -558,9 +642,15 @@ final class CloudBackupManager: ObservableObject {
 
     // MARK: Saving
 
-    /// The user's Back Up Now.
-    func backUpNow() async throws {
-        try await save(force: true, creating: false, automatic: false)
+    /// Sync Now, on the page.
+    func syncNow() async throws {
+        if status == .takenOver, let profileID {
+            // Asked for: this device joins the backup again, as any other would.
+            defaults.set(false, forKey: Key.takenOver)
+            files.forgetBase()
+            setClaim(profileID: profileID, nickname: nickname)
+        }
+        try await pass(.asked)
     }
 
     #if DEBUG
@@ -569,34 +659,78 @@ final class CloudBackupManager: ObservableObject {
     nonisolated(unsafe) static var automaticSavesSuspended = false
     #endif
 
-    /// The automatic pass (`AppLifecycle`): silent, throttled, and skipped when nothing changed.
-    func automaticSaveIfDue(reason: AutomaticReason) {
+    /// The app was opened, left, or hidden behind another on the Mac (`AppLifecycle`). Silent.
+    func appMoved(_ move: Move) {
+        switch move {
+        case .opened:
+            followWhileOpen()
+        case .left:
+            openLoop?.cancel()
+            quietWait?.cancel()
+            (openLoop, quietWait) = (nil, nil)
+            automaticPass(.leaving)
+        }
+    }
+
+    enum Move { case opened, left }
+
+    private func automaticPass(_ why: Why) {
         #if DEBUG
         if Self.automaticSavesSuspended { return }
         #endif
-        guard isEnabled, profileID != nil, !isBusy, status != .takenOver else { return }
+        guard isEnabled, profileID != nil, !isBusy else { return }
         let age = lastSavedAt.map { Date().timeIntervalSince($0) } ?? .greatestFiniteMagnitude
-        switch reason {
-        case .background:
-            guard age > Self.backgroundInterval else { return }
-        case .foreground:
-            guard age > Self.staleInterval else { return }
+        let sincePass = lastPassAt.map { Date().timeIntervalSince($0) } ?? .greatestFiniteMagnitude
+        switch why {
+        case .asked: return
+        case .leaving: guard isShared || age > Self.backgroundInterval || hasUnsent else { return }
+        case .opening: guard isShared ? sincePass > 20 : age > Self.staleInterval else { return }
+        case .open: guard isShared else { return }
         }
-        #if canImport(UIKit)
-        // Leaving the foreground: without a background task the upload was suspended mid-flight
-        // with `isBusy` still set, and the next foreground's passes and Back Up Now returned
-        // silently (Quality Guide C11).
+        // Leaving the foreground: without a background task the upload was suspended mid-flight with `isBusy`
+        // still set, and the next foreground's passes and Back Up Now returned silently (Quality Guide C11).
         let finish = BackgroundTaskEnd()
-        if reason == .background {
-            finish.id = UIApplication.shared.beginBackgroundTask(withName: "iCloud backup") { finish.end() }
+        if why == .leaving {
+            finish.id = UIApplication.shared.beginBackgroundTask(withName: "iCloud sync") { finish.end() }
         }
         Task {
-            try? await save(force: false, creating: false, automatic: true)
+            try? await pass(why)
             finish.end()
         }
-        #else
-        Task { try? await save(force: false, creating: false, automatic: true) }
-        #endif
+    }
+
+    /// A look when the app opens, once its first screen is up and still, and one every few minutes after.
+    private func followWhileOpen() {
+        openLoop?.cancel()
+        guard isEnabled else { return }
+        openLoop = Task { [weak self] in
+            await AppReveal.waitUntilRevealed()
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard !Task.isCancelled else { return }
+            self?.automaticPass(.opening)
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: UInt64(Self.openInterval * 1_000_000_000))
+                guard !Task.isCancelled else { return }
+                self?.automaticPass(.open)
+            }
+        }
+    }
+
+    /// Changes are in iCloud and the reader is in the middle of something: they come in once the surah, the sheet or
+    /// the recitation is over, or when the app is left.
+    private func waitForQuiet() {
+        guard quietWait == nil else { return }
+        quietWait = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                guard !Task.isCancelled, let self else { return }
+                if CloudSyncHere.nobodyIsBusy {
+                    self.quietWait = nil
+                    try? await self.pass(.open)
+                    return
+                }
+            }
+        }
     }
 
     #if canImport(UIKit)
@@ -611,102 +745,180 @@ final class CloudBackupManager: ObservableObject {
     }
     #endif
 
-    enum AutomaticReason { case background, foreground }
+    private enum Why {
+        /// Sync Now, turning it on, joining.
+        case asked
+        case leaving, opening
+        /// Every few minutes while the app stays open.
+        case open
+    }
 
-    /// One save. `force` uploads even when the digest matches (Back Up Now, a claim); otherwise an
-    /// unchanged snapshot only refreshes the date locally. `expectOwner` is the owner we are
-    /// deliberately taking over from (an adopt); any other foreign owner means WE were taken over.
-    private func save(force: Bool, creating: Bool, automatic: Bool, expectOwner: String? = nil) async throws {
+    /// One pass (`CloudSyncRound`), and what the page says about it.
+    private func pass(_ why: Why, joining: CloudSyncMerge.Joining = .inUse) async throws {
         if isBusy {
-            // The automatic pass yields; Back Up Now, a claim or a new profile waits for the save in
-            // flight and then runs. Returning silently let a restore log "switched" while the old
-            // save, for the old profile, was still writing (Quality Guide C10).
-            guard !automatic else { return }
+            // An automatic pass yields; one that was asked for waits for the one in flight and then runs. Returning
+            // silently let a restore log "switched" while the old save was still writing (Quality Guide C10).
+            guard why == .asked else { return }
             while isBusy { try await Task.sleep(nanoseconds: 100_000_000) }
         }
         guard isEnabled, let profileID else { throw Failure.notEnabled }
         isBusy = true
         status = .saving
         defer { isBusy = false }
-        // Read once, at the start: a rename or a switch during the upload must not relabel this save.
-        let nickname = self.nickname
-        let expectOwner = expectOwner ?? defaults.string(forKey: Key.pendingTakeoverOwner)
+        lastPassAt = Date()
 
         do {
-            // The snapshot and its digest first, both local: an unchanged pass stops here, before
-            // any network call (every leaving-foreground pass now gets this far, see C9).
-            let snapshot = CloudSnapshot.capture(deviceID: deviceID)
-            // Off the main thread, as the packing below is: several MB after some years (2026-12-26).
-            let digest = await Task.detached(priority: .userInitiated) { snapshot.contentDigest }.value
-            // The account first (a local question, no network): signed out of iCloud, an unchanged
-            // pass used to stamp "Saved just now" over a backup nobody could reach.
             guard await refreshAccountStatus() else { throw Failure.noAccount }
-            if !force, digest == defaults.string(forKey: Key.lastSavedDigest) {
-                markSaved(digest: digest, bytes: lastSavedBytes, automatic: automatic)
-                record(.unchanged, String(localized: "Checked, nothing new since the last backup"))
+            let store = try await store(for: profileID)
+            if defaults.bool(forKey: Key.takenOver) {
+                // Stopped by an older version, when another device wrote to this backup. If that device meant to
+                // share it, this one is on its list; if it was a new phone taking over, this one is asked first.
+                guard try await store.fetch()?.snapshot.sync?.devices[deviceID] != nil else { throw Failure.takenOver }
+                defaults.set(false, forKey: Key.takenOver)
+            }
+            if why == .opening, !hasUnsent, !changesAreWaiting, let agreed = files.agreedTag(for: profileID),
+               try await store.currentTag() == agreed {
+                finished()
                 return
             }
-            try await ensureZone()
-            let payload = try await Task.detached(priority: .userInitiated) { try snapshot.encoded() }.value
-
-            // The record as the server has it, so the owner can be checked and the change tag kept.
-            let recordID = CKRecord.ID(recordName: profileID, zoneID: zoneID)
-            let record: CKRecord
-            if creating {
-                record = CKRecord(recordType: Self.recordType, recordID: recordID)
-            } else {
-                do {
-                    // Everything but the old payload (2026-12-26): only the owner and the change tag are read
-                    // here, and the whole record brought the last backup down before each new one went up.
-                    // The same partial fetch as `rename`.
-                    guard let found = try await database.records(for: [recordID], desiredKeys: Field.listed)[recordID] else {
-                        throw CKError(.unknownItem)
-                    }
-                    record = try found.get()
-                } catch let error as CKError where error.code == .unknownItem {
-                    // Deleted from another device, or never made it: recreate under the same id.
-                    record = CKRecord(recordType: Self.recordType, recordID: recordID)
-                }
-                if let owner = record[Field.ownerDeviceID] as? String, owner != deviceID, owner != expectOwner {
-                    throw Failure.takenOver
-                }
+            let here = CloudSyncHere(deviceID: deviceID, profileID: profileID, files: files, isNew: joining == .isNew,
+                                     mayAlwaysChange: why == .asked || why == .leaving)
+            let isSoon = lastUploadAt.map { Date().timeIntervalSince($0) < Self.backgroundInterval } ?? false
+            let result = try await CloudSyncRound.run(device: here, store: store, joining: joining,
+                                                      holdsLogs: why == .open || (why == .leaving && isSoon))
+            defaults.removeObject(forKey: Key.lastSavedDigest)
+            devices = files.devices
+            if result == .waiting {
+                changesAreWaiting = true
+                status = .saved
+                waitForQuiet()
+                return
             }
-            let payloadFile = try fill(record, nickname: nickname, snapshot: snapshot, payload: payload, digest: digest)
-            // The payload's temp copy goes once the upload is done, landed or not (one used to be
-            // left in tmp/ by every save).
-            defer { try? FileManager.default.removeItem(at: payloadFile) }
-            let saved = try await modify(record, policy: .ifServerRecordUnchanged)
-            markSaved(digest: digest, bytes: payload.count, automatic: automatic)
-            let size = ByteCountFormatter.string(fromByteCount: Int64(payload.count), countStyle: .file)
-            self.record(.backedUp, automatic ? String(localized: "Backed up automatically, \(size)") : String(localized: "Backed up with Back Up Now, \(size)"))
-            if let summary = summary(of: saved) {
-                if let index = profiles.firstIndex(where: { $0.id == summary.id }) { profiles[index] = summary } else { profiles.append(summary) }
-            }
+            finished()
+            describe(result, why: why, bytes: store.uploadedBytes)
         } catch {
+            hasUnsent = true
             let failure = Self.failure(from: error)
             status = Self.status(for: failure)
-            if case .takenOver = failure {
-                defaults.set(true, forKey: Key.takenOver)
-                self.record(.takenOver, String(localized: "Another device took over \u{201C}\(nickname)\u{201D}; this \(CloudDevice.kind) stopped saving to it"))
-            } else {
-                self.record(.failed, String(localized: "Backup failed: \(Self.shortReason(failure))"))
-            }
+            if case .takenOver = failure { throw failure }
+            let line = String(localized: "Sync failed: \(Self.shortReason(failure))")
+            // The same trouble on every pass is one line.
+            if history.first?.line != line { record(.failed, line) }
             throw failure
         }
     }
 
-    private func markSaved(digest: String, bytes: Int, automatic: Bool) {
+    private func finished() {
         let now = Date()
         lastSavedAt = now
-        lastSavedBytes = bytes
-        lastSavedAutomatically = automatic
         defaults.set(now.timeIntervalSince1970, forKey: Key.lastSavedAt)
-        defaults.set(digest, forKey: Key.lastSavedDigest)
-        defaults.set(bytes, forKey: Key.lastSavedBytes)
-        defaults.set(automatic, forKey: Key.lastSavedAutomatically)
-        defaults.set(false, forKey: Key.takenOver)
-        defaults.removeObject(forKey: Key.pendingTakeoverOwner)
+        (hasUnsent, changesAreWaiting) = (false, false)
         status = .saved
+    }
+
+    private func describe(_ result: CloudSyncRound.Result, why: Why, bytes: Int?) {
+        guard case .synced(let changedHere, let uploaded) = result else {
+            if why == .asked { record(.unchanged, String(localized: "Checked, nothing new")) }
+            return
+        }
+        if changedHere {
+            let others = otherDeviceKinds
+            record(.received, others.count == 1 ? String(localized: "Took in changes from your \(others[0])") : String(localized: "Took in changes from your other devices"))
+        }
+        guard uploaded, let bytes else { return }
+        lastUploadAt = Date()
+        lastSavedBytes = bytes
+        lastSavedAutomatically = why != .asked
+        defaults.set(bytes, forKey: Key.lastSavedBytes)
+        defaults.set(lastSavedAutomatically, forKey: Key.lastSavedAutomatically)
+        let size = ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file)
+        record(.backedUp, why == .asked ? String(localized: "Saved to iCloud with Sync Now, \(size)") : String(localized: "Saved to iCloud, \(size)"))
+    }
+
+    // MARK: The store a pass works on
+
+    private func store(for profileID: String) async throws -> CloudBackupStore {
+        #if DEBUG
+        if CloudFolderStore.root != nil { return CloudFolderStore(profileID: profileID, nickname: nickname) }
+        #endif
+        try await ensureZone()
+        return RecordStore(manager: self, profileID: profileID)
+    }
+
+    /// The backup's record in CloudKit.
+    private final class RecordStore: CloudBackupStore {
+        private let manager: CloudBackupManager
+        private let profileID: String
+        /// Everything but the payload, as last read: its change tag is what a save goes against.
+        private var head: CKRecord?
+        private(set) var uploadedBytes: Int?
+
+        init(manager: CloudBackupManager, profileID: String) {
+            self.manager = manager
+            self.profileID = profileID
+        }
+
+        func currentTag() async throws -> String? {
+            do {
+                head = try await manager.fetchRecord(profileID: profileID, keys: Field.listed)
+            } catch Failure.notFound {
+                head = nil
+            }
+            if let head { manager.took(head) }
+            return head?.recordChangeTag
+        }
+
+        func fetch() async throws -> (snapshot: CloudSnapshot, tag: String)? {
+            let record: CKRecord
+            do { record = try await manager.fetchRecord(profileID: profileID, keys: nil) } catch Failure.notFound { return nil }
+            guard let tag = record.recordChangeTag, let url = (record[Field.payload] as? CKAsset)?.fileURL else { throw Failure.notFound }
+            head = record
+            let snapshot = try await Task.detached(priority: .userInitiated) { try CloudSnapshot.decode(Data(contentsOf: url)) }.value
+            return (snapshot, tag)
+        }
+
+        func save(_ snapshot: CloudSnapshot, replacing tag: String?) async throws -> String {
+            let record: CKRecord
+            if let tag {
+                guard let head, head.recordChangeTag == tag else { throw CloudSyncConflict() }
+                record = head
+            } else {
+                record = CKRecord(recordType: CloudBackupManager.recordType, recordID: CKRecord.ID(recordName: profileID, zoneID: manager.zoneID))
+            }
+            let (payload, digest) = try await Task.detached(priority: .userInitiated) { (try snapshot.encoded(), snapshot.contentDigest) }.value
+            let file = try manager.fill(record, nickname: manager.nickname, snapshot: snapshot, payload: payload, digest: digest)
+            // The payload's temp copy goes once the upload is done, landed or not.
+            defer { try? FileManager.default.removeItem(at: file) }
+            do {
+                let result = try await manager.database.modifyRecords(saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged, atomically: true)
+                guard let saved = try result.saveResults[record.recordID]?.get(), let tag = saved.recordChangeTag else {
+                    throw Failure.other(String(localized: "iCloud returned no record."))
+                }
+                uploadedBytes = payload.count
+                manager.took(saved)
+                return tag
+            } catch let error as CKError where [.serverRecordChanged, .unknownItem].contains(CloudBackupManager.recordError(in: error).code) {
+                // Another device saved first, or deleted it.
+                throw CloudSyncConflict()
+            } catch {
+                throw CloudBackupManager.failure(from: error)
+            }
+        }
+    }
+
+    /// The error about the record itself, which a save in one piece wraps in a partial failure.
+    private static func recordError(in error: CKError) -> CKError {
+        error.partialErrorsByItemID?.values.lazy.compactMap { $0 as? CKError }.first { $0.code != .batchRequestFailed } ?? error
+    }
+
+    /// What the record says of itself: its name, which another device may have changed, and its line in the list.
+    private func took(_ record: CKRecord) {
+        guard let summary = summary(of: record) else { return }
+        if record.recordID.recordName == profileID, let name = record[Field.nickname] as? String, name != nickname {
+            nickname = name
+            defaults.set(name, forKey: Key.nickname)
+        }
+        if let index = profiles.firstIndex(where: { $0.id == summary.id }) { profiles[index] = summary } else { profiles.append(summary) }
     }
 
     /// A failure as a few words for a history line ("no connection", "iCloud storage is full").
@@ -715,10 +927,12 @@ final class CloudBackupManager: ObservableObject {
         case .noAccount: return String(localized: "not signed in to iCloud")
         case .offline: return String(localized: "no connection")
         case .quotaExceeded: return String(localized: "iCloud storage is full")
-        case .takenOver: return String(localized: "another device took the profile over")
-        case .profileLimit: return String(localized: "too many profiles")
-        case .notEnabled: return String(localized: "backup is off")
-        case .notFound: return String(localized: "the profile is no longer in iCloud")
+        case .takenOver: return String(localized: "another device took the backup over")
+        case .busy: return String(localized: "another device was saving at the same moment")
+        case .noRoom: return String(localized: "no room left on this device")
+        case .profileLimit: return String(localized: "too many backups")
+        case .notEnabled: return String(localized: "iCloud is off")
+        case .notFound: return String(localized: "the backup is no longer in iCloud")
         case .schemaNotDeployed(let serverLine): return String(localized: "iCloud is not ready for this version yet, its backup format is not published (\(serverLine))")
         case .other(let message): return message
         }
@@ -733,6 +947,10 @@ final class CloudBackupManager: ObservableObject {
         #if DEBUG
         if let count = Self.fakeProfileCount {
             profiles = fakeProfiles(count)
+            return profiles
+        }
+        if CloudFolderStore.root != nil {
+            profiles = CloudFolderStore.profiles()
             return profiles
         }
         #endif
@@ -759,6 +977,12 @@ final class CloudBackupManager: ObservableObject {
     }
 
     private func downloadSnapshot(profileID: String) async throws -> CloudSnapshot {
+        #if DEBUG
+        if CloudFolderStore.root != nil {
+            guard let found = try await CloudFolderStore(profileID: profileID, nickname: "").fetch() else { throw Failure.notFound }
+            return found.snapshot
+        }
+        #endif
         let record = try await fetchRecord(profileID: profileID, keys: nil)
         guard let asset = record[Field.payload] as? CKAsset, let url = asset.fileURL,
               let data = try? Data(contentsOf: url) else { throw Failure.notFound }
@@ -786,14 +1010,6 @@ final class CloudBackupManager: ObservableObject {
             let result = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: policy, atomically: true)
             guard let saved = result.saveResults[record.recordID] else { throw Failure.other(String(localized: "iCloud returned no record.")) }
             return try saved.get()
-        } catch let error as CKError where error.code == .serverRecordChanged {
-            // Someone else wrote this profile since we read it. Ours if the owner is still us (a
-            // second save racing the first); otherwise a takeover.
-            if let server = error.serverRecord, (server[Field.ownerDeviceID] as? String) == deviceID {
-                for key in record.allKeys() { server[key] = record[key] }
-                return try await modify(server, policy: .ifServerRecordUnchanged)
-            }
-            throw Failure.takenOver
         } catch {
             throw Self.failure(from: error)
         }
@@ -854,8 +1070,9 @@ final class CloudBackupManager: ObservableObject {
         defaults.set(id, forKey: Key.profileID)
         defaults.set(name, forKey: Key.nickname)
         defaults.set(false, forKey: Key.takenOver)
-        defaults.removeObject(forKey: Key.lastSavedDigest)
-        defaults.removeObject(forKey: Key.pendingTakeoverOwner)
+        defaults.removeObject(forKey: CloudSyncFiles.Key.agreed)
+        devices = [:]
+        hasUnsent = true
     }
 
     private func clearClaim() {
@@ -865,9 +1082,15 @@ final class CloudBackupManager: ObservableObject {
         lastSavedBytes = 0
         lastSavedAutomatically = false
         for key in [Key.enabled, Key.profileID, Key.lastSavedAt, Key.lastSavedDigest, Key.takenOver, Key.lastSavedBytes,
-                    Key.lastSavedAutomatically, Key.pendingTakeoverOwner] {
+                    Key.lastSavedAutomatically] {
             defaults.removeObject(forKey: key)
         }
+        files.forgetBase()
+        devices = [:]
+        changesAreWaiting = false
+        openLoop?.cancel()
+        quietWait?.cancel()
+        (openLoop, quietWait) = (nil, nil)
     }
 
     static func cleanNickname(_ raw: String) -> String {
@@ -876,11 +1099,13 @@ final class CloudBackupManager: ObservableObject {
         return String(name.prefix(nicknameLimit))
     }
 
-    /// Is this device's own profile: the one it writes.
+    /// The backup this device uses.
     func isOwn(_ profile: ProfileSummary) -> Bool { profile.id == profileID }
 
     private static func failure(from error: Error) -> Failure {
         if let failure = error as? Failure { return failure }
+        if error is CloudSyncConflict { return .busy }
+        if error is CloudSyncNoCopy { return .noRoom }
         if let failure = error as? CloudSnapshot.Failure { return .other(failure.localizedDescription) }
         guard let ck = error as? CKError else { return .other(error.localizedDescription) }
         if let serverLine = undeployedSchemaLine(in: ck) { return .schemaNotDeployed(serverLine) }
@@ -928,7 +1153,7 @@ final class CloudBackupManager: ObservableObject {
         case .offline: return .offline
         case .quotaExceeded: return .quotaExceeded
         case .takenOver: return .takenOver
-        case .profileLimit, .notEnabled, .notFound, .schemaNotDeployed, .other: return .failed(failure.localizedDescription)
+        case .profileLimit, .notEnabled, .notFound, .busy, .noRoom, .schemaNotDeployed, .other: return .failed(failure.localizedDescription)
         }
     }
 }

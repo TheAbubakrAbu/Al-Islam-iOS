@@ -1004,12 +1004,12 @@ struct QuranReadingPreview: View {
     var englishSize: Double? = nil
 
     /// Al-Fatihah's second ayah: short, known by heart, and colored by four tajweed rules.
-    private static let surahNumber = 1
-    private static let ayahNumber = 2
+    var surahNumber = 1
+    var ayahNumber = 2
 
     var body: some View {
-        if let surah = QuranData.shared.surah(Self.surahNumber),
-           let ayah = QuranData.shared.ayah(surah: Self.surahNumber, ayah: Self.ayahNumber) {
+        if let surah = QuranData.shared.surah(surahNumber),
+           let ayah = QuranData.shared.ayah(surah: surahNumber, ayah: ayahNumber) {
             AyahRow(
                 surah: surah,
                 ayah: ayah,

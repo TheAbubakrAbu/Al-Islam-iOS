@@ -244,6 +244,81 @@ final class ChipShapeTests: XCTestCase {
         XCTAssertNil(ThemeHighlights.savedTopic(id: "no such theme"))
     }
 
+    // MARK: One topic, one name
+
+    private var topicsOnAnAyah: [String: [ThemeTopic]] {
+        var table: [String: [ThemeTopic]] = [:]
+        for key in Set(ThematicTopicsStore.shared.topics().flatMap(\.ayahs) + QuranTopicsStore.shared.topics().flatMap(\.ayahs)) {
+            let parts = key.split(separator: ":").compactMap { Int($0) }
+            guard parts.count == 2 else { continue }
+            table[key] = TopicLibrary.shared.topics(forSurah: parts[0], ayah: parts[1])
+        }
+        return table
+    }
+
+    /// Abu's screenshot of 11:81 listed Lūṭ twice and Lot once (2026-12-29).
+    func testLutIsOneTopicWithTheAyahsOfEveryEntry() throws {
+        let shown = TopicLibrary.shared.topics(forSurah: 11, ayah: 81)
+        let lut = try XCTUnwrap(shown.first { $0.name == "Lūṭ (Lot)" })
+        XCTAssertEqual(shown.filter { TopicNames.fold($0.name) == "lut" || TopicNames.fold($0.name) == "lot" }.count, 1)
+        let entries = [try XCTUnwrap(ThematicTopicsStore.shared.topics().first { $0.id == "lut" }).ayahs]
+            + QuranTopicsStore.shared.topics().filter { ["Lūṭ", "Lot"].contains($0.name) }.map(\.ayahs)
+        XCTAssertEqual(entries.count, 3)
+        XCTAssertEqual(Set(lut.ayahs), Set(entries.joined()))
+        XCTAssertEqual(lut.ayahs.count, Set(lut.ayahs).count)
+        XCTAssertEqual(TopicLibrary.shared.topic(id: "lut")?.id, lut.id)
+        XCTAssertEqual(lut.arabicName.isEmpty, false)
+    }
+
+    /// No ayah's list says one name twice, and every name in the table of
+    /// names stands for something in the libraries.
+    func testNoAyahListsATopicTwice() throws {
+        for (key, topics) in topicsOnAnAyah {
+            let names = topics.map { $0.name.foldingLatinDiacritics.lowercased() }
+            XCTAssertEqual(names.count, Set(names).count, "\(key): \(names.sorted())")
+        }
+        let folds = Set((ThematicTopicsStore.shared.topics().map(\.name) + QuranTopicsStore.shared.topics().map(\.name)).map(TopicNames.fold))
+        var used: [String: String] = [:]
+        for entry in TopicNames.sameTopic {
+            XCTAssertFalse(folds.isDisjoint(with: entry.names.map(TopicNames.fold)) && entry.names != ["Qisas"], "\(entry.name) names nothing")
+            for name in entry.names {
+                XCTAssertNil(used[TopicNames.fold(name)], "\(name) is under two topics")
+                used[TopicNames.fold(name)] = entry.name
+            }
+        }
+    }
+
+    /// Two topics that only look alike stay apart, and a sub-entry that is half a phrase says what it is about.
+    func testTopicsThatOnlyLookAlikeStayApart() throws {
+        func shown(_ id: String) throws -> ThemeTopic { try XCTUnwrap(TopicLibrary.shared.topic(id: id)) }
+        XCTAssertNotEqual(try shown("retribution").id, try shown("qul-1705").id)
+        XCTAssertNotEqual(try shown("faith").id, try shown("qul-1013").id)
+        XCTAssertNotEqual(try shown("qul-752").id, try shown("qul-910").id)
+        XCTAssertEqual(try shown("qul-910").name, "Adultery: punishment for")
+        XCTAssertEqual(try shown("qul-1217").id, try shown("qul-1345").id)
+    }
+
+    /// Both libraries as one lose nothing: every ayah an entry names is under the topic it is shown as.
+    func testMergedTopicsKeepEveryAyah() {
+        let library = TopicLibrary.shared
+        for topic in ThematicTopicsStore.shared.topics() + QuranTopicsStore.shared.topics().map({ $0.asThemeTopic(parentName: nil) }) {
+            guard let shown = library.topic(id: topic.id) else { XCTFail("\(topic.name) is shown nowhere"); continue }
+            XCTAssertTrue(Set(topic.ayahs).isSubset(of: shown.ayahs), topic.name)
+            if !topic.arabicName.isEmpty { XCTAssertFalse(shown.arabicName.isEmpty, topic.name) }
+        }
+        XCTAssertLessThan(library.sections(for: .index).flatMap(\.topics).count,
+                          QuranTopicsStore.shared.sections(for: .index).flatMap(\.topics).count)
+    }
+
+    /// A theme lit under one name and again under the other is one lit theme.
+    @MainActor func testLitThemesOfOneTopicAreOne() throws {
+        let twice = ["lut", "qul-900"].map { ThemeHighlights.LitTheme(id: $0, name: $0, color: .signs, ayahs: ["11:81"]) }
+        let one = ThemeHighlights.asOneTopic(twice)
+        XCTAssertEqual(one.count, 1)
+        XCTAssertEqual(one.first?.name, "Lūṭ (Lot)")
+        XCTAssertGreaterThan(one.first?.ayahs.count ?? 0, 27)
+    }
+
     /// `strokeBorder` draws inside the fill's own edge.
     func testAnInsetShapeStaysInside() {
         XCTAssertEqual(ChipShape(.caption).inset(by: 2).path(in: rect(50)).boundingRect, rect(50).insetBy(dx: 2, dy: 2))

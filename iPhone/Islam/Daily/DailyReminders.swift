@@ -188,7 +188,7 @@ enum DailyReminderTarget: Equatable {
         case .hadithTab: return OpenInTab.hadithSymbol
         #endif
         // Al-Quran's "Open Hadith" is a page of its Islam tab, not a tab: the arrow it always had.
-        default: return "arrow.up.right.square"
+        default: return "arrow.up.forward.app"
         }
     }
 

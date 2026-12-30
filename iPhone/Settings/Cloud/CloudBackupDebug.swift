@@ -25,6 +25,12 @@ import Foundation
 ///                                         Everything, then writes the manager's state and the
 ///                                         persisted cloudBackup.* keys to cloud-reset-<which>.txt
 ///
+///   -cloudDo bookmark:2:255,tasbih:33,...  the reader's own taps, through the app's own functions
+///                                         (`act`), before the step below
+///   -cloudStep create|join|new|sync       over -cloudFolder: starts a backup, shares the one offered
+///                                         (as a device in use, or as a new one), or Sync Now; the
+///                                         outcome goes to cloud-step.txt
+///
 /// They run in that order in one launch, two seconds after the reveal, so
 /// `-cloudRestoreFile a replace -cloudStoreProbe after` restores and then probes.
 enum CloudBackupDebug {
@@ -65,8 +71,59 @@ enum CloudBackupDebug {
             write(storeProbe?() ?? "no store probe installed", to: "cloud-probe-\(tag).txt")
         }
         if let pair = values(after: "-cloudDiffSnapshots", count: 2) { diff(pair[0], pair[1]) }
+        #if os(iOS)
+        if let taps = values(after: "-cloudDo", count: 1)?.first { taps.split(separator: ",").forEach { act($0.split(separator: ":").map(String.init)) } }
+        if let what = values(after: "-cloudStep", count: 1)?.first { write(await step(what), to: "cloud-step.txt") }
+        #endif
         NSLog("CLOUD DEBUG done")
     }
+
+    // MARK: Two devices
+
+    #if os(iOS)
+    /// One tap: "bookmark:2:255" (a toggle), "tasbih:33", "prayed:Fajr", "missed:Fajr", "accent:blue",
+    /// "arabic:40" (the text size), "pages:1".
+    @MainActor
+    private static func act(_ tap: [String]) {
+        let settings = Settings.shared
+        guard let name = tap.first, tap.count > 1 else { return }
+        switch name {
+        case "bookmark": if tap.count == 3, let surah = Int(tap[1]), let ayah = Int(tap[2]) { settings.toggleBookmark(surah: surah, ayah: ayah) }
+        case "tasbih": UserDefaults.standard.set(UserDefaults.standard.integer(forKey: "tasbihLifetimeCount") + (Int(tap[1]) ?? 0), forKey: "tasbihLifetimeCount")
+        case "prayed": settings.setPrayerMark(tap[1], mark: .onTime)
+        case "missed": settings.setPrayerMark(tap[1], mark: .missed)
+        case "accent": if let color = AccentColor(rawValue: tap[1]) { settings.accentColor = color }
+        case "arabic": settings.fontArabicSize = Double(tap[1]) ?? settings.fontArabicSize
+        case "pages": settings.quranPageMode = tap[1] == "1"
+        default: break
+        }
+    }
+
+    @MainActor
+    private static func step(_ what: String) async -> String {
+        let manager = CloudBackupManager.shared, settings = Settings.shared
+        var out = "\(what) on \(CloudDevice.kind)\n"
+        do {
+            if what != "sync", await manager.refreshAccountStatus() { _ = try await manager.listProfiles() }
+            switch what {
+            case "create": try await manager.createProfile(nickname: "")
+            case "join", "new":
+                guard let offer = manager.offeredProfile else { return out + "nothing offered\n" }
+                try await manager.join(offer, isNew: what == "new")
+            default: try await manager.syncNow()
+            }
+            out += "done\n"
+        } catch {
+            out += "failed: \(error.localizedDescription)\n"
+        }
+        out += "backup \"\(manager.nickname)\" with \(manager.otherDeviceKinds.joined(separator: ", ")) status \(manager.status)\n"
+        out += "bookmarks \(settings.bookmarkedAyahs.map { "\($0.surah):\($0.ayah)" }.sorted())\n"
+        out += "tasbih \(UserDefaults.standard.integer(forKey: "tasbihLifetimeCount")) accent \(settings.accentColor.rawValue) arabic \(settings.fontArabicSize) pages \(settings.quranPageMode)\n"
+        let marks = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].map { "\($0) \(settings.prayerMark(for: $0)?.rawValue ?? "none")" }
+        out += "today \(marks.joined(separator: ", "))\n"
+        return out
+    }
+    #endif
 
     // MARK: Checks
 

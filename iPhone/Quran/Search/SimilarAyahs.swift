@@ -478,8 +478,7 @@ struct SimilarAyahsSheet: View {
                         }
                     }
                 } else {
-                    LoadingStateView(message: nil, symbol: tab == .phrases ? "text.quote" : "doc.text.magnifyingglass", size: .page)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    LoadingPage(symbol: tab == .phrases ? "text.quote" : "doc.text.magnifyingglass")
                 }
             }
             .navigationTitle(sheetTitle)

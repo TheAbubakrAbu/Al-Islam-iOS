@@ -43,6 +43,10 @@ enum QuranLetterCounts {
         ("ي", 25746),
     ]
     static let loneHamza = 2783
+    /// The shapes with a letter page of their own, each by itself: what the text writes, not what it folds into.
+    static let special: [String: Int] = ["ٱ": 13483, "أ": 9177, "إ": 5088, "ؤ": 706, "ئ": 921, "ة": 2344, "ى": 2913]
+    /// The shapes counted in with a letter of the 28.
+    static let foldedShapes: [String: String] = ["ا": "أ إ ٱ", "و": "ؤ", "ي": "ى ئ", "ت": "ة"]
 
     /// The seven always said heavy, خُصَّ ضَغطٍ قِظ.
     static let alwaysHeavy: Set<String> = ["خ", "ص", "ض", "غ", "ط", "ق", "ظ"]
@@ -180,7 +184,7 @@ struct QuranLettersView: View {
         }
         #endif
         }
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle("Letters in the Quran")
         .navigationBarTitleDisplayMode(.inline)
         .task {

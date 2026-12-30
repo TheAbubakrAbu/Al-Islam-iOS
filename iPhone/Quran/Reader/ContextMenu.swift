@@ -519,6 +519,10 @@ struct SurahPlaybackMenuItems: View {
     var onPlayCustomRange: (() -> Void)?
     /// Fires once playback has started from any row, so a sheet can close itself.
     var onStarted: (() -> Void)? = nil
+    /// The menu of a page about one surah (Surah Info): the last listened surah is offered there only when it is
+    /// that surah, as a way back into it (Abu, 2026-12-29: "for Surah info no point in having the play button have
+    /// last listened Surah"). In the readers it is always there, whichever surah is open.
+    var isAboutOneSurah = false
 
     private var asksWhichSurah: Bool { onScreen.count > 1 }
 
@@ -595,17 +599,20 @@ struct SurahPlaybackMenuItems: View {
             Divider()
         }
 
-        // Always there once something has been listened to, named, whichever surah is on screen (Abu,
-        // 2026-12-20: "always have play last listened (X) where X is surah name no matter what"). It
-        // used to show only on the surah it would resume.
-        if let last = settings.lastListenedSurah {
+        // In the readers, always there once something has been listened to, named, whichever surah is on screen
+        // (Abu, 2026-12-20: "always have play last listened (X) where X is surah name no matter what").
+        if let last = settings.lastListenedSurah, canResumeLast || !isAboutOneSurah {
             Button {
                 settings.hapticFeedback()
                 quranPlayer.playSurah(surahNumber: last.surahNumber, surahName: last.surahName,
                                       certainReciter: true)
                 onStarted?()
             } label: {
-                Label("Play Last Listened (\(last.displaySurahName))", systemImage: "play.fill")
+                if isAboutOneSurah {
+                    Label("Continue from \(formatMMSS(last.currentDuration).localizedDigits)", systemImage: "play.fill")
+                } else {
+                    Label("Play Last Listened (\(last.displaySurahName))", systemImage: "play.fill")
+                }
             }
         }
 
@@ -793,7 +800,7 @@ struct SurahContextMenu: View {
                     withAnimation(.easeInOut) { settings.toggleSurahFavoriteOrConfirm(surah: surahID) }
                 }
                 MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
-                    presentSystemShareSheet(items: [FocusItem.surah(surah).shareText])
+                    AppLinkShare.share(FocusItem.surah(surah).pageShare)
                 }
                 MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
                     FocusOverlayPresenter.shared.present(.surah(surah))
@@ -1150,7 +1157,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
     @Binding var scrollToSurahID: Int
 
     let lastRead: Bool
-    /// When true, the menu leads with "Hide for Today" + "Delete Forever" (the Ayah of the Day card).
+    /// When true, the menu leads with "Hide for Today" + "Remove" (the Ayah of the Day card).
     var ayahOfTheDay: Bool = false
     /// When true, an ellipsis actions button is overlaid at the row's top-trailing corner - the
     /// HadithRow header grammar for the compact search rows, which reserve a 22pt slot for it. The
@@ -1304,7 +1311,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             Button(role: .destructive) {
                 settings.hapticFeedback()
                 confirmDeleteForever = true
-            } label: { Label("Delete Forever", systemImage: "trash") }
+            } label: { Label("Remove", systemImage: "minus.circle") }
 
             Divider()
         } else if lastRead {
@@ -1530,14 +1537,14 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                     .smallMediumSheetPresentation()
                 }
             }
-            .confirmationDialog("Are you sure?", isPresented: $confirmDeleteForever, titleVisibility: .visible) {
-                Button("Remove Permanently", role: .destructive) {
+            .confirmationDialog("Remove Ayah of the Day?", isPresented: $confirmDeleteForever, titleVisibility: .visible) {
+                Button("Remove", role: .destructive) {
                     settings.hapticFeedback()
                     withAnimation {
                         settings.showAyahOfTheDay = false
                     }
                 }
-                Button("Cancel") {}
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("You can re-enable Ayah of the Day later in Quran Settings.")
             }
@@ -1824,7 +1831,6 @@ struct NoteEditorSheet: View {
 
     // Both questions are asked from in here: hung on the view under the sheet, "Note not saved" could not
     // show over it, and the checkmark seemed to do nothing.
-    @State private var showNotSaved = false
     @State private var confirmReplace = false
     /// The text the editor opened with, taken a moment after it appears: the presenters fill their draft in
     /// their own `onAppear`, which may run after this view's.
@@ -1950,12 +1956,7 @@ struct NoteEditorSheet: View {
         .onAppear {
             DispatchQueue.main.async { if original == nil { original = text } }
         }
-        .confirmationDialog("Note not saved", isPresented: $showNotSaved, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text("Please keep notes Islamic and respectful.")
-        }
-        .confirmationDialog("Replace Notes?", isPresented: $confirmReplace, titleVisibility: .visible) {
+        .questionDialog("Replace Notes?", isPresented: $confirmReplace, titleVisibility: .visible) {
             Button("Replace", role: .destructive) { save() }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -1965,7 +1966,7 @@ struct NoteEditorSheet: View {
 
     private func save() {
         guard onAttemptSave(text) else {
-            showNotSaved = true
+            AppNotice.shared.failed(String(localized: "Note not saved") + "\n" + String(localized: "Please keep notes Islamic and respectful."))
             return
         }
         // A note worth writing down is a small win for the review prompt

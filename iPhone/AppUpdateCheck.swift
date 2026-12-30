@@ -219,22 +219,17 @@ final class AppUpdateChecker {
 
         let settings = Settings.shared
         let installed = installedVersion
-        // iPad (and the Mac) get an alert: their action sheets are popovers, which need an anchor this
-        // question does not have and which drop the Cancel button. iPhone keeps the sheet that slides
-        // up from the bottom, the app's confirmation-dialog shape.
-        let alert = UIAlertController(
+        // The app's one shape for a question, on every device (`question`, RemovalConfirmation.swift).
+        let alert = UIAlertController.question(
             title: String(localized: "Update Available"),
             message: String(localized: "\(AppIdentifiers.displayName) \(listing.version.localizedDigits) is on the App Store, and you have \(installed.localizedDigits). Updating brings the latest fixes and features."),
-            preferredStyle: UIDevice.current.userInterfaceIdiom == .phone ? .actionSheet : .alert
+            over: top
         )
         alert.addAction(UIAlertAction(title: String(localized: "Update"), style: .default) { _ in
             settings.hapticFeedback()
             UIApplication.shared.open(listing.storeURL ?? AppIdentifiers.appStoreURL)
         })
-        alert.addAction(UIAlertAction(title: String(localized: "Later"), style: .cancel) { _ in
-            settings.hapticFeedback()
-        })
-        alert.view.tintColor = UIColor(settings.accentColor.color)
+        alert.addWayOut(String(localized: "Later")) { settings.hapticFeedback() }
 
         top.present(alert, animated: true)
         presented = alert

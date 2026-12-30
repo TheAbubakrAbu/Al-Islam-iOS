@@ -499,8 +499,8 @@ struct SummaryRow<PlayButton: View, MenuItems: View, Detail: View>: View {
             .lineLimit(2)
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
-            // The room ▶ stands in.
-            Color.clear.frame(width: SummaryPlayGlyph.side, height: 1)
+            // The room ▶ stands in, in a row that has one: the planner's keeps its words the whole width.
+            if PlayButton.self != EmptyView.self { Color.clear.frame(width: SummaryPlayGlyph.side, height: 1) }
         }
         .frame(minHeight: 44)
         .alignmentGuide(.summaryHead) { $0[VerticalAlignment.center] }

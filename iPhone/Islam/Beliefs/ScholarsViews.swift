@@ -75,12 +75,7 @@ struct ScholarBookshelf: View {
                     .font(.caption.weight(.bold))
                     .tracking(AppLanguage.letterSpacing(1.1))
                 Spacer(minLength: 8)
-                Text(verbatim: "\(books.count)")
-                    .font(.caption2.weight(.heavy))
-                    .monospacedDigit()
-                    .padding(.horizontal, 7)
-                    .padding(.vertical, 2)
-                    .background(ChipShape(.caption2).fill(accent.opacity(0.18)))
+                CountPill(count: books.count)
             }
             .foregroundColor(accent)
             .padding(.bottom, 8)

@@ -350,12 +350,12 @@ struct HadithView: View {
 
     /// Today's hadith lives in the STORE, resolved at app launch - the tab
     /// renders it instantly. Nil while the tile is hidden for today or turned off (the Ayah of the
-    /// Day card's "Hide for Today" / "Delete Forever", 2026-09-21).
+    /// Day card's "Hide for Today" / "Remove", 2026-09-21).
     private var dailyHadith: HadithStore.DailyPick? {
         guard settings.showHadithOfTheDay, !settings.isHadithOfTheDayHiddenToday else { return nil }
         return store.daily
     }
-    /// "Delete Forever" on the Hadith of the Day asks first, like the ayah card's.
+    /// Remove on the Hadith of the Day asks first, like the ayah card's.
     @State private var confirmDeleteDailyForever = false
     /// A hidden push target (shuffled bookmark, summary tiles) - HadithReferenceView by slug+number.
     @State private var pushedReference: HadithBookmark? = nil
@@ -704,7 +704,7 @@ struct HadithView: View {
             NavigationStack(path: $bookPath) {
                 content
                     .navigationDestination(for: BookRoute.self) { route in
-                        routeDestination(route, columns: false)
+                        LazyDestination { routeDestination(route, columns: false) }
                     }
                     // A window made narrow over an open page pushes that page here.
                     .detailPagesInStack(detailColumn)
@@ -973,7 +973,7 @@ struct HadithView: View {
                 searchHelpOverlay
                     .animation(.easeInOut, value: isHadithSearchFocused)
             }
-            .confirmationDialog("Remove Quick Search Help?", isPresented: $confirmingSearchHelpRemoval,
+            .questionDialog("Remove Quick Search Help?", isPresented: $confirmingSearchHelpRemoval,
                                 titleVisibility: .visible) {
                 Button("Remove", role: .destructive) {
                     settings.hapticFeedback()
@@ -1317,12 +1317,12 @@ struct HadithView: View {
                                        english: settings.showHadithEnglish ? daily.englishPreview : "")
             }
         )
-        .confirmationDialog("Are you sure?", isPresented: $confirmDeleteDailyForever, titleVisibility: .visible) {
-            Button("Remove Permanently", role: .destructive) {
+        .confirmationDialog("Remove Hadith of the Day?", isPresented: $confirmDeleteDailyForever, titleVisibility: .visible) {
+            Button("Remove", role: .destructive) {
                 settings.hapticFeedback()
                 withAnimation { settings.showHadithOfTheDay = false }
             }
-            Button("Cancel") {}
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("You can re-enable Hadith of the Day later in Hadith Settings.")
         }
@@ -1502,7 +1502,7 @@ struct HadithView: View {
         TabDoorCapsule(title, systemImage: systemImage, tint: settings.adhanInk(ink)) { raiseDoor(door) }
     }
 
-    /// The Ayah of the Day card's own items, for the hadith: Hide for Today and Delete Forever lead
+    /// The Ayah of the Day card's own items, for the hadith: Hide for Today and Remove lead
     /// (destructive, then a divider), then the shuffle the today row already offers, and the bookmark.
     @ViewBuilder
     private func dailyMenuItems(_ pick: HadithStore.DailyPick) -> some View {
@@ -1519,7 +1519,7 @@ struct HadithView: View {
         Button(role: .destructive) {
             settings.hapticFeedback()
             confirmDeleteDailyForever = true
-        } label: { Label("Delete Forever", systemImage: "trash") }
+        } label: { Label("Remove", systemImage: "minus.circle") }
 
         Divider()
 
@@ -2899,7 +2899,7 @@ struct HadithView: View {
                 withAnimation(.easeInOut) { store.toggleFavoriteOrConfirm(book) }
             }
             MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
-                presentSystemShareSheet(items: [bookShareText(book)])
+                AppLinkShare.share(bookShare(book))
             }
             MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
                 FocusOverlayPresenter.shared.present(.hadithBook(book))
@@ -2917,17 +2917,18 @@ struct HadithView: View {
     }
 
     /// Sharing a BOOK sends its identity and story, not megabytes of text.
-    private func bookShareText(_ book: HadithCatalogBook) -> String {
+    private func bookShare(_ book: HadithCatalogBook) -> PageShare {
         let name = book.name
-        let fullArabic = HadithTashkeel.sentName(name.fullArabic)
-        // The Arabic interface shares the book in Arabic: its title, compiler and full title once,
-        // without the English meaning and transliteration lines.
-        if AppLanguage.isArabicScript {
-            return "\(book.displayTitle)\n\n\(book.displayAuthor)\n\(book.eraDisplay)\n\n"
-                + String(localized: "Full title: \(fullArabic)") + "\n\n\(book.longDescription)"
+        let fullTitle = String(localized: "Full title: \(HadithTashkeel.sentName(name.fullArabic))")
+        var share = FocusItem.hadithBook(book).pageShare
+        share.source = "\(book.displayAuthor) (\(book.eraDisplay))"
+        share.words = { PageShare.opening(of: book.longDescription) }
+        // The Arabic interface shares the book in Arabic, without the English meaning and transliteration.
+        share.text = {
+            AppLanguage.isArabicScript ? "\(fullTitle)\n\n\(book.longDescription)"
+                : "\u{201C}\(name.meaning)\u{201D}\n\n\(fullTitle)\n\(name.fullTransliteration)\n\u{201C}\(name.fullMeaning)\u{201D}\n\n\(book.longDescription)"
         }
-        return "\(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle))): “\(name.meaning)”\n\n\(book.markedAuthor) (\(book.era))\n\n"
-            + String(localized: "Full title: \(fullArabic)") + "\n\(name.fullTransliteration)\n“\(name.fullMeaning)”\n\n\(book.longDescription)"
+        return share
     }
 
     /// "97 Ch • 7,277 Ha" - the book's SHAPE (chapters and hadiths). The surah rows lead with ayah

@@ -52,6 +52,8 @@ enum AdhanClipStore {
         "makkah":       Cuts(thirty: cut(0,     24.719, in: 0.15, out: 0.10), short: cut(0,     11.147, in: 0.15, out: 0.10)),
         "minshawi-1":   Cuts(thirty: cut(1.163, 27.829, in: 0.30, out: 0.05), short: cut(1.163, 12.295, in: 0.30, out: 0.10)),
         "minshawi-2":   Cuts(thirty: cut(0.350, 29.071, in: 0.05, out: 0.05), short: cut(0.350, 12.084, in: 0.05, out: 0.05)),
+        // Its short cut is the opening takbir alone, as asked for on the App Store.
+        "mishary":      Cuts(thirty: cut(0,     22.650, in: 0.05, out: 0.15), short: cut(0,     16.750, in: 0.05, out: 0.50)),
         "serene":       Cuts(thirty: cut(0,     29.400, in: 0.05, out: 1.25), short: cut(0,     17.400, in: 0.05, out: 0.50)),
         "zakariya":     Cuts(thirty: cut(0,     22.571, in: 0.05, out: 0.10), short: cut(0,     12.500, in: 0.05, out: 0.45))
     ]

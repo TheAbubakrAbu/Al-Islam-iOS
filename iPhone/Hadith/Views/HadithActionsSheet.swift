@@ -469,6 +469,7 @@ struct HadithActionsSheet: View {
                 .padding(.top, AyahActionsSheet.contentTopPadding)
                 .padding(.bottom, 16)
             }
+            .opensOnSkeleton(.hadiths)
             .navigationTitle(book.displayReference(hadith.displayNumber))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()

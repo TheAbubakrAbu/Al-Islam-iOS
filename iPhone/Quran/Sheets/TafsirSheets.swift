@@ -280,6 +280,7 @@ struct AyahTafsirSheet: View {
                         }
                         .padding()
                     }
+                    .opensOnSkeleton(.article)
                     // The edition pickers ride as a safe-area inset ABOVE the scroll view, not as its
                     // first rows: a reader deep in a long tafsir switches language or author without
                     // scrolling back to the top (Abu, 2026-09-28). Same build as the comparison sheets'
@@ -322,9 +323,8 @@ struct AyahTafsirSheet: View {
                             onNext: { goToMatch(1) }
                         )
                     }
-                    // Share beside the field, the AI at the top right (Abu, 2026-11-24).
-                    SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                                       placeholder: String(localized: "Search tafsir"), share: pageShare)
+                    SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                              placeholder: String(localized: "Search tafsir"))
                         .padding(.horizontal, 24)
                         .padding(.bottom, BottomBarCushion.standard)
                 }
@@ -337,16 +337,9 @@ struct AyahTafsirSheet: View {
             // plus the riwayat readings and the English translations (the shared `AyahAISources`
             // gathering), then chat about them, grounded only on those texts. Hidden entirely when
             // Apple Intelligence is unavailable (the Ask pattern).
+            .pageBar(share: pageShare)
             #if canImport(FoundationModels)
-            .toolbar {
-                // The availability check lives INSIDE the item (ViewBuilder, iOS 15-safe):
-                // conditional toolbar items need the iOS 16 ToolbarContentBuilder.
-                ToolbarItem(placement: .primaryAction) {
-                    if OnDeviceAsk.isAvailable, !viewModel.tafsirs.isEmpty {
-                        SummarizeToolbarButton { showSummarize = true }
-                    }
-                }
-            }
+            .pageBarSummarize(viewModel.tafsirs.isEmpty ? nil : { showSummarize = true })
             .sheet(item: $singleSummary) { request in
                 // The English section label ("Tafsir Ibn Kathir (Arabic)"), not the Arabic display title:
                 // an Arabic title inside an English sentence reorders under bidi ("on 2:2 تفسير ابن كثير").
@@ -470,14 +463,14 @@ struct AyahTafsirSheet: View {
         let title = String(localized: "Tafsir of \(tafsirRangeTitle)")
         let author = selectedAuthor
         let content = selectedTafsirEntry?.prose
-        return PageShare(link: link, title: title, text: {
+        return PageShare(link: link, title: title, sheetTitle: String(localized: "Share Tafsir"), source: author.displayTitle, text: {
             guard let content else { return nil }
             let prose = AskAIText.stripMarkdown(TafsirMarkdownView.normalizedMarkdown(content))
                 .replacingOccurrences(of: #"\[([^\]]+)\]\([^)]*\)"#, with: "$1", options: .regularExpression)
                 .trimmingCharacters(in: .whitespacesAndNewlines)
             guard !prose.isEmpty else { return nil }
-            return [author.displayTitle, tafsirRangeTitle, prose, link.url.absoluteString].joined(separator: "\n\n")
-        }, textLabel: String(localized: "Share Tafsir"))
+            return prose
+        })
     }
 
     private var noticeCard: some View {
@@ -972,6 +965,7 @@ struct SurahInfoSheet: View {
                         }
                         .padding()
                     }
+                    .opensOnSkeleton(.article)
                     // The source chips are pinned under the bar, like the tafsir sheet's edition
                     // pickers: Maududi, Ibn Ashur and the outlines are long reads, and switching
                     // between them should never mean scrolling back to the top (Abu, 2026-09-28).
@@ -1288,6 +1282,7 @@ struct SurahTafsirView: View {
                 // A new edition is a new set of groups: rebuilt from the top rather than diffed.
                 .id(selectedAuthor)
             }
+            .opensOnSkeleton(.article)
             .safeAreaInset(edge: .top, spacing: 0) {
                 TafsirEditionPickers(selection: selectedAuthorBinding)
             }
@@ -1417,6 +1412,8 @@ private struct SurahInfoPlaybackCard: View {
             reciterRow
             playControl
         }
+        // One height for the two, the taller one's.
+        .fixedSize(horizontal: false, vertical: true)
         .reciterPickerSheet(isPresented: $showReciterPicker)
         .sheet(isPresented: $showCustomRange, onDismiss: {
             guard closeAfterRange else { return }
@@ -1451,6 +1448,7 @@ private struct SurahInfoPlaybackCard: View {
             showReciterPicker = true
         } label: {
             ChooseReciterRowLabel()
+                .frame(maxHeight: .infinity)
         }
         .buttonStyle(.plain)
         .conditionalGlassEffect(rectangle: true)
@@ -1480,7 +1478,8 @@ private struct SurahInfoPlaybackCard: View {
                     surah: surah,
                     onChooseReciter: nil,
                     onPlayCustomRange: { showCustomRange = true },
-                    onStarted: onStartedPlaying
+                    onStarted: onStartedPlaying,
+                    isAboutOneSurah: true
                 )
             } label: {
                 playLabel
@@ -1511,7 +1510,8 @@ private struct SurahInfoPlaybackCard: View {
             }
         }
         .frame(width: 22, height: 22)
-        .frame(width: Self.rowHeight, height: Self.rowHeight)
+        .frame(width: Self.rowHeight)
+        .frame(minHeight: Self.rowHeight, maxHeight: .infinity)
         .contentShape(Rectangle())
         .conditionalGlassEffect(rectangle: true)
         .animation(.easeInOut, value: nowPlaying.isPlaying)
@@ -1914,7 +1914,7 @@ struct TafsirMarkdownView: View {
                 .frame(maxWidth: .infinity, alignment: frameAlignment)
 
             if !Self.notes(in: markdown).isEmpty {
-                FootnotesDisclosure(alignment: stackAlignment, size: Self.notesSize, accent: accent,
+                FootnotesDisclosure(alignment: stackAlignment, count: Self.notes(in: markdown).count, size: Self.notesSize, accent: accent,
                                     startsOpen: !Self.finds(markdown: markdown, query: searchText).notes.isEmpty) {
                     let notes = Self.notesDocument(markdown: markdown, searchText: searchText, accent: accent,
                                                    alignment: nsTextAlignment, currentMatchIndex: currentMatchIndex)

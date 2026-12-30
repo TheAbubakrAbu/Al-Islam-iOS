@@ -809,7 +809,7 @@ struct HadeethEncView: View {
                 }
             } else {
                 Section {
-                    LoadingStateView("Opening the encyclopedia…", symbol: "books.vertical", size: .page)
+                    LoadingRows(spoken: "Opening the encyclopedia…", symbol: "books.vertical")
                 }
             }
         }
@@ -960,7 +960,7 @@ struct HadeethEncCategoryView: View {
                 }
             } else {
                 Section {
-                    LoadingStateView(message: nil, symbol: "book.closed", size: .page)
+                    LoadingRows(symbol: "book.closed")
                 }
             }
         }
@@ -1202,7 +1202,7 @@ struct HadeethEncHadithView: View {
 
                 } else {
                     Section {
-                        LoadingStateView("Opening the narration…", symbol: "book.closed", size: .page)
+                        LoadingRows(spoken: "Opening the narration…", symbol: "book.closed")
                     }
                 }
 
@@ -1224,17 +1224,16 @@ struct HadeethEncHadithView: View {
             }
             .themedListRowBackground()
         }
-        // The page's search bar at the foot, its share circle beside it (the link, the hadith as
-        // text) and the AI alone at the top right, the narration and its explanation in English
+        // The page's search bar at the foot, Share and the AI in its ⋯, the narration and its
+        // explanation in English
         // (Abu, 2026-11-24: "add a search bar to those pages with no search bar like ... Hadith
         // explanations"). Both read from the store when first needed (it keeps what this screen's
         // task inflated), never this screen's state: a closure holding the state holds the value
         // from when it was made.
         .searchablePage(id: IslamArticle.encyclopediaPrefix + entry.id,
                         share: PageShare(link: shareLink, title: titleOverride.map { "\($0): \(entry.title)" } ?? entry.title,
-                                         text: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.plainText },
-                                         textLabel: String(localized: "Share Hadith"),
-                                         copyLabel: String(localized: "Copy Hadith")),
+                                         sheetTitle: String(localized: "Share Hadith"),
+                                         text: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.plainText }),
                         page: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.searchPage(entry: entry) },
                         ai: { [entry] in HadeethEncStore.shared.hadith(for: entry)?.aiArticle(entry: entry) },
                         // A page of the Hadith tab: nothing in Islam Settings changes it.

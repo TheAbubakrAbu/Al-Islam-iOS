@@ -32,7 +32,20 @@ enum ActionMode: String {
 struct ShareLinkPreview: View {
     @Environment(\.appearance) private var appearance
     let title: String
-    let link: AppLink
+    let url: URL
+    /// False for a link of another app's (a place in Maps).
+    var opensHere = true
+
+    init(title: String, link: AppLink) {
+        self.title = title
+        url = link.url
+    }
+
+    init(title: String, url: URL, opensHere: Bool) {
+        self.title = title
+        self.url = url
+        self.opensHere = opensHere
+    }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -47,18 +60,20 @@ struct ShareLinkPreview: View {
                 .foregroundColor(.primary)
                 .multilineTextAlignment(.center)
 
-            Text(verbatim: link.url.absoluteString)
+            Text(verbatim: url.absoluteString)
                 .font(.footnote.monospaced())
                 .foregroundColor(.primary.opacity(0.72))
                 .multilineTextAlignment(.center)
                 .textSelection(.enabled)
                 .environment(\.layoutDirection, .leftToRight)
 
-            Text("Opens this in \(AppIdentifiers.displayName). Without the app, it opens the App Store.")
-                .font(.caption)
-                .foregroundColor(.primary.opacity(0.55))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if opensHere {
+                Text("Opens this in \(AppIdentifiers.displayName). Without the app, it opens the App Store.")
+                    .font(.caption)
+                    .foregroundColor(.primary.opacity(0.55))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
@@ -321,8 +336,494 @@ struct ShareCopyMenu: View {
             Button {
                 Settings.shared.hapticFeedback()
                 AppClipboard.copy(image)
-            } label: { Label("Copy Image", systemImage: "doc.on.doc.fill") }
+            } label: { Label("Copy Image", systemImage: "doc.on.doc") }
         }
+    }
+}
+
+// MARK: - The one share screen
+
+/// Every share sheet's frame: what is being made at the top (a picture, words or a link), the preview in
+/// the room that is left, the card's design, what goes on it, then Copy beside Share, with ✕ on the left
+/// and the options on the right.
+///
+/// One frame since 2026-12-29 (Abu: "all places where share exists I want consistency between all of them
+/// ... reuse shared components"). The ayah, hadith, Name, letter, dua and word sheets were six copies of
+/// this layout, and everything else (an article, a lesson, a surah, a book, a result) went straight to
+/// iOS's own sheet with a bare link. A sheet brings its preview, its chips and its options; the order, the
+/// spacing and the way out are here.
+struct ShareSheetFrame<Preview: View, Includes: View, Options: View>: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.presentationMode) private var presentationMode
+
+    /// "Share Ayah", "Share Article": what the menu row that opened it said.
+    let title: String
+    @Binding var mode: ActionMode
+    /// What can be made: no picture of a very long selection, no link for what has none.
+    var modes: [ActionMode] = [.image, .text, .link]
+    /// The card's design, a `ShareBackdrop` raw value the sheet remembers.
+    @Binding var backdrop: String
+    /// False for a picture that is not a card of the app's (a chart as it stands on its page).
+    var hasStyles = true
+    let isSharing: Bool
+    /// iOS's own sheet, over this one, with what Share hands it.
+    @Binding var showsSystemSheet: Bool
+    let items: [Any]
+    /// Why the card is not what was expected, under the preview.
+    var notes: [String] = []
+    /// Whether the options have anything to change now.
+    var showsOptions = false
+    let copy: () -> Void
+    let share: () -> Void
+    @ViewBuilder let preview: (CGSize) -> Preview
+    @ViewBuilder let includes: () -> Includes
+    @ViewBuilder let options: () -> Options
+
+    @State private var didCompleteShare = false
+    /// The mode it opened in has settled: a change after this is the reader's.
+    @State private var hasOpened = false
+
+    var body: some View {
+        SheetNavigationContainer {
+            VStack(spacing: 0) {
+                if modes.count > 1 {
+                    Picker("Action Mode", selection: $mode) {
+                        if modes.contains(.image) { Text("Image").tag(ActionMode.image) }
+                        if modes.contains(.text) { Text("Text").tag(ActionMode.text) }
+                        if modes.contains(.link) { Text("Link").tag(ActionMode.link) }
+                    }
+                    .pickerStyle(SegmentedPickerStyle())
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
+                    .padding(.bottom, 6)
+                }
+
+                // The preview takes every point the controls leave it.
+                GeometryReader { slot in
+                    ZStack { preview(slot.size) }
+                        .frame(width: slot.size.width, height: slot.size.height)
+                }
+                .scaleEffect(isSharing ? 0.98 : 1)
+                .animation(.easeInOut(duration: 0.2), value: mode)
+                .animation(.easeInOut, value: isSharing)
+
+                ForEach(notes, id: \.self) { note in
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 4)
+                        .transition(.opacity)
+                }
+
+                // The card's design and what goes on it (or into the text); a link carries neither. What
+                // shapes the card rather than choosing what goes on it (the face, the signs) is an option.
+                if mode != .link, hasStyles {
+                    VStack(spacing: 12) {
+                        if mode == .image { ShareStyleRow(selection: $backdrop) }
+                        includes()
+                    }
+                    .padding(.top, 10)
+                }
+
+                ShareSheetActions(isSharing: isSharing, copy: copy, share: share)
+                    .sheet(isPresented: $showsSystemSheet) {
+                        ActivityView(activityItems: items, onComplete: { didCompleteShare = $0 })
+                            .presentationDetents([.medium])
+                    }
+            }
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    if showsOptions, mode != .link { options() }
+                }
+            }
+            .sheetDismissToolbar()
+            // Full size before the wash, so the background always covers the whole sheet.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accentWashedBackground()
+        }
+        // Switched to the card in a sheet that opened at half height (on Text): the card is drawn at its
+        // real size, so the sheet rises to show it.
+        .sheetPrefersLarge(hasOpened && mode == .image)
+        .accentColor(settings.accentColor.color)
+        .onAppear { DispatchQueue.main.async { hasOpened = true } }
+        .onChange(of: showsSystemSheet) { open in
+            if open {
+                didCompleteShare = false
+            } else if didCompleteShare {
+                // Closed only by a share that went through: cancelling iOS's sheet keeps the card as it was
+                // set up. A finished share is a natural break for the review prompt (AppReview.swift).
+                AppReviewManager.shared.notePause()
+                presentationMode.wrappedValue.dismiss()
+            }
+        }
+    }
+}
+
+/// The options button of a share sheet, the same glyph on every one.
+struct ShareOptionsMenu<Items: View>: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ViewBuilder let items: () -> Items
+
+    var body: some View {
+        Menu {
+            items()
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+        }
+        .fixedMenuOrder()
+        .tint(Settings.shared.accentColor.color)
+        .accessibilityLabel("Share options")
+    }
+}
+
+/// Share for everything that is not an ayah, a hadith, a Name, a letter, a dua or a word, on the same
+/// screen as those: a page and its first words, a surah, a book, a day's dates, a calculator's result
+/// (`PageShare`, AppLink.swift). As a picture, as words, or as the link that opens it in the app.
+struct PageShareSheet: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @Environment(\.presentationMode) private var presentationMode
+
+    let share: PageShare
+
+    // What travels with the share, remembered so the sheet reopens the way it was left.
+    @AppStorage("sharePageArabic") private var includeArabic = true
+    @AppStorage("sharePageWords") private var includeWords = true
+    @AppStorage("sharePageSource") private var includeSource = true
+    /// The words as text: the whole page, or only what the card shows.
+    @AppStorage("sharePageWhole") private var includeWhole = true
+    /// The link under the words, for whoever wants to read the page itself.
+    @AppStorage("sharePageLink") private var includeLink = true
+    /// The mode last used; never Link (`ActionMode.restored`).
+    @AppStorage("sharePageLastActionMode") private var storedActionModeRaw: String = ActionMode.image.rawValue
+    /// The card's design (`ShareBackdrop`).
+    @AppStorage("sharePageBackdrop") private var storedBackdrop = ShareBackdrop.classic.rawValue
+
+    @State private var actionMode: ActionMode = .image
+    /// Built once, as the sheet opens: a page's words are read from its pack.
+    @State private var words = ""
+    @State private var whole = ""
+    @State private var generatedImage: UIImage?
+    @State private var activityItems: [Any] = []
+    @State private var showingActivityView = false
+    @State private var didInit = false
+    @State private var didFinishInitialSetup = false
+    @State private var isGeneratingImage = false
+    @State private var isSharing = false
+    /// The last render to START wins, never the last to finish (ShareName's guard).
+    @State private var imageGenerationID = 0
+    private static let shareImageQueue = DispatchQueue(label: "app.sharePage.imageGeneration", qos: .userInitiated)
+
+    /// A bare link with a name (a citation) has nothing to draw or to say: it is sent as the link it is.
+    private var modes: [ActionMode] {
+        if share.url == nil { return [.image, .text] }
+        return hasArabic || share.words != nil || share.text != nil ? [.image, .text, .link] : [.link]
+    }
+    private var hasArabic: Bool { !share.arabic.isEmpty }
+    private var hasSource: Bool { !share.source.isEmpty }
+    /// A page with more to say than its card shows.
+    private var hasWhole: Bool { !whole.isEmpty && whole != words }
+
+    /// The words as the text share and the card's Copy Text send them.
+    private var composed: String { composed(limit: .max) }
+
+    private func composed(limit: Int) -> String {
+        var parts: [String] = []
+        if hasArabic, includeArabic { parts.append(share.arabic) }
+        parts.append(share.title)
+        if hasSource, includeSource { parts.append(share.source) }
+        let body = hasWhole && includeWhole ? whole : (includeWords ? words : "")
+        if !body.isEmpty { parts.append(body.count > limit ? String(body.prefix(limit)) + "\u{2026}" : body) }
+        if let url = share.url, includeLink { parts.append(url.absoluteString) }
+        return parts.joined(separator: "\n\n")
+    }
+
+    private var previewText: AttributedString {
+        // All of it is sent; a book-long page is only shown as far as anyone would scroll here.
+        let plain = composed(limit: 6000)
+        var text = AttributedString(plain)
+        guard settings.highlightAllahNamesIslam else { return text }
+        for range in ShareAllahInk.nsRanges(in: plain) {
+            if let swiftRange = Range(range, in: plain), let attributed = Range(swiftRange, in: text) {
+                text[attributed].foregroundColor = .red
+            }
+        }
+        return text
+    }
+
+    var body: some View {
+        ShareSheetFrame(title: share.sheetTitle, mode: $actionMode, modes: modes, backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        copy: performCopy, share: performShare) { slot in
+            preview(in: slot)
+        } includes: {
+            includeRow
+        } options: {
+            EmptyView()
+        }
+        .onAppear {
+            guard !didInit else { return }
+            didInit = true
+            words = share.words?() ?? ""
+            whole = share.text?() ?? ""
+            if words.isEmpty { words = PageShare.opening(of: whole) }
+            withAnimation {
+                actionMode = modes == [.link] || (share.opensOnLink && share.url != nil) ? .link : ActionMode.restored(storedActionModeRaw)
+                generatePreviewImage()
+            }
+            DispatchQueue.main.async { didFinishInitialSetup = true }
+        }
+        .onChange(of: storedBackdrop) { _ in
+            guard didFinishInitialSetup else { return }
+            generatePreviewImage()
+        }
+        .onChange(of: includeArabic) { _ in regenerate() }
+        .onChange(of: includeWords) { _ in regenerate() }
+        .onChange(of: includeSource) { _ in regenerate() }
+        .onChange(of: actionMode) { newValue in
+            guard didFinishInitialSetup else { return }
+            settings.hapticFeedback()
+            // A link is a one-off, never the mode the sheet reopens in (`ActionMode.restored`).
+            if newValue != .link { storedActionModeRaw = newValue.rawValue }
+            if newValue == .image && generatedImage == nil { generatePreviewImage() }
+        }
+    }
+
+    @ViewBuilder
+    private func preview(in slot: CGSize) -> some View {
+        switch actionMode {
+        case .link:
+            if let url = share.url { ShareLinkPreview(title: share.title, url: url, opensHere: share.link != nil) }
+        case .image:
+            if let img = generatedImage {
+                ShareCardPreview(image: img, slot: slot, dimmed: isGeneratingImage) {
+                    ShareCopyMenu(text: composed, image: img)
+                }
+            } else {
+                LoadingStateView(message: nil, symbol: "photo", size: .page)
+            }
+        case .text:
+            ShareTextPreview(text: previewText, slot: slot) {
+                ShareCopyMenu(text: composed, image: generatedImage)
+            }
+        }
+    }
+
+    /// One chip for each part this share has. The title always goes, so no chip has to stay on.
+    @ViewBuilder
+    private var includeRow: some View {
+        CenteredChipFlow(spacing: 8) {
+            if hasArabic {
+                ShareIncludeChip("Arabic", isOn: includeArabic) { includeArabic = $0 }
+            }
+            if hasSource {
+                ShareIncludeChip("Source", isOn: includeSource) { includeSource = $0 }
+            }
+            if !words.isEmpty, !(actionMode == .text && hasWhole && includeWhole) {
+                ShareIncludeChip(hasWhole ? "First Words" : "Details", isOn: includeWords) { includeWords = $0 }
+            }
+            if actionMode == .text, hasWhole {
+                ShareIncludeChip("Whole Page", isOn: includeWhole) { includeWhole = $0 }
+            }
+            if actionMode == .text, share.url != nil {
+                ShareIncludeChip("Link", isOn: includeLink) { includeLink = $0 }
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    private func regenerate() {
+        guard didFinishInitialSetup else { return }
+        settings.hapticFeedback()
+        generatePreviewImage()
+    }
+
+    private func presentSystemSheet(with items: [Any]) {
+        withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) { isSharing = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            activityItems = items
+            showingActivityView = true
+            withAnimation(.easeOut(duration: 0.18)) { isSharing = false }
+        }
+    }
+
+    private func performCopy() {
+        settings.hapticFeedback()
+        AppReviewManager.shared.celebrate(.small)
+        switch actionMode {
+        case .link:
+            guard let url = share.url else { return }
+            AppClipboard.copy(url.absoluteString)
+        case .text:
+            AppClipboard.copy(composed)
+        case .image:
+            guard !isGeneratingImage, let img = generatedImage else {
+                generatePreviewImage { img in
+                    AppClipboard.copy(img)
+                    presentationMode.wrappedValue.dismiss()
+                }
+                return
+            }
+            AppClipboard.copy(img)
+        }
+        presentationMode.wrappedValue.dismiss()
+    }
+
+    private func performShare() {
+        switch actionMode {
+        case .link:
+            guard let url = share.url else { return }
+            presentSystemSheet(with: [AppLinkShareItem(url: url, title: share.title)])
+        case .text:
+            presentSystemSheet(with: [composed])
+        case .image:
+            if !isGeneratingImage, let img = generatedImage {
+                presentSystemSheet(with: [img])
+            } else {
+                generatePreviewImage { img in presentSystemSheet(with: [img]) }
+            }
+        }
+    }
+
+    // MARK: Card rendering
+
+    /// Everything the card is drawn from, read on the main actor before the render changes queues.
+    private struct RenderInput {
+        var title: String
+        var arabic: String
+        var words: String
+        var source: String
+        var arabicFontName: String
+        var accent: UIColor
+        var highlightAllahNames: Bool
+        var screenWidth: CGFloat
+        var backdrop: ShareBackdrop
+    }
+
+    private func renderInput() -> RenderInput {
+        let face = settings.islamArabicFace
+        return RenderInput(
+            title: share.title,
+            arabic: includeArabic ? share.arabic : "",
+            words: includeWords ? words : "",
+            source: includeSource ? share.source : "",
+            arabicFontName: face != .basic ? face.fontName : Settings.systemArabicFontName,
+            accent: settings.accentColor.color.uiColor,
+            highlightAllahNames: settings.highlightAllahNamesIslam,
+            screenWidth: min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth),
+            backdrop: ShareBackdrop(rawValue: storedBackdrop) ?? .classic
+        )
+    }
+
+    private func generatePreviewImage(completion: @escaping (UIImage) -> Void = { _ in }) {
+        let input = renderInput()
+        let generationID = imageGenerationID + 1
+        imageGenerationID = generationID
+        // The previous card stays on screen, dimmed, while this one is drawn.
+        isGeneratingImage = true
+        Self.shareImageQueue.async {
+            let stillCurrent = DispatchQueue.main.sync { self.imageGenerationID == generationID }
+            guard stillCurrent else { return }
+            let img: UIImage = autoreleasepool { Self.drawImage(input) }
+            DispatchQueue.main.async {
+                guard self.imageGenerationID == generationID else { return }
+                withAnimation(.easeInOut(duration: 0.15)) {
+                    self.generatedImage = img
+                    self.isGeneratingImage = false
+                }
+                if self.actionMode == .image { self.activityItems = [img] }
+                completion(img)
+            }
+        }
+    }
+
+    /// The card, on the composer every share card is drawn by (ShareCard.swift): the Arabic first where there
+    /// is some, the name, the rule, the words, and where it is from in the accent at the foot.
+    private static func drawImage(_ input: RenderInput) -> UIImage {
+        let backdrop = input.backdrop
+        let inks = ShareCardInks(backdrop: backdrop, readerAccent: input.accent)
+        let palette = inks.palette
+        let width = ShareCardComposer.width(screenWidth: input.screenWidth)
+
+        let base = UIFont.preferredFont(forTextStyle: .body).pointSize
+        let arabicWords = input.arabic.split(whereSeparator: { $0.isWhitespace }).count
+        let arabicScale: CGFloat = arabicWords <= 4 ? 2.3 : arabicWords <= 12 ? 1.75 : 1.5
+        let arabicSize = (base * arabicScale).rounded()
+        let arabicFont = UIFont(name: input.arabicFontName, size: arabicSize) ?? UIFont.roundedSystemFont(ofSize: arabicSize)
+        let titleScale: CGFloat = input.title.count <= 44 ? 1.45 : 1.25
+        let titleFont = UIFont.roundedSystemFont(ofSize: (base * titleScale).rounded(), weight: .bold)
+        let bodyFont = UIFont.roundedSystemFont(ofSize: base)
+        let sourceFont = UIFont.roundedSystemFont(ofSize: (base * 0.94).rounded(), weight: .semibold)
+
+        let arabicParagraph = ShareCardComposer.paragraph(.center, .rightToLeft, lineSpacing: (arabicSize * 0.12).rounded())
+        let centerParagraph = ShareCardComposer.paragraph(.center, lineSpacing: 2)
+        // A result in lines, or a few words, is centred; a passage reads from its own edge.
+        let isPassage = input.words.count > 280 || input.words.contains("\n")
+        let passageParagraph = ShareCardComposer.paragraph(isPassage ? .natural : .center, lineSpacing: 3, paragraphSpacing: 4)
+
+        var titleAttr: [NSAttributedString.Key: Any] = [.font: titleFont, .foregroundColor: palette.text, .paragraphStyle: centerParagraph]
+        var bodyAttr: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.caption, .paragraphStyle: passageParagraph]
+        if palette.textShadow {
+            let shadow = NSShadow()
+            shadow.shadowOffset = CGSize(width: 0, height: 1)
+            shadow.shadowBlurRadius = 8
+            shadow.shadowColor = UIColor(white: 0, alpha: 0.55)
+            titleAttr[.shadow] = shadow
+            bodyAttr[.shadow] = shadow
+        }
+
+        var pieces: [ShareCardPiece] = []
+        func add(_ string: String, _ attributes: [NSAttributedString.Key: Any], gap: CGFloat, highlightAllah: Bool = false) {
+            let text = NSMutableAttributedString(string: string, attributes: attributes)
+            ShareAllahInk.apply(to: text, source: string, enabled: highlightAllah && input.highlightAllahNames, color: palette.allah)
+            pieces.append(ShareCardPiece(kind: .text(inks.inked(text)), gapAbove: pieces.isEmpty ? 0 : gap))
+        }
+
+        if !input.arabic.isEmpty {
+            add(input.arabic, [.font: arabicFont, .foregroundColor: palette.arabic, .paragraphStyle: arabicParagraph], gap: 0, highlightAllah: true)
+        }
+        add(input.title, titleAttr, gap: 14)
+        if !input.words.isEmpty {
+            pieces.append(ShareCardPiece(kind: .rule, gapAbove: 18))
+            add(input.words, bodyAttr, gap: 18, highlightAllah: true)
+        }
+        if !input.source.isEmpty {
+            add(input.source, [.font: sourceFont, .foregroundColor: inks.accent, .paragraphStyle: centerParagraph], gap: 22)
+        }
+
+        let overflow = NSAttributedString(string: "\u{2026}", attributes: bodyAttr)
+        return ShareCardComposer.render(pieces: pieces, backdrop: backdrop, inks: inks, width: width, overflowNote: overflow)
+    }
+}
+
+/// Opens a share screen from anywhere: a bar's menu, a row's long press, a result's button. Presented on the
+/// screen in front rather than by a `.sheet`, because a menu's own row is gone by the time its action runs
+/// (`presentSystemShareSheet`).
+@MainActor
+enum ShareScreen {
+    static func present(_ share: PageShare) { present(PageShareSheet(share: share)) }
+
+    static func present<Sheet: View>(_ sheet: Sheet) {
+        guard let top = topmostViewController() else { return }
+        // A tree of its own, so the app's type, colors and tab are handed to it.
+        let host = UIHostingController(rootView: sheet
+            .smallMediumSheetPresentation(startLarge: true)
+            .environment(\.accentPlace, .here)
+            .appFontDesign()
+            .appearanceEnvironment())
+        if UIDevice.current.userInterfaceIdiom == .phone, let presentation = host.sheetPresentationController {
+            presentation.detents = [.medium(), .large()]
+            presentation.selectedDetentIdentifier = .large
+            presentation.prefersGrabberVisible = true
+        }
+        top.present(host, animated: true)
     }
 }
 

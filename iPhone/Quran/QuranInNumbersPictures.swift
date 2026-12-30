@@ -929,10 +929,7 @@ struct SurahOpenings: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Color.primary)
                         Spacer(minLength: 6)
-                        Text(verbatim: "\(kind.surahs.count)")
-                            .font(.caption.weight(.bold))
-                            .monospacedDigit()
-                            .foregroundStyle(accent)
+                        CountPill(count: kind.surahs.count)
                     }
                     GeometryReader { geometry in
                         Capsule()

@@ -83,6 +83,9 @@ struct WordLetterWalkthrough: View {
     var isOpen: Binding<Bool> = .constant(true)
     /// Open with no fold button: the card is the whole page (`QuranWordLettersSheet`).
     var alwaysOpen = false
+    /// The Simple tab's word: no rule is painted on it, so the card speaks of the letters only (Abu, 2026-12-29,
+    /// of the letter steps: "maybe something similar for simple mode").
+    var plain = false
 
     private var showsOpen: Bool { alwaysOpen || isOpen.wrappedValue }
 
@@ -183,7 +186,9 @@ struct WordLetterWalkthrough: View {
                             onTap: { open(mode: .letters, at: $0) },
                             callout: callout(for:))
                 .accessibilityLabel(Text(steps.word))
-            Text("Slide a finger over the word to see the rules on each letter. Start goes through it one letter at a time: its shape, where it is said and its marks.")
+            Text(plain
+                 ? String(localized: "Slide a finger over the word to see each letter’s name and marks. Start goes through it one letter at a time: its shape, its sound and where it is said.")
+                 : String(localized: "Slide a finger over the word to see the rules on each letter. Start goes through it one letter at a time: its shape, its sound, where it is said and its marks."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -329,6 +334,13 @@ struct WordLetterWalkthrough: View {
         for note in notes where letter.range.contains(note.offset) {
             lines.append(DataCallout.Line(value: Self.noteTitle(note)))
         }
+        if plain {
+            // No rule is painted on the simple word: the letter's marks instead, by name.
+            lines = letter.text.unicodeScalars.dropFirst()
+                .compactMap { Self.markEntry($0, on: letter)?.title }
+                .map { DataCallout.Line(value: $0) }
+            if lines.isEmpty { lines = [DataCallout.Line(value: String(localized: "No mark on this letter"))] }
+        }
         if lines.isEmpty { lines = [DataCallout.Line(value: String(localized: "No rule on this letter"))] }
         return DataCallout(Self.title(WordLetterBreakdown.name(of: letter.base)), lines: lines)
     }
@@ -473,38 +485,31 @@ struct WordLetterWalkthrough: View {
         let mine = notes.filter { letter.range.contains($0.offset) }
         let weighed = weights.filter { letter.range.contains($0.offset) }
         let exit = Self.makhraj(of: letter, previous: previous)
-        let quiet = letter.rules.isEmpty && mine.isEmpty && weighed.isEmpty && facts.isEmpty && role == nil
+        let quiet = !plain && letter.rules.isEmpty && mine.isEmpty && weighed.isEmpty && facts.isEmpty && role == nil
+        let data = Self.letterData(for: letter.base)
+        let sound = Self.sound(of: letter, previous: previous, next: next, role: role,
+                               isUnread: isUnread(letter, notes: mine))
 
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                Text(pair?.text ?? shape?.shown ?? letter.text)
-                    .font(Font.arabic(fontName, size: 30))
-                    .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-                    .frame(minWidth: 58, minHeight: 58)
-                    .padding(.horizontal, pair == nil ? 0 : 6)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(accent.opacity(0.12)))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Self.title(WordLetterBreakdown.name(of: letter.base)))
-                        .font(.headline)
-                    if let pair {
-                        QuotedArabicText(pair.caption, .caption)
-                            .foregroundStyle(.secondary)
-                    } else if let shape {
-                        Text(String(localized: "Its \(shape.position.label.lowercasedInSentence) shape"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    if let exit {
-                        Text(String(localized: "Said from \(exit.name): \(exit.place.lowercasedFirst)"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+            // The letter itself is the door to its page in the Arabic Alphabet (Abu, 2026-12-29: "if I click on
+            // it or something it opens the letter itself"); the row at the foot of the step names the same door.
+            if let data {
+                NavigationLink {
+                    LazyDestination { ArabicLetterView(letterData: data) }
+                } label: {
+                    letterHeading(letter, pair: pair, shape: shape, exit: exit, opens: true)
                 }
-                Spacer(minLength: 0)
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens this letter’s page"))
+            } else {
+                letterHeading(letter, pair: pair, shape: shape, exit: exit, opens: false)
             }
-            .accessibilityElement(children: .combine)
+
+            // How it is said, in the Arabic Alphabet's own words (Abu, 2026-12-29: "explain how to pronounce each
+            // letter using things from Arabic alphabet").
+            if let sound {
+                soundRow(sound)
+            }
 
             ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
                 if let entry = Self.markEntry(mark, on: letter) {
@@ -553,7 +558,7 @@ struct WordLetterWalkthrough: View {
                     .foregroundStyle(.secondary)
             }
 
-            if let data = Self.letterData(for: letter.base) {
+            if let data {
                 NavigationLink {
                     LazyDestination { ArabicLetterView(letterData: data) }
                 } label: {
@@ -577,6 +582,58 @@ struct WordLetterWalkthrough: View {
             }
         }
         .id(letter.id)
+    }
+
+    /// The letter's tile, its name, its shape here and where it is said from. `opens`: it is a door, so a
+    /// chevron says so.
+    private func letterHeading(_ letter: TajweedWordSteps.Letter, pair: (text: String, caption: String)?,
+                               shape: WordLetterBreakdown.Letter?, exit: LetterMakhraj?, opens: Bool) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(pair?.text ?? shape?.shown ?? letter.text)
+                .font(Font.arabic(fontName, size: 30))
+                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                .frame(minWidth: 58, minHeight: 58)
+                .padding(.horizontal, pair == nil ? 0 : 6)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(accent.opacity(0.12)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Self.title(WordLetterBreakdown.name(of: letter.base)))
+                    .font(.headline)
+                if let pair {
+                    QuotedArabicText(pair.caption, .caption)
+                        .foregroundStyle(.secondary)
+                } else if let shape {
+                    Text(String(localized: "Its \(shape.position.label.lowercasedInSentence) shape"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let exit {
+                    Text(String(localized: "Said from \(exit.name): \(exit.place.lowercasedFirst)"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            if opens {
+                Image(systemName: "chevron.forward")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A letter written and not read here has no sound to describe: one a rule paints grey, one under the small
+    /// circle or the upright oval, a connecting alif, the laam before a sun letter, the first laam of Allah's name.
+    private func isUnread(_ letter: TajweedWordSteps.Letter, notes: [TajweedReadingNote]) -> Bool {
+        let slot = letter.range.lowerBound
+        if steps.painters.indices.contains(slot), let painter = steps.painters[slot],
+           Self.greyRules.contains(painter.category) { return true }
+        return Self.has(letter, 0x0652, 0x06DF, 0x06E0) || letter.base == "ٱ"
+            || notes.contains { $0.kind == .firstLaamOfAllah }
     }
 
     // MARK: One rule
@@ -664,6 +721,27 @@ struct WordLetterWalkthrough: View {
                 Text(entry.title)
                     .font(.subheadline.weight(.medium))
                 QuotedArabicText(entry.detail, .caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The letter's sound, on a tile as wide as a mark's so the two kinds of row line up: the sound first, then
+    /// what each mark does to it.
+    private func soundRow(_ sound: String) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "ear")
+                .font(.body.weight(.medium))
+                .foregroundStyle(accent)
+                .frame(minWidth: 44, minHeight: 40)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(accent.opacity(0.12)))
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Its Sound")
+                    .font(.subheadline.weight(.medium))
+                QuotedArabicText(sound, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -834,6 +912,23 @@ struct WordLetterWalkthrough: View {
     private static func letterData(for base: Character) -> LetterData? {
         let key = String(base == "ى" ? "ى" : base)
         return standardArabicLetters.first { $0.letter == key } ?? otherArabicLetters.first { $0.letter == key }
+    }
+
+    /// What the letter sounds like, as its page in the Arabic Alphabet says it under the letter. A hamza is one
+    /// sound on any seat (the alif seats' own row says it already); nothing for a letter that is not read, or
+    /// for one whose row above already says it only stretches a vowel.
+    private static func sound(of letter: TajweedWordSteps.Letter, previous: TajweedWordSteps.Letter?,
+                              next: TajweedWordSteps.Letter?, role: Role?, isUnread: Bool) -> String? {
+        guard !isUnread else { return nil }
+        if role != nil, isLongVowel(letter, previous: previous) { return nil }
+        // The laam of al- before a sun letter.
+        if letter.base == "ل", isBare(letter), next.map({ has($0, shadda) }) == true { return nil }
+        switch letter.base {
+        case "ء", "ؤ", "ئ":
+            return String(localized: "A catch in the throat, as between the two halves of “uh-oh”.")
+        default:
+            return letterData(for: letter.base)?.englishSound?.localizedDisplay
+        }
     }
 
     private static func symbol(for group: TajweedReadingNote.Group) -> String {

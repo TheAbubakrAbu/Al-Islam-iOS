@@ -2,6 +2,8 @@ import SwiftUI
 
 @main
 struct AlIslamApp: App {
+    /// Before the first text is asked for, which settles this run's language.
+    private let retiredTableMoved: Void = AppLanguage.retiredTableMoved
     // Plain references, not `@StateObject` - the iPhone root's rule: observing the stores here re-ran
     // this body (and the whole TabView under it) on every publish of any of them. What the root reads
     // comes from `RootAppearance` through `.appearanceEnvironment()`.

@@ -97,11 +97,7 @@ private struct HadithBookHero: View {
                             numbersButton
                         }
                     }
-
-                    if showMore {
-                        HadithBookAbout(book: book)
-                            .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
+                    .opensBelow(showMore, spacing: 12) { HadithBookAbout(book: book) }
                 }
             }
         }
@@ -2291,13 +2287,9 @@ struct HadithBookView: View {
         }
     }
 
-    /// A chapter's shared link, and what the share sheet calls it ("Sahih al-Bukhari · Friday Prayer").
+    /// A chapter's shared link.
     private func chapterLink(_ chapter: HadithBookData.Chapter) -> AppLink {
         .hadithChapter(slug: book.slug, chapter: chapter.id)
-    }
-
-    private func chapterLinkTitle(_ chapter: HadithBookData.Chapter) -> String {
-        "\(book.displayTitle) \u{00B7} \(chapter.displayTitle(in: book))"
     }
 
     /// The SurahContextMenu's shape, for a chapter: favorite, share and fullscreen in one row, then copy
@@ -2311,13 +2303,12 @@ struct HadithBookView: View {
                     store.toggleChapterFavoriteOrConfirm(book: book, chapter: chapter)
                 }
             }
-            // Shared as its link (AppLink.swift, "hadith=bukhari&chapter=11"), which opens the chapter in
+            // Its name and its link (AppLink.swift, "hadith=bukhari&chapter=11"), which opens the chapter in
             // the app: the whole chapter as text was pages of it in a message. The text and the link are
             // both in the row under this one, to copy.
-            Button {
-                AppLinkShare.share(chapterLink(chapter), title: chapterLinkTitle(chapter))
-            } label: {
-                Label("Share", systemImage: "square.and.arrow.up")
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                AppLinkShare.share(FocusItem.hadithChapter(book: book, chapter: chapter, ordinal: chapterOrdinal(chapter, data: data),
+                                                           rangeText: chapterRangeText(chapter, data: data)).pageShare)
             }
             MenuRowButton(String(localized: "Full Screen"), systemImage: "arrow.up.left.and.arrow.down.right") {
                 FocusOverlayPresenter.shared.present(.hadithChapter(
@@ -2333,7 +2324,7 @@ struct HadithBookView: View {
             Button {
                 AppLinkShare.copy(chapterLink(chapter))
             } label: {
-                Label("Copy Link", systemImage: "link")
+                Label("Copy Link", systemImage: "doc.on.doc")
             }
 
             MenuRowButton(String(localized: "Copy Text"), systemImage: "doc.on.doc", columns: 2) {
@@ -3001,6 +2992,8 @@ private struct HadithTextSizeMenuRow: View {
 }
 
 struct HadithChapterView: View {
+    /// The skeleton this reader opens on, and goes behind while one chapter's rows change for another's.
+    @State private var opening = PageOpening()
     @ObservedObject private var hadithSettings = HadithSettings.shared
 
     /// For the title pill's room (`titleRoom`).
@@ -3185,7 +3178,7 @@ struct HadithChapterView: View {
         // was trusted to have decoded all of it, and to still hold it): now its landing is, BEFORE
         // the rows change, like a chapter swap's, so a step never decodes inside a row body.
         prefetchText(hadiths: allChapterHadiths, partStart: start, scrollTarget: nil)
-        withAnimation(.easeInOut) {
+        opening.cover(.hadiths) {
             partStart = start
             visibility.visibleIDs = []
             highlightedHadithID = nil
@@ -3289,8 +3282,7 @@ struct HadithChapterView: View {
         let start = Self.partStart(holding: landingOn, in: hadiths)
         // The new chapter's landing text first, so its rows are laid out with their text.
         prefetchText(hadiths: hadiths, partStart: start, scrollTarget: landingOn)
-        // Landing on a hadith, the rows change at once and the list goes to it (`openMatch`).
-        withAnimation(landingOn == nil ? .easeInOut : nil) {
+        let change = {
             chapter = target
             chapterIndex = bookData.chapters.firstIndex(where: { $0.id == target.id }) ?? 0
             allChapterHadiths = hadiths
@@ -3305,6 +3297,8 @@ struct HadithChapterView: View {
             isSelectingHadiths = false
             selectedHadithIDs = []
         }
+        // Landing on a hadith, the rows change at once and the list goes to it (`openMatch`).
+        if landingOn == nil { opening.cover(.hadiths, change) } else { change() }
         onChapterChanged?(target)
         // The hadith landed on, when there is one: a number match in another chapter used to be filed as
         // that chapter's first hadith (2026-12-25).
@@ -3653,6 +3647,11 @@ struct HadithChapterView: View {
     /// What the page shows, as one choice - backs the title menu's "Page Text" picker, the mushaf's
     /// page-language picker for hadiths. 0 = Arabic & English, 1 = Arabic only, 2 = English only.
     var body: some View {
+        // Whole, bars and all: the chapter finds its hadith as it appears, so it must appear with its rows.
+        OpensBehindSkeleton(title: book.displayTitle, shape: .hadiths, opening: opening) { reader }
+    }
+
+    private var reader: some View {
         RenderCounter.hit("HadithChapterView")
         ChangePrinter.hit(Self.self)
         // A chapter is ALWAYS a scrolling list. The right-to-left paged reader this screen used to

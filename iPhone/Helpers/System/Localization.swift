@@ -299,10 +299,33 @@ enum AppLanguage {
     // MARK: English without its transliteration marks
 
     /// The folder of the app's second English table, the same words without their marks ("Sahih", not "Ṣaḥīḥ").
-    /// `Scripts/simple_english.py` writes it into every target from the marked one, at each build. The tag was
-    /// chosen by trying it (2026-12-24): no phone language matches it by accident (1,079 tried on iOS 27, and on
-    /// 18.6 and 17.5), where `en-x-plain` matched every English phone, and dates and numbers stay the region's own.
-    static let simpleEnglish = "en-simple"
+    /// `Scripts/simple_english.py` writes it into every target from the marked one, at each build.
+    ///
+    /// It is named for a place: English as in South Georgia, islands nobody lives on. App Store Connect takes a
+    /// language with a real country behind it and nothing else (it refused `en-simple`, ITMS-90176, 2026-12-29).
+    /// Chosen by trying it on iOS 27, 18.6 and 17.5: of 1,451 phone languages only `en-GS` itself opens it, where
+    /// `en-PN` caught British phones, `en-CX` Australian ones and `en-x-plain` every one. Dates, numbers and
+    /// units stay the region's own.
+    static let simpleEnglish = "en-GS"
+
+    /// What the table was called before (4.7.0's test builds), still in `AppleLanguages` where the marks were off.
+    private static let retiredSimpleEnglish = "en-simple"
+
+    /// The list `own` with the table's name of today at its head, nil when there is nothing to move.
+    static func movingRetiredTable(_ own: [String]?) -> [String]? {
+        guard let own, own.first == retiredSimpleEnglish else { return nil }
+        return [simpleEnglish] + own.dropFirst()
+    }
+
+    /// Moves a phone whose marks are off over to the table's name of today. It has to come before anything asks the
+    /// bundle for a text, which settles this run's language: then the very first start is right already. Later it
+    /// would show the marks once, and `marksPickedInSettingsApp` would take the old name for a pick of English.
+    static let retiredTableMoved: Void = {
+        guard let bundleID = Bundle.main.bundleIdentifier,
+              let list = movingRetiredTable(UserDefaults.standard.persistentDomain(forName: bundleID)?[storageKey] as? [String])
+        else { return }
+        UserDefaults.standard.set(list, forKey: storageKey)
+    }()
 
     /// Set while `AppleLanguages` names that table only for its marks, with the app still following the phone.
     private static let simpleFollowsPhoneKey = "simpleEnglishFollowsPhone"
@@ -324,12 +347,13 @@ enum AppLanguage {
         return [simpleEnglish] + (own ?? phone)
     }
 
-    /// The Settings app lists the second table on this app's Language page, as "English (SIMPLE)" beside "English"
-    /// (seen on iOS 27, 2026-12-24). A pick made there is the same wish as the Transliteration Marks switch, so the
+    /// The Settings app lists the second table on this app's Language page, beside "English" and under its place's
+    /// name, on a phone with more than one language. A pick made there is the same wish as the Transliteration Marks switch, so the
     /// switch takes it over. Once, as the app starts and before anything reads the switch; not in an extension or on
     /// the Watch, whose own list may simply not have caught up with the switch yet.
     static let marksPickedInSettingsApp: Void = {
         #if os(iOS)
+        retiredTableMoved
         guard shipsSimpleEnglish, Bundle.main.bundlePath.hasSuffix(".app"), let bundleID = Bundle.main.bundleIdentifier else { return }
         let own = UserDefaults.standard.persistentDomain(forName: bundleID)?[storageKey] as? [String]
         guard let hides = marksHidden(byPick: own, code: chosenCode ?? systemCode, hidden: LatinMarks.isHiddenChoice,
@@ -351,6 +375,7 @@ enum AppLanguage {
     /// starts: when the switch is flipped, and at every launch, for a choice that arrived another way (iCloud, the
     /// Watch, a reset). An extension and the Watch app each keep their own.
     static func applyMarksChoice() {
+        retiredTableMoved
         guard shipsSimpleEnglish, let bundleID = Bundle.main.bundleIdentifier else { return }
         let own = UserDefaults.standard.persistentDomain(forName: bundleID)?[storageKey] as? [String]
         let chosen = chosenCode

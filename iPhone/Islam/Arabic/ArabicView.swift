@@ -593,12 +593,11 @@ struct ArabicView: View {
                 // screens, all writing one `settings.islamArabicFace`, is a SETTING. It lives once now, in
                 // Settings -> Islam Settings -> Arabic Text. The watch keeps its own in-list section
                 // (`arabicFontPickerSection`, above) - it has no Settings page to move it to.
-                // Share beside the search field, as on every resource (Design Grammar section 9). The
+                // The search field alone, as on every resource (Design Grammar section 9). The
                 // grouping sat here too, then in the toolbar; since 2026-12-26 it stands beside the letters'
                 // own title (`groupingPill`), as the Quran's sort stands beside its surahs.
-                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                                   placeholder: String(localized: "Search letters"),
-                                   share: PageShare(link: .resource("arabicAlphabet"), title: String(localized: "Arabic Alphabet")))
+                SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                          placeholder: String(localized: "Search letters"))
                 .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -642,7 +641,7 @@ struct ArabicView: View {
             guard ready.contains(Self.semanticCorpusID) else { return }
             runAISearch(query: searchText)
         }
-        .islamSettingsToolbar()
+        .islamPageBar(resource: "arabicAlphabet")
         #endif
         }
     }
@@ -1461,33 +1460,14 @@ struct ArabicView: View {
     }
 }
 
-/// The bottom bar of an Arabic study page: the letters' size, and the page's Share beside it, where every
-/// page's Share stands (`SearchBarWithShare`).
-struct ArabicSizeBar: View {
-    /// The page's topic (`ArabicTopicCatalog`), whose link Share sends.
-    let topicID: String
-
-    /// The slider's height, so what stands beside it is as tall.
-    static let height: CGFloat = 42
-
-    var body: some View {
-        HStack(spacing: 8) {
-            ArabicSizeSlider()
-
-            #if os(iOS)
-            if let topic = ArabicTopicCatalog.topic(id: topicID), let link = AppLink(key: "arabic", value: topicID) {
-                ShareCircleButton(share: PageShare(link: link, title: topic.title), side: Self.height)
-            }
-            #endif
-        }
-    }
-}
-
 /// Bottom size control shared by the Arabic Alphabet list and the per-letter detail. Drives
 /// `settings.arabicLetterSizeIndex`, which both screens apply as a Dynamic-Type floor that many steps ABOVE
 /// the size they already read at (`arabicLetterTypeFloor(steps:)`). Position 0 is no floor at all - the
 /// alphabet then renders at whatever size the device is set to.
 struct ArabicSizeSlider: View {
+    /// The slider's height, so what stands beside it is as tall.
+    static let height: CGFloat = 42
+
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
@@ -1869,7 +1849,7 @@ struct ArabicNumbersView: View {
                 .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle("Arabic Numbers")
     }
 
@@ -2036,7 +2016,7 @@ struct QuranSignsView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle("Quran Signs")
     }
 }
@@ -2065,7 +2045,7 @@ struct NonArabicLettersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle("Non-Arabic Letters")
         .pushDestination(isPresented: Binding(
             get: { gridSelection != nil },

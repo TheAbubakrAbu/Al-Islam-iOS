@@ -109,6 +109,13 @@ struct FocusItem: Identifiable, Equatable {
         self.nameDetail = nameDetail
     }
 
+    /// The item on the app's share screen: its Arabic, its name, its caption, and the link that opens it.
+    var pageShare: PageShare {
+        let name = linkTitle ?? title
+        return PageShare(link: link, title: name, sheetTitle: shareLabel, source: footnote ?? "", arabic: copiedArabic ?? arabic,
+                         words: { [subtitle] in subtitle.flatMap { name.contains($0) ? nil : $0 } })
+    }
+
     /// The image as Copy and Share send it: the asset itself, or with its marks drawn in.
     @MainActor
     var shareImage: UIImage? {
@@ -442,7 +449,7 @@ struct FocusOverlayHost: View {
             // just overflows and clips the glyph.
             .dynamicTypeSize(.large)
             .sheet(isPresented: $showingActivityView) {
-                ActivityView(activityItems: shareItems(item))
+                ActivityView(activityItems: item.shareImage.map { [$0] } ?? [])
             }
             .sheet(item: $sharingName) { name in
                 NameShareSheet(name: name)
@@ -638,8 +645,10 @@ struct FocusOverlayHost: View {
                     sharingName = name
                 } else if let letter = item.shareLetter {
                     sharingLetter = letter
-                } else {
+                } else if item.shareImage != nil {
                     showingActivityView = true
+                } else {
+                    ShareScreen.present(item.pageShare)
                 }
             } label: {
                 Label(item.shareLabel, systemImage: "square.and.arrow.up")
@@ -648,22 +657,6 @@ struct FocusOverlayHost: View {
                     .contentShape(Rectangle())
                     .conditionalGlassEffect(useColor: 0.25)
             }
-
-            // A link that opens this surah, book or Name in the app (AppLink.swift): the glyph alone,
-            // so the two worded buttons keep their width.
-            if let link = item.link {
-                Button {
-                    AppLinkShare.share(link, title: item.linkTitle ?? item.title)
-                } label: {
-                    Image(systemName: "link")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(width: 48)
-                        .frame(minHeight: 44, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                        .conditionalGlassEffect()
-                }
-                .accessibilityLabel("Share Link")
-            }
         }
         // One height for the row, whichever label wraps.
         .fixedSize(horizontal: false, vertical: true)
@@ -671,13 +664,6 @@ struct FocusOverlayHost: View {
         .foregroundStyle(settings.accentColor.color)
     }
 
-    /// What the share sheet sends: the image itself for an image item, the text otherwise.
-    private func shareItems(_ item: FocusItem) -> [Any] {
-        if let image = item.shareImage {
-            return [image]
-        }
-        return [item.shareText]
-    }
 }
 
 private extension View {

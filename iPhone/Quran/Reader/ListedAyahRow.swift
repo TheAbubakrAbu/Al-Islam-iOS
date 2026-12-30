@@ -29,8 +29,8 @@ struct ListedAyahRow<Detail: View>: View {
     var caption: String? = nil
     /// The words the list is about, painted in the accent (`AyahRow.markedWords`).
     var markedWords: [Int] = []
-    /// Words painted orange: how a repeated phrase's occurrence differs (`AyahRow.contrastWords`).
-    var contrastWords: [Int] = []
+    /// Words in colours of their own: where a repeated phrase's ayah goes its own way (`AyahRow.contrastWords`).
+    var contrastWords: [PaintedWords] = []
     /// The reader's Compact switch, where the list has one.
     var compact: Bool = false
     /// What tapping the row does: open the ayah in the reader. Nil leaves the tap to the row.
@@ -129,7 +129,7 @@ enum ReaderNumbering {
 }
 
 extension ListedAyahRow where Detail == EmptyView {
-    init(surah: Surah, ayah: Ayah, readerNumbered: Bool = false, caption: String? = nil, markedWords: [Int] = [], contrastWords: [Int] = [],
+    init(surah: Surah, ayah: Ayah, readerNumbered: Bool = false, caption: String? = nil, markedWords: [Int] = [], contrastWords: [PaintedWords] = [],
          compact: Bool = false, onOpen: ((Int, Int) -> Void)? = nil, sheet: Binding<AyahRowSheetRequest?>) {
         self.init(surah: surah, ayah: ayah, readerNumbered: readerNumbered, caption: caption, markedWords: markedWords, contrastWords: contrastWords,
                   compact: compact, onOpen: onOpen, sheet: sheet, detail: { EmptyView() })

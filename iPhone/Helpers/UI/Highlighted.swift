@@ -45,6 +45,145 @@ struct SearchWordRule: Equatable, Sendable {
     }
 }
 
+/// Arabic typed the way it is heard. Reading joins the words, and some of their letters are not said then: the
+/// connecting alif (نَبَأَ ٱبۡنَيۡ is heard "نبأ بني"), the laam of the article before a sun letter, a letter under the
+/// mushaf's silent sign. A small alif is said and often not written. Here each of those may be missing from what was
+/// typed (Abu, 2026-12-29: "I forgot the hamzatul wasl cause it's not pronounced").
+///
+/// Asked only where the letters as typed are found nowhere, so it never adds to a search that works: with the alif of
+/// وَٱلدَّار free to go, ولد would find it. For the same reason one word typed alone has to be a whole word.
+struct HeardSearch {
+    private static let space: UInt32 = 0x20
+    private static let laam: UInt32 = 0x0644
+    private static let sunLetters = Set("تثدذرزسشصضطظلن".unicodeScalars.map(\.value))
+
+    /// The typed words, folded.
+    private let typed: [UInt32]
+    private let isOneWord: Bool
+
+    /// Nil for a text the question does not suit: no Arabic, under three letters, or a ء of its own, which is a
+    /// letter asked for by name (`Settings.HamzaPrecisionFilter`).
+    init?(_ term: String) {
+        guard term.containsArabicLetters, !term.containsBareHamza else { return nil }
+        self.init(folded: Settings.shared.cleanSearch(term, whitespace: true))
+    }
+
+    init?(folded: String) {
+        typed = folded.unicodeScalars.map(\.value)
+        guard typed.filter({ $0 != Self.space }).count >= 3, folded.containsArabicLetters else { return nil }
+        isOneWord = !typed.contains(Self.space)
+    }
+
+    /// A text's letters as the search folds them, each with whether it may be missing and where it stands.
+    struct Line {
+        fileprivate var letters: [UInt32] = []
+        fileprivate var maySkip: [Bool] = []
+        /// UTF-16 offsets into the text.
+        fileprivate var places: [Int] = []
+
+        init(_ text: String) {
+            var connecting: [Int] = []
+            var marked = Set<Int>()
+            var pendingSpace = false
+            var offset = 0
+            let count = text.utf16.count
+            letters.reserveCapacity(count)
+            maySkip.reserveCapacity(count)
+            places.reserveCapacity(count)
+            for scalar in text.unicodeScalars {
+                let place = offset
+                offset += scalar.value > 0xFFFF ? 2 : 1
+                switch scalar.value {
+                case 0x06DF, 0x06E0:
+                    if !letters.isEmpty, !pendingSpace { maySkip[letters.count - 1] = true }
+                    continue
+                case 0x064B...0x0652, 0x06E1:
+                    marked.insert(letters.count - 1)
+                    continue
+                default:
+                    break
+                }
+                guard let folded = SearchFoldTables.letter(scalar) else { continue }
+                if folded == HeardSearch.space {
+                    pendingSpace = !letters.isEmpty
+                    continue
+                }
+                if pendingSpace {
+                    letters.append(HeardSearch.space)
+                    maySkip.append(false)
+                    places.append(place)
+                    pendingSpace = false
+                }
+                if scalar.value == 0x0671 { connecting.append(letters.count) }
+                letters.append(folded)
+                maySkip.append(scalar.value == 0x0671 || scalar.value == 0x0670)
+                places.append(place)
+            }
+            for alif in connecting where alif + 2 < letters.count && letters[alif + 1] == HeardSearch.laam
+                && !marked.contains(alif + 1) && HeardSearch.sunLetters.contains(letters[alif + 2]) {
+                maySkip[alif + 1] = true
+            }
+        }
+    }
+
+    func isIn(_ line: Line, rule: SearchWordRule = .anywhere) -> Bool {
+        line.letters.indices.contains { end(from: $0, in: line, rule: rule) != nil }
+    }
+
+    func isIn(_ text: String, rule: SearchWordRule = .anywhere) -> Bool { isIn(Line(text), rule: rule) }
+
+    /// Where it stands in `text`, as UTF-16 offsets of the first and the last letter.
+    func places(in text: String, rule: SearchWordRule = .anywhere) -> [ClosedRange<Int>] {
+        let line = Line(text)
+        var found: [ClosedRange<Int>] = []
+        var start = 0
+        while start < line.letters.count {
+            guard let end = end(from: start, in: line, rule: rule) else {
+                start += 1
+                continue
+            }
+            found.append(line.places[start]...line.places[end - 1])
+            start = end
+        }
+        return found
+    }
+
+    /// The letter after the match that starts at `start`, or nil when none does.
+    private func end(from start: Int, in line: Line, rule: SearchWordRule) -> Int? {
+        guard line.letters[start] == typed[0], let end = walk(start + 1, 1, line) else { return nil }
+        let edge: SearchWordRule.Edge = isOneWord ? .wholeWord : rule.edge
+        if edge == .wholeWord || edge == .startsWith {
+            var before = start - 1
+            while before >= 0, line.maySkip[before] { before -= 1 }
+            guard before < 0 || line.letters[before] == Self.space else { return nil }
+        }
+        if edge == .wholeWord || edge == .endsWith {
+            var after = end
+            while after < line.letters.count, line.maySkip[after] { after += 1 }
+            guard after == line.letters.count || line.letters[after] == Self.space else { return nil }
+        }
+        return end
+    }
+
+    private func walk(_ from: Int, _ typedFrom: Int, _ line: Line) -> Int? {
+        var place = from, next = typedFrom
+        while next < typed.count {
+            guard place < line.letters.count else { return nil }
+            if line.letters[place] == typed[next] {
+                guard line.maySkip[place] else {
+                    place += 1
+                    next += 1
+                    continue
+                }
+                if let end = walk(place + 1, next + 1, line) { return end }
+            }
+            guard line.maySkip[place] else { return nil }
+            place += 1
+        }
+        return place
+    }
+}
+
 private struct SearchWordRuleKey: EnvironmentKey {
     static let defaultValue: SearchWordRule = .anywhere
 }
@@ -55,6 +194,18 @@ extension EnvironmentValues {
         get { self[SearchWordRuleKey.self] }
         set { self[SearchWordRuleKey.self] = newValue }
     }
+}
+
+/// Words of an ayah painted in one colour, by their places in the Hafs text (`AyahRow.contrastWords`).
+struct PaintedWords: Equatable {
+    let words: [Int]
+    let color: Color
+}
+
+/// A stretch of a line (UTF-16 offsets into its text) in a colour of its own.
+struct PaintedSpan {
+    let range: NSRange
+    let color: Color
 }
 
 struct HighlightedSnippet: View {
@@ -104,9 +255,9 @@ struct HighlightedSnippet: View {
     /// through the word-by-word gloss pack, which English words align with an Arabic query hit (and
     /// vice versa) and hands the spans in here - the snippet itself stays language-agnostic.
     var extraHighlightRanges: [NSRange] = []
-    /// Spans in orange over the rest: what a repeated phrase's occurrence says differently, in the
+    /// Spans in a colour of their own over the rest: where a repeated phrase's ayah goes its own way, in the
     /// translation as in the Arabic (`AyahRow.contrastWords`).
-    var contrastRanges: [NSRange] = []
+    var contrastRanges: [PaintedSpan] = []
     /// Spans (UTF-16 offsets into `source`) washed with `washColor` BEHIND the text - the recited
     /// word (WordHighlight.swift) on a row drawn through this one-Text renderer. A background, so
     /// tajweed and the rest of the paint stay as they are.
@@ -114,12 +265,14 @@ struct HighlightedSnippet: View {
     var washColor: Color? = nil
     /// The translator's footnote numbers, raised, at these places in `source` (`FootnoteStyle.marked`).
     var noteMarks: [FootnoteMark] = []
+    /// Numbers that are in `source` already and lead to a note (`FootnoteStyle.linking`).
+    var noteNumbers: [FootnoteNumber] = []
     var body: some View {
         let resolvedSearchTerm = searchTerm
         let needsSearchHighlight = !resolvedSearchTerm.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             || !extraHighlightRanges.isEmpty || !contrastRanges.isEmpty
         let needsAttributedWork = needsSearchHighlight || highlightAllahNames || preStyledSource != nil
-            || !washRanges.isEmpty || !noteMarks.isEmpty
+            || !washRanges.isEmpty || !noteMarks.isEmpty || !noteNumbers.isEmpty
         let plainSuffix = Text(trailingSuffix)
             .font(trailingSuffixFont ?? font)
             .foregroundColor(trailingSuffixColor ?? fg)
@@ -146,7 +299,7 @@ struct HighlightedSnippet: View {
             source: source, term: term, font: font, accent: accent, fg: fg,
             preStyled: preStyledSource, beginner: beginnerMode, allah: highlightAllahNames,
             guarantee: guaranteeMatch, extra: extraHighlightRanges, contrast: contrastRanges, wordRule: wordRule,
-            wash: washRanges, washColor: washColor, marks: noteMarks
+            wash: washRanges, washColor: washColor, marks: noteMarks, numbers: noteNumbers
         )
         if let hit = Self.memo.object(forKey: memoKey) { return hit.value }
         // When highlighting a search term, base the attributed text on the PLAIN `source` - never a
@@ -162,7 +315,8 @@ struct HighlightedSnippet: View {
                 baseAttributed: highlight(source: source, baseAttributed: base, term: term)
             )
         ))
-        let built = FootnoteStyle.marked(painted, source: source, marks: noteMarks, accent: accent)
+        let built = FootnoteStyle.marked(FootnoteStyle.linking(painted, source: source, numbers: noteNumbers, accent: accent),
+                                         source: source, marks: noteMarks, accent: accent, opensNotes: true, ink: fg)
         Self.memo.setObject(SnippetBox(built), forKey: memoKey)
         return built
     }
@@ -183,16 +337,17 @@ struct HighlightedSnippet: View {
     /// render digest (characters plus the colour runs), so a tajweed recolour is a different key.
     private static func memoKey(source: String, term: String, font: Font, accent: Color, fg: Color,
                                 preStyled: AttributedString?, beginner: Bool, allah: Bool,
-                                guarantee: Bool, extra: [NSRange], contrast: [NSRange], wordRule: SearchWordRule,
+                                guarantee: Bool, extra: [NSRange], contrast: [PaintedSpan], wordRule: SearchWordRule,
                                 wash: [NSRange] = [], washColor: Color? = nil,
-                                marks: [FootnoteMark] = []) -> NSString {
+                                marks: [FootnoteMark] = [], numbers: [FootnoteNumber] = []) -> NSString {
         var parts: [String] = [
             source, term, DescriptionMemo.describe(font), DescriptionMemo.describe(accent), DescriptionMemo.describe(fg),
             beginner ? "b" : "-", allah ? "a" : "-", guarantee ? "g" : "-", wordRule.rawValue,
             extra.map { "\($0.location):\($0.length)" }.joined(separator: ","),
-            contrast.map { "\($0.location):\($0.length)" }.joined(separator: ","),
+            contrast.map { "\($0.range.location):\($0.range.length):\(DescriptionMemo.describe($0.color))" }.joined(separator: ","),
             wash.map { "\($0.location):\($0.length)" }.joined(separator: ",") + (washColor.map { DescriptionMemo.describe($0) } ?? ""),
             marks.map { "\($0.offset):\($0.number)" }.joined(separator: ","),
+            numbers.map { "\($0.range.location):\($0.number)" }.joined(separator: ","),
         ]
         parts.append(preStyled.map { "\($0.renderDigest)" } ?? "plain")
         return parts.joined(separator: "\u{1F}") as NSString
@@ -204,13 +359,11 @@ struct HighlightedSnippet: View {
     private func applyExtraRanges(to attributed: AttributedString) -> AttributedString {
         guard !extraHighlightRanges.isEmpty || !contrastRanges.isEmpty else { return attributed }
         var result = attributed
-        for (spans, color) in [(extraHighlightRanges, accent), (contrastRanges, Color.orange)] {
-            for span in spans {
-                guard let range = Range(span, in: source),
-                      let start = AttributedString.Index(range.lowerBound, within: result),
-                      let end = AttributedString.Index(range.upperBound, within: result) else { continue }
-                result[start..<end].foregroundColor = color
-            }
+        for span in extraHighlightRanges.map({ PaintedSpan(range: $0, color: accent) }) + contrastRanges {
+            guard let range = Range(span.range, in: source),
+                  let start = AttributedString.Index(range.lowerBound, within: result),
+                  let end = AttributedString.Index(range.upperBound, within: result) else { continue }
+            result[start..<end].foregroundColor = span.color
         }
         return result
     }
@@ -489,8 +642,9 @@ struct HighlightedSnippet: View {
         guard !normalizedTerm.isEmpty else { return attributed }
 
         // --- Steps 1 and 2: the fold and the matched ranges, each through its cache ---
-        let matchedRanges = Self.matchedRanges(in: source, normalizedTerm: normalizedTerm,
-                                               guaranteeMatch: guaranteeMatch, wordRule: wordRule)
+        let matchedRanges = Self.hamzaRanges(of: term, in: source, wordRule: wordRule) {
+            Self.matchedRanges(in: source, normalizedTerm: normalizedTerm, guaranteeMatch: guaranteeMatch, wordRule: wordRule)
+        }
 
         // --- Step 3: apply accent colour to each matched range ---
         for range in matchedRanges {
@@ -572,8 +726,78 @@ struct HighlightedSnippet: View {
                            wordRule: SearchWordRule = .anywhere) -> [NSRange] {
         let normalizedTerm = normalizedTerm(term, in: source)
         guard !source.isEmpty, !normalizedTerm.isEmpty else { return [] }
-        return matchedRanges(in: source, normalizedTerm: normalizedTerm, guaranteeMatch: guaranteeMatch, wordRule: wordRule)
-            .map { NSRange($0, in: source) }
+        return hamzaRanges(of: term, in: source, wordRule: wordRule) {
+            matchedRanges(in: source, normalizedTerm: normalizedTerm, guaranteeMatch: guaranteeMatch, wordRule: wordRule)
+        }.map { NSRange($0, in: source) }
+    }
+
+    // MARK: A typed hamza
+
+    /// The ranges to paint, a typed ء counting as it does in the search (`Settings.HamzaPrecisionFilter`). The fold
+    /// below drops it, so ءالله found the one ayah that has it and then lit every ٱللَّه in it (Abu, 2026-12-29:
+    /// "Allah with a hamza at the beginning but it highlights all Allah"), and ماء lit every ما. With a ء typed, the
+    /// term is looked for in the text with its hamzas kept; `without` is what is painted otherwise.
+    ///
+    /// Where the text holds the letters another way (a spelling the fold's later rungs know), `without` stands, cut to
+    /// the words that have a hamza when any of them does: something is always lit, and never more than matched.
+    nonisolated static func hamzaRanges(of term: String, in source: String, wordRule: SearchWordRule = .anywhere,
+                                        without: () -> [Range<String.Index>]) -> [Range<String.Index>] {
+        guard term.containsBareHamza, wordRule.letters == nil, source.containsArabicLetters else { return without() }
+        let typed = hamzaFold(ArabicWriting.dottingYaas(term.removingAyahSearchOperators))
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard typed.contains(where: { $0 != "\u{0621}" && !$0.isWhitespace }) else { return without() }
+        let built = normalizedSourceAndMap(for: source, fold: hamzaFold)
+        guard let indexMap = indices(atUTF16Offsets: built.mapUTF16, in: source) else { return without() }
+
+        func places(of run: String) -> [Range<String.Index>] {
+            var found: [Range<String.Index>] = []
+            var from = built.normalized.startIndex
+            while from < built.normalized.endIndex,
+                  let match = built.normalized.range(of: run, range: from..<built.normalized.endIndex) {
+                guard wordRule.accepts(match, in: built.normalized) else {
+                    from = built.normalized.index(after: match.lowerBound)
+                    continue
+                }
+                if let range = originalRange(in: source, normalizedSource: built.normalized, matchRange: match, indexMap: indexMap) {
+                    found.append(range)
+                }
+                from = match.upperBound
+            }
+            return found
+        }
+
+        // As typed, with the calling يا joined to its word, and as the mushaf spells its waw nouns: the filter's lanes.
+        for run in [typed, typed.joiningVocativeYaForSearch, SearchFoldTables.mushafReading(ofFolded: typed) ?? typed] {
+            let found = places(of: run)
+            if !found.isEmpty { return mergedMatchRanges(found, in: source) }
+        }
+        // Its words apart, when every one of them is here.
+        let words = typed.split(separator: " ").map(String.init).filter { $0.count >= 2 }
+        if words.count > 1 {
+            let apart = words.map(places)
+            if !apart.contains(where: \.isEmpty) { return mergedMatchRanges(apart.flatMap { $0 }, in: source) }
+        }
+        let loose = without()
+        guard words.count <= 1 else { return loose }
+        let withHamza = loose.filter { hasHamza(source[wordRange(around: $0, in: source)]) }
+        return withHamza.isEmpty ? loose : withHamza
+    }
+
+    /// The search's fold with every ء kept, the ones on a waw or a yaa seat too.
+    nonisolated static func hamzaFold(_ text: String) -> String {
+        Settings.shared.cleanSearchKeepingHamza(text).removingArabicDiacriticsAndSigns
+    }
+
+    /// A hamza of its own, on a waw or a yaa, or over the line.
+    nonisolated static func hasHamza(_ text: Substring) -> Bool {
+        text.unicodeScalars.contains { [0x0621, 0x0624, 0x0626, 0x0654].contains($0.value) }
+    }
+
+    nonisolated private static func wordRange(around range: Range<String.Index>, in source: String) -> Range<String.Index> {
+        var start = range.lowerBound, end = range.upperBound
+        while start > source.startIndex, !source[source.index(before: start)].isWhitespace { start = source.index(before: start) }
+        while end < source.endIndex, !source[end].isWhitespace { end = source.index(after: end) }
+        return start..<end
     }
 
     /// The canonical match-range ladder, shared by the list snippet (`highlight`, via its caches) and the
@@ -617,6 +841,17 @@ struct HighlightedSnippet: View {
             let spelled = matchRanges(in: source, normalizedSource: normalizedSource, indexMap: indexMap,
                                       normalizedTerm: mushaf, guaranteeMatch: false, wordRule: wordRule)
             if !spelled.isEmpty { return spelled }
+        }
+        // Typed as it is heard, the letters joining drops left out (نبأ بني in نَبَأَ ٱبۡنَيۡ): the words lit whole.
+        if ranges.isEmpty, wordRule.letters == nil, let heard = HeardSearch(folded: normalizedTerm) {
+            let spoken = heard.places(in: source, rule: wordRule).compactMap { place -> Range<String.Index>? in
+                guard place.upperBound < source.utf16.count else { return nil }
+                let first = String.Index(utf16Offset: place.lowerBound, in: source)
+                let last = String.Index(utf16Offset: place.upperBound, in: source)
+                return source.rangeOfComposedCharacterSequence(at: first).lowerBound
+                    ..< endTakingMarks(source.rangeOfComposedCharacterSequence(at: last).upperBound, in: source)
+            }
+            if !spoken.isEmpty { return mergedMatchRanges(spoken, in: source) }
         }
         // The same for a word this app writes with marks and the reader typed another way ("saheeh" is
         // ṣaḥīḥ, "zuhr" is Dhuhr, "abdur rahman bin auf" is ʿAbd ar-Raḥmān ibn ʿAwf; `LatinSpelling`), and for a recited line typed the way it is said
@@ -764,14 +999,16 @@ struct HighlightedSnippet: View {
         guard !normalizedTerm.isEmpty else { return [] }
         let built = normalizedSourceAndMap(for: source)
         guard let indexMap = indices(atUTF16Offsets: built.mapUTF16, in: source) else { return [] }
-        return matchRanges(
-            in: source,
-            normalizedSource: built.normalized,
-            indexMap: indexMap,
-            normalizedTerm: normalizedTerm,
-            guaranteeMatch: guaranteeMatch,
-            wordRule: wordRule
-        )
+        return hamzaRanges(of: term, in: source, wordRule: wordRule) {
+            matchRanges(
+                in: source,
+                normalizedSource: built.normalized,
+                indexMap: indexMap,
+                normalizedTerm: normalizedTerm,
+                guaranteeMatch: guaranteeMatch,
+                wordRule: wordRule
+            )
+        }
     }
 
     nonisolated private static func phrasePrefixRanges(
@@ -1242,7 +1479,10 @@ struct HighlightedSnippet: View {
     /// length mismatch as corruption and refuses to map, so EVERY highlight on that row silently vanished.
     /// That was the "Arabic highlighting just doesn't work sometimes" bug. Built together, the lengths agree
     /// by construction.
-    nonisolated static func normalizedSourceAndMap(for source: String) -> (normalized: String, mapUTF16: [Int]) {
+    nonisolated static func normalizedSourceAndMap(
+        for source: String,
+        fold: (String) -> String = { normalizeForSearchText($0, trimWhitespace: false) }
+    ) -> (normalized: String, mapUTF16: [Int]) {
         // A yaa typed without its dots is a yaa here as in the searches; no position moves.
         let source = ArabicWriting.dottingYaas(source)
         var normalized = ""
@@ -1253,7 +1493,7 @@ struct HighlightedSnippet: View {
 
         for idx in source.indices {
             let next = source.index(after: idx)
-            let piece = Self.normalizeForSearchText(String(source[idx..<next]), trimWhitespace: false)
+            let piece = fold(String(source[idx..<next]))
             for ch in piece {
                 if ch.isWhitespace {
                     // Collapse runs, and drop leading whitespace outright - exactly what the query's fold does.
@@ -1294,8 +1534,12 @@ struct HighlightedSnippet: View {
 
         let start = indexMap[lowerOffset]
         let lastMatched = indexMap[upperOffset - 1]
-        var end = source.index(after: lastMatched)
+        return start..<endTakingMarks(source.index(after: lastMatched), in: source)
+    }
 
+    /// `end` moved past the marks written there as clusters of their own.
+    nonisolated private static func endTakingMarks(_ from: String.Index, in source: String) -> String.Index {
+        var end = from
         // A cluster that folds to nothing (a standalone tashkeel or Quranic sign written as its own grapheme)
         // belongs to the word it follows. Left outside the range, the word tints in the accent while its final
         // mark stays in the base color (the "highlight stops one mark short" artifact on Arabic). Absorb them,
@@ -1309,8 +1553,7 @@ struct HighlightedSnippet: View {
                   Self.normalizeForSearchText(String(cluster), trimWhitespace: false).isEmpty else { break }
             end = next
         }
-
-        return start..<end
+        return end
     }
 
 }

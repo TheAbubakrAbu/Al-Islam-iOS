@@ -1359,19 +1359,6 @@ struct QiraatReadingsCard: View {
         EmptyView()
         #endif
     }
-
-    /// The Ten in their classical order (Naafi‘ first, Khalaf last), spelled as the articles spell them.
-    static let readerOrder = [7, 8, 9, 1, 5, 2, 4, 6, 10, 3]
-    static let readerNames: [Int: String] = [
-        1: "Ibn ʿĀmir", 2: "Ḥamzah", 3: "Khalaf", 4: "al-Kisāʾī", 5: "ʿĀṣim",
-        6: "Abū Jaʿfar", 7: "Nāfiʿ", 8: "Ibn Kathīr", 9: "Abū ʿAmr", 10: "Yaʿqūb",
-    ]
-    static let transmitterNames: [Int: String] = [
-        1: "Ḥafṣ", 2: "Shuʿbah", 3: "Qālūn", 4: "Warsh", 5: "al-Bazzī", 6: "Qunbul", 7: "ad-Dūrī",
-        8: "as-Sūsī", 9: "Hishām", 10: "Ibn Dhakwān", 11: "Khalaf", 12: "Khallād", 13: "ad-Dūrī",
-        14: "Abū al-Ḥārith", 15: "Ibn Wardān", 16: "Ibn Jammāz", 17: "Ruways", 18: "Rawḥ",
-        19: "Isḥāq", 20: "Idrīs",
-    ]
 }
 
 #if os(iOS) && HAS_QURAN
@@ -1415,14 +1402,17 @@ private struct QiraatReadingsCardBody: View {
         }
     }
 
+    /// The word over its threads and a row for each reading, in the pieces every other door draws a word's
+    /// readings with (`QiraatReadings.swift`; Abu, 2026-12-29: "that cool thing where the word is shown and then
+    /// there's lines representing different qiraat I want that in all places"), then the letters they share.
     private func card(_ juncture: QiraatVariantsStore.Juncture) -> some View {
         let accent = appearance.accent
-        let readings = juncture.readings
-        let hafs = hafsReading(in: juncture)
-        return VStack(alignment: .leading, spacing: 12) {
+        let site = QiraatSite(juncture)
+        let look = QiraatReadingsLook(accent: accent, compared: Set(QiraatRoster.voices.map(\.tag)), marksBeta: false)
+        return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Label {
-                    Text(verbatim: readings.count == 2 ? "ONE WORD, TWO READINGS" : "ONE WORD, \(readings.count) READINGS")
+                    Text(verbatim: site.readings.count == 2 ? "ONE WORD, TWO READINGS" : "ONE WORD, \(site.readings.count) READINGS")
                 } icon: {
                     Image(systemName: "character.book.closed.ar")
                 }
@@ -1434,90 +1424,22 @@ private struct QiraatReadingsCardBody: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(.secondary)
             }
+            .padding(.horizontal, 14)
 
-            // The two columns one height, whichever has the longer gloss or reader list.
-            let columns = HStack(alignment: .top, spacing: 8) {
-                ForEach(readings) { reading in
-                    column(reading, isHafs: reading.id == hafs?.id, accent: accent)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            let rows = VStack(spacing: 8) {
-                ForEach(readings) { reading in
-                    column(reading, isHafs: reading.id == hafs?.id, accent: accent)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            // Two readings side by side, the way they are compared; stacked past two, or at the
-            // accessibility sizes, where a half-width column cannot hold a 34 pt word.
-            if readings.count <= 2 && !dynamicTypeSize.isAccessibilitySize {
-                columns
-            } else {
-                rows
-            }
+            QiraatThreadsBlock(model: QiraatThreadsModel(word: site, tags: QiraatRoster.voices.map(\.tag), face: look.face), ofWord: true)
+                .padding(.horizontal, 14)
+            Divider()
+            QiraatReadingCard(site: site, look: look, brief: true)
 
             if let rasm {
-                skeleton(rasm, count: readings.count, accent: accent)
+                skeleton(rasm, count: site.readings.count, accent: accent)
+                    .padding(.horizontal, 14)
             }
         }
-        .padding(14)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.6, radius: 16))
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func column(_ reading: QiraatVariantsStore.Reading, isHafs: Bool, accent: Color) -> some View {
-        VStack(spacing: 8) {
-            // Every column keeps the chip's line, so the words sit level whichever one is Hafs's.
-            Text(verbatim: "ḤAFṢ")
-                .font(.caption2.weight(.heavy))
-                .tracking(AppLanguage.letterSpacing(0.8))
-                .foregroundColor(accent)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 2)
-                .background(ChipShape(.caption2).strokeBorder(accent.opacity(0.5), lineWidth: 1))
-                .opacity(isHafs ? 1 : 0)
-                .accessibilityHidden(!isHafs)
-
-            Text(reading.text.decomposingAlefMadda)
-                .font(appearance.quranArabicFont(size: 34, relativeTo: .title))
-                .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
-                .foregroundColor(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity)
-
-            Text(verbatim: reading.english)
-                .font(.footnote)
-                .foregroundColor(.primary.opacity(0.85))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Rectangle()
-                .fill(accent.opacity(0.25))
-                .frame(width: 28, height: 1)
-
-            let tags = QiraatVariantsStore.shared.transmitters(following: reading).map(\.tag)
-            if tags.isEmpty {
-                Text(verbatim: readers(of: reading))
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                QiraatReadersFlow(tags: tags, accent: accent, compact: true, showsBeta: false, centered: true)
-            }
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.primary.opacity(0.04))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(accent.opacity(isHafs ? 0.45 : 0.18), lineWidth: 1))
-        )
     }
 
     /// The bare letters the readings share, drawn as the Companions' copies wrote them: no dots, no
@@ -1553,27 +1475,6 @@ private struct QiraatReadingsCardBody: View {
         )
     }
 
-    /// "Aasim, al-Kisaa’i, Ya‘qub, Khalaf · Shu‘bah": the imams both of whose transmitters read it, in
-    /// the classical order, then any single transmitter (with his imam) where the two part company.
-    private func readers(of reading: QiraatVariantsStore.Reading) -> String {
-        let imams = QiraatReadingsCard.readerOrder
-            .filter { reading.readers.contains($0) }
-            .compactMap { QiraatReadingsCard.readerNames[$0] }
-        let single = reading.transmitters.compactMap { id -> String? in
-            guard let name = QiraatReadingsCard.transmitterNames[id] else { return nil }
-            guard let imam = QiraatVariantsStore.shared.transmitter(id: id)?.readerID,
-                  let imamName = QiraatReadingsCard.readerNames[imam] else { return name }
-            return "\(name) from \(imamName)"
-        }
-        return (imams + single).joined(separator: ", ")
-    }
-
-    /// The reading the Hafs muSHaf prints: named on Hafs himself where the two of Aasim part company,
-    /// otherwise the one Aasim reads.
-    private func hafsReading(in juncture: QiraatVariantsStore.Juncture) -> QiraatVariantsStore.Reading? {
-        juncture.readings.first { $0.transmitters.contains(1) }
-            ?? juncture.readings.first { $0.readers.contains(5) && !$0.transmitters.contains(2) }
-    }
 }
 #endif
 
@@ -2277,9 +2178,7 @@ struct HeroShowMoreButton: View {
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut(duration: 0.2)) {
-                isExpanded.toggle()
-            }
+            RowGrowth.toggle { isExpanded.toggle() }
         } label: {
             HStack(spacing: 5) {
                 Text(isExpanded ? "Show Less" : "Show More")
@@ -2495,7 +2394,7 @@ struct ArticleVideoLink: View {
                             .foregroundColor(Self.secondaryInk)
                     }
                     Spacer(minLength: 8)
-                    Image(systemName: "arrow.up.right")
+                    Image(systemName: "arrow.up.forward")
                         .font(.caption.weight(.semibold))
                         .foregroundColor(Self.secondaryInk)
                 }

@@ -287,6 +287,7 @@ private struct QuranRootPageVisibility: UIViewControllerRepresentable {
 
 struct QuranView: View {
     private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -445,7 +446,7 @@ struct QuranView: View {
     }
 
     #if os(iOS)
-    /// Delete Forever on the Ayah of the Day's hold menu asks first (the Hadith of the Day's twin).
+    /// Remove on the Ayah of the Day's hold menu asks first (the Hadith of the Day's twin).
     @State private var confirmDeleteAyahOfTheDayForever = false
     /// The tab's grids go to one column, and the summary's header stacks, at the accessibility text sizes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -1194,12 +1195,18 @@ struct QuranView: View {
             AppNavigation.shared.pendingQuran = nil
             showingSettingsSheet = false
             switch target {
-            case .tab:
+            case .tab, .planner:
+                let isCovered = !path.isEmpty || openSummaryDoor != nil || openResource != nil
                 if !usesColumnNavigation, #available(iOS 16.0, *) {
                     path = []
                     // The tab itself was asked for: a door left open over it is closed too (2026-12-25).
                     openSummaryDoor = nil
                     openResource = nil
+                }
+                if target == .planner {
+                    // Its sheet hangs on the tab, and one asked for while a page is still leaving is dropped.
+                    try? await Task.sleep(nanoseconds: isCovered ? 700_000_000 : 300_000_000)
+                    plannerRequest = true
                 }
             case .surah(let surahID):
                 openFromOutside(surahID: surahID, ayahID: nil)
@@ -1741,7 +1748,7 @@ struct QuranView: View {
         return navigationContainer
         .capturingDismiss(into: dismiss)
         .quranLanguageQuestion(isActive: !isPicker)
-        .confirmationDialog(
+        .questionDialog(
             playbackAlerts.playbackAlertTitle,
             isPresented: $playbackAlerts.showInternetAlert,
             titleVisibility: .visible
@@ -2046,7 +2053,7 @@ struct QuranView: View {
                 )
                 #endif
                 .navigationDestination(for: QuranRoute.self) { route in
-                    routeDestination(route)
+                    LazyDestination { routeDestination(route) }
                 }
                 #if DEBUG && os(iOS)
                 // "-openThemes" (DEBUG): the Browse by Theme screen pushed on launch, for headless
@@ -2730,7 +2737,7 @@ struct QuranView: View {
         .overlay(alignment: .top) {
             searchHelpOverlay
         }
-        .confirmationDialog("Remove Quick Search Help?", isPresented: $confirmingSearchHelpRemoval,
+        .questionDialog("Remove Quick Search Help?", isPresented: $confirmingSearchHelpRemoval,
                             titleVisibility: .visible) {
             Button("Remove", role: .destructive) {
                 settings.hapticFeedback()
@@ -2833,11 +2840,11 @@ struct QuranView: View {
         // It also stands down while a query is on the page: it orders BROWSING, a search leads with
         // the surah named for the query, and over results it is one more row to read past. With
         // "Every Filter as a Button" on it stays, as it did.
-        // While browsing, the tab's sort is the pill beside SURAHS (`sortsInHeader`), so this row is only
-        // Choose Surah's.
+        // While browsing, the sort is the pill beside SURAHS (`sortHeaderControl`), in the tab and in Choose Surah
+        // alike: the sheet kept this row until 2026-12-29 (Abu: "why is there the sort thing there for choose surahs").
 
         let secondaryVisible = !isQuranSearchFocused
-            && (searchText.isEmpty ? !sortsInHeader : showsEveryFilterButton)
+            && !searchText.isEmpty && showsEveryFilterButton
 
         // Landscape lays the two rows SIDE BY SIDE instead of stacking them. Stacked, this inset took
         // 162pt of a 402pt band and the browse list was left 162pt - less than one juz card, so JUMP TO
@@ -2883,7 +2890,7 @@ struct QuranView: View {
         // they live in the search-help card over the list now - see `searchHelpOverlayCard`.)
         // Not in the tab at all while its sort is the pill beside SURAHS: hidden, it was still there for
         // VoiceOver to land on. "Every Filter as a Button" alone brings it back, over a search.
-        if !sortsInHeader || showsEveryFilterButton {
+        if !isPicker, showsEveryFilterButton {
             sortControls
                 // Side by side the sort row takes a share of the WIDTH rather than a row of height, so the
                 // height clamp would squash it to nothing; only the stacked layout collapses it vertically.
@@ -3049,15 +3056,10 @@ struct QuranView: View {
         #endif
     }
 
-    /// The sort stands beside the title of the list it orders since 2026-12-22, so the bottom of the tab is
-    /// search and play alone. Choose Surah keeps its row at the bottom: its page is that list and no more.
-    private var sortsInHeader: Bool { !isPicker }
-
     /// The sort as a pill beside the list's title: its order and the twelve ways in one menu. The arrow lit
     /// on it is the order the list is in now (Abu, 2026-12-22: "is there still asc and desc?").
     private var sortHeaderControl: AnyView? {
         #if os(iOS)
-        guard sortsInHeader else { return nil }
         return AnyView(Menu {
             if settings.quranSortMode == .khatm {
                 MenuChoiceRows(String(localized: "Group By"),
@@ -3362,7 +3364,7 @@ struct QuranView: View {
 
     #if os(iOS)
     /// The Ayah of the Day's own items, the Hadith of the Day's `dailyMenuItems` twin (2026-12-13):
-    /// Bookmark and Copy in the row every ayah menu opens on, then Hide for Today and Delete Forever, then
+    /// Bookmark and Copy in the row every ayah menu opens on, then Hide for Today and Remove, then
     /// the shuffle. On the summary line's hold and on today's row of its history.
     @ViewBuilder
     private func ayahOfTheDayMenuItems(surah: Surah, ayah: Ayah) -> some View {
@@ -3379,7 +3381,7 @@ struct QuranView: View {
         Button(role: .destructive) {
             settings.hapticFeedback()
             confirmDeleteAyahOfTheDayForever = true
-        } label: { Label("Delete Forever", systemImage: "trash") }
+        } label: { Label("Remove", systemImage: "minus.circle") }
 
         Divider()
 
@@ -3417,9 +3419,12 @@ struct QuranView: View {
         if !(listenedHidden && entries.isEmpty), settings.showsTabSection(.quranSummary) {
             Section(header: summaryHeader) {
                 // Rows of the List like any other, with the List's own hairlines, menus and spacing between them.
-                ForEach(expanded ? entries : []) { entry in
-                    summaryRow(entry, isLead: entry.id == entries.first?.id)
+                // What a running plan asks for today comes right after where the reader left off.
+                ForEach(expanded ? entries.prefix(1) : []) { summaryRow($0, isLead: true) }
+                ForEach(expanded && settings.isHafsDisplay ? PlannerKind.allCases : []) { kind in
+                    if let today = PlannerToday(kind, quran: quranData.quran) { summaryPlanRow(today) }
                 }
+                ForEach(expanded ? entries.dropFirst() : []) { summaryRow($0, isLead: false) }
 
                 // The doors under everything else in the section, in both modes (Abu, 2026-11-24: "put
                 // it in summary underneath the bottom as a bunch of capsule buttons"). They were chips
@@ -3440,6 +3445,40 @@ struct QuranView: View {
                 TabCapsuleRow(tab: .quran, doors: doors, openResource: raiseResource) { raiseSummaryDoor(.about) }
             }
         }
+    }
+
+    /// What the planner asks for today, by name and page. It opens the planner, where it is ticked off.
+    private func summaryPlanRow(_ today: PlannerToday) -> some View {
+        let title = today.kind == .khatm ? String(localized: "Today's Reading") : String(localized: "Today's Revision")
+        return SummaryRow(
+            id: "plan.\(today.kind.rawValue)",
+            name: today.isDone ? String(localized: "Done for today") : PlannerWords.names(today.left, quran: quranData.quran),
+            kind: today.isDone ? title : title + " • " + PlannerWords.wholePages(today.left),
+            icon: "calendar.badge.clock",
+            chip: settings.adhanChip(.calendar),
+            open: { plannerRequest = true },
+            playButton: { EmptyView() },
+            menu: {
+                if let next = today.left.first {
+                    Button { push(surahID: next.surahID, ayahID: next.ayahID) } label: {
+                        Label(today.kind == .khatm ? "Read" : "Revise", systemImage: "book")
+                    }
+                    Button {
+                        settings.hapticFeedback()
+                        let keys = today.left.map(\.key), kind = today.kind
+                        withAnimation { kind.mark(keys) }
+                        AppNotice.shared.removed(kind == .khatm ? String(localized: "Marked as read") : String(localized: "Marked as revised"),
+                                                 systemImage: "checkmark.circle.fill") { _ = kind.unmark(keys) }
+                    } label: {
+                        Label(today.kind == .khatm ? "Mark All as Read" : "Mark All as Revised", systemImage: "checkmark.circle")
+                    }
+                }
+                Button { plannerRequest = true } label: { Label("Quran Planner", systemImage: "calendar.badge.clock") }
+            },
+            detail: {
+                SummaryProgress(share: today.share, spoken: String(localized: "\(today.done.count) of \(today.refs.count) ayahs"))
+            }
+        )
     }
 
     /// One item of the summary (`SummaryRow`).
@@ -3577,19 +3616,19 @@ struct QuranView: View {
         }
     }
 
-    /// "Delete Forever" on the Ayah of the Day asks first.
+    /// Remove on the Ayah of the Day asks first. (It said "Delete Forever" until 2026-12-29, which it never was.)
     private struct DeleteAyahOfTheDayDialog: ViewModifier {
         @ObservedObject private var quranDisplay = QuranDisplay.shared
 
         @Binding var isPresented: Bool
 
         func body(content: Content) -> some View {
-            content.confirmationDialog("Are you sure?", isPresented: $isPresented, titleVisibility: .visible) {
-                Button("Remove Permanently", role: .destructive) {
+            content.confirmationDialog("Remove Ayah of the Day?", isPresented: $isPresented, titleVisibility: .visible) {
+                Button("Remove", role: .destructive) {
                     Settings.shared.hapticFeedback()
                     withAnimation { Settings.shared.showAyahOfTheDay = false }
                 }
-                Button("Cancel") {}
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("You can re-enable Ayah of the Day later in Quran Settings.")
             }
@@ -4230,7 +4269,7 @@ struct QuranView: View {
                 boxed(surahSearchSection(context: context))
             }
         } else {
-            if sortsInHeader, sortHasNoHeader {
+            if sortHasNoHeader {
                 Section(header: SurahsHeader(sortControl: sortHeaderControl)) { }
                     .padding(.bottom, -12)
             }
@@ -5079,7 +5118,8 @@ struct QuranView: View {
     /// Choose Surah standing on surah `id`, in the middle of what shows of the sheet.
     private func landPicker(on id: Int, columns: Int? = nil, proxy: ScrollViewProxy) {
         guard id > 0, searchText.isEmpty, let row = surahRowID(id, columns: columns) else { return }
-        for delay in [0.0, 0.15, 0.45] {
+        pageOpening.whenBuilt { proxy.scrollTo(row, anchor: .center) }
+        for delay in [0.15, 0.45] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 proxy.scrollTo(row, anchor: .center)
             }
@@ -5595,7 +5635,8 @@ struct QuranView: View {
             let ranked: [ThemeTopic] = SearchRank.sorted(
                 qsacTopics + qulTopics.map { $0.asThemeTopic(parentName: QuranTopicsStore.shared.parent(of: $0)?.name) },
                 by: query) { [$0.name] }
-            let topics = Self.onePerShownName(ranked)
+            // The same topic once, under one name, with the ayahs of every library that has it.
+            let topics = TopicLibrary.shared.once(ranked)
             if !topics.isEmpty {
                 let shownTopics = showsAllSearchTopics || topics.count <= Self.insightRowLimit + 1
                     ? topics : Array(topics.prefix(Self.insightRowLimit))
@@ -5627,12 +5668,7 @@ struct QuranView: View {
                                         .leftToRightContent(topic.displaysEnglish)
                                 }
                                 Spacer(minLength: 8)
-                                Text("\(topic.ayahs.count)")
-                                    .font(.caption.weight(.semibold).monospacedDigit())
-                                    .foregroundStyle(settings.accentColor.color)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 3)
-                                    .background(Capsule().fill(settings.accentColor.color.opacity(0.12)))
+                                CountPill(count: topic.ayahs.count, inRow: true)
                             }
                             .padding(.vertical, 2)
                         }
@@ -5833,16 +5869,6 @@ struct QuranView: View {
             scrollToSurahID: $scrollToSurahID
         )
     }
-
-    /// In Arabic two English topics can share one Arabic name ("Prayer" and "Salat" are both الصلاة): the
-    /// better-ranked one stands for both, or the list shows the same name twice. English is untouched.
-    #if os(iOS)
-    private static func onePerShownName(_ topics: [ThemeTopic]) -> [ThemeTopic] {
-        guard AppLanguage.isArabicScript else { return topics }
-        var seen = Set<String>()
-        return topics.filter { seen.insert($0.displayName).inserted }
-    }
-    #endif
 
     /// A search result header with its count (or a read-out such as "Page 2 • 7 Ayahs") as the pill:
     /// the Hadith tab's result headers, to the pixel, since 2026-10-26.

@@ -1221,8 +1221,9 @@ PROTECTED_LABELS = re.compile(r'\b(id|key|systemName|systemImage|named|url|lesso
 RECITE_LABELS = re.compile(r'\b(transliteration|translit)\s*:\s*$')
 # An asset's name is a file's name, not prose: `Image("Al Haram")` was restyled to "Al Haraam" and
 # `.focusableImage("Al Aqsa"` to "Al AqSa" (2026-11-27), names no image set has, so the two mosque
-# photos stopped loading (found 2026-11-29).
-PROTECTED_CALLS = re.compile(r'(?:\bImage|\.focusableImage|\bUIImage\(named:\s*)\(?\s*$')
+# photos stopped loading (found 2026-11-29). Those paintings left the app on 2026-12-29 for the 3D models
+# (kept in Docs/Retired Art); the rule stays for every other picture, and for a model's key.
+PROTECTED_CALLS = re.compile(r'(?:\bImage|\.focusableImage|\bHolySiteCard|\.holySite|\.resource|\bUIImage\(named:\s*)\(?\s*$')
 LESSON_LABELS = re.compile(r'\b(reading|specimen|example|letters)\s*:\s*$')
 
 

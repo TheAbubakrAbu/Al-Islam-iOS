@@ -1,6 +1,6 @@
 // The welcome's shared pieces and its middle pages. SplashScreen.swift runs the pages in order: what the
-// app is, About You (AboutYouView.swift), Location and Notifications (`WelcomePermissionsPage`, Al-Adhan
-// and Al-Islam), Simple or Full (`WelcomeModePage`, Al-Islam), and on Al-Islam the iCloud offer
+// app is, About You (AboutYouView.swift), Al-Islam's own questions (WelcomeQuestions.swift), Location and
+// Notifications (`WelcomePermissionsPage`, Al-Adhan and Al-Islam), and on Al-Islam the iCloud offer
 // (CloudBackupViews.swift) as the stage after it. Every page is one idea that fits the screen without
 // scrolling (Abu, 2026-11-05: "make them look beautiful make them simple make them clear"): the same
 // `WelcomeHeader`, at most two lines under it, and the same `WelcomeActionBar` with a Skip that skips
@@ -130,7 +130,7 @@ struct WelcomeActionBar: View {
 
 /// What the bar shows, not what its buttons do: closures don't compare, and every action here reads
 /// its page's state when tapped, not when the bar was made. (The splash tells pages apart by their
-/// slot, `WelcomeBarPreference`, never by this: About You's bar and Simple or Full's read alike.)
+/// slot, `WelcomeBarPreference`, never by this: two questions' bars read alike.)
 extension WelcomeActionBar: Equatable {
     static func == (lhs: WelcomeActionBar, rhs: WelcomeActionBar) -> Bool {
         lhs.primaryTitle == rhs.primaryTitle
@@ -230,12 +230,14 @@ struct WelcomeProgressDots: View {
 
     let count: Int
     let index: Int
+    /// White, over the first page's sky.
+    var onSky = false
 
     var body: some View {
         HStack(spacing: 6) {
             ForEach(0..<max(count, 1), id: \.self) { page in
                 Capsule()
-                    .fill(page == index ? appearance.accent : Color.secondary.opacity(0.3))
+                    .fill(onSky ? Color.white.opacity(page == index ? 1 : 0.45) : page == index ? appearance.accent : Color.secondary.opacity(0.3))
                     .frame(width: page == index ? 18 : 6, height: 6)
             }
         }
@@ -252,16 +254,19 @@ struct WelcomeProgressDots: View {
 struct WelcomeHeader: View {
     @Environment(\.appearance) private var appearance
 
-    let systemImage: String
+    /// None on a page whose picture says it (WelcomeQuestions.swift).
+    var systemImage: String? = nil
     let title: String
     var text: String? = nil
 
     var body: some View {
         VStack(spacing: 8) {
-            AccentIconChip(systemImage: systemImage, size: 64)
-                .shadow(color: appearance.accent.opacity(0.35), radius: 14, y: 6)
-                .padding(.bottom, 10)
-                .accessibilityHidden(true)
+            if let systemImage {
+                AccentIconChip(systemImage: systemImage, size: 64)
+                    .shadow(color: appearance.accent.opacity(0.35), radius: 14, y: 6)
+                    .padding(.bottom, 10)
+                    .accessibilityHidden(true)
+            }
 
             Text(title)
                 .font(.title2.bold())
@@ -313,6 +318,8 @@ struct WelcomePermissionsPage: View {
     @State private var askedNotifications = false
 
     let onFinished: () -> Void
+    /// Al-Islam's walk, whose questions can be gone back to.
+    var onBack: (() -> Void)? = nil
 
     private enum Step {
         case location, notifications, done
@@ -352,7 +359,8 @@ struct WelcomePermissionsPage: View {
                 primaryAction: primaryAction,
                 secondaryTitle: String(localized: "Skip"),
                 secondaryIdentifier: "welcomeSkip",
-                secondaryAction: onFinished
+                secondaryAction: onFinished,
+                backAction: onBack
             ))
         }
         .task { await asker.refresh() }
@@ -389,74 +397,16 @@ struct WelcomePermissionsPage: View {
 }
 #endif
 
-// MARK: - Simple or Full
-
-/// How much of the app to show (Docs/Product/Simple Mode Guide.md, Splash): two cards, Full preselected.
-/// The choice is written by the splash when its page ends, not here. Al-Islam only: the companions skip
-/// the question at the first launch and keep Full (Abu, 2026-10-14); Simple Mode is still in their
-/// Settings.
-struct WelcomeModePage: View {
-    private let settings = Settings.shared
-    @Environment(\.appearance) private var appearance
-
-    @Binding var choosesSimple: Bool
-
-    var body: some View {
-        VStack(spacing: 22) {
-            WelcomeHeader(systemImage: "slider.horizontal.3",
-                          title: String(localized: "Simple or Full?"),
-                          text: String(localized: "You can change it any time in Settings."))
-
-            VStack(spacing: 10) {
-                modeCard(simple: true, title: String(localized: "Simple"),
-                         text: String(localized: "The essentials. Extras stay tucked away."),
-                         systemImage: "rectangle.compress.vertical")
-                modeCard(simple: false, title: String(localized: "Full"),
-                         text: String(localized: "Every tool and detail, right on screen."),
-                         systemImage: "rectangle.expand.vertical")
-            }
-        }
-    }
-
-    private func modeCard(simple: Bool, title: String, text: String, systemImage: String) -> some View {
-        let selected = choosesSimple == simple
-        return Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut(duration: 0.2)) { choosesSimple = simple }
-        } label: {
-            HStack(spacing: 14) {
-                AccentIconChip(systemImage: systemImage, size: 40)
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundColor(.primary)
-
-                    Text(text)
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                // The column takes the row's width itself: beside a Spacer it gave up a line's worth.
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundColor(selected ? appearance.accent : Color.secondary.opacity(0.5))
-                    .accessibilityHidden(true)
-            }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .background(WelcomeCardSurface(selected: selected))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(title). \(text)")
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier(simple ? "splashChoiceSimple" : "splashChoiceFull")
+extension View {
+    /// The phone's clock in the color a full-screen cover needs. The clock follows the front navigation bar, and a
+    /// cover without one left it to the tab waiting underneath: white, on a light page, over the Adhan tab's sky.
+    func coverOwnsStatusBar() -> some View {
+        background(
+            NavigationView { Color.clear.navigationBarTitleDisplayMode(.inline) }
+                .navigationViewStyle(.stack)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        )
     }
 }
 #endif

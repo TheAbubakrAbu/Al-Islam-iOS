@@ -248,3 +248,215 @@ final class StatsPageDoorsTests: XCTestCase {
         add(shot)
     }
 }
+
+/// The Credits page's doors (2026-12-29), the hold on an app's icon, and the card that explains a reciter's limits.
+final class CreditsDoorsTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        if ProcessInfo.processInfo.isiOSAppOnMac || UIDevice.current.userInterfaceIdiom == .pad {
+            throw XCTSkip("the phone's stack; iPad and Mac open the page in a column")
+        }
+        MonkeyTests.skipQuiescenceWait()
+    }
+
+    private func launch(_ arguments: [String]) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-travelAutomatic", "0",
+                               "-travelTurnOnAutomatic", "0", "-travelTurnOffAutomatic", "0"] + arguments
+        app.launch()
+        return app
+    }
+
+    private func keep(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    private func reach(_ element: XCUIElement, in app: XCUIApplication, swipes: Int) {
+        for _ in 0 ..< swipes where !(element.exists && element.isHittable && element.frame.midY < app.frame.maxY - 190) {
+            app.swipeUp(velocity: .slow)
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+
+    func testEveryKindOfDoorAndTheSearch() {
+        let app = launch(["-launchTabSettings", "-settingsOpen", "credits"])
+        let home = app.navigationBars["Credits"]
+        XCTAssertTrue(home.waitForExistence(timeout: 40), "Credits did not open")
+        Thread.sleep(forTimeInterval: 6)
+        keep("credits-home")
+
+        for (door, title) in [("Adhan and Alert Sounds", "Adhan and Alert Sounds"), ("Fonts", "Fonts"), ("Musnad Aḥmad", "Musnad Aḥmad"),
+                              ("The Story", "The Story"), ("Apps and Discord Bots", "Apps and Discord Bots")] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", door)).firstMatch
+            reach(row, in: app, swipes: 8)
+            if door == "Musnad Aḥmad" || door == "The Story" { keep("credits-home at \(door)") }
+            XCTAssertTrue(row.exists, "no door \(door)")
+            row.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 8), "\(door) opened nothing")
+            keep("credits \(door)")
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssertTrue(home.waitForExistence(timeout: 8), "Back from \(door) did not return")
+        }
+
+        let field = app.searchFields.firstMatch.exists ? app.searchFields.firstMatch : app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "no search")
+        field.tap()
+        field.typeText("noto")
+        let result = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Noto Kufi'")).firstMatch
+        XCTAssertTrue(result.waitForExistence(timeout: 8), "the search found no font")
+        keep("credits search")
+        result.press(forDuration: 1)
+        let show = app.buttons["Show in Fonts"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5), "the result's hold has no way to its page")
+        keep("credits search hold")
+        show.tap()
+        XCTAssertTrue(app.navigationBars["Fonts"].waitForExistence(timeout: 8), "Show in Fonts opened nothing")
+        keep("credits landed")
+    }
+
+    /// The menu every tile has. It was a dialog of two copies until 2026-12-29.
+    func testHoldingAnAppIconOpensItsMenu() {
+        let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=0"])
+        let icon = app.buttons["Al-Quran"].firstMatch
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40) || app.buttons["Islam"].firstMatch.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 8)
+        for _ in 0 ..< 14 where !(icon.exists && icon.isHittable && icon.frame.midY < app.frame.maxY - 190) {
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        XCTAssertTrue(icon.exists, "the apps are not on the page")
+        Thread.sleep(forTimeInterval: 1.5)
+        keep("app icons")
+        icon.press(forDuration: 0.8)
+        XCTAssertTrue(app.buttons["Copy Link"].waitForExistence(timeout: 5), "the hold opened no menu")
+        keep("app icon hold")
+        app.buttons["Copy Link"].firstMatch.tap()
+        XCTAssertEqual(app.state, .runningForeground, "the hold opened the store")
+    }
+
+    /// It only explains, so it is a card at its line, not a dialog with an OK.
+    func testAReciterLimitIsExplainedOnACard() {
+        let app = launch(["-launchTabSettings", "-settingsOpen", "quranRecitation"])
+        let door = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Choose Reciter'")).firstMatch
+        XCTAssertTrue(door.waitForExistence(timeout: 40))
+        Thread.sleep(forTimeInterval: 6)
+        door.tap()
+        // The list opens at the chosen reciter and is long: the search goes straight to one with surahs only.
+        let field = app.searchFields.firstMatch.exists ? app.searchFields.firstMatch : app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the reciters have no search")
+        field.tap()
+        field.typeText("Ahmad Deban")
+        let limit = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[cd] 'Surahs only'")).firstMatch
+        _ = limit.waitForExistence(timeout: 8)
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertTrue(limit.exists, "no reciter has surahs only")
+        limit.press(forDuration: 1.2)
+        let explain = app.buttons["Reciter Type"]
+        XCTAssertTrue(explain.waitForExistence(timeout: 5), "the row's menu does not explain its limit")
+        explain.tap()
+        Thread.sleep(forTimeInterval: 1)
+        keep("reciter limit card")
+        XCTAssertFalse(app.buttons["OK"].exists, "still a dialog")
+    }
+}
+
+/// What the app changed by itself is asked about on a card at the city, on the Adhan tab only, and closing the
+/// card is not an answer: the question waits under the countdown with the same two buttons (2026-12-30).
+final class AutomaticQuestionTests: XCTestCase {
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        if ProcessInfo.processInfo.isiOSAppOnMac || UIDevice.current.userInterfaceIdiom == .pad {
+            throw XCTSkip("the phone's one column")
+        }
+        MonkeyTests.skipQuiescenceWait()
+    }
+
+    private func launch(_ arguments: [String] = []) -> XCUIApplication {
+        let app = XCUIApplication()
+        // `-travelingMode` sets the mode itself, which lives with the widgets' settings and no seed reaches.
+        app.launchArguments = ["-skipNotificationPrompt", "-launchTabAdhan", "-calculationAutoChanged", "0", "-travelingMode", "1",
+                               "-seedClear", "automaticQuestionAside",
+                               "-seedBool", "travelTurnOnAutomatic=1,travelAutomatic=0,travelingMode=1"] + arguments
+        app.launch()
+        return app
+    }
+
+    private func keep(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testClosingTheCardLeavesTheQuestionOnTheTab() {
+        let app = launch()
+        let keepOn = app.buttons["questionKeep"], turnOff = app.buttons["questionPutBack"]
+        XCTAssertTrue(keepOn.waitForExistence(timeout: 20), "the card at the city")
+        XCTAssertEqual(keepOn.frame.height, turnOff.frame.height, accuracy: 1)
+        keep("1 card at the city")
+        // A touch beside it, on the title.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.09)).tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertTrue(turnOff.waitForExistence(timeout: 5), "the question waits on the tab")
+        keep("2 waiting on the tab")
+        XCTAssertEqual(app.buttons.matching(identifier: "questionPutBack").count, 1, "the card has gone, the row is there")
+        turnOff.tap()
+        XCTAssertTrue(turnOff.waitForNonExistence(timeout: 5), "answered")
+        keep("3 answered")
+    }
+
+    func testKeepOnAnswersIt() {
+        let app = launch()
+        let keepOn = app.buttons["questionKeep"]
+        XCTAssertTrue(keepOn.waitForExistence(timeout: 20))
+        keepOn.tap()
+        XCTAssertTrue(keepOn.waitForNonExistence(timeout: 5))
+        keep("4 kept")
+    }
+}
+
+/// Taking a bookmark off from the ayah's own sheet asks on a card at the tile that was tapped. Raised without a
+/// place to point at, iOS 26 drew the same question as an alert (Abu, 2026-12-30).
+final class RemovalQuestionTests: XCTestCase {
+    func testTheQuestionStandsAtTheTileThatAsked() throws {
+        continueAfterFailure = false
+        if ProcessInfo.processInfo.isiOSAppOnMac || UIDevice.current.userInterfaceIdiom == .pad { throw XCTSkip("the phone's sheet") }
+        MonkeyTests.skipQuiescenceWait()
+        let app = XCUIApplication()
+        app.launchArguments = ["-skipNotificationPrompt", "-launchTabQuran", "-quranListMode", "-lastRead", "112:1", "-openRowSheet", "actions",
+                               "-displayQiraah", "", "-travelingMode", "0", "-travelAutomatic", "0", "-travelTurnOnAutomatic", "0",
+                               "-seedBool", "simpleMode=0,THEfirstLaunch=0"]
+        app.launch()
+        let mark = app.buttons.matching(NSPredicate(format: "label IN {'Bookmark', 'Bookmark Ayah', 'Bookmark Āyah'}")).firstMatch
+        let marked = app.buttons.matching(NSPredicate(format: "label IN {'Unbookmark', 'Unbookmark Ayah', 'Unbookmark Āyah', 'Bookmarked'}")).firstMatch
+        let title = app.navigationBars.containing(NSPredicate(format: "label CONTAINS '112:1' OR identifier CONTAINS '112:1'")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 30) || app.staticTexts["Saheeh International"].exists, "the ayah's sheet did not open")
+        // The tiles stand under the ayah's text and the row that plays it.
+        for _ in 0..<4 where !(mark.exists && mark.isHittable) && !(marked.exists && marked.isHittable) {
+            app.swipeUp()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        XCTAssertTrue(mark.exists || marked.exists, "the ayah's sheet has no bookmark tile")
+        if !marked.exists { mark.tap() }
+        XCTAssertTrue(marked.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.5)
+        let tile = marked.frame
+        marked.tap()
+        let remove = app.buttons["Remove Bookmark"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: 5), "nothing asked")
+        Thread.sleep(forTimeInterval: 1)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "the question at the tile"
+        shot.lifetime = .keepAlways
+        add(shot)
+        XCTAssertLessThan(abs(remove.frame.midY - tile.midY), 240, "the question does not stand at the tile")
+        remove.tap()
+        XCTAssertTrue(remove.waitForNonExistence(timeout: 5))
+    }
+}

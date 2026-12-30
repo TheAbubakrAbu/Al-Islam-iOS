@@ -695,13 +695,13 @@ struct PlayCustomRangeSheet: View {
                     Section {
                         reciterRow
                     } header: {
-                        SectionIconHeader(String(localized: "Reciter"), icon: "person.wave.2")
+                        Text("RECITER")
                     }
 
                     Section {
                         rangeCard
                     } header: {
-                        SectionIconHeader(String(localized: "Range"), icon: "arrow.left.and.right")
+                        Text("RANGE")
                     }
 
                     Section {
@@ -711,7 +711,7 @@ struct PlayCustomRangeSheet: View {
                             .opacity(repeatForever ? 0.45 : 1)
                         foreverRow
                     } header: {
-                        SectionIconHeader(String(localized: "Repeat"), icon: "repeat")
+                        Text("REPEAT")
                     }
 
                     // The ranges played from here before, newest first: one tap plays one again.
@@ -725,7 +725,7 @@ struct PlayCustomRangeSheet: View {
                                 rangeHistory.remove(atOffsets: offsets)
                             }
                         } header: {
-                            SectionIconHeader(String(localized: "Recent Ranges"), icon: "clock.arrow.circlepath", accentTitle: true)
+                            Text("RECENT RANGES")
                         }
                     }
                 }
@@ -1329,7 +1329,7 @@ struct PlayCustomRangeSheet: View {
             // A plain String here is drawn verbatim, so it goes through the catalog; the Arabic
             // interface names the surah in Arabic. One line: a range that runs into another surah
             // has a longer title, and a wrapped header would move the steppers too.
-            SectionIconHeader(previewHeader, icon: "book.closed")
+            Text(previewHeader)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }

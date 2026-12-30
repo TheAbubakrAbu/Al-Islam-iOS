@@ -171,6 +171,17 @@ struct AboutYouView: View {
     var embedded = false
     var onFinished: (() -> Void)? = nil
 
+    /// Al-Islam's welcome asks this in one step (2026-12-29): the suggestions are the defaults a new install would have
+    /// been shown switched on, the transliteration has its switch two pages on, and the permissions page asks about
+    /// notifications.
+    private var isOneStep: Bool {
+        #if HAS_ICLOUD_BACKUP
+        return embedded
+        #else
+        return false
+        #endif
+    }
+
     @State private var choice: UserBackground?
     @State private var page = 0
 
@@ -214,7 +225,11 @@ struct AboutYouView: View {
                 WelcomePageBar(bar: actions)
             }
         }
-        .onAppear(perform: applyDebugArguments)
+        .onAppear {
+            // Come back to in the welcome, or met again: the answer given stands.
+            if isOneStep, choice == nil { choice = settings.userBackground }
+            applyDebugArguments()
+        }
     }
 
     // MARK: Page one
@@ -337,8 +352,8 @@ struct AboutYouView: View {
             primaryTitle: primaryTitle,
             primaryEnabled: choice != nil,
             primaryAction: {
-                if page == 0, hasSuggestions(choice) {
-                    seedSuggestions()
+                seedSuggestions()
+                if page == 0, hasSuggestions(choice), !isOneStep {
                     // No `withAnimation`: the steps' transitions carry their own timing, out then in
                     // (WelcomePages.swift, `welcomePage`), and the bar animates itself.
                     page = 1

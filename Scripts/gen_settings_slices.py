@@ -31,7 +31,7 @@ SLICES = {
     'SystemSettings': (
         'App-wide switches no tab owns: onboarding flags, Simple Mode, Advanced, haptics, keep screen on, '
         'the launch tab, grid modes, help doors, tab sections, the daily rollover hour.',
-        {'firstLaunch', 'aboutYouVersionSeen', 'cloudOfferVersionSeen', 'startHereHidden', 'startHereVisitedRaw',
+        {'firstLaunch', 'aboutYouVersionSeen', 'cloudOfferVersionSeen', 'welcomeVersionSeen', 'startHereHidden', 'startHereVisitedRaw',
          'helpDoorsHiddenRaw', 'helpDoorsCollapsedRaw', 'tabSectionChoicesRaw', 'tabSectionsCollapsedRaw', 'launchTabRaw', 'launchTabChosen', 'hapticOn', 'keepScreenOnRaw',
          'advancedSettings', 'simpleMode', 'gridMode', 'gridModeIslamRaw',
          'gridModeSettingsRaw', 'dailyRolloverAtFajr', 'showJumpRail', 'showJuzRail', 'tutorialNudgesSeenRaw', 'needAHandOpenedRaw'}),
@@ -41,20 +41,22 @@ SLICES = {
         {'travelingMode', 'homeLocation', 'favoriteLocations', 'hanafiMadhab', 'prayerCalculation', 'hijriOffset',
          'highLatitudeRule', 'customPrayerNames', 'hijriDateData', 'datePrayers', 'dateFullPrayers', 'changedDate',
          'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames', 'prayerNameMarks', 'prayerNotificationEndTimes', 'prayerNotificationIshaEndsAtFajr',
-         'switchHijriDateAtMaghrib', 'alertToneSound', 'customFajrAngle', 'customIshaAngle', 'currentCountryCode',
+         'switchHijriDateAtMaghrib', 'alertToneSound', 'customFajrAngle', 'customIshaAngle', 'currentCountryCode', 'cityChosenByHand',
          'showLocationAlert', 'showNotificationAlert', 'locationNeverAskAgain', 'notificationNeverAskAgain',
          'locationAlertSnoozedUntil', 'notificationAlertSnoozedUntil', 'showPrayerInfo', 'showDuha',
-         'showIslamicMidnight', 'showLastThird', 'nextIncludesOptionalPrayers', 'clockHours', 'clockShowsPeriod', 'lastTravelingNotificationStamp', 'lastCalculationNotificationStamp'}),
+         'showIslamicMidnight', 'showLastThird', 'nextIncludesOptionalPrayers', 'iqamahEnabled', 'iqamahTimes', 'iqamahNotification', 'iqamahNotificationLead', 'adhanCounter', 'clockHours', 'clockShowsPeriod', 'lastTravelingNotificationStamp', 'lastCalculationNotificationStamp'}),
     'PrayerTracker': (
         'The prayer tracker marks and the menses pause: written from the tracker and the notification '
         'actions while the user is anywhere.',
         {'prayerTrackerData', 'trackerExemptDaysData', 'mensesPauseActive', 'mensesPauseStartStamp',
          'trackerCongregationData', 'trackerSunnahData', 'trackerCongregationEnabled', 'trackerSunnahEnabled',
-         'trackerResumeDaysData', 'qadaBaselineData', 'qadaLogData', 'qadaGoalPerDay'}),
+         'trackerResumeDaysData', 'qadaBaselineData', 'qadaLogData', 'qadaGoalPerDay', 'fastingLogData',
+         'fastingOwedData', 'fastingRemindWeekly', 'fastingRemindWhiteDays', 'fastingRemindShawwal',
+         'fastingRemindMakeUp', 'fastingRemindBeforeFajr'}),
     'QuranDisplay': (
         'How the Quran reads: fonts and sizes, tajweed, translations, word by word, page mode, riwayah, '
         'the reciter, sort and list options, test mode.',
-        {'reciter', 'reciterId', 'reciteType', 'showBookmarks', 'showFavorites', 'quranPageMode', 'mushafFitPage',
+        {'reciter', 'reciterId', 'reciteType', 'showBookmarks', 'showFavorites', 'quranPageMode', 'quranBackground', 'mushafFitPage',
          'mushafTwoPageSpread', 'mushafPageLanguage', 'mushafPDFAppearance', 'mushafHafsPDFEdition',
          'showMuqattaatHelper', 'showSimilarAyahCounts', 'showAyahInformation', 'showSurahInformation', 'beginnerMode', 'quranSortModeRaw',
          'quranSortDirectionRaw', 'khatmGroupByJuz', 'searchForSurahs', 'saveLastReadAyah', 'saveLastListenedSurah',

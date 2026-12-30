@@ -71,14 +71,14 @@ struct TajweedTestView: View {
                     moreSection
                 } else if TajweedLessonsStore.isBundled {
                     Section {
-                        LoadingStateView(message: nil, symbol: "checkmark.seal", size: .page)
+                        LoadingRows(symbol: "checkmark.seal")
                     }
                 }
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedPractice")
         .navigationTitle("Tajweed Test")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -257,7 +257,7 @@ struct TajweedTestTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedPractice")
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
@@ -442,7 +442,7 @@ struct TajweedTestSessionView: View {
                         questionSections(questions[index])
                     } else if loading || questions.isEmpty {
                         Section {
-                            LoadingStateView(message: nil, symbol: "checkmark.seal", size: .page)
+                            LoadingRows(symbol: "checkmark.seal")
                         }
                     }
                 }
@@ -456,7 +456,7 @@ struct TajweedTestSessionView: View {
             }
         }
         .transformEnvironment(\.appearance) { $0.accent = accent }
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedPractice")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if questions.isEmpty, !finished, !loading { start() } }

@@ -2,7 +2,7 @@
   "fill-specializations": [
     {
       "value": {
-        "solid": "srgb:0.93725,0.76863,0.35294,1.00000"
+        "solid": "srgb:0.92941,0.80784,0.43922,1.00000"
       }
     },
     {
@@ -104,8 +104,8 @@
               "appearance": "dark",
               "value": {
                 "linear-gradient": [
-                  "srgb:1.00000,0.62745,0.18039,1.00000",
-                  "srgb:0.42353,0.75294,0.37255,1.00000"
+                  "srgb:1.00000,0.69804,0.30588,1.00000",
+                  "srgb:0.55686,0.86275,0.49412,1.00000"
                 ],
                 "orientation": {
                   "start": {
@@ -141,8 +141,8 @@
               "appearance": "dark",
               "value": {
                 "linear-gradient": [
-                  "srgb:1.00000,0.62745,0.18039,1.00000",
-                  "srgb:0.42353,0.75294,0.37255,1.00000"
+                  "srgb:1.00000,0.69804,0.30588,1.00000",
+                  "srgb:0.55686,0.86275,0.49412,1.00000"
                 ],
                 "orientation": {
                   "start": {
@@ -206,29 +206,6 @@
               "value": "floor-mono.svg"
             }
           ]
-        },
-        {
-          "name": "glow",
-          "glass": false,
-          "image-name": "glow.svg",
-          "opacity-specializations": [
-            {
-              "value": 1.0
-            },
-            {
-              "appearance": "dark",
-              "value": 0.24
-            }
-          ],
-          "hidden-specializations": [
-            {
-              "value": false
-            },
-            {
-              "appearance": "tinted",
-              "value": true
-            }
-          ]
         }
       ],
       "specular": true,
@@ -257,16 +234,11 @@
     {
       "layers": [
         {
-          "image-name": "backdrop.svg",
           "name": "backdrop",
           "glass": false,
           "hidden-specializations": [
             {
               "value": false
-            },
-            {
-              "appearance": "dark",
-              "value": true
             },
             {
               "appearance": "tinted",
@@ -283,6 +255,15 @@
                   0
                 ]
               }
+            }
+          ],
+          "image-name-specializations": [
+            {
+              "value": "backdrop.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "backdrop-dark.svg"
             }
           ]
         }

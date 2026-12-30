@@ -89,6 +89,7 @@ Traps:
 - `String(localized:)` isolates every argument. An Arabic line with no Arabic letter outside its arguments, or
   one that starts with an argument, falls back to left to right and its parts swap: the catalog tool starts
   such Arabic values with U+200F, and a line built in code needs the same (`SymbolNumber.rightToLeftLine`).
+  Never in a language written left to right: saving the catalog takes a stray mark off those (`drop_stray_direction_marks`).
 - A middle dot "·" beside Arabic-Indic digits reads as a zero; Arabic uses "•" or "،".
 - Join lists with `[String].sentenceList` (Globals.swift), never a Latin ", ", and show a stored
   "City, Region" label through `displayCity`. The city is geocoded in the interface language and looked

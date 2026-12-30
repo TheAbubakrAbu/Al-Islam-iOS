@@ -193,48 +193,34 @@ private struct SharedChartCard: View {
     }
 }
 
-/// The picture as it will go out, with Copy and Share: the other share sheets' preview and buttons, without
-/// their choices, since a chart is one thing.
+/// The picture as it will go out, on every share screen's frame, without their choices: a chart is one thing.
 private struct ShareChartSheet: View {
     let chart: SharedChart
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.appearance) private var appearance
     @State private var sending = false
-    @State private var sent = false
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                GeometryReader { slot in
-                    ShareCardPreview(image: chart.image, slot: slot.size, dimmed: false) {
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            AppClipboard.copy(chart.image)
-                        } label: { Label("Copy Image", systemImage: "doc.on.doc.fill") }
-                    }
-                    .frame(width: slot.size.width, height: slot.size.height)
-                }
-                ShareSheetActions(isSharing: sending) {
+        ShareSheetFrame(title: String(localized: "Share Chart"), mode: .constant(.image), modes: [.image],
+                        backdrop: .constant(ShareBackdrop.classic.rawValue), hasStyles: false,
+                        isSharing: false, showsSystemSheet: $sending, items: [chart.image]) {
+            Settings.shared.hapticFeedback()
+            AppReviewManager.shared.celebrate(.small)
+            AppClipboard.copy(chart.image)
+            dismiss()
+        } share: {
+            sending = true
+        } preview: { slot in
+            ShareCardPreview(image: chart.image, slot: slot, dimmed: false) {
+                Button {
                     Settings.shared.hapticFeedback()
-                    AppReviewManager.shared.celebrate(.small)
                     AppClipboard.copy(chart.image)
-                    dismiss()
-                } share: {
-                    sent = false
-                    sending = true
-                }
+                } label: { Label("Copy Image", systemImage: "doc.on.doc") }
             }
-            .navigationTitle("Share Chart")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
-        }
-        .accentColor(appearance.accent)
-        .sheet(isPresented: $sending, onDismiss: { if sent { dismiss() } }) {
-            ActivityView(activityItems: [chart.image], onComplete: { sent = $0 })
-                .presentationDetents([.medium, .large])
+        } includes: {
+            EmptyView()
+        } options: {
+            EmptyView()
         }
         .smallMediumSheetPresentation(startLarge: true)
     }

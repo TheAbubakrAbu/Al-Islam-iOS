@@ -981,9 +981,9 @@ struct IslamView: View {
         // are the reader's own, and a link to them would open someone else's empty one.
         if item != .journal {
             Button {
-                AppLinkShare.share(.resource(item.rawValue), title: item.displayTitle)
+                AppLinkShare.share(.resource(item.rawValue))
             } label: {
-                Label("Share Link", systemImage: "link")
+                Label("Share", systemImage: "square.and.arrow.up")
             }
         }
     }
@@ -1109,7 +1109,7 @@ struct IslamView: View {
                 NavigationStack(path: $islamPath) {
                     islamList
                         .navigationDestination(for: IslamDestination.self) { destination in
-                            destinationView(for: destination)
+                            LazyDestination { destinationView(for: destination) }
                         }
                         // A window made narrow over an open page pushes that page here.
                         .detailPagesInStack(detailColumn)
@@ -1254,7 +1254,7 @@ struct IslamView: View {
         ScrollViewReader { proxy in
             list()
             .navigationTitle("Al-Islam")
-            // The Islam Settings gear at the far right (`IslamSettingsToolbar`), and the ⋯ More menu at
+            // The Islam Settings gear at the far right (`IslamSettingsGear`), and the ⋯ More menu at
             // the left, as on every tab (Abu, 2026-10-11). The grid toggle was a trailing button
             // beside the gear until then; it is the menu's item now, hidden while a search is showing
             // results as the button was.
@@ -2279,13 +2279,15 @@ struct IslamView: View {
     }
 
     /// The one door every resource is opened through (the stack, the search rows, the iPad detail). The Islam
-    /// Settings gear is each page's own (`IslamSettingsToolbar`).
+    /// Settings row is in each page's own ⋯ (`PageBar`).
     @ViewBuilder
     private func destinationView(for destination: IslamDestination) -> some View {
         resourceRoot(for: destination)
         // Start Here ticks a step off when its resource is opened, by whichever route.
         .onAppear { StartHere.markVisited(resource: destination.rawValue) }
         .countsOpening(.resource(destination.rawValue))
+        // An article's door back to this page greys (`ArticleDoor.resource`).
+        .openScreen(.islamResource, id: destination.rawValue)
     }
 
     @ViewBuilder
@@ -2464,7 +2466,16 @@ struct IslamView: View {
             resourceScreen(for: destination)
             .onAppear { StartHere.markVisited(resource: raw) }
             .countsOpening(.resource(raw))
+            .openScreen(.islamResource, id: raw)
         }
+    }
+
+    /// A resource as an article's door names it (`ArticleDoor.resource`): in the articles' language, and nil
+    /// when this build does not list it, so the door is left off.
+    static func articleResource(_ raw: String) -> (title: String, subtitle: String, systemImage: String)? {
+        guard let destination = IslamDestination(rawValue: raw),
+              IslamDestination.available.contains(destination) else { return nil }
+        return (AppLanguage.article(destination.title), AppLanguage.article(destination.subtitle), destination.systemImage)
     }
     #endif
 
@@ -3399,7 +3410,6 @@ private struct Card: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Environment(\.openURL) private var openURL
-    @State private var showActions = false
 
     let title: String
     let url: URL
@@ -3409,6 +3419,36 @@ private struct Card: View {
     }
 
     var body: some View {
+        #if os(iOS)
+        // The hold menu every tile in the app has. It was a dialog of its own until 2026-12-29.
+        GridTileMenu {
+            withAnimation {
+                settings.hapticFeedback()
+                openURL(url)
+            }
+        } menu: {
+            Button {
+                AppClipboard.copy(url.absoluteString)
+            } label: {
+                Label("Copy Link", systemImage: "doc.on.doc")
+            }
+
+            if iconImage != nil {
+                Button {
+                    if let iconImage { AppClipboard.copy(iconImage) }
+                } label: {
+                    Label("Copy Icon", systemImage: "doc.on.doc")
+                }
+            }
+        } label: {
+            tile
+        }
+        #else
+        tile
+        #endif
+    }
+
+    private var tile: some View {
         VStack {
             // The 300 px "<name> Tile" asset, not the 1024 px icon: a 100-point tile decoded from the
             // full icon cost 4 MB apiece on every Islam and Settings tab switch (Phase 6 step 4).
@@ -3428,41 +3468,6 @@ private struct Card: View {
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
-        #if os(iOS)
-        .onTapGesture {
-            withAnimation {
-                settings.hapticFeedback()
-                openURL(url)
-            }
-        }
-        .simultaneousGesture(
-            LongPressGesture(minimumDuration: 0.4).onEnded { _ in
-                settings.hapticFeedback()
-                showActions = true
-            }
-        )
-        .confirmationDialog(title, isPresented: $showActions, titleVisibility: .visible) {
-            Button {
-                AppClipboard.copy(url.absoluteString)
-                settings.hapticFeedback()
-            } label: {
-                Label("Copy Link", systemImage: "link")
-            }
-
-            if iconImage != nil {
-                Button {
-                    if let iconImage {
-                        AppClipboard.copy(iconImage)
-                        settings.hapticFeedback()
-                    }
-                } label: {
-                    Label("Copy Icon", systemImage: "doc.on.doc")
-                }
-            }
-
-            Button("Cancel") { }
-        }
-        #endif
     }
 }
 

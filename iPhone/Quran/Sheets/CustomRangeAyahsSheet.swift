@@ -15,6 +15,7 @@ import SwiftUI
 /// transliteration and translation switches), the Qiraah Comparison sheet's pattern.
 struct CustomRangeAyahsSheet: View {
     private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -127,12 +128,12 @@ struct CustomRangeAyahsSheet: View {
                             .id(entry.id)
                     }
                 } header: {
-                    SectionIconHeader(spanTitle(range), icon: "list.number")
+                    Text(spanTitle(range))
                 }
             }
             .applyConditionalListStyle(disableNowPlayingInset: true)
             .onAppear {
-                if let current { proxy.scrollTo(current, anchor: .center) }
+                pageOpening.whenBuilt { if let current { proxy.scrollTo(current, anchor: .center) } }
             }
             // Follows the recitation, like the readers do.
             .onChange(of: current) { id in

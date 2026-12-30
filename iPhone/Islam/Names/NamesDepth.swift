@@ -271,7 +271,12 @@ struct NameDetailView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "namesOfAllah")
+        #if os(iOS)
+        // Share Name, the sheet its row and its tile open.
+        .pageBarShare(PageShare(link: .name(name.number), title: name.transliteration),
+                      action: { ShareScreen.present(NameShareSheet(name: name)) })
+        #endif
         .navigationTitle(name.transliteration)
         .navigationBarTitleDisplayMode(.inline)
         // The house X, not a text "Done" (Abu, 2026-09-18): every sheet dismisses the same way.

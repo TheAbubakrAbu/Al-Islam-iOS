@@ -472,7 +472,7 @@ struct QuranWordsPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "quranWords")
         .navigationTitle(String(localized: "Words in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $studied) { QuranWordStudySheet(word: $0) }

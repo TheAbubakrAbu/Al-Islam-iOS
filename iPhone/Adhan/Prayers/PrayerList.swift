@@ -1622,7 +1622,7 @@ struct RakaahGuideTable: View {
                      Text("Primary (Sunnah Mu'akkadah): prayed consistently by the Prophet ﷺ. Secondary (Ghayr Mu'akkadah): prayed at times; rewarded, with lesser emphasis."))
                 note("building.columns", accent: accent,
                      Text("Jumuah replaces Dhuhr on Fridays; pray its 2 sunnah after as 4 (2 then 2) at the masjid, or 2 at home."))
-                note("airplane", accent: accent,
+                note("suitcase.fill", accent: accent,
                      Text("While traveling, the sunnah prayers are left except the 2 before Fajr.")
                          + Text(verbatim: " " + String(localized: "Witr is still prayed (Bukhari 1000).").localizedDigits))
             }

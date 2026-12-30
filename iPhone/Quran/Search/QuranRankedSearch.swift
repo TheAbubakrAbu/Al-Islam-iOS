@@ -700,6 +700,9 @@ enum QuranRankedSearch {
         /// Set when the word was typed with a bare ء: a row counts for it only when its hamza lane
         /// carries the word with the hamza kept (the exact scan's own rule).
         let hamza: Settings.HamzaPrecisionFilter?
+        /// That word as it was typed, for the rows to paint: its fold has lost the hamza, and lit every word that is
+        /// the same without one (`HighlightedSnippet.hamzaRanges`).
+        let typed: String?
         /// Arabic script: its stems are matched where they stand as a word's stem (`stemStands`).
         let isArabic: Bool
         /// What the corpus knows of the word's root (`WordRoots.family`): its roots, and the words
@@ -709,13 +712,14 @@ enum QuranRankedSearch {
 
         init(text: String, stems: [String], fuzzy: String?, skeleton: String?, rawSkeleton: String,
              isArabic: Bool, romanised: Bool, highlight: String,
-             alternates: [String] = [], hamza: Settings.HamzaPrecisionFilter? = nil, family: Family? = nil) {
+             alternates: [String] = [], hamza: Settings.HamzaPrecisionFilter? = nil, typed: String? = nil, family: Family? = nil) {
             self.text = text
             self.isArabic = isArabic
             self.family = family
             alternateBytes = alternates.map { Array($0.utf8) }
             alternatePadded = alternates.map { Array(" \($0) ".utf8) }
             self.hamza = hamza
+            self.typed = typed
             self.romanised = romanised
             self.stems = stems
             self.fuzzy = fuzzy
@@ -1326,6 +1330,7 @@ enum QuranRankedSearch {
         // ("ماء" folded to "ما" and led with ayahs of the particle).
         var spellings: [String: [String]] = [:]
         var hamzaFilters: [String: Settings.HamzaPrecisionFilter] = [:]
+        var hamzaWords: [String: String] = [:]
         if isArabic {
             // The quoted words too: a query that is ONLY a quoted word has an empty `rest`, and its
             // tokens come from `required` below, which looked these maps up and found nothing (so the
@@ -1338,6 +1343,7 @@ enum QuranRankedSearch {
                 if parts.count == 1, spellings[folded] == nil { spellings[folded] = SearchFoldTables.arabicQueryVariants(of: word) }
                 if let filter = Settings.HamzaPrecisionFilter(query: word) {
                     for key in parts where hamzaFilters[key] == nil { hamzaFilters[key] = filter }
+                    if parts.count == 1, hamzaWords[folded] == nil { hamzaWords[folded] = word }
                 }
             }
         }
@@ -1427,7 +1433,8 @@ enum QuranRankedSearch {
                          skeleton: skeleton.count >= minimum ? skeleton : nil, rawSkeleton: skeleton,
                          isArabic: isArabic,
                          romanised: !isArabic && !contains(Array(text.utf8), in: lanes.translationBlob),
-                         highlight: paint, alternates: alternates, hamza: hamzaFilters[text], family: family)
+                         highlight: paint, alternates: alternates, hamza: hamzaFilters[text],
+                         typed: paint == text ? hamzaWords[text] : nil, family: family)
         }
         required.forEach(remember)
         return Query(isArabic: isArabic, phrase: phrase, required: required, tokens: tokens,
@@ -1986,7 +1993,8 @@ enum QuranRankedSearch {
            let fetched = translationOutcome(trimmed, snapshot: snapshot, lanes: lanes, limit: limit, scope: scope,
                                             descending: descending, inTheAppsWords: true) { return fetched }
         // The typed words with their corrections applied: what the rows should paint.
-        outcome.highlightQuery = query.tokens.map { romanised ? $0.text : $0.highlight }.joined(separator: " ")
+        let painted = query.tokens.map { romanised ? $0.text : $0.highlight }.joined(separator: " ")
+        outcome.highlightQuery = query.tokens.map { romanised ? $0.text : $0.typed ?? $0.highlight }.joined(separator: " ")
         if query.isArabic {
             outcome.roots = roots(of: query)
             outcome.words = query.tokens.count
@@ -2001,7 +2009,7 @@ enum QuranRankedSearch {
                 let paint = query.tokens
                     .map { paint($0, row: row, stems: lanes.arabicStems[candidate.index], bare: &bare) }
                     .joined(separator: " ")
-                if paint != outcome.highlightQuery { outcome.rowHighlights[entries[candidate.index].id] = paint }
+                if paint != painted { outcome.rowHighlights[entries[candidate.index].id] = paint }
             }
         }
         return outcome

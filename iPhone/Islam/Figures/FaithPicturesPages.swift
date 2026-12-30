@@ -13,7 +13,7 @@ struct ProphetsPicturesView: View {
     }()
 
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.stories.title) {
+        FaithPicturesPage(.stories) {
             FaithPart("ONE FAMILY", "point.3.connected.trianglepath.dotted") {
                 FaithFigure("prophetTree", opens: Self.pages)
                 FaithFigure("imranTree")
@@ -35,7 +35,7 @@ struct ProphetsPicturesView: View {
 /// Sahabah, Ahlul Bayt and Salaf.
 struct CompanionsPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.companions.title) {
+        FaithPicturesPage(.companions) {
             FaithPart("HIS FAMILY", "house") {
                 FaithFigure("propheticFamily", opens: ["muhammad": "SeerahView", "khadijah": "CompanionKhadijahAishahView", "ali": "CompanionAliView", "fatimah": "CompanionFatimahView", "hasan": "CompanionFatimahView", "husayn": "CompanionFatimahView", "hamzah": "CompanionUnclesView", "abbas": "CompanionUnclesView", "abutalib": "CompanionUnclesView"])
                 FaithFigure("wivesLives", opens: ["Khadījah": "CompanionKhadijahAishahView", "ʿĀʾishah": "CompanionKhadijahAishahView"])
@@ -66,7 +66,7 @@ struct CompanionsPicturesView: View {
 /// Preservation of the Quran.
 struct PreservationPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.preservation.title) {
+        FaithPicturesPage(.preservation) {
             FaithPart("THE ROAD", "arrow.triangle.turn.up.right.diamond") {
                 FaithFigure("quranPath", opens: ["Revealed": "PreservationStagesView", "Memorised": "PreservationMemoryView", "Written": "PreservationWritingView", "One volume": "CompileView", "Copied": "CompileView", "Dotted and marked": "PreservationScriptView", "Printed": "PreservationScriptView", "Recited": "PreservationMemoryView"])
                 FaithFigure("quranYears")
@@ -93,7 +93,7 @@ struct PreservationPicturesView: View {
 /// Science of Hadith.
 struct HadithSciencePicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.hadithScience.title) {
+        FaithPicturesPage(.hadithScience) {
             FaithPart("HOW ONE HADITH SPREADS", "arrow.triangle.branch") {
                 FaithFigure("hadithSpread")
                 FaithFigure("hadithParts")
@@ -135,7 +135,7 @@ struct PillarsPicturesView: View {
     }()
 
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.pillars.title) {
+        FaithPicturesPage(.pillars) {
             FaithPart("ACROSS A DAY", "sun.max") {
                 FaithFigure("prayerDay", opens: ["Fajr": "SalahView", "Dhuhr": "SalahView", "Asr": "SalahView", "Maghrib": "SalahView", "Isha": "SalahView"])
                 FaithFigure("rakahDots")
@@ -169,7 +169,7 @@ struct GuidesPicturesView: View {
     private func all(_ names: [String], _ page: String) -> [String: String] { Dictionary(uniqueKeysWithValues: names.map { ($0, page) }) }
 
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.guides.title) {
+        FaithPicturesPage(.guides) {
             FaithPart("ḤAJJ", "map") {
                 FaithFigure("hajjMap", opens: all(["The Kaʿbah", "Minā", "Muzdalifah", "ʿArafah"], "HowToHajjView"))
                 FaithFigure("hajjDays", opens: all(["Minā", "ʿArafah", "Muzdalifah", "ʿĪd", "Minā again", "Farewell"], "HowToHajjView"))
@@ -199,7 +199,7 @@ struct SunnahsPicturesView: View {
     @State private var chosen = SunnahView.Entry.Group.waking
 
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.sunnahs.title) {
+        FaithPicturesPage(.sunnahs) {
             FaithPart("ONE DAY OF HIS SUNNAH", "clock") {
                 FaithDrawing(title: "\(SunnahView.entries.count) sunnahs, a dot each", note: "The outer ring is the day, each group about where it usually falls. The ring inside holds what belongs to no one hour. Touch a group, and its sunnahs are below.") { SunnahClock(chosen: $chosen) }
             }

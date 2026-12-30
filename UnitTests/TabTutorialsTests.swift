@@ -319,7 +319,7 @@ final class TabTutorialsTests: XCTestCase {
                            "the old id of \(entry.englishTitle) no longer resolves")
             switch entry.destination {
             case .quranPage(.readingViewMore), .quranPage(.arabicTextMore),
-                 .notificationsPage(.prayerRemindersMore), .appearancePage(.lookAndFeelMore):
+                 .notificationsPage(.prayerRemindersMore), .appearancePage(.lookAndFeelMore), .cloudBackupMore:
                 break
             default:
                 XCTFail("\(entry.englishTitle) is under More Options but opens \(entry.destination)")

@@ -34,6 +34,7 @@ enum LegendMetrics {
     static let tileRadius: CGFloat = 16
     static let margin: CGFloat = 16
     static let spacing: CGFloat = 8
+    static let denseSpacing: CGFloat = 6
     /// A card's width in a popover.
     static let cardWidth: CGFloat = 340
     /// Where a small tile's letters stand, and a whole word where the tile has one (a riwayah's print
@@ -107,11 +108,15 @@ struct LegendHiddenPageSilence: ViewModifier {
 /// short compact look we had before where we didn't need to scroll"), so it does not bounce where it fits.
 struct LegendPageBody<Content: View>: View {
     var compact = false
+    /// A page of tiles with one row more than the screen has room for: every tile and every gap gives a few points,
+    /// so it still stands without scrolling (Hafs's, with the door to his own ways under his twenty tiles).
+    var dense = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         let page = ScrollView {
-            LazyVStack(alignment: .leading, spacing: LegendMetrics.spacing) { content() }
+            LazyVStack(alignment: .leading, spacing: dense ? LegendMetrics.denseSpacing : LegendMetrics.spacing) { content() }
+                .environment(\.legendDense, dense)
                 .padding(.horizontal, LegendMetrics.margin)
                 .padding(.top, 10)
                 .padding(.bottom, compact ? 6 : 28)
@@ -216,6 +221,18 @@ extension View {
     /// A lead card's one surface.
     func legendLeadSurface() -> some View {
         contentSurface(rectangle: true, flat: true, cornerRadius: LegendMetrics.tileRadius)
+    }
+}
+
+private struct LegendDenseKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// The small tiles here are a few points shorter (`LegendPageBody.dense`).
+    var legendDense: Bool {
+        get { self[LegendDenseKey.self] }
+        set { self[LegendDenseKey.self] = newValue }
     }
 }
 
@@ -621,6 +638,7 @@ struct LegendDotMark: View {
 /// them are grey and five green (Abu, 2026-12-22: "not just a color but also give it a marker sign").
 struct LegendKeyTile<Mark: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.legendDense) private var dense
     let title: String
     var arabic: String? = nil
     var subtitle: String? = nil
@@ -640,7 +658,7 @@ struct LegendKeyTile<Mark: View>: View {
         let growth = LegendMetrics.markGrowth(typeSize)
         HStack(spacing: 7) {
             mark()
-                .frame(width: markSize.width * growth, height: markSize.height * growth)
+                .frame(width: markSize.width * growth, height: (markSize.height - (dense ? 2 : 0)) * growth)
             VStack(alignment: .leading, spacing: 0) {
                 LegendTileName(title: title, dimmed: dimmed, alignment: isAlone ? .leading : .topLeading, lines: grows ? nil : titleLines)
                 // One line, as under the large tiles. Text a step or two larger would wrap or cut it in half a
@@ -671,7 +689,7 @@ struct LegendKeyTile<Mark: View>: View {
             // Larger text can wrap the line under one name alone: from the top, the two names stay level.
             .frame(maxWidth: .infinity, maxHeight: grows ? .infinity : nil, alignment: isAlone ? .leading : .topLeading)
         }
-        .padding(.vertical, 5)
+        .padding(.vertical, dense ? 4 : 5)
         .padding(.leading, 6)
         .padding(.trailing, 10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

@@ -102,6 +102,10 @@ extension Settings {
         // still reads 1 then 2.
         .init(id: "minshawi-2", title: "Al-Minshāwī 1"),
         .init(id: "minshawi-1", title: "Al-Minshāwī 2"),
+        // Mishary Alafasy, from Islamic Network (aladhan.com), added on Abu's word on 2026-12-30: the site lets apps
+        // bundle it, but nothing found shows permission from him. If he or his team object, this line, its cuts, its
+        // credit and `mishary.caf` go together; whoever had chosen it falls back to the default adhan.
+        .init(id: "mishary", title: "Mishārī al-ʿAfāsī"),
         .init(id: "zakariya", title: "Zakariyyā")
     ]
 
@@ -743,9 +747,42 @@ extension Settings {
         }
     }
 
+    #if os(iOS)
+    /// The place prayer times are for, chosen on a map by someone who keeps location off (App Store suggestion:
+    /// "Allow to choose city manually"). It stands where a fix would: the times, the Qiblah, the widgets and the
+    /// Watch all read `currentLocation`. A real fix takes over the moment there is one (`noteFixSeen`), so turning
+    /// location on later never leaves an old choice behind.
+    ///
+    /// Home comes along when it was only ever this choice: a first pick changed for another city is no journey,
+    /// and Traveling Mode measures from home.
+    func chooseCity(_ place: Location) {
+        guard CLLocationCoordinate2DIsValid(place.coordinate) else { return }
+        let homeWasChosenHere = cityChosenByHand && homeLocation != nil && homeLocation == currentLocation
+        currentLocation = place
+        // Unknown until the lookup below; the method chosen by country waits for it.
+        currentCountryCode = ""
+        cityChosenByHand = true
+        if homeLocation == nil || homeWasChosenHere { homeLocation = place }
+        fetchPrayerTimes(force: true)
+        reloadWidgets(deferred: true)
+        Task { @MainActor in
+            await updateCity(latitude: place.latitude, longitude: place.longitude)
+            // The lookup names the city its own way ("Cairo, Cairo Governorate"): home keeps the same words, so
+            // the next change still sees them as one place.
+            if cityChosenByHand, homeLocation?.latitude == place.latitude, homeLocation?.longitude == place.longitude,
+               let current = currentLocation {
+                homeLocation = current
+            }
+            // With the country known, the method for it.
+            fetchPrayerTimes(force: true)
+        }
+    }
+    #endif
+
     /// A usable fix has arrived, whether or not it is worth committing. A name set aside for want of one
     /// comes back when the phone turns out to be where the name was good.
     private func noteFixSeen(_ loc: CLLocation) {
+        if cityChosenByHand { cityChosenByHand = false }
         // Written at most once a minute: a burst brings a fix every second.
         if Self.lastLocationSeenAt.map({ abs(Date().timeIntervalSince($0)) >= 60 }) ?? true { Self.lastLocationSeenAt = Date() }
 
@@ -3310,7 +3347,9 @@ extension Settings {
     /// the Quran planner's daily reminder on every prayer reschedule (i.e. every launch), because the
     /// planner only re-adds it when its own settings change.
     private static let ownedNotificationIDPrefixes: [String] =
-        notifTable.keys.map { "\($0)-" } + ["Event-", "RefreshReminder-", "FlightLanding-"]
+        notifTable.keys.map { "\($0)-" } + ["Event-", "RefreshReminder-", "FlightLanding-", iqamahNotificationPrefix]
+    /// The iqamah reminders' requests (IqamahTimes.swift).
+    static let iqamahNotificationPrefix = "Iqamah-"
 
     /// The Sunnah reminders' share of the pending budget, read straight from the defaults so every
     /// target that schedules prayers (the app, the watch, the extensions) sees the same count
@@ -3370,7 +3409,8 @@ extension Settings {
         static func enabledCount(in defaults: UserDefaults = .standard) -> Int {
             let isStandard = defaults === UserDefaults.standard
             if isStandard, let liveEnabledCount { return liveEnabledCount }
-            var count = extraCount(in: defaults)
+            // The Quran Planner's daily reminder is one request for each weekday (PlannerReminder.swift).
+            var count = extraCount(in: defaults) + (defaults.bool(forKey: "quranPlannerReminderEnabled") ? 7 : 0)
             if let data = defaults.data(forKey: defaultsKey),
                let decoded = try? JSONDecoder().decode([String: Config].self, from: data) {
                 count += decoded.values.filter { $0.enabled == true }.count
@@ -3911,6 +3951,10 @@ extension Settings {
                     reminderRequests.append(followUp)
                 }
             }
+            #if os(iOS)
+            // The mosque's iqamahs (IqamahTimes.swift), never those of the city a flight is going to.
+            reminderRequests += makeIqamahRequests(for: todayList.filter { !arrivalPrayerIDs.contains($0.id) })
+            #endif
 
             // Traveling Mode came on between a pair: the second prayer still announces itself, this
             // once, at its own time and under its own switch (see `travelingGapPrayer`). An at-time
@@ -3988,6 +4032,10 @@ extension Settings {
                         reminderRequests.append(followUp)
                     }
                 }
+                #if os(iOS)
+                let iqamahs = makeIqamahRequests(for: dayList.filter { !arrivalPrayerIDs.contains($0.id) })
+                if extended { extendedReminderRequests += iqamahs } else { reminderRequests += iqamahs }
+                #endif
             }
         }
 
@@ -4014,6 +4062,10 @@ extension Settings {
         // The evening before the clocks change, while any prayer notification is on: tier 3 with the
         // day-before Islamic date reminders it is modelled on. Needs no location, like them.
         if let built = makeClockChangeNotificationRequest() { eventRequests.append(built) }
+        #if os(iOS)
+        // The fasts someone asked to be reminded of (FastingReminders.swift), off until asked for.
+        eventRequests += makeFastingReminderRequests(horizonDays: Self.adhanHorizonDays)
+        #endif
 
         var nagRequests: [(spec: PendingNotificationSpec, date: Date)] = []
         if naggingMode, let built = makeRefreshNagRequest(inDays: 1) { nagRequests.append(built) }
@@ -5484,6 +5536,9 @@ extension Settings {
     }
 
     #if os(iOS)
+    /// Another reminder's buttons (the Quran Planner's), registered with the prayers': a registration replaces them all.
+    static var otherNotificationCategories: Set<UNNotificationCategory> = []
+
     /// The category set handed to `setNotificationCategories`: the buttons a prayer notification
     /// shows when it is pressed and held.
     ///
@@ -5538,7 +5593,7 @@ extension Settings {
                 options: []
             ))
         }
-        return categories
+        return categories.union(Self.otherNotificationCategories)
     }
 
     /// Removes the delivered (already shown) prayer notifications that ask about `prayerName` on
@@ -6417,15 +6472,10 @@ extension Settings {
 
         static func calculation(previous: String, detected: String, regionCode: String) -> AutoChangeCard {
             let place = countryName(forRegionCode: regionCode)
-            // The watch's two buttons carry the short name ("Use ISNA"): the whole name was a
-            // button three lines tall, and the message over them has just said it in full.
-            #if os(watchOS)
+            // The two buttons carry the short name ("Use ISNA"): the message over them has just said it
+            // in full, and side by side a whole name was a button three lines tall.
             let use = PrayerCalculationCatalog.shortName(of: detected.localizedDisplay, atComma: true)
             let keep = PrayerCalculationCatalog.shortName(of: previous.localizedDisplay, atComma: true)
-            #else
-            let use = detected.localizedDisplay
-            let keep = previous.localizedDisplay
-            #endif
             return AutoChangeCard(
                 title: String(localized: "Calculation Method Updated"),
                 message: place.map { String(localized: "Prayer times now use \(detected.localizedDisplay), the method for \($0).") }

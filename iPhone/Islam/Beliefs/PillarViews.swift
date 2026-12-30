@@ -1852,6 +1852,7 @@ struct ShahadahView: View {
                         #if os(iOS)
                         ArticleFigureCard("tashahhudDay")
                         #endif
+                        ArticleDoorRow(door: .article("BecomeMuslimView"))
                     }
                 }
 
@@ -1862,6 +1863,7 @@ struct ShahadahView: View {
                         #if os(iOS)
                         ArticleFigureCard("tashahhudDay")
                         #endif
+                        ArticleDoorRow(door: .article("BecomeMuslimView"))
                     }
                 }
 
@@ -1978,6 +1980,10 @@ struct SalahView: View {
                         ArticleStep("6. **Sitting**: say “Allāhu akbar,” sit, and say “Rabbi ighfir li” (My Lord, forgive me); then perform a second Sujūd in the same way. This completes one rakʿah.")
                         ArticleStep("7. **Tashahhud (تَشَهُّد)**: after each two rakʿah, sit and recite the tashahhud (“At-taḥiyyātu lillāh…”). In the final sitting, add the prayers upon the Prophet (peace and blessings be upon him) and supplication.")
                         ArticleStep("8. **Taslīm (تَسلِيم)**: end the prayer by turning the face to the right and then to the left, saying each time “As-salāmu ʿalaykum wa-raḥmatu llāh” (peace and the mercy of Allah be upon you).")
+                        ArticleDoorRow(door: .article("HowToPrayView"))
+                        #if os(iOS)
+                        ArticleDoorRow(door: .resource("rakahCounter"))
+                        #endif
                     }
 
                     Section(header: ArticleHeader("BENEFITS")) {
@@ -2014,6 +2020,10 @@ struct SalahView: View {
                         ArticleStep("5. **Sujūd (سُجُود)**: prostrate on seven parts, saying “Subḥāna Rabbi al-Aʿlā” (Glory to my Lord the Most High); sit, then prostrate a second time. This completes one rakʿah.")
                         ArticleStep("6. **Tashahhud (تَشَهُّد)**: after each two rakʿah, sit and recite the tashahhud; in the final sitting, add the prayers upon the Prophet (peace and blessings be upon him).")
                         ArticleStep("7. **Taslīm (تَسلِيم)**: end the prayer by turning the face to the right and then to the left, saying “As-salāmu ʿalaykum wa-raḥmatu llāh.”")
+                        ArticleDoorRow(door: .article("HowToPrayView"))
+                        #if os(iOS)
+                        ArticleDoorRow(door: .resource("rakahCounter"))
+                        #endif
                     }
                 }
 
@@ -2058,6 +2068,8 @@ struct SawmView: View {
                         ArticleParagraph(articleMarkdown: "**Ṣawm (صَوم)**, from the root **ṣ-w-m (ص و م)** meaning “to abstain” or “to refrain,” is the fourth pillar of Islam. It is fasting: abstaining from food, drink, and marital relations from dawn (Fajr) until sunset (Maghrib) with the intention of seeking Allah’s pleasure.")
 
                         ArticleParagraph(verbatim: "Fasting during the sacred month of Ramaḍān is obligatory for all adult Muslims who are physically and mentally capable.")
+                        ArticleDoorRow(door: .article("HowToFastView"))
+                        ArticleDoorRow(door: .fastingTracker)
                     }
                 }
 
@@ -2083,6 +2095,8 @@ struct SawmView: View {
                         #if os(iOS)
                         ArticleFigureCard("twoDawns")
                         #endif
+                        ArticleDoorRow(door: .article("HowToFastView"))
+                        ArticleDoorRow(door: .fastingTracker)
                     }
 
                     Section(header: ArticleHeader("EXEMPTIONS")) {
@@ -2214,7 +2228,9 @@ struct ZakahView: View {
                     ])
                     #if os(iOS)
                     ArticleFigureCard("nisabBars")
+                    ArticleDoorRow(door: .resource("zakahCalculator"))
                     #endif
+                    ArticleDoorRow(door: .article("HowToZakahView"))
                 }
 
                 Section(header: ArticleHeader("REWARDS OF ZAKĀH")) {
@@ -2250,7 +2266,7 @@ struct HajjView: View {
                     ArticleLead("In short: Ḥajj is the pilgrimage to the Kaʿbah in Makkah, obligatory once in a lifetime for those able: a journey of submission, forgiveness, and unity.")
                     ArticleRootCard("hajj")
                     #if os(iOS)
-                    ArticleFigureCard("hajjMap").articleCardRow()
+                    HolySiteCard("hajj").articleCardRow()
                     #endif
                 }
 
@@ -2258,6 +2274,9 @@ struct HajjView: View {
                     ArticleParagraph(articleMarkdown: "**Ḥajj (حَجّ)**, from the root **ḥ-j-j (ح ج ج)** meaning “to intend” or “to set out for” a great destination, is the fifth and final pillar of Islam. It is the pilgrimage to the **Kaʿbah (الكَعبَة)** in Makkah (the **Qiblah (قِبلَة)**, the direction of prayer, for Muslims worldwide), performed annually in the month of **Dhul-Ḥijjah (ذُو الحِجَّة)** as a profound act of worship and submission to Allah (Glorified and Exalted be He).")
 
                     ArticleParagraph(verbatim: "Ḥajj is a journey of spiritual renewal, forgiveness, and unity among Muslims, symbolizing submission to Allah and the equality of all believers.")
+                    #if os(iOS)
+                    ArticleFigureCard("hajjMap")
+                    #endif
                 }
 
                 ArticleOnly(.long) {
@@ -2324,6 +2343,8 @@ struct HajjView: View {
                         #if os(iOS)
                         ArticleFigureCard("hajjDays")
                         #endif
+                        ArticleDoorRow(door: .article("HowToHajjView"))
+                        ArticleDoorRow(door: .article("HowToUmrahView"))
                     }
                 }
 
@@ -2350,6 +2371,8 @@ struct HajjView: View {
                         #if os(iOS)
                         ArticleFigureCard("hajjDays")
                         #endif
+                        ArticleDoorRow(door: .article("HowToHajjView"))
+                        ArticleDoorRow(door: .article("HowToUmrahView"))
                     }
                 }
 

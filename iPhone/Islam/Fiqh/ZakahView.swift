@@ -253,7 +253,7 @@ struct ZakahCalculatorView: View {
             }
             .themedListRowBackground()
         }
-        .islamPageBar()
+        .islamPageBar(resource: "zakahCalculator")
         .navigationTitle("Zakaah Calculator")
         .applyConditionalListStyle()
         .onAppear {
@@ -451,7 +451,8 @@ struct ZakahCalculatorView: View {
                         AppClipboard.copy(formatted(isBelowNisab ? 0 : zakahDue))
                     }
                     MenuRowButton(String(localized: "Share Summary"), systemImage: "square.and.arrow.up", columns: 2) {
-                        presentSystemShareSheet(items: [shareSummary])
+                        AppLinkShare.share(PageShare(link: .resource("zakahCalculator"), title: String(localized: "Zakaah Calculator"),
+                                                     sheetTitle: String(localized: "Share Summary"), words: { shareSummary }))
                     }
                 }
             }

@@ -48,6 +48,69 @@ final class SearchFixTests: XCTestCase {
         XCTAssertTrue(fi.allSatisfy { $0.arabicBlob.contains(fiFolded) || $0.silentArabicBlob.contains(fiFolded) })
     }
 
+    // MARK: Typed as it is heard (`HeardSearch`, 2026-12-29)
+
+    /// نبأ بني, the connecting alif of ٱبۡنَيۡ left out as it is when recited: the one ayah, by the words, by Whole Word
+    /// and by All Words, with both words lit.
+    @MainActor
+    func testWordsTypedAsTheyAreHeardAreFound() async throws {
+        let snapshot = try await snapshot()
+        let typed = "نبأ بني"
+        XCTAssertEqual(refs(snapshot.search(term: typed, limit: .max)), ["5:27"])
+        XCTAssertEqual(refs(snapshot.search(term: "=" + typed, limit: .max)), ["5:27"])
+        XCTAssertEqual(refs(snapshot.search(term: typed + " & !موسى", limit: .max)), ["5:27"])
+        XCTAssertEqual(refs(snapshot.search(term: typed + " & !بالحق", limit: .max)), [], "Without still leaves an ayah out")
+        XCTAssertEqual(refs(snapshot.search(term: typed, limit: 10, offset: 1)), [], "a later page holds nothing more")
+
+        let text = try XCTUnwrap(QuranData.shared.ayah(surah: 5, ayah: 27)).rawArabicText(surahId: 5, qiraahOverride: nil)
+        let spans = HighlightedSnippet.matchSpans(in: text, term: typed, guaranteeMatch: true)
+        XCTAssertEqual(spans.count, 1)
+        let lit = spans.first.map { (text as NSString).substring(with: $0) } ?? ""
+        XCTAssertEqual(lit.split(separator: " ").count, 2, lit)
+        XCTAssertEqual(Settings.shared.cleanSearch(lit, whitespace: true), Settings.shared.cleanSearch("نبأ ابني", whitespace: true))
+    }
+
+    /// The alif is let go only as reading lets it go: ولد is not in وَٱلدَّار, and a letter that is said has to be typed.
+    func testALetterThatIsSaidIsNotLetGo() throws {
+        let home = "وَٱلدَّارُ ٱلۡأٓخِرَةُ"
+        XCTAssertFalse(try XCTUnwrap(HeardSearch("ولد")).isIn(home), "part of a word")
+        XCTAssertTrue(try XCTUnwrap(HeardSearch("ودار")).isIn(home), "the whole word, its laam not said either")
+        XCTAssertTrue(try XCTUnwrap(HeardSearch("ودار لاخرة")).isIn(home))
+        XCTAssertFalse(try XCTUnwrap(HeardSearch("ودار اخرة")).isIn(home), "the laam before a hamza is said")
+        XCTAssertFalse(try XCTUnwrap(HeardSearch("ودر لاخرة")).isIn(home), "a long alif is said")
+        XCTAssertNil(HeardSearch("رب"), "too short to ask")
+        XCTAssertNil(HeardSearch("mercy"))
+        XCTAssertNil(HeardSearch("ءامن الله"), "a hamza asked for by name")
+    }
+
+    /// Every two words of the Quran that a connecting alif joins, typed without it.
+    @MainActor
+    func testEveryJoinedPairOfWordsIsFoundWithoutItsAlif() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let settings = Settings.shared
+        var pairs = 0, missed: [String] = [], unlike: [String] = []
+        for surah in data.quran {
+            for ayah in surah.ayahs {
+                let text = ayah.rawArabicText(surahId: surah.id, qiraahOverride: nil)
+                let line = HeardSearch.Line(text)
+                let folded = String(String.UnicodeScalarView(text.unicodeScalars.compactMap { SearchFoldTables.letter($0).flatMap(UnicodeScalar.init) }))
+                    .split(separator: " ").joined(separator: " ")
+                if folded != settings.cleanSearch(text, whitespace: true) { unlike.append("\(surah.id):\(ayah.id)") }
+                let words = text.split(separator: " ").map(String.init)
+                for index in words.indices.dropFirst() where words[index].hasPrefix("\u{0671}") || words[index].unicodeScalars.first?.value == 0x0671 {
+                    let second = String(String.UnicodeScalarView(words[index].unicodeScalars.dropFirst()))
+                    guard let heard = HeardSearch(words[index - 1] + " " + second) else { continue }
+                    pairs += 1
+                    if !heard.isIn(line) { missed.append("\(surah.id):\(ayah.id) \(words[index - 1]) \(words[index])") }
+                }
+            }
+        }
+        XCTAssertGreaterThan(pairs, 8000)
+        XCTAssertEqual(missed.prefix(12).map { $0 }, [], "\(missed.count) of \(pairs)")
+        XCTAssertEqual(unlike.prefix(12).map { $0 }, [], "\(unlike.count) ayahs fold another way letter by letter")
+    }
+
     /// Q5: a final ya typed for an alef maqsura (موسي for موسى) finds the same ayahs, in both lanes.
     @MainActor
     func testFinalYaMeetsAlefMaqsura() async throws {
@@ -75,6 +138,54 @@ final class SearchFixTests: XCTestCase {
             XCTAssertTrue(filter.matches(lanes: hit.hamzaArabicBlob), "\(hit.surah):\(hit.ayah) has no ماء")
         }
         XCTAssertLessThan(ranked.total, 400, "the particle's ayahs are back (2,714 before)")
+    }
+
+    /// Abu's screenshot of 10:59 (2026-12-29): ءالله found the ayah by its hamza and then lit all three "Allah" of it.
+    /// A typed hamza counts in the paint as it does in the search, in the page and the list, with the marks shown and
+    /// hidden, and in the words the family sweep adds.
+    @MainActor
+    func testATypedHamzaIsPaintedWhereItStands() async throws {
+        func lit(_ term: String, _ surah: Int, _ ayah: Int, clean: Bool = false) throws -> [String] {
+            let text = try XCTUnwrap(QuranData.shared.ayah(surah: surah, ayah: ayah)).displayArabicText(surahId: surah, clean: clean, qiraahOverride: "")
+            let list = HighlightedSnippet.matchRanges(of: term, in: text).map { String(text[$0]) }
+            let whole = NSRange(text.startIndex..., in: text)
+            XCTAssertEqual(MushafPageTextView.matchRanges(of: term, in: text, within: whole).map { (text as NSString).substring(with: $0) }, list)
+            XCTAssertEqual(HighlightedSnippet.matchSpans(in: text, term: term, guaranteeMatch: true).map { (text as NSString).substring(with: $0) }, list)
+            // The words around them, as the family sweep names them.
+            let tokens = WordTokens.tokens(in: text)
+            let swept = CrossLanguageWordHighlight.matchedArabicTokens(query: term, displayText: text).map { tokens[$0] }
+            XCTAssertTrue(swept.allSatisfy { HighlightedSnippet.hasHamza($0[...]) }, "\(term) in \(surah):\(ayah) sweeps \(swept)")
+            XCTAssertEqual(swept.count, list.count)
+            return list
+        }
+        for clean in [false, true] {
+            XCTAssertEqual(try lit("ءالله", 10, 59, clean: clean).count, 1, "clean \(clean)")
+            XCTAssertEqual(try lit("ءالله", 27, 59, clean: clean).count, 1, "clean \(clean)")
+            XCTAssertEqual(try lit("ءالآن", 10, 51, clean: clean).count, 1, "clean \(clean)")
+            XCTAssertEqual(try lit("ءالذكرين", 6, 143, clean: clean).count, 1, "clean \(clean)")
+            XCTAssertEqual(try lit("ءأنذرتهم", 2, 6, clean: clean).count, 1, "clean \(clean)")
+            // 2:22 has ٱلسَّمَآءَ, بِنَآءٗ and مَآءٗ, and no ما; 2:74 has ٱلۡمَآءُ beside three لَمَا.
+            XCTAssertEqual(try lit("ماء", 2, 74, clean: clean).count, 1, "clean \(clean)")
+        }
+        // The hamza itself is lit, and nothing past the letters typed.
+        let first = try XCTUnwrap(lit("ءالله", 10, 59).first)
+        XCTAssertTrue(first.unicodeScalars.first?.value == 0x0621, first)
+        // Without the hamza every Allah is still lit.
+        let text = try XCTUnwrap(QuranData.shared.ayah(surah: 10, ayah: 59)).displayArabicText(surahId: 10, clean: false, qiraahOverride: "")
+        XCTAssertEqual(HighlightedSnippet.matchRanges(of: "الله", in: text).count, 3)
+
+        // Best Match hands its rows the word as typed, and every row lights something.
+        let snapshot = try await snapshot()
+        for term in ["ءالله", "ماء", "نساء", "شيء", "سماء", "جاء"] {
+            let ranked = QuranRankedSearch.search(term, snapshot: snapshot, limit: 60)
+            XCTAssertFalse(ranked.hits.isEmpty, term)
+            for hit in ranked.hits {
+                let text = try XCTUnwrap(QuranData.shared.ayah(surah: hit.surah, ayah: hit.ayah)).displayArabicText(surahId: hit.surah, clean: false, qiraahOverride: "")
+                let ranges = HighlightedSnippet.matchRanges(of: ranked.highlight(for: hit), in: text, guaranteeMatch: true)
+                XCTAssertFalse(ranges.isEmpty, "\(term): \(hit.surah):\(hit.ayah) lights nothing")
+            }
+        }
+        XCTAssertEqual(QuranRankedSearch.search("ءالله", snapshot: snapshot, limit: 10).highlightQuery, "ءالله")
     }
 
     /// Q2: a stem found inside an unrelated word (صلاه in يَصۡلَىٰهَا, "burn in it") no longer throws out

@@ -2,46 +2,42 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-// MARK: - The welcome offer (a root stage, after About You)
+// MARK: - The welcome's iCloud page (a root stage, after the welcome)
 
-/// "Save your progress to iCloud?": one screen, once, right after the welcome (Docs/Engineering/iCloud
-/// Sync Guide.md, section 8). Optional; "Skip" (Not Now until 2026-10-19) is never asked again, the page
-/// in Settings takes over from there. A stage and not a sheet for the reason About You is one: every
-/// launch prompt waits behind it instead of racing it. On a new install it reads as the last page of the
-/// welcome (SplashScreen.swift), which fades onto it.
-///
-/// Three states, one screen: no iCloud account (explains, offers Continue), an account with no
-/// profiles yet (name this device, start), an account with profiles already in it (pick one to
-/// restore onto this device, or start a new one).
+/// The welcome's iCloud page (Docs/Engineering/iCloud Sync Guide.md, sections 8 and 14): turn iCloud on, or use the backup
+/// another device already has. Optional; "Skip" is never asked again, the page in Settings takes over from there. A stage
+/// and not a sheet for the reason About You is one: every launch prompt waits behind it instead of racing it. On a new
+/// install it reads as one more page of the welcome (SplashScreen.swift), which fades onto it, and the welcome's very
+/// last page, what makes the app special (`WelcomeFeatures`), follows it here.
 struct CloudOfferView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var manager = CloudBackupManager.shared
     @Environment(\.colorScheme) private var systemColorScheme
-    @Environment(\.dismiss) private var dismiss
 
-    /// True when Settings shows it again as a sheet ("Set Up iCloud Backup").
-    var presentedAsSheet = false
-    /// True right after the welcome (a new install): the welcome's dots carry on, the last one lit.
+    /// True right after the welcome: the welcome's dots carry on.
     var followsWelcome = false
     /// False while the welcome still covers this stage. After the welcome the page drifts in as the
     /// welcome fades off it, the way each of the welcome's pages follows the one before
     /// (WelcomePages.swift, `welcomePage`), instead of lying under the fade already standing.
     var isShowing = true
 
-    @State private var nickname = CloudDevice.suggestedNickname
     @State private var checked = false
     @State private var working = false
     @State private var errorMessage: String?
-    @State private var restoreCandidate: CloudBackupManager.ProfileSummary?
-    @FocusState private var nameFocused: Bool
+    /// iCloud is answered: the features page. Changed outside `withAnimation`, for the reason in `welcomePage`.
+    @State private var showsFeatures = false
+    /// When that page came: the second tap of a double tap would land on its button, in the same place, and end it unseen.
+    @State private var featuresCame = Date.distantPast
+    /// There was nothing to ask about iCloud, so its page was never seen and has no dot.
+    @State private var askedNothing = false
 
     private var isDarkMode: Bool { (settings.colorScheme ?? systemColorScheme) == .dark }
     private var accent: Color { settings.accentColor.color }
     private var contentHeld: Bool { followsWelcome && !isShowing }
-
-    private static let nameCardID = "cloudOfferNameCard"
+    /// Another device's backup to share, whether or not this one has its own.
+    private var offer: CloudBackupManager.ProfileSummary? { manager.offeredProfile }
 
     var body: some View {
         ZStack {
@@ -49,60 +45,25 @@ struct CloudOfferView: View {
 
             VStack(spacing: 0) {
                 // The welcome's dots where its bar held them, so the page stands where its pages do
-                // (the room is kept without them too: everyone who already had the app meets this alone).
-                if !presentedAsSheet {
-                    // 19 and 54: where the welcome's navigation bar puts its dots and ends (iPhone 17 Pro).
-                    WelcomeProgressDots(count: SplashScreen.dotCount, index: SplashScreen.dotCount - 1)
-                        .padding(.top, 19)
-                        .frame(height: 54, alignment: .top)
-                        .opacity(followsWelcome ? 1 : 0)
-                        .accessibilityHidden(!followsWelcome)
-                }
+                // (the room is kept without them too: someone who already had the app can meet this alone).
+                // 19 and 54: where the welcome's navigation bar puts its dots and ends (iPhone 17 Pro).
+                WelcomeProgressDots(count: SplashScreen.dotCount - (askedNothing ? 1 : 0),
+                                    index: SplashScreen.dotCount - (showsFeatures && !askedNothing ? 1 : 2))
+                    .padding(.top, 19)
+                    .frame(height: 54, alignment: .top)
+                    .opacity(followsWelcome ? 1 : 0)
+                    .accessibilityHidden(!followsWelcome)
 
-                ScrollViewReader { proxy in
-                    ScrollView(showsIndicators: false) {
-                        VStack(spacing: 22) {
-                            header
-                            if !checked {
-                                LoadingStateView(message: nil, symbol: "icloud", size: .page)
-                            } else if manager.accountAvailable == false {
-                                noAccountCard
-                            } else {
-                                if !manager.profiles.isEmpty { existingProfiles }
-                                newProfileCard
-                            }
-                            if let errorMessage {
-                                Text(errorMessage)
-                                    .font(.footnote)
-                                    .foregroundColor(.red)
-                                    .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            // What the typing scroll lands on: the card and any error above it, with the
-                            // stack's own spacing left between them and the Save button.
-                            Color.clear
-                                .frame(height: 0)
-                                .id(Self.nameCardID)
-                        }
-                        .frame(maxWidth: 560)
-                        .frame(maxWidth: .infinity)
-                        .padding(.horizontal, 22)
-                        .padding(.top, presentedAsSheet ? 24 : 8)
-                        .padding(.bottom, 16)
-                    }
-                    .scrollDismissesKeyboard(.interactively)
-                    // The keyboard lifts the Save button with it, and the card it was under stayed put,
-                    // half hidden behind the button while the name was being typed: once the keyboard
-                    // has taken its room, the whole card is brought up above the button.
-                    .onChange(of: nameFocused) { focused in
-                        guard focused else { return }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                            withAnimation(.easeOut(duration: 0.25)) {
-                                proxy.scrollTo(Self.nameCardID, anchor: .bottom)
-                            }
-                        }
+                ZStack {
+                    if showsFeatures {
+                        WelcomeFeatures()
+                            .transition(.welcomePage(enteringFrom: .trailing, leavingTo: .trailing))
+                    } else {
+                        offerPage
+                            .transition(.welcomePage(enteringFrom: .leading, leavingTo: .leading))
                     }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 // Clear and a little to the trailing side while the welcome covers it (`isShowing`).
                 // The welcome's last page has already drifted off when the welcome starts to fade,
                 // so this comes in under the fade at once. The bar does not move: it stands where
@@ -111,122 +72,121 @@ struct CloudOfferView: View {
                 .offset(x: contentHeld ? welcomePageShift(toward: .trailing) : 0)
                 .animation(.easeOut(duration: 0.4), value: contentHeld)
 
-                actions
+                bar
                     .frame(maxWidth: 560)
                     .padding(.horizontal, 20)
                     .padding(.bottom, 16)
             }
         }
         .task { await check() }
-        .sheet(item: $restoreCandidate) { profile in
-            CloudRestoreSheet(source: .profile(profile), claimAfterwards: true) { finish() }
-        }
     }
 
-    /// The welcome's header (WelcomePages.swift), so this reads as one more page of it.
-    private var header: some View {
-        WelcomeHeader(systemImage: "icloud.fill",
-                      title: String(localized: "Save your progress to iCloud?"),
-                      text: String(localized: "Bookmarks, prayer tracker, khatm, journal and settings, in your own private iCloud. Optional."))
-    }
-
-    private var noAccountCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label("Not signed in to iCloud", systemImage: "person.crop.circle.badge.exclamationmark")
-                .font(.headline)
-            Text("Sign in to iCloud in the Settings app, then turn on iCloud Backup in \(AppIdentifiers.displayName)'s Settings whenever you like.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(cardSurface(selected: false))
-    }
-
-    private var existingProfiles: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("ALREADY IN YOUR ICLOUD")
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
-                .padding(.leading, 4)
-            ForEach(manager.profiles) { profile in
-                Button {
-                    settings.hapticFeedback()
-                    restoreCandidate = profile
-                } label: {
-                    CloudProfileCard(profile: profile, isOwn: false, selected: false)
+    private var offerPage: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 22) {
+                devices
+                WelcomeHeader(title: title, text: text)
+                if !checked {
+                    LoadingStateView(message: nil, symbol: "icloud", size: .page)
+                } else if let offer {
+                    CloudProfileCard(profile: offer, isOwn: false, selected: true)
+                } else {
+                    promises
                 }
-                .buttonStyle(.plain)
-                .disabled(working)
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.footnote)
+                        .foregroundColor(.red)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            Text("Choosing one restores it onto this \(CloudDevice.kind) and carries it on from here.")
-                .font(.footnote)
-                .foregroundColor(.secondary)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 22)
+            .padding(.top, 20)
+            .padding(.bottom, 16)
+        }
+    }
+
+    /// The person's devices under their cloud, the way iCloud's own pages draw it.
+    private var devices: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "icloud.fill")
+                .font(.system(size: 54))
+                .foregroundStyle(accent)
+                .shadow(color: accent.opacity(0.35), radius: 14, y: 6)
+            HStack(alignment: .bottom, spacing: 22) {
+                Image(systemName: "ipad").font(.system(size: 40))
+                Image(systemName: "desktopcomputer").font(.system(size: 50))
+                Image(systemName: "iphone").font(.system(size: 34))
+            }
+            .foregroundStyle(.primary.opacity(0.8))
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    private var title: String {
+        if let offer { return String(localized: "Use the same backup as your \(offer.deviceKind)?") }
+        return String(localized: "The same on every device")
+    }
+
+    private var text: String {
+        if checked, manager.accountAvailable == false {
+            return String(localized: "Sign in to iCloud in the Settings app, then turn this on in \(AppIdentifiers.displayName)'s Settings whenever you like.")
+        }
+        if offer != nil {
+            return manager.isEnabled
+                ? String(localized: "Until now each device kept a backup of its own. Everything on both is kept and put together, and they stay the same from then on.")
+                : String(localized: "Everything in it comes here, and the two stay the same from then on.")
+        }
+        return String(localized: "Your iPhone, iPad and Mac share your bookmarks, prayers, khatm, journal and settings.")
+    }
+
+    private var promises: some View {
+        VStack(spacing: 0) {
+            promise("lock.fill", String(localized: "In your own private iCloud"))
+            Divider().padding(.leading, 61)
+            promise("location.slash.fill", String(localized: "Your location is never included"))
+            Divider().padding(.leading, 61)
+            promise("arrow.clockwise", String(localized: "A new iPhone picks up where you left off"))
+        }
+        .padding(.vertical, 4)
+        .background(WelcomeCardSurface())
+    }
+
+    private func promise(_ symbol: String, _ words: String) -> some View {
+        HStack(spacing: 13) {
+            AccentIconChip(systemImage: symbol, size: 34)
+                .accessibilityHidden(true)
+            Text(words)
+                .font(.subheadline.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, 4)
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 11)
     }
 
-    private var newProfileCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if !manager.profiles.isEmpty {
-                Text("OR START A NEW ONE")
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.secondary)
-                    .padding(.leading, 4)
-            }
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Name this backup")
-                    .font(.headline)
-                CloudNameField(text: $nickname, isFocused: $nameFocused) { nameFocused = false }
-                    .disabled(working)
-                Text(manager.profiles.count >= CloudBackupManager.maxProfiles
-                     ? "You already have \(CloudBackupManager.maxProfiles) profiles. Delete one in Settings to add another."
-                     : "The name you will see when restoring.")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(cardSurface(selected: true))
+    /// The welcome's bar (WelcomePages.swift): the one thing to do, with Skip under it. One bar for both pages, so
+    /// the button stays where it is and its title changes.
+    private var bar: WelcomeActionBar {
+        if showsFeatures {
+            // Back to a question still open, not to one just answered.
+            return WelcomeFeatures.bar(onFinished: { if Date().timeIntervalSince(featuresCame) > 0.5 { end() } },
+                                       onBack: manager.isEnabled ? nil : { showsFeatures = false })
         }
-    }
-
-    /// The accent card is the one this screen asks about; its edge stays faint, so the field's own
-    /// accent ring is the only strong line while a name is being typed.
-    private func cardSurface(selected: Bool) -> some View {
-        RoundedRectangle(cornerRadius: 20, style: .continuous)
-            .fill(selected ? accent.opacity(isDarkMode ? 0.14 : 0.10) : Color(UIColor.secondarySystemBackground))
-            .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .strokeBorder(selected ? accent.opacity(0.28) : Color.primary.opacity(0.08), lineWidth: 1)
-            )
-    }
-
-    private var canStart: Bool {
-        checked && manager.accountAvailable == true && !working && manager.profiles.count < CloudBackupManager.maxProfiles
-    }
-
-    /// The welcome's bar (WelcomePages.swift): Save (or Start a New Backup) with Skip under it, or
-    /// Continue and Skip when there is no iCloud account to save to (every welcome page has a Skip).
-    @ViewBuilder
-    private var actions: some View {
-        if manager.accountAvailable == false {
-            WelcomeActionBar(primaryTitle: String(localized: "Continue"), primaryAction: finish,
-                             secondaryTitle: String(localized: "Skip"), secondaryIdentifier: "welcomeSkip", secondaryAction: finish)
+        if let offer {
+            return WelcomeActionBar(primaryTitle: String(localized: "Use the Same Backup"), primaryBusy: working, primaryAction: { join(offer) },
+                             secondaryTitle: manager.isEnabled ? String(localized: "Keep Them Separate") : String(localized: "Skip"),
+                             secondaryIdentifier: "welcomeSkip",
+                             secondaryAction: { if manager.isEnabled { manager.keepApart(offer) }; finish() })
+        } else if manager.accountAvailable == false || manager.isEnabled {
+            return WelcomeActionBar(primaryTitle: String(localized: "Continue"), primaryAction: finish, holdsSecondaryRow: true)
         } else {
-            WelcomeActionBar(
-                primaryTitle: working ? String(localized: "Saving...") : (manager.profiles.isEmpty ? String(localized: "Save to iCloud") : String(localized: "Start a New Backup")),
-                primaryEnabled: canStart || working,
-                primaryBusy: working,
-                primaryAction: start,
-                secondaryTitle: String(localized: "Skip"),
-                secondaryIdentifier: "welcomeSkip",
-                secondaryAction: finish
-            )
+            return WelcomeActionBar(primaryTitle: String(localized: "Turn On iCloud"), primaryEnabled: checked, primaryBusy: working, primaryAction: start,
+                             secondaryTitle: String(localized: "Skip"), secondaryIdentifier: "welcomeSkip", secondaryAction: finish)
         }
     }
 
@@ -235,16 +195,30 @@ struct CloudOfferView: View {
         if await manager.refreshAccountStatus() {
             _ = try? await manager.listProfiles()
         }
+        // On already, with nothing to share: there is nothing to ask. (Looked up while the welcome still covers this.)
+        if manager.isEnabled, manager.offeredProfile == nil {
+            askedNothing = true
+            finish()
+        }
         checked = true
     }
 
+    /// A backup of this device's own, named after it.
     private func start() {
-        nameFocused = false
+        run { try await manager.createProfile(nickname: "") }
+    }
+
+    private func join(_ profile: CloudBackupManager.ProfileSummary) {
+        // New only when the app itself is: someone who had it already keeps what is here, put together with the backup.
+        run { try await manager.join(profile, isNew: followsWelcome && !manager.isEnabled && !RootAppearance.shared.returned) }
+    }
+
+    private func run(_ work: @escaping () async throws -> Void) {
         working = true
         errorMessage = nil
         Task {
             do {
-                try await manager.createProfile(nickname: nickname)
+                try await work()
                 finish()
             } catch {
                 errorMessage = error.localizedDescription
@@ -253,12 +227,20 @@ struct CloudOfferView: View {
         }
     }
 
-    /// Ends the stage (or the sheet). Answered or skipped, the offer is not made again.
+    /// Answered or skipped: after the welcome its last page follows, and someone who met this page alone is done. Read
+    /// where it is true now, not from `followsWelcome`: the check can end while the launch screen still covers this.
     private func finish() {
-        if presentedAsSheet {
-            dismiss()
-            return
+        let root = RootAppearance.shared
+        if SplashScreen.hasWalked || root.firstLaunch || root.replayingWelcome {
+            featuresCame = Date()
+            showsFeatures = true
+        } else {
+            end()
         }
+    }
+
+    /// Ends the stage. The offer is not made again.
+    private func end() {
         withAnimation {
             settings.cloudOfferVersionSeen = Settings.cloudOfferCurrentVersion
         }
@@ -364,8 +346,8 @@ struct CloudProfileCard: View {
 
     private var accent: Color { appearance.accent }
 
-    private var deviceSymbol: String {
-        switch profile.deviceKind {
+    static func symbol(for kind: String) -> String {
+        switch kind {
         case "iPad": return "ipad"
         case "Mac": return "desktopcomputer"
         default: return "iphone"
@@ -374,7 +356,7 @@ struct CloudProfileCard: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            AccentIconChip(systemImage: deviceSymbol, size: 40)
+            AccentIconChip(systemImage: Self.symbol(for: profile.deviceKind), size: 40)
             details
             Spacer(minLength: 8)
             trailing
@@ -393,7 +375,7 @@ struct CloudProfileCard: View {
                     .font(.headline)
                     .foregroundColor(.primary)
                 if isOwn {
-                    Text("This \(CloudDevice.kind)")
+                    Text("In Use")
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
@@ -449,6 +431,8 @@ struct CloudProfileCard: View {
     }
 
     static func relative(_ date: Date) -> String {
+        // Under a minute the formatter counts seconds, and "in 0 sec." for a moment ago.
+        guard date.timeIntervalSinceNow < -60 else { return String(localized: "Just now") }
         let formatter = RelativeDateTimeFormatter()
         formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: Date())
@@ -459,9 +443,8 @@ struct CloudProfileCard: View {
 
 /// The one question every restore asks (decision 4 of the guide): Replace, or Merge. Since round
 /// two it downloads the backup FIRST and shows it against this device category by category
-/// (`ContentInventory`), so the choice is made with the numbers in view. `claimAfterwards` makes
-/// this device the profile's writer once the restore lands (the welcome's "this is mine" and
-/// Settings' "switch to this profile"); a file is never claimed.
+/// (`ContentInventory`), so the choice is made with the numbers in view. The device goes on using its own
+/// backup; to use another one with the device that made it, it joins it (`CloudBackupManager.join`).
 struct CloudRestoreSheet: View {
     enum Source {
         case profile(CloudBackupManager.ProfileSummary)
@@ -475,20 +458,20 @@ struct CloudRestoreSheet: View {
     @Environment(\.appearance) private var appearance
 
     let source: Source
-    var claimAfterwards: Bool
+    /// An earlier copy kept on this device is read like a file, but it is a backup in words: there is no file to see.
+    let isEarlierCopy: Bool
     var onDone: (() -> Void)? = nil
 
-    @State private var mode: CloudSnapshot.RestoreMode = .replace
+    @State private var mode: CloudSnapshot.RestoreMode = .merge
     @State private var working = false
-    @State private var errorMessage: String?
     @State private var snapshot: CloudSnapshot?
     @State private var backup: ContentInventory?
     @State private var local: ContentInventory?
     @State private var loadError: String?
 
-    init(source: Source, claimAfterwards: Bool, onDone: (() -> Void)? = nil) {
+    init(source: Source, isEarlierCopy: Bool = false, onDone: (() -> Void)? = nil) {
         self.source = source
-        self.claimAfterwards = claimAfterwards
+        self.isEarlierCopy = isEarlierCopy
         self.onDone = onDone
         if case .file(_, let snapshot, let bytes) = source {
             _snapshot = State(initialValue: snapshot)
@@ -520,6 +503,8 @@ struct CloudRestoreSheet: View {
         return false
     }
 
+    private var saysFile: Bool { isFile && !isEarlierCopy }
+
     var body: some View {
         SheetNavigationContainer {
             List {
@@ -529,33 +514,33 @@ struct CloudRestoreSheet: View {
                         .listRowBackground(Color.clear)
                 }
 
-                changesSection
+                Group {
+                    changesSection
 
-                Section(header: Text("HOW"), footer: Text(footer)) {
-                    choice(.replace, title: String(localized: "Replace"), subtitle: String(localized: "This \(CloudDevice.kind) becomes the backup: its content and its settings. What is here now is replaced."), systemImage: "arrow.triangle.2.circlepath")
-                    choice(.merge, title: String(localized: "backup.merge", defaultValue: "Merge"), subtitle: String(localized: "The backup's bookmarks, marks and counts are added to what is here. Your settings on this \(CloudDevice.kind) stay as they are."), systemImage: "arrow.triangle.merge")
-                }
-
-                if let errorMessage {
-                    Section { Text(errorMessage).foregroundColor(.red) }
-                }
-
-                Section {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        restore()
-                    } label: {
-                        HStack {
-                            Spacer()
-                            if working { ProgressView().padding(.trailing, 6) }
-                            Text(working ? "Restoring..." : (mode == .replace ? "Replace and Restore" : "Merge and Restore"))
-                                .font(.headline)
-                            Spacer()
-                        }
+                    Section(header: Text("HOW"), footer: Text(footer)) {
+                        choice(.replace, title: String(localized: "Replace"), subtitle: String(localized: "This \(CloudDevice.kind) becomes the backup: its content and its settings. What is here now is replaced."), systemImage: "arrow.triangle.2.circlepath")
+                        choice(.merge, title: String(localized: "backup.merge", defaultValue: "Merge"), subtitle: String(localized: "The backup's bookmarks, marks and counts are added to what is here. Your settings on this \(CloudDevice.kind) stay as they are."), systemImage: "arrow.triangle.merge")
                     }
-                    .disabled(working || card.isNewerThanThisApp || snapshot == nil)
+
+                    Section {
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            restore()
+                        } label: {
+                            HStack {
+                                Spacer()
+                                if working { ProgressView().padding(.trailing, 6) }
+                                Text(working ? "Restoring..." : (mode == .replace ? "Replace and Restore" : "Merge and Restore"))
+                                    .font(.headline)
+                                Spacer()
+                            }
+                        }
+                        .disabled(working || card.isNewerThanThisApp || snapshot == nil)
+                    }
                 }
+                .themedListRowBackground()
             }
+            .applyConditionalListStyle()
             .navigationTitle("Restore")
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
@@ -610,7 +595,7 @@ struct CloudRestoreSheet: View {
     private func columnNames(fitEach: Bool) -> some View {
         HStack(spacing: 0) {
             columnName(Text("HERE"), fitEach: fitEach)
-            columnName(Text(isFile ? "FILE" : "BACKUP"), fitEach: fitEach)
+            columnName(Text(saysFile ? "FILE" : "BACKUP"), fitEach: fitEach)
         }
     }
 
@@ -631,9 +616,9 @@ struct CloudRestoreSheet: View {
         guard backup != nil, local != nil else { return "" }
         switch mode {
         case .replace:
-            return isFile ? String(localized: "After Replace this \(CloudDevice.kind) holds the file column, settings included.") : String(localized: "After Replace this \(CloudDevice.kind) holds the backup column, settings included.")
+            return saysFile ? String(localized: "After Replace this \(CloudDevice.kind) holds the file column, settings included.") : String(localized: "After Replace this \(CloudDevice.kind) holds the backup column, settings included.")
         case .merge:
-            return isFile ? String(localized: "After Merge each line is at least the larger of the two: the file's things are added to what is here, item by item. The settings here stay as they are.") : String(localized: "After Merge each line is at least the larger of the two: the backup's things are added to what is here, item by item. The settings here stay as they are.")
+            return saysFile ? String(localized: "After Merge each line is at least the larger of the two: the file's things are added to what is here, item by item. The settings here stay as they are.") : String(localized: "After Merge each line is at least the larger of the two: the backup's things are added to what is here, item by item. The settings here stay as they are.")
         }
     }
 
@@ -655,7 +640,7 @@ struct CloudRestoreSheet: View {
     private var footer: String {
         if card.isNewerThanThisApp { return String(localized: "This backup was made by a newer version of \(AppIdentifiers.displayName). Update the app, then restore.") }
         var text = String(localized: "A Merge never removes anything from this \(CloudDevice.kind). Something you deleted here that is still in the backup comes back.")
-        if claimAfterwards, !isFile { text += " " + String(localized: "Afterwards this \(CloudDevice.kind) keeps this profile up to date.") }
+        if manager.isShared { text += " " + String(localized: "What this changes here reaches \(CloudBackupSettingsView.others(manager.otherDeviceKinds)) too.") }
         return text
     }
 
@@ -682,23 +667,15 @@ struct CloudRestoreSheet: View {
     private func restore() {
         guard let snapshot else { return }
         working = true
-        errorMessage = nil
+        // After the button has drawn itself busy: writing it all takes a moment.
         Task {
-            do {
-                switch source {
-                case .profile(let profile):
-                    try await manager.restore(snapshot, from: profile, mode: mode, claim: claimAfterwards)
-                case .file(let name, _, _):
-                    manager.restore(file: snapshot, named: name, mode: mode)
-                }
-                dismiss()
-                onDone?()
-            } catch {
-                errorMessage = error.localizedDescription
-                // A restore that failed: no review prompt on its heels (AppReview.swift).
-                AppReviewManager.shared.noteSetback(.major)
+            switch source {
+            case .profile(let profile): manager.restore(snapshot, from: profile, mode: mode)
+            case .file(let name, _, _): manager.restore(file: snapshot, named: name, mode: mode)
             }
             working = false
+            dismiss()
+            onDone?()
         }
     }
 }
@@ -739,348 +716,6 @@ struct CloudComparisonRow: View {
     }
 }
 
-// MARK: - Settings: iCloud Backup
-
-/// The row under Your Progress and About You.
-struct CloudBackupSettingsRow: View {
-    @ObservedObject private var manager = CloudBackupManager.shared
-    /// The accent off the environment, so an accent change redraws this view (a bare `Settings` read
-    /// in a view that observes nothing kept the old colour).
-    @Environment(\.appearance) private var appearance
-    var tint: Color? = nil
-    var secondaryTint: Color? = nil
-
-    var body: some View {
-        NavigationLink(destination: LazyDestination { CloudBackupSettingsView() }) {
-            SettingsRowLabel(title: String(localized: "iCloud Backup"), systemImage: "icloud.fill",
-                             subtitle: String(localized: "Profiles, restore, what's included, backup file"),
-                             tint: tint, secondaryTint: secondaryTint,
-                             value: manager.isEnabled ? String(localized: "On") : String(localized: "Off"))
-        }
-        .tint(appearance.accent)
-    }
-}
-
-struct CloudBackupSettingsView: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    @ObservedObject private var manager = CloudBackupManager.shared
-
-    @State private var showOffer = false
-    @State private var renaming = false
-    @State private var restoreCandidate: CloudBackupManager.ProfileSummary?
-    @State private var switchCandidate: CloudBackupManager.ProfileSummary?
-    @State private var fileCandidate: FileCandidate?
-    @State private var importing = false
-    /// Shown beside the file buttons, where the tap was: a refused file must not report at the top
-    /// of a page scrolled to its bottom.
-    @State private var fileMessage: String?
-    @State private var errorMessage: String?
-    @State private var listing = false
-    @State private var inventory: ContentInventory?
-
-    /// A backup file the user picked, decoded and waiting for the restore sheet.
-    struct FileCandidate: Identifiable {
-        let name: String
-        let snapshot: CloudSnapshot
-        let bytes: Int
-        var id: String { name + "\(bytes)" }
-    }
-
-    var body: some View {
-        List {
-            Group {
-                statusSection
-                if manager.isEnabled { profileSection }
-                contentsSection
-            }
-            .themedListRowBackground()
-            // Its cards stand on the page itself, each on a ground of its own.
-            profilesSection
-            Group {
-                fileSection
-                aboutSection
-            }
-            .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle("iCloud Backup")
-        .navigationBarTitleDisplayMode(.inline)
-        .task { await refresh() }
-        .refreshable { await refresh() }
-        .sheet(isPresented: $showOffer) {
-            CloudOfferView(presentedAsSheet: true)
-                .onDisappear { Task { await refresh() } }
-        }
-        .sheet(item: $restoreCandidate) { profile in
-            CloudRestoreSheet(source: .profile(profile), claimAfterwards: false) { Task { await refresh() } }
-        }
-        .sheet(item: $switchCandidate) { profile in
-            CloudRestoreSheet(source: .profile(profile), claimAfterwards: true) { Task { await refresh() } }
-        }
-        .sheet(item: $fileCandidate) { file in
-            CloudRestoreSheet(source: .file(name: file.name, snapshot: file.snapshot, bytes: file.bytes), claimAfterwards: false) { Task { await refresh() } }
-        }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.item]) { result in
-            pickedFile(result)
-        }
-        .sheet(isPresented: $renaming) {
-            CloudRenameSheet(current: manager.nickname)
-        }
-    }
-
-    // MARK: Sections
-
-    private var statusSection: some View {
-        Section(footer: Text(statusFooter)) {
-            if manager.isEnabled {
-                // The status wears a Settings chip, as What's Included and History do; the action under it
-                // is accent text with its symbol, every settings page's action row (`SettingsActionLabel`).
-                HStack(spacing: 8) {
-                    SettingsRowLabel(title: String(localized: "Backing Up"), systemImage: "icloud.fill",
-                                     value: manager.isBusy ? nil : (manager.lastSavedAt.map(CloudProfileCard.relative) ?? String(localized: "Not yet")))
-                    if manager.isBusy {
-                        Spacer(minLength: 8)
-                        ProgressView()
-                    }
-                }
-                let canBackUp = !manager.isBusy && manager.status != .takenOver
-                Button {
-                    settings.hapticFeedback()
-                    backUpNow()
-                } label: {
-                    SettingsActionLabel(title: String(localized: "Back Up Now"), systemImage: "arrow.clockwise.icloud")
-                }
-                .disabled(!canBackUp)
-            } else {
-                Button {
-                    settings.hapticFeedback()
-                    showOffer = true
-                } label: {
-                    SettingsActionLabel(title: String(localized: "Set Up iCloud Backup"), systemImage: "icloud.and.arrow.up")
-                }
-            }
-            if let errorMessage {
-                Text(errorMessage).font(.footnote).foregroundColor(.red)
-            }
-        }
-    }
-
-    private var statusFooter: String {
-        if manager.isEnabled {
-            switch manager.status {
-            case .idle, .saved, .saving:
-                var text = String(localized: "Saved automatically when you leave the app, if something changed.")
-                if manager.lastSavedAt != nil, manager.lastSavedBytes > 0 {
-                    let size = ByteCountFormatter.string(fromByteCount: Int64(manager.lastSavedBytes), countStyle: .file)
-                    text += " " + (manager.lastSavedAutomatically ? String(localized: "Last backup \(size), automatic.") : String(localized: "Last backup \(size), with Back Up Now."))
-                }
-                return text + " " + String(localized: "Your location is never included.")
-            default:
-                return manager.status.line
-            }
-        }
-        return String(localized: "Keep your bookmarks, prayer tracker, khatm, tasbih counts, journal and settings in your own iCloud. Your location is never included.")
-    }
-
-    /// An action row: the chip, and its title in the accent, the way a button reads in a list.
-    private var profileSection: some View {
-        Section(header: Text("THIS \(CloudDevice.kind.localizedUppercase)'S PROFILE")) {
-            // One row for the name and its rename (the two used to be a Name row and a Rename row).
-            Button {
-                settings.hapticFeedback()
-                renaming = true
-            } label: {
-                HStack(spacing: 10) {
-                    SettingsRowLabel(title: String(localized: "Name"), systemImage: CloudDevice.symbol, value: manager.nickname)
-                    Image(systemName: "pencil")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-                // A list button tints its label, and the value and pencil are hierarchical styles that
-                // would come out in the accent; read-outs stay grey. `Color.primary`, the label colour:
-                // the hierarchical `.primary` would itself resolve to the tint.
-                .foregroundStyle(Color.primary)
-            }
-            .accessibilityHint("Renames this profile")
-            Button(role: .destructive) {
-                settings.hapticFeedback()
-                RemovalConfirmation.present(
-                    title: String(localized: "Stop backing up?"),
-                    message: String(localized: "This \(CloudDevice.kind) stops saving to iCloud. The profile \u{201C}\(manager.nickname)\u{201D} stays in iCloud and can be restored later."),
-                    confirmTitle: String(localized: "Stop Backing Up")
-                ) { manager.disable() }
-            } label: {
-                SettingsActionLabel(title: String(localized: "Stop Backing Up on This \(CloudDevice.kind)"),
-                                    systemImage: "icloud.slash", tint: .red)
-            }
-        }
-    }
-
-    /// What a backup of this device holds right now, and what has happened so far.
-    private var contentsSection: some View {
-        Section(header: Text("WHAT GETS BACKED UP")) {
-            NavigationLink(destination: LazyDestination { CloudContentsView() }) {
-                // The size leads the caption rather than sitting at the trailing edge: a long
-                // summary squeezed "6 KB" down to "6" there.
-                SettingsRowLabel(title: String(localized: "What's Included"), systemImage: "list.bullet.rectangle.fill",
-                                 subtitle: inventory.map { String(localized: "\($0.sizeLine) · \($0.summaryLine)") } ?? String(localized: "Everything you made, category by category"))
-            }
-            if manager.isEnabled || !manager.history.isEmpty {
-                NavigationLink(destination: LazyDestination { CloudHistoryView() }) {
-                    SettingsRowLabel(title: String(localized: "History"), systemImage: "clock.arrow.circlepath",
-                                     subtitle: manager.latestEventLine ?? String(localized: "Nothing yet"))
-                }
-            }
-        }
-    }
-
-    private var profilesSection: some View {
-        Section(header: Text("PROFILES IN YOUR ICLOUD"), footer: Text(profilesFooter)) {
-            if listing && manager.profiles.isEmpty {
-                LoadingStateView(message: nil, symbol: "icloud")
-                    .themedListRowBackground()
-            } else if manager.profiles.isEmpty {
-                EmptyStateView(message: Text(manager.accountAvailable == false ? "Sign in to iCloud in the Settings app to see your profiles." : "No profiles yet."),
-                               symbol: manager.accountAvailable == false ? "icloud.slash" : "icloud")
-                    .themedListRowBackground()
-            }
-            ForEach(manager.profiles) { profile in
-                Menu {
-                    Button {
-                        restoreCandidate = profile
-                    } label: {
-                        Label("Restore onto This \(CloudDevice.kind)", systemImage: "arrow.down.circle")
-                    }
-                    if !manager.isOwn(profile) {
-                        Button {
-                            switchCandidate = profile
-                        } label: {
-                            Label("Restore and Switch to This Profile", systemImage: "arrow.triangle.swap")
-                        }
-                    }
-
-                    // The row that cannot be undone stands apart from the restores.
-                    Divider()
-
-                    Button(role: .destructive) {
-                        confirmDelete(profile)
-                    } label: {
-                        Label("Delete from iCloud", systemImage: "trash")
-                    }
-                } label: {
-                    CloudProfileCard(profile: profile, isOwn: manager.isOwn(profile), selected: false)
-                }
-                .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-            }
-        }
-    }
-
-    private var profilesFooter: String {
-        String(localized: "Up to \(CloudBackupManager.maxProfiles) profiles. Each device backs up to its own; restoring another profile's things onto this \(CloudDevice.kind) never changes that profile. Tap a profile for its options; every restore shows what changes first.")
-    }
-
-    /// The same backup as a file the user keeps: for a family member moving to an Apple ID of their
-    /// own, or for anyone who does not use iCloud.
-    private var fileSection: some View {
-        Section(header: Text("BACKUP FILE"), footer: Text("A file you keep yourself, holding the same things as an iCloud backup. AirDrop it to a family member's \(CloudDevice.kind) or save it in Files, then restore it from here: it asks the same Replace or Merge question and shows what changes first.")) {
-            Button {
-                settings.hapticFeedback()
-                exportFile()
-            } label: {
-                SettingsActionLabel(title: String(localized: "Export a Backup File"), systemImage: "square.and.arrow.up")
-            }
-            Button {
-                settings.hapticFeedback()
-                fileMessage = nil
-                importing = true
-            } label: {
-                SettingsActionLabel(title: String(localized: "Restore from a File"), systemImage: "doc.badge.arrow.up")
-            }
-            if let fileMessage {
-                Text(fileMessage).font(.footnote).foregroundColor(.red)
-            }
-        }
-    }
-
-    private var aboutSection: some View {
-        Section(footer: Text("Backups live in your private iCloud database. Nobody else can read them, and nothing is sent anywhere else. Downloaded recitations are not included; they can be downloaded again.")) {
-            EmptyView()
-        }
-    }
-
-    // MARK: Actions
-
-    private func refresh() async {
-        listing = true
-        errorMessage = nil
-        inventory = await ContentInventory.measured()
-        if await manager.refreshAccountStatus() {
-            do { _ = try await manager.listProfiles() } catch { errorMessage = error.localizedDescription }
-        }
-        listing = false
-    }
-
-    private func backUpNow() {
-        errorMessage = nil
-        Task {
-            // For the review prompt (AppReview.swift): a backup the user asked for and got is a small
-            // win, and one that failed is no moment to ask for anything.
-            do {
-                try await manager.backUpNow()
-                AppReviewManager.shared.bank(.small)
-            } catch {
-                errorMessage = error.localizedDescription
-                AppReviewManager.shared.noteSetback(.major)
-            }
-        }
-    }
-
-    private func exportFile() {
-        fileMessage = nil
-        do {
-            let url = try manager.exportFile()
-            presentSystemShareSheet(items: [url])
-        } catch {
-            fileMessage = error.localizedDescription
-        }
-    }
-
-    private func pickedFile(_ result: Result<URL, Error>) {
-        switch result {
-        case .failure(let error):
-            fileMessage = error.localizedDescription
-        case .success(let url):
-            do {
-                let imported = try CloudBackupManager.importFile(url)
-                fileCandidate = FileCandidate(name: url.lastPathComponent, snapshot: imported.snapshot, bytes: imported.bytes)
-            } catch {
-                fileMessage = "\u{201C}\(url.lastPathComponent)\u{201D}: \(error.localizedDescription)"
-                manager.noteRefusedFile(url.lastPathComponent, reason: error.localizedDescription)
-            }
-        }
-    }
-
-    private func confirmDelete(_ profile: CloudBackupManager.ProfileSummary) {
-        let own = manager.isOwn(profile)
-        RemovalConfirmation.present(
-            title: String(localized: "Delete \u{201C}\(profile.nickname)\u{201D} from iCloud?"),
-            message: [profile.summary.isEmpty ? nil : String(localized: "It holds \(profile.summary)."),
-                      own ? String(localized: "This is this \(CloudDevice.kind)'s own profile; backing up here stops too.") : nil,
-                      String(localized: "This cannot be undone.")].compactMap { $0 }.joined(separator: " "),
-            confirmTitle: String(localized: "Delete Profile")
-        ) {
-            Task {
-                do { try await manager.delete(profile) } catch { errorMessage = error.localizedDescription }
-            }
-        }
-    }
-}
-
 // MARK: - Rename
 
 /// Renames this device's profile with the field the welcome offer named it in, in a small sheet with
@@ -1107,7 +742,7 @@ struct CloudRenameSheet: View {
                     CloudNameField(text: $name, isFocused: $focused) { save() }
                         .disabled(saving)
 
-                    Text("The name shown when choosing a profile to restore, on this \(CloudDevice.kind) and on every device signed in to your iCloud.")
+                    Text("The name of this backup on every device signed in to your iCloud.")
                         .font(.footnote)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1132,7 +767,7 @@ struct CloudRenameSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
             }
-            .navigationTitle("Rename Profile")
+            .navigationTitle("Rename Backup")
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar(onConfirm: {
                 save()
@@ -1189,17 +824,12 @@ struct CloudContentsView: View {
                 }
             }
 
+            Section(header: Text("EACH DEVICE KEEPS ITS OWN")) {
+                ForEach(Self.keptByEachDevice, id: \.title, content: explained)
+            }
+
             Section(header: Text("NEVER INCLUDED")) {
-                ForEach(ContentCategory.neverIncluded, id: \.title) { item in
-                    HStack(alignment: .top, spacing: 12) {
-                        AccentIconChip(systemImage: item.systemImage, size: 30)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).foregroundColor(.primary)
-                            Text(item.detail).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(.vertical, 2)
-                }
+                ForEach(ContentCategory.neverIncluded, id: \.title, content: explained)
             }
             }
             .themedListRowBackground()
@@ -1217,6 +847,23 @@ struct CloudContentsView: View {
             text += " " + String(localized: "Only settings you changed are included, so a setting still at its default follows the app's default on every device.")
         }
         return text
+    }
+
+    /// `CloudSyncMerge.staysOnDevice`: in the backup, for a new device of the same kind, and never on another one.
+    private static let keptByEachDevice: [(title: String, detail: String, systemImage: String)] = [
+        (String(localized: "Text sizes"), String(localized: "And the other settings that depend on the screen. A new iPhone starts with your last iPhone's."), "textformat.size"),
+        (String(localized: "Notifications"), String(localized: "What you turn off on one device stays on for the others."), "bell.badge.fill"),
+    ]
+
+    private func explained(_ item: (title: String, detail: String, systemImage: String)) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            AccentIconChip(systemImage: item.systemImage, size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.title).foregroundColor(.primary)
+                Text(item.detail).font(.caption).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
     }
 
     private func line(_ title: String, systemImage: String, value: String, empty: Bool) -> some View {
@@ -1277,14 +924,15 @@ struct CloudHistoryView: View {
 
 extension SettingsSearchEntry {
     static let cloudBackupEntries: [SettingsSearchEntry] = [
-        .init(title: "iCloud Backup", path: "Settings", keywords: "icloud backup sync save restore transfer new phone device profile family cloud export import progress data", destination: .cloudBackup),
-        .init(title: "Back Up Now", path: "Settings → iCloud Backup", keywords: "icloud backup now save upload manual", destination: .cloudBackup),
-        .init(title: "Restore from a Profile", path: "Settings → iCloud Backup", keywords: "icloud restore replace merge profile new phone transfer bookmarks tracker preview what changes", destination: .cloudBackup),
-        .init(title: "What's Included in a Backup", path: "Settings → iCloud Backup", keywords: "icloud backup included contents what size categories never location privacy", destination: .cloudBackup),
-        .init(title: "Backup History", path: "Settings → iCloud Backup", keywords: "icloud backup history log when last saved failed events", destination: .cloudBackup),
-        .init(title: "Export a Backup File", path: "Settings → iCloud Backup", keywords: "backup file export share airdrop save files transfer without icloud", destination: .cloudBackup),
-        .init(title: "Restore from a Backup File", path: "Settings → iCloud Backup", keywords: "backup file import restore open files airdrop transfer without icloud", destination: .cloudBackup),
-        .init(title: "Stop Backing Up on This Device", path: "Settings → iCloud Backup", keywords: "icloud backup off stop disable turn off", destination: .cloudBackup),
+        .init(title: "iCloud", path: "Settings", keywords: "icloud backup sync save restore transfer new phone mac ipad device same everywhere family cloud progress data", destination: .cloudBackup),
+        .init(title: "Sync Now", path: "Settings → iCloud", keywords: "icloud backup back up now sync save upload manual refresh", destination: .cloudBackup),
+        .init(title: "Use the Same Backup on Two Devices", path: "Settings → iCloud", keywords: "icloud sync mac iphone ipad share one backup same separate profile join", destination: .cloudBackup),
+        .init(title: "What's Included in a Backup", path: "Settings → iCloud → More Options", keywords: "icloud backup included contents what size categories never location privacy", destination: .cloudBackupMore),
+        .init(title: "Earlier Copies", path: "Settings → iCloud → More Options", keywords: "icloud earlier copies undo go back restore before sync version lost deleted", destination: .cloudBackupMore),
+        .init(title: "Backup History", path: "Settings → iCloud → More Options", keywords: "icloud backup history log when last saved failed events", destination: .cloudBackupMore),
+        .init(title: "Export a Backup File", path: "Settings → iCloud → More Options", keywords: "backup file export share airdrop save files transfer without icloud", destination: .cloudBackupMore),
+        .init(title: "Restore from a Backup File", path: "Settings → iCloud → More Options", keywords: "backup file import restore open files airdrop transfer without icloud", destination: .cloudBackupMore),
+        .init(title: "Stop Syncing This Device", path: "Settings → iCloud", keywords: "icloud backup off stop disable turn off", destination: .cloudBackup),
     ]
 }
 #endif

@@ -1029,7 +1029,7 @@ enum IslamArticleCatalog {
     static let byID: [String: IslamArticleEntry] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
 
     /// The index row a page with no row of its own is filed under for search: the page that leads to
-    /// it. The ten Qiraat imams' and twenty narrators' pages and the Textual Comparison open from The
+    /// it. The ten Qiraat imams' and twenty narrators' pages and the Riwayah Statistics page open from The
     /// 10 Qiraat; the Tajweed Foundations pages from Tajweed. Their text is in the corpus (2026-11-28,
     /// Abu: "Double check this for everything": a search must reach every page), and a result is
     /// filed, filtered and ordered as its parent is, but opens the page itself.
@@ -1891,9 +1891,15 @@ enum ArticleBlock {
     /// One, two, three, then seven: the steps of Sahih Muslim 821 (`AhrufStairCard`).
     case ahrufStair
     case qiraatWithinAhruf
+    /// The seven kinds of difference with a word of the ten for each (`QiraatSevenKindsCard`), and how many
+    /// places change the meaning, with who differs most from Hafs (`QiraatMeaningCard`). iPhone only.
+    case sevenKinds
+    case qiraatMeaning
     /// A picture, map or chart of `ArticleFigures` by its key (Figures/, 2026-12-21). iPhone only; a figure
     /// adds no words to the corpus, the paragraphs beside it carry them.
     case figure(String)
+    /// A 3D model by its `HolySite` raw value: its picture, which opens the model (`HolySiteCard`). iPhone only.
+    case holySite(String)
 
     // The diagrams of 2026-11-29 (ArticleDiagrams.swift; Abu: "I want more diagrams and explanations
     // and prettier stuff rather than a wall of text"). A view-based page writes the same arguments to
@@ -1945,6 +1951,11 @@ enum ArticleDoor {
     case provingIslam
     /// One of the six reading libraries (2026-11-24) whole, by its home (`IslamLibraryView`).
     case home(IslamArticleHome)
+    /// A tool or another resource of the Islam tab, by its raw value there ("zakahCalculator"): iOS, and only
+    /// where this app lists it.
+    case resource(String)
+    /// The Adhan tab's Fasting Tracker, where the app has that tab (iOS).
+    case fastingTracker
     /// A page on the web.
     case link(String, title: String, subtitle: String)
 }
@@ -2095,10 +2106,17 @@ struct ArticleBlockView: View {
                 AhrufStairCard()
             case .qiraatWithinAhruf:
                 QiraatWithinAhrufCard()
+            case .sevenKinds:
+                QiraatSevenKindsCard()
+            case .qiraatMeaning:
+                QiraatMeaningCard()
             case .figure(let key):
                 ArticleFigureCard(key)
+            case .holySite(let key):
+                HolySiteCard(key)
             #else
-            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf, .figure:
+            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf,
+                 .sevenKinds, .qiraatMeaning, .figure, .holySite:
                 EmptyView()
             #endif
             case .root(let key):
@@ -2125,7 +2143,7 @@ struct ArticleBlockView: View {
         switch block {
         case .lead, .root: return true
         case .text: return role == .lead
-        case .figure, .facts: return role == .summary
+        case .figure, .facts, .holySite: return role == .summary
         default: return false
         }
     }
@@ -2145,13 +2163,19 @@ extension ArticleBlock {
             #else
             return false
             #endif
+        case .holySite(let key):
+            #if os(iOS)
+            return HolySite(rawValue: key) != nil
+            #else
+            return false
+            #endif
         case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
             #if os(iOS)
             return true
             #else
             return false
             #endif
-        case .readings:
+        case .readings, .sevenKinds, .qiraatMeaning:
             #if os(iOS) && HAS_QURAN
             return QiraatVariantsStore.isBundled
             #else
@@ -2179,6 +2203,18 @@ extension ArticleDoor {
         case .prophetMiracle(let id):
             #if os(iOS)
             return ProphetMiraclesView.entries.contains { $0.id == id }
+            #else
+            return false
+            #endif
+        case .resource(let raw):
+            #if os(iOS)
+            return IslamView.articleResource(raw) != nil
+            #else
+            return false
+            #endif
+        case .fastingTracker:
+            #if os(iOS) && HAS_ADHAN
+            return true
             #else
             return false
             #endif
@@ -2351,6 +2387,31 @@ struct ArticleDoorRow: View {
             #else
             EmptyView()
             #endif
+        case .resource(let raw):
+            #if os(iOS)
+            if let resource = IslamView.articleResource(raw) {
+                // Guarded like the articles: the calculator leads to its article, which leads back to it.
+                OpenScreenLink(screen: .islamResource, id: raw) {
+                    IslamView.openedElsewhere(raw)
+                } label: {
+                    label(title: resource.title, subtitle: resource.subtitle, systemImage: resource.systemImage)
+                }
+            }
+            #else
+            EmptyView()
+            #endif
+        case .fastingTracker:
+            #if os(iOS) && HAS_ADHAN
+            OpenScreenLink(screen: .fastingTracker) {
+                FastingView().openScreen(.fastingTracker)
+            } label: {
+                label(title: AppLanguage.article("Fasting Tracker"),
+                      subtitle: AppLanguage.article("Mark your fasts and what you have to make up"),
+                      systemImage: "moon.stars.fill")
+            }
+            #else
+            EmptyView()
+            #endif
         case .link(let raw, let title, let subtitle):
             if let url = URL(string: raw) {
                 Link(destination: url) {
@@ -2395,7 +2456,7 @@ struct ArticleDoorRow: View {
             Spacer(minLength: 4)
 
             if external {
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "arrow.up.forward")
                     .font(.caption.weight(.semibold))
                     .foregroundColor(.secondary)
             }
@@ -3195,8 +3256,7 @@ struct AskAISearchSection: View {
 /// hands it the sections and the bottom bar.
 struct IslamArticleIndexSearch: ViewModifier {
     /// The index the bar searches. Its title, in English like the screen, says what it searches ("Search
-    /// How-To Guides", where every index read a bare "Search" until 2026-11-29), and its resource is what
-    /// the Share button beside it sends (Design Grammar section 9).
+    /// How-To Guides", where every index read a bare "Search" until 2026-11-29).
     let home: IslamArticleHome
     @Binding var searchText: String
     @Binding var barsCollapsed: Bool
@@ -3209,9 +3269,8 @@ struct IslamArticleIndexSearch: ViewModifier {
             .collapseBarsOnScroll($barsCollapsed)
             .adaptiveSafeArea(edge: .bottom) {
                 // The index screens are article screens: their bar reads English with them.
-                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                                   placeholder: AppLanguage.article("Search \(home.title)"),
-                                   share: PageShare(link: .resource(home.resourceID), title: AppLanguage.article(home.title)))
+                SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                          placeholder: AppLanguage.article("Search \(home.title)"))
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -3238,13 +3297,12 @@ extension View {
 
 // MARK: - A practice page's search
 
-/// The bottom bar of a page that lists its parts itself, the practices: a search field with Share beside it, as
+/// The bottom bar of a page that lists its parts itself, the practices: a search field, as
 /// on the foundations and the courses beside them (Abu, 2026-12-26: "consistency everywhere whether top bar bottom
 /// bar everywhere articles foundations courses practices"). While something is typed the page fades out under
 /// its results, as an article's does. Styles the page's List, so the page does not.
 struct PageFindBar<Results: View>: ViewModifier {
     let placeholder: String
-    let share: PageShare
     @ViewBuilder let results: (String) -> Results
 
     @State private var searchText = ""
@@ -3267,8 +3325,8 @@ struct PageFindBar<Results: View>: ViewModifier {
             // Before the bar: insets added first sit nearest the content.
             .applyConditionalListStyle()
             .adaptiveSafeArea(edge: .bottom) {
-                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                                   placeholder: placeholder, share: share)
+                SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                                   placeholder: placeholder)
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -3287,10 +3345,10 @@ struct PageFindBar<Results: View>: ViewModifier {
 }
 
 extension View {
-    /// A search field and Share at the foot of a page that lists its parts itself (`PageFindBar`).
-    func pageFindBar<Results: View>(_ placeholder: String, share: PageShare,
+    /// A search field at the foot of a page that lists its parts itself (`PageFindBar`).
+    func pageFindBar<Results: View>(_ placeholder: String,
                                     @ViewBuilder results: @escaping (String) -> Results) -> some View {
-        modifier(PageFindBar(placeholder: placeholder, share: share, results: results))
+        modifier(PageFindBar(placeholder: placeholder, results: results))
     }
 }
 
@@ -3381,8 +3439,6 @@ struct ArticleSearchChrome: ViewModifier {
     /// Built at the first query and kept while the page is the same (`articleID`).
     var page: (() -> IslamArticle?)? = nil
     var kind: ArticleSearchKind = .article
-    /// The page's share button, beside the bar (`SearchBarWithShare`); nil for a page with no link.
-    var share: PageShare? = nil
     /// The pages before and after this one, at the bar's two ends; nil for a page that stands alone.
     var steps: PageSteps? = nil
 
@@ -3434,9 +3490,9 @@ struct ArticleSearchChrome: ViewModifier {
             .scrollProgressBar(!searching && (kind == .article || steps != nil), following: nil)
             .articleListStyle(disableNowPlayingInset: disableNowPlayingInset, topContentMargin: topContentMargin)
             .adaptiveSafeArea(edge: .bottom) {
-                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                PageSearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
                                    placeholder: kind == .article ? "Search this article" : String(localized: "Search this page"),
-                                   share: share, steps: steps)
+                              steps: steps)
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)

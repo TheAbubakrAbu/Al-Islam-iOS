@@ -904,9 +904,8 @@ struct DuaView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
-                                   placeholder: String(localized: "Search duas"),
-                                   share: PageShare(link: .resource("commonDuas"), title: String(localized: "Dua & Supplications")))
+                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                          placeholder: String(localized: "Search duas"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -938,7 +937,7 @@ struct DuaView: View {
         .navigationTitle("Dua & Supplications")
         #endif
         #if os(iOS)
-        .islamSettingsToolbar()
+        .islamPageBar(resource: "commonDuas")
         .task {
             // The referenced duas' words, from the app's own Quran and hadith shelf.
             library.load()
@@ -1125,6 +1124,7 @@ private extension DuaCollection {
 
 struct DuaCollectionView: View {
     private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
     @ObservedObject private var hadithSettings = HadithSettings.shared
     @Environment(\.appearance) private var appearance
     @ObservedObject private var islamSettings = IslamSettings.shared
@@ -1309,10 +1309,8 @@ struct DuaCollectionView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
-                                   placeholder: String(localized: "Search \(current.displayTitle)"),
-                                   share: PageShare(link: .resource("commonDuas"), title: String(localized: "Dua & Supplications"),
-                                                    text: { [current] in current.shareText }))
+                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                          placeholder: String(localized: "Search \(current.displayTitle)"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -1328,14 +1326,18 @@ struct DuaCollectionView: View {
         .applyConditionalListStyle()
         #endif
         .compactListSectionSpacing()
-        .islamPageBar()
+        .islamPageBar(resource: "commonDuas")
+        #if os(iOS)
+        .pageBarShare(PageShare(link: .resource("commonDuas"), title: current.displayTitle, source: String(localized: "Dua & Supplications"),
+                                text: { [current] in current.shareText }))
+        #endif
         .navigationTitle(current.displayTitle)
         .onDisappear { DuaVoices.stop() }
         .onAppear {
             guard let dua = opening else { return }
             opening = nil
             // Under the push: the page arrives already on its dua.
-            DispatchQueue.main.async { proxy.scrollTo(dua, anchor: .top) }
+            pageOpening.whenBuilt { proxy.scrollTo(dua, anchor: .top) }
         }
         #if DEBUG
         // `-scrollToDua <index>`: scrolls to the collection's dua at that place (from 0), for
@@ -1638,7 +1640,7 @@ private enum DuaCollections {
     static let travel = DuaCollection(
         title: "Travel",
         subtitle: "Duas for setting out, the road, and returning home",
-        systemImage: "airplane",
+        systemImage: "suitcase.fill",
         introductionTitle: "Travel Duʿāʾs",
         introduction: String(localized: "From mounting the ride to returning home, the Prophet ﷺ wrapped the whole journey in remembrance. \"...that you may settle yourselves upon their backs and then remember the favor of your Lord.\" (Quran 43:13)"),
         items: [
@@ -1822,7 +1824,7 @@ final class HisnDuasStore: @unchecked Sendable {
             case "moon": return "moon.stars.fill"
             case "book": return "book.fill"
             case "landmark": return "building.columns.fill"
-            case "travel": return "airplane"
+            case "travel": return "suitcase.fill"
             case "food": return "fork.knife"
             case "home": return "house.fill"
             case "heart": return "heart.fill"
@@ -2499,10 +2501,7 @@ struct HisnDuaLibraryView: View {
                                             }
                                         }
                                         Spacer(minLength: 8)
-                                        Text("\(category.count)")
-                                            .font(.caption2.weight(.semibold).monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                            .hiddenInSimple(.sectionCounts)
+                                        CountPill(count: category.count, inRow: true)
                                     }
                                 }
                                 .scrollDownRow(situationRowID(category, library: library), isResult: !query.isEmpty)
@@ -2517,7 +2516,7 @@ struct HisnDuaLibraryView: View {
                     }
                 } else {
                     Section {
-                        LoadingStateView(message: nil, symbol: "text.book.closed", size: .page)
+                        LoadingRows(symbol: "text.book.closed")
                     }
                 }
             }
@@ -2539,16 +2538,15 @@ struct HisnDuaLibraryView: View {
         #endif
         }
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search Hisn al-Muslim"),
-                               share: PageShare(link: .resource("commonDuas"), title: String(localized: "Dua & Supplications")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search Hisn al-Muslim"))
                 .padding(.horizontal, 24)
                 .padding(.bottom, BottomBarCushion.standard)
                 .background(Color.white.opacity(0.00001))
         }
         .navigationTitle("Hisn al-Muslim")
         .navigationBarTitleDisplayMode(.inline)
-        .islamSettingsToolbar()
+        .islamPageBar(resource: "commonDuas")
         .pushDestination(item: $pushedCollection) { DuaCollectionView(collection: $0) }
         #if DEBUG
         // `-openHisnSituation <number>`: lands on one situation's page (al-Qahtani's chapter number),

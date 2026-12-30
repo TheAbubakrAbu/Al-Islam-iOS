@@ -837,7 +837,6 @@ struct HadithIsnadTreeView: View {
     @State private var carded: (id: Int, anchor: CGRect)?
     @State private var showsCard = false
     @State private var missing = false
-    @State private var showsAbout = false
     /// The tree as the scope leaves it, laid out; nil while it loads, or when the scope leaves
     /// nothing. Made by `redraw` when the tree arrives and when the scope changes, and held: it was
     /// a computed property the body read twice, so every pass of the page pruned and laid the tree
@@ -1009,7 +1008,7 @@ struct HadithIsnadTreeView: View {
                 }
             }
             if mode == .tree {
-            DisclosureGroup(isExpanded: $showsAbout) {
+            FoldOut(spacing: 4) {
                 if let name = summary.narrowness {
                     Text(verbatim: (name.isAaHaad
                         ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
@@ -1031,7 +1030,6 @@ struct HadithIsnadTreeView: View {
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
-            .tint(appearance.accent)
             }
         }
         .padding(.horizontal, 16)

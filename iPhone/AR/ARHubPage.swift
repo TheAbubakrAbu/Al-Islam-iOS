@@ -28,7 +28,6 @@ extension ARAvailability {
 struct ARHubPage: View {
     private let settings = Settings.shared
     @State private var opening: ARExperienceKind?
-    @State private var pictures: [HolySite: UIImage] = [:]
 
     /// What shows where things are: only on a device that can tell which way it points.
     private var liveKinds: [ARExperienceKind] { [.qibla, .sky, .crescent].filter(\.isOffered) }
@@ -87,14 +86,6 @@ struct ARHubPage: View {
             opening = kind
         }
         #endif
-        .task {
-            // One after the other, the Kaaba first: it is the quickest to draw.
-            let scale = UIScreen.main.scale
-            for site in HolySite.allCases where pictures[site] == nil {
-                let made = await Task.detached(priority: .userInitiated) { SitePicture.make(site, scale: scale) }.value
-                withAnimation(.easeOut(duration: 0.25)) { pictures[site] = made }
-            }
-        }
     }
 
     private func row(_ site: HolySite, line: String) -> some View {
@@ -108,20 +99,14 @@ struct ARHubPage: View {
     private static let chipSize: CGFloat = 44
 
     /// The model's own picture where a row elsewhere has a symbol, the size of the chips above it, so the
-    /// rows line up. Its symbol stands in until the picture is drawn.
+    /// rows line up.
     private func thumbnail(_ site: HolySite) -> some View {
-        ZStack {
-            AccentIconChip(systemImage: site.symbol, size: Self.chipSize)
-            if let picture = pictures[site] ?? SitePicture.ready(site) {
-                Image(uiImage: picture)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: Self.chipSize, height: Self.chipSize)
-                    .clipShape(RoundedRectangle(cornerRadius: Self.chipSize * 0.24, style: .continuous))
-                    .transition(.opacity)
-            }
-        }
-        .accessibilityHidden(true)
+        SitePicture.tile(site)
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+            .frame(width: Self.chipSize, height: Self.chipSize)
+            .clipShape(RoundedRectangle(cornerRadius: Self.chipSize * 0.24, style: .continuous))
+            .accessibilityHidden(true)
     }
 
     private static func symbol(_ kind: ARExperienceKind) -> String {

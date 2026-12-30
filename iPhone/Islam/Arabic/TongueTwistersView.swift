@@ -257,24 +257,21 @@ struct TongueTwistersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle("Tongue Twisters")
         .onDisappear { ArabicSpeech.shared.stop() }
         // The Arabic follows the alphabet's size slider, like every page of the Arabic Alphabet.
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "tongueTwisters")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("tongueTwisters"))
     }
 
     private func twisterSection(_ group: TongueTwister.Group, header: String, footer: String?, linksSoundAlikes: Bool = false) -> some View {

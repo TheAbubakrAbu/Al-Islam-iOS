@@ -17,22 +17,7 @@ private enum ActivityGoal {
     static func read() -> Int {
         // The reading plan is the Quran planner's (HAS_QURAN); without it the default stands.
         #if HAS_QURAN
-        if var plan = Settings.shared.quranPlan {
-            let surahs = QuranData.shared.quran
-            let total = QuranPlannerMath.totalAyahs(quran: surahs)
-            // The stored plan's day is still yesterday until the Quran tab has settled it, so on a new
-            // day the ring's goal was worked out from yesterday's morning total while "Today's target"
-            // on the same page rolled its own copy first: 216 beside 208 (2026-12-26). The same roll,
-            // on a copy.
-            let todayKey = QuranPlan.dayKey(for: Date())
-            if plan.dayKey != todayKey {
-                let completed = Settings.shared.khatmTotalCompleted(in: surahs)
-                plan.dayStartCompleted = max(0, completed - (plan.history?[todayKey] ?? 0))
-                plan.dayKey = todayKey
-            }
-            let target = QuranPlannerMath.todayTarget(plan: plan, totalAyahs: total, dayStartCompleted: plan.dayStartCompleted)
-            if target > 0 { return target }
-        }
+        if let today = PlannerToday(.khatm), !today.refs.isEmpty { return today.refs.count }
         #endif
         return 10
     }
@@ -151,12 +136,13 @@ struct ActivityDashboardCard: View {
 
             // The streak.
             HStack(spacing: 10) {
-                streakStat("\(streak.current)".localizedDigits, String(localized: "Streak"), systemImage: "flame.fill",
-                           spoken: (String(localized: "Activity streak"), Self.days(streak.current)))
-                streakStat("\(streak.longest)".localizedDigits, String(localized: "Longest"), systemImage: "trophy.fill",
-                           spoken: (String(localized: "Longest activity streak"), Self.days(streak.longest)))
-                streakStat(streak.freezeUsed ? String(localized: "Used") : "1".localizedDigits, String(localized: "Freeze"), systemImage: "snowflake",
-                           spoken: (String(localized: "Streak freeze"), streak.freezeUsed ? String(localized: "Used this month") : String(localized: "1 left this month")))
+                ProgressStatTile("\(streak.current)".localizedDigits, String(localized: "Activity streak"), systemImage: "flame.fill",
+                                 spoken: String(localized: "Activity streak"), spokenValue: Self.days(streak.current))
+                ProgressStatTile("\(streak.longest)".localizedDigits, String(localized: "Longest"), systemImage: "trophy.fill",
+                                 spoken: String(localized: "Longest activity streak"), spokenValue: Self.days(streak.longest))
+                ProgressStatTile(streak.freezeUsed ? String(localized: "Used") : "1".localizedDigits, String(localized: "Freeze"), systemImage: "snowflake",
+                                 spoken: String(localized: "Streak freeze"),
+                                 spokenValue: streak.freezeUsed ? String(localized: "Used this month") : String(localized: "1 left this month"))
             }
             // The three one height, whichever label wraps.
             .fixedSize(horizontal: false, vertical: true)
@@ -218,11 +204,29 @@ struct ActivityDashboardCard: View {
     }
 
     private static func days(_ n: Int) -> String { n == 1 ? String(localized: "1 day") : String(localized: "\(n) days") }
+}
 
-    /// `spoken` is the stat's name and value for VoiceOver, which read the icon ("Snow Flurry") and
-    /// every value in the row before any of the labels.
-    private func streakStat(_ value: String, _ label: String, systemImage: String,
-                            spoken: (label: String, value: String)) -> some View {
+/// One figure of Your Progress: the prayer streak's three and the activity streak's three, one look.
+struct ProgressStatTile: View {
+    @Environment(\.appearance) private var appearance
+
+    let value: String
+    let label: String
+    let systemImage: String
+    /// The figure's name and value for VoiceOver, which read the icon ("Snow Flurry") and every value in
+    /// the row before any of the labels.
+    let spoken: String
+    let spokenValue: String
+
+    init(_ value: String, _ label: String, systemImage: String, spoken: String, spokenValue: String? = nil) {
+        self.value = value
+        self.label = label
+        self.systemImage = systemImage
+        self.spoken = spoken
+        self.spokenValue = spokenValue ?? value
+    }
+
+    var body: some View {
         VStack(spacing: 3) {
             HStack(spacing: 4) {
                 Image(systemName: systemImage)
@@ -230,17 +234,21 @@ struct ActivityDashboardCard: View {
                 Text(value)
                     .font(.subheadline.weight(.bold).monospacedDigit())
             }
-            .foregroundColor(accent)
+            .foregroundColor(appearance.accent)
+            // Its own size, never shrunk: a strip shrinks or reflows as a whole.
             Text(label)
                 .font(.caption2)
                 .foregroundColor(.secondaryOnGlass)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
         }
+        // Every tile of a row its row's height, the contents from the top.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(appearance.accent.opacity(0.08)))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken.label)
-        .accessibilityValue(spoken.value)
+        .accessibilityLabel(spoken)
+        .accessibilityValue(spokenValue)
     }
 }
 

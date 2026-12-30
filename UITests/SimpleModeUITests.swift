@@ -39,6 +39,14 @@ final class SimpleModeUITests: XCTestCase {
         XCTFail("the permissions page offered neither Skip nor an enabled Continue")
     }
 
+    /// The welcome's very last page asks nothing: its one button ends the welcome.
+    private func leaveFeaturesPage(_ app: XCUIApplication) {
+        XCTAssertTrue(app.staticTexts["What makes Al-Islam special"].waitForExistence(timeout: 8), "the welcome does not end on its features")
+        XCTAssertFalse(app.buttons["welcomeSkip"].exists && app.buttons["welcomeSkip"].isHittable, "a page that asks nothing has a Skip")
+        Thread.sleep(forTimeInterval: 0.8)
+        app.buttons["Start Exploring"].tap()
+    }
+
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         // Traveling Mode never turns itself on here: a simulator placed far from its stored home drops the "Traveling
@@ -507,12 +515,18 @@ final class SimpleModeUITests: XCTestCase {
                       "More Resources does not list the Zakah Calculator")
     }
 
-    /// A first launch walks the welcome's pages (what the app is, About You, Location and Notifications,
-    /// Simple or Full), each after the first skippable on its own, and the last can choose Simple: the
-    /// app then opens in Simple Mode.
-    func testSplashCanChooseSimple() {
-        // Page mode off: with it on, the Quran tab opens straight onto the mushaf (the reader hides
-        // the root's More button this test looks for), which has nothing to do with the welcome.
+    /// Al-Islam's own questions, between About You and the permissions, each left by its Skip.
+    private func skipQuestions(_ app: XCUIApplication, from first: Int = 0) {
+        for title in ["Make it yours", "How do you like to read?", "The Quran, your way"].dropFirst(first) {
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 5), "the welcome did not come to \(title)")
+            XCTAssertTrue(app.buttons["welcomeSkip"].waitForExistence(timeout: 5), "\(title) has no Skip")
+            app.buttons["welcomeSkip"].tap()
+        }
+    }
+
+    /// A first launch walks the welcome's pages, and what is chosen on them is how the app then opens: Pages, chosen on
+    /// How do you like to read, opens the Quran as the mushaf.
+    func testWelcomeChoicesTakeEffect() {
         let app = launch(["-seedBool", "THEfirstLaunch=1,simpleMode=0,quranPageMode=0"])
         let getStarted = app.buttons["Get Started"]
         XCTAssertTrue(getStarted.waitForExistence(timeout: 15), "no splash on a first launch")
@@ -520,24 +534,66 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Which describes you best?"].waitForExistence(timeout: 5),
                       "Get Started did not move to About You")
         app.buttons["welcomeSkip"].tap()
-        XCTAssertTrue(app.staticTexts["Prayer times for where you are"].waitForExistence(timeout: 5),
-                      "skipping About You did not move to the permissions page")
-        leavePermissionsPage(app)
-        XCTAssertTrue(app.staticTexts["Simple or Full?"].waitForExistence(timeout: 5),
-                      "leaving the permissions did not move to the Simple or Full page")
-        app.buttons["splashChoiceSimple"].tap()
+        XCTAssertTrue(app.staticTexts["Make it yours"].waitForExistence(timeout: 5), "About You did not move to the color")
         app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["How do you like to read?"].waitForExistence(timeout: 5), "no List or Pages page")
+        let pages = app.buttons["Pages"]
+        pages.tap()
+        XCTAssertTrue(pages.isSelected, "Pages was not chosen")
+        app.buttons["Continue"].tap()
+        // Back shows the answer just given.
+        XCTAssertTrue(app.staticTexts["The Quran, your way"].waitForExistence(timeout: 5), "no font and translation page")
+        app.buttons["welcomeBack"].tap()
+        XCTAssertTrue(app.staticTexts["How do you like to read?"].waitForExistence(timeout: 5), "Back did not go back")
+        XCTAssertTrue(app.buttons["Pages"].isSelected, "the answer was lost on the way back")
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["The Quran, your way"].waitForExistence(timeout: 5), "no font and translation page")
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["Prayer times for where you are"].waitForExistence(timeout: 5),
+                      "the last question did not move to the permissions page")
+        leavePermissionsPage(app)
+        leaveFeaturesPage(app)
+        XCTAssertTrue(app.tabBars.buttons["Quran"].firstMatch.waitForExistence(timeout: 10), "the splash did not end")
+        app.terminate()
+        let again = launch(["-launchTabSettings", "-settingsOpen", "quran"])
+        let layout = again.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[d] 'Mushaf Pages' OR value CONTAINS[d] 'Mushaf Pages'")).firstMatch
+        XCTAssertTrue(layout.waitForExistence(timeout: 15), "choosing Pages in the welcome was not kept")
+    }
+
+    /// The redone welcome, for someone who has the app already (`Settings.showsWelcomeToEveryone`): once, on their own
+    /// choices, and skipping all of it changes nothing.
+    func testWelcomeComesBackOnce() {
+        // The question about a new country's calculation method is not this test's: the simulator's place moves between tests.
+        let app = launch(["-welcomeEveryone", "-calculationAutomatic", "NO",
+                          "-seedBool", "THEfirstLaunch=0,simpleMode=0,quranPageMode=1,whatsNew.welcomeVersionSeen=0,calculationAutoChanged=0"])
+        XCTAssertTrue(app.staticTexts["A few quick choices"].waitForExistence(timeout: 15), "the welcome did not come back")
+        app.buttons["Get Started"].tap()
+        let reading = app.staticTexts["How do you like to read?"]
+        let deadline = Date().addingTimeInterval(25)
+        while !reading.exists, Date() < deadline {
+            if app.buttons["welcomeSkip"].exists, app.buttons["welcomeSkip"].isHittable { app.buttons["welcomeSkip"].tap() }
+            _ = reading.waitForExistence(timeout: 1.5)
+        }
+        XCTAssertTrue(app.buttons["Pages"].isSelected, "the reader's own choice is not the one picked")
         let quranTab = app.tabBars.buttons["Quran"].firstMatch
-        XCTAssertTrue(quranTab.waitForExistence(timeout: 10), "the splash did not end")
-        quranTab.tap()
-        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 10),
-                      "choosing Simple on the splash did not turn Simple Mode on")
+        while !(quranTab.exists && quranTab.isHittable), Date() < deadline.addingTimeInterval(25) {
+            for name in ["welcomeSkip", "Start Exploring"] where app.buttons[name].exists && app.buttons[name].isHittable {
+                app.buttons[name].tap()
+                break
+            }
+            Thread.sleep(forTimeInterval: 1.5)
+        }
+        XCTAssertTrue(quranTab.isHittable, "the welcome did not end")
+        app.terminate()
+        let again = launch(["-welcomeEveryone", "-calculationAutomatic", "NO"])
+        XCTAssertFalse(again.staticTexts["A few quick choices"].exists, "the welcome came back a second time")
+        XCTAssertTrue(again.tabBars.buttons["Quran"].firstMatch.waitForExistence(timeout: 10), "the app did not open on its tabs")
     }
 
     /// Every page of the welcome that asks something has a Skip of its own, and Skip moves one page on,
     /// never out of the whole walk (Abu, 2026-10-19: "have each page option have a skip button but don't
     /// have way to leave the tutorial completely"). The first page asks nothing and has Get Started
-    /// alone (2026-11-05); About You's second step carries Skip with Back beside it.
+    /// alone (2026-11-05); every page after About You has Back beside its Skip (2026-12-29).
     func testEveryWelcomePageSkipsOnlyItself() {
         let app = launch(["-seedBool", "THEfirstLaunch=1,simpleMode=0,quranPageMode=0"])
         let skip = app.buttons["welcomeSkip"]
@@ -551,19 +607,15 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(skip.waitForExistence(timeout: 5), "About You has no Skip")
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Revert'")).firstMatch.tap()
         app.buttons["Continue"].tap()
-        XCTAssertTrue(app.buttons["welcomeBack"].waitForExistence(timeout: 5), "About You's second step has no Back")
-        XCTAssertTrue(skip.exists, "About You's second step has no Skip")
-        skip.tap()
+        XCTAssertTrue(app.buttons["welcomeBack"].waitForExistence(timeout: 5), "the first question has no Back")
+        skipQuestions(app)
         XCTAssertTrue(app.staticTexts["Prayer times for where you are"].waitForExistence(timeout: 5),
-                      "Skip on About You did not move to the permissions page")
+                      "Skip on the last question did not move to the permissions page")
         XCTAssertTrue(skip.waitForExistence(timeout: 5), "the permissions page has no Skip")
         skip.tap()
-        XCTAssertTrue(app.staticTexts["Simple or Full?"].waitForExistence(timeout: 5),
-                      "Skip on the permissions page did not move to the Simple or Full page")
-        XCTAssertTrue(skip.exists, "the Simple or Full page has no Skip")
-        skip.tap()
+        leaveFeaturesPage(app)
         XCTAssertTrue(app.tabBars.buttons["Quran"].firstMatch.waitForExistence(timeout: 10),
-                      "Skip on the last page did not end the welcome")
+                      "Start Exploring did not end the welcome")
     }
 
     /// Nothing asks for location over the welcome's first pages; the permissions page asks when its
@@ -583,6 +635,7 @@ final class SimpleModeUITests: XCTestCase {
         getStarted.tap()
         XCTAssertTrue(app.buttons["welcomeSkip"].waitForExistence(timeout: 5), "no About You page")
         app.buttons["welcomeSkip"].tap()
+        skipQuestions(app)
         let allowLocation = app.buttons["permissionsAllowLocation"]
         XCTAssertTrue(allowLocation.waitForExistence(timeout: 5), "no Allow Location button on the permissions page")
         XCTAssertFalse(springboard.alerts.firstMatch.exists, "a system prompt rose before Allow Location was tapped")
@@ -591,9 +644,11 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(prompt.waitForExistence(timeout: 15), "Allow Location did not ask")
         let allow = prompt.buttons["Allow While Using App"]
         if allow.exists { allow.tap() } else { prompt.buttons.firstMatch.tap() }
+        // On a busy Mac the prompt outlives its tap, and XCTest answers one it meets on the way to Skip with Don't Allow.
+        if !prompt.waitForNonExistence(timeout: 10), allow.exists { allow.tap() }
+        XCTAssertTrue(prompt.waitForNonExistence(timeout: 10), "the prompt did not close")
         leavePermissionsPage(app)
-        XCTAssertTrue(app.staticTexts["Simple or Full?"].waitForExistence(timeout: 5), "no Simple or Full page")
-        app.buttons["Continue"].tap()
+        leaveFeaturesPage(app)
         XCTAssertTrue(app.tabBars.buttons["Quran"].firstMatch.waitForExistence(timeout: 10), "the splash did not end")
         Thread.sleep(forTimeInterval: 3)
         XCTAssertFalse(springboard.alerts.firstMatch.exists, "the tab asked again right after the welcome")
@@ -837,8 +892,12 @@ final class SimpleModeUITests: XCTestCase {
         door.waitUntilStill()
         door.tap()
         let row = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '112:1'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "the seeded bookmark is not on the list")
+        _ = app.navigationBars["Bookmarked Āyahs"].waitForExistence(timeout: 10)
         clearAchievements(in: app)
+        // It is the last of them on a simulator that has bookmarks of its own.
+        row.scrollIntoViewIfNeeded(in: app, tries: 20)
+        XCTAssertTrue(row.exists, "the seeded bookmark is not on the list")
+        row.liftAboveTheBars(in: app)
         let place = row.frame
 
         func swipeAway() {
@@ -853,7 +912,10 @@ final class SimpleModeUITests: XCTestCase {
         let remove = app.buttons["Remove Bookmark"].firstMatch
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "a bookmark with a note went without a question")
         attachScreenshot("the question")
-        app.buttons["Cancel"].firstMatch.tap()
+        // A card at the row that was swiped, not an alert in the middle of the screen (2026-12-30). It has no
+        // Cancel on it: a tap beside it is the way out.
+        XCTAssertLessThan(abs(remove.frame.midY - place.midY), 240, "the question does not stand at the row")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: place.midY > app.frame.midY ? 0.2 : 0.85)).tap()
         XCTAssertTrue(remove.waitForNonExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1.5)
         attachScreenshot("after Cancel")
@@ -940,7 +1002,8 @@ final class SimpleModeUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 2)
         attachScreenshot("Actions sheet after play, kept open")
         XCTAssertTrue(actionsSheetSwitch(app).exists, "Play This Ayah closed the sheet with the switch on")
-        XCTAssertTrue(app.buttons["Play This Āyah"].exists, "the sheet's tiles went away")
+        // The tile that played it stops it while it sounds: "Stop" to the eye, "Stop Playing" when spoken.
+        XCTAssertTrue(app.buttons["Stop Playing"].exists || app.buttons["Play This Āyah"].exists, "the sheet's tiles went away")
         if app.buttons["Stop playing"].exists { app.buttons["Stop playing"].firstMatch.tap() }
     }
 
@@ -1432,7 +1495,9 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(replace.waitForExistence(timeout: 5), "nothing asked before the note was replaced")
         attachScreenshot("Replace Notes")
         replace.tap()
-        let refused = app.staticTexts["Note not saved"].waitForExistence(timeout: 5)
+        // The notice at the top of the screen: what happened, then why, in one text.
+        let refused = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Note not saved'")).firstMatch
+            .waitForExistence(timeout: 5)
         attachScreenshot("Note not saved")
         XCTAssertTrue(refused, "the note was refused without a word")
         XCTAssertTrue(app.textViews["Note"].exists, "the editor closed on a note it did not keep")
@@ -1777,6 +1842,8 @@ final class SimpleModeUITests: XCTestCase {
             XCTAssertTrue(next.isHittable, "grid \(grid): the khatm has no place to read on from")
             XCTAssertTrue(app.buttons["khatmJuz30"].exists, "grid \(grid): the thirty juz are not on the card")
             attachScreenshot("Khatm, grid \(grid)")
+            // A tap on a list that is still coasting from the swipe only stops it.
+            Thread.sleep(forTimeInterval: 2)
             next.tap()
             XCTAssertTrue(app.buttons["readerTitleMenu"].waitForExistence(timeout: 10), "grid \(grid): it did not open the surah")
             app.terminate()
@@ -1844,15 +1911,53 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(lesson(4), "Next did not go on")
         previous.tap()
         XCTAssertTrue(lesson(3), "Previous did not go back")
-        let gear = app.navigationBars.buttons["Islam settings"].firstMatch
-        XCTAssertTrue(gear.exists, "no Settings on a lesson")
-        let ai = app.navigationBars.buttons["Ask AI"].firstMatch
-        if ai.exists { XCTAssertGreaterThan(gear.frame.minX, ai.frame.minX, "Settings is not in the corner") }
         attachScreenshot("Lesson bars")
-        gear.tap()
+        openPageMenu(in: app, "a lesson")
+        app.buttons["Islam Settings"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS[c] 'Islam Settings'")).firstMatch
-            .waitForExistence(timeout: 8), "the gear did not open Islam Settings")
+            .waitForExistence(timeout: 8), "the menu did not open Islam Settings")
         app.terminate()
+    }
+
+    /// Opens a page's one ⋯, after checking that it is the only button at the right of its bar and stands in the
+    /// corner (Design Grammar 9d), and that the menu is up.
+    private func openPageMenu(in app: XCUIApplication, _ page: String) {
+        let menu = app.navigationBars.buttons["pageMoreMenu"].firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 20), "no ⋯ on \(page)")
+        XCTAssertGreaterThan(menu.frame.midX, app.frame.width - 60, "the ⋯ of \(page) is not in the corner")
+        let others = app.navigationBars.firstMatch.buttons.allElementsBoundByIndex
+            // The bar wraps its button in one without a name, around the same place.
+            .filter { $0.exists && $0.frame.midX > app.frame.width / 2 && $0.frame.width < 100 && !$0.frame.intersects(menu.frame) }
+        XCTAssertTrue(others.isEmpty, "\(page) has other buttons at its right: \(others.map { "\($0.label) \($0.frame)" })")
+        menu.tap()
+        XCTAssertTrue(app.buttons["Islam Settings"].firstMatch.waitForExistence(timeout: 8), "no Islam Settings in the menu of \(page)")
+    }
+
+    /// Every page of the Islam tab has the same bar (Abu, 2026-12-29: "all places where share exists I want
+    /// consistency between all of them"): one ⋯ in the corner with Share, Copy Link and Islam Settings in it, no gear
+    /// or eye beside it, and Share opens the one share screen.
+    func testEveryPageSharesFromItsOneMenu() {
+        let pages: [(name: String, arguments: [String], english: Bool, share: String)] = [
+            ("an article", ["-islamOpenArticle", "ReligionsNewProphetsView"], false, "Share Article"),
+            ("the letters outside Arabic", ["-islamDestination", "arabicAlphabet", "-arabicTopic", "nonArabicLetters"], false, "Share Page"),
+            ("a letter", ["-islamDestination", "arabicAlphabet", "-islamOpenLetter", "\u{067E}"], true, "Share Letter"),
+            ("the Zakah calculator", ["-islamDestination", "zakahCalculator"], false, "Share Page"),
+        ]
+        for page in pages {
+            let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=0,THEfirstLaunch=0"] + page.arguments)
+            openPageMenu(in: app, page.name)
+            XCTAssertTrue(app.buttons["Copy Link"].firstMatch.exists, "no Copy Link on \(page.name)")
+            let english = app.buttons.matching(NSPredicate(format: "label IN {'Hide English', 'Show English'}")).firstMatch
+            XCTAssertEqual(english.exists, page.english, "Hide English on \(page.name)")
+            attachScreenshot("Menu of \(page.name)")
+            app.buttons["Share"].firstMatch.tap()
+            XCTAssertTrue(app.navigationBars[page.share].waitForExistence(timeout: 10), "Share on \(page.name) did not open \(page.share)")
+            for mode in ["Image", "Text", "Link"] {
+                XCTAssertTrue(app.segmentedControls.buttons[mode].exists, "no \(mode) in the share of \(page.name)")
+            }
+            attachScreenshot("Share of \(page.name)")
+            app.terminate()
+        }
     }
 
     /// A practice is searched from the bottom, as a course is: the field narrows the page to the tests and drills

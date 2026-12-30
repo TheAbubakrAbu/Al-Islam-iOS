@@ -58,6 +58,22 @@ struct RiwayahNarratorProfile: Identifiable, Hashable {
         guard let bornAH else { return String(localized: "d. \(String(diedAH).localizedDigits) AH (\(diedCE.localizedDigits) CE)") }
         return String(localized: "\(String(bornAH).localizedDigits)–\(String(diedAH).localizedDigits) AH (d. \(diedCE.localizedDigits) CE)")
     }
+
+    /// "Warsh an Nafi", "ad-Duri an Abi Amr": his riwayah, named as the pickers and the pills name it.
+    var riwayahName: String {
+        String(localized: "\(name.localizedDisplay) an \(Self.afterAn(masterID.localizedDisplay))")
+    }
+
+    /// The same on an English page.
+    var englishRiwayahName: String { "\(name.englishDisplay) ʿan \(Self.afterAn(masterID.englishDisplay))" }
+
+    /// After "an" (from), an Abu is an Abi.
+    private static func afterAn(_ imam: String) -> String {
+        for (plain, after) in [("Abū ", "Abī "), ("Abu ", "Abi "), ("أبو ", "أبي ")] where imam.hasPrefix(plain) {
+            return after + imam.dropFirst(plain.count)
+        }
+        return imam
+    }
 }
 
 enum QiraatProfiles {
@@ -813,6 +829,13 @@ struct QiraahMasterDetailView: View {
                 }
 
                 #if os(iOS) && HAS_QURAN
+                // His narrators are heard without a hamzah their page writes (Abu, 2026-12-29).
+                if profile.id == Settings.Riwayah.hamzahTeacher {
+                    Section(header: Text("THE HAMZAH AT A STOP")) {
+                        HamzahStopFigure().padding(.vertical, 4)
+                        QiraatHamzahDoorRow()
+                    }
+                }
                 // How long he holds each madd, both his narrators' where they differ (The Madds of the Ten).
                 QiraatMaddSection(tags: QiraatProfiles.narrators(ofMaster: profile.id).map(\.id))
                 // The other nine round him, from the readings table (Qiraat Stats draws all twenty).
@@ -907,7 +930,7 @@ struct RiwayahNarratorDetailView: View {
                 // every qiraah and riwayah"): teacher by teacher up to the Prophet ﷺ, and the students
                 // below (2026-09-12: "a chain from the narrator, both teacher and student, all the way
                 // to the Prophet, and an image of it"). It stood under the biography and the hallmarks.
-                QiraatIsnadSection(title: String(localized: "\(profile.name.localizedDisplay) an \(profile.masterID.localizedDisplay)"),
+                QiraatIsnadSection(title: profile.riwayahName,
                                    subtitle: String(localized: "\(profile.arabic) · the chain of the narration to the Prophet ﷺ"),
                                    sentence: QiraatIsnad.sentence(master: profile.masterID, highlighting: profile.id),
                                    chain: QiraatIsnad.chain(narrator: profile.id))
@@ -941,6 +964,12 @@ struct RiwayahNarratorDetailView: View {
 
                 #if os(iOS)
                 #if HAS_QURAN
+                if let note = QiraatHamzah.recordingNote(profile.id) {
+                    Section(header: Text("THE HAMZAH AT A STOP")) {
+                        Text(note).font(.prose)
+                        QiraatHamzahDoorRow()
+                    }
+                }
                 QiraatMaddSection(tags: [profile.id])
                 // The other nineteen round him, from the readings table.
                 QiraatClosenessSection(subject: .narrator(profile.id))

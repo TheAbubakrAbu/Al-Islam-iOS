@@ -8,6 +8,28 @@ import CoreLocation
 
 // MARK: - Traveling
 
+/// How the traveling pictures lay a distance along a road (Abu, 2026-12-29: "make it at least a little to scale
+/// obviously not 100% cause I'm 8000 miles away but it seems like I'm 100"). To true scale the 48 miles would be a
+/// hair's width beside 8,000, so the miles are drawn closer together the farther out they are, by one rule for
+/// both pictures: at 100 miles the line is most of the way there, at 1,000 a third, at 8,000 a sixth.
+enum TravelScale {
+    /// How many times as far along the road as the 48-mile line.
+    static func reach(_ meters: CLLocationDistance) -> Double {
+        pow(max(meters, 0) / Settings.travelThresholdM, 0.35)
+    }
+
+    /// Round distances to mark on a road that ends at `away`, in the unit the locale measures in, each with where it
+    /// falls between home (0) and there (1). The first of these to be placed keep their room.
+    static func marks(before away: CLLocationDistance) -> [(label: String, place: Double)] {
+        let unit: UnitLength = Locale.current.measurementSystem == .metric ? .kilometers : .miles
+        return [1_000.0, 100, 5_000, 10_000, 500, 2_500].compactMap { value in
+            let meters = Measurement(value: value, unit: unit).converted(to: .meters).value
+            guard meters < away else { return nil }
+            return (value.formatted(.number.precision(.fractionLength(0))), reach(meters) / reach(away))
+        }
+    }
+}
+
 /// Home, the 48 miles round it, and where the phone is now.
 struct HomeDistancePicture: View {
     let home: String
@@ -17,21 +39,24 @@ struct HomeDistancePicture: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.layoutDirection) private var direction
 
-    /// The line sits at the middle: what is short of it fills the first half, and beyond it each doubling
-    /// takes the same step, so Jeddah and Jakarta both fit.
-    private var place: CGFloat {
-        guard let away else { return 0 }
-        let line = Settings.travelThresholdM
-        guard away > line else { return CGFloat(0.5 * away / line) }
-        return min(0.5 + CGFloat(log2(away / line)) * 0.075, 0.94)
+    /// Where the 48-mile line and the reader stand on the road. The line is in the middle until there is no more
+    /// room beyond it; from there on the reader is at the road's end, and it is the line that moves towards home.
+    private var places: (line: CGFloat, here: CGFloat) {
+        let line = Settings.travelThresholdM, end = 0.94
+        guard let away else { return (0.5, 0) }
+        guard away > line else { return (0.5, CGFloat(0.5 * away / line)) }
+        let reach = TravelScale.reach(away), here = min(0.5 * reach, end)
+        return (CGFloat(here / reach), CGFloat(here))
     }
 
     var body: some View {
-        let accent = appearance.accent, traveling = (away ?? 0) >= Settings.travelThresholdM
+        let accent = appearance.accent, traveling = (away ?? 0) >= Settings.travelThresholdM, places = places
         HeightFromWidth(height: { _ in 132 }) {
             GeometryReader { geometry in
                 let width = geometry.size.width, ground: CGFloat = 78, left: CGFloat = 26, right = width - 14
-                let line = left + (right - left) * 0.5, here = left + (right - left) * place
+                let line = left + (right - left) * places.line, here = left + (right - left) * places.here
+                // Under the reader's mark, and always on the card.
+                let words = traveling ? min(max(here, line + 34), right - 26) : min(max(here, left + 38), line - 34)
                 ZStack(alignment: .topLeading) {
                     // Beyond the line the mode is on.
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -47,8 +72,16 @@ struct HomeDistancePicture: View {
                     }
                     .stroke(accent, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
 
+                    ForEach(marks(from: left, line: line, here: here), id: \.label) { mark in
+                        Capsule().fill(accent).frame(width: 2, height: 9).position(x: mark.x, y: ground)
+                        Text(verbatim: mark.label)
+                            .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                            .fixedSize().position(x: mark.x, y: ground - 14)
+                    }
+
                     chip("house.fill", filled: false).position(x: left, y: ground)
-                    label(home, detail: String(localized: "Home")).frame(width: line - 8, alignment: .leading).offset(x: 0, y: ground + 22)
+                    label(home, detail: String(localized: "Home"))
+                        .frame(width: traveling ? max(words - 44, 40) : line - 8, alignment: .leading).offset(x: 0, y: ground + 22)
                     Text(verbatim: TravelingModeBanner.distanceText(Settings.travelThresholdM))
                         .font(.caption2.weight(.bold)).foregroundStyle(accent)
                         .fixedSize().position(x: line, y: 14)
@@ -58,8 +91,7 @@ struct HomeDistancePicture: View {
                         chip(traveling ? "suitcase.fill" : "figure.walk", filled: true).position(x: max(here, left + 34), y: ground)
                         label(TravelingModeBanner.distanceText(away), detail: String(localized: "You, now"))
                             // Short of the line it stands over the road: under it is the home city's name.
-                            .fixedSize().position(x: traveling ? min(max(here, line + 34), right - 26) : min(max(here, left + 38), line - 34),
-                                                  y: traveling ? ground + 38 : ground - 34)
+                            .fixedSize().position(x: words, y: traveling ? ground + 38 : ground - 34)
                     }
                 }
                 .environment(\.layoutDirection, .leftToRight)
@@ -69,6 +101,20 @@ struct HomeDistancePicture: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("How Far From Home"))
         .accessibilityValue(Text(verbatim: away.map { String(localized: "You are \(TravelingModeBanner.distanceText($0)) away now.") } ?? home))
+    }
+
+    /// The round distances with room for their numbers between the line and the reader's mark.
+    private func marks(from left: CGFloat, line: CGFloat, here: CGFloat) -> [(label: String, x: CGFloat)] {
+        guard let away, away > Settings.travelThresholdM else { return [] }
+        var placed: [(label: String, x: CGFloat)] = []
+        for mark in TravelScale.marks(before: away) {
+            let x = left + (here - left) * CGFloat(mark.place)
+            // Its number is centered on it: half of it, and some air, before the dashed line.
+            let half = (mark.label as NSString).size(withAttributes: [.font: UIFont.preferredFont(forTextStyle: .caption2)]).width / 2
+            guard x >= line + half + 6, x <= here - 34, placed.allSatisfy({ abs($0.x - x) >= 38 }) else { continue }
+            placed.append((mark.label, x))
+        }
+        return placed
     }
 
     private func chip(_ symbol: String, filled: Bool) -> some View {

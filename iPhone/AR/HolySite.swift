@@ -36,6 +36,9 @@ enum HolySite: String, CaseIterable, Identifiable {
         self == .hajj ? ("HowToHajjView", String(localized: "How to Perform Hajj"), "list.number") : nil
     }
 
+    /// Its tile on the Islam tab (`IslamDestination`'s raw value), which its page's Share links to.
+    var resource: String { rawValue + "3D" }
+
     /// The name on its door: a tile, a row, its page's title.
     var title: String {
         switch self {
@@ -53,6 +56,16 @@ enum HolySite: String, CaseIterable, Identifiable {
         case .nabawi: return String(localized: "The Prophet's Mosque")
         case .aqsa: return String(localized: "Al-Masjid al-Aqsa")
         case .hajj: return String(localized: "The Land of the Hajj")
+        }
+    }
+
+    /// The same name on an article's card, in the language the articles are in.
+    var articleName: String {
+        switch self {
+        case .kaaba: return AppLanguage.article("The Kaaba")
+        case .nabawi: return AppLanguage.article("The Prophet's Mosque")
+        case .aqsa: return AppLanguage.article("Al-Masjid al-Aqsa")
+        case .hajj: return AppLanguage.article("The Land of the Hajj")
         }
     }
 

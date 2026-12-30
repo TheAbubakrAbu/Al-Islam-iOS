@@ -58,14 +58,14 @@ struct TajweedRuleFrequencyView: View {
                     wordsSection
                 } else {
                     Section {
-                        LoadingStateView(message: nil, symbol: "chart.bar", size: .page)
+                        LoadingRows(symbol: "chart.bar")
                     }
                 }
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedFoundations")
         .navigationTitle("How Often Each Rule Comes")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.tajweedRuleFrequency)
@@ -182,10 +182,7 @@ private struct TajweedRuleFrequencyRow: View {
                     .arabicName(.caption)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 8)
-                Text("\(rule.count.formatted()) marks")
-                    .font(.caption)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                CountPill(count: rule.count, countText: String(localized: "\(rule.count.formatted()) marks"))
             }
             if let colors = TajweedRuleTimes.whatItColors(rule.category) {
                 Text(colors)

@@ -466,6 +466,31 @@ final class IslamPicturesTests: XCTestCase {
         XCTAssertEqual(Set(ArticleFigures.all.keys).subtracting(shown), [], "written but shown in no article")
     }
 
+    /// A 3D model and a tool are named by a key too, and a card or a door whose key names nothing draws nothing.
+    func testEveryModelAndToolAnArticleNamesExists() throws {
+        let islam = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("iPhone/Islam")
+        let models = try NSRegularExpression(pattern: #"(?:\.holySite|HolySiteCard)\("(\w+)"\)"#)
+        let tools = try NSRegularExpression(pattern: #"\.resource\("(\w+)"\)"#)
+        var shown = Set<HolySite>()
+        var opened = Set<String>()
+        let files = FileManager.default.enumerator(at: islam, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+        try XCTSkipIf(files.isEmpty, "the source is not beside the tests here")
+        for file in files where file.pathExtension == "swift" {
+            let text = try String(contentsOf: file, encoding: .utf8), whole = NSRange(text.startIndex..., in: text)
+            for match in models.matches(in: text, range: whole) {
+                let key = String(text[Range(match.range(at: 1), in: text)!])
+                shown.insert(try XCTUnwrap(HolySite(rawValue: key), "\(file.lastPathComponent) shows \(key), which is no model"))
+            }
+            for match in tools.matches(in: text, range: whole) {
+                let key = String(text[Range(match.range(at: 1), in: text)!])
+                XCTAssertNotNil(IslamView.articleResource(key), "\(file.lastPathComponent) opens \(key), which is no resource")
+                opened.insert(key)
+            }
+        }
+        XCTAssertEqual(shown, Set(HolySite.allCases))
+        XCTAssertTrue(opened.isSuperset(of: ["zakahCalculator", "rakahCounter"]))
+    }
+
     /// What the figures draw stands inside its own scale, and no two of its parts share a name.
     func testFiguresStandInsideTheirScales() {
         for (key, figure) in ArticleFigures.all {
@@ -751,5 +776,34 @@ final class IslamPicturesTests: XCTestCase {
         // A soft hyphen is a place the word may break, so each half is measured alone.
         XCTAssertGreaterThan(WordFit.size("Halb\u{AD}schwestern", from: 11, weight: .medium, width: width),
                              WordFit.size("Halbschwestern", from: 11, weight: .medium, width: width))
+    }
+
+    /// The models' pictures are finished ones in the app (`SitePicture`), so that no page builds a model to show
+    /// one. A model that has changed since needs its picture drawn again.
+    func testTheModelsPicturesAreTheModels() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("SitePictures", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        for site in HolySite.allCases {
+            let shipped = try XCTUnwrap(UIImage(named: SitePicture.name(site)), "\(site) has no picture")
+            XCTAssertNotNil(UIImage(named: SitePicture.name(site) + " Tile"), "\(site) has no small picture")
+            let drawn = try XCTUnwrap(SitePicture.make(site))
+            try drawn.pngData()?.write(to: folder.appendingPathComponent("\(site.rawValue).png"))
+            let (a, b) = (try Self.shades(shipped), try Self.shades(drawn))
+            let apart = zip(a, b).map { abs(Double($0) - Double($1)) }.reduce(0, +) / Double(a.count)
+            XCTAssertLessThan(apart, 4, "\(site)'s picture is not its model any more: python3 Scripts/site_pictures.py \(folder.path)")
+        }
+    }
+
+    /// A picture as 80 by 50 greys, small enough that the grain of a compressed file does not count.
+    private static func shades(_ image: UIImage) throws -> [UInt8] {
+        let picture = try XCTUnwrap(image.cgImage)
+        var greys = [UInt8](repeating: 0, count: 80 * 50)
+        try greys.withUnsafeMutableBytes { bytes in
+            let context = try XCTUnwrap(CGContext(data: bytes.baseAddress, width: 80, height: 50, bitsPerComponent: 8, bytesPerRow: 80,
+                                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue))
+            context.interpolationQuality = .high
+            context.draw(picture, in: CGRect(x: 0, y: 0, width: 80, height: 50))
+        }
+        return greys
     }
 }

@@ -239,7 +239,7 @@ enum HelpDoorCatalog {
         // With Automatic Traveling Mode on, the switch is the location's to flip, not the reader's
         // (its page disables it the same way).
         if !settings.travelAutomatic {
-            travelActions.append(.toggle(String(localized: "Traveling Mode"), isOn: settings.travelingMode, systemImage: "airplane") { on in
+            travelActions.append(.toggle(String(localized: "Traveling Mode"), isOn: settings.travelingMode, systemImage: "suitcase.fill") { on in
                 settings.setTravelingModeManually(on)
             })
         }
@@ -254,7 +254,7 @@ enum HelpDoorCatalog {
             HelpDoor(id: "adhan.travel", tipID: "adhan.travel", title: String(localized: "Traveling?"),
                      caption: String(localized: "Shorter, combined prayers away from home."),
                      answerName: settings.travelAutomatic ? String(localized: "Traveling Mode, set automatically") : String(localized: "Traveling Mode"),
-                     systemImage: "airplane", tint: SettingsTint.prayer,
+                     systemImage: "suitcase.fill", tint: SettingsTint.prayer,
                      landing: .page(.prayerPage(.travelingMode)),
                      value: onOff(settings.travelingMode), isOn: settings.travelingMode,
                      actions: travelActions),
@@ -752,7 +752,7 @@ struct HelpDoorsSheet: View {
                             ForEach(section.tips) { tip in
                                 HelpFeatureRow(tip: tip, unfolded: unfolded.contains(tip.id)) {
                                     settings.hapticFeedback()
-                                    withAnimation(AppPerformance.shouldReduceAnimations ? nil : .easeInOut(duration: 0.2)) {
+                                    RowGrowth.toggle {
                                         if unfolded.contains(tip.id) { unfolded.remove(tip.id) } else { unfolded.insert(tip.id) }
                                     }
                                 } open: { destination in
@@ -852,8 +852,7 @@ private struct HelpFeatureRow: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(unfolded ? .isSelected : [])
-
-            if unfolded {
+            .opensBelow(unfolded, spacing: 8) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(tip.detail.localizedDigits)
                         .font(.footnote)
@@ -877,7 +876,6 @@ private struct HelpFeatureRow: View {
                     }
                 }
                 .padding(.leading, Self.chipSize + 12)
-                .transition(.opacity)
             }
         }
         .padding(.vertical, 2)

@@ -275,6 +275,51 @@ final class FootnotesTests: XCTestCase {
 
     // MARK: Drawing
 
+    // MARK: The numbers that are in the text already, and the taps
+
+    /// QuranEnc writes the marks "[1]" into the translation and opens each note's line with the same mark, and a text's
+    /// numbers may start above 1.
+    func testBracketedNotesAreTakenApart() {
+        let line = "Dan apabila dibacakan[4] kepada mereka ayat-ayat Kami[5]."
+        let marks = FootnoteStyle.bracketedNumbers(in: line)
+        XCTAssertEqual(marks.map(\.number), [4, 5])
+        XCTAssertEqual(marks.map { (line as NSString).substring(with: $0.range) }, ["[4]", "[5]"])
+
+        let written = "[4] The first note, which cites 2:255 [1] in the middle.\n[5] The second,\nover two lines."
+        let notes = FootnoteStyle.apart(written, numbers: FootnoteStyle.bracketedNumbers(in: written), keepsMark: true)
+        XCTAssertEqual(notes.map(\.number), [4, 5])
+        XCTAssertEqual(notes.map(\.mark), ["[4]", "[5]"])
+        XCTAssertEqual(notes.map(\.text), ["The first note, which cites 2:255 [1] in the middle.", "The second,\nover two lines."])
+    }
+
+    func testANoteWithNoNumberStaysWhole() {
+        let notes = FootnoteStyle.apart(" One note. ", numbers: [], keepsMark: true)
+        XCTAssertEqual(notes, [Footnote(number: nil, text: "One note.")])
+        let led = "Of the editor: \n\u{00B9} The first."
+        let apart = FootnoteStyle.apart(led, numbers: FootnoteStyle.raisedNumbers(in: led), keepsMark: false)
+        XCTAssertEqual(apart.map(\.number), [nil, 1])
+        XCTAssertEqual(apart.map(\.text), ["Of the editor:", "The first."])
+    }
+
+    func testRaisedNumbersAreRead() {
+        XCTAssertEqual(FootnoteStyle.raisedNumbers(in: "a\u{00B9} b\u{00B9}\u{2070} c").map(\.number), [1, 10])
+    }
+
+    /// A tap on a number opens that note, and says where the number stands so its card can point there.
+    func testANumberIsALinkToItsNote() throws {
+        let url = try XCTUnwrap(FootnoteStyle.link(12, at: 57))
+        XCTAssertEqual(FootnoteStyle.tapped(url), FootnoteStyle.Tapped(number: 12, place: 57))
+        XCTAssertNil(FootnoteStyle.tapped(try XCTUnwrap(URL(string: "https://quran.com/2/255"))))
+
+        let line = "He created man[1] from clay."
+        let linked = FootnoteStyle.linking(AttributedString(line), source: line, numbers: FootnoteStyle.bracketedNumbers(in: line), accent: .green)
+        XCTAssertEqual(String(linked.characters), line)
+        let tappable = linked.runs.compactMap { run in run.link.map { (String(linked[run.range].characters), $0) } }
+        // The word before the number is part of the target: a raised digit alone is too small for a finger.
+        XCTAssertEqual(tappable.map(\.0).joined(), "man[1]")
+        XCTAssertEqual(Set(tappable.compactMap { FootnoteStyle.tapped($0.1)?.number }), [1])
+    }
+
     func testNumbersAreDrawnAfterThePaint() {
         XCTAssertEqual(FootnoteStyle.raised(1234567890), "¹²³⁴⁵⁶⁷⁸⁹⁰")
         let source = "The Most High, the Most Great."

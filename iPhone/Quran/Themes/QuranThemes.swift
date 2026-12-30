@@ -24,6 +24,11 @@ struct ThemeTopic: Identifiable {
     let ayahs: [String]
     /// The QUL pack's Arabic name, where it has one (empty for the English-only corpus).
     var arabicName: String = ""
+    /// The other names it is found under, where the libraries file one topic under several (`TopicLibrary`).
+    var otherNames: [String] = []
+    /// Its name in the library it comes from, when the merged topic is shown under another: what its colour is
+    /// read from (`ThemeColorGuide`), so a topic keeps the colour it always had.
+    var sourceName: String = ""
 
     /// The name a reader sees: the Arabic one in an Arabic interface when there is one. DISPLAY only:
     /// search, ranking and ids keep `name`.
@@ -515,12 +520,9 @@ struct ThemesBrowseView: View {
         if let kept = corpus.groups[family] { return kept }
         let made: [(domain: String, topics: [ThemeTopic])]
         if let qul = family.qulFamily {
-            let store = QuranTopicsStore.shared
-            made = store.sections(for: qul).map { section in
-                (section.title, section.topics.map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) })
-            }
+            made = TopicLibrary.shared.sections(for: qul)
         } else {
-            made = ThematicTopicsStore.shared.topicsByDomain()
+            made = ThematicTopicsStore.shared.topicsByDomain().map { ($0.domain, TopicLibrary.shared.once($0.topics)) }
         }
         if !made.isEmpty { corpus.groups[family] = made }
         return made
@@ -528,7 +530,7 @@ struct ThemesBrowseView: View {
 
     private func folds(of topic: ThemeTopic) -> (words: [String], arabic: String) {
         if let kept = corpus.folds[topic.id] { return kept }
-        let made = (words: [topic.name, topic.description, topic.category].map { settings.cleanSearch($0, whitespace: true) },
+        let made = (words: ([topic.name, topic.description, topic.category] + topic.otherNames).map { settings.cleanSearch($0, whitespace: true) },
                     arabic: topic.arabicName.isEmpty ? "" : settings.cleanSearch(topic.arabicName, whitespace: true))
         corpus.folds[topic.id] = made
         return made
@@ -604,10 +606,7 @@ struct ThemesBrowseView: View {
                             Text(theme.name)
                                 .font(.subheadline)
                             Spacer()
-                            Text("\(theme.count)")
-                                .font(.caption.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(.secondary)
-                                .hiddenInSimple(.sectionCounts)
+                            CountPill(count: theme.count, inRow: true)
                             Button {
                                 settings.hapticFeedback()
                                 withAnimation(.easeInOut) { themeHighlights.remove(theme.id) }
@@ -635,7 +634,7 @@ struct ThemesBrowseView: View {
             // The credits hide while searching, the app's convention for trailing footers.
             if !isSearching {
                 Section(footer:
-                    Text(family.footnote.localizedDigits)
+                    Text(verbatim: "\(family.footnote.localizedDigits) \(String(localized: "A topic these libraries file under several names, or in several of them, is shown once, with the ayahs of all of them."))")
                 ) { EmptyView() }
             }
         }
@@ -796,15 +795,7 @@ struct ThemesBrowseView: View {
 
                 // The ayah count as a pill rather than bare grey digits - it is the row's one piece of
                 // quantitative information and it reads as a tag, not as trailing punctuation.
-                Text("\(topic.ayahs.count)")
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(settings.accentColor.color)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(
-                        Capsule().fill(settings.accentColor.color.opacity(0.12))
-                    )
-                    .hiddenInSimple(.sectionCounts)
+                CountPill(count: topic.ayahs.count, inRow: true)
             }
 
             if !topic.description.isEmpty {
@@ -850,17 +841,16 @@ struct ThemeTopicDetailView: View {
     /// (`SurahView.compactRows`), so an ayah row is compact everywhere or nowhere.
     @AppStorage("quranSurahSearchCompact") private var compactRows = false
 
-    /// The QUL topic behind a "qul-N" id, for the extras the QSAC rows do not have.
-    private var qulTopic: QuranTopicsStore.Topic? {
-        guard topic.id.hasPrefix("qul-"), let id = Int(topic.id.dropFirst(4)) else { return nil }
-        return QuranTopicsStore.shared.topic(id: id)
-    }
-
     var body: some View {
-        let qul = qulTopic
+        // The second library's own topics behind this one, for the extras the first has not: the one with the most
+        // to say heads the page, and the subtopics and related topics of all of them are listed, each once.
         let store = QuranTopicsStore.shared
-        let subtopics = qul.map { store.children(of: $0) } ?? []
-        let related = qul.map { $0.related.compactMap { store.topic(id: $0) } } ?? []
+        let library = TopicLibrary.shared
+        let members = library.qulMembers(of: topic.id)
+        let qul = members.first
+        let subtopics = library.once(members.flatMap { store.children(of: $0) }.map(library.shown)).filter { $0.id != topic.id }
+        let related = library.once(members.flatMap(\.related).compactMap { store.topic(id: $0) }.map(library.shown))
+            .filter { $0.id != topic.id }
         let ancestors = qul.map { store.ancestors(of: $0) } ?? []
 
         // The title block only where it says more than the bar's title: an Arabic name, a place in
@@ -936,18 +926,15 @@ struct ThemeTopicDetailView: View {
                     ForEach(subtopics) { child in
                         NavigationLink {
                             LazyDestination {
-                                ThemeTopicDetailView(topic: child.asThemeTopic(parentName: topic.name), onOpenAyah: onOpenAyah)
+                                ThemeTopicDetailView(topic: child, onOpenAyah: onOpenAyah)
                             }
                         } label: {
                             HStack {
-                                Text(child.name)
+                                Text(TopicNames.nameUnderItsEntry(child))
                                     .font(.subheadline)
                                 Spacer()
                                 if !child.ayahs.isEmpty {
-                                    Text("\(child.ayahs.count)")
-                                        .font(.caption.weight(.semibold).monospacedDigit())
-                                        .foregroundStyle(settings.accentColor.color)
-                                        .hiddenInSimple(.sectionCounts)
+                                    CountPill(count: child.ayahs.count, inRow: true)
                                 }
                             }
                         }
@@ -957,7 +944,7 @@ struct ThemeTopicDetailView: View {
 
             if !related.isEmpty {
                 Section(header: Text("RELATED")) {
-                    TopicChipFlow(topics: related.map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) })
+                    TopicChipFlow(topics: related)
                         .padding(.vertical, 4)
                 }
             }

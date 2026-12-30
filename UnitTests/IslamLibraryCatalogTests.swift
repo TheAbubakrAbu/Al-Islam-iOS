@@ -263,11 +263,11 @@ final class IslamLibraryCatalogTests: XCTestCase {
         }
     }
 
-    /// Every page of the Islam tab has the Islam Settings gear in the same corner (Abu, 2026-12-26: "consistency
+    /// Every page of the Islam tab has the same bar, one ⋯ in the same corner (Abu, 2026-12-26: "consistency
     /// everywhere whether top bar bottom bar everywhere articles foundations courses practices"; Design Grammar 9d). A
     /// new page gets it from `searchablePage`, `selectableArticleList` or `.islamPageBar()`. Read from the source, for
     /// no list of the pages exists: what has a title and none of the three has to be named here, with its reason.
-    func testEveryIslamPageHasTheSettingsGear() throws {
+    func testEveryIslamPageHasTheSameBar() throws {
         let without: Set<String> = [
             // Sheets: a page over the page, closed and not settled in.
             "TashkeelDetailSheet", "ReadingKeySheet", "LetterTracingChooser", "LetterShareSheet", "JournalEditorSheet",
@@ -279,7 +279,7 @@ final class IslamLibraryCatalogTests: XCTestCase {
             // An article's diagrams, inside the article's own bar.
             "ArticleVisualsPage",
         ]
-        let bars = [".islamPageBar()", ".searchablePage(", ".selectableArticleList(", ".islamSettingsToolbar"]
+        let bars = [".islamPageBar(", ".searchablePage(", ".selectableArticleList(", ".islamSettingsToolbar"]
         let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("iPhone")
         let page = try NSRegularExpression(pattern: #"^(?:private |fileprivate )?struct (\w+)[^\n]*\{\n.*?^\}"#,
@@ -295,7 +295,7 @@ final class IslamLibraryCatalogTests: XCTestCase {
                     read += 1
                     let name = String(source[Range(match.range(at: 1), in: source)!])
                     XCTAssertTrue(without.contains(name) || bars.contains(where: body.contains),
-                                  "\(file.lastPathComponent): \(name) has a title and no Settings gear: write .islamPageBar() before its title")
+                                  "\(file.lastPathComponent): \(name) has a title and no bar: write .islamPageBar() before its title")
                 }
             }
         }

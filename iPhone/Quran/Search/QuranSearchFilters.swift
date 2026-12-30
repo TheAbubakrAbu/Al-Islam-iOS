@@ -391,6 +391,8 @@ struct DrawnSegmentedSwitch<Value: Hashable>: View {
         let value: Value
         let title: String
         var count: Int? = nil
+        /// Its count is on its way: a small turning mark in the count's place.
+        var counting = false
         var id: Value { value }
     }
 
@@ -436,6 +438,8 @@ struct DrawnSegmentedSwitch<Value: Hashable>: View {
                                 .fontWeight(.medium)
                                 .monospacedDigit()
                                 .foregroundStyle(Color.secondary)
+                        } else if segment.counting {
+                            CountingMark()
                         }
                     }
                     .font(font)
@@ -460,6 +464,19 @@ struct DrawnSegmentedSwitch<Value: Hashable>: View {
                 .accessibilityAddTraits(chosen ? .isSelected : [])
             }
         }
+    }
+}
+
+/// A number still being counted: a small turning mark where the number will stand (Abu, 2026-12-29: "instead of
+/// putting a 0 then changing out a small loading view").
+struct CountingMark: View {
+    var body: some View {
+        ProgressView()
+            .controlSize(.mini)
+            .scaleEffect(0.85)
+            .frame(width: 14, height: 14)
+            .tint(.secondary)
+            .accessibilityLabel("Searching")
     }
 }
 

@@ -6,13 +6,15 @@ The standing rules from the Tilawa Guide apply unchanged: no commit or push unle
 
 ## 1. In plain words
 
-**What the user sees.** After the About You welcome, one more screen: "Save your progress to iCloud?" It is optional, and "Not now" is never asked again (it lives in Settings from then on). Saying yes asks for a name for this backup ("Abu's iPhone"), and from then on the app quietly keeps a copy of their bookmarks, prayer tracker, khatm, tasbih, journal, favourites, achievements and settings in their own iCloud. Settings shows when it last saved, and has Back Up Now, Restore, Rename, Delete and Stop.
+**What the user sees.** One switch, "Sync with iCloud", on the iCloud page in Settings, and one optional page near the end of the welcome (the page after it, inside the same stage, shows what makes the app special). With it on, the app keeps a copy of their bookmarks, prayer tracker, khatm, tasbih, journal, favourites, achievements and settings in their own iCloud, and every device that uses the same backup stays the same (section 14). The page says whether it is in sync and when, with Sync Now under it. Everything else is behind More Options: the backup's name, what is in it, its history, earlier copies, a backup file, and the other backups in the account.
 
-**Several people, one iCloud.** Each device keeps its own named profile. A mother's iPad and a son's iPhone on one family Apple ID each write to their own profile and never touch the other's. Six profiles fit; a seventh asks which old one to delete.
+**Several devices, one person.** A device that finds a backup from the person's other device offers it in one tap: "Use the Same as My iPhone". What is on both is put together, nothing is lost, and the two are the same from then on.
 
-**A new phone.** The welcome screen lists the profiles already in iCloud ("Abu's iPhone, iPhone 15 Pro, saved yesterday"). Picking one restores it and the new phone carries that profile on.
+**Several people, one iCloud.** Each keeps a backup of their own: "Keep Them Separate" on the same card. A mother's iPad and a son's iPhone on one family Apple ID never touch each other's. Six backups fit; a seventh asks which old one to delete.
 
-**Restore always asks how.** Replace makes this device match the backup exactly, settings included (the new-phone choice). Merge adds the backup's things to what is already here and leaves this device's settings alone (the second-device choice). Nothing is ever restored without the user asking.
+**A new phone.** The welcome's first page finds the backup and offers it. Taking it answers every question the welcome asks, so only the permissions are left.
+
+**Copy Its Things Here** (More Options, on another backup, and Restore from a File) still asks how, once: Replace makes this device match, Merge adds.
 
 **What never leaves the device.** Location, in any form. The app promises "your location stays on your device" in its permission prompt, so the saved home city, favourite locations and cached prayer times are not backed up; a restored device finds its own location. Downloaded audio and the Ask AI chat are not backed up either: the first is re-downloadable, and the second is kept on this device only (`Documents/askai-conversation.json`), so Erase Everything deletes it with the rest (`Settings.deviceOnlyDocumentFiles`).
 
@@ -36,8 +38,8 @@ Code cannot do these, and the feature does not work for real users without them.
 | # | Decision | Why |
 |---|---|---|
 | 1 | **CloudKit private database**, one record per profile, the data as a compressed file attached to the record. | `NSUbiquitousKeyValueStore` tops out at 1MB and 1024 keys, and the prayer tracker (up to 3,660 days) plus khatm (about 6000 ayah keys) plus the journal pass that. iCloud Drive documents upload whenever the system chooses, so "last backed up" could never be truthful, and a fresh install often sees an empty folder for minutes, which reads as "my backup is gone". CloudKit saves either succeed or fail, right away, with a reason. |
-| 2 | **One device writes a profile.** Not live two-way sync. | This is what Abu described ("it gets updated repeatedly and replaces it"). Live sync between two devices needs deletion tracking or deleted bookmarks come back, and the watch protocol's own header records how the naive version of that went wrong. A backup that is always whole and always one device's truth cannot half-apply. |
-| 3 | **Taking over a profile is allowed and detected.** A new phone that picks an existing profile becomes its writer; the old phone notices at its next save, stops, and says so in Settings. | The new-phone case must work, and two devices silently overwriting each other must not. |
+| 2 | **One device writes a profile.** Not live two-way sync. **Replaced on 2026-12-29 by decision 19.** | This is what Abu described ("it gets updated repeatedly and replaces it"). Live sync between two devices needs deletion tracking or deleted bookmarks come back, and the watch protocol's own header records how the naive version of that went wrong. A backup that is always whole and always one device's truth cannot half-apply. |
+| 3 | **Taking over a profile is allowed and detected.** (Since decision 19 a second device shares it instead; only a device still on an older version is taken over from.) A new phone that picks an existing profile becomes its writer; the old phone notices at its next save, stops, and says so in Settings. | The new-phone case must work, and two devices silently overwriting each other must not. |
 | 4 | **Replace restores content and settings. Merge restores content only.** | Two choices, each with one clear meaning, no third switch. A new phone wants everything back; a second device wants the bookmarks but keeps its own text size. |
 | 5 | **Picking an existing profile always restores first, then claims it.** There is no "overwrite that profile with this device" button. | Nothing in iCloud is ever destroyed except by an explicit Delete. Someone who wants this device to win chooses Merge and loses nothing. |
 | 6 | **Location is never backed up** (home city, favourite locations, current location, cached prayer times, city anchor). | The location prompt's own words are "your location stays on your device". |
@@ -53,6 +55,9 @@ Code cannot do these, and the feature does not work for real users without them.
 | 16 | **Content categories: one table, five readers** (`ContentCategory`). | The same thirteen names appear in the Reset dialog (what it keeps), the Erase dialog (what it deletes), the iCloud page's What's Included (with live counts and the size), the restore preview (here against the backup, category by category) and a profile's one-line summary. The script fails when a content key is in no category, so nothing can be backed up without a name the user can read. |
 | 17 | **A backup file, beside iCloud.** Export writes the same snapshot to a file for the share sheet; Restore from a File reads one back through the same restore sheet, preview and Replace/Merge question included. | A family member moving to an Apple ID of their own, or anyone who does not use iCloud. The file is the same bytes as the iCloud payload, so nothing new can go wrong inside it. No document type is declared, so a received file is saved to Files and picked from there; declaring one (tap to open) is an Info.plist change Abu can ask for. |
 | 18 | **A history the user can read.** Every save, skipped save, restore, export, failure, takeover, rename, delete and stop: a date and one line, the last 30, kept on the device. | "Did it actually back up?" should never need a guess. |
+| 19 | **Devices can share one backup, and stay in step** (section 14). 2026-12-29. | Abu: "right now iCloud has one backup for phone and one backup for Mac. I never asked for that I just want my Mac to be synced with my phone. Make it easy and simple and following the motto." What decision 2 feared (deleted bookmarks coming back) is answered by keeping, on each device, the state the two last agreed on. Several people on one Apple ID still work: each keeps a backup of their own. |
+| 20 | **Settings are shared; text sizes, notifications and location are not.** Abu said yes to this on 2026-12-29, with the next one. | A 27 inch screen and a phone want different sizes, and a prayer should not be announced from every device in the house. |
+| 21 | **Deleting on one device deletes on the other**, unless it was changed there since. | It is what syncing means. Each device keeps full copies of itself from before big changes (Earlier Copies), so a slip can be undone. |
 
 ### Still Abu's call
 
@@ -198,6 +203,7 @@ Merge works on the JSON inside each blob, generically, so the backup code needs 
 ## 8. Flow and screens
 
 - **Root stage.** `AlIslamApp.RootStage` gains `.cloudOffer`, after `.aboutYou`, gated on `cloudOfferVersionSeen` against `Settings.cloudOfferCurrentVersion` (the About You pattern: bump to re-ask everyone). Shown to every user once, existing installs included. A launch carrying `-skipNotificationPrompt` never sees it; `-showCloudOffer` forces it.
+- **2026-12-29:** the stage has no name to type any more. With another device's backup in the account it offers that one ("Use the same backup as your iPhone?"); without, one button, "Turn On iCloud". The Settings page below was rebuilt the same day: section 14.
 - **No iCloud account:** the stage still shows, explains that the device is not signed in to iCloud, and offers "Not now". It never blocks the app.
 - **Settings.** A "iCloud Backup" page: status line, the profile card, Back Up Now, Restore from a Profile, Rename, Manage Profiles (delete, with confirmation naming what the profile holds), Stop Backing Up on This Device. Sheets use `.sheetDismissToolbar`; destructive actions confirm; pickers are never animated.
 - **Failures are quiet.** No account, no network, quota full and taken-over all appear as the status line, never as a modal in the middle of reading.
@@ -294,7 +300,44 @@ The rule for this pass: the user should never have to guess what is in a backup,
 - **The status line** carries the last backup's size and whether it was automatic.
 - **Backup file.** Export a Backup File (share sheet; `Al-Islam Backup 2026-09-21.islambackup`) and Restore from a File (the Files picker; any file, the magic bytes decide). The footer says what it is for.
 
+## 14. One backup, several devices (2026-12-29)
+
+**How it was.** Each device wrote a backup of its own, because one name per device was the first request (decision 2). Abu's iPhone and Mac therefore had one each and never met.
+
+**How it is.** The devices that share a backup each run the same round (`CloudSyncRound.run`): look at the backup's tag, fetch it if someone else has saved, combine, write what is new here, upload what is new there. The upload says which saved state it replaces, so when two devices save at once the second is refused and simply goes round again.
+
+**The base.** After every round a device puts by the state it and iCloud agreed on (`CloudSyncFiles`, Application Support/CloudSync, never in a backup). Every later change is read against it, which is how "deleted here" is told from "never had it".
+
+| What happened | What both end up with |
+|---|---|
+| Added on either | Both have it |
+| Deleted on one, untouched on the other | Gone from both |
+| Deleted on one, changed on the other | The changed one stays |
+| Counted on both (tasbih, openings, pages) | The two counts added: 33 and 33 make 66 |
+| A prayer marked on both | Prayed beats missed; otherwise the later mark |
+| The same journal entry written on both | Both texts are kept |
+| One setting changed on both | The later change |
+| First time together (no base) | Everything from both, nothing deleted, the larger of each count, and the iPhone's settings |
+
+`CloudSyncMerge` is pure (dictionaries in, dictionaries out) and uses the kinds in `CloudMergeRules` (section 7). A new content key needs nothing here: its rule there is enough. A new count that both devices add to goes into the list of counts at the top of `CloudSyncMerge`.
+
+**What stays with each device** (`CloudSyncMerge.staysOnDevice`): text sizes and what depends on the screen, every notification choice, and how a screen was last left. The backup holds one copy of these per device, so a new iPhone starts from the last iPhone's and not from the Mac's. Location is in no backup at all.
+
+**When it runs** (`CloudBackupManager.appMoved`): on opening, on coming back, on leaving, every few minutes while the app is open, and on Sync Now. It is not instant: that needs push notifications, which this app does not ask Apple for. A change is never written under someone's hands: while a sheet or the keyboard is up, a surah is open or a recitation plays, the round waits ("Changes Waiting").
+
+**Nothing is lost.**
+- Before joining, and before the first change of each day, the device saves a full copy of itself: More Options, Earlier Copies. If that copy cannot be written (no room left), nothing on the device changes and the page says why (`CloudSyncNoCopy`).
+- Joining never deletes the device's old backup in iCloud. It is listed under More Options until the person deletes it.
+- What cannot be read is set aside, never taken for "deleted".
+- An upload whose answer never came back is recognised at the next round (`landed`), so its counts are not added twice.
+
+**No CloudKit change.** What the devices need to know of each other is inside the payload (`CloudSnapshot.sync`); the record and its ten fields are as they were, and nothing has to be deployed. A device on a version from before this one cannot read who shares the backup: it stops saving and says so until it is updated, and keeps everything it has.
+
+**Trying it without iCloud.** `-cloudFolder <path>` (DEBUG) puts a folder on the Mac in iCloud's place, so two simulators can share one; `-cloudFolderOffline` takes the network away. The rules are in `UnitTests/CloudSyncTests.swift`, with two and three pretend devices. A real account is only ever on a real device.
+
 ## Progress log
+
+- **2026-12-29 (one backup for every device).** Section 14, decisions 19 to 21, the page rebuilt (`CloudSyncPage.swift`), the welcome's iCloud page without a name to type, and the backup offered on the welcome's first page.
 
 - **2026-12-22 (the lists caught up).** `check_cloud_manifest.py` had 50 keys in no list. 20 were real choices no backup carried (the word card's Simple options, the Qiraat Explorer's place, mode and marks, the Islam search's remembered sort and kinds, Ask AI's scope, the alphabet's side and letter combinations, the surah info language, Don't Ask Again on article length): now preferences. 13 belong to the phone (flight sightings and the airport banner's state, the pauses, two widget copies, one retired key): device-only. 17 were not saved keys at all, so the script now skips animation names, material values, Apple's keys and `#if DEBUG`, and reads every `enum Key`. The pauses are their own group, `Settings.pauseStorageKeys`: never backed up (`naggingPausedUntil` used to be), and still cleared by a reset. A real backup and Replace on the simulator: the choices came back, the pauses stayed as the phone had them. `cloudkit_schema.sh status`: `Profile` complete in both environments.
 

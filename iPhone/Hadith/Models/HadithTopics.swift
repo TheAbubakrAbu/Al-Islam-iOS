@@ -380,7 +380,7 @@ struct HadithTopicView: View {
 
                 if loading {
                     Section {
-                        LoadingStateView(message: nil, symbol: "book.closed", size: .page)
+                        LoadingRows(symbol: "book.closed")
                     }
                 } else {
                     // Which books it comes from, a tap on one going to it: a subject may run to a hundred
@@ -721,7 +721,7 @@ private struct HadithHistoryDestination: View {
             } else if data != nil {
                 HadithReferenceView(book: book, chapter: nil, hadith: idInBook, suffix: nil, byRowNumber: true)
             } else {
-                LoadingStateView(message: nil, symbol: "book.closed", size: .page)
+                LoadingPage(symbol: "book.closed")
             }
         }
         .task {

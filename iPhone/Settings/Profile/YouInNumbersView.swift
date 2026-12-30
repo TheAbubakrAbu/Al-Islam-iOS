@@ -1182,7 +1182,7 @@ struct YouInNumbersView: View {
                 }
             }
         } header: {
-            Text("STREAK")
+            Text(String(localized: "Activity streak").localizedUppercase)
         }
 
         if span.actions > 0 {
@@ -1607,7 +1607,7 @@ struct YouInNumbersView: View {
                     }
                 }
             } header: {
-                Text("STREAK")
+                Text(String(localized: "Prayer streak").localizedUppercase)
             }
         } else {
             Section { emptyRow(String(localized: "Mark your prayers in the Prayer Tracker and they are drawn here."), "checkmark.circle") }

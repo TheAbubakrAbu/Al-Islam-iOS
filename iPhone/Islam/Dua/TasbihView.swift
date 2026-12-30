@@ -438,8 +438,10 @@ struct TasbihView: View {
     /// Only for "Show Tasbih Stats" (Islam Settings, Libraries). The slice publishes on a settings
     /// change, never on a count, so the counter's taps still re-render nothing here.
     @ObservedObject private var islamSettings = IslamSettings.shared
-    /// Apple Music-style bar minimization: true while scrolling down.
-    @State private var barsCollapsed = false
+    #if os(iOS)
+    /// Whether the counter is the slim bar. Held, not observed: only the card reads it (`BarShrink`).
+    @State private var cardSize = TasbihCardSize()
+    #endif
     @State private var selectedDhikrIndex: Int = TasbihCounters.freeIndex
 
     @AppStorage("tasbihFreeLabel") private var freeLabel = ""
@@ -506,7 +508,7 @@ struct TasbihView: View {
             }
             .applyConditionalListStyle()
         }
-        .islamPageBar()
+        .islamPageBar(resource: "tasbihCounter")
         .navigationTitle("TasbeeH Counter")
     }
 
@@ -551,11 +553,13 @@ struct TasbihView: View {
             .themedListRowBackground()
         }
         // A plain adaptive inset (safeAreaBar on iOS 26): just the card, no wrapping stack and no solid
-        // backdrop, so it floats like every other bottom bar and never shrinks on scroll.
+        // backdrop, so it floats like every other bottom bar. It covers a third of the page, so it is a slim
+        // bar once the list is scrolled (`TasbihCardSize`).
         // Applied BEFORE the bottom bar below it: bottom safe-area insets stack outward, so the inset
         // added first sits nearest the content and later ones go underneath it. With the bar first, the
         // Now Playing player landed UNDER it (Abu, 2026-10-07). The Quran tab's order is the same.
         .applyConditionalListStyle()
+        .slimsTasbihCard(cardSize)
         // `groundsBar: false`: the counter is a third of the screen, and the hard scroll-edge ground the
         // other bottom bars take (2026-11-22) would close the list at the card's top edge. Here the
         // card keeps floating over the list, as the line above says.
@@ -567,7 +571,7 @@ struct TasbihView: View {
                 .padding(.vertical, 12)
         }
         .compactListSectionSpacing()
-        .islamPageBar()
+        .islamPageBar(resource: "tasbihCounter")
         .navigationTitle("TasbeeH Counter")
         #if DEBUG
         // `-tasbihTaps N`: N counts on the free counter, one every 100 ms, so the publish counter
@@ -617,10 +621,7 @@ struct TasbihView: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 guard !isFreeDhikrSelected else { return }
-                withAnimation {
-                    settings.hapticFeedback()
-                    selectedDhikrIndex = TasbihCounters.freeIndex
-                }
+                select(TasbihCounters.freeIndex)
             }
             // The dhikr being counted fills its whole row (see `rowWash`).
             .rowWash(isFreeDhikrSelected ? settings.accentColor.color.opacity(0.15) : nil)
@@ -685,14 +686,20 @@ struct TasbihView: View {
         .contentShape(Rectangle())
         .onTapGesture {
             if index != selectedDhikrIndex {
-                withAnimation {
-                    settings.hapticFeedback()
-                    selectedDhikrIndex = index
-                }
+                select(index)
             }
         }
         // The dhikr being counted fills its whole row (see `rowWash`).
         .rowWash(selectedDhikrIndex == index ? settings.accentColor.color.opacity(0.15) : nil)
+    }
+
+    /// The dhikr to count, on the whole card again: choosing one is about to count it.
+    private func select(_ index: Int) {
+        settings.hapticFeedback()
+        withAnimation {
+            selectedDhikrIndex = index
+            cardSize.isSlim = false
+        }
     }
 
     /// Thin constructor only - the card itself is a standalone View (see `ActiveTasbihCard`) because its
@@ -703,11 +710,39 @@ struct TasbihView: View {
             selectedDhikr: tasbihData.indices.contains(selectedDhikrIndex) ? tasbihData[selectedDhikrIndex] : nil,
             counterIndex: selectedDhikrIndex,
             freeLabel: freeLabel,
-            freeCycle: freeCycle
+            freeCycle: freeCycle,
+            size: cardSize
         )
     }
     #endif
 }
+
+#if os(iOS)
+/// Whether the counter at the foot of the page is the whole card or a slim bar. A model of its own that only
+/// the card observes: as `@State` of the page it ran the whole list again in the middle of a scroll.
+final class TasbihCardSize: ObservableObject {
+    @Published var isSlim = false
+}
+
+private extension View {
+    /// Slim once the list is scrolled down, whole again at the top. NOT whole again on every scroll up:
+    /// the card's height is the list's bottom inset, so at the foot of the page a change of size moves the
+    /// list by itself, and reading that as a scroll would send it back and forth.
+    @ViewBuilder
+    func slimsTasbihCard(_ size: TasbihCardSize) -> some View {
+        if #available(iOS 18.0, *) {
+            onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
+                let slim: Bool
+                if new <= 24 { slim = false } else if new > 60, new - old > 2 { slim = true } else { return }
+                guard slim != size.isSlim else { return }
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { size.isSlim = slim }
+            }
+        } else {
+            self
+        }
+    }
+}
+#endif
 
 #if os(watchOS)
 /// The counter on the wrist: the dhikr over a ring that fills as it is counted, the whole middle of the
@@ -923,6 +958,9 @@ struct ActiveTasbihCard: View {
     let counterIndex: Int
     let freeLabel: String
     let freeCycle: Int
+    #if os(iOS)
+    @ObservedObject var size: TasbihCardSize
+    #endif
 
     private var usesCustomArabicFace: Bool { settings.islamUsesCustomArabicFace }
 
@@ -934,25 +972,107 @@ struct ActiveTasbihCard: View {
         let laps = cycle > 0 ? count / max(cycle, 1) : 0
         let withinLap = cycle > 0 ? count % max(cycle, 1) : count
 
+        #if os(iOS)
+        return ZStack {
+            if size.isSlim {
+                slimBar(counterBinding, cycle: cycle, withinLap: withinLap)
+                    .transition(.opacity)
+            } else {
+                wholeCard(counterBinding, cycle: cycle, laps: laps, withinLap: withinLap)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+        // It floats in a safe-area inset, so the glass IS its only background.
+        .conditionalGlassEffect(rectangle: true, useColor: 0.12)
+        // The whole card is still the counter - the buttons are for correcting, not for the counting itself.
+        .onTapGesture {
+            settings.hapticFeedback()
+            // No per-tap transaction: the ring animates via its own scoped .animation(value:), and a
+            // withAnimation per tap queued overlapping transactions under rapid dhikr tapping.
+            counterBinding.wrappedValue += 1
+            noteCountForReview(count + 1, cycle: cycle)
+        }
+        #else
+        return wholeCard(counterBinding, cycle: cycle, laps: laps, withinLap: withinLap)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                settings.hapticFeedback()
+                counterBinding.wrappedValue += 1
+            }
+        #endif
+    }
+
+    /// The dhikr's own words, on the whole card and on the slim bar.
+    private func name(size: CGFloat) -> some View {
+        // The Islam tab's Arabic face, like every other screen that shows this same dhikr text - the
+        // one `IslamArabicFontPicker` setting, not the Quran's own font. Only the Arabic gets it: a
+        // free-count LABEL the user typed is their own text, not Arabic, so it stays in the UI face.
+        // `usesCustomArabicFace` is false when the reader picked the Basic font, in which case the
+        // rounded system face is correct and the design opt-out must not fire.
+        Text.islamArabic(selectedDhikr?.arabicText ?? (freeLabel.isEmpty ? String(localized: "Other Dhikr") : freeLabel),
+                         highlightAllah: settings.highlightAllahNamesIslam)
+            .font(
+                selectedDhikr != nil && usesCustomArabicFace
+                    ? Font.arabic(settings.nonQuranArabicFontName, size: settings.islamArabicSize(size), relativeTo: .title3)
+                    : Font.arabicStyle(size < 24 ? .headline : .title3, scale: selectedDhikr != nil ? settings.islamArabicScale : 1, weight: .bold)
+            )
+            .arabicFontDesign(custom: selectedDhikr != nil && usesCustomArabicFace)
+            // A dhikr in ink, as on its row; the accent is for the free counter's own name.
+            .foregroundColor(selectedDhikr != nil ? .primary : settings.accentColor.color)
+    }
+
+    #if os(iOS)
+    /// The counter while the list is being read: the ring, what is being said, and Count. A tap anywhere on it
+    /// counts, as on the whole card, and the chevron brings that back.
+    private func slimBar(_ counter: Binding<Int>, cycle: Int, withinLap: Int) -> some View {
+        let count = counter.wrappedValue
+        return HStack(spacing: 12) {
+            ProgressCircleView(progress: count, cycle: cycle, lineWidth: 4)
+                .overlay {
+                    Text("\(count)")
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+                        .padding(7)
+                }
+                .frame(width: 42, height: 42)
+
+            VStack(alignment: .leading, spacing: 1) {
+                name(size: 19)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text("\(withinLap) / \(cycle)")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            counterButton(systemImage: "chevron.up") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { size.isSlim = false }
+            }
+            .accessibilityLabel(Text("Show More"))
+
+            counterButton(systemImage: "plus", prominent: true) {
+                counter.wrappedValue += 1
+                noteCountForReview(count + 1, cycle: cycle)
+            }
+            .accessibilityLabel(Text("Count"))
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 14)
+    }
+    #endif
+
+    private func wholeCard(_ counterBinding: Binding<Int>, cycle: Int, laps: Int, withinLap: Int) -> some View {
+        let count = counterBinding.wrappedValue
         return VStack(spacing: 12) {
             // The dhikr sits ABOVE the ring rather than crammed inside it - the Arabic needed room, and the
             // count is what belongs at the centre of a counter.
             VStack(spacing: 2) {
-                // The Islam tab's Arabic face, like every other screen that shows this same dhikr text - the
-                // one `IslamArabicFontPicker` setting, not the Quran's own font. Only the Arabic gets it: a
-                // free-count LABEL the user typed is their own text, not Arabic, so it stays in the UI face.
-                // `usesCustomArabicFace` is false when the reader picked the Basic font, in which case the
-                // rounded system face is correct and the design opt-out must not fire.
-                Text.islamArabic(selectedDhikr?.arabicText ?? (freeLabel.isEmpty ? String(localized: "Other Dhikr") : freeLabel),
-                                 highlightAllah: settings.highlightAllahNamesIslam)
-                    .font(
-                        selectedDhikr != nil && usesCustomArabicFace
-                            ? Font.arabic(settings.nonQuranArabicFontName, size: settings.islamArabicSize(26), relativeTo: .title3)
-                            : Font.arabicStyle(.title3, scale: selectedDhikr != nil ? settings.islamArabicScale : 1, weight: .bold)
-                    )
-                    .arabicFontDesign(custom: selectedDhikr != nil && usesCustomArabicFace)
-                    // A dhikr in ink, as on its row; the accent is for the free counter's own name.
-                    .foregroundColor(selectedDhikr != nil ? .primary : settings.accentColor.color)
+                name(size: 26)
                     // Trailing, not centered: a wrapped Arabic line must rag on the left like Arabic
                     // prose (a single line still sits visually centered - the text hugs its own width).
                     // Right to left, that edge is the leading one.
@@ -1038,24 +1158,6 @@ struct ActiveTasbihCard: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
-        // iOS-only: on the watch this card is a LIST ROW, and the system row platter already gives it
-        // chrome - glass on top would double-card it. On iOS it floats in a safe-area inset, so the
-        // glass IS its only background.
-        #if os(iOS)
-        .conditionalGlassEffect(rectangle: true, useColor: 0.12)
-        #endif
-        // The whole card is still the counter - the buttons are for correcting, not for the counting itself.
-        .onTapGesture {
-            settings.hapticFeedback()
-            // No per-tap transaction: the ring animates via its own scoped .animation(value:), and a
-            // withAnimation per tap queued overlapping transactions under rapid dhikr tapping.
-            counterBinding.wrappedValue += 1
-            #if os(iOS)
-            noteCountForReview(count + 1, cycle: cycle)
-            #endif
-        }
     }
 
     #if os(iOS)

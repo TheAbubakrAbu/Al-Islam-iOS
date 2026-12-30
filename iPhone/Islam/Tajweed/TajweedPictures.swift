@@ -951,7 +951,7 @@ struct TajweedPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedFoundations")
         .navigationTitle(String(localized: "Tajweed in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .task {

@@ -8,6 +8,7 @@ import UIKit
 /// ~400 days × 6 prayers, and computing that in one eager pass stalled the push animation.
 struct PrayerCalendarView: View {
     private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -107,7 +108,7 @@ struct PrayerCalendarView: View {
         guard todayIndex > 0 else { return }
         let target = days[todayIndex - 1].id
         // A pass later, once the List holds the month's rows it was just handed.
-        DispatchQueue.main.async {
+        pageOpening.whenBuilt {
             proxy.scrollTo(target, anchor: .top)
         }
     }

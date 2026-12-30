@@ -621,13 +621,40 @@ final class ThemeHighlights: ObservableObject {
         }
     }
 
-    /// The topic a lit theme was lit from: "qul-N" ids live in the second pack.
+    /// The topic a lit theme was lit from, by its own library: "qul-N" ids live in the second pack.
     static func savedTopic(id: String) -> ThemeTopic? {
         if id.hasPrefix("qul-"), let number = Int(id.dropFirst(4)) {
             let store = QuranTopicsStore.shared
             return store.topic(id: number).map { $0.asThemeTopic(parentName: store.parent(of: $0)?.name) }
         }
         return ThematicTopicsStore.shared.topics().first { $0.id == id }
+    }
+
+    /// The lit themes as the lists show them: one lit as "Lot" is "Lūṭ (Lot)" now, with the ayahs of every entry of
+    /// it, and two names of one topic lit apart are one (2026-12-29). After the first pass and off the main thread:
+    /// it reads both libraries, where the pass before it reads only the one a lit theme comes from.
+    private func showLitAsOneTopic() {
+        guard !lit.isEmpty else { return }
+        Task.detached(priority: .utility) {
+            TopicLibrary.shared.build()
+            await MainActor.run {
+                let highlights = ThemeHighlights.shared
+                let shown = Self.asOneTopic(highlights.lit)
+                guard shown != highlights.lit else { return }
+                highlights.lit = shown
+                highlights.rebuild()
+                highlights.save()
+            }
+        }
+    }
+
+    static func asOneTopic(_ lit: [LitTheme]) -> [LitTheme] {
+        var seen = Set<String>()
+        return lit.map { theme -> LitTheme in
+            guard let topic = TopicLibrary.shared.topic(id: theme.id) else { return theme }
+            return LitTheme(id: topic.id, name: topic.name, color: theme.color, ayahs: topic.ayahs)
+        }
+        .filter { seen.insert($0.id).inserted }
     }
 
     private func load() {
@@ -646,6 +673,7 @@ final class ThemeHighlights: ObservableObject {
                 return LitTheme(id: theme.id, name: topic.name, color: ThemeColorGuide.color(for: topic), ayahs: theme.ayahs)
             }
             rebuild()
+            showLitAsOneTopic()
         }
         allSectionsLit = UserDefaults.standard.bool(forKey: Self.allSectionsKey)
         litSectionIDs = Set(UserDefaults.standard.stringArray(forKey: Self.sectionsKey) ?? [])

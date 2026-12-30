@@ -949,9 +949,8 @@ struct AdhkarView: View {
             // control - it now lives once, in Settings -> Islam Settings -> Arabic Text
             // (Abu, 2026-09-19). The bar is just the search bar again.
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBarWithShare(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
-                                   placeholder: String(localized: "Search dhikr"),
-                                   share: PageShare(link: .resource("commonAdhkar"), title: String(localized: "Dhikr & Remembrances")))
+                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
+                          placeholder: String(localized: "Search dhikr"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -973,7 +972,7 @@ struct AdhkarView: View {
         #if os(watchOS)
         .navigationTitle("Dhikr")
         #else
-        .islamPageBar()
+        .islamPageBar(resource: "commonAdhkar")
         .navigationTitle("Dhikr & Remembrances")
         #endif
         #if os(iOS)

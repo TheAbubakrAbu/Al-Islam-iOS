@@ -5745,27 +5745,14 @@ final class QuranData: ObservableObject {
             let useArabic = raw.containsArabicLetters
 
             if let booleanQuery {
-                var filtered: [VerseIndexEntry] = []
-                filtered.reserveCapacity(limit == .max ? 64 : min(limit, 64))
-
-                var skipped = 0
-                var scanned = 0
-                let order: [Int] = descending ? verseIndex.indices.reversed() : Array(verseIndex.indices)
-                for position in order {
-                    let entry = verseIndex[position]
-                    // Same abandoned-keystroke early-out as the regular branch below - operator queries
-                    // use the heavier per-term matcher and never break at `limit` on rare matches, so
-                    // they were the slowest AND the only uninterruptible scan.
-                    scanned += 1
-                    if scanned & 0x1FF == 0, Task.isCancelled { break }
-                    if let scope, !scope.contains(surah: entry.surah, ayah: entry.ayah) { continue }
-                    guard matchesBooleanAyahSearch(entry: entry, useArabic: useArabic, query: booleanQuery,
-                                                   lane: scope?.lane ?? .all), holdsLetters(entry, scope) else { continue }
-                    if skipped < offset { skipped += 1; continue }
-                    filtered.append(entry)
-                    if limit != .max, filtered.count >= limit { break }
-                }
-                return filtered
+                let found = booleanSearchResults(booleanQuery, useArabic: useArabic, heard: false, limit: limit,
+                                                 offset: offset, scope: scope, descending: descending)
+                // Nothing at all (and not only nothing more): a word may have been typed from the ear.
+                guard found.isEmpty, useArabic, scope?.letters == nil, booleanQuery.mayBeHeard,
+                      offset == 0 || booleanSearchResults(booleanQuery, useArabic: true, heard: false, limit: 1,
+                                                          offset: 0, scope: scope).isEmpty else { return found }
+                return booleanSearchResults(booleanQuery, useArabic: true, heard: true, limit: limit,
+                                            offset: offset, scope: scope, descending: descending)
             }
 
             let silentQuery = useArabic
@@ -5800,7 +5787,54 @@ final class QuranData: ObservableObject {
                 return regularSearchResults(for: folded, rawQuery: spelling, silentQuery: silent, useArabic: true,
                                             limit: limit, offset: offset, scope: scope, descending: descending)
             }
-            return typed
+            // Last, the words as they are heard, without the letters that joining drops (نبأ بني for نَبَأَ ٱبۡنَيۡ).
+            guard scope?.letters == nil, let heard = HeardSearch(raw) else { return typed }
+            return heardSearchResults(heard, limit: limit, offset: offset, scope: scope, descending: descending)
+        }
+
+        private func booleanSearchResults(_ query: QuranBooleanQuery, useArabic: Bool, heard: Bool, limit: Int, offset: Int,
+                                          scope: QuranSearchScope?, descending: Bool = false) -> [VerseIndexEntry] {
+            var filtered: [VerseIndexEntry] = []
+            filtered.reserveCapacity(limit == .max ? 64 : min(limit, 64))
+
+            var skipped = 0
+            var scanned = 0
+            let order: [Int] = descending ? verseIndex.indices.reversed() : Array(verseIndex.indices)
+            for position in order {
+                let entry = verseIndex[position]
+                // Same abandoned-keystroke early-out as the regular scan - operator queries use the heavier
+                // per-term matcher and never break at `limit` on rare matches, so they were the slowest AND
+                // the only uninterruptible scan.
+                scanned += 1
+                if scanned & 0x1FF == 0, Task.isCancelled { break }
+                if let scope, !scope.contains(surah: entry.surah, ayah: entry.ayah) { continue }
+                guard matchesBooleanAyahSearch(entry: entry, useArabic: useArabic, query: query, lane: scope?.lane ?? .all,
+                                               heard: heard ? HeardSearch.Line(arabicText(of: entry)) : nil),
+                      holdsLetters(entry, scope) else { continue }
+                if skipped < offset { skipped += 1; continue }
+                filtered.append(entry)
+                if limit != .max, filtered.count >= limit { break }
+            }
+            return filtered
+        }
+
+        private func heardSearchResults(_ heard: HeardSearch, limit: Int, offset: Int, scope: QuranSearchScope?,
+                                        descending: Bool) -> [VerseIndexEntry] {
+            var results: [VerseIndexEntry] = []
+            var skipped = 0
+            var scanned = 0
+            for index in descending ? allVerseIndices.reversed() : allVerseIndices {
+                scanned += 1
+                if scanned & 0x1FF == 0, Task.isCancelled { break }
+                guard verseIndex.indices.contains(index) else { continue }
+                let entry = verseIndex[index]
+                if let scope, !scope.contains(surah: entry.surah, ayah: entry.ayah) { continue }
+                guard heard.isIn(arabicText(of: entry)) else { continue }
+                if skipped < offset { skipped += 1; continue }
+                results.append(entry)
+                if limit != .max, results.count >= limit { break }
+            }
+            return results
         }
 
         /// The typed query plus its vocative-joined twin ("يا نساء" → "يانساء"), or nil when joining
@@ -5915,7 +5949,7 @@ final class QuranData: ObservableObject {
         }
 
         private func matchesBooleanAyahSearch(entry: VerseIndexEntry, useArabic: Bool, query: QuranBooleanQuery,
-                                              lane: QuranSearchFilters.Lane = .all) -> Bool {
+                                              lane: QuranSearchFilters.Lane = .all, heard: HeardSearch.Line? = nil) -> Bool {
             // A Search In lane swaps the Latin haystack for that lane's own text (built once per entry).
             let laneText = useArabic ? nil : laneHaystack(of: entry, lane: lane)
             let own = laneText == nil ? translated(entry) : ""
@@ -5927,6 +5961,7 @@ final class QuranData: ObservableObject {
                 tokens: (useArabic ? entry.arabicTokens : (laneText.map(searchTokens(from:)) ?? entry.englishTokens))
                     + (own.isEmpty ? [] : searchTokens(from: own)),
                 silent: useArabic ? entry.silentArabicBlob : nil,
+                heard: heard,
                 hamzaLanes: useArabic ? { entry.hamzaArabicBlob } : nil,
                 tashkeel: { tashkeelBlob(of: entry) },
                 exactEnglish: { exactEnglishBlob(of: entry) }

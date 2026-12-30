@@ -80,7 +80,7 @@ struct LetterTracingView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle("Trace the Letters")
         .navigationBarTitleDisplayMode(.inline)
         .task(id: LetterTracingProgress.id(letter, shape)) { await tracer.open(letter, shape) }
@@ -330,7 +330,7 @@ struct LetterTracingView: View {
         let target = neighbour(offset)
         return PageStepButton(step: .init(label: target.flatMap { LetterStrokes.data($0) }.map { "\(label), \($0.transliteration)" } ?? label,
                                           go: target.map { target in { open(target) } }),
-                              systemImage: systemImage, side: ArabicSizeBar.height)
+                              systemImage: systemImage, side: ArabicSizeSlider.height)
     }
 
     /// Which letter this is, and the door to all of them.

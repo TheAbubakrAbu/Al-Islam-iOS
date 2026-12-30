@@ -121,21 +121,18 @@ private struct ArticleContentsCard: View {
 
     var body: some View {
         let accent = appearance.accent
-        let shown = folds && !expanded ? Array(entries.prefix(Self.folded)) : entries
         VStack(alignment: .leading, spacing: 0) {
             #if os(watchOS)
             Button {
                 Settings.shared.hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.22)) { expanded.toggle() }
+                RowGrowth.toggle { expanded.toggle() }
             } label: {
                 HStack(spacing: 6) {
                     ArticleEyebrow(text: AppLanguage.article("CONTENTS"), systemImage: "list.bullet", accent: accent)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Spacer(minLength: 4)
-                    Text(verbatim: "\(entries.count)")
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .foregroundColor(.secondary)
+                    CountPill(count: entries.count)
                         .accessibilityLabel(Text(verbatim: "\(entries.count) \(AppLanguage.article("sections"))"))
                     Image(systemName: "chevron.down")
                         .font(.system(size: 10, weight: .bold))
@@ -151,22 +148,30 @@ private struct ArticleContentsCard: View {
             HStack(alignment: .firstTextBaseline) {
                 ArticleEyebrow(text: AppLanguage.article("CONTENTS"), systemImage: "list.bullet", accent: accent)
                 Spacer(minLength: 8)
-                Text(verbatim: "\(entries.count) \(AppLanguage.article("sections"))")
-                    .font(.caption.monospacedDigit())
-                    .foregroundColor(.secondary)
+                CountPill(count: entries.count, countText: "\(entries.count) \(AppLanguage.article("sections"))")
             }
             .padding(.bottom, 6)
             #endif
 
-            ForEach(Array(shown.enumerated()), id: \.element) { index, entry in
+            let first = folds ? Self.folded : entries.count
+            ForEach(Array(entries.prefix(first).enumerated()), id: \.element) { index, entry in
                 row(entry, number: index + 1, accent: accent)
+            }
+            if folds {
+                GrowsInPlace(isOpen: expanded) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Array(entries.enumerated().dropFirst(first)), id: \.element) { index, entry in
+                            row(entry, number: index + 1, accent: accent)
+                        }
+                    }
+                }
             }
 
             #if !os(watchOS)
             if folds {
                 Button {
                     Settings.shared.hapticFeedback()
-                    withAnimation(.easeInOut(duration: 0.22)) { expanded.toggle() }
+                    RowGrowth.toggle { expanded.toggle() }
                 } label: {
                     HStack(spacing: 6) {
                         Text(verbatim: expanded ? AppLanguage.article("Show Less")

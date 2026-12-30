@@ -295,9 +295,11 @@ final class SimpleModeTests: XCTestCase {
         let storedCollapsed = settings.tabSectionsCollapsedRaw
         let storedMarks = settings.prayerTrackerData
         let storedQada = settings.qadaBaselineData
+        let storedFasts = (settings.fastingLogData, settings.fastingOwedData)
         defer {
             restoreSimpleMode()
             Self.restoreAdvancedKeys(storedAdvanced)
+            (settings.fastingLogData, settings.fastingOwedData) = storedFasts
             settings.tabSectionChoicesRaw = storedChoices
             settings.tabSectionsCollapsedRaw = storedCollapsed
             settings.qadaBaselineData = storedQada
@@ -306,6 +308,8 @@ final class SimpleModeTests: XCTestCase {
         }
         settings.qadaBaselineData = Data()
         settings.prayerTrackerData = Data()
+        // A fast counts as using it as well: it is the Fasting Tracker's door on the tab.
+        (settings.fastingLogData, settings.fastingOwedData) = (Data(), Data())
         Settings.invalidateTrackerCaches()
         settings.tabSectionChoicesRaw = ""
         settings.tabSectionsCollapsedRaw = ""
@@ -323,6 +327,10 @@ final class SimpleModeTests: XCTestCase {
         settings.setTabSectionChoice(.adhanTracker, true)
         XCTAssertTrue(settings.showsTabSection(.adhanTracker), "turned on, it does not wait")
         settings.setTabSectionChoice(.adhanTracker, nil)
+        settings.setFast(.fasted, onKeys: ["2026-01-05"])
+        XCTAssertTrue(settings.showsTabSection(.adhanTracker), "one marked fast brings the tracker to the tab")
+        (settings.fastingLogData, settings.fastingOwedData) = (Data(), Data())
+        XCTAssertFalse(settings.showsTabSection(.adhanTracker))
         settings.setPrayerMark("Fajr", on: Date().addingTimeInterval(-86_400), mark: .onTime)
         XCTAssertTrue(settings.showsTabSection(.adhanTracker), "one marked prayer brings the tracker to the tab")
         settings.setTabSectionChoice(.adhanTracker, false)

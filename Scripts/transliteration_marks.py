@@ -329,6 +329,8 @@ for w,m in (('yaa','yāʾ'),('ya','yāʾ'),('raa','rāʾ'),('ra','rāʾ'),('haa'
 for w,m in (('Yaa','yāʾ'),('Raa','rāʾ'),('Baa','bāʾ'),('Waaw','wāw'),('Waw','wāw'),('Laam','lām'),('Meem','mīm'),('Noon','nūn'),('Seen','sīn'),('Sheen','shīn'),('Saad','ṣād'),('Daad','ḍād'),('Daal','dāl'),
             ('Dhaal','dhāl'),('Jeem','jīm'),('Qaaf','qāf'),('Kaaf','kāf'),('Khaa','khāʾ'),('Faa','fāʾ'),('Thaa','thāʾ'),('Zaay','zāy'),('Zaa','zāy'),('Dhaa','ẓāʾ')):
     C(rf"(?<![\w‘’'\-])(?P<w>{w}){END}(?!=)"+(r"(?! is at the (?:top|foot|bottom))(?!\)\*?\*?:)(?!\):)" if w=='Noon' else ''),m)
+# The rules of the ten name the ه of a pronoun and the ت al-Bazzi doubles.
+C(r"\b(?:Joining|[Dd]amm?ah? on) the (?P<w>Haa)\b",'hāʾ'); C(r"\bDoubling a (?P<w>Taa)\b",'tāʾ'); C(r"\bThe (?P<w>saad) is said\b",'ṣād')
 C(r"(?<![\w‘’'\-])(?P<w>Taa)(?![\w‘’'\-=])",'ṭāʾ')
 C(r"(?<![\w‘’'\-])(?P<w>Haa)(?= \(ه\)|,? (?:the )?[Pp]ointer| of )",'hāʾ')
 C(r"(?<![\w‘’'\-])(?P<w>Haa)(?![\w‘’'\-=])",'ḥāʾ')

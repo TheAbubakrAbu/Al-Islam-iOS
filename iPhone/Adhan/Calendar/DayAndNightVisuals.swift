@@ -1104,7 +1104,7 @@ private struct AsrShadowPicture: View {
 /// of each view cite, each opening in the app's own books.
 struct AsrProofs: View {
     var body: some View {
-        DisclosureGroup {
+        FoldOut {
             VStack(alignment: .leading, spacing: 16) {
                 evidence(String(localized: "For one length"), [
                     (String(localized: "Jibril came to the Prophet ﷺ for Asr when a man's shadow was as long as he is tall, and the next day when it was twice as long, then said the time of each prayer lies between the two."),
@@ -1122,7 +1122,7 @@ struct AsrProofs: View {
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.vertical, 6)
+            .padding(.bottom, 6)
             .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
             Text("Why the schools differ")

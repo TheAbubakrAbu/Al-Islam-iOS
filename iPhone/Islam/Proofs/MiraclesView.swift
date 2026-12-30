@@ -524,20 +524,19 @@ struct MiraclesView: View {
                 }
             } else {
                 Section {
-                    LoadingStateView(message: nil, symbol: "sparkles", size: .page)
+                    LoadingRows(symbol: "sparkles")
                 }
             }
         }
         .englishArticle()
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "miraclesOfQuran")
         .navigationTitle("Miracles of the Quran")
         .onChange(of: searchText) { text in scheduleFilter(text) }
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: "Search miracles",
-                               share: PageShare(link: .resource("miraclesOfQuran"), title: AppLanguage.article("Miracles of the Quran")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: "Search miracles")
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -636,13 +635,13 @@ struct MiracleCategoryView: View {
                 }
             } else {
                 Section {
-                    LoadingStateView(message: nil, symbol: category.systemImage, size: .page)
+                    LoadingRows(symbol: category.systemImage)
                 }
             }
         }
         .englishArticle()
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "miraclesOfQuran")
         .navigationTitle(category.title)
         #if os(iOS)
         .openScreen(.miracleCategory, id: category.rawValue)
@@ -651,9 +650,8 @@ struct MiracleCategoryView: View {
         .onChange(of: searchText) { text in scheduleFilter(text) }
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: "Search \(category.title)",
-                               share: PageShare(link: .resource("miraclesOfQuran"), title: "Miracles of the Quran"))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: "Search \(category.title)")
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -1011,19 +1009,17 @@ struct MiracleArticlePage: View {
             .themedListRowBackground()
         }
         .englishArticle()
-        // Its search bar at the foot, the share circle beside it (the link, the article as text) and
-        // the AI alone at the top right (Abu, 2026-11-24: "add a search bar to those pages with no
-        // search bar like ... miracles"). The text is built when it is first needed, from the blocks
-        // as they read.
+        // Its search bar at the foot, and Share and the AI in its ⋯ (Abu, 2026-11-24: "add a search bar
+        // to those pages with no search bar like ... miracles"). The text is built when it is first
+        // needed, from the blocks as they read.
         // An app without the Quran (Al-Adhan) has no verse text to search or share: the plain list,
         // as the page was before (Abu, 2026-11-24: "if it doesn't exist it's similar to what it
         // was before").
         #if HAS_QURAN
         .searchablePage(id: "Miracle-\(article.slug)", kind: .article,
                         share: PageShare(link: .miracle(article.slug), title: article.title,
-                                         text: { [article] in article.plainText(quranData: QuranData.shared) },
-                                         textLabel: AppLanguage.article("Share Article"),
-                                         copyLabel: AppLanguage.article("Copy Article")),
+                                         sheetTitle: String(localized: "Share Article"), source: AppLanguage.article("Miracles of the Quran"),
+                                         text: { [article] in article.plainText(quranData: QuranData.shared) }),
                         page: { [article] in article.aiArticle(quranData: QuranData.shared) },
                         ai: { [article] in article.aiArticle(quranData: QuranData.shared) },
                         visuals: MiracleArticle.visuals(article.slug))

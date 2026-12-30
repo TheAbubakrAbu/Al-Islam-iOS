@@ -369,9 +369,8 @@ struct TajweedFoundationsView: View {
         .applyConditionalListStyle()
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search Tajweed Foundations"),
-                               share: PageShare(link: .resource("tajweedFoundations"), title: String(localized: "Tajweed Foundations")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search Tajweed Foundations"))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -380,7 +379,7 @@ struct TajweedFoundationsView: View {
         }
         #endif
         .scrollDownHost($searchText)
-        .islamPageBar()
+        .islamPageBar(resource: "tajweedFoundations")
         .navigationTitle("Tajweed Foundations")
         .openScreen(.tajweedFoundations)
         #if os(iOS)

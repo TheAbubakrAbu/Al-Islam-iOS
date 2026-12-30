@@ -256,7 +256,7 @@ struct RiwayahDifferencesSection: View {
         if summary.wordLevel == summary.every {
             return String(localized: "Reads \(summary.every.formatted()) ayahs differently from Hafs.")
         }
-        return String(localized: "Reads \(summary.wordLevel.formatted()) ayahs differently from Hafs in their wording, and \(summary.every.formatted()) once every vowel and dot is counted.")
+        return String(localized: "Reads \(summary.wordLevel.formatted()) ayahs differently from Hafs in the words themselves, and \(summary.every.formatted()) once what joins a word to the next is counted too.")
     }
 
     private func load() async {

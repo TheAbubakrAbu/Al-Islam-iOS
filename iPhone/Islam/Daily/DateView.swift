@@ -102,7 +102,7 @@ struct DateView: View {
             #endif
         }
         // The tile's name, so the screen a tile opens is titled as the tile is (Design Grammar section 9).
-        .islamPageBar()
+        .islamPageBar(resource: "hijriCalendarConverter")
         .navigationTitle("Hijri Date Converter")
         .applyConditionalListStyle()
         #if os(iOS)
@@ -199,11 +199,8 @@ struct DateView: View {
     /// line where the screen shows one) and the Gregorian.
     private func shareDatesButton(hijri: String, gregorian: String) -> some View {
         Button {
-            settings.hapticFeedback()
-            var lines = [hijri]
-            if !AppLanguage.isArabicScript { lines.append(hijriArabicText) }
-            lines.append(gregorian)
-            presentSystemShareSheet(items: [lines.joined(separator: "\n")])
+            AppLinkShare.share(PageShare(link: .resource("hijriCalendarConverter"), title: hijri, sheetTitle: String(localized: "Share Dates"),
+                                         arabic: AppLanguage.isArabicScript ? "" : hijriArabicText, words: { gregorian }))
         } label: {
             Label("Share Dates", systemImage: "square.and.arrow.up")
         }

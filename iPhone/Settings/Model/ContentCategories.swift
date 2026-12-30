@@ -91,7 +91,7 @@ struct ContentCategory: Identifiable {
             id: "tracker", title: String(localized: "Prayer Tracker"), systemImage: "calendar",
             keys: ["prayerTrackerData", "prayerTrackerExemptDaysData", "mensesPauseActive", "mensesPauseStartStamp",
                    "prayerTrackerCongregationData", "prayerTrackerSunnahData", "prayerTrackerResumeDaysData",
-                   "qadaBaselineData", "qadaLogData"],
+                   "qadaBaselineData", "qadaLogData", "fastingLogData", "fastingOwedData"],
             files: [], summaryRank: 2,
             measure: { $0.counted("prayerTrackerData").measure(String(localized: "prayer day"), String(localized: "prayer days")) { $0 == 1 ? String(localized: "1 prayer day") : String(localized: "\($0) prayer days") } }),
         ContentCategory(

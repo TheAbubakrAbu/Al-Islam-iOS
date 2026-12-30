@@ -286,17 +286,24 @@ struct AdhanPermissionSection: View {
     /// An ask was answered: the tab refreshes its times and its schedule.
     let onAnswered: () -> Void
 
+    @State private var choosingCity = false
+
     var body: some View {
         if PermissionAsk.showsLocation(allowed: asker.locationAllowed, hasTimes: hasTimes,
                                        neverAskAgain: settings.locationNeverAskAgain) {
             Section {
                 if hasTimes {
                     row(systemImage: "location.fill", title: String(localized: "Turn On Location"),
-                        text: String(localized: "Location is off, so these times are for the last place \(AppIdentifiers.displayName) knew."),
+                        text: settings.cityChosenByHand
+                            ? String(localized: "These times are for the city you chose. With location on, they follow you.")
+                            : String(localized: "Location is off, so these times are for the last place \(AppIdentifiers.displayName) knew."),
                         button: locationButtonTitle, identifier: "adhanAllowLocation", action: askLocation,
+                        second: (cityButtonTitle, chooseCity),
                         close: { settings.locationNeverAskAgain = true })
+                        .choosesPrayerCity(isPresented: $choosingCity)
                 } else {
                     locationCard
+                        .choosesPrayerCity(isPresented: $choosingCity)
                 }
             }
             .transition(.opacity)
@@ -315,6 +322,15 @@ struct AdhanPermissionSection: View {
             }
             .transition(.opacity)
         }
+    }
+
+    private var cityButtonTitle: String {
+        settings.cityChosenByHand ? String(localized: "Change City") : String(localized: "Choose a City")
+    }
+
+    private func chooseCity() {
+        settings.hapticFeedback()
+        choosingCity = true
     }
 
     private var locationButtonTitle: String {
@@ -350,6 +366,14 @@ struct AdhanPermissionSection: View {
             .disabled(asker.asking)
             .padding(.top, 8)
             .accessibilityIdentifier("adhanAllowLocation")
+
+            // For whoever would rather not share it: the same times, for a city picked on the map.
+            Button(action: chooseCity) {
+                Text("Choose a City")
+                    .font(.headline)
+            }
+            .buttonStyle(.glassAction(tinted: false))
+            .accessibilityIdentifier("adhanChooseCity")
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -358,7 +382,8 @@ struct AdhanPermissionSection: View {
     /// The smaller ask, in the grammar of the tab's other notices (`TutorialNudgeSection`): what it is,
     /// one line on why, its button, and an X that puts it away for good.
     private func row(systemImage: String, title: String, text: String, button: String, identifier: String,
-                     action: @escaping () -> Void, close: @escaping () -> Void) -> some View {
+                     action: @escaping () -> Void, second: (title: String, action: () -> Void)? = nil,
+                     close: @escaping () -> Void) -> some View {
         HStack(alignment: .top, spacing: 12) {
             AccentIconChip(systemImage: systemImage, size: 34)
                 .accessibilityHidden(true)
@@ -374,19 +399,22 @@ struct AdhanPermissionSection: View {
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
-                // Borderless: two buttons in one List row each keep their own tap.
-                Button(action: action) {
-                    Text(button)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(appearance.accent)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
+                // Side by side while both fit on a line, one above the other when they don't.
+                let first = rowButton(button, identifier: identifier, action: action)
+                    .disabled(asker.asking)
+                Group {
+                    if let second {
+                        let other = rowButton(second.title, identifier: "\(identifier)Second", action: second.action)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) { first; other }
+                                .fixedSize()
+                            VStack(alignment: .leading, spacing: 8) { first; other }
+                        }
+                    } else {
+                        first
+                    }
                 }
-                .buttonStyle(.borderless)
-                .disabled(asker.asking)
                 .padding(.top, 4)
-                .accessibilityIdentifier(identifier)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -407,6 +435,20 @@ struct AdhanPermissionSection: View {
         .padding(.vertical, 4)
     }
 
+    /// Borderless: two buttons in one List row each keep their own tap.
+    private func rowButton(_ title: String, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(appearance.accent)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
+        }
+        .buttonStyle(.borderless)
+        .accessibilityIdentifier(identifier)
+    }
+
     private func askLocation() {
         settings.hapticFeedback()
         if asker.locationUndetermined {
@@ -422,6 +464,61 @@ struct AdhanPermissionSection: View {
             asker.askNotifications(then: onAnswered)
         } else {
             PermissionAsker.openAppSettings()
+        }
+    }
+}
+
+// MARK: - A city in place of the location
+
+/// The map that picks the city prayer times are for. On one row, never on a section (a sheet on a section is
+/// presented once for each of its rows). The choice is taken once the map is gone: it puts away the very card
+/// the map was opened from. And one turn after `onDismiss`, never inside it: SwiftUI is still writing the sheet's
+/// own state there, the list laying out again without that card reads it, and the app stops ("Fatal access
+/// conflict detected", 2026-12-29).
+private struct PrayerCityPicker: ViewModifier {
+    @Binding var isPresented: Bool
+    @State private var picked: Location?
+
+    func body(content: Content) -> some View {
+        content.sheet(isPresented: $isPresented, onDismiss: {
+            guard let place = picked else { return }
+            picked = nil
+            DispatchQueue.main.async { Settings.shared.chooseCity(place) }
+        }) {
+            MapView(choosingPrayerTimes: true, onSelectCity: { place in
+                picked = place
+                isPresented = false
+            })
+        }
+    }
+}
+
+extension View {
+    func choosesPrayerCity(isPresented: Binding<Bool>) -> some View {
+        modifier(PrayerCityPicker(isPresented: isPresented))
+    }
+}
+
+/// Prayer Settings' row for the same choice, there only while location is off: the notice on the Adhan tab can
+/// be put away for good, and the city must still be one to change.
+struct PrayerCityRow: View {
+    @ObservedObject private var asker = PermissionAsker.shared
+    @ObservedObject private var live = LiveState.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @State private var choosing = false
+
+    var body: some View {
+        if !asker.locationAllowed {
+            Button {
+                Settings.shared.hapticFeedback()
+                choosing = true
+            } label: {
+                SettingsRowLabel(title: String(localized: "City for Prayer Times"), systemImage: "mappin.and.ellipse",
+                                 subtitle: live.currentLocation?.displayCity ?? String(localized: "Location is off, so choose where you are"),
+                                 tint: SettingsTint.prayer, showsChevron: true)
+            }
+            .foregroundStyle(.primary)
+            .choosesPrayerCity(isPresented: $choosing)
         }
     }
 }

@@ -259,6 +259,7 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
         scene.lightingEnvironment.contents = KaabaModel.studioEnvironment()
 
         view.stage = self
+        view.clipsToBounds = true       // the scene may reach past an edge (`frameScene`)
         install(sceneView)
         labelLayer.onTap = { [weak self] id in self?.onLabelTap?(id) }
         view.addSubview(labelLayer)
@@ -555,13 +556,42 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
     /// The size of screen the turntable's eye was last set for.
     private var orbitFramedSize = CGSize.zero
 
+    /// Whether a screen of this size has the card at its side, not across its foot.
+    static func isWide(_ size: CGSize) -> Bool { size.width > size.height * 1.1 }
+    /// How wide the card is on such a screen, and how much it takes with the margin outside it.
+    static let sideCard: CGFloat = 350
+    private static let sideRoom = sideCard + 16
+
+    /// How much of the screen's width the card leaves clear: 301 points on the smallest phone, held sideways. A window
+    /// too narrow for both gives the model two fifths.
+    static func clearWidth(_ size: CGSize) -> CGFloat {
+        isWide(size) ? max(size.width - sideRoom, size.width * 0.4) : size.width
+    }
+
+    /// Whether the card's side is the right one: the app's own direction, which may not be the phone's.
+    var readsRightToLeft = false {
+        didSet { if readsRightToLeft != oldValue, orbits, world == .drawn, view.bounds.width > 0 { frameScene() } }
+    }
+
+    /// The drawn scene reaches past the screen's far edge by as much as the card takes, so that its middle, where
+    /// the model is and what a finger turns it about, is the middle of what is clear. Until 2026-12-29 a phone held
+    /// sideways had Makkah behind the card.
+    private func frameScene() {
+        let size = view.bounds.size, past = size.width - Self.clearWidth(size)
+        sceneView.frame = CGRect(x: readsRightToLeft ? -past : 0, y: 0, width: size.width + past, height: size.height)
+    }
+
     /// Where the turntable's eye rests for a screen of `size`: the distance, and the point it looks at.
     /// A tall screen is narrow, so the eye stands back until the thing fits across, and looks a little
-    /// under it, which lifts it into the part of the screen the card leaves clear.
+    /// under it, which lifts it into the part of the screen the card leaves clear. On a wide one it stands
+    /// back until the thing fits beside the card, with a fifth of that to spare.
     static func orbitRest(size: CGSize, target: simd_float3, distance: Float, halfWidth: Float, fieldOfView: Float = 42)
         -> (distance: Float, target: simd_float3) {
-        guard size.width > 0, size.height > size.width else { return (distance, target) }
         let half = tan(fieldOfView / 2 * .pi / 180)
+        if size.height > 0, isWide(size) {
+            return (max(distance, halfWidth / (half * Float(clearWidth(size) * 0.8 / size.height))), target)
+        }
+        guard size.width > 0, size.height > size.width else { return (distance, target) }
         let fitted = max(distance, halfWidth / (half * Float(size.width / size.height)))
         var lowered = target
         // A tenth of the screen's height: from the screen's middle to the middle of what the card leaves.
@@ -571,6 +601,7 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
 
     private func applyOrbit() {
         orbitFramedSize = view.bounds.size
+        frameScene()
         if let near = orbitNear {
             // A place of the model is being looked at from near: the new shape of screen keeps it.
             let frame = Self.orbitNear(size: view.bounds.size, point: near.point, reach: near.reach, rise: near.rise)
@@ -628,10 +659,10 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
         -> (distance: Float, target: simd_float3) {
         let half = tan(fieldOfView / 2 * .pi / 180)
         guard size.width > 0, size.height > 0 else { return (max(reach, rise) / half, point) }
-        let shape = Float(size.width / size.height)
+        let shape = Float(clearWidth(size) / size.height)
         let distance = max(reach / (half * shape), rise / half)
         var lowered = point
-        if shape < 1 { lowered.y -= 0.10 * 2 * distance * half }
+        if size.width < size.height { lowered.y -= 0.10 * 2 * distance * half }
         return (distance, lowered)
     }
 
@@ -942,7 +973,9 @@ final class ARStage: NSObject, ARSCNViewDelegate, ARSessionDelegate, ARCoachingO
         labelUpdatePending = true
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.labelLayer.place(placed)
+            // From the scene's own place to the screen's: on a wide screen it may begin before the edge (`frameScene`).
+            let start = self.sceneView.frame.minX
+            self.labelLayer.place(start == 0 ? placed : placed.map { ($0.0, CGPoint(x: $0.1.x + start, y: $0.1.y), $0.2) })
             self.labelUpdatePending = false
         }
     }

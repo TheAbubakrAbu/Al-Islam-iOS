@@ -314,7 +314,7 @@ struct HadithChapterHeadingView: View {
             } else if heading.hasOpening {
                 Button {
                     settings.hapticFeedback()
-                    withAnimation(.easeInOut(duration: 0.2)) { showsOpening.toggle() }
+                    RowGrowth.toggle { showsOpening.toggle() }
                 } label: {
                     VStack(alignment: .center, spacing: 4) {
                         title
@@ -331,11 +331,9 @@ struct HadithChapterHeadingView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("The words that open this chapter"))
-                if showsOpening {
+                .opensBelow(showsOpening, spacing: 6, alignment: .center) {
                     HadithChapterNote(arabic: showsArabic ? heading.openingArabic : "",
                                       english: showsEnglish ? heading.openingEnglish : "", dense: dense)
-                        .padding(.top, 2)
-                        .transition(.opacity)
                 }
             } else {
                 title

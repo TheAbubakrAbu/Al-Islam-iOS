@@ -100,7 +100,7 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
     var systemImage: String {
         switch self {
         case .prayerCalculation: return "function"
-        case .travelingMode: return "airplane"
+        case .travelingMode: return "suitcase.fill"
         case .flightMode: return "airplane.departure"
         case .optionalPrayers: return "moon.stars"
         case .manualOffsets: return "slider.horizontal.3"
@@ -135,6 +135,10 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
     case prayerReminders, naggingMode, naggingOptions
     /// Prayer Notifications' More Options: the wording switches (Settings Redesign Design.md).
     case prayerRemindersMore
+    /// The fasts someone asks to be reminded of (FastingPages.swift).
+    case fastingReminders
+    /// The mosque's iqamah times, their reminder and the counter after the adhan (IqamahPages.swift).
+    case iqamah
     #if HAS_QURAN
     case sunnahReminders
     #endif
@@ -145,6 +149,8 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
         case .prayerRemindersMore: return String(localized: "More Options")
         case .naggingMode: return String(localized: "Nagging Mode")
         case .naggingOptions: return String(localized: "Nagging Options")
+        case .fastingReminders: return String(localized: "Fasting Reminders")
+        case .iqamah: return String(localized: "Iqamah")
         #if HAS_QURAN
         case .sunnahReminders: return String(localized: "Sunnah Reminders")
         #endif
@@ -157,6 +163,8 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
         case .prayerRemindersMore: return "ellipsis"
         case .naggingMode: return "exclamationmark.bubble.fill"
         case .naggingOptions: return "slider.horizontal.3"
+        case .fastingReminders: return "moon.stars.fill"
+        case .iqamah: return "person.3.fill"
         #if HAS_QURAN
         case .sunnahReminders: return "bell.badge"
         #endif
@@ -169,6 +177,8 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
         case .prayerRemindersMore: return String(localized: "English meanings, end times")
         case .naggingMode: return String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer")
         case .naggingOptions: return String(localized: "How often, the tone, a pause")
+        case .fastingReminders: return String(localized: "White days, Mondays, days to make up")
+        case .iqamah: return String(localized: "Your mosque's times, a reminder, a counter")
         #if HAS_QURAN
         case .sunnahReminders: return String(localized: "Al-Kahf on Friday, al-Mulk before sleep")
         #endif
@@ -470,7 +480,10 @@ struct SettingsRowLabel: View {
                     Spacer(minLength: WatchMetric.pick(8, watch: 2))
                 }
 
+                // Held at its size: the words take their room first, and what was left for a count cut its
+                // figure in half (Credits, 2026-12-30).
                 accessory
+                    .fixedSize()
             }
 
             if showsChevron {
@@ -594,7 +607,7 @@ extension SettingsSearchEntry.Destination {
         switch self {
         #if HAS_ADHAN
         case .notifications, .notificationReminders, .notificationsPage: return .notifications
-        case .prayerSettings, .prayerTracker, .travelingMode, .prayerCalculation, .skyColors, .prayerPage: return .prayer
+        case .prayerSettings, .prayerTracker, .fastingTracker, .travelingMode, .prayerCalculation, .skyColors, .prayerPage: return .prayer
         #endif
         #if HAS_QURAN
         case .quranSettings, .reciters, .quranPage: return .quran
@@ -606,7 +619,7 @@ extension SettingsSearchEntry.Destination {
         case .appearance, .appearancePage: return .appearance
         case .aboutYou, .simpleMode, .youInNumbers, .usageRecording: return .general
         #if HAS_ICLOUD_BACKUP
-        case .cloudBackup: return .general
+        case .cloudBackup, .cloudBackupMore: return .general
         #endif
         // The feature lists span every page, so they are the root's, like the door to all the tips.
         case .featureList: return .general
@@ -790,11 +803,14 @@ enum SettingsSearchDestinationView {
         case .notificationsPage(.prayerRemindersMore): PrayerNotificationWordingView()
         case .notificationsPage(.naggingMode): MoreNotificationView()
         case .notificationsPage(.naggingOptions): NaggingOptionsView()
+        case .notificationsPage(.fastingReminders): FastingRemindersView()
+        case .notificationsPage(.iqamah): IqamahSettingsView()
         #if HAS_QURAN
         case .notificationsPage(.sunnahReminders): SunnahRemindersView()
         #endif
         case .prayerSettings: SettingsAdhanView(showNotifications: false)
         case .prayerTracker: PrayerTrackerView()
+        case .fastingTracker: FastingView().openScreen(.fastingTracker)
         case .travelingMode: SettingsAdhanView(showNotifications: false, standalonePage: .travelingMode)
         case .prayerCalculation: SettingsAdhanView(showNotifications: false, standalonePage: .prayerCalculation)
         case .skyColors, .prayerPage(.skyColors): SkyColorsView()
@@ -819,6 +835,7 @@ enum SettingsSearchDestinationView {
         case .simpleMode: SimpleModeSettingsView()
         #if HAS_ICLOUD_BACKUP
         case .cloudBackup: CloudBackupSettingsView()
+        case .cloudBackupMore: CloudMoreOptionsView()
         #endif
         case .tips(let area):
             if let area { TipsView(area: area) } else { TipsHubView() }

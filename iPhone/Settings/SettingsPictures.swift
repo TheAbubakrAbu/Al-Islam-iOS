@@ -103,7 +103,7 @@ private struct SettingsPictureView: View {
         case .traveling: travelDay(combined: on)
         case .fullPrayers: travelDay(combined: !on)
         case .hijriAtMaghrib: hijriAtMaghrib
-        case .travelCard: journeyCard("airplane")
+        case .travelCard: journeyCard("suitcase.fill")
         case .flightCard: journeyCard("airplane.departure")
         case .prayerTracker: prayerTracker
         case .glance: glance
@@ -893,7 +893,7 @@ struct PrayerLayoutPicture: View {
 
 /// The countdown card in miniature: CURRENT on the left and UPCOMING on the right, the time left
 /// between them, and its bar. White over the sky, in the text's own color on the plain card.
-private struct MiniCountdown: View {
+struct MiniCountdown: View {
     let onSky: Bool
     /// The skyline stands between the names and the time left, as on the card.
     var overSkyline = false
@@ -1181,6 +1181,12 @@ struct SettingsSkyPicture: View {
     var ground: CGFloat = 0.76
     /// The card on a page that already wears the sky: the sun and the land, no sky of its own.
     var bare: Bool = false
+    var sunSize: CGFloat = 9
+    /// Where the sun or the moon stands while it is high, across the picture and down to the ground; in the middle
+    /// unless something is written there (the welcome's first page).
+    var high = UnitPoint(x: 0.5, y: 0.42)
+    /// How far it has come up from behind the land to its place, 0 to 1 (the welcome's first page).
+    var risen: CGFloat = 1
 
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -1194,7 +1200,7 @@ struct SettingsSkyPicture: View {
             // Fajr's sun is still under the ground, and Isha's sky is the moon's.
             let night = prayer == "Isha", dawn = prayer == "Fajr"
             let low = prayer == "Maghrib" || prayer == "Shurooq" || dawn
-            let sun = CGPoint(x: size.width * (low ? 0.56 : 0.5), y: groundY * (low ? 0.78 : prayer == "Asr" ? 0.54 : 0.42))
+            let sun = CGPoint(x: size.width * (low ? 0.56 : high.x), y: groundY * (low ? 0.78 : prayer == "Asr" ? high.y + 0.12 : high.y))
             let clarity = weather?.starFactor ?? 1
             let light = SkyLight(marker: sun, sunriseX: dawn ? sun.x : 0, sunsetX: size.width,
                                  height: night ? -0.9 : dawn ? -0.06 : low ? 0.12 : 0.9, horizon: 0,
@@ -1211,9 +1217,12 @@ struct SettingsSkyPicture: View {
                 }
                 SkyAtmosphere(light: light, groundY: groundY, fadesAtSides: bare, haloDiameter: size.height * 1.1)
                 if ground < 1, night {
-                    SkyMoonPicture(date: Date(), diameter: size.height * 0.16).position(sun)
+                    let moon = size.height * 0.16
+                    SkyMoonPicture(date: Date(), diameter: moon)
+                        .position(x: sun.x, y: sun.y + (1 - risen) * (groundY - sun.y + moon))
                 } else if ground < 1, !dawn {
-                    Circle().fill(light.color).frame(width: 9, height: 9).position(sun).opacity(clarity)
+                    Circle().fill(light.color).frame(width: sunSize, height: sunSize)
+                        .position(x: sun.x, y: sun.y + (1 - risen) * (groundY - sun.y + sunSize)).opacity(clarity)
                 }
                 if let weather {
                     SkyWeatherOverlay(look: weather, night: false)
@@ -1348,7 +1357,7 @@ private enum MiniGlass {
 
 #if HAS_ADHAN
 /// The prayers as one of the layouts arranges them, drawn small.
-private struct MiniPrayerTimes: View {
+struct MiniPrayerTimes: View {
     let layout: PrayerList.PrayerDisplayMode
     let rows: Int
     /// Over a sky: white on glass, whatever the phone's appearance.

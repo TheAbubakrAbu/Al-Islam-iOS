@@ -130,7 +130,7 @@ extension Settings {
             var id: String { teacher }
 
             /// Every riwayah of this teacher is a beta text (the twelve machine-extracted ones): the
-            /// riwayah menus keep these six teachers behind one Beta Riwayat door.
+            /// riwayah picker keeps these six teachers under its note on beta text.
             var isBeta: Bool { options.allSatisfy(\.beta) }
         }
 
@@ -493,6 +493,15 @@ extension Settings {
         if UserDefaults.standard.object(forKey: "qiraatExplorerDuelB") == nil,
            let compared = UserDefaults.standard.string(forKey: "qiraatExplorerRiwayah") {
             UserDefaults.standard.set(compared, forKey: "qiraatExplorerDuelB")
+        }
+
+        // The comparison sheet's Compare Two kept a pair of its own until 2026-12-30: it is the Explorer's now, and
+        // one picked only on the sheet is carried over.
+        for (old, new) in [("qiraahDuelATag", "qiraatExplorerDuelA"), ("qiraahDuelBTag", "qiraatExplorerDuelB")] {
+            if UserDefaults.standard.object(forKey: new) == nil,
+               let picked = UserDefaults.standard.string(forKey: old), picked != "__unset__" {
+                UserDefaults.standard.set(picked, forKey: new)
+            }
         }
 
         if defaults?.object(forKey: "quranSortMode") == nil,
@@ -1485,6 +1494,20 @@ extension Settings {
         khatmCompletedSurahCountsCache[surah.id] = nil
         persistKhatmProgressNow()
         settingWillChange("khatmCompletedAyahsData")
+    }
+
+    /// Takes these ayahs (`revisionKey`) back out of the khatm, and says which of them were in it.
+    @discardableResult
+    func unmarkKhatmAyahs(_ keys: Set<Int>) -> Set<Int> {
+        ensureKhatmCacheLoaded()
+        let gone = khatmCompletedAyahIntCache.intersection(keys)
+        guard !gone.isEmpty else { return [] }
+        khatmCompletedAyahIntCache.subtract(gone)
+        khatmCompletedAyahSetCache.subtract(gone.map { khatmKey(surah: $0 / 1000, ayah: $0 % 1000) })
+        khatmCompletedSurahCountsCache = Self.khatmSurahCounts(from: khatmCompletedAyahSetCache)
+        persistKhatmProgressNow()
+        settingWillChange("khatmCompletedAyahsData")
+        return gone
     }
 
     func resetAllKhatmProgress() {

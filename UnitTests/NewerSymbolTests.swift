@@ -98,7 +98,7 @@ final class NewerSymbolTests: XCTestCase {
         XCTAssertEqual(bare(#"("kaaba", ["qibla", "makkah", "mecca"]),"#), [])
         // What's New draws its chip through NewerSymbol, so a note may name one that has a stand-in.
         XCTAssertEqual(bare(#"symbol: "sun.horizon","#, file: "WhatsNewNotes.swift"), [])
-        XCTAssertEqual(bare(#"symbol: "mecca","#, file: "WhatsNewNotes.swift"), ["mecca"])
+        XCTAssertEqual(bare(#"symbol: "house.slash","#, file: "WhatsNewNotes.swift"), ["house.slash"])
 
         // A name that exists nowhere: handed to a symbol, or returned from an icon's switch.
         let words = Set(list.years.keys.flatMap { $0.split(separator: ".").map(String.init) })

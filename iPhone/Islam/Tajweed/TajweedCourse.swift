@@ -682,7 +682,7 @@ struct TajweedLessonScreen: View {
             } else if missing {
                 EmptyStateView("This lesson could not be loaded.", symbol: "graduationcap", tint: .orange, size: .page)
             } else {
-                LoadingStateView(message: nil, symbol: "graduationcap", size: .page)
+                LoadingPage(symbol: "graduationcap")
             }
         }
         .task {

@@ -102,7 +102,7 @@ struct AskAIThemeAnswerView: View {
                             .font(.footnote)
                             .multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
-                        Image(systemName: "arrow.up.right")
+                        Image(systemName: "arrow.up.forward")
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.tertiary)
                             .accessibilityHidden(true)

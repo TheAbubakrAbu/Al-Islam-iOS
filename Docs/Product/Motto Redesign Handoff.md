@@ -6,7 +6,7 @@ Written 2026-12-25, brought up to date 2026-12-28, for the chat that takes the r
 
 - **The goal.** Simple Mode goes away. Every screen follows Abu's motto by itself instead: simple on top, powerful underneath. One screen at a time.
 - **Done:** Multicolor as the default accent, the Adhan tab, the Quran tab, both Quran readers, the Hadith tab with its book and chapter pages, the hadith card, the summary on both tabs, the Islam tab with every page in it, and the Settings home with Appearance.
-- **Next:** sheets and menus, the welcome, and Simple Mode deleted last.
+- **Next:** sheets and menus, and Simple Mode deleted last. The welcome was redone on 2026-12-29 and no longer asks Simple or Full.
 
 ## Read first
 
@@ -45,13 +45,14 @@ The names and marks have their own document: [Transliteration Handoff](Translite
 
 ## Waiting for Abu's word
 
+The qiraah picker is answered: "I thought I told u to add a custom qiraah picker instead of just a menu" (2026-12-29). It is one card, `QiraahPickerCard`, behind all seven copies of `ArabicTextRiwayahPicker` and the Legend's own.
+
 Each was tried on real screens. The pictures and the reasons are in the Research file, "Search, titles and rows, tried on real screens". Build none of it before they answer.
 
 | Question | Claude's recommendation |
 |---|---|
 | Title in the middle or on the left | Leave it: left in the Quran readers, middle in Hadith |
 | Pages in the title | Not in the title. The first page and the count go inside its menu |
-| A picker of our own for the qiraah | Yes, one card, in all seven places that open the menu today |
 | Bring collapsed mode back | No |
 | Prettier surah, book and chapter rows | Version A, the mushaf's eight-pointed star around the number |
 
@@ -81,9 +82,30 @@ Thirteen notes from Abu after using the redesigned Quran. The rules are in the [
 - **An ayah's ▶** has Play From Ayah as a menu and Play This, By Word and Range at the bottom. The hold sheet has Word by Word after Play From, and its topics as a chart.
 - **Tried and turned down before, so do not bring back**: a button that only switches list and pages, Today in the ⋯ menu, a question before switching, a ring in place of the progress bar.
 
+**The same evening, ten more notes** (Design Grammar 20 to 22, and the footnotes in 12):
+
+- **Footnotes**: a chip with how many, a quiet panel, and a tap on a raised number opens that one note.
+- **Rows that open in a list**, on every tab, unroll in one motion (`.opensBelow`, `.opensBeside`).
+- **Planner**: surahs are chosen juz by juz. Each day is a list of what to read, checked off by surah, page or juz; the daily reminder names it, and the Quran tab's summary carries it (Design Grammar section 21).
+- **Pages**: a surah begins in the printed mushaf's frame, and the letters are larger. Abu chose the title from three looks: the frame for the name, shorter, and the soft panel for the basmalah. The other looks are out of the code.
+- **Smaller**: Choose Surah has no sort bar, Surah Info's ▶ offers only that surah, every ayah of a repeated phrase is colored, a topic filed under several names is shown once, and a typed hamza lights only the words that have it.
+
+## The whole-app look, 2026-12-29
+
+Abu: "Look at all old and legacy stuff we have in the app", "make sure no alerts", "check all confirmation dialogs maybe some of them should be popovers", "update credits view make it split up". The rules are in the [Design Grammar](../Engineering/Design%20Grammar.md), section 26.
+
+- **Credits** is a first page of doors and one short page per part.
+- **No alert is left**, on any device. Dialogs that only explained became a card or a notice; "Are you sure?", Yes and No are gone.
+- **Copy, Remove, Delete and the arrow out** look and read the same everywhere.
+- **English counts read the right way round again**: 55 lines ("25 matches found", "3 days ago") began with an invisible right-to-left mark and were drawn back to front. The catalog's save takes such a mark off, and `EnglishDirectionTests` fails if one returns.
+- **The two range sheets** wear the plain uppercase headers every other sheet has.
+- **The ranked list, built 2026-12-30** (Abu: "Yes", then "we can't make traveling mode a popover by the way with buttons?"): the traveling question is a card at the city (Design Grammar 26), a tip is one sentence with Show More, the Tasbih Counter's panel is a slim bar once the list is scrolled, and Your Progress keeps the prayer streak in the Prayer card and names the activity streak.
+- **Questions that looked like alerts, 2026-12-30** (Abu: "when I remove a bookmark it seems like there is an alert"): they did, on iOS 26 and later. Every question now names its place (`LastTouch`, `questionDialog`).
+- **Left as a dialog on purpose**: a recitation that will not play. CarPlay and Siri read the same flag (`showInternetAlert`), so it has to change in all three at once.
+
 ## Next
 
-1. Sheets and menus, then the welcome.
+1. Sheets and menus. (The welcome: done 2026-12-29, [Simple Mode Guide](Simple%20Mode%20Guide.md), "Splash".)
 2. **Delete Simple Mode.** It still exists and must not be extended. It has 31 trims left in [SimpleTrims.swift](../../iPhone/Settings/Model/SimpleTrims.swift):
 
 | Where | Left |
@@ -95,7 +117,7 @@ Thirteen notes from Abu after using the redesigned Quran. The rules are in the [
 | Islam | foldedGroups, prophetQuote, appsSection, cardTodayPills, dailyHubShuffles |
 | Settings | spotlightCards, pageTipsRows, pageHelpDoors |
 
-Each one needs a fate: a door for everyone, shown once it is used, or dropped. Then the switch, its welcome step and its Settings page go. `python3 Scripts/check_simple_trims.py` checks the list.
+Each one needs a fate: a door for everyone, shown once it is used, or dropped. Then the switch and its Settings page go. `python3 Scripts/check_simple_trims.py` checks the list.
 
 ## How Abu likes this done
 

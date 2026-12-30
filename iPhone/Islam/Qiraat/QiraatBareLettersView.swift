@@ -51,6 +51,7 @@ struct QiraatBareLettersView: View {
             }
         }
         .applyConditionalListStyle()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle(Text(verbatim: "The Bare Letters"))
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.qiraatBareLetters)
@@ -411,6 +412,7 @@ struct QiraatLetterPlacesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle(Text(verbatim: "Where the Letters Differ"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $door) {
@@ -437,7 +439,7 @@ struct QiraatBareLettersDoorRow: View {
         OpenScreenLink(screen: .qiraatBareLetters) {
             QiraatBareLettersView()
         } label: {
-            QiraatDoorRow(systemImage: "character.magnify", title: "The Bare Letters",
+            QiraatDoorRow(systemImage: NewerSymbol.named("character.magnify"), title: "The Bare Letters",
                           subtitle: "Without dots or vowels, do all ten fit ʿUthmān’s copies? Every place, with its source")
         }
     }

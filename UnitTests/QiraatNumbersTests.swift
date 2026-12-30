@@ -45,13 +45,14 @@ final class QiraatNumbersTests: XCTestCase {
 
     func testThePlacesAndWhatChangesThere() {
         let words = QiraatWordNumbers.make()
-        XCTAssertEqual(words.places.count, 1_634)
-        XCTAssertEqual(words.ayahs, 1_409)
-        XCTAssertEqual(words.ways, [2: 1_440, 3: 155, 4: 37, 5: 2])
+        // The reference's 1,634 and the two it leaves out (26:137, 41:44: `OWN_PLACES` in build_qiraat_variants.py).
+        XCTAssertEqual(words.places.count, 1_636)
+        XCTAssertEqual(words.ayahs, 1_411)
+        XCTAssertEqual(words.ways, [2: 1_442, 3: 155, 4: 37, 5: 2])
         XCTAssertEqual(words.places.filter { Set($0.masks.filter { $0 != 0 }).count >= 5 || $0.readings.count == 5 }.map { "\($0.surah):\($0.ayah)" }, ["2:165", "6:139"])
         let kinds = Dictionary(grouping: words.places, by: \.kind).mapValues(\.count)
-        XCTAssertEqual(kinds, [.vowel: 710, .dots: 272, .doubling: 237, .alef: 218, .letter: 103, .hamzah: 94])
-        XCTAssertEqual(words.splits, [145, 420, 49, 159, 45, 223, 78, 171, 89, 61])
+        XCTAssertEqual(kinds, [.vowel: 711, .dots: 272, .doubling: 237, .alef: 218, .letter: 103, .hamzah: 95])
+        XCTAssertEqual(words.splits, [146, 420, 49, 159, 45, 223, 78, 171, 89, 62])
     }
 
     /// The words are written as the mushaf writes them, and its signs are not letters.
@@ -116,7 +117,7 @@ final class QiraatNumbersTests: XCTestCase {
         ]
         for (id, count) in imams { XCTAssertEqual(words.aloneImam[imam(id)], count, id) }
         let narrators: [String: Int] = [
-            Settings.Riwayah.shubah: 55, Settings.Riwayah.hafsTag: 51, Settings.Riwayah.hisham: 34, Settings.Riwayah.ruways: 27,
+            Settings.Riwayah.shubah: 55, Settings.Riwayah.hafsTag: 51, Settings.Riwayah.hisham: 35, Settings.Riwayah.ruways: 27,
             Settings.Riwayah.qunbul: 14, Settings.Riwayah.buzzi: 14, Settings.Riwayah.rawh: 8, Settings.Riwayah.ibnDhakwan: 10,
             Settings.Riwayah.ibnWardan: 3,
         ]
@@ -232,8 +233,8 @@ final class QiraatNumbersTests: XCTestCase {
         for text in counts.texts {
             XCTAssertEqual(text.ayahs, counts.lines.first { $0.voices.contains(text.voice.index) }?.total, text.voice.id)
         }
-        XCTAssertEqual(counts.texts.map(\.words).min(), 77_424)
-        XCTAssertEqual(counts.texts.map(\.words).max(), 77_468)
+        XCTAssertEqual(counts.texts.map(\.words).min(), 77_430)
+        XCTAssertEqual(counts.texts.map(\.words).max(), 77_435)
     }
 
     // MARK: The explorer's pictures
@@ -272,8 +273,9 @@ final class QiraatNumbersTests: XCTestCase {
             if QiraatPlacesStore.shared.differing(surah: surah, ayah: ayah, tags: tags, everyDifference: false).isEmpty { outside.append("\(surah):\(ayah)") }
         }
         // What the printed texts write one way though the table lists two. 106:1 left this list on 2026-12-24:
-        // Abu Jafar's two texts had لِإِيلَٰفِ as Hafs has it, and now read لِاْيلَٰفِ as his page and the table do.
-        XCTAssertEqual(outside, ["10:78", "55:74"])
+        // Abu Jafar's two texts had لِإِيلَٰفِ as Hafs has it, and now read لِاْيلَٰفِ as his page and the table do. 10:78 left
+        // it on 2026-12-29: a hamzah eased inside a word counts (as-Susi's and Abu Jafar's أَجِيتَنَا).
+        XCTAssertEqual(outside, ["55:74"])
     }
 
     /// Whoever leans a vowel is never listed as reading the word exactly as Hafs does, and nobody is left out.
@@ -392,14 +394,18 @@ final class QiraatNumbersTests: XCTestCase {
         XCTAssertFalse(QiraatLetters.sameButForALean("سِحۡرَانِ", "سَٰحِرَانِ"))
 
         let tags = voices.map(\.tag).filter { !$0.isEmpty }
-        // 2:55 has only Musa's name in it; 7:57 the winds, and the dead whom Abu Amr leans.
+        // 2:53 has only Musa's name in it and what Warsh joins; 2:55 his name and a hamzah as-Susi eases (نُّومِنَ),
+        // which is a place; 7:57 the winds, and the dead whom Abu Amr leans.
         let baqarah = QiraatPlacesStore.shared.variantAyahs(surah: 2, tags: tags, everyDifference: false)
-        XCTAssertFalse(baqarah.contains(55))
+        XCTAssertFalse(baqarah.contains(53))
+        let musa = await sites(2, 55)
+        XCTAssertFalse(musa.contains { site in site.readings.contains { $0.text.contains("مُوس") } })
         let winds = await sites(7, 57)
-        XCTAssertEqual(winds.count, 1)
+        XCTAssertFalse(winds.contains { site in site.readings.contains { $0.text.contains("مَوۡت") } }, "the dead, whom Abu Amr leans, are no place")
         // Abu Amr's first أَعۡمَىٰ, which the table gives a meaning of its own.
+        // Beside it فَهۡوَ, and Warsh's ٱلَاخِرَةِ, whose hamzah is inside the written word.
         let blind = await sites(17, 72)
-        XCTAssertEqual(blind.count, 1)
+        XCTAssertEqual(blind.count, 3)
         XCTAssertTrue(blind.first?.readings.contains { $0.tags.contains(Settings.Riwayah.duri) && !$0.tags.contains("") } ?? false)
     }
 

@@ -53,7 +53,7 @@ struct PracticePicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle(String(localized: "Your Practice"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(isPresented: $showQuiz) { LetterQuizView() }

@@ -596,7 +596,7 @@ struct QuranInNumbersView: View {
                 Circle().fill(color).frame(width: 10, height: 10).accessibilityHidden(true)
                 Text(set.title).foregroundStyle(Color.primary)
                 Spacer(minLength: 8)
-                Text(String(localized: "\(count) surahs")).foregroundStyle(.secondary).monospacedDigit()
+                CountPill(count: count, countText: String(localized: "\(count) surahs"), inRow: true)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)

@@ -112,50 +112,12 @@ struct SkyWeather: Codable, Equatable {
     var temperatureText: String { Self.temperatureText(celsius: temperatureC) }
 
     #if os(iOS)
-    /// A reading worth a glance beside the temperature.
-    struct Extra: Identifiable, Equatable {
-        enum Kind: String { case rain, uv, humidity, wind, visibility }
-        let kind: Kind
-        /// Nil where the words say what it is.
-        let symbol: String?
-        let text: String
-        let spoken: String
-        var id: Kind { kind }
-    }
-
-    /// What else the countdown card can say where it has the room, the most useful first (Abu, 2026-12-22: "if
-    /// there's extra space like uv and humidity or some other stuff"): rain when it is likely, the UV index
-    /// while there is any, then humidity and the wind, and how far one sees where a card is wide.
-    var extras: [Extra] {
-        var extras: [Extra] = []
-        if let precipitationChance, precipitationChance >= 0.3, let text = precipitationChanceText {
-            extras.append(.init(kind: .rain, symbol: "umbrella.fill", text: text, spoken: String(localized: "Precipitation") + " " + text))
-        }
-        if isDaylight, uvIndex > 0 {
-            extras.append(.init(kind: .uv, symbol: nil, text: String(localized: "UV \(uvIndex)"), spoken: String(localized: "UV Index") + " \(uvIndex.formatted()), \(uvCategory)"))
-        }
-        extras.append(.init(kind: .humidity, symbol: "humidity.fill", text: humidityText, spoken: String(localized: "Humidity") + " " + humidityText))
-        extras.append(.init(kind: .wind, symbol: nil, text: windSpeedText, spoken: String(localized: "Wind") + " " + windText))
-        extras.append(.init(kind: .visibility, symbol: "eye.fill", text: visibilityText, spoken: String(localized: "Visibility") + " " + visibilityText))
-        return extras
-    }
-
-    /// The rows worth trying round the temperature, the fullest first and none last: always an even number, half
-    /// of it before the temperature and half after, the most useful next to it. The UV index is a whole phrase in
-    /// some languages, so each size is tried without it before a smaller one is; and each row the other way round,
-    /// since one eyebrow can be much longer than the other.
-    static func rows(of extras: [Extra]) -> [[Extra]] {
-        let others = extras.filter { $0.kind != .uv }
-        var rows: [[Extra]] = []
-        for size in stride(from: extras.count - extras.count % 2, to: 0, by: -2) {
-            for list in others.count < extras.count ? [extras, others] : [extras] where list.count >= size {
-                let near = list.prefix(size).enumerated()
-                let before = near.filter { $0.offset % 2 == 0 }.map(\.element), after = near.filter { $0.offset % 2 == 1 }.map(\.element)
-                rows.append(before.reversed() + after)
-                rows.append(after.reversed() + before)
-            }
-        }
-        return rows + [[]]
+    /// The UV index as the countdown says it beside the temperature, in daylight and only while there is any.
+    /// Rain, humidity, the wind and visibility stood there too until 2026-12-29 (Abu: "on the countdown only
+    /// weather and uv"); At a Glance and the weather's own sheet have them all.
+    var countdownUV: (text: String, spoken: String)? {
+        guard isDaylight, uvIndex > 0 else { return nil }
+        return (String(localized: "UV \(uvIndex)"), String(localized: "UV Index") + " \(uvIndex.formatted()), \(uvCategory)")
     }
     #endif
     var apparentText: String { Self.temperatureText(celsius: apparentC) }

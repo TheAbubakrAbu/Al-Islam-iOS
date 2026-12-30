@@ -16,6 +16,7 @@ struct TajweedLegendView: View {
     /// The riwayah whose legend is being PREVIEWED, independent of what is being read (user rule: with
     /// qiraah details on, the legend can show any riwayah's tajweed). nil = follow the displayed riwayah.
     @State private var previewTag: String?
+    @State private var showsPreviewPicker = false
     /// The compare mode: every riwayah's printed color code, one after another.
     @State private var compareAll = false
     /// How the comparison is grouped: false = one card per riwayah under its qiraah's section,
@@ -99,41 +100,14 @@ struct TajweedLegendView: View {
         }
     }
 
-    /// Whose legend is on the page: Currently Reading, Hafs, then one submenu per qiraah.
+    /// Whose legend is on the page: Currently Reading, or any of the twenty, on the app's one riwayah picker.
     private var previewMenu: some View {
-        Menu {
-            Button { preview(nil) } label: {
-                Label("Currently Reading", systemImage: previewTag == nil ? "checkmark" : "book")
-            }
-
-            Divider()
-
-            Button { preview(Settings.Riwayah.hafsTag) } label: {
-                selectionLabel(Settings.Riwayah.option(for: Settings.Riwayah.hafsTag).displayLabel(), tag: Settings.Riwayah.hafsTag)
-            }
-
-            // The same nested grammar as the riwayah picker everywhere else: one submenu
-            // per qiraah, each opening its two riwayat - not a flat list of all twenty. The
-            // six beta qiraat sit behind one Beta Riwayat door (2026-10-21): twelve rows were
-            // the legend's longest menu.
-            let groups = Settings.Riwayah.groups
-            ForEach(groups.filter { !$0.isBeta }) { group in
-                teacherMenu(group)
-            }
-
-            let beta = groups.filter(\.isBeta)
-            if !beta.isEmpty {
-                Menu {
-                    ForEach(beta) { group in
-                        teacherMenu(group)
-                    }
-                } label: {
-                    Label("Beta Riwayat", systemImage: "testtube.2")
-                }
-            }
+        Button {
+            settings.hapticFeedback()
+            showsPreviewPicker.toggle()
         } label: {
             HStack(spacing: 4) {
-                // The menu says which one is being read, and which is the default.
+                // The button says which one is being read, and which is the default.
                 Text(optionLabel(forTag: previewTag ?? currentRiwayahLegendTag ?? Settings.Riwayah.hafsTag, short: true))
                     .multilineTextAlignment(.leading)
                 Image(systemName: "chevron.up.chevron.down")
@@ -144,41 +118,23 @@ struct TajweedLegendView: View {
             .frame(minHeight: 28)
             .contentShape(Rectangle())
         }
-        .fixedMenuOrder()
+        .buttonStyle(.plain)
         .accessibilityHint("Shows any riwayah's colors without changing what you are reading")
-    }
-
-    /// A menu row for one riwayah, checkmarked when it is the previewed one.
-    /// One qiraah's submenu: its two riwayat, the teacher's name on the door.
-    @ViewBuilder
-    private func teacherMenu(_ group: Settings.Riwayah.Group) -> some View {
-        Menu {
-            ForEach(group.options, id: \.tag) { option in
-                Button { preview(option.tag) } label: {
-                    selectionLabel(option.displayLabel(), tag: option.tag)
-                }
-            }
-        } label: {
-            Label(
-                AppLanguage.isArabicScript ? group.teacherArabic : "\(group.teacher.localizedDisplay) - \(group.teacherArabic)",
-                systemImage: group.options.contains(where: { option in
-                    previewTag.map { tag in
-                        Settings.Riwayah.canonicalTag(tag) == Settings.Riwayah.canonicalTag(option.tag)
-                    } ?? false
-                }) ? "checkmark" : "book.closed"
-            )
-
-            if let detail = Settings.Riwayah.teacherDetail(group.teacher) {
-                Text(detail)
-            }
+        .cardPopover(isPresented: $showsPreviewPicker) {
+            QiraahPickerCard(
+                current: previewTag.map(Settings.Riwayah.canonicalTag),
+                // A printed mushaf's colors are exact for all twenty, whatever the beta text switch says.
+                options: Settings.Riwayah.options, explainsBeta: false,
+                following: QiraahPickerCard.Following(title: String(localized: "Currently Reading"), isChosen: previewTag == nil) {
+                    showsPreviewPicker = false
+                    preview(nil)
+                },
+                choose: { option in
+                    showsPreviewPicker = false
+                    preview(option.tag)
+                },
+                close: { showsPreviewPicker = false })
         }
-    }
-
-    private func selectionLabel(_ title: String, tag: String) -> some View {
-        let selected = previewTag.map {
-            Settings.Riwayah.canonicalTag($0) == Settings.Riwayah.canonicalTag(tag)
-        } ?? false
-        return Label(title, systemImage: selected ? "checkmark" : "character.book.closed.fill.ar")
     }
 
     /// The compare mode: every riwayah's printed color code, groupable three ways. By qiraah (default):
@@ -355,7 +311,9 @@ struct TajweedLegendView: View {
                 }
             }
         } else {
-            LoadingStateView("Indexing all riwayah legends…", symbol: "paintpalette", size: .page)
+            LoadingRows(spoken: "Indexing all riwayah legends…", symbol: "paintpalette")
+                .padding(.horizontal, 12)
+                .contentSurface(rectangle: true)
         }
     }
 
@@ -686,7 +644,7 @@ struct TajweedLegendView: View {
     /// we had before where we didn't need to scroll").
     private var shortPage: some View {
         ScrollViewReader { scroll in
-            LegendPageBody(compact: true) {
+            LegendPageBody(compact: true, dense: currentRiwayahLegendTag == nil) {
                 shortLead
                 if let tag = currentRiwayahLegendTag {
                     printedKeys(tag: tag)
@@ -695,6 +653,7 @@ struct TajweedLegendView: View {
                         LegendHeading(title: section.title, note: section.hasCounts ? Self.countsNote : nil, tight: true)
                         LegendTileRows(items: section.keys, name: \.name) { keyTile($0) }
                     }
+                    ownWaysDoor
                 }
             }
             #if DEBUG
@@ -926,9 +885,12 @@ struct TajweedLegendView: View {
     private enum FullRow: Identifiable {
         case heading(LegendRuleSection)
         case tiles([LegendRule])
+        /// Hafs's own ways, after his rules: a row of the list like the rest, so the door to them finds it.
+        case ownWays
 
         var id: String {
             switch self {
+            case .ownWays: return TajweedLegendView.ownWaysID
             case .heading(let section): return "full.section.\(section.id)"
             case .tiles(let rules): return "full.row.\(rules[0].id)"
             }
@@ -936,6 +898,7 @@ struct TajweedLegendView: View {
 
         func holds(_ id: String) -> Bool {
             switch self {
+            case .ownWays: return false
             case .heading(let section): return section.id == id
             case .tiles(let rules): return rules.contains { $0.id == id }
             }
@@ -957,13 +920,15 @@ struct TajweedLegendView: View {
                               note: Self.sectionsThatExplainCounts.contains(section.id) ? Self.countsNote : nil)
             case .tiles(let rules):
                 LegendTileRow(items: rules, name: \.name) { ruleTile($0) }
+            case .ownWays:
+                hafsOwnWays
             }
         }
     }
 
     @ViewBuilder
     private var hafsRules: some View {
-        ruleRows(FullRow.rows(typeSize))
+        ruleRows(FullRow.rows(typeSize) + [.ownWays])
 
         // The qiraat sentence only with riwayah/qiraah shown: with it hidden the legend never mentions
         // qiraat at all (user rule).
@@ -1196,28 +1161,56 @@ struct TajweedLegendView: View {
         QiraahOwnWaysCard(tag: tag)
     }
 
+    /// Hafs's, on his own page and whether or not the qiraat are shown (Abu, 2026-12-30: "Keep this for hafs alone
+    /// too"). With them hidden it names no other reader. Every one of his words has a page of its own, with where it
+    /// comes and its sound, so the card ends in the door to them.
+    private var hafsOwnWays: some View {
+        let namesOthers = settings.showQiraahDetails
+        return VStack(alignment: .leading, spacing: LegendMetrics.spacing) {
+            LegendHeading(title: Self.ownWaysTitle,
+                          caption: namesOthers ? String(localized: "What no color can show, and what the others do there")
+                                               : String(localized: "What no color can show"),
+                          riwayah: namesOthers ? Settings.Riwayah.hafsTag : nil)
+            QiraahOwnWaysCard(tag: Settings.Riwayah.hafsTag, namesOthers: namesOthers)
+            NavigationLink {
+                LazyDestination { SpecialRulesView() }
+            } label: {
+                doorRow(title: String(localized: "Special Rules"), caption: String(localized: "Hear each word, and why it is read that way"))
+            }
+            .buttonStyle(.plain)
+            .legendLeadSurface()
+        }
+    }
+
+    private func doorRow(title: String, caption: String) -> some View {
+        LegendLeadRow(title: title) {
+            LegendCaption(text: caption)
+        } trailing: {
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+    }
+
     private var ownWaysDoor: some View {
         Button {
             settings.hapticFeedback()
+            // The full page may still be on another riwayah, or comparing them: the door is to this one's.
+            previewTag = nil
+            compareAll = false
             detailedBinding.wrappedValue = true
             ownWaysAsked += 1
         } label: {
-            LegendLeadRow(title: Self.ownWaysTitle) {
-                LegendCaption(text: String(localized: "The basmalah and what else no color can show"))
-            } trailing: {
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(Rectangle())
+            doorRow(title: Self.ownWaysTitle, caption: String(localized: "The basmalah and what else no color can show"))
         }
         .buttonStyle(.plain)
         .legendLeadSurface()
-        .padding(.top, 6)
+        .padding(.top, currentRiwayahLegendTag == nil ? 2 : 6)
     }
 
-    private static let ownWaysID = "ownWays"
+    fileprivate static let ownWaysID = "ownWays"
     private static let ownWaysTitle = String(localized: "Its Own Ways")
 
     private func entryTile(_ entry: QiraahTajweedStore.LegendEntry, tag: String, id: String, count: Int?, size: CGFloat,
@@ -2149,7 +2142,7 @@ struct QuranStopSignsLegendView: View {
                        ? String(localized: "The small signs over the words say where a reciter may stop, must stop, or must read on.")
                        : String(localized: "Tap a sign to see what it asks")) {
             NavigationLink {
-                TajweedWaqfView()
+                LazyDestination { TajweedWaqfView() }
             } label: {
                 HStack(spacing: 3) {
                     Text("Learn")
@@ -2462,7 +2455,7 @@ struct QuranSignsLearnLink: View {
 
     var body: some View {
         NavigationLink {
-            TajweedWaqfView()
+            LazyDestination { TajweedWaqfView() }
         } label: {
             Label("Learn About Waqf", systemImage: "text.book.closed")
                 .font(.subheadline.weight(.semibold))

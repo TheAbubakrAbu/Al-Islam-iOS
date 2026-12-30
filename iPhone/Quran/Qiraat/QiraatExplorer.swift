@@ -94,6 +94,56 @@ enum QiraatWordDiff {
     }
 }
 
+// MARK: - Ayahs that end inside one another
+
+extension QiraahComparison {
+    /// The Hafs ayahs and the riwayah's own that hold the same words, whole on both sides. The alignment gives each
+    /// of its ayahs the Hafs ayahs it stands for, which is all there is to say while one side's ends are among the
+    /// other's. At 16 places they are not: the riwayah's ayah ends inside a Hafs ayah and the next runs on past its
+    /// end (71:23, where all but the Kufans stop at سُوَاعٗا and at كَثِيرٗا). Set beside its Hafs ayah alone, ten
+    /// riwayat then seemed to lack وَلَا يَغُوثَ وَيَعُوقَ وَنَسۡرٗا (2026-12-29).
+    static func whole(hafs: ClosedRange<Int>, owns: ClosedRange<Int>, surahID: Int, tag: String,
+                      quranData: QuranData) -> (hafs: ClosedRange<Int>, owns: ClosedRange<Int>) {
+        func text(_ number: Int, _ override: String) -> String? {
+            guard number > 0, let ayah = quranData.ayah(surah: surahID, ayah: number),
+                  override.isEmpty || ayah.existsInQiraah(override, surahID: surahID) else { return nil }
+            return ayah.rawArabicText(surahId: surahID, qiraahOverride: override)
+        }
+        func words(_ range: ClosedRange<Int>, _ override: String) -> [String] {
+            range.flatMap { QiraatWordDiff.tokens(of: text($0, override) ?? "").map(\.folded).filter { !$0.isEmpty } }
+        }
+        /// Whether `two` stands somewhere in `words` short of the end it is looked for at.
+        func holds(_ words: [String], _ two: ArraySlice<String>, atStart: Bool) -> Bool {
+            guard !two.isEmpty, words.count > two.count else { return false }
+            let last = words.count - two.count
+            return (atStart ? 1...last : 0...(last - 1)).contains { words[$0..<($0 + two.count)] == two }
+        }
+
+        var hafs = hafs, owns = owns
+        for _ in 0..<8 {
+            let h = words(hafs, ""), r = words(owns, tag)
+            guard !h.isEmpty, !r.isEmpty else { break }
+            // The two words a side opens with, found further in on the other: that other side opens earlier, so this
+            // one takes the ayah before. The same at the end.
+            if h.prefix(2) != r.prefix(2) {
+                if holds(r, h.prefix(2), atStart: true), text(hafs.lowerBound - 1, "") != nil { hafs = (hafs.lowerBound - 1)...hafs.upperBound; continue }
+                if holds(h, r.prefix(2), atStart: true), text(owns.lowerBound - 1, tag) != nil { owns = (owns.lowerBound - 1)...owns.upperBound; continue }
+            }
+            if h.suffix(2) != r.suffix(2) {
+                if holds(r, h.suffix(2), atStart: false), text(hafs.upperBound + 1, "") != nil { hafs = hafs.lowerBound...(hafs.upperBound + 1); continue }
+                if holds(h, r.suffix(2), atStart: false), text(owns.upperBound + 1, tag) != nil { owns = owns.lowerBound...(owns.upperBound + 1); continue }
+            }
+            // The two hold one word alone in common, the last of one and the first of the other (11:82's مَّنضُودٖ).
+            if h.prefix(2) != r.prefix(2), h.suffix(2) != r.suffix(2) {
+                if h.last == r.first, text(owns.lowerBound - 1, tag) != nil { owns = (owns.lowerBound - 1)...owns.upperBound; continue }
+                if h.first == r.last, text(owns.upperBound + 1, tag) != nil { owns = owns.lowerBound...(owns.upperBound + 1); continue }
+            }
+            break
+        }
+        return (hafs, owns)
+    }
+}
+
 // MARK: - What one riwayah changes
 
 /// What one riwayah changes in one Hafs ayah (or in the joined span it reads as one ayah): the
@@ -106,9 +156,9 @@ struct QiraatChange {
     let hafsWords: [Int]
     /// Every differing riwayah token index over `riwayahText`, ascending.
     let riwayahWords: [Int]
-    /// The WORD-LEVEL subset: another word form, added or dropped letters, other vowels across the
-    /// word (the folded diff plus the print's whole-word khilaf). The rest differ in one letter's
-    /// dots, hamzah or vowel (the print's letter khilaf).
+    /// The WORD-LEVEL subset, what the app calls a real difference: another word or form, or a word
+    /// heard differently said on its own (`QiraatLetters.isHeardApart`: a hamzah inside it, عَلَيۡهُمۡ). The
+    /// rest are what joining it to its neighbours makes.
     let hafsWordLevel: Set<Int>
     let riwayahWordLevel: Set<Int>
     /// Hafs ayah -> its own differing token indices (local to that ayah's text), SIGNED: a
@@ -326,12 +376,14 @@ struct QiraatChange {
         for (h, r) in silahPairs { counterpart[h] = r }
         var listedFrom = 0
         var listedLeans = Set<Int>()
+        var listed = Set<Int>()
         for piece in hafsPieces {
             let words = QiraatWordDiff.tokens(of: piece.text)
             listedLeans.formUnion(QiraatVariantsStore.shared.listedWords(surah: surah, ayah: piece.ayah, tag: tag, hafs: words, writtenAlike: true)
                 .map { listedFrom + $0 })
-            for word in QiraatVariantsStore.shared.listedWords(surah: surah, ayah: piece.ayah, tag: tag, hafs: words)
-            where !hafsWordLevel.contains(listedFrom + word) {
+            for word in QiraatVariantsStore.shared.listedWords(surah: surah, ayah: piece.ayah, tag: tag, hafs: words) {
+                listed.insert(listedFrom + word)
+                guard !hafsWordLevel.contains(listedFrom + word) else { continue }
                 let own = counterpart[listedFrom + word]
                 guard hafsAll.contains(listedFrom + word)
                         || own.map({ Self.reads(diff.riwayah[$0].text, otherwiseThan: words[word].text) }) ?? false else { continue }
@@ -369,6 +421,30 @@ struct QiraatChange {
         }
         spelledOtherwise(h..<diff.hafs.count, r..<diff.riwayah.count)
 
+        // A word said differently on its own is really different, whichever way the print marks it.
+        for (hafs, own) in counterpart where !hafsWordLevel.contains(hafs) {
+            let word = diff.hafs[hafs].text, theirs = diff.riwayah[own].text
+            guard word != theirs || hafsAll.contains(hafs) else { continue }
+            let coloured = unwritten(theirs, at: hafs, in: diff.hafs, following: following)
+            guard coloured == .ishmam || coloured == .softened || QiraatLetters.isHeardApart(theirs, from: word) else { continue }
+            hafsWordLevel.insert(hafs); hafsAll.insert(hafs)
+            riwayahWordLevel.insert(own); riwayahAll.insert(own)
+        }
+
+        // And one whose letters only look otherwise is not: the print's own spelling (وَجِيٓءَ for وَجِاْيٓءَ, لَإِاْلَى), or
+        // what the word before makes of it (Warsh's وَهَلَ اَت۪يٰكَ, where the hamzah has given its vowel away). What the
+        // table lists stays, and so does a word that ends on another vowel, which is heard by who reads on.
+        let paired = QiraatLetterDiff.pairWords(hafs: diff.hafs.map(\.text), riwayah: diff.riwayah.map(\.text)).pairs
+        for hafs in hafsWordLevel.subtracting(listed) {
+            guard let own = paired[hafs], riwayahWordLevel.contains(own) else { continue }
+            let word = diff.hafs[hafs].text, theirs = diff.riwayah[own].text
+            let coloured = unwritten(theirs, at: hafs, in: diff.hafs, following: following)
+            guard coloured != .ishmam, coloured != .softened, !QiraatLetters.isHeardApart(theirs, from: word),
+                  !QiraatLetters.endsOtherwise(theirs, than: word) else { continue }
+            hafsWordLevel.remove(hafs)
+            riwayahWordLevel.remove(own)
+        }
+
         var byAyah: [Int: [Int]] = [:]
         var starts: [Int: Int] = [:]
         var start = 0
@@ -402,7 +478,7 @@ struct QiraatChange {
         }
         change.riwayahRuleKeys = riwayahRuleKeys
         if hasPrintLetters {
-            change.letterPairs = QiraatLetterDiff.pairWords(hafs: diff.hafs.map(\.text), riwayah: diff.riwayah.map(\.text)).pairs
+            change.letterPairs = paired
         }
         return change
     }
@@ -625,11 +701,17 @@ final class QiraatPlacesStore {
         guard let alignment = QiraahComparison.alignment(surahID: surah, tag: tag, quranData: quranData) else { return [:] }
         var spans: [ClosedRange<Int>: [Int]] = [:]
         for (own, span) in alignment.hafsRangeForRiwayah { spans[span, default: []].append(own) }
+        var wholes: [ClosedRange<Int>: ClosedRange<Int>] = [:]
+        for (span, owns) in spans {
+            guard let first = owns.min(), let last = owns.max() else { continue }
+            let whole = QiraahComparison.whole(hafs: span, owns: first...last, surahID: surah, tag: tag, quranData: quranData)
+            wholes[whole.hafs] = whole.owns
+        }
 
         var out: [Int: [Int]] = [:]
-        for (span, ownsUnsorted) in spans {
+        for (span, owns) in wholes {
             var riwayahPieces: [(own: Int, text: String)] = []
-            for own in ownsUnsorted.sorted() {
+            for own in owns {
                 guard let ayah = quranData.ayah(surah: surah, ayah: own),
                       ayah.existsInQiraah(tag, surahID: surah) else { continue }
                 riwayahPieces.append((own, ayah.rawArabicText(surahId: surah, qiraahOverride: tag)))
@@ -960,7 +1042,7 @@ struct QiraatPlacePickerSheet: View {
     private var thisSurahSection: some View {
         let name = quranData.surah(surahID)?.displayName ?? String(localized: "Surah \(surahID)")
         return Section(header: SectionHeaderLine(name.localizedUppercase) {
-            Text(places.count == 1 ? "1 place" : "\(places.count) places")
+            CountPill(count: places.count, countText: places.count == 1 ? String(localized: "1 place") : String(localized: "\(places.count) places"))
         }) {
             if places.isEmpty {
                 EmptyStateView("No place in this surah, or the places are still being found. Pick another surah under All Surahs.",
@@ -1002,9 +1084,7 @@ struct QiraatPlacePickerSheet: View {
                             .foregroundColor(accent)
                     }
                 }
-                Text(differing.count == 1 ? "1 riwayah" : "\(differing.count) riwayat")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+                CountPill(count: differing.count, countText: QiraatReaderNames.count(differing.map(\.tag)))
             }
             Spacer()
             Text(phrase.isEmpty ? String(localized: "added words") : phrase)
@@ -1070,9 +1150,13 @@ struct QiraatPlacePickerSheet: View {
                         Spacer()
                         if let countOf = self.count {
                             let count = countOf(surah.id)
-                            Text(count == 0 ? "alike" : (count == 1 ? "1 place" : "\(count) places"))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundColor(count == 0 ? .secondary : accent)
+                            if count == 0 {
+                                Text("alike")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                CountPill(count: count, countText: count == 1 ? String(localized: "1 place") : String(localized: "\(count) places"))
+                            }
                         }
                         if !AppLanguage.isArabicScript {
                             Text(Surah.arabicLabel(surah.nameArabic))

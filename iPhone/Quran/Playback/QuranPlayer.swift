@@ -76,6 +76,8 @@ final class NowPlayingState: ObservableObject {
         var isPlaying = false
         var isPaused = false
         var isLoading = false
+        /// Asked for, and nothing of it can sound yet (`QuranPlayer.isAwaitingFirstSound`); a stall is not one.
+        var isStarting = false
         var currentSurahNumber: Int?
         var currentAyahNumber: Int?
         var isPlayingSurah = false
@@ -113,6 +115,7 @@ final class NowPlayingState: ObservableObject {
     var isPlaying: Bool { snapshot.isPlaying }
     var isPaused: Bool { snapshot.isPaused }
     var isLoading: Bool { snapshot.isLoading }
+    var isStarting: Bool { snapshot.isStarting }
     var currentSurahNumber: Int? { snapshot.currentSurahNumber }
     var currentAyahNumber: Int? { snapshot.currentAyahNumber }
     var isPlayingSurah: Bool { snapshot.isPlayingSurah }
@@ -144,6 +147,7 @@ final class NowPlayingState: ObservableObject {
                                 isLoading: player.isLoading, isPlayingSurah: player.isPlayingSurah)
             let next = Snapshot(
                 isPlaying: player.isPlaying, isPaused: player.isPaused, isLoading: player.isLoading,
+                isStarting: player.isLoading && (player.isAwaitingFirstSound || !(player.isPlaying || player.isPaused)),
                 currentSurahNumber: player.currentSurahNumber, currentAyahNumber: player.currentAyahNumber,
                 isPlayingSurah: player.isPlayingSurah, isPlayingCustomRange: player.isPlayingCustomRange,
                 nowPlayingTitle: player.nowPlayingTitle, nowPlayingReciter: player.nowPlayingReciter,
@@ -212,11 +216,13 @@ final class QuranPlayer: ObservableObject {
     let settings = Settings.shared
     @ObservedObject var quranData = QuranData.shared
     
-    @Published var isLoading = false
+    @Published var isLoading = false {
+        didSet { noteBar() }
+    }
     @Published private(set) var isReadyForUI = false
     @Published private(set) var isPlaying = false {
         didSet {
-            PlaybackVisibility.shared.update(showsBar: isPlaying || isPaused)
+            noteBar()
             // The Control Center toggle lives in another process and cannot see this object, so the
             // flag it reads is mirrored to the App Group here - on the one didSet every transport path
             // already funnels through, rather than on each of play/pause/resume/stop.
@@ -234,7 +240,10 @@ final class QuranPlayer: ObservableObject {
         }
     }
     @Published private(set) var isPaused = false {
-        didSet { PlaybackVisibility.shared.update(showsBar: isPlaying || isPaused) }
+        didSet { noteBar() }
+    }
+    private func noteBar() {
+        PlaybackVisibility.shared.update(live: isPlaying || isPaused, loading: isLoading)
     }
     
     @Published var currentSurahNumber: Int?
@@ -1728,7 +1737,7 @@ final class QuranPlayer: ObservableObject {
 
     /// A recitation was asked for and nothing of it can sound yet: its file is being fetched, or its item
     /// is loading. Not a stall, which raises `isLoading` too, over an item that is ready.
-    private var isAwaitingFirstSound: Bool {
+    fileprivate var isAwaitingFirstSound: Bool {
         pendingRepeatFetch != nil || (isLoading && player?.currentItem.map { $0.status != .readyToPlay } ?? false)
     }
 
@@ -2563,7 +2572,13 @@ final class QuranPlayer: ObservableObject {
                 && customRangeEndSurahNumber == endSurah
                 && customRangeRepeatPerAyah == perAyah
                 && customRangeRepeatSection == (loops ? Self.infiniteRepeat : section)
-            if !rebuildsPlayingRange { resetCustomRangeState() }
+            if !rebuildsPlayingRange {
+                resetCustomRangeState()
+                // Named from the press, as a single ayah is, so the bar can say what it is loading.
+                setIfChanged(\.isPlayingSurah, false)
+                setIfChanged(\.currentSurahNumber, first.surahNumber)
+                setIfChanged(\.currentAyahNumber, first.ayahNumber)
+            }
             // What was playing goes quiet for the download (see `retirePlayersForPendingFetch`).
             // With its queue released, a range this one replaces cannot refill it under the spinner.
             retirePlayersForPendingFetch()
@@ -4587,6 +4602,10 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         var currentSurahNumber: Int?
         var currentSurahProgress: Double = 0
         var errorMessage: String?
+        /// Surahs asked for one by one and not here yet, in order. Empty while the whole reciter downloads.
+        var singleSurahs: [Int] = []
+        /// How far each of those is, 0 to 1. A surah missing here is waiting its turn.
+        var progressBySurah: [Int: Double] = [:]
     }
 
     @Published private(set) var statesByReciterID: [String: DownloadState] = [:]
@@ -4614,6 +4633,21 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
                 UserDefaults.standard.removeObject(forKey: Self.runsKey)
             } else {
                 UserDefaults.standard.set(runs.sorted(), forKey: Self.runsKey)
+            }
+        }
+    }
+    /// Surahs asked for one at a time (ReciterSurahsView.swift), by reciter, kept on this device like the runs
+    /// above and for the same reason. Only these are fetched: a surah that lands never brings on the rest of
+    /// the reciter, which is what a run is for. Main thread only.
+    private static let singlesKey = "reciterDownloadSurahs"
+    private var singles: [String: Set<Int>] = (UserDefaults.standard.dictionary(forKey: ReciterDownloadManager.singlesKey) as? [String: [Int]] ?? [:])
+        .mapValues { Set($0) } {
+        didSet {
+            guard singles != oldValue else { return }
+            if singles.isEmpty {
+                UserDefaults.standard.removeObject(forKey: Self.singlesKey)
+            } else {
+                UserDefaults.standard.set(singles.mapValues { $0.sorted() }, forKey: Self.singlesKey)
             }
         }
     }
@@ -4748,7 +4782,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             return
         }
 
-        if !(activeTasks[reciterID]?.isEmpty ?? true) {
+        // Single surahs on their way are no reason to refuse: the run takes them in.
+        if runs.contains(reciterID), !(activeTasks[reciterID]?.isEmpty ?? true) {
             return
         }
 
@@ -4758,13 +4793,113 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         lastFailureMessageByReciterID[reciterID] = nil
         retryAttempts = retryAttempts.filter { !$0.key.hasPrefix("\(reciterID)#") }
         runs.insert(reciterID)
+        singles[reciterID] = nil
 
         var nextState = statesByReciterID[reciterID] ?? blankState(for: reciterID)
         nextState.isDownloading = true
         nextState.errorMessage = nil
         nextState.currentSurahProgress = 0
+        nextState.singleSurahs = []
+        nextState.progressBySurah = [:]
         statesByReciterID[reciterID] = nextState
         scheduleNextDownload(for: reciter)
+    }
+
+    // MARK: One surah at a time
+
+    /// Whether the whole reciter is on its way, rather than surahs picked one by one.
+    func isDownloadingAll(_ reciter: Reciter) -> Bool { runs.contains(reciter.id) }
+
+    /// What is to be fetched for a reciter: every surah in a run, else the ones picked.
+    private func wantedSurahs(for reciterID: String) -> [Int] {
+        runs.contains(reciterID) ? Array(1...114) : (singles[reciterID] ?? []).sorted()
+    }
+
+    private func wants(_ surahNumber: Int, for reciterID: String) -> Bool {
+        runs.contains(reciterID) || singles[reciterID]?.contains(surahNumber) == true
+    }
+
+    /// Downloads one surah and nothing else. Up to `maxConcurrentSurahDownloads` go at once; more wait.
+    func beginDownload(surah surahNumber: Int, for reciter: Reciter) {
+        ensureStateLoaded(for: reciter)
+        let reciterID = reciter.id
+        guard !reciter.surahLink.isEmpty, reciter.carriesSurah(surahNumber),
+              !wants(surahNumber, for: reciterID), localSurahURL(reciter: reciter, surahNumber: surahNumber) == nil else { return }
+        failedSurahsByReciterID[reciterID]?.remove(surahNumber)
+        retryAttempts[retryKey(reciterID, surahNumber)] = nil
+        singles[reciterID, default: []].insert(surahNumber)
+        var state = statesByReciterID[reciterID] ?? blankState(for: reciterID)
+        state.isDownloading = true
+        state.errorMessage = nil
+        statesByReciterID[reciterID] = state
+        publishSingles(for: reciterID)
+        scheduleNextDownload(for: reciter)
+    }
+
+    /// Stops one picked surah; the others go on.
+    func cancelDownload(surah surahNumber: Int, for reciter: Reciter) {
+        let reciterID = reciter.id
+        guard singles[reciterID]?.contains(surahNumber) == true else { return }
+        forgetSingle(surahNumber, for: reciterID)
+        guard singles[reciterID] != nil else {
+            cancelDownload(for: reciter)
+            return
+        }
+        activeTasks[reciterID]?.removeValue(forKey: surahNumber)?.cancel()
+        reservedSurahs[reciterID]?.remove(surahNumber)
+        failedSurahsByReciterID[reciterID]?.remove(surahNumber)
+        retryAttempts[retryKey(reciterID, surahNumber)] = nil
+        resumeDataByKey[retryKey(reciterID, surahNumber)] = nil
+        publishSingles(for: reciterID)
+        // Its place goes to the next one waiting.
+        scheduleNextDownload(for: reciter)
+    }
+
+    /// Removes one downloaded surah and its ayah timings, and gives its room back.
+    func deleteDownload(surah surahNumber: Int, for reciter: Reciter) {
+        DispatchQueue.main.async {
+            AyahTimingStore.shared.forgetTimings(reciter: reciter, surahNumber: surahNumber)
+        }
+        var failure: String?
+        do {
+            let file = localSurahFileURL(reciter: reciter, surahNumber: surahNumber)
+            if fileManager.fileExists(atPath: file.path) { try fileManager.removeItem(at: file) }
+            try pruneUnusedSharedAudioFiles()
+        } catch {
+            failure = error.localizedDescription
+        }
+        let left = downloadedStats(for: reciter)
+        var state = statesByReciterID[reciter.id] ?? blankState(for: reciter.id)
+        state.completedSurahs = left.count
+        state.totalBytes = left.bytes
+        state.errorMessage = failure
+        statesByReciterID[reciter.id] = state
+    }
+
+    /// The surahs on this device and the size of each, from one listing of the reciter's folder.
+    func downloadedSurahs(for reciter: Reciter) -> [Int: Int64] {
+        let files = (try? fileManager.contentsOfDirectory(at: reciterDirectoryURL(reciter: reciter),
+                                                          includingPropertiesForKeys: [.fileSizeKey],
+                                                          options: [.skipsHiddenFiles])) ?? []
+        var sizes: [Int: Int64] = [:]
+        for file in files where file.pathExtension.lowercased() == "mp3" {
+            guard let number = Int(file.deletingPathExtension().lastPathComponent), (1...114).contains(number) else { continue }
+            sizes[number] = Int64((try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
+        }
+        return sizes
+    }
+
+    private func forgetSingle(_ surahNumber: Int, for reciterID: String) {
+        guard var left = singles[reciterID], left.remove(surahNumber) != nil else { return }
+        singles[reciterID] = left.isEmpty ? nil : left
+    }
+
+    private func publishSingles(for reciterID: String) {
+        guard var state = statesByReciterID[reciterID] else { return }
+        let picked = singles[reciterID] ?? []
+        state.singleSurahs = picked.sorted()
+        state.progressBySurah = state.progressBySurah.filter { picked.contains($0.key) }
+        if state != statesByReciterID[reciterID] { statesByReciterID[reciterID] = state }
     }
 
     func cancelDownload(for reciter: Reciter) {
@@ -4773,6 +4908,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         activeTasks[reciterID] = nil
         reservedSurahs[reciterID] = nil
         runs.remove(reciterID)
+        singles[reciterID] = nil
 
         // Drop this run's retry bookkeeping; any backoff timer still pending checks `isDownloading`
         // before re-enqueueing and finds it false.
@@ -4785,6 +4921,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         state.isDownloading = false
         state.currentSurahNumber = nil
         state.currentSurahProgress = 0
+        state.singleSurahs = []
+        state.progressBySurah = [:]
         statesByReciterID[reciterID] = state
     }
 
@@ -4822,6 +4960,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         activeTasks.removeAll()
         reservedSurahs.removeAll()
         runs.removeAll()
+        singles.removeAll()
         resumeDataByKey.removeAll()
 
         do {
@@ -4873,14 +5012,19 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     }
 
     private func finishSuccess(for reciter: Reciter) {
+        runs.remove(reciter.id)
+        singles[reciter.id] = nil
         refreshState(for: reciter)
         DispatchQueue.main.async {
+            // Asked for between the last file and this line: that download is not over.
+            guard self.wantedSurahs(for: reciter.id).isEmpty else { return }
             self.activeTasks[reciter.id] = nil
-            self.runs.remove(reciter.id)
             var state = self.statesByReciterID[reciter.id] ?? self.blankState(for: reciter.id)
             state.isDownloading = false
             state.currentSurahNumber = nil
             state.currentSurahProgress = 0
+            state.singleSurahs = []
+            state.progressBySurah = [:]
             state.errorMessage = nil
             self.statesByReciterID[reciter.id] = state
             self.completeBackgroundEventsIfPossible()
@@ -4894,11 +5038,14 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             self.activeTasks[reciterID] = nil
             self.reservedSurahs[reciterID] = nil
             self.runs.remove(reciterID)
+            self.singles[reciterID] = nil
             self.forgetResumeData(for: reciterID)
             var state = self.statesByReciterID[reciterID] ?? self.blankState(for: reciterID)
             state.isDownloading = false
             state.currentSurahNumber = nil
             state.currentSurahProgress = 0
+            state.singleSurahs = []
+            state.progressBySurah = [:]
             state.errorMessage = message
             self.statesByReciterID[reciterID] = state
             self.completeBackgroundEventsIfPossible()
@@ -4913,10 +5060,13 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         DispatchQueue.main.async {
             self.activeTasks[reciterID] = nil
             self.runs.remove(reciterID)
+            self.singles[reciterID] = nil
             var state = self.statesByReciterID[reciterID] ?? self.blankState(for: reciterID)
             state.isDownloading = false
             state.currentSurahNumber = nil
             state.currentSurahProgress = 0
+            state.singleSurahs = []
+            state.progressBySurah = [:]
             self.statesByReciterID[reciterID] = state
             self.completeBackgroundEventsIfPossible()
         }
@@ -4958,19 +5108,25 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
     }
 
-    /// Carries on every Download All this device began and has not finished: the next surahs take the
-    /// places of the ones that landed while the app was away. Main thread only.
+    /// Carries on every Download All, and every surah picked on its own, that this device began and has not
+    /// finished: the next surahs take the places of the ones that landed while the app was away. Main thread only.
     private func resumeRuns() {
-        for reciterID in runs {
+        for reciterID in runs.union(singles.keys) {
             guard let reciter = reciters.first(where: { $0.id == reciterID }), !reciter.surahLink.isEmpty else {
                 runs.remove(reciterID)
+                singles[reciterID] = nil
                 continue
             }
             ensureStateLoaded(for: reciter)
+            // The picked surahs that landed while the app was away are done with.
+            for surahNumber in singles[reciterID] ?? [] where localSurahURL(reciter: reciter, surahNumber: surahNumber) != nil {
+                forgetSingle(surahNumber, for: reciterID)
+            }
             var state = statesByReciterID[reciterID] ?? stateSnapshot(for: reciter)
             state.isDownloading = true
             state.errorMessage = nil
             statesByReciterID[reciterID] = state
+            publishSingles(for: reciterID)
             refreshState(for: reciter)
             scheduleNextDownload(for: reciter)
         }
@@ -4990,7 +5146,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         let failedThisRun = failedSurahsByReciterID[reciter.id] ?? []
         let inFlight = Set((activeTasks[reciter.id] ?? [:]).keys).union(reservedSurahs[reciter.id] ?? [])
         var running = inFlight.count
-        for surahNumber in 1...114 where running < maxConcurrentSurahDownloads {
+        for surahNumber in wantedSurahs(for: reciter.id) where running < maxConcurrentSurahDownloads {
             // A partial mushaf's absent surahs aren't errors to retry - the file does not exist upstream.
             guard reciter.carriesSurah(surahNumber) else { continue }
 
@@ -5090,6 +5246,11 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
     /// give up on JUST that surah and let the queue continue. Main thread only.
     /// `isFinal`: another try would end the same way, so none is made.
     private func handleSurahFailure(reciter: Reciter, surahNumber: Int, message: String, isFinal: Bool = false) {
+        // Nobody is waiting for this one any more: it is not a failure, and the rest carries on.
+        guard wants(surahNumber, for: reciter.id) else {
+            scheduleNextDownload(for: reciter)
+            return
+        }
         lastFailureMessageByReciterID[reciter.id] = message
 
         let key = retryKey(reciter.id, surahNumber)
@@ -5110,6 +5271,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             // The run may have been cancelled (or replaced) while the backoff timer waited, or the
             // surah re-enqueued by a refill pass in the meantime.
             guard self.statesByReciterID[reciter.id]?.isDownloading == true,
+                  self.wants(surahNumber, for: reciter.id),
                   self.activeTasks[reciter.id]?[surahNumber] == nil,
                   !(self.reservedSurahs[reciter.id]?.contains(surahNumber) ?? false) else { return }
             self.reservedSurahs[reciter.id, default: []].insert(surahNumber)
@@ -5143,7 +5305,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         DispatchQueue.main.async {
             self.reservedSurahs[reciter.id]?.remove(surahNumber)
             // Cancelled while the URL was being resolved: do not start a task the run no longer wants.
-            guard self.statesByReciterID[reciter.id]?.isDownloading == true else {
+            guard self.statesByReciterID[reciter.id]?.isDownloading == true, self.wants(surahNumber, for: reciter.id) else {
                 task.cancel()
                 return
             }
@@ -5210,6 +5372,10 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
         }
 
         DispatchQueue.main.async {
+            if self.singles[context.reciter.id]?.contains(context.surahNumber) == true {
+                self.noteSingleProgress(progress, surahNumber: context.surahNumber, reciter: context.reciter)
+                return
+            }
             // Only the lowest in-flight surah drives the bar; the others report silently.
             guard context.surahNumber == (self.activeTasks[context.reciter.id]?.keys.min() ?? context.surahNumber) else { return }
             var state = self.statesByReciterID[context.reciter.id] ?? self.stateSnapshot(for: context.reciter)
@@ -5230,6 +5396,19 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             state.errorMessage = nil
             self.statesByReciterID[context.reciter.id] = state
         }
+    }
+
+    /// A picked surah's own progress, published as sparingly as the run's bar is.
+    private func noteSingleProgress(_ progress: Double, surahNumber: Int, reciter: Reciter) {
+        guard var state = statesByReciterID[reciter.id] else { return }
+        let key = retryKey(reciter.id, surahNumber), now = ProcessInfo.processInfo.systemUptime
+        if let shown = state.progressBySurah[surahNumber], progress < 1 {
+            guard abs(progress - shown) >= 0.01, now - (lastProgressPublish[key] ?? 0) >= 0.25 else { return }
+        }
+        lastProgressPublish[key] = now
+        state.isDownloading = true
+        state.progressBySurah[surahNumber] = progress
+        statesByReciterID[reciter.id] = state
     }
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
@@ -5303,9 +5482,12 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             if let nsError = error as NSError? {
                 // An older run's task that failed or was cancelled: the new run owns this surah now.
                 if isFromAnOlderRun { return }
+                // A picked surah somebody stopped is off the list before its task is cancelled, so one
+                // that is still on it was cancelled by iOS, whether or not it says why.
+                let isPicked = self.singles[context.reciter.id]?.contains(context.surahNumber) == true
                 if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled,
-                   nsError.userInfo[NSURLErrorBackgroundTaskCancelledReasonKey] != nil,
-                   self.runs.contains(context.reciter.id) {
+                   isPicked || (nsError.userInfo[NSURLErrorBackgroundTaskCancelledReasonKey] != nil
+                                && self.runs.contains(context.reciter.id)) {
                     // Cancelled by iOS, not by the reader: the app was swiped away, or the system was
                     // short of room. A Download All nobody cancelled is still wanted. It used to end
                     // here like a cancel, so a run under way when the app was closed by hand never came
@@ -5321,8 +5503,10 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
                 if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled {
                     // One cancelled task of several: the others report their own cancellation. A surah
                     // still reserved is a new run looking up its first file: that run is not over.
+                    // Nor are picked surahs that wait for another try, when it was one of them that stopped.
                     if self.activeTasks[context.reciter.id]?.isEmpty ?? true,
-                       self.reservedSurahs[context.reciter.id]?.isEmpty ?? true {
+                       self.reservedSurahs[context.reciter.id]?.isEmpty ?? true,
+                       self.singles[context.reciter.id] == nil {
                         self.finishCancellation(for: context.reciter.id)
                     }
                 } else if Self.saysNothingCanBeWritten(nsError) {
@@ -5352,7 +5536,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             // The run ended (an error summary, a cancel) while this task was finishing: do not refill. A
             // run begun before iOS ended the app is picked up again instead (`resumeRuns`).
             guard self.statesByReciterID[context.reciter.id]?.isDownloading == true else {
-                if self.runs.contains(context.reciter.id) { self.restoreOngoingDownloads() }
+                if self.wants(context.surahNumber, for: context.reciter.id) { self.restoreOngoingDownloads() }
                 return
             }
             if let refusal {
@@ -5363,6 +5547,8 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
 
             self.retryAttempts[self.retryKey(context.reciter.id, context.surahNumber)] = nil
             self.resumeDataByKey[self.retryKey(context.reciter.id, context.surahNumber)] = nil
+            self.forgetSingle(context.surahNumber, for: context.reciter.id)
+            self.publishSingles(for: context.reciter.id)
             self.refreshState(for: context.reciter)
             self.scheduleNextDownload(for: context.reciter)
         }
@@ -5373,7 +5559,7 @@ final class ReciterDownloadManager: NSObject, ObservableObject, URLSessionDownlo
             guard let handler = self.backgroundCompletionHandler else { return }
             self.backgroundCompletionHandler = nil
             // The app may be suspended as this returns: a run gets a moment to line up its next surahs.
-            DispatchQueue.main.asyncAfter(deadline: .now() + (self.runs.isEmpty ? 0 : 6)) { handler() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + (self.runs.isEmpty && self.singles.isEmpty ? 0 : 6)) { handler() }
         }
     }
 

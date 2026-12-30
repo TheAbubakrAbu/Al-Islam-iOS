@@ -1531,12 +1531,19 @@ enum QuranicInline {
     }
 
     /// A letter Urdu has and the Quran does not. A word with one is Urdu whatever signs it carries: بعینہٖ is
-    /// written with the U+0656 that is an open tanween in the Quran's texts.
+    /// written with the U+0656 that is an open tanween in the Quran's texts. Kurdish's ڤ and Kazakh's ڭ too.
     static func isUrduLetter(_ value: UInt32) -> Bool {
         switch value {
-        case 0x0679, 0x067E, 0x0686, 0x0688, 0x0691, 0x0698, 0x06A9, 0x06AF, 0x06BE, 0x06C1...0x06C3, 0x06CC, 0x06D2, 0x06D3: return true
+        case 0x0679, 0x067E, 0x0686, 0x0688, 0x0691, 0x0698, 0x06A4, 0x06A9, 0x06AD, 0x06AF, 0x06BE, 0x06C1...0x06C3, 0x06CC, 0x06D2, 0x06D3: return true
         default: return false
         }
+    }
+
+    /// Whether an article sets `words` in the system's face: the Arabic ones lack Urdu's, Persian's, Kurdish's and
+    /// Kazakh's letters, and a word in two faces does not join (أڭادير, 2026-12-29). ں is not in `isUrduLetter`, being
+    /// also the noon of a text whose dots are hidden (`ArabicRasm`); in an article it is Urdu's (ماں).
+    static func isForeign(_ words: String) -> Bool {
+        words.unicodeScalars.contains { isUrduLetter($0.value) || $0.value == 0x06BA }
     }
 
     /// The UTF-16 ranges of the Arabic runs in `text` that carry a Quranic mark. Words joined by a single
@@ -1695,6 +1702,11 @@ enum QuranicInline {
 /// paragraph whose Arabic fits the prose's own lines keeps the prose's spacing, one with taller words
 /// opens every line a little, evenly. `SelectableTextView` lays such a paragraph out with those lines.
 ///
+/// **The prose's own lines (Abu, 2026-12-29, on the Zakah Calculator's IN SHORT card: "this looks chopped ...
+/// do not mess up the spacing between lines").** Evenly was still too far apart: one quoted ayah opened its
+/// whole paragraph to a third more than English has. So the Arabic of a paragraph comes down in size to the
+/// room its lines have (`fit`), to `smallestFit` at the least, and the lines stay the prose's.
+///
 /// **A mark on its own (Abu, 2026-12-07: "the sukoon isn't very clear").** A run that is one letter
 /// carrying its marks (بۡ, or a mark on a tatweel, ـِ) is there to show the MARK, so it is set larger
 /// still (`markScale`).
@@ -1704,6 +1716,8 @@ enum ArabicInline {
     static let systemScale: CGFloat = 1.22
     /// A mark shown on its own letter: large enough to read the mark, still inside the prose's lines.
     static let markScale: CGFloat = 1.8
+    /// How far the Arabic may come down to keep the prose's lines: still a little larger than the letters beside it.
+    static let smallestFit: CGFloat = 0.8
 
     /// One letter (or a bare tatweel) and the marks on it: a mark shown as a specimen.
     static func isMarkSpecimen(_ run: String) -> Bool {
@@ -1735,7 +1749,7 @@ enum ArabicInline {
             let font: UIFont?
             // A line of Urdu or Persian poetry in an English tafsir: the Arabic faces have no ی, ک or ہ, and a word in
             // two faces does not join. The system's draws all of it.
-            if words.unicodeScalars.contains(where: { QuranicInline.isUrduLetter($0.value) }) {
+            if QuranicInline.isForeign(words) {
                 font = UIFont.roundedSystemFont(ofSize: size * systemScale)
             } else if run.quranic {
                 font = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale * lift)
@@ -1830,6 +1844,28 @@ enum ArabicInline {
         }
     }
 
+    /// The Arabic of a paragraph brought down to the room its lines have, all of it by as much as the tallest needs, so
+    /// that it stays one size. A mark shown on its own letter is larger on purpose, and fitted by itself.
+    private static func fit(_ runs: [NSRange], in string: NSMutableAttributedString, above: CGFloat, below: CGFloat) {
+        func share(_ ink: InlineArabicInk) -> CGFloat {
+            max(smallestFit, min(1, above / max(ink.above, 1), below / max(ink.below, 1)))
+        }
+        func shrink(_ range: NSRange, by share: CGFloat) {
+            guard share < 1, let font = string.attribute(.font, at: range.location, effectiveRange: nil) as? UIFont,
+                  let ink = string.attribute(.inlineArabicInk, at: range.location, effectiveRange: nil) as? InlineArabicInk else { return }
+            string.addAttributes([.font: font.withSize(font.pointSize * share),
+                                  .inlineArabicInk: InlineArabicInk(above: ink.above * share, below: ink.below * share)], range: range)
+        }
+        let text = string.string as NSString
+        var words: [(range: NSRange, share: CGFloat)] = []
+        for range in runs {
+            guard let ink = string.attribute(.inlineArabicInk, at: range.location, effectiveRange: nil) as? InlineArabicInk else { continue }
+            if isMarkSpecimen(text.substring(with: range)) { shrink(range, by: share(ink)) } else { words.append((range, share(ink))) }
+        }
+        guard let least = words.map(\.share).min() else { return }
+        for word in words { shrink(word.range, by: least) }
+    }
+
     /// One pitch for every line of each paragraph that quotes Arabic: the prose's own line height, or
     /// as much more as the paragraph's tallest Arabic needs to clear the lines above and below it.
     private static func evenLines(in string: NSMutableAttributedString, runs: [NSRange]) {
@@ -1841,14 +1877,6 @@ enum ArabicInline {
             let inside = runs.filter { NSIntersectionRange($0, paragraph).length > 0 }
             guard !inside.isEmpty else { continue }
 
-            var above: CGFloat = 0
-            var below: CGFloat = 0
-            for range in inside {
-                guard let ink = string.attribute(.inlineArabicInk, at: range.location, effectiveRange: nil) as? InlineArabicInk
-                else { continue }
-                above = max(above, ink.above)
-                below = max(below, ink.below)
-            }
             // The prose's face: the first character of the paragraph that is not Arabic.
             var proseFont: UIFont?
             var index = paragraph.location
@@ -1863,13 +1891,23 @@ enum ArabicInline {
                 .lineSpacing ?? 0
 
             let descent = -prose.descender
-            // Air kept between the Arabic and the prose of the lines beside it.
-            let clearance = max(1, prose.pointSize * 0.12)
             // The tallest Latin ink above a baseline: the ascenders of l, h, k stand a little over the capitals.
             let rise = prose.capHeight + prose.pointSize * 0.05
-            let pitch = ceil(max(prose.lineHeight,
-                                 above + descent - spacing + clearance,
-                                 below + rise - spacing + clearance))
+            // The highest mark may stand this far into the room for the tails of the line above, which few letters use.
+            let lean = prose.pointSize * 0.12
+            fit(inside, in: string, above: prose.lineHeight - descent + spacing + lean, below: prose.lineHeight - rise + spacing + lean)
+
+            var above: CGFloat = 0
+            var below: CGFloat = 0
+            for range in inside {
+                guard let ink = string.attribute(.inlineArabicInk, at: range.location, effectiveRange: nil) as? InlineArabicInk
+                else { continue }
+                above = max(above, ink.above)
+                below = max(below, ink.below)
+            }
+            // To a third of a point, a pixel of every iPhone: a whole one opened the lines by most of a point for nothing.
+            let least = max(prose.lineHeight, above + descent - spacing - lean, below + rise - spacing - lean)
+            let pitch = (least * 3).rounded(.up) / 3
             let lines = InlineArabicLines(pitch: pitch, baseline: pitch - descent, descent: descent,
                                           ascent: prose.ascender)
             string.addAttribute(.inlineArabicLines, value: lines, range: paragraph)
@@ -2846,6 +2884,222 @@ struct EmptyDoor: View {
     }
 }
 
+#if os(iOS)
+/// What a page looks like before it is there, in outline (see `PageOpening`).
+enum SkeletonShape {
+    /// Cards of rows: a settings page, a resource, an index.
+    case list
+    /// Cards of rows and nothing over them: what a sheet holds.
+    case sheet
+    /// A hero and cards of text.
+    case article
+    /// A surah as a list: an ayah to a card.
+    case ayahs
+    /// A hadith chapter: a longer card each.
+    case hadiths
+    /// A page of the mushaf: fifteen lines and no card.
+    case mushaf
+    /// Rows alone, for a section whose card the list draws (`LoadingRows`).
+    case rows
+}
+
+/// A page on its way in (Abu, 2026-12-30: "In any place there is lag to open have the skeleton thing hiding
+/// the data until ready to load. I don't want any lag, I'd rather that happen").
+///
+/// A push or a sheet used to wait for the page it opens: SwiftUI builds the whole destination, a List's
+/// every section with it, before the first frame of the slide, so a long page held the tap still for a
+/// third of a second. Now the page slides in at once on a skeleton (`SkeletonPage`, Placeholders.swift),
+/// its title and buttons already in place, and its list is built behind it.
+///
+/// One per push or sheet, handed down by `OpeningHost` (every `LazyDestination`, so nearly every push in the
+/// app, and every sheet's presentation modifier). The list style reads it (`OpensOnSkeleton`), so a page
+/// needs nothing of its own. A tab's root has none and opens as it always did.
+@MainActor
+final class PageOpening: ObservableObject {
+    enum Stage { case skeleton, building, shown }
+
+    @Published private(set) var stage: Stage
+    /// The outline over a page that is up while its rows are changed for others (`cover`).
+    @Published private(set) var covered: SkeletonShape?
+    private var began: Bool
+    private var waiting: [@MainActor () -> Void] = []
+
+    /// `shown`: a page that must be whole from its first frame.
+    init(shown: Bool = false) {
+        stage = shown ? .shown : .skeleton
+        began = shown
+    }
+
+    fileprivate func built(_ action: @escaping @MainActor () -> Void) {
+        if stage == .shown { DispatchQueue.main.async { action() }; return }
+        waiting.append(action)
+        // A page with no list to hold back never begins: its rows were there all along.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, !self.began else { return }
+            self.runWaiting()
+        }
+    }
+
+    /// For a page that is up and about to lay out other rows (another surah, another chapter, the list for
+    /// the mushaf): the skeleton goes over it at once, `change` is made when that is on the screen, and it
+    /// lifts as the new rows are laid out. The page stays where it is, with all it knows.
+    func cover(_ shape: SkeletonShape, _ change: @escaping @MainActor () -> Void) {
+        guard stage == .shown, covered == nil else { change(); return }
+        covered = shape
+        Task { @MainActor in
+            await FrameWait.frames(2)
+            let started = CACurrentMediaTime()
+            change()
+            await FrameWait.frames(2)
+            if CACurrentMediaTime() - started < Self.blink {
+                covered = nil
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) { covered = nil }
+            }
+        }
+    }
+
+    /// A build shorter than this is a blink: what it made takes the skeleton's place outright.
+    private static let blink: CFTimeInterval = 0.12
+
+    private func runWaiting() {
+        let ready = waiting
+        waiting = []
+        ready.forEach { $0() }
+    }
+
+    #if DEBUG
+    /// `-openingTrace`: how long each page took behind its skeleton, and which came up with none and how
+    /// long those held the tap.
+    static let traces = ProcessInfo.processInfo.arguments.contains("-openingTrace")
+    private let made = CACurrentMediaTime()
+
+    /// Into tmp/openings.txt of the app's container.
+    private static func write(_ line: String) {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("openings.txt")
+        let text = ((try? String(contentsOf: file, encoding: .utf8)) ?? "") + line + "\n"
+        try? text.write(to: file, atomically: true, encoding: .utf8)
+    }
+
+    func trace(_ page: Any.Type) {
+        guard Self.traces else { return }
+        Task { @MainActor in
+            await FrameWait.frames(2)
+            let took = (CACurrentMediaTime() - made) * 1000
+            let names = String(reflecting: page).split { !$0.isLetter && $0 != "." }
+                .filter { $0.hasPrefix("iPhone.") }.map { $0.dropFirst(7) }.prefix(4).joined(separator: ">")
+            Self.write(String(format: "%@ after %.0f ms: %@", began ? "skeleton" : "WHOLE", took, names))
+        }
+    }
+    #endif
+
+    /// The skeleton is on the page. Two frames later, when it is on the SCREEN and the slide has begun, the
+    /// content is built behind it; the slide and the skeleton's pulse are the render server's, so they go on
+    /// while the main thread is busy. A page that was ready in a blink takes the skeleton's place outright;
+    /// one that took longer fades in over it.
+    func begin() {
+        guard !began else { return }
+        #if DEBUG
+        // "-holdSkeleton": the page stays on its skeleton, to be looked at.
+        if ProcessInfo.processInfo.arguments.contains("-holdSkeleton") { return }
+        #endif
+        began = true
+        Task { @MainActor in
+            await FrameWait.frames(2)
+            let started = CACurrentMediaTime()
+            stage = .building
+            await FrameWait.frames(2)
+            if !waiting.isEmpty {
+                runWaiting()
+                await FrameWait.frames(2)
+            }
+            let took = CACurrentMediaTime() - started
+            #if DEBUG
+            if Self.traces { Self.write(String(format: "built in %.0f ms", took * 1000)) }
+            #endif
+            if took < Self.blink {
+                stage = .shown
+            } else {
+                withAnimation(.easeOut(duration: 0.2)) { stage = .shown }
+            }
+        }
+    }
+}
+
+/// Waits for whole frames of the display, which a sleep cannot promise.
+@MainActor
+private final class FrameWait: NSObject {
+    private var left: Int
+    private var done: CheckedContinuation<Void, Never>?
+    private var link: CADisplayLink?
+
+    private init(_ frames: Int) { left = frames }
+
+    static func frames(_ count: Int) async {
+        let wait = FrameWait(count)
+        await withCheckedContinuation { wait.start($0) }
+    }
+
+    private func start(_ done: CheckedContinuation<Void, Never>) {
+        self.done = done
+        // The link holds its target, so the wait lives until its last frame.
+        let link = CADisplayLink(target: self, selector: #selector(tick))
+        link.add(to: .main, forMode: .common)
+        self.link = link
+    }
+
+    @objc private func tick() {
+        left -= 1
+        guard left <= 0 else { return }
+        link?.invalidate()
+        link = nil
+        done?.resume()
+        done = nil
+    }
+}
+
+/// Hands a page its `PageOpening`.
+struct OpeningHost<Content: View>: View {
+    @State private var opening = PageOpening()
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        content()
+            .environment(\.pageOpening, opening)
+            #if DEBUG
+            .onAppear { opening.trace(Content.self) }
+            #endif
+    }
+}
+#else
+/// The watch and the widgets open their pages whole.
+final class PageOpening {
+    @MainActor fileprivate func built(_ action: @escaping @MainActor () -> Void) { DispatchQueue.main.async { action() } }
+}
+#endif
+
+private struct PageOpeningKey: EnvironmentKey {
+    static let defaultValue: PageOpening? = nil
+}
+
+extension EnvironmentValues {
+    /// The push or the sheet this view is opening in; nil on a tab's root, and for a page that must be whole
+    /// on its first frame (set it to nil on that page).
+    var pageOpening: PageOpening? {
+        get { self[PageOpeningKey.self] }
+        set { self[PageOpeningKey.self] = newValue }
+    }
+}
+
+extension Optional where Wrapped == PageOpening {
+    /// Runs `action` once the page's rows exist: behind the skeleton, just before it lifts, or a turn from now
+    /// on a page that is up. For a LIST that opens on one of its own rows: it appears on its skeleton, a
+    /// moment before it has any row to scroll to, and this way it is seen once, already in its place.
+    @MainActor func whenBuilt(_ action: @escaping @MainActor () -> Void) {
+        if let self { self.built(action) } else { DispatchQueue.main.async { action() } }
+    }
+}
+
 struct LazyDestination<Content: View>: View {
     let build: () -> Content
 
@@ -2856,7 +3110,12 @@ struct LazyDestination<Content: View>: View {
         self.build = build
     }
 
+    #if os(iOS)
+    /// The page it builds opens on its skeleton (`PageOpening`).
+    var body: some View { OpeningHost(content: build) }
+    #else
     var body: Content { build() }
+    #endif
 }
 
 /// A settings page's hold on a reader row it shows as its preview (Abu, 2026-11-29: the previews
@@ -3022,6 +3281,35 @@ enum MushafPageLanguage: String, CaseIterable, Identifiable {
         case .transliteration:     return "character.textbox"
         case .clearQuran, .saheeh: return "text.book.closed"
         case .translation:         return "character.book.closed"
+        }
+    }
+}
+
+/// The ground the Quran is read on (`Settings.quranBackground`): the app's own theme, or one of the four reading
+/// themes for the Quran alone.
+enum QuranGround: String, CaseIterable, Identifiable {
+    case app, light, dark, gray, sepia
+
+    var id: String { rawValue }
+
+    static var current: QuranGround { QuranGround(rawValue: Settings.shared.quranBackground) ?? .app }
+
+    var name: String {
+        switch self {
+        case .app: return String(localized: "Same as App")
+        case .light: return String(localized: "appearance.light", defaultValue: "Light")
+        case .dark: return String(localized: "Dark")
+        case .gray: return String(localized: "Gray")
+        case .sepia: return String(localized: "Sepia")
+        }
+    }
+
+    /// The scheme it is drawn in; nil leaves the app's.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .app: return nil
+        case .light, .sepia: return .light
+        case .dark, .gray: return .dark
         }
     }
 }
@@ -4096,6 +4384,8 @@ enum NewerSymbol {
         "gauge.with.dots.needle.33percent": (.iOS17, "gauge.medium"),
         "hands.and.sparkles": (.iOS17, "hands.sparkles"),
         "hands.and.sparkles.fill": (.iOS17, "hands.sparkles.fill"),
+        // The Adhan tab's own symbol, and what the tab bar shows before it.
+        "mecca": (.iOS18, "safari"),
         "mountain.2": (.iOS16_1, "figure.hiking"),
         "mountain.2.fill": (.iOS16_1, "triangle.fill"),
         "pencil.and.scribble": (.iOS17, "pencil.line"),

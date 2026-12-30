@@ -44,7 +44,7 @@ struct LessonSlide: Identifiable {
 }
 
 extension View {
-    /// The Show as Slides button in the bar, and the slides it opens. Nothing on a page with none.
+    /// Show as Slides in the page's menu (`PageBar`), and the slides it opens. Nothing on a page with none.
     @ViewBuilder
     func lessonSlides(title: String, slides: [LessonSlide]) -> some View {
         if slides.isEmpty { self } else { modifier(LessonSlidesButton(title: title, slides: slides)) }
@@ -52,7 +52,6 @@ extension View {
 }
 
 private struct LessonSlidesButton: ViewModifier {
-    @Environment(\.appearance) private var appearance
     @State private var isShowing = false
 
     let title: String
@@ -60,19 +59,7 @@ private struct LessonSlidesButton: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        isShowing = true
-                    } label: {
-                        Image(systemName: "play.rectangle")
-                            .font(.body.weight(.semibold))
-                    }
-                    .tint(appearance.accent)
-                    .accessibilityLabel(String(localized: "Show as Slides"))
-                }
-            }
+            .pageBarSlides { isShowing = true }
             .fullScreenCover(isPresented: $isShowing) {
                 LessonSlidesView(title: title, slides: slides)
             }

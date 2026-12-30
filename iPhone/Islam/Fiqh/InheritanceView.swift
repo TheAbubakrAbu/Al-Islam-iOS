@@ -605,7 +605,6 @@ struct InheritanceCalculatorView: View {
     @AppStorage("faraidShowWider") private var showWider = false
 
     @FocusState private var amountFocused: Bool
-    @State private var confirmsReset = false
 
     /// `heir.rawValue:count` pairs. One key rather than twenty-two: the set of heirs is likely to
     /// grow, and a stored dictionary does not need a schema migration each time it does.
@@ -822,29 +821,20 @@ struct InheritanceCalculatorView: View {
                 }
             }
         }
-        // Reset, then the Islam Settings gear at the far right, in ONE toolbar (see
-        // `IslamSettingsToolbar` for why this screen places the gear itself).
-        .islamSettingsToolbar {
-            Button {
+        .islamPageBar(resource: "inheritanceCalculator")
+        .pageBarItems {
+            Button(role: .destructive) {
                 settings.hapticFeedback()
-                confirmsReset = true
-            } label: {
-                // The Tasbih counter's reset glyph, not the word: "Reset" as text beside the gear
-                // left the title too little room, and it truncated to "Inheritance Calcula...".
-                Image(systemName: "arrow.counterclockwise")
-            }
-            .accessibilityLabel("Reset")
-            .disabled(storedCounts.isEmpty && estate.isEmpty && funeral.isEmpty && debts.isEmpty && bequest.isEmpty)
-            // Asked, beside the gear as it is: one stray tap cleared a whole family and its figures (2026-12-28).
-            .confirmationDialog("Reset the Calculator?", isPresented: $confirmsReset, titleVisibility: .visible) {
-                Button("Reset", role: .destructive) {
-                    settings.hapticFeedback()
+                // Asked: one stray tap cleared a whole family and its figures (2026-12-28).
+                RemovalConfirmation.present(title: String(localized: "Reset the Calculator?"),
+                                            message: String(localized: "The heirs and the amounts you entered are cleared."),
+                                            confirmTitle: String(localized: "Reset")) {
                     withAnimation { reset() }
                 }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("The heirs and the amounts you entered are cleared.")
+            } label: {
+                Label("Reset", systemImage: "arrow.counterclockwise")
             }
+            .disabled(storedCounts.isEmpty && estate.isEmpty && funeral.isEmpty && debts.isEmpty && bequest.isEmpty)
         }
         }
     }
@@ -921,9 +911,7 @@ struct InheritanceCalculatorView: View {
                     Spacer(minLength: 8)
 
                     if widerEntered > 0 && !showWider {
-                        Text("\(widerEntered)")
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundColor(settings.accentColor.accent2)
+                        CountPill(count: widerEntered)
                     }
 
                     Image(systemName: showWider ? "chevron.up" : "chevron.down")
@@ -1147,7 +1135,8 @@ struct InheritanceCalculatorView: View {
                     AppClipboard.copy(shareLine(award))
                 }
                 MenuRowButton(String(localized: "Share All Shares"), systemImage: "square.and.arrow.up", columns: 2) {
-                    presentSystemShareSheet(items: [sharedResults])
+                    AppLinkShare.share(PageShare(link: .resource("inheritanceCalculator"), title: String(localized: "Inheritance Calculator"),
+                                                 sheetTitle: String(localized: "Share Result"), words: { sharedResults }))
                 }
             }
         }

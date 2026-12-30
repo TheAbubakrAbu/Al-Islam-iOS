@@ -634,7 +634,7 @@ struct HadithGradesChart: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(book.book.displayTitle).font(.caption.weight(.semibold))
                             Spacer(minLength: 8)
-                            Text(String(localized: "\(book.total) hadiths")).font(.caption2).monospacedDigit().foregroundStyle(.secondary)
+                            CountPill(count: book.total, countText: String(localized: "\(book.total) hadiths"))
                         }
                         HadithGradeBar(grades: book) { open(book.id, $0) }
                     }

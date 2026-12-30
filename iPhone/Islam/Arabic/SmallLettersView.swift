@@ -57,17 +57,14 @@ struct SmallLettersView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "smallLetters")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("smallLetters"))
         #endif
     }
 
@@ -260,7 +257,7 @@ struct SmallLettersView: View {
     private var maghribiSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 6) {
-                ArticleBullet(String(localized: "- **Hamzat al-waṣl**: the muṣḥafs of Warsh and Qālūn in the Maghribī hand mark it with a dot in place of the small ṣād."))
+                ArticleBullet(String(localized: "- **Hamzat al-waṣl**: the muṣḥafs of Warsh and Qālūn in the Maghribī hand mark it with a dot in place of the small ṣād. Where the dot sits is the vowel to start on: above for \u{201C}a\u{201D}, below for \u{201C}i\u{201D}, in front for \u{201C}u\u{201D}."))
                 ArticleBullet(String(localized: "- **Fāʾ and qāf**: the Maghribī hand writes fāʾ with its dot underneath, and qāf with one dot on top."))
             }
             .font(.prose)

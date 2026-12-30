@@ -9,7 +9,7 @@ private func all(_ names: [String], _ page: String) -> [String: String] { Dictio
 /// Proving Islam.
 struct ProvingPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.proving.title) {
+        FaithPicturesPage(.proving) {
             FaithPart("ONE CASE, MANY STRANDS", "point.3.filled.connected.trianglepath.dotted") {
                 FaithDrawing(title: "Every chapter, a strand", note: "Any one thread can be pulled at. The question is what holds all of them together. Tap a chapter to read it.") { CaseRope() }
                 FaithFigure("coinTosses", reads: [("ProvingQuestionsView", "How Many Coincidences?")])
@@ -44,7 +44,7 @@ struct ProvingPicturesView: View {
 /// The Domino Process.
 struct DominoPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.domino.title) {
+        FaithPicturesPage(.domino) {
             FaithPart("PUSH THE FIRST ONE", "hand.tap") {
                 FaithDrawing(title: "Seven dominoes", note: "Tap any domino to see what has fallen before it.") { DominoRun() }
                 FaithFigure("whereStops", reads: [("DominoWorldviewsView", "Where Others Stop")])
@@ -68,7 +68,7 @@ struct DominoPicturesView: View {
 /// Refuting Religions.
 struct ReligionsPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.religions.title) {
+        FaithPicturesPage(.religions) {
             FaithPart("THE PATHS", "signpost.right") {
                 FaithFigure("religionYears", opens: ["Islam": "ReligionsOneView", "Hindu traditions": "HinduismAnswerView", "Zoroastrianism": "ReligionsZoroastrianismView", "Buddhism": "BuddhismAnswerView", "Christianity": "ChristianityAnswerView", "Sikhism": "ReligionsSikhismView", "Bahāʾī faith": "ReligionsNewProphetsView", "Aḥmadiyyah": "ReligionsNewProphetsView", "Nation of Islam": "ReligionsNewProphetsView"])
                 FaithFigure("worldShares", opens: ["Christians": "ChristianityAnswerView", "Muslims": "ReligionsOneView", "No religion": "AtheismAnswerView", "Hindus": "HinduismAnswerView", "Buddhists": "BuddhismAnswerView", "Everyone else": "ReligionsPluralismView"])
@@ -108,7 +108,7 @@ struct ReligionsPicturesView: View {
 /// Miracles of the Quran.
 struct QuranMiraclesPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.quranMiracles.title) {
+        FaithPicturesPage(.quranMiracles) {
             FaithPart("FROM THE GALAXIES TO THE SEA FLOOR", "arrow.down") {
                 FaithDrawing(title: "Each sign where it is seen", note: "Tap a name to read it. These are one library’s arguments; what an āyah means rests with the scholars of tafsīr.") { SkyToSea() }
             }
@@ -149,7 +149,7 @@ struct QuranMiraclesPicturesView: View {
 /// Miracles of the Prophets.
 struct ProphetMiraclesPicturesView: View {
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.prophetMiracles.title) {
+        FaithPicturesPage(.prophetMiracles) {
             FaithPart("SIGNS IN EVERY AGE", "sparkles") {
                 FaithFigure("signsLine", opens: ["Nūḥ": "ProphetMiracle-nuh-ark", "Hūd": "ProphetMiracle-hud-wind", "Ṣāliḥ": "ProphetMiracle-salih-camel", "Ibrāhīm": "ProphetMiracle-ibrahim-fire", "Yūsuf": "ProphetMiracle-yusuf-dream-shirt", "Ayyūb": "ProphetMiracle-ayyub-spring", "Mūsā": "ProphetMiracle-musa-sea", "Dāwūd": "ProphetMiracle-dawud-iron", "Sulaymān": "ProphetMiracle-sulayman-wind-jinn", "Yūnus": "ProphetMiracle-yunus-whale", "ʿĪsā": "ProphetMiracle-isa-signs", "Muḥammad \u{FDFA}": "ProphetMiracle-quran"])
                 FaithFigure("signAges", opens: ["Mūsā": "ProphetMiracle-musa-staff-hand", "ʿĪsā": "ProphetMiracle-isa-signs", "Muḥammad \u{FDFA}": "ProphetMiracle-quran"])
@@ -182,7 +182,7 @@ struct PropheciesPicturesView: View {
     static let placePages = ["Constantinople": "Prophecy-constantinople-takbir", "Nineveh": "Prophecy-byzantines", "Damascus": "Prophecy-yemen-sham-iraq", "Ctesiphon": "Prophecy-white-palace", "Fusṭāṭ": "Prophecy-egypt-conquest", "Buṣrā": "Prophecy-fire-hijaz", "Khaybar": "Prophecy-khaybar-banner", "Badr": "Prophecy-badr-places", "Al-Yamāmah": "Prophecy-two-bracelets", "Ṣanʿāʾ": "Prophecy-sanaa-hadramawt", "Bukhara": "Prophecy-turks-mongols"]
 
     var body: some View {
-        FaithPicturesPage(title: FaithPictures.prophecies.title) {
+        FaithPicturesPage(.prophecies) {
             FaithPart("HOW LONG EACH TOOK", "hourglass") {
                 FaithDrawing(title: "From the same day to fourteen centuries", note: "Only those whose event can be dated. Each step of the scale is ten times as long. Tap one to read it.") { ProphecyLag() }
             }

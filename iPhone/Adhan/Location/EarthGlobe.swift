@@ -603,7 +603,7 @@ final class EarthGlobeController: NSObject, UIGestureRecognizerDelegate, SCNScen
     private let planeTurn = SCNNode()
     private var planeUnit: SIMD3<Float>?
     private var heading: Double?
-    private let compass = LocalQiblaCompass { Settings.shared.currentLocation }
+    private let compass = LocalQiblaCompass(watchesRide: false) { Settings.shared.currentLocation }
     private var compassWatch: AnyCancellable?
     /// The compass stops while the app is in the background (`startCompass`).
     private var rests: [NSObjectProtocol] = []

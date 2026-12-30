@@ -1017,30 +1017,36 @@ struct SkyCard: View {
         #endif
     }
 
-    /// The weather on Horizon's top line, a pill for each reading and the temperature's in the middle (Abu,
-    /// 2026-12-22, of the one long pill they shared: "looks too chopped maybe just a bunch of pills with the temp
-    /// in the middle?"). They come in pairs, one to each side, as many as fit between the two eyebrows. It takes
-    /// the scrub readout's place, and yields it while the sun is dragged.
+    /// The weather on Horizon's top line, over the noon sun: the sky's symbol, the temperature and the UV index.
+    /// Where the two eyebrows leave no room for the UV index, which is a whole phrase in some languages, it
+    /// goes. It takes the scrub readout's place, and yields it while the sun is dragged.
     private func weatherPills(_ weather: SkyWeather) -> some View {
-        weatherButton(weather) {
-            if #available(iOS 16.0, *) {
-                ViewThatFits(in: .horizontal) {
-                    ForEach(Array(SkyWeather.rows(of: weather.extras).enumerated()), id: \.offset) { _, row in
-                        SkyPillsLayout(leadingClear: Self.clear(of: String(localized: "CURRENT")),
-                                       trailingClear: Self.clear(of: String(localized: "UPCOMING"))) {
-                            ForEach(row.prefix(row.count / 2)) { extra in weatherPill { weatherExtra(extra) } }
-                            weatherPill { temperature(weather) }
-                            ForEach(row.suffix(row.count / 2)) { extra in weatherPill { weatherExtra(extra) } }
-                        }
-                        // As wide as the room, whichever it is: a choice as wide as its own words is made
-                        // again in exactly that width, and a third of a point of rounding made it a smaller one.
-                        .frame(maxWidth: .infinity)
-                    }
-                }
-            } else {
+        // The pill is on the card's own middle, so it is the longer eyebrow that has to be cleared, twice.
+        let clear = max(Self.clear(of: String(localized: "CURRENT")), Self.clear(of: String(localized: "UPCOMING")))
+        return weatherButton(weather) {
+            ViewThatFits(in: .horizontal) {
+                sharedWeather(weather).padding(.horizontal, clear)
                 weatherPill { temperature(weather) }
             }
+            .frame(maxWidth: .infinity)
         }
+    }
+
+    /// One pill for the two of them: apart they were two small lumps between the eyebrows (both drawn and compared,
+    /// 2026-12-29).
+    private func sharedWeather(_ weather: SkyWeather) -> some View {
+        weatherPill {
+            HStack(spacing: 8) {
+                temperature(weather)
+                if let uv = weather.countdownUV { uvReading(uv.text) }
+            }
+        }
+    }
+
+    private func uvReading(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.medium).monospacedDigit())
+            .foregroundStyle(.white.opacity(0.9))
     }
 
     /// A tap opens the reading in full (`WeatherDetailSheet`).
@@ -1057,7 +1063,7 @@ struct SkyCard: View {
         .transition(.opacity)
     }
 
-    /// The condition's symbol and the temperature: all of the weather in Dial's corner.
+    /// The condition's symbol and the temperature.
     private func temperature(_ weather: SkyWeather) -> some View {
         HStack(spacing: 5) {
             Image(systemName: weather.symbolName)
@@ -1082,20 +1088,9 @@ struct SkyCard: View {
             .contentShape(Rectangle().inset(by: -6))
     }
 
-    private func weatherExtra(_ extra: SkyWeather.Extra) -> some View {
-        HStack(spacing: 3) {
-            if let symbol = extra.symbol {
-                Image(systemName: symbol)
-                    .font(.caption2.weight(.semibold))
-            }
-            Text(extra.text)
-                .font(.caption.weight(.medium).monospacedDigit())
-        }
-        .foregroundStyle(.white.opacity(0.9))
-    }
-
     private func spokenWeather(_ weather: SkyWeather) -> String {
-        ([String(localized: "Weather, \(weather.conditionText), \(weather.temperatureText)")] + weather.extras.map(\.spoken))
+        [String(localized: "Weather, \(weather.conditionText), \(weather.temperatureText)"), weather.countdownUV?.spoken]
+            .compactMap { $0 }
             .joined(separator: ", ")
     }
 
@@ -1381,19 +1376,21 @@ struct SkyCard: View {
                 Spacer(minLength: 8)
 
                 VStack(alignment: .trailing, spacing: 9) {
-                    // Over the button, as the moon has two lines in the other corner. The ring leaves a corner a
-                    // word wide, so they stand one above the other.
-                    if let weather {
-                        VStack(alignment: .trailing, spacing: 3) {
-                            ForEach(weather.extras.prefix(2)) { weatherExtra($0) }
-                        }
-                        .fixedSize()
-                        .skyLegibility()
-                        .accessibilityHidden(true)
+                    // Over the button, as the moon has two lines in the other corner: in one pill with the
+                    // temperature, as in Horizon, it lay across the ring.
+                    if let uv = weather?.countdownUV {
+                        uvReading(uv.text)
+                            .fixedSize()
+                            .skyLegibility()
+                            .accessibilityHidden(true)
                     }
 
                     HStack(spacing: 8) {
-                        if let weather { weatherButton(weather) { weatherPill { temperature(weather) } } }
+                        if let weather {
+                            weatherButton(weather) {
+                                weatherPill { temperature(weather) }
+                            }
+                        }
                         SkyCountdownSwitch(style: .dial)
                     }
                     .frame(height: 18)
@@ -1829,36 +1826,6 @@ private final class SkyScrubRecognizer: UIGestureRecognizer {
         start = nil
         isHolding = false
         hasMoved = false
-    }
-}
-
-/// The weather's pills: the middle one on the card's own middle, over the noon sun, and as many to one side of it
-/// as to the other. It asks for the width in which both sides clear their eyebrow, so `ViewThatFits` turns down a
-/// row that would run into one. Laid out for the card's whole width.
-@available(iOS 16.0, *)
-private struct SkyPillsLayout: Layout {
-    let leadingClear: CGFloat
-    let trailingClear: CGFloat
-    private let spacing: CGFloat = 5
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        guard !sizes.isEmpty else { return .zero }
-        let middle = sizes.count / 2
-        func side(_ pills: ArraySlice<CGSize>) -> CGFloat { pills.reduce(0) { $0 + $1.width + spacing } }
-        let reach = max(side(sizes[..<middle]) + leadingClear, side(sizes[(middle + 1)...]) + trailingClear)
-        return CGSize(width: sizes[middle].width + 2 * reach, height: sizes.map(\.height).max() ?? 0)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let widths = subviews.map { $0.sizeThatFits(.unspecified).width }
-        guard !widths.isEmpty else { return }
-        let middle = widths.count / 2
-        var x = bounds.midX - widths[middle] / 2 - widths[..<middle].reduce(0) { $0 + $1 + spacing }
-        for (pill, width) in zip(subviews, widths) {
-            pill.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: .unspecified)
-            x += width + spacing
-        }
     }
 }
 

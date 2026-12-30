@@ -256,7 +256,7 @@ enum CarPlayContent {
         for preset in presets {
             let start: CarPlaySunnahRecitation.Start
             switch preset.target {
-            case .tab: continue
+            case .tab, .planner: continue
             case .surah(let surah): start = .surah(surah)
             case .ayah(let surah, let ayah), .hafsAyah(let surah, let ayah, _): start = .ayah(surah: surah, ayah: ayah)
             }

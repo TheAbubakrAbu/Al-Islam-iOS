@@ -119,8 +119,8 @@ final class AppNotice: ObservableObject {
     }
 
     /// Something the reader made was just deleted. `undo` puts it back, and is offered for a few seconds.
-    func removed(_ title: String, undo: @escaping () -> Void) {
-        show(Notice(id: next(), title: title, systemImage: "trash.fill", undo: undo))
+    func removed(_ title: String, systemImage: String = "trash.fill", undo: @escaping () -> Void) {
+        show(Notice(id: next(), title: title, systemImage: systemImage, undo: undo))
     }
 
     /// The notice's Undo.

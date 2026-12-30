@@ -817,10 +817,22 @@ struct HadithRow: View, Equatable {
         if !guarantee, let parts = HadithNotes.split(source, spans: spans) {
             // The right edge in the Arabic interface too, as the Arabic itself keeps it.
             let right: HorizontalAlignment = AppLanguage.isRightToLeft ? .leading : .trailing
+            // As the hadith is written, so a note's number is the raised one the hadith shows.
+            let written = HadithTashkeel.shown(parts.notes)
+            let notes = FootnoteStyle.apart(written, numbers: FootnoteStyle.raisedNumbers(in: written), keepsMark: false)
             VStack(alignment: right, spacing: dense ? 6 : 12) {
                 arabicRun(parts.body, spans: parts.bodySpans, term: term, guarantee: false, font: font,
                           usesCustomFace: usesCustomFace, color: color, trailing: trailing, hasNoteNumbers: true)
-                FootnotesDisclosure(alignment: right, size: footnoteSize, accent: settings.accentColor.color,
+                    .opensFootnotes(Set(notes.compactMap(\.number)), accent: settings.accentColor.color) { number in
+                        Text(verbatim: notes.first { $0.number == number }?.text ?? "")
+                            .font(chainFont)
+                            .arabicFontDesign(custom: usesCustomFace)
+                            .lineSpacing(arabicLineSpacing)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                FootnotesDisclosure(alignment: right, count: notes.count, size: footnoteSize, accent: settings.accentColor.color,
                                     startsOpen: !parts.noteSpans.isEmpty || paints(term, in: parts.notes)) {
                     arabicRun(parts.notes, spans: parts.noteSpans, term: term, guarantee: false, font: chainFont,
                               usesCustomFace: usesCustomFace, color: .secondary, hasNoteNumbers: true)
@@ -861,7 +873,8 @@ struct HadithRow: View, Equatable {
                 trailingText: trailing,
                 highlightAllahNames: settings.highlightAllahNamesHadith,
                 guaranteeMatch: guarantee,
-                extraHighlightRanges: shown.spans + (hasNoteNumbers ? FootnoteStyle.numbers(in: shown.text) : [])
+                extraHighlightRanges: shown.spans,
+                noteNumbers: hasNoteNumbers ? FootnoteStyle.raisedNumbers(in: shown.text) : []
             )
             .arabicFontDesign(custom: usesCustomFace)
             .multilineTextAlignment(.trailing)
@@ -1449,6 +1462,7 @@ struct HadithRow: View, Equatable {
                             extraHighlightRanges: part == .text ? [] : split?.narrator.spans(cross.narrator) ?? cross.narrator,
                             noteMarks: compact ? [] : split?.narrator.marks ?? []
                         )
+                        .opensFootnotes(compact ? [] : split?.notes ?? [], accent: settings.accentColor.color)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
                         // The English narrator line and narration read left to right in the Arabic
@@ -1468,13 +1482,14 @@ struct HadithRow: View, Equatable {
                             extraHighlightRanges: englishWindow?.spans ?? split?.text.spans(englishPaint) ?? englishPaint,
                             noteMarks: compact ? [] : split?.text.marks ?? []
                         )
+                        .opensFootnotes(compact ? [] : split?.notes ?? [], accent: settings.accentColor.color)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .fixedSize(horizontal: false, vertical: true)
                         .leftToRightContent()
                     }
 
                     if !compact, let split, !split.notes.isEmpty {
-                        FootnotesDisclosure(size: footnoteSize, accent: settings.accentColor.color,
+                        FootnotesDisclosure(count: split.notes.count, size: footnoteSize, accent: settings.accentColor.color,
                                             startsOpen: split.startsOpen || foundInNotes) {
                             FootnoteList(notes: split.notes, size: footnoteSize, accent: settings.accentColor.color,
                                          term: paintTerm, spans: noteSpans)

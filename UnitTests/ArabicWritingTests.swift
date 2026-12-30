@@ -568,6 +568,24 @@ final class TafsirArabicTests: XCTestCase {
         XCTAssertFalse([Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName].contains(face?.fontName ?? ""))
     }
 
+    // MARK: Arabic inside English (`ArabicInline`)
+
+    /// Abu, 2026-12-29, of an ayah in a sentence: "this looks chopped ... do not mess up the spacing between lines".
+    func testArabicInASentenceKeepsTheEnglishLines() throws {
+        let font = UIFont.systemFont(ofSize: 17), style = NSMutableParagraphStyle()
+        style.lineSpacing = 4
+        for arabic in ["وَأَقِيمُواْ ٱلصَّلَوٰةَ وَءَاتُواْ ٱلزَّكَوٰةَ", "حَجّ", "أُمَّة", "أُلُوهِيَّة", "ٱلۡمُؤۡمِنُونَ", "بۡ",
+                       "قَالُواْ يَٰٓأَبَانَا ٱسۡتَغۡفِرۡ لَنَا ذُنُوبَنَآ إِنَّا كُنَّا خَٰطِـِٔينَ"] {
+            let text = "The Arabic \(arabic) is quoted here in the middle of an English sentence, which is a good deal longer than it is."
+            let string = NSMutableAttributedString(string: text, attributes: [.font: font, .paragraphStyle: style])
+            ArabicInline.apply(to: string)
+            let lines = try XCTUnwrap(string.attribute(.inlineArabicLines, at: 0, effectiveRange: nil) as? InlineArabicLines)
+            XCTAssertEqual(lines.pitch, font.lineHeight, accuracy: 0.7, arabic)
+            let size = try XCTUnwrap(string.attribute(.font, at: 11, effectiveRange: nil) as? UIFont).pointSize
+            XCTAssertGreaterThan(size, 17, "\(arabic) is still larger than the English")
+        }
+    }
+
     // MARK: The editors' notes (`TafsirNotes`)
 
     func testANoteBecomesANumberOnTheWordBeforeIt() {

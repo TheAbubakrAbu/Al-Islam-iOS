@@ -306,6 +306,120 @@ let nonArabicLetterOrigins: [String: NonArabicLetterOrigin] = [
     ),
 ]
 
+/// Something Arabic does not say, spelled for the voices that do (Abu, 2026-12-29: "Put pronunciation audio for non
+/// Arabic letters"). The Arabic voice has no p, ch, v, g, ng or zh: it read پے as "be". The first language the
+/// device has a voice for says it; Hindi's says Urdu's sounds, which are the same ones, from its own spelling.
+struct ForeignSound: Equatable {
+    /// The words as the page writes them: what marks the row that is speaking.
+    let shown: String
+    /// The same sound in each voice's own spelling, the closest voice first.
+    let spellings: [Spelling]
+
+    struct Spelling: Equatable {
+        /// The language's code, "hi".
+        let language: String
+        let text: String
+    }
+
+    init(_ shown: String, hindi: String? = nil, turkish: String? = nil, malay: String? = nil, english: String? = nil) {
+        self.shown = shown
+        spellings = [("hi", hindi), ("tr", turkish), ("ms", malay), ("en", english)].compactMap { language, text in
+            text.map { Spelling(language: language, text: $0) }
+        }
+    }
+
+    /// The languages any sound here is spelled for, English aside (the speech engine keeps that voice already).
+    static let languages = ["hi", "tr", "ms"]
+}
+
+/// How a non-Arabic letter is heard: its name, the letter with each short vowel, and a word that has it.
+struct NonArabicLetterSound {
+    let name: ForeignSound
+    /// With fatha, kasra and damma, in that order. Empty for the three that never carry a vowel (ں ھ ے).
+    let vowels: [ForeignSound]
+    let word: Word
+
+    struct Word {
+        let sound: ForeignSound
+        let transliteration: String
+        let meaning: String
+        let language: String
+    }
+}
+
+/// Keyed by the letter, like `nonArabicLetterOrigins`.
+let nonArabicLetterSounds: [String: NonArabicLetterSound] = {
+    func vowels(_ letter: String, hindi: [String]? = nil, turkish: [String]? = nil, malay: [String]? = nil,
+                english: [String]? = nil) -> [ForeignSound] {
+        ["\u{064E}", "\u{0650}", "\u{064F}"].enumerated().map { index, mark in
+            ForeignSound(letter + mark, hindi: hindi?[index], turkish: turkish?[index], malay: malay?[index], english: english?[index])
+        }
+    }
+    let urdu = String(localized: "Urdu")
+    return [
+        "پ": NonArabicLetterSound(
+            name: ForeignSound("پے", hindi: "पे", english: "pay"),
+            vowels: vowels("پ", hindi: ["प", "पि", "पु"], english: ["pah", "pih", "poo"]),
+            word: .init(sound: ForeignSound("پانی", hindi: "पानी", english: "pahnee"),
+                        transliteration: "pānī", meaning: String(localized: "water"), language: urdu)),
+        "چ": NonArabicLetterSound(
+            name: ForeignSound("چے", hindi: "चे", english: "chay"),
+            vowels: vowels("چ", hindi: ["च", "चि", "चु"], english: ["chah", "chih", "choo"]),
+            word: .init(sound: ForeignSound("چار", hindi: "चार", english: "char"),
+                        transliteration: "chār", meaning: String(localized: "four"), language: urdu)),
+        "ڤ": NonArabicLetterSound(
+            name: ForeignSound("ڤے", turkish: "ve", english: "vay"),
+            vowels: vowels("ڤ", turkish: ["va", "vi", "vu"], english: ["vah", "vih", "voo"]),
+            word: .init(sound: ForeignSound("مرۆڤ", turkish: "mirov", english: "mirov"),
+                        transliteration: "mirov", meaning: String(localized: "human being"), language: String(localized: "Kurdish"))),
+        "گ": NonArabicLetterSound(
+            name: ForeignSound("گَاف", hindi: "गाफ़", english: "gahf"),
+            vowels: vowels("گ", hindi: ["ग", "गि", "गु"], english: ["gah", "gih", "goo"]),
+            word: .init(sound: ForeignSound("گانا", hindi: "गाना", english: "gahna"),
+                        transliteration: "gānā", meaning: String(localized: "song"), language: urdu)),
+        "ڭ": NonArabicLetterSound(
+            name: ForeignSound("ڭَاف", malay: "ngaf"),
+            vowels: vowels("ڭ", malay: ["nga", "ngi", "ngu"]),
+            word: .init(sound: ForeignSound("جاڭا", malay: "janga"),
+                        transliteration: "janga", meaning: String(localized: "new"), language: String(localized: "Kazakh"))),
+        "ژ": NonArabicLetterSound(
+            name: ForeignSound("ژے", turkish: "je"),
+            vowels: vowels("ژ", turkish: ["ja", "ji", "ju"]),
+            word: .init(sound: ForeignSound("ژاله", turkish: "jale"),
+                        transliteration: "zhāla", meaning: String(localized: "dew"), language: String(localized: "Persian"))),
+        "ٹ": NonArabicLetterSound(
+            name: ForeignSound("ٹے", hindi: "टे"),
+            vowels: vowels("ٹ", hindi: ["ट", "टि", "टु"]),
+            word: .init(sound: ForeignSound("ٹماٹر", hindi: "टमाटर"),
+                        transliteration: "ṭamāṭar", meaning: String(localized: "tomato"), language: urdu)),
+        "ڈ": NonArabicLetterSound(
+            name: ForeignSound("ڈَال", hindi: "डाल"),
+            vowels: vowels("ڈ", hindi: ["ड", "डि", "डु"]),
+            word: .init(sound: ForeignSound("ڈاک", hindi: "डाक"),
+                        transliteration: "ḍāk", meaning: String(localized: "mail"), language: urdu)),
+        "ڑ": NonArabicLetterSound(
+            name: ForeignSound("ڑے", hindi: "ड़े"),
+            vowels: vowels("ڑ", hindi: ["ड़", "ड़ि", "ड़ु"]),
+            word: .init(sound: ForeignSound("لڑکا", hindi: "लड़का"),
+                        transliteration: "laṛkā", meaning: String(localized: "boy"), language: urdu)),
+        "ں": NonArabicLetterSound(
+            name: ForeignSound("نُون غُنَّہ", hindi: "नून ग़ुन्ना"),
+            vowels: [],
+            word: .init(sound: ForeignSound("ماں", hindi: "माँ"),
+                        transliteration: "māṉ", meaning: String(localized: "mother"), language: urdu)),
+        "ھ": NonArabicLetterSound(
+            name: ForeignSound("دو چَشمی ہے", hindi: "दो चश्मी हे"),
+            vowels: [],
+            word: .init(sound: ForeignSound("بھائی", hindi: "भाई"),
+                        transliteration: "bhāʾī", meaning: String(localized: "brother"), language: urdu)),
+        "ے": NonArabicLetterSound(
+            name: ForeignSound("بَڑی یے", hindi: "बड़ी ये"),
+            vowels: [],
+            word: .init(sound: ForeignSound("ہے", hindi: "है"),
+                        transliteration: "hai", meaning: String(localized: "is"), language: urdu)),
+    ]
+}()
+
 let numbers = [
     (number: "٠", name: "صِفر", transliteration: "ṣifr", englishNumber: "0"),
     (number: "١", name: "وَاحِد", transliteration: "wāḥid", englishNumber: "1"),

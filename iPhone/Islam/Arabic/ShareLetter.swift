@@ -44,7 +44,7 @@ final class LetterSharePresenter: ObservableObject {
 
     func present(_ letter: LetterData) {
         if hosts.isEmpty {
-            presentSystemShareSheet(items: [FocusItem.letter(letter).shareText])
+            ShareScreen.present(LetterShareSheet(letter: letter))
         } else {
             self.letter = letter
         }
@@ -111,7 +111,6 @@ struct LetterShareSheet: View {
     @State private var generatedImage: UIImage?
     @State private var activityItems: [Any] = []
     @State private var showingActivityView = false
-    @State private var didCompleteShare = false
     @State private var didInit = false
     @State private var didFinishInitialSetup = false
     @State private var isGeneratingImage = false
@@ -170,55 +169,16 @@ struct LetterShareSheet: View {
     }
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                Picker("Action Mode", selection: $actionMode) {
-                    Text("Image").tag(ActionMode.image)
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
-
-                GeometryReader { slot in
-                    preview(in: slot.size)
-                        .frame(width: slot.size.width, height: slot.size.height)
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut(duration: 0.2), value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                if actionMode != .link {
-                    VStack(spacing: 12) {
-                        if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
-                        includeRow
-                    }
-                    .padding(.top, 10)
-                }
-
-                ShareSheetActions(isSharing: isSharing, copy: performCopy, share: performShare)
-                    .sheet(isPresented: $showingActivityView) {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                            .presentationDetents([.medium])
-                    }
-            }
-            .navigationTitle(letter.shareTitle)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    // The face only matters on a drawn card with Arabic letters the Quranic faces have.
-                    if actionMode == .image, !letter.isNonArabicScriptLetter, usesGlyph || usesName || usesForms {
-                        optionsMenu
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
+        ShareSheetFrame(title: String(localized: "Share Letter"), mode: $actionMode, backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        showsOptions: actionMode == .image && !letter.isNonArabicScriptLetter && (usesGlyph || usesName || usesForms),
+                        copy: performCopy, share: performShare) { slot in
+            preview(in: slot)
+        } includes: {
+            includeRow
+        } options: {
+            optionsMenu
         }
-        .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
             didInit = true
@@ -242,13 +202,6 @@ struct LetterShareSheet: View {
             if didFinishInitialSetup { settings.hapticFeedback() }
             if newValue != .link { storedActionModeRaw = newValue.rawValue }
             if newValue == .image && generatedImage == nil { generatePreviewImage() }
-        }
-        .onChange(of: showingActivityView) { open in
-            // Close only after a COMPLETED share; on cancel the preview stays as it was set up.
-            if !open && didCompleteShare {
-                AppReviewManager.shared.notePause()
-                presentationMode.wrappedValue.dismiss()
-            }
         }
     }
 
@@ -302,18 +255,13 @@ struct LetterShareSheet: View {
     }
 
     private var optionsMenu: some View {
-        Menu {
+        ShareOptionsMenu {
             ArabicFaceMenuRows(
                 uthmani: String(localized: "Uthmaani"), indopak: String(localized: "IndoPak"),
                 hijazi: String(localized: "Hijaazi"), kufi: String(localized: "Koofi"),
                 selection: shareFaceBinding.wrappedValue
             ) { shareFaceBinding.wrappedValue = $0 }
-        } label: {
-            Image(systemName: "slider.horizontal.3")
         }
-        .fixedMenuOrder()
-        .tint(settings.accentColor.color)
-        .accessibilityLabel("Share options")
     }
 
     private func animateShare(completion: @escaping () -> Void) {
@@ -326,7 +274,6 @@ struct LetterShareSheet: View {
 
     private func presentShareSheet(with items: [Any]) {
         animateShare {
-            didCompleteShare = false
             activityItems = items
             showingActivityView = true
         }
@@ -553,43 +500,6 @@ struct LetterShareSheet: View {
                 form.1.draw(with: CGRect(x: x, y: tileHeight + 6, width: cellWidth, height: captionHeight),
                             options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
             }
-        }
-    }
-}
-
-// MARK: - A topic page's link
-
-/// The share button of an Arabic Alphabet page with no bar at its foot (its Learn tiles, the Arabic Practice
-/// pages): the system share sheet with the `arabic=` link that opens the page in the app. A page
-/// with no link of its own (a Reading Test tier) goes without, and so does one that shares from its foot.
-struct ArabicTopicShareButton: ViewModifier {
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    let topicID: String
-
-    /// The pages with Share beside their size slider or their search field.
-    private static let sharedFromTheFoot: Set<String> = [
-        "families", "tashkeel", "defaultTashkeel", "baaHaa", "laamAlif", "maqsurahYaa", "wasl", "smallLetters",
-        "vowelLetters", "tanweenShapes", "tongueTwisters", "letterCombinations",
-    ]
-
-    func body(content: Content) -> some View {
-        if !Self.sharedFromTheFoot.contains(topicID), SpecialRule(topicID: topicID) == nil,
-           let topic = ArabicTopicCatalog.topic(id: topicID), let link = AppLink(key: "arabic", value: topicID) {
-            content.toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        AppLinkShare.share(link, title: topic.title)
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.body.weight(.semibold))
-                    }
-                    .tint(Settings.shared.accentColor.color)
-                    .accessibilityLabel("Share Link")
-                    .accessibilityHint("Shares a link that opens this page")
-                }
-            }
-        } else {
-            content
         }
     }
 }

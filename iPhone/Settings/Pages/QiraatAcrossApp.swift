@@ -24,7 +24,7 @@ struct QiraatAcrossAppView: View {
         Area(title: String(localized: "READING"), spots: [
             Spot(title: String(localized: "The Reader's Bottom Bar"),
                  detail: String(localized: "The qiraah beside the page and the juz, in the list, the pages and the printed mushaf. Tap it to read in another."),
-                 systemImage: "character.book.closed.fill.ar"),
+                 systemImage: "dock.rectangle"),
             Spot(title: String(localized: "The Legend"),
                  detail: String(localized: "The colors and rules of any riwayah, and all of them side by side at the foot."),
                  systemImage: "paintpalette"),
@@ -35,7 +35,7 @@ struct QiraatAcrossAppView: View {
         Area(title: String(localized: "AN AYAH, A WORD, A SURAH"), spots: [
             Spot(title: String(localized: "Qiraah Comparison"),
                  detail: String(localized: "In an ayah's menu, its sheet and its tafsir: the ayah in every riwayah, with what differs marked."),
-                 systemImage: "rectangle.split.2x1"),
+                 systemImage: "character.book.closed.fill.ar"),
             Spot(title: String(localized: "Other Qiraat"),
                  detail: String(localized: "On an ayah's sheet: the words read in more than one way, who reads each way, and its English."),
                  systemImage: "text.word.spacing"),
@@ -49,7 +49,7 @@ struct QiraatAcrossAppView: View {
         Area(title: String(localized: "STUDY"), spots: [
             Spot(title: String(localized: "Qiraat Explorer"),
                  detail: String(localized: "Every place the readings part, from the Quran tab, the Islam tab and below this switch."),
-                 systemImage: "arrow.triangle.branch"),
+                 systemImage: "arrow.left.and.right.text.vertical"),
             Spot(title: String(localized: "Qiraat Stats"),
                  detail: String(localized: "The twenty in pictures, from Quran Stats and Your Stats."),
                  systemImage: "chart.xyaxis.line"),

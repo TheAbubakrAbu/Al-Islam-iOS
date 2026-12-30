@@ -86,10 +86,12 @@ struct GrammarLessonView: View {
             // right pin: in Arabic and Urdu the lesson reads right to left like the rest of the app.
             // Builds On opens the earlier lesson over this one (one destination for the row's capsules).
             .pushDestination(item: $reviewing) { $0.pagedDestination }
-            // The page search at the foot with its share circle, the AI at the top right, as the
-            // Tajweed lesson. Its words as the page shows them.
+            // The page search at the foot, Share and the AI in its ⋯, as the Tajweed lesson. Its words
+            // as the page shows them.
             .searchablePage(id: topic.pageID,
-                            share: PageShare(link: .grammar(topic.linkKey), title: topic.title),
+                            share: PageShare(link: .grammar(topic.linkKey), title: topic.title, sheetTitle: String(localized: "Share Lesson"),
+                                             source: String(localized: "Grammar Course"),
+                                             text: { lesson.searchPage().plainWords }),
                             page: { lesson.searchPage() },
                             ai: { lesson.aiArticle },
                             disableNowPlayingInset: true, steps: steps)
@@ -820,8 +822,7 @@ struct GrammarCheckCard: View {
                     choiceButton(choice, index: index)
                 }
             }
-
-            if let chosen {
+            .opensBelow(chosen, spacing: 11) { chosen in
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 5) {
@@ -838,7 +839,7 @@ struct GrammarCheckCard: View {
                     if chosen != check.answer {
                         Button {
                             Settings.shared.hapticFeedback()
-                            withAnimation(appearance.reduceAnimations ? nil : .easeInOut) { self.chosen = nil }
+                            RowGrowth.toggle { self.chosen = nil }
                         } label: {
                             Label("Try Again", systemImage: "arrow.counterclockwise")
                                 .font(.caption.weight(.semibold))
@@ -863,7 +864,7 @@ struct GrammarCheckCard: View {
         return Button {
             guard chosen == nil else { return }
             Settings.shared.hapticFeedback()
-            withAnimation(appearance.reduceAnimations ? nil : .easeOut(duration: 0.18)) { chosen = index }
+            RowGrowth.toggle { chosen = index }
         } label: {
             HStack(spacing: 10) {
                 if isArabic {
@@ -1057,11 +1058,12 @@ struct WatchQuizCard: View {
                                   isQuran: arabicIsQuran, size: 19, alignment: .center)
             }
 
-            ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
-                choiceButton(choice, index: index)
+            VStack(alignment: .leading, spacing: 5) {
+                ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
+                    choiceButton(choice, index: index)
+                }
             }
-
-            if let chosen {
+            .opensBelow(chosen, spacing: 5) { chosen in
                 let right = chosen == answer
                 Text(right ? String(localized: "CORRECT") : String(localized: "NOT QUITE"))
                     .font(.footnote.weight(.heavy))
@@ -1072,7 +1074,7 @@ struct WatchQuizCard: View {
                 if !right {
                     Button {
                         Settings.shared.hapticFeedback()
-                        withAnimation(appearance.reduceAnimations ? nil : .easeInOut) { self.chosen = nil }
+                        RowGrowth.toggle { self.chosen = nil }
                     } label: {
                         Label("Try Again", systemImage: "arrow.counterclockwise")
                             .font(.footnote.weight(.semibold))
@@ -1096,7 +1098,7 @@ struct WatchQuizCard: View {
         return Button {
             guard chosen == nil else { return }
             WKInterfaceDevice.current().play(index == answer ? .success : .failure)
-            withAnimation(appearance.reduceAnimations ? nil : .easeOut(duration: 0.18)) { chosen = index }
+            RowGrowth.toggle { chosen = index }
         } label: {
             HStack(spacing: 6) {
                 if isArabic {

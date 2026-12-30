@@ -35,7 +35,9 @@ private struct ARStageView: UIViewRepresentable {
     let stage: ARStage
 
     func makeUIView(context: Context) -> ARStageHost { stage.view }
-    func updateUIView(_ view: ARStageHost, context: Context) {}
+    func updateUIView(_ view: ARStageHost, context: Context) {
+        stage.readsRightToLeft = context.environment.layoutDirection == .rightToLeft
+    }
 }
 
 private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View, Middle: View>: View {
@@ -66,7 +68,7 @@ private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View
 
     var body: some View {
         GeometryReader { root in
-            let wide = root.size.width > root.size.height * 1.1
+            let wide = ARStage.isWide(root.size)
             ZStack {
                 ARStageView(stage: model.stage)
                     .ignoresSafeArea()
@@ -128,7 +130,7 @@ private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View
             Group {
                 if wide {
                     HStack(alignment: .bottom, spacing: 0) {
-                        card.frame(width: 350)
+                        card.frame(width: ARStage.sideCard)
                         Spacer(minLength: 0)
                     }
                 } else {

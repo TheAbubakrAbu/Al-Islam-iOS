@@ -137,7 +137,7 @@ enum TabSection: CaseIterable, Identifiable {
     var systemImage: String {
         switch self {
         #if HAS_ADHAN
-        case .adhanTraveling: return "airplane"
+        case .adhanTraveling: return "suitcase.fill"
         case .adhanFlight: return "airplane.departure"
         case .adhanTracker: return "checkmark.circle.fill"
         case .adhanGlance: return "rectangle.grid.2x2.fill"
@@ -345,10 +345,10 @@ extension Settings {
     }
 
     #if HAS_ADHAN
-    /// Whether the tracker has anything in it: a prayer marked, ever, or a Qada count set up. What the
+    /// Whether the tracker has anything in it: a prayer marked, ever, a Qada count set up, or a fast. What the
     /// Adhan tab waits for before it shows the PRAYER TRACKER (`TabSection.waitsForUse`).
     var hasUsedPrayerTracker: Bool {
-        hasTrackedPrayers || hasQadaLedger
+        hasTrackedPrayers || hasQadaLedger || hasFastingRecord
     }
 
     #endif

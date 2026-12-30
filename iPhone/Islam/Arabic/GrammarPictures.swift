@@ -636,7 +636,7 @@ struct GrammarPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicGrammar")
         .navigationTitle(String(localized: "Grammar in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .task {

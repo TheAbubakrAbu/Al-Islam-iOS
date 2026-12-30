@@ -131,8 +131,9 @@ struct AskAIChatView: View {
                         .disabled(chat.messages.isEmpty)
 
                         // Abu, 2026-11-24: "allow me to share ... ask ai".
-                        ShareLink(item: transcriptText.sentText) {
-                            Label("Share", systemImage: "square.and.arrow.up")
+                        MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                            AppLinkShare.share(PageShare(link: nil, title: question(before: nil), sheetTitle: String(localized: "Share Conversation"),
+                                                         source: String(localized: "Ask AI"), text: { transcriptText }))
                         }
                         .disabled(chat.messages.isEmpty)
                     }
@@ -173,7 +174,7 @@ struct AskAIChatView: View {
                     }
                     #endif
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "ellipsis")
                 }
                 .tint(settings.accentColor.accent1)
                 .accessibilityLabel("Conversation options")
@@ -503,7 +504,7 @@ struct AskAIChatView: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.up.right")
+                Image(systemName: "arrow.up.forward")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(settings.accentColor.color)
             }
@@ -639,8 +640,15 @@ struct AskAIChatView: View {
         }
     }
 
+    /// What was asked before an answer, the name it is shared under; the first question without one.
+    private func question(before answer: AskAIConversation.Message?) -> String {
+        let asked = answer.flatMap { answer in chat.messages.firstIndex { $0.id == answer.id } }
+            .map { chat.messages[..<$0].last { $0.role == .user } } ?? chat.messages.first { $0.role == .user }
+        return asked?.text ?? String(localized: "Ask AI")
+    }
+
     private func answerCard(_ message: AskAIConversation.Message) -> some View {
-        AskAIAnswerCard(message: message, isLast: message.id == chat.messages.last?.id) { suggestion in
+        AskAIAnswerCard(message: message, question: { question(before: message) }, isLast: message.id == chat.messages.last?.id) { suggestion in
             settings.hapticFeedback()
             askedAboutArticle = true
             chat.ask(suggestion)
@@ -905,6 +913,8 @@ private struct AskAIAnswerCard: View, Equatable {
     @Environment(\.appearance) private var appearance
 
     let message: AskAIConversation.Message
+    /// What it answers, read when it is shared.
+    let question: () -> String
     let isLast: Bool
     let onSuggestion: (String) -> Void
     let onRetry: () -> Void
@@ -1042,7 +1052,7 @@ private struct AskAIAnswerCard: View, Equatable {
                 } label: {
                     Label("Copy Answer", systemImage: "doc.on.doc")
                 }
-                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? []).sentText) {
+                Button(action: shareAnswer) {
                     Label("Share Answer", systemImage: "square.and.arrow.up")
                 }
                 // The same question opens the same theme: asking again would bring the same words.
@@ -1053,6 +1063,12 @@ private struct AskAIAnswerCard: View, Equatable {
                 }
             }
         }
+    }
+
+    /// The answer on the share screen, under what was asked, its sources quoted below it.
+    private func shareAnswer() {
+        AppLinkShare.share(PageShare(link: nil, title: question(), sheetTitle: String(localized: "Share Answer"), source: String(localized: "Ask AI"),
+                                     text: { AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? []) }))
     }
 
     @ViewBuilder
@@ -1118,7 +1134,7 @@ private struct AskAIAnswerCard: View, Equatable {
             // The answer to send on as it stands, its sources quoted under it (it was only in the
             // card's long-press menu: Abu, 2026-11-24, "allow me to share ... ask ai").
             if !message.isStreaming, message.hasAnswerProse, message.intent != .crisis {
-                ShareLink(item: AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources, pages: message.theme?.pages ?? []).sentText) {
+                Button(action: shareAnswer) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.caption.weight(.semibold))
                         .frame(width: 28, height: 22)

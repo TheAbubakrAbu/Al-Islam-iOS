@@ -31,6 +31,9 @@ enum OpenScreen: String, Hashable, CaseIterable {
     case hijriConverter
     case hijriArticle
 
+    /// The Fasting Tracker: it opens How to Fast, whose page opens it back.
+    case fastingTracker
+
     // The qiraat guide: the imam lists its riwayat, and each riwayah names the imam it narrates.
     case qiraatArticle
     case qiraahMaster
@@ -40,10 +43,14 @@ enum OpenScreen: String, Hashable, CaseIterable {
     /// Qiraat Stats: its pictures open the Explorer and the narrators' pages, and the Explorer's foot
     /// offers it back.
     case qiraatNumbers
+    /// Who Differs Most: its rows open lists of places, whose places open the Explorer, which offers it back.
+    case qiraatFurthest
     /// The Bare Letters: its places open the Explorer, whose foot offers it back.
     case qiraatBareLetters
     /// The Madds of the Ten: its words open the Explorer, which lists an ayah's madds with a door back.
     case qiraatMadds
+    /// The Rules of the Ten: its words open the Explorer, which lists an ayah's rules with a door back.
+    case qiraatRules
 
     // The tajweed pages: the "What is Tajweed?" article, Tajweed Foundations, the Tajweed Course and
     // Tajweed Practice each offer the others, so any two of them make a corridor.
@@ -84,6 +91,9 @@ enum OpenScreen: String, Hashable, CaseIterable {
     /// Any article of the Islam tab's catalog, by its catalog id (always used with `id:`): the
     /// `door` rows at the foot of one article open another, and eighteen pairs point at each other.
     case islamArticle
+    /// A resource of the Islam tab, keyed by its raw value there: the Zakah Calculator leads to the article on
+    /// zakah, and the article leads to the calculator.
+    case islamResource
     case miraclesLibrary
     case propheciesLibrary
     case prophetMiraclesLibrary
@@ -128,14 +138,17 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .hijriCalendar:    return String(localized: "You are in the Hijri Calendar")
         case .hijriConverter:   return String(localized: "You are in the Hijri Converter")
         case .hijriArticle:     return String(localized: "You are reading this article")
+        case .fastingTracker:   return String(localized: "You came from the Fasting Tracker")
         case .qiraatArticle:    return String(localized: "You are reading this article")
         case .qiraahMaster:     return String(localized: "You are on this reading's page")
         case .riwayahNarrator:  return String(localized: "You are on this riwayah's page")
         case .qiraatExplorer:   return String(localized: "You are in the Qiraat Explorer")
         case .qiraatIsnadIndex: return String(localized: "You are in the chains index")
         case .qiraatNumbers:    return String(localized: "You are in Qiraat Stats")
+        case .qiraatFurthest:   return String(localized: "You are in Who Differs Most")
         case .qiraatBareLetters: return String(localized: "You are in The Bare Letters")
         case .qiraatMadds:      return String(localized: "You are in The Madds of the Ten")
+        case .qiraatRules:      return String(localized: "You are in The Rules of the Ten")
         case .tajweedArticle:      return String(localized: "You are reading this article")
         case .tajweedFoundations:  return String(localized: "You are in Tajweed Foundations")
         case .tajweedCourse:       return String(localized: "You are in the Tajweed Course")
@@ -153,6 +166,7 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .arabicGrammar:       return String(localized: "You came here from this page")
         case .tajweedLesson:       return String(localized: "You came here from this lesson")
         case .islamArticle:           return String(localized: "You came here from this article")
+        case .islamResource:          return String(localized: "You came here from this page")
         case .miraclesLibrary:        return String(localized: "You came here from Miracles of the Quran")
         case .propheciesLibrary:      return String(localized: "You came here from Prophecies of the Prophet")
         case .prophetMiraclesLibrary: return String(localized: "You came here from Miracles of the Prophets")

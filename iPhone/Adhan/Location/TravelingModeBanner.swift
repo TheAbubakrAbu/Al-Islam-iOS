@@ -8,11 +8,14 @@ import CoreLocation
 // of its other notices (`AdhanPermissionSection`), with the way between two places drawn on it
 // (`JourneyRoute`) where there is one.
 
+// Traveling is a suitcase and flying a plane, everywhere (Abu, 2026-12-29: "should we use plane for traveling when
+// flight has a plane?"): the two cards can stand one above the other, and by car there is no plane at all.
+
 /// One notice about a journey, on or asked about: what it is, one line on what it changes, the way
 /// from one place to the other, what can be done about it, and the switch that would do it unasked.
 /// The List row's own background is its ground, so it wears whatever the tab's cards wear.
 struct JourneyCard: View {
-    /// A small button under the words. The one that turns the mode on is the filled one.
+    /// A button under the words. The one that turns the mode on is the filled one.
     struct Action: Identifiable {
         let title: String
         /// What VoiceOver says, where the words around the button make its own words enough.
@@ -42,11 +45,16 @@ struct JourneyCard: View {
     var closeLabel = String(localized: "Close")
     var closeIdentifier = "journeyClose"
     var actions: [Action] = []
+    /// A quieter door under the buttons ("How Traveling Mode Works").
+    var link: Action? = nil
     var automatic: Automatic? = nil
+    /// In a card of its own over the page (`AutomaticQuestionCard`), where the words are what is read first.
+    var isLarge = false
 
     private let settings = Settings.shared
     @Environment(\.appearance) private var appearance
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -68,10 +76,22 @@ struct JourneyCard: View {
                 route
             }
 
-            if !actions.isEmpty {
-                WrappingHStack(spacing: 8, lineSpacing: 8) {
-                    ForEach(actions) { chip($0) }
+            if !actions.isEmpty { buttons }
+
+            if let link {
+                Button {
+                    settings.hapticFeedback()
+                    link.perform()
+                } label: {
+                    Text(link.title)
+                        .font(.footnote.weight(.medium))
+                        .foregroundColor(appearance.accent)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, minHeight: 28)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier(link.identifier)
             }
 
             if let automatic {
@@ -101,10 +121,10 @@ struct JourneyCard: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(isLarge ? .headline : .subheadline.weight(.semibold))
                     .foregroundColor(.primary)
                 Text(detail.localizedDigits)
-                    .font(.caption)
+                    .font(isLarge ? .subheadline : .caption)
                     .foregroundColor(.secondary)
             }
             .multilineTextAlignment(.leading)
@@ -137,6 +157,20 @@ struct JourneyCard: View {
         }
     }
 
+    /// Two buttons share the card's whole width (Abu, 2026-12-29: "both of them together should take up the row").
+    /// Of three, the one that turns the mode on has a row to itself. At the accessibility sizes, one under another.
+    private var buttons: some View {
+        let lead = actions.count > 2 ? actions.first(where: \.isMain) : nil
+        let rest = actions.filter { $0.id != lead?.id }
+        let isTall = dynamicTypeSize.isAccessibilitySize
+        let row = isTall ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return VStack(spacing: 8) {
+            if let lead { chip(lead).fixedSize(horizontal: false, vertical: true) }
+            // As tall as the taller of the two, whichever language makes one wrap.
+            row { ForEach(rest) { chip($0) } }.fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     /// Borderless: several buttons in one List row each keep their own tap.
     private func chip(_ action: Action) -> some View {
         let accent = appearance.accent
@@ -148,8 +182,9 @@ struct JourneyCard: View {
                 .font(.footnote.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .foregroundColor(action.isMain ? .white : accent)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 9)
                 .background(ChipShape(.footnote).fill(action.isMain
                     ? TravelingModeBanner.fill(for: accent, dark: colorScheme == .dark) : accent.opacity(0.14)))
                 .contentShape(Rectangle())
@@ -160,8 +195,9 @@ struct JourneyCard: View {
     }
 }
 
-/// The way between two places: their names at the two ends, a plane on the dotted line between them,
-/// and how far or how long over it. At the accessibility sizes the three stand under each other.
+/// The way between two places: their names at the two ends, and the way itself: for a flight a plane on the
+/// dotted line between them, with how long over it; from home, a road drawn to scale under them (`TravelRoad`).
+/// At the accessibility sizes they stand under each other.
 struct JourneyRoute: View {
     struct End {
         /// What the place is ("Your home city", "From").
@@ -173,6 +209,8 @@ struct JourneyRoute: View {
     let to: End
     /// "2,439 mi", or "5h 10m".
     var note: String? = nil
+    /// Metres from home, for the way from home to here.
+    var away: CLLocationDistance? = nil
 
     @Environment(\.appearance) private var appearance
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -183,13 +221,22 @@ struct JourneyRoute: View {
                 VStack(alignment: .leading, spacing: 10) {
                     end(from, trailing: false)
                     if let note {
-                        Label(note.localizedDigits, systemImage: "airplane")
+                        Label(note.localizedDigits, systemImage: away == nil ? "airplane" : "suitcase.fill")
                             .font(.caption.weight(.semibold))
                             .foregroundColor(.secondary)
                     }
                     end(to, trailing: false)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            } else if let away {
+                VStack(spacing: 7) {
+                    HStack(alignment: .top, spacing: 12) {
+                        end(from, trailing: false)
+                        Spacer(minLength: 0)
+                        end(to, trailing: true)
+                    }
+                    TravelRoad(away: away, note: note)
+                }
             } else {
                 HStack(alignment: .journeyLine, spacing: 10) {
                     end(from, trailing: false)
@@ -248,14 +295,99 @@ struct JourneyRoute: View {
     }
 
     private var dots: some View {
-        JourneyDots()
-            .stroke(Color.primary.opacity(0.4), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.5, 4.5]))
-            .frame(height: 2)
-            .frame(maxWidth: .infinity)
+        JourneyDots.line(Color.primary.opacity(0.4))
+    }
+}
+
+/// The road from home to here, the whole width of the card: home at one end, the suitcase at the other, the
+/// distance on it, and the 48-mile line where it falls (`TravelScale`): far off for a town two hours away, right
+/// beside home from the other side of the world. Short of it, the mode turned on by hand, there is no line.
+private struct TravelRoad: View {
+    let away: CLLocationDistance
+    let note: String?
+
+    @Environment(\.appearance) private var appearance
+    @ScaledMetric(relativeTo: .caption2) private var height: CGFloat = 17
+    private static let mark: CGFloat = 17, gap: CGFloat = 5
+
+    var body: some View {
+        let limit = away > Settings.travelThresholdM ? CGFloat(1 / TravelScale.reach(away)) : nil
+        VStack(spacing: 1) {
+            GeometryReader { geometry in
+                let road = max(geometry.size.width - 2 * (Self.mark + Self.gap), 0)
+                HStack(spacing: Self.gap) {
+                    symbol("house.fill")
+                    if let limit {
+                        // Two pieces of road with the line between them. The distance is on the longer.
+                        let first = max(road * limit - 1, 0)
+                        HStack(spacing: 0) {
+                            stretch(note: limit > 0.5 ? note : nil, color: Color.primary.opacity(0.4)).frame(width: first)
+                            Capsule().fill(appearance.accent).frame(width: 2, height: 11)
+                            stretch(note: limit > 0.5 ? nil : note, color: appearance.accent)
+                        }
+                    } else {
+                        stretch(note: note, color: Color.primary.opacity(0.4))
+                    }
+                    symbol("suitcase.fill")
+                }
+                .frame(height: geometry.size.height)
+            }
+            .frame(height: height)
+
+            if let limit {
+                // Its name, centered under the line. Laid out by the two pieces' own widths, so it turns
+                // round with the road in Arabic.
+                GeometryReader { geometry in
+                    let road = max(geometry.size.width - 2 * (Self.mark + Self.gap), 0)
+                    HStack(spacing: 0) {
+                        Color.clear.frame(width: Self.mark + Self.gap + road * limit)
+                        Text(verbatim: TravelingModeBanner.distanceText(Settings.travelThresholdM))
+                            .font(.caption2.monospacedDigit())
+                            .foregroundColor(.secondary)
+                            .fixedSize()
+                            .frame(width: 0)
+                    }
+                }
+                .frame(height: height * 0.8)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundColor(appearance.accent)
+            .frame(width: Self.mark)
+            .accessibilityHidden(true)
+    }
+
+    private func stretch(note: String?, color: Color) -> some View {
+        HStack(spacing: 6) {
+            JourneyDots.line(color)
+            if let note {
+                Text(note.localizedDigits)
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .fixedSize()
+                JourneyDots.line(color)
+            }
+        }
+        .padding(.horizontal, 3)
     }
 }
 
 private struct JourneyDots: Shape {
+    static func line(_ color: Color) -> some View {
+        JourneyDots()
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.5, 4.5]))
+            .frame(height: 2)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+
+
     func path(in rect: CGRect) -> Path {
         Path { path in
             path.move(to: CGPoint(x: rect.minX, y: rect.midY))
@@ -314,7 +446,7 @@ struct TravelingModeBanner: View {
     private var onCard: some View {
         let isBrief = flight.plan != nil
         let shows = isBrief ? nil : journey
-        return JourneyCard(symbol: "airplane",
+        return JourneyCard(symbol: "suitcase.fill",
                            title: fullPrayers ? String(localized: "Traveling Mode · Full Prayers") : String(localized: "Traveling Mode · Praying Qasr"),
                            detail: shows == nil ? String(localized: "\(whatChanged) · \(distanceLine)") : whatChanged,
                            open: openTravelSettings, openHint: String(localized: "Opens Travel Settings"), route: shows,
@@ -323,7 +455,7 @@ struct TravelingModeBanner: View {
     }
 
     private var askingCard: some View {
-        JourneyCard(symbol: "airplane", title: String(localized: "Are You Traveling?"),
+        JourneyCard(symbol: "suitcase.fill", title: String(localized: "Are You Traveling?"),
                     detail: String(localized: "Traveling Mode would shorten and combine your prayers here. If \(homeCity) is not your home city, change it."),
                     route: journey,
                     close: { confirmingRemove = true }, closeLabel: String(localized: "Remove \(TabSection.adhanTraveling.name)?"),
@@ -373,12 +505,15 @@ struct TravelingModeBanner: View {
     }
 
     /// The way from home to here; nil when either end has no name, or they are one place.
-    private var journey: JourneyRoute? {
+    private var journey: JourneyRoute? { Self.journey(settings: settings, live: live) }
+
+    static func journey(settings: Settings, live: LiveState) -> JourneyRoute? {
+        let homeCity = settings.homeLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let here = live.currentLocation?.displayCity.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !homeCity.isEmpty, !here.isEmpty,
-              let distance = TravelingDistance.fromHome(home: settings.homeLocation, here: live.currentLocation) else { return nil }
+              let away = TravelingDistance.meters(home: settings.homeLocation, here: live.currentLocation) else { return nil }
         return JourneyRoute(from: .init(label: String(localized: "Your home city"), name: homeCity),
-                            to: .init(label: String(localized: "Here"), name: here), note: distance)
+                            to: .init(label: String(localized: "Here"), name: here), note: Self.distanceText(away), away: away)
     }
 
     /// "412 mi from Los Angeles", or the reason without a number when one side is unknown.
@@ -428,6 +563,158 @@ struct TravelingModeBanner: View {
     }
 }
 
+// MARK: - What changed by itself
+
+/// Something the app changed on its own and the reader may put back: Traveling Mode on or off, a new
+/// country's calculation method, Flight Mode in the air. Each stands until one of its two answers is
+/// taken, wherever that is.
+///
+/// It was a system dialog, which came up over whatever page was open, the Prayer Calendar included, and
+/// any tap beside it counted as yes. It is the app's own card now, at the city it is about and only on
+/// the Adhan tab itself (Abu, 2026-12-30: "we can't make traveling mode a popover by the way with
+/// buttons? Would make it look prettier"). A touch anywhere closes such a card, a scroll too, so closing
+/// it answers nothing: the same words and buttons wait under the countdown instead (`AutomaticQuestions`).
+enum AutomaticQuestion: String, Identifiable {
+    case travelOn, travelOff, calculation, flight
+
+    var id: String { rawValue }
+
+    /// The first one standing. The mode is checked beside its flag: a card must never offer to keep on
+    /// what is already off.
+    static func standing(_ settings: Settings) -> AutomaticQuestion? {
+        if settings.ownsTravelingModeAutoCheck {
+            if settings.travelTurnOnAutomatic, settings.travelingMode { return .travelOn }
+            if settings.travelTurnOffAutomatic, !settings.travelingMode { return .travelOff }
+        }
+        if settings.ownsAutomaticCalculationCheck, settings.calculationAutoChanged { return .calculation }
+        if FlightMode.shared.plan?.startedItself == true { return .flight }
+        return nil
+    }
+}
+
+/// Which question was closed without an answer. It is not raised again by itself, on this launch or the
+/// next: it waits as a card on the Adhan tab.
+final class AutomaticQuestions: ObservableObject {
+    static let shared = AutomaticQuestions()
+    private static let key = "automaticQuestionAside"
+
+    @Published private(set) var aside: AutomaticQuestion?
+
+    private init() {
+        aside = UserDefaults.standard.string(forKey: Self.key).flatMap(AutomaticQuestion.init)
+    }
+
+    func putAside(_ question: AutomaticQuestion?) {
+        guard aside != question else { return }
+        withAnimation(.easeInOut) { aside = question }
+        UserDefaults.standard.set(question?.rawValue, forKey: Self.key)
+    }
+
+    /// Answered, or turned round by a new verdict: the next one is asked afresh.
+    func forget(unless standing: AutomaticQuestion?) {
+        if let aside, aside != standing { putAside(nil) }
+    }
+}
+
+/// One of those questions with its two answers: accept first, put back second, no red, since neither loses
+/// anything. The same card stands at the city and waits under the countdown.
+struct AutomaticQuestionCard: View {
+    let question: AutomaticQuestion
+    /// Over the page, in the card at the city.
+    var isLarge = false
+    /// How Traveling Mode Works, which ends in the same two answers.
+    var explain: () -> Void = {}
+    /// The Flight Mode page, for where it lands.
+    var chooseLanding: () -> Void = {}
+    /// Either answer was taken: the card over the page goes.
+    var answered: () -> Void = {}
+
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var live = LiveState.shared
+    @ObservedObject private var flight = FlightMode.shared
+
+    var body: some View {
+        switch question {
+        case .travelOn:
+            let card = settings.autoChangeCard(.travelOn)
+            journeyCard("suitcase.fill", card,
+                        route: TravelingModeBanner.journey(settings: settings, live: live),
+                        link: card.explainTitle.map { .init(title: $0, identifier: "questionExplain", perform: explain) },
+                        keep: { settings.confirmTravelAutomaticChange() },
+                        putBack: { settings.overrideTravelingMode(keepOn: false) })
+        case .travelOff:
+            journeyCard("house.fill", settings.autoChangeCard(.travelOff),
+                        keep: { settings.confirmTravelAutomaticChange() },
+                        putBack: { settings.overrideTravelingMode(keepOn: true) })
+        case .calculation:
+            journeyCard("function", settings.autoChangeCard(.calculation),
+                        keep: { settings.confirmAutomaticCalculationChange() },
+                        putBack: { settings.overrideAutomaticCalculationKeepingPrevious() })
+        case .flight:
+            journeyCard("airplane", .init(title: String(localized: "Flight Mode On"), message: flightMessage,
+                                          confirmTitle: String(localized: "Keep On"), overrideTitle: String(localized: "Turn Off")),
+                        link: .init(title: String(localized: "Choose Where You Land"), identifier: "questionLanding") {
+                            flight.keepAutomaticStart()
+                            chooseLanding()
+                        },
+                        keep: { flight.keepAutomaticStart() },
+                        putBack: { flight.revertAutomaticStart() })
+        }
+    }
+
+    private func journeyCard(_ symbol: String, _ card: Settings.AutoChangeCard, route: JourneyRoute? = nil,
+                             link: JourneyCard.Action? = nil, keep: @escaping () -> Void,
+                             putBack: @escaping () -> Void) -> JourneyCard {
+        JourneyCard(symbol: symbol, title: card.title, detail: card.message, route: route,
+                    actions: [.init(title: card.confirmTitle, isMain: true, identifier: "questionKeep") {
+                        withAnimation(.easeInOut) { keep() }
+                        answered()
+                    }, .init(title: card.overrideTitle, identifier: "questionPutBack") {
+                        withAnimation(.easeInOut) { putBack() }
+                        answered()
+                    }],
+                    link: link, isLarge: isLarge)
+    }
+
+    /// The evidence (so the change does not come from nowhere), then what changed.
+    private var flightMessage: String {
+        let what = String(localized: "Prayer times now follow the plane, and Traveling Mode is on with it.")
+        guard let fix = flight.plan?.anchor else { return what }
+        let reading = fix.altitude.map {
+            String(localized: "You are moving at \(FlightFormat.speed(fix.speed)), \(FlightFormat.altitude($0)) up.")
+        } ?? String(localized: "You are moving at \(FlightFormat.speed(fix.speed)).")
+        return "\(reading) \(what)"
+    }
+}
+
+extension View {
+    /// The question's card, at the control it is about. `question` goes back to nil when it is closed,
+    /// and a question closed without an answer is put aside.
+    func asksAutomaticQuestion(_ question: Binding<AutomaticQuestion?>, explain: @escaping () -> Void = {},
+                               chooseLanding: @escaping () -> Void = {}) -> some View {
+        cardPopover(isPresented: Binding(get: { question.wrappedValue != nil }, set: { isOpen in
+            guard !isOpen, let asked = question.wrappedValue else { return }
+            question.wrappedValue = nil
+            if AutomaticQuestion.standing(Settings.shared) == asked { AutomaticQuestions.shared.putAside(asked) }
+        })) {
+            if let asked = question.wrappedValue {
+                AutomaticQuestionCard(question: asked, isLarge: true, explain: {
+                    // The explanation ends in the same two answers. Closed without one, the card is there.
+                    question.wrappedValue = nil
+                    AutomaticQuestions.shared.putAside(asked)
+                    explain()
+                }, chooseLanding: {
+                    question.wrappedValue = nil
+                    chooseLanding()
+                }, answered: { question.wrappedValue = nil })
+                    .padding(16)
+                    .popoverCardWidth(340)
+            }
+        }
+    }
+}
+
 /// The badge the PRAYER TIMES header wears while traveling, so the combined list labels itself.
 struct QasrHeaderBadge: View {
     private let settings = Settings.shared
@@ -438,7 +725,7 @@ struct QasrHeaderBadge: View {
     var body: some View {
         let fill = TravelingModeBanner.fill(for: appearance.accent, dark: colorScheme == .dark)
         HStack(spacing: 4) {
-            Image(systemName: "airplane")
+            Image(systemName: "suitcase.fill")
                 .font(.caption2.weight(.bold))
                 .accessibilityHidden(true)
             Text(settings.travelingShowFullPrayers ? "TRAVELING" : "QASR")

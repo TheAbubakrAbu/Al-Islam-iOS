@@ -88,7 +88,7 @@ extension TutorialTab {
                     TabAboutArticle(id: "RawatibView", title: String(localized: "How to Pray the Sunnah Prayers"), systemImage: "plus.circle.fill"),
                 ]),
                 TabAboutGroup(header: String(localized: "AWAY FROM HOME"), articles: [
-                    TabAboutArticle(id: "TravelPrayerView", title: String(localized: "How to Pray While Traveling"), systemImage: "airplane"),
+                    TabAboutArticle(id: "TravelPrayerView", title: String(localized: "How to Pray While Traveling"), systemImage: "suitcase.fill"),
                     TabAboutArticle(id: "CombinePrayersView", title: String(localized: "How to Combine Prayers While Traveling"), systemImage: "arrow.triangle.merge"),
                     TabAboutArticle(id: "PlanePrayerView", title: String(localized: "How to Pray on a Plane"), systemImage: "airplane.circle.fill"),
                     TabAboutArticle(id: "SickPrayerView", title: String(localized: "How to Pray When Sick"), systemImage: "bed.double.fill"),

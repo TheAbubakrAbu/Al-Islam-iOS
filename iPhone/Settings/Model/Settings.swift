@@ -1078,8 +1078,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// `includingPreferences` re-reads the app-group-only preferences (accent, madhab, calculation,
     /// Hijri offset...) and assigns them through their setters, so the explicit-key ledger, the
     /// widgets and the prayer refetch all follow. A content-only change leaves them alone.
+    ///
+    /// `includingPrayers: false` spares the prayer times and every scheduled notification: a tasbih counted on
+    /// the Mac changes neither.
     @MainActor
-    func storedContentWasReplaced(includingPreferences: Bool) {
+    func storedContentWasReplaced(includingPreferences: Bool, includingPrayers: Bool = true) {
         guard Self.isAppProcess else { return }
         if includingPreferences {
             rehydrateAppGroupPreferences()
@@ -1124,14 +1127,14 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         #if HAS_ADHAN
         updateDates()
         // Recomputes the times, reschedules every notification and reloads the widgets (deferred).
-        fetchPrayerTimes(force: true)
+        if includingPrayers { fetchPrayerTimes(force: true) }
         #endif
         // With no place to compute for (an erase with location off) that fetch ends early, and the widgets kept
         // showing the city that was just erased (2026-12-26).
         reloadWidgets(deferred: true, scope: .all)
         // Allow Notifications may have moved underneath its `didSet`: on, the Quran, Sunnah and planner
         // reminders come back (they stayed silent until the next launch); off, what is pending goes.
-        notificationsEnabledDidChange()
+        if includingPrayers { notificationsEnabledDidChange() }
     }
 
     /// One of the preferences that live ONLY in the app group (the widgets and the complication read
@@ -1387,6 +1390,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "prayerTrackerResumeDaysData",
         // Qada prayers: the count owed and the log of what was made up against it.
         "qadaBaselineData", "qadaLogData",
+        // The fasting tracker: the days fasted and missed, and the days owed from before it.
+        "fastingLogData", "fastingOwedData",
         // Hadith content: marks, favorites, reading positions, search history, daily-hadith history,
         // the History screen's log.
         "hadithFavoriteBooks", "hadithFavoriteChapters", "hadithBookmarks",
@@ -1432,7 +1437,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     static let deviceOnlyStorageKeys: [String] = [
         // Location, and everything computed from it (standard defaults and the app group).
         "currentLocation", "homeLocationData", "favoriteLocations", "prayersData", "currentPrayerData",
-        "nextPrayerData", "currentCountryCode", "lastLocationFixAt", "lastLocationSeenAt", "cityAnchorLatitude", "cityAnchorLongitude",
+        "nextPrayerData", "currentCountryCode", "cityChosenByHand", "lastLocationFixAt", "lastLocationSeenAt", "cityAnchorLatitude", "cityAnchorLongitude",
         "currentLocationLabelLanguage", "homeLocationLabelLanguage",
         "travelingMode", "travelTurnOffAutomatic", "travelTurnOnAutomatic", "travelingModeOnSince",
         "calculationAutoAnsweredCountryCode", "calculationAutoAnsweredMethod", "calculationAutoChanged",
@@ -1479,7 +1484,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // re-add it (`QuranPlannerReminder.rearmIfKept`); its time and switch are the preferences.
         "quranPlannerReminderLast",
         // The Download All runs under way on this phone, carried on after a relaunch.
-        "reciterDownloadAllRuns",
+        "reciterDownloadAllRuns", "reciterDownloadSurahs",
         "dailyWidgetsWrittenDay", "quranWidgetSnapshot", "dailyWidgetSnapshot", "hadithWidgetSnapshot", "mushaf.lastPageGeometry",
         // The optional prayers the widgets count to, written from the switches themselves
         // (`widgetOptionalPrayerNames`), which are the preferences.
@@ -1726,6 +1731,21 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         explicitlySetKeys.insert(key)
         appGroupUserDefaults?.set(Array(explicitlySetKeys), forKey: Self.explicitKeysDefaultsKey)
     }
+
+    #if HAS_ICLOUD_BACKUP
+    /// Another device's app-group preferences, just written raw and taken by `storedContentWasReplaced`: chosen here
+    /// now as they were there, and one that went back to its default there is nobody's choice here either.
+    func noteSyncedAppGroupKeys(_ values: [String: Any?]) {
+        for (key, value) in values {
+            if value != nil {
+                markExplicitlySet(key)
+            } else if explicitlySetKeys.remove(key) != nil {
+                appGroupUserDefaults?.removeObject(forKey: key)
+                appGroupUserDefaults?.set(Array(explicitlySetKeys), forKey: Self.explicitKeysDefaultsKey)
+            }
+        }
+    }
+    #endif
 
     /// Backfills `explicitlySetKeys` once, and only on the iPhone.
     ///
@@ -2124,6 +2144,60 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("qadaGoalPerDay") var qadaGoalPerDay: Int = 0 {
         didSet { bumpTrackerGeneration() }
     }
+
+    /// The Fasting Tracker (FastingLog.swift): `[day key: FastEntry]`, one entry per civil day answered. A day
+    /// cleared keeps an entry saying so, so a Merge restore takes the newer answer of each day.
+    @Setting("fastingLogData") var fastingLogData: Data = Data() {
+        didSet {
+            bumpTrackerGeneration()
+            // Two reminders say how many are left (the six of Shawwal, the days to make up).
+            if fastingRemindShawwal || fastingRemindMakeUp { fetchPrayerTimesDebounced(notification: true) }
+        }
+    }
+    /// The days of Ramadan owed from before the log, an encoded `FastsOwed`. The newest one wins a Merge.
+    @Setting("fastingOwedData") var fastingOwedData: Data = Data() {
+        didSet {
+            bumpTrackerGeneration()
+            if fastingRemindShawwal || fastingRemindMakeUp { fetchPrayerTimesDebounced(notification: true) }
+        }
+    }
+
+    /// Fasting Reminders, each off until asked for. Ashura, Arafah and Ramadan are the Islamic calendar's own
+    /// reminders (`dateNotifications`) and are never sent twice.
+    @Setting("fastingRemindWeekly") var fastingRemindWeekly: Bool = false {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    @Setting("fastingRemindWhiteDays") var fastingRemindWhiteDays: Bool = false {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    @Setting("fastingRemindShawwal") var fastingRemindShawwal: Bool = false {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    @Setting("fastingRemindMakeUp") var fastingRemindMakeUp: Bool = false {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    /// Half an hour before Fajr of the day itself, in place of 6 PM the evening before.
+    @Setting("fastingRemindBeforeFajr") var fastingRemindBeforeFajr: Bool = false {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+
+    /// Iqamah (IqamahTimes.swift): the reader's mosque's times, off until they are entered, as one line
+    /// (`IqamahTimes.stored`); empty is where the steppers start.
+    @Setting("iqamahEnabled") var iqamahEnabled: Bool = false {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    @Setting("iqamahTimes") var iqamahTimes: String = "" {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    @Setting("iqamahNotification") var iqamahNotification: Bool = true {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    /// Minutes before the iqamah; 0 is at the iqamah itself.
+    @Setting("iqamahNotificationLead") var iqamahNotificationLead: Int = 10 {
+        didSet { fetchPrayerTimesDebounced(notification: true) }
+    }
+    /// What the Adhan tab counts after an adhan, an `AdhanCounterStyle`.
+    @Setting("adhanCounter") var adhanCounter: String = "iqamah"
 
     // No "Mark Only After the Time Begins" switch any more (2026-10-19): a slot waits for its adhan
     // on every tracker, see `canMarkPrayer`. The old `trackerRequiresPrayerTime` default is simply
@@ -2829,6 +2903,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("calculationAutoAnsweredMethod") var calculationAutoAnsweredMethod: String = ""
 
     @Setting("currentCountryCode") var currentCountryCode: String = ""
+    /// Whether `currentLocation` was picked on the map with location off (`chooseCity`), not found by the phone.
+    @Setting("cityChosenByHand") var cityChosenByHand: Bool = false
 
     @Setting("showLocationAlert") var showLocationAlert: Bool = false
     @Setting("showNotificationAlert") var showNotificationAlert: Bool = false
@@ -2942,7 +3018,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     // MARK: - [Al-Quran] Quran - @Setting
 
     /// Big vs. small in-app Now Playing player. An in-app UI preference, not shared with the widget/watch.
-    @Setting("nowPlayingExpanded") var nowPlayingExpanded: Bool = false
+    @Setting("nowPlayingExpanded") var nowPlayingExpanded: Bool = true
 
     /// How fast the recitation plays, 1 being as recorded (RecitationSpeed.swift; a reader's request,
     /// 2026-11-19). Remembered until it is changed, from the Now Playing bar. Read through
@@ -3163,6 +3239,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// Reads a surah as swipeable mushaf pages instead of a scrolling ayah list. Toggled from the Quran tab's
     /// toolbar, but only takes effect inside SurahView - the surah browse list itself is unchanged.
     @Setting("quranPageMode") var quranPageMode = false
+    /// The ground the Quran is read on (`QuranGround`): the app's own, or one of the reader's own. Apart from
+    /// `colorSchemeString`, which the book at the top of the reader used to change for the whole app (Abu,
+    /// 2026-12-29: "should the theme change it everywhere or only Quran?? ... who wants sepia everywhere").
+    @Setting("quranBackground") var quranBackground: String = QuranGround.app.rawValue
     /// Reading mode sets each mushaf page the way its printed mushaf does: every line breaks where the
     /// displayed riwayah's print breaks it (`MushafPrintLineTable`), at the largest size whose widest
     /// printed line fits the screen. Off, the page renders at the chosen font size and scrolls.
@@ -3412,7 +3492,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// When on, the Quran tab shows the daily "Ayah of the Day" card.
     @Setting("showAyahOfTheDay") var showAyahOfTheDay: Bool = true
     /// When on, the Hadith tab shows the daily "Hadith of the Day" tile (2026-09-21, the Ayah of the
-    /// Day card's "Delete Forever" and its settings toggle, for the hadith).
+    /// Day card's Remove and its settings toggle, for the hadith).
     @Setting("showHadithOfTheDay") var showHadithOfTheDay: Bool = true
     /// Day key for which the Hadith of the Day tile has been hidden via "Hide for Today".
     @Setting("hadithOfTheDayHiddenDate") var hadithOfTheDayHiddenDate: String = ""
@@ -4274,7 +4354,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         UserDefaults.standard.set(true, forKey: sentinel)
     }
 
-    /// Under Multicolor the Al-Islam Glow is a choice again (2026-12-23), and one stored on from the green days
+    /// Under Multicolor the Al-Islam Glow was a choice again (2026-12-23 to 12-29), and one stored on from the green days
     /// would paint every tab yellow and green unasked. So it is dropped once, and each tab starts in its own
     /// color. An accent of one color keeps what it stored.
     static func dropStoredGlowUnderMulticolorOnce(accent: AccentColor, own: UserDefaults = .standard) {
@@ -4922,8 +5002,23 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// the `cloudBackup.` prefix so a keep-content reset spares it with the claim (`deviceOnlyStoragePrefixes`):
     /// About You is asked again after a reset because its answer IS a preference; whether to back
     /// up was answered, and a device already backing up must not be offered to start.
-    static let cloudOfferCurrentVersion = 1
+    ///
+    /// The redone welcome ends on it for everyone, now that devices can share one backup.
+    static var cloudOfferCurrentVersion: Int { showsWelcomeToEveryone ? 2 : 1 }
     @Setting("cloudBackup.offerVersionSeen") var cloudOfferVersionSeen: Int = 0
+
+    /// The welcome redone on 2026-12-29 (SplashScreen.swift), shown once to everyone who already had the app, on their
+    /// own choices. OFF until Abu says it is good ("if it's good let's show it to everyone even people who've already
+    /// seen it"): turning it on is this line. What's New waits for the next time the app opens (`WhatsNewCenter`).
+    static let showsWelcomeToEveryone: Bool = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-welcomeEveryone") { return true }
+        #endif
+        return false
+    }()
+    static let welcomeCurrentVersion = 1
+    /// Beside What's New's own record: about this device, never in a backup.
+    @Setting("whatsNew.welcomeVersionSeen") var welcomeVersionSeen: Int = 0
     #endif
     /// Raw `UserBackground`; "" until answered, and again if the reader chooses not to say.
     @Setting("userBackground") var userBackgroundRaw: String = ""
@@ -5401,10 +5496,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// own ground at about a quarter of the strength, so the glass keeps its depth and the theme shows
     /// through as a hue.
     var themeGlassTint: Color? {
-        switch colorSchemeString {
+        colorSchemeString == "custom"
+            ? adjustedCustomBackground(by: (customBackgroundLuminance ?? 1) < 0.5 ? 0.12 : -0.08)?.opacity(0.25)
+            : Self.readingThemeGlassTint(colorSchemeString)
+    }
+
+    static func readingThemeGlassTint(_ scheme: String) -> Color? {
+        switch scheme {
         case "sepia": return Color(red: 0.90, green: 0.83, blue: 0.69).opacity(0.32)
         case "gray":  return Color(red: 0.36, green: 0.36, blue: 0.38).opacity(0.22)
-        case "custom": return adjustedCustomBackground(by: (customBackgroundLuminance ?? 1) < 0.5 ? 0.12 : -0.08)?.opacity(0.25)
         default:      return nil
         }
     }
@@ -5675,6 +5775,22 @@ enum SearchFoldTables {
     private static func lowercaseIsIdentity(_ v: UInt32) -> Bool {
         (0x0600...0x06FF).contains(v) || (0x0750...0x077F).contains(v) || (0x0870...0x08FF).contains(v)
             || (0xFB50...0xFDFF).contains(v) || (0xFE70...0xFEFF).contains(v)
+    }
+
+    /// One scalar as `fold` leaves it: its letter, a space for a word break, or nil when it goes.
+    static func letter(_ scalar: UnicodeScalar) -> UInt32? {
+        var value = scalar.value
+        var replaced = scalar
+        if value < UInt32(bmp) {
+            let mapped = canonical.replacement[Int(value)]
+            if mapped == drop { return nil }
+            value = mapped
+            replaced = UnicodeScalar(mapped) ?? scalar
+        }
+        if value == 0x2013 || value == 0x2014 { return 0x20 }
+        if isUnwanted(value, replaced) { return nil }
+        if isWhitespace(value, replaced) { return 0x20 }
+        return (0x41...0x5A).contains(value) ? value + 0x20 : value
     }
 
     static func fold(_ text: String, map: Map, trim: Bool) -> String {

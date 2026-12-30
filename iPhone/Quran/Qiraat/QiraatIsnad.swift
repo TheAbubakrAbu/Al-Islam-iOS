@@ -490,7 +490,7 @@ struct QiraatIsnadIndexView: View {
                         }
                         ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                             NavigationLink(destination: LazyDestination { QiraatIsnadPage(narratorTag: narrator.id) }) {
-                                QiraatProfileRow(title: String(localized: "\(narrator.name.localizedDisplay) an \(master.id.localizedDisplay)"), arabic: narrator.arabic,
+                                QiraatProfileRow(title: narrator.riwayahName, arabic: narrator.arabic,
                                                  detail: QiraatIsnad.readsDirectly(narrator: narrator.id)
                                                      ? String(localized: "Read on \(master.id.localizedDisplay) himself · d. \(String(narrator.diedAH).localizedDigits) AH (\(narrator.diedCE.localizedDigits) CE)")
                                                      : String(localized: "Through the students of \(master.id.localizedDisplay) · d. \(String(narrator.diedAH).localizedDigits) AH (\(narrator.diedCE.localizedDigits) CE)"),
@@ -504,6 +504,7 @@ struct QiraatIsnadIndexView: View {
         }
         .applyConditionalListStyle()
         .compactListSectionSpacing()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle("Chains to the Prophet ﷺ")
         .openScreen(.qiraatIsnadIndex)
         .navigationBarTitleDisplayMode(.inline)
@@ -516,10 +517,7 @@ struct QiraatIsnadPage: View {
     var narratorTag: String? = nil
 
     private var title: String {
-        if let narratorTag, let narrator = QiraatProfiles.narrator(tag: narratorTag),
-           let master = QiraatProfiles.master(id: narrator.masterID) {
-            return String(localized: "\(narrator.name.localizedDisplay) an \(master.id.localizedDisplay)")
-        }
+        if let narratorTag, let narrator = QiraatProfiles.narrator(tag: narratorTag) { return narrator.riwayahName }
         if let masterID { return String(localized: "The reading of \(masterID.localizedDisplay)") }
         return String(localized: "Chain")
     }
@@ -556,6 +554,7 @@ struct QiraatIsnadPage: View {
         }
         .applyConditionalListStyle()
         .compactListSectionSpacing()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -944,11 +943,9 @@ struct QiraatTreeView: View {
             canvas(layout)
         }
         .accentWashedBackground()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle("Tree of the Qiraat")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) { middleMenu }
-        }
         .pushDestination(item: $opened) { opened in
             if let tag = opened.narratorTag {
                 QiraatIsnadPage(narratorTag: tag)
@@ -967,6 +964,11 @@ struct QiraatTreeView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            // Which riwayah that is.
+            QiraahChoiceRow(title: String(localized: "Down the Middle"), tag: $middle)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.05)))
             if #available(iOS 16.0, *) {
                 let width = QiraatTreeShareCard.width(for: layout)
                 IsnadShareButton(label: String(localized: "Share the Tree as an Image"),
@@ -1039,27 +1041,6 @@ struct QiraatTreeView: View {
             card = Card(anchor: anchor, qiraah: qiraah, badge: badge, opens: next)
             showsCard = true
         })
-    }
-
-    /// Which riwayah runs down the middle.
-    private var middleMenu: some View {
-        Menu {
-            Picker("Down the Middle", selection: Binding(get: { middle }, set: { tag in
-                Settings.shared.hapticFeedback()
-                middle = tag
-            })) {
-                ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs)) { master in
-                    Section(master.id.localizedDisplay) {
-                        ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
-                            Text(narrator.name.localizedDisplay).tag(Settings.Riwayah.canonicalTag(narrator.id))
-                        }
-                    }
-                }
-            }
-        } label: {
-            Image(systemName: "slider.horizontal.3")
-        }
-        .accessibilityLabel("Riwayah down the middle")
     }
 }
 

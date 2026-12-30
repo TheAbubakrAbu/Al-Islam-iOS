@@ -23,7 +23,15 @@ struct OtherTranslationLine<Footer: View>: View {
         return "\(number). " + meaning.text
     }
 
+    /// The notes one by one, each with its "[1]" as published.
+    private var notes: [Footnote] {
+        guard offersNotes, let notes = meaning.notes else { return [] }
+        return FootnoteStyle.apart(notes, numbers: FootnoteStyle.bracketedNumbers(in: notes), keepsMark: true)
+    }
+
     var body: some View {
+        let notes = notes
+        let numbered = Set(notes.compactMap(\.number))
         VStack(alignment: .leading, spacing: 2) {
             HighlightedSnippet(
                 source: text,
@@ -32,13 +40,13 @@ struct OtherTranslationLine<Footer: View>: View {
                 accent: accent,
                 fg: color,
                 highlightAllahNames: highlightAllahNames,
-                guaranteeMatch: guaranteeMatch
+                guaranteeMatch: guaranteeMatch,
+                noteNumbers: numbered.isEmpty ? [] : FootnoteStyle.bracketedNumbers(in: text).filter { numbered.contains($0.number) }
             )
+            .opensFootnotes(notes, accent: accent)
 
-            FootnotesDisclosure(hasNotes: offersNotes && meaning.notes != nil,
-                                size: AyahRow.footerFontSize(englishSize: size), accent: accent, caption: footer) {
-                FootnoteList(notes: [Footnote(number: nil, text: meaning.notes ?? "")],
-                             size: AyahRow.footerFontSize(englishSize: size), accent: accent)
+            FootnotesDisclosure(count: notes.count, size: AyahRow.footerFontSize(englishSize: size), accent: accent, caption: footer) {
+                FootnoteList(notes: notes, size: AyahRow.footerFontSize(englishSize: size), accent: accent)
             }
         }
         .multilineTextAlignment(.leading)

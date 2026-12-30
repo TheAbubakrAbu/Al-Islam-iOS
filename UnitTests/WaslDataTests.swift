@@ -44,16 +44,17 @@ final class WaslDataTests: XCTestCase {
         }
     }
 
-    func testJoinedIsSaidAsInOneBreathWithNoWaslAlif() {
+    /// Two words with the alif gone, never one (Abu, 2026-12-29: "instead of writing it as one word nuh
+    /// ibnuh write it as two like how simple mode does it").
+    func testWhatIsHeardIsTwoWordsWithNoWaslAlif() {
         for phrase in WaslData.phrases {
-            XCTAssertFalse(phrase.joined.contains(" "), phrase.joined)
-            XCTAssertFalse(phrase.joined.unicodeScalars.contains(Self.wasla), "the silent alif is gone: \(phrase.joined)")
-            XCTAssertEqual(skeleton(phrase.joined), skeleton(phrase.saidAs))
+            XCTAssertEqual(phrase.saidAs.filter { $0 == " " }.count, 1, phrase.saidAs)
+            XCTAssertFalse(phrase.saidAs.unicodeScalars.contains(Self.wasla), "the silent alif is gone: \(phrase.saidAs)")
         }
         let fil = WaslData.phrases.first { $0.reference == "2:11" }
-        XCTAssertEqual(fil?.joined, "فِلۡأَرۡضِ")
+        XCTAssertEqual(fil?.saidAs, "فِ لۡأَرۡضِ")
         let nooh = WaslData.tanween.first { $0.reference == "11:42" }
-        XCTAssertEqual(nooh?.joined, "نُوحُنِبۡنَهُۥ")
+        XCTAssertEqual(nooh?.saidAs, "نُوحُنِ بۡنَهُۥ")
     }
 
     func testTanweenPhrasesDeriveTheNoonAndTheContrast() throws {
@@ -65,15 +66,15 @@ final class WaslDataTests: XCTestCase {
             XCTAssertEqual(words.count, 2, noonWritten)
             XCTAssertTrue(words[0].hasSuffix("\u{0646}\u{06E1}"), noonWritten)
             XCTAssertEqual(words[1], String(phrase.arabic.split(separator: " ")[1]), noonWritten)
-            // Without the tanween: the same letters minus one noon, printed and joined.
+            // Without the tanween: the same letters minus one noon, printed and said.
             XCTAssertTrue(isOneInsertion(skeleton(noonWritten), over: skeleton(without.printed)), "\(without.printed) vs \(noonWritten)")
-            XCTAssertTrue(isOneInsertion(skeleton(phrase.joined), over: skeleton(without.joined)), "\(phrase.joined) vs \(without.joined)")
-            XCTAssertFalse(without.joined.contains(" "))
+            XCTAssertTrue(isOneInsertion(skeleton(phrase.saidAs), over: skeleton(without.said)), "\(phrase.saidAs) vs \(without.said)")
+            XCTAssertEqual(without.said.filter { $0 == " " }.count, 1, without.said)
         }
         let nooh = try XCTUnwrap(WaslData.tanween.first { $0.reference == "11:42" })
         XCTAssertEqual(nooh.noonWritten, "نُوحُنۡ ٱبۡنَهُۥ")
         XCTAssertEqual(nooh.withoutTanween?.printed, "نُوحُ ٱبۡنَهُۥ")
-        XCTAssertEqual(nooh.withoutTanween?.joined, "نُوحُبۡنَهُۥ")
+        XCTAssertEqual(nooh.withoutTanween?.said, "نُوحُ بۡنَهُۥ")
         for phrase in WaslData.phrases where phrase.kind != .tanween {
             XCTAssertNil(phrase.noonWritten, phrase.arabic)
             XCTAssertNil(phrase.withoutTanween, phrase.arabic)
@@ -84,8 +85,8 @@ final class WaslDataTests: XCTestCase {
         for phrase in WaslData.phrases {
             let hamzaSaid = phrase.wrongArabic[0]
             let otherSlip = phrase.wrongArabic[1]
-            XCTAssertNotEqual(hamzaSaid, phrase.joined, phrase.arabic)
-            XCTAssertNotEqual(otherSlip, phrase.joined, phrase.arabic)
+            XCTAssertNotEqual(hamzaSaid, phrase.saidAs, phrase.arabic)
+            XCTAssertNotEqual(otherSlip, phrase.saidAs, phrase.arabic)
             XCTAssertNotEqual(hamzaSaid, otherSlip, phrase.arabic)
             // No wrong form keeps the waSl alif: it is either said as a hamza or dropped.
             XCTAssertFalse(hamzaSaid.unicodeScalars.contains(Self.wasla), hamzaSaid)
@@ -98,14 +99,16 @@ final class WaslDataTests: XCTestCase {
             XCTAssertTrue(hamzaSaid.contains(" "), "the hamza said keeps the two words apart: \(hamzaSaid)")
             XCTAssertTrue(hamzaSaid.unicodeScalars.contains { $0 == "\u{0623}" || $0 == "\u{0625}" }, hamzaSaid)
 
-            // The other slip is said in one breath: the right letters with a wrong mark, a long vowel
-            // kept (one letter more), or a tanween's noon left off.
-            XCTAssertFalse(otherSlip.contains(" "), otherSlip)
-            let right = skeleton(phrase.joined)
+            // The other slip reads on, two words like the right answer (one written as one word would give
+            // itself away): the right letters with a wrong mark, a long vowel kept (one letter more), or a
+            // tanween's noon left off.
+            XCTAssertEqual(otherSlip.filter { $0 == " " }.count, 1, otherSlip)
+            XCTAssertEqual(otherSlip.split(separator: " ").last, phrase.saidAs.split(separator: " ").last, otherSlip)
+            let right = skeleton(phrase.saidAs)
             let slip = skeleton(otherSlip)
-            let plainVowel = phrase.withoutTanween.map { skeleton($0.joined) }
+            let plainVowel = phrase.withoutTanween.map { skeleton($0.said) }
             XCTAssertTrue(slip == right || isOneInsertion(slip, over: right) || slip == plainVowel,
-                          "\(otherSlip) is not a one-move slip from \(phrase.joined)")
+                          "\(otherSlip) is not a one-move slip from \(phrase.saidAs)")
             switch phrase.kind {
             case .longVowel: XCTAssertTrue(isOneInsertion(slip, over: right), "a long vowel kept: \(otherSlip)")
             case .vowel, .sukoon: XCTAssertEqual(slip, right, "a wrong vowel only: \(otherSlip)")
@@ -120,21 +123,20 @@ final class WaslDataTests: XCTestCase {
         // vowel on the noon instead.
         var exact = 0
         for phrase in WaslData.tanween {
-            if phrase.wrongArabic[1] == phrase.withoutTanween?.joined { exact += 1 }
-            else { XCTAssertEqual(phrase.reference, "14:26", "\(phrase.wrongArabic[1]) vs \(phrase.withoutTanween?.joined ?? "")") }
+            if phrase.wrongArabic[1] == phrase.withoutTanween?.said { exact += 1 }
+            else { XCTAssertEqual(phrase.reference, "14:26", "\(phrase.wrongArabic[1]) vs \(phrase.withoutTanween?.said ?? "")") }
         }
         XCTAssertEqual(exact, WaslData.tanween.count - 1)
     }
 
-    func testStepsRunFromThePrintedPhraseToTheJoinedOne() {
+    func testStepsRunFromThePrintedPhraseToTheSaidOne() {
         for phrase in WaslData.phrases {
             let steps = phrase.steps
-            XCTAssertEqual(steps.count, phrase.kind == .tanween ? 4 : 3, phrase.arabic)
+            XCTAssertEqual(steps.count, phrase.kind == .tanween ? 3 : 2, phrase.arabic)
             XCTAssertEqual(steps.first?.arabic, phrase.arabic)
-            XCTAssertEqual(steps.last?.arabic, phrase.joined)
+            XCTAssertEqual(steps.last?.arabic, phrase.saidAs)
             XCTAssertEqual(Set(steps.map(\.id)).count, steps.count, "distinct rungs: \(phrase.arabic)")
             if phrase.kind == .tanween { XCTAssertEqual(steps[1].arabic, phrase.noonWritten) }
-            XCTAssertEqual(steps[steps.count - 2].arabic, phrase.saidAs)
         }
     }
 

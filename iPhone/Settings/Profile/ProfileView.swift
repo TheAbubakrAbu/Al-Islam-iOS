@@ -256,12 +256,11 @@ struct ProfileStats: Equatable {
             }
 
             let doneToday = max(0, stats.khatmCompleted - plan.dayStartCompleted)
-            stats.planDoneToday = doneToday
-            stats.planTarget = QuranPlannerMath.todayTarget(
-                plan: plan,
-                totalAyahs: stats.khatmTotal,
-                dayStartCompleted: plan.dayStartCompleted
-            )
+            // The planner's own list for the day, so the two pages say the same.
+            if let today = PlannerToday(.khatm, quran: surahs) {
+                stats.planDoneToday = today.done.count
+                stats.planTarget = today.refs.count
+            }
             stats.planStreak = QuranPlannerMath.streak(plan: plan, doneToday: doneToday)
         }
 
@@ -405,6 +404,7 @@ struct ProfileSettingsRow: View {
 
 struct ProfileView: View {
     private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     #if HAS_QURAN
@@ -467,12 +467,9 @@ struct ProfileView: View {
             VStack(spacing: 16) {
                 RingHero(stats: stats)
                 #if HAS_ADHAN
-                streakStrip(stats)
-                #endif
-                ActivityDashboardCard()
-                #if HAS_ADHAN
                 prayerCard(stats)
                 #endif
+                ActivityDashboardCard()
                 #if HAS_QURAN
                 quranCard(stats)
                 libraryCard(stats)
@@ -488,11 +485,12 @@ struct ProfileView: View {
             .padding(.vertical, 12)
             .heldToReadingColumn()
         }
+        .opensOnSkeleton(.list)
         .onAppear {
             guard landsOnAchievements, !landed else { return }
             landed = true
             // The cards are laid out a turn after they appear.
-            DispatchQueue.main.async { proxy.scrollTo(Self.achievementsCard, anchor: .top) }
+            pageOpening.whenBuilt { proxy.scrollTo(Self.achievementsCard, anchor: .top) }
         }
         }
         .sheetNowPlayingBar()
@@ -507,28 +505,31 @@ struct ProfileView: View {
     // MARK: Cards
 
     #if HAS_ADHAN
-    /// The three are equals: they shrink together, then stand one under another, never one label
-    /// smaller than the rest (Abu, 2026-12-10: "it's chopped").
+    /// The prayer streak, in the card it is about (2026-12-30). Its three tiles stood loose over the Activity
+    /// card, whose streak counts any use of the app, so the page gave two streaks and named neither. The
+    /// three are equals: they shrink together, then stand one under another (Abu, 2026-12-10: "it's chopped").
     private func streakStrip(_ stats: ProfileStats) -> some View {
         ShrinkTogether {
             SummaryTileGrid(columns: 3, spacing: 10) { streakStats(stats) }
         } fallback: {
             SummaryTileGrid(columns: 1, spacing: 10) { streakStats(stats) }
         }
+        .padding(.bottom, 4)
     }
 
     @ViewBuilder
     private func streakStats(_ stats: ProfileStats) -> some View {
-        miniStat("\(stats.prayer.currentStreak)".localizedDigits, String(localized: "Current"), systemImage: "flame.fill",
-                 spoken: String(localized: "Current prayer streak"))
-        miniStat("\(stats.prayer.bestStreak)".localizedDigits, String(localized: "Best"), systemImage: "trophy.fill",
-                 spoken: String(localized: "Best prayer streak"))
-        miniStat("\(stats.prayer.perfectDays)".localizedDigits, String(localized: "Perfect days"), systemImage: "checkmark.seal.fill",
-                 spoken: String(localized: "Perfect days"))
+        ProgressStatTile("\(stats.prayer.currentStreak)".localizedDigits, String(localized: "Prayer streak"), systemImage: "flame.fill",
+                         spoken: String(localized: "Current prayer streak"))
+        ProgressStatTile("\(stats.prayer.bestStreak)".localizedDigits, String(localized: "Best streak"), systemImage: "trophy.fill",
+                         spoken: String(localized: "Best prayer streak"))
+        ProgressStatTile("\(stats.prayer.perfectDays)".localizedDigits, String(localized: "Perfect days"), systemImage: "checkmark.seal.fill",
+                         spoken: String(localized: "Perfect days"))
     }
 
     private func prayerCard(_ stats: ProfileStats) -> some View {
         ProfileCard(title: String(localized: "Prayer"), systemImage: "safari.fill") {
+            streakStrip(stats)
             statRow(String(localized: "Prayers marked"), value: formatted(stats.prayer.totalPrayed))
             if stats.prayer.totalPrayed > 0 {
                 // The share of marked prayers recorded as on time (a late prayer is still prayed, so
@@ -607,9 +608,7 @@ struct ProfileView: View {
                         Text("Saved reflections")
                             .font(.subheadline)
                         Spacer()
-                        Text(formatted(SavedReflectionsStore.shared.items.count))
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .foregroundColor(.secondaryOnGlass)
+                        CountPill(count: SavedReflectionsStore.shared.items.count)
                     }
                 }
                 .buttonStyle(.plain)
@@ -682,9 +681,7 @@ struct ProfileView: View {
 
                             Spacer()
 
-                            Text("\(familyUnlocked)/\(badges.count)")
-                                .font(.caption2.weight(.semibold).monospacedDigit())
-                                .foregroundStyle(familyUnlocked == badges.count ? AnyShapeStyle(settings.accentColor.color) : AnyShapeStyle(Color.secondaryOnGlass))
+                            CountPill(count: familyUnlocked, countText: "\(familyUnlocked)/\(badges.count)")
                         }
                         .padding(.top, 4)
                         .accessibilityElement(children: .ignore)
@@ -721,34 +718,6 @@ struct ProfileView: View {
                 .foregroundColor(.primary)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// `spoken` names the stat for VoiceOver, which read the icon ("Trophy Cup, Filled") and then every
-    /// value in the strip before any of the labels.
-    private func miniStat(_ value: String, _ label: String, systemImage: String, spoken: String) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: systemImage)
-                .font(.caption)
-                .foregroundStyle(settings.accentColor.color)
-
-            Text(value)
-                .font(.title3.weight(.bold).monospacedDigit())
-                .foregroundColor(.primary)
-
-            // Its own size, never shrunk: the strip shrinks or reflows as a whole (`streakStrip`).
-            Text(label)
-                .font(.caption2)
-                .foregroundColor(.secondaryOnGlass)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-        }
-        // Every tile of a grid row its row's height, the contents from the top.
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.vertical, 10)
-        .contentSurface(rectangle: true, interactive: false)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-        .accessibilityValue(value)
     }
 
     private func formatted(_ value: Int) -> String {

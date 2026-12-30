@@ -31,7 +31,7 @@ struct VowelLettersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicAlphabet")
         .navigationTitle("Vowel Letters")
         .onDisappear {
             ArabicSpeech.shared.stop()
@@ -41,17 +41,14 @@ struct VowelLettersView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeBar(topicID: "vowelLetters")
+                ArabicSizeSlider()
             }
             .minimizedBarStyle(barsCollapsed)
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
         }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
+        .pageBarHidesEnglish()
+        .pageBarShare(.arabicTopic("vowelLetters"))
     }
 
     // MARK: The three letters
@@ -238,10 +235,6 @@ struct VowelRoleRow: View {
         let reason = occurrence.reason
 
         return HStack(alignment: .center, spacing: 12) {
-            if isSelected {
-                PracticeListenButton(text: occurrence.item.spoken, recited: RecitedPlace(occurrence.item))
-            }
-
             VStack(alignment: .leading, spacing: 4) {
                 VowelVerdictChip(isVowel: reason.isVowel)
 
@@ -274,12 +267,13 @@ struct VowelRoleRow: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         }
+        .opensBeside(isSelected, spacing: 12) { PracticeListenButton(text: occurrence.item.spoken, recited: RecitedPlace(occurrence.item)) }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
         .onTapGesture {
             Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut) { selection.toggle(id) }
+            RowGrowth.toggle { selection.toggle(id) }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -482,7 +476,7 @@ struct VowelOrConsonantPracticeView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "arabicPractice")
         .navigationTitle(Self.title(for: letter))
         .onAppear { if questions.isEmpty { start() } }
         .onDisappear {

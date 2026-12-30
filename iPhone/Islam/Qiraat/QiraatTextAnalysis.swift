@@ -88,14 +88,14 @@ enum QiraatTextAnalysis {
               alike: 74420, byRule: 2072, otherForm: 938, letters: 8),
         .init(narrator: String(localized: "ad-Doori an al-Kisaa’i"), imam: String(localized: "al-Kisaa’i"), ayahs: 6236, words: 77431,
               alike: 74082, byRule: 2410, otherForm: 938, letters: 8),
-        .init(narrator: String(localized: "Ruways"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6204, words: 77431,
-              alike: 72410, byRule: 4277, otherForm: 743, letters: 10),
-        .init(narrator: String(localized: "RawH"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6206, words: 77431,
-              alike: 72793, byRule: 3942, otherForm: 695, letters: 10),
         .init(narrator: String(localized: "Ibn Wardaan"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77433,
               alike: 64195, byRule: 12230, otherForm: 1005, letters: 244),
         .init(narrator: String(localized: "Ibn Jammaaz"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77433,
               alike: 64197, byRule: 12231, otherForm: 1002, letters: 244),
+        .init(narrator: String(localized: "Ruways"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6204, words: 77431,
+              alike: 72410, byRule: 4277, otherForm: 743, letters: 10),
+        .init(narrator: String(localized: "RawH"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6206, words: 77431,
+              alike: 72793, byRule: 3942, otherForm: 695, letters: 10),
         .init(narrator: String(localized: "Ishaq"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77431,
               alike: 74709, byRule: 2142, otherForm: 579, letters: 5),
         .init(narrator: String(localized: "Idris"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77431,
@@ -118,10 +118,10 @@ enum QiraatTextAnalysis {
               alike: 74094, percent: 95.69, otherForm: 0),
         .init(imam: String(localized: "al-Kisaa’i"), narrators: String(localized: "Abu al-Haarith and ad-Doori"),
               alike: 77077, percent: 99.54, otherForm: 0),
-        .init(imam: String(localized: "Ya‘qub"), narrators: String(localized: "Ruways and RawH"),
-              alike: 76930, percent: 99.35, otherForm: 132),
         .init(imam: String(localized: "Abu Ja‘far"), narrators: String(localized: "Ibn Wardaan and Ibn Jammaaz"),
               alike: 77414, percent: 99.98, otherForm: 7),
+        .init(imam: String(localized: "Ya‘qub"), narrators: String(localized: "Ruways and RawH"),
+              alike: 76930, percent: 99.35, otherForm: 132),
         .init(imam: String(localized: "Khalaf al-Aashir"), narrators: String(localized: "Ishaq and Idris"),
               alike: 77430, percent: 100.00, otherForm: 0),
     ]
@@ -194,7 +194,8 @@ struct QiraatTextAnalysisView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @State private var shares: QiraatSurahShares?
-    @State private var everyDifference = false
+    /// Real | Every, the one choice every qiraat page shares (`QiraatTierPicker`).
+    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
     @State private var chosenSurah: Int?
 
     var body: some View {
@@ -202,6 +203,7 @@ struct QiraatTextAnalysisView: View {
             List {
                 disclaimerSection
                 againstHafsSection
+                furthestSection
                 lettersSection
                 withinPairSection
                 surahSection
@@ -214,8 +216,8 @@ struct QiraatTextAnalysisView: View {
             }
             .applyConditionalListStyle()
             .themedListRowBackground()
-            .islamPageBar()
-            .navigationTitle("Textual Comparison")
+            .islamPageBar(resource: "qiraatExplorer")
+            .navigationTitle("Riwayah Statistics")
             .navigationBarTitleDisplayMode(.inline)
             .task {
                 guard shares == nil else { return }
@@ -296,9 +298,13 @@ struct QiraatTextAnalysisView: View {
                         .font(.subheadline.monospacedDigit())
                         .foregroundColor(settings.accentColor.color)
                 }
+                #if HAS_QURAN
+                QiraatCountersRow(count: count, accent: settings.accentColor.color)
+                #else
                 Text(who)
                     .font(.caption)
                     .foregroundColor(.secondary)
+                #endif
             }
 
             Text("The two Madinan counts are named as ad-Daani names them, the earlier 6,217 and the later 6,214; some books give the names the other way round. Abu Amr's printed mushafs follow the earlier Madinan count, not the Basran one.")
@@ -338,11 +344,15 @@ struct QiraatTextAnalysisView: View {
                 }, rowHeight: 28)
             }
 
-            ForEach(QiraatTextAnalysis.rows) { row in
+            ForEach(Array(QiraatTextAnalysis.rows.enumerated()), id: \.element.id) { index, row in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
+                        #if HAS_QURAN
+                        QiraatReadersFlow(tags: [QiraatCountNumbers.rowTags[index]], accent: settings.accentColor.color, compact: true, showsBeta: false)
+                        #else
                         Text(row.narrator)
                             .font(.subheadline.weight(.semibold))
+                        #endif
                         Spacer(minLength: 8)
                         Text((row.alikePercent / 100).formatted(.percent.precision(.fractionLength(2))))
                             .font(.subheadline.monospacedDigit())
@@ -362,6 +372,14 @@ struct QiraatTextAnalysisView: View {
                 .font(.footnote)
                 .foregroundColor(.secondary)
         }
+    }
+
+    /// Who is furthest from Hafs by each way of counting, and how many places change the meaning.
+    @ViewBuilder
+    private var furthestSection: some View {
+        #if HAS_QURAN && os(iOS)
+        QiraatFurthestStatsSection()
+        #endif
     }
 
     /// What is left of the differences without the dots and the marks, and the page about it.
@@ -417,11 +435,17 @@ struct QiraatTextAnalysisView: View {
                 }, rowHeight: 28)
             }
 
-            ForEach(QiraatTextAnalysis.pairs) { pair in
+            ForEach(Array(QiraatTextAnalysis.pairs.enumerated()), id: \.element.id) { index, pair in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
+                        #if HAS_QURAN
+                        // Two rows an imam, in the same order.
+                        QiraatReadersFlow(tags: Array(QiraatCountNumbers.rowTags[(index * 2)...(index * 2 + 1)]),
+                                          accent: settings.accentColor.color, compact: true, showsBeta: false)
+                        #else
                         Text(pair.imam)
                             .font(.subheadline.weight(.semibold))
+                        #endif
                         Spacer(minLength: 8)
                         Text((pair.percent / 100).formatted(.percent.precision(.fractionLength(2))))
                             .font(.subheadline.monospacedDigit())
@@ -454,11 +478,15 @@ struct QiraatTextAnalysisView: View {
             let ayahs = surahs.reduce(0) { $0 + $1.ayahs }
             let chosen = chosenSurah.flatMap { id in surahs.first { $0.id == id } }
             Section {
+                #if HAS_QURAN
+                QiraatTierPicker()
+                #else
                 Picker(String(localized: "Count"), selection: $everyDifference) {
-                    Text("Words").tag(false)
+                    Text("Real Differences").tag(false)
                     Text("Every Difference").tag(true)
                 }
                 .pickerStyle(.segmented)
+                #endif
 
                 DataChartBlock(title: everyDifference
                                 ? String(localized: "Ayahs where any riwayah differs at all, by surah")
@@ -477,7 +505,7 @@ struct QiraatTextAnalysisView: View {
             } header: {
                 Text("SURAH BY SURAH")
             } footer: {
-                Text("Counted from the Qiraat Explorer's own list of places, all twenty riwayat together. Words counts the places the explorer shows by default; Every Difference adds the vowels and spellings.")
+                Text("Counted from the Qiraat Explorer's own list of places, all twenty riwayat together. Real Differences counts a word you would hear said differently on its own; Every Difference adds what a word only takes from its neighbours.")
             }
         }
     }
@@ -534,7 +562,7 @@ struct QiraatTextAnalysisView: View {
                 HStack {
                     Text("QiraatHub")
                     Spacer()
-                    Image(systemName: "arrow.up.right.square")
+                    Image(systemName: "arrow.up.forward")
                 }
                 .font(.subheadline)
             }

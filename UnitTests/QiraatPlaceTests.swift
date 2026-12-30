@@ -580,9 +580,10 @@ final class QiraatPlaceTests: XCTestCase {
             XCTAssertEqual(texts(place.hafsText, duel.aTint.letters), ["\u{0624}\u{06E1}"])
             XCTAssertEqual(texts(change.riwayahText, duel.bTint.letters), ["\u{0648}"])
 
-            let hidden = await QiraatPlaceBuilder.build(surah: 2, hafsAyah: 3, tags: [warsh], everyDifference: false, quranData: quranData)
-            XCTAssertTrue(hidden.sites.isEmpty, "a letter's khilaf earns a site under Every Difference only")
-            XCTAssertTrue(hidden.hafsTint.isEmpty)
+            // A hamzah eased is heard in the word itself, so it is a real difference (2026-12-29).
+            let real = await QiraatPlaceBuilder.build(surah: 2, hafsAyah: 3, tags: [warsh], everyDifference: false, quranData: quranData)
+            XCTAssertEqual(real.sites.count, 1)
+            XCTAssertEqual(texts(real.hafsText, real.hafsTint.letters), ["\u{0624}\u{06E1}"])
 
             // With al-Bazzi beside him: his silah رَزَقۡنَٰهُمُۥ is under his silah rule, not his khilaf colour,
             // so the words themselves give the letter: his mīm, whose vowel and small wāw change, and

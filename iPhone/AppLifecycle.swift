@@ -273,6 +273,7 @@ enum AppLifecycle {
             // A khatm mark made in the last 250ms is still on the debounce timer; persist it before
             // the system can suspend or kill the process. A revision's marks wait the same way, and were
             // left out here until 2026-12-25: one made just before going Home could be lost.
+            settings.keepAyahsReadSinceMarked()
             settings.flushPendingKhatmProgress()
             settings.flushPendingRevisionProgress()
         }
@@ -408,14 +409,13 @@ enum AppLifecycle {
     @MainActor
     private static func sharedScenePhaseChanged(to phase: ScenePhase) {
         #if HAS_ICLOUD_BACKUP
-        // The iCloud backup's automatic pass (Al-Islam only): silent, throttled, and a no-op when
-        // nothing changed (see CloudBackupManager.automaticSaveIfDue). Leaving the foreground is the
-        // main trigger, AFTER the flushes above have landed the pending writes it will read; not on
-        // `.inactive` (a pull of Notification Center is not leaving).
+        // iCloud (Al-Islam only): a look when the app opens and one when it is left, AFTER the flushes above have
+        // landed the pending writes it will read (see CloudBackupManager.appMoved). `.inactive` is not leaving on
+        // an iPhone (a pull of Notification Center); on a Mac it is, since the window stays open behind another.
         if phase == .active {
-            CloudBackupManager.shared.automaticSaveIfDue(reason: .foreground)
-        } else if phase == .background {
-            CloudBackupManager.shared.automaticSaveIfDue(reason: .background)
+            CloudBackupManager.shared.appMoved(.opened)
+        } else if phase == .background || ProcessInfo.processInfo.isiOSAppOnMac {
+            CloudBackupManager.shared.appMoved(.left)
         }
         #endif
         // iOS clears `isIdleTimerDisabled` across a background trip, so a reader that was holding the
@@ -502,6 +502,7 @@ enum MemoryTrim {
         // The ranked search's lanes (about 11 MB; the next search reads them back out of the mapped pack).
         QuranRankedSearch.purgeLanes()
         QuranTopicsStore.shared.unload()
+        TopicLibrary.shared.unload()
         // The Similar Ayahs and repeated-phrase tables (10 to 12 MB parsed, kept for good after one opening;
         // an open sheet holds its own rows, the next opening parses off the main thread as the first did).
         SimilarAyahsStore.shared.unload()

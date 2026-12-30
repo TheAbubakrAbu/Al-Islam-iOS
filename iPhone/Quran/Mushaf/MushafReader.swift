@@ -402,22 +402,61 @@ enum MushafPagination {
 
     /// The first ayah printed on a page, by the numbers of the riwayah being read.
     static func firstAyah(onPage page: Int, quran: [Surah], qiraah: String?) -> (surah: Surah, ayahID: Int)? {
-        firstAyah(quran: quran, qiraah: qiraah) { $0.page == page }
+        firstAyah(starts(quran).pages[page], quran: quran, qiraah: qiraah)
     }
 
     static func firstAyah(ofJuz juz: Int, quran: [Surah], qiraah: String?) -> (surah: Surah, ayahID: Int)? {
-        firstAyah(quran: quran, qiraah: qiraah) { $0.juz == juz }
+        firstAyah(starts(quran).juz[juz], quran: quran, qiraah: qiraah)
     }
 
-    private static func firstAyah(quran: [Surah], qiraah: String?, where matches: (Ayah) -> Bool) -> (surah: Surah, ayahID: Int)? {
-        for surah in quran {
-            guard let hafs = surah.ayahs.first(where: { !$0.textHafs.isEmpty && matches($0) }) else { continue }
-            guard let qiraah, !qiraah.isEmpty,
-                  let own = QiraahComparison.alignment(surahID: surah.id, tag: qiraah, quranData: QuranData.shared)?.riwayahNumberForHafs[hafs.id]
-            else { return (surah, hafs.id) }
-            return (surah, own)
+    /// Where each page and each juz begins in Hafs, found once: the title menu asks for four of them at every row the
+    /// list scrolls past.
+    private struct Starts {
+        var quranCount = 0
+        var pages: [Int: (surah: Int, ayah: Int)] = [:]
+        var juz: [Int: (surah: Int, ayah: Int)] = [:]
+    }
+    private static var keptStarts = Starts()
+
+    private static func starts(_ quran: [Surah]) -> Starts {
+        if keptStarts.quranCount == quran.count, !keptStarts.pages.isEmpty { return keptStarts }
+        var made = Starts(quranCount: quran.count)
+        for (index, surah) in quran.enumerated() {
+            for ayah in surah.ayahs where !ayah.textHafs.isEmpty {
+                if let page = ayah.page, made.pages[page] == nil { made.pages[page] = (index, ayah.id) }
+                if let juz = ayah.juz, made.juz[juz] == nil { made.juz[juz] = (index, ayah.id) }
+            }
+        }
+        keptStarts = made
+        return made
+    }
+
+    /// The page, or the juz, before or after the one `ayah` stands in, and where it begins by the numbers of the riwayah
+    /// being read. Nil at either end of the mushaf. A riwayah may join two Hafs ayahs, one of each page, into one ayah of
+    /// its own: a step that would only come back to where the reader is goes one further.
+    static func neighbor(_ unit: ReaderJumpTarget, forward: Bool, of ayah: Ayah, in surah: Surah, quran: [Surah],
+                         qiraah: String?) -> (number: Int, surah: Surah, ayahID: Int)? {
+        guard let here = place(of: ayah, in: surah, quran: quran, qiraah: qiraah) else { return nil }
+        let step = forward ? 1 : -1, last = unit == .page ? madinahPages : 30
+        var number = (unit == .page ? here.page : here.juz) + step
+        while (1...last).contains(number) {
+            if let start = unit == .page ? firstAyah(onPage: number, quran: quran, qiraah: qiraah)
+                : firstAyah(ofJuz: number, quran: quran, qiraah: qiraah) {
+                let from = (surah.id, ayah.id), to = (start.surah.id, start.ayahID)
+                if forward ? to > from : to < from { return (number, start.surah, start.ayahID) }
+            }
+            number += step
         }
         return nil
+    }
+
+    private static func firstAyah(_ start: (surah: Int, ayah: Int)?, quran: [Surah], qiraah: String?) -> (surah: Surah, ayahID: Int)? {
+        guard let start, quran.indices.contains(start.surah) else { return nil }
+        let surah = quran[start.surah]
+        guard let qiraah, !qiraah.isEmpty,
+              let own = QiraahComparison.alignment(surahID: surah.id, tag: qiraah, quranData: QuranData.shared)?.riwayahNumberForHafs[start.ayah]
+        else { return (surah, start.ayah) }
+        return (surah, own)
     }
 
     /// For each juz, the ordinal of its first page and how many pages it spans, so a page can show its
@@ -1015,6 +1054,8 @@ struct SurahPageReader<Controls: View>: View {
     /// fades it in, closing fades it out and then takes it away (`showFindBar`, `hideFindBar`). `searchActive` is the intent.
     @State private var findBarRoom = false
     @State private var findBarVisible = false
+    /// The find is closing with its card up: the card fades with the bar rather than going with the keyboard.
+    @State private var findCardLeaves = false
     /// Non-nil when the find has been widened from THIS PAGE to a whole surah - it holds which surah, captured
     /// when the reader asked for it. Captured rather than re-read from the visible page, because widening then
     /// stepping through the matches turns pages, which would otherwise keep moving the target underfoot.
@@ -1220,8 +1261,12 @@ struct SurahPageReader<Controls: View>: View {
         }
 
         var result: [MushafFindMatch] = []
-        for index in scanned {
-          for segment in pages[index].segments where findSurahID == nil || segment.surah.id == findSurahID {
+        // The words as typed; and only when they are nowhere here, the words as they are heard (`HeardSearch`).
+        let typedHeard = letters == nil && hamzaFilter == nil ? HeardSearch(compiled.navigation) : nil
+        let asksHeard = letters == nil && hamzaFilter == nil && (booleanQuery?.mayBeHeard ?? (typedHeard != nil))
+        for byEar in asksHeard ? [false, true] : [false] where result.isEmpty {
+          for index in scanned {
+           for segment in pages[index].segments where findSurahID == nil || segment.surah.id == findSurahID {
             for ayah in segment.ayahs {
                 // RAW Arabic first: the global index folds the raw text too, so the dagger-alif lanes
                 // ("يانسا" via dagger→ا, plus the dagger-dropped "ينسا"/"ابرهيم") match here exactly like
@@ -1252,12 +1297,15 @@ struct SurahPageReader<Controls: View>: View {
                     matched = booleanQuery.matches(
                         haystack: haystack,
                         tokens: QuranBooleanQuery.tokens(of: haystack),
+                        heard: byEar ? HeardSearch.Line(rawArabic) : nil,
                         hamzaLanes: { Settings.HamzaPrecisionFilter.corpusLanes(for: [rawArabic]) },
                         tashkeel: { QuranBooleanQuery.tashkeelBlob(rawArabic) },
                         exactEnglish: {
                             QuranBooleanQuery.exactPhraseBlob(([transliteration, LatinSpelling.recited(transliteration)] + english).joined(separator: " "))
                         }
                     )
+                } else if byEar {
+                    matched = typedHeard?.isIn(rawArabic) ?? false
                 } else {
                     matched = foldedSources.contains { folded in
                         folded.contains(query) || (joinedQuery.map(folded.contains) ?? false)
@@ -1273,6 +1321,7 @@ struct SurahPageReader<Controls: View>: View {
                     ref: HighlightedAyahRef(surahID: segment.surah.id, ayahID: ayah.id)
                 ))
             }
+           }
           }
         }
         PageFindMemo.keep(result, for: memoKey)
@@ -1612,8 +1661,11 @@ struct SurahPageReader<Controls: View>: View {
     /// twins already stored on devices).
     private func showFindBar() {
         pagerBand.findGeneration &+= 1
-        if !findBarRoom {
-            withTransaction(mushafStillTransaction) { findBarRoom = true }
+        if !findBarRoom || findCardLeaves {
+            withTransaction(mushafStillTransaction) {
+                findBarRoom = true
+                findCardLeaves = false
+            }
         }
         withAnimation(.easeOut(duration: mushafChromeFadeIn)) { findBarVisible = true }
     }
@@ -1623,6 +1675,21 @@ struct SurahPageReader<Controls: View>: View {
         guard pageSearchFocused else { return }
         withTransaction(mushafStillTransaction) { pageSearchFocused = false }
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    }
+
+    /// The bar's ✕. The fade starts first, with everything the bar and its card show still in them, and the keyboard
+    /// goes one turn later: emptied at the tap, the card and the arrows vanished at once, the field jumped to its
+    /// full width, and the page held still for a sixth of a second before the bar moved (Abu, 2026-12-29: "weird
+    /// glitch and delay when clicking X after searching").
+    private func closeFind() {
+        if pageSearchFocused {
+            withTransaction(mushafStillTransaction) { findCardLeaves = true }
+        }
+        hideFindBar()
+        DispatchQueue.main.async {
+            endFindTyping()
+            withAnimation(.easeInOut) { searchActive = false }
+        }
     }
 
     /// Closes the find bar: it fades out where it stands (the controls row fading back in under it), then
@@ -1636,6 +1703,7 @@ struct SurahPageReader<Controls: View>: View {
             withTransaction(mushafStillTransaction) {
                 findBarVisible = false
                 findBarRoom = false
+                findCardLeaves = false
                 pageSearchText = ""
                 // The find always REOPENS scoped to the page you are on - widening to the surah or
                 // the Quran is a deliberate per-search choice, not a mode that quietly persists into
@@ -2705,7 +2773,8 @@ struct SurahPageReader<Controls: View>: View {
                                    openFilters: { showFindFilterSheet = true }) { setFindScope($0, pages: pages) }
                 }
                 if steps {
-                    ReaderFindStepper(current: matches.isEmpty ? 0 : currentMatchIndex + 1, count: matches.count) { by in
+                    ReaderFindStepper(current: matches.isEmpty ? 0 : currentMatchIndex + 1, count: matches.count,
+                                      counting: widePending) { by in
                         // The keyboard covers the lower half of the page, where the match may be.
                         endFindTyping()
                         goToMatch(by, pages: pages)
@@ -2713,12 +2782,8 @@ struct SurahPageReader<Controls: View>: View {
                 }
             }) : nil,
             fieldID: "pageFindField",
-            // The keyboard goes first, outside the close's animation (see `searchActive`'s onChange): dropped
-            // inside it, the card above slid over the page as the keyboard went.
-            onCancel: {
-                endFindTyping()
-                withAnimation(.easeInOut) { searchActive = false }
-            },
+            clearsOnCancel: false,
+            onCancel: closeFind,
             onFocusChanged: { focused in
                 withTransaction(mushafStillTransaction) { pageSearchFocused = focused }
             }
@@ -2749,10 +2814,12 @@ struct SurahPageReader<Controls: View>: View {
         // Under Root every scope reads the engines' answer.
         let local = !ask.byRoot || answered
         let surahID = findSurahID ?? scopeSurah?.id
+        let waits = !ask.isEmpty && !answered
         return ReaderFindCounts(
             page: local ? matches(in: pages, scope: .page, surahID: nil).count : nil,
             surah: local && surahID != nil ? matches(in: pages, scope: .surah, surahID: surahID).count : nil,
-            quran: answered && (ask.byRoot || !ask.term.isEmpty) ? wideMatches(in: pages, scope: .quran, surahID: nil).count : nil
+            quran: answered && (ask.byRoot || !ask.term.isEmpty) ? wideMatches(in: pages, scope: .quran, surahID: nil).count : nil,
+            counting: !waits ? [] : ask.byRoot ? [.page, .surah, .quran] : ask.term.isEmpty ? [] : [.quran]
         )
     }
 
@@ -2764,7 +2831,7 @@ struct SurahPageReader<Controls: View>: View {
     private func findHangingRows(pages: [MushafPage], scopeSurah: Surah?, matches: [MushafFindMatch],
                                  targets: [ReaderReference], hasQuery: Bool,
                                  compact: Bool) -> some View {
-        let showsCard = !compact && pageSearchFocused
+        let showsCard = !compact && (pageSearchFocused || findCardLeaves)
         let counts = hasQuery && (showsCard || matches.isEmpty) ? findCounts(in: pages, scopeSurah: scopeSurah) : nil
         // Read from the bar upward: the card sits on it, and the typed-reference rows and the
         // no-matches note on top, where they come and go without moving it.
@@ -3385,6 +3452,8 @@ enum PageReaderControlsPart {
 /// One page of the mushaf. Its body is only built when the page scrolls into view.
 private struct MushafPageContent: View {
     private let settings = Settings.shared
+    /// The reader's ground: the Quran's own, or the app's (`onQuranGround`).
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -3456,7 +3525,9 @@ private struct MushafPageContent: View {
     /// Narrow on purpose (they were 20/6): every point of margin is paid for twice horizontally and
     /// once per page vertically, and the maximize-font rule says the text takes it instead. The faces'
     /// own line-box air keeps the page from touching the chrome even at these values.
-    fileprivate static let textPadding: CGFloat = 12
+    /// 8 a side since 2026-12-29 (12 before): what other mushaf apps leave, and 1% on every letter. A highlight reaches at
+    /// most 5.5 past the text (`MushafPageLayoutManager.sidePadding`), so it still ends inside the page.
+    fileprivate static let textPadding: CGFloat = 8
     fileprivate static let verticalPadding: CGFloat = 2
 
     /// The page-TEXT geometry a pager band of `band` gives a page: what the render cache keys on, and
@@ -3823,8 +3894,7 @@ private struct MushafPageContent: View {
     /// The page colour a light theme wash steps away from: the theme's own on Sepia, Gray and Custom,
     /// nil (white or black) otherwise.
     private var themeWashGround: UIColor? {
-        guard !themeHighlights.isEmpty, settings.hasCustomThemeColors,
-              let ground = settings.themeBackgroundColor else { return nil }
+        guard !themeHighlights.isEmpty, let ground = appearance.themeBackground else { return nil }
         return UIColor(ground)
     }
 
@@ -4467,17 +4537,22 @@ struct MushafPageComposer {
     /// How much of the body face's natural line box the fitted Arabic page keeps. The KFGQPC faces
     /// reserve ~1.76x the point size per line, sized for the rare full-height mark stack over a deep
     /// descender - and at natural leading that reservation is the single biggest thing still capping
-    /// the font (maximize-font user rule: every line's saving compounds across ~15 lines). At 0.90,
-    /// baselines sit 1.58x the point size apart - the pitch a printed mushaf runs - and the overflow
+    /// the font (maximize-font user rule: every line's saving compounds across ~15 lines). At 0.86,
+    /// baselines sit 1.51x the point size apart, and the overflow
     /// splits evenly above and below (`bodyBaselineOffset`), where the neighbouring lines' own air
     /// absorbs it. The first and last lines have no neighbour there, and a text view never draws past
     /// its own bounds, so the page's text view hangs past its box above and below
     /// (`ArabicInkBleedHost.verticalBleed`); without that the ۖ over a first line's word lost its top.
+    /// 0.90 until 2026-12-29 (Abu: "Why is our Arabic font for mushaf still smaller than other apps??"). Over all
+    /// pages, with the narrower margins, it took the letters from 22.1 to 22.8 points with the bars shown and from
+    /// 24.1 to 24.9 folded; the printed page set as wide as a phone, which is what other apps show, has 23.4.
+    /// `-auditPageStretch … -auditTouch` counts the ink two lines share, which is what bounds it.
     /// Only the fitted Quranic-face page: English prose and the system face have no air to give, and
     /// fit-off pages keep their classic setting.
     private var lineBoxScale: CGFloat {
-        config.fitPage && !isEnglish && !usesSystemFont ? 0.90 : 1
+        config.fitPage && !isEnglish && !usesSystemFont ? Self.fittedLineBox : 1
     }
+    private static let fittedLineBox = tuned("pageLineBox", 0.86)
 
     /// The pinned height of one body line under `lineBoxScale`.
     func lineBox(for size: CGFloat) -> CGFloat {
@@ -4640,148 +4715,96 @@ struct MushafPageComposer {
         }
     }
 
-    /// The header a surah gets where it BEGINS, mid-page: a rule, then ONE line carrying the bracketed name
-    /// (number included, inside the brackets) followed by the bismillah ornament, then a closing rule. Always
-    /// centered, whatever the rest of the page does.
-    ///
-    /// The name and the bismillah shared a line's worth of height each before, which is a lot of a page to give
-    /// up on a mushaf that already fits its text exactly. Al-Fatihah counts its basmala as ayah 1 and at-Tawbah
-    /// has none, so both show the isti'adhah in the ornament's place instead (see `firstAyahIsBasmala`).
-    /// How many box-drawing glyphs it takes to span `width` at `ruleSize`. The rule used to be a hardcoded 10
-    /// glyphs, so it was a short dash floating in the middle of the column no matter how wide the page was.
-    private func ruleString(width: CGFloat, ruleSize: CGFloat) -> String {
-        let glyph = "\u{2500}"   // ─
-        let glyphWidth = (glyph as NSString)
-            .size(withAttributes: [.font: UIFont.systemFont(ofSize: ruleSize, weight: .light)])
-            .width
-        guard glyphWidth > 0 else { return String(repeating: glyph, count: 10) }
-        return String(repeating: glyph, count: max(Int((width / glyphWidth).rounded(.down)), 8))
-    }
-
-    private func surahOpeningHeading(_ surah: Surah, size: CGFloat, width: CGFloat,
-                                     extraLineSpacing: CGFloat, leadingBreak: Bool,
+    /// The header a surah gets where it BEGINS: its name with the frame, the surah's number and its ayah count drawn
+    /// behind it, then the basmala in the panel under the frame (`SurahHeadingPlate`). Always centered, whatever the rest of
+    /// the page does. Al-Fatihah counts its basmala as ayah 1 and at-Tawbah has none, so both show the isti'adhah in
+    /// the ornament's place instead (see `firstAyahIsBasmala`).
+    private func surahOpeningHeading(_ surah: Surah, size: CGFloat, width: CGFloat, leadingBreak: Bool,
                                      firstAyahIsBasmala: Bool = false) -> (text: NSAttributedString, nameRange: NSRange) {
         let accent = config.accent
         let heading = NSMutableAttributedString()
+        let ayahs = surah.numberOfAyahs(for: config.displayQiraah)
+        let plate = SurahHeadingPlate(number: isEnglish ? String(surah.id) : arabicNumberString(from: surah.id),
+                                      ayahs: isEnglish ? String(ayahs) : arabicNumberString(from: ayahs),
+                                      accent: accent, leftToRight: isEnglish, size: size, width: width)
 
-        // The heading gets its OWN paragraph style, and deliberately not the page's. The page's carries the
-        // fit's `extraLineSpacing` - the leftover height spread between lines - and a heading of three short
-        // lines was being handed three helpings of it, which is why the rules ended up marooned so far from the
-        // name. Here the spacing is a fixed hair, so the block is as tall as its content and no taller.
+        // The heading's lines have styles of their OWN, never the page's: the page's carries the fit's
+        // `extraLineSpacing`, the leftover height spread between lines of text, and a heading that took it came apart.
         //
-        // Direction follows the heading's language: an English heading ("1. Al-Fatihah - The Opener") in an
-        // RTL paragraph gets bidi-reordered - the leading "1." migrated to the far end and rendered as
-        // "Al-Fatihah - The Opener .1".
-        let tight = NSMutableParagraphStyle()
-        tight.alignment = .center
-        tight.baseWritingDirection = isEnglish ? .leftToRight : .rightToLeft
-        tight.lineSpacing = 1
-
-        // Full-column rules frame the heading: one above the name and one below it, so the surah opening
-        // reads as a closed block - the bottom rule is also what separates the previous surah's last ayah
-        // from this one's name. The fitter measures the same composed string, so the extra line box is
-        // budgeted for automatically.
-        let ruleSize = max(size * 0.3, 8)
-        let rule = ruleString(width: width, ruleSize: ruleSize)
-        let ruleAttributes: [NSAttributedString.Key: Any] = [
-            .font: UIFont.systemFont(ofSize: ruleSize, weight: .light),
-            .foregroundColor: accent.withAlphaComponent(0.4),
-            .paragraphStyle: tight,
-        ]
-
-        heading.append(NSAttributedString(string: (leadingBreak ? "\n" : "") + rule + "\n",
-                                          attributes: ruleAttributes))
-
-        let nameSize = size * 0.8 * Self.headingScale
-        let arabicAttributes: [NSAttributedString.Key: Any] = [
-            .font: arabicFont(nameSize),
-            .foregroundColor: accent,
-            .paragraphStyle: tight,
-        ]
-
-        // The name run's bounds within the heading (brackets + number + name, but NOT the bismillah) - the
-        // composer records it as its own range so playback can tint just the name.
-        let nameStart = heading.length
-
-        if isEnglish {
-            // English headings: number, transliterated name, and its meaning. No ornate brackets - those are
-            // Arabic typography and read as debris around Latin text.
-            heading.append(NSAttributedString(
-                string: "\(surah.id). \(surah.nameTransliteration) - \(surah.nameEnglish)".shownMarks,
-                attributes: [
-                    .font: UIFont.systemFont(ofSize: nameSize * 0.62, weight: .semibold),
-                    .foregroundColor: accent,
-                    .paragraphStyle: tight,
-                ]
-            ))
-        } else {
-            // The whole thing sits inside the ornate brackets - number and name together, not just the name.
-            heading.append(NSAttributedString(string: "\u{FD3F} ", attributes: arabicAttributes))
-
-            // The Arabic-Indic numeral in the SYSTEM face, not the Quranic one: the Quranic fonts draw their
-            // digits as ayah-marker ornaments, which is the wrong thing entirely for a surah number. Light
-            // weight: next to the calligraphic name a semibold numeral read far too heavy.
-            heading.append(NSAttributedString(string: surah.idArabic, attributes: [
-                .font: UIFont.systemFont(ofSize: nameSize * 0.8, weight: .light),
-                .foregroundColor: accent,
-                .paragraphStyle: tight,
-            ]))
-
-            // The gap between the numeral and the name has to be a FIXED-width space, for the same reason as
-            // the bismillah gap below: an ordinary space between two Arabic runs collapses to almost nothing,
-            // leaving "١٤إبراهيم" reading as one word. A full em quad (\u{2001}) overshot the other way, so
-            // this is an en quad - half an em - widened by kerning to land between the two. Tune `nameGap`,
-            // not the character. The brackets keep their plain spaces; those already sit clear.
-            let nameGap = -nameSize * 0.125        // en quad (0.5 em) + this = 0.375 em of separation
-            var gapAttributes = arabicAttributes
-            gapAttributes[.kern] = nameGap
-            heading.append(NSAttributedString(string: "\u{2000}", attributes: gapAttributes))
-
-            // The name honours Hide Tashkeel / Hide Dots like every other surah-name surface (list rows,
-            // toolbar title). Through the config snapshot, not Settings.shared - the composer runs off-main.
-            var headingName = surah.nameArabic
-            if config.cleanArabicText { headingName = headingName.removingArabicDiacriticsAndSigns }
-            if config.removeArabicDots { headingName = headingName.removingArabicDots }
-            heading.append(NSAttributedString(string: "\(headingName) \u{FD3E}", attributes: arabicAttributes))
+        // Direction follows the heading's language: an English heading in a right-to-left paragraph is reordered.
+        func line(height: CGFloat = 0, before: CGFloat = 0, after: CGFloat = 0) -> NSParagraphStyle {
+            let style = NSMutableParagraphStyle()
+            style.alignment = .center
+            style.baseWritingDirection = isEnglish ? .leftToRight : .rightToLeft
+            style.minimumLineHeight = height
+            style.maximumLineHeight = height
+            style.paragraphSpacingBefore = before
+            style.paragraphSpacing = after
+            return style
+        }
+        /// The words' ink: what is centered in its box is what is seen, not the face's own line.
+        func ink(of text: String, _ font: UIFont) -> CGRect {
+            CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font])),
+                                       .useGlyphPathBounds)
         }
 
-        let nameRange = NSRange(location: nameStart, length: heading.length - nameStart)
+        // The page's text above it ends here.
+        if leadingBreak {
+            heading.append(NSAttributedString(string: "\n", attributes: [.font: arabicFont(size), .paragraphStyle: line()]))
+        }
+        let blockStart = heading.length
 
-        // What follows the name on its line. An ordinary surah gets the basmala ornament. Al-Fatihah whose
-        // first NUMBERED ayah IS the basmala (Hafs and most countings - the basmala prints right below as
-        // ayah 1), and at-Tawbah (no basmala at all), get the isti'adhah instead - the same headers the
-        // list reader shows. A Fatiha text whose first numbered ayah is alhamdu (its basmala unnumbered)
-        // gets the basmala, again matching the list rule.
-        //
-        // On the SAME line as the name. Em quads (not spaces): a run of ordinary spaces between two Arabic
-        // runs collapses to almost nothing, which is why the ornament was sitting right up against the name.
-        heading.append(NSAttributedString(string: "\u{2001}\u{2001}\u{2001}", attributes: [
-            .font: arabicFont(nameSize),
+        // The name honours Hide Tashkeel / Hide Dots like every other surah-name surface (list rows, toolbar title).
+        // Through the config snapshot, not Settings.shared: the composer runs off-main.
+        var name = isEnglish ? "\(surah.nameTransliteration) \u{00B7} \(surah.nameEnglish)".shownMarks : surah.nameArabic
+        if !isEnglish {
+            if config.cleanArabicText { name = name.removingArabicDiacriticsAndSigns }
+            if config.removeArabicDots { name = name.removingArabicDots }
+        }
+        func nameFont(_ points: CGFloat) -> UIFont {
+            isEnglish ? .systemFont(ofSize: points, weight: .semibold) : arabicFont(points)
+        }
+        var points = isEnglish ? plate.latinNameSize : plate.arabicNameSize
+        // Clear of the frame's lines on every side, whatever marks the name carries.
+        let natural = (name as NSString).size(withAttributes: [.font: nameFont(points)]).width
+        points *= min(1, plate.nameWidth / max(natural, 1), plate.nameHeight / max(ink(of: name, nameFont(points)).height, 1))
+        let font = nameFont(points)
+
+        // The name's own range, for the player's tint (never the basmala).
+        let nameRange = NSRange(location: heading.length, length: (name as NSString).length)
+        heading.append(NSAttributedString(string: name + "\n", attributes: [
+            .font: font,
             .foregroundColor: accent,
-            .paragraphStyle: tight,
+            .paragraphStyle: line(height: plate.height, before: leadingBreak ? plate.gap : 0),
+            // Where its baseline goes for its ink to stand in the middle of the frame.
+            .mushafHeadingBaseline: plate.height / 2 + ink(of: name, font).midY,
         ]))
-        let showsTaawwudh = surah.id == 9 || (surah.id == 1 && firstAyahIsBasmala)
+
+        // Under the name: the basmala ornament for an ordinary surah. Al-Fatihah whose first NUMBERED ayah IS the
+        // basmala (Hafs and most countings: it prints right below as ayah 1), and at-Tawbah (no basmala at all), get
+        // the isti'adhah instead, the same headers the list reader shows. A Fatiha whose first numbered ayah is
+        // alhamdu (its basmala unnumbered) gets the basmala, again matching the list rule.
         let ornament: (text: String, font: UIFont)
-        if showsTaawwudh {
-            // The phrase in the reader's own Arabic face (user rule: "just say audhubillahi mina... in
-            // the arabic font"). Its spaces are NO-BREAK, so it can never split mid-phrase: when the
-            // name's line can't hold it, it drops WHOLE onto the next centered line (the break happens
-            // at the breakable em quads above) instead of leaving ٱلرَّجِيمِ orphaned below.
-            ornament = (Self.taawwudhText.replacingOccurrences(of: " ", with: "\u{00A0}"),
-                        arabicFont(nameSize * 0.85))
+        // An English page is set in smaller type than an Arabic one, and at that size the Arabic here is a smudge.
+        let script = isEnglish ? size * 1.45 : size
+        if surah.id == 9 || (surah.id == 1 && firstAyahIsBasmala) {
+            // In the reader's own Arabic face (user rule: "just say audhubillahi mina... in the arabic font"). Its
+            // spaces are NO-BREAK, so it never splits mid-phrase.
+            ornament = (Self.taawwudhText.replacingOccurrences(of: " ", with: "\u{00A0}"), arabicFont(script * 0.7))
+        } else if let face = QuranFontCache.font(name: QuranGlyphFont.commonName, size: script * 0.94) {
+            ornament = (QuranGlyphFont.bismillahOrnament, face)
         } else {
-            let bismillahFont = QuranFontCache.font(name: QuranGlyphFont.commonName, size: nameSize)
-            ornament = (bismillahFont != nil ? QuranGlyphFont.bismillahOrnament : Self.basmalaText,
-                        bismillahFont ?? arabicFont(nameSize * 0.85))
+            ornament = (Self.basmalaText, arabicFont(script * 0.7))
         }
-        heading.append(NSAttributedString(string: ornament.text, attributes: [
+        let words = ink(of: ornament.text, ornament.font), panel = plate.panelHeight(ink: words.height)
+        heading.append(NSAttributedString(string: ornament.text + "\n", attributes: [
             .font: ornament.font,
             .foregroundColor: accent,
-            .paragraphStyle: tight,
+            .paragraphStyle: line(height: panel, after: isEnglish ? plate.gap * 2 : plate.gap),
+            .mushafHeadingBaseline: panel / 2 + words.midY,
         ]))
-
-        // The closing rule under the heading line.
-        heading.append(NSAttributedString(string: "\n" + rule + "\n", attributes: ruleAttributes))
+        heading.addAttribute(.mushafHeadingPlate, value: plate,
+                             range: NSRange(location: blockStart, length: heading.length - blockStart))
         return (heading, nameRange)
     }
 
@@ -4840,8 +4863,7 @@ struct MushafPageComposer {
         var printApplied = false
 
         for (i, segment) in page.segments.enumerated() {
-            // A surah OPENING on this page gets the printed treatment: a full-width rule, the name line, and
-            // the basmala. A surah merely *continuing* onto the page after another one ends gets just its name -
+            // A surah OPENING on this page gets the printed treatment: its name in a frame, and the basmala. A surah merely *continuing* onto the page after another one ends gets just its name -
             // and the page's own opening surah is titled by the pinned header, so it gets nothing.
             if segment.ayahs.first?.id == 1 {
                 let headingStart = result.length
@@ -4854,11 +4876,10 @@ struct MushafPageComposer {
                     .removingArabicDiacriticsAndSigns
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                     .hasPrefix("بسم") ?? false)
-                let heading = surahOpeningHeading(segment.surah, size: size, width: width,
-                                                  extraLineSpacing: extraLineSpacing, leadingBreak: i > 0,
+                let heading = surahOpeningHeading(segment.surah, size: size, width: planWidth ?? width, leadingBreak: i > 0,
                                                   firstAyahIsBasmala: firstAyahIsBasmala)
                 result.append(heading.text)
-                // The heading (rule + name + basmala) is tappable: `ayahID: 0` marks it as a heading range so a
+                // The heading (name + basmala) is tappable: `ayahID: 0` marks it as a heading range so a
                 // tap opens the surah info sheet instead of trying to mark an ayah.
                 ranges.append(MushafAyahRange(
                     range: NSRange(location: headingStart, length: result.length - headingStart),
@@ -5087,10 +5108,6 @@ struct MushafPageComposer {
     /// take the centered line a surah's end takes; one line fewer, as the print sets it, is what is
     /// left. Page 520's opening of adh-Dhariyat needs 0.83 to sit on the print's two lines.
     private static let deepShrinkFloor = tuned("sectionDeepShrinkFloor", 0.80)
-    /// How large a surah heading's name line is set, as a share of what it has always been (0.8 of
-    /// the page's text). One value for every heading, so the headings of a page always match.
-    private static let headingScale = tuned("surahHeadingScale", 1)
-
     /// The thresholds above, each overridable from a launch argument of its name in DEBUG
     /// (`-sectionShrinkFloor 0.9`), so a change can be measured with `-auditPageStretch` and looked
     /// at without a rebuild. `-sectionSettingsOff YES` sets every section the old way.
@@ -5111,7 +5128,7 @@ struct MushafPageComposer {
         #if DEBUG
         let keys = ["sectionSparseGap", "sectionSettledGap", "sectionNearShrink", "sectionNearGrowth",
                     "sectionShrinkFloor", "sectionGrowthCeiling", "sectionDeepShrinkFloor", "sectionSettingsOff",
-                    "surahHeadingScale"]
+                    "pageLineBox"]
         return keys.compactMap { key in
             UserDefaults.standard.object(forKey: key).map { "\(key)=\($0)" }
         }.joined(separator: ",")
@@ -6984,7 +7001,11 @@ enum MushafPageRenderCache {
     // fifth stored number.)
     // 20: the line gaps of a page that holds surah headings take all of its spare height
     // (`fitMetrics`), and the opening spread's centered last line no longer adds a gap of its own.
-    nonisolated private static let fitterVersion = 20
+    // 21: a surah's heading is its name in the printed mushaf's frame with the basmala under it
+    // (`SurahHeadingPlate`), another height than the name between two rules.
+    // 22, 23: the tighter line box and the narrower margins (`fittedLineBox`, `textPadding`).
+    // 24 to 26: that frame is shorter, and the basmala stands in a panel of its own under it.
+    nonisolated private static let fitterVersion = 26
 
     nonisolated private static let persistedMetricsSalt: String = {
         let os = ProcessInfo.processInfo.operatingSystemVersion
@@ -9103,6 +9124,10 @@ extension NSAttributedString.Key {
     /// On a momentary tint laid over a standing wash: the wash it covers, a UIColor. The wash's
     /// shape runs on under the tint, which is cut out of it.
     static let mushafWashUnderTint = NSAttributedString.Key("mushafWashUnderTint")
+    /// On a surah's heading, its name and the basmala under it: what is drawn around them (`SurahHeadingPlate`).
+    static let mushafHeadingPlate = NSAttributedString.Key("mushafHeadingPlate")
+    /// On a heading's name: how far under the top of its line the baseline goes, a CGFloat.
+    static let mushafHeadingBaseline = NSAttributedString.Key("mushafHeadingBaseline")
 }
 
 extension NSLayoutManager {
@@ -9288,6 +9313,7 @@ final class MushafPageLayoutManager: NSLayoutManager {
         context.saveGState()
         defer { context.restoreGState() }
         context.translateBy(x: origin.x, y: origin.y)
+        drawHeadingPlates(in: context, glyphs: glyphsToShow)
         // The whole page's shapes, whichever lines are being drawn: a shape made of those lines
         // alone would round its corners where the drawing happens to be cut. The context is
         // already clipped to the part that is wanted.
@@ -9313,6 +9339,27 @@ final class MushafPageLayoutManager: NSLayoutManager {
             context.setFillColor(shape.color.cgColor)
             context.fillPath(using: .winding)
             context.restoreGState()
+        }
+    }
+
+    /// The frame of each surah heading being drawn, behind its text.
+    private func drawHeadingPlates(in context: CGContext, glyphs: NSRange) {
+        guard let storage = textStorage, storage.length > 0 else { return }
+        let drawn = characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+        storage.enumerateAttribute(.mushafHeadingPlate, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
+            guard let plate = value as? SurahHeadingPlate, NSIntersectionRange(range, drawn).length > 0 else { return }
+            let name = (storage.string as NSString).paragraphRange(for: NSRange(location: range.location, length: 0))
+            let nameGlyphs = glyphRange(forCharacterRange: NSRange(location: name.location, length: max(name.length - 1, 1)),
+                                        actualCharacterRange: nil)
+            let blockGlyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+            guard nameGlyphs.length > 0, blockGlyphs.length > 0 else { return }
+            // The fragment holds the space over a paragraph too: the name's line is the plate's height at its foot.
+            let fragment = lineFragmentRect(forGlyphAt: nameGlyphs.location, effectiveRange: nil)
+            let used = lineFragmentUsedRect(forGlyphAt: nameGlyphs.location, effectiveRange: nil)
+            let line = CGRect(x: fragment.minX, y: used.maxY - plate.height, width: fragment.width, height: plate.height)
+            let last = lineFragmentUsedRect(forGlyphAt: NSMaxRange(blockGlyphs) - 1, effectiveRange: nil)
+            let block = CGRect(x: fragment.minX, y: line.minY, width: fragment.width, height: max(last.maxY - line.minY, line.height))
+            plate.draw(in: context, block: block, line: line)
         }
     }
 
@@ -9528,7 +9575,7 @@ final class MushafPageLayoutManager: NSLayoutManager {
                 fillsMeasure = attributes[.mushafWashFillsMeasure] != nil
                 if let style = attributes[.paragraphStyle] as? NSParagraphStyle {
                     leftToRight = style.baseWritingDirection == .leftToRight
-                    if style.maximumLineHeight > 0, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 {
+                    if style.maximumLineHeight > 0, attributes[.mushafHeadingPlate] == nil, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 {
                         isRunningText = true
                         box = style.maximumLineHeight
                         leading = max(0, style.lineSpacing)
@@ -10536,6 +10583,16 @@ struct MushafPageTextView: UIViewRepresentable {
             // no band is needed to tell these lines from a heading's.
             if let storage = layoutManager.textStorage, glyphRange.length > 0 {
                 let index = layoutManager.characterIndexForGlyph(at: glyphRange.location)
+                if index < storage.length, storage.attribute(.mushafHeadingPlate, at: index, effectiveRange: nil) != nil {
+                    // A heading's name stands in the middle of its frame, and the basmala of its panel.
+                    guard let baseline = storage.attribute(.mushafHeadingBaseline, at: index, effectiveRange: nil) as? CGFloat,
+                          let style = storage.attribute(.paragraphStyle, at: index, effectiveRange: nil) as? NSParagraphStyle
+                    else { return false }
+                    // Any space over the paragraph is at the top of its fragment.
+                    baselineOffset.pointee = lineFragmentUsedRect.pointee.maxY - lineFragmentRect.pointee.minY
+                        - style.minimumLineHeight + baseline
+                    return true
+                }
                 if index < storage.length,
                    let scale = storage.attribute(.mushafLineScale, at: index, effectiveRange: nil) as? CGFloat {
                     baselineOffset.pointee = (forcedBaselineOffset * scale).rounded(.up)
@@ -11003,8 +11060,12 @@ extension MushafPageRenderCache {
         }
         let config = MushafComposeConfig.current()
         let pages = MushafPagination.pages(quran: quranData.quran, qiraah: config.displayQiraah)
-        var rows = ["page\tline\tlines\tsurah\tayah\tclosing\tcentered\tgaps\tfill\tgapEm\tsize\ttracking\textraSpacing\theight\tscale\tfitted"]
-        for page in pages {
+        var rows = ["page\tline\tlines\tsurah\tayah\tclosing\tcentered\tgaps\tfill\tgapEm\tsize\ttracking\textraSpacing\theight\tscale\tfitted\ttouch"]
+        // "-auditTouch": also how many pixels (at 3x) of each line's ink the line under it covers.
+        let measuresTouch = args.contains("-auditTouch")
+        // "-auditEvery 8": a page in eight, for a first look.
+        let step = args.firstIndex(of: "-auditEvery").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil } ?? 1
+        for page in pages where page.page % max(step, 1) == 0 {
             let composer = MushafPageComposer(page: page, config: config)
             let metrics = fitMetrics(composer: composer, width: width, height: height)
             let composed = composer.attributed(size: metrics.size, colored: false,
@@ -11022,6 +11083,7 @@ extension MushafPageRenderCache {
                 glyph = NSMaxRange(glyphs)
             }
             let pageHeight = MushafPageComposer.layoutHeight(of: text, width: width)
+            let touches = measuresTouch ? touchingInk(stack.manager, lines: lines.map(\.range), width: width) : []
             for (index, line) in lines.enumerated() where line.range.length > 0 {
                 guard let ayah = composed.ranges.first(where: { $0.ayahID > 0 && NSLocationInRange(line.range.location, $0.range) })
                 else { continue }
@@ -11055,7 +11117,7 @@ extension MushafPageRenderCache {
                     String(format: "%.2f", metrics.size), String(format: "%.2f", metrics.spaceTracking),
                     String(format: "%.2f", metrics.extraSpacing), String(format: "%.1f", pageHeight),
                     String(format: "%.3f", (text.attribute(.mushafLineScale, at: line.range.location, effectiveRange: nil) as? CGFloat) ?? 1),
-                    String(format: "%.1f", metrics.measured)
+                    String(format: "%.1f", metrics.measured), touches.indices.contains(index) ? "\(touches[index])" : "0"
                 ].joined(separator: "\t"))
                 _ = bare
             }
@@ -11065,6 +11127,35 @@ extension MushafPageRenderCache {
         let url = documents.appendingPathComponent("page-stretch.tsv")
         try? rows.joined(separator: "\n").write(to: url, atomically: true, encoding: .utf8)
         NSLog("PAGESTRETCH wrote %@ (%d rows, %.0fx%.1f)", url.path, rows.count - 1, Double(width), Double(height))
+    }
+
+    /// For each line, the pixels its ink shares with the ink of the line under it, both drawn at 3x.
+    private static func touchingInk(_ manager: NSLayoutManager, lines: [NSRange], width: CGFloat) -> [Int] {
+        let scale: CGFloat = 3
+        let across = Int(width * scale)
+        func ink(_ characters: NSRange, top: CGFloat, height: CGFloat) -> [UInt8] {
+            let down = Int(height * scale)
+            var pixels = [UInt8](repeating: 0, count: across * down)
+            pixels.withUnsafeMutableBytes { buffer in
+                guard let context = CGContext(data: buffer.baseAddress, width: across, height: down, bitsPerComponent: 8, bytesPerRow: across,
+                                              space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue) else { return }
+                context.translateBy(x: 0, y: CGFloat(down))
+                context.scaleBy(x: scale, y: -scale)
+                UIGraphicsPushContext(context)
+                manager.drawGlyphs(forGlyphRange: manager.glyphRange(forCharacterRange: characters, actualCharacterRange: nil),
+                                   at: CGPoint(x: 0, y: -top))
+                UIGraphicsPopContext()
+            }
+            return pixels
+        }
+        return lines.indices.map { index in
+            guard index + 1 < lines.count, lines[index].length > 0, lines[index + 1].length > 0 else { return 0 }
+            let upper = manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: lines[index].location), effectiveRange: nil)
+            let lower = manager.lineFragmentRect(forGlyphAt: manager.glyphIndexForCharacter(at: lines[index + 1].location), effectiveRange: nil)
+            let top = upper.minY - 12, height = lower.maxY - upper.minY + 24
+            let first = ink(lines[index], top: top, height: height), second = ink(lines[index + 1], top: top, height: height)
+            return zip(first, second).reduce(0) { $0 + ($1.0 > 128 && $1.1 > 128 ? 1 : 0) }
+        }
     }
 }
 #endif

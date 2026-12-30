@@ -275,6 +275,30 @@ enum QiraatChangeKind: Int, CaseIterable, Identifiable {
     }
 }
 
+/// Whether the readings of a place mean different things, as the Quran.com reference marks each of its places
+/// (its category code): never worked out here.
+enum QiraatSense: Int, CaseIterable, Identifiable {
+    case changes, same, unmarked
+
+    var id: Int { rawValue }
+
+    init(category: String) {
+        switch category.first {
+        case "A": self = .changes
+        case "B": self = .same
+        default: self = .unmarked
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .changes: return String(localized: "The meaning changes")
+        case .same: return String(localized: "The meaning stays")
+        case .unmarked: return String(localized: "Not marked")
+        }
+    }
+}
+
 /// Every place where the ten part, counted: how many ways, what changes, who stands with whom.
 struct QiraatWordNumbers {
     struct Place: Identifiable {
@@ -282,6 +306,7 @@ struct QiraatWordNumbers {
         let surah: Int
         let ayah: Int
         let kind: QiraatChangeKind
+        let sense: QiraatSense
         let readings: [String]
         /// Each of the twenty's readings here, a bit each (`QiraatRoster.voices` order).
         let masks: [UInt16]
@@ -384,7 +409,8 @@ struct QiraatWordNumbers {
             let masks = voices.map { readings[$0.tag] ?? 0 }
             let texts = juncture.readings.map(\.text)
             numbers.places.append(Place(id: numbers.places.count, surah: surah, ayah: ayah,
-                                        kind: .between(texts), readings: texts, masks: masks))
+                                        kind: .between(texts), sense: QiraatSense(category: juncture.category),
+                                        readings: texts, masks: masks))
             ayahs.insert(surah * 1_000 + ayah)
             numbers.ways[texts.count, default: 0] += 1
 
@@ -476,8 +502,9 @@ struct QiraatWordNumbers {
 /// A set of the places where the ten part: what a figure on Qiraat Stats counts, as a list to read
 /// (Abu, 2026-12-22: "x amount of ayahs have 5 different readings ... but let me actually see it").
 enum QiraatPlaceSet: Hashable {
-    /// Every place, or those read so many ways, or with one kind of change: the list's own two filters.
-    case browse(ways: Int?, kind: QiraatChangeKind?)
+    /// Every place, or those read so many ways, with one kind of change, or whose meaning changes or stays:
+    /// the list's own three filters.
+    case browse(ways: Int?, kind: QiraatChangeKind?, sense: QiraatSense? = nil)
     /// Read two ways, with this many of the twenty on the smaller side.
     case split(Int)
     /// A reading one imam has to himself, both his narrators with him (`QiraatRoster.imams`).
@@ -486,20 +513,21 @@ enum QiraatPlaceSet: Hashable {
     case aloneVoice(Int)
     /// Where two of the twenty part.
     case part(Int, Int)
-    /// One surah's, from its Qiraah Stats (About this Surah).
-    case surah(Int)
+    /// One surah's, from its Qiraah Stats (About this Surah): all of them, or those whose meaning changes or stays.
+    case surah(Int, sense: QiraatSense? = nil)
 
     static let all = QiraatPlaceSet.browse(ways: nil, kind: nil)
 
     func holds(_ place: QiraatWordNumbers.Place) -> Bool {
         switch self {
-        case let .browse(ways, kind):
+        case let .browse(ways, kind, sense):
             return (ways == nil || place.readings.count == ways) && (kind == nil || place.kind == kind)
+                && (sense == nil || place.sense == sense)
         case let .split(fewer): return place.split == fewer
         case let .aloneImam(imam): return !place.aloneReadings(imam: imam).isEmpty
         case let .aloneVoice(voice): return !place.aloneReadings(voice: voice).isEmpty
         case let .part(a, b): return place.parts(a, b)
-        case let .surah(surah): return place.surah == surah
+        case let .surah(surah, sense): return place.surah == surah && (sense == nil || place.sense == sense)
         }
     }
 
@@ -524,7 +552,7 @@ enum QiraatPlaceSet: Hashable {
         case let .aloneImam(imam): return String(localized: "\(QiraatRoster.imams[imam].name) Alone")
         case let .aloneVoice(voice): return String(localized: "\(QiraatRoster.voices[voice].fullName) Alone")
         case let .part(a, b): return String(localized: "\(QiraatRoster.voices[a].name) and \(QiraatRoster.voices[b].name)")
-        case let .surah(surah): return QiraatPrintNumbers.surahName(surah)
+        case let .surah(surah, _): return QiraatPrintNumbers.surahName(surah)
         }
     }
 
@@ -544,8 +572,15 @@ enum QiraatPlaceSet: Hashable {
         case let .part(a, b):
             let alike = numbers.alike[a][b], named = numbers.named[a][b]
             return String(localized: "The two are both named at \(named.formatted()) of the places where the ten part, and read alike at \(alike.formatted()) of them. These are the rest. Tap a place to set the two side by side.")
-        case .surah:
-            return String(localized: "Every word of this surah the ten read in more than one way, with who reads each way. Tap a place to open it in the Qiraat Explorer.")
+        case let .surah(_, sense):
+            switch sense {
+            case .changes?:
+                return String(localized: "The words of this surah whose readings differ in meaning, with who reads each way. Tap a place to open it in the Qiraat Explorer.")
+            case .same?:
+                return String(localized: "The words of this surah the ten read in more than one way with one meaning. Tap a place to open it in the Qiraat Explorer.")
+            default:
+                return String(localized: "Every word of this surah the ten read in more than one way, with who reads each way. Tap a place to open it in the Qiraat Explorer.")
+            }
         }
     }
 }
@@ -684,8 +719,8 @@ struct QiraatCountNumbers {
         Settings.Riwayah.qaloon, Settings.Riwayah.warsh, Settings.Riwayah.buzzi, Settings.Riwayah.qunbul,
         Settings.Riwayah.duri, Settings.Riwayah.susi, Settings.Riwayah.hisham, Settings.Riwayah.ibnDhakwan,
         Settings.Riwayah.shubah, Settings.Riwayah.hafsTag, Settings.Riwayah.khalaf, Settings.Riwayah.khallad,
-        Settings.Riwayah.abuHarith, Settings.Riwayah.duriKisai, Settings.Riwayah.ruways, Settings.Riwayah.rawh,
-        Settings.Riwayah.ibnWardan, Settings.Riwayah.ibnJammaz, Settings.Riwayah.ishaq, Settings.Riwayah.idris,
+        Settings.Riwayah.abuHarith, Settings.Riwayah.duriKisai, Settings.Riwayah.ibnWardan, Settings.Riwayah.ibnJammaz,
+        Settings.Riwayah.ruways, Settings.Riwayah.rawh, Settings.Riwayah.ishaq, Settings.Riwayah.idris,
     ]
 
     static func make() -> QiraatCountNumbers {

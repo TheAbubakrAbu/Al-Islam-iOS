@@ -15,6 +15,9 @@ The words are the Quran's, the same as Hide Dots writes them, and all the other 
 articles: 686,000 words), whose tanween and sukoon are other signs: the kasra of وَالنَّسَائِيِّ, the tanween of ٱمْرِئٍ. Those
 are measured as they are typed and as the app writes them (`written`: the mushaf's sukoon and madd, a reader's choice).
 
+So are the alphabet's own tables (`alphabet_words`, 2026-12-29): every letter with every mark, which no text has. The
+kasra of ئِّ lay on its letter, a sukoon on the fatha of ئَيۡ.
+
 HOW: nothing is placed by eye. Each word is shaped with CoreText (shape_words.swift), and the ink of every mark is
 measured against the ink around it. A mark that covers another by more than TOUCH of itself is moved, up if it is
 written above and down if below, by as much as clears it and AIR more. Where it runs into the sign of another letter
@@ -51,6 +54,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "Resources/Fonts"
 FACES = ["Uthmani", "Warsh", "Indopak", "Kufi", "Hijazi", "Hijazi3", "Hijazi4"]
 TOUCH = 0.05     # of the smaller mark, covered by the other
+SHOWN_TOUCH = 0.004  # the same in the alphabet's tables, where the mark is the lesson
 STOP_TOUCH = 0.01  # the same for a stop sign, which has nothing over it and all the room it needs
 AIR = 0.018      # of the em, left between them
 STEPS = 200      # columns to the em
@@ -96,6 +100,23 @@ PART = re.compile(r"\.(laam|alif|hamza|stem|part\d*)$")
 
 def is_mark(c):
     return "\u064B" <= c <= "\u065F" or c == "\u0670" or "\u06D6" <= c <= "\u06ED" and c not in SMALL_LETTERS + "\u06DE\u06E9"
+
+
+def alphabet_words():
+    """What the Arabic Alphabet's tables write (ArabicLetterViews.swift): each letter with each mark, its long vowels,
+    tanweens and shaddahs, and with yaa and waaw after it. إ has its kasra alone, as in every text."""
+    fatha, damma, kasra, shaddah = "\u064E", "\u064F", "\u0650", "\u0651"
+    vowels = [fatha, kasra, damma, fatha + "ا", kasra + "ي", damma + "و", "\u064Bا", "\u064Bى", "\u064D", "\u064C"]
+    marks = [*vowels, fatha + "\u0670\u0640", kasra + "\u06E6", damma + "\u06E5", fatha + "ا\u0653", kasra + "ي\u0653",
+             damma + "و\u0653", "\u0652", "\u06E1", shaddah, *(shaddah + vowel for vowel in vowels), fatha + "ى", fatha + "ى\u0670",
+             fatha + "ى\u0670\u0653", kasra + "\u06E6\u0653", damma + "\u06E5\u0653",
+             *(fatha + ending for ending in ("ي", "و", "ي\u0652", "و\u0652", "ي\u06E1", "و\u06E1"))]
+    letters = "ابتثجحخدذرزسشصضطظعغفقكلمنهويءأئؤةى"
+    return [*(letter + mark for letter in letters for mark in marks), *("إ" + mark for mark in marks if mark[0] == kasra),
+            *(joined + letter + mark for joined in ("ب" + fatha, "س" + kasra) for letter in "بلنيئ" for mark in marks)]
+
+
+SHOWN = frozenset(alphabet_words())
 
 
 class Ink:
@@ -274,7 +295,7 @@ def way_out(mover, others, up, air, back, highest):
 def moves(name, word, glyphs, air):
     """What this word asks for: {(the glyphs before, the mark, the glyphs after): (dx, dy)}."""
     asked, highest = {}, (CLOSE if name.startswith("Hijazi") else 1) * STEPS * glyphs[0].ink.step
-    touch = COVERED if name.startswith("Hijazi") else TOUCH
+    touch = COVERED if name.startswith("Hijazi") else SHOWN_TOUCH if word in SHOWN else TOUCH
     seats = [i for i, g in enumerate(glyphs) if (is_letter(word[g.place]) or word[g.place] in SMALL_LETTERS + "\u0640") and g.name != "yehdots"]
 
     def own(i):
@@ -479,7 +500,7 @@ def shaper():
 
 def every_word():
     texts = quran_words()
-    return list(dict.fromkeys([*texts, *(word.translate(DOTLESS) for word in texts if "ضظ" not in word), *prose_words()]))
+    return list(dict.fromkeys([*texts, *(word.translate(DOTLESS) for word in texts if "ضظ" not in word), *prose_words(), *alphabet_words()]))
 
 
 if __name__ == "__main__":

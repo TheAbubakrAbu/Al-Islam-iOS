@@ -120,6 +120,8 @@ struct ReaderFindCounts {
     var page: Int?
     var surah: Int?
     var quran: Int?
+    /// The scopes whose count is still on its way.
+    var counting: Set<ReaderFindScope> = []
 
     subscript(scope: ReaderFindScope) -> Int? {
         switch scope {
@@ -157,7 +159,8 @@ struct ReaderFindCard: View {
                 // Drawn, not a native segmented `Picker`: over the page the card hangs outside the bar,
                 // and a native one took no touches there (`DrawnSegmentedSwitch`).
                 DrawnSegmentedSwitch(label: "Where to Search",
-                                     segments: scopes.map { .init(value: $0, title: $0.name, count: counts?[$0]) },
+                                     segments: scopes.map { .init(value: $0, title: $0.name, count: counts?[$0],
+                                                                  counting: counts?.counting.contains($0) ?? false) },
                                      selection: scope, select: choose)
             }
             // As soon as Arabic is typed, never waiting on the roots: a row that arrives late grows
@@ -208,6 +211,8 @@ struct ReaderFindStepper: View {
     /// The match in hand, counted from 1; 0 before the first step.
     let current: Int
     let count: Int
+    /// The matches are still being looked for: a turning mark in place of a "0/0" that is about to change.
+    var counting = false
     /// -1 is the match before, 1 the one after.
     let step: (Int) -> Void
 
@@ -220,8 +225,11 @@ struct ReaderFindStepper: View {
                 // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
                 .lineLimit(1)
                 .fixedSize()
+                // It keeps the number's room, so the field beside it holds still.
+                .opacity(counting ? 0 : 1)
+                .overlay { if counting { CountingMark() } }
                 .padding(.trailing, 2)
-                .accessibilityLabel("Match \(current) of \(count)")
+                .accessibilityLabel(counting ? Text("Searching") : Text("Match \(current) of \(count)"))
             button(-1, "chevron.up", "Previous match", id: "findPrevious")
             button(1, "chevron.down", "Next match", id: "findNext")
         }
@@ -239,8 +247,8 @@ struct ReaderFindStepper: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(count == 0)
-        .opacity(count == 0 ? 0.4 : 1)
+        .disabled(count == 0 || counting)
+        .opacity(count == 0 || counting ? 0.4 : 1)
         .accessibilityLabel(label)
         .accessibilityIdentifier(id)
     }

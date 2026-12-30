@@ -114,7 +114,7 @@ Settings › **Tashkeel and Marks**, both on by default. Abu asked for them on 2
 
 **Transliteration Marks** (`hideTransliterationMarks`, in the app group) takes the marks off the English. It shows the next time the app opens, like the Language page, because two things have to change together:
 
-- **The interface.** `Scripts/simple_english.py` writes a second English table, `en-simple.lproj`, into every target at each build, from the marked one. The app chooses it by putting `en-simple` first in its own `AppleLanguages` (`AppLanguage.preferences`, `applyMarksChoice`). There is no other way in: SwiftUI on iOS 27 does not look its texts up through `Bundle`.
+- **The interface.** `Scripts/simple_english.py` writes a second English table, `en-GS.lproj`, into every target at each build, from the marked one. The app chooses it by putting `en-GS` first in its own `AppleLanguages` (`AppLanguage.preferences`, `applyMarksChoice`). There is no other way in: SwiftUI on iOS 27 does not look its texts up through `Bundle`.
 - **Everything else** (article text in Swift, data packs) loses its marks as it is drawn. `Localization.swift` declares the app's own `Text(_:)`, `Text(verbatim:)`, `Label`, `Button` and `navigationTitle` for a `String`, and Swift prefers those to SwiftUI's. A new screen needs nothing special.
 
 What to do in new code:
@@ -130,7 +130,7 @@ What to do in new code:
 | Arabic handed to a shared card or row as its title, caption or subtitle | strip it where you hand it over: `appearance.tashkeel(arabic)`. The card draws the text it is given and does not know it is Arabic |
 | An English sentence with Arabic in it | `appearance.proseTashkeel(text)` in a view, `.shownProseTashkeel` elsewhere |
 | A surah's name or a Quran topic in Arabic | `Surah.arabicLabel(name)`: it follows the Quran's own setting |
-| The reader's own languages (a voice, a translation) | `AppLanguage.readerLanguages`, never `Locale.preferredLanguages`: with the marks off, that list starts with `en-simple` |
+| The reader's own languages (a voice, a translation) | `AppLanguage.readerLanguages`, never `Locale.preferredLanguages`: with the marks off, that list starts with `en-GS` |
 
 **Some marks stay when the switch is off**, because the mark is the point: a letter on its own (ṣ), the names of the dotted letters (ḥāʾ becomes ḥa), and two words in one text that would come out the same. A whole line of transliteration (an ayah, a dua: more than a third of its words marked) explains nothing, so its marks all go, and the article in "ṣ-ṣalāh" counts as part of its word. Two ayahs of 6,236 keep one mark (10:91 and 39:30). `LatinMarks` in Swift and `plain()` in the script hold the same rule. Change both together; `testTheBuiltTableAndTheAppAgree` runs every English text through both.
 
@@ -140,11 +140,21 @@ What to do in new code:
 
 **An article's text stays a plain literal**, straight after `Text(verbatim:` or `ArticleParagraph(articleMarkdown:`. `Scripts/build_islam_corpus.py` reads it from the code, so a literal wrapped in a function call drops out of article search.
 
-**iOS shows the second table as a language.** On the app's Language page in the Settings app it reads "English (SIMPLE)", under "English". A pick there moves the switch (`AppLanguage.marksPickedInSettingsApp`). iOS offers that page only on a phone that lists more than one language.
+**iOS shows the second table as a language.** On the app's Language page in the Settings app it reads as English in South Georgia, beside "English". A pick there moves the switch (`AppLanguage.marksPickedInSettingsApp`). iOS offers that page only on a phone that lists more than one language.
 
 **When each place follows:** the Arabic at once, in the app, its widgets and the reminders waiting to be sent (`Settings.tashkeelDidChangeNotification`, posted from whichever page moved it). The English the next time the app opens, and the widgets with it. The Watch app when it is next opened.
 
-**Not stripped:** the Arabic and Urdu interface itself. **Not yet known:** whether App Store Connect accepts the `en-simple.lproj` folder. Only an upload can show it.
+**Not stripped:** the Arabic and Urdu interface itself.
+
+**Why the table is called `en-GS`** (changed 2026-12-29). Apple refused its first name, `en-simple`, in all four targets (ITMS-90176, "Unrecognized Locale", 4.7.0 build 295; the delivery itself went through). `simple` is a real BCP 47 word, but the check takes a language with a script or a real country and nothing else: other apps were refused `es-formal`, `sr-SP`, `sq-XK` (Kosovo has no ISO code) and `cnr`. So the name has to be a country, and one no phone is set to:
+
+- `en-GS` is English as in South Georgia and the South Sandwich Islands, where nobody lives. It is an official country code, and iOS knows `en_GS` as a locale.
+- Of 1,451 phone languages tried on iOS 27, and as many as they have on 18.6 and 17.5, only `en-GS` itself opens it (`testNoPhoneFallsIntoTheTable` tries them again on every run). `en-PN` and `en-IO` can catch British and European phones, `en-CX` Australian ones, `en-x-plain` every phone.
+- Dates, numbers and units still follow the phone's region: compared for five regions, identical to `en-simple`.
+- A phone whose marks are off has `en-simple` saved in `AppleLanguages`. `AppLanguage.retiredTableMoved` renames it as the very first thing at launch, before any text is read, so the first start after the update already shows no marks. The build phase also deletes an old `en-simple.lproj` left in a build folder.
+- `testEveryLanguageFolderHasANameAppleTakes` checks every language folder in the app, the widget and the Watch app.
+
+**Not yet known:** that App Store Connect takes the new name. Only the next upload can show it.
 
 ## Open question: ẓ or ḍh
 

@@ -71,7 +71,7 @@ TAJWEED_SOURCES = [
     ROOT / "iPhone/Islam/Tajweed/TajweedTopics.swift",
 ]
 # Pages of the app's own reached from an article, not catalog articles (2026-11-28, Abu: "Double check this for
-# everything"): the Qiraat guide's Textual Comparison. Read like the tajweed pages (interface text, peeled of
+# everything"): the Qiraat guide's Riwayah Statistics. Read like the tajweed pages (interface text, peeled of
 # `String(localized:)`), with the page's own rows (`page_hits`), and routed by the view's name in
 # `IslamArticles.destination(for:)`, so a passage the Ask AI chat cites opens the page itself. The guide's imam
 # and narrator pages are one view each over QiraatProfiles.swift's data, so they are built from that data
@@ -170,11 +170,11 @@ QIRAAT_ROWS_RE = re.compile(r"ForEach\(QiraatProfiles\.masters\(in: QiraatProfil
                             r"(ForEach\(QiraatProfiles\.narrators)?")
 QIRAAT_PROFILES = ROOT / "iPhone/Islam/Qiraat/QiraatProfiles.swift"
 QIRAAT_ISNAD = ROOT / "iPhone/Quran/Qiraat/QiraatIsnad.swift"
-# The Textual Comparison page's own rows: a term and its line (`bullet("Identical", "...")`), a book and what it
+# The Riwayah Statistics page's own rows: a term and its line (`bullet("Identical", "...")`), a book and what it
 # is (`reference("an-Nashr ...", "...")`), and its three tables, data in `QiraatTextAnalysis` read where the page
 # loops over them.
 PAGE_PAIR_RE = re.compile(r"(?<![\w.])(?:bullet|reference)\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s*\)", re.S)
-PAGE_TABLE_RE = re.compile(r"ForEach\(QiraatTextAnalysis\.(countingTraditions|rows|pairs)\b")
+PAGE_TABLE_RE = re.compile(r"ForEach\((?:Array\()?QiraatTextAnalysis\.(countingTraditions|rows|pairs)\b")
 RIWAYAH_NAMES = ROOT / "iPhone/Settings/Model/SettingsQuran.swift"
 SIDE_RE = re.compile(r"ArticleVersus\.Side\(\s*(" + STR + r")(?:\s*,\s*arabic:\s*(" + STR + r"))?\s*,\s*caption:\s*(" + STR + r")\s*\)", re.S)
 # The tajweed pages (TAJWEED_SOURCES) only. Their interface text is `String(localized: "...")`, peeled to
@@ -263,7 +263,8 @@ ROOT_RELATIVE_RE = re.compile(r"\.init\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s
 # ArticleLength.swift keeps the same list). By block case, and by the card a view-based page draws for it.
 VISUAL_CASES = ["term", "root", "stats", "chain", "timeline", "table", "tree", "isnad", "checklist", "versus",
                 "gradeLadder", "countLadder", "readings", "facts", "scriptStages", "letterShapes",
-                "qiraatJourney", "sevenAndSeven", "ahrufStair", "qiraatWithinAhruf", "figure"]
+                "qiraatJourney", "sevenAndSeven", "ahrufStair", "qiraatWithinAhruf", "sevenKinds", "qiraatMeaning",
+                "figure", "holySite"]
 VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleStatGrid": "stats", "ArticleChainDiagram": "chain",
                 "ArticleTimelineCard": "timeline", "ArticleTableCard": "table", "ArticleTreeCard": "tree", "ArticleIsnadCard": "isnad",
                 "ArticleChecklist": "checklist", "ArticleVersus": "versus", "HadithGradeLadder": "gradeLadder",
@@ -274,8 +275,11 @@ VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleSt
                 "QiraatJourneyCard": "qiraatJourney", "SevenAndSevenCard": "sevenAndSeven",
                 "AhrufStairCard": "ahrufStair",
                 "QiraatWithinAhrufCard": "qiraatWithinAhruf",
+                "QiraatSevenKindsCard": "sevenKinds", "QiraatMeaningCard": "qiraatMeaning",
                 # The pictures, maps and charts of Figures/ (2026-12-21): no words of their own either.
-                "ArticleFigureCard": "figure"}
+                "ArticleFigureCard": "figure",
+                # A 3D model's picture, which opens it (2026-12-29).
+                "HolySiteCard": "holySite"}
 VISUAL_CASE_RE = re.compile(r"(?<!\w)\.(" + "|".join(VISUAL_CASES) + r")\b(?=\(|[\s,)\]])")
 VISUAL_VIEW_RE = re.compile(r"(?<![\w.])(" + "|".join(VISUAL_VIEWS) + r")\(")
 # The words a card's arguments may hold besides its literals: the kit's own types and argument labels. Anything
@@ -853,7 +857,7 @@ def qiraat_rows(group: str, riwayaat: bool):
             continue
         for n in narrators:
             if n["master"] == master_id:
-                rows.append(f"{n['name']} an {master_id} ({n['arabic']}), {n['city']}, died {n['diedAH']} AH: {n['today'].split('.')[0]}.")
+                rows.append(f"{n['name']} an {re.sub(r'^Abu ', 'Abi ', master_id)} ({n['arabic']}), {n['city']}, died {n['diedAH']} AH: {n['today'].split('.')[0]}.")
                 arabic.append(n["arabic"])
     return rows, " ".join(arabic)
 
@@ -1026,7 +1030,7 @@ def qiraat_profile_articles():
 
 
 def page_hits(src: str, body: str):
-    """The Textual Comparison page's own rows (PAGE_PAIR_RE, PAGE_TABLE_RE), as (position, "computed", line):
+    """The Riwayah Statistics page's own rows (PAGE_PAIR_RE, PAGE_TABLE_RE), as (position, "computed", line):
     its tables from `QiraatTextAnalysis` in the file, each row as the page draws it."""
     hits = []
     for m in PAGE_PAIR_RE.finditer(body):
@@ -1252,9 +1256,9 @@ def view_block(case: str, args: str):
     if any(w not in VISUAL_WORDS for w in re.findall(r"(?<![\w.])[A-Za-z_]\w*", masked)):
         return None
     if case in ("gradeLadder", "countLadder", "scriptStages", "letterShapes", "qiraatJourney", "sevenAndSeven",
-                "ahrufStair", "qiraatWithinAhruf"):
+                "ahrufStair", "qiraatWithinAhruf", "sevenKinds", "qiraatMeaning"):
         return f".{case}"
-    if case in ("facts", "figure"):
+    if case in ("facts", "figure", "holySite"):
         key = re.search(STR, args, re.S)
         return f".{case}({key.group(0)})" if key else None
 

@@ -4,9 +4,11 @@ import SwiftUI
 // MARK: - Where a reminder opens
 
 /// Where a tap on a reminder (or its "Open" row) lands in the Quran tab. Encoded into the
-/// notification's userInfo as "open", "surah:67", "ayah:2:285" or "hafs:2:285".
+/// notification's userInfo as "open", "planner", "surah:67", "ayah:2:285" or "hafs:2:285".
 enum QuranOpenTarget: Equatable {
     case tab
+    /// The Quran Planner, from its own daily reminder.
+    case planner
     case surah(Int)
     /// By the reader's own count: a place the reader left.
     case ayah(Int, Int)
@@ -19,6 +21,7 @@ enum QuranOpenTarget: Equatable {
     var encoded: String {
         switch self {
         case .tab: return "open"
+        case .planner: return "planner"
         case .surah(let surah): return "surah:\(surah)"
         case .ayah(let surah, let ayah): return "ayah:\(surah):\(ayah)"
         case .hafsAyah(let surah, let ayah, let last): return "hafs:\(surah):\(ayah)" + (last.map { ":\($0)" } ?? "")
@@ -29,6 +32,7 @@ enum QuranOpenTarget: Equatable {
         let parts = encoded.split(separator: ":").map(String.init)
         switch parts.first {
         case "open": self = .tab
+        case "planner": self = .planner
         case "surah" where parts.count == 2:
             guard let surah = Int(parts[1]) else { return nil }
             self = .surah(surah)
@@ -194,7 +198,7 @@ struct SunnahReminderPreset: Identifiable {
 
     var openLabel: String {
         switch target {
-        case .tab: return String(localized: "Open the Quran")
+        case .tab, .planner: return String(localized: "Open the Quran")
         case .surah, .ayah, .hafsAyah: return OpenInTab.quranTitle
         }
     }
@@ -822,7 +826,7 @@ private struct SunnahHadithSheet: View {
                 } else if failed {
                     EmptyStateView("This hadith could not be opened.", symbol: "book.closed", tint: .orange, size: .page)
                 } else {
-                    LoadingStateView(message: nil, symbol: "book.closed", size: .page)
+                    LoadingRows(symbol: "book.closed")
                 }
             }
             .applyConditionalListStyle()

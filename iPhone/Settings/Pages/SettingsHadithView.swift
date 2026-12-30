@@ -262,7 +262,7 @@ struct SettingsHadithView: View {
         List {
             Group {
                 // The Quran tab's "Show Ayah of the Day", for the Hadith tab's tile (2026-09-21). This
-                // is also where the tile's "Delete Forever" sends you to bring it back.
+                // is also where the tile's Remove sends you to bring it back.
                 Section(header: Text("HADITH TAB")) {
                     SettingsPictureToggle(String(localized: "Show Hadith of the Day"), isOn: $hadithSettings.showHadithOfTheDay, picture: .dailyCard)
 

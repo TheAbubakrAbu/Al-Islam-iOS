@@ -82,29 +82,11 @@ struct HaramView: View {
                     }
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("MASJID AL-ḤARĀM")) {
-                    Image("Al Haram")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .cornerRadius(24)
-                            #if os(iOS)
-                            .focusableImage("Al Haram", title: "Masjid al-Ḥarām")
-                            #endif
-                            #if os(iOS)
-                            .contextMenu {
-                                Text(verbatim: "Image Actions")
-                                    .foregroundStyle(.secondary)
-
-                                Button {
-                                    Settings.shared.hapticFeedback()
-                                    AppClipboard.copy(UIImage(named: "Al Haram"))
-                                } label: {
-                                    Text(verbatim: "Copy Image")
-                                    Image(systemName: "photo")
-                                }
-                            }
-                            #endif
+                    HolySiteCard("kaaba")
                 }
+                #endif
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
                     ArticleClosing("A single prayer here equals a hundred thousand elsewhere. It is the heart of Ḥajj and ʿUmrah, where the whole Ummah gathers as equals before Allah.")
@@ -203,32 +185,12 @@ struct NabawiView: View {
                     }
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("MASJID AN-NABAWĪ")) {
-                    Image("An Nabawi")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .cornerRadius(24)
-                        #if os(iOS)
-                        .focusableImage("An Nabawi", title: "Masjid an-Nabawī")
-                        #endif
-                        #if os(iOS)
-                        .contextMenu {
-                            Text(verbatim: "Image Actions")
-                                .foregroundStyle(.secondary)
-
-                            Button {
-                                Settings.shared.hapticFeedback()
-                                AppClipboard.copy(UIImage(named: "An Nabawi"))
-                            } label: {
-                                Text(verbatim: "Copy Image")
-                                Image(systemName: "photo")
-                            }
-                        }
-                        #endif
-                    #if os(iOS)
+                    HolySiteCard("nabawi")
                     ArticleFigureCard("nabawiPlan")
-                    #endif
                 }
+                #endif
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
                     ArticleClosing("A prayer here equals a thousand elsewhere. It was the Prophet's center of worship and community, and visiting it deepens a believer's love for him.")
@@ -332,32 +294,12 @@ struct AqsaView: View {
                     }
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("MASJID AL-AQṢĀ")) {
-                    Image("Al Aqsa")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .cornerRadius(24)
-                        #if os(iOS)
-                        .focusableImage("Al Aqsa", title: "Masjid al-Aqṣā")
-                        #endif
-                        #if os(iOS)
-                        .contextMenu {
-                            Text(verbatim: "Image Actions")
-                                .foregroundStyle(.secondary)
-
-                            Button {
-                                Settings.shared.hapticFeedback()
-                                AppClipboard.copy(UIImage(named: "Al Aqsa"))
-                            } label: {
-                                Text(verbatim: "Copy Image")
-                                Image(systemName: "photo")
-                            }
-                        }
-                        #endif
-                    #if os(iOS)
+                    HolySiteCard("aqsa")
                     ArticleFigureCard("aqsaPlan")
-                    #endif
                 }
+                #endif
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
                     ArticleClosing("Blessed by Allah and honored by the prophets, Masjid al-Aqṣā remains one of the three mosques to which travel for worship is specially encouraged.")
@@ -2539,6 +2481,13 @@ struct AhrufView: View {
                         #endif
                     }
 
+                    Section(header: ArticleHeader("SEVEN KINDS OF DIFFERENCE, WITH EXAMPLES")) {
+                        ArticleParagraph(verbatim: "After more than thirty years of thinking over this hadith, Ibn al-Jazarī followed the readings one by one and found that every difference between them is one of seven kinds (an-Nashr 1/26). The ten have a word for each.")
+                        #if os(iOS) && HAS_QURAN
+                        QiraatSevenKindsCard()
+                        #endif
+                    }
+
                     Section(header: ArticleHeader("THE AḤRUF IN THE UTHMANIC MUṢḤAF")) {
                         ArticleParagraph(verbatim: "During the caliphate of ʿUthmān (may Allah be pleased with him), the Ummah was unified upon official copies written in the Uthmanic rasm, a bare skeletal script without dots or tashkīl, and sent to all the major cities.")
 
@@ -2588,6 +2537,14 @@ struct AhrufView: View {
                         #if os(iOS)
                         ArticleFigureCard("ahrufNotQiraat")
                         #endif
+                    }
+
+                    Section(header: ArticleHeader("SEVEN KINDS OF DIFFERENCE, WITH EXAMPLES")) {
+                        ArticleParagraph(verbatim: "Ibn al-Jazarī wrote that this hadith had occupied him for more than thirty years. Then he followed the readings one by one, the sound and the weak alike, and found that every difference between them comes back to one of seven kinds, and none falls outside them (an-Nashr 1/26): a vowel that changes neither the writing nor the meaning, as bi-l-bukhl and bi-l-bakhal (4:37); a vowel that changes the meaning, as Ādam receiving words or words reaching Ādam (2:37); a letter that changes the meaning and not the written shape, as tablū and tatlū (10:30); a letter that changes the writing and not the meaning, as aṣ-ṣirāṭ and as-sirāṭ (1:6); a letter that changes both, as “mightier than them” and “than you” (40:21); the order of the words, as “they kill and are killed” and “are killed and kill” (9:111); and a letter more or less, as waṣṣā and awṣā (2:132).")
+                        #if os(iOS) && HAS_QURAN
+                        QiraatSevenKindsCard()
+                        #endif
+                        ArticleParagraph(verbatim: "Merging a letter, tilting a vowel or easing a hamzah he did not count as an eighth: the word stays one word, only said another way, so if they belong anywhere it is with the first kind (an-Nashr 1/26–27).")
                     }
 
                     Section(header: ArticleHeader("THE AḤRUF IN THE UTHMANIC MUṢḤAF")) {
@@ -2731,7 +2688,10 @@ struct QiraatStudyDoors: View {
     var body: some View {
         #if HAS_QURAN
         QiraatNumbersDoorRow()
+        QiraatFurthestDoorRow()
+        QiraatRulesDoorRow()
         QiraatMaddsDoorRow()
+        QiraatHamzahDoorRow()
         #endif
         Self.readers
         Self.chains
@@ -2814,7 +2774,7 @@ struct QiraatReadersView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "quranPreservation")
         .navigationTitle("The 10 Imams and 20 Narrators")
         .navigationBarTitleDisplayMode(.inline)
         .englishArticle()
@@ -2839,7 +2799,7 @@ struct QiraatReadersView: View {
             RiwayahNarratorDetailView(profile: narrator)
         } label: {
             QiraatProfileRow(
-                title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
+                title: narrator.englishRiwayahName,
                 arabic: narrator.arabic,
                 detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
@@ -2880,7 +2840,8 @@ struct QiraatView: View {
     /// "-openQiraatTree [tag]": push the tree of the ten as the article appears, that riwayah down the middle.
     @State private var debugOpenTree = false
     /// "-openQiraatNumbers [part]": push Qiraat Stats as the article appears, at that part.
-    /// "-openQiraatStatistics" and "-openQiraatMadds" push Riwaayah Statistics and The Madds of the Ten the same way.
+    /// "-openQiraatStatistics", "-openQiraatMadds" and "-openQiraatRules" push Riwaayah Statistics, The Madds of the Ten
+    /// and The Rules of the Ten the same way.
     @State private var debugOpenNumbers = false
     /// "-openQiraatImam <imam>": push that imam's page as the article appears.
     @State private var debugOpenImam = false
@@ -3017,6 +2978,10 @@ struct QiraatView: View {
                             ArticleBranch("Different word-forms", "Pointing to the same reality."),
                             ArticleBranch("Different words", "Carrying complementary meanings: each reading adds a facet."),
                         ])
+                        ArticleParagraph(verbatim: "One of the first kind, from al-Fātiḥah: the path, with a ṣād or a sīn.")
+                        #if os(iOS) && HAS_QURAN
+                        QiraatReadingsCard(reference: "1:6", index: 0, rasm: nil)
+                        #endif
 
                         Text(verbatim: "There is no fourth category of contradiction. Across all the canonical readings, not a single āyah makes lawful what another forbids or affirms what another denies; the differences enrich the meaning, never oppose it.")
                             .font(.prose)
@@ -3072,6 +3037,18 @@ struct QiraatView: View {
                             ArticleBranch("Different word-forms", "Pointing to the same reality."),
                             ArticleBranch("Different words", "Carrying complementary meanings: each reading adds a facet."),
                         ])
+                        ArticleParagraph(verbatim: "One of the first kind, from al-Fātiḥah: the path, with a ṣād or a sīn.")
+                        #if os(iOS) && HAS_QURAN
+                        QiraatReadingsCard(reference: "1:6", index: 0, rasm: nil)
+                        #endif
+                        ArticleParagraph(verbatim: "One of the second, which Ibn al-Jazarī gives himself: how Allah raises the bones, brought back to life or lifted into place. Both are said of the same bones.")
+                        #if os(iOS) && HAS_QURAN
+                        QiraatReadingsCard(reference: "2:259", index: 0, rasm: "ننشرها")
+                        #endif
+                        ArticleParagraph(verbatim: "One of the third, also his: Mūsā tells Pharaoh “you have known”, and in al-Kisāʾī’s reading “I have known”. Each is said of a different man, and both are true.")
+                        #if os(iOS) && HAS_QURAN
+                        QiraatReadingsCard(reference: "17:102", index: 0, rasm: "علمت")
+                        #endif
 
                         Text(verbatim: "There is no fourth category of contradiction. Across all the canonical readings, not a single āyah makes lawful what another forbids or affirms what another denies; the differences enrich the meaning, never oppose it.")
                             .font(.prose)
@@ -3084,6 +3061,15 @@ struct QiraatView: View {
                         ArticleParagraph(verbatim: "A printed muṣḥaf is set in one riwāyah, and many editions note a second narrator’s differences in the margin: Khallād beside Khalaf, Shuʿbah beside Ḥafṣ. The explorer above does that for all twenty at once.")
                         ArticleDoorRow(door: .article("RiwayatDifferencesView"))
                     }
+                }
+
+                Section(header: ArticleHeader("HOW OFTEN THE MEANING CHANGES")) {
+                    ArticleParagraph(verbatim: "The app’s table of the ten readings lists 1,636 places where a word is read in more than one way. In 943 of them the meaning is the same, in 673 the readings mean different things, and 20 are not marked. No two of them oppose each other. The marks are the Quran.com reference’s own.")
+                    ArticleParagraph(verbatim: "By these places, the riwāyah furthest from Ḥafṣ is Qunbul’s from Ibn Kathīr, at 709, and the one that parts from him most in meaning is Ibn Wardān’s from Abū Jaʿfar, at 301. The closest is Shuʿbah’s, from the same teacher, at 394. The two furthest from each other are Ḥamzah’s narrators and Ibn Wardān, at 873, and Abū Jaʿfar has the most readings that none of the other nine shares, 104.")
+                    #if os(iOS) && HAS_QURAN
+                    QiraatMeaningCard()
+                    QiraatFurthestDoorRow(tag: Settings.Riwayah.hafsTag)
+                    #endif
                 }
 
                 Section(header: ArticleHeader("QIRĀʾAH (قِرَاءَة) VS RIWĀYAH (رِوَايَة)")) {
@@ -3195,7 +3181,7 @@ struct QiraatView: View {
                             ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                                 NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                                     QiraatProfileRow(
-                                        title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
+                                        title: narrator.englishRiwayahName,
                                         arabic: narrator.arabic,
                                         detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                         note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
@@ -3213,7 +3199,7 @@ struct QiraatView: View {
                             ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                                 NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                                     QiraatProfileRow(
-                                        title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
+                                        title: narrator.englishRiwayahName,
                                         arabic: narrator.arabic,
                                         detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                         note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
@@ -3400,9 +3386,12 @@ struct QiraatView: View {
         .debugPushDestination(isPresented: $debugOpenNumbers) {
             if ProcessInfo.processInfo.arguments.contains("-openQiraatStatistics") { QiraatTextAnalysisView() }
             else if ProcessInfo.processInfo.arguments.contains("-openQiraatMadds") { QiraatMaddsView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatRules") { QiraatRulesView() }
             else if ProcessInfo.processInfo.arguments.contains("-openQiraatBareLetters") { QiraatBareLettersView() }
             else if ProcessInfo.processInfo.arguments.contains("-openQiraatLetterPlaces") { QiraatLetterPlacesView() }
             else if ProcessInfo.processInfo.arguments.contains("-openQiraatAcrossApp") { QiraatAcrossAppView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatFurthest") { QiraatFurthestView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatHamzah") { QiraatHamzahView() }
             else { StatsHost(.qiraat) }
         }
         #endif
@@ -3421,7 +3410,7 @@ struct QiraatView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenExplorer = true }
             } else if ProcessInfo.processInfo.arguments.contains("-openQiraatTree") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenTree = true }
-            } else if !Set(["-openQiraatNumbers", "-openQiraatStatistics", "-openQiraatMadds", "-openQiraatBareLetters", "-openQiraatLetterPlaces", "-openQiraatAcrossApp"]).isDisjoint(with: ProcessInfo.processInfo.arguments) {
+            } else if !Set(["-openQiraatNumbers", "-openQiraatStatistics", "-openQiraatMadds", "-openQiraatRules", "-openQiraatBareLetters", "-openQiraatLetterPlaces", "-openQiraatAcrossApp", "-openQiraatFurthest", "-openQiraatHamzah"]).isDisjoint(with: ProcessInfo.processInfo.arguments) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenNumbers = true }
                 DebugPageScroll.run()
             } else if Self.debugImamID != nil {
@@ -3526,6 +3515,10 @@ struct QiraatContradictView: View {
             .longOnly(.text("The three sections below take each kind in turn, using examples Ibn al-Jazarī himself gives where they serve, and naming who reads what. He closes the discussion with the verdict:")),
             .longOnly(.quote(text: "“So there is no incompatibility, opposition, or contradiction in any of the readings” (Ibn al-Jazarī, an-Nashr fī al-Qirāʾāt al-ʿAshr 1/51).", arabic: "فَلَيسَ فِي شَيءٍ مِنَ القِرَاءَاتِ تَنَافٍ وَلَا تَضَادٌّ وَلَا تَنَاقُضٌ", dimmed: true)),
         ]),
+        ArticleSection("HOW OFTEN EACH HAPPENS", [
+            .text("Of the 1,636 places in the app’s table of the ten readings, 943 keep one meaning and 673 have readings that mean different things; 20 are not marked. The table is the Quran.com reference, and the marks are its own."),
+            .qiraatMeaning,
+        ]),
         ArticleSection("1. THE SAME WORD, SAID TWO WAYS", [
             .markdown("The word and its meaning are one; only its sound differs. In al-Fātiḥah most of the readers say **aṣ-Ṣirāṭ** with a ṣād (ص), while Qunbul from Ibn Kathīr and Ruways from Yaʿqūb say **aṣ-ṣirāṭ** with a sin (س). Ibn Kathīr reads **rūḥ al-quds** where the others say **rūḥ al-qudus**, and in “the ignorant would think them self-sufficient” some say **yaḥsabuhum** and others **yaḥsibuhum**. These are among the examples Ibn al-Jazarī gives for this kind, which he says are simply dialects: nothing in the meaning moves at all."),
             .ayah("1:6"),
@@ -3569,7 +3562,7 @@ struct QiraatContradictView: View {
             .longOnly(.markdown("Look at the examples above with the dots taken away, as each card’s skeleton shows them. **ننشزها** and **ننشرها** are one skeleton, differing only by the dot on the zāy. **فتبينوا** and **فتثبتوا** are the same row of teeth. **ملك** is written without its alif, so it carries both **māliki**, “Owner,” and **maliki**, “King.” The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
             .shortOnly(.markdown("Look at the example above in the bare skeleton: **ملك** is written without its alif, so it carries both **māliki**, “Owner,” and **maliki**, “King.” The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
             .text("That is the opposite of what a corrupted book looks like. When copyists change a text, the result is two texts that disagree, and a later scholar has to decide which one is original. With the Quran the readings were received from the Prophet first, then written in the copies the Companions agreed on, and every canonical reading fits the letters of at least one of them. A reading that fits none of them is not recited as Quran."),
-            .longOnly(.markdown("**When a letter is added.** ʿUthmān’s copies were not letter for letter the same. In 44 places one has a letter or a small word that another does not: the copy of Shām has no wāw before **قالوا** in 2:116, and the copy of Makkah adds **من** in 9:100. Ad-Dānī explains why: ʿUthmān knew that both forms were revealed and heard from the Prophet ﷺ, and one copy could not hold both without writing the word twice, so he spread them among the copies for the Ummah to keep (al-Muqniʿ, pp. 118–119). The Bare Letters, among the doors of The 10 Qirāʾāt, lists every one of them.")),
+            .longOnly(.markdown("**When a letter is added.** ʿUthmān’s copies were not letter for letter the same. In 44 places one has a letter or a small word that another does not: the copy of Shām has no wāw before **قَالُوا** in 2:116, and the copy of Makkah adds **من** in 9:100. Ad-Dānī explains why: ʿUthmān knew that both forms were revealed and heard from the Prophet ﷺ, and one copy could not hold both without writing the word twice, so he spread them among the copies for the Ummah to keep (al-Muqniʿ, pp. 118–119). The Bare Letters, among the doors of The 10 Qirāʾāt, lists every one of them.")),
             .door(.article("CompileView")),
         ]),
         ArticleSection("WHEN THE READINGS TOUCH A RULING", only: .long, [

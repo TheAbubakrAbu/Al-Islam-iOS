@@ -24,6 +24,22 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertEqual(Set(ids).count, ids.count, "Ask AI's citations and the spotlight look tips up by id")
     }
 
+    /// A tip stands as its first sentence, with the rest behind Show More: nothing of the text is lost
+    /// between the two, and a question quoted in the middle of a sentence does not end it.
+    func testATipStandsAsItsFirstSentence() {
+        for tip in TipCatalog.all {
+            let parts = tip.parts
+            XCTAssertFalse(parts.lead.isEmpty, tip.id)
+            XCTAssertEqual((parts.lead + parts.rest).filter { !$0.isWhitespace }, tip.detail.filter { !$0.isWhitespace }, tip.id)
+            XCTAssertFalse(parts.rest.first?.isLowercase ?? false, "\(tip.id): cut in the middle of a sentence")
+        }
+        XCTAssertGreaterThan(TipCatalog.all.filter { !$0.parts.rest.isEmpty }.count, 100)
+        let asked = AppTip.parts(of: "Asks \u{201C}Did you pray it?\u{201D} as each time runs out. Then it stops.")
+        XCTAssertEqual(AppTip.parts(of: "Need a Hand? is among the buttons. Hold it.").rest, "Hold it.")
+        XCTAssertEqual(asked.lead, "Asks \u{201C}Did you pray it?\u{201D} as each time runs out.")
+        XCTAssertEqual(AppTip.parts(of: "\u{064A}\u{0633}\u{0623}\u{0644} \u{00AB}\u{0647}\u{0644} \u{0635}\u{0644}\u{064A}\u{062A}\u{061F}\u{00BB} \u{0643}\u{0644} \u{064A}\u{0648}\u{0645}. \u{062B}\u{0645} \u{064A}\u{0642}\u{0641}.").rest, "\u{062B}\u{0645} \u{064A}\u{0642}\u{0641}.")
+    }
+
     func testTipsThatLeanOnASecondDomainAreShown() {
         // Sunnah Reminders and the Tajweed Course need the Quran, Turn Over at Fajr the prayer times,
         // and Open the App On is Al-Islam's own control.
@@ -98,18 +114,19 @@ final class TipsCatalogTests: XCTestCase {
         // 186 the same day: the AR button that lists every AR view.
         // 185 the same day: the bars no longer shrink on a scroll, so their tip is gone.
         // 188 since 2026-12-27: where to look for the new crescent, the longest and shortest day, the Hajj map.
+        // 189 since 2026-12-29: The Rules of the Ten.
         XCTAssertNotNil(tip("quran.speed"))
         XCTAssertNotNil(tip("adhan.skyday"))
         XCTAssertNotNil(tip("app.numbers"))
         XCTAssertNotNil(tip("quran.qiraatnumbers"))
-        XCTAssertNotNil(tip("quran.madds"))
+        XCTAssertNotNil(tip("quran.madds")); XCTAssertNotNil(tip("quran.rulesoften"))
         for id in ["islam.pictures", "islam.familytree", "islam.radar", "islam.wallpapermaker"] { XCTAssertNotNil(tip(id), id) }
         XCTAssertNotNil(tip("hadith.grader"))
         for id in ["islam.grammar", "islam.slides"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arqibla", "adhan.arsky", "islam.kaaba3d"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arshadow", "adhan.arstars", "adhan.arhub"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arcrescent", "adhan.aryear", "islam.hajj3d"] { XCTAssertNotNil(tip(id), id) }
-        XCTAssertEqual(TipCatalog.all.count, 188)
+        XCTAssertEqual(TipCatalog.all.count, 189)
         for id in ["adhan.trackerweek", "adhan.trackerwholeday", "adhan.trackermakeup", "adhan.trackerextras",
                    "adhan.trackerwidget"] {
             XCTAssertNotNil(tip(id), id)
@@ -134,5 +151,59 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertTrue(tip("adhan.stopadhan")?.detail.contains("Play Automatically") == true)
         XCTAssertTrue(tip("adhan.weather")?.detail.contains("Try Another Sky") == true)
         XCTAssertEqual(tip("app.menushortcuts")?.detail, "Touch and hold the ⋯ menu at the top of the Quran, Hadith, Islam, and Settings tabs to switch between the grid and the list without opening it. A single tap opens the whole menu at once.")
+    }
+}
+
+/// The Credits page (2026-12-29): a first page of doors, one page per part. A row puts the two halves of a
+/// credit's title on two lines ("What it is: Whose it is"), and Settings search opens a credit on its part's page.
+final class CreditsTests: XCTestCase {
+    func testEveryCreditHasAPageAndIsOnItOnce() {
+        let ids = CreditItem.all.map(\.id)
+        XCTAssertEqual(Set(ids).count, ids.count, "search finds a credit by its id")
+        XCTAssertEqual(CreditItem.partsPresent.flatMap { CreditItem.inPart($0) }.map(\.id).sorted(), ids.sorted())
+        XCTAssertEqual(CreditItem.partsPresent, CreditItem.Part.allCases, "Al-Islam ships every part")
+        XCTAssertGreaterThanOrEqual(ids.count, 66, "a credit was dropped")
+    }
+
+    /// Short pages: a part that grows past eight wants splitting, and one of a single credit is not a page.
+    func testPartsStayShort() {
+        for part in CreditItem.partsPresent {
+            XCTAssertTrue((2...8).contains(CreditItem.inPart(part).count), part.rawValue)
+        }
+    }
+
+    func testEveryRowSaysWhatItIsAndWhoseItIs() {
+        for item in CreditItem.all {
+            XCTAssertFalse(item.work.isEmpty, item.id)
+            XCTAssertFalse(item.people?.isEmpty ?? true, "\(item.id): its title needs a colon, or a `who`")
+            XCTAssertFalse(item.detail.isEmpty, item.id)
+            XCTAssertNotNil(URL(string: item.url)?.host, item.id)
+            XCTAssertFalse(item.site.isEmpty, item.id)
+        }
+    }
+
+    func testSettingsSearchReachesEveryCredit() {
+        let entries = SettingsSearchEntry.creditEntries.map(\.title)
+        for item in CreditItem.all { XCTAssertTrue(entries.contains(item.title), item.id) }
+    }
+}
+
+/// English is written left to right. 55 of its counted lines began with an invisible right-to-left mark meant for
+/// Arabic, so "25 matches found" read "matches found 25" (2026-12-29; `drop_stray_direction_marks` in
+/// Scripts/localize_catalog.py takes it off).
+final class EnglishDirectionTests: XCTestCase {
+    func testNoEnglishLineStartsRightToLeft() throws {
+        let folder = try XCTUnwrap(Bundle.main.url(forResource: "en", withExtension: "lproj"))
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+            .filter { ["strings", "stringsdict"].contains($0.pathExtension) }
+        XCTAssertFalse(files.isEmpty)
+        func check(_ value: Any, _ key: String) {
+            if let text = value as? String { XCTAssertFalse(text.hasPrefix("\u{200F}"), key) }
+            if let nested = value as? [String: Any] { nested.forEach { check($0.value, "\(key) \($0.key)") } }
+        }
+        for file in files {
+            let table = try XCTUnwrap(NSDictionary(contentsOf: file) as? [String: Any], file.lastPathComponent)
+            table.forEach { check($0.value, $0.key) }
+        }
     }
 }

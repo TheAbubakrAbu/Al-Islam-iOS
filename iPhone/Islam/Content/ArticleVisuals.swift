@@ -404,6 +404,9 @@ enum ArticleVisuals {
             ], note: "They agree that each Ḥarf is revealed, that the wordings may differ while the meaning agrees, and that no Ḥarf contradicts another."),
             .figure("ahrufNotQiraat"),
         ]),
+        ArticleSection("SEVEN KINDS OF DIFFERENCE, WITH EXAMPLES", [
+            .sevenKinds,
+        ]),
         ArticleSection("THE AḤRUF IN THE UTHMANIC MUṢḤAF", [
             .tree("The muṣḥaf of ʿUthmān and the seven Aḥruf", note: "Either way, nothing of the Quran was lost", branches: [
                 ArticleBranch("Upon one Ḥarf", "The majority of the Salaf and the imāms: it is upon one of the seven and contains the final review."),
@@ -497,31 +500,7 @@ enum ArticleVisuals {
             .figure("mosqueReward"),
         ]),
         ArticleSection("MASJID AL-AQṢĀ", [
-            ArticleBlock.row {
-                AnyView(ArticleCopiedRow { appearance in
-                    Image("Al Aqsa")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .cornerRadius(24)
-                    #if os(iOS)
-                    .focusableImage("Al Aqsa", title: "Masjid al-Aqṣā")
-                    #endif
-                    #if os(iOS)
-                    .contextMenu {
-                        Text(verbatim: "Image Actions")
-                            .foregroundStyle(.secondary)
-
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            AppClipboard.copy(UIImage(named: "Al Aqsa"))
-                        } label: {
-                            Text(verbatim: "Copy Image")
-                            Image(systemName: "photo")
-                        }
-                    }
-                    #endif
-                })
-            },
+            .holySite("aqsa"),
             .figure("aqsaPlan"),
         ]),
     ]
@@ -1202,6 +1181,9 @@ enum ArticleVisuals {
         ArticleSection("SUMMARY", [
             .lead("In short: Ḥajj is the pilgrimage to the Kaʿbah in Makkah, obligatory once in a lifetime for those able: a journey of submission, forgiveness, and unity."),
             .root("hajj"),
+            .holySite("hajj"),
+        ]),
+        ArticleSection("OVERVIEW", [
             .figure("hajjMap"),
         ]),
         ArticleSection("OBLIGATION", [
@@ -1226,6 +1208,8 @@ enum ArticleVisuals {
                 ["Ṭawāf al-Ifāḍah", "The obligatory circling of the Kaʿbah after ʿArafah"],
             ], note: "Saʿy recalls Hājar’s search for water, and the Hady recalls Ibrāhīm’s willingness to sacrifice his son."),
             .figure("hajjDays"),
+            .door(.article("HowToHajjView")),
+            .door(.article("HowToUmrahView")),
         ]),
     ]
 
@@ -1245,31 +1229,7 @@ enum ArticleVisuals {
             .figure("mosqueReward"),
         ]),
         ArticleSection("MASJID AL-ḤARĀM", [
-            ArticleBlock.row {
-                AnyView(ArticleCopiedRow { appearance in
-                    Image("Al Haram")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .cornerRadius(24)
-                    #if os(iOS)
-                    .focusableImage("Al Haram", title: "Masjid al-Ḥarām")
-                    #endif
-                    #if os(iOS)
-                    .contextMenu {
-                        Text(verbatim: "Image Actions")
-                            .foregroundStyle(.secondary)
-
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            AppClipboard.copy(UIImage(named: "Al Haram"))
-                        } label: {
-                            Text(verbatim: "Copy Image")
-                            Image(systemName: "photo")
-                        }
-                    }
-                    #endif
-                })
-            },
+            .holySite("kaaba"),
         ]),
     ]
 
@@ -1368,6 +1328,7 @@ enum ArticleVisuals {
                 ArticleBranch("Made up later", "The missed fasts are made up later."),
                 ArticleBranch("Fidyah", arabic: "فِديَة", "Feeding a needy person per day, given by those unable to fast at all."),
             ]),
+            .door(.fastingTracker),
         ]),
     ]
 
@@ -1385,6 +1346,7 @@ enum ArticleVisuals {
                 ArticleMoment("Days 11–13", "Tashrīq", "Stay in Minā and stone the three pillars each afternoon. A pilgrim may leave after the 12th if he departs before sunset."),
             ], title: "Ḥajj: 8th to 13th of Dhul-Ḥijjah"),
             .figure("hajjMap"),
+            .holySite("hajj"),
         ]),
         ArticleSection("1. ENTER IḤRĀM", [
             .figure("miqatMap"),
@@ -1419,6 +1381,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("STEP BY STEP", [
             .figure("sevenBones"),
+            .door(.resource("rakahCounter")),
         ]),
         ArticleSection("ITS PLACE AND ITS WEIGHT", [
             .checklist([
@@ -1448,6 +1411,7 @@ enum ArticleVisuals {
         ArticleSection("2. ṬAWĀF", [
             .figure("tawafPlan"),
             .figure("kabahParts"),
+            .holySite("kaaba"),
         ]),
         ArticleSection("3. SAʿY", [
             .stats([
@@ -1483,6 +1447,7 @@ enum ArticleVisuals {
                 ArticleStat("595 g", "of silver: about the Niṣāb"),
                 ArticleStat("1 year", "lunar, held in full (Ḥawl)"),
             ]),
+            .door(.resource("zakahCalculator")),
         ]),
         ArticleSection("4. GIVE IT TO THOSE ENTITLED", [
             .figure("zakahEight"),
@@ -2147,31 +2112,7 @@ enum ArticleVisuals {
             ArticleVersus.Side("Honouring him", caption: "Love him, follow him, and send Ṣalāh and salām upon him abundantly, while every act of worship is directed to Allah alone."), quranic: false, correct: .right),
         ]),
         ArticleSection("MASJID AN-NABAWĪ", [
-            ArticleBlock.row {
-                AnyView(ArticleCopiedRow { appearance in
-                    Image("An Nabawi")
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .cornerRadius(24)
-                    #if os(iOS)
-                    .focusableImage("An Nabawi", title: "Masjid an-Nabawī")
-                    #endif
-                    #if os(iOS)
-                    .contextMenu {
-                        Text(verbatim: "Image Actions")
-                            .foregroundStyle(.secondary)
-
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            AppClipboard.copy(UIImage(named: "An Nabawi"))
-                        } label: {
-                            Text(verbatim: "Copy Image")
-                            Image(systemName: "photo")
-                        }
-                    }
-                    #endif
-                })
-            },
+            .holySite("nabawi"),
             .figure("nabawiPlan"),
         ]),
     ]
@@ -3259,7 +3200,13 @@ enum ArticleVisuals {
                 ArticleBranch("Different word-forms", "Pointing to the same reality."),
                 ArticleBranch("Different words", "Carrying complementary meanings: each reading adds a facet."),
             ]),
+            .readings("1:6", 0, rasm: nil),
+            .readings("2:259", 0, rasm: "ننشرها"),
+            .readings("17:102", 0, rasm: "علمت"),
             .door(.article("RiwayatDifferencesView")),
+        ]),
+        ArticleSection("HOW OFTEN THE MEANING CHANGES", [
+            .qiraatMeaning,
         ]),
         ArticleSection("QIRĀʾAH (قِرَاءَة) VS RIWĀYAH (رِوَايَة)", [
             .versus(ArticleVersus.Side("Qirāʾah", arabic: "قِرَاءَة", caption: "The recitation method attributed to an Imām of recitation, such as Nāfiʿ or ʿĀṣim."),
@@ -3316,7 +3263,7 @@ enum ArticleVisuals {
                     AnyView(ArticleCopiedRow { appearance in
                         NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                             QiraatProfileRow(
-                                title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
+                                title: narrator.englishRiwayahName,
                                 arabic: narrator.arabic,
                                 detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
@@ -3335,7 +3282,7 @@ enum ArticleVisuals {
                     AnyView(ArticleCopiedRow { appearance in
                         NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                             QiraatProfileRow(
-                                title: "\(narrator.name.englishDisplay) ʿan \(master.id.englishDisplay)",
+                                title: narrator.englishRiwayahName,
                                 arabic: narrator.arabic,
                                 detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
                                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
@@ -3846,6 +3793,10 @@ enum ArticleVisuals {
         ArticleSection("NUMBER OF UNITS (RAKʿAH)", [
             .figure("rakahDots"),
         ]),
+        ArticleSection("HOW TO PRAY", [
+            .door(.article("HowToPrayView")),
+            .door(.resource("rakahCounter")),
+        ]),
         ArticleSection("IMPORTANCE OF ṢALĀH", [
             .figure("fiftyToFive"),
             .figure("salahMentions"),
@@ -3865,6 +3816,8 @@ enum ArticleVisuals {
                 ArticleMoment("Sunset", "**Ifṭār**", "The fast ends, traditionally broken with dates and water as the Prophet ﷺ did."),
             ], title: "The fasting day"),
             .figure("twoDawns"),
+            .door(.article("HowToFastView")),
+            .door(.fastingTracker),
         ]),
         ArticleSection("EXEMPTIONS", [
             .table("When a fast is missed", columns: ["Situation", "The ruling"], rows: [
@@ -3935,6 +3888,7 @@ enum ArticleVisuals {
         ]),
         ArticleSection("SIGNIFICANCE", [
             .figure("tashahhudDay"),
+            .door(.article("BecomeMuslimView")),
         ]),
     ]
 
@@ -4656,6 +4610,8 @@ enum ArticleVisuals {
                 ArticleStat("1", "full lunar year on the wealth"),
             ]),
             .figure("nisabBars"),
+            .door(.resource("zakahCalculator")),
+            .door(.article("HowToZakahView")),
         ]),
     ]
 

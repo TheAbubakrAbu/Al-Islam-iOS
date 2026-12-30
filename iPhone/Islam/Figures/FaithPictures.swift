@@ -13,8 +13,20 @@ private struct OpenedPage: Equatable { let id: String }
 /// The frame of a page of Faith & Knowledge pictures: its list, its title, and the push its parts share.
 struct FaithPicturesPage<Content: View>: View {
     let title: String
-    @ViewBuilder let content: Content
+    /// The resource it is a page of, whose link its Share sends. Nil for a page no link opens (the Atlas).
+    let resource: String?
+    let content: Content
     @State private var opened: OpenedPage?
+
+    init(title: String, resource: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.resource = resource
+        self.content = content()
+    }
+
+    init(_ pictures: FaithPictures, @ViewBuilder content: () -> Content) {
+        self.init(title: pictures.title, resource: pictures.resourceID, content: content)
+    }
 
     var body: some View {
         List {
@@ -26,7 +38,7 @@ struct FaithPicturesPage<Content: View>: View {
         }))
         .applyConditionalListStyle()
         .englishArticle()
-        .islamPageBar()
+        .islamPageBar(resource: resource)
         .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $opened) { page in
@@ -341,6 +353,25 @@ enum FaithPictures: String, CaseIterable, Identifiable {
         case .proving: self = .proving
         case .domino: self = .domino
         case .religions: self = .religions
+        }
+    }
+
+    /// The Islam tab resource these are the pictures of, by its `IslamDestination` raw value.
+    var resourceID: String {
+        switch self {
+        case .stories: return IslamArticleHome.stories.resourceID
+        case .companions: return IslamArticleHome.companions.resourceID
+        case .preservation: return IslamArticleHome.preservation.resourceID
+        case .hadithScience: return IslamArticleHome.hadithScience.resourceID
+        case .pillars: return IslamArticleHome.pillars.resourceID
+        case .guides: return IslamArticleHome.guides.resourceID
+        case .sunnahs: return "sunnahsOfProphet"
+        case .proving: return IslamArticleHome.proving.resourceID
+        case .domino: return IslamArticleHome.domino.resourceID
+        case .religions: return IslamArticleHome.religions.resourceID
+        case .quranMiracles: return "miraclesOfQuran"
+        case .prophetMiracles: return "miraclesOfProphets"
+        case .prophecies: return "propheciesOfProphet"
         }
     }
 

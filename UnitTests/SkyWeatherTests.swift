@@ -48,26 +48,19 @@ final class SkyWeatherTests: XCTestCase {
         XCTAssertEqual(SkyWeatherLook(condition: "partlyCloudy", cloudCover: 0.5).starFactor, 0.5, accuracy: 0.001)
     }
 
-    // MARK: The card's other readings
+    // MARK: The countdown's readings
 
-    func testTheReadingsBesideTheTemperatureAreTheOnesWorthAGlance() {
+    /// The sky, the temperature and the UV index, and nothing else on the countdown (Abu, 2026-12-29).
+    func testTheCountdownSaysTheUVIndexWhileThereIsAny() {
         var weather = reading(condition: "clear", cover: 0)
-        XCTAssertEqual(weather.extras.map(\.kind), [.uv, .humidity, .wind, .visibility])
-        weather.precipitationChance = 0.1
-        XCTAssertEqual(weather.extras.first?.kind, .uv, "rain that is not likely is not said")
-        weather.precipitationChance = 0.6
-        XCTAssertEqual(weather.extras.map(\.kind), [.rain, .uv, .humidity, .wind, .visibility])
+        weather.uvIndex = 6
+        XCTAssertEqual(weather.countdownUV?.text, String(localized: "UV \(6)"))
+        XCTAssertEqual(weather.countdownUV?.spoken.contains(weather.uvCategory), true, "VoiceOver says how strong it is")
+        weather.uvIndex = 0
+        XCTAssertNil(weather.countdownUV, "a cloudy dawn has none to say")
+        weather.uvIndex = 6
         weather.isDaylight = false
-        XCTAssertEqual(weather.extras.map(\.kind), [.rain, .humidity, .wind, .visibility], "no UV at night")
-        XCTAssertEqual(weather.extras.first { $0.kind == .wind }?.text, weather.windSpeedText, "the direction is for the sheet")
-
-        weather.isDaylight = true
-        weather.precipitationChance = nil
-        let rows = SkyWeather.rows(of: weather.extras).map { $0.map(\.kind) }
-        XCTAssertEqual(rows, [[.wind, .uv, .humidity, .visibility], [.visibility, .humidity, .uv, .wind],
-                              [.uv, .humidity], [.humidity, .uv], [.humidity, .wind], [.wind, .humidity], []],
-                       "the most useful stand next to the temperature, and UV gives way where its words are too long")
-        XCTAssertTrue(rows.allSatisfy { $0.count.isMultiple(of: 2) }, "the temperature is in the middle")
+        XCTAssertNil(weather.countdownUV, "none at night")
     }
 
     // MARK: The whole-tab sky

@@ -913,9 +913,8 @@ struct NamesView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                                   placeholder: String(localized: "Search the 99 Names"),
-                                   share: PageShare(link: .resource("namesOfAllah"), title: String(localized: "99 Names of Allah")))
+                SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                          placeholder: String(localized: "Search the 99 Names"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -992,7 +991,7 @@ struct NamesView: View {
             guard ready.contains(Self.semanticCorpusID) else { return }
             runAISearch(query: searchText)
         }
-        .islamSettingsToolbar()
+        .islamPageBar(resource: "namesOfAllah")
         #endif
     }
 
@@ -1215,7 +1214,7 @@ struct NamesView: View {
                 }
                 .padding(.vertical, 4)
             } else {
-                LoadingStateView("Loading the names…", symbol: "signature")
+                LoadingRows(spoken: "Loading the names…", symbol: "signature")
             }
         }
     }
@@ -1439,7 +1438,7 @@ struct NamesView: View {
             FocusOverlayPresenter.shared.present(.name(name, withDetails: true))
             #else
             // The watch has no overlay, so a row still opens in place there.
-            withAnimation {
+            RowGrowth.toggle {
                 if expandedNameNumbers.contains(name.number) {
                     expandedNameNumbers.remove(name.number)
                 } else {
@@ -1671,8 +1670,7 @@ private struct NameRow: View, Equatable {
                     onTap()
                 }
             }
-
-            if showDescription || isExpanded {
+            .opensBelow(showDescription || isExpanded, spacing: 4) {
                 NameRowDetails(
                     name: name,
                     firstFoundTarget: firstFoundTarget,
@@ -1843,7 +1841,8 @@ private struct NameRowDetails: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            if showDescription || isExpanded {
+            // Always whole: a row that is closing still shows what it is putting away (`GrowsInPlace`).
+            Group {
                 if !name.otherNames.isEmpty {
                     // Baseline-aligned and free to wrap: a name with many alternates used to clip to
                     // whatever fit on the label's line.
@@ -1875,7 +1874,7 @@ private struct NameRowDetails: View {
                 #endif
 
                 #if HAS_QURAN
-                if showDescription || isExpanded, let target = firstFoundTarget {
+                if let target = firstFoundTarget {
                     Text("View First Found")
                         .font(WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.semibold))
                         .foregroundColor(settings.accentColor.color)

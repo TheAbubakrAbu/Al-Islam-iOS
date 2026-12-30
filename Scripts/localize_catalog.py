@@ -120,7 +120,32 @@ def load_catalog():
         return json.load(f)
 
 
+def drop_stray_direction_marks(cat):
+    """Takes the right-to-left mark off the front of every language written left to right, and says how many.
+    `directional` puts it there for Arabic and Urdu; English plurals written while LANG was still "ar" carried
+    it too, and "25 matches found" read "matches found 25" on 55 lines of the app (2026-12-29)."""
+    count = 0
+
+    def clean(node):
+        nonlocal count
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "value" and isinstance(value, str) and value.startswith("\u200F"):
+                    node[key] = value.lstrip("\u200F")
+                    count += 1
+                else:
+                    clean(value)
+
+    for entry in cat["strings"].values():
+        for language, loc in entry.get("localizations", {}).items():
+            if language not in ARABIC_SCRIPT:
+                clean(loc)
+    return count
+
+
 def save_catalog(cat):
+    if stray := drop_stray_direction_marks(cat):
+        print(f"took a right-to-left mark off {stray} left-to-right values", file=sys.stderr)
     cat["strings"] = dict(sorted(cat["strings"].items(), key=lambda kv: kv[0]))
     # Written beside the catalog and moved over it, so a reader never sees half a file. The temporary
     # name carries the process id: with one shared name, two chats saving at the same moment wrote

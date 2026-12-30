@@ -10,7 +10,7 @@ import Charts
 /// have kept arrives.
 struct KhatmRoad: View {
     let plan: QuranPlan
-    let totalAyahs: Int
+    let length: KhatmLength
     let completed: Int
     let doneToday: Int
 
@@ -18,7 +18,7 @@ struct KhatmRoad: View {
 
     struct Point: Identifiable, Equatable {
         let date: Date
-        let ayahs: Double
+        let pages: Double
         var id: Date { date }
     }
 
@@ -39,9 +39,10 @@ struct KhatmRoad: View {
         var perDay = 0.0
     }
 
-    static func lines(plan: QuranPlan, totalAyahs: Int, completed: Int, doneToday: Int, now: Date = Date(), calendar: Calendar = .current) -> Lines {
+    /// In pages, as the days are handed out: a hundred ayahs of Juz 30 are under a third of a hundred of Al-Baqarah.
+    static func lines(plan: QuranPlan, length: KhatmLength, completed: Int, doneToday: Int, now: Date = Date(), calendar: Calendar = .current) -> Lines {
         var lines = Lines()
-        let total = Double(totalAyahs), begun = Double(plan.startCompleted)
+        let total = length.total, begun = length.begun, read = length.completed
         let start = calendar.startOfDay(for: plan.startDate), today = calendar.startOfDay(for: now)
         func day(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: today) ?? today }
         guard total > begun else { return lines }
@@ -51,53 +52,53 @@ struct KhatmRoad: View {
             // The goal's day is a day of reading too: the line ends as it does.
             end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: goal)) ?? goal
         } else {
-            let days = Int(((total - begun) / Double(max(plan.ayahsPerDay ?? 1, 1))).rounded(.up))
+            let days = Int(((total - begun) / max(plan.dailyPages, 0.05)).rounded(.up))
             end = calendar.date(byAdding: .day, value: days, to: start) ?? start
         }
-        let length = max(1, Double(calendar.dateComponents([.day], from: start, to: end).day ?? 1))
-        lines.perDay = (total - begun) / length
-        lines.planned = [Point(date: start, ayahs: begun), Point(date: end, ayahs: total)]
+        let days = max(1, Double(calendar.dateComponents([.day], from: start, to: end).day ?? 1))
+        lines.perDay = (total - begun) / days
+        lines.planned = [Point(date: start, pages: begun), Point(date: end, pages: total)]
 
         // Back from now: each day's morning is what stands less what was read since.
-        var stands = Double(completed)
-        var walked = [Point(date: min(now, day(1)), ayahs: stands)]
-        stands -= Double(doneToday)
-        if today > start { walked.append(Point(date: today, ayahs: stands)) }
+        var stands = completed
+        var walked = [Point(date: min(now, day(1)), pages: read)]
+        stands -= doneToday
+        if today > start { walked.append(Point(date: today, pages: length.at(stands))) }
         var ago = 1
         while ago <= 30, day(-ago) > start, let history = plan.history {
-            stands -= Double(history[QuranPlan.dayKey(for: day(-ago))] ?? 0)
-            walked.append(Point(date: day(-ago), ayahs: max(stands, 0)))
+            stands -= history[QuranPlan.dayKey(for: day(-ago))] ?? 0
+            walked.append(Point(date: day(-ago), pages: length.at(max(stands, 0))))
             ago += 1
         }
-        walked.append(Point(date: start, ayahs: begun))
+        walked.append(Point(date: start, pages: begun))
         lines.walked = walked.sorted { $0.date < $1.date }
 
         let gone = now.timeIntervalSince(start) / 86_400
         // Whole days: the reader owes yesterday, and today is theirs until it ends. Counted by the hour, someone
         // who kept every day read "1 day behind" each afternoon.
-        let owed = begun + lines.perDay * min(Double(calendar.dateComponents([.day], from: start, to: today).day ?? 0), length)
-        if Double(completed) < owed {
-            lines.daysAhead = (Double(completed) - owed) / lines.perDay
-        } else if Double(completed) > owed + lines.perDay {
-            lines.daysAhead = (Double(completed) - owed - lines.perDay) / lines.perDay
+        let owed = begun + lines.perDay * min(Double(calendar.dateComponents([.day], from: start, to: today).day ?? 0), days)
+        if read < owed {
+            lines.daysAhead = (read - owed) / lines.perDay
+        } else if read > owed + lines.perDay {
+            lines.daysAhead = (read - owed - lines.perDay) / lines.perDay
         }
-        let pace = (Double(completed) - begun) / max(gone, 1)
-        if gone >= 3, pace > 0, total > Double(completed) {
-            let left = (total - Double(completed)) / pace
+        let pace = (read - begun) / max(gone, 1)
+        if gone >= 3, pace > 0, total > read {
+            let left = (total - read) / pace
             let arrives = now.addingTimeInterval(left * 86_400)
             lines.arrives = arrives
             // No farther than half the plan again: a slow week would shrink everything else to a corner.
             // Measured from today once the finish date is behind, or the pace line ran backward (2026-12-26).
-            let edge = max(end, now).addingTimeInterval(length * 86_400 * 0.5)
-            lines.ahead = [Point(date: now, ayahs: Double(completed)),
-                           arrives <= edge ? Point(date: arrives, ayahs: total)
-                               : Point(date: edge, ayahs: Double(completed) + pace * edge.timeIntervalSince(now) / 86_400)]
+            let edge = max(end, now).addingTimeInterval(days * 86_400 * 0.5)
+            lines.ahead = [Point(date: now, pages: read),
+                           arrives <= edge ? Point(date: arrives, pages: total)
+                               : Point(date: edge, pages: read + pace * edge.timeIntervalSince(now) / 86_400)]
         }
         return lines
     }
 
     var body: some View {
-        let lines = Self.lines(plan: plan, totalAyahs: totalAyahs, completed: completed, doneToday: doneToday)
+        let lines = Self.lines(plan: plan, length: length, completed: completed, doneToday: doneToday)
         // The reading line ends today, which is past the plan's last day on a plan that ran late: without it
         // the line, its fill and the dot ran off the chart's right edge (2026-12-26).
         if let first = lines.planned.first,
@@ -105,7 +106,7 @@ struct KhatmRoad: View {
             DataChartBlock(title: String(localized: "The Way to the End"), note: note(lines)) {
                 VStack(alignment: .leading, spacing: 10) {
                     chart(lines, from: first.date, to: last)
-                    FlowLegend(names: [(String(localized: "Your reading"), appearance.accent), (String(localized: "The plan"), Color.secondary)]
+                    FlowLegend(names: [(String(localized: "Pages read"), appearance.accent), (String(localized: "The plan"), Color.secondary)]
                                + (lines.ahead.isEmpty ? [] : [(String(localized: "At your pace"), appearance.accent.opacity(0.45))]))
                 }
             }
@@ -113,28 +114,28 @@ struct KhatmRoad: View {
     }
 
     private func chart(_ lines: Lines, from: Date, to: Date) -> some View {
-        let accent = appearance.accent, total = Double(max(totalAyahs, 1))
-        func share(_ ayahs: Double) -> Double { ayahs / total * 100 }
+        let accent = appearance.accent, total = max(length.total, 1)
+        func share(_ pages: Double) -> Double { pages / total * 100 }
         return Chart {
             ForEach(lines.planned) { point in
-                LineMark(x: .value("Day", point.date), y: .value("Share", share(point.ayahs)), series: .value("Line", "plan"))
+                LineMark(x: .value("Day", point.date), y: .value("Share", share(point.pages)), series: .value("Line", "plan"))
                     .foregroundStyle(Color.secondary)
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
             }
             ForEach(lines.ahead) { point in
-                LineMark(x: .value("Day", point.date), y: .value("Share", share(point.ayahs)), series: .value("Line", "ahead"))
+                LineMark(x: .value("Day", point.date), y: .value("Share", share(point.pages)), series: .value("Line", "ahead"))
                     .foregroundStyle(accent.opacity(0.45))
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [1, 5]))
             }
             ForEach(lines.walked) { point in
-                AreaMark(x: .value("Day", point.date), y: .value("Share", share(point.ayahs)), series: .value("Line", "walked"))
+                AreaMark(x: .value("Day", point.date), y: .value("Share", share(point.pages)), series: .value("Line", "walked"))
                     .foregroundStyle(LinearGradient(colors: [accent.opacity(0.28), accent.opacity(0.03)], startPoint: .top, endPoint: .bottom))
-                LineMark(x: .value("Day", point.date), y: .value("Share", share(point.ayahs)), series: .value("Line", "walked"))
+                LineMark(x: .value("Day", point.date), y: .value("Share", share(point.pages)), series: .value("Line", "walked"))
                     .foregroundStyle(accent)
                     .lineStyle(StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round))
             }
             if let here = lines.walked.last {
-                PointMark(x: .value("Day", here.date), y: .value("Share", share(here.ayahs)))
+                PointMark(x: .value("Day", here.date), y: .value("Share", share(here.pages)))
                     .foregroundStyle(accent)
                     .symbolSize(70)
                     .accessibilityHidden(true)
@@ -152,10 +153,12 @@ struct KhatmRoad: View {
             }
         }
         .chartYAxis {
-            AxisMarks(position: .leading, values: [0, 25, 50, 75, 100]) { value in
+            // Named in pages, not in percent: the line above the chart is a percent of the ayahs, another number.
+            let pages = [0, 150, 300, 450, PlannerBook.pages]
+            AxisMarks(position: .leading, values: pages.map { share(Double($0)) }) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
                 AxisValueLabel(anchor: .trailing) {
-                    if let number = value.as(Double.self) { Text(verbatim: DataChartFormat.percent(number, digits: 0)) }
+                    if pages.indices.contains(value.index) { Text(pages[value.index].formatted()) }
                 }
             }
         }
@@ -165,9 +168,9 @@ struct KhatmRoad: View {
             guard let x = proxy.position(forX: day) else { return nil }
             var said: [DataCallout.Line] = [], dots: [DataScrubPoint.Dot] = []
             func add(_ label: String, _ points: [Point], _ color: Color) {
-                guard let ayahs = Self.height(points, at: day) else { return }
-                said.append(DataCallout.Line(label: label, value: String(localized: "\(Int(ayahs.rounded()).formatted()) ayahs"), color: color))
-                if let y = proxy.position(forY: share(ayahs)) { dots.append(DataScrubPoint.Dot(y: y, color: color)) }
+                guard let pages = Self.height(points, at: day) else { return }
+                said.append(DataCallout.Line(label: label, value: String(localized: "\(Int(pages.rounded()).formatted()) pages"), color: color))
+                if let y = proxy.position(forY: share(pages)) { dots.append(DataScrubPoint.Dot(y: y, color: color)) }
             }
             add(String(localized: "Your reading"), lines.walked, accent)
             if said.isEmpty { add(String(localized: "At your pace"), lines.ahead, accent.opacity(0.45)) }
@@ -182,9 +185,9 @@ struct KhatmRoad: View {
     private static func height(_ points: [Point], at date: Date) -> Double? {
         guard let first = points.first, let last = points.last, date >= first.date, date <= last.date,
               let after = points.firstIndex(where: { $0.date >= date }) else { return nil }
-        guard after > 0 else { return first.ayahs }
+        guard after > 0 else { return first.pages }
         let low = points[after - 1], high = points[after], span = high.date.timeIntervalSince(low.date)
-        return span <= 0 ? high.ayahs : low.ayahs + (high.ayahs - low.ayahs) * date.timeIntervalSince(low.date) / span
+        return span <= 0 ? high.pages : low.pages + (high.pages - low.pages) * date.timeIntervalSince(low.date) / span
     }
 
     private func note(_ lines: Lines) -> String {
@@ -467,11 +470,14 @@ struct KhatmCard: View {
     }
 }
 
-/// The thirty juz as a board, each square filled by how much of it is read. A tap reads on in that juz.
+/// The thirty juz as a board, each square filled by how much of it is read, or chosen. A tap reads on in that juz,
+/// or takes the whole of it.
 struct KhatmJuzBoard: View {
     let shares: [Int: Double]
     /// The juz to read next in, ringed.
     let current: Int?
+    /// The squares are chosen here, not read (the revision's set).
+    var isChoosing = false
     let open: (Int) -> Void
 
     @Environment(\.appearance) private var appearance
@@ -518,8 +524,9 @@ struct KhatmJuzBoard: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Juz \(juz)")
-        .accessibilityValue(Text("\(Int((share * 100).rounded(.down)))% completed"))
-        .accessibilityIdentifier("khatmJuz\(juz)")
+        .accessibilityValue(isChoosing ? (full ? Text("All chosen") : share > 0 ? Text("Some chosen") : Text("Not chosen"))
+                            : Text("\(Int((share * 100).rounded(.down)))% completed"))
+        .accessibilityIdentifier(isChoosing ? "revisionJuz\(juz)" : "khatmJuz\(juz)")
     }
 }
 
@@ -632,12 +639,422 @@ struct KhatmDetailsView: View {
     }
 }
 
+// MARK: - Choosing what to revise
+
+/// A tick for one thing, or for a group of them: all, some, or none.
+struct PlannerTick: View {
+    let done: Int
+    let total: Int
+    var font: Font = .title3
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        let full = total > 0 && done >= total
+        Image(systemName: full ? "checkmark.circle.fill" : done > 0 ? "minus.circle.fill" : "circle")
+            .font(font)
+            .foregroundStyle(done > 0 ? AnyShapeStyle(appearance.accent) : AnyShapeStyle(.secondary.opacity(0.5)))
+            .frame(minWidth: 28)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A surah in the revision's list and on the page of what is done: its number, its name, the ayahs, and a tick.
+private struct PlannerSurahRow<Number: View>: View {
+    let part: RevisionPart
+    let caption: String
+    let done: Int
+    let total: Int
+    @ViewBuilder let number: Number
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        // At the largest text sizes the Arabic name goes under the English one: beside it neither has room.
+        let isStacked = typeSize.isAccessibilitySize
+        HStack(spacing: 12) {
+            number
+
+            VStack(alignment: .leading, spacing: 2) {
+                // The Arabic interface names the surah once, here, in Arabic.
+                Text(part.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.primary)
+                Text(caption)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if isStacked { arabicName }
+            }
+
+            Spacer(minLength: 4)
+
+            if !isStacked { arabicName }
+
+            PlannerTick(done: done, total: total)
+        }
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var arabicName: some View {
+        if !AppLanguage.isArabicScript {
+            Text(Settings.shared.cleanedQuranArabic(part.arabic))
+                .arabicName(.subheadline, face: .quran)
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Every surah, under its juz: a juz's header takes all of it, and a tap on a surah puts it in or leaves it out.
+///
+/// Abu, 2026-12-29: "show all surahs with each juz being a section and I can select a whole juz and then deselect some
+/// surahs so if I know every surah but naba I can select whole juz and then deselect naba I think that should be the
+/// default". A surah that runs across juz is a row in each, with the ayahs that fall there, so a juz is exactly itself.
+struct RevisionPicker: View {
+    private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var quranContent = QuranContent.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var quranData = QuranData.shared
+    @Environment(\.appearance) private var appearance
+
+    /// The pieces chosen (`RevisionPart.id`).
+    @Binding var chosen: Set<Int>
+    @State private var searchText = ""
+    @State private var didLand = false
+
+    private var search: String { searchText.trimmingCharacters(in: .whitespaces) }
+
+    private var shown: [RevisionJuz] {
+        let all = RevisionJuz.all(quranData.quran)
+        guard !search.isEmpty else { return all }
+        let number = Int(search.normalizingArabicIndicDigitsToWestern)
+        let found = Set(quranData.quran.filter { surah in number.map { surah.id == $0 } ?? surah.isNamed(search) }.map(\.id))
+        return all.compactMap { juz in
+            let parts = juz.parts.filter { found.contains($0.surah) }
+            return parts.isEmpty ? nil : RevisionJuz(id: juz.id, parts: parts)
+        }
+    }
+
+    private var railItems: [JumpIndexItem] {
+        guard search.isEmpty else { return [] }
+        return QuranData.juzList.map {
+            JumpIndexItem(id: $0.id, label: "\($0.id)".localizedDigits, title: String(localized: "Juz \($0.id)"), subtitle: $0.displayName)
+        }
+    }
+
+    var body: some View {
+        let shown = shown, rail = railItems
+        ScrollViewReader { proxy in
+            List {
+                if search.isEmpty {
+                    Section {
+                        Text("Tap a juz’s name to choose all of it, then tap any surah you want to leave out. A surah that runs into the next juz is listed in both, each with its own ayahs.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .themedListRowBackground()
+                }
+
+                ForEach(shown) { juz in
+                    Section {
+                        ForEach(juz.parts) { row($0) }
+                    } header: {
+                        header(juz)
+                    }
+                    .themedListRowBackground()
+                }
+
+                if shown.isEmpty {
+                    EmptyStateView("No surahs match your search.", symbol: "magnifyingglass")
+                }
+            }
+            .jumpIndexRailRoom(rail)
+            // The app's own bottom search bar, not `.searchable` (whose iOS 26 field sat under a sheet's Now
+            // Playing bar), applied AFTER the list style: bottom insets stack outward, so the player the
+            // list or the sheet draws lands above the field.
+            .applyConditionalListStyle()
+            .adaptiveSafeArea(edge: .bottom) {
+                SearchBar(text: $searchText, placeholder: String(localized: "Surah name or number"))
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, BottomBarCushion.standard)
+                    .background(Color.white.opacity(0.00001))
+            }
+            .jumpIndexRail(rail, accessibilityName: String(localized: "Juz index"), proxy: proxy) { item -> Int? in
+                shown.first { $0.id == item.id }?.parts.first?.id
+            }
+            .onAppear {
+                guard !didLand else { return }
+                didLand = true
+                // Opens on what is chosen already: a new plan starts from juz 30, at the foot of the list. A little
+                // below the top, so the juz's own header shows over its first surah.
+                guard let first = shown.first(where: { $0.parts.contains { chosen.contains($0.id) } }), first.id > 1,
+                      let row = first.parts.first?.id else { return }
+                pageOpening.whenBuilt { proxy.scrollTo(row, anchor: UnitPoint(x: 0.5, y: 0.12)) }
+            }
+        }
+        .navigationTitle("Choose Surahs")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) { menu(shown) }
+        }
+    }
+
+    private func header(_ juz: RevisionJuz) -> some View {
+        let taken = juz.parts.filter { chosen.contains($0.id) }.count
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                if taken == juz.parts.count { chosen.subtract(juz.ids) } else { chosen.formUnion(juz.ids) }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Text("JUZ \(juz.id)")
+                    .font(.headline)
+                    .foregroundStyle(taken > 0 ? appearance.accent : .primary)
+
+                Spacer(minLength: 8)
+
+                CountPill(count: taken, countText: String(localized: "\(taken) of \(juz.parts.count) surahs"))
+
+                PlannerTick(done: taken, total: juz.parts.count)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .textCase(nil)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(taken == juz.parts.count ? [.isSelected] : [])
+        .accessibilityIdentifier("revisionPickerJuz\(juz.id)")
+    }
+
+    private func row(_ part: RevisionPart) -> some View {
+        let isIn = chosen.contains(part.id)
+        let pages = part.pages == 1 ? String(localized: "\(part.pages) page") : String(localized: "\(part.pages) pages")
+        let ayahs = part.isWhole ? String(localized: "\(part.count) ayahs") : String(localized: "Ayahs \(part.first) to \(part.last)")
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                if isIn { chosen.remove(part.id) } else { chosen.insert(part.id) }
+            }
+        } label: {
+            PlannerSurahRow(part: part, caption: ayahs + " · " + pages, done: isIn ? 1 : 0, total: 1) {
+                Text(verbatim: "\(part.surah)".localizedDigits)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+                    .frame(minWidth: 32, alignment: .leading)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isIn ? [.isSelected] : [])
+        .accessibilityIdentifier("revisionPart\(part.id)")
+    }
+
+    private func menu(_ shown: [RevisionJuz]) -> some View {
+        Menu {
+            MenuRow {
+                MenuRowButton(String(localized: "Select All"), systemImage: "checkmark.circle") {
+                    // What is listed: every surah, or a search's results added to the choice. It took
+                    // all 114 with a search showing three (2026-12-26).
+                    chosen.formUnion(shown.flatMap(\.ids))
+                }
+                if !settings.favoriteSurahs.isEmpty {
+                    MenuRowButton(String(localized: "Favorite Surahs"), systemImage: "star.fill") {
+                        chosen = RevisionPart.ids(in: .surahs(settings.favoriteSurahs), quran: quranData.quran)
+                    }
+                }
+                MenuRowButton(String(localized: "Clear"), systemImage: "xmark.circle", role: .destructive) {
+                    chosen.removeAll()
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+        }
+        .accessibilityLabel("Selection options")
+    }
+}
+
+// MARK: - What is done, and taking it back
+
+/// One tap that marked ayahs by hand, and its Undo.
+struct PlannerMarkRow: View {
+    let mark: PlannerMark
+    let kind: PlannerKind
+    let caption: String
+
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        let count = kind.standing(of: mark).count
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.title3)
+                .foregroundStyle(appearance.accent)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(mark.label(quran: QuranData.shared.quran))
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: caption + " · " + (count == 1 ? String(localized: "\(count) ayah") : String(localized: "\(count) ayahs")))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Button {
+                Settings.shared.hapticFeedback()
+                withAnimation { kind.takeBack(mark) }
+            } label: {
+                // Not a Label: a list row lays one out for a wide icon column and leaves the word no room.
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.uturn.backward")
+                        .accessibilityHidden(true)
+                    Text("Undo")
+                }
+                .lineLimit(1)
+                .fixedSize()
+            }
+            .buttonStyle(.accentChip)
+            .accessibilityIdentifier("plannerUndo")
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// What a plan counts as done: each tap that marked many ayahs at once with its Undo, and every surah of the set to
+/// tick or take back by hand, which also covers what was marked before those taps were kept.
+struct PlannerDonePage: View {
+    let kind: PlannerKind
+
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var quranContent = QuranContent.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var quranData = QuranData.shared
+    @Environment(\.appearance) private var appearance
+
+    /// The surah done in part that was tapped: it could be finished or emptied, so it asks.
+    @State private var asked: Int?
+    @State private var confirmingRestart = false
+
+    private var marks: [PlannerMark] {
+        kind.marks.reversed().filter { !kind.standing(of: $0).isEmpty }
+    }
+
+    private var set: [RevisionJuz] {
+        let all = RevisionJuz.all(quranData.quran)
+        guard kind == .revision, let scope = settings.quranRevisionPlan?.scope else { return all }
+        let ids = RevisionPart.ids(in: scope, quran: quranData.quran)
+        return all.compactMap { juz in
+            let parts = juz.parts.filter { ids.contains($0.id) }
+            return parts.isEmpty ? nil : RevisionJuz(id: juz.id, parts: parts)
+        }
+    }
+
+    var body: some View {
+        List {
+            let marks = marks
+            if !marks.isEmpty {
+                Section {
+                    ForEach(marks.prefix(10)) { PlannerMarkRow(mark: $0, kind: kind, caption: caption($0)) }
+                } header: {
+                    Text("MARKED BY HAND")
+                } footer: {
+                    Text(kind == .khatm ? "Undo takes back only what that tap marked. Ayahs you have read in the app since then stay read."
+                         : "Undo takes back only what that tap marked. Ayahs you have read in the app since then stay revised.")
+                }
+                .themedListRowBackground()
+            }
+
+            ForEach(set) { juz in
+                Section {
+                    ForEach(juz.parts) { row($0) }
+                } header: {
+                    Text("JUZ \(juz.id)")
+                }
+                .themedListRowBackground()
+            }
+
+            if kind == .revision {
+                Section {
+                    Button(role: .destructive) {
+                        settings.hapticFeedback()
+                        confirmingRestart = true
+                    } label: {
+                        Label("Start This Cycle Over", systemImage: "arrow.counterclockwise")
+                    }
+                    .disabled(settings.revisionRevisedCount == 0)
+                    .confirmationDialog("Start this cycle over?", isPresented: $confirmingRestart, titleVisibility: .visible) {
+                        Button("Start Over", role: .destructive) {
+                            withAnimation { settings.restartRevisionCycle() }
+                        }
+                    } message: {
+                        Text("Every ayah revised in this cycle goes back to not revised, and today is day 1 again. Your khatm is not touched.")
+                    }
+                }
+                .themedListRowBackground()
+            }
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(kind == .khatm ? "What You Have Read" : "What You Have Revised")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func caption(_ mark: PlannerMark) -> String {
+        guard kind == .revision, let cycle = mark.cycle, cycle != settings.quranRevisionPlan?.cyclesCompleted else { return mark.dayLabel }
+        return mark.dayLabel + " · " + String(localized: "Cycle \(cycle + 1)")
+    }
+
+    private func row(_ part: RevisionPart) -> some View {
+        let keys = part.keys, done = keys.filter(kind.isDone).count
+        let count = String(localized: "\(done) of \(part.count) ayahs")
+        return Button {
+            settings.hapticFeedback()
+            switch done {
+            case part.count: takeBack(part)
+            case 0: finish(part)
+            default: asked = part.id
+            }
+        } label: {
+            PlannerSurahRow(part: part, caption: part.isWhole ? count : String(localized: "Ayahs \(part.first) to \(part.last)") + " · " + count,
+                            done: done, total: part.count) {
+                KhatmSurahRing(number: part.surah, read: done, total: part.count, color: appearance.accent, size: 36)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(done == part.count ? [.isSelected] : [])
+        .accessibilityIdentifier("plannerPart\(part.id)")
+        .confirmationDialog(part.name, isPresented: Binding(get: { asked == part.id }, set: { if !$0, asked == part.id { asked = nil } }),
+                            titleVisibility: .visible) {
+            Button(kind == .khatm ? "Mark the Rest as Read" : "Mark the Rest as Revised") { finish(part) }
+            Button(kind == .khatm ? "Mark as Not Read" : "Mark as Not Revised", role: .destructive) { takeBack(part) }
+        } message: {
+            Text(count)
+        }
+    }
+
+    private func finish(_ part: RevisionPart) {
+        withAnimation(.easeInOut(duration: 0.2)) { kind.mark(part.keys) }
+    }
+
+    private func takeBack(_ part: RevisionPart) { kind.takeBack(part.keys, named: part.name) }
+}
+
 extension QuranRevisionPlan.Scope {
     /// Whether an ayah of this surah and juz is one of the set.
     func holds(surah: Int, juz: Int?) -> Bool {
         switch self {
         case .juzRange(let from, let to): return juz.map { (from...max(from, to)).contains($0) } ?? false
         case .surahs(let ids): return ids.contains(surah)
+        case .parts(let ids): return juz.map { ids.contains(RevisionPart.id(juz: $0, surah: surah)) } ?? false
         }
     }
 }

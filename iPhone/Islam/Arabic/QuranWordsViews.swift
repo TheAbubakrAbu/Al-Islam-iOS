@@ -69,17 +69,16 @@ struct QuranWordsView: View {
                     moreSection
                 } else {
                     Section {
-                        LoadingStateView(message: nil, symbol: "character.book.closed", size: .page)
+                        LoadingRows(symbol: "character.book.closed")
                     }
                 }
             }
             .themedListRowBackground()
         }
-        .pageFindBar(String(localized: "Search words"),
-                     share: PageShare(link: .resource("quranWords"), title: String(localized: "Quran Words"))) { query in
+        .pageFindBar(String(localized: "Search words")) { query in
             wordResults(query)
         }
-        .islamPageBar()
+        .islamPageBar(resource: "quranWords")
         .navigationTitle("Quran Words")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.quranWords)
@@ -489,7 +488,7 @@ struct QuranWordsTierView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "quranWords")
         .navigationTitle(tier.title)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $studied) { word in
@@ -595,7 +594,7 @@ struct QuranWordRow: View {
                     AppClipboard.copy(word.arabic)
                 }
                 MenuRowButton(String(localized: "Share Word"), systemImage: "square.and.arrow.up", columns: 2) {
-                    presentSystemShareSheet(items: [sharedText])
+                    AppLinkShare.share(shared)
                 }
             }
         }
@@ -603,14 +602,13 @@ struct QuranWordRow: View {
 
     /// The word as Share Word sends it: the Arabic and its meaning, its root, how often the Quran
     /// uses it, and the link to the ayah it first appears in (it opens the reader there).
-    private var sharedText: String {
-        var lines = [word.arabic, word.meaning]
-        if !word.root.isEmpty { lines.append(String(localized: "Root: \(word.root)")) }
-        lines.append(String(localized: "\(word.uses) times in the Quran"))
-        let firstLink = AppLink.ayah(surah: word.surah, ayah: word.ayah)
-        lines.append(String(localized: "First Found: \(QuranSurahNames.naming("Quran \(word.surah):\(word.ayah)").localizedDigits)"))
-        lines.append(firstLink.url.absoluteString)
-        return lines.joined(separator: "\n")
+    private var shared: PageShare {
+        PageShare(link: .ayah(surah: word.surah, ayah: word.ayah), title: word.meaning, sheetTitle: String(localized: "Share Word"),
+                  source: String(localized: "First Found: \(QuranSurahNames.naming("Quran \(word.surah):\(word.ayah)").localizedDigits)"),
+                  arabic: word.arabic, words: { [word] in
+                      [word.root.isEmpty ? nil : String(localized: "Root: \(word.root)"), String(localized: "\(word.uses) times in the Quran")]
+                          .compactMap { $0 }.joined(separator: "\n")
+                  })
     }
 }
 
@@ -695,7 +693,7 @@ struct QuranWordsSessionView: View {
                         questionSections(questions[index])
                     } else {
                         Section {
-                            LoadingStateView(message: nil, symbol: "character.book.closed", size: .page)
+                            LoadingRows(symbol: "character.book.closed")
                         }
                     }
                 }
@@ -710,7 +708,7 @@ struct QuranWordsSessionView: View {
                 }
             }
         }
-        .islamPageBar()
+        .islamPageBar(resource: "quranWords")
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if questions.isEmpty, !finished { start() } }

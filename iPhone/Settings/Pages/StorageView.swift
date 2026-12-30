@@ -110,6 +110,8 @@ struct StorageView: View {
     @State private var use: StorageUse?
     #if HAS_QURAN
     @ObservedObject private var downloads = ReciterDownloadManager.shared
+    /// The reciter whose surahs are looked at one by one (ReciterSurahsView.swift).
+    @State private var surahsOf: Reciter?
     #endif
 
     var body: some View {
@@ -132,7 +134,7 @@ struct StorageView: View {
                             }
                         }
                     } else {
-                        LoadingStateView(message: nil, symbol: "internaldrive", size: .page)
+                        LoadingRows(symbol: "internaldrive")
                     }
                 }
 
@@ -149,6 +151,7 @@ struct StorageView: View {
         .task { await measure() }
         #if HAS_QURAN
         .onAppear { downloads.ensureStatesLoaded(for: reciters) }
+        .sheet(item: $surahsOf, onDismiss: { Task { await measure() } }) { ReciterSurahsView(reciter: $0) }
         #endif
     }
 
@@ -186,7 +189,7 @@ struct StorageView: View {
         let kept = kept, most = max(kept.first?.state.totalBytes ?? 1, 1)
         return Section {
             ForEach(kept, id: \.reciter.id) { entry in
-                KeptRecitationRow(reciter: entry.reciter, state: entry.state, most: most) {
+                KeptRecitationRow(reciter: entry.reciter, state: entry.state, most: most, chooseSurahs: { surahsOf = entry.reciter }) {
                     withAnimation(.easeInOut) { downloads.deleteDownloads(for: entry.reciter) }
                     Task { await measure() }
                 }
@@ -229,6 +232,7 @@ private struct KeptRecitationRow: View {
     let reciter: Reciter
     let state: ReciterDownloadManager.DownloadState
     let most: Int64
+    let chooseSurahs: () -> Void
     let remove: () -> Void
     @State private var asks = false
 
@@ -257,13 +261,14 @@ private struct KeptRecitationRow: View {
                 Settings.shared.hapticFeedback()
                 asks = true
             } label: {
-                Image(systemName: "trash").font(.body).foregroundStyle(.red).frame(width: 44, height: 44).contentShape(Rectangle())
+                Image(systemName: "minus.circle").font(.body).foregroundStyle(.red).frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .buttonStyle(.borderless)
             .padding(.trailing, -10)
             .accessibilityLabel(Text("Remove \(reciter.displayName)"))
             .confirmationDialog("Remove \(reciter.displayName)?", isPresented: $asks, titleVisibility: .visible) {
                 Button("Remove Downloads", role: .destructive, action: remove)
+                Button("Choose Surahs", action: chooseSurahs)
             } message: {
                 Text("This frees \(StorageUse.text(state.totalBytes)). You can still stream the reciter, or download again at any time.")
             }

@@ -726,6 +726,9 @@ enum GlanceAction: Hashable {
 /// too fast to be any use and shadows shrink to nothing.
 @MainActor
 enum SunQibla {
+    /// From this many degrees up a person calls the sun overhead: a stick's shadow is under a fiftieth of it.
+    static let overhead: Double = 89
+
     enum Kind { case facing, shadow }
 
     struct Moment: Equatable {

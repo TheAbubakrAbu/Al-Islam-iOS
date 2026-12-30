@@ -26,6 +26,7 @@ struct AdhanHijriToday: Equatable {
 
 struct CalendarView: View {
     private let settings = Settings.shared
+    @Environment(\.pageOpening) private var pageOpening
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -286,7 +287,7 @@ struct CalendarView: View {
                 #endif
 
                 if !nearestEventId.isEmpty {
-                    DispatchQueue.main.async {
+                    pageOpening.whenBuilt {
                         withAnimation {
                             proxy.scrollTo(nearestEventId, anchor: .top)
                         }

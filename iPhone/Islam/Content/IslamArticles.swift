@@ -352,7 +352,7 @@ enum IslamArticles {
         case "TajweedHamzatulWaslView": return AnyView(TajweedHamzatulWaslView())
         case "TajweedWaqfView": return AnyView(TajweedWaqfView())
         // The Qiraat guide's pages (2026-11-28): each imam's and each narrator's page, by the `Settings.Riwayah`
-        // name the corpus builder derives the id from (`_page_id`), and the Textual Comparison, which exists on
+        // name the corpus builder derives the id from (`_page_id`), and the Riwayah Statistics page, which exists on
         // the iPhone alone. Not catalog articles: routed so a passage the Ask AI chat cites from one opens it.
         case "QiraahMasterNafiView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.nafiTeacher))
         case "QiraahMasterIbnKathirView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.ibnKathirTeacher))
@@ -749,7 +749,7 @@ extension IslamArticle {
 // MARK: - Summarize
 
 extension IslamArticle {
-    /// The whole page as one text for "Summarize with AI" (`ArticleAskAI`, ViewExtensions.swift): every
+    /// The whole page as one text for "Summarize with AI" (`PageBar`, SettingsIslamView.swift): every
     /// section under its heading, in the page's order. A page longer than `limit` keeps EVERY section,
     /// each cut to its share of the budget (at a sentence end where one is near), so the summary covers
     /// the whole page rather than its first few screens; `truncated` says it was cut.

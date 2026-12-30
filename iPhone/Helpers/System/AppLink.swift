@@ -1191,8 +1191,10 @@ final class AppLinkShareItem: NSObject, UIActivityItemSource {
     let url: URL
     let title: String
 
-    init(link: AppLink, title: String) {
-        url = link.url
+    convenience init(link: AppLink, title: String) { self.init(url: link.url, title: title) }
+
+    init(url: URL, title: String) {
+        self.url = url
         self.title = title
     }
 
@@ -1215,10 +1217,16 @@ final class AppLinkShareItem: NSObject, UIActivityItemSource {
 
 @MainActor
 enum AppLinkShare {
-    /// The system share sheet for a link, from anywhere (a menu row, a toolbar button, a tile).
+    /// The share screen for a link, from anywhere (a menu row, a tile, a citation), open on its Link side: what
+    /// was asked for is the link, and a picture or the words are one tap away on the same screen.
     static func share(_ link: AppLink, title: String) {
+        share(PageShare(link: link, title: title, sheetTitle: String(localized: "Share Link"), opensOnLink: true))
+    }
+
+    /// The share screen for a page, a result, or any words with a name (`PageShareSheet`).
+    static func share(_ share: PageShare) {
         Settings.shared.hapticFeedback()
-        presentSystemShareSheet(items: [AppLinkShareItem(link: link, title: title)])
+        ShareScreen.present(share)
     }
 
     /// The link on the pasteboard as text, which pastes into anything and is linked wherever it lands.
@@ -1228,106 +1236,101 @@ enum AppLinkShare {
     }
 }
 
-// MARK: - The share button beside a search bar
+// MARK: - What a page shares
 
-/// What a page's share button offers: the page's link (it opens the page in the app, and the App
-/// Store where the app is not installed) and, on a page whose words are worth sending as they are
-/// (a tafsir, a comparison), the page as text, built on the tap.
+/// What Share sends for a page, or for any words with a name: the one share screen's content
+/// (`PageShareSheet`). The link opens the page in the app, and the App Store where the app is not installed.
+///
+/// `words` and `text` are read when the screen opens, never on a render: a page's words come from its pack.
 struct PageShare {
     var link: AppLink?
-    /// The share sheet's title for the link.
+    /// A link of another app's, for what has no page here (a place in Maps).
+    var address: URL? = nil
+    /// The page's name, the largest thing on the card.
     var title: String
+    /// The share screen's own title, and what its menu row says: "Share Article", "Share Surah".
+    var sheetTitle: String = String(localized: "Share Page")
+    /// Where it is from, at the card's foot: "Pillars & Beliefs", an edition's name.
+    var source: String = ""
+    /// Its Arabic, above the name: a surah's, a letter's, a word's.
+    var arabic: String = ""
+    /// The few words the card shows under the name. Without them, the first sentences of `text`.
+    var words: (() -> String?)? = nil
+    /// The whole of it as words, where that is worth sending: an article, a tafsir, a comparison.
     var text: (() -> String?)? = nil
-    /// The text row's name ("Share Tafsir").
-    var textLabel: String = String(localized: "Share as Text")
-    /// A row that copies the text ("Copy Article"), for a page whose ⋯ menu the circle replaced.
-    var copyLabel: String? = nil
-}
+    /// Opens on the link rather than the picture: for a row that offered the link.
+    var opensOnLink = false
 
-/// A page's share button as a glass circle the search field's height, beside the field (Abu,
-/// 2026-11-24: "top right is always ai and to the right of search bar (similar to quran filtering)
-/// is share"): the Quran tab's play button and the narrations' filter button sit beside their bars
-/// the same way. A page with only a link shares it on the tap; one with text too opens a menu.
-struct ShareCircleButton: View {
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    let share: PageShare
-    /// The bar's own height: a search field's, or `ArabicSizeBar`'s.
-    var side: CGFloat = 50
+    var url: URL? { link?.url ?? address }
 
-    private func shareText(_ text: () -> String?) {
-        guard let shared = text() else { return }
-        presentSystemShareSheet(items: [shared])
+    /// A resource of the Islam tab: a calculator, a map, a practice, a page of pictures, with the line its tile
+    /// says about it. `title` is the page's own name where it is one of the resource's pages.
+    @MainActor
+    static func resource(_ resource: String, title: String = "") -> PageShare {
+        let info = IslamView.resourceInfo(resource)
+        let name = title.isEmpty ? info?.title ?? "" : title
+        return PageShare(link: .resource(resource), title: name, source: info.map { $0.title == name ? "" : $0.title } ?? "",
+                         words: { info?.subtitle })
     }
 
-    var body: some View {
-        if share.text == nil, let link = share.link {
-            Button {
-                AppLinkShare.share(link, title: share.title)
-            } label: {
-                label
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Share Link")
-            .accessibilityHint("Shares a link that opens this page")
-        } else {
-            Menu {
-                // The link on one row, the page's words on the next: share it, or copy it.
-                if let link = share.link {
-                    MenuRow {
-                        Button { AppLinkShare.share(link, title: share.title) } label: {
-                            Label("Share Link", systemImage: "link")
-                        }
-                        Button { AppLinkShare.copy(link) } label: {
-                            Label("Copy Link", systemImage: "doc.on.doc")
-                        }
-                    }
-                }
-                if let text = share.text {
-                    if let copyLabel = share.copyLabel {
-                        MenuRow {
-                            MenuRowButton(share.textLabel, systemImage: "text.quote", columns: 2) { shareText(text) }
-                            MenuRowButton(copyLabel, systemImage: "doc.on.clipboard", columns: 2) {
-                                guard let copied = text() else { return }
-                                AppClipboard.copy(copied, countsForReview: true)
-                            }
-                        }
-                    } else {
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            shareText(text)
-                        } label: {
-                            Label(share.textLabel, systemImage: "text.quote")
-                        }
-                    }
-                }
-            } label: {
-                label
-            }
-            // Opening upward from the foot, a menu lists its rows reversed without this.
-            .fixedMenuOrder()
-            .accessibilityLabel("Share")
+    /// A page of the Arabic Alphabet (`ArabicTopicCatalog`), with the line its tile says about it. Nil for one
+    /// with no link of its own (a Reading Test tier).
+    static func arabicTopic(_ id: String) -> PageShare? {
+        guard let topic = ArabicTopicCatalog.topic(id: id), let link = AppLink(key: "arabic", value: id) else { return nil }
+        return PageShare(link: link, title: topic.title, source: String(localized: "Arabic Alphabet"), words: { topic.caption })
+    }
+
+    /// The first sentences of a passage, whole ones, about as much as a card holds.
+    static func opening(of text: String, limit: Int = 330) -> String {
+        // The first paragraph with something to say: a heading or a label on a line of its own is not it.
+        let paragraphs = text.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+        guard let paragraph = paragraphs.first(where: { $0.count > 40 }) else {
+            let whole = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return whole.count <= limit ? whole : ""
         }
+        var opening = ""
+        paragraph.enumerateSubstrings(in: paragraph.startIndex..., options: .bySentences) { sentence, _, _, stop in
+            guard let sentence, opening.isEmpty || opening.count + sentence.count < limit else { stop = true; return }
+            opening += sentence
+        }
+        opening = opening.trimmingCharacters(in: .whitespaces)
+        guard opening.count > limit * 2 else { return opening }
+        // One sentence that runs on for a page.
+        let cut = opening.prefix(limit)
+        return String(cut[..<(cut.lastIndex(of: " ") ?? cut.endIndex)]) + "\u{2026}"
     }
 
-    private var label: some View { ShareCircleGlyph(side: side) }
-}
-
-/// The share arrow in its glass circle, for `ShareCircleButton` and a page whose tap opens a card of its own.
-struct ShareCircleGlyph: View {
-    @Environment(\.appearance) private var appearance
-    var side: CGFloat = 50
-
-    var body: some View {
-        Image(systemName: "square.and.arrow.up")
-            .font(.system(size: side * 0.4, weight: .semibold))
-            .foregroundColor(appearance.accent)
-            // Nudged up a point: the glyph's arrow makes it sit low in a circle.
-            .offset(y: -1.5)
-            .frame(width: side, height: side)
-            .contentShape(Rectangle())
-            .conditionalGlassEffect()
+    /// An article page's share: its name, the section it is in, its first words, and the whole of it.
+    /// `page` is the text as the page shows it, for a page the English corpus does not carry as shown.
+    @MainActor
+    static func article(id: String, page: (() -> IslamArticle?)? = nil) -> PageShare? {
+        guard let place = AppLink.articlePage(id: id) else { return nil }
+        let isArticle = IslamArticleCatalog.byID[id] != nil || id.hasPrefix("Sunnah-") || id.hasPrefix("Prophecy-")
+            || id.hasPrefix("ProphetMiracle-")
+        return PageShare(
+            link: place.link, title: place.title.localizedDisplay,
+            sheetTitle: isArticle ? String(localized: "Share Article") : String(localized: "Share Lesson"),
+            source: IslamArticleCatalog.byID[id]?.home.title ?? "",
+            text: {
+                guard let article = page?() ?? IslamArticles.all.first(where: { $0.id == id }) else { return nil }
+                return article.plainWords
+            }
+        )
     }
 }
+
+extension IslamArticle {
+    /// The page as plain words: every section under its heading.
+    var plainWords: String {
+        sections.compactMap { section -> String? in
+            let text = section.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !text.isEmpty else { return nil }
+            return section.heading.isEmpty ? text : section.heading + "\n" + text
+        }.joined(separator: "\n\n")
+    }
+}
+
+// MARK: - The bar at a page's foot
 
 /// The page before this one and the page after it, for a page that is one of a run (a lesson, a letter).
 struct PageSteps {
@@ -1349,7 +1352,7 @@ struct PageStepButton: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let step: PageSteps.Step
     let systemImage: String
-    /// The bar's own height, as `ShareCircleButton`'s.
+    /// The bar's own height: a search field's, or `ArabicSizeSlider`'s.
     var side: CGFloat = 50
 
     var body: some View {
@@ -1371,20 +1374,19 @@ struct PageStepButton: View {
     }
 }
 
-/// The app's search bar with the page's share button beside it, and Previous and Next at its two ends on a
-/// page that has them. The buttons step aside while the field is being typed in, as the Quran tab's play
-/// button does, so the field and its ✕ have the width.
-struct SearchBarWithShare: View {
+/// The search bar at a page's foot, with Previous and Next at its two ends on a page that has them. The buttons
+/// step aside while the field is being typed in, as the Quran tab's play button does, so the field and its ✕
+/// have the width. Share stood beside it until 2026-12-29; it is in the page's ⋯ now (`PageBar`), so the foot
+/// holds the page's tool and nothing else.
+struct PageSearchBar: View {
     @Binding var text: String
     var placeholder: String = String(localized: "Search")
-    /// Nil draws the bare search bar.
-    let share: PageShare?
     var steps: PageSteps? = nil
 
     @State private var editing = false
 
     var body: some View {
-        HStack(spacing: steps == nil ? 8 : 6) {
+        HStack(spacing: 6) {
             if let steps, !editing {
                 PageStepButton(step: steps.previous, systemImage: "chevron.backward")
                     .transition(.move(edge: .leading).combined(with: .opacity))
@@ -1393,11 +1395,6 @@ struct SearchBarWithShare: View {
             SearchBar(text: $text, placeholder: placeholder, onFocusChanged: { focused in
                 withAnimation(.easeInOut(duration: 0.2)) { editing = focused }
             })
-
-            if let share, !editing {
-                ShareCircleButton(share: share)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            }
 
             if let steps, !editing {
                 PageStepButton(step: steps.next, systemImage: "chevron.forward")

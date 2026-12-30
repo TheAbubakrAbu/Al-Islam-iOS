@@ -160,9 +160,9 @@ struct AyahRow: View, Equatable {
     /// text, in every renderer (`markedWordsText`). Hafs only: another riwayah's text counts its words
     /// differently, so it paints none rather than the wrong ones. Empty in the reader itself.
     var markedWords: [Int] = []
-    /// Words painted orange beside `markedWords`: what a repeated phrase's occurrence says differently
-    /// from the ayah the list was opened from.
-    var contrastWords: [Int] = []
+    /// Words painted over `markedWords`, each group in its own colour: where a repeated phrase's ayah goes its own
+    /// way, in the colour its way has on the page's map (`PhraseWaysMap`).
+    var contrastWords: [PaintedWords] = []
 
     /// The shared attention-highlight lands on this ayah - draw a persistent (grey) tint distinct from the
     /// player's accent tint. Set by opening to an ayah, switching reading modes, or tapping the ayah.
@@ -621,7 +621,7 @@ struct AyahRow: View, Equatable {
     }
     #endif
 
-    /// `markedWords` (accent) and `contrastWords` (orange) painted over the plain Arabic on screen, as
+    /// `markedWords` (accent) and `contrastWords` (their own colours) painted over the plain Arabic on screen, as
     /// the pre-styled text every renderer takes, so the paint wins over tajweed the way a search match
     /// does. Nil without marks, during a search (the match paint owns the text then), under another
     /// riwayah, and when the shown words cannot be lined up with the raw Hafs tokens the indices
@@ -668,8 +668,8 @@ struct AyahRow: View, Equatable {
                 styled[lo..<hi].uiKit.foregroundColor = UIColor(color)
             }
         }
-        paint(contrastWords, .orange)
         paint(markedWords, settings.accentColor.color)
+        for group in contrastWords { paint(group.words, group.color) }
         return styled
         #else
         return nil
@@ -1595,7 +1595,7 @@ struct AyahRow: View, Equatable {
                     crossTranslit: cross.transliteration,
                     crossSaheeh: cross.saheeh,
                     crossMustafa: cross.mustafa,
-                    contrast: hasSearch ? LineSpans() : markedMeaning(contrastWords),
+                    contrast: hasSearch ? [] : contrastWords.map { (markedMeaning($0.words), $0.color) },
                     // The place only while the reader is searched: reading in order, the title bar
                     // already says where you are.
                     showsPlace: hafsOnly && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1971,7 +1971,7 @@ struct AyahRow: View, Equatable {
     private func translationFooter(_ footnotes: TranslationFootnotes.Ayah?, caption: String?, place: String?, englishSize: CGFloat) -> some View {
         if let footnotes {
             let size = Self.footerFontSize(englishSize: englishSize)
-            FootnotesDisclosure(size: size, accent: settings.accentColor.color) {
+            FootnotesDisclosure(count: footnotes.notes.count, size: size, accent: settings.accentColor.color) {
                 footerLine(caption: caption, place: place, englishSize: englishSize)
             } notes: {
                 FootnoteList(notes: footnotes.notes, size: size, accent: settings.accentColor.color)
@@ -1997,6 +1997,14 @@ struct AyahRow: View, Equatable {
         }
         .lineLimit(1)
         .fixedSize()
+    }
+
+    /// Each colour's stretches of one line, moved past what stands before its text.
+    private static func painted(_ contrast: [(spans: LineSpans, color: Color)], _ line: KeyPath<LineSpans, [NSRange]>,
+                                by offset: Int) -> [PaintedSpan] {
+        contrast.flatMap { group in
+            offsetSpans(group.spans[keyPath: line], by: offset).map { PaintedSpan(range: $0, color: group.color) }
+        }
     }
 
     /// Shifts UTF-16 spans forward when the rendered line carries an "N. " prefix the spans were not
@@ -2025,7 +2033,7 @@ struct AyahRow: View, Equatable {
         crossTranslit: [NSRange] = [],
         crossSaheeh: [NSRange] = [],
         crossMustafa: [NSRange] = [],
-        contrast: LineSpans = LineSpans(),
+        contrast: [(spans: LineSpans, color: Color)] = [],
         showsPlace: Bool = false
     ) -> some View {
         // The first English line opens with the ayah's number, except in a compact row, whose pill
@@ -2324,7 +2332,7 @@ struct AyahRow: View, Equatable {
                         highlightAllahNames: choices.highlightAllah,
                         guaranteeMatch: matchedTranslit,
                         extraHighlightRanges: Self.offsetSpans(crossTranslit, by: (prefix as NSString).length),
-                        contrastRanges: Self.offsetSpans(contrast.transliteration, by: (prefix as NSString).length),
+                        contrastRanges: Self.painted(contrast, \.transliteration, by: (prefix as NSString).length),
                         washRanges: Self.offsetSpans(lit.transliteration, by: (prefix as NSString).length)
                     )
                 }
@@ -2352,13 +2360,14 @@ struct AyahRow: View, Equatable {
                             highlightAllahNames: choices.highlightAllah,
                             guaranteeMatch: matchedSaheeh,
                             extraHighlightRanges: Self.offsetSpans(crossSaheeh, by: (prefix as NSString).length),
-                            contrastRanges: Self.offsetSpans(contrast.saheeh, by: (prefix as NSString).length),
+                            contrastRanges: Self.painted(contrast, \.saheeh, by: (prefix as NSString).length),
                             washRanges: Self.offsetSpans(lit.saheeh, by: (prefix as NSString).length),
                             noteMarks: (footnotes?.marks ?? []).map {
                                 FootnoteMark(offset: $0.offset + (prefix as NSString).length, number: $0.number)
                             }
                         )
                     }
+                    .opensFootnotes(footnotes?.notes ?? [], accent: settings.accentColor.color)
                     // The translation's name tells two apart; with the default alone on screen, Simple
                     // Mode drops it.
                     // Verbatim: the caption names the English text it sits under, inside its
@@ -2390,13 +2399,14 @@ struct AyahRow: View, Equatable {
                             highlightAllahNames: choices.highlightAllah,
                             guaranteeMatch: matchedMustafa,
                             extraHighlightRanges: Self.offsetSpans(crossMustafa, by: (prefix as NSString).length),
-                            contrastRanges: Self.offsetSpans(contrast.mustafa, by: (prefix as NSString).length),
+                            contrastRanges: Self.painted(contrast, \.mustafa, by: (prefix as NSString).length),
                             washRanges: Self.offsetSpans(lit.mustafa, by: (prefix as NSString).length),
                             noteMarks: (footnotes?.marks ?? []).map {
                                 FootnoteMark(offset: $0.offset + (prefix as NSString).length, number: $0.number)
                             }
                         )
                     }
+                    .opensFootnotes(footnotes?.notes ?? [], accent: settings.accentColor.color)
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
                     translationFooter(footnotes, caption: namesTranslation ? "Clear Quran (Mustafa Khattab)" : nil,

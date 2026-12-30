@@ -20,20 +20,22 @@ import SwiftUI
 /// title or a `Text` in front of the row is dropped or drawn as a dead line, so the caption comes through here.
 struct MenuRow<Content: View>: View {
     private let title: String?
-    private let symbolsOnly: Bool
+    private let isLow: Bool
     private let content: Content
 
     /// `symbolsOnly` draws small symbols without their names (up to four): for a pair or two of
     /// "smaller, larger", never for an action whose symbol alone would be a guess.
-    init(_ title: String? = nil, symbolsOnly: Bool = false, @ViewBuilder content: () -> Content) {
+    /// `wordsOnly` is the same low row for buttons that have words and no symbol: the system draws a low row's words
+    /// only where there is no symbol to draw instead.
+    init(_ title: String? = nil, symbolsOnly: Bool = false, wordsOnly: Bool = false, @ViewBuilder content: () -> Content) {
         self.title = title
-        self.symbolsOnly = symbolsOnly
+        self.isLow = symbolsOnly || wordsOnly
         self.content = content()
     }
 
     var body: some View {
         if #available(iOS 16.4, *) {
-            if symbolsOnly {
+            if isLow {
                 group.controlGroupStyle(.compactMenu)
             } else {
                 group.controlGroupStyle(.menu)

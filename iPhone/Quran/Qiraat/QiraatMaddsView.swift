@@ -343,19 +343,8 @@ struct QiraatMaddsInAyah: View {
     private func who(_ group: QiraatMaddEntry.Group) -> some View {
         let others = compared.filter { !group.tags.contains($0) }
         let fewer = others.count * 2 < group.tags.count
-        return readersLine(Text(fewer ? String(localized: "Everyone but") : String(localized: "Read by")).foregroundColor(.secondary),
-                           tags: fewer ? others : group.tags)
-    }
-
-    /// A few words, then the readers they are about as their pills, on the line where they fit.
-    private func readersLine(_ title: Text, tags: [String]) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            title
-                .font(.caption)
-                .fixedSize()
-            QiraatReadersFlow(tags: tags, accent: accent, compact: true, showsBeta: false)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
+        return QiraatLabelledReaders(Text(fewer ? String(localized: "Everyone but") : String(localized: "Read by")).foregroundColor(.secondary),
+                                     tags: fewer ? others : group.tags, accent: accent)
     }
 
     var body: some View {
@@ -366,10 +355,7 @@ struct QiraatMaddsInAyah: View {
                     + Text(entry.kind.meaning).font(.caption).foregroundColor(.secondary))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
-                Text(entry.count.formatted())
-                    .font(.caption.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                CountPill(count: entry.count)
             }
 
             ForEach(entry.groups) { group in
@@ -393,13 +379,9 @@ struct QiraatMaddsInAyah: View {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(QiraatMaddLengths.holds(entry.kind, entry.readers)) { hold in
                     if hold.isTheRest {
-                        (Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent)
-                            + Text(verbatim: "  ")
-                            + Text(hold.readers).foregroundColor(.secondary))
-                            .font(.caption)
-                            .fixedSize(horizontal: false, vertical: true)
+                        QiraatLabelledReaders(Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent), rest: hold.readers, accent: accent)
                     } else {
-                        readersLine(Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent), tags: hold.tags)
+                        QiraatLabelledReaders(Text(hold.length.label).fontWeight(.semibold).foregroundColor(accent), tags: hold.tags, accent: accent)
                     }
                 }
                 if !entry.dropped.isEmpty {
@@ -462,6 +444,7 @@ struct QiraatMaddsView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        .islamPageBar(resource: "qiraatExplorer")
         .navigationTitle("The Madds of the Ten")
         .navigationBarTitleDisplayMode(.inline)
         .openScreen(.qiraatMadds)
@@ -492,6 +475,11 @@ struct QiraatMaddsView: View {
         }
     }
 
+    /// Every length on the page, so a bead is one size from the first madd to the last, as in the Legend.
+    private static let everyLength = Array(Set(QiraatMaddKind.allCases.flatMap { kind in
+        QiraatRoster.voices.compactMap { QiraatMaddLengths.length(kind, $0.tag) }
+    }))
+
     private func kindSection(_ kind: QiraatMaddKind, header: String, rule: String, words: [QiraatMaddExample]) -> some View {
         Section {
             VStack(alignment: .leading, spacing: 12) {
@@ -499,7 +487,7 @@ struct QiraatMaddsView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 QiraatMaddWords(words: words, open: open)
                 QiraatMaddWaves(kind: kind, tags: QiraatRoster.voices.map(\.tag).filter { QiraatMaddLengths.length(kind, $0) != nil },
-                                accent: appearance.accent)
+                                beside: Self.everyLength, accent: appearance.accent)
             }
             .padding(.vertical, 6)
         } header: {
@@ -540,7 +528,7 @@ struct QiraatMaddsView: View {
     private var finerSection: some View {
         Section {
             ForEach(Self.finer, id: \.title) { point in
-                DisclosureGroup {
+                FoldOut(spacing: 6) {
                     QuotedArabicText(point.text, .subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

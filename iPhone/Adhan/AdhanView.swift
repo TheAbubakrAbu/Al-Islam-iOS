@@ -83,44 +83,35 @@ struct AdhanView: View {
     #if os(watchOS)
     @State private var showTraveling = false
     #endif
+    #if os(iOS)
+    /// What changed by itself and is being asked about, on its card at the city (`AutomaticQuestion`).
+    @State private var asking: AutomaticQuestion?
+    /// `appRevealed`, kept where a closure of an earlier drawing reads today's answer. `onChange` runs the
+    /// closure from before its change, so the refresh it starts at the reveal saw `appRevealed` still false,
+    /// and on a cold launch nothing was ever asked (2026-12-30).
+    @State private var isRevealed = false
+    @ObservedObject private var questions = AutomaticQuestions.shared
+    #else
     @State private var showAlert: AlertType?
-    /// Whether the list is in front (between `onAppear` and `onDisappear`): the flag-driven presentation
-    /// in `autoChangeFlagsDidChange` only fires while it is.
+    #endif
+    /// Whether the list is in front (between `onAppear` and `onDisappear`): a question is only asked while it is.
     @State private var isOnScreen = false
     #if os(iOS)
     /// The scheme the list's content keeps while the sky does not fill the tab (`skyPageContent`).
     @Environment(\.colorScheme) private var colorScheme
     #endif
 
+    #if os(watchOS)
+    /// The watch's dialogs. It never decides traveling mode for itself (`ownsTravelingModeAutoCheck`), and the
+    /// phone asks on cards (`AutomaticQuestion`, `AdhanPermissionSection`).
     enum AlertType: Identifiable {
-        case travelTurnOnAutomatic
-        case travelTurnOffAutomatic
         case calculationAutomaticChanged
         case locationAlert
         case notificationAlert
-        /// "Flight Mode On": it turned itself on in the air, and may be turned back off
-        /// (`FlightPlan.startedItself`).
-        case flightStarted
 
-        /// The cards that answer a standing auto-change flag (as opposed to the permission nags).
-        var isAutoChangeCard: Bool {
-            switch self {
-            case .travelTurnOnAutomatic, .travelTurnOffAutomatic, .calculationAutomaticChanged: return true
-            case .locationAlert, .notificationAlert, .flightStarted: return false
-            }
-        }
-
-        var id: Int {
-            switch self {
-            case .travelTurnOnAutomatic: return 1
-            case .travelTurnOffAutomatic: return 2
-            case .calculationAutomaticChanged: return 3
-            case .locationAlert: return 4
-            case .notificationAlert: return 5
-            case .flightStarted: return 6
-            }
-        }
+        var id: Self { self }
     }
+    #endif
 
     /// DEBUG launch argument `-openPrayerTracker`: the tab's root becomes the tracker's History &
     /// Insights page, which is otherwise only reachable by a tap - the way to screenshot it headlessly
@@ -143,6 +134,17 @@ struct AdhanView: View {
         #endif
     }
 
+    /// DEBUG launch arguments `-openFasting`, `-openFastingRulings`, `-openFastingReminders`: the tab's root
+    /// becomes that page, as `-openQada` does.
+    private var opensFastingDirectly: String? {
+        #if DEBUG
+        return ["-openFasting", "-openFastingRulings", "-openFastingReminders"]
+            .first { ProcessInfo.processInfo.arguments.contains($0) }
+        #else
+        return nil
+        #endif
+    }
+
     private var hoistsTrackerForDebug: Bool {
         #if DEBUG
         return ProcessInfo.processInfo.arguments.contains("-adhanTrackerFirst")
@@ -158,6 +160,12 @@ struct AdhanView: View {
             PrayerTrackerView()
         } else if opensQadaDirectly {
             QadaView()
+        } else if let page = opensFastingDirectly {
+            switch page {
+            case "-openFastingRulings": FastingRulingsView()
+            case "-openFastingReminders": FastingRemindersView()
+            default: FastingView()
+            }
         } else {
             adhanContent
         }
@@ -190,41 +198,27 @@ struct AdhanView: View {
             }
             #endif
         }
+        #if os(watchOS)
         .confirmationDialog(
             dialogTitle,
             isPresented: Binding(
-                // Hold the prompt until the app is actually revealed - otherwise a calc/travel change detected
-                // while AdhanView is still building behind the launch screen would pop a dialog over it. The
-                // pending `showAlert` (or the standing flag via `nextAlertToPresent`) still presents at reveal.
+                // Hold the prompt until the app is actually revealed: the pending `showAlert` presents then.
                 get: { showAlert != nil && appRevealed },
                 set: { presented in
                     guard !presented else { return }
-                    // ANY dismissal counts as seen - the system Cancel button and a tap outside included.
-                    // Only the two action buttons used to clear the standing travel/calculation flags, so
-                    // cancelling left the flag armed and the same dialog re-presented on every refresh,
-                    // forever. Cancelling now means "accept what was auto-detected, silently."
-                    // (Clearing again after an action button is a harmless no-op.)
+                    // ANY dismissal counts as seen, the system Cancel button and a tap outside included:
+                    // cancelling left the flag armed and the same dialog came back on every refresh. (Clearing
+                    // again after an action button is a harmless no-op.)
                     switch showAlert {
-                    case .travelTurnOnAutomatic, .travelTurnOffAutomatic:
-                        settings.confirmTravelAutomaticChange()
                     case .calculationAutomaticChanged:
                         settings.confirmAutomaticCalculationChange()
-                    // Ignore, Open Settings or a tap outside: quiet for a day, not until the next
-                    // app open. Never Ask Again has already set its permanent flag.
+                    // Ignore or a tap outside: quiet for a day, not until the next app open. Never Ask Again
+                    // has already set its permanent flag.
                     case .locationAlert:
                         settings.snoozePermissionAlert(location: true)
                     case .notificationAlert:
                         settings.snoozePermissionAlert(location: false)
-                    case .flightStarted:
-                        // A tap outside keeps it, as it keeps a traveling mode that turned itself on.
-                        // After "Turn Off" there is no flight left and this is a no-op. A turn later, so
-                        // that holds whichever of the two the system runs first: were this to come before
-                        // the button's own action, "Turn Off" would find a flight already kept and do
-                        // nothing (2026-12-26).
-                        #if os(iOS)
-                        DispatchQueue.main.async { flight.keepAutomaticStart() }
-                        #endif
-                    default:
+                    case nil:
                         break
                     }
                     showAlert = nil
@@ -236,6 +230,7 @@ struct AdhanView: View {
         } message: {
             alertMessage
         }
+        #endif
     }
 
     /// The reader's own choice (Prayer Settings' ON THE ADHAN TAB switch, or the folded header's trash),
@@ -391,7 +386,9 @@ struct AdhanView: View {
                 Section {
                     DateAndLocationSection(showBigQibla: $showBigQibla, isCovered: coversWholeScreen,
                                            qiblaZoom: qiblaZoom,
-                                           openCityTimes: { handleGlance(.cityPrayerTimes) }) {
+                                           openCityTimes: { handleGlance(.cityPrayerTimes) },
+                                           asking: $asking, explain: { openSheet(.travelingExplainer) },
+                                           chooseLanding: { openSheet(.flightMode) }) {
                         if !isPresentingOver { qiblaCover = .compass }
                     }
 
@@ -411,6 +408,7 @@ struct AdhanView: View {
                     FlightBoardSections(timeline: board, open: openFlightMode, learnMore: openFlightExplainer,
                                         globeZoom: globeZoom,
                                         openGlobe: { if !isPresentingOver { flightGlobe = board } })
+                    questionSection
                     travelingSection
                     if showsTracker, !trackerIsBeside { PrayerTrackerSection() }
                 } else {
@@ -528,6 +526,7 @@ struct AdhanView: View {
             isOnScreen = true
             if appRevealed {
                 #if os(iOS)
+                isRevealed = true
                 openPendingQiblaIfAny()
                 #endif
                 arrivalRefresh()
@@ -541,6 +540,9 @@ struct AdhanView: View {
             }
         }
         .onChange(of: appRevealed) { revealed in
+            #if os(iOS)
+            isRevealed = revealed
+            #endif
             guard revealed else { return }
             LaunchClock.mark("adhan root: reveal refresh")
             // The watch's location question waits for this tab to be in front; the refresh runs either
@@ -568,26 +570,24 @@ struct AdhanView: View {
                 prayerTimeRefresh(force: false)
             }
         }
-        // The dialog is presented from two places: the completion of a prayer refresh (see
-        // `prayerTimeRefresh`), a beat later, and - only while this list is in front - a change of the
-        // standing travel/calculation flags (`autoChangeFlagsDidChange`). The second catches the common
-        // case: the launch refresh completes on the STORED location, and the fresh fix that flips the
-        // verdict lands a second later. Without it the card waited for the next refresh, and a card
-        // already up kept showing the previous verdict (a "returned home" card in Las Vegas, reproduced
-        // 2026-09-13). An earlier blanket `.onChange` re-presented forever because Cancel left the flag
-        // armed; every dismissal clears the flags now, so a flag only ever changes on a real verdict, and
-        // a change that happens while you're away still waits for the next refresh, announced once.
-        .onChange(of: settings.travelTurnOnAutomatic) { _ in autoChangeFlagsDidChange() }
-        .onChange(of: settings.travelTurnOffAutomatic) { _ in autoChangeFlagsDidChange() }
-        .onChange(of: settings.calculationAutoChanged) { _ in autoChangeFlagsDidChange() }
+        // A question is asked from two places: the completion of a prayer refresh (see `prayerTimeRefresh`),
+        // a beat later, and a change of the standing flags while this list is in front. The second catches
+        // the common case: the launch refresh completes on the STORED location, and the fresh fix that
+        // flips the verdict lands a second later (a "returned home" card in Las Vegas, 2026-09-13).
         #if os(iOS)
-        // Flight Mode turned itself on: whether to keep it is asked here, on the tab whose times it
-        // changed, and only while the tab is in front (`flightStartedDidChange`).
-        .onChange(of: flight.plan?.startedItself) { started in flightStartedDidChange(started == true) }
-        // A card held back while a sheet or a full-screen picture was up is raised once that has gone.
+        .onChange(of: AutomaticQuestion.standing(settings)) { _ in standingQuestionDidChange() }
+        // Held back while a sheet or a full-screen picture was up, it is asked once that has gone.
         .onChange(of: isPresentingOver) { isUp in
             guard !isUp else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { presentStandingAlert() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { askStandingQuestion() }
+        }
+        #else
+        .onChange(of: settings.calculationAutoChanged) { stands in
+            if stands, isOnScreen, appRevealed, scenePhase == .active {
+                askStandingQuestion()
+            } else if !stands, showAlert == .calculationAutomaticChanged {
+                showAlert = nil
+            }
         }
         #endif
         .tabRootTitle("Al-Adhan")
@@ -633,6 +633,8 @@ struct AdhanView: View {
                     FlightModeExplainer(asSheet: true)
                 } else if target == .notifications {
                     NotificationSettingsSheet()
+                } else if target == .iqamah {
+                    IqamahSettingsView()
                 } else {
                     SettingsAdhanView(
                         showNotifications: true,
@@ -937,6 +939,8 @@ struct AdhanView: View {
                     .onAppear { SkyWeatherStore.shared.refreshIfNeeded() }
                     #endif
             }
+            // Down to the mosque's iqamah, or up from the adhan, for the minutes it lasts (AdhanCounterRow.swift).
+            AdhanCounterSection { if !isPresentingOver { settingsSheet = .iqamah } }
             // The Islamic date under way or coming this week, first beneath the countdown (Abu,
             // 2026-10-25: "when an event is coming or its an event put it in adhan ... above or below
             // prayer countdown"). See IslamicEventBanner.swift.
@@ -945,6 +949,7 @@ struct AdhanView: View {
             // on or asking (Abu, 2026-10-19: "smaller and simpler ... before or after prayer countdown";
             // 2026-12-24, of the flight's question, which led the tab: "put it underneath countdown").
             // With the sky on, the countdown rides in the sky card, so they are beneath it either way.
+            questionSection
             travelingSection
             flightSection
             // Simple Mode's tutorial nudge (elsewhere the nudge is the door leading Need a Hand?), in the
@@ -957,6 +962,7 @@ struct AdhanView: View {
         } else {
             // No times yet: "Turn On Location" stands where they would be.
             AdhanPermissionSection(hasTimes: false) { prayerTimeRefresh(force: false) }
+            questionSection
             travelingSection
             flightSection
             TutorialNudgeSection(tab: .adhan)
@@ -1017,7 +1023,8 @@ struct AdhanView: View {
     /// the question (see TravelingModeBanner.swift). "View Full Prayers" stays under the list.
     @ViewBuilder
     private var travelingSection: some View {
-        if settings.showsTabSection(.adhanTraveling), settings.travelingMode || asksAboutTraveling {
+        if settings.showsTabSection(.adhanTraveling), settings.travelingMode || asksAboutTraveling,
+           !(questions.aside == .travelOn && AutomaticQuestion.standing(settings) == .travelOn) {
             Section {
                 TravelingModeBanner(openTravelSettings: { if !isPresentingOver { settingsSheet = .travelingMode } },
                                     learnMore: { if !isPresentingOver { settingsSheet = .travelingGuide } },
@@ -1097,26 +1104,55 @@ struct AdhanView: View {
         settingsSheet = .flightExplainer
     }
 
-    /// Flight Mode turned itself on, or that was answered elsewhere (the Flight Mode page).
-    private func flightStartedDidChange(_ started: Bool) {
-        if !started {
-            if showAlert?.id == AlertType.flightStarted.id { showAlert = nil }
-            return
-        }
-        guard isOnScreen, appRevealed, scenePhase == .active else { return }
-        presentStandingAlert()
-    }
     #endif
 
-    /// Raises whichever card is waiting, unless something is up: a dialog raised from under a sheet
-    /// closes the sheet, in the middle of whatever was being typed into it.
-    private func presentStandingAlert() {
+    #if os(iOS)
+    /// Asks what is standing, at the city, unless it was already closed once (it waits under the countdown
+    /// then) or something is up: a card is asked only on this tab's own page, never over a calendar it pushed.
+    private func askStandingQuestion() {
+        let standing = AutomaticQuestion.standing(settings)
+        questions.forget(unless: standing)
+        guard asking == nil, let standing, standing != questions.aside,
+              isOnScreen, isRevealed, !isPresentingOver,
+              // Asked of the app itself: the environment's scene phase is a drawing behind here too.
+              UIApplication.shared.applicationState == .active else { return }
+        asking = standing
+    }
+
+    /// Answered, turned round by a new verdict, or newly raised. A card on screen leaves first, so the next
+    /// question arrives as one of its own.
+    private func standingQuestionDidChange() {
+        guard asking != nil else { return askStandingQuestion() }
+        asking = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { askStandingQuestion() }
+    }
+
+    /// The question that was closed without an answer, on a card of its own until it has one.
+    @ViewBuilder
+    private var questionSection: some View {
+        if let question = questions.aside, question == AutomaticQuestion.standing(settings) {
+            Section {
+                AutomaticQuestionCard(question: question, explain: { openSheet(.travelingExplainer) },
+                                      chooseLanding: { openSheet(.flightMode) })
+            }
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
+    }
+
+    /// A sheet a card's link opens, once the card has left.
+    private func openSheet(_ target: SettingsSheetTarget) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            guard !isPresentingOver else { return }
+            settingsSheet = target
+        }
+    }
+    #else
+    /// Raises whichever dialog is waiting, unless one is up.
+    private func askStandingQuestion() {
         guard showAlert == nil else { return }
-        #if os(iOS)
-        guard !isPresentingOver else { return }
-        #endif
         showAlert = nextAlertToPresent
     }
+    #endif
 
     #if os(watchOS)
     /// Traveling mode on the watch: one line between the countdown and the combined prayers. A tap opens
@@ -1129,8 +1165,7 @@ struct AdhanView: View {
                 showTraveling = true
             } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: "airplane")
-                        .rotationEffect(.degrees(-30))
+                    Image(systemName: "suitcase.fill")
                         .accessibilityHidden(true)
 
                     Text("Traveling Mode")
@@ -1327,71 +1362,23 @@ struct AdhanView: View {
         #endif
         settings.requestNotificationAuthorization(askIfUndetermined: asksNotifications) {
             settings.fetchPrayerTimes(force: force) {
-                // The one place the confirmation is raised: after the refresh has actually settled, a beat
-                // later so the list isn't still animating. `nextAlertToPresent` reads the standing flags, and
-                // the dialog's buttons clear them - so it appears once, when you're looking at this screen.
+                // After the refresh has actually settled, a beat later so the list isn't still animating.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    presentStandingAlert()
+                    askStandingQuestion()
                 }
             }
         }
     }
 
-    /// A standing auto-change flag changed: keep `showAlert` in step with the flags. A card not yet chosen
-    /// is presented now, but only while this list is in front. A card already chosen but not yet visible
-    /// (behind the launch cover - the launch refresh picks from the stored location, and the fresh fix
-    /// that flips the verdict lands before the cover lifts) is simply swapped. A card already on screen
-    /// is dismissed and re-presented a beat later, because a presented confirmation dialog does not
-    /// re-render its title and buttons in place. Flags cleared under a card (its own button, or the
-    /// retirement in `checkIfTraveling`) take the card down. Permission nags are never presented from here.
-    private func autoChangeFlagsDidChange() {
-        let next = nextAlertToPresent.flatMap { $0.isAutoChangeCard ? $0 : nil }
-        switch showAlert {
-        case nil:
-            guard isOnScreen, appRevealed, scenePhase == .active, next != nil else { return }
-            presentStandingAlert()
-        case .travelTurnOnAutomatic, .travelTurnOffAutomatic, .calculationAutomaticChanged:
-            guard next?.id != showAlert?.id else { return }
-            guard appRevealed else {
-                showAlert = next
-                return
-            }
-            showAlert = nil
-            guard next != nil else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                guard showAlert == nil, let again = nextAlertToPresent, again.isAutoChangeCard else { return }
-                showAlert = again
-            }
-        default:
-            break
-        }
-    }
-
-    // Keep alert selection in one place so refresh behavior is easy to follow.
+    #if os(watchOS)
+    // Keep the choice in one place so refresh behavior is easy to follow.
     private var nextAlertToPresent: AlertType? {
-        // Travel dialogs only on the device that owns the auto-check - never on a paired watch, where
-        // the phone decides and these buttons would flip the just-synced value straight back.
-        if settings.ownsTravelingModeAutoCheck {
-            if settings.travelTurnOnAutomatic {
-                return .travelTurnOnAutomatic
-            }
-            if settings.travelTurnOffAutomatic {
-                return .travelTurnOffAutomatic
-            }
-        }
-        // Likewise the calculation card: only on the device that owns the region detection. A paired watch
-        // takes the phone's method, so its buttons would fight the value it was just handed.
+        // Only on the watch that owns the region detection. A paired one takes the phone's method, so its
+        // buttons would fight the value it was just handed.
         if settings.ownsAutomaticCalculationCheck, settings.calculationAutoChanged {
             return .calculationAutomaticChanged
         }
-        #if os(iOS)
-        // Turned itself on while another card was up, or while the tab was not in front.
-        if flight.plan?.startedItself == true { return .flightStarted }
-        #endif
-        // The permission dialogs are the watch's alone since 2026-11-05: the phone shows a card in the
-        // tab instead (`AdhanPermissionSection`). A dismissed one waits a day before it asks again
-        // (`snoozePermissionAlert`).
-        #if !os(iOS)
+        // A dismissed one waits a day before it asks again (`snoozePermissionAlert`).
         let now = Date()
         if !settings.locationNeverAskAgain && settings.showLocationAlert
             && !SimpleMode.isSnoozed(until: settings.locationAlertSnoozedUntil, now: now) {
@@ -1401,43 +1388,15 @@ struct AdhanView: View {
             && !SimpleMode.isSnoozed(until: settings.notificationAlertSnoozedUntil, now: now) {
             return .notificationAlert
         }
-        #endif
         return nil
     }
 
-    #if os(iOS)
-    /// The card's third button. The sheet waits for the card to finish leaving: raised under a
-    /// dialog that is still on its way out, UIKit refuses it ("already presenting").
-    private func openTravelingExplainer() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-            guard !isPresentingOver else { return }
-            settingsSheet = .travelingExplainer
-        }
-    }
-    #endif
-
-    /// The automatic-change cards' copy lives in `Settings.AutoChangeCard`, shared with the settings
-    /// sheet's copy of these dialogs.
-    private var autoChangeCard: Settings.AutoChangeCard? {
-        switch showAlert {
-        case .travelTurnOnAutomatic: return settings.autoChangeCard(.travelOn)
-        case .travelTurnOffAutomatic: return settings.autoChangeCard(.travelOff)
-        case .calculationAutomaticChanged: return settings.autoChangeCard(.calculation)
-        default: return nil
-        }
-    }
-
     private var dialogTitle: String {
-        if let card = autoChangeCard { return card.title }
         switch showAlert {
-        case .locationAlert:
-            return String(localized: "Location Access Needed")
-        case .notificationAlert:
-            return String(localized: "Notifications Off")
-        case .flightStarted:
-            return String(localized: "Flight Mode On")
-        default:
-            return ""
+        case .calculationAutomaticChanged: return settings.autoChangeCard(.calculation).title
+        case .locationAlert: return String(localized: "Location Access Needed")
+        case .notificationAlert: return String(localized: "Notifications Off")
+        case nil: return ""
         }
     }
 
@@ -1445,47 +1404,6 @@ struct AdhanView: View {
     private var alertActions: some View {
         switch showAlert {
         // Accept first, put back second, no destructive red (see `AutoChangeCard`).
-        case .travelTurnOnAutomatic:
-            Button(settings.autoChangeCard(.travelOn).confirmTitle) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    settings.confirmTravelAutomaticChange()
-                }
-            }
-
-            Button(settings.autoChangeCard(.travelOn).overrideTitle) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    settings.overrideTravelingMode(keepOn: false)
-                }
-            }
-
-            // The first card only (`travelingModeExplained`): the explanation, which ends in these
-            // same two answers. Taking it leaves the mode on, as dismissing the card does.
-            #if os(iOS)
-            if let explain = settings.autoChangeCard(.travelOn).explainTitle {
-                Button(explain) {
-                    settings.hapticFeedback()
-                    openTravelingExplainer()
-                }
-            }
-            #endif
-
-        case .travelTurnOffAutomatic:
-            Button(settings.autoChangeCard(.travelOff).confirmTitle) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    settings.confirmTravelAutomaticChange()
-                }
-            }
-
-            Button(settings.autoChangeCard(.travelOff).overrideTitle) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    settings.overrideTravelingMode(keepOn: true)
-                }
-            }
-
         case .calculationAutomaticChanged:
             Button(settings.autoChangeCard(.calculation).confirmTitle) {
                 settings.hapticFeedback()
@@ -1501,14 +1419,8 @@ struct AdhanView: View {
                 }
             }
 
-        // The watch's alone, and no app can open the watch's Settings: the button there did nothing.
+        // No Open Settings: no app can open the watch's Settings.
         case .locationAlert:
-            #if os(iOS)
-            Button("Open Settings") {
-                settings.hapticFeedback()
-                openAppSettings()
-            }
-            #endif
             Button("Never Ask Again", role: .destructive) {
                 settings.hapticFeedback()
                 settings.locationNeverAskAgain = true
@@ -1518,12 +1430,6 @@ struct AdhanView: View {
             }
 
         case .notificationAlert:
-            #if os(iOS)
-            Button("Open Settings") {
-                settings.hapticFeedback()
-                openAppSettings()
-            }
-            #endif
             Button("Never Ask Again", role: .destructive) {
                 settings.hapticFeedback()
                 settings.notificationNeverAskAgain = true
@@ -1532,28 +1438,7 @@ struct AdhanView: View {
                 settings.hapticFeedback()
             }
 
-        case .flightStarted:
-            // Accept first, put back second, as on the traveling card; then the one thing worth saying
-            // to a flight that started itself.
-            #if os(iOS)
-            Button(String(localized: "Keep On")) {
-                settings.hapticFeedback()
-                flight.keepAutomaticStart()
-            }
-            Button(String(localized: "Turn Off")) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) { flight.revertAutomaticStart() }
-            }
-            Button(String(localized: "Choose Where You Land")) {
-                settings.hapticFeedback()
-                flight.keepAutomaticStart()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { openFlightMode() }
-            }
-            #else
-            EmptyView()
-            #endif
-
-        case .none:
+        case nil:
             EmptyView()
         }
     }
@@ -1561,37 +1446,14 @@ struct AdhanView: View {
     @ViewBuilder
     private var alertMessage: some View {
         switch showAlert {
-        case .travelTurnOnAutomatic, .travelTurnOffAutomatic, .calculationAutomaticChanged:
-            Text(autoChangeCard?.message ?? "")
+        case .calculationAutomaticChanged:
+            Text(settings.autoChangeCard(.calculation).message)
         case .locationAlert:
             Text("Please go to Settings and enable location services to accurately determine prayer times.")
         case .notificationAlert:
             Text("Please go to Settings and enable notifications to be notified of prayer times.")
-        case .flightStarted:
-            Text(flightStartedMessage)
-        case .none:
+        case nil:
             EmptyView()
-        }
-    }
-
-    /// The card's sentence: the evidence (so the change does not come from nowhere), then what changed.
-    private var flightStartedMessage: String {
-        #if os(iOS)
-        let what = String(localized: "Prayer times now follow the plane, and Traveling Mode is on with it.")
-        guard let fix = flight.plan?.anchor else { return what }
-        let reading = fix.altitude.map {
-            String(localized: "You are moving at \(FlightFormat.speed(fix.speed)), \(FlightFormat.altitude($0)) up.")
-        } ?? String(localized: "You are moving at \(FlightFormat.speed(fix.speed)).")
-        return "\(reading) \(what)"
-        #else
-        return ""
-        #endif
-    }
-
-    #if os(iOS)
-    private func openAppSettings() {
-        if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
     }
     #endif
@@ -1662,8 +1524,22 @@ private struct DateAndLocationSection: View {
     let qiblaZoom: Namespace.ID
     /// The city's prayer times, on the tab's own sheet, so two sheets are never asked for at once.
     let openCityTimes: () -> Void
+    /// What changed by itself, asked on a card at the place it is about.
+    @Binding var asking: AutomaticQuestion?
+    let explain: () -> Void
+    let chooseLanding: () -> Void
     /// The row's hold menu: the compass full screen.
     let openQibla: () -> Void
+    #endif
+
+    #if os(iOS)
+    /// Under the place's name, so the card's tip points at the city.
+    private var questionAnchor: some View {
+        Color.clear
+            .frame(width: 130, height: 2)
+            .allowsHitTesting(false)
+            .asksAutomaticQuestion($asking, explain: explain, chooseLanding: chooseLanding)
+    }
     #endif
 
     var body: some View {
@@ -1679,12 +1555,14 @@ private struct DateAndLocationSection: View {
             }
             .animation(.easeInOut, value: showBigQibla)
             .onTapGesture(perform: toggleQibla)
+            .overlay(alignment: .bottomLeading) { questionAnchor }
             FlightQiblaRow(timeline: timeline)
         } else {
             CurrentLocationRow(showBigQibla: showBigQibla, isCovered: isCovered, toggleQibla: toggleQibla,
                                openCityTimes: openCityTimes, openQibla: openQibla, qiblaZoom: qiblaZoom)
                 .animation(.easeInOut, value: showBigQibla)
                 .onTapGesture(perform: toggleQibla)
+                .overlay(alignment: .bottomLeading) { questionAnchor }
         }
         #else
         if let hijriDate = settings.hijriDate {
@@ -1743,9 +1621,10 @@ private struct RowCompass: View {
             .padding(.leading)
             .padding(.trailing, 4)
             // The whole row toggles the big compass, which VoiceOver could not find: the
-            // compass is the control it announces.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Qiblah Compass")
+            // compass is the control it announces. Its words are the dial's own, so the way to turn is said at
+            // both sizes, and that the compass is not to be trusted (2026-12-29).
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("Qiblah Compass")
             .accessibilityValue(isBig ? "Expanded" : "Collapsed")
             .accessibilityHint(isBig ? "Shows the small compass" : "Shows the large compass and your coordinates")
             .accessibilityAddTraits(.isButton)
@@ -2139,6 +2018,8 @@ private enum SettingsSheetTarget: String, Identifiable {
     case root, prayerCalculation, travelingMode, flightMode
     /// Notification Settings itself, from the ⋯ menu, the bell's hold menu and a notification's button.
     case notifications
+    /// The iqamah times, from the counter after the adhan.
+    case iqamah
     /// "How Traveling Mode Works", from the first Traveling Mode On card: not a settings page, but
     /// it shares the one sheet this tab may have up at a time.
     case travelingExplainer
@@ -2152,7 +2033,7 @@ private enum SettingsSheetTarget: String, Identifiable {
     /// The settings page the sheet IS, or nil for the whole Prayer Settings.
     var page: SettingsAdhanPage? {
         switch self {
-        case .root, .travelingExplainer, .travelingGuide, .flightExplainer, .notifications: return nil
+        case .root, .travelingExplainer, .travelingGuide, .flightExplainer, .notifications, .iqamah: return nil
         case .prayerCalculation: return .prayerCalculation
         case .travelingMode: return .travelingMode
         case .flightMode: return .flightMode

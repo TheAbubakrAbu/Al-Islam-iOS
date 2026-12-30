@@ -68,6 +68,12 @@ struct RiwayatDifferencesView: View {
 
                     ArticleCallout("**Ḥafṣ, Shuʿbah, Ibn Dhakwān, Rawḥ, Isḥāq, Idrīs, Abū al-Ḥārith, and ad-Dūrī from al-Kisāʾī.** Ḥamzah’s two narrators, **Khalaf and Khallād**, belong here too while they read on, but they ease the hamzah when they stop on a word that has one, a chapter of the science in itself.",
                                    title: "Pronounce it almost everywhere", systemImage: "circle.fill")
+                    ArticleParagraph(verbatim: "That is why a recording of Khalaf from Ḥamzah can sound as if it had no hamzahs. A reciter stops at the end of every āyah, and there Ḥamzah eases the hamzah of the last word: you hear al-mūminūn. The page writes how he reads on, al-muʾminūn (ash-Shāṭibiyyah, line 235; an-Nashr 1/352). Hishām does the same with a hamzah at the very end of a word, and it is transmitted from him in full as well.")
+                    #if os(iOS) && HAS_QURAN
+                    HamzahStopFigure()
+                        .padding(.vertical, 4)
+                    QiraatHamzahDoorRow()
+                    #endif
 
                     ArticleCallout("**Qālūn, ad-Dūrī, as-Sūsī, al-Bazzī, Qunbul, Ruways, Ibn Wardān and Ibn Jammāz**, and **Hishām** in one of his two ways, soften the second of two hamzahs that meet in one word (tas-hīl); **Warsh** softens it or turns it into a long vowel. Qālūn, ad-Dūrī, as-Sūsī, Ibn Wardān, Ibn Jammāz and Hishām also put a short alif between the two (idkhāl).",
                                    title: "Ease the second of two", systemImage: "circle.lefthalf.filled")
@@ -116,7 +122,7 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "Hamzat al-waṣl is the alif that is sounded only when you begin with it and passes silently when you join, like the “al-” of ٱلۡحَمۡدُ. The muṣḥafs write it in two ways.")
 
                     RiwayahSpellingCard(title: "Quran 1:2 (1:1 in the Madinan and Basran counts): “all praise”", [
-                        RiwayahSpelling("Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul, Hishām, Ibn Dhakwān, and the narrators of Ḥamzah, al-Kisāʾī and Khalaf", arabic: "ٱلۡحَمۡدُ", note: "The sign of joining: a small head of the letter ṣād over the alif"),
+                        RiwayahSpelling("Ḥafṣ, Shuʿbah, al-Bazzī, Qunbul, Hishām, Ibn Dhakwān, Ḥamzah, al-Kisāʾī, Khalaf al-ʿĀshir", arabic: "ٱلۡحَمۡدُ", note: "The sign of joining: a small head of the letter ṣād over the alif"),
                         RiwayahSpelling("Qālūn, Warsh, Ibn Wardān, Ibn Jammāz, ad-Dūrī, as-Sūsī, Ruways, Rawḥ", arabic: "اِ۬لۡحَمۡدُ", note: "A dot on the alif, set where the vowel of the join falls: the Madanī hamzat al-waṣl"),
                     ])
 
@@ -211,7 +217,7 @@ struct RiwayatDifferencesView: View {
                     RiwayahSpellingCard(title: "Quran 1:7: “on them”", [
                         RiwayahSpelling("Ḥafṣ and most readings", arabic: "عَلَيۡهِمۡ", note: "ʿalayhim"),
                         RiwayahSpelling("al-Bazzī, Qunbul, Ibn Wardān, Ibn Jammāz", arabic: "عَلَيۡهِمُۥ", note: "ʿalayhimū: the mīm joined to a long ū"),
-                        RiwayahSpelling("Ḥamzah’s narrators, and Yaʿqūb’s", arabic: "عَلَيۡهُمۡ", note: "ʿalayhum: the hāʾ read with a ḍammah"),
+                        RiwayahSpelling("Ḥamzah, Yaʿqūb", arabic: "عَلَيۡهُمۡ", note: "ʿalayhum: the hāʾ read with a ḍammah"),
                     ])
 
                     ArticleParagraph(verbatim: "Warsh joins the mīm only when a hamzah follows, as in his spelling of 2:6 above. Qālūn may join it or not, both being transmitted from him, and his printed muṣḥaf writes it without the wāw. In the app’s texts the small wāw appears 8,037 times in al-Bazzī’s, 7,493 in Ibn Wardān’s, 2,142 in Warsh’s, and about 1,250 times in every other, where it marks mostly the joined pronoun of بِهِۦ that all the readings share.")
@@ -243,7 +249,7 @@ struct RiwayatDifferencesView: View {
 
                 Section(header: ArticleHeader("OTHER THINGS YOU WILL NOTICE")) {
                     RiwayahSpellingCard(title: "Quran 1:4 (1:3 in the Madinan and Basran counts): “Master of the Day of Judgment”", [
-                        RiwayahSpelling("Ḥafṣ, al-Kisāʾī, Yaʿqūb, Khalaf", arabic: "مَٰلِكِ", note: "Māliki: the Owner"),
+                        RiwayahSpelling("Ḥafṣ, al-Kisāʾī, Yaʿqūb, Khalaf al-ʿĀshir", arabic: "مَٰلِكِ", note: "Māliki: the Owner"),
                         RiwayahSpelling("Qālūn, Warsh and the others", arabic: "مَلِكِ", note: "Mālikī: the King"),
                     ])
 
@@ -372,7 +378,7 @@ struct RiwayatDifferencesView: View {
                     RiwayahSpellingCard(title: "Quran 1:6: “the path”", [
                         RiwayahSpelling("Ḥafṣ and most readings", arabic: "ٱلصِّرَٰطَ", note: "ṣirāṭ, with a ṣād"),
                         RiwayahSpelling("Qunbul", arabic: "ٱلصِّۜرَٰطَ", note: "A small sīn over the ṣād: Qunbul reads it sirāṭ, with an s"),
-                        RiwayahSpelling("Khalaf", arabic: "ٱلصِّرَٰطَ", note: "Written as Ḥafṣ writes it; the print colors the ṣād for its shade of zāy"),
+                        RiwayahSpelling("Khalaf from Ḥamzah", arabic: "ٱلصِّرَٰطَ", note: "Written as Ḥafṣ writes it; the print colors the ṣād for its shade of zāy"),
                     ])
                     #if os(iOS)
                     RiwayahRuleCard(model: colorCode, key: "ishmam_sad")
@@ -501,6 +507,37 @@ struct RiwayahSpelling: Hashable {
         self.arabic = arabic
         self.note = note
     }
+
+    #if os(iOS) && HAS_QURAN
+    /// The readers `riwayat` names, for their pills, and what else it says ("and most readings", "After a
+    /// kasrah, 1:7"). An imam's name is both his narrators; ad-Dūrī alone is Abū ʿAmr's.
+    var readers: (tags: [String], rest: String?) {
+        var tags: [String] = [], rest: [String] = []
+        for piece in riwayat.components(separatedBy: ", ") {
+            let parts = piece.components(separatedBy: " and ")
+            if let named = Self.names[parts[0]] {
+                tags += named
+                if parts.count > 1 { rest.append("and " + parts.dropFirst().joined(separator: " and ")) }
+            } else {
+                rest.append(piece)
+            }
+        }
+        return (tags, rest.isEmpty ? nil : rest.joined(separator: ", "))
+    }
+
+    private static let names: [String: [String]] = {
+        let R = Settings.Riwayah.self
+        return [
+            "Ḥafṣ": [R.hafsTag], "Shuʿbah": [R.shubah], "Qālūn": [R.qaloon], "Warsh": [R.warsh], "al-Bazzī": [R.buzzi], "Qunbul": [R.qunbul],
+            "ad-Dūrī": [R.duri], "as-Sūsī": [R.susi], "Hishām": [R.hisham], "Ibn Dhakwān": [R.ibnDhakwan],
+            "Khalaf from Ḥamzah": [R.khalaf], "Khalaf": [R.khalaf], "Khallād": [R.khallad],
+            "Abū al-Ḥārith": [R.abuHarith], "ad-Dūrī from al-Kisāʾī": [R.duriKisai], "Ibn Wardān": [R.ibnWardan], "Ibn Jammāz": [R.ibnJammaz],
+            "Ruways": [R.ruways], "Rawḥ": [R.rawh], "Isḥāq": [R.ishaq], "Idrīs": [R.idris],
+            "Ḥamzah": [R.khalaf, R.khallad], "al-Kisāʾī": [R.abuHarith, R.duriKisai], "Yaʿqūb": [R.ruways, R.rawh],
+            "Khalaf al-ʿĀshir": [R.ishaq, R.idris],
+        ]
+    }()
+    #endif
 }
 
 /// A word as each group of riwayat writes it, one row per spelling, the Arabic set in the Hafs Uthmani
@@ -538,17 +575,14 @@ struct RiwayahSpellingCard: View {
                         // left edge in a right-to-left layout).
                         .environment(\.layoutDirection, .leftToRight)
 
-                    Text(spelling.riwayat)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    who(spelling, accent: accent)
 
                     Text(quranicInline: spelling.note, size: 12, relativeTo: .caption)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .contain)
 
                 if index < spellings.count - 1 {
                     Divider()
@@ -565,6 +599,27 @@ struct RiwayahSpellingCard: View {
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(accent.opacity(0.2), lineWidth: 1))
         )
         .padding(.vertical, 3)
+    }
+
+    /// Who writes it so: their pills on the phone, as on every qiraat page, and their names where there are none.
+    @ViewBuilder
+    private func who(_ spelling: RiwayahSpelling, accent: Color) -> some View {
+        #if os(iOS) && HAS_QURAN
+        let readers = spelling.readers
+        if !readers.tags.isEmpty {
+            QiraatReadersFlow(tags: readers.tags, accent: accent, compact: true, showsBeta: false)
+        }
+        if let rest = readers.rest { name(rest) }
+        #else
+        name(spelling.riwayat)
+        #endif
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(.primary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

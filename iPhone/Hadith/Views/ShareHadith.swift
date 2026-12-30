@@ -987,8 +987,6 @@ struct HadithShareSheet: View {
     @State private var generatedImage: UIImage?
     @State private var activityItems: [Any] = []
     @State private var showingActivityView = false
-    /// Whether the last system share actually completed (vs. cancelled): see the activity sheet below.
-    @State private var didCompleteShare = false
     @State private var didInit = false
     @State private var didFinishInitialSetup = false
     @State private var isGeneratingImage = false
@@ -1103,108 +1101,18 @@ struct HadithShareSheet: View {
 
     var body: some View {
         let parts = self.parts
-        let title = self.title
 
-        SheetNavigationContainer {
-            VStack(spacing: 0) {
-                // What is being made comes first, the picture, the words or a link; the preview and
-                // the choices under it follow. Past `imageHadithLimit` narrations there is no card.
-                Picker("Action Mode", selection: $actionMode) {
-                    if imageAllowed { Text("Image").tag(ActionMode.image) }
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
-                .padding(.bottom, 6)
-
-                // The preview takes every point the controls leave it.
-                GeometryReader { slot in
-                    ZStack {
-                        switch actionMode {
-                        case .link:
-                            ShareLinkPreview(title: linkTitle, link: shareLink)
-                        case .image:
-                            if let img = generatedImage {
-                                // The PREVIOUS image stays on screen while a regeneration runs (it is
-                                // never nilled mid-flight), dimmed slightly so the swap reads as an update.
-                                ShareCardPreview(image: img, slot: slot.size, dimmed: isGeneratingImage) {
-                                    ShareCopyMenu(text: composed, image: img)
-                                }
-                            } else {
-                                // First render only.
-                                LoadingStateView(message: nil, symbol: "photo", size: .page)
-                            }
-                        case .text:
-                            // With the English in it the preview reads left to right in the Arabic
-                            // interface too, as the shared text does; Arabic alone follows the interface.
-                            ShareTextPreview(text: composedAttributedText, slot: slot.size,
-                                             leftToRight: options.english && parts.english) {
-                                ShareCopyMenu(text: composed, image: generatedImage)
-                            }
-                        }
-                    }
-                    .frame(width: slot.size.width, height: slot.size.height)
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut(duration: 0.2), value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                // The card's design and what goes on it (or into the text); a link carries neither.
-                // What shapes the Arabic rather than choosing what is shared (the face, the tashkeel
-                // switch) is in the toolbar menu: `optionsMenu`.
-                if actionMode != .link {
-                    VStack(spacing: 12) {
-                        if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
-                        includeRow(parts)
-                    }
-                    .padding(.top, 10)
-                }
-
-                if !imageAllowed {
-                    // Past `imageHadithLimit` there is no card, and the sheet says why instead of greying
-                    // a segment (the ayah sheet's words).
-                    Text("Image cards are for up to \(Self.imageHadithLimit) hadiths; a longer selection shares as text.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 24)
-                        .padding(.top, 4)
-                }
-
-                ShareSheetActions(isSharing: isSharing, copy: performCopyOrGenerate, share: performShareOrGenerate)
-                    .sheet(isPresented: $showingActivityView) {
-                        // didCompleteShare gates the auto-dismiss below: cancelling the system sheet
-                        // must not throw away the configured preview.
-                        if #available(iOS 16.0, *) {
-                            ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                                .presentationDetents([.medium])
-                        } else {
-                            ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                        }
-                    }
-            }
-            .navigationTitle(title)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    // The options only shape the Arabic: nothing to offer without it, or for a link.
-                    if options.arabic, parts.arabic, actionMode != .link {
-                        optionsMenu
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            // Full-size before the wash so the background always covers the whole sheet.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
+        ShareSheetFrame(title: hadiths.count > 1 ? title : String(localized: "Share Hadith"), mode: $actionMode, modes: imageAllowed ? [.image, .text, .link] : [.text, .link], backdrop: $storedBackdrop,
+                        isSharing: isSharing, showsSystemSheet: $showingActivityView, items: activityItems,
+                        notes: imageAllowed ? [] : [String(localized: "Image cards are for up to \(Self.imageHadithLimit) hadiths; a longer selection shares as text.")],
+                        showsOptions: options.arabic && parts.arabic,
+                        copy: performCopyOrGenerate, share: performShareOrGenerate) { slot in
+            preview(in: slot, english: options.english && parts.english)
+        } includes: {
+            includeRow(parts)
+        } options: {
+            optionsMenu
         }
-        // Switched to the card in a sheet that opened at the medium detent (on Text): the card is
-        // drawn at its real size, so the sheet rises to show it.
-        .sheetPrefersLarge(didFinishInitialSetup && actionMode == .image && imageAllowed)
-        .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
             didInit = true
@@ -1245,14 +1153,29 @@ struct HadithShareSheet: View {
             if imageAllowed, newValue != .link { storedActionModeRaw = newValue.rawValue }
             if newValue == .image && generatedImage == nil { generatePreviewImage() }
         }
-        .onChange(of: showingActivityView) { open in
-            // Close the whole sheet only after a COMPLETED share. On cancel, stay put with the
-            // configured preview intact.
-            if !open && didCompleteShare {
-                // A finished share with the sheet on its way out: a natural break for the review
-                // prompt (AppReview.swift). `ActivityView` has already counted the share itself.
-                AppReviewManager.shared.notePause()
-                presentationMode.wrappedValue.dismiss()
+    }
+
+    @ViewBuilder
+    private func preview(in slot: CGSize, english: Bool) -> some View {
+        switch actionMode {
+        case .link:
+            ShareLinkPreview(title: linkTitle, link: shareLink)
+        case .image:
+            if let img = generatedImage {
+                // The PREVIOUS image stays on screen while a regeneration runs (it is
+                // never nilled mid-flight), dimmed slightly so the swap reads as an update.
+                ShareCardPreview(image: img, slot: slot, dimmed: isGeneratingImage) {
+                    ShareCopyMenu(text: composed, image: img)
+                }
+            } else {
+                // First render only.
+                LoadingStateView(message: nil, symbol: "photo", size: .page)
+            }
+        case .text:
+            // With the English in it the preview reads left to right in the Arabic
+            // interface too, as the shared text does; Arabic alone follows the interface.
+            ShareTextPreview(text: composedAttributedText, slot: slot, leftToRight: english) {
+                ShareCopyMenu(text: composed, image: generatedImage)
             }
         }
     }
@@ -1342,7 +1265,7 @@ struct HadithShareSheet: View {
     /// What shapes the Arabic on the card, as the toolbar options menu (Design Grammar 6, the ayah
     /// share sheet's layout): the face in image mode, and the tashkeel switch.
     private var optionsMenu: some View {
-        Menu {
+        ShareOptionsMenu {
             if actionMode == .image {
                 // The face is a property of the drawn card, not of the text.
                 ArabicFaceMenuRows(
@@ -1357,12 +1280,7 @@ struct HadithShareSheet: View {
                 Label("Hide Tashkeel and Signs", systemImage: "textformat")
             }
             .toggleStyle(.automatic)
-        } label: {
-            Image(systemName: "slider.horizontal.3")
         }
-        .fixedMenuOrder()
-        .tint(settings.accentColor.color)
-        .accessibilityLabel("Share options")
     }
 
     // MARK: Copy and share
@@ -1383,7 +1301,6 @@ struct HadithShareSheet: View {
 
     private func presentShareSheet(with items: [Any]) {
         animateShare {
-            didCompleteShare = false
             activityItems = items
             showingActivityView = true
         }

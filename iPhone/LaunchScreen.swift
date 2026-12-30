@@ -610,7 +610,7 @@ struct LaunchScreenBackground: View {
 /// 12 MB of a phone's memory behind every tab (2026-12-15), and were the whole "Image IO" line of the
 /// watch's. "<title> Tile" is the 300 px copy and "<title> Launch" the 512 px one; an app whose catalog
 /// has neither draws the full image, and so does an icon that is no bigger than its copy to begin with
-/// (Sabacc Droid's, which is see-through where its tile has a white ground).
+/// (Sabacc Droid's).
 enum AppIconArt {
     private static let copies: [(suffix: String, pixels: CGFloat)] = [(" Tile", 300), (" Launch", 512)]
 

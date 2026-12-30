@@ -28,6 +28,156 @@ func topmostViewController() -> UIViewController? {
     return top
 }
 
+// MARK: - Where the finger was
+
+/// Where the reader last touched the app. iOS 26 draws a question as a card at the control that asked, and
+/// one that names no control as an ALERT in the middle of the screen, whatever style it was given (Abu,
+/// 2026-12-30: "when I remove a bookmark it seems like there is an alert"). A question raised from a menu, a
+/// swipe or a tile has no control of its own to name, so it names the place that was touched.
+@MainActor
+enum LastTouch {
+    private static var point = CGPoint.zero
+    private static var date = Date.distantPast
+    private static weak var window: UIWindow?
+    private static var observer: NSObjectProtocol?
+
+    /// Once, at launch: every window the app opens is watched, and no gesture waits on it.
+    static func install() {
+        guard observer == nil else { return }
+        observer = NotificationCenter.default.addObserver(forName: UIWindow.didBecomeVisibleNotification, object: nil, queue: .main) { note in
+            guard let window = note.object as? UIWindow else { return }
+            MainActor.assumeIsolated { watch(window) }
+        }
+    }
+
+    private static func watch(_ window: UIWindow) {
+        guard window.windowLevel == .normal,
+              !(window.gestureRecognizers ?? []).contains(where: { $0.name == "LastTouch" }) else { return }
+        let watcher = CardTouchWatcher(target: nil, action: nil)
+        watcher.name = "LastTouch"
+        watcher.began = { [weak window] touch in
+            guard let window, !isOnMenu(touch) else { return }
+            note(touch.location(in: window), in: window)
+        }
+        window.addGestureRecognizer(watcher)
+    }
+
+    static func note(_ point: CGPoint, in window: UIWindow?) {
+        self.point = point
+        self.window = window
+        date = Date()
+    }
+
+    /// A choice in an open menu: the menu is gone when the question comes, so the row it was held on stays
+    /// the place. Only the class's name is read, and a name that changes costs no more than an arrow that
+    /// points where the menu was.
+    private static func isOnMenu(_ touch: UITouch) -> Bool {
+        var view = touch.view
+        while let current = view {
+            if String(describing: type(of: current)).contains("ContextMenu") { return true }
+            view = current.superview
+        }
+        return false
+    }
+
+    /// The touched place in the window, a finger wide, unless it was too long ago to be what asked.
+    static var rect: CGRect? {
+        guard Date().timeIntervalSince(date) < 60 else { return nil }
+        return CGRect(x: point.x - 18, y: point.y - 18, width: 36, height: 36)
+    }
+
+    static func rect(in view: UIView) -> CGRect? {
+        guard let rect, let window, view.window === window else { return nil }
+        return view.convert(rect, from: window).intersection(view.bounds).nonEmpty
+    }
+}
+
+private extension CGRect {
+    var nonEmpty: CGRect? { isNull || isEmpty ? nil : self }
+}
+
+// MARK: - One shape for every question
+
+extension UIAlertController {
+    /// A question raised here rather than by a SwiftUI view: a card at the place that was touched, and for one
+    /// nobody `asked` for (Did you pray?, Update Available) a card at the foot of the iPhone's screen or in the
+    /// middle of the iPad's and the Mac's. Never an alert, and never drawn like one: since iOS 26 a sheet
+    /// without a place to point at is (`LastTouch`). Before iOS 26 the iPhone's sheet slides up from the bottom.
+    @MainActor
+    static func question(title: String, message: String, over presenter: UIViewController, asked: Bool = false) -> UIAlertController {
+        let sheet = UIAlertController(title: title, message: message, preferredStyle: .actionSheet)
+        // The app's accent on the sheet's buttons, the way SwiftUI's own confirmation dialogs get it.
+        sheet.view.tintColor = UIColor(Settings.shared.accentColor.color)
+        guard let popover = sheet.popoverPresentationController, let view = presenter.view else { return sheet }
+        popover.sourceView = view
+        if asked, let touched = LastTouch.rect(in: view) {
+            popover.sourceRect = touched
+        } else {
+            let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+            popover.sourceRect = CGRect(x: view.bounds.midX, y: isPhone ? view.bounds.maxY - view.safeAreaInsets.bottom - 24 : view.bounds.midY,
+                                        width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        return sheet
+    }
+
+    /// The button that answers nothing ("Dismiss", "Later"), for a question nobody asked for. A card drops a
+    /// button in the Cancel style, so there it is an ordinary one.
+    func addWayOut(_ title: String, handler: (() -> Void)? = nil) {
+        let slidesUp: Bool
+        if #available(iOS 26.0, *) { slidesUp = false } else { slidesUp = UIDevice.current.userInterfaceIdiom == .phone }
+        addAction(UIAlertAction(title: title, style: slidesUp ? .cancel : .default) { _ in handler?() })
+    }
+}
+
+// MARK: - A page's own question
+
+/// `confirmationDialog` for a question held by a whole page (its trash button, its X, a menu's item). The
+/// system's card points at whatever the dialog hangs on, and on a page that is the middle of nothing, so it
+/// hangs on the place that was touched instead. A dialog on the one button that asks needs none of this.
+extension View {
+    func questionDialog<A: View, M: View>(_ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .visible,
+                                          @ViewBuilder actions: @escaping () -> A, @ViewBuilder message: @escaping () -> M) -> some View {
+        modifier(QuestionAtTouch(title: Text(title), isPresented: isPresented, actions: actions, message: message))
+    }
+
+    @_disfavoredOverload
+    func questionDialog<S: StringProtocol, A: View, M: View>(_ title: S, isPresented: Binding<Bool>, titleVisibility: Visibility = .visible,
+                                                            @ViewBuilder actions: @escaping () -> A, @ViewBuilder message: @escaping () -> M) -> some View {
+        modifier(QuestionAtTouch(title: Text(title), isPresented: isPresented, actions: actions, message: message))
+    }
+
+    func questionDialog<A: View>(_ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .visible,
+                                 @ViewBuilder actions: @escaping () -> A) -> some View {
+        modifier(QuestionAtTouch(title: Text(title), isPresented: isPresented, actions: actions, message: { EmptyView() }))
+    }
+}
+
+private struct QuestionAtTouch<A: View, M: View>: ViewModifier {
+    let title: Text
+    @Binding var isPresented: Bool
+    @ViewBuilder let actions: () -> A
+    @ViewBuilder let message: () -> M
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            GeometryReader { page in
+                let frame = page.frame(in: .global)
+                let touched = LastTouch.rect ?? CGRect(x: frame.midX, y: frame.midY, width: 0, height: 0)
+                Color.clear
+                    .frame(width: max(touched.width, 1), height: max(touched.height, 1))
+                    .confirmationDialog(title, isPresented: $isPresented, titleVisibility: .visible, actions: actions, message: message)
+                    .position(x: min(max(touched.midX - frame.minX, 0), page.size.width),
+                              y: min(max(touched.midY - frame.minY, 0), page.size.height))
+            }
+            // Places are counted from the left here, in Arabic too.
+            .environment(\.layoutDirection, .leftToRight)
+            .allowsHitTesting(false)
+            .accessibilityHidden(!isPresented)
+        }
+    }
+}
+
 // MARK: - Removing a saved mark always asks first
 
 /// The one question every unbookmark and unfavorite asks before it happens (Abu, 2026-09-07: "if you
@@ -44,22 +194,12 @@ enum RemovalConfirmation {
         }
 
         Settings.shared.hapticWarning()
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .actionSheet)
+        let alert = UIAlertController.question(title: title, message: message, over: top, asked: true)
         alert.addAction(UIAlertAction(title: confirmTitle, style: .destructive) { _ in
             Settings.shared.hapticFeedback()
             withAnimation(.easeInOut) { onConfirm() }
         })
         alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
-        // The app's accent on the sheet's buttons, the way SwiftUI's own confirmation dialogs get it.
-        alert.view.tintColor = UIColor(Settings.shared.accentColor.color)
-        // iPad requires an anchor or the popover asserts on presentation. iPhone gets none: the sheet
-        // slides up from the bottom with its Cancel button, whereas an anchor made iOS 26 float it
-        // mid-screen as a popover (verified on the iPhone 17 Pro simulator).
-        if UIDevice.current.userInterfaceIdiom != .phone, let popover = alert.popoverPresentationController {
-            popover.sourceView = top.view
-            popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
-            popover.permittedArrowDirections = []
-        }
         top.present(alert, animated: true)
     }
 }
@@ -271,6 +411,20 @@ extension HadithStore {
 #endif
 #else
 import SwiftUI
+
+extension View {
+    /// The watch's dialogs fill its screen, so there is no place to point at.
+    func questionDialog<A: View, M: View>(_ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .visible,
+                                          @ViewBuilder actions: @escaping () -> A, @ViewBuilder message: @escaping () -> M) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility, actions: actions, message: message)
+    }
+
+    @_disfavoredOverload
+    func questionDialog<S: StringProtocol, A: View, M: View>(_ title: S, isPresented: Binding<Bool>, titleVisibility: Visibility = .visible,
+                                                            @ViewBuilder actions: @escaping () -> A, @ViewBuilder message: @escaping () -> M) -> some View {
+        confirmationDialog(title, isPresented: isPresented, titleVisibility: titleVisibility, actions: actions, message: message)
+    }
+}
 
 // MARK: - watchOS: the same entry points, no dialog
 

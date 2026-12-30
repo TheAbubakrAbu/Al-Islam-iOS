@@ -819,6 +819,14 @@ struct WordSimplifier {
         return unit.base == "م" && opening.base == "ب" ? .hidesMeem : .plain
     }
 
+    /// Whether `next` opens on a connecting alif. The word before it is then read straight into it and that alif
+    /// is not said, even where the word before does not change at all, which is all `juncture` answers for
+    /// (Abu, 2026-12-29, of نَبَأَ ٱبۡنَيۡ in 5:27: "next word I believe is with a hamzatul wasl but not shown").
+    static func opensOnWasl(_ next: String?) -> Bool {
+        guard let next, let opening = units(of: next).first(where: isLetter) else { return false }
+        return opening.base.value == wasl
+    }
+
     /// The fifteen letters a noon with no vowel, or a tanween's, is hidden before (ikhfaa).
     private static let hidingLetters: Set<UInt32> = [0x062A, 0x062B, 0x062C, 0x062F, 0x0630, 0x0632, 0x0633, 0x0634,
                                                      0x0635, 0x0636, 0x0637, 0x0638, 0x0641, 0x0642, 0x0643]
@@ -1574,10 +1582,10 @@ struct WordLettersCard: View {
         .accessibilityElement(children: .combine)
         switch fact.link {
         case .baaHaa:
-            NavigationLink { BaaHaaShapesView() } label: { row.contentShape(Rectangle()) }
+            NavigationLink { LazyDestination { BaaHaaShapesView() } } label: { row.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
         case .laamAlif:
-            NavigationLink { LaamAlifShapesView() } label: { row.contentShape(Rectangle()) }
+            NavigationLink { LazyDestination { LaamAlifShapesView() } } label: { row.contentShape(Rectangle()) }
                 .buttonStyle(.plain)
         case nil:
             row
@@ -1695,6 +1703,12 @@ struct WordSimplePage: View {
     @AppStorage("wordSimpleMerged") private var merged = true
     /// Tajweed colors on this page: "" as the reader has them, "on" or "off" once switched here.
     @AppStorage("wordSimpleTajweed") private var tajweedChoice = ""
+    /// The simple word's letters a space apart: "" as Arabic Beginner Mode has the reader, "on" or "off" once
+    /// switched here (Abu, 2026-12-29: "Incorporate Arabic beginner mode in simple?").
+    @AppStorage("wordSimpleLettersApart") private var apartChoice = ""
+    /// The page's LETTER BY LETTER card, folded until Start or a letter opens it. The word card owns the flag,
+    /// as it does the Tajweed tab's, so the walk stays open from word to word.
+    var lettersOpen: Binding<Bool> = .constant(false)
 
     private var options: WordSimplifier.Options {
         WordSimplifier.Options(smallLetters: smallLetters, shaddah: shaddah, tanween: tanween, silent: silent,
@@ -1720,6 +1734,31 @@ struct WordSimplePage: View {
     }
 
     private var simpleFontName: String { WordSimplifier.simpleFaceName(for: fontName) }
+
+    private var lettersApart: Bool {
+        apartChoice.isEmpty ? settings.beginnerMode : apartChoice == "on"
+    }
+
+    /// Set back to what Beginner Mode has, the page follows it again.
+    private var apartSwitch: Binding<Bool> {
+        Binding(get: { lettersApart },
+                set: { apartChoice = $0 == settings.beginnerMode ? "" : ($0 ? "on" : "off") })
+    }
+
+    /// A word with a space between its letters, as Arabic Beginner Mode writes the reader's
+    /// (`String.beginnerSpaced`: a letter gap is one space, so the gap between two words comes out as three).
+    /// Each letter keeps its color and its underline; the gaps wear neither.
+    static func lettersApart(_ text: AttributedString) -> AttributedString {
+        var out = AttributedString()
+        var index = text.startIndex
+        while index < text.endIndex {
+            let next = text.characters.index(after: index)
+            if index != text.startIndex { out += AttributedString(" ") }
+            out += AttributedString(text[index..<next])
+            index = next
+        }
+        return out
+    }
 
     // MARK: The ways it is read
 
@@ -1795,6 +1834,8 @@ struct WordSimplePage: View {
         var beats: [(beat: WordSimplifier.Beat, text: AttributedString)] = []
         /// A simple word on the page has letters underlined, so the line that says what the underline means is shown.
         var underlines = false
+        /// The simple word with its own ending, for LETTER BY LETTER.
+        var spelled = ""
 
         var forms: [Form] { rows.flatMap(\.forms) }
         func forms(_ reading: Reading) -> [Form] { rows.first { $0.readings.contains(reading) }?.forms ?? [] }
@@ -1858,9 +1899,12 @@ struct WordSimplePage: View {
         // Which of the three are the same: the letters, and the colors while they are on. What the next word does
         // is heard even where the switches and the colors leave it unwritten.
         let nextChangesIt = WordSimplifier.juncture(word, into: next?.text) != .plain || drafts[.alone] != drafts[.keepGoing]
+        // A next word that opens on a connecting alif is shown even when it leaves this word as it is: the two
+        // are read joined and that alif is not said, which only the pair of them shows.
+        let joinsNext = WordSimplifier.opensOnWasl(next?.text)
         let rows: [[Reading]]
         if !nextChangesIt {
-            rows = drafts[.keepGoing] == drafts[.stop] ? [[.keepGoing, .stop]] : [[.keepGoing], [.stop]]
+            rows = drafts[.keepGoing] == drafts[.stop] && !joinsNext ? [[.keepGoing, .stop]] : [[.keepGoing], [.stop]]
         } else if drafts[.alone] == drafts[.stop] {
             rows = [[.keepGoing], [.alone, .stop]]
         } else {
@@ -1871,14 +1915,16 @@ struct WordSimplePage: View {
         for readings in rows {
             guard let reading = readings.last else { continue }
             var row = Row(readings: readings)
-            let shown = nextChangesIt && reading == .keepGoing ? next?.text : nil
+            let shown = (nextChangesIt || joinsNext) && reading == .keepGoing ? next?.text : nil
+            let nextMarks = shown.map(nextWordMarks)
             // What the colors do not say while they are off: the letters this way of reading has of its own.
             let other: Reading = reading == .keepGoing ? (nextChangesIt ? .alone : .stop) : .keepGoing
             for spelling in Spelling.allCases {
                 guard let draft = drafts[reading]?[spelling] else { continue }
                 let font = spelling == .written ? fontName : simpleFontName
                 let after = shown.map { nextWord($0, spelling) }
-                if spelling == .simple, let normal = drafts[reading]?[.written], normal.worn == draft.worn,
+                // Letters set apart are never drawn as the mushaf's joined word is.
+                if spelling == .simple, !lettersApart, let normal = drafts[reading]?[.written], normal.worn == draft.worn,
                    shown.map({ nextWord($0, .written) }) == after,
                    WordSimplifier.isDrawnAlike(normal.text, draft.text, givesLastYaaDots: font != fontName) {
                     // One word for the two of them when they are drawn alike (Abu, 2026-12-21: "if simple and normal
@@ -1902,12 +1948,24 @@ struct WordSimplePage: View {
                         underline(&row.forms[first].text, normal.changed)
                         out.underlines = true
                     }
+                    // The word read into, on the mushaf's side: it stands after the word and a space.
+                    if let marks = nextMarks?.written, !marks.isEmpty, let normal = drafts[reading]?[.written],
+                       let first = row.forms.indices.first, row.forms[first].spelling == .written {
+                        let start = (normal.text as NSString).length + 1
+                        underline(&row.forms[first].text, marks.map { NSRange(location: $0.location + start, length: $0.length) })
+                        out.underlines = true
+                    }
                 }
                 if let after {
                     var dimmed = AttributedString(" " + after)
                     dimmed.foregroundColor = Self.nextWordColor
+                    if spelling == .simple, let marks = nextMarks?.simple, !marks.isEmpty {
+                        underline(&dimmed, marks.map { NSRange(location: $0.location + 1, length: $0.length) })
+                        out.underlines = true
+                    }
                     text += dimmed
                 }
+                if spelling == .simple, lettersApart { text = Self.lettersApart(text) }
                 var seen = Set<TajweedWordRule>()
                 row.forms.append(Form(spelling: spelling, reading: reading, text: text, fontName: font,
                                       rules: draft.worn.compactMap { $0 }.filter { seen.insert($0).inserted },
@@ -1931,6 +1989,7 @@ struct WordSimplePage: View {
             let worn = beat.origins.map { $0?.rule(in: stopPainters, longVowel: longVowel) }
             return (beat, TajweedStore.shared.paintedWord(beat.arabic, painters: worn, fontName: simpleFontName))
         }
+        out.spelled = drafts[.alone]?[.simple]?.text ?? ""
         return out
     }
 
@@ -1987,6 +2046,14 @@ struct WordSimplePage: View {
                                        context: .readInto(merged && mergesIntoNext(next) ? .merged : .joined)).text
     }
 
+    /// The letters of the word read into that its two spellings write differently, as ranges of each: a
+    /// connecting alif that is not said, a shaddah the word before merged into.
+    private func nextWordMarks(_ next: String) -> (simple: [NSRange], written: [NSRange]) {
+        let context = WordSimplifier.Context.readInto(merged && mergesIntoNext(next) ? .merged : .joined)
+        return changedLetters(of: WordSimplifier.simplify(next, options: options, context: context),
+                              from: WordSimplifier.simplify(next, options: .asWritten), source: next, context: context)
+    }
+
     /// Behind the word, and still 3:1 on its card in light and dark.
     private static let nextWordColor = Color.primary.opacity(0.45)
 
@@ -2032,7 +2099,12 @@ struct WordSimplePage: View {
         case .stretches: on = String(localized: "The long vowel is stretched for the next word’s hamza")
         // Its sign, under this line, says it.
         case .pauses: on = nil
-        case .plain: on = hasTaa ? taa : String(localized: "The next word does not change it")
+        case .plain:
+            // Nothing happens to this word, but the two are read as one when the next opens on a connecting alif.
+            let joined = WordSimplifier.opensOnWasl(next?.text)
+                ? String(localized: "Read straight into the next word: its connecting alif is not said") : nil
+            on = hasTaa ? [taa, joined].compactMap { $0 }.joined(separator: "\n")
+                : joined ?? String(localized: "The next word does not change it")
         }
         let into: String?
         switch next?.place {
@@ -2136,6 +2208,21 @@ struct WordSimplePage: View {
                 }
             }
 
+            // The simple word a letter at a time, as the Tajweed tab walks the mushaf's (Abu, 2026-12-29: "maybe
+            // something similar for simple mode"): each letter's shape, its sound, where it is said and its marks,
+            // and the letter opens its page. No rule is painted on a simple word, so the card speaks of none.
+            if !content.spelled.isEmpty {
+                WordLetterWalkthrough(
+                    steps: TajweedStore.shared.wordSteps(surah: 0, ayah: 0, text: content.spelled,
+                                                         wordRange: NSRange(location: 0, length: content.spelled.utf16.count),
+                                                         painted: false),
+                    causes: [:], notes: [], weights: [], endsAyah: false,
+                    fontName: simpleFontName,
+                    isOpen: lettersOpen,
+                    plain: true
+                )
+            }
+
             if !content.changes.isEmpty {
                 StudyCard(title: String(localized: "WHAT CHANGED")) {
                     // Columns, so the arrows stand under each other whatever the letters' widths.
@@ -2149,6 +2236,9 @@ struct WordSimplePage: View {
 
             StudyCard(title: String(localized: "HOW SIMPLE")) {
                 VStack(alignment: .leading, spacing: 4) {
+                    SettingsToggle(String(localized: "Letters apart"),
+                                   caption: String(localized: "A space between the letters, as Arabic Beginner Mode writes them"),
+                                   isOn: apartSwitch)
                     SettingsToggle(String(localized: "Small letters in full"),
                                    caption: String(localized: "A small alif, waaw or yaa written as a full letter"),
                                    isOn: $smallLetters)

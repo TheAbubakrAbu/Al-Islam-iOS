@@ -403,8 +403,8 @@ extension GrammarFoundation {
 
 // MARK: - The page
 
-/// A page of Grammar Foundations: on the phone its cards, its search bar with its share circle, and Show as
-/// Slides in the bar; on the watch the same parts in order, without the picture.
+/// A page of Grammar Foundations: on the phone its cards, its search bar, and Show as Slides
+/// in its ⋯; on the watch the same parts in order, without the picture.
 struct GrammarFoundationPageView: View {
     @Environment(\.appearance) private var appearance
 
@@ -485,7 +485,9 @@ struct GrammarFoundationPageView: View {
             .themedListRowBackground()
         }
         .searchablePage(id: topic.pageID,
-                        share: PageShare(link: .foundation(topic.linkKey), title: topic.title),
+                        share: PageShare(link: .foundation(topic.linkKey), title: topic.title, sheetTitle: String(localized: "Share Lesson"),
+                                             source: String(localized: "Grammar Foundations"),
+                                             text: { page.passages(examples).map { $0.heading.isEmpty ? $0.text : $0.heading + "\n" + $0.text }.joined(separator: "\n\n") }),
                         page: {
                             IslamArticle.searchable(id: topic.pageID, title: topic.title, passages: page.passages(examples).map {
                                 IslamArticle.PagePassage(heading: $0.heading, anchor: $0.anchor, text: $0.text)

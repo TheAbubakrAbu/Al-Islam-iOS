@@ -181,6 +181,27 @@ enum ArabicTopicCatalog {
                    "silah", "sakt", "no seat", "hamza on the line", "khalil", "maghribi", "warsh dot",
                    "ألف صغيرة", "ألف خنجرية", "المصيطرون", "بصطة"])
 
+    /// Which letter carries a hamza and why (Abu, 2026-12-29: "Explain in Arabic alphabet why Hamza on waw and
+    /// yaa and alif and normal exist"): the Letters shelf's fourth tile, beside the vowel letters it borrows.
+    static let hamzaSeats = ArabicTopic(
+        id: "hamzaSeats", section: .letters,
+        title: String(localized: "Seats of the Hamzah"), caption: String(localized: "Why it sits on an alif, a wāw or a yāʾ"),
+        specimen: HamzaSeatsView.specimen, face: .uthmani,
+        aliases: ["Hamza", "Hamzah", "Hamza Seats", "Hamza on Waaw", "Hamza on Yaa", "Hamza on Alif", "همزة", "كرسي الهمزة",
+                  "الهمزة المتوسطة", "الهمزة المتطرفة"],
+        keywords: ["seat", "chair", "hamza on waw", "hamza on ya", "hamza rule", "spelling", "how many hamzas",
+                   "fatha in the middle", "أ", "إ", "ؤ", "ئ", "ء", "ـٔ"])
+
+    /// A waaw that became a yaa and one that is only spelled (Abu, 2026-12-29: "Explain why for qaffayna and
+    /// salaah the waw is replaced with yaa or alif"): beside Alif Maqsurah or Yaa on the Shapes shelf.
+    static let waawChanges = ArabicTopic(
+        id: "waawChanges", section: .shapes,
+        title: String(localized: "When a Wāw Changes"), caption: String(localized: "Qaffaynā, aṣ-ṣalāh and words like them"),
+        specimen: WaawChangesView.specimen, face: .uthmani,
+        aliases: ["Waw Changes", "Waaw Changes", "Qaffayna", "Salah Spelling", "قفينا", "الصلوة", "الصلاة"],
+        keywords: ["waw to yaa", "waw to alif", "waaw becomes yaa", "zakah", "hayah", "riba", "spelled with waw",
+                   "weak letter", "tafkheem", "الزكوة", "الحيوة", "الربوا", "إبدال"])
+
     static let pronouns = ArabicTopic(
         id: "pronouns", section: .grammar,
         title: ArabicGrammarTopic.pronouns.title, caption: ArabicGrammarTopic.pronouns.caption,
@@ -282,12 +303,13 @@ enum ArabicTopicCatalog {
         Shelf(section: .numbers, systemImage: HeaderSymbol.arabicNumbers, topics: [numbers, signs, nonArabicLetters]),
     ].filter { !$0.topics.isEmpty }
 
-    /// The letters' own families and look-alikes, then the three that are vowels as well.
+    /// The letters' own families and look-alikes, the three that are vowels as well, and what the hamza sits on.
     private static let letterTopics: [ArabicTopic] = {
         var topics = [families, soundAlikes]
         #if os(iOS)
         topics.append(vowelLetters)
         #endif
+        topics.append(hamzaSeats)
         return topics
     }()
 
@@ -311,7 +333,7 @@ enum ArabicTopicCatalog {
         return topics
     }()
 
-    static let shapes: [ArabicTopic] = [baaHaa, laamAlif, maqsurahYaa]
+    static let shapes: [ArabicTopic] = [baaHaa, laamAlif, maqsurahYaa, waawChanges]
 
     /// The places Hafs reads against its own rules (`SpecialRule`), a page each, the tiles of the
     /// Special Rules page (`SpecialRulesView`): the phone's.
@@ -578,7 +600,7 @@ struct ArabicTopicDestination: View {
             if id == "quranWords" {
                 other
             } else {
-                other.modifier(ArabicTopicShareButton(topicID: id))
+                other.pageBarShare(.arabicTopic(id))
             }
             #else
             other
@@ -598,6 +620,8 @@ struct ArabicTopicDestination: View {
         case "maqsurahYaa": MaqsurahOrYaaView()
         case "wasl": HamzatulWaslView()
         case "smallLetters": SmallLettersView()
+        case "hamzaSeats": HamzaSeatsView()
+        case "waawChanges": WaawChangesView()
         case "numbers": ArabicNumbersView()
         case "signs": QuranSignsView()
         case "nonArabicLetters": NonArabicLettersView()

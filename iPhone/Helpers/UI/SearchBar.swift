@@ -33,6 +33,9 @@ struct SearchBar: View {
     var keepsCancel = false
     /// What the round ✕ does besides emptying the field.
     var onCancel: (() -> Void)?
+    /// False: the ✕ leaves the words in the field and the keyboard to `onCancel`, for a bar that fades away as it
+    /// stands and is emptied once it is gone.
+    var clearsOnCancel = true
     /// Between the field and its ✕: the mushaf find's count and arrows.
     var accessory: AnyView?
     /// The UI tests' name for the field.
@@ -54,6 +57,7 @@ struct SearchBar: View {
         keepsCancel: Bool = false,
         accessory: AnyView? = nil,
         fieldID: String? = nil,
+        clearsOnCancel: Bool = true,
         onCancel: (() -> Void)? = nil,
         onSearchButtonClicked: (() -> Void)? = nil,
         onFocusChanged: ((Bool) -> Void)? = nil
@@ -71,6 +75,7 @@ struct SearchBar: View {
         self.keepsCancel = keepsCancel
         self.accessory = accessory
         self.fieldID = fieldID
+        self.clearsOnCancel = clearsOnCancel
         self.onCancel = onCancel
         self.onSearchButtonClicked = onSearchButtonClicked
         self.onFocusChanged = onFocusChanged
@@ -104,8 +109,10 @@ struct SearchBar: View {
                 // next to the new field) - sized to the field so the pair reads as one bar.
                 Button {
                     settings.hapticFeedback()
-                    text = ""
-                    cancelToken += 1
+                    if clearsOnCancel {
+                        text = ""
+                        cancelToken += 1
+                    }
                     onCancel?()
                 } label: {
                     Image(systemName: "xmark")

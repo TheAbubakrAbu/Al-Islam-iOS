@@ -336,6 +336,8 @@ struct SheetPresentationModifier: ViewModifier {
     /// True while a List inside this sheet draws the bar itself (`ConditionalListStyle` sets the
     /// preference), so the sheet never stacks a second one under it.
     @State private var listDrawsNowPlaying = false
+    /// A sheet comes up on its skeleton, as a pushed page does.
+    @State private var opening = PageOpening()
 
     init(startLarge: Bool = false, dismissDisabled: Bool = false) {
         _isLarge = State(initialValue: startLarge)
@@ -345,6 +347,11 @@ struct SheetPresentationModifier: ViewModifier {
     func body(content: Content) -> some View {
         detents(content)
             .environment(\.nowPlayingInSheet, true)
+            .environment(\.pageOpening, opening)
+            .environment(\.skeletonShape, .sheet)
+            #if DEBUG
+            .onAppear { opening.trace(Content.self) }
+            #endif
             .interactiveDismissDisabled(settling || dismissDisabled)
             .onPreferenceChange(NowPlayingBarProvidedKey.self) { listDrawsNowPlaying = $0 }
             // The content came to need the room (`sheetPrefersLarge`): lift once, as the keyboard does.
@@ -366,8 +373,8 @@ struct SheetPresentationModifier: ViewModifier {
     /// this copy would sit outside the navigation stack, where its inset never reaches the content.
     @ViewBuilder
     private var nowPlayingInset: some View {
-        if !listDrawsNowPlaying, playback.showsNowPlaying, let bar = playback.barContent {
-            NowPlayingBarStack(bar: bar, shown: playback.showsNowPlaying)
+        if !listDrawsNowPlaying, playback.showsBar, let bar = playback.barContent {
+            NowPlayingBarStack(bar: bar, shown: playback.showsBar)
         }
     }
 
@@ -1061,7 +1068,7 @@ private final class CardStageOverlay: UIView {
 }
 
 /// Sees every finger come down in the window and claims none: it fails at once, so no other gesture waits on it.
-private final class CardTouchWatcher: UIGestureRecognizer {
+final class CardTouchWatcher: UIGestureRecognizer {
     var began: ((UITouch) -> Void)?
 
     override init(target: Any?, action: Selector?) {

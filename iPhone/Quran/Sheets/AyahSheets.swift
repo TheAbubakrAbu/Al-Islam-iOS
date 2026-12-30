@@ -641,13 +641,22 @@ struct AyahPreviewCard: View {
         return TranslationBlock(name: name, text: meanings.map { number, meaning in
             meanings.count > 1 && !meaning.carriesNumber ? "\(meaning.text) (\(number))" : meaning.text
         }.joined(separator: " "),
-        notes: WatchMetric.pick(true, watch: false) ? meanings.compactMap { $0.1.notes.map { Footnote(number: nil, text: $0) } } : [])
+        notes: WatchMetric.pick(true, watch: false) ? meanings.compactMap(\.1.notes).flatMap {
+            FootnoteStyle.apart($0, numbers: FootnoteStyle.bracketedNumbers(in: $0), keepsMark: true)
+        } : [])
     }
 
     /// A block's text as the card draws it: the lit words, then the footnotes' numbers, which move the letters after them.
     private func shownText(_ block: TranslationBlock, playing: WordHighlightState.PlayingWord?) -> AttributedString {
-        FootnoteStyle.marked(litText(block, playing: playing), source: block.text, marks: block.marks,
-                             accent: settings.accentColor.accent1)
+        var text = litText(block, playing: playing)
+        // The other languages' marks are in the text. Several ayahs together can each have a [1], and then none opens.
+        let own = block.notes.contains { $0.mark != nil } ? FootnoteStyle.bracketedNumbers(in: block.text) : []
+        if !own.isEmpty, Set(own.map(\.number)).count == own.count {
+            text.foregroundColor = .secondary
+            text = FootnoteStyle.linking(text, source: block.text, numbers: own, accent: settings.accentColor.accent1)
+        }
+        return FootnoteStyle.marked(text, source: block.text, marks: block.marks,
+                                    accent: settings.accentColor.accent1, opensNotes: true, ink: .secondary)
     }
 
     /// A block's text with the words that render the recited word, or the one whose card is open, washed as that word
@@ -733,10 +742,11 @@ struct AyahPreviewCard: View {
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
+                            .opensFootnotes(block.notes, accent: settings.accentColor.accent1)
                     }
 
                     if !block.notes.isEmpty {
-                        FootnotesDisclosure(size: Self.captionSize, accent: settings.accentColor.accent1) {
+                        FootnotesDisclosure(count: block.notes.count, size: Self.captionSize, accent: settings.accentColor.accent1) {
                             FootnoteList(notes: block.notes, size: Self.captionSize, accent: settings.accentColor.accent1)
                         }
                         .padding(.top, 2)
@@ -1057,6 +1067,9 @@ struct AyahActionsSheet: View {
     @Environment(\.dismiss) private var dismiss
     /// The reciter list, presented ON this sheet rather than swapped for it, so the voice can be
     /// changed and the ayah played without leaving the actions (Abu, 2026-10-25).
+    /// What the recitation is doing with this ayah. A copy that changes three times in a listen: the sheet is too
+    /// heavy to follow the player itself, which publishes with every ayah and stall.
+    @State private var recital = Recital.silent
     @State private var showReciterPicker = false
     /// The displayed riwayah changed under this sheet (see `closeAfterRiwayahChange`).
     @State private var riwayahChanged = false
@@ -1141,8 +1154,9 @@ struct AyahActionsSheet: View {
     /// 6 pt above the fold and opens medium; a 12 pt allowance sent it large, 2026-11-09).
     private static let fitAllowance: CGFloat = 4
     /// The Now Playing bar at the sheet's foot while a recitation plays (`SheetNavigationContainer`),
-    /// counted generously: over-counting only tips a borderline card to the large detent.
-    private static let nowPlayingBarAllowance: CGFloat = 64
+    /// counted generously: over-counting only tips a borderline card to the large detent. Open it is a card with
+    /// its controls, folded one line.
+    private static var nowPlayingBarAllowance: CGFloat { Settings.shared.nowPlayingExpanded ? 112 : 64 }
 
     /// Whether the sheet opens at the large detent: when the ayah card and one full row of actions
     /// would NOT both fit at the medium one (Abu, 2026-11-08: "if it can all fit and there are some
@@ -1224,11 +1238,25 @@ struct AyahActionsSheet: View {
         var accessibilityHint: String? = nil
         /// A number on the action's symbol: how many similar ayahs or repeated phrases it opens.
         var badge: Int? = nil
+        /// Asked for and on its way: a turning mark in the symbol's place.
+        var busy = false
         /// The grey line under the title where the action is a row of the toolbar's menus: how many
         /// under Similar Ayahs and Mutashabihat, as the row's own menus write it. (Choose Reciter uses the shared
         /// `ChooseReciterMenuLabel`, which names the reciter.)
         var menuSubtitle: String? = nil
         var action: () -> Void = {}
+    }
+
+    private enum Recital {
+        case silent, loading, playing
+
+        static func now(surah: Int, ayah: Int) -> Recital { of(QuranPlayer.shared.nowPlaying.snapshot, surah: surah, ayah: ayah) }
+
+        static func of(_ player: NowPlayingState.Snapshot, surah: Int, ayah: Int) -> Recital {
+            guard player.currentSurahNumber == surah, player.currentAyahNumber == ayah else { return .silent }
+            if player.isStarting { return .loading }
+            return player.isPlaying ? .playing : .silent
+        }
     }
 
     // MARK: The actions, in the menus' groups
@@ -1387,8 +1415,16 @@ struct AyahActionsSheet: View {
         guard settings.isHafsDisplay else { return [] }
         var list: [AyahAction] = []
 
-        list.append(AyahAction(id: "play", title: String(localized: "Play This Ayah"), systemImage: "play.circle", action: {
+        // While this ayah is on its way or playing, the same tile is what stops it.
+        list.append(AyahAction(id: "play",
+                               title: recital == .silent ? String(localized: "Play This Ayah") : String(localized: "Stop Playing"),
+                               systemImage: recital == .silent ? "play.circle" : "stop.circle",
+                               busy: recital == .loading, action: {
             settings.hapticFeedback()
+            guard Recital.now(surah: surah.id, ayah: ayah.id) == .silent else {
+                quranPlayer.stop()
+                return
+            }
             quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
             closeAfterPlaying()
         }))
@@ -1591,12 +1627,14 @@ struct AyahActionsSheet: View {
         func short(_ id: String, _ title: String, _ systemImage: String? = nil) -> AyahAction? {
             guard let full = actions.first(where: { $0.id == id }) else { return nil }
             return AyahAction(id: id, title: title, systemImage: systemImage ?? full.systemImage,
-                              kind: full.kind, accessibilityLabel: full.title, action: full.action)
+                              kind: full.kind, accessibilityLabel: full.title, busy: full.busy, action: full.action)
         }
         let wordsPlaying = wordClips.isPlaying(surah: surah.id, ayah: ayah.id)
         return [
-            // "Play This" (Abu, 2026-12-13: "Call play play this"): beside Play From, the one ayah.
-            short("play", String(localized: "Play This"), "play.fill"),
+            // "Play This" (Abu, 2026-12-13: "Call play play this"): beside Play From, the one ayah. It says that the
+            // press was taken before there is anything to hear (Abu, 2026-12-29: "u gotta make it clear that its
+            // loading cause sometimes im like woah did i press it??"), then it is Stop, as Word by Word's is.
+            short("play", playTileTitle, recital == .silent ? "play.fill" : "stop.fill"),
             // The menu of how far to carry on (page, surah, juz, on and on).
             short("playFrom", String(localized: "Play From"), "forward.fill"),
             // Whole names, which is what the two lines are for (Abu, 2026-12-21: "Repeat ayah custom range
@@ -1607,6 +1645,14 @@ struct AyahActionsSheet: View {
             short("repeat", String(localized: "Repeat Ayah")),
             short("customRange", String(localized: "Custom Range")),
         ].compactMap { $0 }
+    }
+
+    private var playTileTitle: String {
+        switch recital {
+        case .silent: return String(localized: "Play This")
+        case .loading: return String(localized: "Loading…")
+        case .playing: return String(localized: "Stop")
+        }
     }
 
     /// Bookmark, Note, Copy, Share: the four a hold is most often for besides playing.
@@ -1663,7 +1709,7 @@ struct AyahActionsSheet: View {
     private func actionGrid(_ items: [AyahAction], columns: Int? = nil) -> some View {
         ActionGrid(items: items, title: \.title, rowWidth: rowWidth, columns: columns) { item, size in
             control(for: item) {
-                ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size, badge: item.badge)
+                ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size, badge: item.badge, busy: item.busy)
             }
             .accessibilityLabel(item.accessibilityLabel ?? item.title)
             .accessibilityHint(item.accessibilityHint ?? "")
@@ -1867,29 +1913,29 @@ struct AyahActionsSheet: View {
                     highlightPalette
                     studyPanel
 
-                    // With qiraah details on, the readings of the Ten at this ayah's variant words -
-                    // who reads what, and what it means (Abu, 2026-09-07: "if qiraah is turned on
-                    // show other qiraat underneath"). Headed and spaced like the groups above it
-                    // (Abu, 2026-12-09: the qiraat and theme sections "look so ugly" under the pills).
-                    if settings.showQiraahDetails, QiraatVariantsStore.isBundled {
-                        AyahQiraatVariantsSection(surah: surah, ayah: ayah)
-                            .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
-                    }
-
                     // What the ayah is about and where it sits: its passage, hizb / ruku / manzil,
-                    // and the topics that annotate it, as the sheet's last sections.
+                    // and the topics that annotate it.
                     // The passages, topics and divisions number by Hafs.
                     AyahInsightsCard(surah: surah,
                                      ayah: QuranData.shared.ayah(surah: surah.id, ayah: QiraahComparison.hafsSpan(forReader: ayah.id, surahID: surah.id).lowerBound) ?? ayah,
                                      explains: true)
                         .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                         .id(Self.themesAnchor)
+
+                    // With qiraah details on, the readings of the Ten at this ayah's variant words, who reads
+                    // what and what it means, as the sheet's last section (Abu, 2026-12-29: "put qiraat at the
+                    // bottom after themes"). Headed and spaced like the groups above it.
+                    if settings.showQiraahDetails, QiraatVariantsStore.isBundled {
+                        AyahQiraatVariantsSection(surah: surah, ayah: ayah)
+                            .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
+                    }
                 }
                 .readsWidth(into: $contentWidth)
                 .padding(.horizontal, Self.contentHorizontalPadding)
                 .padding(.top, Self.contentTopPadding)
                 .padding(.bottom, 16)
             }
+            .opensOnSkeleton(.ayahs)
             .ayahSheetFitProbe("content")
             .recordAyahSheetMediumRoom()
             .navigationTitle(ayahSheetTitle(surahNumber: surah.id, ayahNumber: ayah.id))
@@ -1938,6 +1984,10 @@ struct AyahActionsSheet: View {
             riwayahChanged = true
             closeAfterRiwayahChange()
         }
+        .onReceive(quranPlayer.nowPlaying.$snapshot) { player in
+            let next = Recital.of(player, surah: surah.id, ayah: ayah.id)
+            if next != recital { recital = next }
+        }
         .onChange(of: showReciterPicker) { _ in closeAfterRiwayahChange() }
         .onChange(of: sheetStack.pending == nil) { cleared in
             closeAfterRiwayahChange()
@@ -1964,6 +2014,7 @@ struct AyahActionsSheet: View {
 /// A word over a group: small capitals in the secondary colour, a count or note on the far side.
 struct AyahSheetSectionHeader: View {
     let title: String
+    /// How many the section holds, in words ("2 words read differently").
     var trailing: String? = nil
 
     var body: some View {
@@ -1975,9 +2026,7 @@ struct AyahSheetSectionHeader: View {
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             if let trailing {
-                Text(trailing)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                CountPill(count: 1, countText: trailing)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
@@ -2023,6 +2072,8 @@ struct ActionStripLabel: View {
     let titleSize: CGFloat
     /// How many the action opens, on the symbol's corner, where it takes no room from the title.
     var badge: Int? = nil
+    /// A turning mark in the symbol's place: pressed, and on its way.
+    var busy = false
 
     private static let sidePadding: CGFloat = 3
 
@@ -2059,7 +2110,9 @@ struct ActionStripLabel: View {
         let image = Image(systemName: systemImage)
             .font(.system(size: 20, weight: .semibold))
             .frame(height: 24)
-        if let badge {
+        if busy {
+            image.hidden().overlay { ProgressView().tint(color) }
+        } else if let badge {
             // The two are one colour, so a thin gap is cut out of the symbol around the number.
             image
                 .overlay(alignment: .topTrailing) {

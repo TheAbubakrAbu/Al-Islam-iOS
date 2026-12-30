@@ -404,14 +404,14 @@ final class JournalStore: ObservableObject {
 }
 
 /// Where the journal is kept, in a sentence that is true either way: on the device only, or in the
-/// user's iCloud Backup profile as well (Docs/Engineering/iCloud Sync Guide.md, decision 7).
+/// user's own iCloud as well (Docs/Engineering/iCloud Sync Guide.md, decision 7).
 @MainActor
 private var journalKeepingLine: String {
     #if HAS_ICLOUD_BACKUP
     if CloudBackupManager.shared.isEnabled {
-        return String(localized: "Your journal is kept on this device and in your iCloud Backup profile (Settings, iCloud Backup). Export it as text any time from the menu.")
+        return String(localized: "Your journal is kept on this device and in your private iCloud (Settings, iCloud). Export it as text any time from the menu.")
     }
-    return String(localized: "Your journal stays on this device (it is in the app's Documents, so an iCloud or iTunes backup carries it, and iCloud Backup in Settings can keep it too). Export it as text any time from the menu.")
+    return String(localized: "Your journal stays on this device (it is in the app's Documents, so an iCloud or iTunes backup carries it, and iCloud in Settings can keep it too). Export it as text any time from the menu.")
     #else
     // A companion app has no iCloud Backup of its own (HAS_ICLOUD_BACKUP is Al-Islam's).
     return String(localized: "Your journal stays on this device (it is in the app's Documents, so an iCloud or iTunes backup carries it). Export it as text any time from the menu.")
@@ -755,36 +755,29 @@ struct JournalView: View {
         .onChange(of: dailyTurn.dayKey) { _ in refreshShown() }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in refreshShown() }
         .onChange(of: searchText) { _ in scheduleRefresh() }
-        // The journal's own menu, then the Islam Settings gear at the far right, in ONE toolbar (see
-        // `IslamSettingsToolbar` for why this screen places the gear itself).
-        .islamSettingsToolbar {
-            Menu {
+        .islamPageBar()
+        .pageBarItems {
+            Button {
+                settings.hapticFeedback()
+                editing = store.draft() ?? JournalEntry()
+            } label: { Label("New Entry", systemImage: "square.and.pencil") }
+            if !store.entries.isEmpty {
                 Button {
                     settings.hapticFeedback()
-                    editing = store.draft() ?? JournalEntry()
-                } label: { Label("New Entry", systemImage: "square.and.pencil") }
-                if !store.entries.isEmpty {
-                    Button {
-                        settings.hapticFeedback()
-                        // The text of every entry is built detached, then the sheet presents.
-                        let snapshot = store.entries
-                        Task {
-                            let text = await Task.detached(priority: .userInitiated) { JournalStore.exportText(entries: snapshot) }.value
-                            presentSystemShareSheet(items: [text])
-                        }
-                    } label: { Label("Export as Text", systemImage: "square.and.arrow.up") }
-                }
-            } label: {
-                Image(systemName: "ellipsis.circle")
+                    // The text of every entry is built detached, then the sheet presents.
+                    let snapshot = store.entries
+                    Task {
+                        let text = await Task.detached(priority: .userInitiated) { JournalStore.exportText(entries: snapshot) }.value
+                        presentSystemShareSheet(items: [text])
+                    }
+                } label: { Label("Export as Text", systemImage: "square.and.arrow.up") }
             }
-            .fixedMenuOrder()
-            .tint(accent)
         }
         // The editor closing is a natural break for the review prompt (AppReview.swift).
         .sheet(item: $editing, onDismiss: { AppReviewManager.shared.notePause() }) { entry in
             JournalEditorSheet(entry: entry)
         }
-        .confirmationDialog("Delete this entry?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
+        .questionDialog("Delete this entry?", isPresented: Binding(get: { confirmDelete != nil }, set: { if !$0 { confirmDelete = nil } }), titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
                 if let entry = confirmDelete { store.remove(id: entry.id) }
                 confirmDelete = nil
@@ -1043,7 +1036,6 @@ struct JournalEntryView: View {
 
     let entryID: String
     @State private var editing: JournalEntry?
-    @State private var confirmDelete = false
 
     private var accent: Color { appearance.accent }
     private var entry: JournalEntry? { store.entry(id: entryID) }
@@ -1116,46 +1108,39 @@ struct JournalEntryView: View {
         .islamPageBar()
         .navigationTitle(entry?.kind.title ?? String(localized: "Entry"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                if let entry {
-                    Menu {
-                        MenuRow {
-                            MenuRowToggle(String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star",
-                                          isOn: entry.pinned) { store.togglePin(id: entry.id) }
-                            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
-                                AppClipboard.copy(Self.shareText(entry))
-                            }
-                            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
-                                presentSystemShareSheet(items: [Self.shareText(entry)])
-                            }
-                        }
-                        Button {
-                            Settings.shared.hapticFeedback()
-                            editing = entry
-                        } label: { Label("Edit", systemImage: "pencil") }
-                        Divider()
-                        Button(role: .destructive) { confirmDelete = true } label: { Label("Delete", systemImage: "trash") }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
+        .pageBarShare(entry.map { shown in
+            PageShare(link: nil, title: shown.headline, sheetTitle: String(localized: "Share Entry"),
+                      source: shown.createdAt.formatted(date: .long, time: .omitted), text: { Self.sentText(shown) })
+        })
+        .pageBarItems {
+            if let entry {
+                MenuRow {
+                    MenuRowToggle(String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star",
+                                  isOn: entry.pinned) { store.togglePin(id: entry.id) }
+                    MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                        AppClipboard.copy(Self.shareText(entry))
                     }
-                    .fixedMenuOrder()
-                    .tint(accent)
-                    // On the menu that asks, so the dialog comes out of the ⋯ (Abu, 2026-12-12).
-                    .confirmationDialog("Delete this entry?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                        Button("Delete", role: .destructive) {
-                            store.remove(id: entryID)
-                            dismiss()
-                        }
-                        Button("Cancel", role: .cancel) {}
-                    }
+                    MenuRowButton(String(localized: "Edit"), systemImage: "pencil") { editing = entry }
                 }
+                Button(role: .destructive) {
+                    RemovalConfirmation.present(title: String(localized: "Delete this entry?"), message: entry.headline,
+                                                confirmTitle: String(localized: "Delete")) {
+                        store.remove(id: entryID)
+                        dismiss()
+                    }
+                } label: { Label("Delete", systemImage: "trash") }
             }
         }
         // The editor closing is a natural break for the review prompt (AppReview.swift).
         .sheet(item: $editing, onDismiss: { AppReviewManager.shared.notePause() }) { entry in
             JournalEditorSheet(entry: entry)
         }
+    }
+
+    /// What Share sends under the entry's own heading: its words, then what is attached to it.
+    private static func sentText(_ entry: JournalEntry) -> String {
+        let text = shareText(entry)
+        return text.hasPrefix(entry.headline + "\n") ? String(text.dropFirst(entry.headline.count + 1)) : text
     }
 
     static func shareText(_ entry: JournalEntry) -> String {
@@ -1320,7 +1305,6 @@ struct JournalEditorSheet: View {
     @State private var entry: JournalEntry
     @State private var tagsText: String
     @State private var showAttach = false
-    @State private var showRespectAlert = false
     @State private var confirmingDiscard = false
     /// The entry and its tags as the editor opened on them.
     @State private var opened: (entry: JournalEntry, tags: String)
@@ -1455,7 +1439,7 @@ struct JournalEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar(onConfirm: {
                 guard !textContainsProfanity(entry.text), !textContainsProfanity(entry.title) else {
-                    showRespectAlert = true
+                    AppNotice.shared.failed(String(localized: "Entry not saved") + "\n" + String(localized: "Please keep the journal Islamic and respectful."))
                     // An entry refused is no moment for the review prompt (AppReview.swift).
                     AppReviewManager.shared.noteSetback(.minor)
                     return false
@@ -1490,12 +1474,7 @@ struct JournalEditorSheet: View {
                     entry.attachments.append(attachment)
                 }
             }
-            .confirmationDialog("Entry not saved", isPresented: $showRespectAlert, titleVisibility: .visible) {
-                Button("OK") {}
-            } message: {
-                Text("Please keep the journal Islamic and respectful.")
-            }
-            .confirmationDialog(isNew ? String(localized: "Discard this entry?") : String(localized: "Discard your changes?"),
+            .questionDialog(isNew ? String(localized: "Discard this entry?") : String(localized: "Discard your changes?"),
                                 isPresented: $confirmingDiscard, titleVisibility: .visible) {
                 Button("Discard", role: .destructive) { store.dropDraft(of: entry.id); dismiss() }
                 Button("Cancel", role: .cancel) {}

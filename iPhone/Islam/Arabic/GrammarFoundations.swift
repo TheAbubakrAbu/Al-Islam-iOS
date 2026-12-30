@@ -292,9 +292,8 @@ struct GrammarFoundationsView: View {
         .applyConditionalListStyle()
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search Grammar Foundations"),
-                               share: PageShare(link: .resource("grammarFoundations"), title: String(localized: "Grammar Foundations")))
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search Grammar Foundations"))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -303,7 +302,7 @@ struct GrammarFoundationsView: View {
         }
         #endif
         .scrollDownHost($searchText)
-        .islamPageBar()
+        .islamPageBar(resource: "grammarFoundations")
         .navigationTitle("Grammar Foundations")
         .openScreen(.grammarFoundations)
         #if os(iOS)

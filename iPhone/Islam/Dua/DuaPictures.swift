@@ -416,7 +416,7 @@ struct DuaPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "commonDuas")
         .navigationTitle(String(localized: "Duas in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .pushDestination(item: $opened) { DuaCollectionView(collection: $0) }

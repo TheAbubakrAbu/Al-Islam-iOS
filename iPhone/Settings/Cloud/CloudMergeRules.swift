@@ -98,6 +98,9 @@ enum CloudMergeRules {
         // event from the other device would be dropped.
         "qadaBaselineData": .newerObject(stamp: "setAt"),
         "qadaLogData": .newerPerKey(stamp: "date"),
+        // The fasting tracker: each day's newer answer (a cleared day has one too), the newest count owed.
+        "fastingLogData": .newerPerKey(stamp: "at"),
+        "fastingOwedData": .newerObject(stamp: "setAt"),
         // Hadith
         "hadithFavoriteBooks": .unionScalars(cap: nil),
         "hadithFavoriteChapters": .unionScalars(cap: nil),
@@ -226,6 +229,8 @@ enum CloudMergeRules {
         for field in ["dayStartCompleted", "startCompleted"] {
             plan[field] = ((plan[field] as? NSNumber)?.intValue ?? 0) + gained
         }
+        // The pages that came to are counted again from there (`Settings.settleQuranPlan`).
+        plan["startPages"] = nil
         if let data = CloudJSON.data(plan) { result[planKey] = data }
     }
 
@@ -449,7 +454,7 @@ enum CloudMergeRules {
     }
 
     /// One tracker day in the current shape, whichever shape it was stored in.
-    private static func prayerDay(_ value: Any?) -> [String: String] {
+    static func prayerDay(_ value: Any?) -> [String: String] {
         if let marks = value as? [String: String] { return marks }
         if let names = value as? [String] {
             return names.reduce(into: [String: String]()) { $0[$1] = "onTime" }
@@ -459,7 +464,7 @@ enum CloudMergeRules {
 
     /// `PrayerMark.rank`, by raw value. A mark this build does not know still says the prayer was
     /// recorded, and reads as prayed (`Settings.decodePrayerTracker` makes the same call).
-    private static func prayerRank(_ mark: String) -> Int {
+    static func prayerRank(_ mark: String) -> Int {
         switch mark {
         case "missed": return 0
         case "late": return 1
@@ -471,7 +476,7 @@ enum CloudMergeRules {
         (value as? NSNumber)?.doubleValue ?? -.greatestFiniteMagnitude
     }
 
-    private static func id(of object: [String: Any], _ identity: [String]) -> String {
+    static func id(of object: [String: Any], _ identity: [String]) -> String {
         identity.map { path -> String in
             var current: Any? = object
             for part in path.split(separator: ".") {

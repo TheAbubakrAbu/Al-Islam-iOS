@@ -92,7 +92,7 @@ struct AskAIThemePage: View {
 
                     relatedSection
                 } else {
-                    Section { LoadingStateView(message: nil, symbol: "square.grid.2x2", size: .page) }
+                    Section { LoadingRows(symbol: "square.grid.2x2") }
                 }
             }
             .themedListRowBackground()

@@ -6,7 +6,7 @@ import Charts
 // The charts on the app's data pages (Abu, 2026-12-06: "would be nice to have diagrams and histograms
 // for all stuff related to that could be fire to see data better. Not just in hadith but also qiraat
 // and analysis of that and the words of the quran resource and just all over"): the chain lengths and
-// the Hadith Stats page, the Qiraat Textual Comparison, Quran Words, and the tajweed rule counts.
+// the Hadith Stats page, the Riwayah Statistics page, Quran Words, and the tajweed rule counts.
 //
 // One look for all of them. One series takes the accent alone; a chosen bar keeps full ink while the
 // rest fade; the grid is a hairline; a number is printed only where it is needed: on the chosen bar,
@@ -660,6 +660,8 @@ struct DataStackedRowChart: View {
     var rowHeight: CGFloat = 30
     var figure: ((DataStackRow) -> String)? = nil
     var labelLimit: CGFloat = 170
+    /// A tap on a row, where the row stands for something that opens.
+    var select: ((DataStackRow) -> Void)? = nil
 
     @State private var labelWidth: CGFloat = 60
 
@@ -703,10 +705,16 @@ struct DataStackedRowChart: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(row.label)
                     .accessibilityValue(row.spoken)
+                    .modifier(DataRowAction(act: select.map { select -> () -> Void in { select(row) } }))
                 }
             }
             // Each part's own figure, which the row shows only as a length.
-            .dataSlotScrub(.vertical, count: rows.count) { index in
+            .dataSlotScrub(.vertical, count: rows.count, tap: select.map { select -> (Int) -> Void in
+                { index in
+                    Settings.shared.hapticFeedback()
+                    select(rows[index])
+                }
+            }) { index in
                 let row = rows[index]
                 return DataCallout(row.label, lines: row.parts.indices.map { part in
                     DataCallout.Line(label: partNames.indices.contains(part) ? partNames[part] : nil,

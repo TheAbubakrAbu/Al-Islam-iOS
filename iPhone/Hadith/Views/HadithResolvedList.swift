@@ -824,13 +824,9 @@ struct HadithResolvedList<Header: View>: View {
     private var narrowedRow: some View {
         HStack(spacing: 10) {
             if model.searching {
-                ProgressView()
-                Text("Searching")
-                    .foregroundStyle(.secondary)
+                LoadingStateView("Searching", symbol: "text.magnifyingglass")
             } else if model.readingGrades {
-                ProgressView()
-                Text("Loading…")
-                    .foregroundStyle(.secondary)
+                LoadingStateView("Loading…", symbol: "checkmark.seal")
             } else if model.shown == 0 {
                 EmptyStateView(model.matchedQuery.isEmpty
                                ? String(localized: "No narration fits these filters.")

@@ -328,7 +328,7 @@ struct DhikrPicturesView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .islamPageBar()
+        .islamPageBar(resource: "commonAdhkar")
         .navigationTitle(String(localized: "Dhikr in Pictures"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { day = WorshipDay.today() }

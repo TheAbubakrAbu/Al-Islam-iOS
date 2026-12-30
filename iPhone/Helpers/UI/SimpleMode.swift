@@ -67,7 +67,7 @@ struct TabMoreMenu<Items: View>: View {
             if isBusy {
                 ProgressView()
             } else {
-                Image(systemName: "ellipsis.circle")
+                MoreGlyph()
             }
         }
         .accessibilityLabel("More")

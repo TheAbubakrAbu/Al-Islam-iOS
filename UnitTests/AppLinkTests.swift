@@ -694,4 +694,65 @@ final class AppLinkTests: XCTestCase {
             XCTAssertTrue(domains.contains("applinks:\(AppIdentifiers.linkHost)"), "\(name): \(domains)")
         }
     }
+
+    // MARK: The share screen of a page
+
+    /// The card shows whole sentences, never one cut mid-word, and passes over a heading on a line of its own.
+    func testAPagesOpeningWordsAreWholeSentences() {
+        let text = "Overview\n\nThe first sentence is about forty letters long, or more. "
+            + String(repeating: "Another sentence follows it here. ", count: 20)
+        let opening = PageShare.opening(of: text)
+        XCTAssertTrue(opening.hasPrefix("The first sentence"), opening)
+        XCTAssertTrue(opening.hasSuffix("."), opening)
+        XCTAssertLessThanOrEqual(opening.count, 330)
+        XCTAssertEqual(PageShare.opening(of: "Al-Fatihah"), "Al-Fatihah", "a short text is its own opening")
+        let endless = PageShare.opening(of: String(repeating: "word ", count: 400))
+        XCTAssertTrue(endless.hasSuffix("word\u{2026}"), "one endless sentence is cut at a word: \(endless.suffix(12))")
+    }
+
+    /// Every page that names the resource it belongs to names a real one, whose name and link its Share then
+    /// sends; and an article is shared with its own words. The names are read from the source.
+    @MainActor
+    func testEveryResourceAndArticleHasAShare() throws {
+        let app = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("iPhone")
+        let named = try NSRegularExpression(pattern: #"(?:islamPageBar\(resource: |PageShare\.resource\(|link: \.resource\()"(\w+)""#)
+        var resources = Set<String>()
+        for case let file as URL in try XCTUnwrap(FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil))
+        where file.pathExtension == "swift" {
+            let source = try String(contentsOf: file, encoding: .utf8)
+            for match in named.matches(in: source, range: NSRange(source.startIndex..., in: source)) {
+                resources.insert(String(source[Range(match.range(at: 1), in: source)!]))
+            }
+        }
+        XCTAssertGreaterThan(resources.count, 20, "the scan found too few pages")
+        for resource in resources {
+            let share = PageShare.resource(resource)
+            XCTAssertFalse(share.title.isEmpty, "\(resource) is not a resource of the Islam tab")
+            XCTAssertNotNil(share.url, resource)
+        }
+        let article = try XCTUnwrap(PageShare.article(id: "ShahadahView"))
+        XCTAssertFalse(article.title.isEmpty)
+        XCTAssertFalse((article.text?() ?? "").isEmpty, "an article shares its words")
+        XCTAssertEqual(article.url, AppLink.articlePage(id: "ShahadahView")?.link.url)
+    }
+
+    /// A page's name is shown whole: the system's own title where it fits, else a little smaller, then two lines
+    /// (Abu, 2026-12-29: "what about long article names what do we do there").
+    func testALongPageNameIsNeverCut() throws {
+        let font = UIFont.systemFont(ofSize: 17, weight: .semibold)
+        let room: CGFloat = 250
+        XCTAssertNil(PageTitleFit.fitting("Shahadah", in: room, font: font), "a name that fits keeps the system's title")
+        let titles = IslamArticleCatalog.all.map(\.title) + ["The Prophets Unique to Islam, and the Ones We Share with Others"]
+        for title in titles {
+            guard let fit = PageTitleFit.fitting(title, in: room, font: font) else { continue }
+            XCTAssertLessThanOrEqual(fit.lines, 2, title)
+            XCTAssertGreaterThanOrEqual(fit.font.pointSize, 11, "\(title): under Apple's smallest size")
+            let box = (title as NSString).boundingRect(with: CGSize(width: fit.width, height: .greatestFiniteMagnitude),
+                                                       options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                                       attributes: [.font: fit.font], context: nil)
+            XCTAssertLessThanOrEqual(box.height, fit.font.lineHeight * CGFloat(fit.lines) + 1, "\(title) is cut")
+            XCTAssertLessThanOrEqual(box.height, 44, "\(title) is taller than the bar")
+        }
+    }
 }

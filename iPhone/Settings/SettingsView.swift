@@ -141,6 +141,8 @@ struct SettingsSearchEntry: Identifiable {
         /// The Prayer Tracker screen itself (Al-Adhan tab), which owns its own settings since
         /// 2026-09-18 - not a Settings page at all, but the search must still reach the toggle.
         case prayerTracker
+        /// The Fasting Tracker screen, the tracker's neighbour (FastingViews.swift).
+        case fastingTracker
         case travelingMode
         case prayerCalculation
         case skyColors
@@ -168,6 +170,8 @@ struct SettingsSearchEntry: Identifiable {
         /// iCloud Backup: this device's profile, the others in the account, restore. Al-Islam's
         /// alone: the companion apps define no `HAS_ICLOUD_BACKUP` (sync-manifests, FLAG_SKIP).
         case cloudBackup
+        /// Its More Options: what a backup holds, the other backups, earlier copies, backup files.
+        case cloudBackupMore
         #endif
         /// Tips & Tricks: one area's list, or all six behind one door when nil.
         case tips(TipArea?)
@@ -216,7 +220,8 @@ struct SettingsSearchEntry: Identifiable {
             case .notificationReminders: return "bell.and.waves.left.and.right.fill"
             case .prayerSettings: return "safari.fill"
             case .prayerTracker: return "checklist"
-            case .travelingMode: return "airplane"
+            case .fastingTracker: return "moon.stars.fill"
+            case .travelingMode: return "suitcase.fill"
             case .prayerCalculation: return "globe.europe.africa.fill"
             case .skyColors: return "sunset.fill"
             #endif
@@ -234,7 +239,7 @@ struct SettingsSearchEntry: Identifiable {
             case .usageRecording: return "lock.fill"
             case .simpleMode: return "rectangle.compress.vertical"
             #if HAS_ICLOUD_BACKUP
-            case .cloudBackup: return "icloud.fill"
+            case .cloudBackup, .cloudBackupMore: return "icloud.fill"
             #endif
             case .tips: return "lightbulb.fill"
             case .helpAndTips: return "questionmark.circle.fill"
@@ -752,6 +757,9 @@ struct SettingsView: View {
         case "prayerRemindersMore": return .notificationsPage(.prayerRemindersMore)
         case "nagging": return .notificationsPage(.naggingMode)
         case "naggingOptions": return .notificationsPage(.naggingOptions)
+        case "fastingReminders": return .notificationsPage(.fastingReminders)
+        case "iqamah": return .notificationsPage(.iqamah)
+        case "fastingTracker": return .fastingTracker
         #endif
         #if HAS_QURAN
         case "quran": return .quranSettings
@@ -779,6 +787,7 @@ struct SettingsView: View {
         case "islamAlphabet": return .islamPage(.alphabet)
         case "islamLibraries": return .islamPage(.libraries)
         case "aboutYou": return .aboutYou
+        case "credits": return .credits
         case "youInNumbers": return .youInNumbers
         case "usageRecording": return .usageRecording
         case "simpleMode": return .simpleMode
@@ -788,6 +797,7 @@ struct SettingsView: View {
         case "reset": return .reset
         #if HAS_ICLOUD_BACKUP
         case "cloudBackup": return .cloudBackup
+        case "cloudBackupMore": return .cloudBackupMore
         #endif
         case "tips": return .tips(nil)
         // An area's Help & Tips page (2026-12-13): `helpquran`, `helpadhan`, `helpnotifications` and so on.
@@ -1836,12 +1846,10 @@ struct AppearancePageView: View {
         Section {
             SettingsPictureToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent atop each screen"), isOn: $appearanceSettings.showAccentGlow, picture: .accentGlow)
 
-            // Under Multicolor it is off until chosen, and the glow is each tab's own (`AccentGlowOverlay`).
-            if settings.showAccentGlow {
-                SettingsPictureToggle(String(localized: "Al-Islam Glow"),
-                                      caption: settings.wearsMulticolor
-                                          ? String(localized: "Al-Islam's yellow and green on every tab. Off, each tab glows in its own color.")
-                                          : String(localized: "Al-Islam's yellow and green instead"),
+            // Only with one color for the whole app. Under Multicolor each tab glows in its own, and this painted
+            // over all of them (Abu, 2026-12-29: "hide Al-Islam glow when multicolor").
+            if settings.showAccentGlow, !settings.wearsMulticolor {
+                SettingsPictureToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Al-Islam's yellow and green instead"),
                                       isOn: $appearanceSettings.alIslamGlow, picture: .alIslamGlow)
                 .settingsDependent()
             }
@@ -1988,6 +1996,7 @@ struct SettingsAppearanceView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     #if os(iOS)
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     /// The iPad sidebar gives the five-segment theme control about 54 pt a segment, and "System"
     /// showed as "Syst..." there (2026-09-06 iPad pass); iPads say "Auto". Keyed on the idiom, not
     /// the size class: a split view's sidebar column reports `.compact` even on a 13-inch iPad.
@@ -2135,9 +2144,16 @@ struct SettingsAppearanceView: View {
         } header: {
             Text("THEME")
         } footer: {
-            Text(usesCustomBackground
-                ? String(localized: "Your own background is on. Change it in Custom Colors.")
-                : String(localized: "System follows your device's Light or Dark Mode"))
+            // One view: a footer draws the first of two and drops the other.
+            VStack(alignment: .leading, spacing: 6) {
+                Text(usesCustomBackground
+                    ? String(localized: "Your own background is on. Change it in Custom Colors.")
+                    : String(localized: "System follows your device's Light or Dark Mode"))
+                // Why the Quran does not turn with the rest of the app.
+                if let ground = QuranGround(rawValue: quranDisplay.quranBackground), ground != .app {
+                    Text("The Quran has its own background: \(ground.name). Change it under the book at the top of the reader.")
+                }
+            }
         }
 
         Section {
@@ -2383,11 +2399,11 @@ struct ProfileTilesSection: View {
                  tint: SettingsTint.brand, secondaryTint: SettingsTint.brandSecondary,
                  rowSubtitle: String(localized: "Start Here, welcome tutorial")),
         ]
-        // iCloud Backup is Al-Islam's alone: a companion app shows the first two tiles.
+        // iCloud is Al-Islam's alone: a companion app shows the first two tiles.
         #if HAS_ICLOUD_BACKUP
-        list.append(Tile(door: .cloudBackup, title: String(localized: "iCloud Backup"), systemImage: "icloud.fill",
-                         value: cloud.isEnabled ? String(localized: "On") : String(localized: "Off"), tint: SettingsTint.hadith,
-                         rowSubtitle: String(localized: "Profiles, restore, what's included, backup file")))
+        list.append(Tile(door: .cloudBackup, title: String(localized: "iCloud"), systemImage: "icloud.fill",
+                         value: cloud.shortLine, tint: SettingsTint.hadith,
+                         rowSubtitle: String(localized: "The same on every device you use")))
         #endif
         return list
     }
@@ -2602,7 +2618,7 @@ struct ResetSettingsView: View {
 
             #if HAS_ICLOUD_BACKUP
             fact(String(localized: "The backup in iCloud stays"), systemImage: "icloud.fill",
-                 detail: String(localized: "This \(CloudDevice.kind) forgets its iCloud Backup profile, and the backup already in iCloud stays until you delete it there."))
+                 detail: String(localized: "This \(CloudDevice.kind) stops syncing, and the backup already in iCloud, with your other devices, stays as it is."))
             #endif
 
             Button(role: .destructive) {
@@ -2672,7 +2688,7 @@ struct ResetSettingsView: View {
 
     private var keptDetail: String {
         #if HAS_ICLOUD_BACKUP
-        String(localized: "Your \(ContentCategory.listSentence). Your saved location and this \(CloudDevice.kind)'s iCloud Backup stay too.")
+        String(localized: "Your \(ContentCategory.listSentence). Your saved location and this \(CloudDevice.kind)'s iCloud backup stay too.")
         #else
         String(localized: "Your bookmarks, favorites, progress and counters, and your saved location.")
         #endif
@@ -2835,7 +2851,7 @@ struct VersionNumber: View {
         snapshot.nowPlayingTitle = "\(surah.nameTransliteration) \(surah.id):13"
         snapshot.nowPlayingReciter = "Mishary Rashid Alafasy"
     }
-    PlaybackVisibility.shared.update(showsBar: true)
+    PlaybackVisibility.shared.update(live: true)
     return AlIslamPreviewContainer(embedInNavigation: false) {
         SettingsView()
     }
@@ -2856,7 +2872,7 @@ struct VersionNumber: View {
         snapshot.nowPlayingTitle = "\(surah.nameTransliteration) \(surah.id):255"
         snapshot.nowPlayingReciter = "Mishary Rashid Alafasy"
     }
-    PlaybackVisibility.shared.update(showsBar: true)
+    PlaybackVisibility.shared.update(live: true)
     return AlIslamPreviewContainer(embedInNavigation: false) {
         SettingsView()
     }

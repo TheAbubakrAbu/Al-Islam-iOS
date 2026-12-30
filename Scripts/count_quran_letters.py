@@ -13,6 +13,11 @@ folding the written seats into the letter whose shape they are:
 The lone hamza (ء) and the small dagger alif (a mark, not a letter) are not among the 28 and are
 left out; the hamza's own count is printed so the page can name it.
 
+It also prints, each on its own, the shapes that have a letter page (أ إ ؤ ئ ء ٱ ة ى, for
+`QuranLetterCounts.special`) and the hamza by its seat (`HamzaCount` in HamzaSeatsView.swift): a hamza
+the text sets under or on a final yaa or waaw (تِلۡقَآيِٕ) counts on that letter, and one on a connecting
+line, or on no letter at all, is the line's.
+
 Run:  python3 Scripts/count_quran_letters.py   (prints the Swift table; paste it over the old one)
 """
 
@@ -50,6 +55,35 @@ def main() -> None:
         print('        ("%s", %d),' % (letter, counts[letter]))
     print("    ]")
     print("    static let loneHamza = %d" % other.get("ء", 0))
+    shapes, seats = own_shapes(surahs)
+    print("    static let special: [String: Int] = [%s]" % ", ".join('"%s": %d' % (k, shapes[k]) for k in SHAPES))
+    print("HamzaCount:", {k: seats[k] for k in ("onAlif", "underAlif", "onWaaw", "onYaa", "alone", "onLine")},
+          "total", sum(seats.values()))
+
+
+SHAPES = "ٱأإؤئءةى"
+SEAT = {"أ": "onAlif", "إ": "underAlif", "ؤ": "onWaaw", "ئ": "onYaa", "ء": "alone"}
+
+
+def own_shapes(surahs):
+    """The special letters' own counts, and the hamza's by its seat."""
+    shapes, seats = Counter(), Counter()
+    for surah in surahs:
+        for ayah in surah["ayahs"]:
+            base = ""
+            for ch in ayah["textArabic"]:
+                if unicodedata.category(ch) == "Lo" or ch == "\u0640":
+                    base = ch
+                if ch in SHAPES:
+                    shapes[ch] += 1
+                if ch in SEAT:
+                    seats[SEAT[ch]] += 1
+                elif ch in "\u0654\u0655":
+                    seat = {"ي": "onYaa", "ى": "onYaa", "و": "onWaaw"}.get(base, "onLine")
+                    seats[seat] += 1
+                    if seat != "onLine":
+                        shapes["ئ" if seat == "onYaa" else "ؤ"] += 1
+    return shapes, seats
 
 
 if __name__ == "__main__":

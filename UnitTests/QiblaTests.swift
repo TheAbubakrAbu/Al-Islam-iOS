@@ -427,6 +427,41 @@ final class SunQiblaTests: XCTestCase {
         XCTAssertEqual(sun.azimuth, 180, accuracy: 1)
         XCTAssertEqual(sun.altitude, 33.3, accuracy: 0.2)
     }
+
+    /// "The sun isn't directly above me but in the solar graph it shows it at the top" (Abu, 2026-12-29, in Agra):
+    /// the day's highest point is 90 degrees less how far the place is from where the sun does stand overhead.
+    @MainActor
+    func testTheDaysHighestPointIsNotOverhead() throws {
+        // Agra, noon of 29 December: 90 - (27.18 + 23.2).
+        let agra = SunQibla.position(at: utc("2026-12-29T06:50:00Z"), latitude: 27.1767, longitude: 78.0081)
+        XCTAssertEqual(agra.altitude, 39.6, accuracy: 0.2)
+        XCTAssertLessThan(agra.altitude, SunQibla.overhead)
+        // Makkah on 28 May, when the sun stands over the Kaaba.
+        let makkah = SunQibla.position(at: utc("2026-05-28T09:18:00Z"), latitude: 21.4225, longitude: 39.8262)
+        XCTAssertGreaterThan(makkah.altitude, SunQibla.overhead)
+
+        let place = try XCTUnwrap(StatsPlace.sacred.first)
+        let day = try XCTUnwrap(SunDay.make(settings: Settings.shared, location: place))
+        let peak = try XCTUnwrap(day.peak), dhuhr = try XCTUnwrap(day.marker("Dhuhr"))
+        XCTAssertGreaterThanOrEqual(peak.altitude, try XCTUnwrap(day.samples.map(\.altitude).max()))
+        XCTAssertLessThan(abs(dhuhr.date.timeIntervalSince(peak.date)), 15 * 60, "Dhuhr begins as the sun starts down from it")
+    }
+
+    /// The traveling pictures' road: near is near and far is far (Abu, 2026-12-29: "I'm 8000 miles away but it seems
+    /// like I'm 100").
+    func testTheRoadFromHomeIsDrawnToAScale() {
+        let mile = 1609.344
+        func line(_ miles: Double) -> Double { 1 / TravelScale.reach(miles * mile) }
+        XCTAssertEqual(TravelScale.reach(Settings.travelThresholdM), 1, accuracy: 0.001)
+        XCTAssertEqual(line(100), 0.77, accuracy: 0.02)
+        XCTAssertEqual(line(1_000), 0.345, accuracy: 0.02)
+        XCTAssertEqual(line(8_118), 0.166, accuracy: 0.02)
+        for (near, far) in [(60.0, 100.0), (100, 500), (500, 2_500), (2_500, 8_000), (8_000, 12_000)] {
+            XCTAssertGreaterThan(line(near), line(far), "the line stands closer to home the farther out one is")
+        }
+        for mark in TravelScale.marks(before: 8_118 * mile) { XCTAssertTrue((0...1).contains(mark.place), mark.label) }
+        XCTAssertTrue(TravelScale.marks(before: 60 * mile).allSatisfy { $0.place < 1 })
+    }
 }
 
 /// The Adhan tab's Compact Rows board (`PrayerList.rowContent`, `BalancedLinesLayout`): every prayer on
@@ -676,6 +711,45 @@ final class SkyDialTests: XCTestCase {
         late.wave()
         XCTAssertFalse(late.follow.isLost)
         XCTAssertLessThan(late.error, 1, "and the compass is believed again")
+    }
+
+    /// A phone lying still in a moving car turns with the road just as its heading does: only the speed tells
+    /// (Abu, 2026-12-29).
+    func testAPhoneLyingStillInAMovingCarIsCaughtByItsSpeed() {
+        var follow = Ride()
+        follow.isDriving = true
+        follow.rest(3)
+        follow.turn(road: 90, over: 6)
+        XCTAssertFalse(follow.follow.isLost, "the turning alone finds nothing wrong")
+
+        var ride = CompassRide(), clock = 0.0
+        func drive(_ speed: Double, accuracy: Double = 0.5, for seconds: Int) {
+            for _ in 0..<seconds { clock += 1; ride.read(speed: speed, accuracy: accuracy, at: clock) }
+        }
+        drive(0, for: 5)
+        drive(1.4, for: 30)
+        XCTAssertFalse(ride.isRiding, "on foot")
+        drive(3.5, for: 30)
+        XCTAssertFalse(ride.isRiding, "running")
+        drive(14, for: 1)
+        XCTAssertFalse(ride.isRiding, "one fix that jumped a street")
+        drive(0, for: 2)
+        drive(14, accuracy: 13, for: 5)
+        XCTAssertFalse(ride.isRiding, "a speed that may be nothing at all")
+        drive(14, for: 2)
+        XCTAssertTrue(ride.isRiding, "in a car")
+        drive(3, for: 20)
+        XCTAssertTrue(ride.isRiding, "crawling in traffic")
+        drive(0, for: 2)
+        XCTAssertTrue(ride.isRiding)
+        drive(0, for: 3)
+        XCTAssertFalse(ride.isRiding, "stopped")
+
+        drive(25, for: 3)
+        drive(-1, accuracy: -1, for: 60)
+        XCTAssertTrue(ride.isRiding, "a tunnel")
+        drive(-1, accuracy: -1, for: 60)
+        XCTAssertFalse(ride.isRiding, "nothing is claimed for good from an old speed")
     }
 
     func testACompassWithNothingValidToSayIsLost() {

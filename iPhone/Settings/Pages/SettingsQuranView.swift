@@ -597,6 +597,18 @@ struct SettingsQuranView: View {
     // Options that affect the in-surah reading screen.
     private var surahReadingSection: some View {
         Section(header: Text("READING").phoneHeader()) {
+            #if os(iOS)
+            // The book's Background in the reader: the Quran's alone, the app's own being in Appearance.
+            VStack(alignment: .leading, spacing: 4) {
+                SettingsMenuRow(String(localized: "Quran Background"), systemImage: "circle.lefthalf.filled", tint: SettingsTint.quran,
+                                selection: $quranDisplay.quranBackground) {
+                    ForEach(QuranGround.allCases) { Text(verbatim: $0.name).tag($0.rawValue) }
+                }
+                Text("Only for the Quran. The whole app's is in Appearance.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            #endif
             highlightAllahGroup
             pageAndJuzDividersGroup
             #if os(iOS)
@@ -1544,7 +1556,7 @@ struct SettingsQuranView: View {
                                   isOn: showQiraahDetailsBinding, picture: .qiraahComparison)
                 // On the switch that asks, so the dialog comes out of it (Abu, 2026-12-12).
                 .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
-                    Button("Yes") {
+                    Button("Convert to Hafs") {
                         settings.hapticFeedback()
                         withAnimation(.easeInOut) {
                             settings.displayQiraah = Settings.Riwayah.hafsTag
@@ -1552,12 +1564,7 @@ struct SettingsQuranView: View {
                         }
                     }
 
-                    Button("No") {
-                        settings.hapticFeedback()
-                        settings.showQiraahDetails = true
-                    }
-                } message: {
-                    Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
+                    Button("Cancel", role: .cancel) {}
                 }
 
             // On or off: what the switch brings, before it is turned on (Abu, 2026-12-28).
@@ -1694,7 +1701,7 @@ struct SettingsQuranView: View {
             // explorer in qiraat settings"): every place the riwayat differ, ayah by ayah.
             #if os(iOS)
             NavigationLink(destination: LazyDestination { QiraatExplorerView() }) {
-                SettingsRowLabel(title: String(localized: "Qiraat Explorer"), systemImage: "arrow.triangle.branch", tint: SettingsTint.quran)
+                SettingsRowLabel(title: String(localized: "Qiraat Explorer"), systemImage: "arrow.left.and.right.text.vertical", tint: SettingsTint.quran)
             }
             .tint(settings.accentColor.color)
             // Builds the place the Explorer opens on (where it was left) as the row comes on screen.
@@ -1948,8 +1955,10 @@ extension SettingsSearchEntry {
         .init(title: "Your Summary on the Quran Tab", path: "Quran Settings", keywords: "your summary show hide remove collapse fold put away ayah of the day last read last listened today quran tab", destination: .quranSettings),
         .init(title: "Need a Hand? on the Quran Tab", path: "Quran Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide quran tab need help reading beginner transliteration kahf friday", destination: .helpAndTips(.quran), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Reciter", path: "Quran Settings → Recitation", keywords: "reciters audio download favorite minshawi husary sudais qari listen", destination: .reciters),
+        .init(title: "Download a Surah", path: "Quran Settings → Recitation → Reciter", keywords: "download one single surah surahs choose pick some offline without internet save audio recitation reciter storage", destination: .reciters),
         .init(title: "Recitation Type & Random Reciter", path: "Quran Settings → Recitation", keywords: "murattal mujawwad muallim random ayah recitation", destination: .reciters),
         .init(title: "After Surah Recitation Ends", path: "Quran Settings → Recitation", keywords: "next surah previous end stop continue autoplay recitation end", destination: .quranPage(.recitation)),
+        .init(title: "Quran Background", path: "Quran Settings → Reading View", keywords: "sepia gray dark light black white paper cream theme color colour background reader page only quran", destination: .quranPage(.readingView)),
         .init(title: "Reading View (Text List / Mushaf Pages)", path: "Quran Settings", keywords: "page mode mushaf pages text list mode grid last read layout read as", destination: .quranSettings),
         .init(title: "Show Full Surah Details", path: "Quran Settings → Reading View", keywords: "revelation type ayah count page count surah list details", destination: .quranPage(.readingView)),
         .init(title: "Show Revelation Number", path: "Quran Settings → Reading View", keywords: "revelation order number makkah madinah makki madani surah list", destination: .quranPage(.readingView)),
@@ -2145,20 +2154,21 @@ private struct MurattalSectionHeader: View {
 }
 
 #if os(iOS)
-private extension View {
+extension View {
     /// Who recites now, as a grey line under the reciter list's title (Abu, 2026-12-13: "for choose
     /// reciter tell me who the current reciter is"): the menus' Choose Reciter row carries the same line
     /// (`ReciterCaptionedMenuLabel`), and the list's checkmark can be a long scroll away. iOS 26's
-    /// navigation subtitle; before it, the title and the line as the bar's principal item.
+    /// navigation subtitle; before it, the title and the line as the bar's principal item. `title` is the page's
+    /// own, for the page of one reciter's surahs.
     @ViewBuilder
-    func currentReciterSubtitle(_ name: String) -> some View {
+    func currentReciterSubtitle(_ name: String, under title: String = String(localized: "Select Reciter")) -> some View {
         if #available(iOS 26.0, *) {
             navigationSubtitle(Text(verbatim: name))
         } else {
             toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
-                        Text("Select Reciter")
+                        Text(verbatim: title)
                             .font(.headline)
                         Text(verbatim: name)
                             .font(.caption)
@@ -2179,6 +2189,7 @@ struct ReciterListView: View {
     var dismissAfterSelectingReciter = true
     /// When `false`, list opens at top without scrolling to the selected reciter.
     var autoScrollToInitialSelection = true
+    @Environment(\.pageOpening) private var pageOpening
 
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -2201,6 +2212,9 @@ struct ReciterListView: View {
     #if os(iOS)
     @StateObject private var downloadManager = ReciterDownloadManager.shared
     @State private var showDownloadedOnly = false
+    /// The reciter whose surahs are being picked one by one. The list's, not the row's: with Downloaded Only on,
+    /// removing the last surah takes the row away, and a sheet of its own would go with it.
+    @State private var surahsOf: Reciter?
     #endif
 
     private struct MurattalReciterGroup: Identifiable {
@@ -3012,6 +3026,12 @@ struct ReciterListView: View {
                         if section.id == "shubah" {
                             Text("All reciters above are Hafs an 'Asim (default).")
                         }
+                        #if os(iOS)
+                        // Why these are heard without a hamzah the page writes (Abu, 2026-12-29).
+                        if let note = Self.riwayahTagBySectionID[section.id].flatMap(QiraatHamzah.recordingNote) {
+                            Text(note)
+                        }
+                        #endif
                     }) {
                         reciterButtons(section.reciters, qiraah: true)
                     }
@@ -3240,7 +3260,7 @@ struct ReciterListView: View {
     /// dialog comes out of it (Abu, 2026-12-12).
     private func convertToHafsDialog<Anchor: View>(on anchor: Anchor) -> some View {
         anchor.confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
-            Button("Yes") {
+            Button("Convert to Hafs") {
                 settings.hapticFeedback()
                 withAnimation(.easeInOut) {
                     settings.displayQiraah = Settings.Riwayah.hafsTag
@@ -3248,12 +3268,7 @@ struct ReciterListView: View {
                 }
             }
 
-            Button("No") {
-                settings.hapticFeedback()
-                settings.showQiraahDetails = true
-            }
-        } message: {
-            Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
+            Button("Cancel", role: .cancel) {}
         }
     }
 
@@ -3495,6 +3510,15 @@ struct ReciterListView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) { translationAudioMenu }
             }
+            .sheet(item: $surahsOf) { ReciterSurahsView(reciter: $0) }
+            #if DEBUG
+            // `-openReciterSurahs` opens the first reciter's surahs over the list.
+            .task {
+                guard ProcessInfo.processInfo.arguments.contains("-openReciterSurahs") else { return }
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                surahsOf = recitersMinshawi.first
+            }
+            #endif
             // Applied BEFORE the bottom bar below it: bottom safe-area insets stack outward, so the inset
             // added first sits nearest the content and later ones go underneath it. With the bar first, the
             // Now Playing player landed UNDER it (Abu, 2026-10-07). The Quran tab's order is the same.
@@ -3512,7 +3536,7 @@ struct ReciterListView: View {
             // The watch has no floating bottom bar to order against, so it is styled here.
             .applyConditionalListStyle()
             #endif
-            .confirmationDialog(qiraahChangeDialogTitle, isPresented: Binding(
+            .questionDialog(qiraahChangeDialogTitle, isPresented: Binding(
                 get: { pendingQiraahReciter != nil },
                 set: {
                     if !$0 {
@@ -3533,7 +3557,7 @@ struct ReciterListView: View {
             } message: {
                 Text(qiraahChangeDialogMessage)
             }
-            .confirmationDialog("Ayahs Will Use Minshawi (Murattal)", isPresented: Binding(
+            .questionDialog("Ayahs Will Use Minshawi (Murattal)", isPresented: Binding(
                 get: { pendingMinshawiReciter != nil },
                 set: { if !$0 { pendingMinshawiReciter = nil } }
             ), titleVisibility: .visible) {
@@ -3547,13 +3571,13 @@ struct ReciterListView: View {
                     }
                 }
 
-                Button("Cancel") {
+                Button("Cancel", role: .cancel) {
                     pendingMinshawiReciter = nil
                 }
             } message: {
                 Text(QuranPlayer.shared.minshawiFallbackNoticeMessage(for: pendingMinshawiReciter))
             }
-            .confirmationDialog("Ayahs Play in Murattal", isPresented: Binding(
+            .questionDialog("Ayahs Play in Murattal", isPresented: Binding(
                 get: { pendingMurattalStyleReciter != nil },
                 set: { if !$0 { pendingMurattalStyleReciter = nil } }
             ), titleVisibility: .visible) {
@@ -3565,7 +3589,7 @@ struct ReciterListView: View {
                     }
                 }
 
-                Button("Cancel") {
+                Button("Cancel", role: .cancel) {
                     pendingMurattalStyleReciter = nil
                 }
             } message: {
@@ -3599,7 +3623,7 @@ struct ReciterListView: View {
                     let target = reciterListScrollTargetID
                     didAutoScrollToSelection = true
 
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                    pageOpening.whenBuilt {
                         withAnimation {
                             scrollProxy.scrollTo(target, anchor: .top)
                         }
@@ -3734,6 +3758,10 @@ struct ReciterListView: View {
             onScrollToReciter: {
                 settings.hapticFeedback()
                 requestScrollToReciter(reciter)
+            },
+            onChooseSurahs: {
+                settings.hapticFeedback()
+                surahsOf = reciter
             }
         )
         .equatable()
@@ -3775,7 +3803,7 @@ private enum ReciterLimit: Identifiable {
         }
     }
 
-    /// The name of its explanation, in the row's menu and over the dialog.
+    /// The name of its explanation, in the row's menu and on the card.
     var title: String {
         switch self {
         case .surahsOnly, .murattalAyahs: return String(localized: "Reciter Type")
@@ -3805,6 +3833,8 @@ private struct ReciterRow: View, Equatable {
     let searchQuery: String
     let onSelect: () -> Void
     let onScrollToReciter: () -> Void
+    /// Opens the page that downloads surahs one by one (ReciterSurahsView.swift).
+    let onChooseSurahs: () -> Void
 
     @State private var confirmDownload = false
     @State private var confirmRemoval = false
@@ -3844,10 +3874,11 @@ private struct ReciterRow: View, Equatable {
     var body: some View {
         let hasDownloads = downloadState.completedSurahs > 0
         let isDownloading = downloadState.isDownloading
-        let overallProgress = min(
-            max((Double(downloadState.completedSurahs) + downloadState.currentSurahProgress) / Double(max(downloadState.totalSurahs, 1)), 0),
-            1
-        )
+        let picked = downloadState.singleSurahs
+        // Picked surahs measure themselves; only a whole reciter is measured against all of them.
+        let overallProgress = picked.isEmpty
+            ? min(max((Double(downloadState.completedSurahs) + downloadState.currentSurahProgress) / Double(max(downloadState.totalSurahs, 1)), 0), 1)
+            : picked.reduce(0) { $0 + (downloadState.progressBySurah[$1] ?? 0) } / Double(picked.count)
 
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 12) {
@@ -3916,6 +3947,8 @@ private struct ReciterRow: View, Equatable {
                             .opacity(isSelected ? 1 : 0)
 
                         if isDownloading {
+                            // A few picked surahs on their way leave room to ask for more.
+                            if !picked.isEmpty, missingSurahs > picked.count { downloadButton }
                             // Stops, and keeps every surah that has landed: it used to delete them too.
                             Image(systemName: "xmark.circle.fill")
                                 .foregroundColor(.red)
@@ -3967,6 +4000,12 @@ private struct ReciterRow: View, Equatable {
                     Label("Scroll to Reciter", systemImage: "arrow.down.circle")
                 }
 
+                if !reciter.surahLink.isEmpty {
+                    Button(action: onChooseSurahs) {
+                        Label("Choose Surahs to Download", systemImage: "icloud.and.arrow.down")
+                    }
+                }
+
                 if !limits.isEmpty { Divider() }
 
                 ForEach(limits) { limit in
@@ -3982,7 +4021,7 @@ private struct ReciterRow: View, Equatable {
             if isDownloading {
                 // The surah's place in this run, never its own number: surah 67 of the 24 still to fetch read
                 // "Downloading surah 67 of 24" (2026-12-25).
-                Text("Downloading surah \(min(max(downloadState.completedSurahs + 1, 1), max(downloadState.totalSurahs, 1))) of \(downloadState.totalSurahs) (\(Int(overallProgress * 100))%)")
+                Text(pickedLine ?? String(localized: "Downloading surah \(min(max(downloadState.completedSurahs + 1, 1), max(downloadState.totalSurahs, 1))) of \(downloadState.totalSurahs) (\(Int(overallProgress * 100))%)"))
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -4015,6 +4054,16 @@ private struct ReciterRow: View, Equatable {
 
     private var missingSurahs: Int { max(0, reciter.carriedSurahCount - downloadState.completedSurahs) }
 
+    /// What is on its way when surahs were picked one by one: the one by name, more by their number.
+    private var pickedLine: String? {
+        let picked = downloadState.singleSurahs
+        guard let first = picked.first else { return nil }
+        guard picked.count == 1, let surah = QuranData.shared.surah(first) else {
+            return String(localized: "Downloading \(picked.count) surahs").localizedDigits
+        }
+        return String(localized: "Downloading \(surah.displayName) (\(Int((downloadState.progressBySurah[first] ?? 0) * 100))%)").localizedDigits
+    }
+
     private var downloadButton: some View {
         Image(systemName: "icloud.and.arrow.down")
             .foregroundColor(.secondary)
@@ -4037,7 +4086,11 @@ private struct ReciterRow: View, Equatable {
                     }
                 }
 
-                Button("Cancel") {}
+                if !reciter.surahLink.isEmpty {
+                    Button("Choose Surahs", action: onChooseSurahs)
+                }
+
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text(downloadState.completedSurahs > 0
                     ? String(localized: "\(downloadState.completedSurahs) of \(reciter.carriedSurahCount) surahs are already here. The rest download in the background and may use significant data and storage.")
@@ -4062,6 +4115,7 @@ private struct ReciterRow: View, Equatable {
                     settings.hapticFeedback()
                     withAnimation { downloadManager.deleteDownloads(for: reciter) }
                 }
+                Button("Choose Surahs", action: onChooseSurahs)
             } message: {
                 Text("This frees \(downloadManager.storageText(bytes: downloadState.totalBytes)). You can still stream the reciter, or download again at any time.")
             }
@@ -4101,14 +4155,22 @@ private struct ReciterRow: View, Equatable {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
-            // On the line that is explained, so the dialog comes out of it (Abu, 2026-12-12).
-            .confirmationDialog(limit.title, isPresented: Binding(
+            // On the line that is explained, so the card comes out of it (Abu, 2026-12-12). A card and not a
+            // dialog: it only explains, and its one button was an OK (2026-12-29).
+            .cardPopover(isPresented: Binding(
                 get: { explainedLimit == limit },
                 set: { if !$0 { explainedLimit = nil } }
-            ), titleVisibility: .visible) {
-                Button("OK") {}
-            } message: {
-                Text(limitExplanation(limit).localizedDigits)
+            )) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(limit.title)
+                        .font(.headline)
+                    Text(limitExplanation(limit).localizedDigits)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(16)
+                .popoverCardWidth(300)
             }
         }
     }

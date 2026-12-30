@@ -22,7 +22,7 @@ struct SurahStatsDoors: View {
                 Divider()
                 door(String(localized: "Qiraah Stats"),
                      caption: String(localized: "How the twenty riwayat recite this surah").localizedDigits,
-                     systemImage: "arrow.triangle.branch") {
+                     systemImage: "chart.bar.xaxis") {
                     SurahQiraahStatsView(surah: surah)
                 }
             }
@@ -138,6 +138,8 @@ struct SurahStatsView: View {
 private struct SurahWordsChart: View {
     let surah: Int
     let accent: Color
+    /// Grows with the text size, or the axis's numbers leave the columns no room.
+    @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 110
 
     var body: some View {
         let lengths = (1...114).map { (id: $0, words: SurahStatsStore.stats(for: $0)?.words ?? 0) }
@@ -172,7 +174,7 @@ private struct SurahWordsChart: View {
                                   callout: DataCallout(QiraatPrintNumbers.surahName(near.item.id),
                                                        value: String(localized: "\(near.item.words) words")))
         }
-        .frame(height: 110)
+        .frame(height: height)
     }
 }
 
@@ -187,6 +189,7 @@ private struct AyahLengthsSection: View {
     let surah: Surah
 
     @Environment(\.appearance) private var appearance
+    @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 130
 
     private func wordsText(_ count: Int) -> String {
         count == 1 ? String(localized: "1 word") : String(localized: "\(count) words")
@@ -230,7 +233,7 @@ private struct AyahLengthsSection: View {
                         return DataScrubPoint(id: near.item.id, x: near.x,
                                               callout: DataCallout(String(localized: "Ayah \(near.item.id)"), value: wordsText(near.item.words)))
                     }
-                    .frame(height: 130)
+                    .frame(height: height)
                 }
             } header: {
                 Text("AYAH LENGTHS")
@@ -271,7 +274,10 @@ struct SurahQiraahStatsView: View {
     var body: some View {
         List {
             Group {
-                if let places { placesSection(places) }
+                if let places {
+                    placesSection(places)
+                    if !places.isEmpty { furthestSection(places) }
+                }
                 if let counts { ayahsSection(counts) }
                 if let words {
                     saidSection(words)
@@ -281,7 +287,7 @@ struct SurahQiraahStatsView: View {
                 Section {
                     doorRow(String(localized: "Qiraat Explorer"),
                             caption: String(localized: "This surah in all twenty, ayah by ayah").localizedDigits,
-                            systemImage: "arrow.triangle.branch") { .place(surah: surah.id, ayah: places?.first?.ayah ?? 1) }
+                            systemImage: "arrow.left.and.right.text.vertical") { .place(surah: surah.id, ayah: places?.first?.ayah ?? 1) }
                     QiraatNumbersDoorRow()
                 } header: {
                     Text("GO FURTHER")
@@ -344,11 +350,26 @@ struct SurahQiraahStatsView: View {
                                 spoken: count == 1 ? String(localized: "1 place") : String(localized: "\(count) places"))
                     }, rowHeight: 28)
                 }
+                QiraatSenseBlock(places: places, open: { door = $0 }) { .surah(surah.id, sense: $0) }
                 doorRow(String(localized: "Every Place in This Surah"), caption: String(localized: "Who reads each word how, with its English"),
                         systemImage: "list.bullet") { .places(.surah(surah.id)) }
             }
         } header: {
             Text("WHERE THE TEN PART")
+        }
+    }
+
+    /// Who stands furthest from the reader's riwayah in this surah (Abu, 2026-12-29: "when I'm looking at one
+    /// qiraah Tell me which one is the most different").
+    private func furthestSection(_ places: [QiraatWordNumbers.Place]) -> some View {
+        let tag = Settings.Riwayah.canonicalTag(settings.displayQiraahForArabic ?? "")
+        return Section {
+            DataChartBlock(title: String(localized: "How far each stands from \(fullName(tag)) here")) {
+                QiraatFurthestBlock(tag: tag, places: places)
+            }
+            QiraatFurthestDoorRow()
+        } header: {
+            Text("MOST DIFFERENT")
         }
     }
 
@@ -423,9 +444,7 @@ struct SurahQiraahStatsView: View {
             (String(localized: "A longer or shorter vowel"), count.length),
         ].filter { $0.1 > 0 }
         return Section {
-            ChoiceChipRow(choices: words.riwayat.map { ChoiceChipRow<String>.Choice(id: $0.tag, title: fullName($0.tag)) },
-                          selection: $chosen)
-                .onChange(of: chosen) { _ in settings.hapticFeedback() }
+            QiraahChoiceRow(title: String(localized: "Riwayah"), tag: $chosen, includeHafs: false)
             if kinds.isEmpty {
                 Text("\(fullName(chosen)) says every word of this surah as Hafs does.")
                     .font(.subheadline)
