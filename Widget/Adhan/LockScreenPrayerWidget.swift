@@ -34,9 +34,10 @@ struct LockScreen2EntryView: View {
                     // How far through the current prayer's window we are, filling live from its start
                     // to the next prayer's time, and the time left counting down to zero.
                     PrayerIntervalProgressBar(current: current, next: next, entryDate: entry.date, tint: .primary)
-                    PrayerRingTimer(entry: entry, next: next)
+                    // In a slot measured from still text: a live countdown must never have its own
+                    // width fixed in a widget (see `PrayerRingTimerSlot`).
+                    PrayerRingTimerSlot(entry: entry, next: next)
                         .font(.system(size: 11, weight: .semibold).monospacedDigit())
-                        .fixedSize()
                 }
                 .padding(.top, 1)
             }

@@ -1503452,6 +1503452,94 @@
         }
       }
     },
+    "Widgets Stay on Screen" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأدوات تبقى ظاهرة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উইজেট আর উধাও হয় না"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets bleiben sichtbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los widgets siguen en pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des widgets qui restent affichés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विजेट स्क्रीन पर बने रहते हैं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Tetap Tampil"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിജറ്റുകൾ ഇനി മാഞ്ഞുപോകില്ല"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Kekal di Skrin"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets blijven in beeld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджеты больше не пропадают"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விட்ஜெட்டுகள் திரையிலேயே இருக்கும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araç Takımları Ekranda Kalıyor"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ویجیٹس اب غائب نہیں ہوتے"
+          }
+        }
+      }
+    },
     "Widgets and Apple Watch complications now count down to the optional prayers you turn on, such as Duha or the last third of the night. You can turn this off on the Widgets page in Settings." : {},
     "Widgets and Apple Watch count down to the ones you turn on." : {
       "localizations" : {
@@ -1542730,6 +1542818,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je week, uur voor uur"
+          }
+        }
+      }
+    },
+    "Your widgets no longer go blank and come back again and again. The Current & Next Prayer widget on the Lock Screen was the cause, and it is fixed." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تعد أدواتك تختفي ثم تعود مرارًا. كان السبب أداة «الصلاة الحالية والتالية» في شاشة القفل، وقد أُصلحت."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার উইজেটগুলো আর বারবার ফাঁকা হয়ে ফিরে আসে না। কারণ ছিল লক স্ক্রিনের ‘বর্তমান ও পরবর্তী নামাজ’ উইজেট, সেটি ঠিক করা হয়েছে।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Widgets werden nicht mehr immer wieder leer und kommen dann zurück. Die Ursache war das Widget „Aktuelles & nächstes Gebet“ auf dem Sperrbildschirm. Der Fehler ist behoben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus widgets ya no se quedan en blanco y vuelven una y otra vez. La causa era el widget «Oración actual y siguiente» de la pantalla bloqueada, y ya está corregido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos widgets ne disparaissent plus pour réapparaître sans cesse. Le widget « Prière en cours et suivante » de l’écran verrouillé en était la cause, et il est corrigé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके विजेट अब बार-बार ख़ाली होकर वापस नहीं आते। इसकी वजह लॉक स्क्रीन का “मौजूदा और अगली नमाज़” विजेट था, जिसे ठीक कर दिया गया है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Anda tidak lagi kosong lalu muncul kembali berulang kali. Penyebabnya adalah widget Salat Saat Ini & Berikutnya di Layar Terkunci, dan kini sudah diperbaiki."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ വിജറ്റുകൾ ഇനി വീണ്ടും വീണ്ടും ശൂന്യമായി തിരിച്ചുവരില്ല. ലോക്ക് സ്ക്രീനിലെ ‘നിലവിലെയും അടുത്തതുമായ നിസ്കാരം’ വിജറ്റായിരുന്നു കാരണം, അത് ശരിയാക്കി."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget anda tidak lagi menjadi kosong lalu muncul semula berulang kali. Puncanya ialah widget Solat Semasa & Seterusnya pada Skrin Kunci, dan kini sudah dibaiki."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je widgets worden niet meer steeds leeg om daarna terug te komen. De oorzaak was de widget ‘Huidig en volgend gebed’ op het toegangsscherm, en dat is verholpen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши виджеты больше не исчезают и не появляются снова раз за разом. Причиной был виджет «Текущий и следующий намаз» на экране блокировки, и он исправлен."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் விட்ஜெட்டுகள் இனி மீண்டும் மீண்டும் மறைந்து திரும்ப வராது. பூட்டுத் திரையில் உள்ள “தற்போதைய & அடுத்த தொழுகை” விட்ஜெட்டே காரணம், அது சரிசெய்யப்பட்டது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araç takımlarınız artık tekrar tekrar kaybolup geri gelmiyor. Sebebi, Kilitli Ekran'daki Şimdiki ve Sonraki Vakit araç takımıydı; bu sorun giderildi."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے ویجیٹس اب بار بار خالی ہو کر واپس نہیں آتے۔ اس کی وجہ لاک اسکرین کا «موجودہ اور اگلی نماز» ویجیٹ تھا، جسے ٹھیک کر دیا گیا ہے۔"
           }
         }
       }

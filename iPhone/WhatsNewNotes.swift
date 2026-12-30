@@ -24,6 +24,15 @@ import SwiftUI
 enum WhatsNewCatalog {
     /// Every release with notes, newest first.
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "4.6.10", items: [
+            WhatsNewItem(
+                id: "4.6.10-widgets",
+                symbol: "apps.iphone",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Widgets Stay on Screen", comment: "What's New"),
+                detail: String(localized: "Your widgets no longer go blank and come back again and again. The Current & Next Prayer widget on the Lock Screen was the cause, and it is fixed.", comment: "What's New")
+            )
+        ]),
         WhatsNewRelease(version: "4.6.9", items: [
             WhatsNewItem(
                 id: "4.6.9-other-languages",
