@@ -521,7 +521,7 @@ final class TajweedPaintTests: XCTestCase {
             ("\u{0644}\u{0650}\u{064A}\u{064E}\u{0633}\u{064F}\u{0640}\u{0654}\u{064F}\u{0648}\u{0627}\u{0652}", [0, 6, 7, 9]),
             ("\u{0641}\u{064E}\u{0671}\u{062F}\u{0651}\u{064E}\u{0670}\u{0631}\u{064E}\u{0670}\u{0621}\u{06E1}\u{062A}\u{064F}\u{0645}\u{06E1}", [7, 9])
         ]
-        for name in [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName] {
+        for name in [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName, Settings.hafsUthmaniApartFontName, Settings.hafsUthmaniProseApartFontName] {
             for (word, wanted) in words {
                 let font = try XCTUnwrap(UIFont(name: name, size: 40), name)
                 let line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [.font: font]))
@@ -540,7 +540,7 @@ final class TajweedPaintTests: XCTestCase {
     /// hamza and the alif of ٱلۡأٓخِرَةِ and the small alif of ءَٰ in KFGQPC HAFS, and the joined pairs of KFGQPC Warsh
     /// (خَيۡرٞ, إِنِّيَ, شَيۡءٖ, لَا), 2,427 letters of the other readings that hid or spread a color until 2026-12-24.
     func testJoinedLettersAreGlyphsOfTheirOwn() throws {
-        let hafs = [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName]
+        let hafs = [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName, Settings.hafsUthmaniApartFontName, Settings.hafsUthmaniProseApartFontName]
         let words: [(fonts: [String], word: String, starts: Set<Int>)] = [
             (hafs, "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}", [1, 3, 4]),
             (hafs, "\u{0644}\u{0650}\u{0623}\u{0653}\u{062F}\u{064E}\u{0645}\u{064E}", [0, 2, 3]),

@@ -502,7 +502,7 @@ func ayahStudyMenu(
 /// player icon?").
 struct SurahPlaybackMenuItems: View {
     private let settings = Settings.shared
-    /// The riwayah (`isHafsDisplay`), Simple Mode's trims and the last listened surah, which the rows
+    /// The riwayah (`isHafsDisplay`) and the last listened surah, which the rows
     /// read: observed here so a menu built before one changed never shows the old rows.
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -546,58 +546,54 @@ struct SurahPlaybackMenuItems: View {
             Divider()
         }
 
-        // Simple Mode drops these: Play Custom Range is the play button's hold, the repeats live in that
-        // range's sheet, and the random picks go.
-        if !settings.hides(.playOtherOptions) {
-            // Ayah-level playback in a Hafs display only: the ayah audio is Hafs-numbered, so in
-            // Warsh the highlight ran an ayah ahead for the whole surah (Quality Guide A5).
-            if settings.isHafsDisplay, let onPlayCustomRange {
-                Button {
-                    settings.hapticFeedback()
-                    onPlayCustomRange()
-                } label: {
-                    Label("Play Custom Range", systemImage: "slider.horizontal.3")
-                }
+        // Ayah-level playback in a Hafs display only: the ayah audio is Hafs-numbered, so in
+        // Warsh the highlight ran an ayah ahead for the whole surah (Quality Guide A5).
+        if settings.isHafsDisplay, let onPlayCustomRange {
+            Button {
+                settings.hapticFeedback()
+                onPlayCustomRange()
+            } label: {
+                Label("Play Custom Range", systemImage: "slider.horizontal.3")
             }
+        }
 
+        Menu {
+            RepeatCountMenuItems { count in
+                quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
+                                      repeatCount: count)
+                onStarted?()
+            }
+        } label: {
+            Label("Repeat Surah", systemImage: "repeat")
+        }
+
+        if settings.isHafsDisplay {
             Menu {
-                RepeatCountMenuItems { count in
-                    quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
-                                          repeatCount: count)
-                    onStarted?()
+                MenuRow {
+                    MenuRowButton(String(localized: "Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
+                        playRandomAyah()
+                    }
+                    MenuRowButton(String(localized: "Random Reciter"), systemImage: "person.wave.2", columns: 2) {
+                        playRandomReciter()
+                    }
                 }
             } label: {
-                Label("Repeat Surah", systemImage: "repeat")
-            }
-
-            if settings.isHafsDisplay {
-                Menu {
-                    MenuRow {
-                        MenuRowButton(String(localized: "Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
-                            playRandomAyah()
-                        }
-                        MenuRowButton(String(localized: "Random Reciter"), systemImage: "person.wave.2", columns: 2) {
-                            playRandomReciter()
-                        }
-                    }
-                } label: {
-                    Label {
-                        Text("Play Random", comment: "A menu line that opens two choices: a random ayah, or the surah by a random reciter.")
-                    } icon: {
-                        Image(systemName: "shuffle")
-                    }
-                }
-            } else {
-                Button {
-                    settings.hapticFeedback()
-                    playRandomReciter()
-                } label: {
-                    Label("Play Random Reciter", systemImage: "person.wave.2")
+                Label {
+                    Text("Play Random", comment: "A menu line that opens two choices: a random ayah, or the surah by a random reciter.")
+                } icon: {
+                    Image(systemName: "shuffle")
                 }
             }
-
-            Divider()
+        } else {
+            Button {
+                settings.hapticFeedback()
+                playRandomReciter()
+            } label: {
+                Label("Play Random Reciter", systemImage: "person.wave.2")
+            }
         }
+
+        Divider()
 
         // In the readers, always there once something has been listened to, named, whichever surah is on screen
         // (Abu, 2026-12-20: "always have play last listened (X) where X is surah name no matter what").
@@ -1461,7 +1457,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                         surahNumber: surahObj.id,
                         ayahNumber: ayah
                     )
-                    .smallMediumSheetPresentation()
+                    .smallMediumSheetPresentation(startLarge: true)
                 }
             }
             .sheet(isPresented: $showSurahInfoSheet) {
@@ -1480,7 +1476,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             .sheet(isPresented: $showSelectTextSheet) {
                 if let surahObj = surahObj, let ayahObj = quranData.ayah(surah: surah, ayah: ayah) {
                     SelectAyahTextSheet(surah: surahObj, ayah: ayahObj)
-                        .smallMediumSheetPresentation()
+                        .smallMediumSheetPresentation(startLarge: true)
                 }
             }
             .sheet(isPresented: $showSummarizeSheet) {
@@ -1508,13 +1504,13 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             }
             .sheet(isPresented: $showQiraahComparisonSheet) {
                 AyahQiraahComparisonSheet(surahNumber: surah, ayahNumber: ayah)
-                    .smallMediumSheetPresentation()
+                    .smallMediumSheetPresentation(startLarge: true)
                     .environmentObject(settings)
                     .environmentObject(quranData)
             }
             .sheet(isPresented: $showEnglishComparisonSheet) {
                 AyahEnglishComparisonSheet(surahNumber: surah, ayahNumber: ayah)
-                    .smallMediumSheetPresentation()
+                    .smallMediumSheetPresentation(startLarge: true)
                     .environmentObject(settings)
                     .environmentObject(quranData)
             }
@@ -2304,6 +2300,7 @@ struct SelectAyahTextSheet: View {
             }
             .applyConditionalListStyle()
             .navigationTitle(ayahSheetTitle(surahNumber: surah.id, ayahNumber: ayah.id))
+            .sheetSubtitle(String(localized: "Select Text"), under: ayahSheetTitle(surahNumber: surah.id, ayahNumber: ayah.id))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) { optionsMenu }

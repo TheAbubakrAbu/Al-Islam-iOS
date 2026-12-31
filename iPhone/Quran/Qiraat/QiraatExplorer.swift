@@ -181,8 +181,45 @@ struct QiraatChange {
     /// Riwayah token -> the print's other rules on it, as legend keys in the print's order ("silah_meem",
     /// "imalah", ...; the khilaf wash left out), plus a silah the text spells with a full letter.
     var riwayahRuleKeys: [Int: [String]] = [:]
+    /// Riwayah token -> rule -> where in the word the print colours it, as cluster extents (`riwayahLetters`).
+    var riwayahRuleLetters: [Int: [String: [(lo: Int, hi: Int)]]] = [:]
     /// The Hafs word after `hafsText`, where the surah goes on: what an ayah's last tanween meets.
     var following: String? = nil
+
+    /// The rule of tajweed that is all there is between the riwayah's word `token` and Hafs's: the same letters and
+    /// vowels, said another way or joined to the next word (Abu, 2026-12-30: "make it clear that this isn't a difference
+    /// in text and only difference in tajweed"). Nil where the text itself differs. The legend's key for it, or the
+    /// print's own "differs from Hafs" for a rule no legend names.
+    func tajweedRule(_ token: Int) -> String? {
+        guard diff.riwayah.indices.contains(token) else { return nil }
+        let word = diff.riwayah[token].text
+        let hafs = letterPairs.first { $0.value == token }?.key ?? diff.pairs.first { $0.value == token }?.key
+        let isWordLevel = riwayahWordLevel.contains(token)
+        if let hafs, diff.hafs.indices.contains(hafs) {
+            let theirs = diff.hafs[hafs].text
+            if let rule = QiraatTint.rule(between: theirs, and: word, printed: rulesThatChange(token, from: theirs)) { return rule }
+            if unwritten(word, at: hafs) != nil { return QiraatTint.unnamedRule }
+            return isWordLevel ? nil : rulesThatChange(token, from: theirs).first { !QiraatTint.leans.contains($0) } ?? QiraatTint.unnamedRule
+        }
+        return isWordLevel ? nil : rulesThatChange(token, from: nil).first { !QiraatTint.leans.contains($0) } ?? QiraatTint.unnamedRule
+    }
+
+    /// The rules its print colours on the letters where the riwayah's word `token` parts from `hafs`: a joined meem, and
+    /// not the long hamzah earlier in the word, which Hafs has too.
+    private func rulesThatChange(_ token: Int, from hafs: String?) -> [String] {
+        let keys = QiraahTajweedStore.sortedByRule(riwayahRuleKeys[token] ?? [], key: { $0 })
+        guard !keys.isEmpty else { return [] }
+        let word = diff.riwayah[token].text
+        let changed = riwayahLetters[token].map { QiraatLetterDiff.ownLetterRanges(word: word, extents: $0) }
+            ?? hafs.map { QiraatLetterDiff.wordDiffRanges(hafsWord: $0, riwayahWord: word).riwayah } ?? []
+        guard !changed.isEmpty else { return keys }
+        return keys.filter { key in
+            guard let extents = riwayahRuleLetters[token]?[key] else { return true }
+            return QiraatLetterDiff.ownLetterRanges(word: word, extents: extents).contains { own in
+                changed.contains { NSIntersectionRange($0, own).length > 0 }
+            }
+        }
+    }
 
     /// What the print says by colouring a word it spells as Hafs does, where the rules settle it. `at` is the
     /// word's place in the Hafs text.
@@ -288,6 +325,7 @@ struct QiraatChange {
             keyOfLetter[entry.letter] = entry.key
         }
         var riwayahRuleKeys: [Int: [String]] = [:]
+        var riwayahRuleLetters: [Int: [String: [(lo: Int, hi: Int)]]] = [:]
         var offset = 0
         for piece in riwayahPieces {
             let tokens = QiraatWordDiff.tokens(of: piece.text)
@@ -318,7 +356,9 @@ struct QiraatChange {
                     }
                     var keys = riwayahRuleKeys[offset + index] ?? []
                     for rule in list {
-                        if let key = keyOfLetter[rule.letter], !keys.contains(key) { keys.append(key) }
+                        guard let key = keyOfLetter[rule.letter] else { continue }
+                        if !keys.contains(key) { keys.append(key) }
+                        riwayahRuleLetters[offset + index, default: [:]][key, default: []].append((lo: rule.baseLo, hi: rule.baseHi))
                     }
                     if !keys.isEmpty { riwayahRuleKeys[offset + index] = keys }
                 }
@@ -477,6 +517,7 @@ struct QiraatChange {
             riwayahRuleKeys[index] = keys
         }
         change.riwayahRuleKeys = riwayahRuleKeys
+        change.riwayahRuleLetters = riwayahRuleLetters
         if hasPrintLetters {
             change.letterPairs = paired
         }
@@ -492,10 +533,116 @@ enum QiraatTint {
     struct Spec: Equatable {
         var words: Set<Int> = []
         var letters: [NSRange] = []
+        /// Where the text is the same and only the tajweed differs.
+        var rules: [Rule] = []
 
         static let none = Spec()
 
-        var isEmpty: Bool { words.isEmpty && letters.isEmpty }
+        var isEmpty: Bool { words.isEmpty && letters.isEmpty && rules.isEmpty }
+        /// Some of its words are another text, not only another tajweed.
+        var marksText: Bool { !words.isEmpty || !letters.isEmpty }
+        /// The colors of the rules it marks, in the legend's order. Two a reader could not tell apart are one: a print
+        /// gives several of its rules the same red.
+        func ruleColors(beside accent: Color) -> [Color] {
+            QiraahTajweedStore.sortedByRule(rules, key: \.key)
+                .reduce(into: [Rule]()) { if $0.last?.key != $1.key { $0.append($1) } }
+                .reduce(into: [Color]()) { kept, rule in
+                    let color = rule.color(beside: accent)
+                    if !kept.contains(where: { Self.look(alike: $0, color) }) { kept.append(color) }
+                }
+        }
+
+        private static func look(alike a: Color, _ b: Color) -> Bool {
+            func parts(_ color: Color) -> [CGFloat] {
+                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+                UIColor(color).getRed(&r, green: &g, blue: &b, alpha: nil)
+                return [r, g, b]
+            }
+            return zip(parts(a), parts(b)).allSatisfy { abs($0 - $1) < 0.07 }
+        }
+
+        /// Marks `ranges` of a word that starts at `base`: as letters that differ, or as a rule's where that is all it is.
+        mutating func mark(_ ranges: [NSRange], at base: Int, rule: String?, tag: String) {
+            let placed = ranges.map { NSRange(location: base + $0.location, length: $0.length) }
+            if let rule {
+                rules += placed.map { Rule(range: $0, key: rule, tag: tag) }
+            } else {
+                letters += placed
+            }
+        }
+    }
+
+    /// Letters said by another rule of tajweed, and the rule: they wear its color, lightened.
+    struct Rule: Equatable {
+        let range: NSRange
+        /// The legend's key for it, and whose print's legend.
+        let key: String
+        let tag: String
+
+        func color(beside accent: Color) -> Color { QiraatTint.color(ofRule: key, tag: tag, beside: accent) }
+    }
+
+    /// A rule the legends have no line for (a hamzah softened, a vowel given to the letter before): the prints give it
+    /// the color of what differs from Hafs.
+    static let unnamedRule = "khilaf_harf"
+    static let leans: Set<String> = ["imalah", "imalah_taqlil", "taqlil"]
+
+    /// The rule's own color, in the reader's pick for it, lightened: what differs is the tajweed and not the text, which
+    /// takes the accent (Abu, 2026-12-30: "for difference in tajweed rules use that tajweed color but lightened").
+    /// Lighter still beside an accent of its own hue, as a joined meem's red is on the red Islam tab.
+    static func color(ofRule key: String, tag: String, beside accent: Color) -> Color {
+        let store = QiraahTajweedStore.shared
+        let entry = store.legend(for: tag).first { $0.key == key }
+            ?? Settings.Riwayah.allOptions.lazy.compactMap { option in store.legend(for: option.tag).first { $0.key == key } }.first
+        return Color(ReadingRuleTone.light(entry?.uiColor ?? QiraahTajweedStore.uiColor(forRule: unnamedRule, letter: "m"), beside: UIColor(accent)))
+    }
+
+    /// The rule that is all there is between two spellings of a word, or nil where the text differs, or nothing does.
+    /// `printed`: what its print colours on it.
+    static func rule(between hafs: String, and word: String, printed: [String] = []) -> String? {
+        guard QiraatLetters.sameButForTajweed(hafs, word) else { return nil }
+        guard let lean = QiraatAlignment.lean(word) ?? QiraatAlignment.lean(hafs), QiraatAlignment.lean(word) != QiraatAlignment.lean(hafs) else {
+            return printed.first { !leans.contains($0) } ?? unnamedRule
+        }
+        return printed.first(where: leans.contains) ?? (lean == QiraatLetters.Sign.lean ? "imalah" : "taqlil")
+    }
+
+    /// Two readings of a place set against each other from their words alone, where no print says which letters differ:
+    /// the letters of each that part, and whether it is their text or only their tajweed that does. `tag` is whose
+    /// legend a rule's color is from.
+    static func marks(_ one: String, _ other: String, tag: String) -> (one: Spec, other: Spec) {
+        let texts = [one, other], ranges = texts.map(WordTokens.ranges(in:))
+        let words = zip(texts, ranges).map { text, ranges in ranges.map { (text as NSString).substring(with: $0) } }
+        let pairing = QiraatLetterDiff.pairWords(hafs: words[0], riwayah: words[1])
+        var specs = [Spec(), Spec()]
+        for (a, b) in pairing.pairs.sorted(by: { $0.key < $1.key }) {
+            let word = words[0][a], theirs = words[1][b]
+            guard QiraatLetters.sound(word) != QiraatLetters.sound(theirs) else { continue }
+            let marks = marks(of: word, and: theirs)
+            specs[0].mark(marks.one, at: ranges[0][a].location, rule: marks.rule, tag: tag)
+            specs[1].mark(marks.other, at: ranges[1][b].location, rule: marks.rule, tag: tag)
+        }
+        specs[0].letters += pairing.hafsOnly.map { ranges[0][$0] }
+        specs[1].letters += pairing.riwayahOnly.map { ranges[1][$0] }
+        return (specs[0], specs[1])
+    }
+
+    /// The same for two words: the letters of each that part (the whole word where none can be told), and the rule that is
+    /// all there is between them, where it is one.
+    static func marks(of word: String, and theirs: String) -> (one: [NSRange], other: [NSRange], rule: String?) {
+        let parting = QiraatLetters.parting(word, theirs)
+        let rule = rule(between: word, and: theirs)
+            ?? (QiraatLetters.isHeardApart(theirs, from: word) || QiraatLetters.endsOtherwise(theirs, than: word) ? nil : joining(word, theirs))
+        return (parting.one.isEmpty ? [NSRange(location: 0, length: word.utf16.count)] : parting.one,
+                parting.other.isEmpty ? [NSRange(location: 0, length: theirs.utf16.count)] : parting.other, rule)
+    }
+
+    /// What joining a word to the next does to it: the meem or the haa of a pronoun drawn out, or a rule with no line.
+    private static func joining(_ one: String, _ other: String) -> String {
+        let drawn = [one, other].compactMap { word in
+            QiraatLetters.sound(word).last { !$0.marks.isDisjoint(with: [QiraatLetters.Sign.smallWaw, QiraatLetters.Sign.smallYaa]) }?.base
+        }.first
+        return drawn == "م" ? "silah_meem" : drawn == "ه" ? "ha_dhamir" : unnamedRule
     }
 
     static func attributed(_ text: String, tokens: [QiraatWordDiff.Token], spec: Spec,
@@ -507,6 +654,12 @@ enum QiraatTint {
         }
         var attributed = AttributedString(text)
         attributed.foregroundColor = base
+        // The first of two rules on a letter, and the text over any rule.
+        for rule in spec.rules.reversed() {
+            guard let range = Range(rule.range, in: text) else { continue }
+            let color = rule.color(beside: tint)
+            for run in stopSignFreeRuns(of: range, in: text) { attributed.paint(run, of: text, color) }
+        }
         for range in ranges {
             for run in stopSignFreeRuns(of: range, in: text) { attributed.paint(run, of: text, tint) }
         }
@@ -931,7 +1084,7 @@ struct QiraatExplorerUnlockSheet: View {
                         }
                         .foregroundColor(settings.accentColor.color)
                     } footer: {
-                        Text("Change anytime: Quran Settings → Beta Text.")
+                        Text("Change anytime with Beta Riwayat, in the Qiraah picker.")
                     }
                 }
                 .themedListRowBackground()

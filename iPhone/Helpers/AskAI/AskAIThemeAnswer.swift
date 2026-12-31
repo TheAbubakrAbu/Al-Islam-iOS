@@ -218,9 +218,7 @@ struct AskAIThemeAnswerView: View {
     private var doors: some View {
         if shelf != nil {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { doorButtons }
-                    .lineLimit(1)
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) { doorButtons }.lineLimit(1)
                 VStack(spacing: 8) { doorButtons }.environment(\.lineLimit, nil)
             }
         }
@@ -239,29 +237,20 @@ struct AskAIThemeAnswerView: View {
                     isDeepening = false
                 }
             } label: {
-                doorLabel(Text("Go Deeper"))
+                Text("Go Deeper")
             }
-            .buttonStyle(.bordered)
-            .tint(accent)
+            .buttonStyle(.cardButton(tint: accent))
         }
         #if HAS_QURAN || HAS_HADITH
         if let shelf {
             NavigationLink {
                 LazyDestination { AskAIThemePage(shelf: shelf) }
             } label: {
-                doorLabel(Text("Browse the Theme"))
+                Text("Browse the Theme")
             }
-            .buttonStyle(.bordered)
-            .tint(.secondary)
+            .buttonStyle(.cardButton(tint: .secondary))
         }
         #endif
-    }
-
-    private func doorLabel(_ text: Text) -> some View {
-        text
-            .font(.subheadline.weight(.semibold))
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     /// The way out when the theme is not what was asked: a question can be filed under the wrong

@@ -4,20 +4,18 @@
 import SwiftUI
 
 // Sections a tab can fold or put away (Abu, 2026-10-28, from a reader's 4.6.5 feedback: a way to hide
-// the prayer tracker, to collapse At a Glance, and to see At a Glance in Simple Mode; "not just for
+// the prayer tracker and to collapse At a Glance; "not just for
 // adhan but lets start with al adhan right now").
 //
 // - A `TabSection` is one optional section of a tab's root List. Its header is a `TabSectionHeader`:
 //   the arrow folds the rows away (folded, they are not in the List at all, as NEED A HAND? does it),
 //   and a folded section's trash takes it off the tab after a confirmation.
-// - Each tab's settings page carries a switch per section (`TabSectionsSettingsSection`), in Simple
-//   Mode too: that switch is how a section Simple Mode leaves out comes back.
+// - Each tab's settings page carries a switch per section (`TabSectionsSettingsSection`): how a section put
+//   away comes back.
 // - Two keys hold it all (Settings.swift): the reader's choice per section and the folded set. A
-//   section nobody chose follows its default: shown, or waiting for its first use (`waitsForUse`), or
-//   Simple Mode's rule where the section has one (`simpleModeHides`). A choice wins in both modes, so At a Glance turned on stays on in Simple Mode
-//   and the tracker turned off stays off in Full.
-// - Hiding never changes behaviour (Simple Mode's rule 1): with the tracker off, a prayer is still
-//   marked from its detail and from its notification, and History & Insights stays in Prayer Settings.
+//   section nobody chose follows its default: shown, or waiting for its first use (`waitsForUse`).
+// - Hiding never changes behaviour: with the tracker off, a prayer is still
+//   marked from its detail and from its notification, and the full tracker stays in Prayer Settings.
 //
 // NEED A HAND? keeps its own pair of keys and its own switch (HelpDoors.swift), since it shipped first.
 // A new section on any tab: a case here (key, area, header, name, icon, caption), a `TabSectionHeader`
@@ -219,42 +217,6 @@ enum TabSection: CaseIterable, Identifiable {
         }
     }
 
-    /// Whether Simple Mode leaves the section off its tab while the reader has not chosen.
-    func simpleModeHides(_ settings: Settings) -> Bool {
-        switch self {
-        #if HAS_ADHAN
-        // Neither card is there until there is something to say, in either mode.
-        case .adhanTraveling, .adhanFlight:
-            return false
-        // Simple shows the tracker to someone who tracks: any prayer marked in the last
-        // `SimpleMode.trackerWindowDays` (Docs/Product/Simple Mode Guide.md). At most fourteen lookups
-        // into the cached tracker, so the countdown tick that re-renders the tab can ask.
-        case .adhanTracker:
-            return settings.hides(.prayerTracker, unless: settings.trackerMarkedRecently())
-        // Each glance tile is a shortcut to a door the tab already has (the calendar, the compass, the
-        // city pill, the sky's moon), so Simple leaves the wall out until it is turned on.
-        case .adhanGlance:
-            return settings.hides(.atAGlance)
-        #endif
-        #if HAS_QURAN
-        // Simple keeps the summary (its own trims drop the listening lines): the lines a reader
-        // comes back for, as on the Hadith tab.
-        case .quranSummary:
-            return false
-        #endif
-        #if HAS_HADITH
-        // Simple keeps the summary: the two tiles a reader comes back for. (NARRATORS and ABOUT
-        // HADITH & THE SUNNAH were sections here until 2026-12-01; they are the summary's Narrators
-        // and About capsules now, TabAbout.swift.)
-        case .hadithSummary:
-            return false
-        // Simple keeps to the books; the chart and the shelf are on the Stats page in both modes.
-        case .hadithGrades, .hadithShelf:
-            return settings.hides(.hadithGrades)
-        #endif
-        }
-    }
-
     /// A section that has nothing to say until it is used, so its tab leaves it out until then (Abu,
     /// 2026-12-22: "I don't want overwhelming"): the tracker, before any prayer has been marked. A prayer
     /// is marked from its own detail or its notification, and the tracker is under the times from then on.
@@ -293,7 +255,7 @@ extension HelpDoorArea {
 
 // MARK: - The two stored lists
 
-/// The rules on plain strings, so they are tested on their own (SimpleModeTests).
+/// The rules on plain strings, so they are tested on their own (TabSectionsTests).
 enum TabSectionStore {
     /// "adhan.glance:1,adhan.tracker:0" as [key: shown]. An entry this build does not know is kept, so
     /// a section a later version adds survives a write from this one.
@@ -320,9 +282,9 @@ enum TabSectionStore {
         keys.sorted().joined(separator: ",")
     }
 
-    /// The reader's choice where there is one; otherwise shown unless its default leaves it out.
-    static func shows(choice: Bool?, simpleModeHides: () -> Bool) -> Bool {
-        choice ?? !simpleModeHides()
+    /// The reader's choice where there is one; otherwise shown unless it waits for its first use.
+    static func shows(choice: Bool?, waits: () -> Bool) -> Bool {
+        choice ?? !waits()
     }
 }
 
@@ -356,7 +318,7 @@ extension Settings {
     /// Whether the section is on its tab at all.
     func showsTabSection(_ section: TabSection) -> Bool {
         TabSectionStore.shows(choice: tabSectionChoice(section)) {
-            section.waitsForUse(self) || section.simpleModeHides(self)
+            section.waitsForUse(self)
         }
     }
 
@@ -470,9 +432,8 @@ struct TabSectionToggle: View {
     }
 }
 
-/// A tab's foldable sections on that tab's own settings page, a switch each. Shown in Simple Mode too:
-/// the switch is how a section Simple Mode leaves out comes back. Each switch reads what the tab shows
-/// right now, so in Simple Mode At a Glance reads off until it is turned on.
+/// A tab's foldable sections on that tab's own settings page, a switch each, which reads what the tab shows
+/// right now.
 struct TabSectionsSettingsSection: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -494,8 +455,7 @@ struct TabSectionsSettingsSection: View {
         settings.tabSectionShown(section)
     }
 
-    /// How the tab's own controls work, what is waiting for its first use, and, while Simple Mode is
-    /// leaving any of these out, which.
+    /// How the tab's own controls work, and what is waiting for its first use.
     private func footer(_ sections: [TabSection]) -> String {
         var howTo = String(localized: "On the tab, the arrow beside a section's title folds it. A folded section's trash removes it until it is turned on here.")
         let waiting = sections.filter { settings.tabSectionChoice($0) == nil && $0.waitsForUse(settings) }
@@ -503,15 +463,7 @@ struct TabSectionsSettingsSection: View {
             howTo += " " + String(localized: "\(first.name) joins the tab once you mark a prayer, or when it is turned on here.",
                                   comment: "Under the switches for the Adhan tab's sections; the name is Prayer Tracker")
         }
-        let leftOut = sections
-            .filter { settings.tabSectionChoice($0) == nil && !$0.waitsForUse(settings) && $0.simpleModeHides(settings) }
-            .map(\.name)
-        guard let first = leftOut.first else { return howTo }
-        if leftOut.count == 1 {
-            return howTo + " " + String(localized: "Simple Mode leaves out \(first) until it is turned on here.")
-        }
-        let names = leftOut.sentenceList { String(localized: "\($0.dropLast().joined(separator: ", ")) and \($0.last!)") }
-        return howTo + " " + String(localized: "Simple Mode leaves out \(names) until they are turned on here.")
+        return howTo
     }
 }
 #endif

@@ -627,17 +627,18 @@ struct ReaderPlace: Equatable {
     var surahFraction: Double? = nil
 }
 
-/// What the place bar's wheel jumps to.
+/// What the place bar's card jumps to.
 enum ReaderJumpTarget { case page, juz }
 
 /// The title menu's way back and on: a surah, a juz and, in the list, a page at a time (Abu, 2026-12-29: "have a button
 /// two one left one right left and right Surah left and right juz and only on list left and right page"). Each side says
-/// where it leads, so the menu shows the reader's place as well, and it stays open: three juz on is three taps. The
-/// juz and the page take one line each: with a symbol over every name, the three pairs hid the ayah they had just landed
-/// on. A surah's name has the room of the menu's other rows, since a low row cut "Al-Mumtahanah" and lost its arrow.
-/// Previous is on the left and Next on the right, as in the pair at the ends of the list, and a side with nowhere to go
-/// stays, dimmed. At the accessibility text sizes the system stacks a menu's ordinary row but lets a low one run into
-/// its neighbours, so there every pair is an ordinary row.
+/// where it leads, a surah by its number too, so the menu shows the reader's place as well, and it stays open: three juz
+/// on is three taps. All three pairs are the menu's ordinary row ("make juz and Surah look similar").
+///
+/// The arrows point the way the text moves. A mushaf turns to the right, so in Pages what is next stands on the left
+/// (Abu, 2026-12-30: "for page mode at least we should switch left and right cause if I go left it pushes my page right
+/// but then what do we do for list?"). The list has no left and right, so there the arrows are up and down, the one
+/// before first, as in the pair at the list's own ends. A side with nowhere to go stays, dimmed.
 private struct ReaderStepRows: View, Equatable {
     enum Unit { case surah, juz, page }
 
@@ -649,6 +650,8 @@ private struct ReaderStepRows: View, Equatable {
     }
 
     let pairs: [Pair]
+    /// Pages and the print; the list otherwise.
+    let turnsPages: Bool
     /// True at the accessibility text sizes. Asked of the system by the caller: the title pill caps its own text, and the
     /// environment in the menu under it has that cap, while the menu is drawn at the reader's real size.
     let stacked: Bool
@@ -656,7 +659,7 @@ private struct ReaderStepRows: View, Equatable {
 
     /// The list tells its place at every row that passes; the menu is made again only when a name in it changes.
     nonisolated static func == (one: ReaderStepRows, other: ReaderStepRows) -> Bool {
-        one.pairs == other.pairs && one.stacked == other.stacked
+        one.pairs == other.pairs && one.turnsPages == other.turnsPages && one.stacked == other.stacked
     }
 
     var body: some View {
@@ -669,32 +672,34 @@ private struct ReaderStepRows: View, Equatable {
 
     private var rows: some View {
         ForEach(pairs, id: \.unit) { pair in
-            if pair.unit == .surah || stacked {
-                MenuRow { sides(of: pair) }
-            } else {
-                MenuRow(wordsOnly: true) { sides(of: pair) }
+            MenuRow {
+                if nextIsFirst {
+                    side(pair.unit, pair.next, forward: true)
+                    side(pair.unit, pair.previous, forward: false)
+                } else {
+                    side(pair.unit, pair.previous, forward: false)
+                    side(pair.unit, pair.next, forward: true)
+                }
             }
         }
     }
 
-    @ViewBuilder
-    private func sides(of pair: Pair) -> some View {
-        side(pair.unit, pair.previous, forward: false)
-        side(pair.unit, pair.next, forward: true)
-    }
+    /// The left side of the screen is the row's first, but not in a language written from the right. One over the other
+    /// there is no left, and what is before comes first.
+    private var nextIsFirst: Bool { turnsPages && !stacked && !AppLanguage.isRightToLeft }
 
-    /// The arrow is a letter where the system draws no symbol: in a low row, and at the accessibility text sizes. Either
-    /// turns around in a language written from the right, as the row does.
     private func side(_ unit: Unit, _ target: String?, forward: Bool) -> some View {
         let name = target ?? Self.end(unit, last: forward)
         return Button { go(unit, forward) } label: {
-            if unit == .surah, !stacked {
-                Label(MenuRowTitle.fitted(name, columns: 2), systemImage: forward ? "chevron.forward" : "chevron.backward")
+            if stacked {
+                // The system draws no symbol at these sizes.
+                Text(verbatim: (turnsPages ? (forward ? "\u{2190}" : "\u{2192}") : (forward ? "\u{2193}" : "\u{2191}")) + "  " + name)
             } else {
-                Text(verbatim: forward ? name + "  \u{203A}" : "\u{2039}  " + name)
+                // `left` and `right`, never `backward` and `forward`: a page turns the same way in every language.
+                Label(MenuRowTitle.fitted(name, columns: 2),
+                      systemImage: turnsPages ? (forward ? "chevron.left" : "chevron.right") : (forward ? "chevron.down" : "chevron.up"))
             }
         }
-        .accessibilityLabel(Text(verbatim: (forward ? String(localized: "Next") : String(localized: "Previous")) + ", " + name))
         .disabled(target == nil)
     }
 
@@ -731,6 +736,8 @@ struct ReaderPlaceBar<Qiraah: View>: View {
         ViewThatFits(in: .horizontal) {
             parts(.full)
             parts(.short)
+            // A long name ("Ibn Jammaz") makes all three words a little smaller before it takes the second line away.
+            parts(.short, squeeze: 0.8)
             parts(.none)
         }
         .frame(height: 50)
@@ -740,9 +747,9 @@ struct ReaderPlaceBar<Qiraah: View>: View {
         .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
     }
 
-    private func parts(_ captions: Captions) -> some View {
+    private func parts(_ captions: Captions, squeeze: CGFloat = 1) -> some View {
         // Three parts in the pill are as wide as their words need: a riwayah's name can be twice a juz.
-        PlaceParts(even: !showsQiraah) {
+        PlaceParts(even: !showsQiraah, squeeze: squeeze) {
             part(.page,
                  title: place.lastPage.map { String(localized: "Pages \(place.page)–\($0)") } ?? String(localized: "Page \(place.page)"),
                  caption: captions == .none ? nil
@@ -856,6 +863,8 @@ struct ReaderPlaceLabel: View {
 /// what it needs at its own size, so `ViewThatFits` judges an even row by the part that needs the most.
 private struct PlaceParts: Layout {
     let even: Bool
+    /// How much smaller than its words it says it can be: they shrink to fit (`ReaderPlaceLabel`).
+    var squeeze: CGFloat = 1
 
     private func ideals(_ subviews: Subviews, height: CGFloat?) -> [CGFloat] {
         subviews.map { $0.sizeThatFits(ProposedViewSize(width: nil, height: height)).width }
@@ -863,7 +872,7 @@ private struct PlaceParts: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let widths = ideals(subviews, height: proposal.height)
-        let ideal = even ? (widths.max() ?? 0) * CGFloat(subviews.count) : widths.reduce(0, +)
+        let ideal = (even ? (widths.max() ?? 0) * CGFloat(subviews.count) : widths.reduce(0, +)) * squeeze
         let height = proposal.height
             ?? subviews.map { $0.sizeThatFits(ProposedViewSize(width: nil, height: nil)).height }.max() ?? 0
         guard let width = proposal.width, width.isFinite else { return CGSize(width: ideal, height: height) }
@@ -873,10 +882,11 @@ private struct PlaceParts: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         guard !subviews.isEmpty else { return }
         let widths = ideals(subviews, height: bounds.height)
-        let spare = (bounds.width - widths.reduce(0, +)) / CGFloat(subviews.count)
+        let total = widths.reduce(0, +), spare = max(bounds.width - total, 0) / CGFloat(subviews.count)
+        let shrink = total > bounds.width ? bounds.width / total : 1
         var x = bounds.minX
         for (index, part) in subviews.enumerated() {
-            let width = even ? bounds.width / CGFloat(subviews.count) : max(widths[index] + spare, 0)
+            let width = even ? bounds.width / CGFloat(subviews.count) : widths[index] * shrink + spare
             part.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: width, height: bounds.height))
             x += width
         }
@@ -1039,9 +1049,18 @@ struct BoundaryDividerCard: View {
     }
 }
 
-/// The page and juz wheel both readers open from their place (`ReaderPlaceBar`), with a keyboard button for typing the number.
-struct ReaderJumpWheel: View {
+/// The card both readers open from their place (`ReaderPlaceBar`): a page or a juz to go to, and what stands there
+/// (Abu, 2026-12-30: "make page and juz picker better it's fine but can be better"). It was a wheel of bare numbers in
+/// a strip, one for pages and one for juz, with three small symbols over it.
+/// - The surah, ayah and juz a page opens on are written over the wheel, and follow it.
+/// - The wheel is for the last few pages; the slider under it crosses all 604.
+/// - The thirty juz are all on the card. A tap goes to one, and a finger that slides over them shows where each begins
+///   and goes to the one it is lifted from.
+/// - Page and Juz change places on the card itself.
+struct ReaderJumpCard: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let target: ReaderJumpTarget
     let pageRows: Int
@@ -1052,103 +1071,254 @@ struct ReaderJumpWheel: View {
     @Binding var juzSelection: Int
     @Binding var typedText: String
     @Binding var showsTyped: Bool
-    /// Where it grows out of: the row it stands over, or the strip it hangs under.
+    let change: (ReaderJumpTarget) -> Void
     let cancel: () -> Void
     let go: () -> Void
     let goTyped: () -> Void
 
+    @State private var places = SlidePlaces<Int>()
+    /// The juz under the finger.
+    @State private var lit: Int?
+
+    /// Out of the bar under it, as a card comes out of its control. On whatever a reader puts in its tree, which is more
+    /// than the card.
+    static var arrival: AnyTransition {
+        UIAccessibility.isReduceMotionEnabled ? .opacity : .scale(scale: 0.8, anchor: .bottom).combined(with: .opacity)
+    }
+
     private let settings = Settings.shared
+    private static let space = "readerJumpCard"
+    private var accent: Color { settings.accentColor.color }
+    /// A phone on its side.
+    private var isLow: Bool { verticalSizeClass == .compact }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Button {
-                    settings.hapticFeedback()
-                    cancel()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                .accessibilityLabel("Cancel")
-                .accessibilityIdentifier("jumpWheelCancel")
-
-                Spacer()
-
-                Text(target == .page ? "Go to Page" : "Go to Juz")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.secondary)
-
-                Spacer()
-
-                Button {
-                    settings.hapticFeedback()
-                    typedText = ""
-                    showsTyped = true
-                } label: {
-                    Image(systemName: "keyboard")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(settings.accentColor.accent2)
-                }
-                .accessibilityLabel(target == .page ? "Type a page number" : "Type a juz number")
-                // The typed number, in a popover that points at this button (`TypedJumpCard`).
-                .cardPopover(isPresented: $showsTyped, switches: false) {
-                    TypedJumpCard(title: target == .page ? "Go to Page" : "Go to Juz",
-                                  range: (target == .page ? "1 – \(pageNumber(max(pageRows - 1, 0)))" : "1 – 30").localizedDigits,
-                                  text: $typedText, tint: settings.accentColor.accent2) {
-                        showsTyped = false
-                        goTyped()
-                    }
-                }
-                .padding(.trailing, 14)
-
-                Button {
-                    settings.hapticFeedback()
-                    go()
-                } label: {
-                    Image(systemName: "checkmark")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(settings.accentColor.accent2)
-                }
-                .accessibilityLabel("Go")
-                .accessibilityIdentifier("jumpWheelGo")
+        VStack(spacing: isLow ? 4 : 12) {
+            // On a phone on its side all of it is one row, or the card runs under the title.
+            HStack(spacing: 8) {
+                closeButton
+                targetPicker
+                if isLow { destination.padding(.leading, 6) }
+                typeButton
+                if isLow, target == .page { goButton }
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 8)
+            .padding(.leading, -6)
+            .padding(.trailing, isLow && target == .page ? 0 : -6)
+            if !isLow {
+                HStack(spacing: 12) {
+                    destination
+                    if target == .page { goButton }
+                }
+                .frame(minHeight: 44)
+            }
+            switch target {
+            case .page: pages
+            case .juz: juzGrid
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, isLow ? 6 : 10)
+        .padding(.bottom, isLow ? 8 : 14)
+        .coordinateSpace(name: Self.space)
+        .cardGround()
+        // Chrome over the page, as the bar under it is.
+        .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
+        .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape, cancel)
+    }
 
-            Group {
-                switch target {
-                case .page:
-                    Picker("Page", selection: $pageSelection) {
-                        // A plain range, not `Array(...)`: materializing a 604-element array on every
-                        // picker render was pure allocation waste.
-                        ForEach(0..<pageRows, id: \.self) { i in
-                            Text("Page \(pageNumber(i))").tag(i)
-                        }
-                    }
-                case .juz:
-                    Picker("Juz", selection: $juzSelection) {
-                        ForEach(juzList, id: \.self) { juz in
-                            Text("Juz \(juz)").tag(juz)
-                        }
-                    }
+    // MARK: The top
+
+    private var closeButton: some View {
+        Button {
+            settings.hapticFeedback()
+            cancel()
+        } label: {
+            symbol("xmark")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Cancel")
+        .accessibilityIdentifier("jumpWheelCancel")
+    }
+
+    private var targetPicker: some View {
+        Picker("Go To", selection: Binding(get: { target }, set: { chosen in
+            settings.hapticFeedback()
+            change(chosen)
+        })) {
+            Text("Page").tag(ReaderJumpTarget.page)
+            Text("Juz").tag(ReaderJumpTarget.juz)
+        }
+        .labelsHidden()
+        .pickerStyle(.segmented)
+        .frame(maxWidth: isLow ? 160 : 220)
+        .frame(maxWidth: isLow ? nil : .infinity)
+    }
+
+    private var typeButton: some View {
+        Button {
+            settings.hapticFeedback()
+            typedText = ""
+            showsTyped = true
+        } label: {
+            symbol("keyboard")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(target == .page ? "Type a page number" : "Type a juz number")
+        // The typed number, in a popover that points at this button (`TypedJumpCard`).
+        .cardPopover(isPresented: $showsTyped, switches: false) {
+            TypedJumpCard(title: target == .page ? "Go to Page" : "Go to Juz",
+                          range: (target == .page ? "1 – \(pageNumber(max(pageRows - 1, 0)))" : "1 – 30").localizedDigits,
+                          text: $typedText, tint: settings.accentColor.accent2) {
+                showsTyped = false
+                goTyped()
+            }
+        }
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(width: 44, height: 36)
+            .contentShape(Rectangle())
+    }
+
+    // MARK: Where it leads
+
+    private var landing: (surah: Surah, ayahID: Int)? {
+        let quran = QuranData.shared.quran, qiraah = settings.displayQiraahForArabic
+        switch target {
+        case .page: return MushafPagination.firstAyah(onPage: pageNumber(pageSelection), quran: quran, qiraah: qiraah)
+        case .juz: return MushafPagination.firstAyah(ofJuz: lit ?? juzSelection, quran: quran, qiraah: qiraah)
+        }
+    }
+
+    private var destination: some View {
+        let landing = landing
+        let place = landing.flatMap { found in
+            found.surah.ayahs.first { $0.id == found.ayahID }.flatMap {
+                MushafPagination.place(of: $0, in: found.surah, quran: QuranData.shared.quran, qiraah: settings.displayQiraahForArabic)
+            }
+        }
+        let title: String, detail: [String?]
+        switch target {
+        case .page:
+            title = landing?.surah.displayName ?? String(localized: "Page \(pageNumber(pageSelection))")
+            detail = [landing.map { String(localized: "Ayah \($0.ayahID)") }, place.map { String(localized: "Juz \($0.juz)") }]
+        case .juz:
+            title = String(localized: "Juz \(lit ?? juzSelection)")
+            detail = [landing.map { $0.surah.displayName + " " + String($0.ayahID) }, place.map { String(localized: "Page \($0.page)") }]
+        }
+        return VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: title.localizedDigits)
+                .font(.headline)
+            Text(verbatim: detail.compactMap { $0 }.joined(separator: JoinSeparator.dot).localizedDigits)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.75)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("jumpDestination")
+    }
+
+    // MARK: A page
+
+    private var goButton: some View {
+        Button {
+            settings.hapticFeedback()
+            go()
+        } label: {
+            Text("Go")
+                .font(.body.weight(.semibold))
+                // The accent is legible on the page, so the page's own ground is legible on it, light and dark.
+                .foregroundStyle(Color(.systemBackground))
+                .padding(.horizontal, 24)
+                .frame(minHeight: 44)
+                .background(Capsule().fill(accent))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("jumpWheelGo")
+    }
+
+    private var pages: some View {
+        VStack(spacing: isLow ? 2 : 8) {
+            Picker("Page", selection: $pageSelection) {
+                // A plain range, not `Array(...)`: materializing a 604-element array on every
+                // picker render was pure allocation waste.
+                ForEach(0..<pageRows, id: \.self) { i in
+                    Text("Page \(pageNumber(i))").tag(i)
                 }
             }
             .labelsHidden()
             .pickerStyle(.wheel)
-            .frame(height: 110)
+            .frame(height: isLow ? 84 : 116)
             .clipped()
+
+            Slider(value: Binding(get: { Double(pageSelection) }, set: { value in
+                let page = min(max(Int(value.rounded()), 0), max(pageRows - 1, 0))
+                if page != pageSelection { pageSelection = page }
+            }), in: 0...Double(max(pageRows - 1, 1))) {
+                Text("Page")
+            } minimumValueLabel: {
+                Text(verbatim: "1".localizedDigits)
+            } maximumValueLabel: {
+                Text(verbatim: String(pageNumber(max(pageRows - 1, 0))).localizedDigits)
+            }
+            .font(.caption.weight(.medium))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .tint(accent)
+            .accessibilityValue(Text("Page \(pageNumber(pageSelection))"))
         }
-        .frame(maxWidth: .infinity)
-        .conditionalGlassEffect(rectangle: true)
-        .transition(.scale(scale: 0.92, anchor: .bottom).combined(with: .opacity))
+    }
+
+    // MARK: A juz
+
+    private var juzGrid: some View {
+        let columns = isLow ? 10 : 6
+        return Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+            ForEach(Array(stride(from: 0, to: juzList.count, by: columns)), id: \.self) { start in
+                GridRow {
+                    ForEach(juzList[start..<min(start + columns, juzList.count)], id: \.self, content: tile)
+                }
+            }
+        }
+        .slideToChoose(juzList, places: places, space: Self.space, lit: $lit, choose: goToJuz)
+    }
+
+    private func tile(_ juz: Int) -> some View {
+        let isHere = juz == juzSelection, isLit = juz == lit
+        return Text(verbatim: String(juz).localizedDigits)
+            .font(.body.weight(isHere || isLit ? .bold : .medium))
+            .monospacedDigit()
+            .foregroundStyle(isHere ? Color(.systemBackground) : .primary)
+            .frame(maxWidth: .infinity, minHeight: isLow ? 36 : 44)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(isHere ? accent : isLit ? accent.opacity(0.4) : Color.primary.opacity(0.08)))
+            .scaleEffect(isLit && !reduceMotion ? 1.1 : 1)
+            .animation(.spring(response: 0.22, dampingFraction: 0.7), value: isLit)
+            .slideChoice(juz, places: places, space: Self.space, choose: goToJuz)
+            .accessibilityLabel(Text("Juz \(juz)"))
+            .accessibilityAddTraits(isHere ? .isSelected : [])
+    }
+
+    private func goToJuz(_ juz: Int) {
+        settings.hapticFeedback()
+        juzSelection = juz
+        go()
     }
 }
 
-/// The list reader's wheel: its own choices, seeded from where the list stands, so turning it re-renders
+/// The list reader's card: its own choices, seeded from where the list stands, so turning the wheel re-renders
 /// nothing but itself.
 private struct ReaderListJump: View {
     let target: ReaderJumpTarget
+    let change: (ReaderJumpTarget) -> Void
     let close: () -> Void
     let goToPage: (Int) -> Void
     let goToJuz: (Int) -> Void
@@ -1157,9 +1327,10 @@ private struct ReaderListJump: View {
     @State private var typedText = ""
     @State private var showsTyped = false
 
-    init(target: ReaderJumpTarget, place: ReaderPlace?, close: @escaping () -> Void,
+    init(target: ReaderJumpTarget, place: ReaderPlace?, change: @escaping (ReaderJumpTarget) -> Void, close: @escaping () -> Void,
          goToPage: @escaping (Int) -> Void, goToJuz: @escaping (Int) -> Void) {
         self.target = target
+        self.change = change
         self.close = close
         self.goToPage = goToPage
         self.goToJuz = goToJuz
@@ -1168,9 +1339,9 @@ private struct ReaderListJump: View {
     }
 
     var body: some View {
-        ReaderJumpWheel(target: target, pageRows: MushafPagination.madinahPages, pageNumber: { $0 + 1 },
-                        juzList: Array(1...30), pageSelection: $pageSelection, juzSelection: $juzSelection,
-                        typedText: $typedText, showsTyped: $showsTyped, cancel: close) {
+        ReaderJumpCard(target: target, pageRows: MushafPagination.madinahPages, pageNumber: { $0 + 1 },
+                       juzList: Array(1...30), pageSelection: $pageSelection, juzSelection: $juzSelection,
+                       typedText: $typedText, showsTyped: $showsTyped, change: change, cancel: close) {
             target == .page ? goToPage(pageSelection + 1) : goToJuz(juzSelection)
         } goTyped: {
             guard let n = Int(typedText.normalizingArabicIndicDigitsToWestern.trimmingCharacters(in: .whitespaces)) else { return }
@@ -1517,7 +1688,7 @@ struct SurahView: View {
     private var findIsCounting: Bool { findCounts?.counting.contains(findScope) ?? false }
 
     private var findScopes: [ReaderFindScope] {
-        [.page, .surah] + (settings.hides(.findWholeQuran) ? [] : [.quran])
+        [.page, .surah, .quran]
     }
 
     private func chooseFindScope(_ scope: ReaderFindScope) {
@@ -1627,7 +1798,8 @@ struct SurahView: View {
     @State private var arrivalWords: [Int] = []
     @State private var arrivalAyahID: Int? = nil
     @State private var showingSettingsSheet = false
-    @State private var showingLanguagesSheet = false
+    /// The settings page of the text on screen, from the book's menu: the Arabic's, the English's or other languages'.
+    @State private var textSettingsPage: SettingsQuranPage?
     /// The app's own Appearance page, from the book's Background (`ReaderBackgroundRow`).
     @State private var showingAppearanceSheet = false
     #if DEBUG
@@ -1666,7 +1838,7 @@ struct SurahView: View {
     @State private var pendingPicked: (surah: Surah, ayah: Int?)?
     @State private var confirmConvertQiraahToHafs = false
     /// Consent dialog for switching a beta riwayah's page text from the (exact) facsimile
-    /// to its beta transcription - the reader-menu twin of `BetaTextConsentCard`.
+    /// to its beta transcription.
     @State private var confirmBetaTextSwitch = false
     @State private var isAyahSearchFocused = false
     /// Drives the title-tap chooser (Choose Surah / Surah Info / Select Ayahs).
@@ -2698,18 +2870,15 @@ struct SurahView: View {
         }
     }
 
-    /// The page's or the whole Quran's matches. A turning mark until the first answer is in, never "No matches".
+    /// The page's or the whole Quran's matches. Their outline until the first answer is in, never "No matches".
     @ViewBuilder
     private func wideResults(_ rows: [FindRow]) -> some View {
         if !rows.isEmpty || wideFind.ask == wideAsk {
             matchesHeader(count: rows.count)
         } else {
-            ProgressView()
-                .accessibilityLabel("Searching")
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 24)
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+            Section {
+                LoadingRows(spoken: "Searching", symbol: "text.magnifyingglass", count: 4, ayahs: true)
+            }
         }
         if !rows.isEmpty {
             compactResults(rows)
@@ -3340,23 +3509,8 @@ struct SurahView: View {
             // ~604-page UIPageViewController - the single heaviest view realization in the app (~900ms) -
             // on EVERY surah jump. The reader now re-seeds its own page index when `surah.id` changes
             // (see its `.onChange`), keeping the pager alive.
-        } else if settings.displayBetaTextConsentNeeded, settings.qiraatComparisonMode {
-            // List mode NEEDS the text, and this riwayah's text hasn't been opted
-            // into yet - so the list's place holds the choice itself: read the
-            // exact print (flips to page mode, which resolves to the facsimile)
-            // or accept the beta text (list renders immediately).
-            // Comparison users only: everyone else never sees the beta pitch (branch below).
-            BetaTextConsentCard(
-                riwayahLabel: Settings.Riwayah.option(for: settings.displayQiraah).displayLabel(),
-                onReadPrint: {
-                    withAnimation(.easeInOut) { settings.quranPageMode = true }
-                }
-            )
-            .background(AccentGlowOverlay())
-            .themedReaderBackground()
-            .onAppear { pageReaderLeft() }
         } else if settings.displayBetaTextConsentNeeded {
-            // Comparison mode is off, so the beta text is never even mentioned: a beta riwayah
+            // The Beta Riwayat switch is off, so the beta text is never even mentioned: a beta riwayah
             // simply reads as its printed mushaf. Landing here in list mode (a riwayah switch)
             // flips straight to page mode, where the facsimile takes over (user rule: "even when
             // switching, don't mention beta text - just PDFs").
@@ -3385,8 +3539,8 @@ struct SurahView: View {
     var body: some View {
         #if os(iOS)
         // Whole, bars and all: the reader finds its ayah as it appears, so it must appear with its rows.
-        OpensBehindSkeleton(title: "\(surah.id) - \(surah.displayName)", shape: settings.quranPageMode ? .mushaf : .ayahs,
-                            opening: opening) { reader }
+        OpensBehindSkeleton(title: "\(surah.id) - \(surah.displayName)", name: Self.pace(surah, inPages: settings.quranPageMode),
+                            shape: settings.quranPageMode ? MushafOutline.opening(surah: surah.id, ayah: ayah) : .ayahs, opening: opening) { reader }
             #if DEBUG
             // The transition stopwatch's `mode` step (StressWalker).
             .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AlIslamDebugReadingMode"))) { _ in toggleReadingMode() }
@@ -3607,8 +3761,8 @@ struct SurahView: View {
                 .smallMediumSheetPresentation()
         }
         #if os(iOS)
-        .sheet(isPresented: $showingLanguagesSheet) {
-            SettingsSheetStack { SettingsQuranView(presentedAsSheet: true, standalonePage: .otherLanguages) }
+        .sheet(item: $textSettingsPage) { page in
+            SettingsSheetStack { SettingsQuranView(presentedAsSheet: true, standalonePage: page) }
                 .smallMediumSheetPresentation()
         }
         .sheet(isPresented: $showingAppearanceSheet) {
@@ -5385,8 +5539,7 @@ struct SurahView: View {
         let tajweedPossible = arabicPage && (language.isPDF
             || settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
         let comparisonVisible = arabicPage && showsQiraahInBar
-        return (ReaderLegendMenu.isVisible(tajweedApplies: tajweedLegendApplies, themesApply: themesApply),
-                comparisonVisible, tajweedLegendApplies, themesApply, tajweedPossible)
+        return (true, comparisonVisible, tajweedLegendApplies, themesApply, tajweedPossible)
     }
 
     private var isSearchingList: Bool { !searchLeaves && (isAyahSearchFocused || !searchText.isEmpty) }
@@ -5418,7 +5571,7 @@ struct SurahView: View {
         let open = listJump
         return ReaderPlaceBar(place: place, showsQiraah: showsQiraahInBar, open: open,
                               spokenPage: String(localized: "Page \(place.page)")) { target in
-            withAnimation(.easeInOut) { listJump = open == target ? nil : target }
+            withAnimation(open == target ? .easeOut(duration: 0.16) : .cardOpens) { listJump = open == target ? nil : target }
         } onHold: {
             showSurahPickerSheet = true
         } qiraah: {
@@ -5458,11 +5611,11 @@ struct SurahView: View {
         }
     }
 
-    /// The wheel over the list, above the row that opened it, and a tap anywhere else to close it.
+    /// The page and juz card over the list, above the row that opened it, and a tap anywhere else to close it.
     @ViewBuilder
     private var listJumpOverlay: some View {
         if let target = listJump {
-            let close = { withAnimation(.easeInOut) { listJump = nil } }
+            let close = { withAnimation(.easeOut(duration: 0.16)) { listJump = nil } }
             ZStack(alignment: .bottom) {
                 Color.clear
                     .contentShape(Rectangle())
@@ -5470,6 +5623,7 @@ struct SurahView: View {
                     .accessibilityHidden(true)
                 ReaderListJump(target: target,
                                place: listPlace(anchorID: visibility.firstVisibleAyahID, rows: listAyahs),
+                               change: { chosen in withAnimation(.cardOpens) { listJump = chosen } },
                                close: close) { page in
                     close()
                     jumpList(to: MushafPagination.firstAyah(onPage: page, quran: quranData.quran, qiraah: settings.displayQiraahForArabic))
@@ -5477,12 +5631,12 @@ struct SurahView: View {
                     close()
                     jumpList(to: MushafPagination.firstAyah(ofJuz: juz, quran: quranData.quran, qiraah: settings.displayQiraahForArabic))
                 }
-                .id(target)
                 .frame(maxWidth: Self.widestBar - 48)
                 .padding(.horizontal, 24)
             }
             // The row and its ground, and a gap.
             .padding(.bottom, 50 + BottomBarCushion.standard + 8)
+            .transition(ReaderJumpCard.arrival)
         }
     }
 
@@ -5517,8 +5671,7 @@ struct SurahView: View {
         }
         let possible = settings.showArabicText && (settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
         let tajweed = settings.showTajweedColors && possible
-        return (ReaderLegendMenu.isVisible(tajweedApplies: tajweed, themesApply: !themeHighlights.isEmpty),
-                tajweed, !themeHighlights.isEmpty, possible)
+        return (true, tajweed, !themeHighlights.isEmpty, possible)
     }
 
     private var legendButton: some View {
@@ -5789,18 +5942,29 @@ struct SurahView: View {
                     ? .init($quranDisplay.englishFontSize, in: Settings.quranEnglishSizeRange, step: 1) : nil
             )
 
-            // The list's Compact switch, the search's own (`compactRows`): a page has no rows to shrink.
-            Toggle(isOn: Binding(get: { compactRows }, set: { CompactSwitch.set($compactRows, to: $0) })) {
-                Label("Compact", systemImage: "rectangle.compress.vertical")
+            if settings.isHafsDisplay {
+                ReaderListLinesRows { textSettingsPage = .otherLanguages }
             }
-            .toggleStyle(.automatic)
+            // One row, so the background under it stays on the screen of a phone.
+            let columns = 1 + (settings.isHafsDisplay ? 1 : 0) + (settings.showArabicText ? 1 : 0)
+            MenuRow {
+                if settings.isHafsDisplay {
+                    MenuRowButton(String(localized: "Customize", comment: "Opens the settings of the translations and the transliteration, from the reader's options"),
+                                  systemImage: "slider.horizontal.3", columns: columns) { textSettingsPage = .englishText }
+                }
+                if settings.showArabicText { ReaderArabicFontMenu(columns: columns) { textSettingsPage = .arabicText } }
+                // The list's Compact switch, the search's own (`compactRows`): a page has no rows to shrink.
+                MenuRowToggle(String(localized: "Compact"), systemImage: "rectangle.compress.vertical", isOn: compactRows, columns: columns) {
+                    CompactSwitch.set($compactRows, to: !compactRows)
+                }
+            }
         case .pages:
             // What the page's BODY text is. Arabic is the mushaf itself; the others replace the page wholesale
             // (same page boundaries, same fit-to-page). Headings follow the page's language. Buttons, not a
             // submenu (Abu, 2026-12-22: "for pages maybe make the language not be a menu").
             let languages = pageLanguages
             let others = MenuMoreChoices(title: String(localized: "Other Languages…"), systemImage: "globe") {
-                showingLanguagesSheet = true
+                textSettingsPage = .otherLanguages
             }
             // With a translation of the reader's own in the rows, the door has a line to itself: beside it,
             // three to a row, "Transliteration" broke in two.
@@ -5814,17 +5978,7 @@ struct SurahView: View {
             if doorHasALine {
                 MenuRowButton(others.title, systemImage: others.systemImage, columns: 1, action: others.action)
             }
-
-            // Only comparison users are ever offered the beta text; for everyone else this
-            // riwayah's Arabic is its printed mushaf, full stop (user rule: "don't mention
-            // beta text, just PDFs").
-            if settings.displayBetaTextConsentNeeded, settings.qiraatComparisonMode {
-                Button {
-                    confirmBetaTextSwitch = true
-                } label: {
-                    Label("Arabic: Beta Text…", systemImage: NewerSymbol.named("flask"))
-                }
-            }
+            if settings.resolvedMushafPageLanguage == .arabic { ReaderArabicFontMenu { textSettingsPage = .arabicText } }
         case .printed:
             // Automatic follows the app's light/dark appearance; Light/Dark pin the print either way.
             MenuChoiceRows(
@@ -5855,8 +6009,8 @@ struct SurahView: View {
     /// and squeezes the whole title into a pill.
     private var surahTitlePickerButton: some View {
         Menu {
-            // Three groups (Abu, 2026-12-29: "select surahs select ayahs in one, then favorite surah and surah info in
-            // the other, then test mode alone"): what to pick, about this surah, and the switch. Two to a row, so each
+            // In groups (Abu, 2026-12-29: "select surahs select ayahs in one, then favorite surah and surah info in
+            // the other, then test mode alone"): what to pick, about this surah, on to the next, and the switch. Two to a row, so each
             // keeps its whole name on one line. How it is laid out has its own button (`readingOptionsButton`).
             MenuRow {
                 MenuRowButton(String(localized: "Choose Surah"), systemImage: "list.bullet", columns: 2) {
@@ -5872,11 +6026,6 @@ struct SurahView: View {
                 .disabled(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF)
             }
 
-            ReaderPinnedHeader(visibility: visibility) { anchorID, _, _, _ in
-                ReaderStepRows(pairs: stepPairs(top: anchorID),
-                               stacked: UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory, go: step).equatable()
-            }
-
             // The surah's star, beside the name of a favorite too, and what there is to know about it.
             let isFavorite = settings.isSurahFavorite(surah: displayedSurah.id)
             MenuRow {
@@ -5890,7 +6039,13 @@ struct SurahView: View {
                 }
             }
 
-            // Last, under the star (Abu, 2026-12-25: "Put test mode at the bottom underneath favorite Surah"). The
+            // Under everything but Test Mode (Abu, 2026-12-30: "put that at the bottom other than test mode").
+            ReaderPinnedHeader(visibility: visibility) { anchorID, _, _, _ in
+                ReaderStepRows(pairs: stepPairs(top: anchorID), turnsPages: settings.quranPageMode,
+                               stacked: UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory, go: step).equatable()
+            }
+
+            // Last (Abu, 2026-12-25: "Put test mode at the bottom underneath favorite Surah"). The
             // printed facsimile is a picture of the page and cannot hide one ayah, so there the row stays off.
             QuranTestModeMenuSection(settings: settings, available: readingLayout != .printed)
         } label: {
@@ -5949,8 +6104,9 @@ struct SurahView: View {
 
     /// Pages turn by a swipe, so a page has no pair of its own there.
     private func stepPairs(top: Int?) -> [ReaderStepRows.Pair] {
-        var pairs = [ReaderStepRows.Pair(unit: .surah, previous: neighboringSurah(before: displayedSurah.id)?.displayName,
-                                         next: neighboringSurah(after: displayedSurah.id)?.displayName)]
+        func name(_ surah: Surah?) -> String? { surah.map { "\($0.id) \($0.displayName)".localizedDigits } }
+        var pairs = [ReaderStepRows.Pair(unit: .surah, previous: name(neighboringSurah(before: displayedSurah.id)),
+                                         next: name(neighboringSurah(after: displayedSurah.id)))]
         guard let place = standingAyah(top: top) else { return pairs }
         func number(_ unit: ReaderJumpTarget, _ forward: Bool) -> Int? {
             MushafPagination.neighbor(unit, forward: forward, of: place.ayah, in: place.surah, quran: quranData.quran,
@@ -6350,7 +6506,10 @@ struct SurahView: View {
     /// ayah instead of the ayah the reader actually chose.
     private func toggleReadingMode() {
         #if os(iOS)
-        opening.cover(settings.quranPageMode ? .ayahs : .mushaf) { switchReadingMode() }
+        let pages = !settings.quranPageMode
+        let landing = highlightedAyah ?? HighlightedAyahRef(surahID: surah.id, ayahID: (pages ? currentReadingAyahID() : nil) ?? 1)
+        opening.cover(pages ? MushafOutline.opening(surah: landing.surahID, ayah: landing.ayahID) : .ayahs,
+                      as: Self.pace(surah, inPages: pages)) { switchReadingMode() }
         #else
         switchReadingMode()
         #endif
@@ -6436,12 +6595,15 @@ struct SurahView: View {
         #endif
     }
 
+    /// Surahs of about a length take about as long (`PagePace`).
+    private static func pace(_ surah: Surah, inPages: Bool) -> String { inPages ? "mushaf" : "ayahs \(surah.numberOfAyahs / 40)" }
+
     /// Lays out another surah in this reader's place: the list behind its skeleton, as a surah opens from
     /// the tab. The mushaf TURNS to it, on the page's own animation: a page turned to is never a placeholder.
-    private func changeSurah(covered: Bool, _ change: @escaping @MainActor () -> Void) {
+    private func changeSurah(to surah: Surah, covered: Bool, _ change: @escaping @MainActor () -> Void) {
         #if os(iOS)
         if covered {
-            opening.cover(.ayahs) {
+            opening.cover(.ayahs, as: Self.pace(surah, inPages: false)) {
                 // The rows leaving reported themselves for a frame or two more.
                 visibility.resetScrollTracking()
                 change()
@@ -6520,7 +6682,7 @@ struct SurahView: View {
         // two transactions as two passes: the page reader saw (new surah, no ayah) first and turned to
         // the surah's FIRST page, then saw the ayah and turned again (logged 2026-09-21, a Choose
         // Surah pick of 2:255 from al-Kahf: target 1, then target 41).
-        changeSurah(covered: swapsSurah && !settings.quranPageMode) {
+        changeSurah(to: target.surah, covered: swapsSurah && !settings.quranPageMode) {
             if swapsSurah {
                 visibility.setAnchor(target.ayah)
                 swappedSurah = target.surah
@@ -6612,7 +6774,7 @@ struct SurahView: View {
             // turns to it like a swipe (user rule: every jump slides, back or forward). In the SAME
             // transaction as the swap, as `goTo` writes its three: written bare after the animated
             // swap, SwiftUI delivered the two as two passes and the reader re-seeded twice.
-            changeSurah(covered: !settings.quranPageMode) {
+            changeSurah(to: targetSurah, covered: !settings.quranPageMode) {
                 visibility.setAnchor(nil)
                 swappedSurah = targetSurah
                 // The surah opens at its own top, so a landing made in the one being left must not win. In this
@@ -6718,10 +6880,8 @@ struct RotatingGearView: View {
 /// Picks the Arabic riwayah, organized the way the science is: the ten readers, each with his two
 /// narrators, on one card at the control (`QiraahPickerCard`).
 ///
-/// Selecting any riwayah applies immediately - including the 12 whose TEXT is beta.
-/// The riwayah itself is never "beta" (its printed mushaf is exact and always
-/// available); the beta-text consent happens where text would actually render
-/// (`BetaTextConsentCard`), not here at selection time.
+/// Selecting any riwayah applies immediately. The 12 whose TEXT is beta are on the card once its own switch,
+/// Beta Riwayat, is on.
 struct ArabicTextRiwayahPicker: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -6909,6 +7069,78 @@ enum ReaderLegendPage: String, CaseIterable {
     case themes
 }
 
+/// What stands on each ayah of the list, a switch for each: the same names in the same places as the Language of a page,
+/// but any of them together (Abu, 2026-12-30: "for list mode turn off and customize clear Quran saheeh transmit etc").
+/// The menu stays open, so the text is seen to change behind it; the last one on cannot be turned off. What each of them
+/// can be set to is on the page that Customize, under them, opens.
+private struct ReaderListLinesRows: View {
+    let openLanguages: () -> Void
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        if #available(iOS 16.4, *) {
+            lines.menuActionDismissBehavior(.disabled)
+        } else {
+            lines
+        }
+    }
+
+    @ViewBuilder
+    private var lines: some View {
+        MenuRow {
+            line(.arabic, $quranDisplay.showArabicText)
+            line(.saheeh, $quranDisplay.showEnglishSaheeh)
+            line(.clearQuran, $quranDisplay.showEnglishMustafa)
+        }
+        MenuRow {
+            line(.transliteration, $quranDisplay.showTransliteration, columns: 2)
+            MenuRowButton(QuranTranslation.find(quranDisplay.quranTranslationID).map { ($0.isEnglish ? $0.translator : $0.languageInfo.displayName) + "…" }
+                              ?? String(localized: "Other Languages…"),
+                          systemImage: "globe", columns: 2, action: openLanguages)
+        }
+    }
+
+    private func line(_ text: MushafPageLanguage, _ isOn: Binding<Bool>, columns: Int = 3) -> some View {
+        MenuRowToggle(text.shortName, systemImage: text.systemImage, isOn: isOn.wrappedValue, columns: columns) {
+            CompactSwitch.keepingPlace { isOn.wrappedValue.toggle() }
+        }
+        .disabled(isOn.wrappedValue && linesOn == 1)
+    }
+
+    private var linesOn: Int {
+        [quranDisplay.showArabicText, quranDisplay.showEnglishSaheeh, quranDisplay.showEnglishMustafa, quranDisplay.showTransliteration,
+         !quranDisplay.quranTranslationID.isEmpty].filter { $0 }.count
+    }
+}
+
+/// The Arabic's face, each shown as its own letter, and the way to the rest of its settings (Abu, 2026-12-30: "For the
+/// book top right allow me to also change Arabic font"). A menu of its own: the five in the open would push the ground off
+/// the screen of a phone.
+private struct ReaderArabicFontMenu: View {
+    var columns = 1
+    let more: () -> Void
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        let chosen = Settings.pickerFaceName(for: quranDisplay.fontArabic)
+        let faces: [(value: String, title: String, fontName: String)] = [
+            (Settings.hafsUthmaniFontName, String(localized: "Uthmani"), Settings.hafsUthmaniFontName),
+            (Settings.indopakFontName, String(localized: "Indopak"), Settings.indopakFontName),
+            (Settings.hijaziFontName, String(localized: "Hijazi"), Settings.currentHijaziFontName),
+            (Settings.kufiFontName, String(localized: "Kufi"), Settings.kufiFontName),
+            (Settings.systemArabicFontName, String(localized: "Basic"), Settings.systemArabicFontName),
+        ]
+        Menu {
+            ArabicFaceMenuRows(faces: faces, selection: chosen, isTitled: false) { face in
+                CompactSwitch.keepingPlace { quranDisplay.fontArabic = face }
+            }
+            MenuRowButton(String(localized: "More Options…"), systemImage: "slider.horizontal.3", columns: 1, action: more)
+        } label: {
+            Label(MenuRowTitle.fitted(String(localized: "Arabic Font"), columns: columns), systemImage: "character.ar")
+        }
+    }
+}
+
 /// The ground the Quran is read on, in the reading options: the app's own first, then the four reading themes as dots in
 /// their own colors, on one line under the name of the one in use, as the highlighter's are. It changes the Quran alone,
 /// and the row under it says where the whole app's is and opens it (Abu, 2026-12-29: "who wants sepia everywhere but if
@@ -6946,7 +7178,7 @@ private struct ReaderBackgroundRow: View {
             openAppearance()
         } label: {
             AyahMenuCaptionedLabel(title: String(localized: "Only for the Quran"),
-                                   subtitle: String(localized: "Change the whole app in Appearance"),
+                                   subtitle: String(localized: "Whole app: Appearance", comment: "Under Only for the Quran: the background of the whole app is set on the Appearance page"),
                                    systemImage: "paintpalette")
         }
     }
@@ -7010,9 +7242,7 @@ private struct ReaderBarButtonStyle: ButtonStyle {
 /// tajweed off from its own switch made the button vanish, and the sheet had to send people to
 /// Settings to undo it: the door closed behind them, and the bar re-laid itself out around the gap.
 /// With nothing colored the dots go grey, so the button reads "colors are off" instead of pretending
-/// to explain the page, and the sheet opens on the switch that can color it. Simple Mode is the one
-/// exception: it folds the button away while nothing is colored (Quran Settings still holds both
-/// switches, so it is not the only way back).
+/// to explain the page, and the sheet opens on the switch that can color it.
 private struct ReaderLegendMenu: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -7029,12 +7259,6 @@ private struct ReaderLegendMenu: View {
     /// Turns the reader this button belongs to, to an ayah the Themes page asked to read (surah,
     /// ayah). Called once the sheet has gone; see `pendingAyah`.
     var onOpenAyah: (Int, Int) -> Void = { _, _ in }
-
-    /// Whether the reader shows the button: always, but under Simple Mode only while it has a color
-    /// code to explain.
-    static func isVisible(tajweedApplies: Bool, themesApply: Bool) -> Bool {
-        !Settings.shared.hides(.legendPill, unless: tajweedApplies || themesApply)
-    }
 
     /// Neither color code is on the page.
     private var colorsOff: Bool { !tajweedApplies && !themesApply }

@@ -734,8 +734,8 @@ private extension View {
             onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
                 let slim: Bool
                 if new <= 24 { slim = false } else if new > 60, new - old > 2 { slim = true } else { return }
-                guard slim != size.isSlim else { return }
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { size.isSlim = slim }
+                // Never in `withAnimation`: see `ActiveTasbihCard.sizeChange`.
+                if slim != size.isSlim { size.isSlim = slim }
             }
         } else {
             self
@@ -964,6 +964,18 @@ struct ActiveTasbihCard: View {
 
     private var usesCustomArabicFace: Bool { settings.islamUsesCustomArabicFace }
 
+    #if os(iOS)
+    /// The card's own animation, on the card alone. A change made in `withAnimation` animates the list's bottom
+    /// inset too, and until that ends a List draws nothing below the card's top edge: the counter shrank and
+    /// opened in front of a black box as wide as the screen (Abu, 2026-12-30; Design Grammar section 24).
+    private static let sizeChange = Animation.spring(response: 0.35, dampingFraction: 0.85)
+    /// The old size is gone before the new one is read, so the dhikr is never drawn twice, one over the other.
+    private static let sizeSwap = AnyTransition.asymmetric(
+        insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.1)),
+        removal: .opacity.animation(.easeOut(duration: 0.1))
+    )
+    #endif
+
     var body: some View {
         let counterBinding = counts.binding(for: counterIndex)
         let cycle = selectedDhikr == nil ? freeCycle : 33
@@ -976,16 +988,19 @@ struct ActiveTasbihCard: View {
         return ZStack {
             if size.isSlim {
                 slimBar(counterBinding, cycle: cycle, withinLap: withinLap)
-                    .transition(.opacity)
+                    .transition(Self.sizeSwap)
             } else {
                 wholeCard(counterBinding, cycle: cycle, laps: laps, withinLap: withinLap)
-                    .transition(.opacity)
+                    .transition(Self.sizeSwap)
             }
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
+        // The size that is leaving stays inside the card's edge while the card closes over it.
+        .clipShape(RoundedRectangle(cornerRadius: GlassCorner.rectangle, style: .continuous))
         // It floats in a safe-area inset, so the glass IS its only background.
         .conditionalGlassEffect(rectangle: true, useColor: 0.12)
+        .animation(Self.sizeChange, value: size.isSlim)
         // The whole card is still the counter - the buttons are for correcting, not for the counting itself.
         .onTapGesture {
             settings.hapticFeedback()
@@ -1051,7 +1066,7 @@ struct ActiveTasbihCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             counterButton(systemImage: "chevron.up") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { size.isSlim = false }
+                size.isSlim = false
             }
             .accessibilityLabel(Text("Show More"))
 

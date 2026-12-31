@@ -96,15 +96,10 @@ extension Settings {
             /// Machine-extracted text pending scholarly verification (the 12 riwayat
             /// beyond the eight the app ships from the King Fahd Complex data).
             var beta: Bool = false
-            /// The rawi's (narrator's) own death year, Hijri - the pickers' secondary line.
+            /// The rawi's (narrator's) own death year, Hijri: what the pickers sort by.
             var narratorDiedAH: Int? = nil
 
             var id: String { tag.isEmpty ? "Hafs" : tag }
-
-            /// "d. 180 AH" - secondary text under the rawi's name in the qiraah menus.
-            var narratorDetail: String? {
-                narratorDiedAH.map { String(localized: "d. \($0) AH") }
-            }
 
             /// The riwayah's name as the reader sees it. The Arabic interface shows the Arabic name
             /// (Hafs with a translated "(default)"); English shows `label`, which stays the stored and
@@ -183,8 +178,8 @@ extension Settings {
         static let yaqubTeacherArabic = "يَعقُوب"
         static let khalafAshirTeacherArabic = "خَلَفٌ العَاشِر"
 
-        // Where each qiraah imam taught, and when he died (Hijri) - the pickers' secondary line and
-        // the Qiraat guide's facts. Cities match the "Companions behind each Qiraah" section.
+        // Where each qiraah imam taught, and when he died (Hijri): the riwayah picker's city and its order by date
+        // (the years it shows are `QiraatProfiles`'). Cities match the "Companions behind each Qiraah" section.
         static let teacherCity: [String: String] = [
             asimTeacher: "Kufa", nafiTeacher: "Madinah", ibnKathirTeacher: "Makkah",
             abiAmrTeacher: "Basra", hamzahTeacher: "Kufa", ibnAmirTeacher: "Damascus",
@@ -197,12 +192,6 @@ extension Settings {
             hamzahTeacher: 156, ibnAmirTeacher: 118, kisaiTeacher: 189, abiJafarTeacher: 130,
             yaqubTeacher: 205, khalafAshirTeacher: 229,
         ]
-
-        /// "Kufa, d. 127 AH" - the qiraah submenus' secondary line for an imam.
-        static func teacherDetail(_ teacher: String) -> String? {
-            guard let city = teacherCity[teacher], let died = teacherDiedAH[teacher] else { return nil }
-            return String(localized: "\(city.localizedDisplay), d. \(died) AH")
-        }
 
         static let hafsArabic = "حَفص عَن عَاصِم"
         static let warshArabic = "وَرش عَن نَافِع"
@@ -262,7 +251,7 @@ extension Settings {
 
         /// Every riwayah is always offered: the printed mushaf (PDF) of each is exact
         /// regardless of `betaQiraatEnabled`, which now gates only whether the 12
-        /// machine-extracted TEXTS may render (see `BetaTextConsentCard`).
+        /// machine-extracted TEXTS may render (the switch on `QiraahPickerCard`).
         static var options: [Option] { allOptions }
 
         /// Riwayat whose TEXT may render right now - surfaces that can only show
@@ -628,6 +617,7 @@ extension Settings {
             showEnglishSaheeh ? "1" : "0",
             showEnglishMustafa ? "1" : "0",
             showTranslationFootnotes ? "1" : "0",
+            "\(transliterationSizeStep),\(saheehSizeStep),\(clearQuranSizeStep)",
             // Both: the choice, and the arrival of its text (fetched, so it can land while rows are up).
             quranTranslationID,
             quranTranslationStamp,
@@ -657,9 +647,6 @@ extension Settings {
             riwayahTajweedHiddenRules,
             showMuqattaatHelper ? "1" : "0",
             showSimilarAyahCounts ? "1" : "0",
-            // Simple Mode trims the row's own buttons (the play menu, the short ayah menu, the
-            // translation's name): an Equatable row has to see the flip to redraw.
-            simpleMode ? "1" : "0",
             quranSortModeRaw,
             automaticKhatmCompletion ? "1" : "0",
             defaultView ? "1" : "0",
@@ -953,7 +940,8 @@ extension Settings {
     /// its own captions on the script-style row); every Hijazi mark style is the Hijazi face.
     static func arabicFace(forQuranFontName fontName: String) -> IslamArabicFace? {
         switch normalizedArabicFontName(fontName) {
-        case hafsUthmaniFontName, hafsUthmaniProseFontName, warshUthmaniFontName: return .uthmani
+        case hafsUthmaniFontName, hafsUthmaniProseFontName, hafsUthmaniApartFontName, hafsUthmaniProseApartFontName,
+             warshUthmaniFontName: return .uthmani
         case indopakFontName: return .indopak
         case kufiFontName: return .kufi
         case systemArabicFontName: return .basic
@@ -963,8 +951,7 @@ extension Settings {
 
     static func isUthmaniArabicFont(_ fontName: String) -> Bool {
         let trimmed = fontName.trimmingCharacters(in: .whitespacesAndNewlines)
-        // The prose twin is the same Uthmani face with the dots under a word's last yaa.
-        return trimmed == hafsUthmaniFontName || trimmed == hafsUthmaniProseFontName || trimmed == legacyQiraatFontName
+        return isHafsUthmaniFontName(trimmed) || trimmed == legacyQiraatFontName
     }
 
     static func isNonHafsQiraah(_ qiraah: String?) -> Bool {
@@ -1103,12 +1090,10 @@ extension Settings {
         // Madani (and Automatic on a non-Nafi reading): everything is set in the Hafs face. It
         // carries both wasl notations now - the saad-topped alef AND the Sousi bare-alef dot
         // clusters (ported ligatures) - plus the filled/hollow imaalah marks, so the dot readings
-        // no longer need the separate Basri face. "Dots under the last yaa" picks the same face with
-        // the dots (`UthmaniProse.ttf`), where this process ships it.
-        if selectedFontName.trimmingCharacters(in: .whitespacesAndNewlines) == hafsUthmaniProseFontName {
-            return drawableArabicFontName(hafsUthmaniProseFontName)
-        }
-        return hafsUthmaniFontName
+        // no longer need the separate Basri face. "Dots Under the Last Yaa" and "Letters Side by Side" pick
+        // twins of the same face, where this process ships them.
+        let selected = selectedFontName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return isHafsUthmaniFontName(selected) ? drawableArabicFontName(selected) : hafsUthmaniFontName
     }
 
     var normalizedArabicFontName: String {

@@ -220,8 +220,9 @@ extension GrammarFoundation {
                     String(localized: "A number (عَدَد) and the word it counts (مَعۡدُود) are two nouns side by side, and the number decides the form of the second. One and two need no number at all: the noun says it alone, kitāb, kitābān."),
                     String(localized: "From three to ten the counted word is many and in the i-case, and the number takes the opposite gender: it wears a ة before a masculine word and drops it before a feminine one. So seven days is sabʿatu ayyām, and seven heavens is sabʿu samāwāt."),
                     String(localized: "From eleven to ninety-nine the counted word goes back to one, in the a-case: aḥada ʿashara kawkaban, eleven stars. After a hundred and a thousand it is one again, in the i-case: alfu sanatin, a thousand years."),
+                    String(localized: "The tens borrow the endings of the plural for men: ʿishrūn in the u-case, ʿishrīn in the a-case and the i-case. Both are the word twenty, and its job in the sentence decides which one it is."),
                 ],
-                ayahs: [(.haalTamyeez, "69:7"), (.haalTamyeez, "12:4"), (.haalTamyeez, "29:14")],
+                ayahs: [(.haalTamyeez, "69:7"), (.haalTamyeez, "12:4"), (.counting, "8:65"), (.haalTamyeez, "29:14")],
                 watchFor: (wrong: String(localized: "Matching a number from three to ten to its noun: sabʿu ayyām"),
                            right: String(localized: "Give it the opposite gender: yawm, a day, is masculine, so sabʿatu ayyām")),
                 remember: [
@@ -229,7 +230,7 @@ extension GrammarFoundation {
                     String(localized: "11 to 99: one, in the a-case."),
                     String(localized: "100 and 1000: one, in the i-case."),
                 ],
-                lessons: [.haalTamyeez, .plurals, .gender])
+                lessons: [.counting, .haalTamyeez, .plurals])
 
         case .theAndA:
             return GrammarFoundationPage(

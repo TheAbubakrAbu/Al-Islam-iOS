@@ -170,7 +170,8 @@ struct WelcomeSalaamPage<Promises: View>: View {
             primaryAction: { use(found) },
             secondaryTitle: String(localized: "Start Fresh"),
             secondaryIdentifier: "welcomeStartFresh",
-            secondaryAction: onNext
+            secondaryAction: onNext,
+            actsOn: found.id
         )
     }
 
@@ -577,7 +578,7 @@ struct WelcomeWordsPage: View {
     @State private var before: Choices?
     @State private var showsLanguages = false
     /// Room for the tallest face with its transliteration and translation.
-    @ScaledMetric(relativeTo: .body) private var previewHeight: CGFloat = 210
+    @ScaledMetric(relativeTo: .body) private var previewHeight: CGFloat = 218
 
     var body: some View {
         WelcomeQuestionPage(
@@ -700,20 +701,27 @@ struct WelcomeWordsPage: View {
 
 // MARK: - What makes it special
 
-/// The welcome's very last page (Abu, 2026-12-30: "Mention some of the big cool unique features at the very end"): six
-/// things worth trying, each a small picture and one line, and where the rest are. It asks nothing, so it has no Skip.
-/// It follows the iCloud page, which is a stage of its own (CloudBackupViews.swift); where that page is not shown, it is
-/// the last page of the walk itself (SplashScreen.swift).
+/// The welcome's very last page (Abu, 2026-12-30: "Mention some of the big cool unique features at the very end", then
+/// "Make unique stuff where is traveling mode and Arabic beginner mode and customizable tajweed and a bunch more
+/// scrolling down"): the big ones tab by tab, each a picture and one line (FeaturePictures.swift), and where the rest are.
+/// It asks nothing, so it has no Skip. It follows the iCloud page, which is a stage of its own (CloudBackupViews.swift);
+/// where that page is not shown, it is the last page of the walk itself (SplashScreen.swift).
 struct WelcomeFeatures: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 18) {
+        ScrollView {
+            // Lazy: the skies, the models and the painted ayah below the fold are drawn as they are scrolled to.
+            LazyVStack(alignment: .leading, spacing: 12) {
                 WelcomeHeader(title: String(localized: "What makes \(AppIdentifiers.displayName) special"),
-                              text: String(localized: "A few things to try first. The rest are in Settings, under Tips & Tricks."))
-                SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, alignment: .top) {
-                    ForEach(WelcomeFeature.allCases) { WelcomeFeatureTile(feature: $0) }
+                              text: String(localized: "The big ones, tab by tab. The rest are in Settings, under Tips & Tricks."))
+                    .frame(maxWidth: .infinity)
+                ForEach(WelcomeFeature.Part.allCases) { part in
+                    Text(part.title)
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                        .padding(.top, 10)
+                        .padding(.leading, 4)
+                        .accessibilityAddTraits(.isHeader)
+                    FeatureTileGrid(part.features) { WelcomeFeatureTile(feature: $0, place: part.place) }
                 }
             }
             .frame(maxWidth: 560)
@@ -721,6 +729,25 @@ struct WelcomeFeatures: View {
             .padding(.horizontal, 22)
             .padding(.top, 8)
             .padding(.bottom, 16)
+        }
+        .modifier(EndsUnderTheDots())
+    }
+
+    /// The tiles fade out below the page dots and never pass behind them: a dark picture up there turned the whole top
+    /// of the page black, the system's own shade for a bar over dark content.
+    private struct EndsUnderTheDots: ViewModifier {
+        func body(content: Content) -> some View {
+            let faded = content.mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom).frame(height: 14)
+                    Color.black
+                }
+            }
+            if #available(iOS 26.0, *) {
+                faded.scrollEdgeEffectHidden(true, for: .top)
+            } else {
+                faded
+            }
         }
     }
 
@@ -742,291 +769,111 @@ struct WelcomeFeaturesPage: View {
     }
 }
 
-private enum WelcomeFeature: CaseIterable, Identifiable {
-    case words, readings, chains, nagging, flight, models
+private struct WelcomeFeature: Identifiable {
+    let art: FeatureArt
+    let title: String
+    let text: String
+    var id: String { art.rawValue }
 
-    var id: Self { self }
+    /// The page's parts. Every one holds an even number of tiles, whatever the device can do.
+    enum Part: CaseIterable, Identifiable {
+        case prayer, quran, hadith, islam, app
+        var id: Self { self }
 
-    /// The tab it lives on, whose color it wears under Multicolor.
-    var place: AccentPlace {
-        switch self {
-        case .words, .readings: return .quran
-        case .chains: return .hadith
-        case .nagging, .flight, .models: return .adhan
+        var title: String {
+            switch self {
+            case .prayer: return String(localized: "Prayer Times")
+            case .quran: return String(localized: "Quran")
+            case .hadith: return String(localized: "Hadith")
+            case .islam: return String(localized: "Islam")
+            case .app: return String(localized: "Everywhere")
+            }
         }
-    }
 
-    var title: String {
-        switch self {
-        case .words: return String(localized: "Word Study")
-        case .readings: return String(localized: "The 10 Qiraat")
-        case .chains: return String(localized: "Chains of Narrators")
-        case .nagging: return String(localized: "Nagging Mode")
-        case .flight: return String(localized: "Flight Mode")
-        case .models: return ARAvailability.offersLiveViews ? String(localized: "Qiblah in AR") : String(localized: "Kaaba in 3D")
+        /// The tab it is about, whose color its pictures wear under Multicolor.
+        var place: AccentPlace {
+            switch self {
+            case .prayer: return .adhan
+            case .quran: return .quran
+            case .hadith: return .hadith
+            case .islam: return .islam
+            case .app: return .app
+            }
         }
-    }
 
-    var text: String {
-        switch self {
-        case .words: return String(localized: "Tap a word twice for its meaning and its root.")
-        case .readings: return String(localized: "See who reads each word, and how.")
-        case .chains: return String(localized: "Follow a hadith back, name by name.")
-        case .nagging: return String(localized: "Keeps asking if you prayed until you answer.")
-        case .flight: return String(localized: "Prayer times that follow your plane.")
-        case .models:
-            return ARAvailability.offersLiveViews
-                ? String(localized: "A line on your floor, and the Kaaba in your room.")
-                : String(localized: "Turn it over and tap a name")
+        var features: [WelcomeFeature] {
+            switch self {
+            case .prayer:
+                return [
+                    .init(art: .nagging, title: String(localized: "Nagging Mode"), text: String(localized: "Keeps asking if you prayed until you answer.")),
+                    .init(art: .travel, title: String(localized: "Traveling Mode"), text: String(localized: "Shorter, combined prayers away from home.")),
+                    .init(art: .flight, title: String(localized: "Flight Mode"), text: String(localized: "Prayer times that follow your plane.")),
+                    // A Mac has no camera to look through and no compass to turn by.
+                    ARAvailability.offersLiveViews
+                        ? .init(art: .qiblahAR, title: String(localized: "Qiblah in AR"), text: String(localized: "A line on your floor, and the Kaaba in your room."))
+                        : .init(art: .weather, title: String(localized: "Weather"), text: String(localized: "Clouds and rain on the sky, as they are outside.")),
+                    .init(art: .skyColors, title: String(localized: "Sky Colors"), text: String(localized: "Two colors of your own for every prayer's sky.")),
+                    .init(art: .tracker, title: String(localized: "Prayer Tracker"), text: String(localized: "Mark each prayer, and see your record and streaks.")),
+                ]
+            case .quran:
+                return [
+                    .init(art: .words, title: String(localized: "Word Study"), text: String(localized: "Tap a word twice for its meaning and its root.")),
+                    .init(art: .spacing, title: String(localized: "Arabic Beginner Mode"), text: String(localized: "Puts a space between every Arabic letter.")),
+                    .init(art: .tajweed, title: String(localized: "Your Tajweed Colors"), text: String(localized: "Show, hide, and recolor every tajweed rule.")),
+                    .init(art: .readings, title: String(localized: "The 10 Qiraat"), text: String(localized: "See who reads each word, and how.")),
+                    .init(art: .testMode, title: String(localized: "Test Mode"), text: String(localized: "Hide the text, recite from memory, tap an ayah to check.")),
+                    .init(art: .themes, title: String(localized: "Highlight Themes"), text: String(localized: "Passages washed in the color of what they speak about.")),
+                    .init(art: .planner, title: String(localized: "Quran Planner"), text: String(localized: "A khatm or a revision, laid out day by day.")),
+                    .init(art: .sunnah, title: String(localized: "Sunnah Reminders"), text: String(localized: "Al-Kahf on Friday, al-Mulk before sleep, each with its hadith.")),
+                ]
+            case .hadith:
+                return [
+                    .init(art: .chain, title: String(localized: "Chains of Narrators"), text: String(localized: "Follow a hadith back, name by name.")),
+                    .init(art: .crossLanguage, title: String(localized: "Search in Two Languages"), text: String(localized: "Search in English, and the Arabic lights up too.")),
+                ]
+            case .islam:
+                // Ask AI is there only with Apple Intelligence; a part with it takes the course too, to stay even.
+                let learned: [WelcomeFeature] = OnDeviceAsk.isAvailable ? [
+                    .init(art: .askAI, title: String(localized: "Ask AI"), text: String(localized: "Answers with their sources, on your device.")),
+                    .init(art: .course, title: String(localized: "Tajweed Course"), text: String(localized: "Lessons from the first letters to the mushaf, with quizzes.")),
+                ] : []
+                return learned + [
+                    .init(art: .letters, title: String(localized: "Arabic Alphabet"), text: String(localized: "Every letter to hear, say and write.")),
+                    .init(art: .mosques, title: String(localized: "Three Mosques in 3D"), text: String(localized: "Turn each one over, and tap a name to read about it.")),
+                    .init(art: .hajj, title: String(localized: "Hajj Map in 3D"), text: String(localized: "The days of the Hajj across the real ground.")),
+                    .init(art: .inheritance, title: String(localized: "Inheritance Calculator"), text: String(localized: "Exact shares, with the reason for each.")),
+                ]
+            case .app:
+                return [
+                    .init(art: .appThemes, title: String(localized: "Reading Themes"), text: String(localized: "Gray, Sepia, or a background color of your own.")),
+                    .init(art: .widgets, title: String(localized: "Widgets"), text: String(localized: "The sky, the prayers and the Quran on your Home Screen.")),
+                ]
+            }
         }
     }
 }
 
 private struct WelcomeFeatureTile: View {
     let feature: WelcomeFeature
+    let place: AccentPlace
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            WelcomeFeaturePicture(feature: feature)
-                .padding(.bottom, 6)
-            Text(feature.title)
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(feature.text)
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(10)
-        .background(WelcomeCardSurface())
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// The feature drawn small, in the color of its tab.
-private struct WelcomeFeaturePicture: View {
-    let feature: WelcomeFeature
-
-    var body: some View {
-        WelcomeFeatureDrawing(feature: feature)
-            .frame(maxWidth: .infinity)
-            .frame(height: 68)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .environment(\.accentPlace, feature.place)
-            .environment(\.layoutDirection, .leftToRight)
-            .dynamicTypeSize(.large)
-            .accessibilityHidden(true)
-    }
-}
-
-private struct WelcomeFeatureDrawing: View {
-    let feature: WelcomeFeature
-
-    private let settings = Settings.shared
     @Environment(\.appearance) private var appearance
 
     var body: some View {
-        ZStack {
-            ground.opacity(0.16)
-            switch feature {
-            case .words: words
-            case .readings: readings
-            case .chains: chain
-            case .nagging: question
-            case .flight: flight
-            case .models: kaaba
-            }
-        }
+        FeatureTile(art: feature.art, symbol: "sparkles", tint: tint, title: feature.title, text: feature.text)
+            .background(WelcomeCardSurface())
     }
 
-    /// The tab's bright color under Multicolor: the Adhan tab's accent is a gold dark enough to read, and gray this thin.
-    private var ground: Color {
+    /// The accent, or the tab's own color under Multicolor.
+    private var tint: Color {
         guard appearance.multicolor else { return appearance.accent }
-        switch feature.place {
+        switch place {
+        case .adhan: return AccentColor.placeSwatches[0]
         case .quran: return AccentColor.placeSwatches[1]
         case .hadith: return AccentColor.placeSwatches[2]
-        default: return AccentColor.placeSwatches[0]
+        case .islam: return AccentColor.placeSwatches[3]
+        default: return appearance.accent
         }
-    }
-
-    /// Al-Ikhlas 1 with its last word lit, and that word's root under it.
-    private var words: some View {
-        VStack(spacing: 5) {
-            HStack(spacing: 5) {
-                ForEach(Array(Self.ikhlas.enumerated()), id: \.offset) { index, word in
-                    let lit = index == Self.ikhlas.count - 1
-                    arabic(word, size: 19)
-                        .foregroundColor(lit ? appearance.accent : .primary)
-                        .padding(.horizontal, lit ? 5 : 0)
-                        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(appearance.accent.opacity(lit ? 0.22 : 0)))
-                }
-            }
-            .environment(\.layoutDirection, .rightToLeft)
-            HStack(spacing: 4) {
-                ForEach(["أ", "ح", "د"], id: \.self) { letter in
-                    Text(verbatim: letter)
-                        .font(.system(size: 11, weight: .bold))
-                        .foregroundColor(appearance.accent)
-                        .frame(width: 18, height: 17)
-                        .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color(UIColor.systemBackground)))
-                }
-            }
-            .environment(\.layoutDirection, .rightToLeft)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .padding(.horizontal, 6)
-    }
-
-    private static let ikhlas: [String] = {
-        guard let ayah = QuranData.shared.ayah(surah: 112, ayah: 1) else { return [] }
-        return ayah.displayArabicText(surahId: 112, clean: false, qiraahOverride: "").split(separator: " ").map(String.init)
-    }()
-
-    /// Al-Fatihah 4: four of the ten imams read the first with a long a (Asim, al-Kisai, Yaqub and Khalaf), six the
-    /// second. A dot for each.
-    private var readings: some View {
-        HStack(spacing: 8) {
-            reading("مَٰلِكِ", imams: 4, tint: appearance.accent)
-            reading("مَلِكِ", imams: 6, tint: .orange)
-        }
-        .padding(.horizontal, 8)
-    }
-
-    private func reading(_ word: String, imams: Int, tint: Color) -> some View {
-        VStack(spacing: 5) {
-            arabic(word, size: 21)
-                .foregroundColor(tint)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            HStack(spacing: 3) {
-                ForEach(0..<imams, id: \.self) { _ in Circle().fill(tint).frame(width: 5, height: 5) }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 54)
-        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color(UIColor.systemBackground)))
-    }
-
-    /// From the book back to the Prophet ﷺ, a narrator at a time.
-    private var chain: some View {
-        ZStack {
-            Capsule().fill(appearance.accent.opacity(0.45)).frame(height: 2.5).padding(.horizontal, 12)
-            HStack(spacing: 0) {
-                link { Image(systemName: "book.closed.fill").font(.system(size: 11, weight: .semibold)) }
-                ForEach(0..<3, id: \.self) { _ in
-                    Spacer(minLength: 0)
-                    link { Image(systemName: "person.fill").font(.system(size: 10, weight: .semibold)) }
-                }
-                Spacer(minLength: 0)
-                Text(verbatim: "ﷺ")
-                    .font(.system(size: 21))
-                    .foregroundColor(.white)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(appearance.accent))
-            }
-        }
-        .padding(.horizontal, 8)
-    }
-
-    private func link<Symbol: View>(@ViewBuilder _ symbol: () -> Symbol) -> some View {
-        symbol()
-            .foregroundColor(appearance.accent)
-            .frame(width: 22, height: 22)
-            .background(Circle().fill(Color(UIColor.systemBackground)))
-            .overlay(Circle().strokeBorder(appearance.accent.opacity(0.7), lineWidth: 1.5))
-    }
-
-    /// The question on the Lock Screen, and the one after it.
-    private var question: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(Color(UIColor.systemBackground).opacity(0.55))
-                .frame(height: 36)
-                .padding(.horizontal, 10)
-                .offset(y: 7)
-            banner.offset(y: -4)
-        }
-        .padding(.horizontal, 8)
-    }
-
-    private var banner: some View {
-        HStack(spacing: 6) {
-            Image(AppIdentifiers.appName)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 22, height: 22)
-                .clipShape(RoundedRectangle(cornerRadius: 5.5, style: .continuous))
-            Text("Did you pray \("Asr".prayerDisplay)?")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-            Spacer(minLength: 0)
-        }
-        .padding(7)
-        .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Color(UIColor.systemBackground)))
-        .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.75))
-    }
-
-    private var flight: some View {
-        ZStack {
-            SettingsSkyPicture(prayer: "Maghrib", style: nil, ground: 1)
-            GeometryReader { geo in
-                let w = geo.size.width, h = geo.size.height
-                Path { path in
-                    path.move(to: CGPoint(x: w * 0.1, y: h * 0.8))
-                    path.addQuadCurve(to: CGPoint(x: w * 0.9, y: h * 0.8), control: CGPoint(x: w * 0.5, y: -h * 0.22))
-                }
-                .stroke(Color.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.75, lineCap: .round, dash: [3, 5]))
-                ForEach([0.1, 0.9], id: \.self) { x in
-                    Circle().fill(.white).frame(width: 6, height: 6).position(x: w * x, y: h * 0.8)
-                }
-                // The top of the curve: halfway to its control point.
-                Image(systemName: "airplane")
-                    .font(.system(size: 21, weight: .bold))
-                    .foregroundColor(.white)
-                    .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
-                    .position(x: w * 0.5, y: h * 0.29)
-            }
-        }
-    }
-
-    /// The model's own picture, in a camera's frame where there is one to look through.
-    private var kaaba: some View {
-        Color.clear
-            .overlay(SitePicture.whole(.kaaba).resizable().scaledToFill())
-            .clipped()
-            .overlay {
-                if ARAvailability.offersLiveViews {
-                    WelcomeFinder().stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
-                        .shadow(color: .black.opacity(0.35), radius: 2)
-                        .padding(8)
-                }
-            }
-    }
-
-    private func arabic(_ text: String, size: CGFloat) -> some View {
-        Text(verbatim: text)
-            .font(Font.arabic(Settings.hafsUthmaniFontName, size: size))
-            .arabicFontDesign(custom: true)
-    }
-}
-
-/// The four corners of a viewfinder.
-private struct WelcomeFinder: Shape {
-    func path(in rect: CGRect) -> Path {
-        let arm: CGFloat = 11
-        var path = Path()
-        for (x, y, dx, dy) in [(rect.minX, rect.minY, arm, arm), (rect.maxX, rect.minY, -arm, arm),
-                               (rect.minX, rect.maxY, arm, -arm), (rect.maxX, rect.maxY, -arm, -arm)] {
-            path.move(to: CGPoint(x: x + dx, y: y))
-            path.addLine(to: CGPoint(x: x, y: y))
-            path.addLine(to: CGPoint(x: x, y: y + dy))
-        }
-        return path
     }
 }
 #endif

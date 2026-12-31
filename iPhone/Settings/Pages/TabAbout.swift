@@ -162,6 +162,18 @@ extension TutorialTab {
     }
 }
 
+extension TutorialTab {
+    /// The painting its About page opens on.
+    var aboutScene: String {
+        switch self {
+        case .adhan: return "adhan"
+        case .quran: return "openMushaf"
+        case .hadith: return "library"
+        default: return "masjidGate"
+        }
+    }
+}
+
 /// A tab's About page, pushed from its About capsule.
 struct TabAboutView: View {
     private let settings = Settings.shared
@@ -173,7 +185,7 @@ struct TabAboutView: View {
         let hero = tab.aboutHero
         List {
             ResourceHeroSection(ResourceHero(eyebrow: hero.eyebrow, systemImage: hero.systemImage,
-                                             headline: hero.headline, message: hero.message).folding(.message))
+                                             headline: hero.headline, message: hero.message).scene(tab.aboutScene).folding(.message))
 
             ForEach(tab.aboutGroups) { group in
                 Section {
@@ -262,18 +274,16 @@ struct TabAboutView: View {
 /// row sits under the location, the Islam row closes TODAY.
 ///
 /// The Tutorial capsule goes once the tab's tutorial has been opened, from it or from anywhere else that
-/// answers the tab's first-visit nudge (the ⋯ menu, the welcome; `tutorialNudgeSeen`), or once the
-/// Simple Mode nudge card was closed. The tutorial's last card says where it lives after that: the ⋯
+/// answers the tab's first-visit nudge (the ⋯ menu, the welcome; `tutorialNudgeSeen`). The tutorial's last card says where it lives after that: the ⋯
 /// menu and Settings › Tutorials. About stays.
 ///
 /// Need a Hand? follows About (2026-12-01): the tab's questions moved off the tab into the sheet this
 /// capsule opens (HelpDoors.swift). Its first open takes the capsule away, as the Tutorial's does
-/// (2026-12-12), by turning off its settings page's switch, which brings it back; Simple Mode leaves it
-/// out, as it left the section out. The ⋯ menu always has it.
+/// (2026-12-12), by turning off its settings page's switch, which brings it back. The ⋯ menu always has it.
 struct TabCapsuleRow: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
-    /// The slice that publishes `tutorialNudgesSeen`, `helpDoorsHidden` and `simpleMode`, so the
+    /// The slice that publishes `tutorialNudgesSeen` and `helpDoorsHidden`, so the
     /// Tutorial capsule leaves as the tutorial opens over it and Need a Hand? follows its switch.
     @ObservedObject private var systemSettings = SystemSettings.shared
 
@@ -575,7 +585,7 @@ enum TabHelpCapsules {
         }
         doors.append(TabDoorCapsule(String(localized: "About"), systemImage: "info.circle.fill", action: openAbout))
         let area = tab.helpDoorArea
-        if settings.showsHelpDoors(area), !settings.hides(.needAHand) {
+        if settings.showsHelpDoors(area) {
             doors.append(TabDoorCapsule(String(localized: "Need a Hand?"), systemImage: "questionmark.circle.fill") {
                 HelpDoorsPresenter.shared.open(area)
             })

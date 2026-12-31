@@ -378,11 +378,8 @@ struct HadithInNumbersDoor: View {
             settings.hapticFeedback()
             open()
         } label: {
-            SettingsRowLabel(title: String(localized: "Hadith Stats"),
-                             systemImage: "chart.bar.xaxis",
-                             subtitle: String(localized: "Chain lengths, kinds and narrators as charts"),
-                             showsChevron: true)
-                .contentShape(Rectangle())
+            HadithPictureDoorLabel(title: String(localized: "Hadith Stats"),
+                                   caption: String(localized: "Chain lengths, kinds and narrators as charts"), art: .numbers)
         }
         .buttonStyle(.plain)
     }
@@ -405,6 +402,16 @@ enum HadithNumbersDoor: Hashable {
 /// The page's four parts.
 enum HadithNumbersTopic: String, CaseIterable, Identifiable {
     case books, hadiths, chains, narrators
+
+    /// The painting over each part's card.
+    var scene: String {
+        switch self {
+        case .books: return "library"
+        case .hadiths: return "studyDesk"
+        case .chains: return "lampRow"
+        case .narrators: return "road"
+        }
+    }
 
     var id: String { rawValue }
 
@@ -557,7 +564,7 @@ struct HadithInNumbersView: View {
                 }
             }
             .padding(.top, 4)
-        })
+        }.scene(topic.scene).folding(.message))
         .id(Self.top)
     }
 
@@ -689,7 +696,7 @@ struct HadithInNumbersView: View {
                     },
                     domain: 150...max(top + 50, 900),
                     ticks: stride(from: 300, through: Int(top), by: 300).map { (Double($0), $0.formatted(.number.grouping(.never))) },
-                    figure: { bar in dated.first { $0.book.slug == bar.id }?.book.eraStat.value ?? "" },
+                    figure: { bar in dated.first { $0.book.slug == bar.id }?.book.diedShort ?? "" },
                     rowHeight: 24,
                     labelLimit: 140
                 )
@@ -947,17 +954,7 @@ struct HadithInNumbersView: View {
 
     private func narrownessSection(_ numbers: HadithNumbers) -> some View {
         let count = { (name: HadithNarrowness) in numbers.narrowness.first { $0.name == name }?.count ?? 0 }
-        let columns: [HadithKindColumn] = HadithNarrowness.allCases.map { name in
-            let figure: HadithKindColumn.Figure
-            switch name {
-            case .ghareeb: figure = .narrowest(layers: [2, 1, 3, 4], narrow: 1)
-            case .azeez: figure = .narrowest(layers: [3, 2, 3, 4], narrow: 1)
-            case .mashhoor: figure = .narrowest(layers: [4, 3, 4, 5], narrow: 1)
-            case .mutawaatir: figure = .narrowest(layers: [10, 10, 10, 10], narrow: nil)
-            }
-            return HadithKindColumn(id: "\(name.rawValue)", title: name.title, arabic: name.arabic, count: count(name),
-                                    meaning: name.definition, figure: figure, kind: HadithClass(name))
-        }
+        let columns = HadithNarrowness.allCases.map { HadithKindColumn($0, count: count($0)) }
         return Section {
             DataChartBlock(title: String(localized: "Hadiths by their narrowest point"),
                            note: String(localized: "Each little chain runs down from the Prophet ﷺ, the ring at its top, through a layer of narrators for each generation. A hadith is named by its narrowest point, lit in each: ghareeb, one narrator carried it there; azeez, two; mashhoor, three to nine; mutawaatir, ten or more at every level. Most hadiths are ghareeb somewhere along the way. Tap one to see its hadiths.")) {
@@ -969,12 +966,8 @@ struct HadithInNumbersView: View {
     }
 
     private func attributionSection(_ numbers: HadithNumbers) -> some View {
-        let columns: [HadithKindColumn] = numbers.attribution.map { entry in
-            HadithKindColumn(id: "\(entry.kind.rawValue)", title: entry.kind.title, arabic: entry.kind.arabic, count: entry.count,
-                             meaning: entry.kind.meaning, figure: .reach(entry.kind.rawValue - 1), kind: HadithClass(entry.kind))
-        }
-        let rungs = [String(localized: "The Prophet ﷺ"), String(localized: "A Companion"),
-                     String(localized: "A Successor"), String(localized: "The compiler")]
+        let columns = numbers.attribution.map { HadithKindColumn($0.kind, count: $0.count) }
+        let rungs = HadithKindColumn.rungNames
         return Section {
             DataChartBlock(title: String(localized: "Hadiths by whose words they are"),
                            note: String(localized: "Each chain rises from the compiler to the one whose words the report ends with. Marfoo‘: raised to the Prophet ﷺ. Mawqoof: stopped at a Companion. MaqToo‘: cut off at a Successor or someone later. It names the speaker, not the strength of the chain. \(numbers.unplaced.formatted()) more are not placed. Tap one to see its hadiths.")) {

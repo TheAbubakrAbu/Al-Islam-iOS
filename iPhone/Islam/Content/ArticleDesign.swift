@@ -1916,6 +1916,8 @@ struct ResourceHero<Footer: View>: View {
     private(set) var showsWatermark = true
     /// Learn More's scroll, on a page with an explanation at its foot (`learnMore(_:)`).
     private(set) var openInfo: (() -> Void)?
+    /// The painting across the card's top (`scene(_:)`), by its name in `ArticleScenes`.
+    private(set) var scene: String?
 
     let eyebrow: String
     let systemImage: String
@@ -2014,6 +2016,26 @@ struct ResourceHero<Footer: View>: View {
         return copy
     }
 
+    /// The same card under a painted scene, its name and its headline standing on the picture (Abu,
+    /// 2026-12-30: "for each graphics and artwork maybe put an actual graphic or artwork too at the top
+    /// similar to duas"). For the pages of numbers and drawings, whose card had only the accent's wash. The
+    /// words that explain stay under the picture on the card's own ground, and at the accessibility sizes
+    /// all of them do. The watch draws no scene.
+    func scene(_ name: String?) -> ResourceHero {
+        var copy = self
+        copy.scene = name
+        return copy
+    }
+
+    /// The words stand on the picture: a scene, at a text size that leaves some of it to see.
+    private var wordsOnScene: Bool {
+        #if os(iOS)
+        return scene != nil && !dynamicTypeSize.isAccessibilitySize
+        #else
+        return false
+        #endif
+    }
+
     private var foldsMessage: Bool { fold != .none && !message.isEmpty }
 
     private var messageText: some View {
@@ -2022,65 +2044,63 @@ struct ResourceHero<Footer: View>: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    var body: some View {
-        let accent = appearance.accent
-        VStack(alignment: .leading, spacing: 9) {
-            if isEnglishArticle && EnglishOnly.isShown {
-                EnglishOnlyNotice()
-            }
-
-            HStack(spacing: 6) {
-                Image(systemName: systemImage)
-                Text(eyebrow.articleDisplayDigits)
-                    .tracking(AppLanguage.letterSpacing(1.3))
-                    .lineLimit(2)
-                    // A single word wider than the card cannot wrap: at the largest accessibility
-                    // sizes "THE FOUNDATIONS" read "THE FOUNDATI..." (2026-10-04). It shrinks first.
-                    .minimumScaleFactor(0.6)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let openInfo, !dynamicTypeSize.isAccessibilitySize {
-                    Spacer(minLength: 8)
-                    HeroLearnMoreButton(action: openInfo)
-                }
-            }
-            .font(.caption.weight(.bold))
-            .foregroundColor(accent)
-
-            VStack(alignment: .leading, spacing: 3) {
-                if let arabic, !arabic.isEmpty {
-                    headlineWithArabic(arabic, accent: accent)
-                } else {
-                    // Often an ayah's English translation (scripture stays English): it keeps the left
-                    // edge and its own direction even on a translated page.
-                    headlineText
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .leftToRightContent(!headline.isMostlyArabicScript)
-                }
-
-                if let source {
-                    // A verse names its surah: "Quran Ar-Ra'd 13:28" (`QuranSurahNames.naming`).
-                    Text(QuranSurahNames.naming(source).articleDisplayDigits)
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(accent)
-                }
-            }
-
-            if !message.isEmpty && !foldsMessage {
-                messageText
-            }
-
-            if !stats.isEmpty {
-                ResourceHeroStats(stats)
-            }
-
-            // Beside the eyebrow there is no room for it at the accessibility sizes.
-            if let openInfo, dynamicTypeSize.isAccessibilitySize {
+    private func eyebrowRow(_ ink: Color) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: systemImage)
+            Text(eyebrow.articleDisplayDigits)
+                .tracking(AppLanguage.letterSpacing(1.3))
+                .lineLimit(2)
+                // A single word wider than the card cannot wrap: at the largest accessibility
+                // sizes "THE FOUNDATIONS" read "THE FOUNDATI..." (2026-10-04). It shrinks first.
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+            if let openInfo, !dynamicTypeSize.isAccessibilitySize, !wordsOnScene {
+                Spacer(minLength: 8)
                 HeroLearnMoreButton(action: openInfo)
             }
-
-            footer
         }
-        .padding(14)
+        .font(.caption.weight(.bold))
+        .foregroundColor(ink)
+    }
+
+    private func headlineBlock(_ ink: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if let arabic, !arabic.isEmpty {
+                headlineWithArabic(arabic, accent: ink)
+            } else {
+                // Often an ayah's English translation (scripture stays English): it keeps the left
+                // edge and its own direction even on a translated page.
+                headlineText
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .leftToRightContent(!headline.isMostlyArabicScript)
+            }
+
+            if let source {
+                // A verse names its surah: "Quran Ar-Ra'd 13:28" (`QuranSurahNames.naming`).
+                Text(QuranSurahNames.naming(source).articleDisplayDigits)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(ink)
+            }
+        }
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 0) {
+            #if os(iOS)
+            if let scene {
+                HeroScene(scene: scene) {
+                    if wordsOnScene {
+                        VStack(alignment: .leading, spacing: 5) {
+                            eyebrowRow(.white)
+                            headlineBlock(.white)
+                        }
+                    }
+                }
+            }
+            #endif
+            details(accent)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: 20, style: .continuous)
@@ -2089,20 +2109,88 @@ struct ResourceHero<Footer: View>: View {
                 .overlay(
                     Image(systemName: systemImage)
                         .font(.system(size: 88, weight: .bold))
-                        .foregroundColor(accent.opacity(showsWatermark ? 0.07 : 0))
+                        .foregroundColor(accent.opacity(showsWatermark && scene == nil ? 0.07 : 0))
                         .offset(x: 20, y: 20),
                     alignment: .bottomTrailing
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(accent.opacity(0.22), lineWidth: 1))
         )
+        // The picture reaches the card's own corners; without one there is nothing to cut.
+        .clipShape(RoundedRectangle(cornerRadius: scene == nil ? 0 : 20, style: .continuous))
         // One element when it is all words; a container when the footer holds buttons (the pillars,
         // the How-to steps), which VoiceOver must still reach one by one.
         .accessibilityElement(children: Footer.self == EmptyView.self && openInfo == nil ? .combine : .contain)
         // The sentence a folded card leaves off the screen, still said to VoiceOver.
         .accessibilityHint(foldsMessage ? Text(message.articleDisplayDigits) : Text(verbatim: ""))
     }
+
+    /// Everything under the picture, and the whole card where there is none.
+    @ViewBuilder
+    private func details(_ accent: Color) -> some View {
+        let isBare = wordsOnScene && !(isEnglishArticle && EnglishOnly.isShown) && (message.isEmpty || foldsMessage)
+            && stats.isEmpty && openInfo == nil && Footer.self == EmptyView.self
+        if !isBare {
+            VStack(alignment: .leading, spacing: 9) {
+                if isEnglishArticle && EnglishOnly.isShown {
+                    EnglishOnlyNotice()
+                }
+
+                if !wordsOnScene {
+                    eyebrowRow(accent)
+                    headlineBlock(accent)
+                }
+
+                if !message.isEmpty && !foldsMessage {
+                    messageText
+                }
+
+                if !stats.isEmpty {
+                    ResourceHeroStats(stats)
+                }
+
+                // Beside the eyebrow there is no room for it at the accessibility sizes, or on a picture.
+                if let openInfo, dynamicTypeSize.isAccessibilitySize || wordsOnScene {
+                    HeroLearnMoreButton(action: openInfo)
+                }
+
+                footer
+            }
+            .padding(14)
+        }
+    }
 }
+
+#if os(iOS)
+/// The painted scene across the top of a resource's card, with the card's name and headline on it. It is as
+/// tall as its words ask and never lower than a band; on a phone held sideways the band is a narrow one.
+private struct HeroScene<Words: View>: View {
+    @Environment(\.verticalSizeClass) private var height
+    @Environment(\.horizontalSizeClass) private var width
+    let scene: String
+    let words: Words
+
+    init(scene: String, @ViewBuilder words: () -> Words) {
+        self.scene = scene
+        self.words = words()
+    }
+
+    var body: some View {
+        // In a container of its own: at the largest text the words stand under the painting, and modifiers on
+        // no view at all draw nothing, so the painting went with them.
+        ZStack(alignment: .leading) { words }
+            .shadow(color: .black.opacity(0.55), radius: 3, y: 1)
+            .padding(.horizontal, 14).padding(.bottom, 11).padding(.top, 30)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(LinearGradient(colors: [.clear, .black.opacity(0.62)], startPoint: .top, endPoint: .bottom))
+            // White words whatever the app's own appearance is: they stand on the picture.
+            .environment(\.colorScheme, .dark)
+            .frame(minHeight: height == .compact ? 104 : width == .regular ? 176 : 134, alignment: .bottom)
+            .background(SceneCanvas(scene: scene, fills: true).accessibilityHidden(true))
+            .clipped()
+    }
+}
+#endif
 
 /// Learn More on a resource's opening card: a small capsule at the end of its eyebrow line, which it makes
 /// no taller. Its 44 point target reaches into the card's padding and the headline's gap.
@@ -2305,8 +2393,6 @@ struct ResourceHeroStats: View {
         line
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // Simple Mode drops the figures: a hero is a welcome, not a dashboard (spec rule 8).
-            .hiddenInSimple(.heroStats)
     }
 
     /// The figures joined into one `Text`, so the line breaks between figures the way a sentence

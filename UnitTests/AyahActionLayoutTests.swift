@@ -66,4 +66,39 @@ final class AyahActionLayoutTests: XCTestCase {
             XCTAssertLessThan(ActionStripLabel.titleSize(for: titles, rowWidth: phoneRow), AyahSheetMetrics.titleBase(.caption1))
         }
     }
+
+    // MARK: How tall a sheet opens, and what it folds
+
+    /// A sheet you came to read opens at full height; one you came to act in opens as tall as it needs.
+    func testReadingSheetsOpenAtFullHeight() {
+        for sheet in [AyahSecondarySheet.tafsir, .similarAyahs, .mutashabihat, .qiraah, .translations, .selectText, .surahInfo, .reciter] {
+            XCTAssertTrue(sheet.opensLarge, sheet.rawValue)
+        }
+        for sheet in [AyahSecondarySheet.customRange, .note, .summarize] { XCTAssertFalse(sheet.opensLarge, sheet.rawValue) }
+    }
+
+    /// Ayat al-Kursi filled its own sheet and left Play, Bookmark, Note, Copy and Share off the screen: a long ayah starts
+    /// with its English folded, a short one never does, and folding makes the card shorter.
+    @MainActor
+    func testALongAyahFoldsItsTranslationsAndAShortOneDoesNot() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "phones only")
+        func ayah(_ surah: Int, _ number: Int) throws -> (Surah, Ayah) {
+            let found = try XCTUnwrap(QuranData.shared.quran.first { $0.id == surah })
+            return (found, try XCTUnwrap(found.ayahs.first { $0.id == number }))
+        }
+        for (surah, number) in [(2, 255), (2, 282)] {
+            let (s, a) = try ayah(surah, number)
+            XCTAssertTrue(AyahActionsSheet.foldsTranslations(surah: s, ayah: a), "\(surah):\(number)")
+            let request = AyahRowSheetRequest(surah: s, ayah: a, kind: .actions)
+            XCTAssertTrue(request.foldsTranslations && request.opensLarge, "\(surah):\(number)")
+            XCTAssertFalse(AyahRowSheetRequest(surah: s, ayah: a, kind: .secondary(.note)).foldsTranslations)
+            let whole = AyahPreviewCard(surah: s, ayahs: [a]).estimatedHeight(width: phoneRow)
+            let folded = AyahPreviewCard(surah: s, ayahs: [a], foldsTranslations: true).estimatedHeight(width: phoneRow)
+            XCTAssertLessThan(folded, whole, "\(surah):\(number)")
+        }
+        for (surah, number) in [(1, 2), (112, 1), (108, 1), (2, 20)] {
+            let (s, a) = try ayah(surah, number)
+            XCTAssertFalse(AyahActionsSheet.foldsTranslations(surah: s, ayah: a), "\(surah):\(number)")
+        }
+    }
 }

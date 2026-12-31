@@ -220,6 +220,7 @@ struct TasbihPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "beads")
                 if let past {
                     Section {
                         DataChartBlock(title: String(localized: "Every count you have ever made"), note: nil) { DhikrNecklace(count: past.lifetime) }

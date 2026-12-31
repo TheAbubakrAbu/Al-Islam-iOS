@@ -15,6 +15,7 @@ struct PracticePicturesView: View {
         let pairs = LetterMixUps.pairs(tally)
         List {
             Group {
+                SceneSection(scene: "summit")
                 Section {
                     DataChartBlock(title: String(localized: "From one letter to a page with no tashkeel"),
                                    note: String(localized: "Touch a stone to read its tier, tap it to open it.")) {

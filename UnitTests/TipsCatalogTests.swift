@@ -57,7 +57,6 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertEqual(tip("islam.journal")?.title, "A journal that gathers your notes")
         XCTAssertEqual(tip("islam.journal")?.detail, "The Islamic Journal collects the notes you leave on āyahs and hadiths beside your own entries. Swipe an entry to favorite or delete it, and export everything as text from its menu.")
         XCTAssertEqual(tip("app.advanced")?.detail, "Prayer Calculation keeps its fine-tuning (custom angles, the high latitude rule) behind Show Advanced Settings, at its foot. Every other screen shows everything it has, with the rarely needed parts one door down. A search result or a tip marked Advanced turns the switch on for you.")
-        XCTAssertEqual(tip("app.simple")?.detail, "Simple Mode keeps each tab to its essentials. Shortcuts move into a ⋯ menu at the top of the tab or into Settings, and extras like Need a Hand? and At a Glance step aside. Nothing is turned off, and turning it back off brings everything back. The Simple Mode page in Settings lists every shortcut and where it went.")
         XCTAssertEqual(tip("app.helpdoors")?.detail, "Need a Hand? is among the buttons at the top of each tab until you first open it, then in the tab's ⋯ menu: questions with the settings that answer them, then the tab's unique and beginner features. Need Help Praying? on the prayer times opens Nagging Mode, Need Help Reading? on the Quran answers with Arabic Beginner Mode, and Reading in One Language? on the hadith picks the Arabic, the English or both. Hold a question for a quick switch.")
         XCTAssertEqual(tip("app.helpdoors")?.place, "Adhan, Quran, Hadith and Islam tabs")
         XCTAssertEqual(TipCatalog.searchHint, "\"adhān\", \"tajwīd\" or \"widget\"")
@@ -70,7 +69,7 @@ final class TipsCatalogTests: XCTestCase {
         XCTAssertEqual(FeatureList.unique.tips.map(\.id), TipCatalog.spotlight.map(\.id))
         XCTAssertEqual(FeatureList.beginner.tips.map(\.id),
                        ["notif.nagging", "notif.meanings", "quran.beginnermode", "quran.transliteration", "quran.wordtap",
-                        "hadith.onelanguage", "islam.letters", "app.simple", "app.aboutyou", "app.helpdoors"])
+                        "hadith.onelanguage", "islam.letters", "app.aboutyou", "app.helpdoors"])
         for tip in FeatureList.unique.tips + FeatureList.beginner.tips {
             XCTAssertNotNil(tip.destination, "\(tip.id) has no setting to open")
         }
@@ -115,6 +114,7 @@ final class TipsCatalogTests: XCTestCase {
         // 185 the same day: the bars no longer shrink on a scroll, so their tip is gone.
         // 188 since 2026-12-27: where to look for the new crescent, the longest and shortest day, the Hajj map.
         // 189 since 2026-12-29: The Rules of the Ten.
+        // 188 since 2026-12-30: Simple Mode is gone, and its tip with it.
         XCTAssertNotNil(tip("quran.speed"))
         XCTAssertNotNil(tip("adhan.skyday"))
         XCTAssertNotNil(tip("app.numbers"))
@@ -126,7 +126,7 @@ final class TipsCatalogTests: XCTestCase {
         for id in ["adhan.arqibla", "adhan.arsky", "islam.kaaba3d"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arshadow", "adhan.arstars", "adhan.arhub"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arcrescent", "adhan.aryear", "islam.hajj3d"] { XCTAssertNotNil(tip(id), id) }
-        XCTAssertEqual(TipCatalog.all.count, 189)
+        XCTAssertEqual(TipCatalog.all.count, 188)
         for id in ["adhan.trackerweek", "adhan.trackerwholeday", "adhan.trackermakeup", "adhan.trackerextras",
                    "adhan.trackerwidget"] {
             XCTAssertNotNil(tip(id), id)

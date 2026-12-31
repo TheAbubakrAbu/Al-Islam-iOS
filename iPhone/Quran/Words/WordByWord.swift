@@ -3975,7 +3975,7 @@ private struct WordAcrossRiwayatSection: View {
             } else if !isMissing {
                 Divider()
                     .padding(.bottom, 4)
-                LoadingStateView("Lining up the riwayat…", symbol: "arrow.left.and.right.text.vertical")
+                LoadingRows(spoken: "Lining up the riwayat…", symbol: "arrow.left.and.right.text.vertical", count: 3, ayahs: true)
             }
         }
         .padding(.top, 4)
@@ -4440,7 +4440,7 @@ struct WordMeaningSheet: View {
         return SheetNavigationContainer {
             Group {
                 if let focus {
-                    MadeBehindSkeleton(shape: .article) { studyBody(focus) }
+                    MadeBehindSkeleton(shape: .article, name: "word") { studyBody(focus) }
                 } else {
                     // The tap could not be placed in the raw text (it never should): the word and its
                     // meaning, as the card always showed them.
@@ -5215,10 +5215,14 @@ struct WordMeaningSheet: View {
                                             .foregroundColor(.secondary)
                                         // How long it is held (2026-12-13), the legend's own count.
                                         if let count = rule.countLabel {
-                                            Label(count, systemImage: "timer")
-                                                .font(.caption.weight(.medium))
-                                                .foregroundColor(.primary)
-                                                .padding(.top, 3)
+                                            HStack(spacing: 8) {
+                                                if let range = rule.countRange { CountBeads(range: range, color: rule.color) }
+                                                Text(count)
+                                                    .font(.caption.weight(.medium))
+                                                    .foregroundColor(.primary)
+                                                    .fixedSize(horizontal: false, vertical: true)
+                                            }
+                                            .padding(.top, 3)
                                         }
                                         if let on = letters[rule], !on.isEmpty {
                                             letterChips(on, color: rule.color)
@@ -5451,16 +5455,8 @@ struct WordMeaningSheet: View {
     private func actionButton(_ title: String, system: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: system)
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 18)
-                .frame(minHeight: 40, maxHeight: .infinity)
-                .background(
-                    ChipShape(.subheadline).fill(settings.accentColor.color.opacity(0.15))
-                )
-                .overlay(ChipShape(.subheadline).strokeBorder(settings.accentColor.color.opacity(0.25), lineWidth: 1))
-                .foregroundColor(settings.accentColor.color)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(hugs: true))
     }
 }
 
@@ -5824,17 +5820,8 @@ struct RiwayahWordSheet: View {
     private func actionButton(_ title: String, system: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: system)
-                .font(.subheadline)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .frame(maxHeight: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(settings.accentColor.color.opacity(0.15))
-                )
-                .foregroundColor(settings.accentColor.color)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(hugs: true))
     }
 }
 #endif

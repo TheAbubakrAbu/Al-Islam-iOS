@@ -24,7 +24,7 @@ struct HolySitePage: View {
                 Button {
                     open(.model)
                 } label: {
-                    SiteHero(site: site)
+                    SiteHero(site: site).overlay { SiteNumbers(places: numbered) }
                 }
                 .buttonStyle(.plain)
                 .listRowInsets(EdgeInsets())
@@ -69,7 +69,8 @@ struct HolySitePage: View {
             if !site.steps.isEmpty {
                 Section {
                     ForEach(site.steps) { step in
-                        entry(title: step.name, detail: step.detail, source: step.source, over: step.day)
+                        entry(title: step.name, detail: step.detail, source: step.source, over: step.day,
+                              stops: step.stops.compactMap { stop in numbered.firstIndex { $0.id == stop }.map { $0 + 1 } })
                     }
                 } header: {
                     Text("DAY BY DAY")
@@ -77,9 +78,10 @@ struct HolySitePage: View {
             }
 
             Section {
-                ForEach(site.parts) { part in
+                ForEach(site.listed) { part in
                     if let info = site.info(part.id) {
-                        entry(title: info.name, detail: info.detail, source: info.source)
+                        entry(title: info.name, detail: info.detail, source: info.source, number: numbered.firstIndex { $0.id == part.id }.map { $0 + 1 },
+                              hidden: !numbered.contains { $0.id == part.id })
                     }
                 }
             } header: {
@@ -106,22 +108,59 @@ struct HolySitePage: View {
         #endif
     }
 
+    /// The places the picture shows, in the list's order: each wears its number on the picture and beside its name.
+    private var numbered: [SitePicture.Place] {
+        let shown = SitePicture.places(site)
+        return site.listed.compactMap { part in shown.first { $0.id == part.id } }.filter { site.info($0.id) != nil }
+    }
+
     private func open(_ way: SiteOpening) {
         settings.hapticFeedback()
         opening = way
     }
 
     /// A place, or a day, in words.
-    private func entry(title: String, detail: String, source: String?, over: String? = nil) -> some View {
+    private func entry(title: String, detail: String, source: String?, over: String? = nil, stops: [Int] = [], number: Int? = nil,
+                       hidden: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if let over {
-                Text(over.localizedDigits)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(settings.accentColor.color)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(over.localizedDigits)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(settings.accentColor.color)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    // The day's way by the map's own numbers: 1, then 2.
+                    HStack(spacing: 4) {
+                        ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
+                            if index > 0 {
+                                Image(systemName: "arrow.forward")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.secondary)
+                            }
+                            pin(stop)
+                        }
+                    }
+                    .fixedSize()
+                    .accessibilityHidden(true)
+                }
             }
 
-            Text(title)
-                .font(.headline)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let number {
+                    pin(number)
+                        .accessibilityHidden(true)
+                }
+                Text(title)
+                    .font(.headline)
+            }
+
+            if hidden {
+                Text("On the far side: turn the model to see it")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             Text(detail)
                 .font(.subheadline)
@@ -136,6 +175,16 @@ struct HolySitePage: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
+    }
+
+    /// A place's number, as it stands on the picture.
+    private func pin(_ number: Int) -> some View {
+        Text(verbatim: number.formatted())
+            .font(.caption.weight(.bold).monospacedDigit())
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 22, minHeight: 22)
+            .background(Capsule().fill(SiteNumbers.ink))
     }
 }
 
@@ -153,6 +202,71 @@ private struct SiteHero: View {
             }
             .clipped()
             .contentShape(Rectangle())
+    }
+}
+
+private extension HolySite {
+    /// The parts as the page lists and numbers them. The Hajj's stand along the road from Makkah to Arafah, so
+    /// the numbers count the way on the map.
+    var listed: [SitePart] {
+        guard self == .hajj else { return parts }
+        let road = ["makkah", "jamarat", "khayf", "mina", "muzdalifah", "mashar", "namirah", "arafah", "jabalRahmah"]
+        return parts.sorted { (road.firstIndex(of: $0.id) ?? road.count) < (road.firstIndex(of: $1.id) ?? road.count) }
+    }
+}
+
+/// The places' numbers on the model's picture, each beside what it names. Where two would touch they are moved
+/// apart, with a line back to the place.
+struct SiteNumbers: View {
+    let places: [SitePicture.Place]
+
+    static let ink = Color(red: 0.12, green: 0.36, blue: 0.62)
+    private static let radius: CGFloat = 11
+
+    var body: some View {
+        Canvas { context, size in
+            let targets = places.map { CGPoint(x: $0.point.x * size.width, y: $0.point.y * size.height) }
+            for (index, spot) in Self.apart(targets, in: size).enumerated() {
+                let target = targets[index]
+                if hypot(spot.x - target.x, spot.y - target.y) > 3 {
+                    var line = Path()
+                    line.move(to: spot)
+                    line.addLine(to: target)
+                    context.stroke(line, with: .color(.white.opacity(0.9)), lineWidth: 1.5)
+                    context.fill(Path(ellipseIn: CGRect(x: target.x - 2.5, y: target.y - 2.5, width: 5, height: 5)), with: .color(.white))
+                }
+                let disc = CGRect(x: spot.x - Self.radius, y: spot.y - Self.radius, width: Self.radius * 2, height: Self.radius * 2)
+                context.fill(Path(ellipseIn: disc), with: .color(Self.ink))
+                context.stroke(Path(ellipseIn: disc), with: .color(.white), lineWidth: 1.5)
+                context.draw(Text(verbatim: (index + 1).formatted()).font(.system(size: 12, weight: .bold)).foregroundColor(.white), at: spot)
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    static func apart(_ targets: [CGPoint], in size: CGSize) -> [CGPoint] {
+        var spots = targets
+        let gap = radius * 2 + 4
+        for _ in 0 ..< 40 {
+            for a in spots.indices {
+                for b in spots.indices where b > a {
+                    var dx = spots[b].x - spots[a].x, dy = spots[b].y - spots[a].y
+                    var length = hypot(dx, dy)
+                    guard length < gap else { continue }
+                    if length < 0.5 { (dx, dy, length) = (1, 0, 1) }
+                    let push = (gap - length) / 2
+                    spots[a].x -= dx / length * push; spots[a].y -= dy / length * push
+                    spots[b].x += dx / length * push; spots[b].y += dy / length * push
+                }
+            }
+            for index in spots.indices {
+                spots[index].x = min(max(spots[index].x, radius + 4), size.width - radius - 4)
+                spots[index].y = min(max(spots[index].y, radius + 4), size.height - radius - 4)
+            }
+        }
+        return spots
     }
 }
 
@@ -279,6 +393,36 @@ enum SitePicture {
 
     static func name(_ site: HolySite) -> String { site.rawValue.capitalized + " Model" }
 
+    /// A named place and where it stands in the picture, from 0 to 1 across and down.
+    struct Place: Identifiable, Equatable {
+        let id: String
+        let point: CGPoint
+    }
+
+    /// The places the picture shows, by the same eye `make` draws it from: one that faces away, or falls outside
+    /// the frame, is left out.
+    static func places(_ site: HolySite) -> [Place] {
+        let eye = eye(site)
+        let ahead = simd_normalize(eye.look - eye.position)
+        let right = simd_normalize(simd_cross(ahead, simd_float3(0, 1, 0))), up = simd_cross(right, ahead)
+        let half = tan(Float(15) * .pi / 180)
+        return site.parts.compactMap { part in
+            let way = part.position - eye.position, depth = simd_dot(way, ahead)
+            guard depth > 0 else { return nil }
+            if let facing = part.facing, simd_dot(simd_normalize(facing), simd_normalize(-way)) < part.facingLimit { return nil }
+            let x = simd_dot(way, right) / depth / half / Float(shape), y = simd_dot(way, up) / depth / half
+            guard abs(x) < 0.97, abs(y) < 0.97 else { return nil }
+            return Place(id: part.id, point: CGPoint(x: CGFloat(1 + x) / 2, y: CGFloat(1 - y) / 2))
+        }
+    }
+
+    /// Where the picture's eye stands and what it looks at.
+    private static func eye(_ site: HolySite) -> (position: simd_float3, look: simd_float3) {
+        let rest = site.rest, look = pictureLook(site)
+        let a = rest.azimuth * .pi / 180, h = (look.altitude ?? rest.altitude) * .pi / 180
+        return (rest.target + look.distance * simd_float3(cos(h) * sin(a), sin(h), cos(h) * cos(a)), rest.target - simd_float3(0, look.drop, 0))
+    }
+
     #if DEBUG
     /// Draws the picture from the model itself. Slow: for the test, never for a page.
     static func make(_ site: HolySite) -> UIImage? {
@@ -296,11 +440,9 @@ enum SitePicture {
         camera.zNear = 0.5
         camera.zFar = 3_000
         eye.camera = camera
-        let rest = site.rest
-        let look = pictureLook(site)
-        let a = rest.azimuth * .pi / 180, h = (look.altitude ?? rest.altitude) * .pi / 180
-        eye.simdPosition = rest.target + look.distance * simd_float3(cos(h) * sin(a), sin(h), cos(h) * cos(a))
-        eye.simdLook(at: rest.target - simd_float3(0, look.drop, 0), up: simd_float3(0, 1, 0), localFront: simd_float3(0, 0, -1))
+        let stand = Self.eye(site)
+        eye.simdPosition = stand.position
+        eye.simdLook(at: stand.look, up: simd_float3(0, 1, 0), localFront: simd_float3(0, 0, -1))
         scene.rootNode.addChildNode(eye)
 
         let renderer = SCNRenderer(device: device, options: nil)
@@ -311,6 +453,8 @@ enum SitePicture {
         let size = CGSize(width: width * 3, height: width / shape * 3)
         return renderer.snapshot(atTime: 0, with: size, antialiasingMode: .multisampling4X)
     }
+
+    #endif
 
     /// How far off the picture's eye stands, and how far under the resting target it looks. The picture is
     /// wide where the screen is tall: the Kaaba, which is tall, is seen from a little nearer than the
@@ -333,6 +477,5 @@ enum SitePicture {
             return (57, 0.6, 34)
         }
     }
-    #endif
 }
 #endif

@@ -395,13 +395,7 @@ struct CompanionUmarView: View {
             .longOnly(.hadith("bukhari:4670", cite: "Ṣaḥīḥ al-Bukhārī 4670", arabic: 52...133, english: [52...188])),
             .longOnly(.text("Ibn ʿUmar (may Allah be pleased with him) said that whenever a matter came up and people said one thing and ʿUmar another, the Quran came down in line with what ʿUmar had said (Jāmiʿ at-Tirmidhī 3682). This was not because ʿUmar outranked the Prophet in judgment. The Prophet chose mercy and the softer opinion, and revelation sometimes confirmed him and sometimes taught the ummah through ʿUmar’s firmness.")),
             .longOnly(.hadith("tirmidhi:3682", cite: "Jāmiʿ at-Tirmidhī 3682; graded Ṣaḥīḥ by al-Albānī", arabic: 40...68, english: [27...80])),
-            .longOnly(.table("Where the Quran agreed with ʿUmar", columns: ["Matter", "What ʿUmar said or did", "Āyah"], rows: [
-                ["The station", "He wished that the station of Ibrāhīm be taken as a place of prayer", "2:125"],
-                ["The ḥijāb", "He urged that the Prophet’s wives be screened from the men who came to the house", "33:53"],
-                ["The wives", "The words he spoke to them when they united against the Prophet ﷺ came down nearly as he had said them", "66:5"],
-                ["The captives", "After Badr he advised killing the leaders of Quraysh among them, while the Prophet ﷺ accepted Abū Bakr’s advice to ransom them", "8:67"],
-                ["Ibn Ubayy", "He caught hold of the Prophet’s garment as he stood to pray over the chief hypocrite", "9:84"],
-            ], note: "This was not because ʿUmar outranked the Prophet ﷺ in judgment. The Prophet chose mercy and the softer opinion, and revelation sometimes confirmed him and sometimes taught the ummah through ʿUmar’s firmness.")),
+            .figure("umarAgreed"),
         ]),
         ArticleSection("WHAT THE PROPHET SAW IN HIM", [
             .shortOnly(.text("Some of the Prophet’s (peace be upon him) descriptions of ʿUmar (may Allah be pleased with him) are among the most remarkable things he said about any Companion. When some women of Quraysh hurried behind a screen at ʿUmar’s approach, saying he was harsher and sterner than the Prophet, the Prophet laughed and said:")),

@@ -259,8 +259,8 @@ final class QuranTestReaderLease: ObservableObject {
 }
 
 /// Test Mode's rows in the menu under the surah's name, the list's and the page's alike, and in the playing bar's
-/// long-press menu while a recitation plays: the switch, and while it is on, "Hide All Again". Always there, in
-/// Simple Mode too (Abu, 2026-12-23: "Test mode shouldn't be hidden").
+/// long-press menu while a recitation plays: the switch, and while it is on, "Hide All Again". Always there
+/// (Abu, 2026-12-23: "Test mode shouldn't be hidden").
 /// `available` is false on the printed (PDF) page, which cannot hide one ayah: there it can only be
 /// turned OFF.
 ///

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import iPhone
 
@@ -603,6 +604,46 @@ final class WordSimplifierTests: XCTestCase {
         [WordSimplifier.latin(WordSimplifier.alone(word), context: .keepGoing()),
          WordSimplifier.latin(word, context: .keepGoing(into: next)),
          WordSimplifier.latin(word, context: .stop())]
+    }
+
+    /// Where Keep Going and Stop Here part is marked in both words (Abu, 2026-12-30: "more underline for simple mode, like
+    /// difference between stop here and keep going, different color obviously").
+    func testKeepGoingAndStopHerePart() {
+        func parted(_ word: String, options: WordSimplifier.Options = .init()) -> (on: [String], stop: [String]) {
+            let on = WordSimplifier.simplify(word, options: options, context: .keepGoing())
+            let stop = WordSimplifier.simplify(word, options: options, context: .stop())
+            let marks = WordSimplifier.parted(on, stop)
+            func letters(_ text: String, _ ranges: [NSRange]) -> [String] { ranges.map { (text as NSString).substring(with: $0) } }
+            return (letters(on.text, marks.one), letters(stop.text, marks.other))
+        }
+        for word in ["\u{0645}\u{0651}\u{064E}\u{0631}\u{064E}\u{0636}\u{065E}", "\u{0642}\u{064E}\u{062F}\u{0650}\u{064A}\u{0631}\u{064C}",
+                     "\u{0631}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{0629}\u{064B}"] {
+            for options in [WordSimplifier.Options(), .asWritten] {
+                let marks = parted(word, options: options)
+                XCTAssertFalse(marks.on.isEmpty, word)
+                XCTAssertFalse(marks.stop.isEmpty, "both words show the place: \(word)")
+            }
+        }
+        // A word that ends on a letter at rest is read the same either way.
+        let same = parted("\u{0642}\u{064F}\u{0644}\u{06E1}")
+        XCTAssertTrue(same.on.isEmpty && same.stop.isEmpty)
+    }
+
+    /// The two ways and the accent are three colors, whatever the accent.
+    @MainActor
+    func testTheWaysColorsKeepApartFromTheAccent() {
+        func hue(_ color: Color, _ style: UIUserInterfaceStyle) -> CGFloat {
+            var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+            return h
+        }
+        func apart(_ one: CGFloat, _ other: CGFloat) -> CGFloat { min(abs(one - other), 1 - abs(one - other)) }
+        for accent in AccentColor.allCases {
+            let ways = WordSimplePage.wayColors(beside: accent.color)
+            for style in [UIUserInterfaceStyle.light, .dark] {
+                XCTAssertGreaterThan(apart(hue(ways.keepGoing, style), hue(ways.stop, style)), 0.12, "\(accent)")
+            }
+        }
     }
 
     /// Abu, 2026-12-22: "khayrul and khayrun get what I'm saying?"

@@ -202,7 +202,7 @@ enum MushafPDFLibrary {
 
     /// `document(for:)` with the one-time extraction off the main actor (Phase 5 step 7). A first
     /// open used to xz-inflate ~23 MB inside a computed property the pager's body read; the reader
-    /// now shows a spinner page for that beat instead of hanging on it. The parse itself
+    /// now shows the page's lines for that beat instead of hanging on it. The parse itself
     /// (`PDFDocument(url:)`) stays on main: it is lazy and cheap, catalog and xref only.
     @MainActor
     static func loadDocument(for tag: String, hafsEdition: MushafHafsPDFEdition = .alIslam) async -> PDFDocument? {

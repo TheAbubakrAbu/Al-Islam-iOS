@@ -300,6 +300,8 @@ private struct ArticleLengthSwitch: View {
                 segment(length, control: control, accent: accent, stacked: stacked)
             }
         }
+        // Two or three names share a line: past this size they would be cut, not bigger.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .fixedSize(horizontal: false, vertical: true)
         .padding(3)
         .background(shape(stacked).fill(accent.opacity(0.08)))
@@ -344,8 +346,11 @@ private struct ArticleLengthSwitch: View {
                 HStack(spacing: 5) {
                     // The watch's two names need the symbol's room ("S... 4 min", "F... 9 min").
                     #if !os(watchOS)
-                    Image(systemName: length.switchSymbol)
-                        .font(.footnote.weight(.semibold))
+                    // At the largest sizes the name needs the symbol's room too ("Dia... 3 cards").
+                    if !typeSize.isAccessibilitySize {
+                        Image(systemName: length.switchSymbol)
+                            .font(.footnote.weight(.semibold))
+                    }
                     #endif
                     Text(verbatim: AppLanguage.article(length.switchTitle(among: WatchMetric.pick(control.versions.count, watch: 3))))
                         .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2).weight(.semibold))

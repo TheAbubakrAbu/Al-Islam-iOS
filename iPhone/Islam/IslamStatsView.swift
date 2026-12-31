@@ -238,6 +238,16 @@ struct HisnNumbers {
 enum IslamStatsTopic: String, CaseIterable, Identifiable {
     case overview, articles, duas, pictures
 
+    /// The painting over each part's card.
+    var scene: String {
+        switch self {
+        case .overview: return "masjidGate"
+        case .articles: return "majlis"
+        case .duas: return "dawn"
+        case .pictures: return "mapTable"
+        }
+    }
+
     var id: String { rawValue }
 
     var title: String {
@@ -380,6 +390,37 @@ struct IslamStatsView: View {
     }
 
     var body: some View {
+        #if DEBUG
+        if let page = Self.debugPictures { page } else { stats }
+        #else
+        stats
+        #endif
+    }
+
+    #if DEBUG
+    /// `-openIslamNumbers -picturesPage dhikr`: one of the pages of pictures in this page's place, which are
+    /// otherwise a scroll and a tap away. Headless verification only.
+    private static let debugPictures: AnyView? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-picturesPage"), arguments.indices.contains(index + 1) else { return nil }
+        let name = arguments[index + 1]
+        if let faith = FaithPictures(rawValue: name) { return AnyView(faith.page) }
+        switch name {
+        case "practice": return AnyView(PracticePicturesView())
+        case "grammar": return AnyView(GrammarPicturesView())
+        case "tajweed": return AnyView(TajweedPicturesView())
+        case "tajweedCourse": return AnyView(TajweedCoursePicturesView())
+        case "duas": return AnyView(DuaPicturesView())
+        case "dhikr": return AnyView(DhikrPicturesView())
+        case "names": return AnyView(NamesPicturesView())
+        case "tasbih": return AnyView(TasbihPicturesView())
+        case "zakah": return AnyView(ZakahPicturesView())
+        default: return nil
+        }
+    }()
+    #endif
+
+    private var stats: some View {
         ScrollViewReader { proxy in
             List {
                 hero
@@ -470,7 +511,7 @@ struct IslamStatsView: View {
                 }
             }
             .padding(.top, 4)
-        })
+        }.scene(topic.scene).folding(.message))
         .id(Self.top)
     }
 

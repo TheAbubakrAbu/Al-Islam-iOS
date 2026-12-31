@@ -10,12 +10,12 @@ import SwiftUI
 // A tutorial is the Tips & Tricks tour's pager (`TourPager`, `TourCard`, TipsAndTricks.swift) over this
 // file's cards. A card can carry up to two buttons that open the real setting, the home city picker or
 // the tab's Tips & Tricks, pushed inside the tutorial's own stack (Back returns to the card). Not coach
-// marks drawn over the live tab: Simple Mode, hidden sections and the iPad layout all move what they
+// marks drawn over the live tab: hidden sections and the iPad layout all move what they
 // would point at.
 //
 // It opens from the tab's ⋯ menu, the Tutorial capsule that leads the tab's row (the tab's one-time
 // nudge too: it leaves once the tutorial is opened; until 2026-12-01 the nudge was a "New to This
-// Tab?" door leading Need a Hand?. Simple Mode also shows the nudge as a card, `TutorialNudgeSection`),
+// Tab?" door leading Need a Hand?),
 // Settings › Tutorials, the first row of the tab's Tips &
 // Tricks on its settings page, and settings search (the welcome listed them too until 2026-11-05, when
 // it was cut down to one idea a page). The tab's own
@@ -24,7 +24,7 @@ import SwiftUI
 //
 // EVERY CARD WAS CHECKED AGAINST THE CODE (four surveys with file and line, 2026-10-31), the same rule as
 // the tips: a card that describes something the app does not do is worse than no card, so a card changes
-// in the same commit as its feature. Quoted labels are the app's own. A card about something Simple Mode,
+// in the same commit as its feature. Quoted labels are the app's own. A card about something
 // a device or this app's build takes away is not offered (`isAvailable`), and its copy is worded by the
 // same flags (HAS_ADHAN, HAS_QURAN, HAS_HADITH, HAS_WEATHER): this file compiles in Al-Adhan and Al-Quran.
 //
@@ -185,8 +185,8 @@ struct TutorialStep: Identifiable {
     var showsHomeCity = false
     /// The current reciter's name above the card's Choose Reciter button.
     var showsReciter = false
-    /// False where the reader cannot use what the card describes right now (Simple Mode hid it, the
-    /// setting that shows it is off).
+    /// False where the reader cannot use what the card describes right now (the setting that
+    /// shows it is off).
     var isAvailable: () -> Bool = { true }
 }
 
@@ -258,7 +258,7 @@ enum TutorialCatalog {
         // prayer is marked (`TabSection.waitsForUse`), and this is where a newcomer hears of it.
         TutorialStep(id: "adhan.tracker", tab: .adhan, systemImage: "checkmark.circle.fill",
                      title: InterfaceText("Track your prayers"),
-                     detail: InterfaceText("Once a prayer's time has begun, tap it in the list and mark it. From then on the Prayer Tracker stays under the times, with a circle for each prayer: tap one for on time, or hold it for late or missed. “History & Insights” shows your record and streaks."),
+                     detail: InterfaceText("Once a prayer's time has begun, tap it in the list and mark it. From then on the Prayer Tracker stays under the times, with a circle for each prayer: tap one for on time, or hold it for late or missed. “View Full Prayer Tracker” shows your record and streaks."),
                      place: InterfaceText("Adhan tab, Prayer Tracker"),
                      actions: [.setting(.prayerTracker, label: InterfaceText("Prayer Tracker"))],
                      isAvailable: { Settings.shared.tabSectionChoice(.adhanTracker) != false }),
@@ -397,7 +397,7 @@ enum TutorialCatalog {
                      isAvailable: { Settings.shared.userBackground?.wantsStartHere != false }),
         TutorialStep(id: "islam.library", tab: .islam, systemImage: "books.vertical.fill",
                      title: InterfaceText("The library"),
-                     detail: InterfaceText("The ⋯ menu shows the resources as a grid or a list, grouped by subject (Arabic & Tajweed, Worship & Remembrance, Faith & Knowledge and more) or in one section. In Simple Mode, the Tools wait under “More Resources”."),
+                     detail: InterfaceText("The ⋯ menu shows the resources as a grid or a list, grouped by subject (Arabic & Tajweed, Worship & Remembrance, Faith & Knowledge and more) or in one section."),
                      place: InterfaceText("Islam tab")),
         TutorialStep(id: "islam.favorites", tab: .islam, systemImage: "star.fill",
                      title: InterfaceText("Favorites"),
@@ -427,7 +427,7 @@ enum TutorialCatalog {
                      actions: [.setting(.islamPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         TutorialStep(id: "islam.further", tab: .islam, systemImage: "lightbulb.fill",
                      title: InterfaceText("Go further"),
-                     detail: InterfaceText("“Today” gathers the day's picks. “Show All” beside TODAY at the top of the tab opens it, or the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
+                     detail: InterfaceText("“Today” gathers the day's picks. “Show All” beside TODAY at the top of the tab opens it. Tips & Tricks has everything else, each with where to find it."),
                      place: InterfaceText("Islam tab"),
                      actions: [.tips(.islam)]),
         reopen(.islam),
@@ -525,7 +525,7 @@ struct TabTutorialView: View {
             let step = steps[index]
             TourCard(systemImage: step.systemImage, tint: tab.tint,
                      index: index, count: steps.count, title: step.title.display, detail: step.detail.display,
-                     place: step.place, spot: TutorialCatalog.spots[step.id], status: status(for: step),
+                     place: step.place, art: FeatureArt.byTutorial[step.id], spot: TutorialCatalog.spots[step.id], status: status(for: step),
                      actions: step.actions.map { action in
                          TourCard.Action(id: action.id, title: action.label, systemImage: action.systemImage) { perform(action) }
                      })
@@ -729,84 +729,6 @@ struct TutorialMenuItem: View {
             Settings.shared.hapticFeedback()
             HelpDoorsPresenter.shared.open(tab.helpDoorArea)
         }
-    }
-}
-
-// MARK: - The nudge
-
-/// The tab's first-visit nudge as a card of its own: "New to the Adhan tab?", what the tutorial covers,
-/// Take the Tutorial and a close button. Shown until one of them is pressed, or the tutorial is taken
-/// from anywhere that marks it; never written from an appear.
-///
-/// In Simple Mode only since 2026-11-04 (Abu: "merge need a hand with tutorial"): everywhere else the
-/// nudge was the "New to This Tab?" door leading Need a Hand?, and since 2026-12-01 it is the Tutorial
-/// capsule leading the tab's row (`TabHelpCapsules`); a card here would ask the same question twice.
-/// The tutorial is a door for exactly the reader Simple Mode is for, so Simple keeps the card.
-struct TutorialNudgeSection: View {
-    private let settings = Settings.shared
-    /// The slice that publishes `tutorialNudgesSeen` and `simpleMode`.
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    @Environment(\.appearance) private var appearance
-
-    let tab: TutorialTab
-
-    var body: some View {
-        if settings.hides(.needAHand), !settings.tutorialNudgeSeen(tab) {
-            Section {
-                card
-            }
-            .transition(.opacity)
-        }
-    }
-
-    private var card: some View {
-        HStack(alignment: .top, spacing: 12) {
-            AccentIconChip(systemImage: TutorialTab.doorSymbol, tint: tab.tint, size: 34)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("New to the \(tab.helpDoorArea.tabName) tab?")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(tab.summary)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                // Borderless: two buttons in one List row each keep their own tap.
-                Button {
-                    settings.hapticFeedback()
-                    TabTutorialPresenter.shared.open(tab)
-                } label: {
-                    Text("Take the Tutorial")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundColor(appearance.accent)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(ChipShape(.footnote).fill(appearance.accent.opacity(0.14)))
-                }
-                .buttonStyle(.borderless)
-                .padding(.top, 4)
-                .accessibilityIdentifier("tutorialNudgeTake")
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) { settings.markTutorialNudgeSeen(tab) }
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 28, height: 28)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text("Close"))
-            .accessibilityIdentifier("tutorialNudgeClose")
-        }
-        .padding(.vertical, 4)
     }
 }
 

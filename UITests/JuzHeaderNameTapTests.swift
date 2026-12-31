@@ -16,7 +16,7 @@ final class JuzHeaderNameTapTests: XCTestCase {
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-travelAutomatic", "0",
                                "-travelTurnOnAutomatic", "0", "-travelTurnOffAutomatic", "0",
                                // With Pages on, which a test before this one may have left, the tab opens in the mushaf.
-                               "-seedBool", "simpleMode=0,quranPageMode=0,juzHeaderShowsTransliteration=0",
+                               "-seedBool", "quranPageMode=0,juzHeaderShowsTransliteration=0",
                                "-launchTabQuran", "-quranSortMode", "juz", "-juzJump", "22"]
         app.launch()
 

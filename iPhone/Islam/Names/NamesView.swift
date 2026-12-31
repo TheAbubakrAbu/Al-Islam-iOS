@@ -465,7 +465,7 @@ struct NamesView: View {
         let stored = Order(rawValue: orderRaw) ?? .number
         return stored == .theme && !NamesDetailsStore.isBundled ? .number : stored
     }
-    /// By Theme's chip that is lit (NamesDepth): nil is all 99.
+    /// The theme the list is narrowed to (`NameThemeChips`), in any order: nil is all 99.
     @State private var activeTheme: String?
     /// The themes parse off the main thread: the list turns to them when they are in.
     @ObservedObject private var themesReady = NamesDetailsStore.shared.readiness
@@ -499,17 +499,14 @@ struct NamesView: View {
         // query has dropped them.
         let names = TashkeelRank.sorted(namesData.filteredNames(cleanedQuery: cleanedSearch), by: searchText) { [$0.name] }
         #if os(iOS)
-        // A search ranks its own results.
-        guard cleanedSearch.isEmpty else { return names }
-        switch order {
-        case .number:
-            return names
-        case .alphabetical:
-            return Self.alphabetical(names)
-        case .theme:
-            guard let activeTheme, NamesDetailsStore.shared.themesIfLoaded != nil else { return names }
-            return names.filter { NamesDetailsStore.shared.detail($0.number)?.theme == activeTheme }
+        let chosen: [NameOfAllah]
+        if let activeTheme, NamesDetailsStore.shared.themesIfLoaded != nil {
+            chosen = names.filter { NamesDetailsStore.shared.detail($0.number)?.theme == activeTheme }
+        } else {
+            chosen = names
         }
+        // By Theme keeps the numbers' order here: `themedSections` gives each theme its own title.
+        return order == .alphabetical ? Self.alphabetical(chosen) : chosen
         #else
         return names
         #endif
@@ -549,16 +546,37 @@ struct NamesView: View {
         var id: String { theme.id }
     }
 
-    /// By Theme: the chips that narrow the list to one, then each theme's names under its own title.
-    @ViewBuilder
-    private func themedSections(_ groups: [ThemedNames], favoriteSet: Set<Int>, proxy: ScrollViewProxy) -> some View {
-        Section { NameThemeChips(active: $activeTheme) }
-
+    /// By Theme: each theme's names under its own title.
+    private func themedSections(_ groups: [ThemedNames], favoriteSet: Set<Int>, hasActiveSearch: Bool, proxy: ScrollViewProxy) -> some View {
         ForEach(groups) { group in
             Section(header: SectionPillHeader(title: group.theme.label.localizedDisplay.localizedUppercase, count: group.names.count,
                                               icon: "tag")) { }
                 .padding(.bottom, -12)
-            namesSections(filteredNames: group.names, favoriteSet: favoriteSet, hasActiveSearch: false, proxy: proxy, theme: group.id)
+            namesSections(filteredNames: group.names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy, theme: group.id)
+        }
+    }
+
+    /// The AI matches' own order, for as long as the page is open: nil is best match first, as the search ranked them.
+    /// This list opens first on a search and had no sort at all, where the names' should always stand (Abu, 2026-12-30).
+    @State private var matchOrder: Order?
+
+    private var orderedAIHits: [NameOfAllah] {
+        switch matchOrder {
+        case .number: return aiHits.sorted { $0.number < $1.number }
+        case .alphabetical: return Self.alphabetical(aiHits)
+        case .theme, nil: return aiHits
+        }
+    }
+
+    private var matchSortPill: some View {
+        let best = String(localized: "Best Match")
+        return ListSortPill(matchOrder?.title ?? best) {
+            MenuChoiceRows(String(localized: "Order"),
+                           choices: [MenuChoice(Order?.none, best, systemImage: "star")]
+                               + [Order.number, .alphabetical].map { MenuChoice(Optional($0), $0.title, systemImage: $0.systemImage) },
+                           selection: matchOrder) { chosen in
+                withAnimation(.easeInOut(duration: 0.22)) { matchOrder = chosen }
+            }
         }
     }
 
@@ -569,10 +587,7 @@ struct NamesView: View {
                                MenuChoice(order, order.title, systemImage: order.systemImage)
                            },
                            selection: order) { chosen in
-                withAnimation(.easeInOut(duration: 0.22)) {
-                    orderRaw = chosen.rawValue
-                    activeTheme = nil
-                }
+                withAnimation(.easeInOut(duration: 0.22)) { orderRaw = chosen.rawValue }
             }
         }
     }
@@ -724,12 +739,14 @@ struct NamesView: View {
         if aiQueryEligible {
             if semanticEngine.isReady(Self.semanticCorpusID) {
                 if !aiHits.isEmpty {
-                    Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: aiHits.count, icon: "sparkles")) {
+                    let hits = orderedAIHits
+                    Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: hits.count, icon: "sparkles",
+                                                      sortPill: AnyView(matchSortPill))) {
                         if showsGrid {
                             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                             // height on each self-sizing pass, which iOS 26 traps on. Ten matches at most.
                             SummaryTileGrid(columns: nameGridColumns.count, wide: wideNameColumns, spacing: 8) {
-                                ForEach(aiHits, id: \.id) { name in
+                                ForEach(hits, id: \.id) { name in
                                     NameGridTile(
                                         name: name,
                                         isFavorite: favoriteSet.contains(name.number),
@@ -742,7 +759,7 @@ struct NamesView: View {
                             }
                             .padding(.horizontal, -8)
                         } else {
-                            ForEach(aiHits, id: \.id) { name in
+                            ForEach(hits, id: \.id) { name in
                                 NameRow(
                                     name: name,
                                     firstFoundTarget: namesData.firstFoundTargetsByNameNumber[name.number],
@@ -805,7 +822,7 @@ struct NamesView: View {
         #endif
         #if os(iOS)
         // The names' numbers down the edge, in the list and the grid alike; not while searching.
-        let railItems = !hasActiveSearch && keywordVisible && order == .number ? Self.nameRailItems(names) : []
+        let railItems = !hasActiveSearch && keywordVisible && order == .number && activeTheme == nil ? Self.nameRailItems(names) : []
         #endif
 
         ScrollViewReader { proxy in
@@ -857,12 +874,19 @@ struct NamesView: View {
                     #endif
                     if keywordVisible {
                         namesHeaderSection(resultCount: names.count, hasActiveSearch: hasActiveSearch, proxy: proxy)
+                        #if os(iOS)
+                        // In every order (Abu, 2026-12-30: "bring back 99 names sort always there"): from 2026-12-26
+                        // until then the themes showed only under By Theme.
+                        if !hasActiveSearch, NamesDetailsStore.isBundled {
+                            Section { NameThemeChips(active: $activeTheme) }
+                        }
+                        #endif
                         if names.isEmpty, !namesData.isReadyForUI {
                             namesLoadStateSection
                         } else {
                             #if os(iOS)
-                            if !hasActiveSearch, let groups = themedNames(names) {
-                                themedSections(groups, favoriteSet: favoriteSet, proxy: proxy)
+                            if !names.isEmpty, let groups = themedNames(names) {
+                                themedSections(groups, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
                             } else {
                                 namesSections(filteredNames: names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
                             }
@@ -1165,7 +1189,7 @@ struct NamesView: View {
             // Shuffle expands and scrolls to a random name - list rows only; grid tiles carry no ids.
             onShuffle: (hasActiveSearch || showsGrid) ? nil : { shuffleToRandomName(proxy: proxy) },
             compactToggle: isWatch || showsGrid ? nil : compactNamesBinding,
-            sortPill: hasActiveSearch ? nil : sortControl
+            sortPill: sortControl
         )
     }
 

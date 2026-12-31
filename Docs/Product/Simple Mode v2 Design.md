@@ -1,3 +1,5 @@
+> **History.** Simple Mode was removed on 2026-12-30: every screen is the simple one by itself now. What became of each of its trims is in [Motto Redesign Handoff](Motto%20Redesign%20Handoff.md). Nothing below describes the app as it is.
+
 # Simple Mode v2: the trim catalog
 
 Design agreed with Abu on 2026-10-20. The first build (Docs/Product/Simple Mode Guide.md, 2026-10-10/11) made Simple Mode real; this pass rethinks what it hides on every screen and restructures the code so one named catalog drives every site. Read the guide first for the rules and their reasons; this document is the delta, and the plan built from it is `Docs/Product/Simple Mode v2 Plan.md`.

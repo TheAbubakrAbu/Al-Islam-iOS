@@ -2249,7 +2249,6 @@ struct DuaShelfTile: View {
                     .background(Capsule().fill(Color.black.opacity(scene == nil ? 0 : 0.45)))
                     .padding(.top, scene == nil ? 9 : 11)
                     .padding(.trailing, 11)
-                    .hiddenInSimple(.sectionCounts)
             }
             .contentShape(Rectangle())
         }
@@ -2283,7 +2282,6 @@ struct HisnSituationTile: View {
                     Text("\(category.count)")
                         .font(.caption2.weight(.semibold).monospacedDigit())
                         .foregroundColor(.secondaryOnGlass)
-                        .hiddenInSimple(.sectionCounts)
                 }
 
                 Spacer(minLength: 0)
@@ -2697,7 +2695,6 @@ struct HisnDuaOfTheDayCard: View {
                     DailyHubDoorLabel()
                 }
                 .buttonStyle(.borderless)
-                .hiddenInSimple(.cardTodayPills)
             }
             .font(.caption2.weight(.bold))
             .foregroundColor(settings.accentColor.color)

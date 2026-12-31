@@ -661,6 +661,7 @@ extension SunnahView {
                   SignSection("HOW TO KEEP IT", [
                       .text("When the adhān begins, pause and answer each line as the muʾadhdhin finishes it, in his own words: Allāhu akbar after his Allāhu akbar, the two testimonies after his. At the two summons, Ḥayya ʿalā ṣ-ṣalāh and Ḥayya ʿalā l-falāḥ, say instead Lā ḥawla wa-lā quwwata illā bi-llāh (there is no power and no strength except through Allah), as ʿUmar reported from him (Ṣaḥīḥ Muslim 385)."),
                       .hadith("muslim:385", cite: "Ṣaḥīḥ Muslim 385", arabic: 97...155, english: 85...184),
+                      .card(.figure("adhanLines")),
                       .text("When the call ends, send blessings on the Prophet, for instance Allāhumma ṣalli ʿalā Muḥammad (O Allah, send blessings upon Muḥammad), or the fuller Ṣalāh you say in the last sitting of the prayer. He said that whoever sends one blessing on him is blessed by Allah ten times for it."),
                       .text("Then ask for the wasīlah in the words he taught: Allāhumma rabba hādhihi d-daʿwati t-tāmmah, wa-ṣ-ṣalāti l-qāʾimah, āti muḥammadani l-wasīlata wa-l-faḍīlah, wa-bʿathhu maqāman maḥmūdan alladhī waʿadtah (O Allah, Lord of this perfect call and of the prayer about to be established, grant Muḥammad the wasīlah and the distinction, and raise him to the praised station You promised him)."),
                       .text("Finish with a duʿāʾ of your own, in any language. The time from the adhān to the iqāmah is one he named as a time when duʿāʾ is not turned away, and it has its own page in this library; the answer to the adhān is the natural door into it."),
@@ -778,6 +779,7 @@ extension SunnahView {
                       .hadith("bukhari:844", cite: "Ṣaḥīḥ al-Bukhārī 844", arabic: 19...74, english: 6...108),
                       .text("And he set a count of praise for his Companions to keep, with what it earns:"),
                       .hadith("muslim:597a", cite: "Ṣaḥīḥ Muslim 597a", arabic: 45...91, english: 0...73),
+                      .card(.figure("afterPrayerHundred")),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("As soon as you have given the salām, say Astaghfiru llāh (I ask Allah for forgiveness) three times, then: Allāhumma anta s-salām wa-minka s-salām, tabārakta yā-dhā l-jalāli wa-l-ikrām (O Allah, You are Peace and from You is peace; blessed are You, Owner of majesty and honour). It takes a few seconds, and it is the first thing he said."),
@@ -851,12 +853,7 @@ extension SunnahView {
                       .text("Around the five obligatory prayers the Prophet kept a set of voluntary rakʿahs so steadily that the Companions could count them. The scholars call them the sunan rawātib, the regular sunnahs, and the fullest count is twelve in a day and night. Umm Ḥabībah heard him promise a house in Paradise for them and never left them afterwards; the narrators who passed her report down said the same of themselves."),
                       .hadith("muslim:728a", cite: "Ṣaḥīḥ Muslim 728a", arabic: 58...87, english: 0...37),
                       .text("At-Tirmidhī's report from her gives the breakdown, prayer by prayer:"),
-                      .card(.table("The twelve, prayer by prayer", columns: ["Prayer", "Before", "After"], rows: [
-                          ["Fajr", "2", "None"],
-                          ["Dhuhr", "4", "2"],
-                          ["Maghrib", "None", "2"],
-                          ["Isha", "None", "2"],
-                      ], note: "A house in Paradise for whoever prays these twelve in a day and night.")),
+                      .card(.figure("rawatibDots")),
                       .hadith("tirmidhi:415", cite: "Jāmiʿ at-Tirmidhī 415; graded Ṣaḥīḥ by al-Albānī", arabic: 38...65, english: 0...42),
                   ]),
                   SignSection("HOW TO KEEP IT", [
@@ -952,12 +949,7 @@ extension SunnahView {
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Wait until the sun has fully risen and stands clear of the horizon, about a quarter of an hour after sunrise by the scholars' reckoning. The time then runs until shortly before Dhuhr; it is not prayed at sunrise itself, nor when the sun stands at its height just before Dhuhr."),
-                      .card(.timeline([
-                          ArticleMoment("Sunrise", "Not prayed at sunrise itself"),
-                          ArticleMoment("Sun well up", "The time begins", "About a quarter of an hour after sunrise"),
-                          ArticleMoment("Late forenoon", "The best hour", "When the young camels feel the heat of the ground"),
-                          ArticleMoment("Before Dhuhr", "The time runs out", "Not when the sun stands at its height"),
-                      ], title: "The time of Duha")),
+                      .card(.figure("duhaTime")),
                       .text("Pray two rakʿahs at least. ʿĀʾishah said he prayed four and added what Allah willed (Ṣaḥīḥ Muslim 719), and on the day Makkah was opened he prayed eight (Ṣaḥīḥ al-Bukhārī 357). Two are enough to pay the day's charity; four and eight are also reported from him."),
                       .card(.stats([ArticleStat("2", "rakʿahs at least: enough to pay the day’s charity"), ArticleStat("4", "reported from him by ʿĀʾishah"), ArticleStat("8", "on the day Makkah was opened")])),
                       .hadith("muslim:719c", cite: "Ṣaḥīḥ Muslim 719c", arabic: 20...33, english: 0...21),
@@ -994,10 +986,7 @@ extension SunnahView {
                           ArticleBranch("Five or more", "Larger odd numbers are reported from him"),
                       ])),
                       .text("Decide at bedtime. If you doubt you will wake before Fajr, pray Witr before you sleep, as the Prophet counselled Abū Hurayrah (Ṣaḥīḥ al-Bukhārī 1178). If you are confident of waking, leave it for the end of the night, which he said is witnessed and is better."),
-                      .card(.table("When to pray it", columns: ["Your night", "Pray Witr"], rows: [
-                          ["Doubt you will wake", "Before you sleep"],
-                          ["Confident of waking", "At the end of the night"],
-                      ], note: "The end of the night is witnessed and is better.")),
+                      .card(.figure("witrNight")),
                       .hadith("bukhari:1178", cite: "Ṣaḥīḥ al-Bukhārī 1178", arabic: 25...42, english: 0...37),
                       .text("If you pray Witr early and then wake with time to pray more, pray in pairs and leave Witr where it was. He said there are not two Witrs in one night (Jāmiʿ at-Tirmidhī 470; graded Ṣaḥīḥ by al-Albānī), so the scholars rule that it is not repeated; the early Witr stands."),
                       .hadith("tirmidhi:470", cite: "Jāmiʿ at-Tirmidhī 470; graded Ṣaḥīḥ by al-Albānī", arabic: 29...32, english: 0...15),
@@ -1025,6 +1014,7 @@ extension SunnahView {
                       .hadith("muslim:1163a", cite: "Ṣaḥīḥ Muslim 1163a", arabic: 34...46, english: 0...23),
                       .text("He told the Companions what happens in the last third of every night:"),
                       .hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: 4...67),
+                      .card(.figure("nightThirds")),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Begin small. Two rakʿahs and then Witr, prayed before you sleep or after you wake, is the night prayer; the amount is not fixed, and what you can keep up matters more than what you can manage once. ʿĀʾishah said he never prayed more than eleven rakʿahs, in Ramaḍān or outside it (Ṣaḥīḥ al-Bukhārī 1147)."),
@@ -1124,6 +1114,7 @@ extension SunnahView {
                       .hadith("bukhari:5392", cite: "Ṣaḥīḥ al-Bukhārī 5392", arabic: 27...44, english: 0...23),
                       .text("And he taught how to eat from the dish once it is shared: from the sides, leaving the middle, where the blessing comes down."),
                       .hadith("tirmidhi:1805", cite: "Jāmiʿ at-Tirmidhī 1805; graded Ṣaḥīḥ by al-Albānī", arabic: 26...39, english: 5...26),
+                      .card(.figure("sharedDish")),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Eat with your household rather than each at a different hour. Where the family can sit to one meal at one time, that meal is the sunnah, and most of the other sunnahs of the table follow from it: the name of Allah said together, the dish shared, the thanks said together."),
@@ -1645,7 +1636,7 @@ extension SunnahView {
                       .hadith("bukhari:1981", cite: "Ṣaḥīḥ al-Bukhārī 1981", arabic: 22...41, english: 0...34),
                       .hadith("bukhari:1976", cite: "Ṣaḥīḥ al-Bukhārī 1976", arabic: 46...69, english: 50...100),
                       .text("Which three days? Abū Dharr's report names them: the thirteenth, the fourteenth and the fifteenth of the month, which sit in its middle. The Arabs called their nights white because the moon is full on them and the night is lit from dusk to dawn, so the days can be known from the sky alone."),
-                      .card(.stats([ArticleStat("3", "fasts every month"), ArticleStat("13–15", "days of the month: the white days"), ArticleStat("10×", "reward of each good deed: three days cover the month")])),
+                      .card(.figure("whiteMonth")),
                       .hadith("nasai:2422", cite: "Sunan an-Nasāʾī 2422; graded ḥasan by al-Albānī", arabic: 24...43, english: 0...17),
                       .text("When a man asked him how he fasted and ʿUmar went through the patterns one by one, the Prophet set the three days beside the month of Ramaḍān and gave the total. The arithmetic is the hadith's own: three days in thirty, ten rewards for each, and the whole month is covered; add Ramaḍān every year, and the year is covered too."),
                       .hadith("muslim:1162b", cite: "Ṣaḥīḥ Muslim 1162b", arabic: 160...169, english: 181...197),
@@ -1673,7 +1664,7 @@ extension SunnahView {
                       .text("When Ramaḍān ended, his fasting did not end with it. The month that follows, Shawwāl, has six days in it that he set beside Ramaḍān with a reward out of all proportion to their number. Abū Ayyūb al-Anṣārī, in whose house he stayed when he first arrived in Madinah, is the Companion who reports the promise."),
                       .hadith("muslim:1164a", cite: "Ṣaḥīḥ Muslim 1164a", arabic: 56...66, english: 0...23),
                       .text("Thawbān, who served him, carries the reason in his report of the same promise: a good deed is rewarded ten times over, so a month and six days come to a year. Ramaḍān counts as ten months, the six as two more, and the year is complete. The hadith closes with the āyah that states the rule of ten (6:160)."),
-                      .card(.stats([ArticleStat("6", "days of fasting in Shawwāl"), ArticleStat("10", "months: what Ramaḍān counts as, rewards in tens"), ArticleStat("2", "months: what the six days add")])),
+                      .card(.figure("shawwalSix")),
                       .hadith("ibnmajah:1715", cite: "Sunan Ibn Mājah 1715; graded Ṣaḥīḥ by al-Albānī", arabic: 43...57, english: 0...25),
                       .quran("6:160"),
                   ]),
@@ -1697,12 +1688,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("Two single days of the year he set apart for a fast with a reward he named. The first is the day of ʿArafah, the ninth of Dhul-Ḥijjah, when the pilgrims stand on the plain of ʿArafah. The second is ʿĀshūrāʾ, the tenth of Muḥarram, which he found the Jews of Madinah fasting in thanks for Mūsā's rescue; he said the Muslims had more claim to Mūsā than they did, fasted it, and ordered it (Ṣaḥīḥ al-Bukhārī 2004)."),
-                      .card(.table("The two days", columns: ["", "ʿArafah", "ʿĀshūrāʾ"], rows: [
-                          ["Date", "9 Dhul-Ḥijjah", "10 Muḥarram"],
-                          ["In the year", "The last month", "The first month"],
-                          ["Reward", "Two years of sins", "The year before it"],
-                          ["Note", "Pilgrims do not fast it", "Add the ninth with it"],
-                      ], note: "The scholars read these sins as the minor ones; major sins need a repentance of their own.")),
+                      .card(.figure("twoFastDays")),
                       .hadith("muslim:1162a", cite: "Ṣaḥīḥ Muslim 1162a", arabic: 176...200, english: 224...267),
                       .hadith("bukhari:2004", cite: "Ṣaḥīḥ al-Bukhārī 2004", arabic: 26...66, english: 0...71),
                       .text("In the last year of his life he resolved to add the ninth of Muḥarram to the tenth, to be different from the Jews, who kept the tenth alone. Ibn ʿAbbās reports the exchange: when he fasted ʿĀshūrāʾ and ordered the Companions to fast it, they said to him:"),
@@ -1838,6 +1824,7 @@ extension SunnahView {
                       .hadith("bukhari:877", cite: "Ṣaḥīḥ al-Bukhārī 877", arabic: 30...34, english: 4...14),
                       .text("Going early has its own ladder of reward, counted in sacrifices from a camel down to an egg, hour by hour, and the ladder ends when the imām comes out: after that the angels present themselves to listen to the khuṭbah. Whoever arrives then has the prayer, but not the hours before it. Then the hour of answer, and the blessings sent on him:"),
                       .hadith("bukhari:881", cite: "Ṣaḥīḥ al-Bukhārī 881", arabic: 38...88, english: 4...128),
+                      .card(.figure("earlyFriday")),
                       .hadith("bukhari:935", cite: "Ṣaḥīḥ al-Bukhārī 935", arabic: 28...43, english: 8...35),
                       .hadith("abudawud:1047", cite: "Sunan Abī Dāwūd 1047; graded Ṣaḥīḥ by al-Albānī", arabic: 33...56, english: 4...53),
                   ]),
@@ -1910,11 +1897,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("His night had a shape. Isha was prayed, the hours after it were for sleep, and the last part of the night was for prayer; ʿĀʾishah said he slept the first of the night and stood the last of it (Ṣaḥīḥ al-Bukhārī 1146)."),
-                      .card(.timeline([
-                          ArticleMoment("Isha", "Prayed in its time", "Sleep before it disliked"),
-                          ArticleMoment("After Isha", "Sleep", "Idle talk disliked"),
-                          ArticleMoment("Last third", "Stood in prayer", "Our Lord descends and asks who is calling on Him"),
-                      ], title: "The shape of his night")),
+                      .card(.figure("earlyNight")),
                       .hadith("bukhari:1146", cite: "Ṣaḥīḥ al-Bukhārī 1146", arabic: 31...41, english: 11...34),
                       .text("Abū Barzah al-Aslamī, asked how the Prophet prayed, described the whole day and added this about the night:"),
                       .hadith("bukhari:568", cite: "Ṣaḥīḥ al-Bukhārī 568", arabic: 19...32, english: 0...14),
@@ -2257,7 +2240,7 @@ extension SunnahView {
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Before you say the takbīr, put something in front of you: a wall, a pillar, the back of a chair, a bag, a stick stood in the ground, anything about the height of the back of a camel saddle, which ʿAṭāʾ put at a cubit or more (Sunan Abī Dāwūd 686). Then stand close to it, with no more than about three cubits between your feet and it, so that your forehead comes near it in prostration."),
-                      .card(.stats([ArticleStat("1+", "cubit: the height ʿAṭāʾ put for it"), ArticleStat("3", "cubits at most between your feet and it")])),
+                      .card(.figure("sutrahPlan")),
                       .hadith("abudawud:686", cite: "Sunan Abī Dāwūd 686; graded Ṣaḥīḥ maqṭūʿ by al-Albānī", arabic: 13...17, english: 0...14),
                       .text("In the masjid, pray towards a wall or a pillar when you pray alone, and let the imām's sutrah serve for the whole congregation; a person praying in the rows needs none of his own. Where the masjid is open and crowded, a bag set on the floor in front of you is enough. Outside, on a journey or in a park, a stick or a stone of some height does what the spear did."),
                       .text("Once the sutrah is set, pray and do not mind who passes beyond it. If someone tries to pass between you and it, hold out a hand to stop him, as he taught and as Abū Saʿīd did (Ṣaḥīḥ al-Bukhārī 509), without leaving the prayer; and never walk in front of a person praying yourself, for he said that if the one who passes knew what he carried he would rather stand forty than pass (Ṣaḥīḥ al-Bukhārī 510)."),
@@ -2383,6 +2366,7 @@ extension SunnahView {
                       .text("Before he said the takbīr the Prophet turned to the rows behind him and set them straight, and he gave the reason: a straight row is part of the prayer itself. Anas reported the command, and in another report added how the Companions obeyed it, each man's shoulder against the shoulder of the man beside him and his foot against his foot."),
                       .hadith("bukhari:723", cite: "Ṣaḥīḥ al-Bukhārī 723", arabic: 19...26, english: 4...20),
                       .hadith("bukhari:725", cite: "Ṣaḥīḥ al-Bukhārī 725", arabic: 20...35, english: 4...39),
+                      .card(.figure("rowsPlans")),
                       .text("Of the first row he said that people would draw lots for it if they knew what it holds, naming it beside the adhān, the early coming to Dhuhr, and Isha and Fajr in congregation:"),
                       .hadith("bukhari:615", cite: "Ṣaḥīḥ al-Bukhārī 615", arabic: 29...61, english: 4...90),
                   ]),
@@ -2968,7 +2952,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("The Prophet set out the whole of eating in one sentence. Al-Miqdām ibn Maʿdīkarib heard him say that a person fills no vessel worse than his stomach, that a few mouthfuls are enough to keep him on his feet, and that if he must have more, the stomach is to be divided in three: a third for food, a third for drink, and a third left empty for breath. Ibn Mājah and at-Tirmidhī both record it, and at-Tirmidhī called it ḥasan ṣaḥīḥ (Jāmiʿ at-Tirmidhī 2380)."),
-                      .card(.stats([ArticleStat("1/3", "of the stomach for food"), ArticleStat("1/3", "for drink"), ArticleStat("1/3", "left empty for breath")])),
+                      .card(.figure("stomachThirds")),
                       .hadith("ibnmajah:3349", cite: "Sunan Ibn Mājah 3349; graded Ṣaḥīḥ by al-Albānī", arabic: 32...53, english: 8...54),
                       .hadith("tirmidhi:2380", cite: "Jāmiʿ at-Tirmidhī 2380; graded Ṣaḥīḥ by al-Albānī", arabic: 40...62, english: 0...54),
                       .text("The words rest on an āyah. The Quran tells the children of Ādam to eat and drink and not to be excessive, and adds that Allah does not love those who are, so the measure the Prophet gave is the measure the Book had already set:"),
@@ -3230,12 +3214,7 @@ extension SunnahView {
               sections: [
                   SignSection("WHAT HE DID", [
                       .text("Abū Saʿīd al-Khudrī was asked how a man should wear his lower garment, and said the questioner had come to the right man. He gave the Prophet's measure in full: mid-shin is the way of the believer; anywhere between that and the ankles is no sin; whatever is below the ankles is in the Fire; and the one who trails it in pride has a threat of his own."),
-                      .card(.table("The measure", columns: ["Where the hem falls", "The ruling"], rows: [
-                          ["Mid-shin", "The way of the believer"],
-                          ["Between mid-shin and ankles", "No sin"],
-                          ["Below the ankles", "In the Fire"],
-                          ["Trailed in pride", "A threat of its own"],
-                      ])),
+                      .card(.figure("hemLengths")),
                       .hadith("abudawud:4093", cite: "Sunan Abī Dāwūd 4093; graded Ṣaḥīḥ by al-Albānī", arabic: 24...64, english: 22...88),
                       .text("Ibn ʿUmar carried the threat for pride, and Abū Bakr's worry about it. One side of his izār would slip down unless he kept hold of it, and the Prophet told him he was not one of those who do it out of pride. Abū Hurayrah's short report fixes the limit without any mention of pride at all: what hangs below the ankles of the izār is in the Fire (Ṣaḥīḥ al-Bukhārī 5787)."),
                       .hadith("bukhari:5784", cite: "Ṣaḥīḥ al-Bukhārī 5784", arabic: 28...68, english: 0...64),
@@ -3508,6 +3487,7 @@ extension SunnahView {
                       .quran("24:28"),
                       .text("Inside your own house, the scholars say, ask leave before entering a room where a parent, a grown child or a sibling may be undressed or resting, and teach the children the three times of day the Quran sets for them (24:58). The rule is one of privacy, and privacy begins at home."),
                       .quran("24:58"),
+                      .card(.figure("privacyThree")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("The Quran gives the reason itself: the asking and the greeting are better for you, that you may remember. A household that is never walked in on unawares keeps its dignity, and a visitor who leaves after three unanswered knocks has committed no wrong and caused none. The scholars note that ʿUmar's demand for a witness was not doubt of Abū Mūsā but care that nothing be attributed to the Prophet without certainty, and the sunnah came down to us with that care."),
@@ -3554,11 +3534,7 @@ extension SunnahView {
                       .hadith("bukhari:969", cite: "Ṣaḥīḥ al-Bukhārī 969", arabic: 28...54, english: 4...66),
                       .hadith("abudawud:2437", cite: "Sunan Abī Dāwūd 2437; graded Ṣaḥīḥ by al-Albānī", arabic: 24...46, english: 21...51),
                       .text("The ninth of the ten is the day of ʿArafah, whose fast wipes out two years of sin; it has its own page in this library beside ʿĀshūrāʾ. The tenth is the day of sacrifice, ʿĪd al-Aḍḥā, and no fast is kept on it."),
-                      .card(.timeline([
-                          ArticleMoment("First", "The moon is sighted", "Fast the nine; whoever will sacrifice leaves hair and nails"),
-                          ArticleMoment("Ninth", "The day of ʿArafah", "Its fast wipes out two years of sin"),
-                          ArticleMoment("Tenth", "ʿĪd al-Aḍḥā", "The day of sacrifice; no fast is kept on it"),
-                      ], title: "The ten days")),
+                      .card(.figure("tenDays")),
                   ]),
                   SignSection("HOW TO KEEP IT", [
                       .text("Mark the first of Dhul-Ḥijjah when the moon is sighted, so that the ten do not slip by. Fast the first nine days, or as many of them as you can, and at the least the ninth, the day of ʿArafah, for whoever is not at Ḥajj. Keep each as any voluntary fast; the tenth is the ʿĪd and is not fasted."),
@@ -3613,6 +3589,7 @@ extension SunnahView {
                       .hadith("bukhari:2025", cite: "Ṣaḥīḥ al-Bukhārī 2025", arabic: 25...36, english: 0...16),
                       .hadith("bukhari:2024", cite: "Ṣaḥīḥ al-Bukhārī 2024", arabic: 23...37, english: 0...38),
                       .hadith("bukhari:2017", cite: "Ṣaḥīḥ al-Bukhārī 2017", arabic: 30...39, english: 4...20),
+                      .card(.figure("itikafNights")),
                       .quran("97:1-5"),
                       .text("ʿĀʾishah asked him what to say if she knew which night it was, and he gave her a duʿāʾ of a single line, which is the duʿāʾ of all ten nights for everyone who does not know which night it is; it asks for the one thing the night is for."),
                       .hadith("tirmidhi:3513", cite: "Jāmiʿ at-Tirmidhī 3513; graded Ṣaḥīḥ by al-Albānī", arabic: 21...46, english: 0...48),
@@ -3679,6 +3656,7 @@ extension SunnahView {
                       .quran("43:13-14"),
                       .text("On the road itself the Companions had a habit for the rises and the falls of the land, which Jābir describes:"),
                       .hadith("bukhari:2993", cite: "Ṣaḥīḥ al-Bukhārī 2993", arabic: 27...33, english: 0...25),
+                      .card(.figure("hillWords")),
                       .card(.timeline([
                           ArticleMoment("Setting out", "Allāhu akbar three times", "Then the duʿāʾ of mounting"),
                           ArticleMoment("On the road", "Takbīr on the rises, tasbīḥ on the falls"),
@@ -3748,7 +3726,7 @@ extension SunnahView {
                       .text("Say the takbīr on the way and at the prayer ground: Allāhu akbar, Allāhu akbar, lā ilāha illā llāh, wa-llāhu akbar, Allāhu akbar, wa-li-llāhi l-ḥamd (Allah is the greatest, Allah is the greatest, there is no god but Allah; Allah is the greatest, Allah is the greatest, and to Allah belongs the praise). On the Fiṭr it runs from the evening before until the prayer; on the Aḍḥā the scholars take it from the Fajr of ʿArafah to the last of the days of tashrīq."),
                       .text("Walk to the prayer if you can, as he went out and came back on foot (Sunan Ibn Mājah 1294, graded ḥasan by al-Albānī), take the women and children, and go home by a different road from the one you came by. Greet those you meet; the Companions said to one another taqabbala llāhu minnā wa-minkum (may Allah accept from us and from you), and the scholars allow it on that ground."),
                       .hadith("ibnmajah:1294", cite: "Sunan Ibn Mājah 1294; graded ḥasan by al-Albānī", arabic: 19...33, english: 0...28),
-                      .card(.checklist(["Take a full bath and put on your best clothes", "Say the takbīr on the way and at the prayer ground", "Walk to the prayer if you can; take the women and children", "Go home by a different road", "Greet: taqabbala llāhu minnā wa-minkum"], title: "On the day", icon: "sun.max.fill")),
+                      .card(.figure("eidLoop")),
                   ]),
                   SignSection("WHY IT MATTERS", [
                       .text("Each sunnah of the day says something: the dates say the fast is over by Allah's leave; the empty stomach on the Aḍḥā says the first meal is from what was given to Allah; the takbīr is the thanks the Quran asks for at the end of the month, for having been guided; and the two roads, the scholars say, let both ways bear witness and both sets of neighbours be greeted. The order to bring the women out, even those not praying, shows the day is for the whole community, and Umm ʿAṭiyyah gives the reason: to hope for its blessing and its purification."),

@@ -202,7 +202,7 @@ struct RiwayahDifferencesSection: View {
                 }
 
                 if loading && examples.isEmpty {
-                    LoadingStateView("Finding the places…", symbol: "arrow.left.and.right.text.vertical")
+                    LoadingRows(spoken: "Finding the places…", symbol: "arrow.left.and.right.text.vertical", count: 4, ayahs: true)
                 } else if examples.isEmpty {
                     EmptyStateView("\(name) reads no word differently from Hafs at the places checked; the differences are in the marks, which the Qiraat Explorer shows in full.",
                                    symbol: "checkmark.circle")

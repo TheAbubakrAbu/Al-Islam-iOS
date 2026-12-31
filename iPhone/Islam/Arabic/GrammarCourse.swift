@@ -1,6 +1,6 @@
 import SwiftUI
 
-// The Arabic Grammar course (Docs/Product/Grammar Course Design.md, 2026-12-12): 36 lessons in 8
+// The Arabic Grammar course (Docs/Product/Grammar Course Design.md, 2026-12-12): 37 lessons in 8
 // chapters, in teaching order, then Grammar Terms. `ArabicGrammarTopic` stays the id every link, the
 // alphabet's shelf, reminders and favorites use; each old page id maps to its lesson (`named(_:)`).
 // A lesson's content is data in its chapter's file (GrammarCh1FirstSteps.swift to GrammarCh8Quran.swift).
@@ -20,8 +20,8 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
     case verb, present, moods, fiveVerbs, verbForms, weakVerbs, derived
     // 6 The Sentence
     case nominal, verbal, idaafah, adjectives, kaana, inna
-    // 7 Saying More
-    case objects, haalTamyeez, exception, negation, conditional
+    // 7 Saying More. `counting`, not `numbers`: the alphabet has a "numbers" topic (see `inNumbers`).
+    case objects, haalTamyeez, counting, exception, negation, conditional
     // 8 Reading the Quran. `inNumbers`, not `numbers`: the alphabet already has a "numbers" topic, and
     // the two share an id space.
     case faatiha, inNumbers
@@ -30,7 +30,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    /// The 36 lessons in teaching order (everything but Grammar Terms).
+    /// The 37 lessons in teaching order (everything but Grammar Terms).
     static let lessons: [ArabicGrammarTopic] = allCases.filter { $0 != .terms }
 
     /// The chapter the lesson sits in; nil for Grammar Terms.
@@ -42,13 +42,13 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .harf, .andThenNot: return .littleWords
         case .verb, .present, .moods, .fiveVerbs, .verbForms, .weakVerbs, .derived: return .verb
         case .nominal, .verbal, .idaafah, .adjectives, .kaana, .inna: return .sentence
-        case .objects, .haalTamyeez, .exception, .negation, .conditional: return .sayingMore
+        case .objects, .haalTamyeez, .counting, .exception, .negation, .conditional: return .sayingMore
         case .faatiha, .inNumbers: return .quran
         case .terms: return nil
         }
     }
 
-    /// The lesson's place in the course, 1 to 36; nil for Grammar Terms.
+    /// The lesson's place in the course, 1 to 37; nil for Grammar Terms.
     var number: Int? { Self.lessons.firstIndex(of: self).map { $0 + 1 } }
 
     /// The lesson's content, from its chapter's file; nil only for Grammar Terms, which is not a lesson.
@@ -121,6 +121,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .adjectives: return String(localized: "Adjectives")
         case .objects: return String(localized: "The Five Objects")
         case .haalTamyeez: return String(localized: "Haal and Tamyeez")
+        case .counting: return String(localized: "Numbers and Counting")
         case .exception: return String(localized: "Exception with Illaa")
         case .negation: return String(localized: "Negation and Questions")
         case .conditional: return String(localized: "If and Then")
@@ -163,6 +164,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .adjectives: return String(localized: "A describing word follows its noun in four things")
         case .objects: return String(localized: "What, how, why, when and where, and with what")
         case .haalTamyeez: return String(localized: "In what state, and in what respect")
+        case .counting: return String(localized: "ʿIshrūn or ʿishrīn, the gender that flips, and one or many")
         case .exception: return String(localized: "Except: the noun after illaa, and its ending")
         case .negation: return String(localized: "Laa, maa, lam, lan, laysa, and the question words")
         case .conditional: return String(localized: "In, man, maa, idhaa and law: the if-sentence")
@@ -207,6 +209,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .adjectives: return "النَّعت"
         case .objects: return "المَفَاعِيل"
         case .haalTamyeez: return "الحَالُ وَالتَّميِيز"
+        case .counting: return "العَدَدُ وَالمَعدُود"
         case .exception: return "الِاستِثنَاء"
         case .negation: return "النَّفيُ وَالِاستِفهَام"
         case .conditional: return "الشَّرط"
@@ -250,6 +253,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .inna: return "inna wa-akhawātuhā"
         case .objects: return "al-mafāʿīl"
         case .haalTamyeez: return "al-Ḥālu wa-t-tamyīz"
+        case .counting: return "al-ʿadadu wa-l-maʿdūd"
         case .exception: return "al-istithnāʾ"
         case .negation: return "an-nafyu wa-l-istifhām"
         case .conditional: return "ash-sharṭ"
@@ -293,6 +297,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .adjectives: return "نَعۡتٌ"
         case .objects: return "مَفۡعُولٌ"
         case .haalTamyeez: return "حَالٌ"
+        case .counting: return "عِشۡرُونَ"
         case .exception: return "إِلَّا"
         case .negation: return "هَلۡ"
         case .conditional: return "إِنۡ"
@@ -336,6 +341,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .adjectives: return "paintbrush"
         case .objects: return "target"
         case .haalTamyeez: return "eye"
+        case .counting: return "textformat.123"
         case .exception: return "minus.circle"
         case .negation: return "questionmark.circle"
         case .conditional: return "arrow.triangle.turn.up.right.diamond"
@@ -380,6 +386,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .adjectives: return ["adjective", "na't", "sifah", "sifa", "agreement", "describe", "نعت", "صفة"]
         case .objects: return ["objects", "maf'ool", "mutlaq", "li-ajlih", "fihi", "ma'ahu", "absolute object", "purpose", "time", "place", "zarf", "مفعول مطلق", "مفعول لأجله", "مفعول فيه", "ظرف"]
         case .haalTamyeez: return ["haal", "hal", "circumstance", "state", "tamyeez", "tamyiz", "specification", "حال", "تمييز"]
+        case .counting: return ["number", "numbers", "numerals", "count", "how many", "ishroon", "ishreen", "ishrun", "ishrin", "ashroon", "ashreen", "ashrun", "twenty", "thirty", "the tens", "three to ten", "eleven", "twelve", "hundred", "thousand", "opposite gender", "adad", "ma'dood", "uqood", "عدد", "معدود", "أعداد", "عشرون", "عشرين", "العقود"]
         case .exception: return ["istithnaa", "illaa", "except", "ghayr", "siwaa", "mustathnaa", "استثناء", "إلا", "غير"]
         case .negation: return ["negation", "not", "laa", "maa", "lam", "lan", "laysa", "question", "hal", "a-", "man", "maadhaa", "kayfa", "ayna", "mataa", "نفي", "استفهام", "هل"]
         case .conditional: return ["condition", "conditional", "shart", "jawab", "if", "in", "idhaa", "law", "man", "شرط", "إذا", "لو"]

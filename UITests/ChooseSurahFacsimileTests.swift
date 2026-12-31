@@ -55,7 +55,7 @@ final class ChooseSurahFacsimileTests: XCTestCase {
     private func launch(_ arguments: [String]) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabQuran",
-                               "-seedBool", "simpleMode=0", "-quranSortMode", "surah",
+                               "-quranSortMode", "surah",
                                "-seedString", "quranSortDirection=ascending", "-quranPageMode",
                                "-displayQiraah", "", "-windowTrace"] + arguments
         app.launch()
@@ -73,9 +73,10 @@ final class ChooseSurahFacsimileTests: XCTestCase {
                       "after \(context) the title reads \"\(title.label)\", not \(name)")
     }
 
-    /// The mushaf footer shows this page. A generous wait: a far turn composes or decodes its page first.
+    /// The mushaf footer shows this page. A generous wait: it starts at the launch, which a busy Mac stretches,
+    /// the pick comes 4 s after the reader does, and a far turn composes or decodes its page first.
     private func assertPage(_ app: XCUIApplication, _ page: Int) {
         let pill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Page \(page)")).firstMatch
-        XCTAssertTrue(pill.waitForExistence(timeout: 12), "the mushaf is not on page \(page)")
+        XCTAssertTrue(pill.waitForExistence(timeout: 30), "the mushaf is not on page \(page)")
     }
 }

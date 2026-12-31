@@ -68,7 +68,15 @@ struct FastingRulingsView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     var body: some View {
+        let calendar = settings.fastingCalendar, today = calendar.day(for: Date())
         List {
+            Section(header: Text(String(localized: "THIS YEAR, \(CalendarView.yearText(today.hijriYear)) AH").localizedDigits)) {
+                DataChartBlock(title: String(localized: "The days to fast, and the days not to")) {
+                    FastingYearMap(calendar: calendar, today: today)
+                }
+            }
+            .themedListRowBackground()
+
             Section(header: Text("DAYS TO FAST")) {
                 QadaRulingRow(systemImage: "calendar", title: String(localized: "Mondays and Thursdays"),
                               summary: String(localized: "The Prophet ﷺ was keen to fast them (Jami at-Tirmidhi 745). Deeds are presented on these two days, and he loved his to be presented while he was fasting (Jami at-Tirmidhi 747).").localizedDigits)

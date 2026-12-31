@@ -55,7 +55,7 @@ def keys(m):
     k=skey(m); out=[k]
     if 'ẓ' in m or 'Ẓ' in m: out.append(skey(m.replace('ẓ','dh').replace('Ẓ','dh')))
     return out
-LEX=DATA["words"]; ALIAS=DATA["alias"]; OLDNULL=set(DATA["plain"]); LINES=DATA["lines"]; SETTLED=set(LINES.values())|{'%@ Ha','%lld Ch • %@ Ha'}
+LEX=DATA["words"]; ALIAS=DATA["alias"]; OLDNULL=set(DATA["plain"]); LINES=DATA["lines"]; SETTLED=set(LINES.values())|{'%@ Ha','%lld Ch • %@ Ha','Noon'}  # "Noon" alone is midday (Dhuhr's meaning); the letter has a key of its own
 AL={'ā':'(?:aa|a|A|Aa|AA|ā|Ā)','ī':'(?:ee|ii|i|I|Ee|EE|ī|y|iy)','ū':'(?:oo|uu|u|U|Oo|OO|ū|w|ou)','ḥ':'[hHḥḤ]','ṣ':'[sSṣṢ]','ḍ':'[dDḍḌ]','ṭ':'[tTṭṬ]','ẓ':'(?:[zZẓẒ]|[dD][hH])',
     'ʿ':"[‘'`ʿʼ’]?",'ʾ':"[’'`ʾʼ‘]?"}
 @functools.lru_cache(None)
@@ -816,7 +816,9 @@ SKIP_FILES = {"iPhone/Islam/Names/NamesOfAllahFallback.swift",      # --packs wr
               "iPhone/Islam/Library/ProphetFacts.swift",            # generated: build_prophet_facts.py
               "iPhone/Islam/Content/ArticleLengths.swift", "iPhone/Islam/Content/ArticleVisuals.swift"}  # build_islam_corpus.py
 # Plain titles that another file's data is looked up by, and the first half of a sentence whose whole is a key.
-KEPT = {("iPhone/Islam/Dua/DuaScenes.swift", "After Salaah"), ("iPhone/Islam/Dua/DuaPictures.swift", "After Salaah")} | {
+KEPT = {("iPhone/Islam/Dua/DuaScenes.swift", "After Salaah"), ("iPhone/Islam/Dua/DuaPictures.swift", "After Salaah"),
+        # 46:15, the verb "he reached"; the table's balagha is the science, balāghah
+        ("iPhone/Islam/Arabic/GrammarCh7SayingMore.swift", "wa-balagha arbaʿīna sanah")} | {
     ("iPhone/Islam/Qiraat/QiraatProfiles.swift", f"Historically {city}. ") for city in ("Kufa", "Kufa and Baghdad", "Basra", "Baghdad")} | {
     # the titles a dua session was saved under before they were respelled (`respelledTitles`): marked, they find nothing
     ("iPhone/Islam/Dua/DuaSessionView.swift", old) for old in (

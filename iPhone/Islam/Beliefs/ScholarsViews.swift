@@ -581,7 +581,7 @@ struct SalafScholarsView: View {
                         ScholarBook("Rafʿ al-Yadayn", "جُزءُ رَفعِ اليَدَين", "Raising the Hands in the Prayer", .fiqh),
                     ])
 
-                    ScholarEntry(name: "Muslim ibn al-Ḥajjāj", arabic: "مُسلِم", meta: "204–261 AH / 821–875 CE · Nishapur", description: "Al-Bukhārī’s student, whose Ṣaḥīḥ is second to his master’s in authenticity and first in arrangement.", books: [
+                    ScholarEntry(name: "Muslim ibn al-Ḥajjāj", arabic: "مُسلِم", meta: "204–261 AH / 820–875 CE · Nishapur", description: "Al-Bukhārī’s student, whose Ṣaḥīḥ is second to his master’s in authenticity and first in arrangement.", books: [
                         ScholarBook("Al-Musnad aṣ-Ṣaḥīḥ", "المُسنَدُ الصَّحِيح", "The Authentic Musnad", .hadith, note: "Known as Ṣaḥīḥ Muslim, with every route of a hadith gathered in one place."),
                         ScholarBook("At-Tamyīz", "التَّميِيز", "Telling Them Apart", .narrators, note: "How the critics tell a narrator’s slip from his sound report."),
                         ScholarBook("Al-Kunā wa-l-Asmāʾ", "الكُنَى وَالأَسمَاء", "Kunyahs and Names", .narrators),

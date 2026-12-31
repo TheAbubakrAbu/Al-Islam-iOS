@@ -290,21 +290,23 @@ struct QiraatTextAnalysisView: View {
             #endif
 
             ForEach(QiraatTextAnalysis.countingTraditions, id: \.0) { name, count, who in
-                HStack(alignment: .firstTextBaseline) {
-                    Text(QiraatTextAnalysis.countingTitle(name))
-                        .font(.subheadline.weight(.semibold))
-                    Spacer(minLength: 8)
-                    Text("\(count)")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundColor(settings.accentColor.color)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(QiraatTextAnalysis.countingTitle(name))
+                            .font(.subheadline.weight(.semibold))
+                        Spacer(minLength: 8)
+                        Text("\(count)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundColor(settings.accentColor.color)
+                    }
+                    #if HAS_QURAN
+                    QiraatCountersRow(count: count, accent: settings.accentColor.color)
+                    #else
+                    Text(who)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    #endif
                 }
-                #if HAS_QURAN
-                QiraatCountersRow(count: count, accent: settings.accentColor.color)
-                #else
-                Text(who)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                #endif
             }
 
             Text("The two Madinan counts are named as ad-Daani names them, the earlier 6,217 and the later 6,214; some books give the names the other way round. Abu Amr's printed mushafs follow the earlier Madinan count, not the Basran one.")

@@ -322,9 +322,11 @@ struct FigureKin: Equatable {
         var note = ""
         /// Generations stand between this one and his parent.
         var far = false
+        /// The row the line runs straight down to before it turns to this one, past names standing between.
+        var trunk: Double? = nil
 
-        init(_ id: String, _ name: String, row: Double, x: Double, of parents: [String] = [], paint: Int? = nil, note: String = "", far: Bool = false) {
-            self.id = id; self.name = name; self.row = row; self.x = x; self.parents = parents; self.paint = paint; self.note = note; self.far = far
+        init(_ id: String, _ name: String, row: Double, x: Double, of parents: [String] = [], paint: Int? = nil, note: String = "", far: Bool = false, trunk: Double? = nil) {
+            self.id = id; self.name = name; self.row = row; self.x = x; self.parents = parents; self.paint = paint; self.note = note; self.far = far; self.trunk = trunk
         }
     }
 
@@ -379,8 +381,9 @@ struct FigureKinView: View {
         for person in kin.people {
             guard let end = places[person.id] else { continue }
             for parent in person.parents {
-                guard let start = places[parent] else { continue }
+                guard var start = places[parent] else { continue }
                 var path = Path(); path.move(to: start)
+                if let trunk = person.trunk { start.y = (CGFloat(trunk) + 0.5) * kin.rowHeight; path.addLine(to: start) }
                 let half = (start.y + end.y) / 2
                 path.addCurve(to: end, control1: CGPoint(x: start.x, y: half + 6), control2: CGPoint(x: end.x, y: half - 6))
                 let hue = person.paint.map { FigurePaint.color($0) } ?? accent
@@ -389,7 +392,9 @@ struct FigureKinView: View {
         }
         for (a, b) in kin.couples {
             guard let from = places[a], let to = places[b] else { continue }
-            for lift in [-1.8, 1.8] { var path = Path(); path.move(to: CGPoint(x: from.x, y: from.y + lift)); path.addLine(to: CGPoint(x: to.x, y: to.y + lift)); context.stroke(path, with: .color(.primary.opacity(0.35)), lineWidth: 1.2) }
+            // The two lines stand either side of the way from one to the other, whether it runs across or down.
+            let long = max(hypot(to.x - from.x, to.y - from.y), 1), side = CGPoint(x: -(to.y - from.y) / long, y: (to.x - from.x) / long)
+            for lift in [-1.8, 1.8] { var path = Path(); path.move(to: CGPoint(x: from.x + side.x * lift, y: from.y + side.y * lift)); path.addLine(to: CGPoint(x: to.x + side.x * lift, y: to.y + side.y * lift)); context.stroke(path, with: .color(.primary.opacity(0.35)), lineWidth: 1.2) }
         }
     }
 }

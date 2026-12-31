@@ -1785,18 +1785,9 @@ struct LetterQuizView: View {
                 }
                 .padding(.vertical, 2)
 
-                Button {
-                    Settings.shared.hapticFeedback()
+                StudyAdvanceButton(title: index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question")) {
                     advance()
-                } label: {
-                    Text(index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question"))
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(appearance.accent)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .conditionalGlassEffect(rectangle: true)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

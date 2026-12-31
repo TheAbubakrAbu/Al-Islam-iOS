@@ -10332,54 +10332,36 @@
         }
       }
     },
-    "%@ and %@ read the same words here" : {
+    "%@ and %@ read the same text here" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يقرأ %@ و%@ الكلمات نفسها هنا"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ اور %@ یہاں وہی الفاظ پڑھتے ہیں"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ dan %@ membaca kata yang sama di sini"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ dan %@ membaca perkataan yang sama di sini"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ ve %@ burada aynı kelimeleri okur"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ et %@ lisent ici les mêmes mots"
+            "value" : "يقرأ %@ و%@ النص نفسه هنا"
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ ও %@ এখানে একই শব্দ পড়েন"
+            "value" : "%@ ও %@ এখানে একই পাঠ পড়েন"
           }
         },
-        "ru" : {
+        "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ и %@ читают здесь те же слова"
+            "value" : "%@ und %@ lesen hier denselben Text"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ y %@ leen aquí el mismo texto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ et %@ lisent ici le même texte"
           }
         },
         "hi" : {
@@ -10388,16 +10370,10 @@
             "value" : "%@ और %@ यहाँ वही लफ़्ज़ पढ़ते हैं"
           }
         },
-        "de" : {
+        "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ und %@ lesen hier dieselben Wörter"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ y %@ leen aquí las mismas palabras"
+            "value" : "%@ dan %@ membaca teks yang sama di sini"
           }
         },
         "ml" : {
@@ -10406,16 +10382,40 @@
             "value" : "%@, %@ എന്നിവ ഇവിടെ ഒരേ വാക്കുകൾ ഓതുന്നു"
           }
         },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dan %@ membaca teks yang sama di sini"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en %@ lezen hier dezelfde tekst"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ и %@ читают здесь один и тот же текст"
+          }
+        },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ மற்றும் %@ இங்கே ஒரே சொற்களை ஓதுகின்றன"
           }
         },
-        "nl" : {
+        "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ en %@ lezen hier dezelfde woorden"
+            "value" : "%@ ve %@ burada aynı metni okur"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ اور %@ یہاں وہی متن پڑھتے ہیں"
           }
         }
       }
@@ -41961,6 +41961,16 @@
         }
       }
     },
+    "%lld hadiths are left unplaced rather than guessed. Most have no chain the app could read and no word of the Prophet ﷺ; the rest have a chain that stops short, or are a Companion's \"the Sunnah is\" or \"we used to\", which most scholars count as marfoo‘." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld hadiths are left unplaced rather than guessed. Most have no chain the app could read and no word of the Prophet ﷺ; the rest have a chain that stops short, or are a Companion's \"the Sunnah is\" or \"we used to\", which most scholars count as marfūʿ."
+          }
+        }
+      }
+    },
     "%lld hadiths from the narrators above" : {
       "localizations" : {
         "ar" : {
@@ -51269,6 +51279,100 @@
         }
       }
     },
+    "%lld of %lld differ in tajweed only" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تختلف في التجويد فقط: %lld من %lld"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lldটির মধ্যে %1$lldটি শুধু তাজবীদে ভিন্ন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld nur im Tajwid anders"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld de %lld difieren solo en el tajwid"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sur %lld ne diffèrent que par le tajwid"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld में से %1$lld में सिर्फ़ तजवीद का फ़र्क़ है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dari %lld hanya berbeda tajwid"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld എണ്ണത്തിൽ %1$lld തജ്വീദിൽ മാത്രം വ്യത്യസ്തം"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld daripada %lld hanya berbeza tajwid"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld van %lld verschillen alleen in tajwid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отличаются только таджвидом: %lld из %lld"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தஜ்வீத்தில் மட்டும் வேறுபடுபவை: %lld / %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld rivayetten %1$lld tanesi yalnızca tecvidde farklı"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld میں سے %1$lld صرف تجوید میں مختلف ہیں"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld differ in tajwīd only"
+          }
+        }
+      }
+    },
     "%lld of %lld done" : {
       "localizations" : {
         "es" : {
@@ -51619,100 +51723,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "surede %1$lld / %2$lld"
-          }
-        }
-      }
-    },
-    "%lld of %lld incline a vowel in it toward “eh” (imalah)." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الروايات التي تُميل فيها حركة نحو الكسر (إمالة): %lld من %lld."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld of %lld incline a vowel in it toward “eh” (imālah)."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld میں سے %1$lld روایات اس میں کسی حرکت کو «اے» کی طرف مائل کرتی ہیں (امالہ)۔"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld dari %lld mencondongkan satu vokalnya ke arah “eh” (imalah)."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld daripada %lld mencondongkan satu vokalnya ke arah “eh” (imalah)."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld rivayetten %1$lld tanesi bir ünlüsünü “eh” sesine doğru meylettirir (imâle)."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld sur %lld y inclinent une voyelle vers « eh » (imalah)."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lldটির মধ্যে %1$lldটি এতে একটি হরকত “এ”-র দিকে ঝোঁকায় (ইমালা)।"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Наклоняют в нём гласный к «э» (ималя): %lld из %lld."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld में से %1$lld इसमें किसी हरकत को “ए” की तरफ़ झुकाती हैं (इमाला)।"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld von %lld neigen darin einen Vokal zu „eh“ hin (Imala)."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld de %lld inclinan en ella una vocal hacia “eh” (imalah)."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld എണ്ണത്തിൽ %1$lld ഇതിലെ ഒരു സ്വരം “eh” എന്നതിലേക്ക് ചായ്ക്കുന്നു (ഇമാല)."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%2$lld-இல் %1$lld ரிவாயத்கள் இதில் ஓர் உயிரொலியை “eh” நோக்கிச் சாய்க்கின்றன (இமாலா)."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld van %lld neigen er een klinker in naar “eh” (imalah)."
           }
         }
       }
@@ -135827,12 +135837,12 @@
         }
       }
     },
-    "A few letters of the Quran wore the wrong tajweed color or none. The silent alif of words like شَيۡـٔٗا is now marked as silent, the small noon of نُـۨجِي shows that it is hidden, and the long vowel inside لِيَسُـُٔواْ shows its own color instead of one color over the whole word. In ٱللَّهۡوِ and ٱللَّهَبِ, which only look like the name of Allah, the first laam is now gray: it is not said. In ٱلۡأٓخِرَةِ and words like it, gold now colors the long alif alone and not the laam beside it, in every riwayah and every Quran font. The ط of بَسَطتَ and the three words like it is no longer gray, as in the printed tajweed mushaf: it is half read, and its card says so. At the end of an ayah, the shaddah of a doubled bouncing letter, as in وَتَبَّ, takes the color with its letter." : {
+    "A few letters of the Quran wore the wrong tajweed color or none. The silent alif of words like شَيۡـٔٗا is now marked as silent, the small noon of نُـۨجِي shows that it is hidden, and the long vowel inside لِيَسُـُٔواْ shows its own color instead of one color over the whole word. In ٱللَّهۡوِ and ٱللَّهَبِ, which only look like the name of Allah, the first laam is now gray: it is not said. In ٱلۡأٓخِرَةِ and words like it, gold now colors the long alif alone and not the laam beside it, in every riwayah and every Quran font. The ط of بَسَطتَ and the three words like it is no longer gray, as in the printed tajweed mushaf: it is half read, and its card says so. At the end of an ayah, the shaddah of a doubled bouncing letter, as in وَتَبَّ, takes the color with its letter. Both are the same in every riwayah now." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A few letters of the Quran wore the wrong tajwīd color or none. The silent alif of words like شَيۡـٔٗا is now marked as silent, the small nūn of نُـۨجِي shows that it is hidden, and the long vowel inside لِيَسُـُٔواْ shows its own color instead of one color over the whole word. In ٱللَّهۡوِ and ٱللَّهَبِ, which only look like the name of Allah, the first lām is now gray: it is not said. In ٱلۡأٓخِرَةِ and words like it, gold now colors the long alif alone and not the lām beside it, in every riwāyah and every Quran font. The ط of بَسَطتَ and the three words like it is no longer gray, as in the printed tajwīd muṣḥaf: it is half read, and its card says so. At the end of an āyah, the shaddah of a doubled bouncing letter, as in وَتَبَّ, takes the color with its letter."
+            "value" : "A few letters of the Quran wore the wrong tajwīd color or none. The silent alif of words like شَيۡـٔٗا is now marked as silent, the small nūn of نُـۨجِي shows that it is hidden, and the long vowel inside لِيَسُـُٔواْ shows its own color instead of one color over the whole word. In ٱللَّهۡوِ and ٱللَّهَبِ, which only look like the name of Allah, the first lām is now gray: it is not said. In ٱلۡأٓخِرَةِ and words like it, gold now colors the long alif alone and not the lām beside it, in every riwāyah and every Quran font. The ط of بَسَطتَ and the three words like it is no longer gray, as in the printed tajwīd muṣḥaf: it is half read, and its card says so. At the end of an āyah, the shaddah of a doubled bouncing letter, as in وَتَبَّ, takes the color with its letter. Both are the same in every riwāyah now."
           }
         }
       }
@@ -156028,6 +156038,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "തുഹ്ഫതുൽ അത്വ്ഫാലിലെ ഒരു വരി: ഓരോ വാക്കിന്റെയും ആദ്യ അക്ഷരം ഇഖ്ഫാഅ് അക്ഷരമാണ്."
+          }
+        }
+      }
+    },
+    "A line on your floor to Makkah, the sky at every prayer, and the mosques and Hajj in 3D." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A line on your floor to Makkah, the sky at every prayer, and the mosques and Ḥajj in 3D."
           }
         }
       }
@@ -196365,6 +196385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A sukūn or a shaddah that never leaves follows the long vowel, so it is always held for six counts."
+          }
+        }
+      }
+    },
+    "A sukoon, with a fatha before it?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sukūn, with a fatḥah before it?"
           }
         }
       }
@@ -242842,6 +242872,100 @@
         }
       }
     },
+    "Adh-Dhahabi says he lived past ninety, which puts his birth at about 35 AH. He remembered being taken as a small boy to Umm Salamah (may Allah be pleased with her), who wiped his head and prayed for blessing for him." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذكر الذهبي أنه عاش نيفًا وتسعين سنة، فيكون مولده نحو سنة ٣٥ هـ. وأخبر أنه أُتي به وهو صغير إلى أم سلمة رضي الله عنها، فمسحت على رأسه ودعت له بالبركة."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "امام ذہبی کے مطابق ان کی عمر نوے سال سے زیادہ ہوئی، جس سے ان کی پیدائش تقریباً 35 ہجری بنتی ہے۔ وہ بتاتے تھے کہ بچپن میں انہیں ام سلمہ رضی اللہ عنہا کے پاس لایا گیا، تو انہوں نے ان کے سر پر ہاتھ پھیرا اور برکت کی دعا کی۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabi menyebutkan bahwa ia hidup lebih dari sembilan puluh tahun, sehingga kelahirannya sekitar tahun 35 H. Ia mengenang bahwa sewaktu kecil ia dibawa kepada Ummu Salamah (radhiyallahu ‘anha), yang mengusap kepalanya dan mendoakan keberkahan untuknya."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabi menyebut bahawa beliau hidup lebih daripada sembilan puluh tahun, maka kelahirannya sekitar tahun 35 H. Beliau mengenang bahawa sewaktu kecil beliau dibawa kepada Ummu Salamah (radhiyallahu ‘anha), yang mengusap kepalanya dan mendoakan keberkatan untuknya."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zehebî onun doksan yaşını aştığını söyler; buna göre doğumu hicri 35 yılı civarındadır. Küçük bir çocukken Ümmü Seleme’ye (Allah ondan razı olsun) götürüldüğünü, onun da başını sıvazlayıp kendisine bereket duası ettiğini anlatırdı."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabi dit qu’il vécut plus de quatre-vingt-dix ans, ce qui place sa naissance vers l’an 35 H. Il racontait qu’on l’avait amené, tout petit, à Umm Salamah (qu’Allah soit satisfait d’elle), qui lui passa la main sur la tête et demanda la bénédiction pour lui."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যাহাবী বলেন, তিনি নব্বই বছরের বেশি বেঁচে ছিলেন; সে হিসাবে তাঁর জন্ম আনুমানিক ৩৫ হিজরিতে। তিনি স্মরণ করতেন, ছোটবেলায় তাঁকে উম্মে সালামা (রাদিয়াল্লাহু আনহা)-এর কাছে আনা হয়েছিল; তিনি তাঁর মাথায় হাত বুলিয়ে তাঁর জন্য বরকতের দোয়া করেছিলেন।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аз-Захаби говорит, что он прожил более девяноста лет, а значит, родился около 35 года хиджры. Он вспоминал, что маленьким его привели к Умм Саляме (да будет доволен ею Аллах), и она погладила его по голове и попросила для него благословения."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabi dice que vivió más de noventa años, lo que sitúa su nacimiento hacia el año 35 H. Recordaba que de niño lo llevaron ante Umm Salamah (que Allah esté complacido con ella), quien le pasó la mano por la cabeza y pidió bendición para él."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabi berichtet, er sei über neunzig Jahre alt geworden; demnach wurde er um 35 n. H. geboren. Er erinnerte sich, dass man ihn als kleinen Jungen zu Umm Salamah (Allahs Wohlgefallen auf ihr) brachte, die ihm über den Kopf strich und um Segen für ihn bat."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़हबी बताते हैं कि उनकी उम्र नब्बे साल से ज़्यादा हुई, जिससे उनकी पैदाइश लगभग 35 हिजरी की ठहरती है। वे याद करते थे कि बचपन में उन्हें उम्मे सलमा (रज़ियल्लाहु अन्हा) के पास लाया गया, तो उन्होंने उनके सिर पर हाथ फेरा और बरकत की दुआ की।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabi zegt dat hij ouder dan negentig werd, waarmee zijn geboorte rond 35 AH valt. Hij herinnerde zich dat hij als kleine jongen bij Umm Salamah (moge Allah tevreden met haar zijn) werd gebracht, die over zijn hoofd streek en om zegen voor hem bad."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அவர் தொண்ணூறு வயதைக் கடந்து வாழ்ந்தார் என்று தஹபீ கூறுகிறார்; அதன்படி அவரது பிறப்பு ஏறத்தாழ ஹிஜ்ரி 35. சிறுவனாக இருந்தபோது தம்மை உம்மு ஸலமா (ரளியல்லாஹு அன்ஹா) அவர்களிடம் அழைத்துச் சென்றதையும், அவர்கள் தம் தலையைத் தடவி பரக்கத்திற்காக துஆ செய்ததையும் அவர் நினைவுகூர்ந்தார்."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അദ്ദേഹം തൊണ്ണൂറ് വയസ്സ് കടന്നിരുന്നുവെന്ന് ദഹബി പറയുന്നു; അതനുസരിച്ച് ജനനം ഏകദേശം ഹിജ്റ 35-ലാണ്. കുട്ടിയായിരിക്കെ തന്നെ ഉമ്മു സലമ(റളിയല്ലാഹു അൻഹാ)യുടെ അടുക്കൽ കൊണ്ടുപോയതും അവർ തലയിൽ തടവി ബറകത്തിനായി ദുആ ചെയ്തതും അദ്ദേഹം ഓർത്തിരുന്നു."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adh-Dhahabī says he lived past ninety, which puts his birth at about 35 AH. He remembered being taken as a small boy to Umm Salamah (may Allah be pleased with her), who wiped his head and prayed for blessing for him."
+          }
+        }
+      }
+    },
     "Adhan" : {
       "localizations" : {
         "ar" : {
@@ -243611,6 +243735,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ബാങ്കുവിളി സമയക്കണക്ക്: Batoul Apps"
+          }
+        }
+      }
+    },
+    "Adhan is gold, Quran green, Hadith blue, Islam red. Or pick one color in Appearance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adhān is gold, Quran green, Hadith blue, Islam red. Or pick one color in Appearance."
           }
         }
       }
@@ -257630,6 +257764,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Al-Aqṣā in 3D"
+          }
+        }
+      }
+    },
+    "Al-Baqarah 2:120. Hamzah, al-Kisai and Khalaf al-Ashir lean the last vowel toward “eh” (imalah). It is the same word, guidance, for all of them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Baqarah 2:120. Ḥamzah, al-Kisāʾī and Khalaf al-ʿĀshir lean the last vowel toward “eh” (imālah). It is the same word, guidance, for all of them."
           }
         }
       }
@@ -287370,12 +287514,12 @@
       "extractionState" : "stale",
       "localizations" : {}
     },
-    "Also what a word only takes from its neighbours: a joined meem, a hamzah that gives its vowel away, a letter merged into the next." : {
+    "Also what is only tajweed, where the text is the same: a joined meem, a hamzah that gives its vowel away, a letter merged into the next." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Also what a word only takes from its neighbours: a joined mīm, a hamzah that gives its vowel away, a letter merged into the next."
+            "value" : "Also what is only tajwīd, where the text is the same: a joined mīm, a hamzah that gives its vowel away, a letter merged into the next."
           }
         }
       }
@@ -289684,6 +289828,16 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "An accepted zakaah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An accepted zakāh"
+          }
+        }
+      }
     },
     "An action going on, or still to come." : {
       "localizations" : {
@@ -332892,94 +333046,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "അറബി, രണ്ട് ഇംഗ്ലീഷ് പരിഭാഷകളും, ലിപ്യന്തരണവും"
-          }
-        }
-      }
-    },
-    "Arabic: Beta Text…" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "العربية: نص تجريبي…"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عربی: آزمائشی متن…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arab: Teks Beta…"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arab: Teks Beta…"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arapça: Beta Metin…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabe : texte bêta…"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আরবি: বেটা লেখা…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Арабский: бета-текст…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Árabe: texto beta…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabisch: Beta-Text …"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "अरबी: बीटा टेक्स्ट…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabisch: bètatekst…"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "அரபி: பீட்டா உரை…"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "അറബി: ബീറ്റ ടെക്സ്റ്റ്…"
           }
         }
       }
@@ -383908,100 +383974,6 @@
         }
       }
     },
-    "Beta Text (12 Riwayat, 6 Qiraat)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "النص التجريبي (١٢ رواية، ٦ قراءات)"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta Text (12 Riwāyāt, 6 Qirāʾāt)"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آزمائشی متن (12 روایات، 6 قراءات)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teks Beta (12 Riwayat, 6 Qirāʾāt)"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teks Beta (12 Riwayat, 6 Qirāʾāt)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta Metin (12 Rivayet, 6 Kıraat)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte bêta (12 riwayat, 6 lectures)"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "বেটা লেখা (12টি রিওয়ায়াত, 6টি কিরাআত)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Бета-текст (12 риваятов, 6 кираатов)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto beta (12 riwayat, 6 lecturas)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta-Text (12 Riwayat, 6 Lesarten)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बीटा टेक्स्ट (12 रिवायतें, 6 क़िराअतें)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bètatekst (12 riwayat, 6 leeswijzen)"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பீட்டா உரை (12 ரிவாயத்கள், 6 கிராஅத்கள்)"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ബീറ്റ ടെക്സ്റ്റ് (12 റിവായത്തുകൾ, 6 ഖിറാഅത്തുകൾ)"
-          }
-        }
-      }
-    },
     "Beta text: digitized by machine and not yet verified word by word. Do not rely on it for memorization." : {
       "localizations" : {
         "ar" : {
@@ -389722,6 +389694,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geb. %@ AH"
+          }
+        }
+      }
+    },
+    "Born and Died" : {},
+    "Born c. %@ AH" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وُلد نحو %@ هـ"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জন্ম আনুমানিক %@ হিজরি"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geb. ca. %@ n. H."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nació c. %@ H"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Né v. %@ H"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जन्म लगभग %@ हिजरी"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahir sekitar %@ H"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ജനനം ഏകദേശം %@ ഹി."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lahir kira-kira %@ H"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geb. ca. %@ AH"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Род. ок. %@ г. х."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பிறப்பு சுமார் ஹி. %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğum yak. %@ H."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پیدائش تقریباً %@ھ"
           }
         }
       }
@@ -416754,6 +416815,100 @@
         }
       }
     },
+    "Change anytime with Beta Riwayat, in the Qiraah picker." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك التغيير في أي وقت من «روايات تجريبية» في بطاقة اختيار القراءة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেকোনো সময় কিরাআত বাছাইয়ের কার্ডে “বেটা রিওয়ায়াত” থেকে বদলাতে পারবেন।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jederzeit änderbar: „Beta-Riwayat“ auf der Karte zur Wahl der Qiraah."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cámbialo cuando quieras con «Riwayat en beta», en la tarjeta para elegir la qiraah."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiable à tout moment avec « Riwayat en bêta », sur la carte de choix de la qiraah."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क़िराअत चुनने वाले कार्ड पर “बीटा रिवायतें” से कभी भी बदलें।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ubah kapan saja lewat “Riwayat Beta” di kartu pemilih qiraah."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഖിറാഅത്ത് തിരഞ്ഞെടുക്കുന്ന കാർഡിലെ “ബീറ്റ റിവായത്തുകൾ” വഴി എപ്പോഴും മാറ്റാം."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tukar bila-bila masa melalui “Riwayat Beta” pada kad pilihan qiraah."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altijd te wijzigen met “Bèta-riwayat” op de kaart waar je de qiraah kiest."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить можно в любой момент: «Риваяты в бета-версии» на карточке выбора кыраата."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கிராஅத் தேர்வு அட்டையில் உள்ள “பீட்டா ரிவாயத்கள்” மூலம் எப்போது வேண்டுமானாலும் மாற்றலாம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kıraat seçme kartındaki “Beta Rivayetler” ile istediğiniz zaman değiştirin."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قراءت چننے والے کارڈ پر “آزمائشی روایات” سے کسی بھی وقت بدلیں۔"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change anytime with Beta Riwāyāt, in the Qirāʾah picker."
+          }
+        }
+      }
+    },
     "Change anytime: Quran Settings → Beta Text, or the reader's Page Text menu." : {
       "localizations" : {
         "ar" : {
@@ -416842,104 +416997,6 @@
         }
       },
       "extractionState" : "stale"
-    },
-    "Change anytime: Quran Settings → Beta Text, or the surah's name at the top of the reader." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change anytime: Quran Settings → Beta Text, or the sūrah's name at the top of the reader."
-          }
-        }
-      }
-    },
-    "Change anytime: Quran Settings → Beta Text." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يمكنك التغيير في أي وقت: إعدادات القرآن ← النص التجريبي."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کسی بھی وقت بدلیں: قرآن کی ترتیبات ← آزمائشی متن۔"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ubah kapan saja: Pengaturan Al-Qur'an → Teks Beta."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tukar bila-bila masa: Seting Al-Quran → Teks Beta."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İstediğiniz zaman değiştirin: Kur'an Ayarları → Beta Metin."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifiable à tout moment : Réglages du Coran → Texte bêta."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "যেকোনো সময় বদলাতে পারবেন: কুরআন সেটিংস → বেটা লেখা।"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменить можно в любой момент: «Настройки Корана» → «Бета-текст»."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Puedes cambiarlo cuando quieras: Ajustes del Corán → Texto beta."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jederzeit änderbar: Koran-Einstellungen → Beta-Text."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "कभी भी बदलें: क़ुरआन सेटिंग्ज़ → बीटा टेक्स्ट।"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altijd te wijzigen: Koraninstellingen → Bètatekst."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "எப்போது வேண்டுமானாலும் மாற்றலாம்: குர்ஆன் அமைப்புகள் → பீட்டா உரை."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "എപ്പോൾ വേണമെങ്കിലും മാറ്റാം: ഖുർആൻ ക്രമീകരണം → ബീറ്റ ടെക്സ്റ്റ്."
-          }
-        }
-      }
     },
     "Change the Qiraah While You Read" : {
       "localizations" : {
@@ -437853,6 +437910,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verzamelaar"
+          }
+        }
+      }
+    },
+    "Compiler born %@, died %@, %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وُلد المصنّف %1$@، وتوفي %2$@، %3$@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংকলকের জন্ম %1$@, মৃত্যু %2$@, %3$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfasser geboren %1$@, gestorben %2$@, %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nacimiento del compilador: %1$@; muerte: %2$@, %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naissance du compilateur : %1$@ ; décès : %2$@, %3$@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संकलक का जन्म %1$@, वफ़ात %2$@, %3$@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyusun lahir %1$@, wafat %2$@, %3$@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സമാഹർത്താവിന്റെ ജനനം: %1$@, മരണം: %2$@, %3$@"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Penyusun lahir %1$@, wafat %2$@, %3$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verzamelaar geboren in %1$@, overleden in %2$@, %3$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Составитель родился в %1$@, умер в %2$@, %3$@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தொகுப்பாளர் பிறப்பு %1$@, மறைவு %2$@, %3$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derleyenin doğumu: %1$@, vefatı: %2$@, %3$@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مصنف کی پیدائش %1$@، وفات %2$@، %3$@"
           }
         }
       }
@@ -494981,6 +495126,16 @@
         }
       }
     },
+    "Does it carry a vowel, a tanween or a shaddah?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Does it carry a vowel, a tanwīn or a shaddah?"
+          }
+        }
+      }
+    },
     "Does not: the present, unchanged" : {
       "localizations" : {
         "es" : {
@@ -518747,100 +518902,6 @@
         }
       }
     },
-    "Each print's khilaf coloring" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تلوين الخلاف في كل طبعة"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Each print's khilāf coloring"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ہر مطبوعہ نسخے میں اختلاف کے رنگ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pewarnaan khilaf tiap cetakan"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pewarnaan khilaf setiap cetakan"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Her baskının hilaf renklendirmesi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La coloration du khilaf de chaque édition"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "প্রতিটি মুদ্রণের খিলাফের রং"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Раскраска хиляфа в каждом издании"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La coloración del khilaf de cada edición"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khilaf-Färbung jedes Drucks"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "हर छपे संस्करण में इख़्तिलाफ़ के रंग"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Khilaf-kleuring van elke druk"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ஒவ்வொரு அச்சின் கிலாஃப் நிறமிடல்"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഓരോ അച്ചടിയുടെയും ഖിലാഫ് നിറങ്ങൾ"
-          }
-        }
-      }
-    },
     "Each qiraah reaches us through two narrators. Measured against each other rather than against Hafs, this is how far apart the two transmissions of one imam are." : {
       "localizations" : {
         "ar" : {
@@ -532609,6 +532670,16 @@
         }
       }
     },
+    "Enter your mosque’s times, and count down to the iqamah after the adhan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your mosque’s times, and count down to the iqāmah after the adhān."
+          }
+        }
+      }
+    },
     "Entering, leaving, and honoring the masjid." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -543497,6 +543568,16 @@
         }
       }
     },
+    "Every juz and surah fills as you read, and the Planner lists today’s reading." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every juzʾ and sūrah fills as you read, and the Planner lists today’s reading."
+          }
+        }
+      }
+    },
     "Every laam is light, whatever its vowel and whoever its neighbours, outside the Name of Allah." : {
       "localizations" : {
         "en" : {
@@ -553381,12 +553462,12 @@
         }
       }
     },
-    "Every riwayah picker is one card: each reader with his city and his two narrators as buttons. The two arrows at its top change the order. Default lists the readers alphabetically. Alphabetical and Most Common list the narrators alone, by name or by how widely each is recited. Date orders the readers by the year each died and shows the years, and 7 + 3 does the same with the Seven before the Three." : {
+    "Every riwayah picker is one card: each reader in his city’s color, with the years he lived and his two narrators. Tap a narrator, or slide a finger over the names and lift it on the one you want. Hafs, the default, has a ring around him, and Beta Riwayat adds the twelve whose text is still beta. The two arrows at the top change the order. Default lists the readers alphabetically. Alphabetical and Most Common list the narrators alone, by name or by how widely each is recited. Date goes by the year each reader died, and 7 + 3 does the same with the Seven before the Three." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every riwāyah picker is one card: each reader with his city and his two narrators as buttons. The two arrows at its top change the order. Default lists the readers alphabetically. Alphabetical and Most Common list the narrators alone, by name or by how widely each is recited. Date orders the readers by the year each died and shows the years, and 7 + 3 does the same with the Seven before the Three."
+            "value" : "Every riwāyah picker is one card: each reader in his city’s color, with the years he lived and his two narrators. Tap a narrator, or slide a finger over the names and lift it on the one you want. Ḥafṣ, the default, has a ring around him, and Beta Riwāyāt adds the twelve whose text is still beta. The two arrows at the top change the order. Default lists the readers alphabetically. Alphabetical and Most Common list the narrators alone, by name or by how widely each is recited. Date goes by the year each reader died, and 7 + 3 does the same with the Seven before the Three."
           }
         }
       }
@@ -670107,7 +670188,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ḥarf"
+            "value" : "Ḥarf"
           }
         },
         "ur" : {
@@ -761906,96 +761987,12 @@
         }
       }
     },
-    "In either reader, tap the page or the juz at the bottom for a wheel, and the keyboard icon inside it to type the number instead." : {
+    "In either reader, tap the page or the juz at the bottom. Turn the wheel, or drag the slider under it, to any page: the surah and ayah it opens on are written above. Juz shows all thirty: tap one, or slide over them to see where each begins and lift your finger on the one you want. The keyboard icon types the number instead." : {
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "في القائمة أو الصفحات، اضغط على الصفحة أو الجزء في الأسفل لفتح عجلة اختيار، ثم على أيقونة لوحة المفاتيح بداخلها لكتابة الرقم بدلًا من ذلك."
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In either reader, tap the page or the juzʾ at the bottom for a wheel, and the keyboard icon inside it to type the number instead."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فہرست ہو یا صفحات، نیچے صفحہ یا پارہ پر ٹیپ کریں تو گھومنے والی فہرست کھلتی ہے، اور اس کے اندر کی بورڈ آئیکن پر ٹیپ کر کے آپ نمبر لکھ بھی سکتے ہیں۔"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di tampilan daftar maupun halaman, ketuk halaman atau juz di bagian bawah untuk membuka roda pemilih, lalu ikon papan ketik di dalamnya untuk mengetik nomornya."
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dalam paparan senarai atau halaman, ketik halaman atau juzuk di bahagian bawah untuk roda pemilih, dan ikon papan kekunci di dalamnya untuk menaip nombor itu sebaliknya."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listede de sayfalarda da bir çark için alttaki sayfaya veya cüze dokunun; numarayı yazmak için de içindeki klavye simgesine dokunun."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans la liste comme dans les pages, touchez la page ou le juz en bas pour afficher une roue, et l’icône du clavier à l’intérieur pour taper le numéro à la place."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "তালিকা বা পৃষ্ঠা, যেখানেই পড়ুন, একটি চাকা পেতে নিচের পৃষ্ঠা বা পারায় ট্যাপ করুন, আর এর বদলে নম্বর টাইপ করতে এর ভেতরের কীবোর্ড আইকনে ট্যাপ করুন।"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "И в списке, и на страницах коснитесь страницы или джуза внизу, чтобы открыть колесо выбора, а в нем коснитесь значка клавиатуры, чтобы ввести номер вручную."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "सूची हो या पृष्ठ, नीचे पृष्ठ या पारा पर टैप करें, तो एक घूमने वाला पहिया खुलता है, और उसके अंदर कीबोर्ड आइकन पर टैप करके आप नंबर लिख भी सकते हैं।"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tippe in der Liste oder auf den Seiten unten auf die Seite oder den Juz für ein Auswahlrad und darin auf das Tastatursymbol, um die Nummer stattdessen einzugeben."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tanto en la lista como en las páginas, toca la página o el juz de abajo para abrir una rueda, y el icono del teclado que hay dentro para escribir el número."
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ലിസ്റ്റിലായാലും പേജുകളിലായാലും, ഒരു വീലിനായി താഴെയുള്ള പേജിലോ ജുസ്ഇലോ ടാപ്പ് ചെയ്യൂ; പകരം നമ്പർ ടൈപ്പ് ചെയ്യാൻ അതിനുള്ളിലെ കീബോർഡ് ഐക്കണിൽ ടാപ്പ് ചെയ്യൂ."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பட்டியலிலும் பக்கங்களிலும், ஒரு சக்கரத்தைப் பெற கீழே உள்ள பக்கத்தையோ ஜுஸ்உவையோ தட்டவும்; அதற்குப் பதிலாக எண்ணைத் தட்டச்சு செய்ய, அதனுள் உள்ள விசைப்பலகை ஐகானைத் தட்டவும்."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tik in de lijst of op de pagina's onderaan op de pagina of de juz voor een draaiwiel, en op het toetsenbordsymbool daarin om het nummer in plaats daarvan te typen."
+            "value" : "In either reader, tap the page or the juzʾ at the bottom. Turn the wheel, or drag the slider under it, to any page: the sūrah and āyah it opens on are written above. Juzʾ shows all thirty: tap one, or slide over them to see where each begins and lift your finger on the one you want. The keyboard icon types the number instead."
           }
         }
       }
@@ -925876,6 +925873,100 @@
         }
       }
     },
+    "Mark where only the tajweed differs too" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار ما اختلف في التجويد فقط أيضًا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শুধু তাজবীদের পার্থক্যও চিহ্নিত করুন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch markieren, was nur im Tajwid abweicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar también lo que solo cambia en el tajwid"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer aussi ce qui ne change que par le tajwid"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिर्फ़ तजवीद के फ़र्क़ भी दिखाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandai juga yang hanya berbeda tajwid"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തജ്വീദിൽ മാത്രമുള്ള വ്യത്യാസവും അടയാളപ്പെടുത്തുക"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandakan juga yang hanya berbeza tajwid"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer ook waar alleen de tajwid verschilt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмечать и то, что отличается только таджвидом"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தஜ்வீத்தில் மட்டும் வேறுபடுவதையும் குறிக்கவும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca tecvidi farklı olanları da işaretle"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صرف تجوید کا فرق بھی دکھائیں"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark where only the tajwīd differs too"
+          }
+        }
+      }
+    },
     "Mark your first ayah read" : {
       "localizations" : {
         "ar" : {
@@ -987411,6 +987502,100 @@
         }
       }
     },
+    "No book gives the year he was born. Adh-Dhahabi says only that it was while Mu‘awiyah ruled, between 41 and 60 AH, so he was somewhere between 67 and 86 when he died." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تذكر الكتب سنة مولده، وإنما قال الذهبي إنه وُلد في إمرة معاوية، أي بين سنتي ٤١ و٦٠ هـ، فيكون عمره عند وفاته بين ٦٧ و٨٦ سنة."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ان کا سالِ پیدائش کسی کتاب میں نہیں ملتا۔ امام ذہبی نے صرف اتنا لکھا ہے کہ وہ معاویہ رضی اللہ عنہ کے دورِ حکومت میں، یعنی 41 اور 60 ہجری کے درمیان پیدا ہوئے، چنانچہ وفات کے وقت ان کی عمر 67 اور 86 سال کے درمیان تھی۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak ada kitab yang menyebutkan tahun kelahirannya. Adh-Dhahabi hanya mengatakan bahwa ia lahir pada masa pemerintahan Mu‘awiyah, antara tahun 41 dan 60 H, sehingga usianya ketika wafat antara 67 dan 86 tahun."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiada kitab yang menyebut tahun kelahirannya. Adh-Dhahabi hanya mengatakan bahawa beliau lahir pada zaman pemerintahan Mu‘awiyah, antara tahun 41 dan 60 H, maka umurnya ketika wafat antara 67 dan 86 tahun."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiçbir kitap doğum yılını vermez. Zehebî yalnızca Muâviye’nin yönetimi sırasında, yani hicri 41 ile 60 arasında doğduğunu söyler; buna göre vefat ettiğinde 67 ile 86 yaşları arasındaydı."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun livre ne donne l’année de sa naissance. Adh-Dhahabi dit seulement qu’il naquit sous le règne de Mu‘awiyah, entre 41 et 60 H ; il avait donc entre 67 et 86 ans à sa mort."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কোনো কিতাবে তাঁর জন্মসাল পাওয়া যায় না। যাহাবী শুধু বলেন, তাঁর জন্ম মুআবিয়া (রাদিয়াল্লাহু আনহু)-এর শাসনামলে, ৪১ থেকে ৬০ হিজরির মধ্যে; তাই মৃত্যুর সময় তাঁর বয়স ছিল ৬৭ থেকে ৮৬ বছরের মধ্যে।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одна книга не называет год его рождения. Аз-Захаби говорит лишь, что он родился в правление Муавии, между 41 и 60 годами хиджры, так что на момент смерти ему было от 67 до 86 лет."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ningún libro da el año en que nació. Adh-Dhahabi dice solo que fue durante el gobierno de Mu‘awiyah, entre los años 41 y 60 H, de modo que murió con una edad de entre 67 y 86 años."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Buch nennt sein Geburtsjahr. Adh-Dhahabi sagt nur, dass es während der Herrschaft Mu‘awiyahs war, zwischen 41 und 60 n. H.; er war also zwischen 67 und 86, als er starb."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी किताब में उनकी पैदाइश का साल नहीं मिलता। ज़हबी ने बस इतना लिखा है कि वे मुआविया (रज़ियल्लाहु अन्हु) की हुकूमत में, यानी 41 और 60 हिजरी के बीच पैदा हुए, इसलिए वफ़ात के वक़्त उनकी उम्र 67 और 86 साल के बीच थी।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen enkel boek noemt zijn geboortejaar. Adh-Dhahabi zegt alleen dat het tijdens het bewind van Mu‘awiyah was, tussen 41 en 60 AH; hij was dus tussen de 67 en 86 toen hij overleed."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அவர் பிறந்த ஆண்டை எந்த நூலும் குறிப்பிடவில்லை. முஆவியா (ரளியல்லாஹு அன்ஹு) ஆட்சியின் போது, அதாவது ஹிஜ்ரி 41 முதல் 60-க்குள் பிறந்தார் என்று மட்டுமே தஹபீ கூறுகிறார்; எனவே மறைந்தபோது அவருக்கு 67 முதல் 86 வயதுக்குள் இருந்திருக்கும்."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അദ്ദേഹം ജനിച്ച വർഷം ഒരു ഗ്രന്ഥവും പറയുന്നില്ല. മുആവിയ(റളിയല്ലാഹു അൻഹു)യുടെ ഭരണകാലത്ത്, ഹിജ്റ 41-നും 60-നും ഇടയിൽ, ആയിരുന്നു എന്നു മാത്രമാണ് ദഹബി പറയുന്നത്; അതിനാൽ വഫാത്താകുമ്പോൾ 67-നും 86-നും ഇടയിലായിരുന്നു പ്രായം."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No book gives the year he was born. Adh-Dhahabī says only that it was while Muʿāwiyah ruled, between 41 and 60 AH, so he was somewhere between 67 and 86 when he died."
+          }
+        }
+      }
+    },
     "No bookmarked ayahs here, long tap an ayah to bookmark it." : {
       "localizations" : {
         "ar" : {
@@ -997724,100 +997909,6 @@
         }
       }
     },
-    "No riwayah reads another word here" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لا تقرأ أي رواية كلمة أخرى هنا"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No riwāyah reads another word here"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "یہاں کوئی روایت دوسرا لفظ نہیں پڑھتی"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak ada riwayat yang membaca kata lain di sini"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tiada riwayat yang membaca perkataan lain di sini"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Burada hiçbir rivayet başka bir kelime okumuyor"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune riwaya ne lit un autre mot ici"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এখানে কোনো রিওয়ায়াত অন্য শব্দ পড়ে না"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ни один риваят не читает здесь другое слово"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "यहाँ कोई रिवायत दूसरा लफ़्ज़ नहीं पढ़ती"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keine Riwaya liest hier ein anderes Wort"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ninguna riwaya lee otra palabra aquí"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഇവിടെ ഒരു റിവായത്തും മറ്റൊരു വാക്ക് ഓതുന്നില്ല"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "இங்கே எந்த ரிவாயத்தும் வேறு சொல்லை ஓதவில்லை"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen riwayah leest hier een ander woord"
-          }
-        }
-      }
-    },
     "No riwayat found." : {
       "localizations" : {
         "ar" : {
@@ -1006408,7 +1006499,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nūn"
+            "value" : "Noon"
           }
         },
         "ur" : {
@@ -1038359,16 +1038450,6 @@
     "Off: the faster Classic Look. The bars and sheets iOS draws keep their glass." : {
       "localizations" : {}
     },
-    "Offers the beta text of 12 riwayat, to compare them word by word" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Offers the beta text of 12 riwāyāt, to compare them word by word"
-          }
-        }
-      }
-    },
     "Often" : {
       "extractionState" : "stale",
       "localizations" : {}
@@ -1068016,6 +1068097,120 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മുകളിൽ എഴുതിയ അവ്യയത്തിന്റെ ഭാഗം മാത്രമാണ് മുൻഫസ്വിൽ ഹുക്മി. വാക്കിലെ മറ്റെല്ലാ മദ്ദും സാധാരണ നിയമങ്ങൾ പിന്തുടരുന്നു."
+          }
+        }
+      }
+    },
+    "Only the tajweed differs: %lld of %lld incline a vowel in it toward “eh” (imalah)." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الاختلاف في التجويد فقط. الروايات التي تُميل فيها حركة نحو الكسر (إمالة): %lld من %lld."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পার্থক্য শুধু তাজবীদে। %2$lldটির মধ্যে %1$lldটি এতে একটি হরকত “এ”-র দিকে ঝোঁকায় (ইমালা)।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur der Tajwid ist anders. %lld von %lld neigen darin einen Vokal zu „eh“ hin (Imala)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo cambia el tajwid. %lld de %lld inclinan en ella una vocal hacia “eh” (imalah)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le tajwid change. %lld sur %lld y inclinent une voyelle vers « eh » (imalah)."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़र्क़ सिर्फ़ तजवीद का है। %2$lld में से %1$lld इसमें किसी हरकत को “ए” की तरफ़ झुकाती हैं (इमाला)।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya tajwidnya yang berbeda. %lld dari %lld mencondongkan satu vokalnya ke arah “eh” (imalah)."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വ്യത്യാസം തജ്വീദിൽ മാത്രം. %2$lld എണ്ണത്തിൽ %1$lld ഇതിലെ ഒരു സ്വരം “eh” എന്നതിലേക്ക് ചായ്ക്കുന്നു (ഇമാല)."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya tajwidnya yang berbeza. %lld daripada %lld mencondongkan satu vokalnya ke arah “eh” (imalah)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de tajwid verschilt. %lld van %lld neigen er een klinker in naar “eh” (imalah)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отличается только таджвид. Наклоняют в нём гласный к «э» (ималя): %lld из %lld."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தஜ்வீத் மட்டுமே வேறுபடுகிறது. %2$lld-இல் %1$lld ரிவாயத்கள் இதில் ஓர் உயிரொலியை “eh” நோக்கிச் சாய்க்கின்றன (இமாலா)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca tecvid farklı. %2$lld rivayetten %1$lld tanesi bir ünlüsünü “eh” sesine doğru meylettirir (imâle)."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فرق صرف تجوید کا ہے۔ %2$lld میں سے %1$lld روایات اس میں کسی حرکت کو «اے» کی طرف مائل کرتی ہیں (امالہ)۔"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the tajwīd differs: %lld of %lld incline a vowel in it toward “eh” (imālah)."
+          }
+        }
+      }
+    },
+    "Only the tajweed differs: %lld of %lld say a word of it by another rule. Every Difference, above, shows where." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the tajwīd differs: %lld of %lld say a word of it by another rule. Every Difference, above, shows where."
+          }
+        }
+      }
+    },
+    "Only the tajweed differs: %lld of %lld say a word of it by another rule. Every Difference, on the next page, shows where." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the tajwīd differs: %lld of %lld say a word of it by another rule. Every Difference, on the next page, shows where."
           }
         }
       }
@@ -1137356,100 +1137551,6 @@
         }
       }
     },
-    "Printed mushaf, or beta text?" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المصحف المطبوع أم النص التجريبي؟"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Printed muṣḥaf, or beta text?"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "چھپا ہوا مصحف یا آزمائشی متن؟"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mushaf cetak, atau teks beta?"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mushaf bercetak, atau teks beta?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basılı mushaf mı, beta metin mi?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mushaf imprimé ou texte bêta ?"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "মুদ্রিত মুসহাফ, নাকি বেটা লেখা?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Печатный мусхаф или бета-текст?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Mushaf impreso o texto beta?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gedruckter Mushaf oder Beta-Text?"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "छपा हुआ मुसहफ़ या बीटा टेक्स्ट?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gedrukte mushaf of bètatekst?"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "அச்சிடப்பட்ட முஸ்ஹஃபா, பீட்டா உரையா?"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "അച്ചടിച്ച മുസ്ഹഫോ, ബീറ്റ ടെക്സ്റ്റോ?"
-          }
-        }
-      }
-    },
     "Printings differ. The instinct to slow down at an unusual shape is what transfers." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1186264,6 +1186365,94 @@
         }
       }
     },
+    "Read on %@ himself" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قرأ على %@ نفسه"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সরাসরি %@-এর কাছে পড়েছেন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las persönlich bei %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyó ante el propio %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A récité devant %@ lui-même"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ख़ुद %@ से पढ़ा"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membaca langsung kepada %@ sendiri"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ എന്നവരുടെ മുന്നിൽ നേരിട്ട് ഓതി"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membaca di hadapan %@ sendiri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las bij %@ zelf"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учился у самого имама %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ அவர்களிடமே நேரடியாக ஓதிக் கற்றார்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bizzat %@ önünde okudu"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خود %@ سے پڑھا"
+          }
+        }
+      }
+    },
     "Read on %@ himself · d. %@ AH" : {
       "localizations" : {
         "ar" : {
@@ -1186352,94 +1186541,6 @@
         }
       },
       "extractionState" : "stale"
-    },
-    "Read on %@ himself · d. %@ AH (%@ CE)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قرأ على %1$@ نفسه • ت. %2$@ هـ (%3$@ م)"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خود %@ سے پڑھا • وفات %@ھ (%@ء)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Membaca langsung kepada %@ sendiri · w. %@ H (%@ M)"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Membaca di hadapan %@ sendiri · w. %@ H (%@ M)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bizzat %@ önünde okudu · ö. %@ H (%@ M)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A récité devant %@ lui-même · m. %@ H (%@ apr. J.-C.)"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "সরাসরি %@-এর কাছে পড়েছেন · মৃত্যু %@ হিজরি (%@ খ্রিষ্টাব্দ)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Учился у самого имама %@ · ум. в %@ г. х. (%@ г.)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ख़ुद %@ से पढ़ा · वफ़ात %@ हिजरी (%@ ईसवी)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las persönlich bei %@ · gest. %@ n. H. (%@ n. Chr.)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leyó ante el propio %@ · m. %@ H (%@ d. C.)"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ എന്നവരുടെ മുന്നിൽ നേരിട്ട് ഓതി · മരണം: %@ ഹി. (%@ ക്രി.വ.)"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ அவர்களிடமே நேரடியாக ஓதிக் கற்றார் · மறைவு: ஹி. %@ (கி.பி. %@)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Las bij %@ zelf · gest. %@ AH (%@ n.Chr.)"
-          }
-        }
-      }
     },
     "Read on and the madd goes straight back to two counts." : {
       "extractionState" : "manual",
@@ -1188247,100 +1188348,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De betekenis in uw taal lezen?"
-          }
-        }
-      }
-    },
-    "Read the Printed Mushaf" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قراءة المصحف المطبوع"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Read the Printed Muṣḥaf"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "چھپا ہوا مصحف پڑھیں"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baca Mushaf Cetak"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baca Mushaf Bercetak"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Basılı Mushafı Oku"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lire le mushaf imprimé"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "মুদ্রিত মুসহাফ পড়ুন"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Читать печатный мусхаф"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leer el mushaf impreso"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gedruckten Mushaf lesen"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "छपा हुआ मुसहफ़ पढ़ें"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lees de gedrukte mushaf"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "அச்சிடப்பட்ட முஸ்ஹஃபைப் படி"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "അച്ചടിച്ച മുസ്ഹഫ് വായിക്കൂ"
           }
         }
       }
@@ -1192290,6 +1192297,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reading Options, the book beside Settings at the top of the reader, switches between List, Pages and Printed PDF and stays on the same āyah; hold it to go from the list to the pages and back. In the list, the small letters in it make the Arabic or the English smaller and larger, and the menu stays open while you try sizes. The background is there too."
+          }
+        }
+      }
+    },
+    "Reading Options, the book beside Settings at the top of the reader, switches between List, Pages and Printed PDF and stays on the same ayah; hold it to go from the list to the pages and back. In the list, turn the Arabic, Saheeh International, the Clear Quran and the transliteration on or off there, and make the text smaller or larger; the menu stays open while you try. The Arabic font and the background are there too." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading Options, the book beside Settings at the top of the reader, switches between List, Pages and Printed PDF and stays on the same āyah; hold it to go from the list to the pages and back. In the list, turn the Arabic, Saheeh International, the Clear Quran and the transliteration on or off there, and make the text smaller or larger; the menu stays open while you try. The Arabic font and the background are there too."
           }
         }
       }
@@ -1248151,6 +1248168,100 @@
         }
       }
     },
+    "Same text, different tajweed" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص نفسه والتجويد مختلف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একই পাঠ, ভিন্ন তাজবীদ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gleicher Text, anderer Tajwid"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mismo texto, otro tajwid"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Même texte, autre tajwid"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वही लफ़्ज़, अलग तजवीद"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks sama, tajwid berbeda"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരേ വാക്ക്, വ്യത്യസ്ത തജ്വീദ്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teks sama, tajwid berbeza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde tekst, andere tajwid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тот же текст, другой таджвид"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அதே சொல், வேறு தஜ்வீத்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı metin, farklı tecvid"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وہی متن، مختلف تجوید"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same text, different tajwīd"
+          }
+        }
+      }
+    },
     "Same transmitted text as %@: al-Durrah reports no difference between the two narrators." : {
       "localizations" : {
         "ar" : {
@@ -1249608,7 +1249719,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ṣarf"
+            "value" : "Ṣarf"
           }
         },
         "ur" : {
@@ -1274749,100 +1274860,6 @@
         }
       },
       "extractionState" : "stale"
-    },
-    "Selectable text of six qiraat, made by machine" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نصّ قابل للتحديد لست قراءات، مستخرج آليًا"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selectable text of six qirāʾāt, made by machine"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "چھ قراءات کا قابلِ انتخاب متن، مشین سے تیار کردہ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teks enam qirāʾāt yang bisa dipilih, dibuat mesin"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teks enam qirāʾāt yang boleh dipilih, dijana mesin"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altı kıraatin seçilebilir metni, makineyle hazırlanmış"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texte sélectionnable de six lectures, extrait par machine"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ছয় কিরাআতের নির্বাচনযোগ্য পাঠ, যন্ত্রে তৈরি"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Текст шести кираатов, извлечённый машиной"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "छह क़िराअतों का चुनने योग्य पाठ, मशीन से बना"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auswählbarer Text von sechs Lesarten, maschinell erstellt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Texto seleccionable de seis lecturas, hecho por máquina"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ആറ് ഖിറാഅത്തുകളുടെ തിരഞ്ഞെടുക്കാവുന്ന പാഠം, യന്ത്രനിർമ്മിതം"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ஆறு கிராஅத்களின் தேர்ந்தெடுக்கக்கூடிய உரை, இயந்திரத்தால் உருவானது"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selecteerbare tekst van zes leeswijzen, machinaal gemaakt"
-          }
-        }
-      }
     },
     "Selected Reciter" : {
       "localizations" : {
@@ -1445705,6 +1445722,16 @@
         }
       }
     },
+    "The Eid prayer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ʿĪd prayer"
+          }
+        }
+      }
+    },
     "The Empty Space" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1450570,6 +1450597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The Jamarāt"
+          }
+        }
+      }
+    },
+    "The Juz of Each Day" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Juzʾ of Each Day"
           }
         }
       }
@@ -1538597,6 +1538634,16 @@
         }
       }
     },
+    "The leen (soft) letter: “aw” or “ay”, and nothing is stretched." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The līn (soft) letter: “aw” or “ay”, and nothing is stretched."
+          }
+        }
+      }
+    },
     "The left hand" : {
       "localizations" : {
         "ar" : {
@@ -1543408,16 +1543455,6 @@
         }
       }
     },
-    "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juz, each with a small ring that fills as you read; tap one to jump, in the list too, and the qiraah joins them when you read another one. The name at the top always says what it means, how many ayahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the surah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juz begins to see where you are in both, and what its colors mean. The previous and next surah are there before the first ayah too." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juzʾ, each with a small ring that fills as you read; tap one to jump, in the list too, and the qirāʾah joins them when you read another one. The name at the top always says what it means, how many āyahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the sūrah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juzʾ begins to see where you are in both, and what its colors mean. The previous and next sūrah are there before the first āyah too."
-          }
-        }
-      }
-    },
     "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juz, each with a small ring that fills as you read; tap one to jump, in the list too, and the qiraah joins them when you read another one. The name at the top always says what it means, how many ayahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the surah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juz begins to see where you are in both. At the top, beside Settings, are the Legend and a button that switches between the list and the pages. The previous and next surah are there before the first ayah too." : {
       "localizations" : {
         "en" : {
@@ -1543434,6 +1543471,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juzʾ, each with a small ring that fills as you read; tap one to jump, in the list too, and the qirāʾah joins them when you read another one. The name at the top always says what it means, how many āyahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the sūrah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juzʾ begins to see where you are in both. The Legend is at the top, beside Settings, and the previous and next sūrah are there before the first āyah too."
+          }
+        }
+      }
+    },
+    "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juz, each with a small ring that fills as you read; tap one to jump, in the list too, on a card that shows the surah and ayah you will land on: a wheel and a slider for all 604 pages, or all thirty juz at once, and the qiraah joins them when you read another one. The name at the top always says what it means, how many ayahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the surah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juz begins to see where you are in both, and what its colors mean. The previous and next surah are there before the first ayah too." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The list and the pages now look the same, with room for more of the Quran. At the bottom, between search and play, are the page and the juzʾ, each with a small ring that fills as you read; tap one to jump, in the list too, on a card that shows the sūrah and āyah you will land on: a wheel and a slider for all 604 pages, or all thirty juzʾ at once, and the qirāʾah joins them when you read another one. The name at the top always says what it means, how many āyahs it has, and whether it came down in Makkah or Madinah. Search looks in the page, the sūrah or the whole Quran in both, and shows how many matches each one has. Tap the line where a page or a juzʾ begins to see where you are in both, and what its colors mean. The previous and next sūrah are there before the first āyah too."
           }
         }
       }
@@ -1545126,6 +1545173,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മുസ്ഹഫ് ചെറുതായി എഴുതുന്ന ദീർഘസ്വരങ്ങൾ"
+          }
+        }
+      }
+    },
+    "The long “aa” after a fatha. A hamza on it (أ إ) is another letter, and a consonant; so is the hamzat al-wasl (ٱ) that opens a word." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The long “ā” after a fatḥah. A hamzah on it (أ إ) is another letter, and a consonant; so is the hamzat al-waṣl (ٱ) that opens a word."
+          }
+        }
+      }
+    },
+    "The long “oo” or “ee”, held for 2 counts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The long “ū” or “ī”, held for 2 counts."
           }
         }
       }
@@ -1586137,100 +1586204,6 @@
         }
       }
     },
-    "The printed mushaf of this riwayah is exact: the scanned pages of its published print. Its SELECTABLE TEXT is a beta transcription:\n\n%@" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "المصحف المطبوع لهذه الرواية دقيق: صفحاته الممسوحة ضوئيًا من طبعته المنشورة. أما «نصّه القابل للتحديد» فتفريغ تجريبي:\n\n%@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The printed muṣḥaf of this riwāyah is exact: the scanned pages of its published print. Its SELECTABLE TEXT is a beta transcription:\n\n%@"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اس روایت کا چھپا ہوا مصحف بالکل درست ہے: یہ اس کے شائع شدہ نسخے کے اسکین کیے ہوئے صفحات ہیں۔ البتہ اس کا «قابلِ انتخاب متن» ایک آزمائشی نقل ہے:\n\n%@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mushaf cetak riwayat ini akurat: halaman-halaman pindaian dari cetakan resminya. TEKS YANG DAPAT DIPILIH adalah transkripsi beta:\n\n%@"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mushaf bercetak bagi riwayat ini adalah tepat: halaman imbasan daripada cetakan terbitannya. TEKS YANG BOLEH DIPILIH pula ialah transkripsi beta:\n\n%@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu rivayetin basılı mushafı birebir doğrudur: yayımlanmış baskısının taranmış sayfalarıdır. SEÇİLEBİLİR METNİ ise beta bir aktarımdır:\n\n%@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le mushaf imprimé de cette riwaya est exact : ce sont les pages numérisées de son édition publiée. Son TEXTE SÉLECTIONNABLE est une transcription bêta :\n\n%@"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "এই রিওয়ায়াতের মুদ্রিত মুসহাফ নির্ভুল: এর প্রকাশিত মুদ্রণের স্ক্যান করা পৃষ্ঠা। তবে এর নির্বাচনযোগ্য লেখা একটি বেটা প্রতিলিপি:\n\n%@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Печатный мусхаф этого риваята точен: это отсканированные страницы его опубликованного издания. Его ВЫДЕЛЯЕМЫЙ ТЕКСТ представляет собой бета-расшифровку:\n\n%@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El mushaf impreso de esta riwaya es exacto: son las páginas escaneadas de su edición publicada. Su TEXTO SELECCIONABLE es una transcripción beta:\n\n%@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der gedruckte Mushaf dieser Riwaya ist exakt: die eingescannten Seiten ihres veröffentlichten Drucks. Sein AUSWÄHLBARER TEXT ist eine Beta-Transkription:\n\n%@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "इस रिवायत का छपा हुआ मुसहफ़ बिल्कुल सही है: ये उसके प्रकाशित संस्करण के स्कैन किए गए पृष्ठ हैं। लेकिन इसका “चुना जा सकने वाला टेक्स्ट” एक बीटा नक़ल है:\n\n%@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De gedrukte mushaf van deze riwayah is exact: de gescande pagina’s van de gepubliceerde druk. De SELECTEERBARE TEKST is een bètatranscriptie:\n\n%@"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "இந்த ரிவாயத்தின் அச்சிடப்பட்ட முஸ்ஹஃப் துல்லியமானது: அது அதன் வெளியிடப்பட்ட அச்சின் ஸ்கேன் செய்யப்பட்ட பக்கங்கள். அதன் தேர்ந்தெடுக்கக்கூடிய உரை ஒரு பீட்டா எழுத்துப்படி:\n\n%@"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഈ റിവായത്തിന്റെ അച്ചടിച്ച മുസ്ഹഫ് കൃത്യമാണ്: അതിന്റെ പ്രസിദ്ധീകരിച്ച പതിപ്പിന്റെ സ്കാൻ ചെയ്ത പേജുകൾ. എന്നാൽ അതിലെ തിരഞ്ഞെടുക്കാവുന്ന ടെക്സ്റ്റ് ഒരു ബീറ്റ പകർത്തലാണ്:\n\n%@"
-          }
-        }
-      }
-    },
     "The printed mushaf shows in page mode only." : {
       "localizations" : {
         "ar" : {
@@ -1604194,6 +1604167,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hetzelfde woord, met de kleine ṣād op de alif. ini mruʾun halaka"
+          }
+        }
+      }
+    },
+    "The same word, عَلَى (“on”), is written all three ways in the mushaf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same word, عَلَى (“on”), is written all three ways in the muṣḥaf."
           }
         }
       }
@@ -1634923,6 +1634906,7 @@
         }
       }
     },
+    "The ten readers, their narrators and the compilers of the hadith books now show the years they lived, from birth to death, wherever only the year of death stood. Where no book gives a year of birth, the year of death still stands alone." : {},
     "The ten readings and their riwayat" : {
       "localizations" : {
         "ar" : {
@@ -1635843,6 +1635827,188 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De test, oefeningen, tongbrekers"
+          }
+        }
+      }
+    },
+    "The text differs" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص مختلف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পাঠ ভিন্ন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text weicht ab"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto difiere"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte diffère"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लफ़्ज़ अलग है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksnya berbeda"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വാക്ക് വ്യത്യസ്തം"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksnya berbeza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tekst verschilt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отличается текст"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சொல் வேறுபடுகிறது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin farklı"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "متن مختلف ہے"
+          }
+        }
+      }
+    },
+    "The text is the same in every riwayah" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النص نفسه في كل الروايات"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতিটি রিওয়ায়াতে পাঠ একই"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text ist in jeder Riwaya gleich"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El texto es el mismo en todas las riwayat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le texte est le même dans toutes les riwayat"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर रिवायत में लफ़्ज़ एक ही हैं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksnya sama di setiap riwayat"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എല്ലാ റിവായത്തിലും വാക്കുകൾ ഒന്നുതന്നെ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teksnya sama dalam setiap riwayat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tekst is in elke riwayah hetzelfde"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Текст одинаков во всех риваятах"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எல்லா ரிவாயத்திலும் சொற்கள் ஒன்றே"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metin bütün rivayetlerde aynı"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر روایت میں متن ایک ہی ہے"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The text is the same in every riwāyah"
           }
         }
       }
@@ -1658979,6 +1659145,16 @@
         }
       }
     },
+    "The word is the same in every reading here: the same letters, the same vowels, the same meaning. Only how it is recited changes, by a rule of tajweed that reader keeps. Its letters wear the rule's own color, lightened. The accent color is for a word whose text differs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The word is the same in every reading here: the same letters, the same vowels, the same meaning. Only how it is recited changes, by a rule of tajwīd that reader keeps. Its letters wear the rule's own color, lightened. The accent color is for a word whose text differs."
+          }
+        }
+      }
+    },
     "The word itself" : {
       "localizations" : {
         "ar" : {
@@ -1671428,6 +1671604,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഇവ പ്രത്യേക മുദൂദ് (مُدُود) ആണ്, മദ്ദിന്റെ ബഹുവചനം. ഹംസയോ സുകൂനോ ശദ്ദോ നിയമം മാറ്റുന്നതിനാൽ സ്വാഭാവിക മദ്ദ് വെറും 2 ഹറകത്ത് അല്ലാതാകുമ്പോഴാണ് ഇവ ഉണ്ടാകുന്നത്."
+          }
+        }
+      }
+    },
+    "These are tajweed: each letter wears the color of the rule it is said by, not the color of a word that differs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These are tajwīd: each letter wears the color of the rule it is said by, not the color of a word that differs."
           }
         }
       }
@@ -1710159,6 +1710345,94 @@
         }
       }
     },
+    "Through the students of %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بواسطة تلاميذ %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-এর ছাত্রদের মাধ্যমে"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über die Schüler von %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A través de los alumnos de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, par ses élèves"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ के शागिर्दों के वास्ते से"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melalui murid-murid %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ എന്നവരുടെ ശിഷ്യരിലൂടെ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melalui murid-murid %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Via de leerlingen van %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через учеников имама %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ அவர்களின் மாணவர்கள் வழியாக"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğrencileri aracılığıyla: %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ کے شاگردوں کے واسطے سے"
+          }
+        }
+      }
+    },
     "Through the students of %@ · d. %@ AH" : {
       "localizations" : {
         "ar" : {
@@ -1710247,94 +1710521,6 @@
         }
       },
       "extractionState" : "stale"
-    },
-    "Through the students of %@ · d. %@ AH (%@ CE)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بواسطة تلاميذ %1$@ • ت. %2$@ هـ (%3$@ م)"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ کے شاگردوں کے واسطے سے • وفات %@ھ (%@ء)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melalui murid-murid %@ · w. %@ H (%@ M)"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melalui murid-murid %@ · w. %@ H (%@ M)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öğrencileri aracılığıyla: %@ · ö. %@ H (%@ M)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@, par ses élèves · m. %@ H (%@ apr. J.-C.)"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@-এর ছাত্রদের মাধ্যমে · মৃত্যু %@ হিজরি (%@ খ্রিষ্টাব্দ)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Через учеников имама %@ · ум. в %@ г. х. (%@ г.)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ के शागिर्दों के वास्ते से · वफ़ात %@ हिजरी (%@ ईसवी)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Über die Schüler von %@ · gest. %@ n. H. (%@ n. Chr.)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A través de los alumnos de %@ · m. %@ H (%@ d. C.)"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ എന്നവരുടെ ശിഷ്യരിലൂടെ · മരണം: %@ ഹി. (%@ ക്രി.വ.)"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ அவர்களின் மாணவர்கள் வழியாக · மறைவு: ஹி. %@ (கி.பி. %@)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Via de leerlingen van %@ · gest. %@ AH (%@ n.Chr.)"
-          }
-        }
-      }
     },
     "Thu" : {
       "localizations" : {
@@ -1740547,94 +1740733,6 @@
         }
       }
     },
-    "Turn on beta text?" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تشغيل النص التجريبي؟"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آزمائشی متن آن کریں؟"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nyalakan teks beta?"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hidupkan teks beta?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta metin açılsın mı?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activer le texte bêta ?"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "বেটা লেখা চালু করবেন?"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Включить бета-текст?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Activar el texto beta?"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta-Text aktivieren?"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बीटा टेक्स्ट चालू करें?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bètatekst inschakelen?"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பீட்டா உரையை ஆன் செய்யவா?"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ബീറ്റ ടെക്സ്റ്റ് ഓണാക്കണോ?"
-          }
-        }
-      }
-    },
     "Turn on prayer notifications, or nagging mode, to be reminded before each prayer and again every 15 minutes until you have prayed." : {
       "localizations" : {
         "ar" : {
@@ -1759304,6 +1759402,100 @@
         }
       }
     },
+    "Two years are reported for his birth, 119 and 130 AH. Ibn al-Jazari and adh-Dhahabi give neither, so the date is a rough one." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رُوي في مولده قولان: سنة ١١٩ وسنة ١٣٠ هـ. ولم يذكر ابن الجزري ولا الذهبي أيًّا منهما، فالتاريخ تقريبي."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ان کی پیدائش کے دو سال بتائے گئے ہیں: 119 اور 130 ہجری۔ ابن الجزری اور ذہبی نے ان میں سے کوئی بھی ذکر نہیں کیا، اس لیے یہ تاریخ اندازاً ہے۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada dua tahun yang disebutkan untuk kelahirannya, 119 dan 130 H. Ibn al-Jazari dan adh-Dhahabi tidak menyebutkan keduanya, jadi tanggal ini hanya perkiraan."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dua tahun disebut bagi kelahirannya, 119 dan 130 H. Ibn al-Jazari dan adh-Dhahabi tidak menyebut kedua-duanya, jadi tarikh ini hanya anggaran."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğumu için iki yıl aktarılır: hicri 119 ve 130. İbnü’l-Cezerî ve Zehebî ikisini de zikretmez; bu yüzden tarih yaklaşıktır."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux années sont rapportées pour sa naissance, 119 et 130 H. Ibn al-Jazari et adh-Dhahabi ne donnent ni l’une ni l’autre : la date est donc approximative."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "তাঁর জন্মের দুটি সাল বর্ণিত হয়েছে, ১১৯ ও ১৩০ হিজরি। ইবনুল জাযারী ও যাহাবী কোনোটিই উল্লেখ করেননি, তাই তারিখটি আনুমানিক।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "О годе его рождения есть два сообщения: 119 и 130 год хиджры. Ибн аль-Джазари и аз-Захаби не приводят ни того, ни другого, поэтому дата приблизительная."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se transmiten dos años para su nacimiento, 119 y 130 H. Ibn al-Jazari y adh-Dhahabi no dan ninguno de los dos, así que la fecha es aproximada."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für seine Geburt werden zwei Jahre überliefert, 119 und 130 n. H. Ibn al-Jazari und adh-Dhahabi nennen keines von beiden; das Datum ist also nur ungefähr."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उनकी पैदाइश के दो साल बताए गए हैं, 119 और 130 हिजरी। इब्नुल जज़री और ज़हबी ने इनमें से कोई भी नहीं लिखा, इसलिए यह तारीख़ अंदाज़न है।"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor zijn geboorte worden twee jaren overgeleverd, 119 en 130 AH. Ibn al-Jazari en adh-Dhahabi noemen geen van beide, dus de datum is bij benadering."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அவரது பிறப்புக்கு ஹிஜ்ரி 119, 130 என இரண்டு ஆண்டுகள் அறிவிக்கப்படுகின்றன. இப்னுல் ஜஸரீயும் தஹபீயும் இரண்டையும் குறிப்பிடவில்லை; எனவே இந்தத் தேதி தோராயமானதே."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അദ്ദേഹത്തിന്റെ ജനനത്തിന് ഹിജ്റ 119, 130 എന്നീ രണ്ട് വർഷങ്ങൾ പറയപ്പെടുന്നു. ഇബ്നുൽ ജസരിയും ദഹബിയും രണ്ടും പറയുന്നില്ല; അതിനാൽ ഈ തീയതി ഏകദേശം മാത്രമാണ്."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two years are reported for his birth, 119 and 130 AH. Ibn al-Jazarī and adh-Dhahabī give neither, so the date is a rough one."
+          }
+        }
+      }
+    },
     "Two-Page Spread" : {
       "localizations" : {
         "ar" : {
@@ -1772583,94 +1772775,6 @@
     },
     "Use minus and plus to correct the count." : {
       "localizations" : {}
-    },
-    "Use the Beta Text" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استخدام النص التجريبي"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آزمائشی متن استعمال کریں"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gunakan Teks Beta"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gunakan Teks Beta"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta Metni Kullan"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utiliser le texte bêta"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "বেটা লেখা ব্যবহার করুন"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Использовать бета-текст"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usar el texto beta"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beta-Text verwenden"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "बीटा टेक्स्ट इस्तेमाल करें"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gebruik de bètatekst"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "பீட்டா உரையைப் பயன்படுத்து"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ബീറ്റ ടെക്സ്റ്റ് ഉപയോഗിക്കൂ"
-          }
-        }
-      }
     },
     "Use the app on two devices and what you did on each is kept when iCloud brings them together: your notes, the start of a khatm, the pages you revised, your dhikr count and your best scores. Ayahs revised on the other device are not counted as revised today. A new phone set up from an old one is counted as its own device." : {
       "localizations" : {
@@ -1809788,6 +1809892,182 @@
         }
       }
     },
+    "What changes when you keep going" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما يتغير عند الوصل"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পড়ে গেলে যা বদলায়"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was sich beim Weiterlesen ändert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que cambia al seguir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui change quand on continue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मिलाकर पढ़ने पर जो बदलता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yang berubah saat dilanjutkan"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തുടർന്ന് ഓതുമ്പോൾ മാറുന്നത്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yang berubah apabila diteruskan"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat verandert als je doorleest"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что меняется, если читать дальше"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தொடர்ந்து ஓதும்போது மாறுவது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam ederken değişen"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آگے پڑھنے پر جو بدلتا ہے"
+          }
+        }
+      }
+    },
+    "What changes when you stop here" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما يتغير عند الوقف"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এখানে থামলে যা বদলায়"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was sich beim Anhalten ändert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que cambia al detenerse aquí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui change quand on s’arrête ici"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ रुकने पर जो बदलता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yang berubah saat berhenti di sini"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഇവിടെ നിർത്തുമ്പോൾ മാറുന്നത്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yang berubah apabila berhenti di sini"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat verandert als je hier stopt"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что меняется, если остановиться здесь"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இங்கே நிறுத்தும்போது மாறுவது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Burada durunca değişen"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "یہاں وقف کرنے پر جو بدلتا ہے"
+          }
+        }
+      }
+    },
     "What changes, place by place" : {
       "localizations" : {
         "ar" : {
@@ -1843830,6 +1844110,16 @@
         }
       }
     },
+    "Where one says a word by another rule of tajweed, Every Difference, above, shows it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where one says a word by another rule of tajwīd, Every Difference, above, shows it."
+          }
+        }
+      }
+    },
     "Where one says a word with another letter or sound, Every Difference, above, shows it." : {
       "localizations" : {
         "ar" : {
@@ -1845358,6 +1845648,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "സൂര്യൻ ഉദിക്കുന്നിടവും അസ്തമിക്കുന്നിടവും."
+          }
+        }
+      }
+    },
+    "Where the text is the same and only the tajweed differs, the letters wear that rule's own color, lightened." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where the text is the same and only the tajwīd differs, the letters wear that rule's own color, lightened."
           }
         }
       }
@@ -1878671,12 +1878971,12 @@
         }
       }
     },
-    "With Show Riwayah / Qiraah on, the qiraah now stands at the bottom of the reader in Hafs too, so you can read in another at any time. You pick it on one card: the ten readers, each with his city and his two narrators, one tap away. What This Adds, under that switch in Quran settings, lists every place in the app the qiraat appear. The readers are named as pills in more of those places: tap one to meet the imam." : {
+    "With Show Riwayah / Qiraah on, the qiraah now stands at the bottom of the reader in Hafs too, so you can read in another at any time. You pick it on one card: the ten readers, each in his city’s color, with the years he lived and his two narrators. Tap a name, or slide your finger over them and lift it on the one you want. Hafs, the default, has a ring around him, and a switch on the card adds the twelve beta riwayat. What This Adds, under that switch in Quran settings, lists every place in the app the qiraat appear. The readers are named as pills in more of those places: tap one to meet the imam." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With Show Riwāyah / Qirāʾah on, the qirāʾah now stands at the bottom of the reader in Ḥafṣ too, so you can read in another at any time. You pick it on one card: the ten readers, each with his city and his two narrators, one tap away. What This Adds, under that switch in Quran settings, lists every place in the app the qirāʾāt appear. The readers are named as pills in more of those places: tap one to meet the imām."
+            "value" : "With Show Riwāyah / Qirāʾah on, the qirāʾah now stands at the bottom of the reader in Ḥafṣ too, so you can read in another at any time. You pick it on one card: the ten readers, each in his city’s color, with the years he lived and his two narrators. Tap a name, or slide your finger over them and lift it on the one you want. Ḥafṣ, the default, has a ring around him, and a switch on the card adds the twelve beta riwāyāt. What This Adds, under that switch in Quran settings, lists every place in the app the qirāʾāt appear. The readers are named as pills in more of those places: tap one to meet the imām."
           }
         }
       }
@@ -1957754,6 +1958054,94 @@
         }
       }
     },
+    "c. %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نحو %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "env. %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏകദേശം %@"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kira-kira %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ок. %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுமார் %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yak. %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقریباً %@"
+          }
+        }
+      }
+    },
     "c. %@ AH" : {
       "localizations" : {
         "ar" : {
@@ -1957838,6 +1958226,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഏകദേശം %@ ഹി."
+          }
+        }
+      }
+    },
+    "c. %@ AH (d. %@ CE)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نحو %1$@ هـ (ت. %2$@ م)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক %1$@ হিজরি (মৃত্যু %2$@ খ্রিষ্টাব্দ)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %1$@ n. H. (gest. %2$@ n. Chr.)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. %1$@ H (m. %2$@ d. C.)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v. %1$@ H (m. %2$@ apr. J.-C.)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %1$@ हिजरी (वफ़ात %2$@ ईसवी)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar %1$@ H (w. %2$@ M)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏകദേശം %1$@ ഹി. (മരണം: %2$@ ക്രി.വ.)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kira-kira %1$@ H (w. %2$@ M)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %1$@ AH (gest. %2$@ n.Chr.)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ок. %1$@ г. х. (ум. %2$@ г.)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுமார் %1$@ ஹிஜ்ரி (மறைவு கி.பி. %2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yak. %1$@ H. (ö. M. %2$@)"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقریباً %1$@ھ (وفات %2$@ء)"
           }
         }
       }

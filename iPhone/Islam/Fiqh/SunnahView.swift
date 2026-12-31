@@ -244,8 +244,8 @@ struct SunnahArticlePage: View {
         List {
             Group {
                 #if os(iOS)
-                // The picture of the hour this sunnah falls in, as every article opens with one.
-                if let scene = ArticleScenes.sunnahs[entry.group.rawValue] {
+                // The picture of what this sunnah is about, as every article opens with one.
+                if let scene = ArticleScenes.sunnahPages[entry.id] ?? ArticleScenes.sunnahs[entry.group.rawValue] {
                     Section { ArticleSceneCard(scene: scene) }
                 }
                 #endif

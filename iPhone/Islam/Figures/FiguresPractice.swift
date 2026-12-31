@@ -107,7 +107,7 @@ extension ArticleFigures {
             .init("Before Fajr", 2, "2", 3), .init("Before Dhuhr", 4, "4", 2), .init("After Dhuhr", 2, "2", 2), .init("After Maghrib", 2, "2", 6), .init("After Isha", 2, "2", 4),
         ]))),
         "witrNight": ArticleFigure("The time of witr", note: "From after Isha until dawn, and the last of the night is best for whoever trusts themself to wake (Ṣaḥīḥ Muslim 755). " + example, .ring(FigureRing(kind: .day, parts: [
-            .init("Its time", h(20), h(29), 4, "From after Isha to dawn"), .init("The best of it", h(25.4), h(29), 2, "The last third"),
+            .init("Its time", h(20), h(29), 4, "From after Isha to dawn"), .init("The best of it", h(25.4), h(29), 2, "The end of the night"),
         ], center: "Witr", caption: "the odd one"))),
         "witrNumbers": ArticleFigure("An odd number", .bars(FigureBars(bars: [.init("The least", 1, "1", 2), .init("Three", 3, "3", 1), .init("Five", 5, "5", 1), .init("Seven", 7, "7", 1), .init("Nine", 9, "9", 1), .init("Eleven", 11, "11, his \u{FDFA} usual night prayer with witr", 4)]))),
         "nightThirds": ArticleFigure("The last third of the night", note: "When our Lord says: who calls on Me, that I may answer (Ṣaḥīḥ al-Bukhārī 1145). " + example, .ring(FigureRing(kind: .day, parts: [
@@ -181,6 +181,41 @@ extension ArticleFigures {
         "sunnahDay": ArticleFigure("One day by the Sunnah", note: example, .ring(FigureRing(kind: .day, parts: [
             .init("Night prayer", h(25.4), h(28.6), 4, "In the last third"), .init("Fajr and the morning words", h(5), h(6.33), 3, "Two rakʿah, then Fajr"), .init("Duha", h(6.65), h(11.9), 2, "Two rakʿah or more"), .init("A midday nap", h(13), h(13.75), 7, "To help the night"), .init("The evening words", h(16), h(18), 0, "Before sunset"), .init("Sleep, on the right side", h(21.5), h(25.4), 1, "With wuḍūʾ and the words of sleep"),
         ], center: "One day"))),
+    ]
+
+    /// The Sunnah pages' own (SunnahContent.swift), each fact from the hadith its page quotes.
+    static let sunnahFigures: [String: ArticleFigure] = [
+        "sutrahPlan": ArticleFigure("Where the sutrah stands", note: "Seen from above. ʿAṭāʾ put its height at a cubit or more (Sunan Abī Dāwūd 686, Ṣaḥīḥ al-Bukhārī 509).", .drawing(.sutrahPlan)),
+        "adhanLines": ArticleFigure("What to say after each line", note: "ʿUmar reported it from him (Ṣaḥīḥ Muslim 385).", .split(FigureSplit(root: "The muʾadhdhin finishes a line", rootNote: "and you answer it", branches: [
+            .init("Every other line", "The same words back", ["Allāhu akbar", "The two testimonies", "Lā ilāha illā llāh"], 1),
+            .init("The two summons", "Ḥayya ʿalā ṣ-ṣalāh and Ḥayya ʿalā l-falāḥ", ["Lā ḥawla wa-lā quwwata illā bi-llāh"], 2),
+        ]))),
+        "afterPrayerHundred": ArticleFigure("Ninety-nine, and one to seal the hundred", note: "Ṣaḥīḥ Muslim 597a.", .dots(FigureDots(groups: [
+            .init("Subḥāna llāh", 33, 1), .init("Al-ḥamdu li-llāh", 33, 2), .init("Allāhu akbar", 33, 5), .init("Lā ilāha illā llāhu waḥdahu lā sharīka lah", 1, 0),
+        ], across: 17, apart: true))),
+        "earlyNight": ArticleFigure("The shape of his night", note: "He slept the first of the night and stood the last of it (Ṣaḥīḥ al-Bukhārī 1146). " + example, .ring(FigureRing(kind: .day, parts: [
+            .init("Isha", h(19.5), h(20.5), 4, "Prayed in its time; sleep before it disliked"), .init("Sleep", h(20.5), h(25.4), 7, "Idle talk after Isha disliked"), .init("Night prayer", h(25.4), h(28.2), 2, "In the last third, then back to bed until the adhān"), .init("Fajr", h(5), h(6.33), 3, "Prayed fresh"),
+        ], center: "Early\nto bed"))),
+        "sharedDish": ArticleFigure("Eat from the sides", note: "Jāmiʿ at-Tirmidhī 1805.", .drawing(.sharedDish)),
+        "stomachThirds": ArticleFigure("If you must have more", note: "A few mouthfuls that keep the back straight are enough. If not, the stomach is shared in three (Sunan Ibn Mājah 3349).", .share(FigureShare(parts: [
+            .init("Food", 1, "a third", 2), .init("Drink", 1, "a third", 3), .init("Left empty for breath", 1, "a third", 7),
+        ]))),
+        "hemLengths": ArticleFigure("Where the hem falls", note: "The measure for a man, as Abū Saʿīd al-Khudrī reported it. Whoever trails the garment in pride has a threat of his own (Sunan Abī Dāwūd 4093).", .bands(FigureBands(levels: ["The knee", "Mid-shin", "The ankles", "The ground"], columns: [
+            .init("To mid-shin", [.init(0, 1, 5)]), .init("To the ankles", [.init(0, 2, 1)]), .init("Below them", [.init(0, 2, 7), .init(2, 2.75, 0)]),
+        ], legend: [("The way of the believer", 5), ("No sin", 1), ("In the Fire", 0)]))),
+        "hillWords": ArticleFigure("On the rises and the falls", note: "As Jābir described it (Ṣaḥīḥ al-Bukhārī 2993).", .drawing(.hillWords)),
+        "whiteMonth": ArticleFigure("Three days that cover a month", note: "Every good deed is counted ten times over, so three days stand for thirty (Ṣaḥīḥ al-Bukhārī 1976, Sunan an-Nasāʾī 2422).", .dots(FigureDots(groups: [
+            .init("1 to 12", 12, 7), .init("13 to 15", 3, 2), .init("16 to 30", 15, 7),
+        ], across: 10, legend: [("The white days: 13, 14 and 15", 2), ("The other days of the month", 7)]))),
+        "twoFastDays": ArticleFigure("Two days, one month apart", note: "The rewards are in Ṣaḥīḥ Muslim 1162, and the ninth of Muḥarram in 1134. The scholars read these sins as the minor ones; major sins need a repentance of their own.", .ring(FigureRing(kind: .year, parts: [
+            FigureRing.days("ʿĀshūrāʾ", 1, 9, 10, 1, "10 Muḥarram, with the 9th: the sins of the year before it"), FigureRing.days("ʿArafah", 12, 8.5, 9.5, 2, "9 Dhul-Ḥijjah, for whoever is not at Ḥajj: the year before it and the year after"),
+        ], center: "One year"))),
+        "tenDays": ArticleFigure("The first ten of Dhul-Ḥijjah", note: "He fasted the nine before the ʿĪd (Sunan Abī Dāwūd 2437).", .dots(FigureDots(groups: [.init("1 to 8", 8, 1), .init("9", 1, 2), .init("10", 1, 0)], across: 10, legend: [
+            ("The 1st to the 8th: fasted", 1), ("The 9th, ʿArafah: its fast wipes out two years of sin", 2), ("The 10th, ʿĪd al-Aḍḥā: no fast is kept", 0),
+        ]))),
+        "eidLoop": ArticleFigure("The morning of ʿĪd", note: "He went by one road and came back by another, and on foot (Ṣaḥīḥ al-Bukhārī 986, Sunan Ibn Mājah 1294). Greet those you meet: taqabbala llāhu minnā wa-minkum.", .cycle(FigureCycle(stages: [
+            .init("house.fill", "At home", "A full bath, and your best clothes", 1), .init("arrow.up.right.circle.fill", "The way out", "Walking if you can, saying the takbīr", 2), .init("sun.max.fill", "The prayer", "Women and children come too", 5), .init("arrow.uturn.down.circle.fill", "The way home", "By a different road", 4),
+        ], center: "Two roads"))),
     ]
 }
 #endif

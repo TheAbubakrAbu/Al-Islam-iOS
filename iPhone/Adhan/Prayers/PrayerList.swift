@@ -95,7 +95,7 @@ struct PrayerList: View {
 
         /// The glyph beside each layout in the Adhan tab's ⋯ More menu (`AdhanView.adhanMoreItems`).
         /// Not `square.grid.2x2.fill`: that symbol's name stood in for a menu item's title under
-        /// VoiceOver once (Docs/Product/Simple Mode Guide.md).
+        /// VoiceOver once.
         var menuSymbol: String {
             switch self {
             case .tiles: return "square.grid.2x2"
@@ -285,7 +285,7 @@ struct PrayerList: View {
         Section(header: header) {
             prayerContentStack
         }
-        // On the section, not on the date footer it used to sit on: Simple Mode unmounts that footer
+        // On the section, not on the date footer it used to sit on: that footer went
         // the moment the list is back on today, in the same update, so a Back to Today could leave the
         // sky's moon previewing the other night (2026-10-10).
         .onChange(of: selectedDate) { newDate in
@@ -356,12 +356,8 @@ struct PrayerList: View {
             NotificationPauseFooter()
         }
         #endif
-        // Simple Mode (Docs/Product/Simple Mode Guide.md): the traveling banner atop the tab already says what
-        // the footer says.
         #if os(iOS)
-        if !settings.hides(.travelFooter) {
-            travelModeFooter
-        }
+        travelModeFooter
         #endif
         optionalPrayersFooter
     }
@@ -381,13 +377,9 @@ struct PrayerList: View {
             Divider()
 
             // Both disclosures share one line - two half-width pills instead of two stacked full-width ones.
-            footerButtonPair {
-                // Simple Mode keeps the Rakaah Guide (a beginner's question) and leaves Optional Times
-                // to Settings > Prayer Settings > Optional Prayers.
-                if !settings.hides(.optionalTimes) {
-                    footerActionButton(String(localized: "Optional Times"), isExpanded: showOptionalPrayerToggles) {
-                        showOptionalPrayerToggles.toggle()
-                    }
+            CardButtonRow {
+                footerActionButton(String(localized: "Optional Times"), isExpanded: showOptionalPrayerToggles) {
+                    showOptionalPrayerToggles.toggle()
                 }
 
                 footerActionButton(String(localized: "Rakaah Guide"), isExpanded: showRakaahGuide) {
@@ -395,7 +387,7 @@ struct PrayerList: View {
                 }
             }
 
-            if showOptionalPrayerToggles, !settings.hides(.optionalTimes) {
+            if showOptionalPrayerToggles {
                 VStack(spacing: 10) {
                     optionalPrayerToggle("Duhaa".prayerDisplay, isOn: $adhanSettings.showDuha)
                     optionalPrayerToggle(String(localized: "Islamic Midnight"), isOn: $adhanSettings.showIslamicMidnight)
@@ -1070,7 +1062,9 @@ struct PrayerList: View {
                 prayer: prayer,
                 timeWindowText: timeWindowText(for: prayer, in: prayers),
                 referenceText: prayerReferenceText(for: prayer),
-                headerAccessory: detailBell(for: prayer)
+                headerAccessory: detailBell(for: prayer),
+                day: prayers,
+                windowEnd: nextAfter(prayer, in: prayers)?.time
             )
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -1096,7 +1090,7 @@ struct PrayerList: View {
                 } else {
                     Self.travelingModeDescription
 
-                    footerButtonPair {
+                    CardButtonRow {
                         fullPrayersButton
 
                         // The footer explains Qasr but gave no way OUT of it: turning traveling mode off meant
@@ -1168,7 +1162,7 @@ struct PrayerList: View {
             }
 
             if isShowingDifferentDay {
-                footerButtonPair {
+                CardButtonRow {
                     footerActionButton(compareToday ? String(localized: "Hide Comparison") : String(localized: "Compare Today")) {
                         compareToday.toggle()
                     }
@@ -1271,8 +1265,8 @@ struct PrayerList: View {
     /// Pass `isExpanded` for buttons that disclose content below: they get a rotating chevron, so the
     /// title can stay short ("Rakaah Guide") instead of carrying a Show/Hide prefix.
     ///
-    /// A real `Button` (plain style, so it looks exactly as the tap-gesture pill did): VoiceOver hears a
-    /// button, and a disclosure one also says whether it is open.
+    /// A real `Button`, in the look every button in a card has: VoiceOver hears a button, and a disclosure one
+    /// also says whether it is open.
     private func footerActionButton(_ title: String, isExpanded: Bool? = nil, action: @escaping () -> Void) -> some View {
         Button {
             settings.hapticFeedback()
@@ -1290,26 +1284,9 @@ struct PrayerList: View {
                         .accessibilityHidden(true)
                 }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .foregroundColor(settings.adhanInk(.words))
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(8)
-            .conditionalGlassEffect()
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(tint: settings.adhanInk(.words)))
         .accessibilityValue(isExpanded.map { $0 ? String(localized: "Expanded") : String(localized: "Collapsed") } ?? "")
-    }
-
-    /// Two footer pills side by side, or stacked once the text is too large for half a row each.
-    @ViewBuilder
-    private func footerButtonPair<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            VStack(spacing: 10) { content() }
-        } else {
-            HStack(spacing: 10) { content() }
-        }
     }
 
     /// While the sun is being dragged along `SkyView`'s arc, the highlight follows the dragged moment rather
@@ -1365,6 +1342,20 @@ struct PrayerList: View {
     /// "Until Asr at 4:52 PM (3h 38m)" - the span from THIS prayer's time to the next one in the displayed
     /// timeline, not from now. The last entry of the day rolls over to the next day's Fajr.
     private func timeWindowText(for prayer: Prayer, in prayers: [Prayer]) -> String? {
+        guard let next = nextAfter(prayer, in: prayers) else { return nil }
+
+        let minutes = Int(next.time.timeIntervalSince(prayer.time) / 60)
+        let duration: String
+        switch (minutes / 60, minutes % 60) {
+        case (0, let m):        duration = String(localized: "\(m)m")
+        case (let h, 0):        duration = String(localized: "\(h)h")
+        case (let h, let m):    duration = String(localized: "\(h)h \(m)m")
+        }
+
+        return String(localized: "Until \(next.displayName) at \(settings.formatDate(next.time)) (\(duration))")
+    }
+
+    private func nextAfter(_ prayer: Prayer, in prayers: [Prayer]) -> Prayer? {
         let sorted = prayers.sorted { $0.time < $1.time }
 
         var next: Prayer?
@@ -1385,16 +1376,7 @@ struct PrayerList: View {
         }
 
         guard let next, next.time > prayer.time else { return nil }
-
-        let minutes = Int(next.time.timeIntervalSince(prayer.time) / 60)
-        let duration: String
-        switch (minutes / 60, minutes % 60) {
-        case (0, let m):        duration = String(localized: "\(m)m")
-        case (let h, 0):        duration = String(localized: "\(h)h")
-        case (let h, let m):    duration = String(localized: "\(h)h \(m)m")
-        }
-
-        return String(localized: "Until \(next.displayName) at \(settings.formatDate(next.time)) (\(duration))")
+        return next
     }
 
     private func prayerReferenceText(for prayer: Prayer) -> String? {
@@ -1866,6 +1848,9 @@ private struct PrayerDetailBlock: View {
     let referenceText: String?
     /// Drawn at the end of the title line: the bell, where the layout's rows draw none.
     var headerAccessory: AnyView? = nil
+    /// The day's times and where this one's window ends, for the strip under the words. The Watch passes neither.
+    var day: [Prayer] = []
+    var windowEnd: Date? = nil
 
     private var isOptionalPrayer: Bool {
         Settings.optionalPrayerNames.contains(prayer.nameTransliteration)
@@ -1988,6 +1973,12 @@ private struct PrayerDetailBlock: View {
                 .font(.footnote)
                 .foregroundColor(.primary)
                 .lineLimit(2)
+
+                #if os(iOS)
+                if let windowEnd {
+                    PrayerWindowStrip(day: day, prayer: prayer, end: windowEnd, ink: chip.fill)
+                }
+                #endif
             }
 
             // A combined row is titled "Daytime" / "Nighttime" and never names the two prayers it stands for,
@@ -2063,6 +2054,14 @@ private struct PrayerDetailBlock: View {
                 .font(.footnote)
                 .padding(.top, 2)
 
+                #if os(iOS)
+                // The post and its two shadows at today's scale, which the two lines under it put in words.
+                if let place = settings.currentLocation, let noon = ShadowDay.noonRatio(on: prayer.time, at: place), noon <= 8 {
+                    AsrShadowPicture(noon: noon, accent: accent)
+                        .padding(.vertical, 4)
+                }
+                #endif
+
                 Text(settings.hanafiMadhab
                      ? "The majority (Shāfiʿī/Mālikī/Ḥanbalī) time, when an object’s shadow equals its length."
                      : "The Ḥanafī time, when an object’s shadow reaches twice its length.")
@@ -2092,6 +2091,63 @@ private struct PrayerDetailBlock: View {
         }
     }
 }
+
+#if os(iOS)
+/// The day and its night from one Fajr to the next, with the opened prayer's own stretch lit and a line at now:
+/// how long there is to pray it, beside how long the others have.
+private struct PrayerWindowStrip: View {
+    let day: [Prayer]
+    let prayer: Prayer
+    let end: Date
+    let ink: Color
+
+    @Environment(\.layoutDirection) private var direction
+
+    private static let length: TimeInterval = 24 * 3600
+
+    var body: some View {
+        // From Fajr itself, so the night is not cut in two. A day without one (a list still loading) has no strip.
+        if let start = day.first(where: { $0.nameTransliteration == "Fajr" })?.time {
+            // An optional time after midnight carries the morning's date, before Fajr.
+            let from = prayer.time < start ? prayer.time.addingTimeInterval(Self.length) : prayer.time
+            let until = from.addingTimeInterval(end.timeIntervalSince(prayer.time))
+            let marks = day.filter { !Settings.optionalPrayerNames.contains($0.nameTransliteration) }.sorted { $0.time < $1.time }
+            Canvas { context, size in
+                let place: (Date) -> CGFloat = { date in
+                    let along = min(max(date.timeIntervalSince(start) / Self.length, 0), 1) * size.width
+                    return direction == .rightToLeft ? size.width - along : along
+                }
+                let track = CGRect(x: 0, y: size.height - 8, width: size.width, height: 8)
+                context.fill(Path(roundedRect: track, cornerRadius: 4), with: .color(.primary.opacity(0.1)))
+                let edges = [place(from), place(until)].sorted()
+                let lit = CGRect(x: edges[0], y: track.minY, width: max(edges[1] - edges[0], 4), height: 8)
+                context.fill(Path(roundedRect: lit, cornerRadius: 4), with: .color(ink))
+                var last = -CGFloat.infinity
+                for mark in marks {
+                    let x = place(mark.time), isThis = mark.nameTransliteration == prayer.nameTransliteration
+                    if !lit.insetBy(dx: -2, dy: 0).contains(CGPoint(x: x, y: track.midY)) {
+                        context.fill(Path(CGRect(x: x - 0.5, y: track.minY + 1.5, width: 1, height: 5)), with: .color(.primary.opacity(0.35)))
+                    }
+                    var symbol = context.resolve(Image(systemName: mark.image))
+                    symbol.shading = .color(isThis ? ink : .secondary)
+                    let glyph: CGFloat = 12, center = min(max(x, glyph / 2), size.width - glyph / 2)
+                    guard isThis || abs(center - last) >= glyph + 2 else { continue }
+                    last = center
+                    context.draw(symbol, in: CGRect(x: center - glyph / 2, y: 0, width: glyph, height: glyph))
+                }
+                let now = Date()
+                if now > start, now < start.addingTimeInterval(Self.length) {
+                    let line = CGRect(x: place(now) - 1, y: track.minY - 3, width: 2, height: 11)
+                    context.fill(Path(roundedRect: line.insetBy(dx: -1.5, dy: 0), cornerRadius: 2), with: .color(Color(.systemBackground)))
+                    context.fill(Path(roundedRect: line, cornerRadius: 1), with: .color(.primary))
+                }
+            }
+            .frame(height: 24)
+            .accessibilityHidden(true)
+        }
+    }
+}
+#endif
 
 /// An optional prayer explained in a few short parts under a name each: its time, how many rakahs, why it is
 /// prayed. On Duhaa's card the other optional prayers follow, a line or two each, and on the phone each opens

@@ -851,13 +851,13 @@ def qiraat_rows(group: str, riwayaat: bool):
         master = masters[master_id]
         if not riwayaat:
             ordinal = (seven + three).index(master_id) + 1
-            rows.append(f"{ordinal}. {master_id} ({master['arabic']}), {master['city']}, died {master['diedAH']} AH: "
+            rows.append(f"{ordinal}. {master_id} ({master['arabic']}), {master['city']}, {_english_years(master)}: "
                         f"{master['today'].split('.')[0]}.")
             arabic.append(master["arabic"])
             continue
         for n in narrators:
             if n["master"] == master_id:
-                rows.append(f"{n['name']} an {re.sub(r'^Abu ', 'Abi ', master_id)} ({n['arabic']}), {n['city']}, died {n['diedAH']} AH: {n['today'].split('.')[0]}.")
+                rows.append(f"{n['name']} an {re.sub(r'^Abu ', 'Abi ', master_id)} ({n['arabic']}), {n['city']}, {_english_years(n)}: {n['today'].split('.')[0]}.")
                 arabic.append(n["arabic"])
     return rows, " ".join(arabic)
 
@@ -948,25 +948,35 @@ def _qiraat_chain(master_id: str):
     arabic = [prophet[1]] + [companions[c][1] for c in cases] + [t[1] for t in teachers] + [master["arabic"]]
     if teachers:
         layers.append(["THE IMAM'S TEACHERS", people(teachers)])
-    layers.append(["THE IMAM", [f"{master_id}, {master['city']} · d. {master['diedAH']} AH ({master['diedCE']} CE)"]])
+    layers.append(["THE IMAM", [f"{master_id}, {master['city']} · {_lifespan(master)}"]])
     for n in (n for n in narrators if n["master"] == master_id):
         links, students = roads[n["tag"]]
         layers.append([None, None])
         if links:
             layers.append(["THE LINK" if len(links) == 1 else "THE LINKS", people(reversed(links))])
-        layers.append(["THE NARRATOR", [f"{n['name']}, {n['city']} · d. {n['diedAH']} AH ({n['diedCE']} CE)"]])
+        layers.append(["THE NARRATOR", [f"{n['name']}, {n['city']} · {_lifespan(n)}"]])
         if students:
             layers.append(["HIS STUDENTS", people(students)])
         arabic += [x[1] for x in links] + [n["arabic"]] + [x[1] for x in students]
     return layers_text(layers), " ".join(arabic)
 
 
-def _lifespan(profile, imam: bool) -> str:
-    """`QiraahMasterProfile.lifespan` / `RiwayahNarratorProfile.lifespan`."""
-    born, died = profile["bornAH"], profile["diedAH"]
-    if imam:
-        return f"d. {died} AH ({profile['diedCE']} CE)" if born is None else f"{born}\u2013{died} AH (d. {profile['diedCE']} CE)"
-    return f"d. {died} AH ({profile['diedCE']} CE)" if born is None else f"{born}\u2013{died} AH (d. {profile['diedCE']} CE)"
+def _english_years(profile) -> str:
+    """`QiraatProfiles.englishYears`: both years, or the death alone where no birth is recorded."""
+    if profile["bornAH"] is None:
+        return f"died {profile['diedAH']} AH"
+    return f"{'c. ' if 'bornAbout' in profile else ''}{profile['bornAH']}\u2013{profile['diedAH']} AH"
+
+
+def _years(profile) -> str:
+    """`QiraatProfiles.years`, in English."""
+    return re.sub(r"^died", "d.", _english_years(profile))
+
+
+def _lifespan(profile) -> str:
+    """`QiraatProfiles.lifespan`, in English."""
+    ce = f"{profile['diedCE']} CE"
+    return f"{_years(profile)} ({ce})" if profile["bornAH"] is None else f"{_years(profile)} (d. {ce})"
 
 
 def _page_id(prefix: str, key: str) -> str:
@@ -996,11 +1006,11 @@ def qiraat_profile_articles():
         m = masters[master_id]
         its = [n for n in narrators if n["master"] == master_id]
         chain, chain_arabic = _qiraat_chain(master_id)
-        rows = [f"{n['name']} ({n['arabic']}), {n['city']} · d. {n['diedAH']} AH." for n in its]
+        rows = [f"{n['name']} ({n['arabic']}), {n['city']} · {_years(n)}." for n in its]
         if len(its) == 2 and all(n["tag"] in notes["shared"] for n in its):
             rows.append(notes["sharedTextShortNote"])
         page(_page_id("QiraahMaster", m["key"]), master_id, [
-            ("", ["THE IMAM · ONE OF THE TEN", f"{m['fullName']} ({m['arabic']})", f"{m['city']} · {_lifespan(m, True)}", m["summary"]], [m["arabic"]]),
+            ("", ["THE IMAM · ONE OF THE TEN", f"{m['fullName']} ({m['arabic']})", f"{m['city']} · {_lifespan(m)}", m["summary"]], [m["arabic"]]),
             ("BIOGRAPHY", m["paragraphs"], []),
             ("WHAT STANDS OUT IN THIS READING", [f"• {h}" for h in m["hallmarks"]] + [notes["pageShowsOnlyPart"]], []),
             ("RECITED TODAY", [m["today"]], []),
@@ -1013,7 +1023,7 @@ def qiraat_profile_articles():
             chain, chain_arabic = _qiraat_chain(master_id)
             sections = [
                 ("", [f"THE NARRATOR · RIWAYAH OF {master_id.upper()}", f"{n['fullName']} ({n['arabic']})",
-                      f"{n['city']} · {_lifespan(n, False)}", n["summary"]], [n["arabic"]]),
+                      f"{n['city']} · {_lifespan(n)}", n["summary"]], [n["arabic"]]),
                 ("BIOGRAPHY", n["paragraphs"], []),
             ]
             if n["tag"] in notes["shared"]:
@@ -1023,7 +1033,7 @@ def qiraat_profile_articles():
                 ("WHAT STANDS OUT IN THIS RIWAYAH", [f"• {h}" for h in n["hallmarks"]] + [notes["pageShowsOnlyPart"]], []),
                 ("THE CHAIN TO THE PROPHET ﷺ", [_qiraat_sentence(master_id, n["tag"]), chain, footer], [chain_arabic]),
                 ("RECITED TODAY", [n["today"]], []),
-                ("THE READING IT NARRATES", [f"{master_id} ({m['arabic']}), {m['city']} · d. {m['diedAH']} AH."], [m["arabic"]]),
+                ("THE READING IT NARRATES", [f"{master_id} ({m['arabic']}), {m['city']} · {_years(m)}."], [m["arabic"]]),
             ]
             page(_page_id("RiwayahNarrator", n["key"]), n["name"], sections)
     return found
@@ -1929,14 +1939,14 @@ def lengths_text(items) -> str:
 def write_figure_homes():
     """iPhone/Islam/Figures/FigureHomes.swift: the pages each figure of `ArticleFigures` stands in, read off
     the sources, so the Atlas (every place on every article's map) can say which pages a place is on. A page
-    is an article's view, or a prophecy, a prophet's miracle or a miracle of the Quran by `PicturePage`'s ids."""
+    is an article's view, or a prophecy, a prophet's miracle, a miracle of the Quran or a sunnah by `PicturePage`'s ids."""
     named = re.compile(r'(?:\.figure|ArticleFigureCard)\("(\w+)"\)')
     homes = {}
     for path in sorted((ROOT / "iPhone/Islam").rglob("*.swift")):
         if path.parent.name == "Figures" or path.name == "ArticleVisuals.swift":
             continue
         prefix = {"PropheciesContent.swift": "Prophecy-", "ProphetMiraclesContent.swift": "ProphetMiracle-",
-                  "MiracleCards.swift": "Miracle-"}.get(path.name)
+                  "MiracleCards.swift": "Miracle-", "SunnahContent.swift": ""}.get(path.name)
         page = None
         for line in path.read_text(encoding="utf-8").split("\n"):
             if prefix == "Miracle-":
@@ -1946,7 +1956,7 @@ def write_figure_homes():
                         if prefix + slug not in homes.setdefault(key, []):
                             homes[key].append(prefix + slug)
                 continue
-            elif prefix:
+            elif prefix is not None:
                 start = re.match(r'\s*\.init\(id: "([^"]+)"', line)
             else:
                 start = re.match(r"struct (\w+): View", line)

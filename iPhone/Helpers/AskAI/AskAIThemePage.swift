@@ -38,6 +38,9 @@ struct AskAIThemePage: View {
 
     @State private var parts: [Part] = []
     @State private var verses = 0
+    /// How many of its ayahs each surah holds, and the first row of each: the columns over the headings.
+    @State private var spread: [Int: Int] = [:]
+    @State private var firstRows: [Int: String] = [:]
     @State private var narrations = 0
     @State private var isLoaded = false
 
@@ -74,6 +77,10 @@ struct AskAIThemePage: View {
     }
 
     private var page: some View {
+        ScrollViewReader { proxy in list(proxy) }
+    }
+
+    private func list(_ proxy: ScrollViewProxy) -> some View {
         List {
             Group {
                 if isLoaded {
@@ -81,6 +88,16 @@ struct AskAIThemePage: View {
                         eyebrow: String(localized: "Theme"), systemImage: "square.grid.2x2.fill",
                         headline: theme?.title ?? "", message: "", stats: stats
                     ).folding(.message))
+
+                    #if HAS_QURAN
+                    if SurahSpread.isWorthDrawing(spread) {
+                        Section {
+                            SurahSpread(counts: spread, unit: { ($0 == 1 ? String(localized: "\($0) ayah") : String(localized: "\($0) ayahs")).localizedDigits }) { surah in
+                                if let row = firstRows[surah] { proxy.scrollTo(row, anchor: .center) }
+                            }
+                        }
+                    }
+                    #endif
 
                     ForEach(parts) { part in
                         // No count beside it: a heading here is a phrase that wraps, and the card above
@@ -150,6 +167,7 @@ struct AskAIThemePage: View {
         #endif
         var found: [Part] = []
         var verseCount = 0, narrationCount = 0
+        var held: [Int: Set<Int>] = [:], firsts: [Int: String] = [:]
         for (index, facet) in theme.facets.enumerated() {
             var rows: [Row] = []
             for member in facet.members where theme.members.indices.contains(member) {
@@ -159,6 +177,8 @@ struct AskAIThemePage: View {
                     if let surah = QuranData.shared.surah(surahID), let ayah = QuranData.shared.ayah(surah: surahID, ayah: ayahID) {
                         rows.append(Row(id: "\(surahID):\(ayahID)", passage: .verse(surah, ayah)))
                         verseCount += 1
+                        held[surahID, default: []].insert(ayahID)
+                        if firsts[surahID] == nil { firsts[surahID] = "\(surahID):\(ayahID)" }
                     }
                     #else
                     _ = (surahID, ayahID)
@@ -182,6 +202,8 @@ struct AskAIThemePage: View {
         guard !Task.isCancelled else { return }
         parts = found
         verses = verseCount
+        spread = held.mapValues(\.count)
+        firstRows = firsts
         narrations = narrationCount
         isLoaded = true
     }

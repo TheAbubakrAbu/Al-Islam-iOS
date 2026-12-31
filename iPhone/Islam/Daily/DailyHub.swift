@@ -174,7 +174,55 @@ struct DailyHubView: View {
             headline: Date().formatted(Date.FormatStyle(date: .complete, time: .omitted, calendar: Calendar(identifier: .gregorian))),
             source: hijriLine,
             message: rolloverLine
-        ))
+        ) {
+            // The day the picks belong to, filled to now: how long they stay, seen instead of read.
+            DataStretchBar(start: .init(title: turnsAtFajr ? String(localized: "Fajr") : String(localized: "Midnight"),
+                                        systemImage: turnsAtFajr ? "sunrise.fill" : "moon.stars.fill", date: lastRollover),
+                           end: .init(title: turnsAtFajr ? String(localized: "New at Fajr") : String(localized: "New at Midnight"),
+                                      systemImage: "arrow.triangle.2.circlepath", date: settings.nextDailyRollover()))
+                .padding(.top, 4)
+        }.scene(skyScene).folding(.message))
+    }
+
+    private var turnsAtFajr: Bool {
+        #if HAS_ADHAN
+        return settings.dailyRolloverAtFajr && settings.dailyFajr(for: settings.nextDailyRollover()) != nil
+        #else
+        return false
+        #endif
+    }
+
+    /// When today's picks came in: the Fajr behind us, or midnight.
+    private var lastRollover: Date {
+        let calendar = Calendar.current, now = Date()
+        #if HAS_ADHAN
+        if turnsAtFajr {
+            if let fajr = settings.dailyFajr(for: now), fajr <= now { return fajr }
+            if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), let fajr = settings.dailyFajr(for: yesterday) { return fajr }
+        }
+        #endif
+        return calendar.startOfDay(for: now)
+    }
+
+    /// The painting for the hour it is: first light, day, last light, night. By the sun where the reader is, by
+    /// the clock where no place is known.
+    private var skyScene: String {
+        let now = Date(), hour = Calendar.current.component(.hour, from: now)
+        #if HAS_ADHAN
+        if let place = settings.currentLocation {
+            let height = Celestial.sun(at: now, latitude: place.latitude, longitude: place.longitude).altitude
+            if height < -6 { return "nightSky" }
+            if height > 8 { return "meadow" }
+            let later = Celestial.sun(at: now.addingTimeInterval(600), latitude: place.latitude, longitude: place.longitude).altitude
+            return later > height ? "dawn" : "lastLight"
+        }
+        #endif
+        switch hour {
+        case 5 ..< 8: return "dawn"
+        case 8 ..< 17: return "meadow"
+        case 17 ..< 20: return "lastLight"
+        default: return "nightSky"
+        }
     }
 
     /// The Arabic Hijri date in an Arabic interface, the English one otherwise; nil without prayer times.
@@ -209,7 +257,6 @@ struct DailyHubView: View {
                 shuffleButton(label: String(localized: "Shuffle the Ayah of the Day")) {
                     withAnimation(.easeInOut) { settings.shuffleAyahOfTheDay() }
                 }
-                .hiddenInSimple(.dailyHubShuffles)
             }) {
                 VStack(alignment: .leading, spacing: 12) {
                     // The reader's own row (`ListedAyahRow`): the ⋯ and the hold carry Share, Copy,
@@ -289,7 +336,6 @@ struct DailyHubView: View {
                 shuffleButton(label: String(localized: "Shuffle the Hadith of the Day")) {
                     Task { await hadithStore.shuffleDailyHadith() }
                 }
-                .hiddenInSimple(.dailyHubShuffles)
             }) {
                 VStack(alignment: .leading, spacing: 12) {
                     // The Hadith tab's own row, the whole narration: the ⋯ and the hold carry Share,
@@ -645,9 +691,6 @@ struct IslamTodaySection: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @Binding var openDoor: IslamTodayDoor?
-    /// The header's Show All, the door to the Today screen; off where Simple Mode moves Today into the
-    /// ⋯ menu (`.cardTodayPills`), so the tab never offers it twice.
-    var showsTodayDoor: Bool = true
     /// False while the host's stack is mid-push: a tap then does nothing (two pushes in one frame).
     var canOpen: () -> Bool = { true }
 
@@ -775,16 +818,14 @@ struct IslamTodaySection: View {
         // START HERE and FAVORITES, which left them in the middle (Abu, 2026-12-19).
         SectionHeaderLine(String(localized: "TODAY"), icon: NewerSymbol.named("sun.horizon.fill"), accentTitle: true,
                           forceStacked: dynamicTypeSize.isAccessibilitySize) {
-            if showsTodayDoor {
-                HStack(spacing: 6) {
-                    if capsulesRideInHeader {
-                        ForEach(capsuleDoors) { door in
-                            SectionHeaderPill(door.title, systemImage: door.systemImage, action: door.action)
-                        }
+            HStack(spacing: 6) {
+                if capsulesRideInHeader {
+                    ForEach(capsuleDoors) { door in
+                        SectionHeaderPill(door.title, systemImage: door.systemImage, action: door.action)
                     }
-                    SectionHeaderPill(String(localized: "Show All")) { open(.today, haptic: false) }
-                        .accessibilityHint("Everything of the day on one screen")
                 }
+                SectionHeaderPill(String(localized: "Show All")) { open(.today, haptic: false) }
+                    .accessibilityHint("Everything of the day on one screen")
             }
         }
     }
@@ -806,10 +847,10 @@ struct IslamTodaySection: View {
 
     /// Once the Tutorial and Need a Hand? have been opened and gone, the short doors left stand beside
     /// Show All and the section loses its last row (Abu, 2026-12-20: "if about is the only tool left lets
-    /// put it next to show all"). Not where there is no Show All to stand beside (Simple Mode), nothing
+    /// put it next to show all"). Not where there is nothing
     /// else in the section, or an accessibility text size, where the header is stacked already.
     private var capsulesRideInHeader: Bool {
-        showsTodayDoor && hasContent && !dynamicTypeSize.isAccessibilitySize && capsuleDoors.count <= 2
+        hasContent && !dynamicTypeSize.isAccessibilitySize && capsuleDoors.count <= 2
     }
 
     // MARK: Layout

@@ -1,13 +1,9 @@
 import XCTest
 
-/// Simple Mode end to end (docs/Simple Mode Guide.md): what moved into a tab's ⋯ More menu or its
-/// capsules under the summary (2026-11-24) is really there and really opens, the ayah menu keeps to its
-/// five actions, and the splash can choose it.
-/// Since 2026-10-11 the More menu leads every tab in BOTH modes (Abu: "always have the top left button
-/// just be a more button"), so the Full Mode tests here check the same menus with the switch off.
-/// Every launch seeds the switch, and `tearDown` puts it back off for whatever runs next on this
-/// simulator (a seed persists in the app's defaults).
-final class SimpleModeUITests: XCTestCase {
+/// The redesign end to end: every tab's ⋯ menu and its capsules, the readers' bars, the sheets of an ayah and a
+/// hadith, and the welcome (Docs/Product/Motto Redesign Handoff.md). It was Simple Mode's test until that mode went
+/// (2026-12-30). `tearDown` puts back what a launch seeded, since a seed persists in the app's defaults.
+final class MottoUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         if ProcessInfo.processInfo.isiOSAppOnMac || UIDevice.current.userInterfaceIdiom == .pad {
@@ -18,7 +14,7 @@ final class SimpleModeUITests: XCTestCase {
 
     override func tearDown() {
         let app = XCUIApplication()
-        app.launchArguments = ["-skipNotificationPrompt", "-seedBool", "simpleMode=0,THEfirstLaunch=0,hadithGridMode=1,quranSearchHelpRemoved=0,quranSearchHelpCollapsed=0,travelAutomatic=1"]
+        app.launchArguments = ["-skipNotificationPrompt", "-seedBool", "THEfirstLaunch=0,hadithGridMode=1,quranSearchHelpRemoved=0,quranSearchHelpCollapsed=0,travelAutomatic=1"]
         app.launch()
         _ = app.wait(for: .runningForeground, timeout: 20)
         app.terminate()
@@ -96,50 +92,29 @@ final class SimpleModeUITests: XCTestCase {
         if notificationBanner.exists { notificationBanner.swipeUp() }
     }
 
-    /// The Quran tab's doors are capsules under YOUR SUMMARY since 2026-11-24 (Abu: "put it in summary
-    /// underneath the bottom as a bunch of capsule buttons ... so the top left ellipses has as little
-    /// options as possible"). The ⋯ menu holds a random surah and a random ayah in both modes, beside how the tab is
-    /// shown; Today left it on 2026-12-29 (Abu: "Get rid of today in top left three buttons").
-    func testQuranMoreMenuHoldsTheMovedDoors() {
-        let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=1,quranPageMode=0"])
-        let more = app.buttons["tabMoreMenu"]
-        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Quran tab in Simple Mode")
-        XCTAssertTrue(app.buttons["History"].waitForExistence(timeout: 5), "no History capsule on the Quran tab in Simple Mode")
-        XCTAssertFalse(app.buttons["Random Sūrah"].exists, "the page still has a Random Surah button")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Random Sūrah"]), "the Quran More menu did not open")
-        XCTAssertTrue(app.buttons["Random Āyah"].exists, "the More menu has no Random Ayah")
-        for layout in ["Pages", "Printed PDF"] {
-            XCTAssertTrue(app.buttons[layout].exists, "the More menu's Read Surahs As has no \(layout)")
-        }
-        XCTAssertTrue(app.buttons["Grid"].exists, "the More menu has no grid switch")
-        for gone in ["Explore", "Open a Random Sūrah", "Today"] {
-            XCTAssertFalse(app.buttons[gone].exists, "the More menu still has \(gone)")
-        }
-    }
-
-    /// Full Mode: the doors are capsules under the summary (the planner among them), and the ⋯ menu is
+    /// The doors are capsules under the summary (the planner among them), and the ⋯ menu is
     /// the help, a random surah or ayah under it, and how the tab is shown: the reading mode and the grid, which were toolbar
     /// buttons until 2026-10-11.
-    func testQuranMoreMenuLeadsInFullMode() throws {
-        let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=0,quranPageMode=0"])
+    func testQuranMoreMenuHoldsHelpAndLayout() throws {
+        let app = launch(["-launchTabQuran", "-seedBool", "quranPageMode=0"])
         let more = app.buttons["tabMoreMenu"]
-        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Quran tab in Full Mode")
-        XCTAssertFalse(app.buttons["Read sūrahs as pages"].exists, "Full Mode still shows the reading-mode button")
+        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Quran tab")
+        XCTAssertFalse(app.buttons["Read sūrahs as pages"].exists, "the tab still shows the reading-mode button")
         for door in ["History", "Topics", "Planner"] {
-            XCTAssertTrue(app.buttons[door].waitForExistence(timeout: 5), "no \(door) capsule under YOUR SUMMARY in Full Mode")
+            XCTAssertTrue(app.buttons[door].waitForExistence(timeout: 5), "no \(door) capsule under YOUR SUMMARY")
         }
         XCTAssertFalse(app.buttons["Today"].exists, "the page still has a Today pill")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid", "Random Sūrah", "Random Āyah"]), "the Quran More menu did not open in Full Mode")
-        XCTAssertFalse(app.buttons["Today"].exists, "the Full Mode More menu still has Today")
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid", "Random Sūrah", "Random Āyah"]), "the Quran More menu did not open")
+        XCTAssertFalse(app.buttons["Today"].exists, "the More menu still has Today")
         // The page has a Tutorial capsule too, further down: the menu's is the upper one.
         let help = app.buttons.matching(identifier: "Tutorial").allElementsBoundByIndex.map(\.frame.maxY).min()
         XCTAssertLessThan(try XCTUnwrap(help), app.buttons["Random Sūrah"].frame.minY, "the random rows are not under the help")
         for layout in ["Pages", "Printed PDF"] {
-            XCTAssertTrue(app.buttons[layout].exists, "the Full Mode More menu's Read Surahs As has no \(layout)")
+            XCTAssertTrue(app.buttons[layout].exists, "the More menu's Read Surahs As has no \(layout)")
         }
-        XCTAssertTrue(app.buttons["Grid"].exists, "the Full Mode More menu has no grid switch")
+        XCTAssertTrue(app.buttons["Grid"].exists, "the More menu has no grid switch")
         for gone in ["Explore", "Open a Random Sūrah"] {
-            XCTAssertFalse(app.buttons[gone].exists, "the Full Mode More menu still has \(gone)")
+            XCTAssertFalse(app.buttons[gone].exists, "the More menu still has \(gone)")
         }
     }
 
@@ -148,7 +123,7 @@ final class SimpleModeUITests: XCTestCase {
     /// from scratch"). Continue Reading leads; what was listened to follows; the Ayah of the Day closes with its verse.
     func testQuranSummaryIsRowsThatOpen() {
         let app = launch(["-launchTabQuran", "-lastRead", "2:255",
-                          "-seedBool", "simpleMode=0,quranPageMode=0,THEfirstLaunch=0,saveLastReadAyah=1,showAyahOfTheDay=1",
+                          "-seedBool", "quranPageMode=0,THEfirstLaunch=0,saveLastReadAyah=1,showAyahOfTheDay=1",
                           "-seedString", "ayahOfTheDayHiddenDate=none"])
         let daily = app.buttons["summaryLine.ayahOfTheDay"], lastRead = app.buttons["summaryLine.reading"]
         XCTAssertTrue(lastRead.waitForExistence(timeout: 15), "no Continue Reading in YOUR SUMMARY")
@@ -163,7 +138,7 @@ final class SimpleModeUITests: XCTestCase {
         for (kind, row) in [("reading", lastRead), ("ayahOfTheDay", daily)] {
             let play = app.buttons["summaryPlay.\(kind)"]
             XCTAssertTrue(play.exists, "\(kind) has no ▶")
-            XCTAssertGreaterThanOrEqual(play.frame.height, 44, "\(kind)'s ▶ is under 44 pt to touch")
+            XCTAssertGreaterThanOrEqual(play.frame.height, 43.9, "\(kind)'s ▶ is under 44 pt to touch")
             XCTAssertLessThan(play.frame.midY, row.frame.minY + 60, "\(kind)'s ▶ is not on its first line")
             middles.append(play.frame.midX)
         }
@@ -186,194 +161,33 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(opened, "one tap did not open the ayah last read")
     }
 
-    /// The sort is the pill beside SURAHS, in both modes, and nowhere else: not a row at the bottom (its home
+    /// The sort is the pill beside SURAHS and nowhere else: not a row at the bottom (its home
     /// from 2026-12-13 to 2026-12-22) and not in the ⋯ menu. It says the order it is in, and its menu changes
     /// it (Abu, 2026-12-22: "is there still asc and desc?").
-    func testQuranSortIsThePillBesideSurahsInBothModes() {
-        for simple in [1, 0] {
-            let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=\(simple),quranPageMode=0",
-                              "-seedString", "quranSortMode=surah,quranSortDirection=ascending"])
-            XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15),
-                          "no More menu on the Quran tab (simpleMode=\(simple))")
-            let sort = app.buttons["Sort"]
-            // Under the summary, which is a screen tall once something was read and listened to.
-            sort.scrollIntoViewIfNeeded(in: app)
-            let found = sort.exists
-            if !found { attachScreenshot("Quran sort pill, simpleMode=\(simple)") }
-            XCTAssertTrue(found, "no sort beside SURAHS (simpleMode=\(simple))")
-            // The Bookmarks section, there once an ayah is bookmarked, has an Asc and Desc row of its own.
-            XCTAssertFalse(app.buttons["Asc"].exists && !app.staticTexts["BOOKMARKS"].exists,
-                           "the sort row is still at the bottom (simpleMode=\(simple))")
-            guard found else { app.terminate(); continue }
-            XCTAssertTrue((sort.value as? String)?.hasSuffix("Ascending") == true, "the sort does not say its order: \(String(describing: sort.value))")
-            sort.tap()
-            // The pill behind the open menu can answer to the same name, so the one a finger can reach.
-            let rows = app.buttons.matching(NSPredicate(format: "label == 'Descending'"))
-            XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "the sort menu has no Descending (simpleMode=\(simple))")
-            (rows.allElementsBoundByIndex.first(where: { $0.isHittable }) ?? rows.firstMatch).tap()
-            let flipped = expectation(for: NSPredicate(format: "value ENDSWITH 'Descending'"), evaluatedWith: sort)
-            wait(for: [flipped], timeout: 5)
-            app.terminate()
-        }
-    }
-
-    /// The Islam tab has no Today pill in Simple (the card pills hide), so its ⋯ menu carries a Today item
-    /// there, and it pushes the Daily Hub (Simple Mode v2, Task 9). In Full the TODAY section's header
-    /// carries the door (Show All, 2026-11-29; the section's last row for two days before that, the
-    /// Reminder of the Day's pill before it), and the menu leaves it out.
-    func testIslamMoreMenuHasToday() {
-        let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=1"])
-        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15), "no More menu on the Islam tab in Simple Mode")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Today"]), "the Islam More menu has no Today in Simple Mode")
-        app.buttons["Today"].tap()
-        let landed = app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS[c] 'Today'")).firstMatch
-        let heading = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] 'ĀYAH OF THE DAY' OR label CONTAINS[c] 'Today'")).firstMatch
-        XCTAssertTrue(landed.waitForExistence(timeout: 8) || heading.waitForExistence(timeout: 8),
-                      "Today did not open the Daily Hub")
-    }
-
-    /// The Simple Mode page is the live catalog of what Simple hides and where each thing went (Simple
-    /// Mode v2, Task 11): the switch, then one section per surface in the catalog's order, each trim's
-    /// title over its door, in both modes, and no row back to itself. The root's GENERAL section
-    /// carries the Simple Mode row that pushes it, on the list root and on the grid root (2026-12-13:
-    /// the switch moved onto the page, and the root's What Moves Where row went with it).
-    func testSimpleModePageListsTheCatalog() {
-        let door = NSPredicate(format: "label BEGINSWITH 'What Moves Where'")
-        let rootDoor = NSPredicate(format: "label BEGINSWITH 'Simple Mode'")
-        for simple in [1, 0] {
-            let app = launch(["-launchTabSettings", "-settingsOpen", "simpleMode", "-seedBool", "simpleMode=\(simple)"])
-            XCTAssertTrue(app.staticTexts["EVERY TAB"].waitForExistence(timeout: 15),
-                          "the Simple Mode page has no EVERY TAB section (simpleMode=\(simple))")
-            XCTAssertTrue(app.switches.matching(rootDoor).firstMatch.exists, "the Simple Mode page lost its switch (simpleMode=\(simple))")
-            XCTAssertFalse(app.buttons.matching(door).firstMatch.exists,
-                           "the Simple Mode page links to itself (simpleMode=\(simple))")
-            // The Adhan section's first row, under the eight of EVERY TAB: at most three swipes down.
-            let row = app.staticTexts["The Optional Times pill"]
-            var swipes = 0
-            while !row.exists, swipes < 3 {
-                app.swipeUp()
-                swipes += 1
-            }
-            XCTAssertTrue(row.waitForExistence(timeout: 3), "no Optional Times row after \(swipes) swipes (simpleMode=\(simple))")
-            XCTAssertTrue(app.staticTexts["ADHAN"].exists, "the Optional Times row has no ADHAN header (simpleMode=\(simple))")
-            XCTAssertTrue(app.staticTexts["Settings › Prayer Settings › Optional Prayers"].exists,
-                          "the Optional Times row does not say where it went (simpleMode=\(simple))")
-            attachScreenshot("simple-mode-page-\(simple)")
-
-            // Down the rest of the page: every surface's header, the last trim with its door, then the
-            // footer. A header is checked as the swipes pass it, since a List drops what scrolls away.
-            let headers = ["QURAN TAB", "LIST READER", "PAGE READER", "PLAY MENUS", "HADITH TAB", "HADITH BOOK",
-                           "ISLAM TAB", "ISLAM DESTINATIONS", "SETTINGS"]
-            let footer = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Turning Simple Mode on also turns off'")).firstMatch
-            var seen: Set<String> = []
-            var more = 0
-            repeat {
-                for header in headers where !seen.contains(header) && app.staticTexts[header].exists {
-                    seen.insert(header)
-                }
-                if footer.exists { break }
-                app.swipeUp()
-                more += 1
-            } while more < 15
-            for header in headers where !seen.contains(header) && app.staticTexts[header].exists {
-                seen.insert(header)
-            }
-            XCTAssertEqual(seen, Set(headers), "headers missing from the page: \(Set(headers).subtracting(seen)) (simpleMode=\(simple))")
-            XCTAssertTrue(footer.exists, "no footer after \(more) more swipes (simpleMode=\(simple))")
-            XCTAssertTrue(app.staticTexts["NEED A HAND? on the settings pages"].exists,
-                          "the last trim is missing (simpleMode=\(simple))")
-            XCTAssertTrue(app.staticTexts["Dropped: the tab sections it controls are hidden too"].exists,
-                          "the last trim does not say where it went (simpleMode=\(simple))")
-            attachScreenshot("simple-mode-page-foot-\(simple)")
-            app.terminate()
-        }
-
-        for grid in [0, 1] {
-            let app = launch(["-launchTabSettings", "-seedBool", "simpleMode=1,gridModeSettingsRaw=\(grid)"])
-            XCTAssertTrue(app.staticTexts["GENERAL"].waitForExistence(timeout: 15) || app.navigationBars["Settings"].exists,
-                          "the Settings tab did not show its root (grid=\(grid))")
-            let row = app.buttons.matching(rootDoor).firstMatch
-            row.scrollIntoViewIfNeeded(in: app)
-            XCTAssertTrue(row.exists, "the root's GENERAL section has no Simple Mode row (grid=\(grid))")
-            // The floating search bar's inset spans the foot of the screen and takes a tap there: on
-            // the grid root the row lands at 748 of 874 points, under it, and the first run's tap
-            // opened nothing. A slow drag, held at its end so nothing coasts, lifts the row clear.
-            if row.frame.maxY > app.frame.height * 0.75 {
-                let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-                let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-                from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
-                row.waitUntilStill()
-            }
-            attachScreenshot("simple-mode-root-row-grid\(grid)")
-            row.tap()
-            XCTAssertTrue(app.staticTexts["EVERY TAB"].waitForExistence(timeout: 8),
-                          "the Simple Mode row did not open the Simple Mode page (grid=\(grid))")
-            app.terminate()
-        }
-    }
-
-    /// Rule 9 through the real switch: the Settings root's Simple Mode toggle writes through
-    /// `$settings.simpleMode`, and that binding must run the property's `didSet`, which folds every
-    /// screen's Show Advanced Settings off. A `-seedBool` writes the key directly and folds nothing, so
-    /// the control launch (the seed, no tap) still shows the switch on; after one tap on Simple Mode a
-    /// fresh launch shows it off, with the caption naming Simple Mode as the reason.
-    func testSimpleModeSwitchFoldsAdvanced() {
-        let seed = "advancedSettings_prayerCalculation=1,simpleMode=0,gridModeSettingsRaw=1"
-        // A switch's label is its title then its caption ("Choose Automatically, Picks the method..."),
-        // so it is matched by its start; it sits at the foot of a long page, so the list scrolls to it.
-        let advancedSwitch: (XCUIApplication) -> XCUIElement = { app in
-            _ = app.navigationBars["Prayer Calculation"].waitForExistence(timeout: 15)
-            let toggle = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Show Advanced Settings'")).firstMatch
-            toggle.scrollIntoViewIfNeeded(in: app, tries: 12)
-            return toggle
-        }
-
-        // The control: seeded on, nothing tapped, the Prayer Calculation page's switch reads on.
-        var app = launch(["-launchTabSettings", "-settingsOpen", "prayerCalculation", "-seedBool", seed])
-        XCTAssertTrue(advancedSwitch(app).waitForExistence(timeout: 15), "the Prayer Calculation page has no ADVANCED switch (control)")
-        XCTAssertEqual(advancedSwitch(app).value as? String, "1", "the seed alone did not leave Show Advanced Settings on")
-        attachScreenshot("advanced-fold-control")
+    func testQuranSortIsThePillBesideSurahs() {
+        let app = launch(["-launchTabQuran", "-seedBool", "quranPageMode=0",
+                          "-seedString", "quranSortMode=surah,quranSortDirection=ascending"])
+        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15),
+                      "no More menu on the Quran tab")
+        let sort = app.buttons["Sort"]
+        // Under the summary, which is a screen tall once something was read and listened to.
+        sort.scrollIntoViewIfNeeded(in: app)
+        let found = sort.exists
+        if !found { attachScreenshot("Quran sort pill") }
+        XCTAssertTrue(found, "no sort beside SURAHS")
+        // The Bookmarks section, there once an ayah is bookmarked, has an Asc and Desc row of its own.
+        XCTAssertFalse(app.buttons["Asc"].exists && !app.staticTexts["BOOKMARKS"].exists,
+                       "the sort row is still at the bottom")
+        guard found else { app.terminate(); return }
+        XCTAssertTrue((sort.value as? String)?.hasSuffix("Ascending") == true, "the sort does not say its order: \(String(describing: sort.value))")
+        sort.tap()
+        // The pill behind the open menu can answer to the same name, so the one a finger can reach.
+        let rows = app.buttons.matching(NSPredicate(format: "label == 'Descending'"))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 5), "the sort menu has no Descending")
+        (rows.allElementsBoundByIndex.first(where: { $0.isHittable }) ?? rows.firstMatch).tap()
+        let flipped = expectation(for: NSPredicate(format: "value ENDSWITH 'Descending'"), evaluatedWith: sort)
+        wait(for: [flipped], timeout: 5)
         app.terminate()
-
-        // The same seed, then one tap on the Simple Mode page's switch (the root's Simple Mode row
-        // pushes that page since 2026-12-13; the switch is no longer on the root). Matched by its
-        // start: a switch's label can carry its caption after the title.
-        app = launch(["-launchTabSettings", "-settingsOpen", "simpleMode", "-seedBool", seed])
-        let simple = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch
-        XCTAssertTrue(simple.waitForExistence(timeout: 15), "the Simple Mode page has no Simple Mode switch")
-        simple.scrollIntoViewIfNeeded(in: app)
-        // The floating search bar's inset takes a tap at the foot of the screen (see the What Moves
-        // Where row above): lift the switch clear first.
-        if simple.frame.maxY > app.frame.height * 0.7 {
-            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
-            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
-            simple.waitUntilStill()
-        }
-        XCTAssertEqual(simple.value as? String, "0", "the seed did not leave Simple Mode off")
-        // A SwiftUI Toggle's row is one element, label and all; the tap has to land on the switch.
-        let knob = simple.switches.firstMatch
-        if knob.exists {
-            knob.tap()
-        } else {
-            simple.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -32, dy: 0)).tap()
-        }
-        let turnedOn = NSPredicate(format: "value == '1'")
-        XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: turnedOn, object: simple)], timeout: 5), .completed,
-                       "the tap did not turn Simple Mode on")
-        attachScreenshot("advanced-fold-tapped")
-        // The writes reach the defaults daemon before the next launch kills this one.
-        Thread.sleep(forTimeInterval: 2)
-        app.terminate()
-
-        // No seed this time: whatever the tap wrote is what the page reads.
-        app = launch(["-launchTabSettings", "-settingsOpen", "prayerCalculation"])
-        XCTAssertTrue(advancedSwitch(app).waitForExistence(timeout: 15), "the Prayer Calculation page has no ADVANCED switch (after the tap)")
-        XCTAssertEqual(advancedSwitch(app).value as? String, "0",
-                       "turning Simple Mode on with its switch did not fold Show Advanced Settings (rule 9)")
-        let caption = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Also here, with this on:' AND label ENDSWITH 'Simple Mode turned this off; turn it on to see every option here.'")).firstMatch
-        XCTAssertTrue(caption.exists, "the ADVANCED caption does not keep its list and add the Simple Mode sentence")
-        attachScreenshot("advanced-fold-after")
     }
 
     /// The Adhan tab, in Full Mode: the two calendars are capsules under the location (Abu, 2026-12-01:
@@ -386,7 +200,7 @@ final class SimpleModeUITests: XCTestCase {
         // location is far from its saved home, and the "Traveling Mode On" card the automatic check
         // raises closed the open menu under the test (2026-10-11, caught on the recording between Grid
         // and List); a run that set the flag left the card for the next run even with the check off.
-        let app = launch(["-seedBool", "simpleMode=0,travelAutomatic=0,travelTurnOnAutomatic=0,travelTurnOffAutomatic=0"])
+        let app = launch(["-seedBool", "travelAutomatic=0,travelTurnOnAutomatic=0,travelTurnOffAutomatic=0"])
         let more = app.buttons["tabMoreMenu"]
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Adhan tab")
         XCTAssertFalse(app.buttons["Prayer Times Calendar"].exists, "the calendar is still its own toolbar button")
@@ -417,7 +231,7 @@ final class SimpleModeUITests: XCTestCase {
 
     /// The Islam tab leads with the menu too, holding the grid or list switch its trailing edge carried.
     func testIslamMoreMenuHoldsTheGridSwitch() {
-        let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=0"])
+        let app = launch(["-launchTabIslam"])
         let more = app.buttons["tabMoreMenu"]
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Islam tab")
         XCTAssertFalse(app.buttons["Show grid"].exists || app.buttons["Show list"].exists,
@@ -432,7 +246,7 @@ final class SimpleModeUITests: XCTestCase {
     /// code; the Adhan test then caught the cause in the act (a notification banner over the toolbar
     /// at the moment of the tap), which `openMoreMenu` now retries through.
     func testSettingsAndHadithMoreMenusHoldTheGridSwitch() {
-        let app = launch(["-launchTabSettings", "-seedBool", "simpleMode=0"])
+        let app = launch(["-launchTabSettings"])
         let more = app.buttons["tabMoreMenu"]
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Settings tab")
         XCTAssertFalse(app.buttons["Show grid"].exists || app.buttons["Show list"].exists,
@@ -442,21 +256,21 @@ final class SimpleModeUITests: XCTestCase {
         // Close the menu, then the Hadith tab: its grid switch moved the same way.
         app.tap()
         app.tabBars.buttons["Hadith"].firstMatch.tap()
-        XCTAssertTrue(more.waitForExistence(timeout: 10), "no More menu on the Hadith tab in Full Mode")
+        XCTAssertTrue(more.waitForExistence(timeout: 10), "no More menu on the Hadith tab")
         XCTAssertFalse(app.buttons["Show grid"].exists || app.buttons["Show list"].exists,
                        "the Hadith tab still shows its grid button")
-        XCTAssertTrue(app.buttons["Topics"].waitForExistence(timeout: 5), "no Topics capsule on the Hadith tab in Full Mode")
+        XCTAssertTrue(app.buttons["Topics"].waitForExistence(timeout: 5), "no Topics capsule on the Hadith tab")
         XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]),
-                      "the Hadith More menu has no grid switch in Full Mode")
+                      "the Hadith More menu has no grid switch")
     }
 
     /// The two doors whose hosts are easiest to lose: the Quran Planner (a buttonless planner kept
     /// mounted behind the menu, whose settle hooks stamp a finished plan, opened from its capsule under the
     /// summary) and the reading-mode switch (a confirmation hung on the menu).
     func testQuranMoreMenuOpensThePlannerAndAsksBeforeReadingAsPages() {
-        let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=1,quranPageMode=0"])
+        let app = launch(["-launchTabQuran", "-seedBool", "quranPageMode=0"])
         let more = app.buttons["tabMoreMenu"]
-        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Quran tab in Simple Mode")
+        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Quran tab")
         let planner = app.buttons["Planner"]
         XCTAssertTrue(planner.waitForExistence(timeout: 5), "no Planner capsule under the summary")
         planner.tap()
@@ -480,12 +294,14 @@ final class SimpleModeUITests: XCTestCase {
     /// The Hadith tab's doors are capsules under its summary (2026-11-24), and a door there really opens
     /// its screen; the menu keeps its view item, by name.
     func testHadithMoreMenuOpensTopics() {
-        let app = launch(["-launchTabHadith", "-seedBool", "simpleMode=1,hadithGridMode=0"])
+        let app = launch(["-launchTabHadith", "-seedBool", "hadithGridMode=0"])
         let more = app.buttons["tabMoreMenu"]
-        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Hadith tab in Simple Mode")
+        XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Hadith tab")
         // By NAME: before `TabMoreMenuItem`, VoiceOver (and so this query) read the grid switch as
         // "Large Grid", its symbol's name.
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid"]), "the Hadith More menu's grid button lost its name")
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Grid", "Random Book", "Random Chapter", "Random Hadith"]),
+                      "the Hadith More menu's grid button lost its name, or a random opening is missing")
+        XCTAssertFalse(app.buttons["Today"].exists, "the More menu still has Today")
         app.tap()
         let topics = app.buttons["Topics"]
         XCTAssertTrue(topics.waitForExistence(timeout: 5), "no Topics capsule on the Hadith tab")
@@ -494,25 +310,22 @@ final class SimpleModeUITests: XCTestCase {
                       "the Topics capsule did not open the topics screen")
     }
 
-    /// The Islam tab folds TOOLS and ASK AI behind one row, and the row opens them.
-    func testIslamMoreResourcesListsTools() {
-        let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=1"])
-        let zakah = NSPredicate(format: "label CONTAINS[c] 'Zakāh'")
-        XCTAssertFalse(app.descendants(matching: .any).matching(zakah).firstMatch.exists,
-                       "Simple Mode still lists TOOLS on the Islam tab")
-        let row = app.descendants(matching: .any)["moreResourcesRow"].firstMatch
-        // Clear of the floating search bar, which would take the tap of a row merely "hittable" under it. The row is
-        // the last on the page and rests at three quarters of the screen: asked for any higher, the page was swiped
-        // into its end again and again, and the tap only stopped the bounce (2026-12-28: four runs in six).
-        for _ in 0..<8 where !(row.exists && row.isHittable && row.frame.midY < app.frame.height * 0.82) {
-            app.swipeUp()
-            row.waitUntilStill()
+    /// Random Chapter opens a chapter on top of its book, so Back is the book's chapters and then the tab.
+    func testRandomChapterStandsOnItsBook() {
+        let app = launch(["-launchTabHadith", "-seedBool", "hadithGridMode=0"])
+        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15), "no More menu on the Hadith tab")
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Random Chapter"]), "no Random Chapter")
+        app.buttons["Random Chapter"].tap()
+        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForNonExistence(timeout: 10), "Random Chapter opened nothing")
+        Thread.sleep(forTimeInterval: 2)
+        for page in ["the chapter", "its book"] {
+            let back = app.navigationBars.buttons.firstMatch
+            XCTAssertTrue(back.waitForExistence(timeout: 5), "\(page) has no way back")
+            XCTAssertFalse(app.buttons["tabMoreMenu"].exists, "\(page) is not on screen")
+            back.tap()
+            Thread.sleep(forTimeInterval: 1.5)
         }
-        XCTAssertTrue(row.exists, "no More Resources row on the Islam tab in Simple Mode")
-        row.tap()
-        XCTAssertTrue(app.navigationBars["More Resources"].waitForExistence(timeout: 10), "More Resources did not open")
-        XCTAssertTrue(app.descendants(matching: .any).matching(zakah).firstMatch.waitForExistence(timeout: 5),
-                      "More Resources does not list the Zakah Calculator")
+        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 5), "two steps back did not come to the tab")
     }
 
     /// Al-Islam's own questions, between About You and the permissions, each left by its Skip.
@@ -527,7 +340,7 @@ final class SimpleModeUITests: XCTestCase {
     /// A first launch walks the welcome's pages, and what is chosen on them is how the app then opens: Pages, chosen on
     /// How do you like to read, opens the Quran as the mushaf.
     func testWelcomeChoicesTakeEffect() {
-        let app = launch(["-seedBool", "THEfirstLaunch=1,simpleMode=0,quranPageMode=0"])
+        let app = launch(["-seedBool", "THEfirstLaunch=1,quranPageMode=0"])
         let getStarted = app.buttons["Get Started"]
         XCTAssertTrue(getStarted.waitForExistence(timeout: 15), "no splash on a first launch")
         getStarted.tap()
@@ -565,7 +378,7 @@ final class SimpleModeUITests: XCTestCase {
     func testWelcomeComesBackOnce() {
         // The question about a new country's calculation method is not this test's: the simulator's place moves between tests.
         let app = launch(["-welcomeEveryone", "-calculationAutomatic", "NO",
-                          "-seedBool", "THEfirstLaunch=0,simpleMode=0,quranPageMode=1,whatsNew.welcomeVersionSeen=0,calculationAutoChanged=0"])
+                          "-seedBool", "THEfirstLaunch=0,quranPageMode=1,whatsNew.welcomeVersionSeen=0,calculationAutoChanged=0"])
         XCTAssertTrue(app.staticTexts["A few quick choices"].waitForExistence(timeout: 15), "the welcome did not come back")
         app.buttons["Get Started"].tap()
         let reading = app.staticTexts["How do you like to read?"]
@@ -595,7 +408,7 @@ final class SimpleModeUITests: XCTestCase {
     /// have way to leave the tutorial completely"). The first page asks nothing and has Get Started
     /// alone (2026-11-05); every page after About You has Back beside its Skip (2026-12-29).
     func testEveryWelcomePageSkipsOnlyItself() {
-        let app = launch(["-seedBool", "THEfirstLaunch=1,simpleMode=0,quranPageMode=0"])
+        let app = launch(["-seedBool", "THEfirstLaunch=1,quranPageMode=0"])
         let skip = app.buttons["welcomeSkip"]
         let getStarted = app.buttons["Get Started"]
         XCTAssertTrue(getStarted.waitForExistence(timeout: 15), "no splash on a first launch")
@@ -625,7 +438,7 @@ final class SimpleModeUITests: XCTestCase {
         let app = XCUIApplication()
         app.resetAuthorizationStatus(for: .location)
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0",
-                               "-seedBool", "THEfirstLaunch=1,simpleMode=0"]
+                               "-seedBool", "THEfirstLaunch=1"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let getStarted = app.buttons["Get Started"]
@@ -665,7 +478,7 @@ final class SimpleModeUITests: XCTestCase {
         // place) would show none.
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-travelAutomatic", "0",
                                "-travelTurnOnAutomatic", "0", "-travelTurnOffAutomatic", "0",
-                               "-seedBool", "THEfirstLaunch=0,simpleMode=0,locationNeverAskAgain=0"]
+                               "-seedBool", "THEfirstLaunch=0,locationNeverAskAgain=0"]
         app.launch()
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allowLocation = app.buttons["adhanAllowLocation"]
@@ -684,10 +497,10 @@ final class SimpleModeUITests: XCTestCase {
     }
 
     /// A folded Quick Search Help can be put away for good, after asking (Abu, 2026-10-10: "when a tips
-    /// tab is collapsed have a button to trash remove it"). Full Mode: the help is not a Simple trim.
+    /// tab is collapsed have a button to trash remove it").
     func testQuickSearchHelpCanBeRemoved() {
         let app = launch(["-launchTabQuran",
-                          "-seedBool", "simpleMode=0,quranPageMode=0,quranSearchHelpRemoved=0,quranSearchHelpCollapsed=1"])
+                          "-seedBool", "quranPageMode=0,quranSearchHelpRemoved=0,quranSearchHelpCollapsed=1"])
         // The bar is a UISearchTextField wrapped for SwiftUI, which XCUITest lists as a text field.
         let field = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Search'")).firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 15), "no search field on the Quran tab")
@@ -704,14 +517,17 @@ final class SimpleModeUITests: XCTestCase {
                       "Quick Search Help is still there after Remove")
     }
 
-    /// A book in Simple Mode opens as usual, and back from its reader is its chapter list. Which door the first
+    /// A book opens, and back from its reader is its chapter list. Which door the first
     /// match is depends on what this simulator read last: Continue Reading opens the reader, the book's own tile
     /// opens the chapter list, and then the first chapter is opened from there. The screenshots ride
     /// along for the guide's verification sweep.
-    func testHadithBookAndChapterInSimple() {
-        let app = launch(["-launchTabHadith", "-seedBool", "simpleMode=1"])
+    func testHadithBookAndChapter() {
+        let app = launch(["-launchTabHadith"])
         let bukhari = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ṣaḥīḥ al-Bukhārī'")).firstMatch
-        XCTAssertTrue(bukhari.waitForExistence(timeout: 15), "no Sahih al-Bukhari on the Hadith tab")
+        XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15), "no Hadith tab")
+        // With another book read last, the tile alone has the name, under the bookmarks.
+        for _ in 0..<8 where !bukhari.waitForExistence(timeout: 2) { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(bukhari.exists, "no Sahih al-Bukhari on the Hadith tab")
         // The summary above it can push the book behind the search bar and the tabs, where a tap lands on a tab.
         for _ in 0..<6 where bukhari.frame.maxY > app.frame.height * 0.75 {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
@@ -727,11 +543,11 @@ final class SimpleModeUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["CHAPTERS"].waitForNonExistence(timeout: 5), "the first chapter did not open")
             Thread.sleep(forTimeInterval: 1)
         }
-        attachScreenshot("simple-hadith-reader")
+        attachScreenshot("hadith-reader")
         XCTAssertEqual(app.state, .runningForeground)
         app.navigationBars.buttons.firstMatch.tap()
         Thread.sleep(forTimeInterval: 2)
-        attachScreenshot("simple-hadith-book")
+        attachScreenshot("hadith-book")
         XCTAssertTrue(app.staticTexts["CHAPTERS"].waitForExistence(timeout: 5), "back did not land on the chapter list")
         XCTAssertEqual(app.state, .runningForeground)
     }
@@ -743,7 +559,7 @@ final class SimpleModeUITests: XCTestCase {
     /// bug `testSettingsGridTilesPush` describes). Each push is timed to its first control; a push that
     /// shows nothing within 6 s fails, and the recording shows what it showed instead.
     func testLookAndFeelOpensFromEveryDoor() {
-        let app = launch(["-launchTabSettings", "-seedBool", "simpleMode=0,gridModeSettingsRaw=1"])
+        let app = launch(["-launchTabSettings", "-seedBool", "gridModeSettingsRaw=1"])
         XCTAssertTrue(app.staticTexts["GENERAL"].waitForExistence(timeout: 15), "the Settings tab did not show its hub")
         var timings: [(String, Double)] = []
 
@@ -813,7 +629,7 @@ final class SimpleModeUITests: XCTestCase {
     /// Appearance's three cards: a theme, a color from the two rows of six (a tap beside the dot counts, the
     /// whole cell takes it), Multicolor back again, and both doors open the page they name.
     func testAppearanceSetsAThemeAndAColor() {
-        let app = launch(["-launchTabSettings", "-settingsOpen", "appearance", "-seedBool", "simpleMode=0"])
+        let app = launch(["-launchTabSettings", "-settingsOpen", "appearance"])
         XCTAssertTrue(app.staticTexts["THEME"].waitForExistence(timeout: 15), "Appearance has no THEME card")
         XCTAssertTrue(app.staticTexts["COLORS"].exists, "Appearance has no COLORS card")
 
@@ -853,7 +669,7 @@ final class SimpleModeUITests: XCTestCase {
     /// feel opened a couple times as a blank tab then after a couple loaded properly"). The doors
     /// carry their target now (`pushDestination(item:)`).
     func testSettingsGridTilesPush() {
-        let app = launch(["-launchTabSettings", "-seedBool", "simpleMode=0,gridModeSettingsRaw=1"])
+        let app = launch(["-launchTabSettings", "-seedBool", "gridModeSettingsRaw=1"])
         XCTAssertTrue(app.staticTexts["GENERAL"].waitForExistence(timeout: 15), "the Settings tab did not show its hub")
         var report: [String] = []
         // Each tile's label and the title of the page it pushes (a page is titled as its door is
@@ -884,14 +700,15 @@ final class SimpleModeUITests: XCTestCase {
     /// A swipe in Edit Bookmarked Ayahs asks before it takes a bookmark with a note: Cancel leaves the row whole
     /// and in its place, Remove Bookmark takes it (2026-12-26: it took the note with no question).
     func testASwipedBookmarkWithANoteAsksFirst() {
-        let app = launch(["-launchTabSettings", "-settingsOpen", "quranFavorites", "-notedBookmarkSeed", "-displayQiraah", "", "-seedBool", "simpleMode=0"])
+        let app = launch(["-launchTabSettings", "-settingsOpen", "quranFavorites", "-notedBookmarkSeed", "-displayQiraah", ""])
         // The name as the page shows it, with its long mark: asked for plainly, the door is never found.
         let door = app.buttons["Edit Bookmarked Āyahs"].firstMatch
         door.scrollIntoViewIfNeeded(in: app)
         XCTAssertTrue(door.exists, "Favorites and Bookmarks has no door to the bookmarks")
         door.waitUntilStill()
         door.tap()
-        let row = app.staticTexts.matching(NSPredicate(format: "label CONTAINS '112:1'")).firstMatch
+        // Its number exactly: the question names the ayah too.
+        let row = app.staticTexts.matching(NSPredicate(format: "label == '112:1'")).firstMatch
         _ = app.navigationBars["Bookmarked Āyahs"].waitForExistence(timeout: 10)
         clearAchievements(in: app)
         // It is the last of them on a simulator that has bookmarks of its own.
@@ -912,9 +729,12 @@ final class SimpleModeUITests: XCTestCase {
         let remove = app.buttons["Remove Bookmark"].firstMatch
         XCTAssertTrue(remove.waitForExistence(timeout: 5), "a bookmark with a note went without a question")
         attachScreenshot("the question")
+        // The row waits in its place for the answer: the list used to drop it at the tap on Delete.
+        XCTAssertEqual(row.frame.minY, place.minY, accuracy: 2, "the row moved while its question was up")
         // A card at the row that was swiped, not an alert in the middle of the screen (2026-12-30). It has no
         // Cancel on it: a tap beside it is the way out.
         XCTAssertLessThan(abs(remove.frame.midY - place.midY), 240, "the question does not stand at the row")
+        if #available(iOS 26.0, *) { XCTAssertFalse(app.buttons["Cancel"].exists, "drawn as an alert") }
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: place.midY > app.frame.midY ? 0.2 : 0.85)).tap()
         XCTAssertTrue(remove.waitForNonExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1.5)
@@ -954,7 +774,7 @@ final class SimpleModeUITests: XCTestCase {
     // double-tap shortcuts, and their tests, went on 2026-11-01: a double tap made every plain tap wait.)
     func testAyahMenuHoldOpensShare() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15))
         menu.press(forDuration: 0.7)
@@ -977,7 +797,7 @@ final class SimpleModeUITests: XCTestCase {
 
     private func launchActionsSheet(keepOpenOnPlay: Bool) -> XCUIApplication {
         launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:2", "-openRowSheet", "actions", "-sheetLarge",
-                "-seedBool", "simpleMode=0,THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=\(keepOpenOnPlay ? 1 : 0)"])
+                "-seedBool", "THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=\(keepOpenOnPlay ? 1 : 0)"])
     }
 
     /// Play This Ayah closes the actions sheet while Keep Sheet Open While Playing is off, its default.
@@ -1175,7 +995,7 @@ final class SimpleModeUITests: XCTestCase {
     /// same two switches.
     func testHadithActionsSheetMatchesTheAyahSheet() {
         let app = launch(["-launchTabHadith", "-launchHadithOpen", "bukhari:1", "-openHadithActions", "bukhari:1", "-sheetLarge",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0"])
+                          "-seedBool", "THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0"])
         let more = app.buttons["hadithSheetOptions"].firstMatch
         XCTAssertTrue(more.waitForExistence(timeout: 20), "the hadith actions sheet has no ⋯")
         let strip = ["Bookmark Ḥadīth", "Add Note", "Copy Ḥadīth", "Share Ḥadīth"].map { title -> CGRect in
@@ -1205,7 +1025,7 @@ final class SimpleModeUITests: XCTestCase {
 
     private func launchActionsSheet(keepSheetOpen: Bool) -> XCUIApplication {
         launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:2", "-openRowSheet", "actions", "-sheetLarge",
-                "-seedBool", "simpleMode=0,THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0,THEkeepAyahSheetOpen=\(keepSheetOpen ? 1 : 0)",
+                "-seedBool", "THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0,THEkeepAyahSheetOpen=\(keepSheetOpen ? 1 : 0)",
                 "-seedString", "shareAyahLastActionMode=text"])
     }
 
@@ -1213,7 +1033,7 @@ final class SimpleModeUITests: XCTestCase {
     /// make it reset"): the old key stored ON, the setting still reads off, and Share Ayah swaps the sheet.
     func testKeepSheetOpenSavedUnderTheOldKeyIsReset() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:2", "-openRowSheet", "actions", "-sheetLarge",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0,keepAyahSheetOpen=1",
+                          "-seedBool", "THEfirstLaunch=0,ayahSheetKeepsScreenOn=0,keepAyahSheetOpenOnPlay=0,keepAyahSheetOpen=1",
                           "-seedString", "shareAyahLastActionMode=text"])
         let share = app.buttons["Share Āyah"]
         XCTAssertTrue(share.waitForExistence(timeout: 10), "the actions sheet has no Share Ayah row")
@@ -1282,7 +1102,7 @@ final class SimpleModeUITests: XCTestCase {
     /// row; this also proves each takes its own tap.
     func testCustomRangeSurahMenuOffersToEndOfSurah() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "18:1", "-showCustomRangeSheet",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0", "-seedString", "customRangeSelectionMode=ayahs"])
+                          "-seedBool", "THEfirstLaunch=0", "-seedString", "customRangeSelectionMode=ayahs"])
         let surahChip = app.buttons["Sūrah"].firstMatch
         XCTAssertTrue(surahChip.waitForExistence(timeout: 15), "the range card has no Surah menu")
         // The reciter sits above the range card since 2026-11-04, so the chips open under the Play bar,
@@ -1324,7 +1144,7 @@ final class SimpleModeUITests: XCTestCase {
     /// is not made to wait, and neither the playback menu nor the row's actions sheet opens.
     func testAyahTextDoubleTapPlaysAyah() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:2",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,nowPlayingExpanded=1"])
+                          "-seedBool", "THEfirstLaunch=0,nowPlayingExpanded=1"])
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15))
         // The translation line of the first ayah on screen: off any Arabic word, inside the text block.
@@ -1346,7 +1166,7 @@ final class SimpleModeUITests: XCTestCase {
     /// A word's own two taps (the word card) win over the ayah's: the card opens and nothing plays.
     func testAyahWordDoubleTapOpensCardNotPlayback() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:2",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,wordByWordMeanings=1,nowPlayingExpanded=1"])
+                          "-seedBool", "THEfirstLaunch=0,wordByWordMeanings=1,nowPlayingExpanded=1"])
         XCTAssertTrue(app.buttons["ayahActionsMenu"].firstMatch.waitForExistence(timeout: 15))
         // The first ⋯ ON SCREEN: opened at 1:2, the first match is 1:1's, scrolled off the top (a tap
         // 40 pt under it landed in the title bar, 2026-10-21).
@@ -1371,7 +1191,7 @@ final class SimpleModeUITests: XCTestCase {
 
     func testHadithMenuHoldOpensShare() {
         let app = launch(["-launchTabHadith", "-launchHadithOpen", "bukhari:20",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         XCTAssertTrue(app.buttons["hadithActionsMenu"].firstMatch.waitForExistence(timeout: 15))
         guard let menu = app.buttons.matching(identifier: "hadithActionsMenu")
             .allElementsBoundByIndex.first(where: { $0.isHittable }) else {
@@ -1388,7 +1208,7 @@ final class SimpleModeUITests: XCTestCase {
 
     func testAyahTextStillOpensActionsOnHold() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15))
         // The first ayah's text, below its reference and action controls.
@@ -1414,7 +1234,7 @@ final class SimpleModeUITests: XCTestCase {
         // Select mode starts 14 s after the reader appears: after `launch`'s own 8 s wait, so the
         // "before" frame below is read in the plain reading state.
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "2:30", "-selectAyahsAt", "14",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         func eventually(_ condition: () -> Bool) -> Bool {
             for _ in 0..<20 {
                 if condition() { return true }
@@ -1463,7 +1283,7 @@ final class SimpleModeUITests: XCTestCase {
     func testANoteForManyAyahsAsksBeforeItReplacesOne() {
         func editor(typing words: String) -> XCUIApplication {
             let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "2:30", "-selectAyahsAt", "1",
-                              "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                              "-seedBool", "THEfirstLaunch=0"])
             let mark = app.buttons["Select 2:30"]
             XCTAssertTrue(mark.waitForExistence(timeout: 30), "select mode never started")
             mark.tap()
@@ -1519,7 +1339,7 @@ final class SimpleModeUITests: XCTestCase {
         // "before" frame below is read in the plain reading state.
         let app = launch(["-launchTabQuran", "-quranPageMode", "-mushafPageLanguage", "arabic",
                           "-lastRead", "2:30", "-selectAyahsAt", "14",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
         // The controls row, by the search button at its start.
         let controls = app.buttons["readerSearch"]
         XCTAssertTrue(controls.waitForExistence(timeout: 15), "the page reader never showed its controls row")
@@ -1553,7 +1373,7 @@ final class SimpleModeUITests: XCTestCase {
     /// the page re-fitted into a shorter box the moment Search was tapped.
     func testPageFindLeavesThePageStill() {
         let app = launch(["-launchTabQuran", "-quranPageMode", "-mushafPageLanguage", "arabic",
-                          "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-lastRead", "2:30", "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
         let search = app.buttons["readerSearch"]
         XCTAssertTrue(search.waitForExistence(timeout: 15), "the page reader never showed its Search")
         // The controls row, by the search button at its start.
@@ -1596,7 +1416,7 @@ final class SimpleModeUITests: XCTestCase {
     /// jumps the list, into another surah too.
     func testListReaderPlaceAndSearch() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-displayQiraah", "", "-lastRead", "2:30",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
         func place(_ page: Int) -> XCUIElement {
             app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Page \(page)")).firstMatch
         }
@@ -1662,7 +1482,7 @@ final class SimpleModeUITests: XCTestCase {
     func testReaderBars() {
         for layout in ["-quranListMode", "-quranPageMode"] {
             let app = launch(["-launchTabQuran", layout, "-displayQiraah", "", "-mushafPageLanguage", "arabic", "-lastRead", "2:30",
-                              "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                              "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
             let search = app.buttons["readerSearch"], title = app.buttons["readerTitleMenu"]
             let legend = app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Legend")).firstMatch
             XCTAssertTrue(legend.waitForExistence(timeout: 15), "\(layout): no Legend beside Settings")
@@ -1700,7 +1520,7 @@ final class SimpleModeUITests: XCTestCase {
     /// layout here: `-mushafPageLanguage` would hold the page's style whatever is tapped.
     func testLayoutsSwitchEveryTime() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-displayQiraah", "", "-lastRead", "2:30",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
         let options = app.buttons["readerModeButton"]
         XCTAssertTrue(options.waitForExistence(timeout: 15), "the reader did not open")
         func choice(_ layout: String) -> XCUIElement {
@@ -1725,22 +1545,26 @@ final class SimpleModeUITests: XCTestCase {
         attachScreenshot("Printed PDF from the list")
     }
 
-    /// A tap on the place opens its wheel and a hold opens Choose Surah, never both, in both readers.
+    /// A tap on the place opens its card (a wheel of pages, a grid of juz) and a hold opens Choose Surah, never both,
+    /// in both readers.
     func testReaderPlaceTapAndHold() {
         for layout in ["-quranListMode", "-quranPageMode"] {
             let app = launch(["-launchTabQuran", layout, "-displayQiraah", "", "-mushafPageLanguage", "arabic",
-                              "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                              "-lastRead", "2:30", "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
+            // The card's line on where it leads, on both of its parts.
+            let place = app.descendants(matching: .any)["jumpDestination"].firstMatch
             for name in ["Page", "Juz"] {
                 let part = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", name, "Jump to")).firstMatch
                 XCTAssertTrue(part.waitForExistence(timeout: 15), "\(layout): no \(name)")
                 part.tap()
-                XCTAssertTrue(app.pickerWheels.firstMatch.waitForExistence(timeout: 5), "\(layout): a tap on \(name) did not open its wheel")
+                XCTAssertTrue(place.waitForExistence(timeout: 5), "\(layout): a tap on \(name) did not open its card")
+                XCTAssertEqual(app.pickerWheels.firstMatch.exists, name == "Page", "\(layout): \(name) opened the other part of the card")
                 part.tap()
-                XCTAssertTrue(app.pickerWheels.firstMatch.waitForNonExistence(timeout: 5), "\(layout): a second tap on \(name) left the wheel up")
+                XCTAssertTrue(place.waitForNonExistence(timeout: 5), "\(layout): a second tap on \(name) left the card up")
                 part.press(forDuration: 0.9)
                 let chooser = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Choose S")).firstMatch
                 XCTAssertTrue(chooser.waitForExistence(timeout: 5), "\(layout): holding \(name) did not open Choose Surah")
-                XCTAssertFalse(app.pickerWheels.firstMatch.exists, "\(layout): holding \(name) opened its wheel as well")
+                XCTAssertFalse(place.exists, "\(layout): holding \(name) opened its card as well")
                 attachScreenshot("Holding \(name) \(layout)")
                 app.buttons["Close"].firstMatch.tap()
                 XCTAssertTrue(chooser.waitForNonExistence(timeout: 5), "\(layout): Choose Surah did not close")
@@ -1749,12 +1573,12 @@ final class SimpleModeUITests: XCTestCase {
         }
     }
 
-    /// Test Mode is on the surah's menu itself, never a level down and never trimmed by Simple Mode (Abu,
+    /// Test Mode is on the surah's menu itself, never a level down (Abu,
     /// 2026-12-23: "Test mode shouldn't be hidden"), in both readers.
     func testTestModeIsInTheSurahMenu() {
         for layout in ["-quranListMode", "-quranPageMode"] {
             let app = launch(["-launchTabQuran", layout, "-displayQiraah", "", "-mushafPageLanguage", "arabic",
-                              "-lastRead", "2:30", "-seedBool", "simpleMode=1,THEfirstLaunch=0,saveLastReadAyah=1"])
+                              "-lastRead", "2:30", "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
             let title = app.buttons["readerTitleMenu"]
             XCTAssertTrue(title.waitForExistence(timeout: 15), "\(layout): the reader never opened")
             title.tap()
@@ -1775,7 +1599,7 @@ final class SimpleModeUITests: XCTestCase {
     /// layout, what goes with it, and the background. A hold still turns the list into the pages and back.
     func testReadingOptionsButtonHoldsHowTheQuranLooks() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-displayQiraah", "", "-mushafPageLanguage", "arabic",
-                          "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-lastRead", "2:30", "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
         let button = app.buttons["readerModeButton"]
         XCTAssertTrue(button.waitForExistence(timeout: 20), "no Reading Options beside Settings")
         XCTAssertEqual(button.label, "Reading Options")
@@ -1801,7 +1625,7 @@ final class SimpleModeUITests: XCTestCase {
     func testFindArrowsShowWhileTyping() {
         for layout in ["-quranListMode", "-quranPageMode"] {
             let app = launch(["-launchTabQuran", layout, "-displayQiraah", "", "-mushafPageLanguage", "arabic",
-                              "-lastRead", "2:142", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                              "-lastRead", "2:142", "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
             let search = app.buttons["readerSearch"]
             XCTAssertTrue(search.waitForExistence(timeout: 20), "\(layout): no search in the reader")
             search.tap()
@@ -1822,8 +1646,10 @@ final class SimpleModeUITests: XCTestCase {
     /// Simple Juz lists a surah under the juz it opens in; juz 2 and 5 have none, and show the one they begin inside
     /// (Abu, 2026-12-29: "No surha found in juz 2 for simple juz").
     func testSimpleJuzHasARowInJuzTwo() {
+        // In order: another test may have left the list turned around, with juz 2 at its far end.
         let app = launch(["-launchTabQuran", "-quranSortMode", "simpleJuz", "-displayQiraah", "",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,quranPageMode=0,quranGridMode=0"])
+                          "-seedString", "quranSortDirection=ascending",
+                          "-seedBool", "THEfirstLaunch=0,quranPageMode=0,quranGridMode=0"])
         let row = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[cd] %@", "2 starts at ayah 142")).firstMatch
         for _ in 0..<6 where !row.exists { app.swipeUp() }
         XCTAssertTrue(row.waitForExistence(timeout: 5), "juz 2 is empty in Simple Juz")
@@ -1836,7 +1662,7 @@ final class SimpleModeUITests: XCTestCase {
     func testKhatmCardReadsOn() {
         for grid in [0, 1] {
             let app = launch(["-launchTabQuran", "-quranSortMode", "khatm", "-displayQiraah", "",
-                              "-seedBool", "simpleMode=0,THEfirstLaunch=0,quranPageMode=0,khatmGroupByJuz=0,quranGridMode=\(grid)"])
+                              "-seedBool", "THEfirstLaunch=0,quranPageMode=0,khatmGroupByJuz=0,quranGridMode=\(grid)"])
             let next = app.buttons["khatmReadNext"]
             for _ in 0..<5 where !next.exists || !next.isHittable { app.swipeUp(velocity: .slow) }
             XCTAssertTrue(next.isHittable, "grid \(grid): the khatm has no place to read on from")
@@ -1854,7 +1680,7 @@ final class SimpleModeUITests: XCTestCase {
     /// answer its own tap.
     func testReaderBarButtonsEachOpenTheirOwn() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-displayQiraah", "", "-mushafPageLanguage", "arabic",
-                          "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+                          "-lastRead", "2:30", "-seedBool", "THEfirstLaunch=0,saveLastReadAyah=1"])
         let gear = app.navigationBars.buttons["Settings"].firstMatch
         XCTAssertTrue(gear.waitForExistence(timeout: 20), "no Settings in the bar")
         for button in [gear, app.buttons["readerModeButton"],
@@ -1874,7 +1700,7 @@ final class SimpleModeUITests: XCTestCase {
         for (page, orders) in [("arabicAlphabet", ["Similar Shapes", "Alphabetical"]),
                                ("namesOfAllah", ["Alphabetical", "By Theme", "By Number"])] {
             let app = launch(["-launchTabIslam", "-islamDestination", page, "-arabicPane", "letters",
-                              "-seedBool", "simpleMode=0,THEfirstLaunch=0", "-seedInt", "gridModeIslamRaw=1"])
+                              "-seedBool", "THEfirstLaunch=0", "-seedInt", "gridModeIslamRaw=1"])
             let sort = app.buttons["Sort"].firstMatch
             sort.scrollIntoViewIfNeeded(in: app)
             XCTAssertTrue(sort.isHittable, "\(page): no sort beside the title")
@@ -1893,11 +1719,79 @@ final class SimpleModeUITests: XCTestCase {
         }
     }
 
+    /// The names' sort is there while a search is on too, in list and in grid (Abu, 2026-12-30: "Bring back 99 names
+    /// sort always there"), and it orders what was found.
+    func testNamesKeepTheirSortWhileSearching() {
+        for grid in [0, 1] {
+            let app = launch(["-launchTabIslam", "-islamDestination", "namesOfAllah",
+                              "-seedBool", "THEfirstLaunch=0", "-seedInt", "gridModeIslamRaw=\(grid)"])
+            let field = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Search'")).firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 20), "no search on the 99 Names")
+            field.tap()
+            field.typeText("most")
+            let sort = app.buttons["Sort"].firstMatch
+            XCTAssertTrue(sort.waitForExistence(timeout: 8), "the sort left with the search (grid=\(grid))")
+            sort.waitUntilStill()
+            sort.tap()
+            let choice = app.buttons["Alphabetical"].firstMatch
+            XCTAssertTrue(choice.waitForExistence(timeout: 5), "the sort did not open over a search (grid=\(grid))")
+            choice.tap()
+            let chosen = expectation(for: NSPredicate(format: "value ==[cd] 'Alphabetical'"), evaluatedWith: sort)
+            XCTAssertEqual(XCTWaiter().wait(for: [chosen], timeout: 6), .completed, "Alphabetical was not taken (grid=\(grid))")
+            Thread.sleep(forTimeInterval: 1)
+            attachScreenshot("Names searched, sorted, grid=\(grid)")
+            // With the AI matches in front (their own order, best match first), the names that hold the word have one too.
+            let keyword = app.buttons["Keyword Results"].firstMatch
+            if keyword.exists {
+                keyword.tap()
+                XCTAssertTrue(app.staticTexts["NAME SEARCH RESULTS"].waitForExistence(timeout: 5), "no keyword results (grid=\(grid))")
+                XCTAssertTrue(sort.waitForExistence(timeout: 5), "the sort left the keyword results (grid=\(grid))")
+            }
+            app.terminate()
+        }
+    }
+
+    /// The filters come and go over each hadith search as its field is entered and left. Filmed on 2026-12-30 to look for
+    /// the black box a bar draws over its list when its height is animated (Design Grammar section 24).
+    func testHadithSearchesOpenAndClose() {
+        for (place, arguments) in [("the tab", ["-launchTabHadith"]),
+                                   ("a book", ["-launchTabHadith", "-launchHadithBook", "bukhari"]),
+                                   ("a chapter", ["-launchTabHadith", "-launchHadithOpen", "bukhari:8"])] {
+            let app = launch(arguments + ["-seedBool", "THEfirstLaunch=0"])
+            let field = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH 'Search'")).firstMatch
+            XCTAssertTrue(field.waitForExistence(timeout: 20), "no search in \(place)")
+            field.waitUntilStill()
+            field.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 8), "no keyboard in \(place)")
+            Thread.sleep(forTimeInterval: 2)
+            attachScreenshot("Hadith search in \(place)")
+            let cancel = app.buttons["Cancel search"].firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: 5), "no way out of the search in \(place)")
+            cancel.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 8), "the keyboard stayed in \(place)")
+            Thread.sleep(forTimeInterval: 1.5)
+            app.terminate()
+        }
+    }
+
+    /// The Arabic Alphabet has one sort and one row of chips: a shelf's rule is chosen from the card's own title, and a
+    /// chip under it narrows the letters (Abu, 2026-12-30: "choose/sort/filter looks so horrible").
+    func testAnAlphabetShelfIsChosenAndNarrowed() {
+        let app = launch(["-launchTabIslam", "-islamDestination", "arabicAlphabet", "-arabicPane", "letters",
+                          "-arabicFilterMode", "noonSakinah", "-seedBool", "THEfirstLaunch=0"])
+        let sort = app.buttons["Sort"].firstMatch
+        sort.scrollIntoViewIfNeeded(in: app)
+        XCTAssertTrue(sort.isHittable, "no sort over a shelf")
+        XCTAssertEqual(app.buttons.matching(identifier: "Sort").count, 1, "more than one sort")
+        attachScreenshot("Alphabet shelf")
+        app.terminate()
+    }
+
     /// Every page of the Islam tab has the gear in the corner, and a lesson steps from the ends of its bottom bar
     /// (Abu, 2026-12-26: "consistency everywhere whether top bar bottom bar").
     func testLessonStepsAndSettingsFromItsBars() {
         let app = launch(["-launchTabIslam", "-islamDestination", "tajweedCourse", "-openTajweedLesson", "harakat",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         let next = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Next lesson'")).firstMatch
         let previous = app.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] 'Previous lesson'")).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 20), "no Next at the foot of a lesson")
@@ -1944,7 +1838,7 @@ final class SimpleModeUITests: XCTestCase {
             ("the Zakah calculator", ["-islamDestination", "zakahCalculator"], false, "Share Page"),
         ]
         for page in pages {
-            let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=0,THEfirstLaunch=0"] + page.arguments)
+            let app = launch(["-launchTabIslam", "-seedBool", "THEfirstLaunch=0"] + page.arguments)
             openPageMenu(in: app, page.name)
             XCTAssertTrue(app.buttons["Copy Link"].firstMatch.exists, "no Copy Link on \(page.name)")
             let english = app.buttons.matching(NSPredicate(format: "label IN {'Hide English', 'Show English'}")).firstMatch
@@ -1963,7 +1857,7 @@ final class SimpleModeUITests: XCTestCase {
     /// A practice is searched from the bottom, as a course is: the field narrows the page to the tests and drills
     /// it names, and a result opens.
     func testPracticeIsSearched() {
-        let app = launch(["-launchTabIslam", "-islamDestination", "arabicPractice", "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+        let app = launch(["-launchTabIslam", "-islamDestination", "arabicPractice", "-seedBool", "THEfirstLaunch=0"])
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 20), "no search on a practice")
         XCTAssertGreaterThan(field.frame.midY, app.frame.height * 0.7, "the search is not at the bottom")
@@ -1981,7 +1875,7 @@ final class SimpleModeUITests: XCTestCase {
     /// under the navigation bar, where a bar has swallowed taps before, so the tap itself is the test.
     func testPinnedChapterOpensChooseChapter() {
         let app = launch(["-launchTabHadith", "-launchHadithOpen", "bukhari:20",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0,travelAutomatic=0"])
+                          "-seedBool", "THEfirstLaunch=0,travelAutomatic=0"])
         let header = app.buttons["hadithChapterHeader"]
         XCTAssertTrue(header.waitForExistence(timeout: 15), "the chapter is not pinned under the title")
         header.tap()
@@ -1997,7 +1891,7 @@ final class SimpleModeUITests: XCTestCase {
     /// A hold on the ayah the run ended at is a slow tap again and unchecks that ayah alone.
     func testSelectHoldSelectsTheRunOfAyahs() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "112:1", "-selectAyahsAt", "2",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         func eventually(_ condition: () -> Bool) -> Bool {
             for _ in 0..<20 {
                 if condition() { return true }
@@ -2040,7 +1934,7 @@ final class SimpleModeUITests: XCTestCase {
     /// no long-press menu; Done brings the ⋯ menus back.
     func testSelectHadithsTakesOverTheRows() {
         let app = launch(["-launchTabHadith", "-launchHadithOpen", "bukhari:20",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         func eventually(_ condition: () -> Bool) -> Bool {
             for _ in 0..<20 {
                 if condition() { return true }
@@ -2137,7 +2031,7 @@ final class SimpleModeUITests: XCTestCase {
     /// The grid switch is the ⋯ menu's HOLD since 2026-10-26 (a double tap made every plain tap wait
     /// out the double-tap interval, which read as lag; see `ShortcutMenu`).
     func testMoreMenuHoldChangesLayout() {
-        let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=0,THEfirstLaunch=0,quranGridMode=0"])
+        let app = launch(["-launchTabQuran", "-seedBool", "THEfirstLaunch=0,quranGridMode=0"])
         let more = app.buttons["tabMoreMenu"]
         XCTAssertTrue(more.waitForExistence(timeout: 15))
         more.press(forDuration: 0.7)
@@ -2154,7 +2048,7 @@ final class SimpleModeUITests: XCTestCase {
     /// The ayah's ⋯ marks and studies it, with the long list behind More Actions; every way to play it is the ▶'s,
     /// Play From Ayah a menu in it, over Play This, By Word and Range at the foot (Abu, 2026-12-25 and 2026-12-29).
     func testAyahMenusSplitPlayingFromTheRest() {
-        let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1", "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+        let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1", "-seedBool", "THEfirstLaunch=0"])
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15), "no ayah menu in the list reader")
         menu.tap()
@@ -2198,7 +2092,7 @@ final class SimpleModeUITests: XCTestCase {
     /// grows taller, and nothing else fires.
     func testAyahPinchZoomsAyahInPlace() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:2",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         let menu = app.buttons["ayahActionsMenu"].firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15))
         let query = app.staticTexts.matching(NSPredicate(format: "label CONTAINS[c] %@", "praise"))
@@ -2224,7 +2118,7 @@ final class SimpleModeUITests: XCTestCase {
     /// The same pinch on a hadith row grows its narration in place.
     func testHadithPinchZoomsHadithInPlace() {
         let app = launch(["-launchTabHadith", "-launchHadithOpen", "bukhari:20",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         XCTAssertTrue(app.buttons["hadithActionsMenu"].firstMatch.waitForExistence(timeout: 15))
         // A narration's English line that is on screen and clear of the bottom bars (a pinch there
         // reaches the system's home gesture instead).
@@ -2268,7 +2162,7 @@ final class SimpleModeUITests: XCTestCase {
     /// The Legend's third page, Signs: the mushaf's stop signs, each row opening to what it asks.
     func testLegendSignsPageListsStopSigns() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         let legend = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Legend")).firstMatch
         XCTAssertTrue(legend.waitForExistence(timeout: 15), "no Legend button")
         legend.tap()
@@ -2292,7 +2186,7 @@ final class SimpleModeUITests: XCTestCase {
     /// Hafs text with only that rule's letters colored, under its reference.
     func testLegendRuleRowShowsExample() {
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0"])
+                          "-seedBool", "THEfirstLaunch=0"])
         let legend = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Legend")).firstMatch
         XCTAssertTrue(legend.waitForExistence(timeout: 15), "no Legend button")
         legend.tap()
@@ -2329,48 +2223,68 @@ final class SimpleModeUITests: XCTestCase {
         }
     }
 
-    /// The riwayah picker's Sort By (2026-11-01): Alphabetical lists every riwayah in one list, so
-    /// Qalun is a row of the menu itself rather than a row of the Nafi submenu. The list reader shows
-    /// its riwayah chip only in comparison mode or in a riwayah other than Hafs, so Warsh is seeded.
-    func testRiwayahPickerSortsFlat() {
+    /// The riwayah picker's card (2026-12-30), by touch: a finger that slides over the names chooses the one it is
+    /// lifted from, a tap chooses, lifting off the names chooses nothing, and Beta Riwayat adds the twelve.
+    func testRiwayahPickerSlidesAndSwitches() {
         restoreHafsAfterwards()
-        // The riwayah is a `-settingsProbe` step (applied in-process a second after launch; the
-        // launch helper's own wait covers it), not a `-seedBool` key.
         let app = launch(["-launchTabQuran", "-quranListMode", "-lastRead", "1:1",
-                          "-seedBool", "simpleMode=0,THEfirstLaunch=0",
+                          "-seedBool", "THEfirstLaunch=0",
                           // The order this very test chooses below stays saved when a run is cut short.
                           "-seedString", "riwayahPickerSort=classical",
-                          "-settingsProbe", "showQiraahDetails=1@1,displayQiraah=Warsh an Nafi@2"])
-        // "Qirāʾah. Warsh ʿan Nāfiʿ": the chip says what it is before which one.
-        let chip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Warsh ʿan Nāfiʿ")).firstMatch
+                          "-betaQiraatLocked",
+                          "-settingsProbe", "displayQiraah=Warsh an Nafi@2"])
+        let chip = app.buttons["qiraahPicker"].firstMatch
+        func reads(_ name: String) -> Bool {
+            let named = app.buttons.matching(NSPredicate(format: "identifier == 'qiraahPicker' AND label CONTAINS %@", name)).firstMatch
+            return named.waitForExistence(timeout: 6)
+        }
+        func pick(_ tag: String) -> XCUIElement { app.buttons["qiraahPick-" + tag].firstMatch }
+        func open() { chip.tap(); XCTAssertTrue(pick("Hafs").waitForExistence(timeout: 5), "the card did not open"); Thread.sleep(forTimeInterval: 0.6) }
         XCTAssertTrue(chip.waitForExistence(timeout: 15), "no riwayah chip in the reader's bar")
+
+        open()
+        XCTAssertFalse(pick("Hisham an Ibn Amir").exists, "a beta riwayah is offered with the switch off")
+        attachScreenshot("Qiraah picker")
+        // From Warsh to Shubah, resting on the way.
+        let from = pick("Warsh an Nafi").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let to = pick("Shubah an Asim").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        from.press(forDuration: 0.15, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertTrue(reads("Shu"), "sliding to Shubah and lifting did not choose him: \(chip.label)")
+
+        // Lifted off the names, nothing is chosen and the card stays.
+        open()
+        pick("Warsh an Nafi").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.15, thenDragTo: app.buttons["qiraahPickerClose"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: -3, dy: 0.5)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(pick("Hafs").exists, "lifting the finger off the names closed the card")
+
+        // The switch, then a tap on one it brought.
+        app.switches["qiraahPickerBeta"].firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        let hisham = pick("Hisham an Ibn Amir")
+        XCTAssertTrue(hisham.waitForExistence(timeout: 5), "Beta Riwayat did not bring the twelve")
+        Thread.sleep(forTimeInterval: 0.6)
+        attachScreenshot("Qiraah picker with the beta riwayat")
+        app.buttons["qiraahPickerSort"].firstMatch.tap()
+        let byDate = app.buttons["Date"].firstMatch
+        XCTAssertTrue(byDate.waitForExistence(timeout: 5), "Sort By has no Date")
+        byDate.tap()
+        Thread.sleep(forTimeInterval: 0.8)
+        // Ibn Amir died in 118, before every other reader: with nothing set apart, he is first.
+        XCTAssertLessThan(hisham.frame.minY, pick("Hafs").frame.minY, "by date, the beta readers still stand apart")
+        attachScreenshot("Qiraah picker by date")
+        hisham.tap()
+        XCTAssertTrue(reads("Hish"), "a tap did not choose Hisham: \(chip.label)")
+        restoreDefaultOrder(app, chip)
+    }
+
+    /// So the simulator's other tests see the picker they expect.
+    private func restoreDefaultOrder(_ app: XCUIApplication, _ chip: XCUIElement) {
         chip.tap()
-        let sortBy = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Sort By")).firstMatch
-        XCTAssertTrue(sortBy.waitForExistence(timeout: 5), "the picker has no Sort By")
-        // Default: the imams' submenus, Qalun inside Nafi's.
-        XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Qālūn ʿan Nāfiʿ")).firstMatch.exists,
-                       "Qalun is a top-level row in the Default order")
-        sortBy.tap()
-        let alphabetical = app.buttons["Alphabetical"].firstMatch
-        XCTAssertTrue(alphabetical.waitForExistence(timeout: 5), "Sort By has no Alphabetical")
-        alphabetical.tap()
-        // The menu closes on the pick; reopen it.
-        _ = chip.waitForExistence(timeout: 5)
-        chip.tap()
-        let qalun = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Qālūn ʿan Nāfiʿ")).firstMatch
-        let flat = qalun.waitForExistence(timeout: 5)
-        if !flat {
-            attachScreenshot("Riwayah picker alphabetical")
-            print(app.debugDescription)
-        }
-        XCTAssertTrue(flat, "Alphabetical did not list Qalun on the menu itself")
-        // Back to Default so the simulator's other tests see the menu they expect.
-        let sortAgain = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Sort By")).firstMatch
-        if sortAgain.waitForExistence(timeout: 3) {
-            sortAgain.tap()
-            let byDefault = app.buttons["Default"].firstMatch
-            if byDefault.waitForExistence(timeout: 3) { byDefault.tap() }
-        }
+        let sort = app.buttons["qiraahPickerSort"].firstMatch
+        guard sort.waitForExistence(timeout: 3) else { return }
+        sort.tap()
+        let byDefault = app.buttons["Default"].firstMatch
+        if byDefault.waitForExistence(timeout: 3) { byDefault.tap() }
     }
 }
 

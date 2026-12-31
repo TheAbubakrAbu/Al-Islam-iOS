@@ -427,9 +427,7 @@ struct LegendLetters: View {
     /// The reader's face, except the Hafs mushaf face, which writes a lone ي bare (the mushaf's final
     /// ya): its prose twin dots it, so a letter shown alone is the letter the rule is about.
     static func face(_ appearance: AppearanceEnvironment) -> String {
-        let face = appearance.quranDisplayFace
-        return face == Settings.hafsUthmaniFontName
-            ? Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName) : face
+        Settings.dottedUthmaniFontName(for: appearance.quranDisplayFace)
     }
 
     private var painted: AttributedString {

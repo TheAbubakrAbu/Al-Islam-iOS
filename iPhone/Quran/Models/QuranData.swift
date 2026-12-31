@@ -793,8 +793,7 @@ enum FontGlyphs {
     /// `Scripts/patch_warsh_joined_letters.py`), so the أ goes back to plain. In every other face the أ and its
     /// alif are one glyph, which keeps the color.
     static func plainMaddSeatHamza(_ attributed: NSMutableAttributedString, fontName: String, plain: AnyObject) {
-        guard fontName == Settings.hafsUthmaniFontName || fontName == Settings.hafsUthmaniProseFontName
-                || fontName == Settings.warshUthmaniFontName else { return }
+        guard Settings.isHafsUthmaniFontName(fontName) || fontName == Settings.warshUthmaniFontName else { return }
         let text = attributed.string as NSString
         for i in 0..<max(text.length - 1, 0) where text.character(at: i) == 0x0623 && text.character(at: i + 1) == 0x0653 {
             attributed.addAttribute(.foregroundColor, value: plain, range: NSRange(location: i, length: 1))

@@ -18,6 +18,8 @@ struct QiraahMasterProfile: Identifiable, Hashable {
     let fullName: String
     let city: String
     let bornAH: Int?
+    /// The birth is known to within a few years.
+    var bornAbout = false
     let diedAH: Int
     let diedCE: Int
     /// One-line description used as the row subtitle in the list.
@@ -31,10 +33,12 @@ struct QiraahMasterProfile: Identifiable, Hashable {
     /// The two narrator ids (`Settings.Riwayah` tags) whose profiles this page links to.
     let narratorTags: [String]
 
-    var lifespan: String {
-        guard let bornAH else { return String(localized: "d. \(String(diedAH).localizedDigits) AH (\(String(diedCE).localizedDigits) CE)") }
-        return String(localized: "\(String(bornAH).localizedDigits)–\(String(diedAH).localizedDigits) AH (d. \(String(diedCE).localizedDigits) CE)")
-    }
+    /// "80–156 AH", in the guide's own English.
+    var englishYears: String { QiraatProfiles.englishYears(born: bornAH, about: bornAbout, died: diedAH) }
+    /// "80–156 AH".
+    var years: String { QiraatProfiles.years(born: bornAH, about: bornAbout, died: diedAH) }
+    /// "80–156 AH (d. 773 CE)".
+    var lifespan: String { QiraatProfiles.lifespan(born: bornAH, about: bornAbout, died: diedAH, ce: String(diedCE)) }
 }
 
 struct RiwayahNarratorProfile: Identifiable, Hashable {
@@ -46,6 +50,8 @@ struct RiwayahNarratorProfile: Identifiable, Hashable {
     let masterID: String
     let city: String
     let bornAH: Int?
+    /// The birth is known to within a few years.
+    var bornAbout = false
     let diedAH: Int
     /// The CE year of `diedAH`, or the two it straddles ("796–97") when the month is not known: an AH year
     /// runs 354 days (QiraatIsnad's dates, 2026-11-30).
@@ -54,10 +60,12 @@ struct RiwayahNarratorProfile: Identifiable, Hashable {
     let paragraphs: [String]
     let hallmarks: [String]
 
-    var lifespan: String {
-        guard let bornAH else { return String(localized: "d. \(String(diedAH).localizedDigits) AH (\(diedCE.localizedDigits) CE)") }
-        return String(localized: "\(String(bornAH).localizedDigits)–\(String(diedAH).localizedDigits) AH (d. \(diedCE.localizedDigits) CE)")
-    }
+    /// "90–180 AH", in the guide's own English.
+    var englishYears: String { QiraatProfiles.englishYears(born: bornAH, about: bornAbout, died: diedAH) }
+    /// "90–180 AH".
+    var years: String { QiraatProfiles.years(born: bornAH, about: bornAbout, died: diedAH) }
+    /// "90–180 AH (d. 796–97 CE)".
+    var lifespan: String { QiraatProfiles.lifespan(born: bornAH, about: bornAbout, died: diedAH, ce: diedCE) }
 
     /// "Warsh an Nafi", "ad-Duri an Abi Amr": his riwayah, named as the pickers and the pills name it.
     var riwayahName: String {
@@ -225,6 +233,45 @@ enum QiraatProfiles {
     /// meets one account of this rather than two that drift apart.
     static let sharedTextExplanation = String(localized: "Ishaq and Idris are the two narrators of Khalaf al-Ashir, and via ad-Durrah al-Mudiyyah nothing is transmitted differently between them: they agree in the usul, and no difference in the farsh is reported either. The mushaf this app's Arabic is taken from prints one body text under both narrators' names, so the two read alike in every ayah. The places where the two narrations do part company belong to Tayyibat an-Nashr, the greater ten, which brings in more routes (turuq) from Idris.")
 
+    // MARK: - Years
+    //
+    // Both years wherever a man's years stand (Abu, 2026-12-30: "Birth makes it look too early and death makes it look
+    // too late"): "80–156 AH" is no longer than "d. 156 AH". A birth no book gives leaves "d. 127 AH", and one the books
+    // give loosely says "c.". The births are Ibn al-Jazari's in Ghayat an-Nihayah and adh-Dhahabi's in Ma‘rifat al-Qurra
+    // and Siyar A‘lam an-Nubala: Nafi "in the seventies", al-Kisa’i seventy years old in 189, ad-Duri "in the fifties",
+    // as-Susi "in the seventies" and near ninety in 261, Idris ninety-three in 292.
+    //
+    // Searched again for the ten that were missing (2026-12-31), both books read entry by entry. Abu Ja‘far lived "ninety
+    // and some" (Siyar, Ma‘rifa) and died in 130: about 35. Khallad is "119 or 130" in the later handbooks only, the same
+    // pair of years the Ma‘rifa gives his teacher Sulaym, so it stands loosely, at the year his teachers and pupils fit.
+    // Asim has a reign and no year ("in the rule of Mu‘awiyah", Siyar), said in words. Abu al-Harith, Ibn Wardan, Ibn
+    // Jammaz, Ruways, Rawh and Ishaq have a death in both books and nothing on a birth or an age: leave them at "d.".
+
+    static func years(born: Int?, about: Bool, died: Int) -> String {
+        let died = String(died).localizedDigits
+        guard let born = born.map({ String($0).localizedDigits }) else { return String(localized: "d. \(died) AH") }
+        return about ? String(localized: "c. \(born + "–" + died) AH") : String(localized: "\(born)–\(died) AH")
+    }
+
+    static func lifespan(born: Int?, about: Bool, died: Int, ce: String) -> String {
+        let diedText = String(died).localizedDigits, ce = ce.localizedDigits
+        guard let born = born.map({ String($0).localizedDigits }) else { return String(localized: "d. \(diedText) AH (\(ce) CE)") }
+        return about ? String(localized: "c. \(born + "–" + diedText) AH (d. \(ce) CE)")
+            : String(localized: "\(born)–\(diedText) AH (d. \(ce) CE)")
+    }
+
+    /// `years` where the page is English whatever the app's language is (`englishArticle`).
+    static func englishYears(born: Int?, about: Bool, died: Int) -> String {
+        guard let born else { return "died \(died) AH" }
+        return (about ? "c. " : "") + "\(born)–\(died) AH"
+    }
+
+    /// How old he was. A loose birth gives an age to the nearest five.
+    static func age(born: Int?, about: Bool, died: Int) -> Int? {
+        guard let born else { return nil }
+        return about ? Int((Double(died - born) / 5).rounded()) * 5 : died - born
+    }
+
     /// The one-line form, for a footer under a list that already names the two.
     static let sharedTextShortNote = String(localized: "Nothing is transmitted differently between these two narrators via ad-Durrah, so they carry one text. Open either for the detail.")
 
@@ -238,12 +285,13 @@ enum QiraatProfiles {
             id: Settings.Riwayah.abiJafarTeacher,
             arabic: Settings.Riwayah.abiJafarTeacherArabic,
             fullName: String(localized: "Abu Ja‘far Yazid ibn al-Qa'qa' al-Makhzumi al-Madani"),
-            city: "Madinah", bornAH: nil, diedAH: 130, diedCE: 748,
+            city: "Madinah", bornAH: 35, bornAbout: true, diedAH: 130, diedCE: 748,
             summary: String(localized: "The senior Madinan reader, and Nafi's own teacher."),
             paragraphs: [
                 String(localized: "Abu Ja‘far was among the senior Successors (tabi'in) of Madinah and one of the earliest of the ten imams. He learned from Companions of the Prophet (peace and blessings be upon him) directly, and taught in the Prophet's Mosque for decades."),
                 String(localized: "He is the teacher of Nafi al-Madani, which places him a generation above most of the ten: the Madinan reading that later spread through Qalun and Warsh was shaped by what Abu Ja‘far taught. His own reading was added to the canonical ten by Ibn al-Jazari alongside Ya‘qub and Khalaf."),
                 String(localized: "He was known for his piety as much as his recitation, and the reports about him dwell on how carefully he held to what he had been taught rather than on any innovation of his own."),
+                String(localized: "Adh-Dhahabi says he lived past ninety, which puts his birth at about 35 AH. He remembered being taken as a small boy to Umm Salamah (may Allah be pleased with her), who wiped his head and prayed for blessing for him."),
             ],
             hallmarks: [
                 String(localized: "Every resting hamzah becomes a long vowel: يُؤۡمِنُونَ is read يُومِنُونَ and بِئۡسَ as بِيسَ. The mushaf writes it so, which is why it carries about 1,500 fewer hamzah signs than Hafs's."),
@@ -282,7 +330,7 @@ enum QiraatProfiles {
             id: Settings.Riwayah.kisaiTeacher,
             arabic: Settings.Riwayah.kisaiTeacherArabic,
             fullName: String(localized: "Abu al-Hasan Ali ibn Hamzah al-Kisa’i"),
-            city: "Kufah", bornAH: nil, diedAH: 189, diedCE: 805,
+            city: "Kufah", bornAH: 119, bornAbout: true, diedAH: 189, diedCE: 805,
             summary: String(localized: "The last of the seven, and head of the Kufan school of grammar."),
             paragraphs: [
                 String(localized: "Al-Kisa’i took his name from the cloak (kisa') he was wearing when he entered ihram. He read on Hamzah az-Zayyat and on others, and after Hamzah's death he became the imam of recitation in Kufah."),
@@ -309,6 +357,7 @@ enum QiraatProfiles {
                 String(localized: "Asim was a Successor (tabi'i) of Kufah who learned from Abu Abd ar-Rahman as-Sulami, who in turn read on Uthman, Ali, Ibn Mas‘ud, Ubayy ibn Ka‘b and Zayd ibn Thabit (may Allah be pleased with them). His chain to the Prophet (peace and blessings be upon him) is therefore short and famously well attested."),
                 String(localized: "He was described as the most beautiful reciter of his time, and as exacting to the point that he would not pass a student on until the recitation was exactly as he had received it."),
                 String(localized: "His two narrators went in different directions: Shu‘bah preserved what he took with great caution, while Hafs transmitted the reading that would eventually become the standard printed mushaf across most of the world."),
+                String(localized: "No book gives the year he was born. Adh-Dhahabi says only that it was while Mu‘awiyah ruled, between 41 and 60 AH, so he was somewhere between 67 and 86 when he died."),
             ],
             hallmarks: [
                 String(localized: "Every hamzah pronounced in full, with no softening at a stop. Hafs's one exception is ءَا۬عۡجَمِيّٞ in Fussilat."),
@@ -412,7 +461,7 @@ enum QiraatProfiles {
             id: Settings.Riwayah.nafiTeacher,
             arabic: Settings.Riwayah.nafiTeacherArabic,
             fullName: String(localized: "Abu Ruwaym Nafi ibn Abd ar-Rahman ibn Abi Nu‘aym al-Laythi"),
-            city: "Madinah", bornAH: nil, diedAH: 169, diedCE: 785,
+            city: "Madinah", bornAH: 70, bornAbout: true, diedAH: 169, diedCE: 785,
             summary: String(localized: "Imam of Madinah for seventy years; the reading of North and West Africa."),
             paragraphs: [
                 String(localized: "Nafi was of Isfahani descent and lived in Madinah, where he led recitation in the Prophet's Mosque for some seventy years. He is reported to have read on around seventy of the Successors, Abu Ja‘far al-Madani among them."),
@@ -562,7 +611,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.duri, name: "ad-Duri", arabic: "الدُّورِي",
             fullName: String(localized: "Abu Umar Hafs ibn Umar ad-Duri al-Baghdadi"),
-            masterID: Settings.Riwayah.abiAmrTeacher, city: "Baghdad", bornAH: nil, diedAH: 246, diedCE: "860–61",
+            masterID: Settings.Riwayah.abiAmrTeacher, city: "Baghdad", bornAH: 150, bornAbout: true, diedAH: 246, diedCE: "860–61",
             summary: String(localized: "The only man who narrates two of the ten readings."),
             paragraphs: [
                 String(localized: "Ad-Duri took his name from ad-Dur, a district of Baghdad. He is the only narrator among the twenty who transmits two of the ten readings: Abu Amr's, through al-Yazidi, and al-Kisa’i's, on whom he read directly."),
@@ -579,7 +628,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.susi, name: "as-Susi", arabic: "السُّوسِي",
             fullName: String(localized: "Abu Shu‘ayb Salih ibn Ziyad as-Susi"),
-            masterID: Settings.Riwayah.abiAmrTeacher, city: "Raqqa", bornAH: nil, diedAH: 261, diedCE: "874–75",
+            masterID: Settings.Riwayah.abiAmrTeacher, city: "Raqqa", bornAH: 173, bornAbout: true, diedAH: 261, diedCE: "874–75",
             summary: String(localized: "Abu Amr's other narrator, through al-Yazidi."),
             paragraphs: [
                 String(localized: "As-Susi read on Yahya al-Yazidi, Abu Amr's foremost student, and transmitted the Basran reading alongside ad-Duri. He came from as-Sus in Khuzistan and settled in ar-Raqqah on the Euphrates, where he taught; an-Nasa’i, who narrates hadith from him, called him trustworthy."),
@@ -643,11 +692,12 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.khallad, name: "Khallad", arabic: "خَلَّاد",
             fullName: String(localized: "Abu Isa Khallad ibn Khalid as-Sayrafi al-Kufi"),
-            masterID: Settings.Riwayah.hamzahTeacher, city: "Kufah", bornAH: nil, diedAH: 220, diedCE: "835",
+            masterID: Settings.Riwayah.hamzahTeacher, city: "Kufah", bornAH: 130, bornAbout: true, diedAH: 220, diedCE: "835",
             summary: String(localized: "Hamzah's Kufan narrator, through Sulaym."),
             paragraphs: [
                 String(localized: "Khallad also read on Sulaym and transmitted Hamzah's reading in Kufah. He was regarded as exacting in the details of Hamzah's tajwid, which in this reading are unusually demanding."),
                 String(localized: "The differences between Khalaf and Khallad are few, and the best known is the sakt, the short pause without breath before a hamzah. Khalaf pauses on the consonant before it in أل, in شَيۡء and at the end of a detached word (قَدۡ أَفۡلَحَ); Khallad never pauses on the detached word, and on أل and شَيۡء both ways are transmitted from him, with the pause and without. At a stop he eases the hamzah exactly as Khalaf does, so his recordings also end each ayah without it while the mushaf keeps it."),
+                String(localized: "Two years are reported for his birth, 119 and 130 AH. Ibn al-Jazari and adh-Dhahabi give neither, so the date is a rough one."),
             ],
             hallmarks: [
                 String(localized: "Very close to Khalaf, differing in a small set of places."),
@@ -674,7 +724,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.duriKisai, name: "ad-Duri", arabic: "الدُّورِي",
             fullName: String(localized: "Abu Umar Hafs ibn Umar ad-Duri al-Baghdadi"),
-            masterID: Settings.Riwayah.kisaiTeacher, city: "Baghdad", bornAH: nil, diedAH: 246, diedCE: "860–61",
+            masterID: Settings.Riwayah.kisaiTeacher, city: "Baghdad", bornAH: 150, bornAbout: true, diedAH: 246, diedCE: "860–61",
             summary: String(localized: "The same ad-Duri, here reading directly on al-Kisa’i."),
             paragraphs: [
                 String(localized: "This is the same Hafs ibn Umar ad-Duri who narrates Abu Amr's reading. Under al-Kisa’i he read directly on the imam rather than through an intermediary, so his two narrations sit at different distances from their sources."),
@@ -767,7 +817,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.idris, name: "Idris", arabic: "إِدرِيس",
             fullName: String(localized: "Abu al-Hasan Idris ibn Abd al-Karim al-Haddad al-Baghdadi"),
-            masterID: Settings.Riwayah.khalafAshirTeacher, city: "Baghdad", bornAH: 189, diedAH: 292, diedCE: "904–05",
+            masterID: Settings.Riwayah.khalafAshirTeacher, city: "Baghdad", bornAH: 199, diedAH: 292, diedCE: "904–05",
             summary: String(localized: "The last of the twenty narrators to die."),
             paragraphs: [
                 String(localized: "Idris al-Haddad read on Khalaf al-Bazzar and became the leading teacher of the tenth reading in Baghdad. He was also a trusted transmitter of hadith."),
@@ -858,13 +908,13 @@ struct QiraahMasterDetailView: View {
                             RiwayahNarratorDetailView(profile: narrator)
                         } label: {
                             QiraatProfileRow(title: narrator.name.localizedDisplay, arabic: narrator.arabic,
-                                             detail: String(localized: "\(narrator.city.localizedDisplay) · d. \(String(narrator.diedAH).localizedDigits) AH"),
+                                             detail: String(localized: "\(narrator.city.localizedDisplay) · \(narrator.years)"),
                                              systemImage: "link")
                         }
                         #else
                         NavigationLink(destination: LazyDestination { RiwayahNarratorDetailView(profile: narrator) }) {
                             QiraatProfileRow(title: narrator.name.localizedDisplay, arabic: narrator.arabic,
-                                             detail: String(localized: "\(narrator.city.localizedDisplay) · d. \(String(narrator.diedAH).localizedDigits) AH"),
+                                             detail: String(localized: "\(narrator.city.localizedDisplay) · \(narrator.years)"),
                                              systemImage: "link")
                         }
                         #endif
@@ -995,13 +1045,13 @@ struct RiwayahNarratorDetailView: View {
                             QiraahMasterDetailView(profile: master)
                         } label: {
                             QiraatProfileRow(title: master.id.localizedDisplay, arabic: master.arabic,
-                                             detail: String(localized: "\(master.city.localizedDisplay) · d. \(String(master.diedAH).localizedDigits) AH"),
+                                             detail: String(localized: "\(master.city.localizedDisplay) · \(master.years)"),
                                              ordinal: QiraatProfiles.ordinal(ofMaster: master.id))
                         }
                         #else
                         NavigationLink(destination: LazyDestination { QiraahMasterDetailView(profile: master) }) {
                             QiraatProfileRow(title: master.id.localizedDisplay, arabic: master.arabic,
-                                             detail: String(localized: "\(master.city.localizedDisplay) · d. \(String(master.diedAH).localizedDigits) AH"),
+                                             detail: String(localized: "\(master.city.localizedDisplay) · \(master.years)"),
                                              ordinal: QiraatProfiles.ordinal(ofMaster: master.id))
                         }
                         #endif

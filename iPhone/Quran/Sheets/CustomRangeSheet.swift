@@ -808,6 +808,8 @@ struct PlayCustomRangeSheet: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
 
+            rangeStrip
+
             // The fields and the shortcuts animate as one when the range moves; the picker above stays
             // out of that transaction. With the animation on the whole card, a mode switch (which
             // moves the range) put the segmented control's own slide inside an animated transaction,
@@ -825,6 +827,27 @@ struct PlayCustomRangeSheet: View {
             .animation(.easeInOut, value: [startAyah, endAyah, startSurah, endSurah])
         }
         .padding(.vertical, 4)
+    }
+
+    /// The range lit on its surah, or on the surahs it runs through.
+    private var rangeStrip: some View {
+        let lengths = (startSurah ... Swift.max(startSurah, endSurah)).map { maxAyah(in: $0) }
+        let total = CGFloat(Swift.max(lengths.reduce(0, +), 1))
+        let from = CGFloat(startAyah - 1) / total
+        let to = CGFloat(lengths.dropLast().reduce(0, +) + endAyah) / total
+        return GeometryReader { geometry in
+            let width = geometry.size.width, lit = Swift.max(width * (to - from), 4)
+            ZStack(alignment: .leading) {
+                Capsule().fill(settings.accentColor.color.opacity(0.15))
+                Capsule().fill(settings.accentColor.color)
+                    .frame(width: lit)
+                    .offset(x: Swift.min(width * from, width - lit))
+            }
+        }
+        .frame(height: 8)
+        .animation(.easeInOut(duration: 0.2), value: [startSurah, startAyah, endSurah, endAyah])
+        // The fields under it say the same.
+        .accessibilityHidden(true)
     }
 
     private var arrow: some View {
@@ -966,7 +989,7 @@ struct PlayCustomRangeSheet: View {
                 selectWholeSurah()
             }
         } else {
-            HStack(spacing: 10) {
+            CardButtonRow {
                 if hasMultiplePages {
                     chipMenu(String(localized: "Page")) {
                         Button { selectWholePages() } label: {
@@ -1020,42 +1043,22 @@ struct PlayCustomRangeSheet: View {
                 Image(systemName: "chevron.down")
                     .font(.caption2.weight(.semibold))
             }
-            .font(.subheadline.weight(.medium))
-            .foregroundColor(tint)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .padding(.horizontal, 10)
-            .background(tint.opacity(0.12))
-            .clipShape(Capsule())
-            .contentShape(Capsule())
+            .cardButtonLook(tint: tint)
         }
         .fixedMenuOrder()
         .accessibilityLabel(title)
     }
 
     private func chip(_ title: String, systemImage: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        // onTapGesture (not Button): two of these share one List row, and two Buttons in a single row
-        // share one tap target. A scoped contentShape keeps them separate.
-        let tint = enabled ? settings.accentColor.color : Color(UIColor.tertiaryLabel)
-        return Label(title, systemImage: systemImage)
-            .font(.subheadline.weight(.medium))
-            .foregroundColor(tint)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 9)
-            .padding(.horizontal, 10)
-            .background(tint.opacity(0.12))
-            .clipShape(Capsule())
-            .contentShape(Capsule())
-            .onTapGesture {
-                guard enabled else { return }
-                settings.hapticFeedback()
-                action()
-            }
-            .accessibilityAddTraits(.isButton)
+        // The button's own style keeps its tap to itself: two of these share one List row.
+        Button {
+            settings.hapticFeedback()
+            action()
+        } label: {
+            Label(title, systemImage: systemImage)
+        }
+        .buttonStyle(.cardButton)
+        .disabled(!enabled)
     }
 
     private func pageField(title: String, pageNumber: Int?, canDecrement: Bool, canIncrement: Bool, onDecrement: @escaping () -> Void, onIncrement: @escaping () -> Void) -> some View {
@@ -1554,19 +1557,10 @@ struct PlayCustomRangeSheet: View {
                 HStack(spacing: 8) {
                     Image(systemName: "play.fill")
                     Text("Play Range")
-                        .fontWeight(.semibold)
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                // Primary text on the accent glass, the splash screen's CTA exactly: white text on
-                // the tinted glass was barely readable over a light ground on iOS 26.
-                .foregroundColor(.primary)
-                .conditionalGlassEffect(
-                    useColor: 0.38,
-                    customTint: canPlay ? settings.accentColor.color : .secondary
-                )
-                .contentShape(Rectangle())
+                .font(.body.weight(.semibold))
             }
+            .buttonStyle(.glassAction)
             .disabled(!canPlay)
         }
         .padding(.horizontal, 24)

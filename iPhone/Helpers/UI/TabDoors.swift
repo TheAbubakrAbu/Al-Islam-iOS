@@ -1,37 +1,19 @@
 import SwiftUI
 
-// Simple Mode (Docs/Product/Simple Mode Guide.md, agreed with Abu 2026-10-10): one switch, `Settings.simpleMode`,
-// that keeps every tab to its essentials. Each site reads the switch itself; this file holds the ⋯ More
-// menu that leads every tab's toolbar, and the catalog below. The pure rules (`enum SimpleMode`: the
-// tracker gate, the permission dialogs' snooze) live in SettingsAdhan.swift, which the widgets also
-// compile.
+// What leads every tab: the ⋯ menu in its toolbar (`TabMoreMenu`) and the tab's doors, drawn as a row of
+// capsules under its summary (`TabDoorCapsules`).
 //
-// The More menu is NOT a Simple Mode control any more (Abu, 2026-10-11: "always have the top left
-// button just be a more button that contains grid and everything else"). Every tab root (Adhan, Quran,
-// Hadith, Islam, Settings) leads with the one ⋯ menu in BOTH modes; it holds the tab's grid or list
-// switch and whatever else used to be a toolbar button (reading mode, the planner, the prayer layout,
-// the calendars) plus the doors Simple Mode takes off the screen. The gear keeps its trailing slot
-// everywhere. Simple Mode still decides what is on the SCREEN below the toolbar.
+// Every tab root (Adhan, Quran, Hadith, Islam, Settings) leads with the one ⋯ menu (Abu, 2026-10-11: "always
+// have the top left button just be a more button that contains grid and everything else"). It holds the tab's
+// grid or list switch and whatever else used to be a toolbar button. The gear keeps its trailing slot everywhere.
 //
-// The rules (the guide has the reasons):
-// 1. Hiding never changes what the app does. Every setting a hidden control drives keeps applying.
-// 2. A control stays visible while its value is off its default (the sort row, the riwayah picker,
-//    the Legend while anything is coloured): a screen must never be left unexplained.
-// 3. Anything hidden from a tab stays one tap away: the tab's More menu, or Settings. Dropped outright,
-//    as details rather than features: random picks other than Random Surah, Compare Today, the At a
-//    Glance figures, the +/- history expanders, section count pills, the mushaf footer's meters and
-//    percentages, the Prophet quote card.
-// 4. Never hidden: what the user made, how scripture is shown, search, play, the gear, the Settings
-//    tab, the prayer bells, and anything opened by a deliberate tap (long-press menus, sheets).
-//
-// The catalog of trims, each with where its function lives while hidden, is `SimpleTrim` in
-// SimpleTrims.swift (Docs/Product/Simple Mode v2 Design.md); the Simple Mode page in Settings lists it live.
+// Both came with Simple Mode, a switch that kept every tab to its essentials. It went on 2026-12-30: every screen
+// is the simple one by itself, with the rest one level down (Docs/Product/Motto Redesign Handoff.md).
 
 #if os(iOS)
 
-/// The ⋯ menu that leads every tab's toolbar, in both modes: the tab's grid or list switch and its
-/// other former toolbar buttons, plus the doors Simple Mode takes off the screen (rule 3). The gear
-/// never moves into it: it keeps its own trailing slot.
+/// The ⋯ menu that leads every tab's toolbar: the tab's grid or list switch and its other former toolbar
+/// buttons. The gear never moves into it: it keeps its own trailing slot.
 ///
 /// Its one shortcut is a HOLD (the tab's grid or list switch). Never a double tap: a double-tap shortcut
 /// makes every single tap wait out the double-tap interval before the menu opens (`ShortcutMenu`), and

@@ -75,7 +75,7 @@ struct QiraatTierPicker: View {
             }
             .pickerStyle(.segmented)
             Text(everyDifference
-                 ? String(localized: "Also what a word only takes from its neighbours: a joined meem, a hamzah that gives its vowel away, a letter merged into the next.")
+                 ? String(localized: "Also what is only tajweed, where the text is the same: a joined meem, a hamzah that gives its vowel away, a letter merged into the next.")
                  : String(localized: "A word counts when you would hear it differently said on its own, as \("muʾminūn") and \("mūminūn") are. How a print writes a joining alif does not count."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -151,6 +151,9 @@ extension QiraatSite {
             reading.form = [row.grammaticalForm, row.rootLetters].filter { !$0.isEmpty }.joined(separator: " · ")
             return reading
         }, changedHafs: [:], changedRiwayah: [:], aligned: [:])
+        let marks = readings.dropFirst().map { QiraatTint.marks(readings[0].text, $0.text, tag: $0.tags.first ?? "") }
+        for (index, marks) in marks.enumerated() { readings[index + 1].wear([marks.other]) }
+        readings[0].wear(marks.map(\.one))
         caption = juncture.categoryCaption
         category = juncture.category
         note = juncture.note
@@ -209,7 +212,9 @@ struct QiraatReadingCard: View {
             if let letters {
                 line
                 fold(String(localized: "Letter by Letter"), systemImage: "squareshape.split.2x2", isOpen: $showLetters) {
-                    QiraatLetterGrid(table: letters, accent: look.accent).equatable()
+                    // The columns that change wear what the card's own words do: the accent, or the rule's color.
+                    QiraatLetterGrid(table: letters, accent: look.accent,
+                                     mark: site.isOnlyTajweed ? site.readings.last?.tint?.ruleColors(beside: look.accent).first : nil).equatable()
                 }
             }
             if !brief, label == nil {
@@ -289,6 +294,33 @@ private enum QiraatLetterTables {
     }
 }
 
+/// What two riwayat's whole texts wear against each other, kept: a page draws its rows again with every change of it.
+@MainActor
+enum QiraatPairMarks {
+    private static var kept: [String: (a: QiraatTint.Spec, b: QiraatTint.Spec)] = [:]
+
+    static func marks(_ a: String, _ b: String, in place: QiraatPlace) -> (a: QiraatTint.Spec, b: QiraatTint.Spec) {
+        guard a != b, !place.hafsTokens.isEmpty else { return (.none, .none) }
+        let key = "\(place.key)|\(a)|\(b)"
+        if let marks = kept[key] { return marks }
+        let found = QiraatPlaceBuilder.pairMarks(a, b, over: 0...(place.hafsTokens.count - 1), in: place, everyDifference: true)
+        let marks = (a: QiraatPlaceBuilder.normalized(found.a), b: QiraatPlaceBuilder.normalized(found.b))
+        if kept.count > 200 { kept.removeAll() }
+        kept[key] = marks
+        return marks
+    }
+
+    /// Every letter of `tag`'s text that one of `others` reads another way.
+    static func all(_ tag: String, against others: [String], in place: QiraatPlace) -> QiraatTint.Spec {
+        QiraatPlaceBuilder.normalized(others.reduce(into: QiraatTint.Spec()) { total, other in
+            let marks = marks(tag, other, in: place).a
+            total.words.formUnion(marks.words)
+            total.letters += marks.letters
+            total.rules += marks.rules
+        })
+    }
+}
+
 /// The word in each qiraah, in the classical order of the ten: his pill, and what his two narrators read.
 private struct QiraahWordGrid: View {
     let site: QiraatSite
@@ -324,10 +356,9 @@ private struct QiraahWordGrid: View {
                     HStack(alignment: .top, spacing: 8) {
                         ForEach(cell.readings, id: \.reading.id) { reading, narrators in
                             VStack(spacing: 0) {
-                                Text(reading.text.isEmpty ? String(localized: "(none)") : reading.text)
+                                reading.arabic(emphasized: !reading.isHafs, accent: look.accent)
                                     .font(.custom(look.face(reading.fontTag), size: 20))
                                     .arabicFontDesign(custom: look.customFace)
-                                    .foregroundColor(reading.isHafs ? .primary : look.accent)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.5)
                                 Text(narrators.markedName)
@@ -478,16 +509,18 @@ struct QiraatAlikeNote: View {
         guard locked.isEmpty else {
             return Said(title: String(localized: "Read differently by riwayat with beta text"), symbol: NewerSymbol.named("flask"), readers: locked)
         }
-        let same = String(localized: "No riwayah reads another word here")
+        // Said first and plainly: with no other word here, what is left is tajweed (Abu, 2026-12-30: "it's not very clear
+        // especially when there is no textual difference").
+        let same = String(localized: "The text is the same in every riwayah")
         let sounds = place.soundsOnly
         guard sounds == 0 else {
             return Said(title: same, detail: offersTier
-                        ? String(localized: "\(sounds) of \(place.sides.count) join or write a word of it another way. Every Difference, above, shows where.")
-                        : String(localized: "\(sounds) of \(place.sides.count) join or write a word of it another way. Every Difference, on the next page, shows where."))
+                        ? String(localized: "Only the tajweed differs: \(sounds) of \(place.sides.count) say a word of it by another rule. Every Difference, above, shows where.")
+                        : String(localized: "Only the tajweed differs: \(sounds) of \(place.sides.count) say a word of it by another rule. Every Difference, on the next page, shows where."))
         }
         let leaning = place.sides.filter { !place.leaned($0).isEmpty }.count
         guard leaning == 0 else {
-            return Said(title: same, detail: String(localized: "\(leaning) of \(place.sides.count) incline a vowel in it toward “eh” (imalah)."))
+            return Said(title: same, detail: String(localized: "Only the tajweed differs: \(leaning) of \(place.sides.count) incline a vowel in it toward “eh” (imalah)."))
         }
         return Said(title: String(localized: "No riwayah reads a word of this ayah differently"), detail: next)
     }
@@ -497,12 +530,12 @@ struct QiraatAlikeNote: View {
         let sides = [pair.a, pair.b].map(place.side)
         let same = sides.allSatisfy { $0?.change.map { $0.hafsWords.isEmpty && $0.riwayahWords.isEmpty } ?? true }
         guard place.everyDifference || same else {
-            return Said(title: String(localized: "\(a) and \(b) read the same words here"),
-                        detail: String(localized: "Where one joins or writes a word another way, Every Difference, above, shows it."))
+            return Said(title: String(localized: "\(a) and \(b) read the same text here"),
+                        detail: String(localized: "Where one says a word by another rule of tajweed, Every Difference, above, shows it."))
         }
         let leaned = sides.map { $0.map(place.leaned) ?? [:] }
         guard leaned[0] == leaned[1] else {
-            return Said(title: String(localized: "\(a) and \(b) read the same words here"),
+            return Said(title: String(localized: "\(a) and \(b) read the same text here"),
                         detail: leaned.contains(where: \.isEmpty)
                             ? String(localized: "One of the two inclines a vowel in it toward “eh” (imalah).")
                             : String(localized: "Both incline its vowels toward “eh” (imalah), each in his own way."))
@@ -575,6 +608,10 @@ struct QiraatHabitSections: View {
                 }
                 if entries.isEmpty { nothing(String(localized: "No hamzah, vowel or letter here is said another way by a rule.")) }
                 QiraatRulesDoorRow()
+            }
+        } footer: {
+            if showRules, !entries.isEmpty {
+                Text("These are tajweed: each letter wears the color of the rule it is said by, not the color of a word that differs.")
             }
         }
     }

@@ -234,9 +234,8 @@ struct AdhanView: View {
     }
 
     /// The reader's own choice (Prayer Settings' ON THE ADHAN TAB switch, or the folded header's trash),
-    /// else the default: shown, except that Simple Mode shows it only to someone who marked a prayer in
-    /// the last `SimpleMode.trackerWindowDays` (TabSections.swift, `TabSection.simpleModeHides`). The
-    /// watch has no tracker section.
+    /// else the default: shown once a prayer has been marked (TabSections.swift, `TabSection.waitsForUse`).
+    /// The watch has no tracker section.
     #if os(iOS)
     private var showsTracker: Bool {
         settings.showsTabSection(.adhanTracker)
@@ -249,7 +248,7 @@ struct AdhanView: View {
     /// iPad and Mac, in a window with room: the sky and the times on the left, the tracker and At a
     /// Glance on the right, so the whole day is on screen at once. One column stretched over 1,376 pt
     /// held a prayer's name and its time a hand apart, and left the glance wall under the fold
-    /// (2026-12-15). With neither section shown (Simple Mode) there is nothing to put beside the times.
+    /// (2026-12-15). With neither section shown there is nothing to put beside the times.
     private var sideColumnShown: Bool {
         plan.isWide && (showsTracker || showsGlance)
     }
@@ -865,8 +864,8 @@ struct AdhanView: View {
     }
 
     /// The Control Center "Open Qibla" control (ControlIntents), answered on this always-mounted list:
-    /// the glance card that used to answer it is not on screen in Simple Mode, and as the last row of a
-    /// lazy list it was not always built in Full Mode either. Cleared on arrival, so the control works
+    /// the glance card that used to answer it can be put away, and as the last row of a
+    /// lazy list it was not always built. Cleared on arrival, so the control works
     /// a second time.
     private func openQiblaFromControl() {
         AppNavigation.shared.pendingAdhan = nil
@@ -952,10 +951,6 @@ struct AdhanView: View {
             questionSection
             travelingSection
             flightSection
-            // Simple Mode's tutorial nudge (elsewhere the nudge is the door leading Need a Hand?), in the
-            // notices' slot above the list it explains (and, before there are times to show, where the
-            // list would be): TabTutorials.swift.
-            TutorialNudgeSection(tab: .adhan)
             // Whatever permission is still missing, asked for right here (PermissionsSheet.swift).
             AdhanPermissionSection(hasTimes: true) { prayerTimeRefresh(force: false) }
             PrayerList()
@@ -965,7 +960,6 @@ struct AdhanView: View {
             questionSection
             travelingSection
             flightSection
-            TutorialNudgeSection(tab: .adhan)
         }
         #else
         if live.prayers != nil {
@@ -1381,11 +1375,11 @@ struct AdhanView: View {
         // A dismissed one waits a day before it asks again (`snoozePermissionAlert`).
         let now = Date()
         if !settings.locationNeverAskAgain && settings.showLocationAlert
-            && !SimpleMode.isSnoozed(until: settings.locationAlertSnoozedUntil, now: now) {
+            && !PermissionSnooze.isOn(until: settings.locationAlertSnoozedUntil, now: now) {
             return .locationAlert
         }
         if !settings.notificationNeverAskAgain && settings.showNotificationAlert
-            && !SimpleMode.isSnoozed(until: settings.notificationAlertSnoozedUntil, now: now) {
+            && !PermissionSnooze.isOn(until: settings.notificationAlertSnoozedUntil, now: now) {
             return .notificationAlert
         }
         return nil
@@ -2515,16 +2509,11 @@ struct NotificationPauseFooter: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Button {
+                Button("Resume") {
                     settings.hapticFeedback()
                     settings.resumeAllPauses()
-                } label: {
-                    Text("Resume")
-                        .font(.subheadline.weight(.semibold))
                 }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .tint(settings.accentColor.accent2)
+                .buttonStyle(.cardButton(tint: settings.accentColor.accent2, hugs: true))
             }
             .padding(.vertical, 2)
             .accessibilityElement(children: .combine)

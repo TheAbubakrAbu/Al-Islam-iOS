@@ -108,12 +108,12 @@ final class QiblaFullScreenTests: XCTestCase {
         Thread.sleep(forTimeInterval: 8)
         let app = launch(["-adhanTrackerFirst"])
         for (link, answer) in [("alislam://open?tab=adhan", "the prayer times"), ("alislam://open?tab=qibla", "the compass")] {
-            let door = app.buttons["History & Insights"].firstMatch
+            let door = app.buttons["View Full Prayer Tracker"].firstMatch
             for _ in 0..<6 where !(door.exists && door.isHittable) { app.swipeUp(velocity: .slow) }
             XCTAssertTrue(door.exists, "the tracker is not on the tab")
             door.tap()
             let page = app.navigationBars["Prayer Tracker"]
-            XCTAssertTrue(page.waitForExistence(timeout: 8), "History & Insights did not open")
+            XCTAssertTrue(page.waitForExistence(timeout: 8), "the full tracker did not open")
             Thread.sleep(forTimeInterval: 1)
 
             XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: link)))
@@ -130,7 +130,7 @@ final class QiblaFullScreenTests: XCTestCase {
     private func launch(_ arguments: [String] = [], tab: String = "-launchTabAdhan") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", tab,
-                               "-seedBool", "simpleMode=0,THEfirstLaunch=0,travelTurnOffAutomatic=0,travelTurnOnAutomatic=0"] + arguments
+                               "-seedBool", "THEfirstLaunch=0,travelTurnOffAutomatic=0,travelTurnOnAutomatic=0"] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         // The launch cover sits over the tab for its first seconds (the other UI tests wait the same).

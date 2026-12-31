@@ -879,6 +879,19 @@ struct WordSimplifier {
         }
     }
 
+    /// Where one word read two ways parts, as ranges of each (Abu, 2026-12-30: "more underline for simple mode, like
+    /// difference between stop here and keep going"): the letters one way has and the other has not, or spells another
+    /// way. Where one way only leaves something out, its last letter stands for it, so both words show the place.
+    static func parted(_ one: Result, _ other: Result) -> (one: [NSRange], other: [NSRange]) {
+        func changed(_ result: Result, from second: Result) -> [NSRange] {
+            zip(letters(of: result), changedLetters(in: result, from: second)).compactMap { $1 ? $0.range : nil }
+        }
+        let first = changed(one, from: other), second = changed(other, from: one)
+        guard first.isEmpty != second.isEmpty else { return (first, second) }
+        func last(_ result: Result) -> [NSRange] { letters(of: result).last.map { [$0.range] } ?? [] }
+        return (first.isEmpty ? last(one) : first, second.isEmpty ? last(other) : second)
+    }
+
     /// Where each letter of `text` stands in it, its marks included, in UTF-16 units.
     static func letterRanges(in text: String) -> [NSRange] {
         letters(of: Result(text: text, changes: [])).map(\.range)
@@ -952,9 +965,7 @@ struct WordSimplifier {
     /// word is written as print writes it, so it takes the same face with the dots (`UthmaniProse.ttf`). Any
     /// other face as it is.
     static func simpleFaceName(for fontName: String) -> String {
-        fontName == Settings.hafsUthmaniFontName
-            ? Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName)
-            : fontName
+        Settings.dottedUthmaniFontName(for: fontName)
     }
 
     // MARK: Held at a stop
@@ -1813,6 +1824,8 @@ struct WordSimplePage: View {
         var caption = ""
         /// How it sounds, and the word it is read into.
         var latin: (word: String, next: String?)?
+        /// Keep Going or Stop Here, where letters of its words wear that way's own underline.
+        var way: Reading?
         /// What the mushaf says of stopping here, or of pausing.
         var signs: [StopSignInfo] = []
         var hasNoSign = false
@@ -1834,6 +1847,8 @@ struct WordSimplePage: View {
         var beats: [(beat: WordSimplifier.Beat, text: AttributedString)] = []
         /// A simple word on the page has letters underlined, so the line that says what the underline means is shown.
         var underlines = false
+        /// The ways of reading whose own letters are underlined, for their lines of the key.
+        var ways: [Reading] { rows.compactMap(\.way) }
         /// The simple word with its own ending, for LETTER BY LETTER.
         var spelled = ""
 
@@ -1864,6 +1879,7 @@ struct WordSimplePage: View {
         var drafts: [Reading: [Spelling: Draft]] = [:]
         var causes: [Reading: [Spelling: [TajweedWordRule: TajweedRuleCause]]] = [:]
         var changes: [Reading: [WordSimplifier.Change]] = [:]
+        var results: [Reading: [Spelling: WordSimplifier.Result]] = [:]
 
         for reading in Reading.allCases {
             let source = reading == .alone ? aloneWord : word
@@ -1874,6 +1890,7 @@ struct WordSimplePage: View {
                 let result = WordSimplifier.simplify(source, options: spelling == .written ? .asWritten : options,
                                                      context: context)
                 if spelling == .simple { changes[reading] = result.changes } else { written = result }
+                results[reading, default: [:]][spelling] = result
                 var draft = Draft(text: result.text)
                 if spelling == .simple, let written {
                     let marked = changedLetters(of: result, from: written, source: source, context: context)
@@ -1911,10 +1928,23 @@ struct WordSimplePage: View {
             rows = [[.alone], [.keepGoing], [.stop]]
         }
 
+        // What each way of reading has that the other has not, underlined in a color of its own.
+        var parted: [Reading: [Spelling: [NSRange]]] = [:]
+        if !rows.contains([.keepGoing, .stop]) {
+            for spelling in Spelling.allCases {
+                guard let on = results[.keepGoing]?[spelling], let stop = results[.stop]?[spelling] else { continue }
+                let marks = WordSimplifier.parted(on, stop)
+                parted[.keepGoing, default: [:]][spelling] = marks.one
+                parted[.stop, default: [:]][spelling] = marks.other
+            }
+        }
+
         let captions = self.captions(into: next)
         for readings in rows {
             guard let reading = readings.last else { continue }
             var row = Row(readings: readings)
+            let ways = parted[reading] ?? [:], wayColor = color(of: reading)
+            if ways.values.contains(where: { !$0.isEmpty }) { row.way = reading }
             let shown = (nextChangesIt || joinsNext) && reading == .keepGoing ? next?.text : nil
             let nextMarks = shown.map(nextWordMarks)
             // What the colors do not say while they are off: the letters this way of reading has of its own.
@@ -1934,7 +1964,7 @@ struct WordSimplePage: View {
                 }
                 var text = showsTajweed
                     ? TajweedStore.shared.paintedWord(draft.text, painters: draft.worn, fontName: font)
-                    : lit(draft.text, against: drafts[other]?[spelling]?.text ?? draft.text)
+                    : lit(draft.text, against: drafts[other]?[spelling]?.text ?? draft.text, in: wayColor)
                 if spelling == .simple {
                     if !draft.changed.isEmpty {
                         underline(&text, draft.changed)
@@ -1948,6 +1978,7 @@ struct WordSimplePage: View {
                         underline(&row.forms[first].text, normal.changed)
                         out.underlines = true
                     }
+                    underline(&text, ways[.simple] ?? [], in: wayColor)
                     // The word read into, on the mushaf's side: it stands after the word and a space.
                     if let marks = nextMarks?.written, !marks.isEmpty, let normal = drafts[reading]?[.written],
                        let first = row.forms.indices.first, row.forms[first].spelling == .written {
@@ -1971,6 +2002,8 @@ struct WordSimplePage: View {
                                       rules: draft.worn.compactMap { $0 }.filter { seen.insert($0).inserted },
                                       causes: causes[reading]?[spelling] ?? [:]))
             }
+            // Over the accent's underline: on one letter the way it is read says more.
+            if row.forms.first?.spelling == .written { underline(&row.forms[0].text, ways[.written] ?? [], in: wayColor) }
             row.caption = readings == [.keepGoing, .stop] ? captions.both : captions.each[reading] ?? ""
             let sound = WordSimplifier.latin(reading == .alone ? aloneWord : word, context: contexts[reading] ?? .keepGoing())
             row.latin = (sound ?? transliteration).map { word in
@@ -2018,12 +2051,34 @@ struct WordSimplePage: View {
                 marked(written.text, WordSimplifier.changedLetters(in: written, from: compared)))
     }
 
-    /// The underline, in the accent over whatever color the letters wear.
-    private func underline(_ text: inout AttributedString, _ ranges: [NSRange]) {
+    /// The underline, in the accent over whatever color the letters wear, or in `color`.
+    private func underline(_ text: inout AttributedString, _ ranges: [NSRange], in color: Color? = nil) {
         for range in ranges {
             guard let place = Range(range, in: text) else { continue }
-            text[place].underlineStyle = Text.LineStyle(pattern: .solid, color: accent)
+            text[place].underlineStyle = Text.LineStyle(pattern: .solid, color: color ?? accent)
         }
+    }
+
+    /// What is the reader's own on Keep Going and on Stop Here: green and red, as a road says it, or blue and orange
+    /// where the accent, which marks what Simple changes, is a green or a red itself.
+    private func color(of reading: Reading) -> Color {
+        switch reading {
+        case .alone: return accent
+        case .keepGoing: return Self.wayColors(beside: accent).keepGoing
+        case .stop: return Self.wayColors(beside: accent).stop
+        }
+    }
+
+    static func wayColors(beside accent: Color) -> (keepGoing: Color, stop: Color) {
+        var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+        UIColor(accent).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+        func dynamic(_ light: UIColor, _ dark: UIColor) -> Color { Color(UIColor { $0.userInterfaceStyle == .dark ? dark : light }) }
+        let isColored = saturation > 0.15
+        let green = dynamic(UIColor(red: 0.05, green: 0.50, blue: 0.25, alpha: 1), UIColor(red: 0.32, green: 0.85, blue: 0.48, alpha: 1))
+        let blue = dynamic(UIColor(red: 0.05, green: 0.40, blue: 0.85, alpha: 1), UIColor(red: 0.42, green: 0.69, blue: 1, alpha: 1))
+        let red = dynamic(UIColor(red: 0.80, green: 0.10, blue: 0.12, alpha: 1), UIColor(red: 1, green: 0.42, blue: 0.40, alpha: 1))
+        let orange = dynamic(UIColor(red: 0.72, green: 0.34, blue: 0, alpha: 1), UIColor(red: 1, green: 0.64, blue: 0.26, alpha: 1))
+        return (isColored && (0.22...0.48).contains(hue) ? blue : green, isColored && (hue < 0.06 || hue > 0.9) ? orange : red)
     }
 
     /// The place of the word alone, for its colors: the same words before it, and after it one that does
@@ -2155,12 +2210,19 @@ struct WordSimplePage: View {
             StudyCard(title: String(localized: "THE WORD, SIMPLIFIED")) {
                 VStack(spacing: 14) {
                     readings(content)
-                    if content.underlines {
-                        Text("Underlined in both: the letters Simple writes differently or leaves out.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    if content.underlines || !content.ways.isEmpty {
+                        VStack(alignment: .leading, spacing: 6) {
+                            if content.ways.contains(.keepGoing) {
+                                underlineKey(color(of: .keepGoing), Text("What changes when you keep going"))
+                            }
+                            if content.ways.contains(.stop) {
+                                underlineKey(color(of: .stop), Text("What changes when you stop here"))
+                            }
+                            if content.underlines {
+                                underlineKey(accent, Text("Underlined in both: the letters Simple writes differently or leaves out."))
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if offersTajweed {
                         Divider()
@@ -2342,12 +2404,32 @@ struct WordSimplePage: View {
         }
     }
 
+    /// One line of what the underlines say: the underline itself, then its words.
+    private func underlineKey(_ color: Color, _ words: Text) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Capsule().fill(color).frame(width: 16, height: 3)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
+                .accessibilityHidden(true)
+            words
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func rowTitle(_ row: Row) -> some View {
-        Text(row.title.localizedUppercase)
-            .font(.caption.weight(.semibold))
-            .tracking(AppLanguage.letterSpacing(0.5))
-            .foregroundStyle(.primary)
-            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 6) {
+            // The color its own letters are underlined in.
+            if let way = row.way {
+                Circle().fill(color(of: way)).frame(width: 8, height: 8)
+                    .accessibilityHidden(true)
+            }
+            Text(row.title.localizedUppercase)
+                .font(.caption.weight(.semibold))
+                .tracking(AppLanguage.letterSpacing(0.5))
+                .foregroundStyle(.primary)
+        }
+        .accessibilityAddTraits(.isHeader)
     }
 
     @ViewBuilder
@@ -2490,9 +2572,9 @@ struct WordSimplePage: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// `text` with what differs from `other` in the accent, whole letters at a time: how the two ways of
+    /// `text` with what differs from `other` in `color`, whole letters at a time: how the two ways of
     /// reading are told apart while the tajweed colors are off.
-    private func lit(_ text: String, against other: String) -> AttributedString {
+    private func lit(_ text: String, against other: String, in color: Color) -> AttributedString {
         guard text != other else { return AttributedString(text) }
         let a = Array(text), b = Array(other)
         var prefix = 0
@@ -2503,7 +2585,7 @@ struct WordSimplePage: View {
         }
         var out = AttributedString(String(a[..<prefix]))
         var middle = AttributedString(String(a[prefix..<(a.count - suffix)]))
-        middle.foregroundColor = accent
+        middle.foregroundColor = color
         out += middle
         out += AttributedString(String(a[(a.count - suffix)...]))
         return out

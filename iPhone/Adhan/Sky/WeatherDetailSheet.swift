@@ -19,6 +19,7 @@ struct WeatherDetailSheet: View {
     /// Prayer times and the location publish from `LiveState`, not `Settings` (see its comment).
     @ObservedObject private var live = LiveState.shared
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         SheetNavigationContainer {
@@ -50,15 +51,21 @@ struct WeatherDetailSheet: View {
                         }
 
                         Section(header: Text("CONDITIONS")) {
-                            row(String(localized: "UV Index"), systemImage: "sun.max.trianglebadge.exclamationmark",
-                                value: weather.uvIndex.formatted(), detail: weather.uvCategory)
-                            row(String(localized: "Humidity"), systemImage: "humidity.fill", value: weather.humidityText,
-                                detail: String(localized: "Dew point \(weather.dewPointText)"))
+                            // The four that have a scale, each on it; the rest are numbers with no top to them.
+                            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, alignment: .top) {
+                                WeatherScaleTile(title: String(localized: "UV Index"), systemImage: "sun.max.trianglebadge.exclamationmark",
+                                                 value: weather.uvIndex.formatted(), detail: weather.uvCategory,
+                                                 share: Double(weather.uvIndex) / 11, scale: .uv)
+                                WeatherScaleTile(title: String(localized: "Humidity"), systemImage: "humidity.fill", value: weather.humidityText,
+                                                 detail: String(localized: "Dew point \(weather.dewPointText)"), share: weather.humidity)
+                                WeatherScaleTile(title: String(localized: "Cloud Cover"), systemImage: "cloud.fill", value: weather.cloudCoverText,
+                                                 share: weather.cloudCover)
+                                WeatherScaleTile(title: String(localized: "Precipitation"), systemImage: "drop.fill",
+                                                 value: weather.precipitationChanceText ?? weather.precipitationText,
+                                                 detail: precipitationDetail(weather), share: weather.precipitationChance)
+                            }
+                            .padding(.vertical, 6)
                             row(String(localized: "Wind"), systemImage: "wind", value: weather.windText)
-                            row(String(localized: "Cloud Cover"), systemImage: "cloud.fill", value: weather.cloudCoverText)
-                            row(String(localized: "Precipitation"), systemImage: "drop.fill",
-                                value: weather.precipitationChanceText ?? weather.precipitationText,
-                                detail: precipitationDetail(weather))
                             row(String(localized: "Visibility"), systemImage: "eye.fill", value: weather.visibilityText)
                             row(String(localized: "Pressure"), systemImage: NewerSymbol.named("gauge.with.dots.needle.33percent"), value: weather.pressureText,
                                 detail: weather.pressureTrend)
@@ -66,8 +73,10 @@ struct WeatherDetailSheet: View {
 
                         if let sunrise = prayerTime("Shurooq"), let sunset = prayerTime("Maghrib") {
                             Section(header: Text("SUN")) {
-                                row(String(localized: "Sunrise"), systemImage: "sunrise.fill", value: settings.formatDate(sunrise))
-                                row(String(localized: "Sunset"), systemImage: "sunset.fill", value: settings.formatDate(sunset))
+                                DataStretchBar(start: .init(title: String(localized: "Sunrise"), systemImage: "sunrise.fill", date: sunrise),
+                                               end: .init(title: String(localized: "Sunset"), systemImage: "sunset.fill", date: sunset),
+                                               tint: SettingsTint.sky)
+                                    .padding(.vertical, 6)
                             }
                         }
 
@@ -313,6 +322,66 @@ struct WeatherDetailSheet: View {
     private func prayerTime(_ name: String) -> Date? {
         settings.getPrayerTimes(for: Date(), fullPrayers: true)?
             .first { $0.nameTransliteration == name }?.time
+    }
+}
+
+/// One reading that has a top and a bottom, on its own scale: 62% says little until it is seen on the bar.
+private struct WeatherScaleTile: View {
+    enum Scale { case plain, uv }
+
+    let title: String
+    let systemImage: String
+    let value: String
+    var detail: String? = nil
+    /// 0 to 1; nil is a reading with no place on the scale, and no bar.
+    var share: Double?
+    var scale: Scale = .plain
+
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Image(systemName: systemImage).accessibilityHidden(true)
+                Text(title).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Text(value).font(.title3.weight(.semibold).monospacedDigit())
+            if let share { bar(min(max(share, 0), 1)) }
+            if let detail {
+                Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
+        .contentSurface(rectangle: true)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func bar(_ share: Double) -> some View {
+        Canvas { context, size in
+            let track = Path(roundedRect: CGRect(x: 0, y: size.height / 2 - 3, width: size.width, height: 6), cornerRadius: 3)
+            let along = CGFloat(direction == .rightToLeft ? 1 - share : share) * size.width
+            switch scale {
+            case .plain:
+                context.fill(track, with: .color(SettingsTint.sky.opacity(0.22)))
+                guard share > 0 else { return }
+                let lit = direction == .rightToLeft ? CGRect(x: along, y: size.height / 2 - 3, width: size.width - along, height: 6)
+                    : CGRect(x: 0, y: size.height / 2 - 3, width: along, height: 6)
+                context.fill(Path(roundedRect: lit, cornerRadius: 3), with: .color(SettingsTint.sky))
+            case .uv:
+                // Low, moderate, high, very high, extreme: the index's own colors.
+                let colors: [Color] = [.green, .yellow, .orange, .red, .purple]
+                context.fill(track, with: .linearGradient(Gradient(colors: direction == .rightToLeft ? colors.reversed() : colors),
+                                                          startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0)))
+                let dot = CGRect(x: min(max(along, 5), size.width - 5) - 5, y: size.height / 2 - 5, width: 10, height: 10)
+                context.fill(Path(ellipseIn: dot), with: .color(.white))
+                context.stroke(Path(ellipseIn: dot), with: .color(.black.opacity(0.45)), lineWidth: 1)
+            }
+        }
+        .frame(height: 12)
+        .accessibilityHidden(true)
     }
 }
 #endif

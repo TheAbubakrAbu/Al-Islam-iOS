@@ -199,15 +199,23 @@ struct RuleWheelView: View {
     let book: RuleWheelBook
     /// The one wheel a rule's own page shows; nil offers all three.
     let only: RuleWheelBook.Wheel?
+    /// The one arc a lesson is about: the others stay in place, faded.
+    let lit: RuleWheelBook.Rule?
     @Environment(\.appearance) private var appearance
     @State private var wheel: RuleWheelBook.Wheel
     @State private var chosen: [RuleWheelBook.Wheel: Character] = [.noon: "ب", .meem: "ب", .laam: "ش"]
 
-    init(book: RuleWheelBook, only: RuleWheelBook.Wheel? = nil) {
+    init(book: RuleWheelBook, only: RuleWheelBook.Wheel? = nil, lit: RuleWheelBook.Rule? = nil) {
         self.book = book
         self.only = only
+        self.lit = lit
         _wheel = State(initialValue: only ?? .noon)
+        if let only, let lit, let first = RuleWheelBook.letters(only).first(where: { $0.rule == lit }) {
+            _chosen = State(initialValue: [only: first.letter])
+        }
     }
+
+    private func isLit(_ rule: RuleWheelBook.Rule) -> Bool { lit == nil || lit == rule }
 
     var body: some View {
         let letters = RuleWheelBook.letters(wheel)
@@ -239,7 +247,7 @@ struct RuleWheelView: View {
                                 var bar = Path()
                                 bar.move(to: CGPoint(x: middle.x + cos(angle) * (ring + disc / 2 + 3), y: middle.y + sin(angle) * (ring + disc / 2 + 3)))
                                 bar.addLine(to: CGPoint(x: middle.x + cos(angle) * reach, y: middle.y + sin(angle) * reach))
-                                context.stroke(bar, with: .color(entry.rule.color.opacity(0.85)), style: StrokeStyle(lineWidth: side * 0.022, lineCap: .round))
+                                context.stroke(bar, with: .color(entry.rule.color.opacity(isLit(entry.rule) ? 0.85 : 0.18)), style: StrokeStyle(lineWidth: side * 0.022, lineCap: .round))
                                 if chosen[wheel] == entry.letter {
                                     var spoke = Path()
                                     spoke.move(to: CGPoint(x: middle.x + cos(angle) * side * 0.17, y: middle.y + sin(angle) * side * 0.17))
@@ -249,11 +257,11 @@ struct RuleWheelView: View {
                             }
                         }
                         ForEach(letters.indices, id: \.self) { index in
-                            let entry = letters[index], held = chosen[wheel] == entry.letter
+                            let entry = letters[index], held = chosen[wheel] == entry.letter, on = held || isLit(entry.rule)
                             Circle()
-                                .fill(entry.rule.color.opacity(held ? 1 : 0.22))
-                                .overlay(Circle().strokeBorder(entry.rule.color, lineWidth: 1))
-                                .overlay(glyph(String(entry.letter), size: disc * 0.62, color: held ? .white : .primary).insidePicture())
+                                .fill(entry.rule.color.opacity(held ? 1 : on ? 0.22 : 0.06))
+                                .overlay(Circle().strokeBorder(entry.rule.color.opacity(on ? 1 : 0.25), lineWidth: 1))
+                                .overlay(glyph(String(entry.letter), size: disc * 0.62, color: held ? .white : .primary.opacity(on ? 1 : 0.5)).insidePicture())
                                 .frame(width: disc, height: disc)
                                 .position(x: spots[index].frame.midX, y: spots[index].frame.midY)
                         }
@@ -340,7 +348,7 @@ struct RuleWheelView: View {
             }
         }
         return VStack(alignment: .leading, spacing: 6) {
-            ForEach(rules, id: \.rule) { one in
+            ForEach(rules.filter { isLit($0.rule) }, id: \.rule) { one in
                 HStack(spacing: 8) {
                     Circle().fill(one.rule.color).frame(width: 8, height: 8)
                     Text(one.rule.title)
@@ -363,6 +371,9 @@ struct RuleWheelView: View {
 /// as it may be. A tap counts it out, one beat after another.
 struct MaddRuler: View {
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    /// The madds a lesson is about, by id; nil draws all six.
+    var only: [String]? = nil
 
     private struct Madd: Identifiable {
         let id: String
@@ -390,7 +401,7 @@ struct MaddRuler: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            ForEach(Self.madds) { madd in
+            ForEach(Self.madds.filter { only?.contains($0.id) ?? true }) { madd in
                 Button { count(madd) } label: { row(madd) }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(madd.name), \(madd.when)")
@@ -910,6 +921,7 @@ struct TajweedPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "mihrab")
                 if let book {
                     Section {
                         DataChartBlock(title: String(localized: "What the next letter does"), note: String(localized: "Touch a letter. The bar behind it is how often the two meet in the Quran.")) {

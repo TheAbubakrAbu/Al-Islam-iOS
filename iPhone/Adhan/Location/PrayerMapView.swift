@@ -493,39 +493,44 @@ struct PrayerTimesMapView: View {
             }
             .font(.caption.weight(.semibold))
 
-            // Keyed on the canonical name: custom names can repeat, and duplicate ids can crash a List.
-            ForEach(rows, id: \.selected.nameTransliteration) { row in
-                comparisonRow(row: row, current: current, selected: selected)
-            }
+            // The two times of each prayer and how far apart they stand, in place of two columns of clocks
+            // to take away from each other (2026-12-30).
+            DataPairRowChart(rows: pairRows(rows, current: current, selected: selected),
+                             names: (shortCity(selected), shortCity(current)),
+                             colors: (settings.accentColor.color, Color.secondary))
+                .padding(.vertical, 6)
         }
     }
 
-    private func comparisonRow(
-        row: (name: String, image: String, current: Prayer, selected: Prayer),
+    /// Keyed on the canonical name: custom names can repeat.
+    private func pairRows(
+        _ rows: [(name: String, image: String, current: Prayer, selected: Prayer)],
         current: Location,
         selected: Location
-    ) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: row.image)
-                .font(.title3)
-                .foregroundColor(row.selected.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.color)
-                .frame(width: 30, alignment: .center)
-
-            // The two times under the name when the name and both columns don't fit one line.
-            BesideOrBelow(spacing: 10) {
-                Text(row.name)
-                    .font(.headline)
-            } value: {
-                comparisonColumns {
-                    Text(formattedTime(row.selected.time, for: selected))
-                        .font(.subheadline.monospacedDigit().weight(.medium))
-                        .foregroundStyle(settings.accentColor.color)
-                } second: {
-                    Text(formattedTime(row.current.time, for: current))
-                        .font(.subheadline.monospacedDigit())
-                }
-            }
+    ) -> [DataPairRowChart.Row] {
+        let starts = (first: dayStart(of: rows.map(\.selected), at: selected), second: dayStart(of: rows.map(\.current), at: current))
+        return rows.map { row in
+            let first = row.selected.time.timeIntervalSince(starts.first) / 3600, second = row.current.time.timeIntervalSince(starts.second) / 3600
+            let apart = first - second, city = shortCity(selected)
+            let words = abs(apart) < 1.0 / 60 ? String(localized: "The same time in both")
+                : apart < 0 ? String(localized: "\(PrayerYearView.duration(-apart)) earlier in \(city)")
+                : String(localized: "\(PrayerYearView.duration(apart)) later in \(city)")
+            return DataPairRowChart.Row(id: row.selected.nameTransliteration, label: row.name, systemImage: row.image, first: first, second: second,
+                                        firstText: formattedTime(row.selected.time, for: selected), secondText: formattedTime(row.current.time, for: current),
+                                        difference: words)
         }
+    }
+
+    /// The midnight a city's hours are counted from: its own, by its clock, or the reader's, where every time is
+    /// in theirs and a far city's Fajr falls on the evening before.
+    private func dayStart(of prayers: [Prayer], at location: Location) -> Date {
+        var calendar = Calendar.current
+        let key = timeZoneKey(for: location)
+        guard showCityTime, let zone = timeZones[key] ?? nearbyTimeZones[key] else { return calendar.startOfDay(for: selectedDate) }
+        calendar.timeZone = zone
+        // Dhuhr is never near midnight, whatever the city.
+        let midday = prayers.first { ["Dhuhr", "Jumuah"].contains($0.nameTransliteration) } ?? prayers.first
+        return calendar.startOfDay(for: midday?.time ?? selectedDate)
     }
 
     /// The comparison's two columns, held to the trailing edge whether they sit beside the name or

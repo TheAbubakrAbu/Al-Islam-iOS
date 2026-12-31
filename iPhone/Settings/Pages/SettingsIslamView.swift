@@ -975,8 +975,10 @@ private struct PageTitleProbe: UIViewRepresentable {
             let room = bar.bounds.width - bar.safeAreaInsets.left - bar.safeAreaInsets.right - sides
             guard measured?.title != title || measured?.room != room else { return }
             measured = (title, room)
-            let own = bar.standardAppearance.titleTextAttributes[.font] as? UIFont
-            report(PageTitleFit.fitting(title, in: room, font: own ?? .systemFont(ofSize: 17, weight: .semibold)))
+            let own = bar.standardAppearance.titleTextAttributes[.font] as? UIFont ?? .systemFont(ofSize: 17, weight: .semibold)
+            // The font answers at the reader's text size, but a bar never draws its title above 17: measured at the
+            // largest sizes, a short name came out as two lines three times as tall as the bar.
+            report(PageTitleFit.fitting(title, in: room, font: own.withSize(min(own.pointSize, 17))))
         }
     }
 }
@@ -985,7 +987,7 @@ private struct PageTitleProbe: UIViewRepresentable {
 extension SettingsSearchEntry {
     static let islamEntries: [SettingsSearchEntry] = [
         .init(title: "Islam Settings", path: "Al-Islam", keywords: "islam arabic font dua dhikr names alphabet libraries sunnah reminders", destination: .islamSettings),
-        .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide islam tab getting started arabic size fajr day begin", destination: .helpAndTips(.islam), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide islam tab getting started arabic size fajr day begin", destination: .helpAndTips(.islam)),
         .init(title: "Hide Tashkeel and Signs (Islam)", path: "Islam Settings → Arabic Text", keywords: "hide tashkeel harakat diacritics vowels marks fatha kasra damma clean plain dua dhikr names arabic", destination: .islamPage(.arabicText)),
         .init(title: "Highlight Allah (Islam)", path: "Islam Settings → Arabic Text", keywords: "highlight allah name red color dua dhikr adhkar tasbih articles islam", destination: .islamPage(.arabicText)),
         .init(title: "Arabic Size (Islam)", path: "Islam Settings → Arabic Text", keywords: "arabic size text size font bigger smaller larger dua dhikr adhkar tasbih names quotes islam reading device sample", destination: .islamPage(.arabicText)),

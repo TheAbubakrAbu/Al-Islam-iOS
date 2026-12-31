@@ -328,7 +328,7 @@ let madaniInk = Color.primary.opacity(0.45)
 /// An Arabic face that keeps the dots of a lone or final ي: the Uthmani faces write it as the mushaf
 /// writes a final yaa, without them, so they hand over to their prose twin.
 func dottedArabicFace(_ name: String) -> String {
-    Settings.isUthmaniArabicFont(name) ? Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName) : name
+    Settings.dottedUthmaniFontName(for: Settings.normalizedArabicFontName(name))
 }
 
 /// A legend key: a swatch and its name.

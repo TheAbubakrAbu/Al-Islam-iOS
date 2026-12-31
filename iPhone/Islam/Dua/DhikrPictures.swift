@@ -304,6 +304,7 @@ struct DhikrPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "morningWindow")
                 Section {
                     DataChartBlock(title: String(localized: "Tap to say the next one"), note: nil) { HundredRing() }
                 } header: {

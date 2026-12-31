@@ -161,7 +161,7 @@ final class PhraseJunctionTests: XCTestCase {
         XCTAssertEqual(maps, 496)
     }
 
-    /// The row over the similar ayahs: the longest phrase that parts, or no row at all.
+    /// The map over the similar ayahs: the longest phrase that parts, or no map at all.
     func testTheRowOpensTheLongestPhraseThatParts() throws {
         var rows = 0, without = 0
         for surah in QuranData.shared.quran {
@@ -172,7 +172,7 @@ final class PhraseJunctionTests: XCTestCase {
                 let parting = phrases.filter { PhraseJunction.of($0, originKey: key, text: bundledText) != nil }
                 let row = PhraseJunction.first(in: phrases, originKey: key)
                 XCTAssertEqual(row?.phrase.id, parting.first?.id, key)
-                if let row { rows += 1; XCTAssertGreaterThan(row.ways, 1, key) } else { without += 1 }
+                if let row { rows += 1; XCTAssertGreaterThan(row.junction.ways.count, 1, key) } else { without += 1 }
             }
         }
         XCTAssertGreaterThan(rows, 0)
@@ -188,5 +188,7 @@ final class PhraseJunctionTests: XCTestCase {
         XCTAssertEqual(junction.shared.map(PhraseWay.compared), ["إِلَّآ", "إِبۡلِيسَ"].map(PhraseWay.compared))
         XCTAssertEqual(junction.ways.map(\.keys), [["2:34"], ["15:31"], ["20:116"], ["38:74"]])
         XCTAssertEqual(junction.ways.map(\.ends), [false, false, true, false])
+        // The page's own ayah is "This ayah" on the map, never its number as well.
+        XCTAssertEqual(junction.ways.map { $0.others(than: "2:34") }, [[], ["15:31"], ["20:116"], ["38:74"]])
     }
 }

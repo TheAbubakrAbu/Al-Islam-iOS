@@ -3293,7 +3293,7 @@ extension FocusItem {
             shareLabel: String(localized: "Share Book"),
             shareText: """
             \(book.markedTitle) (\(HadithTashkeel.sentName(book.arabicTitle)))
-            \(book.markedAuthor) (\(book.era))
+            \(book.markedAuthor) (\(book.eraDisplay))
             """
         )
         .copying(HadithTashkeel.sentName(book.arabicTitle))
@@ -3487,6 +3487,7 @@ struct SelectHadithTextSheet: View {
             }
             .applyConditionalListStyle()
             .navigationTitle(reference)
+            .sheetSubtitle(String(localized: "Select Text"), under: reference)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {

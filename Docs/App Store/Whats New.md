@@ -5,9 +5,9 @@ the product page for the current release. Changing it requires a new build (unli
 
 ## Guidelines
 
-- **Hard cap 4,000 characters**: count the release section only (the `# Version 4.6.6` heading and
+- **Hard cap 4,000 characters**: count the release section only (the `# Version 4.7.0` heading and
   the `**n / 4,000**` tally line are for this file, not the store). Verify before shipping:
-  `awk '/^# Version 4.6.6$/{f=1;next} /^# Version /{f=0} f' "Docs/App Store/Whats New.md" | grep -v '^\*\*' | wc -m`
+  `awk '/^# Version 4.7.0$/{f=1;next} /^# Version /{f=0} f' "Docs/App Store/Whats New.md" | grep -v '^\*\*' | wc -m`
 - **Aim for ~2,000-2,500.** Nobody reads a wall of text on a phone; the description sells the app,
   this field just says what changed. Shorter beats complete.
 - **One line per bullet, one idea per line.** Cut "now", "new", and every clause after a dash that
@@ -18,6 +18,54 @@ the product page for the current release. Changing it requires a new build (unli
 - Lead with a one-sentence summary of the release, then the biggest feature first.
 - Plain text only: no markdown, emoji, or links; the store renders none of it.
 - Keep past versions below for reference; only the top section ships.
+
+# Version 4.7.0
+
+A Fasting Tracker for Ramadan, the Qiblah and the sky in AR, the three mosques in 3D, a calmer design, and one iCloud backup for all your devices.
+
+A new look:
+- Multicolor: gold for Adhan, green for Quran, blue for Hadith, and red for Islam. Or pick one color everywhere.
+- Every tab and Settings is calmer and simpler, and pages open right away.
+- A new app icon made for Liquid Glass, and a new welcome.
+
+Prayer and Ramadan:
+- Fasting Tracker: mark the days you fast, in Ramadan and through the year, and count the ones left to make up.
+- Iqamah times for your own mosque, with a countdown and a reminder.
+- Mishary Alafasy's adhan, and prayer times for a city you pick, with location off.
+- The sky fills the Adhan tab, lit from where the sun is.
+- Nagging Mode in one switch, a rebuilt Rakah Counter, and a Flight Mode that turns itself on.
+
+AR and 3D:
+- The Qiblah as a line across your floor, with a prayer mat along it.
+- The sun at each prayer, and where to look for the new crescent.
+- The Kaaba, the Prophet's Mosque, and Al-Aqsa in your room, and a map of the Hajj, day by day.
+
+Quran and Hadith:
+- Your khatm redrawn, with a ring for every surah.
+- The Quran Planner names exactly what to read today, and revises juz by juz.
+- The translators' footnotes, and downloads one surah at a time.
+- Choose which scholar grades the hadiths, and see what each one said.
+
+Learning:
+- Ask AI answers on 364 subjects, with the verses and hadiths behind each.
+- Trace the Arabic letters and hear them recited.
+- Tajweed and grammar, each with Foundations, a Course, and Practice.
+- Maps, family trees, and timelines in the articles.
+
+Your devices:
+- One iCloud backup keeps your iPhone, iPad, and Mac the same.
+- Sixteen new iMessage stickers, and more room on Apple Watch.
+
+Bug fixes and optimizations:
+- Smoother scrolling, better VoiceOver, and many fixes across iPhone, iPad, Mac, and Apple Watch.
+
+**1,901 / 4,000 characters.**
+
+# Version 4.6.10
+
+This update fixes one thing: on iOS 27, your widgets could go blank and come back again and again. The Current & Next Prayer widget on the Lock Screen was the cause, and it is fixed.
+
+**182 / 4,000 characters.**
 
 # Version 4.6.6
 

@@ -262,9 +262,19 @@ struct SunDay {
     }
 }
 
-/// The page's three parts.
+/// The page's four parts.
 enum AdhanStatsTopic: String, StatsTopic {
-    case today, prayers, calendar
+    case today, prayers, seasons, calendar
+
+    /// The painting over each part: the day's road, a stick and its shadow, the two solstices, the month's moons.
+    var scene: String {
+        switch self {
+        case .today: return "sunRoad"
+        case .prayers: return "sundial"
+        case .seasons: return "solstice"
+        case .calendar: return "moonRow"
+        }
+    }
 
     var id: String { rawValue }
 
@@ -272,6 +282,7 @@ enum AdhanStatsTopic: String, StatsTopic {
         switch self {
         case .today: return String(localized: "Today")
         case .prayers: return String(localized: "Prayers")
+        case .seasons: return String(localized: "Seasons")
         case .calendar: return String(localized: "Calendar")
         }
     }
@@ -280,6 +291,7 @@ enum AdhanStatsTopic: String, StatsTopic {
         switch self {
         case .today: return "sun.max.fill"
         case .prayers: return "clock.fill"
+        case .seasons: return "sun.and.horizon.fill"
         case .calendar: return "calendar"
         }
     }
@@ -289,6 +301,7 @@ enum AdhanStatsTopic: String, StatsTopic {
         // The first part is never the next one.
         case .today: return ""
         case .prayers: return String(localized: "How long each prayer's time lasts, the shadows that mark Dhuhr and Asr, and the year ahead")
+        case .seasons: return String(localized: "The longest and the shortest day where you are, and what they do to each prayer and to a fast")
         case .calendar: return String(localized: "The Hijri month and year in pictures, and how Ramadan moves through the seasons")
         }
     }
@@ -318,7 +331,24 @@ struct DayAndNightView: View {
     @State private var hijri = AdhanHijriToday.now()
     @State private var topic: AdhanStatsTopic
 
+    /// The sun's year (Seasons), and the prayers of its two solstices.
+    @State private var seasons: Seasons?
+
+    private struct Seasons {
+        let year: SeasonsYear
+        let other: SeasonsYear?
+        let long: PrayerYearDay?
+        let short: PrayerYearDay?
+    }
+
     private static let top = "top"
+
+    private var headline: String {
+        guard topic == .seasons else {
+            return shown.map { String(localized: "Today in \($0.displayCity)") } ?? String(localized: "Today")
+        }
+        return shown.map { String(localized: "The year's sun in \($0.displayCity)") } ?? String(localized: "The year's sun")
+    }
 
     init(dayLeads: Bool = false) {
         self.dayLeads = dayLeads
@@ -334,6 +364,17 @@ struct DayAndNightView: View {
         }
         #endif
         _topic = State(initialValue: topic)
+        #if DEBUG
+        // `-adhanStatsCity Sydney:-33.87:151.21:Australia/Sydney`, and `-adhanStatsBeside` the same for the second city.
+        func named(_ argument: String) -> StatsPlace? {
+            guard let index = arguments.firstIndex(of: argument), arguments.indices.contains(index + 1) else { return nil }
+            let parts = arguments[index + 1].split(separator: ":").map(String.init)
+            guard parts.count == 4, let latitude = Double(parts[1]), let longitude = Double(parts[2]), let zone = TimeZone(identifier: parts[3]) else { return nil }
+            return StatsPlace(location: Location(city: parts[0], latitude: latitude, longitude: longitude), zone: zone)
+        }
+        _place = State(initialValue: named("-adhanStatsCity"))
+        _other = State(initialValue: named("-adhanStatsBeside"))
+        #endif
     }
 
     /// The place shown, by name.
@@ -345,19 +386,19 @@ struct DayAndNightView: View {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "ADHAN STATS"),
                 systemImage: "chart.bar.xaxis",
-                headline: shown.map { String(localized: "Today in \($0.displayCity)") }
-                    ?? String(localized: "Today"),
+                headline: headline,
                 message: String(localized: "Every prayer time follows the sun. This is its path today, and how the day and the night divide.")
             ) {
                 StatsTopicChips(topic: $topic)
-            })
+            }.scene(topic.scene).folding(.message))
             .id(Self.top)
 
-            // The calendar is the same everywhere; the other two parts are a city's.
+            // The calendar is the same everywhere; the other parts are a city's.
             if topic != .calendar {
                 StatsPlaceSection(place: $place, other: $other)
 
-                if let day, let other, let otherDay, let shown {
+                // The seasons draw the second city in the year's own chart.
+                if topic != .seasons, let day, let other, let otherDay, let shown {
                     StatsComparison(place: StatsPlace.shortName(shown), day: day,
                                     other: StatsPlace.shortName(other.location), otherDay: otherDay,
                                     hoursAhead: (otherDay.shift - day.shift) / 3600)
@@ -401,6 +442,13 @@ struct DayAndNightView: View {
                 } else if shown == nil {
                     needsLocation
                 }
+            case .seasons:
+                if let seasons, let shown {
+                    SeasonsSections(year: seasons.year, longPrayers: seasons.long, shortPrayers: seasons.short, zone: place?.zone ?? .current,
+                                    beside: other.flatMap { city in seasons.other.map { (StatsPlace.shortName(shown), StatsPlace.shortName(city.location), $0.days) } })
+                } else if shown == nil {
+                    needsLocation
+                }
             case .calendar:
                 hijriSections
                 Section {
@@ -423,6 +471,7 @@ struct DayAndNightView: View {
         .tabProgressDoors($progressDoor)
         .onAppear { build(source) }
         .onChange(of: source) { build($0) }
+        .task(id: topic == .seasons ? source : nil) { await buildSeasons() }
         .onChange(of: scenePhase) { phase in
             if phase == .active { build(source) }
         }
@@ -475,6 +524,25 @@ struct DayAndNightView: View {
         builtFrom = source
         day = SunDay.make(settings: settings, location: location, place: place)
         otherDay = other.flatMap { SunDay.make(settings: settings, location: $0.location, place: $0) }
+    }
+
+    /// The sun's year, worked out away from the main thread and only once its part is open.
+    private func buildSeasons() async {
+        guard topic == .seasons, let location = shown else { return }
+        let city = place, second = other?.location
+        let built = await Task.detached(priority: .userInitiated) {
+            (year: SeasonsYear.make(latitude: location.latitude, longitude: location.longitude),
+             other: second.map { SeasonsYear.make(latitude: $0.latitude, longitude: $0.longitude) })
+        }.value
+        guard !Task.isCancelled else { return }
+        var clock = Calendar.current
+        if let city { clock.timeZone = city.zone }
+        /// The prayers of the date it is there at that midday.
+        func prayers(_ day: SeasonsYear.Day) -> PrayerYearDay? {
+            guard let date = Calendar.current.date(from: clock.dateComponents([.year, .month, .day], from: day.noon)) else { return nil }
+            return PrayerYear.day(date, settings: settings, location: location, method: city?.method, clock: clock)
+        }
+        seasons = Seasons(year: built.year, other: built.other, long: prayers(built.year.longest), short: prayers(built.year.shortest))
     }
 
     // MARK: The sun

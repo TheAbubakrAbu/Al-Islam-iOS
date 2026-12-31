@@ -17,6 +17,105 @@ import SwiftUI
 // Previous and Next replace the lesson in place rather than pushing (Tilawa's rule: the back button
 // goes to the course, not back through every lesson stepped through), and the list scrolls to the top.
 
+// MARK: - A lesson's drawing
+
+/// What a lesson shows before it explains: the drawing Tajweed Foundations teaches the same rule with
+/// (2026-12-30; until then one lesson of the fifty-eight had a picture).
+enum TajweedLessonPicture: Equatable {
+    case art(TajweedArt.Kind)
+    case map(LetterMapDiagram.Kind)
+    /// How ر or ل decides its weight.
+    case weight(String)
+    /// How full a heavy letter sounds under each mark.
+    case ranks(String)
+    case longVowels
+    /// The head from the side with these exits marked, beside the close-up of the organ they share.
+    case mouth([Int], MakhrajDetailPicture?)
+    /// The four parts of the tongue, from above.
+    case tongue
+    /// Four endings as they are written and as they are said at a stop.
+    case stopping
+
+    /// The drawings by lesson id, only where one teaches that lesson. A lesson that is not here has none:
+    /// its subject is an etiquette, a list of words, or something no drawing of ours shows yet.
+    static let byLesson: [String: [TajweedLessonPicture]] = [
+        "alphabet": [.art(.compare)],
+        "harakat": [.art(.lips)],
+        "sukoon": [.art(.sukoon)],
+        "madd-letters": [.longVowels],
+        "jawf-letters": [.mouth([1], .hollow)],
+        "throat-letters": [.mouth([2, 3, 4], .throat(Set(MakhrajThroatBand.allCases)))],
+        "tongue-regions": [.tongue],
+        "lips-nasal-passage": [.mouth([15, 16, 17], .lips(.closed))],
+        "sifat-overview": [.art(.compare)],
+        "heavy-light-letters": [.map(.weights), .ranks("ق")],
+        "ra-tafkheem-tarqeeq": [.weight("ر")],
+        "lafz-al-jalalah": [.weight("ل")],
+        "nun-sakin-overview": [.art(.wheel(.noon))],
+        "idhhar": [.art(.arc(.noon, .clear))],
+        "idgham-with-ghunnah": [.art(.arc(.noon, .mergeNasal))],
+        "idgham-without-ghunnah": [.art(.arc(.noon, .merge))],
+        "iqlab": [.art(.arc(.noon, .turn))],
+        "ikhfa": [.art(.arc(.noon, .hide))],
+        "mim-sakin-rules": [.art(.wheel(.meem))],
+        "ghunnah": [.mouth([17], nil)],
+        "madd-tabii": [.art(.someMadds(["natural"]))],
+        "madd-muttasil": [.art(.someMadds(["natural", "muttasil"]))],
+        "madd-munfasil": [.art(.someMadds(["muttasil", "munfasil"]))],
+        "madd-badal": [.art(.someMadds(["natural", "badal"]))],
+        "madd-arid": [.art(.someMadds(["natural", "aarid"]))],
+        "madd-lazim": [.art(.laazim)],
+        "mudood-chart": [.art(.madds)],
+        "qalqalah": [.art(.echo)],
+        "hamzat-al-wasl": [.art(.starts)],
+        "lam-shamsiyyah-qamariyyah": [.art(.wheel(.laam))],
+        "tanween-shapes": [.art(.tanween)],
+        "waqf-types": [.art(.stops)],
+        "waqf-changes": [.stopping],
+        "ibtida": [.art(.starts)],
+    ]
+}
+
+struct TajweedLessonPictureView: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let picture: TajweedLessonPicture
+
+    var body: some View {
+        switch picture {
+        case .art(let kind): TajweedArt(kind)
+        case .map(let kind): LetterMapDiagram(kind)
+        case .weight(let letter): WeightRuleTree(letter: letter)
+        case .ranks(let letter): TafkheemRanksDiagram(letter: letter)
+        case .longVowels: LongVowelDiagram()
+        case .mouth(let exits, let detail):
+            MakhrajPicturesRow(exits: LetterTraits.makharij.filter { exits.contains($0.id) }, detail: detail, numbered: exits.count == 1)
+        case .tongue: tongue
+        case .stopping:
+            // One of each kind from the Waqf page of Tajweed Foundations, in its own words.
+            TajweedWordCard(String(localized: "Connected → Stopping"), words: [
+                TajweedWord("ٱلۡعَٰلَمِينَ ← ٱلۡعَٰلَمِينۡ", "al-ʿālamīna → al-ʿālamīn"),
+                TajweedWord("عَلِيمٍ ← عَلِيمۡ", String(localized: "Kasratayn: dropped")),
+                TajweedWord("كِتَٰبًا ← كِتَٰبَا", String(localized: "Fathatayn + alif: the alif stays")),
+                TajweedWord("رَحۡمَةٌ ← رَحۡمَهۡ", "raḥmah"),
+            ], stacked: true, size: 23)
+        }
+    }
+
+    private var tongue: some View {
+        let zones: [(name: String, region: MakhrajTongueRegion)] = [
+            (String(localized: "The deepest part"), .back), (String(localized: "The middle"), .middle),
+            (String(localized: "The edges"), .sides), (String(localized: "The tip"), .tip),
+        ]
+        return SummaryTileGrid(columns: typeSize.isAccessibilitySize ? 1 : 2, spacing: 10, columnSpacing: 10) {
+            ForEach(zones.indices, id: \.self) { index in
+                MakhrajPictureCard(label: zones[index].name) { MakhrajDetailView(picture: .tongue(zones[index].region)) }
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Lesson
 
 struct TajweedLessonDetailView: View {
@@ -52,6 +151,7 @@ struct TajweedLessonDetailView: View {
                     // thing"); they used to sit after the examples.
                     if shows("videos") { videosSection }
                     if shows("rule") { ruleSection }
+                    if shows("picture") { pictureSection }
                     if shows("definition") { definitionSection }
                     if shows("images") { imagesSection }
                     if shows("letters") { lettersSection }
@@ -115,7 +215,7 @@ struct TajweedLessonDetailView: View {
     }
 
     #if DEBUG
-    /// `-tajweedLessonOnly <cards>`: only those cards (comma-separated: hero, videos, rule, definition,
+    /// `-tajweedLessonOnly <cards>`: only those cards (comma-separated: hero, videos, rule, picture, definition,
     /// images, letters, explanation, words, keypoints, table, extras, mistakes, drills, examples, quiz,
     /// families, next, step), so a screenshot reaches the lower ones: nothing here can scroll the
     /// simulator.
@@ -315,6 +415,22 @@ struct TajweedLessonDetailView: View {
             Text(text)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: The lesson's drawing
+
+    @ViewBuilder
+    private var pictureSection: some View {
+        let pictures = TajweedLessonPicture.byLesson[lesson.id] ?? []
+        if !pictures.isEmpty {
+            Section(header: TajweedLessonHeader(systemImage: "eye", title: String(localized: "How It Looks"), accent: accent)) {
+                ForEach(pictures.indices, id: \.self) { index in
+                    TajweedLessonPictureView(picture: pictures[index])
+                }
+                // Previous and Next swap the lesson in place: its drawing starts afresh.
+                .id(lesson.id)
+            }
         }
     }
 

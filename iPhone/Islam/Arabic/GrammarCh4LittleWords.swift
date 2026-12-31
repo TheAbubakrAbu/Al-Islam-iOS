@@ -143,7 +143,14 @@ private enum GrammarCh4 {
         alsoUsed: ["harf", "raf", "nasb", "verb"],
         idea: [
             .text(String(localized: "Beyond the harfs of jarr, harfs join words, work on verbs, deny, ask and call. None of them changes its own ending; several change the word after them.")),
-            .text(String(localized: "You will meet these in almost every ayah, so this lesson gives each one with its meaning and one ayah to remember it by.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "The Harfs"), String(localized: "The Word After")],
+                rows: [
+                    GrammarTable.Row(String(localized: "Join"), [.arabic("وَ  فَ  ثُمَّ  أَوۡ", reading: "wa, fa, thumma, aw"), .text(String(localized: "Takes the case of the first"))]),
+                    GrammarTable.Row(String(localized: "Before a noun"), [.arabic("إِنَّ  أَنَّ  لَٰكِنَّ", reading: "inna, anna, lākinna"), .text(String(localized: "The a-case"))]),
+                    GrammarTable.Row(String(localized: "Before a verb"), [.arabic("لَن  أَن", reading: "lan, an"), .text(String(localized: "A fatha"))]),
+                    GrammarTable.Row(String(localized: "Before a verb"), [.arabic("لَمۡ", reading: "lam"), .text(String(localized: "A sukoon"))]),
+                ]))),
         ],
         steps: [
             GrammarStep(

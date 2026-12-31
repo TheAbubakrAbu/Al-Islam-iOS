@@ -15,22 +15,29 @@ struct FaithPicturesPage<Content: View>: View {
     let title: String
     /// The resource it is a page of, whose link its Share sends. Nil for a page no link opens (the Atlas).
     let resource: String?
+    /// The painting it opens on.
+    let scene: String
     let content: Content
     @State private var opened: OpenedPage?
 
-    init(title: String, resource: String? = nil, @ViewBuilder content: () -> Content) {
+    init(title: String, resource: String? = nil, scene: String, @ViewBuilder content: () -> Content) {
         self.title = title
         self.resource = resource
+        self.scene = scene
         self.content = content()
     }
 
     init(_ pictures: FaithPictures, @ViewBuilder content: () -> Content) {
-        self.init(title: pictures.title, resource: pictures.resourceID, content: content)
+        self.init(title: pictures.title, resource: pictures.resourceID, scene: pictures.scene, content: content)
     }
 
     var body: some View {
         List {
-            Group { content }.themedListRowBackground()
+            Group {
+                SceneSection(scene: scene)
+                content
+            }
+            .themedListRowBackground()
         }
         .environment(\.figureDoors, FigureDoors(open: { id in
             Settings.shared.hapticFeedback()
@@ -353,6 +360,25 @@ enum FaithPictures: String, CaseIterable, Identifiable {
         case .proving: self = .proving
         case .domino: self = .domino
         case .religions: self = .religions
+        }
+    }
+
+    /// The painting its page opens on.
+    var scene: String {
+        switch self {
+        case .stories: return "ark"
+        case .companions: return "oldMakkah"
+        case .preservation: return "writing"
+        case .hadithScience: return "lampRow"
+        case .pillars: return "masjidGate"
+        case .guides: return "ablution"
+        case .sunnahs: return "datesAndWater"
+        case .proving: return "forkRoads"
+        case .domino: return "dominoes"
+        case .religions: return "temple"
+        case .quranMiracles: return "galaxies"
+        case .prophetMiracles: return "moonSplit"
+        case .prophecies: return "skyline"
         }
     }
 

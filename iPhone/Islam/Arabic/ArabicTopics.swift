@@ -499,7 +499,17 @@ enum ArabicTopicCatalog {
         keywords: ["vocabulary", "words", "most common", "frequency", "lemma", "root", "roots",
                    "meaning", "understand", "learn words", "flashcards", "quiz", "test"])
 
-    static let quranWordsTopics: [ArabicTopic] = [quranWords]
+    /// Every root and every dictionary word (2026-12-31), behind Quran Words.
+    static let quranRoots = ArabicTopic(
+        id: "quranRoots", section: .quranWords,
+        title: String(localized: "All Roots and Words"),
+        caption: String(localized: "Every root and dictionary word of the Quran, the most common first"),
+        specimen: "ك ت ب", face: .uthmani,
+        aliases: ["Quran Roots", "Root Meanings", "All Roots", "All Words", "Quran Dictionary", "جذور القرآن", "الجذور"],
+        keywords: ["root", "roots", "meaning", "meanings", "dictionary", "lexicon", "lemma", "words", "most common", "frequency",
+                   "two letters", "three letters", "four letters", "triliteral", "quadriliteral", "jidhr"])
+
+    static let quranWordsTopics: [ArabicTopic] = [quranWords, quranRoots]
     #else
     static let quranWordsTopics: [ArabicTopic] = []
     #endif
@@ -645,6 +655,7 @@ struct ArabicTopicDestination: View {
             }
         #if HAS_QURAN
         case "quranWords": QuranWordsView()
+        case "quranRoots": QuranLexiconView()
         #endif
         case let tier where tier.hasPrefix("tier:"):
             if let tier = ReadingTier.all.first(where: { $0.id == String(tier.dropFirst("tier:".count)) }) {

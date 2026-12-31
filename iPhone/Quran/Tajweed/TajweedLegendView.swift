@@ -124,7 +124,7 @@ struct TajweedLegendView: View {
             QiraahPickerCard(
                 current: previewTag.map(Settings.Riwayah.canonicalTag),
                 // A printed mushaf's colors are exact for all twenty, whatever the beta text switch says.
-                options: Settings.Riwayah.options, explainsBeta: false,
+                everyRiwayah: true,
                 following: QiraahPickerCard.Following(title: String(localized: "Currently Reading"), isChosen: previewTag == nil) {
                     showsPreviewPicker = false
                     preview(nil)
@@ -752,11 +752,7 @@ struct TajweedLegendView: View {
     private static let leadTitle = String(localized: "Show Tajweed colors")
 
     private var fullCaption: String {
-        // The reader's Legend button stays up with the colors off (grey dots), so this switch stays one
-        // tap away; only Simple Mode folds the button while nothing is colored.
-        settings.hides(.legendPill) && ThemeHighlights.shared.isEmpty
-            ? String(localized: "Simple Mode hides the Legend button while nothing is colored. To turn this back on, go to Quran Settings → Arabic Text")
-            : String(localized: "Tap a rule to see what it means")
+        String(localized: "Tap a rule to see what it means")
     }
 
     private var tajweedToggle: some View {

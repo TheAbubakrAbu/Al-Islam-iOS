@@ -2787,7 +2787,7 @@ struct QiraatReadersView: View {
             QiraatProfileRow(
                 title: master.id.englishDisplay,
                 arabic: master.arabic,
-                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
+                detail: "\(master.city.englishDisplay), \(master.englishYears)",
                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
             )
@@ -2801,7 +2801,7 @@ struct QiraatReadersView: View {
             QiraatProfileRow(
                 title: narrator.englishRiwayahName,
                 arabic: narrator.arabic,
-                detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
+                detail: "\(narrator.city.englishDisplay), \(narrator.englishYears)",
                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                 systemImage: "link"
             )
@@ -3142,7 +3142,7 @@ struct QiraatView: View {
                             QiraatProfileRow(
                                 title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), \(master.englishYears)",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3158,7 +3158,7 @@ struct QiraatView: View {
                             QiraatProfileRow(
                                 title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), \(master.englishYears)",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3183,7 +3183,7 @@ struct QiraatView: View {
                                     QiraatProfileRow(
                                         title: narrator.englishRiwayahName,
                                         arabic: narrator.arabic,
-                                        detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
+                                        detail: "\(narrator.city.englishDisplay), \(narrator.englishYears)",
                                         note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                         systemImage: "link"
                                     )
@@ -3201,7 +3201,7 @@ struct QiraatView: View {
                                     QiraatProfileRow(
                                         title: narrator.englishRiwayahName,
                                         arabic: narrator.arabic,
-                                        detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
+                                        detail: "\(narrator.city.englishDisplay), \(narrator.englishYears)",
                                         note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                         systemImage: "link"
                                     )
@@ -4028,6 +4028,31 @@ struct WivesView: View {
                     }
                 }
 
+                Section(header: ArticleHeader("WHICH OF THEM HAD CHILDREN?")) {
+                    ArticleParagraph(articleMarkdown: "Of the eleven, only **Khadījah** (may Allah be pleased with her) had children with the Prophet (peace be upon him), and she had six of his seven: al-Qāsim, ʿAbdullāh, Zaynab, Ruqayyah, Umm Kulthūm, and Fāṭimah. The seventh, Ibrāhīm, was the son of **Māriyah the Copt** (may Allah be pleased with her). She was not one of the eleven wives, but a bondwoman sent to him from Egypt.")
+
+                    ArticleParagraph(verbatim: "Four of his wives also had children from an earlier marriage:")
+                    ArticleTableCard("Children from before him", columns: ["Wife", "Her children"], rows: [
+                        ["Khadījah", "Two sons, Hind and Hālah, and a daughter, Hind"],
+                        ["Sawdah", "A son, ʿAbdullāh, with as-Sakrān ibn ʿAmr"],
+                        ["Umm Salamah", "Zaynab, Salamah, ʿUmar, and Durrah, with Abū Salamah"],
+                        ["Umm Ḥabībah", "A daughter, Ḥabībah, with ʿUbaydullāh ibn Jaḥsh"],
+                    ], note: "From Ibn Saʿd, aṭ-Ṭabaqāt 4/204, 8/14–15, 8/87, and 8/96. Some later books name Sawdah’s son ʿAbd ar-Raḥmān.")
+                    #if os(iOS)
+                    ArticleFigureCard("wivesChildren")
+                    #endif
+
+                    ArticleParagraph(articleMarkdown: "For the other seven no child is recorded: **ʿĀʾishah**, **Ḥafṣah**, **Zaynab bint Khuzaymah**, **Zaynab bint Jaḥsh**, **Juwayriyah**, **Ṣafiyyah**, and **Maymūnah** (may Allah be pleased with them). Every one of them is still a mother, by the title Allah gave them all: the Mothers of the Believers.")
+
+                    ArticleParagraph(verbatim: "ʿĀʾishah had no child, and she once told him that all the others had a kunyah, the name that begins with “mother of.” He gave her one from her sister’s son, ʿAbdullāh ibn az-Zubayr, and from then on she was Umm ʿAbdillāh:")
+                    ScriptureQuote(hadith: "abudawud:4970", cite: "Sunan Abī Dāwūd 4970; graded Ṣaḥīḥ by al-Albānī", arabic: 24...40, english: 2...19)
+
+                    ArticleParagraph(verbatim: "Umm Salamah’s children grew up in his care. Her son ʿUmar remembered being taught at his table:")
+                    ScriptureQuote(hadith: "bukhari:5376", cite: "Ṣaḥīḥ al-Bukhārī 5376, Ṣaḥīḥ Muslim 2022", arabic: 24...57, english: 0...53)
+
+                    ArticleDoorRow(door: .article("ProphetChildrenView"))
+                }
+
                 Section(header: ArticleHeader("WHY SO MANY MARRIAGES?")) {
                     ArticleParagraph(verbatim: "These marriages fulfilled many noble purposes:")
 
@@ -4283,6 +4308,33 @@ struct MadhabView: View {
             .root("madhhab"),
             .figure("madhabTree"),
         ]),
+        ArticleSection("WHAT THE WORD MADHHAB MEANS", [
+            .markdown("**Madhhab (مَذهَب)** comes from **dhahaba (ذَهَبَ)**, “he went.” Before it was ever the name of a school, it was the way a person takes and the place they are heading for: a road, a direction. Allah asks those who turn away from the Quran, with a verb from the same root:"),
+            .ayah("81:26"),
+            .text("And Ibrāhīm (peace be upon him) used it for the direction of his whole life, when he left his people:"),
+            .ayah("37:99"),
+            .markdown("From that comes its second meaning, **an opinion**. In Arabic a person “goes to” a view, so a scholar’s madhhab is what he went to: the view he holds. Al-Ḥaṭṭāb (d. 954 AH), a scholar of the Mālikī school, put the first meaning, and the one everyone knows today, into a single line:"),
+            .quote(text: "“Madhhab, in the language, is the road and the place one goes to. Then, among the jurists, it became the customary word for what one of the imāms went to in the rulings that are reached by ijtihād” (al-Ḥaṭṭāb, on the Mukhtaṣar of Khalīl; quoted by ash-Shinqīṭī, Aḍwāʾ al-Bayān 7/305).", arabic: "وَالمَذهَبُ لُغَةً الطَّرِيقُ وَمَكَانُ الذَّهَابِ، ثُمَّ صَارَ عِندَ الفُقَهَاءِ حَقِيقَةً عُرفِيَّةً فِيمَا ذَهَبَ إِلَيهِ إِمَامٌ مِنَ الأَئِمَّةِ مِنَ الأَحكَامِ الِاجتِهَادِيَّةِ", dimmed: true),
+            .chain([
+                ArticleChainLink("Dhahaba: he went", "the verb it comes from"),
+                ArticleChainLink("A road, a direction", "where a person is going"),
+                ArticleChainLink("An opinion", "the view a person goes to"),
+                ArticleChainLink("A school of fiqh", "the rulings an imām went to, and his way of reaching them"),
+            ], caption: "How “he went” became the name of a school"),
+        ]),
+        ArticleSection("THE MADHHAB EVERY MUSLIM MUST FOLLOW", [
+            .markdown("Take the word in its own meaning, the direction a person goes, and there is one madhhab that every Muslim is obliged to follow: **the madhhab of the Prophet (peace be upon him)**. Where he went, we go; what he held, we hold. Allah made following him the proof of loving Him:"),
+            .ayah("3:31"),
+            .text("Shaykh Ibn al-ʿUthaymīn (d. 1421 AH) was asked whether a person has to keep to one particular madhhab. His answer turns on the word itself:"),
+            .quote(text: "“Yes, it is a binding obligation to follow one particular madhhab. But this particular madhhab that must be followed is the madhhab of the Messenger (peace be upon him), because what the Messenger went to must be followed, and in it is happiness in this world and the next” (Ibn al-ʿUthaymīn, Kitāb al-ʿIlm p. 133).", arabic: "نَعَم، يَجِبُ التَّقلِيدُ لِمَذهَبٍ مُعَيَّنٍ وُجُوبًا لَازِمًا، لَكِنَّ هَذَا المَذهَبَ المُعَيَّنَ الَّذِي يَجِبُ تَقلِيدُهُ مَذهَبُ الرَّسُولِ ﷺ، لِأَنَّ الَّذِي ذَهَبَ إِلَيهِ الرَّسُولُ ﷺ وَاجِبُ الِاتِّبَاعِ، وَهُوَ الَّذِي بِهِ سَعَادَةُ الدُّنيَا وَالآخِرَةِ", dimmed: true),
+            .text("Ibn Taymiyyah (d. 728 AH) had said the same from the other side:"),
+            .quote(text: "“No Muslim is obliged to keep to the madhhab of one particular person, other than the Messenger (peace be upon him), in everything he makes binding and reports. Everyone’s words may be taken or left, except those of the Messenger of Allah” (Majmūʿ al-Fatāwā 20/209).", arabic: "وَلَا يَجِبُ عَلَى أَحَدٍ مِنَ المُسلِمِينَ التِزَامُ مَذهَبِ شَخصٍ مُعَيَّنٍ غَيرَ الرَّسُولِ ﷺ فِي كُلِّ مَا يُوجِبُهُ وَيُخبِرُ بِهِ، بَل كُلُّ أَحَدٍ مِنَ النَّاسِ يُؤخَذُ مِن قَولِهِ وَيُترَكُ إِلَّا رَسُولَ اللَّهِ ﷺ", dimmed: true),
+            .longOnly(.text("Why him alone? Because no imām, however great, was promised that his opinions would always be right, and the Prophet (peace be upon him) was not giving an opinion of his own:")),
+            .longOnly(.ayah("53:3-4")),
+            .text("This does not make the four schools a mistake. They are roads that great scholars laid so that people could reach where he went, and learning from one of them is a sound way to travel. What it settles is the direction: when an authentic hadith is clear and the view of a school differs from it, a Muslim goes where the Prophet went. The four imāms asked for exactly that, in words quoted further down this page."),
+            .versus(ArticleVersus.Side("The madhhab of the Prophet ﷺ", caption: "**Obligatory for every Muslim.** The direction itself: where he went, in belief, worship, and everything else."),
+                    ArticleVersus.Side("The madhhab of an imām", caption: "**Allowed, and a great help.** A road toward it, laid by a scholar who can be right or mistaken."), quranic: false),
+        ]),
         ArticleSection("OVERVIEW", [
             .markdown("A **madhhab (مَذهَب)** is a school of Islamic jurisprudence that provides structured guidance on how to derive and apply rulings from the Quran and Sunnah. The plural is **madhāhib (مَذَاهِب)**."),
             .text("Madhāhib developed as scholars preserved and codified fiqh (فِقه), or Islamic legal reasoning/jurisprudence, to help Muslims navigate daily life, worship, transactions, and society with clarity and consistency."),
@@ -4422,7 +4474,7 @@ struct MadhabView: View {
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Must every Muslim follow one madhhab?**"),
-            .text("No. What Allah made obligatory is following His Messenger (peace be upon him) and asking the people of knowledge when one does not know (Quran 16:43, quoted above). Binding oneself to the opinions of one imām in every question is not something Allah or His Messenger commanded:"),
+            .text("No, not the madhhab of one imām. What Allah made obligatory is following His Messenger (peace be upon him) and asking the people of knowledge when one does not know (Quran 16:43, quoted above). Binding oneself to the opinions of one imām in every question is not something Allah or His Messenger commanded:"),
             .ayah("59:7", words: 23...30),
             .text("The best generations did not do it. The Prophet (peace be upon him) said:"),
             .hadith("bukhari:2652", cite: "Ṣaḥīḥ al-Bukhārī 2652", arabic: 29...37, english: [4...23]),
@@ -4628,10 +4680,30 @@ struct AhlulBaytView: View {
                         ArticleTreeCard("Ahlul Bayt", arabic: "أَهلُ البَيت", note: "“The People of the House”: the family of the Prophet ﷺ", branches: [
                             ArticleBranch("His wives", "The Mothers of the Believers, addressed first and foremost."),
                             ArticleBranch("Family of the cloak", "Fāṭimah, ʿAlī, and their sons al-Ḥasan and al-Ḥusayn."),
+                            ArticleBranch("All his children", "Three sons who died small, and four daughters."),
                         ])
                         #if os(iOS)
                         ArticleFigureCard("cloakFamily")
                         #endif
+                    }
+
+                    Section(header: ArticleHeader("ALL HIS CHILDREN")) {
+                        ArticleParagraph(verbatim: "Fāṭimah was not his only child. The Prophet (peace be upon him) had seven children, three sons and four daughters, and all of them were of his household, the ones who died small too. Six of the seven died in his lifetime; only Fāṭimah outlived him, by six months.")
+                        ArticleTableCard("His seven children", columns: ["Child", "Mother", "Died"], rows: [
+                            ["Al-Qāsim", "Khadījah", "In Makkah, about two years old"],
+                            ["ʿAbdullāh", "Khadījah", "In Makkah, as a small child"],
+                            ["Ibrāhīm", "Māriyah", "10 AH, eighteen months old"],
+                            ["Zaynab", "Khadījah", "8 AH"],
+                            ["Ruqayyah", "Khadījah", "2 AH"],
+                            ["Umm Kulthūm", "Khadījah", "9 AH"],
+                            ["Fāṭimah", "Khadījah", "11 AH, six months after him"],
+                        ])
+
+                        ArticleParagraph(verbatim: "The Quran speaks of his daughters in the plural:")
+                        ScriptureQuote(quran: "33:59", words: 0...4)
+
+                        ArticleParagraph(verbatim: "All of his descendants come through Fāṭimah, by her sons al-Ḥasan and al-Ḥusayn, which is why she and they are the best known of them. Each of the seven has a part in the article on his children.")
+                        ArticleDoorRow(door: .article("ProphetChildrenView"))
                     }
 
                     Section(header: ArticleHeader("THE COMMAND TO LOVE THEM")) {
@@ -4699,6 +4771,25 @@ struct AhlulBaytView: View {
                         #endif
                     }
 
+                    Section(header: ArticleHeader("ALL HIS CHILDREN")) {
+                        ArticleParagraph(verbatim: "Fāṭimah was not his only child. The Prophet (peace be upon him) had seven children, three sons and four daughters, and all of them were of his household, the ones who died small too. Six of the seven died in his lifetime; only Fāṭimah outlived him, by six months.")
+                        ArticleTableCard("His seven children", columns: ["Child", "Mother", "Died"], rows: [
+                            ["Al-Qāsim", "Khadījah", "In Makkah, about two years old"],
+                            ["ʿAbdullāh", "Khadījah", "In Makkah, as a small child"],
+                            ["Ibrāhīm", "Māriyah", "10 AH, eighteen months old"],
+                            ["Zaynab", "Khadījah", "8 AH"],
+                            ["Ruqayyah", "Khadījah", "2 AH"],
+                            ["Umm Kulthūm", "Khadījah", "9 AH"],
+                            ["Fāṭimah", "Khadījah", "11 AH, six months after him"],
+                        ])
+
+                        ArticleParagraph(verbatim: "The Quran speaks of his daughters in the plural:")
+                        ScriptureQuote(quran: "33:59", words: 0...4)
+
+                        ArticleParagraph(verbatim: "All of his descendants come through Fāṭimah, by her sons al-Ḥasan and al-Ḥusayn, which is why she and they are the best known of them. Each of the seven has a part in the article on his children.")
+                        ArticleDoorRow(door: .article("ProphetChildrenView"))
+                    }
+
                     Section(header: ArticleHeader("THE BANŪ HĀSHIM AND THE PROPHET’S KIN")) {
                         ArticleParagraph(verbatim: "The Ahlul Bayt further includes the relatives of the Prophet (peace be upon him) upon whom charity (Ṣadaqah) is forbidden: the family of ʿAlī, the family of Jaʿfar, the family of ʿAqīl, and the family of al-ʿAbbās (may Allah be pleased with them).")
 
@@ -4710,6 +4801,7 @@ struct AhlulBaytView: View {
                         ArticleTreeCard("Ahlul Bayt", arabic: "أَهلُ البَيت", note: "“The People of the House”: the family of the Prophet ﷺ", branches: [
                             ArticleBranch("His wives", "The Mothers of the Believers, whom “O people of the household” addresses first and foremost."),
                             ArticleBranch("The family of the cloak", "His daughter Fāṭimah, his cousin and son-in-law ʿAlī, and their sons al-Ḥasan and al-Ḥusayn."),
+                            ArticleBranch("All his children", "Al-Qāsim, ʿAbdullāh, and Ibrāhīm, who died small; Zaynab, Ruqayyah, Umm Kulthūm, and Fāṭimah."),
                             ArticleBranch("His kin", "The relatives upon whom charity (Ṣadaqah) is forbidden: the families of ʿAlī, Jaʿfar, ʿAqīl, and al-ʿAbbās."),
                         ])
                     }
@@ -4765,6 +4857,130 @@ struct AhlulBaytView: View {
         .navigationTitle("The People of the House")
         .englishArticle().selectableArticleList(article: "AhlulBaytView")
     }
+}
+
+/// His seven children, those who died small included (2026-12-30).
+struct ProphetChildrenView: View {
+    var body: some View {
+        List {
+            Group {
+                ArticleSectionsView(sections: Self.sections)
+
+                ArticleSourcesSection(article: "ProphetChildrenView")
+            }
+            .themedListRowBackground()
+        }
+        .navigationTitle("The Children of the Prophet")
+        .englishArticle().selectableArticleList(article: "ProphetChildrenView")
+    }
+
+    static let sections: [ArticleSection] = [
+        ArticleSection("SUMMARY", [
+            .text("In short: the Prophet had seven children, three sons and four daughters. Six were from Khadījah and one, Ibrāhīm, from Māriyah. Six of the seven died in his lifetime, and only Fāṭimah outlived him, by six months."),
+            .figure("prophetChildren"),
+        ]),
+        ArticleSection("THE SEVEN", [
+            .stats([ArticleStat("3", "sons, who all died small"), ArticleStat("4", "daughters, who all grew up and accepted Islam"), ArticleStat("1", "outlived him: Fāṭimah")]),
+            .table("His seven children", columns: ["Child", "Mother", "Died"], rows: [
+                ["Al-Qāsim", "Khadījah", "In Makkah, about two years old"],
+                ["ʿAbdullāh", "Khadījah", "In Makkah, as a small child"],
+                ["Ibrāhīm", "Māriyah", "In Madinah, 10 AH, eighteen months old"],
+                ["Zaynab", "Khadījah", "In Madinah, 8 AH"],
+                ["Ruqayyah", "Khadījah", "In Madinah, 2 AH"],
+                ["Umm Kulthūm", "Khadījah", "In Madinah, 9 AH"],
+                ["Fāṭimah", "Khadījah", "In Madinah, 11 AH"],
+            ], note: "The dates are from Ibn Saʿd, aṭ-Ṭabaqāt 1/133 and 8/19–38."),
+            .longOnly(.text("Ibn al-Qayyim goes through these seven one by one in Zād al-Maʿād 1/100–101. The scholars differ over small things: whether Zaynab was older than al-Qāsim, which of the three younger daughters was born first, and whether ʿAbdullāh was born before prophethood or after it.")),
+        ]),
+        ArticleSection("HIS SONS", [
+            .markdown("**Al-Qāsim** was his first son, and by most accounts his first child. The Prophet (peace be upon him) carried his name for the rest of his life: **Abū al-Qāsim**, “the father of al-Qāsim,” is his kunyah. The boy died in Makkah at about two years old (Ibn Saʿd, aṭ-Ṭabaqāt 1/133), though some say that he lived until he could ride (Zād al-Maʿād 1/100)."),
+            .markdown("**ʿAbdullāh** was also from Khadījah. He was nicknamed **aṭ-Ṭayyib**, the good, and **aṭ-Ṭāhir**, the pure, and he too died small in Makkah."),
+            .text("With no son left alive, one of the leaders of Quraysh said that Muḥammad was cut off: nobody would be left to carry his name. The reports usually name al-ʿĀṣ ibn Wāʾil. Allah answered in the shortest sūrah of the Quran:"),
+            .ayah("108:3"),
+            .longOnly(.door(.prophecy("kawthar-abtar"))),
+            .markdown("**Ibrāhīm** was the only one born in Madinah, and the only one not from Khadījah. His mother was Māriyah the Copt, who had been sent to the Prophet from Egypt. The morning after the birth, in 8 AH, he told his Companions:"),
+            .hadith("muslim:2315", cite: "Ṣaḥīḥ Muslim 2315", arabic: 34...41, english: [0...18]),
+            .longOnly(.text("The baby was sent to a nursing mother on the edge of the city, and Anas (may Allah be pleased with him) went along when his father visited him:")),
+            .longOnly(.hadith("muslim:2316", cite: "Ṣaḥīḥ Muslim 2316", arabic: 33...70, english: [0...62])),
+            .text("Ibrāhīm died at eighteen months (Sunan Abī Dāwūd 3187; its chain graded Ḥasan by al-Albānī), and he is buried in al-Baqīʿ. His father said of him:"),
+            .hadith("bukhari:1382", cite: "Ṣaḥīḥ al-Bukhārī 1382", arabic: 34...38, english: [11...18]),
+        ]),
+        ArticleSection("HIS DAUGHTERS", [
+            .text("All four were daughters of Khadījah, and all four accepted Islam and emigrated to Madinah."),
+            .markdown("**Zaynab**, the eldest daughter, married her mother’s nephew, Abū al-ʿĀṣ ibn ar-Rabīʿ, before Islam."),
+            .longOnly(.text("He was taken captive at Badr, while he was still an idolater, and she sent what she had to free him:")),
+            .longOnly(.hadith("abudawud:2692", cite: "Sunan Abī Dāwūd 2692; graded Ḥasan by al-Albānī", arabic: 29...80, english: [0...79])),
+            .longOnly(.text("Abū al-ʿĀṣ kept his promise and sent her to Madinah, and the Prophet praised him for it from the pulpit (Ṣaḥīḥ al-Bukhārī 3110). Years later he accepted Islam, and she was returned to him (Sunan Abī Dāwūd 2240; graded Ṣaḥīḥ by al-Albānī).")),
+            .text("Zaynab died early in 8 AH. The Prophet told the women how to wash her, and gave them his own waist-wrapper to put next to her body (Ṣaḥīḥ Muslim 939)."),
+            .markdown("**Ruqayyah** had been promised to a son of Abū Lahab, who made him give her up when Islam came. She married ʿUthmān ibn ʿAffān (may Allah be pleased with him) and emigrated with him, first to Abyssinia and then to Madinah. She was ill when the army went out to Badr, so the Prophet kept ʿUthmān at her side:"),
+            .hadith("bukhari:3130", cite: "Ṣaḥīḥ al-Bukhārī 3130", arabic: 18...51, english: [0...58]),
+            .text("She died in Ramaḍān 2 AH, while her father was still at Badr (Ibn Saʿd, aṭ-Ṭabaqāt 8/36)."),
+            .markdown("**Umm Kulthūm** then married ʿUthmān, in 3 AH, which is why he is called Dhun-Nūrayn, the man of the two lights. They had no children, and she died in Shaʿbān 9 AH (Ibn Saʿd, aṭ-Ṭabaqāt 8/38)."),
+            .longOnly(.text("Anas remembered the burial of one of the Prophet’s daughters, and Ibn Ḥajar says it was hers (Fatḥ al-Bārī 3/158):")),
+            .longOnly(.hadith("bukhari:1285", cite: "Ṣaḥīḥ al-Bukhārī 1285", arabic: 26...48, english: [0...30])),
+            .markdown("**Fāṭimah** married ʿAlī (may Allah be pleased with him) after Badr, in 2 AH, and was the mother of al-Ḥasan and al-Ḥusayn. In his last illness her father whispered to her twice. The first time she wept, and the second time she laughed:"),
+            .hadith("bukhari:3623", cite: "Ṣaḥīḥ al-Bukhārī 3623", arabic: 95...133, english: [115...179]),
+            .text("She was the first of his family to follow him, six months later, in Ramaḍān 11 AH (Ṣaḥīḥ al-Bukhārī 4240; Ibn Saʿd, aṭ-Ṭabaqāt 8/28)."),
+            .door(.article("CompanionFatimahView")),
+        ]),
+        ArticleSection("WAS FĀṬIMAH HIS ONLY DAUGHTER?", [
+            .text("No. Some people say that Zaynab, Ruqayyah, and Umm Kulthūm were not really his. The Quran settles it in one word, “your daughters.” It is banāt, and Arabic uses that for three or more; for two it has another form, and for one it says bint:"),
+            .ayah("33:59", words: 0...4),
+            .text("The hadith name them as his. Zaynab is “the daughter of the Messenger of Allah” in Ṣaḥīḥ Muslim 939, Umm Kulthūm is called the same in Ṣaḥīḥ al-Bukhārī 5842, and Ruqayyah is the daughter ʿUthmān stayed behind with, in the hadith above. Ibn ʿAbd al-Barr (d. 463 AH) records that the scholars agree: Khadījah bore him four daughters, who all lived to see Islam and emigrated (al-Istīʿāb 4/1818)."),
+            .text("Saying so takes nothing away from Fāṭimah. She is the one he called a leader of the women of Paradise, and her sisters are still her sisters."),
+            .door(.article("AhlulBaytView")),
+        ]),
+        ArticleSection("HIS GRANDCHILDREN", [
+            .table("His grandchildren", columns: ["Grandchild", "In brief"], rows: [
+                ["ʿAlī", "Son of Zaynab and Abū al-ʿĀṣ; died young"],
+                ["Umāmah", "Daughter of Zaynab and Abū al-ʿĀṣ; the Prophet ﷺ carried her while he prayed, and she married ʿAlī after Fāṭimah died"],
+                ["ʿAbdullāh", "Son of Ruqayyah and ʿUthmān; died as a small child"],
+                ["Al-Ḥasan", "Son of Fāṭimah and ʿAlī; made peace between two armies of Muslims"],
+                ["Al-Ḥusayn", "Son of Fāṭimah and ʿAlī; killed at Karbalāʾ in 61 AH"],
+                ["Umm Kulthūm", "Daughter of Fāṭimah and ʿAlī; married ʿUmar"],
+                ["Zaynab", "Daughter of Fāṭimah and ʿAlī; married her cousin, ʿAbdullāh ibn Jaʿfar"],
+            ], note: "Some books add Muḥsin, a son of Fāṭimah who died as a baby (Ibn Kathīr, al-Bidāyah 5/438)."),
+            .longOnly(.text("Abū Qatādah (may Allah be pleased with him) described him with Umāmah:")),
+            .longOnly(.hadith("bukhari:516", cite: "Ṣaḥīḥ al-Bukhārī 516, Ṣaḥīḥ Muslim 543", arabic: 31...57, english: [0...48])),
+            .longOnly(.text("Of al-Ḥasan and al-Ḥusayn he said:")),
+            .longOnly(.hadith("bukhari:3753", cite: "Ṣaḥīḥ al-Bukhārī 3753", arabic: 54...57, english: [46...58])),
+            .text("His line continues only through al-Ḥasan and al-Ḥusayn, the sons of Fāṭimah. None of his other children has descendants today (al-Qasṭallānī, al-Mawāhib al-Ladunniyyah 1/484)."),
+        ]),
+        ArticleSection("HOW HE BORE THEIR LOSS", [
+            .text("Six of his seven children died before him, and so did some of his grandchildren."),
+            .figure("prophetLosses"),
+            .longOnly(.text("When a daughter’s child was put in his arms, struggling for breath, his eyes filled, and Saʿd ibn ʿUbādah (may Allah be pleased with him) asked him about it:")),
+            .longOnly(.hadith("bukhari:1284", cite: "Ṣaḥīḥ al-Bukhārī 1284, Ṣaḥīḥ Muslim 923", arabic: 107...119, english: [164...191])),
+            .text("He was not ashamed to weep. Over Ibrāhīm he said words that any mourner can hold on to:"),
+            .hadith("bukhari:1303", cite: "Ṣaḥīḥ al-Bukhārī 1303", arabic: 107...122, english: [90...118]),
+            .longOnly(.text("That day the sun was eclipsed, and people said that it was for Ibrāhīm. Even in his grief he would not let them believe it:")),
+            .longOnly(.hadith("bukhari:1043", cite: "Ṣaḥīḥ al-Bukhārī 1043, Ṣaḥīḥ Muslim 915", arabic: 52...65, english: [37...63])),
+            .text("And he left a promise for every parent who has buried a child:"),
+            .hadith("bukhari:1248", cite: "Ṣaḥīḥ al-Bukhārī 1248", arabic: 25...42, english: [4...26]),
+        ]),
+        ArticleSection("COMMON QUESTIONS", [
+            .markdown("**Were aṭ-Ṭayyib and aṭ-Ṭāhir two more sons?**"),
+            .text("Some counted them so, which is why a few books give him more than three sons. Ibn al-Qayyim says that the correct view is that both are nicknames of ʿAbdullāh (Zād al-Maʿād 1/101)."),
+            .markdown("**Did his other wives have children with him?**"),
+            .text("No. Khadījah is the only one of his wives who did. Four of his wives had children from before they married him, and their article names them."),
+            .door(.article("WivesView")),
+            .longOnly(.markdown("**Was Zayd his son?**")),
+            .longOnly(.text("Zayd ibn Ḥārithah (may Allah be pleased with him) was his adopted son, and people called him Zayd ibn Muḥammad until Allah told them to name children after their own fathers:")),
+            .longOnly(.ayah("33:5", words: 0...5)),
+            .longOnly(.hadith("bukhari:4782", cite: "Ṣaḥīḥ al-Bukhārī 4782", arabic: 37...52, english: [0...45])),
+            .markdown("**Why did none of his sons grow up?**"),
+            .text("Allah knows best, and His wisdom in it is His own. The Quran says only that he was the father of none of their men, and joins it to his being the last of the prophets:"),
+            .ayah("33:40", words: 0...11),
+            .longOnly(.text("Ibn Abī Awfā (may Allah be pleased with them), a Companion, was asked about Ibrāhīm, and he made the same connection:")),
+            .longOnly(.hadith("bukhari:6194", cite: "Ṣaḥīḥ al-Bukhārī 6194", arabic: 22...40, english: [18...43])),
+            .markdown("**Does he have descendants today?**"),
+            .text("Yes, through al-Ḥasan and al-Ḥusayn. They have the right to be loved and honored for his sake, but a claim to be one of them needs proof, and nobody is saved by descent alone (Ṣaḥīḥ Muslim 2699)."),
+            .longOnly(.hadith("muslim:2699a", cite: "Ṣaḥīḥ Muslim 2699", arabic: 126...133, english: [168...184])),
+        ]),
+        ArticleSection("IN SUMMARY", [
+            .text("Seven children: three sons who died small, and four daughters who lived to believe in him. He outlived six of them, wept for them, and said only what pleased his Lord. Loving them is part of loving him."),
+        ]),
+    ]
 }
 
 struct AhlusSunnahView: View {

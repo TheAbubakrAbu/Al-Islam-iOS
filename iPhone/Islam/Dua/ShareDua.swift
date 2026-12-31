@@ -188,7 +188,7 @@ struct DuaShareSheet: View {
                         ShareCopyMenu(text: composed, image: img)
                     }
                 } else {
-                    LoadingStateView(message: nil, symbol: "photo", size: .page)
+                    LoadingPicture()
                 }
             case .text:
                 // The Arabic sits in an English text: the preview reads left to right, as the

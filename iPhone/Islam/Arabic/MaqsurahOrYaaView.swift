@@ -29,10 +29,13 @@ struct MaqsurahOrYaaView: View {
 
     /// The same word written all three ways: عَلَى is spelled each of them in the mushaf, depending
     /// on what follows it.
-    private static let spellings: [(word: String, name: String, length: String)] = [
-        ("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}", String(localized: "on its own"), String(localized: "not read when joined")),
-        ("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}", String(localized: "with alif sagheerah"), String(localized: "2 counts")),
-        ("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}\u{0653}", String(localized: "with alif sagheerah and madd"), String(localized: "4 or 5 counts")),
+    private static let spellings: [(word: String, name: String, length: String, next: String, nextName: String)] = [
+        ("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}", String(localized: "on its own"), String(localized: "not read when joined"),
+         "\u{0671}", String(localized: "Hamzatul waSl")),
+        ("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}", String(localized: "with alif sagheerah"), String(localized: "2 counts"),
+         "\u{2026}", String(localized: "Any other letter")),
+        ("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}\u{0653}", String(localized: "with alif sagheerah and madd"), String(localized: "4 or 5 counts"),
+         "\u{0621}", String(localized: "Hamza")),
     ]
 
     private func uthmani(_ base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
@@ -91,8 +94,8 @@ struct MaqsurahOrYaaView: View {
             VStack(spacing: 0) {
                 HStack(alignment: WatchMetric.pick(.center, watch: .top), spacing: 0) {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
-                    columnHead(arabic: "\u{064A}\u{064E}\u{0627}\u{0621}", english: "Yaa")
-                    columnHead(arabic: "\u{0623}\u{064E}\u{0644}\u{0650}\u{0641} \u{0645}\u{064E}\u{0642}\u{0635}\u{064F}\u{0648}\u{0631}\u{064E}\u{0629}", english: "Alif MaqSoorah")
+                    columnHead(arabic: "\u{064A}\u{064E}\u{0627}\u{0621}", english: String(localized: "Yaa"))
+                    columnHead(arabic: "\u{0623}\u{064E}\u{0644}\u{0650}\u{0641} \u{0645}\u{064E}\u{0642}\u{0635}\u{064F}\u{0648}\u{0631}\u{064E}\u{0629}", english: String(localized: "Alif MaqSoorah"))
                 }
 
                 Divider()
@@ -205,6 +208,55 @@ struct MaqsurahOrYaaView: View {
                 .accessibilityElement(children: .combine)
             }
             #else
+            // One word parting three ways by the letter that opens the next word.
+            VStack(spacing: 0) {
+            Text("The next word opens with")
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Canvas { context, size in
+                let top = CGPoint(x: size.width / 2, y: 4)
+                for column in 0 ..< 3 {
+                    let foot = CGPoint(x: size.width * (CGFloat(column) + 0.5) / 3, y: size.height - 2)
+                    var branch = Path()
+                    branch.move(to: top)
+                    branch.addCurve(to: foot, control1: CGPoint(x: top.x, y: size.height * 0.6), control2: CGPoint(x: foot.x, y: size.height * 0.4))
+                    context.stroke(branch, with: .color(settings.accentColor.color.opacity(0.6)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                }
+            }
+            .frame(height: 30)
+            .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Self.spellings, id: \.word) { spelling in
+                    VStack(spacing: 3) {
+                        Text(spelling.next)
+                            .font(uthmani(24, relativeTo: .title2))
+                            .arabicFontDesign(custom: true)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .frame(width: 44, height: 44)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(settings.accentColor.color.opacity(0.12)))
+                        Text(spelling.nextName)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 2)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+            HStack(spacing: 0) {
+                ForEach(Self.spellings.indices, id: \.self) { _ in
+                    Image(systemName: "arrow.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.top, 4)
+            .accessibilityHidden(true)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Self.spellings, id: \.word) { spelling in
                     VStack(spacing: 2) {
@@ -239,12 +291,17 @@ struct MaqsurahOrYaaView: View {
             }
             // Right to left, like the script: the bare spelling first, on the right.
             .environment(\.layoutDirection, .rightToLeft)
+            }
             .padding(.vertical, 4)
             #endif
         } header: {
             Text("THREE WAYS TO WRITE ALIF MAQSOORAH")
         } footer: {
+            #if os(watchOS)
             Text("The same word, عَلَى (\u{201C}on\u{201D}), is written all three ways in the mushaf. What decides the spelling is what comes next: a word opening with hamzatul waSl, any other letter, or a hamza.")
+            #else
+            Text("The same word, عَلَى (\u{201C}on\u{201D}), is written all three ways in the mushaf.")
+            #endif
         }
     }
 
@@ -728,18 +785,9 @@ struct MaqsurahPracticeView: View {
                     Spacer(minLength: 0)
                 }
 
-                Button {
-                    Settings.shared.hapticFeedback()
+                StudyAdvanceButton(title: index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question")) {
                     advance()
-                } label: {
-                    Text(index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question"))
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(appearance.accent)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .conditionalGlassEffect(rectangle: true)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

@@ -122,6 +122,60 @@ struct StudyClimb: View {
     }
 }
 
+/// A placement's answer on the ladder: the steps rise from the easiest, the ones answered are tinted, and the
+/// one to start at stands full with a flag on it. A finger names a step.
+struct StudyStartLadder: View {
+    /// Each step's name, in the ladder's order.
+    let names: [String]
+    /// The step to start at, from 0; nil when nothing on the ladder was missed.
+    let start: Int?
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    private static let flag: CGFloat = 20
+
+    var body: some View {
+        GeometryReader { geometry in
+            let boxes = boxes(in: geometry.size)
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    for (index, box) in boxes.enumerated() {
+                        let color = index == start || start == nil ? appearance.accent
+                            : index < (start ?? 0) ? appearance.accent.opacity(0.4) : Color.primary.opacity(0.14)
+                        context.fill(Path(roundedRect: box, cornerRadius: min(4, box.width / 3)), with: .color(color))
+                    }
+                    if let start, boxes.indices.contains(start) {
+                        let flag = context.resolve(Text(Image(systemName: "flag.fill")).font(.system(size: 14, weight: .semibold)).foregroundColor(appearance.accent))
+                        context.draw(flag, at: CGPoint(x: boxes[start].midX, y: boxes[start].minY - 11))
+                    }
+                }
+                PictureScrub<Int>(find: { point in
+                    guard let index = boxes.indices.min(by: { abs(boxes[$0].midX - point.x) < abs(boxes[$1].midX - point.x) }) else { return nil }
+                    return PictureSpot(id: index, frame: boxes[index], corner: 4)
+                }, callout: { index in
+                    names.indices.contains(index) ? DataCallout("\((index + 1).formatted())", value: names[index]) : nil
+                })
+            }
+        }
+        .frame(height: 92)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    private func boxes(in size: CGSize) -> [CGRect] {
+        guard !names.isEmpty else { return [] }
+        let step = min(size.width / CGFloat(names.count), 26), left = (size.width - step * CGFloat(names.count)) / 2
+        let tallest = size.height - Self.flag
+        return names.indices.map { index in
+            let share = names.count == 1 ? 1 : CGFloat(index) / CGFloat(names.count - 1)
+            let tall = tallest * (0.2 + 0.8 * share)
+            let place = direction == .rightToLeft ? names.count - 1 - index : index
+            return CGRect(x: left + CGFloat(place) * step + step * 0.12, y: size.height - tall, width: step * 0.76, height: tall)
+        }
+    }
+}
+
 private struct StudyStone: View {
     let number: Int
     let tier: StudyClimbStage.Tier

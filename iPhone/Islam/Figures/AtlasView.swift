@@ -171,7 +171,7 @@ private struct AtlasDots: View, Equatable {
 
 struct AtlasView: View {
     var body: some View {
-        FaithPicturesPage(title: "The Atlas") { AtlasContent() }
+        FaithPicturesPage(title: "The Atlas", scene: "mapTable") { AtlasContent() }
     }
 }
 

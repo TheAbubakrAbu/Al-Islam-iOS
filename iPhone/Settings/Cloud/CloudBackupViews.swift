@@ -181,7 +181,8 @@ struct CloudOfferView: View {
             return WelcomeActionBar(primaryTitle: String(localized: "Use the Same Backup"), primaryBusy: working, primaryAction: { join(offer) },
                              secondaryTitle: manager.isEnabled ? String(localized: "Keep Them Separate") : String(localized: "Skip"),
                              secondaryIdentifier: "welcomeSkip",
-                             secondaryAction: { if manager.isEnabled { manager.keepApart(offer) }; finish() })
+                             secondaryAction: { if manager.isEnabled { manager.keepApart(offer) }; finish() },
+                             actsOn: offer.id)
         } else if manager.accountAvailable == false || manager.isEnabled {
             return WelcomeActionBar(primaryTitle: String(localized: "Continue"), primaryAction: finish, holdsSecondaryRow: true)
         } else {
@@ -568,7 +569,7 @@ struct CloudRestoreSheet: View {
                 CloudComparisonRow(title: String(localized: "Settings"), noun: String(localized: "changed from the default"), systemImage: "slider.horizontal.3",
                                    here: local.settingsChanged, backup: backup.settingsChanged, dimmed: mode == .merge)
             } else {
-                LoadingStateView(message: nil, symbol: isFile ? "doc" : "icloud")
+                LoadingRows(symbol: isFile ? "doc" : "icloud")
             }
         }
     }
@@ -820,7 +821,7 @@ struct CloudContentsView: View {
                          value: inventory.settingsChanged == 0 ? String(localized: "All at their defaults") : String(localized: "\(inventory.settingsChanged) changed"),
                          empty: inventory.settingsChanged == 0)
                 } else {
-                    LoadingStateView(message: nil, symbol: "icloud")
+                    LoadingRows(symbol: "icloud")
                 }
             }
 

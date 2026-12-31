@@ -693,7 +693,7 @@ struct BaaHaaShapesView: View {
         } header: {
             Text("WORDS YOU MEET IN THE QURAN")
         } footer: {
-            Text("Drawn in the mushaf's own Uthmaani hand, the way the Quran reader prints them, whatever your Arabic face is, so the stacked form shows even if your face writes the pair side by side.")
+            Text("Drawn in the mushaf's own Uthmaani hand, the way the Quran reader prints them, whatever your Arabic face is, so the stacked form shows even if your face writes the pair side by side. To read the Quran without it, turn on Letters Side by Side in Quran Settings, Arabic Text, More Options.")
         }
     }
 }

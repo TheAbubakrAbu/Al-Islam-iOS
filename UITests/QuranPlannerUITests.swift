@@ -138,7 +138,7 @@ final class QuranPlannerUITests: XCTestCase {
     private func openRevision(asksForNotifications: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = (asksForNotifications ? [] : ["-skipNotificationPrompt"]) + ["-travelingMode", "0", "-travelAutomatic", "0", "-launchTabQuran",
-                               "-seedBool", "simpleMode=0,quranPageMode=0", "-openQuranPlanner", "-plannerTab", "revision"]
+                               "-seedBool", "quranPageMode=0", "-openQuranPlanner", "-plannerTab", "revision"]
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
         XCTAssertTrue(app.navigationBars["Quran Planner"].waitForExistence(timeout: 20), "the planner did not open")

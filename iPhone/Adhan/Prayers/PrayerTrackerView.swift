@@ -202,7 +202,7 @@ extension Settings {
 
 // MARK: - Full history page
 
-/// History & Insights. Top to bottom: today's ring and the streak, the INSIGHTS for a chosen span,
+/// The Prayer Tracker's own page (View Full Prayer Tracker). Top to bottom: today's ring and the streak, the INSIGHTS for a chosen span,
 /// the HISTORY by day, week, month and year, the missed prayers still to make up, the two opt-in
 /// extras, the menses pause, and how it all works (PrayerTrackerPages.swift holds the sections that
 /// are not the history itself).

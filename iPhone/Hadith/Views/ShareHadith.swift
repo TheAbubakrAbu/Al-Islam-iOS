@@ -1169,7 +1169,7 @@ struct HadithShareSheet: View {
                 }
             } else {
                 // First render only.
-                LoadingStateView(message: nil, symbol: "photo", size: .page)
+                LoadingPicture()
             }
         case .text:
             // With the English in it the preview reads left to right in the Arabic

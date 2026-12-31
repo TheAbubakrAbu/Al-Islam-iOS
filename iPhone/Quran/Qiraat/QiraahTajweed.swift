@@ -1268,6 +1268,12 @@ enum ReadingRuleTone {
 
     private static let lock = NSLock()
     private static var known: [UIColor: UIColor] = [:]
+    private static var lightened: [Pair: UIColor] = [:]
+
+    private struct Pair: Hashable {
+        let colour: UIColor
+        let accent: UIColor?
+    }
     private static var knownColors: [Color: Color] = [:]
 
     /// `colour` softened, in light and in dark. One instance for one colour, so it can be compared and
@@ -1288,6 +1294,46 @@ enum ReadingRuleTone {
         }
         known[colour] = soft
         return soft
+    }
+
+    /// `colour` lightened, for a word whose text is the same in both and only its tajweed differs: as pale as `soft`
+    /// in the dark, and in the light only as pale as large Arabic can be and still be read (3:1 on white).
+    static func light(_ colour: UIColor, beside accent: UIColor? = nil) -> UIColor {
+        lock.lock()
+        defer { lock.unlock() }
+        let pair = Pair(colour: colour, accent: accent)
+        if let hit = lightened[pair] { return hit }
+        let light = UIColor { traits in
+            let own = colour.resolvedColor(with: traits)
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            guard own.getRed(&r, green: &g, blue: &b, alpha: &a) else { return own }
+            func toward(_ share: CGFloat) -> [CGFloat] { [r, g, b].map { $0 + (1 - $0) * share } }
+            func contrastOnWhite(_ parts: [CGFloat]) -> CGFloat {
+                let linear = parts.map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+                return 1.05 / (0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2] + 0.05)
+            }
+            var share = softness
+            if let accent = accent?.resolvedColor(with: traits), sharesHue(own, accent) { share = 0.55 }
+            if traits.userInterfaceStyle != .dark {
+                while share > 0, contrastOnWhite(toward(share)) < 3 { share -= 0.05 }
+            }
+            let parts = toward(max(share, 0))
+            return UIColor(red: parts[0], green: parts[1], blue: parts[2], alpha: a)
+        }
+        lightened[pair] = light
+        return light
+    }
+
+    /// Two colours an eye takes for one at a glance: both of them colours, and near each other on the wheel.
+    private static func sharesHue(_ one: UIColor, _ other: UIColor) -> Bool {
+        let hues = [one, other].compactMap { colour -> CGFloat? in
+            var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+            guard colour.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha), saturation > 0.15 else { return nil }
+            return hue
+        }
+        guard hues.count == 2 else { return false }
+        let apart = abs(hues[0] - hues[1])
+        return min(apart, 1 - apart) < 0.08
     }
 
     /// The same for a view. The text's own two colours pass through.

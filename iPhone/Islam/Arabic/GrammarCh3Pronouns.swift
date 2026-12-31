@@ -312,7 +312,14 @@ private enum GrammarCh3 {
         alsoUsed: ["mabnee", "muthannaa", "dameer", "marifah"],
         idea: [
             .text(String(localized: "Two small families of nouns point instead of naming. The pointing words (ٱسۡمُ إِشَارَةٍ) say this or that; the relative nouns (ٱسۡمٌ مَوۡصُولٌ) say who, which or what, and need a clause after them.")),
-            .text(String(localized: "Both are definite, and most of them never change their ending: they are fixed (مَبۡنِيّ), like the pronouns. Only the words for two change.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "This"), String(localized: "That"), String(localized: "Who")],
+                rows: [
+                    GrammarTable.Row(String(localized: "One he"), [.arabic("هَٰذَا", reading: "hādhā"), .arabic("ذَٰلِكَ", reading: "dhālika"), .arabic("ٱلَّذِي", reading: "alladhī")]),
+                    GrammarTable.Row(String(localized: "One she"), [.arabic("هَٰذِهِ", reading: "hādhihi"), .arabic("تِلۡكَ", reading: "tilka"), .arabic("ٱلَّتِي", reading: "allatī")]),
+                    GrammarTable.Row(String(localized: "Many"), [.arabic("هَٰٓؤُلَآءِ", reading: "hāʾulāʾi"), .arabic("أُوْلَٰٓئِكَ", reading: "ulāʾika"), .arabic("ٱلَّذِينَ", reading: "alladhīna")]),
+                ]))),
+            .text(String(localized: "Both are definite and fixed (مَبۡنِيّ), like the pronouns. Only the words for two change.")),
         ],
         steps: [
             GrammarStep(

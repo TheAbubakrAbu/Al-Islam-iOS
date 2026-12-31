@@ -1,0 +1,4295 @@
+# Every dictionary word of the Quran beyond the 500 of quran_vocabulary_words.tsv: key (the corpus headword, see
+# Scripts/build_quran_vocabulary.py), its Arabic as shown (Uthmani marks), and its meaning. Reviewed by hand,
+# 2026-12-31, against the word by word meanings of every place the word comes. Read by build_quran_roots.py.
+# A verb is given as the past he-form its Arabic shows. "= key" in place of the last two columns: the corpus
+# lists one word under two headwords, and this one is counted with the other.
+حِكْمَة	حِكۡمَة	wisdom
+سَبَقَ	سَبَقَ	he went before, he got ahead
+سَعَى	سَعَىٰ	he strove; he ran, he hurried
+صابِر	صَابِر	patient, steadfast
+ظُلْم	ظُلۡم	wrongdoing, injustice
+عَرَفَ	عَرَفَ	he recognized, he knew
+عِقاب	عِقَاب	penalty, punishment
+قَصَّ	قَصَّ	he told (a story); he followed tracks
+كَلَّمَ	كَلَّمَ	he spoke to
+مَرَّة	مَرَّة	a time, once
+هارُون	هَٰرُون	Harun (Aaron)
+أَقْرَب	أَقۡرَب	nearer, nearest; close relative
+أَيْن	أَيۡنَ	where; wherever
+اسْتَعْجَلَ	ٱسۡتَعۡجَلَ	he sought to hasten, he was impatient
+زِينَة	زِينَة	adornment, beauty
+شَجَرَة	شَجَرَة	tree
+ضُرّ	ضُرّ	affliction, suffering
+طَيْر	طَيۡر	birds
+فَوْز	فَوۡز	success, triumph
+مَكْر	مَكۡر	plan, plot, scheme
+مُصَدِّق	مُصَدِّق	confirming; one who believes
+مُعْرِض	مُعۡرِض	one who turns away
+نَفَخَ	نَفَخَ	he blew, he breathed into
+يَضُرَّ	ضَرَّ	he harmed
+يَفْقَهُ	فَقِهَ	he understood
+أَسَرَّ	أَسَرَّ	he kept secret, he concealed; he confided
+أَمْسَكَ	أَمۡسَكَ	he held on to; he held back
+أَوْفَى#V	أَوۡفَىٰ	he fulfilled; he gave in full
+أُخْفِيَ	أَخۡفَىٰ	he hid, he concealed
+أُذُن	أُذُن	ear
+أُعِيدُ	أَعَادَ	he brought back, he repeated
+إِنس	إِنس	mankind, humans
+تَبَيَّنَ	تَبَيَّنَ	it became clear; he made sure
+تَوْراة	تَوۡرَىٰة	Tawrah (Torah)
+دابَّة	دَآبَّة	living creature, moving animal
+دَرَجَة	دَرَجَة	degree, rank
+دُبُر	دُبُر	back, rear; the end
+ذَكَر	ذَكَر	male
+ذُكِّرَ	ذَكَّرَ	he reminded
+رَأْس	رَأۡس	head; principal (of a loan)
+رَيْب	رَيۡب	doubt; misfortune (of time)
+عادَ	عَادَ	he returned, he did it again
+عالِم	عَٰلِم	one who knows, Knower
+لَدُن	لَدُن	from the presence of, with
+مَتَّعْ	مَتَّعَ	he let (someone) enjoy, he provided
+مَوْلَى	مَوۡلَىٰ	protector, master; close relative
+مُنكَر	مُنكَر	wrong, evil; unknown, strange
+نِعْمَ	نِعۡمَ	how excellent is
+وَفَّى	وَفَّىٰ	he paid in full; he fulfilled
+أَحاطَ	أَحَاطَ	he surrounded, he encompassed
+أَدْرَى	أَدۡرَىٰ	he made known, he made (someone) realize
+أَنْعَمَ	أَنۡعَمَ	he blessed, he bestowed favor
+أَهْواء	أَهۡوَآء	desires, whims
+أُغْرِقُ	أَغۡرَقَ	he drowned (someone)
+إِسْحاق	إِسۡحَٰق	Ishaq (Isaac)
+انقَلَبَ	ٱنقَلَبَ	he turned back, he returned
+بَطْن	بَطۡن	belly, womb; inside
+بِنْت	بِنۡت	daughter
+تَأْوِيل	تَأۡوِيل	interpretation; final outcome
+تَقْوَى	تَقۡوَىٰ	mindfulness of Allah, piety
+تُراب	تُرَاب	dust, soil
+ثَمَرَة	ثَمَرَة	a fruit
+حَمِيد	حَمِيد	Praiseworthy
+حَوْل	حَوۡل	around; year
+حُسْنَى	حُسۡنَىٰ	best, most beautiful; the best reward
+سُلَيْمان	سُلَيۡمَٰن	Sulayman (Solomon)
+فاحِشَة	فَٰحِشَة	shameful act, indecency
+فَصَّلَ	فَصَّلَ	he explained in detail
+فَضَّلَ	فَضَّلَ	he favored (one over another)
+قائِم	قَآئِم	standing; upholding
+كَرِهَ	كَرِهَ	he hated, he disliked
+مُهْتَدي	مُهۡتَدِي	rightly guided
+نَعِيم	نَعِيم	bliss, delight
+وَدَّ	وَدَّ	he wished; he loved
+يَتَفَكَّرُ	تَفَكَّرَ	he reflected, he thought deeply
+PRON:3D	هُمَا	they two; them both, their
+آمِن	ءَامِن	safe, secure
+أَتَمَّ	أَتَمَّ	he completed, he perfected
+أَظْلَم	أَظۡلَم	more unjust
+أَلْباب	أَلۡبَٰب	minds, understanding
+أَنۢبَتَ	أَنۡبَتَ	he made (plants) grow
+أُفِكَ	أَفَكَ	he turned (others) away; he faked
+اسْتَمَعَ	ٱسۡتَمَعَ	he listened
+انتَهَى	ٱنتَهَىٰ	he stopped, he refrained
+بَسَطَ	بَسَطَ	he stretched out; he gave plentifully
+خَسِرَ	خَسِرَ	he lost
+داوُد	دَاوُۥد	Dawud (David)
+سارَ	سَارَ	he traveled; it moved along
+سَعِير	سَعِير	blazing fire, the Blaze
+سُنَّة	سُنَّة	way, established practice
+طَيِّب	طَيِّب	good, pure
+فَتَحَ	فَتَحَ	he opened; he gave victory; he judged
+فَرِحَ	فَرِحَ	he was glad, he rejoiced
+فُؤاد	فُؤَاد	heart
+قَدَّرَ	قَدَّرَ	he determined, he measured out; he planned
+قَرَأَ	قَرَأَ	he read, he recited
+قُرْبَى	قُرۡبَىٰ	close kinship; relatives
+مَرْجِع	مَرۡجِع	return, place of return
+مَنَّ	مَنَّ	he did a favor; he reminded of favors
+مِيزان	مِيزَان	scale, balance
+هاجَرَ	هَاجَرَ	he emigrated
+وَقَى	وَقَىٰ	he protected, he shielded
+يَعْقُوب	يَعۡقُوب	Ya'qub (Jacob)
+أَتْبَعَ	أَتۡبَعَ	he pursued; he made (one thing) follow
+أَخَّرَ	أَخَّرَ	he delayed; he left behind
+أَغْنَى	أَغۡنَىٰ	it was of use; he made rich; he dwelt
+أَفْسَدُ	أَفۡسَدَ	he spread corruption
+أُوذِيَ	ءَاذَىٰ	he hurt, he harmed
+اعْتَدَى	ٱعۡتَدَىٰ	he crossed the limits; he attacked
+بَلاغ	بَلَٰغ	conveying the message, notice
+بُشْرَى	بُشۡرَىٰ	good news
+تَنزِيل	تَنزِيل	a sending down, revelation
+حَرَج	حَرَج	blame; hardship, tightness
+حَلِيم	حَلِيم	Most Forbearing; gentle, patient
+رِجْل	رِجۡل	foot, leg
+سَكَنَ	سَكَنَ	he lived (in), he settled; he rested
+شَرِبَ	شَرِبَ	he drank
+شَكّ	شَكّ	doubt
+صَبْر	صَبۡر	patience
+صَدَقَ	صَدَقَ	he told the truth; he kept his word
+صَنَعُ	صَنَعَ	he made, he did
+ظَهْر	ظَهۡر	back; surface
+غَرَّ	غَرَّ	he deceived, it deluded
+غَلَبُ	غَلَبَ	he overcame, he defeated
+قِسْط	قِسۡط	justice, fairness
+كُلَّما	كُلَّمَا	every time, whenever
+مَلِك	مَلِك	king; the King (Allah)
+مُسْرِف	مُسۡرِف	one who goes to excess
+مُنذِر	مُنذِر	one who warns, warner
+مِلَّة	مِلَّة	religion, way of faith
+نَصْرانِيّ	نَصۡرَانِيّ	Christian
+وَعَظْ	وَعَظَ	he admonished, he advised
+يَسِير	يَسِير	easy; small, little
+يُبْدِيَ	أَبۡدَىٰ	he showed, he revealed
+أَثَر	أَثَر	footstep, track; trace, effect
+أَخْلَفُ	أَخۡلَفَ	he broke (a promise); he replaced
+أَعْتَدَتْ	أَعۡتَدَ	he made ready
+أَلْف	أَلۡف	thousand
+أَمِين	أَمِين	trustworthy; safe
+أُخْت	أُخۡت	sister
+ابْتِغاء	ٱبۡتِغَآء	seeking, desire for
+بَلَد	بَلَد	city, land
+تَعالَى	تَعَٰلَىٰ	he is exalted, high above
+حَلَلْ	حَلَّ	it was lawful; it came down
+حُدُود	حُدُود	limits, boundaries
+خاشِع	خَٰشِع	humble, humbled
+شاكِر	شَاكِر	thankful, grateful; All-Appreciative
+صَرَفَ	صَرَفَ	he turned away, he diverted
+صِدْق	صِدۡق	truth, truthfulness
+ضالّ	ضَآلّ	astray, lost
+ظِلّ	ظِلّ	shade, shadow
+عَدَلَ	عَدَلَ	he acted justly; he held as equal
+عَدْل	عَدۡل	justice; ransom, equivalent
+غَضَب	غَضَب	anger, wrath
+قادِر	قَادِر	able, having power
+كَشَفَ	كَشَفَ	he removed, he uncovered
+كَفَّرَ	كَفَّرَ	he wiped away (sins)
+لَعْنَة	لَعۡنَة	curse
+لَقُ	لَقِيَ	he met
+لَيْت	لَيۡتَ	if only, would that
+مَدِينَة	مَدِينَة	city; Madinah
+مَقام	مَقَام	standing place, position
+مُهِين	مُهِين	humiliating
+نَكَحَ	نَكَحَ	he married
+والِد	وَالِد	father, parent
+أَبَى	أَبَىٰ	he refused
+أَسْمَعَ	أَسۡمَعَ	he made (someone) hear
+أَطْعَمَ	أَطۡعَمَ	he fed
+اثْنَيْن	ٱثۡنَان	two
+بَغْتَة	بَغۡتَة	suddenly, by surprise
+تَرَبَّصْ	تَرَبَّصَ	he waited (and watched)
+ثَلاثَة	ثَلَٰثَة	three
+ثَواب	ثَوَاب	reward
+جَمْع	جَمۡع	gathering; army
+حافِظ	حَٰفِظ	guardian, keeper
+حَرْث	حَرۡث	crops, tilled land
+حُسْن	حُسۡن	goodness, beauty
+رِضْوان	رِضۡوَٰن	pleasure, approval (of Allah)
+زَعَمَ	زَعَمَ	he claimed (often falsely)
+سَوَّى	سَوَّىٰ	he fashioned, he evened; he made equal
+شَفاعَة	شَفَٰعَة	intercession
+صَدَقَة	صَدَقَة	charity
+صَيْحَة	صَيۡحَة	mighty blast, cry
+عِظام	عِظَٰم	bones
+غالِب	غَالِب	victor, one who prevails
+غَشِيَ	غَشِيَ	it covered, it came over
+غُلام	غُلَٰم	boy, son
+قِتال	قِتَال	fighting
+مَثْوًى	مَثۡوًى	home, dwelling place
+مَدَّ	مَدَّ	he stretched, he spread out; he prolonged
+مَرَض	مَرَض	sickness, disease
+مَكَّ	مَكَّنَ	he established, he gave power
+مُفْلِح	مُفۡلِح	successful one
+نَجْم	نَجۡم	star
+وَرِثَ	وَرِثَ	he inherited
+يَصِفُ	وَصَفَ	he described; he claimed (falsely)
+يَصْلَى	صَلِيَ	he burned (in the Fire)
+أَخْزَيْ	أَخۡزَىٰ	he disgraced
+أَدْنَى	أَدۡنَىٰ	nearer, more likely; lower, less
+أَرْحام	أَرۡحَام	wombs; ties of kinship
+أَصَمّ	أَصَمّ	deaf
+أَعْلَن	أَعۡلَنَ	he declared, he made public
+أَفْواه	أَفۡوَٰه	mouths
+أَوْرَثَ	أَوۡرَثَ	he gave as an inheritance
+إِحْسان	إِحۡسَٰن	doing good, excellence, kindness
+إِسْماعِيل	إِسۡمَٰعِيل	Isma'il (Ishmael)
+إِمام	إِمَام	leader, guide; clear record
+إِنجِيل	إِنجِيل	Injil (the Gospel)
+اسْتَأْذَنَ	ٱسۡتَـٔۡذَنَ	he asked permission
+اصْطَفَى	ٱصۡطَفَىٰ	he chose
+بَدَأَ	بَدَأَ	he began, he started
+بَرِيء	بَرِيٓء	innocent; having no part in
+تَدْرِي	دَرَىٰ	he knew
+تَوّاب	تَوَّاب	Acceptor of repentance; ever repentant
+جَحَدُ	جَحَدَ	he knowingly denied
+حاجَّ	حَآجَّ	he argued with
+حَبِطَ	حَبِطَ	it came to nothing (of deeds)
+حَفِيظ	حَفِيظ	guardian, ever watchful
+حَلَفْ	حَلَفَ	he swore (an oath)
+حَنِيف	حَنِيف	upright, devoted to Allah alone
+خالِق	خَٰلِق	Creator
+خَرَّ	خَرَّ	he fell down
+زَكَّى	زَكَّىٰ	he purified; he claimed to be pure
+سَقَى	سَقَىٰ	he gave a drink, he watered
+سَلَكَ	سَلَكَ	he put in, he made enter; he took (a path)
+سِنِين	سِنِين	years; years of famine
+صاحِب	صَاحِب	companion
+صَلَّى	صَلَّىٰ	he prayed; he sent blessings (upon)
+طَغَى	طَغَىٰ	he crossed all limits; it overflowed
+طِين	طِين	clay
+عامِل	عَٰمِل	worker, one who acts
+فَتْح	فَتۡح	victory; decisive judgment
+فَقِير	فَقِير	poor, in need
+قَطَّعَ	قَطَّعَ	he cut into pieces
+قَعَدَ	قَعَدَ	he sat; he stayed behind
+قُطِعَ	قَطَعَ	he cut, he cut off
+كَفُور	كَفُور	very ungrateful
+لَحْم	لَحۡم	meat, flesh
+مَسْكَن	مَسۡكَن	dwelling, home
+مَنَعَ	مَنَعَ	he prevented, he held back
+مَوْعِد	مَوۡعِد	appointed time or place
+مُعْجِز	مُعۡجِز	one who can escape (Allah)
+نُطْفَة	نُطۡفَة	a drop (of semen)
+وَقَعَ	وَقَعَ	it fell; it came to pass
+وِزْر	وِزۡر	burden, load (of sin)
+يَحْذَرُ	حَذِرَ	he was wary, he feared
+يُنظَرُ	أَنظَرَ	he gave respite, he allowed time
+يُوقِنُ	أَيۡقَنَ	he was certain, he firmly believed
+أَذْهَبَ	أَذۡهَبَ	he took away, he removed
+أَعْجَبَ	أَعۡجَبَ	it pleased, it impressed
+أَنابَ	أَنَابَ	he turned (to Allah) in repentance
+أَوْلَى	أَوۡلَىٰ	closer, more entitled; woe (to)
+إِبْلِيس	إِبۡلِيس	Iblis (the devil who refused to bow)
+إِحْدَى	إِحۡدَىٰ	one of them (a woman or thing)
+بَدا	بَدَا	it appeared, it became clear
+بَغْي	بَغۡي	wrongful aggression; envy
+بَنَى	بَنَىٰ	he built
+تَمَتَّعَ	تَمَتَّعَ	he enjoyed himself; he took advantage
+ثَمَن	ثَمَن	price
+حَسْب	حَسۡب	enough, sufficient
+خِزْى	خِزۡي	disgrace
+رَءُوف	رَءُوف	Most Kind
+سَخِرَ	سَخِرَ	he mocked, he ridiculed
+سِرّ	سِرّ	secret; secretly
+شَراب	شَرَاب	drink
+شُعَيْب	شُعَيۡب	Shu'ayb (a prophet)
+شِيعَة	شِيعَة	sect, party, followers
+ضِعْف	ضِعۡف	double; many times over
+طَبَعَ	طَبَعَ	he set a seal (on hearts)
+عابِد	عَٰبِد	worshipper
+عاهَدَ	عَٰهَدَ	he made a covenant
+عَدْن	عَدۡن	Eden, lasting stay
+عَرَبِيّ	عَرَبِيّ	Arabic; Arab
+عَرَضَ	عَرَضَ	he presented, he showed
+عَلِيّ	عَلِيّ	Most High; lofty
+عِدَّة	عِدَّة	number; waiting period (after divorce)
+عِزَّة	عِزَّة	might, honor; pride
+عِنَب	عِنَب	grapes, grapevines
+فاكِهَة	فَٰكِهَة	fruit
+فَساد	فَسَاد	corruption
+قَدَر	قَدَر	measure, set amount; decree
+قَوِيّ	قَوِيّ	strong; All-Strong
+كَثِيرَة	كَثِيرَة	many, plentiful
+كَذَبَ	كَذَبَ	he lied, he told a lie
+لَبَسْ	لَبَسَ	he mixed up, he confused; he wore
+مَجْنُون	مَجۡنُون	madman, possessed
+مَسِيح	مَسِيح	the Messiah ('Isa)
+مَشْرِق	مَشۡرِق	east, place of sunrise
+مَعْلُوم	مَعۡلُوم	known, appointed
+مُخْلِص	مُخۡلِص	sincere, purely devoted
+ناصِر	نَاصِر	helper, one who helps
+نَجْوَى	نَجۡوَىٰ	private talk, secret counsel
+نَخْل	نَخۡل	date palms
+نَفْع	نَفۡع	benefit, use
+هادُ	هَادَ	he was a Jew; he turned back
+هَواء	هَوَىٰ	desire, whim
+هُزُو	هُزُو	mockery, ridicule
+وَصَّى	وَصَّىٰ	he enjoined, he instructed
+يَسَّرَ	يَسَّرَ	he made easy
+يَقْرَبُ	قَرِبَ	he went near
+يَنالُ	نَالَ	he reached, he attained
+أَحَقّ	أَحَقّ	more deserving, more entitled
+أَحْصَى#V	أَحۡصَىٰ	he counted, he kept full count of
+أَضاعُ	أَضَاعَ	he let (it) go to waste, he neglected
+أَعْراب	أَعۡرَاب	Bedouins, desert Arabs
+أَمَدَّ	أَمَدَّ	he supplied, he reinforced
+اجْتَبَى	ٱجۡتَبَىٰ	he chose, he selected
+اسْتَقامُ	ٱسۡتَقَٰمَ	he stayed upright, he stood firm
+بَخِلَ	بَخِلَ	he was stingy
+تَقَبَّلَ	تَقَبَّلَ	he accepted (a deed, a prayer)
+ثَبَّتْ	ثَبَّتَ	he made firm, he strengthened
+جاهِل	جَاهِل	ignorant
+جَبّار	جَبَّار	tyrant; the Compeller (Allah)
+جِنَّة	جِنَّة	jinn; madness
+حاقَ	حَاقَ	it surrounded, it closed in on
+حِجارَة	حِجَارَة	stones
+خَطِيئَة	خَطِيٓـَٔة	sin, wrongdoing
+خَيْرَة	خَيۡرَة	good deed, good thing
+دَم	دَم	blood
+رَواسِي	رَوَٰسِي	firm mountains; fixed in place
+رِجْس	رِجۡس	filth, impurity; punishment
+رِسالَة	رِسَالَة	message
+زَرْع	زَرۡع	crops
+سَرِيع	سَرِيع	swift, quick
+سَعْي	سَعۡي	effort, striving; hurrying
+سُورَة	سُورَة	sūrah, chapter of the Quran
+شَفِيع	شَفِيع	intercessor
+شَكُور	شَكُور	very grateful; Most Appreciative
+صَدَّقَ	صَدَّقَ	he confirmed, he accepted as true
+صَرَّفْ	صَرَّفَ	he explained in many ways
+صُور	صُور	the Trumpet (of the Last Day)
+ضَرّ	ضَرّ	harm
+طَلَّقَ	طَلَّقَ	he divorced
+طُور	طُور	mountain; Mount Tur (in Sinai)
+ظَهَرَ	ظَهَرَ	it appeared; he got the upper hand
+عَشِيّ	عَشِيّ	evening, late afternoon
+عَصا#R	عَصَا	staff, stick
+عُذْ	عَاذَ	he sought refuge
+عِجْل	عِجۡل	calf
+فَسَقَ	فَسَقَ	he disobeyed defiantly
+فَطَرَ	فَطَرَ	he created, he originated; it split
+فِئَة	فِئَة	group, company; band of fighters
+قَتْل	قَتۡل	killing
+كَي	كَيۡ	so that, in order that
+كَيْل	كَيۡل	measure, measuring (of grain)
+لَهْو	لَهۡو	amusement, distraction
+لِباس	لِبَاس	clothing, garment
+مَدْيَن	مَدۡيَن	Madyan (Midian)
+مَرِيض	مَرِيض	sick, ill
+مَرَّ	مَرَّ	he passed by
+مَغْرِب	مَغۡرِب	west, place of sunset
+مُحْضَر	مُحۡضَر	brought forward, made to attend
+مُخْتَلِف	مُخۡتَلِف	differing, of various kinds
+مُسْتَقَرّ	مُسۡتَقَرّ	place of settling, abode; set time
+مُصِيبَة	مُصِيبَة	misfortune, disaster
+مُقِيم	مُقِيم	lasting; one who keeps up (prayer)
+مِائَة	مِائَة	hundred
+نَبَذَ	نَبَذَ	he threw away, he cast aside
+نَزَعَ	نَزَعَ	he pulled out, he took away
+هُود	هُود	Hud (a prophet); Jews
+والِدَي	وَٰلِدَيۡن	parents, father and mother
+يَصِلُ	وَصَلَ	he reached; he joined
+يُولِجُ	أَوۡلَجَ	he made (one thing) enter (another)
+آتِي	ءَاتِي	coming, one who comes
+آن	ٱلۡـَٰٔنَ	now; boiling hot
+آوَى	ءَاوَىٰ	he sheltered, he took in
+أَذًى	أَذًى	hurt, harm
+أَرْبَعَة	أَرۡبَعَة	four
+أَساطِير	أَسَٰطِير	legends, tales (of old)
+أَضَلّ	أَضَلّ	further astray
+أَعْلَى	أَعۡلَىٰ	highest, Most High
+أَقْبَلَ	أَقۡبَلَ	he came forward, he turned toward
+أَمْلَى	أَمۡلَىٰ	he gave respite; he dictated
+أَيَّدَ	أَيَّدَ	he supported, he strengthened
+إِفْك	إِفۡك	lie, slander
+اجْتَنَبُ	ٱجۡتَنَبَ	he avoided, he kept away from
+ارْتابَ	ٱرۡتَابَ	he doubted
+اطْمَأَنَّ	ٱطۡمَأَنَّ	he was at ease, he felt reassured
+انطَلَقَ	ٱنطَلَقَ	he set out, he went off
+بَشِير	بَشِير	bringer of good news
+تَبارَكَ	تَبَارَكَ	blessed is He (said of Allah)
+تَبِعَ	تَبِعَ	he followed
+تَذْكِرَة	تَذۡكِرَة	reminder
+تِجارَة	تِجَٰرَة	trade, business
+جانِب	جَانِب	side
+جُلُود	جُلُود	skins, hides
+حَجّ	حَجّ	Ḥajj, the pilgrimage
+حُبّ	حُبّ	love
+خاضُ	خَاضَ	he plunged into (idle talk)
+خَبِيث	خَبِيث	bad, impure, evil
+خَلِيفَة	خَلِيفَة	successor, deputy
+رَقَبَة	رَقَبَة	neck; slave
+رَكِبَ	رَكِبَ	he rode, he went aboard
+رَمَى	رَمَىٰ	he threw; he accused
+رِجْز	رِجۡز	punishment, torment; filth
+سَبَب	سَبَب	means, way; tie; rope
+سَحاب	سَحَاب	clouds
+سَوْء	سَوۡء	evil, bad (as in evil people)
+صِيام	صِيَام	fasting
+ضَرّاء	ضَرَّآء	hardship, hard times
+ضَلالَة	ضَلَٰلَة	misguidance, going astray
+طَهَّرَ	طَهَّرَ	he purified
+طُغْيان	طُغۡيَٰن	rebellion, crossing all limits
+ظَلَّ	ظَلَّ	he remained, he kept on
+عام	عَام	year
+عُنُق	عُنُق	neck
+عِبادَت	عِبَادَة	worship
+عِوَج	عِوَج	crookedness
+غَلِيظ	غَلِيظ	harsh, severe; solemn, firm
+غُرُور	غُرُور	delusion, deception
+غِلّ	غِلّ	hidden hatred; shackle for the neck
+فاعِل	فَاعِل	one who does, doer
+فَرَضَ	فَرَضَ	he made obligatory; he fixed
+فَرَّقُ	فَرَّقَ	he divided, he made a distinction
+فَصْل	فَصۡل	judgment; decisive
+قَذَفَ	قَذَفَ	he hurled, he cast
+قَرار	قَرَار	settled place, stability
+كَأَنْ	كَأَن	as if, as though
+لَغْو	لَغۡو	idle talk, empty words
+لَوْن	لَوۡن	color; kind
+مَآب	مَـَٔاب	return, place of return
+مَبْعُوث	مَبۡعُوث	raised from the dead
+مَتَى	مَتَىٰ	when (in questions)
+مَوْعِظَة	مَوۡعِظَة	admonition, good advice
+مُبَشِّر	مُبَشِّر	one who gives good news
+مُحِيط	مُحِيط	All-Encompassing; surrounding
+مُخْلَص	مُخۡلَص	chosen, made pure
+نَبات	نَبَات	plants, vegetation; growth
+هُنالِك	هُنَالِكَ	there; at that moment
+واسِع	وَٰسِع	All-Encompassing; vast
+وَلَدَ	وَلَدَ	he begot; she gave birth
+يَتَساءَلُ	تَسَآءَلَ	he asked (one another)
+يَسْتَحْىِۦ	ٱسۡتَحۡيَا	he was shy; he let live
+يَقْبَلُ	قَبِلَ	he accepted
+يَلْعَبْ	لَعِبَ	he played, he amused himself
+يَنطِقُ	نَطَقَ	he spoke
+يَهُود	يَهُود	Jews
+يُؤاخِذُ	ءَاخَذَ	he held to account
+يُسارِعُ	سَارَعَ	he hastened, he raced (to)
+يُضاعِفُ	ضَٰعَفَ	he multiplied, he doubled
+PRON:2D	أَنتُمَا	you two; your
+أَبْيَض	أَبۡيَض	white
+أَسْقَيْ	أَسۡقَىٰ	he provided (water) to drink
+أَشُدّ	أَشُدّ	maturity, full strength
+أَظْهَرَ	أَظۡهَرَ	he revealed; he made (it) prevail
+أَعْطَى	أَعۡطَىٰ	he gave
+أَغْوَيْ	أَغۡوَىٰ	he misled, he led into error
+أُجِيبَت	أَجَابَ	he answered, he responded
+إِسْلام	إِسۡلَٰم	Islam, submission (to Allah)
+ابْتَلَى	ٱبۡتَلَىٰ	he tested, he put to trial
+اخْتَصَمُ	ٱخۡتَصَمَ	he disputed, he quarreled
+ارْتَدَّ	ٱرۡتَدَّ	he turned back (from faith); it returned
+ازْدادُ	ٱزۡدَادَ	he increased, he grew (in)
+اسْتَضْعَفُ	ٱسۡتَضۡعَفَ	he oppressed; he thought (someone) weak
+اشْتَهَتْ	ٱشۡتَهَىٰ	he desired, he craved
+بارَكَ	بَٰرَكَ	he blessed
+بُرْهان	بُرۡهَٰن	clear proof
+بِرّ	بِرّ	righteousness, true goodness
+تَزَكَّى	تَزَكَّىٰ	he purified himself
+تَعالَ	تَعَالَ	come! (a call)
+تَفَرَّقَ	تَفَرَّقَ	he separated, he became divided
+ثَلاث	ثَلَٰث	three; thirty
+ثِياب	ثِيَاب	clothes, garments
+جَدِيد	جَدِيد	new
+جَنب	جَنۡب	side (of the body), flank
+خَزائِن	خَزَآئِن	treasuries, stores
+خَسَفَ	خَسَفَ	he made the earth swallow; it (moon) darkened
+خَشْيَة	خَشۡيَة	fear, awe
+خَفَّفَ	خَفَّفَ	he lightened, he made easier
+خِلال	خِلَٰل	midst, between; friendship
+دَمَّرَ	دَمَّرَ	he destroyed completely
+ذَهَب	ذَهَب	gold
+راكِع	رَاكِع	one who bows down (in prayer)
+راوَدُ	رَٰوَدَ	he tried to seduce; he tried to persuade
+زالَت	زَالَ	he ceased (with mā or lā: he kept on)
+سَمَّى	سَمَّىٰ	he named
+شِمال	شِمَال	left hand, left side
+صاعِقَة	صَٰعِقَة	thunderbolt
+صَوْت	صَوۡت	voice, sound
+صُحُف	صُحُف	scriptures; written pages
+ضَعِيف	ضَعِيف	weak
+طاغُوت	طَٰغُوت	false gods (worshipped besides Allah)
+طافَ	طَافَ	he went around, he circled
+ظاهِر	ظَٰهِر	apparent, outward; dominant
+عَجِبُ	عَجِبَ	he wondered, he was amazed
+عَقِب	عَقِب	heel; descendants
+عُدْوان	عُدۡوَٰن	aggression
+فَرْج	فَرۡج	private parts; crack, gap
+قانِت	قَٰنِت	devoutly obedient
+قَدَم	قَدَم	foot; footing, standing
+قَرِين	قَرِين	close companion
+كَبُرَ	كَبُرَ	it was great, hard; he grew up
+كَفَّ	كَفَّ	he held back, he restrained
+كِيدُ	كَادَ	he plotted, he planned
+لَعِب	لَعِب	play, game
+لَيْلَة	لَيۡلَة	a night, one night
+مَنافِع	مَنَٰفِع	benefits, uses
+مَوَدَّة	مَوَدَّة	love, affection
+مُبارَك	مُبَارَك	blessed, full of good
+مُتَّكِئ	مُتَّكِئ	reclining
+مُحْصَنَة	مُحۡصَنَة	chaste woman; married woman; free woman
+مُدْبِر	مُدۡبِر	one who turns his back, fleeing
+مُشْفِق	مُشۡفِق	fearful, in dread
+مُقَرَّب	مُقَرَّب	one brought near
+مِثْقال	مِثۡقَال	weight
+مِيقات	مِيقَٰت	set time, appointed meeting
+نَفَرَ	نَفَرَ	he set out, he went forth
+نُزُل	نُزُل	welcome, lodging for a guest
+هَمَّ	هَمَّ	he intended, he was about to
+هَوَى	هَوَىٰ	it fell; he desired
+وَصِيَّة	وَصِيَّة	a will, bequest; instruction
+يَئِسَ	يَئِسَ	he despaired, he gave up hope
+يَطْمَعُ	طَمِعَ	he hoped, he longed (for)
+يَقِين	يَقِين	certainty, what is certain
+يَمّ	يَمّ	sea; river
+يَنتَظِرُ	ٱنتَظَرَ	he waited
+يَهْبِطُ	هَبَطَ	he went down; it fell down
+أَبَوان	أَبَوَان	two parents; two forefathers
+أَبْقَى	أَبۡقَىٰ	more lasting
+أَثِيم	أَثِيم	steeped in sin, very sinful
+أَرْبَع	أَرۡبَع	four; forty (arbaʿīn)
+أَشْهَدَ	أَشۡهَدَ	he called (someone) to witness
+أَصِيل	أَصِيل	late afternoon, evening
+أَفاضَ	أَفَاضَ	he poured; he moved on; he engaged in
+أَنسَى	أَنسَىٰ	he made (someone) forget
+أَهْدَى	أَهۡدَىٰ	better guided, best guided
+أُكُل	أُكُل	fruit, produce, food
+أُمْطِرَتْ	أَمۡطَرَ	he rained down, he sent rain
+إِخْوَة	إِخۡوَة	brothers; brothers and sisters
+إِصْلاح	إِصۡلَٰح	setting right, making peace
+اثْنَتَيْن	ٱثۡنَتَان	two (of females)
+اخْتِلاف	ٱخۡتِلَٰف	difference; alternation (of night and day)
+اضْطُرَّ	ٱضۡطَرَّ	he forced, he left no choice
+اعْتَزَلَ	ٱعۡتَزَلَ	he withdrew, he kept away
+افْتَدَى	ٱفۡتَدَىٰ	he ransomed himself
+الْتَقَى	ٱلۡتَقَىٰ	he met (face to face)
+انتَصَرَ	ٱنتَصَرَ	he defended himself; he took retribution
+بَصِيرَة	بَصِيرَة	insight; clear evidence
+بَعْل	بَعۡل	husband; Ba'l (an idol)
+بَيْع	بَيۡع	trade, selling
+بُعْد	بُعۡد	distance; away with (them)
+بُكْرَة	بُكۡرَة	early morning
+بُنْيان	بُنۡيَٰن	building, structure
+تَبْدِيل	تَبۡدِيل	change, alteration
+تَنازَعُ	تَنَٰزَعَ	they disputed; they passed (a cup) around
+تَنَزَّلَتْ	تَنَزَّلَ	he came down (time after time)
+تَوْبَة	تَوۡبَة	repentance
+جانّ	جَآنّ	jinn; a quick snake
+جَمِيل	جَمِيل	beautiful, gracious
+جَناح	جَنَاح	wing; side (of a person)
+جَهْر	جَهۡر	speaking aloud, openness
+حَبّ	حَبّ	grain, seeds
+حَبْل	حَبۡل	rope; bond, covenant
+حَسْرَة	حَسۡرَة	bitter regret, anguish
+حَضَرَ	حَضَرَ	he was present; it came near
+حَظّ	حَظّ	share, portion; fortune
+حَفِظَ	حَفِظَ	he guarded, he protected
+حَمْل	حَمۡل	pregnancy, load in the womb
+حَىَّ	حَيَّ	he lived
+حُجَّة	حُجَّة	argument, proof
+حِجاب	حِجَاب	screen, barrier, veil
+دامُ	دَامَ	it lasted; he stayed, he kept on
+دَلَّ	دَلَّ	he showed, he pointed out
+ذِلَّة	ذِلَّة	humiliation, disgrace
+رُءْيا	رُءۡيَا	vision, dream
+رِبا	رِبَوٰا	usury, interest (ribā)
+زَكَرِيّا	زَكَرِيَّا	Zakariyya (Zechariah)
+زُبُر	زُبُر	scriptures, books; sects
+سائِل	سَآئِل	one who asks; beggar
+سابِق	سَابِق	one who is ahead, foremost
+سَفَر	سَفَر	journey, travel
+سَفِيه	سَفِيه	foolish person, fool
+سَنَة	سَنَة	year
+سَوْءَة	سَوۡءَة	nakedness, private parts; dead body
+سِتَّة	سِتَّة	six
+سِيقَ	سَاقَ	he drove (along)
+شاقُّ	شَآقَّ	he opposed, he defied
+شَجَر	شَجَر	trees, plants
+شِقاق	شِقَاق	opposition, dissension
+صَفّ	صَفّ	row, rank
+ضاقَ	ضَاقَ	it became narrow; he was distressed
+ضَحِكَتْ	ضَحِكَ	he laughed
+طَلَعَ	ٱطَّلَعَ	he looked (at), he came to know
+عاكِف	عَٰكِف	one who stays devoted; resident
+عَدَّ	عَدَّ	he counted
+عَشْر	عَشۡر	ten
+عَمِيَ	عَمِيَ	he was blind, he became blind
+عُمُر	عُمُر	age, lifetime
+غابِر	غَٰبِر	one who stays behind
+فَحْشاء	فَحۡشَآء	indecency, shameful deeds
+فُرْقان	فُرۡقَان	the Criterion: what tells right from wrong
+قاعِد	قَاعِد	sitting; one who stays behind
+قَدْر	قَدۡر	measure, true worth; decree, power
+قِبْلَة	قِبۡلَة	qiblah, direction of prayer
+كارِه	كَٰرِه	one who hates, unwilling
+كَأَيِّن	كَأَيِّن	how many, many a
+كَبِيرَة	كَبِيرَة	great, hard to bear; major sin
+كُبْرَى	كُبۡرَىٰ	greatest
+لَطِيف	لَطِيف	Most Subtle, Most Gentle
+مَطَر	مَطَر	rain
+مَفْعُول	مَفۡعُول	done, sure to be carried out
+مُتَكَبِّر	مُتَكَبِّر	arrogant; the Supreme (Allah)
+مُرِيب	مُرِيب	causing doubt, disquieting; doubter
+مُنِيب	مُنِيب	one who keeps turning to Allah
+مُهاجِر	مُهَاجِر	emigrant
+مِهاد	مِهَاد	bed, resting place
+ناقَة	نَاقَة	she-camel
+نَخِيل	نَخِيل	date palms
+نِصْف	نِصۡف	half
+هاد	هَاد	guide, one who guides
+هَدْي	هَدۡي	animals offered in sacrifice (at Hajj)
+واد	وَاد	valley
+وارِث	وَارِث	heir, inheritor
+وَلِيد	وَلِيد	child, young boy
+يَزِرُ	وَزَرَ	he bore a burden
+يَسْتَبْشِرُ	ٱسۡتَبۡشَرَ	he rejoiced (at good news)
+يَعْمَهُ	عَمِهَ	he wandered blindly
+يُسْر	يُسۡر	ease
+يُكَلِّفُ	كَلَّفَ	he burdened (with a duty)
+يُنقَصُ	نَقَصَ	he reduced, he made less
+أَبْكَم	أَبۡكَم	mute, unable to speak
+أَخْذ	أَخۡذ	seizing, taking
+أَدْرَكَ	أَدۡرَكَ	he overtook, he reached; he grasped
+أَسْرَفَ	أَسۡرَفَ	he went to excess, he was wasteful
+أَسْرَى	أَسۡرَىٰ	he traveled by night; he took by night
+أَسْفَل	أَسۡفَل	lower, lowest; below
+أَقْرَضُ	أَقۡرَضَ	he lent
+أَنداد	أَندَاد	equals, rivals (set up beside Allah)
+أَوّاب	أَوَّاب	one who keeps turning back (to Allah)
+أَيّان	أَيَّانَ	when, at what time
+أُمِّيّ	أُمِّيّ	unlettered; one without a scripture
+أُمْنِيَّت	أُمۡنِيَّة	wish, wishful thinking
+أُنثَيَيْن	أُنثَيَان	two females
+إِخْراج	إِخۡرَاج	driving out, bringing out
+اسْتَمْتَعَ	ٱسۡتَمۡتَعَ	he enjoyed, he benefited from
+انتَقَمْ	ٱنتَقَمَ	he took retribution
+باءَ	بَآءَ	he returned with, he brought on himself
+بالِغ	بَٰلِغ	one who reaches, reaching
+بايَعْ	بَايَعَ	he pledged loyalty; he made a bargain
+بَقَرَة	بَقَرَة	a cow
+بَلاء	بَلَآء	test, trial
+بَلَّغْ	بَلَّغَ	he conveyed, he passed on
+بَوَّأَ	بَوَّأَ	he settled (someone), gave a home
+بُهْتان	بُهۡتَٰن	slander, false charge
+تَحِيَّة	تَحِيَّة	greeting
+تَصَدَّقَ	تَصَدَّقَ	he gave charity
+ثَقَل	ثَقَل	load; humans and jinn (ath-thaqalan)
+ثُقِفُ	ثَقِفَ	he came upon, he caught
+ثُلُث	ثُلُث	a third
+جاعِل	جَاعِل	one who makes, places
+حَدِيد	حَدِيد	iron; sharp
+حَلال	حَلَٰل	lawful, ḥalāl
+حُلُم	حُلُم	dream; puberty; mind
+خَبِيثَة	خَبِيثَة	evil or impure (thing, deed, woman)
+خَلاق	خَلَٰق	share, portion (of good)
+خَمْر	خَمۡر	wine, intoxicant
+خُلْد	خُلۡد	eternity, living forever
+خِلاف	خِلَٰف	opposite sides; after, behind
+خِيفَة	خِيفَة	fear
+دَعْوَة	دَعۡوَة	call; supplication
+ذَرَأَ	ذَرَأَ	he created, he multiplied
+ذَرَّة	ذَرَّة	tiny speck, atom
+راحِم	رَٰحِم	one who shows mercy
+رازِق	رَٰزِق	provider
+رَجِيم	رَجِيم	accursed, driven away
+رُشْد	رُشۡد	right guidance; sound judgment
+زاغَ	زَاغَ	he deviated; it swerved
+سَبْت	سَبۡت	Sabbath, Saturday
+سَعَة	سَعَة	plenty, ample means
+سَكِينَة	سَكِينَة	tranquility, calm
+سَلَّمَ	سَلَّمَ	he greeted; he submitted; he handed over
+سُجُود	سُجُود	prostration; those who prostrate
+سُرُر	سُرُر	couches, thrones
+سِجْن	سِجۡن	prison
+سِيما	سِيمَا	mark, sign (by which one is known)
+شَدَدْ	شَدَّ	he strengthened; he tied firmly
+ضُحًى	ضُحًى	forenoon, morning brightness
+طاغي	طَٰغِي	one who crosses all limits
+طَرْف	طَرۡف	glance, gaze
+ظاهَرُ	ظَٰهَرَ	he backed; he likened his wife to his mother
+ظَهِير	ظَهِير	helper, supporter
+ظُلَّة	ظُلَّة	canopy, covering cloud
+عاقَبَ	عَاقَبَ	he punished, he paid back
+عَداوَة	عَدَٰوَة	enmity
+عَدَد	عَدَد	number
+عَرَض	عَرَض	passing gains (of this world)
+عَلا	عَلَا	he rose above; he was haughty
+عَهِدَ	عَهِدَ	he charged (with a duty); he promised
+عُقْبَى	عُقۡبَىٰ	final outcome
+عِبْرَة	عِبۡرَة	lesson (to learn from)
+غاوي	غَاوِي	one who goes astray
+غَضِبَ	غَضِبَ	he was angry
+غَمّ	غَمّ	distress, grief
+غَيْظ	غَيۡظ	rage, fury
+فاطِر	فَاطِر	Originator, Creator
+فَجْر	فَجۡر	dawn
+فَرِح	فَرِح	joyful; gloating
+فَرِيضَة	فَرِيضَة	set duty; bridal gift agreed on
+فَرَّتْ	فَرَّ	he fled
+فُجِّرَتْ	فَجَّرَ	he made (water) gush out
+فِضَّة	فِضَّة	silver
+قائِل	قَآئِل	speaker; one resting at midday
+قَبْر	قَبۡر	grave
+قَرْض	قَرۡض	loan
+قَصَص	قَصَص	story, account; retracing steps
+قَلَّبُ	قَلَّبَ	he turned over, he turned about
+قَمِيص	قَمِيص	shirt
+قَهّار	قَهَّار	All-Prevailing, Subduer
+كاتِب	كَاتِب	writer, scribe
+كَأْس	كَأۡس	cup (of drink)
+كَرَّة	كَرَّة	return, another turn
+كَنز	كَنز	treasure
+كَهْف	كَهۡف	cave
+كِبَر	كِبَر	old age
+لَقَّى	لَقَّىٰ	he granted, he made (someone) receive
+لُؤْلُؤ	لُؤۡلُؤ	pearls
+مَرَدّ	مَرَدّ	turning back, averting; return
+مَعْدُودَة	مَعۡدُودَة	counted, only a few
+مَقْت	مَقۡت	strong hatred, loathing
+مَنّ	مَنّ	manna; a favor; reminding of favors
+مَوْج	مَوۡج	waves
+مَيْتَة	مَيۡتَة	dead animal, carrion; dead (land)
+مُبَيِّنَة	مُبَيِّنَة	clear, making clear
+مُتَشابِه	مُتَشَٰبِه	alike, similar; not fully clear
+مُدَّكِر	مُدَّكِر	one who takes heed
+مُسْتَكْبِر	مُسۡتَكۡبِر	arrogant, too proud
+مُعْتَدي	مُعۡتَدِي	transgressor
+مُلِئَتْ	مَلَأَ	he filled
+مُنتَظِر	مُنتَظِر	waiting, one who waits
+مُنظَر	مُنظَر	given respite, reprieved
+مُنِير	مُنِير	giving light, enlightening
+مِيعاد	مِيعَاد	promise; appointed time
+ناصِح	نَاصِح	sincere adviser
+نَزَلَ	نَزَلَ	he came down, it descended
+نَقَضَتْ	نَقَضَ	he broke (a pledge); he unraveled
+نَكَثَ	نَكَثَ	he broke (his word)
+هامان	هَٰمَٰن	Haman (minister of Fir'awn)
+واقِع	وَاقِع	about to fall; sure to happen
+وَحْد	وَحۡد	alone (Allah alone)
+وَحْى	وَحۡي	revelation, inspiration
+وَسِعَ	وَسِعَ	he encompassed, it had room for
+وَعِيد	وَعِيد	warning, threat
+وَقْر	وَقۡر	deafness, heaviness in the ears
+يَتَمَنَّ	تَمَنَّىٰ	he wished for, he longed for; he recited
+يَخْفَى	خَفِيَ	it was hidden
+يَسْتَأْخِرُ	ٱسۡتَأۡخَرَ	he delayed, he stayed behind
+يَسْتَفْتُ	ٱسۡتَفۡتَىٰ	he asked for a ruling
+يَصْفَحُ	صَفَحَ	he overlooked, he let it pass
+يَنۢبَغِي	ٱنۡبَغَىٰ	it was fitting, it was proper
+يُجِيرُ	أَجَارَ	he protected, he gave refuge
+QUL:ذَا	ذَا	this (as in: who is this)
+آثَرَ	ءَاثَرَ	he preferred, he chose over
+آنَسَ	ءَانَسَ	he perceived, he noticed
+أَبْلَغُ	أَبۡلَغَ	he delivered (a message or person)
+أَثارُ	أَثَارَ	it stirred up; he plowed
+أَجْرَمُ	أَجۡرَمَ	he committed a crime, he sinned
+أَحْصَنَتْ	أَحۡصَنَ	he protected; she guarded her chastity
+أَرائِك	أَرَآئِك	raised, adorned couches
+أَرْضَعَتْ	أَرۡضَعَ	she nursed (a baby)
+أَساءَ	أَسَآءَ	he did evil, he did wrong
+أَساوِر	أَسَاوِر	bracelets
+أَسْباط	أَسۡبَاط	tribes (from the sons of Ya'qub)
+أَسْكَن	أَسۡكَنَ	he settled (someone); he made still
+أَصْنام	أَصۡنَام	idols
+أَلَّفَ	أَلَّفَ	he joined (hearts), brought together
+أَمْن	أَمۡن	safety, security
+أَوَى	أَوَىٰ	he took shelter, he retreated
+أَوْصا	أَوۡصَىٰ	he instructed; he left a will
+أَوْقَدُ	أَوۡقَدَ	he lit, he kindled (a fire)
+أُكْرِهَ	أَكۡرَهَ	he forced, he compelled
+اسْتَبَقَ	ٱسۡتَبَقَ	he raced (with others)
+اسْتَخْلَفَ	ٱسۡتَخۡلَفَ	he made (someone) a successor
+اعْتَصَمُ	ٱعۡتَصَمَ	he held fast
+اقْتَرَبَ	ٱقۡتَرَبَ	he drew near
+اكْتَسَبَ	ٱكۡتَسَبَ	he earned (by his own doing)
+اللَّهُمَّ	ٱللَّهُمَّ	O Allah
+امْرِئ	ٱمۡرُؤ	person, man
+انشَقَّ	ٱنشَقَّ	it split apart
+اهْجُرْ	هَجَرَ	he left, he avoided; he talked nonsense
+بَثَّ	بَثَّ	he spread, he scattered about
+بَرَزَ	بَرَزَ	he came out, he appeared openly
+بَرْق	بَرۡق	lightning
+بَطَشْ	بَطَشَ	he seized by force, he struck hard
+بَغْضاء	بَغۡضَآء	hatred
+بَكَتْ	بَكَىٰ	he wept
+بَلْدَة	بَلۡدَة	town; stretch of land
+بِضاعَة	بِضَٰعَة	goods, merchandise
+تَبَرَّأَ	تَبَرَّأَ	he disowned, he cut himself off from
+تَحْرِير	تَحۡرِير	freeing (a slave)
+تَطَهَّرْ	تَطَهَّرَ	he purified himself
+تَعْثَ	عَثَا	he spread corruption
+تَفْصِيل	تَفۡصِيل	detailed explanation
+تَقَرَّ	قَرَّ	he stayed; his eye was comforted
+تَقَطَّعَ	تَقَطَّعَ	it was severed, it broke apart
+تَقَلُّب	تَقَلُّب	turning about, moving around
+تَقْدِير	تَقۡدِير	determining, exact measure
+تَواصَ	تَوَاصَىٰ	they urged one another
+تِسْع	تِسۡع	nine; ninety
+ثَقِيل	ثَقِيل	heavy, weighty
+ثَمَر	ثَمَر	fruits, crops
+جاثِم	جَٰثِم	fallen dead, face down
+جَرَم	جَرَم	doubt (la jarama: no doubt)
+جَهَرَ	جَهَرَ	he spoke aloud, he made public
+جَهْد	جَهۡد	utmost effort, strongest (oath)
+جَواب	جَوَاب	answer; large water basins
+حاكِم	حَٰكِم	judge
+حَبَّة	حَبَّة	a single grain, seed
+حَرِيق	حَرِيق	blazing fire, burning
+حَوارِيّ	حَوَارِيّ	disciple (of 'Isa)
+حُمِّلَ	حَمَّلَ	he loaded (someone) with, he burdened
+حُوت	حُوت	fish, large fish
+حِجْر	حِجۡر	forbidden; barrier; sense; Al-Hijr (a place)
+حِلّ	حِلّ	lawful; free of restriction
+حِمار	حِمَار	donkey
+خاطِئ	خَاطِئ	sinner, wrongdoer
+خالِصَة	خَالِصَة	only for, exclusive; pure
+خانُ	خَانَ	he betrayed
+خاوِيَة	خَاوِيَة	collapsed, empty, hollow
+خَتَمَ	خَتَمَ	he sealed
+خَصِيم	خَصِيم	opponent, arguer; one who pleads for
+خَطْب	خَطۡب	matter, business
+خَلَفَ	خَلَفَ	he came after, he took the place of
+خَيْل	خَيۡل	horses; cavalry
+خُرُوج	خُرُوج	going out, coming out
+خُضْر	خُضۡر	green (plural)
+خُطُوَة	خُطۡوَة	footstep
+خِنزِير	خِنزِير	pig, swine
+دَرَسُ	دَرَسَ	he studied
+دَفَعْ	دَفَعَ	he repelled; he handed over
+دَيْن	دَيۡن	debt
+ذُبِحَ	ذَبَحَ	he slaughtered, he sacrificed
+رَجَمْ	رَجَمَ	he stoned
+رَشَد	رَشَد	right way, right conduct
+رَقِيب	رَقِيب	Ever-Watchful; watcher
+رُعْب	رُعۡب	terror
+زَيْتُون	زَيۡتُون	olives
+زُوِّجَتْ	زَوَّجَ	he gave in marriage; he paired
+سَلَفَ	سَلَفَ	it passed, it was in the past
+سَلَم	سَلَم	peace, submission; belonging to one alone
+سَوِيّ	سَوِيّ	sound, well formed; straight, even
+سُيِّرَتْ	سَيَّرَ	he set moving, he enabled to travel
+شارِب	شَٰرِب	one who drinks
+شاعِر	شَاعِر	poet
+شَرَحَ	شَرَحَ	he opened, he expanded (the chest)
+شَطْر	شَطۡر	direction; toward
+شُحّ	شُحّ	greed, stinginess
+شِرْك	شِرۡك	associating partners (with Allah); share
+صاغِر	صَٰغِر	humbled, disgraced
+صَيْد	صَيۡد	hunting; game (hunted animals)
+صُبْح	صُبۡح	morning, dawn
+صِدِّيق	صِدِّيق	one always truthful, man of truth
+ضَيْف	ضَيۡف	guest, guests
+طائِر	طَٰٓئِر	bird; omen, fate
+طَرَف	طَرَف	end, edge; part
+طَرِيقَة	طَرِيقَة	way, course; path
+طَعِمُ	طَعِمَ	he ate, he tasted
+طُمِسَتْ	طَمَسَ	he wiped out, he blotted out
+ظَلّام	ظَلَّٰم	unjust, one who does great wrong
+عَتَ	عَتَا	he rebelled with insolence
+عَجَب	عَجَب	wonder, something amazing
+عَجِلَ	عَجِلَ	he hurried
+عَجَّلَ	عَجَّلَ	he hastened (something)
+عَزْم	عَزۡم	firm resolve
+عَطاء	عَطَآء	gift
+عَفُوّ	عَفُوّ	Oft-Pardoning
+عَقَرَ	عَقَرَ	he hamstrung, he slaughtered (a camel)
+عَلَقَة	عَلَقَة	a clinging clot (in the womb)
+عُسْر	عُسۡر	hardship, difficulty
+غَد	غَد	tomorrow
+غَفّار	غَفَّار	Ever-Forgiving
+غَفْلَة	غَفۡلَة	heedlessness, being unaware
+غَلَّ	غَلَّ	he cheated (of spoils); he shackled
+غُدُوّ	غُدُوّ	morning; morning journey
+غُرْفَة	غُرۡفَة	high chamber (in Paradise); handful
+فَرَقْ	فَرَقَ	he parted, he divided; he was afraid
+فَرَّط	فَرَّطَ	he neglected, he fell short
+فَصَلَ	فَصَلَ	he judged between; he set out
+فَوْج	فَوۡج	crowd, troop
+قائِمَة	قَآئِمَة	standing; upright
+قارِعَة	قَارِعَة	striking disaster; the Striking Calamity
+قَبَضْ	قَبَضَ	he grasped, he took; he withheld
+قَرَّبَ	قَرَّبَ	he brought near; he offered
+قَيِّم	قَيِّم	upright, right and true
+كافَّة	كَآفَّة	all together, completely
+كَذّاب	كَذَّاب	great liar
+كَرْه	كَرۡه	unwillingness, force
+كَفّار	كَفَّار	deeply ungrateful, stubborn disbeliever
+كَلْب	كَلۡب	dog
+كَوْكَب	كَوۡكَب	star, planet
+لَوْح	لَوۡح	tablet; plank
+مَحِيص	مَحِيص	escape, place of refuge
+مَرْضات	مَرۡضَات	pleasure, pleasing (someone)
+مَسْئُول	مَسۡـُٔول	asked about, held to account
+مَكانَت	مَكَانَة	position, place
+مَلُوم	مَلُوم	blamed, blameworthy
+مَهْد	مَهۡد	cradle; a place laid smooth
+مَيْت	مَيۡت	dead, lifeless
+مُبْطِل	مُبۡطِل	one who follows falsehood
+مُتْرَف	مُتۡرَف	one spoiled by luxury
+مُخْرَج	مُخۡرَج	brought out, driven out; an exit
+مُسْتَضْعَف	مُسۡتَضۡعَف	oppressed, treated as weak
+مُشْرِكَة	مُشۡرِكَة	polytheist woman
+مُصْبِح	مُصۡبِح	in the morning, reaching morning
+مُصْلِح	مُصۡلِح	one who sets things right
+مُطَهَّرَة	مُطَهَّرَة	purified, kept pure (feminine)
+مُكْرَم	مُكۡرَم	honored
+مُنافِقَة	مُنَٰفِقَة	hypocrite woman
+مُنذَر	مُنذَر	one who is warned
+مُنزِل	مُنزِل	one who sends down; host
+مُهْلِك	مُهۡلِك	one who destroys
+مُوقِن	مُوقِن	one who is certain
+مِرْيَة	مِرۡيَة	doubt
+مِصْر	مِصۡر	Egypt; a city
+نادِم	نَٰدِم	regretful, one who regrets
+ناظِر	نَٰظِر	onlooker; waiting
+نَصَحُ	نَصَحَ	he advised sincerely; he was sincere
+نَكِير	نَكِير	strong disapproval; denial
+نُبُوَّة	نُبُوَّة	prophethood
+نُشُور	نُشُور	resurrection, rising again
+نُفُور	نُفُور	aversion, turning away in dislike
+نِكاح	نِكَاح	marriage
+هَلَكَ	هَلَكَ	he perished, he died
+وازِرَة	وَازِرَة	one who bears a burden
+وَهَنَ	وَهَنَ	he weakened, he lost heart
+وُسْع	وُسۡع	capacity, what one can bear
+يَبْخَسْ	بَخَسَ	he gave less than what is due
+يَجْهَلُ	جَهِلَ	he was ignorant, he acted foolishly
+يَحْيَى	يَحۡيَىٰ	Yahya (John)
+يَرْكَعُ	رَكَعَ	he bowed down (in prayer)
+يَرْهَقُ	رَهِقَ	it covered, it overtook
+يَشْفَعُ	شَفَعَ	he interceded
+يَعْتَذِرُ	ٱعۡتَذَرَ	he made excuses
+يَعْرُجُ	عَرَجَ	he ascended
+يَمْتَرُ	ٱمۡتَرَىٰ	he doubted, he disputed
+يُؤَدِّ	أَدَّىٰ	he handed over, he gave back
+يُعَمَّرُ	عَمَّرَ	he gave (someone) long life
+يُفْتِي	أَفۡتَىٰ	he gave a ruling; he explained
+QUL:أُولَآء	أُولَآءِ	these; those
+أَجْمَعُ	أَجۡمَعَ	he agreed on, he resolved (a plan)
+أَحْبار	أَحۡبَار	Jewish scholars, rabbis
+أَحْبَطَ	أَحۡبَطَ	he made (deeds) worthless
+أَخْسَر	أَخۡسَر	greatest loser
+أَدْبَرَ	أَدۡبَرَ	he turned his back; it departed
+أَذِلَّة	أَذِلَّة	lowly, weak; humble (people)
+أَرْحَم	أَرۡحَم	the Most Merciful (of the merciful)
+أَرْذَل	أَرۡذَل	lowest; worst (part of life)
+أَزْكَى	أَزۡكَىٰ	purer, purest
+أَسِير	أَسِير	captive, prisoner
+أَسْلِحَت	أَسۡلِحَة	weapons, arms
+أَصَرُّ	أَصَرَّ	he persisted (in wrong)
+أَطْهَر	أَطۡهَر	purer
+أَقْرَرْ	أَقَرَّ	he affirmed, he agreed; he kept in place
+أَقْوَم	أَقۡوَم	more upright, straighter
+أَكِنَّة	أَكِنَّة	coverings, veils
+أَكْرَمَ	أَكۡرَمَ	he honored, he was generous to
+أَكْل	أَكۡل	eating, consuming
+أَكْواب	أَكۡوَاب	cups (without handles)
+أَلْحَقْ	أَلۡحَقَ	he joined (one to another)
+أَلْهَى	أَلۡهَىٰ	it distracted, it diverted
+أَمانَة	أَمَٰنَٰت	trusts, things entrusted
+أَمَد	أَمَد	span of time; distance
+أَمْس	أَمۡس	yesterday, the day before
+أَنقَذَ	أَنقَذَ	he rescued, he saved
+أَنۢبَأَ	أَنۡبَأَ	he told, he informed
+أَيُّوب	أَيُّوب	Ayyub (Job)
+أَيْكَة	أَيۡكَة	thicket, dense trees
+أُزْلِفَتْ	أَزۡلَفَ	he brought near
+أُصْلِي	أَصۡلَىٰ	he made (someone) burn (in the Fire)
+أُغْشِيَتْ	أَغۡشَىٰ	he covered (one thing) with another
+أُهِلَّ	أُهِلَّ	it was offered in (another's) name
+إِسْتَبْرَق	إِسۡتَبۡرَق	thick silk brocade
+اخْتارَ	ٱخۡتَارَ	he chose
+ارْتَقِبْ	ٱرۡتَقَبَ	he watched and waited
+اسْتَحَبُّ	ٱسۡتَحَبَّ	he preferred, he loved more
+اسْتَخْرَجَ	ٱسۡتَخۡرَجَ	he brought out, he extracted
+اسْتَعِذْ	ٱسۡتَعَاذَ	he asked for refuge
+اسْتَعِينُ	ٱسۡتَعَانَ	he asked for help
+اسْتَغاثَ	ٱسۡتَغَٰثَ	he called for help
+اسْتَغْنَى	ٱسۡتَغۡنَىٰ	he was free of need, or felt so
+اقْتَتَلَ	ٱقۡتَتَلَ	they fought one another
+اقْتَرَفْ	ٱقۡتَرَفَ	he earned, he committed
+انتِقام	ٱنتِقَام	retribution
+اهْتَزَّتْ	ٱهۡتَزَّ	it stirred, it quivered
+باسِط	بَاسِط	one who stretches out
+باقِيَة	بَاقِيَة	lasting, what remains
+بال	بَال	state, condition
+بَأْساء	بَأۡسَآء	hardship, poverty
+بَعْث	بَعۡث	raising from the dead
+بَيَّتَ	بَيَّتَ	he plotted or attacked by night
+بُرُوج	بُرُوج	constellations; towers
+تَأْسَ	أَسِيَ	he grieved
+تَشابَهَ	تَشَٰبَهَ	it looked alike; it was not fully clear
+تَقِيّ	تَقِيّ	mindful of Allah, God-fearing
+تَلَقَّى	تَلَقَّىٰ	he received; he came to meet
+تَمارَ	تَمَارَىٰ	he disputed; he doubted
+تَمَّ	تَمَّ	it was completed, it was fulfilled
+تَناجَيْ	تَنَٰجَىٰ	they talked in secret together
+ثَقُلَتْ	ثَقُلَ	it was heavy
+ثَمانِيَة	ثَمَٰنِيَة	eight
+ثَمّ	ثَمَّ	there
+ثُبُور	ثُبُور	destruction, doom
+جاهِلِيَّة	جَٰهِلِيَّة	Time of Ignorance (before Islam)
+جاوَزَ	جَاوَزَ	he crossed; he led (them) across
+جَسَد	جَسَد	body, lifeless form
+جَهالَة	جَهَٰلَة	ignorance
+جُنُب	جُنُب	needing ghusl; far away
+جُوع	جُوع	hunger
+جِهاد	جِهَاد	striving (in Allah's cause)
+حاصِب	حَاصِب	storm of stones
+حَرْب	حَرۡب	war
+حَسِيب	حَسِيب	Reckoner, one who takes account
+حَصِيد	حَصِيد	harvest; mown down
+حَيَّ	حَيَّا	he greeted
+حُلُّ	حُلِّيَ	he was adorned
+حُور	حُور	fair maidens of Paradise (ḥūr)
+حِلْيَة	حِلۡيَة	ornament, jewelry
+خابَ	خَابَ	he failed, he was disappointed
+خَرَقَ	خَرَقَ	he made a hole in; he invented (a lie)
+خَزَنَت	خَزَنَة	keepers, guards
+خَلِيل	خَلِيل	close friend
+دابِر	دَابِر	last remnant, root
+داخِر	دَٰخِر	humbled, lowly
+داعِي	دَاعِي	caller, one who invites
+دَأْب	دَأۡب	way, habit (of a people)
+دَعْوَى	دَعۡوَىٰ	plea, cry; prayer
+راجِع	رَٰجِع	one who returns
+راضِيَة	رَاضِيَة	well pleased; pleasant (a life)
+رَبَتْ	رَبَا	it swelled, it grew, it increased
+رَجْفَة	رَجۡفَة	earthquake, violent tremor
+زُخْرُف	زُخۡرُف	ornament, decoration; gold
+زُلْفَى	زُلۡفَىٰ	nearness, closeness
+زُور	زُور	falsehood, false speech
+ساق	سَاق	leg, shin
+سَبْعَة	سَبۡعَة	seven
+سَدّ	سَدّ	barrier; mountain (as a barrier)
+سَرَقَ	سَرَقَ	he stole
+سَفِينَة	سَفِينَة	ship, boat
+سَقَر	سَقَر	Saqar (a name of Hell)
+سَقْف	سَقۡف	roof, ceiling
+سَمّاع	سَمَّٰع	eager listener
+سَوَّلَ	سَوَّلَ	he enticed, he made evil seem fair
+سَيِّئ	سَيِّئ	evil, bad
+سُنبُلَة	سُنبُلَة	ear of grain
+سُوق	سُوق	market; legs; stems (of plants)
+سِراج	سِرَاج	lamp
+شَأْن	شَأۡن	matter, affair
+شَرَ	شَرَىٰ	he sold
+شَعائِر	شَعَٰٓئِر	symbols, rites (set by Allah)
+شَقُ	شَقِيَ	he was wretched, he suffered
+شَقِيّ	شَقِيّ	wretched, unblessed
+شَيْخ	شَيۡخ	old man
+شِفاء	شِفَآء	healing, cure
+شِهاب	شِهَاب	burning flame, shooting star; torch
+صاحِبَة	صَٰحِبَة	wife
+صَبّار	صَبَّار	ever patient, very patient
+صَبَّ	صَبَّ	he poured
+صَدَفَ	صَدَفَ	he turned away, he shunned
+صَرْح	صَرۡح	palace, high tower
+صَعِيد	صَعِيد	earth, ground
+صَلْصال	صَلۡصَٰل	dry clay that rings when struck
+صَوَّرَ	صَوَّرَ	he shaped, he gave form
+ضَعْف	ضَعۡف	weakness
+طائِف	طَآئِف	one who goes around; a sudden visitation
+طَبَق	طَبَق	layer; stage
+طَرِيق	طَرِيق	road, way
+طَلْع	طَلۡع	first fruit buds of the date palm
+طَمَع	طَمَع	hope, longing
+طَوْع	طَوۡع	willingly, by choice
+طِفْل	طِفۡل	child
+ظالِمَة	ظَالِمَة	wrongdoing (of a town)
+عالِي	عَالِي	upper side; over, upon; haughty
+عَجُوز	عَجُوز	old woman
+عَرْض	عَرۡض	width; display
+عَزَمَ	عَزَمَ	he resolved, he made up his mind
+عَشَر	عَشَر	ten (in twelve and the teens)
+عَقِيم	عَقِيم	barren; bringing no good
+عَلانِيَة	عَلَانِيَة	openly, in public
+عَلّام	عَلَّٰم	Knower of all (the unseen)
+عَمَرُ	عَمَرَ	he maintained; he built up
+عَنِيد	عَنِيد	stubborn
+عَوْرَة	عَوۡرَة	what is private; exposed, unguarded
+عُصْبَة	عُصۡبَة	group, band
+عُقْدَة	عُقۡدَة	knot; tie (of marriage)
+عُلُوّ	عُلُوّ	great height, loftiness; haughtiness
+عِين	عِين	with wide, beautiful eyes
+غَمام	غَمَٰم	clouds
+غَيّ	غَيّ	error, the wrong way
+غُيُوب	غُيُوب	unseen things
+فائِز	فَآئِز	one who triumphs
+فَخُور	فَخُور	boastful
+فَشِلْ	فَشِلَ	he lost heart
+فُجّار	فُجَّار	wicked people, open sinners
+فُسُوق	فُسُوق	defiance, sinful conduct
+فِرار	فِرَار	running away, fleeing
+قارُون	قَٰرُون	Qarun (Korah)
+قَصْر	قَصۡر	palace, castle
+قَفَّيْ	قَفَّىٰ	he sent (one) after another
+قَلَم	قَلَم	pen
+قَنَطُ	قَنَطَ	he despaired (of mercy)
+قُتِّلُ	قَتَّلَ	he slaughtered, he killed many
+قُدُس	قُدُس	holiness, purity
+قُدَّ	قَدَّ	he tore
+قُعُود	قُعُود	sitting; staying behind
+قِبَل	قِبَل	toward, in front of; power to resist
+قِصاص	قِصَاص	just retribution, like for like
+قِيل	قِيل	saying, word
+كَبِّرْ	كَبَّرَ	he declared (Allah) great
+كَرْب	كَرۡب	distress, anguish
+كَفّارَة	كَفَّٰرَة	expiation, what wipes out a sin
+كَلام	كَلَٰم	speech, words
+كَلِم	كَلِم	words
+كِسَف	كِسَف	pieces, fragments
+كِفْل	كِفۡل	share, portion; Dhul-Kifl (a name)
+لَمَسُ	لَمَسَ	he touched; he tried to reach
+مالِك	مَٰلِك	owner, master; Malik (keeper of Hell)
+مَجِيد	مَجِيد	glorious; All-Glorious
+مَحْرُوم	مَحۡرُوم	deprived, denied
+مَرْء	مَرۡء	man, person
+مَسْحُور	مَسۡحُور	bewitched
+مَضَى	مَضَىٰ	he went on; it passed
+مَعِين	مَعِين	flowing water, clear spring
+مَغانِم	مَغَانِم	spoils of war, gains
+مَقْعَد	مَقۡعَد	seat, place to sit; position
+مَكَثَ	مَكَثَ	he stayed, he lingered
+مَكِين	مَكِين	firmly established; secure
+مَكْنُون	مَكۡنُون	well guarded, kept hidden
+مَلَكُوت	مَلَكُوت	vast dominion, realm
+مَمْنُون	مَمۡنُون	cut off, coming to an end
+مَنام	مَنَام	sleep; dream
+مَنسَك	مَنسَك	rite, way of worship
+مَهِين	مَهِين	lowly, despised, worthless
+مُبارَكَة	مُبَٰرَكَة	blessed (of a night, tree or place)
+مُبْصِر	مُبۡصِر	seeing clearly; giving light to see
+مُبْلِس	مُبۡلِس	one in despair, without hope
+مُتَقابِل	مُتَقَٰبِل	facing one another
+مُتَوَكِّل	مُتَوَكِّل	one who relies (on Allah)
+مُجاهِد	مُجَٰهِد	one who strives (in Allah's cause)
+مُحَرَّم	مُحَرَّم	forbidden; sacred
+مُحَمَّد	مُحَمَّد	Muhammad (the Messenger of Allah)
+مُخَلَّف	مُخَلَّف	one left behind
+مُرْسِل	مُرۡسِل	one who sends, one who releases
+مُعَذَّب	مُعَذَّب	one who is punished
+مُعَذِّب	مُعَذِّب	one who punishes
+مُغْرَق	مُغۡرَق	one who is drowned
+مُقْتَدِر	مُقۡتَدِر	All-Able, having full power
+مُلاقُوا	مُلَٰقِي	one who will meet
+مُمْتَري	مُمۡتَرِي	one who doubts
+مُنتَصِر	مُنتَصِر	able to defend himself, victorious
+مِحْراب	مِحۡرَاب	prayer chamber, sanctuary
+مِصْباح	مِصۡبَاح	lamp
+نَذَرْ	نَذَرَ	he made a vow
+نَزَغَ	نَزَغَ	he stirred up evil, sowed discord
+نَصَب	نَصَب	tiredness, fatigue
+نَعَم#P	نَعَمۡ	yes
+نَعْجَة	نَعۡجَة	ewe, female sheep
+نَفِدَ	نَفِدَ	it ran out, was used up
+نَقَمُ	نَقَمَ	he resented, he held against
+هاتُ	هَاتِ	bring, hand over
+هَنِيئ	هَنِيٓء	pleasant, enjoyed with ease
+هُنا	هُنَا	here
+هُون	هُون	humiliation, disgrace
+واسِعَة	وَٰسِعَة	spacious, vast
+واعَدْ	وَٰعَدَ	he appointed a time; he promised
+وَبال	وَبَال	evil result, bad consequence
+وَسْوَسَ	وَسۡوَسَ	he whispered (evil)
+وَقُود	وَقُود	fuel
+وُۥرِيَ	وَٰرَىٰ	he hid, he covered
+يَتَبَوَّأُ	تَبَوَّأَ	he settled (in a place)
+يَتَدَبَّرُ	تَدَبَّرَ	he pondered, he reflected deeply
+يَتَكَلَّمُ	تَكَلَّمَ	he spoke
+يَخْرُصُ	خَرَصَ	he guessed, he made things up
+يَدْرَؤُا۟	دَرَأَ	he warded off, he averted
+يَرْغَبُ	رَغِبَ	he desired; he turned away (with ʿan)
+يَسُومُ	سَامَ	he afflicted (with), he imposed
+يَسْتَعْتِبُ	ٱسۡتَعۡتَبَ	he asked to make amends
+يَسْتَقْدِمُ	ٱسۡتَقۡدَمَ	he went ahead (of the time)
+يَغُضُّ	غَضَّ	he lowered (his gaze or voice)
+يَنْحِتُ	نَحَتَ	he carved, he cut (stone)
+يُبْطِلَ	أَبۡطَلَ	he cancelled, he made void
+يُحافِظُ	حَافَظَ	he kept to (it) carefully
+يُحَرِّفُ	حَرَّفَ	he distorted, he twisted (words)
+يُحِقَّ	أَحَقَّ	he established as true
+يُخَوِّفُ	خَوَّفَ	he frightened, he made afraid
+يُدَبِّرُ	دَبَّرَ	he managed, he arranged (affairs)
+يُصَلَّبُ	صَلَّبَ	he crucified (many people)
+يُعْجِزَ	أَعۡجَزَ	he escaped, he could not be caught
+يُغَيِّرُ	غَيَّرَ	he changed (something)
+يُونُس	يُونُس	Yunus (Jonah)
+آثِم	ءَاثِم	sinful, one who sins
+آخِذ	ءَاخِذ	one who takes, holding
+آكِل	ءَاكِل	one who eats
+آناء	ءَانَآء	hours (of the night)
+أَبْرَحَ	بَرِحَ	he left; he ceased
+أَتْراب	أَتۡرَاب	companions equal in age
+أَثابَ	أَثَٰبَ	he rewarded, he repaid
+أَجْداث	أَجۡدَاث	graves
+أَحَبّ	أَحَبّ	dearer, more beloved
+أَحَسَّ	أَحَسَّ	he sensed, he perceived
+أَحْضَرَتْ	أَحۡضَرَ	he brought, he made present
+أَخْبار	أَخۡبَار	news, reports
+أَذَّنَ	أَذَّنَ	he called out, he proclaimed
+أَذْقان	أَذۡقَان	chins
+أَرْدَى	أَرۡدَىٰ	he ruined, he brought to ruin
+أَسَّسَ	أَسَّسَ	he founded, he laid a foundation
+أَشْقَى	أَشۡقَىٰ	most wretched
+أَصْل	أَصۡل	root, base, bottom
+أَضاءَ	أَضَآءَ	it lit up, it gave light
+أَطْفَأَ	أَطۡفَأَ	he put out (a fire or a light)
+أَعَزّ	أَعَزّ	mightier, more honored
+أَعْجَمِيّ	أَعۡجَمِيّ	foreign, not Arabic
+أَعْظَم	أَعۡظَم	greater
+أَفاءَ	أَفَآءَ	he restored, he gave (as spoils)
+أَفَلَ	أَفَلَ	it set (as a star sets)
+أَفْرِغْ	أَفۡرَغَ	he poured
+أَقْصا	أَقۡصَا	farthest (al-Masjid al-Aqṣā)
+أَكْنَن	أَكَنَّ	he kept hidden, he concealed
+أَلْزَمَ	أَلۡزَمَ	he fastened to; he forced upon
+أَلْفَ	أَلۡفَىٰ	he found
+أَنشَرَ	أَنشَرَ	he brought back to life
+أَوْتاد	أَوۡتَاد	stakes, pegs
+أَوْثان	أَوۡثَٰن	idols
+أَوْجَسَ	أَوۡجَسَ	he felt (fear) inside
+أَيْمَن	أَيۡمَن	right, on the right side
+أُتْرِفُ	أَتۡرَفَ	he gave a life of luxury
+أُجاج	أُجَاج	bitterly salty
+أُسْوَة	أُسۡوَة	example to follow
+أُفُق	أُفُق	horizon
+أُفّ	أُفّ	uff (a word of annoyance)
+إِصْر	إِصۡر	heavy burden; binding covenant
+إِطْعام	إِطۡعَام	feeding
+إِلْياس	إِلۡيَاس	Ilyas (Elijah)
+إِيتاء	إِيتَآء	giving
+ابْيَضَّتْ	ٱبۡيَضَّ	it turned white
+احْتَمَلَ	ٱحۡتَمَلَ	he bore, he took on (a burden)
+اخْتَلَطَ	ٱخۡتَلَطَ	it mixed, it mingled
+اخْفِضْ	خَفَضَ	he lowered
+ادّارَكَ	ٱدَّٰرَكَ	they caught up with one another; it reached
+ارْتَضَى	ٱرۡتَضَىٰ	he approved of, he was pleased with
+اسْتَخَفَّ	ٱسۡتَخَفَّ	he found it light; he fooled (people)
+اسْتَفْتَحُ	ٱسۡتَفۡتَحَ	he asked for victory
+اسْتَكْثَرْ	ٱسۡتَكۡثَرَ	he gathered much, he sought more
+اسْتَمْسَكَ	ٱسۡتَمۡسَكَ	he held fast, he grasped firmly
+اسْتَنكَفُ	ٱسۡتَنكَفَ	he was too proud, he disdained
+اصْطَبِرْ	ٱصۡطَبَرَ	he kept patient, he stayed steadfast
+اطَّيَّرْ	ٱطَّيَّرَ	he saw a bad omen (in someone)
+اعْتَرَفُ	ٱعۡتَرَفَ	he admitted, he confessed
+امْسَحُ	مَسَحَ	he wiped
+انفَضُّ	ٱنفَضَّ	he broke away, he scattered
+بارِئ	بَارِئ	Maker, who brings into being
+باطِن	بَاطِن	inner, hidden; the Hidden One
+باغ	بَاغ	one who craves or goes past limits
+بالِغَة	بَٰلِغَة	far-reaching, conclusive
+بَرَكَة	بَرَكَٰت	blessings
+بَرْزَخ	بَرۡزَخ	barrier (also between death and rising)
+بَصُرَتْ	بَصُرَ	he saw, he noticed
+بَطْش	بَطۡش	fierce grip, might
+بَقَر	بَقَر	cows, cattle
+بَقِيَ	بَقِيَ	it remained, it was left
+بَقِيَّت	بَقِيَّة	remnant, what is left
+بَهِيمَة	بَهِيمَة	four-footed animal, livestock
+بَيات	بَيَٰت	by night, at night
+بَيان	بَيَان	clear statement, explanation
+بُشْر	بُشۡر	bringing good news (winds before rain)
+بِكْر	بِكۡر	virgin; young (of a cow)
+تابِع	تَابِع	follower, attendant
+تارِك	تَارِك	one who leaves, gives up
+تَأَخَّرَ	تَأَخَّرَ	he stayed behind; it came later
+تَحْوِيل	تَحۡوِيل	change, turning aside
+تَسْلِيم	تَسۡلِيم	full submission; greeting of peace
+تَضَرُّع	تَضَرُّع	humble pleading
+تَلْقَفُ	لَقِفَ	it snatched up, it swallowed
+تَمَنَّى	= يَتَمَنَّ
+تَمِيدَ	مَادَ	it shook, it tilted
+تَنتَشِرُ	ٱنتَشَرَ	he spread out, he dispersed
+تَنفُذُ	نَفَذَ	he passed through, he passed beyond
+تَيَمَّمُ	تَيَمَّمَ	he aimed for; he wiped with clean earth
+تُحَدِّثُ	حَدَّثَ	he told, he related
+تُرْجِي	أَرۡجَىٰ	he put off, he postponed
+تُسْقِطَ	أَسۡقَطَ	he made (something) fall
+تُقْسِطُ	أَقۡسَطَ	he acted justly
+تُنكِحُ	أَنكَحَ	he gave in marriage
+تِلْقاء	تِلۡقَآء	toward, facing; of one's own accord
+ثُلَّة	ثُلَّة	a company, a crowd
+جار	جَار	neighbor; protector
+جارِيَة	جَارِيَة	flowing; sailing ship
+جالُوت	جَالُوت	Jalut (Goliath)
+جامِع	جَامِع	gatherer; (a matter) shared by all
+جَهْرَة	جَهۡرَة	openly, in plain sight
+جَوار	جَوَار	sailing ships; gliding stars
+جَيْب	جَيۡب	opening of a garment at the chest
+جُزْء	جُزۡء	part, portion
+جِبْرِيل	جِبۡرِيل	Jibril (Gabriel)
+جِذْع	جِذۡع	trunk (of a palm tree)
+حاجَة	حَاجَة	need, want
+حاسَبْ	حَاسَبَ	he called to account
+حاشِر	حَٰشِر	one who gathers people
+حاقَّة	حَآقَّة	the Inevitable Reality (Judgment Day)
+حالَ	حَالَ	it came between
+حَدائِق	حَدَآئِق	walled gardens, orchards
+حَرَصْ	حَرَصَ	he was eager, he greatly desired
+حَرِير	حَرِير	silk
+حَرّ	حَرّ	heat
+حَرِّقُ	حَرَّقَ	he burned (it) up
+حَزَن	حَزَن	grief, sorrow
+حَسَدَ	حَسَدَ	he envied
+حَسُنَ	حَسُنَ	it was good, how excellent
+حَكَم	حَكَم	arbitrator, judge
+حَمَإ	حَمَأ	dark mud
+حُسْبان	حُسۡبَان	precise reckoning; a calamity
+حُطام	حُطَٰم	crumbled remains, debris
+حِذْر	حِذۡر	precaution, guard
+حِفْظ	حِفۡظ	guarding, protection
+حِمْل	حِمۡل	load, burden
+خائِف	خَآئِف	afraid, fearful
+خائِن	خَآئِن	betrayer, treacherous person
+خارِج	خَارِج	one who goes out, coming out
+خاسِئ	خَاسِئ	despised, driven away; humbled
+خاطَبَ	خَاطَبَ	he spoke to, he addressed
+خالَة	خَٰلَة	maternal aunt
+خَسار	خَسَار	loss, ruin
+خَصْم	خَصۡم	opponent, disputing party
+خَطِفَ	خَطِفَ	he snatched away
+خَفَّتْ	خَفَّ	it was light (in weight)
+خَمْسَة	خَمۡسَة	five
+خَوَّلَ	خَوَّلَ	he granted, he bestowed
+خُسْران	خُسۡرَان	utter loss
+خِطاب	خِطَاب	speech, address
+دائِرَة	دَآئِرَة	turn of misfortune
+داع	دَاع	caller, one who prays
+دانِيَة	دَانِيَة	hanging low, within reach
+دَكّ	دَكّ	crumbling to dust, crushing
+ذائِقَة	ذَآئِقَة	tasting, sure to taste
+ذَرْع	ذَرۡع	capacity, power; length
+ذُلّ	ذُلّ	humility; weakness, disgrace
+ذِئْب	ذِئۡب	wolf
+رادّ	رَآدّ	one who brings back, averts or hands over
+راغَ	رَاغَ	he turned quietly (to or upon)
+راغِب	رَاغِب	one who hopes; one who turns away
+رَبَطْ	رَبَطَ	he made firm, he strengthened (a heart)
+رَبّانِيِّن	رَبَّٰنِيّ	godly scholar, devoted to the Lord
+رَجْع	رَجۡع	return; returning rain
+رَحْل	رَحۡل	saddlebag, baggage
+رَشِيد	رَشِيد	right-minded, sensible
+رَغَد	رَغَد	in plenty, freely
+رَهْط	رَهۡط	family, clan; group of men
+رَوْح	رَوۡح	mercy, relief; rest
+رُمّان	رُمَّان	pomegranates
+رُهْبان	رُهۡبَان	monks
+رِئاء	رِئَآء	showing off, to be seen
+زالَ	زَالَ	it moved from its place, it ceased
+زان	زَانِي	adulterer, fornicator
+زانِيَة	زَانِيَة	adulteress, fornicatress
+زَبَد	زَبَد	foam, scum
+زَبُور	زَبُور	the Zabur (given to Dawud)
+زَفِير	زَفِير	deep sighing; roaring (of the Fire)
+زَقُّوم	زَقُّوم	Zaqqum (a tree of Hell)
+زَهَقَ	زَهَقَ	it vanished; it departed (the soul)
+زُلْزِلُ	زُلۡزِلَ	he was shaken; it quaked
+سارِق	سَارِق	thief
+سافِل	سَافِل	low, lowest; underside
+سامِرِيّ	سَامِرِيّ	the Samiri, who made the calf
+سَحَر	سَحَر	the last hours before dawn
+سَحَرُ	سَحَرَ	he bewitched
+سَرابِيل	سَرَٰبِيل	garments, shirts
+سَرِّحُ	سَرَّحَ	he released, he let go
+سَكَن	سَكَن	rest, comfort; place of rest
+سَلْوَى	سَلۡوَىٰ	quails
+سَمُوم	سَمُوم	scorching wind, scorching fire
+سَمِين	سَمِين	fat, plump
+سَيّارَة	سَيَّارَة	caravan, travelers
+سَيِّد	سَيِّد	master, chief, noble; husband
+سُحْت	سُحۡت	unlawful gain
+سُدُس	سُدُس	one sixth
+سُقِطَ	سَقَطَ	it fell; he fell (into)
+سُكارَى	سُكَٰرَىٰ	drunk, intoxicated (people)
+سُندُس	سُندُس	fine silk
+سِجِّيل	سِجِّيل	hard baked clay
+سِلْسِلَة	سِلۡسِلَة	chain
+شَتَّى	شَتَّىٰ	various, divided
+شَهَوَة	شَهَوَٰت	desires, cravings
+شِرْب	شِرۡب	share of water, turn to drink
+صابِئ	صَٰبِئ	Sabian
+صافَّة	صَٰٓفَّة	lined up in rows; spreading its wings
+صَرْصَر	صَرۡصَر	screaming, furious (wind)
+صَغِير	صَغِير	small; young child
+صُورَة	صُورَة	form, shape
+ضَرْب	ضَرۡب	striking; traveling (in the land)
+ضِغْث	ضِغۡث	handful of grass; muddle (of dreams)
+ضِياء	ضِيَآء	shining light
+طابَ	طَابَ	it was good, it was pleasing
+طاعَة	طَاعَة	obedience
+طالَ	طَالَ	it was long, it lasted long
+طَرَد	طَرَدَ	he drove away
+طَفِقَ	طَفِقَ	he began (to do)
+طَوْل	طَوۡل	wealth, means; bounty
+عاجِلَة	عَاجِلَة	the immediate (life of this world)
+عاصِم	عَاصِم	protector
+عاقِر	عَاقِر	barren, unable to have children
+عَزَّرُ	عَزَّرَ	he supported and honored
+عَشِيرَت	عَشِيرَة	clan, close relatives
+عَشْرَة	عَشۡرَة	ten (in twelve, feminine)
+عَصْف	عَصۡف	husks, straw; strong blowing
+عَمَد	عَمَد	pillars
+عَمَّة	عَمَّة	father's sister, paternal aunt
+عَنِ	عَنِتَ	he suffered hardship
+عُلْيا	عُلۡيَا	highest (feminine)
+عِمْران	عِمۡرَٰن	'Imran (father of Maryam)
+عِير	عِير	caravan
+غائِب	غَآئِب	absent
+غاشِيَة	غَٰشِيَة	something overwhelming; a covering
+غَدَ	غَدَا	he went out early in the morning
+غَرُور	غَرُور	the deceiver (Shaytan)
+غَشَّى	غَشَّىٰ	he covered over
+غَمْرَة	غَمۡرَة	flood (of confusion), heedlessness
+غَنَم	غَنَم	sheep and goats
+غَوَى	غَوَىٰ	he strayed, he erred
+غَيْث	غَيۡث	rain (that brings relief)
+فاءُ	فَآءَ	he returned, he went back
+فاتَ	فَاتَ	it escaped, it slipped away
+فارَ	فَارَ	it boiled up, it gushed up
+فازَ	فَازَ	he succeeded, he triumphed
+فاكِه	فَٰكِه	enjoying, delighted
+فَتَى	فَتَىٰ	young man, servant boy
+فَتِيل	فَتِيل	thread in a date stone; the least bit
+فَجّ	فَجّ	wide mountain pass
+فَرْد	فَرۡد	alone, single
+فَزِعَ	فَزِعَ	he was terrified
+فَسَدَتِ	فَسَدَ	it was ruined, it was corrupted
+فَواكِه	فَوَٰكِه	fruits
+فُرات	فُرَات	fresh, sweet (water)
+فِتْيَة	فِتۡيَة	young men; servants
+فِدْيَة	فِدۡيَة	ransom; payment for a missed duty
+فِراش	فِرَٰش	bed, couch; ground spread out
+فِسْق	فِسۡق	grave disobedience
+فِصال	فِصَال	weaning (a baby)
+قاسِيَة	قَٰسِيَة	hard (of hearts)
+قاصِرَة	قَٰصِرَة	she who keeps her gaze lowered
+قانِتَة	قَٰنِتَة	devoutly obedient woman
+قاهِر	قَاهِر	one who prevails over, subduer
+قَدِيم	قَدِيم	old, ancient
+قَرْح	قَرۡح	wound, injury
+قَسَتْ	قَسَا	it became hard (of a heart)
+قَوارِيرا	قَوَارِير	glass, crystal
+قَواعِد	قَوَاعِد	foundations; women past childbearing
+قَوّام	قَوَّٰم	caretaker in charge; firm upholder
+قَيُّوم	قَيُّوم	Self-Sustaining, Sustainer of all
+قُبُل	قُبُل	front; face to face
+قُرَّة	قُرَّة	coolness, comfort (of the eyes)
+قُرْبان	قُرۡبَان	offering, sacrifice
+قِرَدَة	قِرَدَة	apes, monkeys
+قِسْمَة	قِسۡمَة	division, sharing out
+قِنطار	قِنطَار	great heap of wealth
+كاشِف	كَاشِف	one who removes
+كَسَوْ	كَسَا	he clothed, he covered
+كَظِيم	كَظِيم	holding back grief or anger
+كَنَزْ	كَنَزَ	he hoarded, he stored up
+كُبِتَ	كَبَتَ	he crushed, he disgraced
+كُرْه	كُرۡه	hardship, something hated
+كُفُور	كُفُور	disbelief, ingratitude
+كُوِّرَتْ	كَوَّرَ	he wrapped, he wound up
+لاعِب	لَٰعِب	one who plays, not serious
+لَهَب	لَهَب	flame, blaze; (Abu) Lahab
+لُمْ	لَامَ	he blamed
+مَتِين	مَتِين	firm, strong
+مَثْنَى	مَثۡنَىٰ	in twos, in pairs
+مَحَوْ	مَحَا	he erased, he wiped away
+مَحِلّ	مَحِلّ	place of sacrifice, destination
+مَحِيض	مَحِيض	menstruation
+مَدائِن	مَدَآئِن	cities
+مَدْحُور	مَدۡحُور	driven away, rejected
+مَذْمُوم	مَذۡمُوم	blamed, disgraced
+مَرْفُوعَة	مَرۡفُوعَة	raised high, exalted (feminine)
+مَسْطُور	مَسۡطُور	written, inscribed
+مَسْنُون	مَسۡنُون	altered, molded (black mud)
+مَشْأَمَة	مَشۡـَٔمَة	the left side
+مَشْحُون	مَشۡحُون	loaded, full (ship)
+مَشْرَب	مَشۡرَب	drinking place; drink
+مَشْهُود	مَشۡهُود	witnessed, attended
+مَضاجِع	مَضَاجِع	beds, resting places
+مَعِيشَة	مَعِيشَة	livelihood, way of living
+مَعْذِرَة	مَعۡذِرَة	excuse, plea
+مَعْشَر	مَعۡشَر	company, assembly
+مَغْرَم	مَغۡرَم	debt, loss
+مَفاتِح	مَفَاتِح	keys
+مَلْجَإ	مَلۡجَأ	refuge, place of safety
+مَمات	مَمَات	death, dying
+مَواضِع	مَوَاضِع	places, proper places (of words)
+مَوالِي	مَوَٰلِي	heirs, relatives; allies
+مَوْتَت	مَوۡتَة	a death, dying once
+مَوْثِق	مَوۡثِق	solemn promise, oath
+مَوْلُود	مَوۡلُود	one who is born, child
+مَيْسِر	مَيۡسِر	gambling
+مَيْمَنَة	مَيۡمَنَة	the right side
+مُؤْتَفِكَة	مُؤۡتَفِكَة	overturned (cities of Lut's people)
+مُبَدِّل	مُبَدِّل	one who changes, alters
+مُبْصِرَة	مُبۡصِرَة	plain to see, giving light
+مُتَرَبِّص	مُتَرَبِّص	one who waits (for an outcome)
+مُتَّخِذ	مُتَّخِذ	one who takes (as)
+مُخْتال	مُخۡتَال	conceited, self-important
+مُخْرِج	مُخۡرِج	one who brings out
+مُدْخَل	مُدۡخَل	entrance, entry
+مُرْسَى	مُرۡسَىٰ	time of arrival; anchoring
+مُسَخَّرَة	مُسَخَّرَة	made to serve, subjected (feminine)
+مُسَلَّمَة	مُسَلَّمَة	paid in full; sound, without fault
+مُسَوَّمَة	مُسَوَّمَة	marked, branded
+مُسْتَقِرّ	مُسۡتَقِرّ	settled, set firmly
+مُسْلِمَة	مُسۡلِمَة	Muslim woman; submitting (to Allah)
+مُصَلّي	مُصَلِّي	one who prays
+مُصْفَرّ	مُصۡفَرّ	turned yellow
+مُضِلّ	مُضِلّ	one who leads astray
+مُضْغَة	مُضۡغَة	a small lump of flesh
+مُعاجِز	مُعَٰجِز	one who tries to thwart
+مُعْتَد	مُعۡتَد	transgressor
+مُقام	مُقَام	place to stay
+مُقَرَّن	مُقَرَّن	bound together (in chains)
+مُقْسِط	مُقۡسِط	one who acts justly
+مُلْقي	مُلۡقِي	one who throws
+مُنتَقِم	مُنتَقِم	one who takes retribution
+مُنتَهَى	مُنتَهَىٰ	furthest limit; final end
+مُنقَلِب	مُنقَلِب	one who returns
+مُنكِر	مُنكِر	denying; not recognizing
+مُهْتَد	مُهۡتَد	rightly guided
+مُهْطِع	مُهۡطِع	rushing with eyes fixed ahead
+مُهْل	مُهۡل	molten metal, murky oil
+مِدْرار	مِدۡرَار	pouring in abundance (of rain)
+مِزاج	مِزَاج	mixture, what is mixed in
+مِقْدار	مِقۡدَار	measure, amount
+ناصِيَة	نَاصِيَة	forelock
+نَأَى	نَـَٔا	he moved away, he kept far
+نَسَب	نَسَب	kinship, lineage
+نَشْأَة	نَشۡأَة	a coming into being, creation
+نَفَر	نَفَر	a small group; supporters
+نَفَقَة	نَفَقَة	what is spent, spending
+نَكال	نَكَٰل	punishment that warns others
+نَوْم	نَوۡم	sleep
+نُسِفَتْ	نَسَفَ	he scattered as dust, blew away
+نُشِرَتْ	نَشَرَ	he spread out, he opened up
+نُصُب	نُصُب	stone altars, idols; a goal
+نُكْر	نُكۡر	terrible, evil
+نِفاق	نِفَاق	hypocrisy
+هادِي	هَادِي	guide, one who guides
+هَيِّن	هَيِّن	easy; a small matter
+وابِل	وَابِل	heavy rain, downpour
+وارِد	وَارِد	one who fetches water; one arriving
+واق	وَاق	protector, one who shields
+والِدَة	وَٰلِدَة	mother
+وَجِلَتْ	وَجِلَ	he was afraid, he trembled
+وَزَنُ	وَزَنَ	he weighed
+وَزْن	وَزۡن	weight, weighing
+وَقْت	وَقۡت	time, moment
+وَهّاب	وَهَّاب	the Bestower, who gives freely
+وُقِفُ	وَقَفَ	he made (someone) stand, he stopped
+وِعاء	وِعَآء	bag, container
+يَأْلَمُ	أَلِمَ	he felt pain, he suffered
+يَئُوس	يَـُٔوس	despairing, without hope
+يَتَبَدَّلِ	تَبَدَّلَ	he took in exchange
+يَتَخَطَّفَ	تَخَطَّفَ	he carried off, he snatched up
+يَتَضَرَّعُ	تَضَرَّعَ	he pleaded humbly
+يَتَعَدَّ	تَعَدَّىٰ	he overstepped (the limits)
+يَجْأَرُ	جَأَرَ	he cried out for help
+يَجْرِمَ	جَرَمَ	it drove (someone) to do wrong
+يَحْتَسِبُ	ٱحۡتَسَبَ	he expected, he reckoned on
+يَدَّعُ	ٱدَّعَىٰ	he called for, he asked for
+يَرْقُبُ	رَقَبَ	he respected, he had regard for
+يَرْكُضُ	رَكَضَ	he ran, he fled; he struck with his foot
+يَرْهَبُ	رَهِبَ	he feared, he was in awe of
+يَسْأَمُ	سَئِمَ	he grew weary, he got tired of
+يَسْتَبْدِلْ	ٱسۡتَبۡدَلَ	he replaced, he took instead
+يَسْتَخْفُ	ٱسۡتَخۡفَىٰ	he hid himself, he tried to hide
+يَسْتَعْفِفْ	ٱسۡتَعَفَّ	he kept chaste, he held himself back
+يَسْتَفِزَّ	ٱسۡتَفَزَّ	he incited; he scared (someone) away
+يَشَّقَّقُ	تَشَقَّقَ	it split open, it cracked
+يَطَأُ	وَطِئَ	he stepped on, he trampled
+يَعْدُ	عَدَا	he broke the limit; he turned away
+يَعْصِمُ	عَصَمَ	he protected
+يَغِيظُ	غَاظَ	he enraged, it angered
+يَكْفُلُ	كَفَلَ	he took (someone) into his care
+يَلِجَ	وَلَجَ	it went in, it passed through
+يَلْ	لَوَىٰ	he twisted, he distorted; he looked back
+يَلْمِزُ	لَمَزَ	he found fault, he criticized
+يَمِيلُ	مَالَ	he leaned, he deviated; he attacked
+يُبْدِئُ	أَبۡدَأَ	he originated, brought into being
+يُبْدِلَ	أَبۡدَلَ	he gave something in its place
+يُحْدِثُ	أَحۡدَثَ	he brought about (something new)
+يُذَبِّحُ	ذَبَّحَ	he slaughtered (many)
+يُرْضُ	أَرۡضَىٰ	he pleased, he satisfied (someone)
+يُرْهِقَ	أَرۡهَقَ	he burdened, he put through hardship
+يُسْجَنَ	سَجَنَ	he imprisoned
+يُضارَّ	ضَآرَّ	he set out to harm (someone)
+يُلاقُ	لَٰقَىٰ	he came to meet
+يُلْحِدُ	أَلۡحَدَ	he deviated, he distorted
+يُمِلَّ	أَمَلَّ	he dictated
+يُمْنَى	أَمۡنَىٰ	he emitted (semen)
+يُنكِرُ	أَنكَرَ	he denied, he refused to admit
+يُوزَعُ	وُزِعَ	he was lined up in rows
+PRON:2FS	أَنتِ	you (one woman); your
+QUL:أَيَّتُهَا	أَيَّتُهَا	O (you): as in ya ayyatuha
+QUL:تِلْكُم	تِلۡكُمۡ	that (said to two or more)
+QUL:هَٰذَٰن	هَٰذَٰنِ	these two
+آذَن	ءَاذَنَ	he informed, he gave notice
+آزِفَة	ءَازِفَة	the Approaching Event (the Last Day)
+آنِيَة	ءَانِيَة	vessels; boiling hot
+أَبْرَص	أَبۡرَص	one with leprosy, leper
+أَتْقَى	أَتۡقَىٰ	most mindful of Allah
+أَثاث	أَثَٰث	furnishings, household goods
+أَثْخَن	أَثۡخَنَ	he subdued fully (in battle)
+أَثْمَرَ	أَثۡمَرَ	it bore fruit
+أَجَّلَ	أَجَّلَ	he set a time for; he deferred
+أَحْكَم	أَحۡكَم	best in judgment, most just
+أَخْبَتُ	أَخۡبَتَ	he humbled himself
+أَخْدان	أَخۡدَان	secret lovers
+أَخْطَأْ	أَخۡطَأَ	he made a mistake
+أَخْلَدَ	أَخۡلَدَ	he clung (to); he made (someone) immortal
+أَخْلَصُ	أَخۡلَصَ	he was sincere; he chose (someone) as pure
+أَدْلَى	أَدۡلَىٰ	he let down (a bucket); he offered up
+أَذَلّ	أَذَلّ	lowest, most humiliated
+أَرْبَى	أَرۡبَىٰ	he made (it) grow; more numerous
+أَرْكَسَ	أَرۡكَسَ	he cast back, he turned back
+أَزاغَ	أَزَاغَ	he caused to deviate
+أَزْلام	أَزۡلَٰم	divining arrows
+أَسَف	أَسَف	deep sorrow, grief
+أَسِف	أَسِف	grieved, full of sorrow
+أَسْرَع	أَسۡرَع	swifter, swiftest
+أَسْفار	أَسۡفَار	journeys; books
+أَسْلَفَتْ	أَسۡلَفَ	he did in the past, he sent ahead
+أَسْوَأ	أَسۡوَأ	worst
+أَشِر	أَشِر	insolent, boastful
+أَشْتات	أَشۡتَات	separately, in scattered groups
+أَشْفَقْ	أَشۡفَقَ	he feared, he shrank from
+أَصابِع	أَصَٰبِع	fingers
+أَصْدَق	أَصۡدَق	more truthful
+أَصْغَر	أَصۡغَر	smaller
+أَصْفاد	أَصۡفَاد	chains, shackles
+أَصْفَى	أَصۡفَىٰ	he singled (someone) out for a favor
+أَضْعَف	أَضۡعَف	weaker
+أَضْغان	أَضۡغَٰن	hidden hatreds, grudges
+أَعانَ	أَعَانَ	he assisted
+أَعْجاز	أَعۡجَاز	trunks (of palm trees)
+أَعْراف	أَعۡرَاف	the heights (between Paradise and Hell)
+أَعْرَج	أَعۡرَج	lame
+أَعْلام	أَعۡلَٰم	mountains, landmarks
+أَعْلَوْن	أَعۡلَوۡن	those who have the upper hand
+أَغْرَيْ	أَغۡرَىٰ	he stirred up, he set (one) against
+أَفّاك	أَفَّاك	great liar
+أَقَلّ	أَقَلّ	less, fewer
+أَقْسَط	أَقۡسَط	more just
+أَقْطار	أَقۡطَار	sides, regions
+أَكْثَرُ	أَكۡثَرَ	he did much, he increased
+أَكْرَم	أَكۡرَم	most noble; Most Generous
+أَكْمام	أَكۡمَام	sheaths (around fruit)
+أَكْمَلْ	أَكۡمَلَ	he completed, he perfected
+أَكْمَه	أَكۡمَه	blind from birth
+أَمانَت	أَمَانَة	trust, something entrusted
+أَمَة	أَمَة	slave woman
+أَمَل	أَمَل	hope
+أَمَنَة	أَمَنَة	calm, sense of safety
+أَنصِتُ	أَنصَتَ	he listened in silence
+أَنطَقَ	أَنطَقَ	he made (someone) speak
+أَنف	أَنف	nose
+أَنفال	أَنفَال	spoils of war
+أَهانَ	أَهَٰنَ	he humiliated, he disgraced
+أَوّاه	أَوَّٰه	tender-hearted, sighing in prayer
+أَوْدِيَة	أَوۡدِيَة	valleys
+أَوْزِعْ	أَوۡزَعَ	he inspired (someone) to do
+أَوْسَط	أَوۡسَط	average, middle; most moderate
+أَوْعَى	أَوۡعَىٰ	he hoarded; he kept inside
+أَوْفَى#R	أَوۡفَىٰ	more faithful; fullest
+أَيْيد	أَيۡد	strength, might
+أُبْسِلُ	أُبۡسِلَ	he was given up to ruin
+أُحْصِرُ	أُحۡصِرَ	he was held back, he was prevented
+أُحْكِمَتْ	أَحۡكَمَ	he made firm, he perfected
+إِبِل	إِبِل	camels
+إِبْكار	إِبۡكَٰر	the early morning hours
+إِدْرِيس	إِدۡرِيس	Idris (a prophet)
+إِسْرار	إِسۡرَار	keeping secret, speaking in secret
+إِسْراف	إِسۡرَاف	excess, extravagance
+إِعْراض	إِعۡرَاض	turning away
+إِقام	إِقَام	keeping up (prayer)
+إِكْرام	إِكۡرَام	honor, generosity
+إِكْراه	إِكۡرَاه	compulsion, forcing
+إِلاف	إِيلَٰف	being accustomed (to a thing)
+إِلّ	إِلّ	tie of kinship, bond
+إِمْلاق	إِمۡلَٰق	poverty
+ابْنَت	ٱبۡنَة	daughter (of)
+اتِّباع	ٱتِّبَاع	following
+اجْتَمَعُ	ٱجۡتَمَعَ	he came together (with others)
+اجْلِدُ	جَلَدَ	he whipped, he lashed
+اسْتَأْجَرْ	ٱسۡتَـٔۡجَرَ	he hired
+اسْتَحَقَّ	ٱسۡتَحَقَّ	he became guilty of; he had a right
+اسْتَحْوَذَ	ٱسۡتَحۡوَذَ	he gained mastery over, he overcame
+اسْتَسْقَى	ٱسۡتَسۡقَىٰ	he asked for water
+اسْتَشْهِدُ	ٱسۡتَشۡهَدَ	he called in witnesses
+اسْتَغْشَ	ٱسۡتَغۡشَىٰ	he covered himself (with clothes)
+اسْتَكانُ	ٱسۡتَكَانَ	he gave in, he humbled himself
+اسْتَنصَرَ	ٱسۡتَنصَرَ	he asked for help
+اسْتَيْأَسَ	ٱسۡتَيۡـَٔسَ	he lost all hope
+اسْتَيْسَرَ	ٱسۡتَيۡسَرَ	it was easy to get
+اسْتَيْقَنَتْ	ٱسۡتَيۡقَنَ	he became convinced
+اسْتِكْبار	ٱسۡتِكۡبَار	arrogance, acting proudly
+اسْوَدَّتْ	ٱسۡوَدَّ	it turned black, it darkened
+اشْتَمَلَتْ	ٱشۡتَمَلَ	it contained, it held
+اضْمُمْ	ضَمَّ	he drew close, he pressed (to his side)
+اغْلُظْ	غَلُظَ	he was harsh, he was stern
+افْتِراء	ٱفۡتِرَآء	inventing (lies)
+اكْتالُ	ٱكۡتَالَ	he took his measure (of grain)
+الْتَقَطَ	ٱلۡتَقَطَ	he picked up (something found)
+الْيَسَع	ٱلۡيَسَع	al-Yasa' (Elisha)
+امْتَحَنَ	ٱمۡتَحَنَ	he tested, he examined
+انتَبَذَتْ	ٱنتَبَذَ	he withdrew, he went apart
+انسَلَخَ	ٱنسَلَخَ	it passed, it ended; he cast off
+انشُزُ	نَشَزَ	he rose, he got up
+باخِع	بَٰخِع	one who kills himself with grief
+بارِد	بَارِد	cool, cold
+باشِرُ	بَٰشَرَ	he had intimate relations (with his wife)
+باقي	بَاقِي	one who remains, the rest
+بَخْس	بَخۡس	paltry; being given less than due
+بَدِيع	بَدِيع	Originator (of the heavens and earth)
+بَراءَة	بَرَآءَة	disowning, end of ties; exemption
+بَرِيَّة	بَرِيَّة	created beings, creatures
+بَرَّأَ	بَرَّأَ	he cleared (of blame)
+بَرْد	بَرۡد	coolness, cold
+بَصطَة	بَسۡطَة	ample increase (in size or knowledge)
+بَطَنَ	بَطَنَ	it was hidden
+بَطْشَة	بَطۡشَة	a violent seizure
+بَعُدَتْ	بَعُدَ	it was far; he perished
+بَعِير	بَعِير	camel (for riding or loads)
+بَغِيّ	بَغِيّ	unchaste woman
+بَنان	بَنَان	fingertips
+بَهِيج	بَهِيج	beautiful, delightful
+بُخْل	بُخۡل	stinginess
+بُرِّزَتِ	بُرِّزَ	it was brought into full view
+بُعْثِرَ	بُعۡثِرَ	it was overturned (of graves)
+بُهِتَ	بَهَتَ	he stunned, he left speechless
+بُور	بُور	ruined, lost (people)
+بِضْع	بِضۡع	a few (three to nine)
+بِطانَة	بِطَانَة	close confidant; inner lining
+بِناء	بِنَآء	canopy, a built roof
+تابُوت	تَابُوت	chest, ark
+تارَة	تَارَة	a time, once
+تَأَذَّنَ	تَأَذَّنَ	he declared, he made known
+تَأْثِيم	تَأۡثِيم	sinful talk
+تَبَرُّ	بَرَّ	he was kind, he did good
+تَبَع	تَبَع	followers
+تَبَّ	تَبَّ	he perished, he was ruined
+تَبَّرْ	تَبَّرَ	he destroyed completely
+تَبْتَئِسْ	ٱبۡتَأَسَ	he was distressed
+تَتْبِير	تَتۡبِير	complete destruction
+تَثْبِيت	تَثۡبِيت	making firm; certainty
+تَجَلَّى	تَجَلَّىٰ	he showed himself; it shone bright
+تَدْمِير	تَدۡمِير	utter destruction
+تَراءَتِ	تَرَٰٓءَا	they came in sight of one another
+تَراض	تَرَاضِي	mutual consent
+تَراضَ	تَرَٰضَىٰ	he came to an agreement (with another)
+تَرْتِيل	تَرۡتِيل	slow, measured recitation
+تَرْجُفُ	رَجَفَ	it shook, it quaked
+تَرْكَنُ	رَكِنَ	he inclined, he leaned (toward)
+تَزْرَعُ	زَرَعَ	he sowed; he made (a crop) grow
+تَسْبِيح	تَسۡبِيح	glorifying (Allah)
+تَصْدِيق	تَصۡدِيق	confirmation
+تَصْرِيف	تَصۡرِيف	directing, shifting (of the winds)
+تَصْطَلُ	ٱصۡطَلَىٰ	he warmed himself (at a fire)
+تَطَوَّعَ	تَطَوَّعَ	he did (good) of his own accord
+تَظاهَرُ	تَظَٰهَرَ	they backed one another
+تَعاوَنُ	تَعَاوَنَ	they helped one another
+تَعْضُلُ	عَضَلَ	he held (a woman) back (from marrying)
+تَغْلُو	غَلَا	he went to extremes
+تَفِيضُ	فَاضَ	it overflowed
+تَفْجِير	تَفۡجِير	making (water) gush out
+تَفْضِيل	تَفۡضِيل	preference, favoring
+تَفْقِدُ	فَقَدَ	he missed, he lost
+تَقَدَّمَ	تَقَدَّمَ	he went forward; it came before
+تَقَوَّلَ	تَقَوَّلَ	he made up (words)
+تَكاثُر	تَكَاثُر	competing for more
+تَماثِيل	تَمَاثِيل	statues, images
+تَمُورُ	مَارَ	it swayed, it shook
+تَنُّور	تَنُّور	oven
+تَنْهَرْ	نَهَرَ	he scolded, he drove away
+تَوارَتْ	تَوَارَىٰ	he hid himself; it was hidden
+تَوْفِيق	تَوۡفِيق	success (from Allah); reconciliation
+تَيَسَّرَ	تَيَسَّرَ	it was easy (to do)
+تُبَّع	تُبَّع	Tubba' (a title of Yemen's kings)
+تُبْرِئُ	أَبۡرَأَ	he healed, he cured
+تُصاحِبْ	صَاحَبَ	he kept company with
+تِسْعَة	تِسۡعَة	nine
+ثابِت	ثَابِت	firm, firmly fixed
+ثاقِب	ثَاقِب	piercing, bright
+ثالِث	ثَالِث	third (in order)
+ثانِي	ثَانِي	second; turning aside (in pride)
+ثُعْبان	ثُعۡبَان	large snake, serpent
+ثُلاث	ثُلَٰث	in threes, three at a time
+جَدَل	جَدَل	arguing, love of dispute
+جَراد	جَرَاد	locusts
+جَلال	جَلَٰل	majesty, glory
+جَلَّى	جَلَّىٰ	he brought to light, he revealed
+جَلْدَة	جَلۡدَة	a lash, stroke of a whip
+جَنَحُ	جَنَحَ	he leaned, he inclined
+جَهاز	جَهَاز	supplies, provisions (for a trip)
+جَهَّزَ	جَهَّزَ	he supplied, he equipped
+جُبّ	جُبّ	deep well
+جُرُز	جُرُز	barren, bare (land)
+جُنَّة	جُنَّة	shield, cover
+جِبِلَّة	جِبِلَّة	created generations, multitudes
+جِثِيّ	جِثِيّ	on their knees (of a group)
+جِدار	جِدَار	wall
+جِدال	جِدَال	argument, quarreling
+جِسْم	جِسۡم	body, build
+حاجِز	حَاجِز	barrier; one who holds back
+حادَّ	حَآدَّ	he opposed, he defied
+حارَبَ	حَارَبَ	he waged war against
+حاسِب	حَٰسِب	one who takes account
+حاش	حَٰشَ	far be it, Allah forbid
+حاضِرَة	حَاضِرَة	present, on the spot; beside (the sea)
+حافِظَة	حَٰفِظَة	woman who guards (her honor)
+حامِيَة	حَامِيَة	burning hot
+حَجَر	حَجَر	stone, rock
+حَذَر	حَذَر	fear, dread
+حَرِّضِ	حَرَّضَ	he urged on, he roused (to fight)
+حَشْر	حَشۡر	gathering, assembling
+حَصِرَتْ	حَصِرَ	it was constricted; he besieged
+حَطَب	حَطَب	firewood
+حَفِيّ	حَفِيّ	ever gracious; well acquainted (with)
+حَمِيَّة	حَمِيَّة	fierce pride, haughty zeal
+حَناجِر	حَنَاجِر	throats
+حُرُمَة	حُرۡمَة	sacred thing, sanctity
+حُرّ	حُرّ	free man (not a slave)
+حُزْن	حُزۡن	grief, sadness
+حُطَمَة	حُطَمَة	the Crusher (a name of the Fire)
+حِطَّة	حِطَّة	relieve us of our sins (a plea)
+خائِنَة	خَآئِنَة	treachery; a stealthy glance
+خاطِئَة	خَاطِئَة	sin, sinful deed; sinful
+خال	خَال	maternal uncle
+خالِص	خَالِص	pure
+خامِد	خَٰمِد	extinguished, lifeless
+خامِسَة	خَٰمِسَة	fifth
+خَبال	خَبَال	ruin, disorder
+خَبَر	خَبَر	news, information
+خَرْج	خَرۡج	payment, tribute
+خَرْدَل	خَرۡدَل	mustard (seed)
+خَشَعَتِ	خَشَعَ	he was humble; it was hushed
+خَطَأ	خَطَأ	mistake, accident
+خَفِيف	خَفِيف	light (in weight)
+خَفِيّ	خَفِيّ	secret, hidden
+خَلّاق	خَلَّٰق	the Supreme Creator
+خَمْسِين	خَمۡسِين	fifty
+خَوالِف	خَوَالِف	those who stay behind (at home)
+خَوّان	خَوَّان	given to betrayal, treacherous
+خَوْض	خَوۡض	idle talk, vain discussion
+خَيْط	خَيۡط	thread
+خُبْر	خُبۡر	full knowledge, understanding
+خُسْر	خُسۡر	loss
+خُفْيَة	خُفۡيَة	secretly, in private
+خُلُق	خُلُق	character; custom, way
+خُوار	خُوَار	lowing (of a calf)
+خِيانَة	خِيَانَة	betrayal
+خِيَرَة	خِيَرَة	choice
+دائِم	دَآئِم	lasting, constant
+داخِل	دَٰخِل	one who enters
+دافِع	دَافِع	one who averts, preventer
+دَخَل	دَخَل	deceit, means of deceiving
+دَفْع	دَفۡع	repelling, holding back
+دَمْع	دَمۡع	tears
+دَنا	دَنَا	he drew near; he drew (it) close
+دَهْر	دَهۡر	time, a long age
+دُخان	دُخَان	smoke
+دُكَّتِ	دُكَّ	it was crushed, it was leveled
+دِيَة	دِيَة	blood money
+ذائِقُوا	ذَآئِق	one who will taste
+ذاكِر	ذَٰكِر	one who remembers (Allah)
+ذَلُول	ذَلُول	tamed, easy to use
+ذَنُوب	ذَنُوب	share (of punishment)
+ذُباب	ذُبَاب	fly
+ذُلِّلَتْ	ذَلَّلَ	he tamed, he made easy to reach
+ذِراع	ذِرَاع	foreleg, arm; cubit
+ذِمَّة	ذِمَّة	pact, bond of protection
+رابِع	رَابِع	fourth
+راسِخ	رَٰسِخ	firmly grounded (in knowledge)
+راعي	رَٰعِي	one who keeps (a trust), guardian
+راعِ	رَٰعَىٰ	he paid attention to, he had regard for
+رَأْفَة	رَأۡفَة	pity, tenderness
+رَأْى	رَأۡي	sight; opinion
+رَبَّيَ	رَبَّىٰ	he raised, he brought up (a child)
+رَبْوَة	رَبۡوَة	high ground, hill
+رَتَّلْ	رَتَّلَ	he recited slowly and clearly
+رَحُبَتْ	رَحُبَ	it was wide, it was spacious
+رَدّ	رَدّ	taking back; averting
+رَسّ	رَسّ	Ar-Rass (a well and its people)
+رَشاد	رَشَاد	the right way
+رَصَد	رَصَد	lying in wait; a guard
+رَضاعَة	رَضَاعَة	nursing, breastfeeding
+رَعَ	رَعَىٰ	he pastured (animals); he observed (a duty)
+رَعْد	رَعۡد	thunder
+رَفَث	رَفَث	sexual relations, intimate talk
+رَمِيم	رَمِيم	decayed, crumbled to dust
+رَهَق	رَهَق	burden; injustice
+رَوْضَة	رَوۡضَة	garden, flowering meadow
+رَيْحان	رَيۡحَان	scented plants; bounty
+رُباع	رُبَٰع	in fours, four at a time
+رُبُع	رُبُع	one fourth, a quarter
+رُفات	رُفَٰت	crumbled remains, dust
+رُكْن	رُكۡن	strong support, pillar
+زَجْرَة	زَجۡرَة	a single shout, a stern cry
+زَعِيم	زَعِيم	guarantor, one responsible
+زَعْم	زَعۡم	claim (often a false one)
+زَلَلْ	زَلَّ	he slipped, he erred
+زُجاجَة	زُجَاجَة	glass, glass vessel
+زُلْفَة	زُلۡفَة	early part of the night; near at hand
+زُمَر	زُمَر	groups, crowds
+زِلْزال	زِلۡزَال	shaking, quaking
+زِيادَة	زِيَادَة	increase, addition
+سائِغ	سَآئِغ	pleasant and easy to swallow
+سادِس	سَادِس	sixth
+ساهي	سَاهِي	heedless, neglectful
+سَبَإ	سَبَأ	Saba (Sheba)
+سَبْح	سَبۡح	swimming, gliding; busy work
+سَخِطَ	سَخِطَ	he was angry, he was displeased
+سَدِيد	سَدِيد	right, sound (speech)
+سَراب	سَرَاب	mirage
+سَراح	سَرَاح	release, letting go
+سَرّاء	سَرَّآء	ease, good times
+سَرْمَد	سَرۡمَد	unending, everlasting
+سَفاهَة	سَفَاهَة	foolishness
+سَقِيم	سَقِيم	sick, ill
+سَكْرَة	سَكۡرَة	stupor, intoxication
+سَلِيم	سَلِيم	sound, pure (heart)
+سَلَّطَ	سَلَّطَ	he gave power (over)
+سَلْم	سَلۡم	peace, truce
+سَمِيّ	سَمِيّ	one of the same name; one alike
+سَيْر	سَيۡر	journey; movement
+سَيْل	سَيۡل	flood, torrent
+سُبات	سُبَات	rest, deep sleep
+سُعُر	سُعُر	madness; blazing fires
+سُلالَة	سُلَٰلَة	extract, essence
+سُلَّم	سُلَّم	ladder, stairway
+سِجِّين	سِجِّين	Sijjin (the record of the wicked)
+سِخْرِيّ	سِخۡرِيّ	mockery, one made fun of
+سِدْر	سِدۡر	lote trees
+سِدْرَة	سِدۡرَة	lote tree
+سِراع	سِرَاع	in haste, hurrying
+سِقايَة	سِقَايَة	giving water to drink; drinking cup
+سِنّ	سِنّ	tooth
+شافِع	شَٰفِع	one who intercedes
+شَرَعَ	شَرَعَ	he ordained, he laid down (as law)
+شَطَط	شَطَط	going far beyond the truth
+شَفا	شَفَا	edge, brink
+شَقَقْ	شَقَّ	he split; he made it hard (for)
+شَمائِل	شَمَآئِل	left sides
+شَنَآن	شَنَـَٔان	hatred
+شَهِيق	شَهِيق	gasping, wailing
+شَهْوَة	شَهۡوَة	desire, lust
+شُكُور	شُكُور	thankfulness, thanks
+شِعْر	شِعۡر	poetry; hair (said shaʿr)
+صابِرَة	صَابِرَة	patient, steadfast (feminine)
+صالُوا	صَالُوا	those who will burn (in the Fire)
+صَبِيّ	صَبِيّ	child, young boy
+صَخْرَة	صَخۡرَة	rock
+صَدِيق	صَدِيق	friend
+صَدّ	صَدّ	keeping (people) away, hindering
+صَعِقَ	صَعِقَ	he fell dead, he fell senseless
+صَغَتْ	صَغَا	it inclined, it leaned (the heart)
+صَغِيرَة	صَغِيرَة	a small thing; small (feminine)
+صَفْح	صَفۡح	overlooking, pardoning; turning away
+صَلَبُ	صَلَبَ	he crucified
+صَلَحَ	صَلَحَ	he was righteous
+صَمُّ	صَمَّ	he was deaf, he became deaf
+صُلْب	صُلۡب	backbone, loins
+صُلْح	صُلۡح	peace settlement, reconciliation
+صُنْع	صُنۡع	work, handiwork
+صِبْغَة	صِبۡغَة	color, dye; the religion of Allah
+صِنْوان	صِنۡوَان	palm trees growing from one root
+ضارّ	ضَآرّ	one who harms
+ضَعُفَ	ضَعُفَ	he was weak, he became weak
+ضَيِّق	ضَيِّق	narrow, tight
+ضَيْق	ضَيۡق	distress, tightness (of heart)
+ضِرار	ضِرَار	causing harm on purpose
+طارِد	طَارِد	one who drives away
+طارِق	طَارِق	the night-comer (a bright star)
+طاقَة	طَاقَة	strength, ability
+طالُوت	طَالُوت	Talut (Saul)
+طَرِيّ	طَرِيّ	fresh, tender
+طَلاق	طَلَٰق	divorce
+طَلَعَت	طَلَعَ	it rose (of the sun)
+طَهُور	طَهُور	pure and purifying
+طَوِيل	طَوِيل	long
+طُلُوع	طُلُوع	rising (of the sun)
+طُوفان	طُوفَان	flood
+طُوًى	طُوًى	Tuwa (the sacred valley)
+ظالِمِي	ظَالِمِي	those who wrong (themselves)
+ظاهِرَة	ظَٰهِرَة	visible, apparent (feminine)
+ظَلُوم	ظَلُوم	deeply unjust
+ظَلِيل	ظَلِيل	shady, giving cool shade
+ظَلَّلْ	ظَلَّلَ	he shaded, he gave shade
+عارِض	عَارِض	approaching cloud
+عاصِف	عَاصِف	stormy
+عاصِفَة	عَاصِفَة	raging wind
+عالي	= عالِي
+عالِيَة	عَالِيَة	high, lofty (feminine)
+عَبَسَ	عَبَسَ	he frowned
+عَتِيد	عَتِيد	ready, at hand
+عَتِيق	عَتِيق	ancient
+عَجِيب	عَجِيب	amazing, strange
+عَدّ	عَدّ	counting
+عَدْو	عَدۡو	hostility, spite
+عَذْب	عَذۡب	sweet, fresh (water)
+عَراء	عَرَآء	bare, open land
+عَرَّفَ	عَرَّفَ	he made (something) known
+عَسِير	عَسِير	difficult
+عَشَرَة	عَشَرَة	ten
+عَصِيّ	عَصِيّ	disobedient
+عَضُد	عَضُد	upper arm; helper
+عَضُّ	عَضَّ	he bit
+عَظْم	عَظۡم	bone
+عَفْو	عَفۡو	pardoning; what can be spared
+عَقَبَة	عَقَبَة	steep, difficult path
+عَمي	عَمِي	blind (to the truth)
+عَمًى	عَمًى	blindness
+عَمّ	عَمّ	father's brother, paternal uncle
+عَنكَبُوت	عَنكَبُوت	spider
+عَيِي	عَيِيَ	he grew tired, he was unable
+عُتُوّ	عُتُوّ	insolence, defiance
+عُدْوَة	عُدۡوَة	side (of a valley)
+عُذْر	عُذۡر	excuse, justification
+عُرْف	عُرۡف	what is right; one after another
+عُرْوَة	عُرۡوَة	handhold
+عُسْرَة	عُسۡرَة	time of hardship; lack of money
+عُمْرَة	عُمۡرَة	ʿumrah, the lesser pilgrimage
+عِتِيّ	عِتِيّ	extreme old age; defiance
+عِجاف	عِجَاف	very thin, lean (of cows)
+عِشاء	عِشَآء	nightfall, early night
+عِصِيّ	عِصِيّ	staffs, sticks
+عِلِّيّ	عِلِّيُّون	'Illiyyun, the record of the righteous
+عِهْن	عِهۡن	wool, tufts of dyed wool
+عِيشَة	عِيشَة	life, state of living
+غائِط	غَآئِط	place to relieve oneself, toilet
+غافِر	غَافِر	one who forgives, Forgiver
+غَداة	غَدَوٰة	early morning
+غَرَبَت	غَرَبَ	it set (of the sun)
+غَسّاق	غَسَّاق	foul pus (in Hell)
+غَضْبان	غَضۡبَٰن	angry
+غَنِمْ	غَنِمَ	he won (as spoils of war)
+غَوْر	غَوۡر	sunken into the ground (of water)
+غَيابَت	غَيَٰبَة	dark bottom (of a well)
+غُثاء	غُثَآء	dead leaves, debris
+غُراب	غُرَاب	crow
+غُرُوب	غُرُوب	sunset, setting
+غُلْف	غُلۡف	wrapped, sealed off (of hearts)
+غِشاوَة	غِشَٰوَة	veil, covering (over the eyes)
+غِطاء	غِطَآء	cover, veil
+غِيضَ	غَاضَ	it sank away, it shrank
+فالِق	فَالِق	One who splits open
+فَتاة	فَتَاة	slave girl, young woman
+فَرَغْ	فَرَغَ	he finished; he attended to
+فَزَع	فَزَع	terror, great fright
+فَعّال	فَعَّال	Doer (of whatever He wills)
+فَلَك	فَلَك	orbit
+فُرادَى	فُرَٰدَىٰ	one by one, alone
+فِراق	فِرَاق	parting, separation
+فِرْدَوْس	فِرۡدَوۡس	Firdaws (highest part of Paradise)
+قاسِط	قَٰسِط	unjust, one who goes astray
+قَبَس	قَبَس	burning stick, piece of fire
+قَبِيل	قَبِيل	tribe, host; face to face
+قَبْضَة	قَبۡضَة	handful; grip
+قَدِمْ	قَدِمَ	he came to; he went ahead of
+قَسَم	قَسَم	oath
+قَسَمْ	قَسَمَ	he shared out, he divided
+قَلائِد	قَلَٰٓئِد	garlands (on animals for sacrifice)
+قَيَّضْ	قَيَّضَ	he assigned, he appointed
+قَيِّمَة	قَيِّمَة	upright, correct
+قُدُّوس	قُدُّوس	Most Holy, Most Pure
+قُطُوف	قُطُوف	clusters of fruit (to pick)
+قِرْطاس	قِرۡطَاس	parchment, sheet to write on
+قِسْطاس	قِسۡطَاس	balance, scales
+قِطَع	قِطَع	pieces; tracts (of land)
+قِطْر	قِطۡر	molten copper
+قِطْع	قِطۡع	part (of the night)
+كاشِفَة	كَاشِفَة	one that removes or reveals
+كاظِم	كَٰظِم	holding back anger; choked up
+كالُ	كَالَ	he measured out
+كامِلَة	كَامِلَة	complete, full
+كاهِن	كَاهِن	soothsayer, fortune-teller
+كَثُرَ	كَثُرَ	it was much, it was many
+كَثْرَة	كَثۡرَة	abundance, great number
+كَرَّمْ	كَرَّمَ	he gave honor to
+كَعْبَة	كَعۡبَة	the Kaʿbah
+كَفَّي	كَفّ	hand, palm
+كَلالَة	كَلَٰلَة	kalālah: one without parent or child
+كَهْل	كَهۡل	grown man, man in middle age
+كُرْسِيّ	كُرۡسِيّ	seat, throne; the Kursī of Allah
+كُسالَى	كُسَالَىٰ	lazy, sluggish
+كِبْر	كِبۡر	pride; the greater part
+كِبْرِياء	كِبۡرِيَآء	greatness, majesty
+كِذّاب	كِذَّاب	stubborn denial; false talk
+كِسْوَت	كِسۡوَة	clothing
+لَبَن	لَبَن	milk
+لَجُّ	لَجَّ	he persisted stubbornly
+لَذَّة	لَذَّة	delight, pleasure
+لَمْح	لَمۡح	blink, twinkling (of an eye)
+لُغُوب	لُغُوب	weariness, fatigue
+لُقْمان	لُقۡمَٰن	Luqman (a wise man)
+لِزام	لِزَام	bound to come, inevitable
+لِن	لَانَ	he was gentle; it softened
+مائِدَة	مَآئِدَة	table spread with food
+ماكِث	مَٰكِث	staying, remaining
+ماكِر	مَٰكِر	planner, one who plans
+مالِئ	مَالِئ	one who fills
+مَأْجُوج	مَأۡجُوج	Ma'juj (Magog)
+مَتاب	مَتَاب	turning back in repentance
+مَثانِي	مَثَانِي	oft-repeated (verses)
+مَثُوبَة	مَثُوبَة	reward, recompense
+مَجْمَع	مَجۡمَع	meeting place, junction
+مَجْمُوع	مَجۡمُوع	gathered, brought together
+مَحْجُور	مَحۡجُور	strictly forbidden, blocked off
+مَحْفُوظ	مَحۡفُوظ	guarded, preserved
+مَحْيا	مَحۡيَا	life, living
+مَخْمَصَة	مَخۡمَصَة	severe hunger
+مَدِين	مَدِين	judged, repaid (for deeds)
+مَدّ	مَدّ	extending, prolonging
+مَرَجَ	مَرَجَ	he let (two seas) flow freely
+مَرَح	مَرَح	proud swagger, insolence
+مَرِيد	مَرِيد	rebellious, defiant
+مَرْجان	مَرۡجَان	coral
+مَرْحَب	مَرۡحَبًا	welcome
+مَرْدُود	مَرۡدُود	turned back, averted; returned
+مَرْعَى	مَرۡعَىٰ	pasture
+مَرْقُوم	مَرۡقُوم	written, inscribed
+مَزِيد	مَزِيد	more, yet more
+مَسّ	مَسّ	a touch
+مَسْبُوق	مَسۡبُوق	outrun, outdone
+مَسْرُور	مَسۡرُور	happy, joyful
+مَسْكَنَة	مَسۡكَنَة	misery, poverty
+مَشْكُور	مَشۡكُور	appreciated, accepted with thanks
+مَصْفُوفَة	مَصۡفُوفَة	set out in rows
+مَعاذ	مَعَاذ	refuge (as in: Allah forbid)
+مَعارِج	مَعَارِج	stairways, ways of ascent
+مَعايِش	مَعَٰيِش	means of living
+مَعْرُوشَة	مَعۡرُوشَة	trellised (of gardens)
+مَعْصِيَت	مَعۡصِيَة	act of disobedience
+مَعْلُومَة	مَعۡلُومَة	known, set (of days or months)
+مَغْلُولَة	مَغۡلُولَة	chained, tied up (of a hand)
+مَفازَة	مَفَازَة	escape, safety
+مَفْرُوض	مَفۡرُوض	fixed, made binding
+مَقالِيد	مَقَالِيد	keys (of heaven and earth)
+مَقْضِيّ	مَقۡضِيّ	decreed, settled
+مَمْدُود	مَمۡدُود	stretched out, extensive
+مَنازِل	مَنَازِل	phases (of the moon), stages
+مَنثُور	مَنثُور	scattered
+مَنشُور	مَنشُور	spread open, unrolled
+مَنصُور	مَنصُور	helped, given victory
+مَنضُود	مَنضُود	layered, piled up
+مَنّاع	مَنَّاع	one who always withholds (good)
+مَهِّلِ	مَهَّلَ	he gave respite, he allowed time
+مَهْلِك	مَهۡلِك	destruction, perishing
+مَواخِر	مَوَاخِر	plowing through the waves (of ships)
+مَيْل	مَيۡل	leaning, inclination
+مُؤَذِّن	مُؤَذِّن	one who calls out, announcer
+مُؤْصَدَة	مُؤۡصَدَة	closed over, sealed shut
+مُبْتَلِي	مُبۡتَلِي	one who tests
+مُتَتابِعَيْن	مُتَتَابِع	consecutive, one after another
+مُتَصَدِّق	مُتَصَدِّق	one who gives charity
+مُتَعَمِّد	مُتَعَمِّد	one who does it on purpose
+مُتَّبَع	مُتَّبَع	followed, pursued
+مُثْقَل	مُثۡقَل	weighed down, overburdened
+مُجِيب	مُجِيب	one who answers, Responsive
+مُحِيطَة	مُحِيطَة	surrounding, closing in on
+مُحْدَث	مُحۡدَث	new, newly come
+مُحْصِن	مُحۡصِن	one who keeps chaste
+مُحْكَمَة	مُحۡكَمَة	clear, precise in meaning
+مُحْى	مُحۡيِي	Giver of life
+مُخَلَّد	مُخَلَّد	made to live forever
+مُخَلَّقَة	مُخَلَّقَة	formed, shaped
+مُرْتَفَق	مُرۡتَفَق	resting place
+مُزِّقْ	مَزَّقَ	he tore apart, he scattered
+مُسافِح	مُسَٰفِح	man who commits fornication
+مُسَبِّح	مُسَبِّح	one who glorifies (Allah)
+مُسَحَّر	مُسَحَّر	deeply under a spell
+مُسْتَعان	مُسۡتَعَان	the One whose help is sought
+مُسْتَمِرّ	مُسۡتَمِرّ	continuing, lasting
+مُسْتَمِع	مُسۡتَمِع	one who listens
+مُسْتَهْزِء	مُسۡتَهۡزِئ	one who mocks
+مُسْتَوْدَع	مُسۡتَوۡدَع	place of storage, resting place
+مُسْوَدّ	مُسۡوَدّ	darkened, turned dark
+مُشْتَرِك	مُشۡتَرِك	one who shares, sharing
+مُشْرِق	مُشۡرِق	at the time of sunrise
+مُصَيْطِر	مُصَيۡطِر	one in control, overseer
+مُصْرِخ	مُصۡرِخ	one who answers a cry for help
+مُطَلَّقَة	مُطَلَّقَة	divorced woman
+مُطْمَئِنّ	مُطۡمَئِنّ	at peace, content
+مُطْمَئِنَّة	مُطۡمَئِنَّة	at peace, secure (feminine)
+مُظْلِم	مُظۡلِم	dark; left in darkness
+مُغْني	مُغۡنِي	one who can avail, who averts (harm)
+مُفْتَري	مُفۡتَرِي	one who invents (lies)
+مُفْتَرًى	مُفۡتَرًى	invented, made up
+مُقَدَّس	مُقَدَّس	holy, made sacred
+مُقْتَصِد	مُقۡتَصِد	moderate, keeping a middle way
+مُلاقِي	= مُلاقُوا
+مُلِيم	مُلِيم	at fault, deserving blame
+مُلْتَحَد	مُلۡتَحَد	refuge, place to turn to
+مُمَزَّق	مُمَزَّق	complete tearing apart, scattering
+مُنزَل	مُنزَل	sent down; a landing place
+مُنقَلَب	مُنقَلَب	return, place to return to
+مُنَجُّو	مُنَجِّي	one who saves
+مُهَيْمِن	مُهَيۡمِن	guardian, one who watches over
+مُوسِع	مُوسِع	wealthy; one who expands
+مِرْصاد	مِرۡصَاد	lookout, place of lying in wait
+مِكْيال	مِكۡيَال	measure, measuring vessel
+مِلْح	مِلۡح	salty
+مِيراث	مِيرَٰث	heritage, inheritance
+نائِم	نَآئِم	asleep, sleeping
+نادِي	نَادِي	gathering; circle of supporters
+ناظِرَة	نَاظِرَة	looking; waiting to see
+نافَقُ	نَافَقَ	he was a hypocrite
+نافِلَة	نَافِلَة	extra (worship); an added gift
+نَجا	نَجَا	he escaped, he was saved
+نَجِيّ	نَجِيّ	in private talk, close conversation
+نَخْلَة	نَخۡلَة	a date palm
+نَدامَة	نَدَامَة	regret, remorse
+نَذْر	نَذۡر	a vow
+نَزْغ	نَزۡغ	an evil prompting
+نَسْتَدْرِجُ	ٱسۡتَدۡرَجَ	he led on step by step
+نَسْف	نَسۡف	scattering as dust
+نَسْل	نَسۡل	offspring, progeny
+نَضْرَة	نَضۡرَة	radiance, glow
+نَعْمَة	نَعۡمَة	ease, comfort, luxury
+نَقِير	نَقِير	speck on a date seed
+نَقْص	نَقۡص	loss, shortage
+نَقْض	نَقۡض	breaking (of a pledge)
+نَكَصَ	نَكَصَ	he turned back (on his heels)
+نَمْل	نَمۡل	ants
+نُسُك	نُسُك	sacrifice; acts of worship
+نُشُوز	نُشُوز	ill conduct (of a spouse)
+نُصِبَتْ	نَصَبَ	he set up firmly; he toiled
+نُعاس	نُعَاس	drowsiness, light sleep
+نُهَى	نُهَىٰ	good sense, understanding
+نِداء	نِدَآء	a call, a cry
+هالِك	هَالِك	perishing, one who perishes
+هَباء	هَبَآء	fine dust (in the air)
+هَدِيَّة	هَدِيَّة	gift
+هَزَمُ	هَزَمَ	he defeated
+هَشِيم	هَشِيم	dry, broken stalks
+هَلُمّ	هَلُمَّ	come; bring here
+هَيْئَة	هَيۡـَٔة	shape, form
+هَيْهات	هَيۡهَاتَ	far from it, how unlikely
+واصِب	وَاصِب	constant, lasting
+واقِعَة	وَاقِعَة	the Event (the Last Day)
+وَثاق	وَثَاق	bonds, a binding
+وَجِيه	وَجِيه	honored, of high standing
+وَجَّهْ	وَجَّهَ	he turned (his face); he directed
+وَدُود	وَدُود	Most Loving
+وَدْق	وَدۡق	rain
+وَرَدَ	وَرَدَ	he came to, he arrived at
+وَرَق	وَرَق	leaves
+وَزِير	وَزِير	helper, minister
+وَسِيلَة	وَسِيلَة	means of nearness (to Allah)
+وَطَر	وَطَر	a need, a want
+وَلايَت	وَلَٰيَة	protection, alliance
+وَهْن	وَهۡن	weakness
+وَيْ	وَيۡ	ah! (a cry of surprise or regret)
+وُثْقَى	وُثۡقَىٰ	firmest, most trustworthy
+وُكِّلَ	وَكَّلَ	he entrusted, he put in charge
+وِرْد	وِرۡد	watering place; thirsty (herd)
+يابِسَة	يَابِسَة	dry, dried up
+يَأْتَمِرُ	ٱئۡتَمَرَ	he consulted; he plotted
+يَأْجُوج	يَأۡجُوج	Ya'juj (Gog)
+يَبُورُ	بَارَ	it perished, it came to nothing
+يَتَخافَتُ	تَخَٰفَتَ	they whispered to one another
+يَتَخَيَّرُ	تَخَيَّرَ	he picked, he chose freely
+يَتَرَقَّبُ	تَرَقَّبَ	he was watchful, he was on the lookout
+يَتَعارَفُ	تَعَارَفَ	they got to know one another
+يَتَعَلَّمُ	تَعَلَّمَ	he learned
+يَتَكَبَّرُ	تَكَبَّرَ	he acted arrogantly
+يَتَماسَّ	تَمَآسَّ	they touched each other
+يَحُضُّ	حَضَّ	he urged, he encouraged
+يَحْبِسُ	حَبَسَ	he held back, he detained
+يَخْتانُ	ٱخۡتَانَ	he deceived, he betrayed (himself)
+يَخْتَصُّ	ٱخۡتَصَّ	he singled out, he chose
+يَخْدَعُ	خَدَعَ	he deceived
+يَخْصِفَ	خَصَفَ	he fastened together
+يَخْلُدْ	خَلَدَ	he lived forever, he stayed forever
+يَدُعُّ	دَعَّ	he pushed away harshly
+يَزْنُ	زَنَىٰ	he committed adultery or fornication
+يَسُبُّ	سَبَّ	he insulted, he reviled
+يَسْبَحُ	سَبَحَ	it floated, it swam (along its course)
+يَسْفِكُ	سَفَكَ	he shed (blood)
+يَشْفِ	شَفَىٰ	he healed, he cured
+يَصُمْ	صَامَ	he fasted
+يَطَّوَّفَ	ٱطَّوَّفَ	he walked around (as worship)
+يَطْمِثْ	طَمَثَ	he touched (a woman, in intimacy)
+يَعْرِشُ	عَرَشَ	he built, he put up
+يَعْزُبُ	عَزَبَ	it escaped notice, it was hidden
+يَعْصِرُ	عَصَرَ	he pressed (fruit for juice)
+يَفْجُرَ	فَجَرَ	he made (water) gush; he sinned openly
+يَفْسَحِ	فَسَحَ	he made room
+يَقْنُتْ	قَنَتَ	he obeyed devoutly
+يَلْتَفِتْ	ٱلۡتَفَتَ	he looked back, he turned around
+يَلْحَقُ	لَحِقَ	he caught up with, he joined
+يَلْهَثْ	لَهَثَ	it panted with its tongue out
+يَمِيزَ	مَازَ	he separated, he told apart
+يَمْحَقُ	مَحَقَ	he destroyed, he wiped out
+يَنبُوع	يَنۡبُوع	spring (of water)
+يَنسَخُ	نَسَخَ	he abrogated, he abolished
+يَنسِلُ	نَسَلَ	he rushed out, he hurried down
+يَهِيجُ	هَاجَ	it dried up, it withered
+يُبْلِيَ	أَبۡلَىٰ	he put through a test
+يُثْبِتُ	أَثۡبَتَ	he confirmed; he held captive
+يُحادُّ	= حادَّ
+يُحاوِرُ	حَاوَرَ	he talked with, he conversed
+يُحَذِّرُ	حَذَّرَ	he warned, he cautioned
+يُحَكِّمُ	حَكَّمَ	he appointed (someone) as judge
+يُحْبَرُ	حُبِرَ	he was made happy, he was delighted
+يُخادِعُ	خَٰدَعَ	he tried to deceive
+يُخالِفُ	خَالَفَ	he went against, he opposed
+يُخْسِرُ	أَخۡسَرَ	he gave less, he cut short (a measure)
+يُدْحِضُ	أَدۡحَضَ	he refuted, he made void
+يُدْهِنُ	أَدۡهَنَ	he compromised, he softened
+يُراءُ	رَآءَىٰ	he showed off
+يُزْجِي	أَزۡجَىٰ	he drove along gently
+يُسْحَبُ	سُحِبَ	he was dragged
+يُسْرَى	يُسۡرَىٰ	the easy way, ease
+يُشْعِرُ	أَشۡعَرَ	he made (someone) aware
+يُطاعُ	أُطِيعَ	he was obeyed
+يُعَظِّمْ	عَظَّمَ	he honored, he held in reverence
+يُعَقِّبْ	عَقَّبَ	he turned back, he looked back
+يُغاثُ	أُغِيثَ	he was given relief, he was given rain
+يُغادِرُ	غَادَرَ	he left behind, he left out
+يُمَحِّصَ	مَحَّصَ	he purified, he purged
+يُمَنِّي	مَنَّىٰ	he stirred false hopes
+يُنزَفُ	أَنزَفَ	he got drunk, lost his senses
+يُهَيِّئْ	هَيَّأَ	he prepared, he made ready
+يُهْرَعُ	هُرِعَ	he was rushed along, he hurried
+QUL:ذَٰنِك	ذَٰنِكَ	those two
+QUL:هَٰتَيْن	هَٰتَيۡنِ	these two (women)
+QUL:هَٰكَذَا	هَٰكَذَا	like this, so
+آزَر	ءَازَر	Azar (Ibrahim's father)
+آزَرَ	ءَازَرَ	it strengthened, he supported
+آسَفُ	ءَاسَفَ	he angered
+آسِن	ءَاسِن	stale, foul (of water)
+آفِل	ءَافِل	one that sets (as a star does)
+آمِر	ءَامِر	one who commands
+آمِنَة	ءَامِنَة	safe, secure (of a town)
+آمّ	ءَآمّ	one heading for (a place)
+آنِف	ءَانِف	just now, a moment ago
+أَبابِيل	أَبَابِيل	in flocks, group after group
+أَبارِيق	أَبَارِيق	jugs, pitchers
+أَبَقَ	أَبَقَ	he ran away
+أَبّ	أَبّ	pasture, fodder
+أَبْتَر	أَبۡتَر	cut off (from all good)
+أَبْرَمُ	أَبۡرَمَ	he settled firmly, he resolved on
+أَبْشِرُ	أَبۡشَرَ	he received good news gladly
+أَبْكَى	أَبۡكَىٰ	he made (someone) weep
+أَتَوَكَّؤُا۟	تَوَكَّأَ	he leaned (on something)
+أَتْقَنَ	أَتۡقَنَ	he perfected
+أَثارَة	أَثَٰرَة	trace, remnant (of knowledge)
+أَثام	أَثَام	penalty for sin
+أَثْقَلَت	أَثۡقَلَ	she grew heavy (with child)
+أَثْل	أَثۡل	tamarisk trees
+أَجِنَّة	أَجِنَّة	babies in the womb
+أَجْدَر	أَجۡدَر	more likely, more fitting
+أَجْل	أَجۡل	sake (min ajl: because of)
+أَجْلِبْ	أَجۡلَبَ	he rallied (troops) against
+أَحِبّاؤ	أَحِبَّآء	loved ones, beloved ones
+أَحْتَنِكَ	ٱحۡتَنَكَ	he took control of, he mastered
+أَحْرَص	أَحۡرَص	most greedy
+أَحْصَى#R	أَحۡصَىٰ	better at counting, more precise
+أَحْقاب	أَحۡقَاب	long ages
+أَحْقاف	أَحۡقَاف	Al-Ahqaf (the sand dunes, land of ʿĀd)
+أَحْمال	أَحۡمَال	pregnancies, unborn children
+أَحْمَد	أَحۡمَد	Ahmad (a name of the Prophet Muhammad)
+أَحْوَى	أَحۡوَىٰ	dark, blackened
+أَخْزَى	أَخۡزَىٰ	more disgraceful
+أَخْضَر	أَخۡضَر	green
+أَخْفَى	أَخۡفَىٰ	more hidden, still more secret
+أَداء	أَدَآء	payment, handing over
+أَدْهَى	أَدۡهَىٰ	more disastrous
+أَذاعُ	أَذَاعَ	he spread (news)
+أَذان	أَذَٰن	announcement, proclamation
+أَرْجائ	أَرۡجَآء	edges, sides
+أَرْسَى	أَرۡسَىٰ	he set firmly in place
+أَزَلَّ	أَزَلَّ	he caused (someone) to slip
+أَزِفَتِ	أَزِفَ	it drew near
+أَزّ	أَزّ	a stirring up, goading
+أَزْر	أَزۡر	strength, back
+أَسَلْ	أَسَالَ	he made (something) flow
+أَسْبَغَ	أَسۡبَغَ	he gave in full, he lavished
+أَسْتَخْلِصْ	ٱسۡتَخۡلَصَ	he chose (someone) for himself
+أَسْخَطَ	أَسۡخَطَ	he angered (someone)
+أَسْر	أَسۡر	frame, build (of the body)
+أَسْفَرَ	أَسۡفَرَ	it grew bright (the morning)
+أَسْوَد	أَسۡوَد	black
+أَشارَتْ	أَشَارَ	he pointed (to)
+أَشَقّ	أَشَقّ	harder, more severe
+أَشْراط	أَشۡرَاط	signs (of the Hour)
+أَشْرَقَتِ	أَشۡرَقَ	it shone, it lit up
+أَشْكُوا۟	شَكَا	he complained (of his grief)
+أَصَمَّ	أَصَمَّ	he made (someone) deaf
+أَصْبُ	صَبَا	he inclined, he yielded (to desire)
+أَصْواف	أَصۡوَاف	wool (of sheep)
+أَضْحَكَ	أَضۡحَكَ	he made (someone) laugh
+أَطْغَى	أَطۡغَىٰ	more rebellious
+أَطْغَيْ	أَطۡغَىٰ	he made (someone) cross the limits
+أَطْوار	أَطۡوَار	stages
+أَظْفَرَ	أَظۡفَرَ	he gave (someone) victory
+أَظْلَمَ	أَظۡلَمَ	it grew dark
+أَعِيبَ	عَابَ	he damaged, he put a flaw in
+أَعْثَرْ	أَعۡثَرَ	he let (something) be found out
+أَعْجَلَ	أَعۡجَلَ	he made (someone) hurry
+أَعْجَمِين	أَعۡجَم	a non-Arab
+أَعْقَبَ	أَعۡقَبَ	he made (something) follow as a result
+أَعْنَتَ	أَعۡنَتَ	he put (someone) in difficulty
+أَغْطَشَ	أَغۡطَشَ	he made (the night) dark
+أَغْفَلْ	أَغۡفَلَ	he made (someone) heedless
+أَفاقَ	أَفَاقَ	he came to, he recovered
+أَفْصَح	أَفۡصَح	more eloquent, clearer in speech
+أَفْضَى	أَفۡضَىٰ	he was intimate with
+أَفْنان	أَفۡنَان	branches
+أَقاوِيل	أَقَاوِيل	made-up sayings
+أَقَلَّتْ	أَقَلَّ	it lifted, it carried
+أَقْبَرَ	أَقۡبَرَ	he gave (someone) a grave
+أَقْدَم	أَقۡدَم	oldest, earliest (of forefathers)
+أَقْفال	أَقۡفَال	locks
+أَقْلِعِ	أَقۡلَعَ	it stopped, it held back
+أَقْنَى	أَقۡنَىٰ	he gave possessions, he satisfied
+أَقْوات	أَقۡوَٰت	provisions, food
+أَكّال	أَكَّٰل	greedy eater, devourer
+أَكْبَرْ	أَكۡبَرَ	he was in awe of
+أَكْدَى	أَكۡدَىٰ	he held back, he stopped giving
+أَكْفَرَ	أَكۡفَرَ	how ungrateful (he is)
+أَكْفِلْ	أَكۡفَلَ	he put in (someone's) care
+أَكْنان	أَكۡنَٰن	shelters, hiding places
+أَلَ	أَلَانَ	he made soft
+أَلَتْ	أَلَتَ	he reduced, he cut short
+أَلَدّ	أَلَدّ	fiercest in argument
+أَلْفاف	أَلۡفَاف	dense, thickly grown (gardens)
+أَلْقاب	أَلۡقَٰب	nicknames
+أَلْهَمَ	أَلۡهَمَ	he inspired
+أَمام	أَمَام	in front, ahead
+أَمَرّ	أَمَرّ	more bitter
+أَمّارَة	أَمَّارَة	ever urging (to evil)
+أَمْت	أَمۡت	unevenness, a rise or dip
+أَمْثَل	أَمۡثَل	best, most sensible
+أَمْشاج	أَمۡشَاج	mixed, a mixture
+أَمْعاء	أَمۡعَآء	intestines
+أَمْكَنَ	أَمۡكَنَ	he gave power (over someone)
+أَمْهِلْ	أَمۡهَلَ	he gave respite, he let be
+أَنام	أَنَام	all living creatures
+أَنامِل	أَنَامِل	fingertips
+أَنقَضَ	أَنقَضَ	it weighed down heavily
+أَنكاث	أَنكَٰث	untwisted strands (of yarn)
+أَنكال	أَنكَال	shackles, heavy chains
+أَنكَر	أَنكَر	harshest, most unpleasant
+أَهَمَّتْ	أَهَمَّ	it worried, it troubled
+أَهُشُّ	هَشَّ	he beat down leaves (for sheep)
+أَهِلَّة	أَهِلَّة	new moons, crescents
+أَهْوَن	أَهۡوَن	easier
+أَوِّبِ	أَوَّبَ	he echoed, he repeated (praise)
+أَوْبار	أَوۡبَار	camel hair, soft fur
+أَوْجَفْ	أَوۡجَفَ	he spurred on (horses)
+أَوْرَدَ	أَوۡرَدَ	he led down to
+أَوْضَعُ	أَوۡضَعَ	he rushed about (causing trouble)
+أَوْلَيان	أَوۡلَيَٰن	the two with the best claim
+أَوْهَن	أَوۡهَن	weakest, frailest
+أَيامَى	أَيَٰمَىٰ	unmarried people
+أَيْقاظ	أَيۡقَاظ	awake
+أُخْدُود	أُخۡدُود	trench, ditch (of fire)
+أُشْرِبُ	أُشۡرِبَ	he was made to drink in, to absorb
+أُعِيذُ	أَعَاذَ	he put (someone) under protection
+أُفَوِّضُ	فَوَّضَ	he entrusted
+أُقِّتَتْ	أُقِّتَ	it was given its set time
+إِجْرام	إِجۡرَام	crime, doing wrong
+إِدّ	إِدّ	outrageous, monstrous
+إِدْبار	إِدۡبَٰر	setting, fading (of the stars)
+إِرَم	إِرَم	Iram (of the people of ʿĀd)
+إِرْبَة	إِرۡبَة	physical desire (for women)
+إِرْصاد	إِرۡصَاد	lying in wait, an outpost
+إِشْراق	إِشۡرَاق	sunrise
+إِصْباح	إِصۡبَاح	daybreak
+إِعْصار	إِعۡصَار	whirlwind
+إِقامَت	إِقَامَة	staying, making camp
+إِلْحاد	إِلۡحَاد	deviation from what is right
+إِلْحاف	إِلۡحَاف	pestering, asking over and over
+إِمْر	إِمۡر	grave, terrible (thing)
+إِمْساك	إِمۡسَاك	keeping, holding on to
+إِنسِيّ	إِنسِيّ	a human being
+إِنشاء	إِنشَآء	making, bringing into being
+إِنفاق	إِنفَاق	spending
+إِنَى	إِنَىٰ	readiness (of a meal)
+إِي	إِي	yes indeed (with an oath)
+إِياب	إِيَاب	return, coming back
+اؤْتُمِنَ	ٱؤۡتُمِنَ	he was entrusted
+ابْتَدَعُ	ٱبۡتَدَعَ	he invented, he innovated
+ابْلَعِ	بَلِعَ	he swallowed
+اتَّسَقَ	ٱتَّسَقَ	it became full (the moon)
+اتِّخاذ	ٱتِّخَاذ	taking (as), adopting
+اثّاقَلْ	ٱثَّاقَلَ	he sank down heavily, he held back
+اثْبُتُ	ثَبَتَ	he stood firm
+اجْتَرَحُ	ٱجۡتَرَحَ	he committed (evil)
+اجْتُثَّتْ	ٱجۡتُثَّ	it was uprooted
+اجْنُبْ	جَنَبَ	he kept (someone) away
+احْتَرَقَتْ	ٱحۡتَرَقَ	it burned, it was burnt up
+اخْتِلاق	ٱخۡتِلَٰق	fabrication, made-up lie
+اخْسَأُ	خَسَأَ	he was driven off in disgrace
+اخْلَعْ	خَلَعَ	he took off (shoes)
+ادّارَأَ	ٱدَّٰرَأَ	they disputed, they blamed one another
+ادَّكَرَ	ٱدَّكَرَ	he remembered (after a time)
+ازَّيَّنَتْ	ٱزَّيَّنَ	it was adorned, it became beautiful
+ازْدُجِرَ	ٱزۡدُجِرَ	he was driven off, he was rebuked
+اسْتَجارَ	ٱسۡتَجَارَ	he asked for protection
+اسْتَرَقَ	ٱسۡتَرَقَ	he stole (a hearing), he eavesdropped
+اسْتَرْهَبُ	ٱسۡتَرۡهَبَ	he struck terror into (people)
+اسْتَزَلَّ	ٱسۡتَزَلَّ	he lured (someone) into a slip
+اسْتَطْعَمَ	ٱسۡتَطۡعَمَ	he asked for food
+اسْتَعْصَمَ	ٱسۡتَعۡصَمَ	he firmly refused (to sin)
+اسْتَعْلَى	ٱسۡتَعۡلَىٰ	he came out on top
+اسْتَعْمَرَ	ٱسۡتَعۡمَرَ	he settled (people in a land)
+اسْتَغْلَظَ	ٱسۡتَغۡلَظَ	it grew thick
+اسْتَقَرَّ	ٱسۡتَقَرَّ	it stayed firm in its place
+اسْتَهْوَتْ	ٱسۡتَهۡوَىٰ	he lured astray
+اسْتَوْقَدَ	ٱسۡتَوۡقَدَ	he made a fire, he kindled
+اسْتُحْفِظُ	ٱسۡتُحۡفِظَ	he was entrusted (to keep)
+اسْتِبْدال	ٱسۡتِبۡدَال	replacing one with another
+اسْتِحْياء	ٱسۡتِحۡيَآء	shyness, modesty
+اسْتِعْجال	ٱسۡتِعۡجَال	seeking to hasten
+اسْتِغْفار	ٱسۡتِغۡفَار	asking for forgiveness
+اشْتَدَّتْ	ٱشۡتَدَّ	it grew strong, it blew hard
+اشْتَعَلَ	ٱشۡتَعَلَ	it flared up, it blazed
+اشْمَأَزَّتْ	ٱشۡمَأَزَّ	it shrank in disgust (the heart)
+اصْدَعْ	صَدَعَ	he proclaimed openly
+اصْطادُ	ٱصۡطَادَ	he hunted
+اصْطَنَعْ	ٱصۡطَنَعَ	he chose and prepared (for himself)
+اطْرَحُ	طَرَحَ	he threw, he cast away
+اعْتَبِرُ	ٱعۡتَبَرَ	he took a lesson
+اعْتَرَى	ٱعۡتَرَىٰ	it came over (someone), it afflicted
+اعْتَمَرَ	ٱعۡتَمَرَ	he performed ʿumrah
+اعْتِلُ	عَتَلَ	he dragged roughly
+اغْتَرَفَ	ٱغۡتَرَفَ	he scooped up (water by hand)
+اغْسِلُ	غَسَلَ	he washed
+اقْتَحَمَ	ٱقۡتَحَمَ	he plunged into, he took on
+اقْتَدِهْ	ٱقۡتَدَىٰ	he followed (an example)
+اقْصِدْ	قَصَدَ	he was moderate (in his pace)
+اكْتَتَبَ	ٱكۡتَتَبَ	he had (it) written down
+اللّات	ٱللَّٰت	al-Lat (an idol)
+الْتَفَّتِ	ٱلۡتَفَّ	it wrapped around (another)
+الْتَقَمَ	ٱلۡتَقَمَ	it swallowed (whole)
+الْتَمِسُ	ٱلۡتَمَسَ	he searched for, he looked for
+الْعُزَّى	ٱلۡعُزَّىٰ	al-'Uzza (an idol)
+الْغَ	لَغِيَ	he made noise, he talked idly
+امْتازُ	ٱمۡتَٰزَ	he stood apart
+امْتَلَأْ	ٱمۡتَلَأَ	it became full
+امْرَأ	= امْرِئ
+امْرُؤٌا	= امْرِئ
+انبِعاث	ٱنۡبِعَاث	setting out, going forth
+انتَثَرَتْ	ٱنتَثَرَ	it scattered, it fell apart
+انصَرَفُ	ٱنصَرَفَ	he turned away, he left
+انفَجَرَتْ	ٱنفَجَرَ	it gushed out
+انفَطَرَتْ	ٱنفَطَرَ	it split apart
+انفَلَقَ	ٱنفَلَقَ	it split in two, it parted
+انفِصام	ٱنفِصَام	breaking
+انكَدَرَتْ	ٱنكَدَرَ	it fell and lost its light
+انْحَرْ	نَحَرَ	he sacrificed (an animal)
+انْهارَ	ٱنۡهَارَ	it collapsed
+انۢبَجَسَتْ	ٱنۡبَجَسَ	it gushed forth
+انۢبَعَثَ	ٱنۡبَعَثَ	he rose up, he rushed out
+بائِس	بَآئِس	one in misery, very poor
+بابِل	بَابِل	Babil (Babylon)
+باد	بَاد	visitor from outside, desert nomad
+بادي	بَادِي	one who lives in the desert
+بادِي	بَادِي	at first glance, on the surface
+بارِز	بَٰرِز	coming out into the open
+بارِزَة	بَارِزَة	laid bare, plainly in view
+بازِغ	بَازِغ	rising (of the moon)
+بازِغَة	بَازِغَة	rising (of the sun)
+باسِرَة	بَاسِرَة	gloomy, scowling (of faces)
+باسِقَة	بَاسِقَة	tall, towering (of palms)
+باطِنَة	بَاطِنَة	hidden, unseen (of favors)
+باعِدْ	بَٰعَدَ	he set far apart
+باق	بَاق	lasting, never ending
+بَئِيس	بَـِٔيس	severe, dreadful
+بَثّ	بَثّ	deep grief, anguish
+بَحِيرَة	بَحِيرَة	a she-camel set free for idols
+بَدَل	بَدَل	exchange, substitute
+بَدَن	بَدَن	body
+بَدْر	بَدۡر	Badr (site of the first great battle)
+بَدْو	بَدۡو	desert, nomad life
+بَراء	بَرَآء	having no part in, free of
+بَرَد	بَرَد	hail
+بَرِقَ	بَرِقَ	it was dazzled (of the sight)
+بَسَرَ	بَسَرَ	he scowled
+بَسّ	بَسّ	crumbling to dust
+بَسْط	بَسۡط	stretching out fully
+بَصَل	بَصَل	onions
+بَطَر	بَطَر	boastful pride, ingratitude
+بَطَلَ	بَطَلَ	it came to nothing
+بَطِرَتْ	بَطِرَ	it grew proud and ungrateful
+بَعُوضَة	بَعُوضَة	mosquito, gnat
+بَقْل	بَقۡل	green herbs, leafy vegetables
+بَكَّة	بَكَّة	Bakkah (Makkah)
+بَلِيغ	بَلِيغ	eloquent, reaching the heart
+بَنّاء	بَنَّآء	builder
+بَهْجَة	بَهۡجَة	beauty, delight
+بَوار	بَوَار	ruin
+بَيِّن	بَيِّن	clear, plain
+بَيْض	بَيۡض	eggs
+بُدْن	بُدۡن	sacrificial camels and cattle
+بُسَّتِ	بُسَّ	it was crumbled to dust
+بُقْعَة	بُقۡعَة	spot, piece of ground
+بُكِيّ	بُكِيّ	weeping, in tears (of a group)
+بِئْر	بِئۡر	well
+بِدار	بِدَار	haste, hurrying ahead
+بِدْع	بِدۡع	something new, first of its kind
+بِساط	بِسَاط	wide expanse, spread like a carpet
+بِغاء	بِغَآء	prostitution
+بِغال	بِغَال	mules
+بِيَع	بِيَع	churches
+تائِب	تَٰٓئِب	one who repents
+تائِبَة	تَٰٓئِبَة	woman who repents
+تالِيَة	تَٰلِيَة	one who recites
+تَأْجُرَ	أَجَرَ	he worked for hire
+تَأْسِرُ	أَسَرَ	he took captive
+تَؤُزُّ	أَزَّ	he stirred up, he goaded
+تَباب	تَبَاب	ruin, loss
+تَبار	تَبَار	destruction, ruin
+تَبايَعْ	تَبَايَعَ	he traded (with another)
+تَبَتَّلْ	تَبَتَّلَ	he devoted himself fully
+تَبَرَّجْ	تَبَرَّجَ	she displayed her beauty
+تَبَرُّج	تَبَرُّج	displaying one's beauty
+تَبَسَّمَ	تَبَسَّمَ	he smiled
+تَبِيدَ	بَادَ	it perished, it came to an end
+تَبِيع	تَبِيع	one who pursues a claim, avenger
+تَبْتِيل	تَبۡتِيل	full devotion
+تَبْذِير	تَبۡذِير	wasteful spending
+تَبْصِرَة	تَبۡصِرَة	something that gives insight
+تَتَجافَى	تَجَافَىٰ	it drew away, it kept apart
+تَتَقَلَّبُ	تَقَلَّبَ	it turned over (in fear)
+تَتْبِيب	تَتۡبِيب	bringing to ruin
+تَتْرا	تَتۡرَا	one after another
+تَثْرِيب	تَثۡرِيب	blame, reproach
+تَجَسَّسُ	تَجَسَّسَ	he spied, he pried
+تَجُوعَ	جَاعَ	he was hungry
+تَحاضُّ	تَحَٰٓضَّ	they urged one another
+تَحاوُر	تَحَاوُر	conversation, dialogue
+تَحَرَّ	تَحَرَّىٰ	he sought out, he aimed for
+تَحَسَّسُ	تَحَسَّسَ	he searched for news, he inquired
+تَحَصُّن	تَحَصُّن	keeping chaste, chastity
+تَحُسُّ	حَسَّ	he killed, he cut down
+تَحِلَّة	تَحِلَّة	release (from an oath)
+تَحِيدُ	حَادَ	he turned away, he avoided
+تَحْرُثُ	حَرَثَ	he tilled, he sowed
+تَحْلِقُ	حَلَقَ	he shaved
+تَحْنَثْ	حَنِثَ	he broke his oath
+تَخاصُم	تَخَاصُم	quarreling with one another
+تَخَلَّتْ	تَخَلَّىٰ	it emptied itself
+تَخَوُّف	تَخَوُّف	gradual wasting away; dread
+تَخُطُّ	خَطَّ	he wrote (by hand)
+تَخْسِير	تَخۡسِير	causing loss, ruin
+تَخْضَعْ	خَضَعَ	he was soft (in speech), he gave in
+تَخْفِيف	تَخۡفِيف	lightening, easing
+تَخْوِيف	تَخۡوِيف	frightening, warning
+تَدايَن	تَدَايَنَ	he gave or took a loan
+تَدَلَّى	تَدَلَّىٰ	he came down, he drew nearer
+تَدُورُ	دَارَ	it turned, it rolled
+تَدَّخِرُ	ٱدَّخَرَ	he stored up
+تَذُودَ	ذَادَ	he held back, he drove off
+تَذْرُو	ذَرَا	it scattered, it blew away
+تَذْكِير	تَذۡكِير	reminding
+تَذْلِيل	تَذۡلِيل	being brought low (within reach)
+تَذْهَلُ	ذَهَلَ	he forgot (out of shock)
+تَرائِب	تَرَآئِب	ribs, chest bones
+تَراقِي	تَرَاقِي	collarbones
+تَرَبُّص	تَرَبُّص	waiting, waiting period
+تَرَدَّى	تَرَدَّىٰ	he fell (to ruin)
+تَرْدَى	رَدِيَ	he perished
+تَرْقَى	رَقِيَ	he climbed, he ascended
+تَزاوَرُ	تَزَٰوَرَ	it leaned away, it turned aside
+تَزَوَّدُ	تَزَوَّدَ	he took provisions
+تَزَيَّلُ	تَزَيَّلَ	he became separate, he stood apart
+تَزْدَرِي	ٱزۡدَرَىٰ	he looked down on, he scorned
+تَسَوَّرُ	تَسَوَّرَ	he climbed over a wall
+تَسُرُّ	سَرَّ	it pleased, it delighted
+تَسْتَأْنِسُ	ٱسۡتَأۡنَسَ	he asked leave, he sought a welcome
+تَسْتَبِينَ	ٱسۡتَبَانَ	it became plain, it showed clearly
+تَسْتَتِرُ	ٱسۡتَتَرَ	he covered himself, he hid
+تَسْتَرْضِعُ	ٱسۡتَرۡضَعَ	he sought a wet nurse
+تَسْتَقْسِمُ	ٱسۡتَقۡسَمَ	he sought decisions by drawing lots
+تَسْرَحُ	سَرَحَ	he took (cattle) out to graze
+تَسْرِيح	تَسۡرِيح	letting (a wife) go, release
+تَسْمِيَة	تَسۡمِيَة	naming, giving names
+تَسْنِيم	تَسۡنِيم	Tasnim (a spring in Paradise)
+تَشاوُر	تَشَاوُر	consulting one another
+تَشِيعَ	شَاعَ	it spread, it became widespread
+تَشْتَكِي	ٱشۡتَكَىٰ	he brought his complaint (to)
+تَشْخَصُ	شَخَصَ	it stared in horror (the eyes)
+تَصَدَّى	تَصَدَّىٰ	he gave his attention (to)
+تَصِيرُ	صَارَ	it ended up, it came (to)
+تَصْدِيَة	تَصۡدِيَة	clapping of hands
+تَصْلِيَة	تَصۡلِيَة	burning (someone in the Fire)
+تَضَرَّعُ	= يَتَضَرَّعُ
+تَضْحَى	ضَحِيَ	he was exposed to the sun's heat
+تَضْلِيل	تَضۡلِيل	making (a plot) fail
+تَطاوَلَ	تَطَاوَلَ	it stretched on (of time)
+تَطْهِير	تَطۡهِير	thorough purifying
+تَظْمَؤُا۟	ظَمِئَ	he was thirsty
+تَعاسَرْ	تَعَاسَرَ	they could not agree
+تَعاطَى	تَعَاطَىٰ	he reached out and took (it) in hand
+تَعَجَّلَ	تَعَجَّلَ	he hurried, he left early
+تَعَفُّف	تَعَفُّف	self-restraint (in not asking)
+تَعَمَّدَتْ	تَعَمَّدَ	he did it on purpose
+تَعُولُ	عَالَ	he was unfair, he leaned to one side
+تَعِيَ	وَعَىٰ	he took in and remembered
+تَعْبَثُ	عَبِثَ	he amused himself pointlessly
+تَعْبُرُ	عَبَرَ	he interpreted (a dream)
+تَعْتَدُّ	ٱعۡتَدَّ	he counted (a waiting period)
+تَعْرَى	عَرِيَ	he was unclothed
+تَعْس	تَعۡس	ruin, misery (said as a curse)
+تَغابُن	تَغَابُن	mutual loss and gain
+تَغَشَّى	تَغَشَّىٰ	he covered, he lay with (his wife)
+تَغَيُّظ	تَغَيُّظ	raging, fury (of the Fire)
+تَغْتَسِلُ	ٱغۡتَسَلَ	he bathed, he washed his whole body
+تَغْفُلُ	غَفَلَ	he was heedless, he neglected
+تَفاخُر	تَفَاخُر	boasting to one another
+تَفاوُت	تَفَٰوُت	flaw, unevenness
+تَفَث	تَفَث	unkempt state during pilgrimage
+تَفَسَّحُ	تَفَسَّحَ	he moved over to make room
+تَفَقَّدَ	تَفَقَّدَ	he looked over, he checked on
+تَفَكَّهُ	تَفَكَّهَ	he wondered in shock, he regretted
+تَفْتَؤُا۟	فَتِئَ	he ceased (to do something)
+تَفْرِيق	تَفۡرِيق	causing division
+تَفْسِير	تَفۡسِير	explanation
+تَفْضَحُ	فَضَحَ	he disgraced, he shamed
+تَقاسَمُ	تَقَاسَمَ	they swore to one another
+تَقْتِيل	تَقۡتِيل	slaughter, killing without mercy
+تَقْرِضُ	قَرَضَ	it turned aside, it passed by
+تَقْشَعِرُّ	ٱقۡشَعَرَّ	it shivered (of the skin)
+تَقْصُرُ	قَصَرَ	he shortened (the prayer)
+تَقْفُ	قَفَا	he followed, he pursued
+تَقْهَرْ	قَهَرَ	he oppressed, he overpowered
+تَقْوِيم	تَقۡوِيم	form, upright build
+تَكْبِير	تَكۡبِير	declaring (Allah's) greatness
+تَكْذِيب	تَكۡذِيب	denying, calling it a lie
+تَكْلِيم	تَكۡلِيم	speaking directly (to someone)
+تَلاق	تَلَاق	meeting, coming together
+تَلَذُّ	لَذَّ	it delighted in (of the eye)
+تَلَظَّى	تَلَظَّىٰ	it blazed
+تَلَهَّى	تَلَهَّىٰ	he let himself be distracted
+تَلَّ	تَلَّ	he laid (him) down
+تَلْفَحُ	لَفَحَ	it scorched, it burned
+تَلْفِتَ	لَفَتَ	he turned (someone) away
+تَمام	تَمَام	completion, perfecting
+تَمَثَّلَ	تَمَثَّلَ	he took the form of
+تَمَيَّزُ	تَمَيَّزَ	it burst apart
+تَمْرَحُ	مَرِحَ	he rejoiced with insolence
+تَمْهِيد	تَمۡهِيد	making smooth and easy
+تَنابَزُ	تَنَابَزَ	they called each other names
+تَناد	تَنَاد	calling out to one another
+تَنادَ	تَنَادَىٰ	they called out to one another
+تَناصَرُ	تَنَاصَرَ	they helped one another
+تَناوُش	تَنَاوُش	reaching out, taking hold
+تَنكِيل	تَنكِيل	making a harsh example of
+تَنَفَّسَ	تَنَفَّسَ	it breathed (the breaking dawn)
+تَنُوأُ	نَآءَ	it weighed down, was a burden
+تَنِيَ	وَنَىٰ	he slackened, he grew weary
+تَنۢبُتُ	نَبَتَ	it grew, it sprouted
+تَهَجَّدْ	تَهَجَّدَ	he woke at night to pray
+تَهْلُكَة	تَهۡلُكَة	ruin, destruction
+تَواعَد	تَوَاعَدَ	they made an appointment
+تَوَجَّهَ	تَوَجَّهَ	he headed toward
+تَوْب	تَوۡب	repenting, turning back
+تَوْصِيَة	تَوۡصِيَة	making a will
+تَوْكِيد	تَوۡكِيد	confirming, making firm
+تُبَذِّرْ	بَذَّرَ	he squandered, he wasted
+تُبْقِي	أَبۡقَىٰ	it spared, it left over
+تُحَرِّكْ	حَرَّكَ	he moved (something)
+تُخافِتْ	خَافَتَ	he lowered his voice, he whispered
+تُخالِطُ	خَالَطَ	he mixed with, he associated with
+تُدِيرُ	أَدَارَ	he passed (it) from hand to hand
+تُذِلُّ	أَذَلَّ	he humiliated, he brought low
+تُراث	تُرَاث	inheritance, what the dead leave
+تُرِيحُ	أَرَاحَ	he brought (cattle) home in the evening
+تُرْهِبُ	أَرۡهَبَ	he frightened, he terrified
+تُساقِطْ	سَٰقَطَ	it dropped (its fruit), it let fall
+تُسَوَّى	سُوِّيَ	it was leveled (over them)
+تُسِيمُ	أَسَامَ	he put (cattle) out to pasture
+تُشْطِطْ	أَشَطَّ	he was unjust, he went too far
+تُشْمِتْ	أَشۡمَتَ	he let (enemies) gloat
+تُصَعِّرْ	صَعَّرَ	he turned (his cheek) in pride
+تُصْعِدُ	أَصۡعَدَ	he climbed away, he ran uphill
+تُضَيِّقُ	ضَيَّقَ	he made things hard (for someone)
+تُعِزُّ	أَعَزَّ	he gave honor
+تُغْمِضُ	أَغۡمَضَ	he shut his eyes (to a flaw)
+تُفادُ	فَٰدَىٰ	he paid ransom for (captives)
+تُفَتَّحُ	فُتِّحَ	it was opened up
+تُفَنِّدُ	فَنَّدَ	he thought (someone) weak in mind
+تُقاة	تُقَىٰة	guarding oneself, a precaution
+تُقْلَبُ	قُلِبَ	he was returned, turned back
+تُكْوَى	كُوِيَ	it was branded (with fire)
+تُمارِ	مَارَىٰ	he argued, he disputed
+تُمْسُ	أَمۡسَىٰ	he reached the evening
+تُورُ	أَوۡرَىٰ	he struck (a fire), he kindled
+تُوعِدُ	أَوۡعَدَ	he threatened
+تُوَقِّرُ	وَقَّرَ	he honored, he respected
+تِبْيان	تِبۡيَٰن	full explanation
+تِلاوَت	تِلَاوَة	recitation
+تِين	تِين	fig
+ثالِثَة	ثَالِثَة	third (said of a female)
+ثامِن	ثَامِن	eighth (in order)
+ثاوِي	ثَاوِي	one who lives in a place
+ثَبَّطَ	ثَبَّطَ	he held (someone) back
+ثَجّاج	ثَجَّاج	pouring down heavily
+ثَرَى	ثَرَىٰ	soil, moist earth
+ثَمانِي	ثَمَٰنِي	eight (of years)
+ثَمانِين	ثَمَٰنُون	eighty
+ثَيِّبَة	ثَيِّب	previously married (woman)
+ثُبَة	ثُبَة	a small band, group
+ثُبُوت	ثُبُوت	firmness, being firm
+ثُمُن	ثُمُن	an eighth (part)
+ثُوِّبَ	ثُوِّبَ	he was paid back, he was rewarded
+جائِر	جَآئِر	crooked, straying from the path
+جابُ	جَابَ	he cut through, he carved (rock)
+جاثِيَة	جَاثِيَة	kneeling (of a nation)
+جاز	جَاز	one who avails (another)
+جاسُ	جَاسَ	he roamed through, searching
+جامِدَة	جَامِدَة	solid, standing still
+جَبِين	جَبِين	side of the forehead
+جَدّ	جَدّ	majesty, greatness
+جَذْوَة	جَذۡوَة	burning piece of wood
+جَرَحْ	جَرَحَ	he did, he earned (a deed)
+جَزُوع	جَزُوع	easily upset, impatient
+جَزِعْ	جَزِعَ	he lost patience, he despaired
+جَلاء	جَلَآء	exile, banishment
+جَلابِيب	جَلَٰبِيب	loose outer garments, cloaks
+جَمال	جَمَال	beauty
+جَمَل	جَمَل	male camel
+جَمّ	جَمّ	abundant, immense
+جَنَف	جَنَف	unfairness, leaning to one side
+جَنَى	جَنًى	fruit ready to pick
+جَنِيّ	جَنِيّ	fresh and ripe
+جَنَّ	جَنَّ	it covered (with darkness)
+جَهُول	جَهُول	very ignorant
+جَوارِح	جَوَارِح	trained hunting animals
+جَوّ	جَوّ	air, open sky
+جَوْف	جَوۡف	inside (of a person's chest)
+جُدَد	جُدَد	streaks, tracks (in mountains)
+جُدُر	جُدُر	walls
+جُذاذ	جُذَٰذ	broken pieces
+جُرُف	جُرُف	undercut bank, cliff edge
+جُرُوح	جُرُوح	wounds
+جُفاء	جُفَآء	scum, froth cast away
+جُمُعَة	جُمُعَة	Friday, the day of gathering
+جُمْلَة	جُمۡلَة	all at once, whole
+جُهْد	جُهۡد	effort, all one has to give
+جُودِيّ	جُودِيّ	al-Judi (mountain where the ark rested)
+جِباه	جِبَاه	foreheads
+جِبْت	جِبۡت	idols, sorcery, false worship
+جِزْيَة	جِزۡيَة	jizyah (tax paid by protected non-Muslims)
+جِفان	جِفَان	large bowls, basins
+جِمالَت	جِمَٰلَة	a group of camels
+جِهار	جِهَار	openly, out loud
+جِياد	جِيَاد	fine, swift horses
+جِيد	جِيد	neck
+حاجّ	حَآجّ	pilgrim, pilgrims
+حاذِر	حَٰذِر	cautious, on guard
+حاسِد	حَاسِد	envier, one who envies
+حاضِر	حَاضِر	present, at hand; living near
+حاضِرِي	= حاضِر
+حافِرَة	حَافِرَة	former state, life as before
+حافّ	حَآفّ	surrounding, circling around
+حام	حَام	stud camel set free (a pagan custom)
+حامِد	حَٰمِد	one who praises (Allah)
+حامِل	حَٰمِل	one who carries, bearer
+حامِلَة	حَٰمِلَة	carrying, bearing (a load)
+حَبَّبَ	حَبَّبَ	he made (something) dear
+حَتْم	حَتۡم	inevitable decree
+حَثِيث	حَثِيث	rapid, swift
+حَجَّ	حَجَّ	he performed Ḥajj
+حَدَب	حَدَب	high ground, slope
+حَرَس	حَرَس	guards
+حَرَض	حَرَض	wasted away, near death
+حَرُور	حَرُور	scorching heat
+حَرِيص	حَرِيص	eager, deeply concerned (for)
+حَرْد	حَرۡد	firm purpose, resolve
+حَرْف	حَرۡف	edge, verge
+حَسَد	حَسَد	envy
+حَسِير	حَسِير	worn out, weary
+حَسِيس	حَسِيس	faint sound
+حَسْرَت	= حَسْرَة
+حَسْرَتَى	حَسۡرَتَىٰ	alas for me, oh my regret
+حَصاد	حَصَاد	harvesting, harvest time
+حَصَب	حَصَب	fuel (for a fire)
+حَصَد	حَصَدَ	he harvested, he reaped
+حَصُور	حَصُور	chaste, self-restrained
+حَصِير	حَصِير	prison, place of confinement
+حَصْحَصَ	حَصۡحَصَ	it came to light, it became clear
+حَفَدَة	حَفَدَة	grandchildren, descendants
+حَفَفْ	حَفَّ	he surrounded, he bordered
+حَقِيق	حَقِيق	bound by duty, obliged
+حَلائِل	حَلَٰٓئِل	wives
+حَلّاف	حَلَّاف	one who is always swearing oaths
+حَمُولَة	حَمُولَة	animals that carry loads
+حَمِئَة	حَمِئَة	muddy, full of dark mud
+حَمّالَة	حَمَّالَة	woman who carries (loads)
+حَنان	حَنَان	tenderness, compassion
+حَنِيذ	حَنِيذ	roasted
+حَوايا	حَوَايَآ	entrails, intestines
+حَيَوان	حَيَوَان	true life, lasting life
+حَيَّة	حَيَّة	snake
+حَيْران	حَيۡرَان	bewildered, confused
+حُبُك	حُبُك	paths, woven tracks (in the sky)
+حُجُرَة	حُجۡرَة	room, private chamber
+حُجُور	حُجُور	laps; care, guardianship
+حُسُوم	حُسُوم	without a break, in succession
+حُسْنَيَيْن	حُسۡنَيَيۡن	the two best things (victory, martyrdom)
+حُصُون	حُصُون	fortresses, strongholds
+حُصِّلَ	حُصِّلَ	it was brought out, it was made known
+حُفْرَة	حُفۡرَة	pit, hole
+حُقُب	حُقُب	a long time, many years
+حُكّام	حُكَّام	rulers, authorities
+حُلِيّ	حُلِيّ	pieces of jewelry
+حُلْقُوم	حُلۡقُوم	throat
+حُمْر	حُمۡر	red (plural)
+حُنَيْن	حُنَيۡن	Hunayn (a valley and its battle)
+حُوب	حُوب	sin, wrong
+حِجَج	حِجَج	years
+حِجّ	حِجّ	pilgrimage (to the House)
+حِداد	حِدَاد	sharp (tongues)
+حِنث	حِنث	sin, breaking of an oath
+حِوَل	حِوَل	moving away, change of place
+حِيلَة	حِيلَة	means, plan
+خائِب	خَآئِب	disappointed, without success
+خائِض	خَآئِض	one who indulges in idle talk
+خاتَم	خَاتَم	seal, last (of the prophets)
+خادِع	خَٰدِع	one who deceives (the deceivers)
+خازِن	خَٰزِن	one who stores, keeper
+خاسِرَة	خَاسِرَة	losing, full of loss
+خاصَّة	خَآصَّة	only, exclusively
+خاضِع	خَٰضِع	humbled, bowed low
+خافِضَة	خَافِضَة	bringing low
+خافِيَة	خَافِيَة	hidden thing, secret
+خالِف	خَٰلِف	one who stays behind
+خالِيَة	خَالِيَة	past, gone by
+خَبَتْ	خَبَا	it died down (of a fire)
+خَبُثَ	خَبُثَ	it was bad
+خَبْء	خَبۡء	what is hidden
+خَتّار	خَتَّار	utterly treacherous
+خَدّ	خَدّ	cheek
+خَذُول	خَذُول	one who always deserts, betrayer
+خَراب	خَرَاب	ruin, destruction
+خَراج	خَرَاج	recompense, payment
+خَرّاص	خَرَّٰص	liar, one who only guesses
+خَصاصَة	خَصَاصَة	poverty, need
+خَصِم	خَصِم	fond of arguing, quarrelsome
+خَضِر	خَضِر	green plants, greenery
+خَطْفَة	خَطۡفَة	something snatched, a quick theft
+خَلَصُ	خَلَصَ	he withdrew, he went apart
+خَلَطُ	خَلَطَ	he mixed (things together)
+خَلُّ	خَلَّىٰ	he let go, he left free
+خَمْط	خَمۡط	bitter (fruit)
+خَنّاس	خَنَّاس	the one who slinks away (after whispering)
+خُبْز	خُبۡز	bread
+خُرْطُوم	خُرۡطُوم	snout, nose
+خُشُب	خُشُب	planks, pieces of wood
+خُشُوع	خُشُوع	humility, reverence
+خُلَطاء	خُلَطَآء	partners (who share property)
+خُلُود	خُلُود	everlasting life
+خُلَّة	خُلَّة	close friendship
+خُلِّفُ	خُلِّفَ	he was left behind
+خُمُر	خُمُر	head coverings, headscarves
+خُمُس	خُمُس	one fifth
+خُنَّس	خُنَّس	stars that retreat
+خِتام	خِتَٰم	seal, ending
+خِطْء	خِطۡء	sin, grave wrong
+خِطْبَة	خِطۡبَة	marriage proposal
+خِلْفَة	خِلۡفَة	following one another, in turn
+خِياط	خِيَاط	needle
+خِيام	خِيَام	tents, pavilions
+دائِبَيْن	دَآئِب	constant, never stopping
+داحِضَة	دَاحِضَة	void, worthless (of an argument)
+دافِق	دَافِق	gushing, spurting
+دان	دَان	near, within reach
+دَأَب	دَأَب	steady effort, as usual
+دَحَى	دَحَىٰ	he spread out
+دَراهِم	دَرَٰهِم	dirhams (silver coins)
+دَرَك	دَرَك	being caught, being overtaken
+دَرْك	دَرۡك	depth, lowest level (of the Fire)
+دَسَّى	دَسَّىٰ	he corrupted (his soul), he buried it
+دَعّ	دَعّ	a violent shove
+دَعْ	وَدَعَ	he left alone, he disregarded
+دَكّاء	دَكَّآء	leveled to the ground, flat
+دَكَّة	دَكَّة	a single crushing
+دَلِيل	دَلِيل	guide, sign
+دَلْو	دَلۡو	bucket
+دَمْدَمَ	دَمۡدَمَ	he crushed, he destroyed utterly
+دَوائِر	دَوَآئِر	turns of fortune, misfortunes
+دَيّار	دَيَّار	inhabitant, anyone living
+دُحُور	دُحُور	being driven away
+دُرِّيّ	دُرِّيّ	shining like a pearl
+دُسُر	دُسُر	nails
+دُلُوك	دُلُوك	decline (of the sun from noon)
+دُهْن	دُهۡن	oil
+دُولَة	دُولَة	something that keeps circulating
+دِراسَت	دِرَاسَة	study
+دِفْء	دِفۡء	warmth
+دِهاق	دِهَاق	full to the brim
+دِهان	دِهَان	oil (or red hide)
+دِينار	دِينَار	dinar (gold coin)
+ذارِيَة	ذَٰرِيَة	scattering wind
+ذاكِرَة	ذَٰكِرَة	woman who remembers (Allah)
+ذاهِب	ذَاهِب	going, one who goes
+ذَرْو	ذَرۡو	scattering
+ذَكَّيْ	ذَكَّىٰ	he slaughtered properly (for food)
+ذَهاب	ذَهَاب	taking away, going
+ذُلُل	ذُلُل	made smooth, easy (paths)
+ذِبْح	ذِبۡح	animal for sacrifice
+رابِطُ	رَابَطَ	he stood guard, he stayed firm
+رابِي	رَابِي	rising, swelling
+رابِيَة	رَابِيَة	overwhelming, ever greater
+راجِفَة	رَاجِفَة	the quaking (first blast of the Horn)
+رادِفَة	رَادِفَة	the one that follows (second blast)
+رادِّي	= رادّ
+راشِد	رَٰشِد	rightly guided
+رافِع	رَافِع	one who raises
+رافِعَة	رَافِعَة	raising up (some people)
+راق	رَاقِي	one who cures, healer
+رانَ	رَانَ	it covered as a stain (over the heart)
+رَبائِب	رَبَٰٓئِب	stepdaughters
+رَبِحَت	رَبِحَ	it made a profit
+رَتْق	رَتۡق	joined together, one mass
+رَجِل	رَجِل	foot soldiers, infantry
+رَجّ	رَجّ	a violent shaking
+رَجْم	رَجۡم	guessing blindly
+رَحِيق	رَحِيق	pure wine (of Paradise)
+رَدِفَ	رَدِفَ	it came close behind
+رَدْم	رَدۡم	strong barrier, rampart
+رَزّاق	رَزَّاق	the All-Provider
+رَضِيّ	رَضِيّ	pleasing, well liked
+رَطْب	رَطۡب	moist, fresh
+رَغَب	رَغَب	hope, longing
+رَفِيع	رَفِيع	high, exalted
+رَفِيق	رَفِيق	companion
+رَفْرَف	رَفۡرَف	cushions
+رَقِيم	رَقِيم	inscription
+رَقّ	رَقّ	parchment
+رَكُوب	رَكُوب	animal for riding, mount
+رَكَّبَ	رَكَّبَ	he put together, he assembled
+رَكْب	رَكۡب	caravan, group of riders
+رَماد	رَمَاد	ashes
+رَمَضان	رَمَضَان	Ramadan
+رَمْز	رَمۡز	gesture, sign
+رَهَب	رَهَب	fear, awe
+رَهِين	رَهِين	held in pledge (for his deeds)
+رَهِينَة	رَهِينَة	held in pledge (feminine)
+رَهْب	رَهۡب	fear, alarm
+رَهْبانِيَّة	رَهۡبَانِيَّة	monasticism, life as a monk
+رَهْبَة	رَهۡبَة	dread, fear
+رَهْو	رَهۡو	calm, at rest (the sea)
+رَواح	رَوَاح	afternoon or evening course
+رَواكِد	رَوَاكِد	motionless (ships)
+رَوْع	رَوۡع	fright, alarm
+رُب	رُبَ	perhaps, many a time
+رُجُوم	رُجُوم	things thrown, missiles
+رُجَّتِ	رُجَّ	it was shaken violently
+رُجْز	رُجۡز	filth, uncleanness (of idols)
+رُجْعَى	رُجۡعَىٰ	the return (to Allah)
+رُحْم	رُحۡم	tenderness, affection
+رُخاء	رُخَآء	gentle (of a wind)
+رُطَب	رُطَب	fresh ripe dates
+رُقُود	رُقُود	asleep, sleepers
+رُقِيّ	رُقِيّ	climbing up, ascent
+رُكام	رُكَام	heap, piled layers (of cloud)
+رُكْبان	رُكۡبَان	riders, while riding
+رُوم	رُوم	the Romans (Byzantines)
+رُوَيْد	رُوَيۡد	for a little while, gently
+رِءْي	رِءۡي	outward appearance
+رِب	رِبًا	usury; a gift given for gain
+رِباط	رِبَاط	tethering (of warhorses)
+رِبِّيّ	رِبِّيّ	devoted man of the Lord
+رِحْلَة	رِحۡلَة	journey
+رِدْء	رِدۡء	helper, support
+رِعاء	رِعَآء	shepherds
+رِعايَت	رِعَايَة	observance, proper care
+رِفْد	رِفۡد	gift, aid
+رِكاب	رِكَاب	riding camels
+رِكْز	رِكۡز	faint sound, whisper
+رِماح	رِمَاح	spears
+رِهان	رِهَٰن	things held as security, pledges
+رِيبَة	رِيبَة	cause of doubt, misgiving
+رِيش	رِيش	adornment, fine clothing
+رِيع	رِيع	high place, hill
+زاجِرَة	زَٰجِرَة	one who drives on (of angels)
+زاد	زَاد	provisions (for a journey)
+زارِع	زَٰرِع	one who grows crops
+زاهِد	زَٰهِد	one who cares little (for a thing)
+زاهِق	زَاهِق	vanishing, perishing
+زَبانِيَة	زَبَانِيَة	the angels who guard Hell
+زَجْر	زَجۡر	driving on, stern driving
+زَحْف	زَحۡف	advance (of an army)
+زَرابِيّ	زَرَابِيّ	fine carpets
+زَكَى	زَكَىٰ	he became pure
+زَكِيّ	زَكِيّ	pure
+زَكِيَّة	زَكِيَّة	pure, innocent (feminine)
+زَلَق	زَلَق	bare and slippery (ground)
+زَلْزَلَة	زَلۡزَلَة	earthquake, violent shaking
+زَمْهَرِير	زَمۡهَرِير	bitter cold
+زَنجَبِيل	زَنجَبِيل	ginger
+زَنِيم	زَنِيم	base, of false lineage
+زَهُوق	زَهُوق	bound to vanish
+زَهْرَة	زَهۡرَة	splendor, bloom
+زَوال	زَوَال	end, passing away
+زَيَّلْ	زَيَّلَ	he separated (people)
+زَيْت	زَيۡت	oil (of the olive)
+زَيْتُونَة	زَيۡتُونَة	olive tree
+زَيْد	زَيۡد	Zayd (ibn Harithah, a Companion)
+زَيْغ	زَيۡغ	deviation, crookedness
+زُبَر	زُبَر	large pieces, blocks (of iron)
+زُحْزِحَ	زُحۡزِحَ	he was drawn away, he was moved aside
+زُرّاع	زُرَّاع	sowers, farmers
+زُرْ	زَارَ	he visited
+زُرْق	زُرۡق	blue-eyed
+زِنَى	زِنَىٰ	adultery, fornication
+سائِبَة	سَآئِبَة	she-camel set free in honor of idols
+سائِح	سَٰٓئِح	one who fasts or travels for Allah's sake
+سائِحَة	سَٰٓئِحَة	woman who fasts or travels for Allah
+سائِق	سَآئِق	one who drives (another) along
+سابِحَة	سَٰبِحَة	one who glides along (of angels)
+سابِغَة	سَٰبِغَة	full-length coat of mail
+سابِقَة	سَٰبِقَة	one who races ahead (of angels)
+سابِقُ	سَابَقَ	he raced (to be first)
+ساحَت	سَاحَة	courtyard, open ground (of a people)
+ساحِل	سَاحِل	shore, riverbank
+ساخِر	سَٰخِر	one who mocks
+سارِب	سَارِب	one who goes about openly
+سارِقَة	سَارِقَة	woman who steals
+ساقِط	سَاقِط	falling
+ساكِن	سَاكِن	still, unmoving
+سالَتْ	سَالَ	it flowed
+سالِم	سَٰلِم	sound, safe and well
+سامِد	سَٰمِد	heedless, lost in amusement
+سامِر	سَٰمِر	talking late into the night
+ساهَمَ	سَاهَمَ	he drew lots
+ساهِرَة	سَاهِرَة	open plain, the earth's surface
+ساوَى	سَاوَىٰ	he made level
+سَبُع	سَبُع	wild beast, beast of prey
+سَبْق	سَبۡق	racing ahead
+سَجَى	سَجَىٰ	it grew dark and still (the night)
+سَحِيق	سَحِيق	far off, remote
+سَحّار	سَحَّار	skilled magician
+سَخَط	سَخَط	anger, wrath
+سَرائِر	سَرَآئِر	secrets, hidden thoughts
+سَرَب	سَرَب	tunnel, passage
+سَرِيّ	سَرِيّ	small stream
+سَرْد	سَرۡد	links of chain mail
+سَعِيد	سَعِيد	happy, blessed
+سَفَرَة	سَفَرَة	scribes (of the angels)
+سَفَه	سَفَه	folly, ignorance
+سَفِهَ	سَفِهَ	he made a fool (of himself)
+سَكَتَ	سَكَتَ	it calmed down (anger), it fell silent
+سَكَر	سَكَر	strong drink, intoxicant
+سَلَف	سَلَف	those gone before, a precedent
+سَلَقُ	سَلَقَ	he lashed out (with the tongue)
+سَلْسَبِيل	سَلۡسَبِيل	Salsabil (a spring in Paradise)
+سَمّ	سَمّ	eye (of a needle)
+سَمْك	سَمۡك	height, raised ceiling
+سَنا	سَنَا	flash, bright light
+سَوْط	سَوۡط	whip, scourge
+سَيْناء	سَيۡنَآء	Sinai (the mountain)
+سُؤال	سُؤَال	asking, demand
+سُؤْل	سُؤۡل	request, thing asked for
+سُجِّرَتْ	سُجِّرَ	it was set boiling, it was made to overflow
+سُحْق	سُحۡق	being far away; away with (them)
+سُخْرِيّ	سُخۡرِيّ	one put to work, service
+سُدًى	سُدًى	left without purpose, neglected
+سُرادِق	سُرَادِق	surrounding walls (of flame)
+سُرُور	سُرُور	happiness, joy
+سُطِحَتْ	سُطِحَ	it was spread out flat
+سُعِدُ	سُعِدَ	he was made happy, he was blessed
+سُعِّرَتْ	سُعِّرَ	it was set ablaze
+سُفْلَى	سُفۡلَىٰ	lowest (feminine)
+سُقْيا	سُقۡيَا	drink, turn to drink
+سُكِّرَتْ	سُكِّرَ	it was dazzled (the eyes)
+سُنبُل	سُنبُل	ears of grain
+سُهُول	سُهُول	plains, level ground
+سُواع	سُوَاع	Suwa' (an idol)
+سُود	سُود	black (plural)
+سُور	سُور	wall
+سُوًى	سُوًى	midway, even (for both sides)
+سُوٓأَى	سُوٓأَىٰ	the worst end, the worst evil
+سِتِّين	سِتِّين	sixty
+سِتْر	سِتۡر	cover, shelter
+سِجِلّ	سِجِلّ	scroll, written record
+سِكِّين	سِكِّين	knife
+سِلْم	سِلۡم	Islam, full submission; peace
+سِنَة	سِنَة	drowsiness, slumber
+سِيحُ	سَاحَ	he traveled about freely
+سِيرَت	سِيرَة	state, form (it had before)
+سِينِين	سِينِين	Sinin, another name of Sinai
+شاخِصَة	شَٰخِصَة	staring in horror (the eyes)
+شارِكْ	شَارَكَ	he shared, he became a partner
+شاطِئ	شَٰطِئ	side, bank (of a valley)
+شاكِلَت	شَاكِلَة	one's own way, manner
+شامِخَة	شَٰمِخَة	lofty, towering (mountains)
+شانِئ	شَانِئ	one who hates, enemy
+شاوِرْ	شَاوَرَ	he consulted
+شَجَرَ	شَجَرَ	it was disputed (between people)
+شَرَر	شَرَر	sparks
+شَرِيعَة	شَرِيعَة	ordained way, sacred law
+شَرِّدْ	شَرَّدَ	he scattered, he drove off
+شَرْقِيّ	شَرۡقِيّ	eastern
+شَرْقِيَّة	شَرۡقِيَّة	eastern (feminine)
+شَطْء	شَطۡء	shoot, sprout (of a plant)
+شَغَفَ	شَغَفَ	he filled (her heart) with love
+شَغَلَتْ	شَغَلَ	it kept (someone) busy
+شَفَتَيْن	شَفَتَيۡن	two lips
+شَفَق	شَفَق	twilight, glow after sunset
+شَفْع	شَفۡع	even (of numbers), pair
+شَقّ	شَقّ	splitting
+شَكْل	شَكۡل	kind, similar type
+شَوَى	شَوَىٰ	scalp, skin of the head
+شَوْب	شَوۡب	mixture (to drink)
+شَوْكَة	شَوۡكَة	armed strength, weapons
+شَيْب	شَيۡب	white hair
+شَيْبَة	شَيۡبَة	gray hair, old age
+شُبِّهَ	شُبِّهَ	it was made to appear so
+شُحُوم	شُحُوم	fat (of animals)
+شُرَّع	شُرَّع	in plain sight on the water (fish)
+شُرْب	شُرۡب	drinking
+شُعَب	شُعَب	branches, columns (of smoke)
+شُعُوب	شُعُوب	nations, peoples
+شُغُل	شُغُل	occupation, being busy
+شُقَّة	شُقَّة	distance, long journey
+شُكْر	شُكۡر	gratitude, thanks
+شُهُب	شُهُب	burning flames, shooting stars
+شُواظ	شُوَاظ	flame (of fire)
+شُورَى	شُورَىٰ	consultation
+شِتاء	شِتَآء	winter
+شِرْذِمَة	شِرۡذِمَة	small band of people
+شِرْعَة	شِرۡعَة	law
+شِعْرَى	شِعۡرَىٰ	Sirius (a star)
+شِقّ	شِقّ	hardship, great effort
+شِقْوَت	شِقۡوَة	wretchedness
+شِيب	شِيب	white-haired, gray-haired (plural)
+شِيَة	شِيَة	a spot of another color
+صائِم	صَٰٓئِم	one who fasts
+صائِمَة	صَٰٓئِمَة	woman who fasts
+صابِرُ	صَابَرَ	he outlasted (others) in patience
+صاخَّة	صَآخَّة	the Deafening Blast (of the Last Day)
+صادِقَة	صَٰدِقَة	truthful woman
+صارِم	صَٰرِم	one who harvests fruit
+صافِنَة	صَٰفِنَة	fine horse standing poised to run
+صافّ	صَآفّ	one who stands in rows
+صال	صَال	one who will burn (in the Fire)
+صامِت	صَٰمِت	silent
+صَباح	صَبَاح	morning
+صَبّ	صَبّ	pouring down
+صَبَّحَ	صَبَّحَ	it came upon (them) in the morning
+صَخْر	صَخۡر	rocks
+صَدَفَيْن	صَدَفَيۡن	two cliffs, two mountainsides
+صَدُقَة	صَدُقَة	bridal gift (dower)
+صَدِيد	صَدِيد	pus, foul fluid
+صَدْع	صَدۡع	splitting, cracking open
+صَرِيخ	صَرِيخ	rescuer, one to hear a cry
+صَرِيم	صَرِيم	harvested bare (a garden)
+صَرَّة	صَرَّة	loud cry
+صَرْعَى	صَرۡعَىٰ	lying dead, fallen
+صَرْف	صَرۡف	averting, warding off
+صَعَد	صَعَد	severe, ever harder (punishment)
+صَعُود	صَعُود	steep climb, hard punishment
+صَعِق	صَعِق	unconscious
+صَغار	صَغَار	humiliation
+صَفا	صَفَا	Safa (a hill near the Ka'bah)
+صَفْراء	صَفۡرَآء	yellow (feminine)
+صَفْصَف	صَفۡصَف	level and bare (land)
+صَفْوان	صَفۡوَان	smooth rock
+صَكَّتْ	صَكَّ	he slapped, he struck
+صَلُّ	صَلَّىٰ	he put (someone) into the Fire to burn
+صَلْد	صَلۡد	hard and bare (rock)
+صَمَد	صَمَد	the Eternal Refuge, the One all depend on
+صَنْعَة	صَنۡعَة	craft, making (of something)
+صَواب	صَوَاب	what is right, correct
+صَوافّ	صَوَآفّ	standing lined up (of camels)
+صَوامِع	صَوَٰمِع	monasteries
+صَوْم	صَوۡم	a fast; keeping silent
+صَياصِي	صَيَاصِي	fortresses, strongholds
+صَيِّب	صَيِّب	pouring rain, rainstorm
+صَيْف	صَيۡف	summer
+صُدُود	صُدُود	turning away in aversion
+صُدُّ	صُدَّ	he was kept away, he was hindered
+صُرْ	صَارَ	he drew (something) toward himself
+صُفْر	صُفۡر	yellow (plural)
+صُواع	صُوَاع	the king's goblet, used as a measure
+صِبْغ	صِبۡغ	relish, sauce (to dip bread in)
+صِحاف	صِحَاف	plates, dishes
+صِدِّيقَة	صِدِّيقَة	woman of truth
+صِرّ	صِرّ	bitter frost, icy cold
+صِلِيّ	صِلِيّ	burning (in the Fire)
+صِهْر	صِهۡر	relation by marriage
+ضائِق	ضَآئِق	tight (of the chest, with distress)
+ضاحِك	ضَاحِك	laughing
+ضاحِكَة	ضَاحِكَة	laughing (feminine)
+ضامِر	ضَامِر	lean camel or mount
+ضَأْن	ضَأۡن	sheep
+ضَبْح	ضَبۡح	panting (of running horses)
+ضَرَر	ضَرَر	disability, injury
+ضَرِيع	ضَرِيع	bitter, thorny plant
+ضَفادِع	ضَفَادِع	frogs
+ضَنك	ضَنك	narrow, full of hardship
+ضَنِين	ضَنِين	stingy, holding back
+ضَيْر	ضَيۡر	harm, loss
+ضِدّ	ضِدّ	opponent
+ضِعاف	ضِعَٰف	weak (plural)
+ضِيزَى	ضِيزَىٰ	unfair (of a division)
+طائِع	طَآئِع	willing, obedient
+طاعِم	طَاعِم	one who eats
+طاغِيَة	طَاغِيَة	the overpowering blast
+طالِب	طَالِب	one who seeks
+طامَّة	طَآمَّة	the Overwhelming Calamity (the Last Day)
+طَحَى	طَحَىٰ	he spread out (the earth)
+طَعَنُ	طَعَنَ	he attacked with words, he insulted
+طَعْم	طَعۡم	taste
+طَعْن	طَعۡن	attacking with words, insult
+طَغْوَى	طَغۡوَىٰ	rebelliousness
+طَلَب	طَلَب	seeking, trying to find
+طَلّ	طَلّ	light rain, drizzle
+طَلْح	طَلۡح	banana trees
+طَوّاف	طَوَّٰف	one who goes about often
+طَوَّعَتْ	طَوَّعَ	it talked (him) into, it made easy
+طَوْد	طَوۡد	towering mountain
+طَىّ	طَيّ	folding, rolling up
+طُوبَى	طُوبَىٰ	blessedness, happiness
+طُول	طُول	height, length
+ظانّ	ظَآنّ	one who assumes
+ظَعْن	ظَعۡن	traveling, moving camp
+ظَمَأ	ظَمَأ	thirst
+ظَمْآن	ظَمۡـَٔان	thirsty
+ظَهِيرَة	ظَهِيرَة	noon, midday heat
+ظُفُر	ظُفُر	claw, nail
+ظِهْرِيّ	ظِهۡرِيّ	thrown behind the back, ignored
+عائِد	عَآئِد	one who returns
+عائِل	عَآئِل	poor, in need
+عابِدَة	عَٰبِدَة	woman who worships
+عابِرِي	عَابِرِي	those passing through
+عاتِيَة	عَاتِيَة	violent, raging (wind)
+عادَيْ	عَادَىٰ	he was an enemy (to someone)
+عادِيَة	عَٰدِيَة	charging horse, racer
+عادّ	عَآدّ	one who counts
+عاشِرُ	عَاشَرَ	he lived with (someone)
+عافي	عَافِي	one who pardons
+عال	عَال	haughty, a tyrant
+عامِلَة	عَامِلَة	laboring (feminine)
+عَبَث	عَبَث	pointless play, no purpose
+عَبُوس	عَبُوس	grim, frowning (of a day)
+عَبَّد	عَبَّدَ	he enslaved
+عَبْقَرِيّ	عَبۡقَرِيّ	fine, richly made carpets
+عَجَزْ	عَجَزَ	he was unable
+عَجَل	عَجَل	haste, hurry
+عَجُول	عَجُول	always hasty
+عَدَس	عَدَس	lentils
+عَدَّدَ	عَدَّدَ	he counted over and over
+عَرَفات	عَرَفَٰت	'Arafat (the plain near Makkah)
+عَرِم	عَرِم	dam; violent flood
+عَرِيض	عَرِيض	wide; lengthy (of prayer)
+عَرَّضْ	عَرَّضَ	he hinted
+عَزَلْ	عَزَلَ	he set aside
+عَزَّ	عَزَّ	he overpowered
+عَزَّزْ	عَزَّزَ	he strengthened
+عَسَل	عَسَل	honey
+عَسِر	عَسِر	hard, difficult
+عَسْعَسَ	عَسۡعَسَ	it departed; it closed in (of night)
+عَشِير	عَشِير	companion
+عَشِيَّة	عَشِيَّة	an evening
+عَصِيب	عَصِيب	distressing, very hard (day)
+عَصْر	عَصۡر	time; late afternoon
+عَقَدَتْ	عَقَدَ	he bound (by a pledge)
+عَقَّد	عَقَّدَ	he swore in earnest, he bound (an oath)
+عَلامَة	عَلَٰمَة	landmark, sign
+عَلَق	عَلَق	something that clings, a clot
+عَمِيق	عَمِيق	deep, distant
+عَمْر	عَمۡر	life (in an oath: by your life)
+عَنَت	عَنَت	hardship; falling into sin
+عَنَتِ	عَنَا	it was humbled, it bowed low
+عَوان	عَوَان	middle-aged (of a cow)
+عَيْلَة	عَيۡلَة	poverty
+عُتُلّ	عُتُلّ	cruel, coarse
+عُثِرَ	عُثِرَ	it was found out
+عُجاب	عُجَاب	most astonishing
+عُدَّة	عُدَّة	preparation, equipment
+عُرُب	عُرُب	loving, devoted (wives)
+عُرْجُون	عُرۡجُون	date stalk (old and curved)
+عُرْضَة	عُرۡضَة	excuse, hindrance
+عُزَيْر	عُزَيۡر	'Uzayr (Ezra)
+عُسْرَى	عُسۡرَىٰ	the way of hardship
+عُطِّلَتْ	عُطِّلَ	it was left untended
+عُقُود	عُقُود	contracts, agreements
+عُقْب	عُقۡب	final result
+عُمِّيَتْ	عُمِّيَ	it was made unclear, it was hidden
+عِزِين	عِزِين	separate groups
+عِزّ	عِزّ	honor, source of strength
+عِشار	عِشَار	she-camels close to giving birth
+عِشْرُون	عِشۡرُون	twenty
+عِصَم	عِصَم	marriage ties
+عِصْيان	عِصۡيَان	disobedience, defiance
+عِضِين	عِضِين	separate parts
+عِطْف	عِطۡف	side of the body (turned in pride)
+عِفْرِيت	عِفۡرِيت	strong, cunning jinn
+عِماد	عِمَاد	lofty pillars
+عِمارَة	عِمَارَة	upkeep, maintaining (a mosque)
+عِيد	عِيد	festival
+غائِبَة	غَآئِبَة	hidden thing
+غائِظ	غَآئِظ	one who enrages (others)
+غار	غَار	cave
+غارِم	غَٰرِم	one in debt
+غاسِق	غَاسِق	night when it grows dark
+غافِلَة	غَٰفِلَة	innocent, unsuspecting woman
+غَبَرَة	غَبَرَة	dust
+غَداء	غَدَآء	morning meal
+غَدَق	غَدَق	abundant (of water)
+غَرابِيب	غَرَابِيب	jet black (of rocks)
+غَرام	غَرَام	clinging, never-ending (torment)
+غَرَق	غَرَق	drowning
+غَرْبِيّ	غَرۡبِيّ	western
+غَرْبِيَّة	غَرۡبِيَّة	western (feminine)
+غَرْق	غَرۡق	with full force, violently
+غَزْل	غَزۡل	spun thread, yarn
+غَسَق	غَسَق	darkness of the night
+غَصْب	غَصۡب	taking by force
+غَلَب	غَلَب	defeat, being overcome
+غَلَّقَتِ	غَلَّقَ	he shut firmly
+غَلْى	غَلۡي	boiling
+غَمَرَة	غَمَرَٰت	agonies, throes (of death)
+غَوِيّ	غَوِيّ	misguided, a troublemaker
+غَوّاص	غَوَّاص	diver
+غَوْل	غَوۡل	harm, ill effect (of drink)
+غُرُفَة	غُرُفَٰت	high chambers (in Paradise)
+غُزًّى	غُزًّى	fighters out on a campaign
+غُصَّة	غُصَّة	choking (on food)
+غُفْران	غُفۡرَان	forgiveness, pardon
+غُلْب	غُلۡب	dense, thick with trees (of gardens)
+غُمَّة	غُمَّة	something left unclear
+غِسْلِين	غِسۡلِين	filth washed from wounds (in Hell)
+غِلْظَة	غِلۡظَة	harshness, firmness
+فا	فُو	mouth
+فاتِح	فَٰتِح	one who decides, judge
+فاتِن	فَٰتِن	one who tempts, misleads
+فاجِر	فَاجِر	wicked, openly sinful
+فارِض	فَارِض	old (of a cow)
+فارِغ	فَٰرِغ	empty
+فارِقَة	فَٰرِقَة	one that separates (right from wrong)
+فارِقُ	فَارَقَ	he parted from
+فارِه	فَٰرِه	skillful
+فاصِل	فَٰصِل	one who settles matters, judge
+فاقِرَة	فَاقِرَة	backbreaking disaster
+فاقِع	فَاقِع	bright (of yellow)
+فان	فَان	passing away, perishing
+فَتًى	فَتًى	young man, youth
+فَتَقْ	فَتَقَ	he split apart
+فَتَيان	فَتَيَان	two young men
+فَتّاح	فَتَّاح	Judge, Opener
+فَتْرَة	فَتۡرَة	gap, break (between messengers)
+فَجْوَة	فَجۡوَة	open space (in a cave)
+فَخّار	فَخَّار	baked clay, pottery
+فَدَيْ	فَدَىٰ	he ransomed, he redeemed
+فَراش	فَرَاش	moths
+فَرَشْ	فَرَشَ	he spread out
+فَرِيّ	فَرِيّ	something shocking, unheard of
+فَرْث	فَرۡث	half-digested food in the gut
+فَرْش	فَرۡش	small livestock (kept for meat)
+فَرْع	فَرۡع	branch, top of a tree
+فَرْق	فَرۡق	separating, telling apart
+فَصِيلَت	فَصِيلَة	close kin, family
+فَظّ	فَظّ	harsh, rude
+فَعْلَت	فَعۡلَة	deed, a single act
+فَقْر	فَقۡر	poverty
+فَكِه	فَكِه	joking, amused
+فَكّ	فَكّ	freeing (a slave)
+فَكَّرَ	فَكَّرَ	he thought it over
+فَلَق	فَلَق	daybreak
+فَهَّمْ	فَهَّمَ	he made (someone) understand
+فَواق	فَوَاق	pause, delay
+فَوْت	فَوۡت	escape, getting away
+فَوْر	فَوۡر	sudden rush
+فُتُون	فُتُون	trials, testing
+فُجُور	فُجُور	wickedness, open sin
+فُرُط	فُرُط	excess, beyond all limits
+فُرِجَتْ	فُرِجَ	it was split open
+فُزِّعَ	فُزِّعَ	it was relieved of fear
+فُطُور	فُطُور	cracks, flaws
+فُلان	فُلَان	so-and-so, a certain person
+فُوم	فُوم	garlic
+فِئَت	= فِئَة
+فِداء	فِدَآء	ransom (for captives)
+فِرْق	فِرۡق	part that split off
+فِرْقَة	فِرۡقَة	group, section of people
+فِطْرَت	فِطۡرَة	natural disposition, inborn nature
+فِعْل	فِعۡل	doing (of deeds)
+فِيل	فِيل	elephant
+قاب	قَاب	distance, length (of a bow)
+قابِل	قَابِل	One who accepts
+قاسَمَ	قَاسَمَ	he swore to (someone)
+قاصِد	قَاصِد	moderate, easy (of a journey)
+قاصِف	قَاصِف	violent, smashing wind
+قاض	قَاض	one who decides, judge
+قاضِيَة	قَاضِيَة	the end, a final death
+قاطِعَة	قَاطِعَة	one who decides (a matter)
+قاع	قَاع	flat, level plain
+قالي	قَالِي	one who detests
+قانِط	قَٰنِط	one who despairs
+قانِع	قَانِع	poor person who does not ask
+قَبائِل	قَبَآئِل	tribes
+قَبُول	قَبُول	acceptance
+قَبْض	قَبۡض	drawing in, taking back
+قَتَر	قَتَر	dust, gloom (on a face)
+قَتَرَة	قَتَرَة	darkness, blackness (on a face)
+قَتُور	قَتُور	stingy, miserly
+قَتْلَى	قَتۡلَىٰ	those who were killed
+قَدْح	قَدۡح	striking (sparks)
+قَسْوَة	قَسۡوَة	hardness (of heart)
+قَسْوَرَة	قَسۡوَرَة	lion
+قَصَمْ	قَصَمَ	he shattered, he crushed
+قَصِيّ	قَصِيّ	far off, remote
+قَصْد	قَصۡد	the right, straight direction
+قَضْب	قَضۡب	green fodder, fresh greens
+قَطِران	قَطِرَان	tar, pitch
+قَعِيد	قَعِيد	sitting by, watching
+قَلَى	قَلَىٰ	he hated, he was displeased with
+قَلِيلَة	قَلِيلَة	small, few
+قَلَّ	قَلَّ	it was little, it was few
+قَمْطَرِير	قَمۡطَرِير	grim, full of distress
+قَنُوط	قَنُوط	despairing, without any hope
+قَوام	قَوَام	just balance, middle way
+قَوْسَيْن	قَوۡس	bow (for arrows)
+قُدُور	قُدُور	cooking pots
+قُرَيْش	قُرَيۡش	Quraysh (a tribe of Makkah)
+قُرُبَة	قُرُبَٰت	ways of drawing near (to Allah)
+قُرُوء	قُرُوٓء	monthly cycles (of a woman)
+قُرْبَة	قُرۡبَة	a way of drawing near (to Allah)
+قُصْوَى	قُصۡوَىٰ	farther, farthest (side)
+قُمَّل	قُمَّل	lice
+قِثّائ	قِثَّآء	cucumbers
+قِدَد	قِدَد	split up, of different kinds
+قِسِّيس	قِسِّيس	priest
+قِطّ	قِطّ	share, allotted portion
+قِطْمِير	قِطۡمِير	skin of a date stone; the least bit
+قِنْوان	قِنۡوَان	clusters of dates
+قِيعَة	قِيعَة	flat desert, lowland
+قِيَم	قِيَم	right, straight
+كاتِبُ	كَاتَبَ	he wrote a contract of freedom
+كادِح	كَادِح	toiling, working hard
+كاف	كَاف	enough, sufficient
+كافُور	كَافُور	camphor (in a drink of Paradise)
+كافِرَة	كَافِرَة	disbelieving
+كالِح	كَٰلِح	grimacing, with lips drawn back
+كامِلَيْن	كَامِل	whole, complete
+كَبَد	كَبَد	hardship, toil
+كَثِيب	كَثِيب	heap of sand, dune
+كَثَّرَ	كَثَّرَ	he made (them) many
+كَدْح	كَدۡح	hard toil, effort
+كَرَّهَ	كَرَّهَ	he made (something) hateful
+كَساد	كَسَاد	loss of trade, slow business
+كَشْف	كَشۡف	removing (harm)
+كَعْبَيْن	كَعۡب	ankle
+كَفِيل	كَفِيل	guarantor, surety
+كَفَّلَ	كَفَّلَ	he made (someone) the guardian
+كَلّ	كَلّ	a burden (on someone)
+كَنُود	كَنُود	ungrateful, thankless
+كَواعِب	كَوَاعِب	maidens in full bloom
+كَوافِر	كَوَافِر	disbelieving women
+كَوْثَر	كَوۡثَر	al-Kawthar (river in Paradise); abundance
+كُبَراء	كُبَرَآء	great men, leaders
+كُبّار	كُبَّار	immense, enormous
+كُبَّتْ	كُبَّ	it was thrown face down
+كُبْكِبُ	كُبۡكِبَ	he was hurled down headlong
+كُشِطَتْ	كُشِطَ	it was stripped away
+كُفُو	كُفُو	equal, match
+كُفْران	كُفۡرَان	rejection, denial of thanks
+كُنَّس	كُنَّس	stars that hide themselves away
+كِتابِي	كِتَٰب	letter
+كِسْف	كِسۡف	piece, fragment
+كِفات	كِفَات	container, that which gathers in
+كِلا	كِلَا	both (of)
+كِلْتا	كِلۡتَا	both, each of the two
+لائِم	لَآئِم	one who blames
+لابِث	لَٰبِث	one who stays, remaining
+لاتَ	لَاتَ	it was no longer (the time)
+لازِب	لَازِب	sticky (of clay)
+لاعِن	لَٰعِن	one who curses
+لاغِيَة	لَٰغِيَة	idle talk, an empty word
+لاقِي	لَٰقِي	one who will reach, meet
+لاهِيَة	لَاهِيَة	distracted, heedless
+لَبُوس	لَبُوس	armor, coats of mail
+لَبْس	لَبۡس	confusion, doubt
+لَحْن	لَحۡن	tone, way of speaking
+لَظَى	لَظَىٰ	blazing flame (a name of Hell)
+لَعْن	لَعۡن	cursing
+لَفِيف	لَفِيف	mixed crowd, all together
+لَمَم	لَمَم	small faults, minor sins
+لَمّ	لَمّ	all at once, greedily
+لَواقِح	لَوَٰقِح	fertilizing (of winds)
+لَوّاحَة	لَوَّاحَة	scorching (the skin)
+لَوّامَة	لَوَّامَة	self-blaming (of the soul)
+لَوَّ	لَوَّىٰ	he turned (his head) aside
+لَوْمَة	لَوۡمَة	blame, a criticism
+لَيّ	لَيّ	twisting (of the tongue)
+لَيِّن	لَيِّن	gentle, soft
+لُبَد	لُبَد	piled up, plentiful (of wealth)
+لُجَّة	لُجَّة	pool, deep water
+لُجِّيّ	لُجِّيّ	deep (of the sea)
+لُدّ	لُدّ	stubborn in argument (of people)
+لُمَزَة	لُمَزَة	fault-finder, backbiter
+لِبَد	لِبَد	packed close, a dense crowd
+لِحْيَت	لِحۡيَة	beard
+لِواذ	لِوَاذ	slipping away behind others
+لِينَة	لِينَة	palm tree
+مارُوت	مَٰرُوت	Marut (an angel in Babylon)
+مارِج	مَارِج	smokeless flame
+مارِد	مَارِد	rebel, defiant one
+ماعُون	مَاعُون	small kindnesses, everyday things lent
+مانِعَت	مَانِعَة	protecting, defending
+ماهِد	مَٰهِد	one who spreads out smoothly
+مَآرِب	مَـَٔارِب	uses, needs
+مَأْتِيّ	مَأۡتِيّ	sure to come about
+مَأْكُول	مَأۡكُول	eaten up
+مَأْمَن	مَأۡمَن	place of safety
+مَأْمُون	مَأۡمُون	a thing to feel safe from
+مَبْثُوث	مَبۡثُوث	scattered about
+مَبْثُوثَة	مَبۡثُوثَة	spread out (of rugs)
+مَبْسُوطَتان	مَبۡسُوطَة	stretched out, open wide
+مَبْلَغ	مَبۡلَغ	limit, how far one reaches
+مَبْنِيَّة	مَبۡنِيَّة	built, constructed
+مَتْرَبَة	مَتۡرَبَة	deep poverty (down in the dust)
+مَثابَة	مَثَابَة	place people return to
+مَثُلَة	مَثُلَة	punishment made an example
+مَثْبُور	مَثۡبُور	doomed, ruined
+مَجالِس	مَجَٰلِس	gatherings, seats in a gathering
+مَجُوس	مَجُوس	the Magians (Zoroastrians)
+مَجْذُوذ	مَجۡذُوذ	cut off, interrupted
+مَجْرى	مَجۡرَىٰ	sailing, course
+مَحارِيب	مَحَٰرِيب	prayer chambers, lofty halls
+مَحَبَّة	مَحَبَّة	love, affection
+مَحْجُوب	مَحۡجُوب	screened off, kept from seeing
+مَحْذُور	مَحۡذُور	feared, to be feared
+مَحْسُور	مَحۡسُور	left destitute, worn out
+مَحْشُورَة	مَحۡشُورَة	gathered, assembled
+مَحْظُور	مَحۡظُور	restricted, withheld
+مَحْمُود	مَحۡمُود	praised, worthy of praise
+مَخاض	مَخَاض	labor pains
+مَخْتُوم	مَخۡتُوم	sealed
+مَخْذُول	مَخۡذُول	forsaken, left without help
+مَخْرَج	مَخۡرَج	way out
+مَخْضُود	مَخۡضُود	thornless
+مَدَد	مَدَد	added supply, more of the same
+مَذْءُوم	مَذۡءُوم	disgraced, despised
+مَذْكُور	مَذۡكُور	mentioned, worth mentioning
+مَراضِع	مَرَاضِع	wet nurses
+مَرافِق	مَرَافِق	elbows
+مَرَدُ	مَرَدَ	he persisted (in wrong)
+مَرِضْ	مَرِضَ	he fell ill
+مَرِيئ	مَرِيٓء	wholesome, easy to digest
+مَرِيج	مَرِيج	confused, mixed up
+مَرّ	مَرّ	a passing by
+مَرْجُوم	مَرۡجُوم	one who is stoned
+مَرْجُوّ	مَرۡجُوّ	one in whom hope was placed
+مَرْحَمَة	مَرۡحَمَة	compassion, mercy
+مَرْصَد	مَرۡصَد	place of ambush
+مَرْصُوص	مَرۡصُوص	solidly built, firmly joined
+مَرْضِيّ	مَرۡضِيّ	approved, found pleasing
+مَرْضِيَّة	مَرۡضِيَّة	approved, found pleasing (feminine)
+مَرْفُود	مَرۡفُود	given (as a gift)
+مَرْفُوع	مَرۡفُوع	raised high
+مَرْقَد	مَرۡقَد	sleeping place
+مَرْكُوم	مَرۡكُوم	heaped up, piled up
+مَرْوَة	مَرۡوَة	Marwah (a hill in Makkah)
+مَساق	مَسَاق	being driven (to Allah)
+مَسَخْ	مَسَخَ	he changed (someone's) form
+مَسَد	مَسَد	palm fiber
+مَسْتُور	مَسۡتُور	hidden, unseen
+مَسْجُور	مَسۡجُور	filled, swollen (the sea)
+مَسْجُون	مَسۡجُون	imprisoned, prisoner
+مَسْح	مَسۡح	a wiping, a stroking
+مَسْغَبَة	مَسۡغَبَة	severe hunger, famine
+مَسْفُوح	مَسۡفُوح	poured out, flowing (blood)
+مَسْكُوب	مَسۡكُوب	poured out, flowing (water)
+مَسْكُونَة	مَسۡكُونَة	lived in, inhabited
+مَشِيد	مَشِيد	lofty, strongly built
+مَشّاء	مَشَّآء	one who keeps going about
+مَشْعَر	مَشۡعَر	sacred landmark, place of rites
+مَشْهَد	مَشۡهَد	scene, a witnessing
+مَشْي	مَشۡي	walking, pace
+مَصانِع	مَصَانِع	fortresses, grand buildings
+مَصْرُوف	مَصۡرُوف	averted, turned away
+مَصْرِف	مَصۡرِف	way of escape
+مَطْلَع	مَطۡلَع	time of rising, break (of dawn)
+مَطْلُوب	مَطۡلُوب	one who is sought
+مَطْلِع	مَطۡلِع	place where the sun rises
+مَطْوِيَّة	مَطۡوِيَّة	folded, rolled up
+مَظْلُوم	مَظۡلُوم	one who is wronged
+مَعاد	مَعَاد	place of return
+مَعاذِير	مَعَاذِير	excuses
+مَعاش	مَعَاش	earning a living
+مَعَرَّة	مَعَرَّة	harm, blame
+مَعْدُود	مَعۡدُود	counted, limited
+مَعْرُوفَة	مَعۡرُوفَة	known, recognized (feminine)
+مَعْز	مَعۡز	goats
+مَعْزُول	مَعۡزُول	kept away, shut out
+مَعْزِل	مَعۡزِل	place apart
+مَعْكُوف	مَعۡكُوف	held back
+مَعْمُور	مَعۡمُور	much visited
+مَغارَة	مَغَٰرَة	cave, hiding place
+مَغْشِيّ	مَغۡشِيّ	one who faints
+مَغْضُوب	مَغۡضُوب	one who has earned anger
+مَغْلُوب	مَغۡلُوب	overpowered, defeated
+مَفاز	مَفَاز	triumph, place of success
+مَفَرّ	مَفَرّ	escape, place to flee to
+مَفْتُون	مَفۡتُون	afflicted, gone mad
+مَقابِر	مَقَابِر	graveyards
+مَقامِع	مَقَٰمِع	iron rods, maces
+مَقِيل	مَقِيل	place to rest at midday
+مَقْبُوح	مَقۡبُوح	despised, cast off
+مَقْبُوضَة	مَقۡبُوضَة	handed over, taken in hand
+مَقْدُور	مَقۡدُور	decreed, destined
+مَقْرَبَة	مَقۡرَبَة	close kinship
+مَقْسُوم	مَقۡسُوم	divided up, assigned
+مَقْصُورَة	مَقۡصُورَة	kept close, sheltered
+مَقْطُوع	مَقۡطُوع	cut off
+مَقْطُوعَة	مَقۡطُوعَة	cut off, out of season
+مَكِيد	مَكِيد	caught by a plot
+مَكَّة	مَكَّة	Makkah
+مَكْتُوب	مَكۡتُوب	written
+مَكْذُوب	مَكۡذُوب	false, untrue (of a promise)
+مَكْرُوه	مَكۡرُوه	hateful, disliked
+مَكْظُوم	مَكۡظُوم	full of distress
+مَلِيك	مَلِيك	Sovereign, mighty King
+مَلِيّ	مَلِيّ	a long time
+مَلْعُون	مَلۡعُون	cursed
+مَلْعُونَة	مَلۡعُونَة	cursed (of a tree)
+مَلْك	مَلۡك	one's own will, control
+مَمْلُوك	مَمۡلُوك	owned (as a slave)
+مَمْنُوعَة	مَمۡنُوعَة	forbidden, kept back
+مَناة	مَنَوٰة	Manat (an idol)
+مَناص	مَنَاص	an escape, a way to flee
+مَناكِب	مَنَاكِب	paths, sides (of the earth)
+مَنسِيّ	مَنسِيّ	forgotten
+مَنطِق	مَنطِق	speech, language
+مَنفُوش	مَنفُوش	fluffed up (wool)
+مَنقُوص	مَنقُوص	reduced, made less
+مَنُوع	مَنُوع	withholding, stingy
+مَنُون	مَنُون	fate, death
+مَنِيّ	مَنِيّ	semen
+مَهِيل	مَهِيل	loose, sliding (sand)
+مَهَّد	مَهَّدَ	he smoothed the way, made easy
+مَهْجُور	مَهۡجُور	abandoned, neglected
+مَهْزُوم	مَهۡزُوم	defeated
+مَهْما	مَهۡمَا	whatever
+مَواطِن	مَوَاطِن	places, battlefields
+مَواقِع	مَوَٰقِع	setting places (of the stars)
+مَوْءُدَة	مَوۡءُۥدَة	baby girl buried alive
+مَوْئِل	مَوۡئِل	refuge, escape
+مَوْبِق	مَوۡبِق	place of ruin, deadly gulf
+مَوْر	مَوۡر	swaying, violent shaking
+مَوْرُود	مَوۡرُود	come to, arrived at
+مَوْزُون	مَوۡزُون	balanced, in due measure
+مَوْضُوعَة	مَوۡضُوعَة	set in place, set out
+مَوْضُونَة	مَوۡضُونَة	finely woven, inlaid
+مَوْطِئ	مَوۡطِئ	a step, ground stepped on
+مَوْعُود	مَوۡعُود	promised
+مَوْعِدَة	مَوۡعِدَة	a promise
+مَوْفُور	مَوۡفُور	full, ample
+مَوْقُوت	مَوۡقُوت	set at fixed times
+مَوْقُوذَة	مَوۡقُوذَة	animal beaten to death
+مَوْقُوف	مَوۡقُوف	made to stand, held
+مَيْسَرَة	مَيۡسَرَة	a time of ease
+مَيْسُور	مَيۡسُور	gentle, kind (words)
+مَيْلَة	مَيۡلَة	one single attack
+مُؤَجَّل	مُؤَجَّل	set for a fixed time
+مُؤَلَّفَة	مُؤَلَّفَة	those whose hearts are to be won
+مُؤْتي	مُؤۡتِي	one who gives
+مُبَذِّر	مُبَذِّر	squanderer, spendthrift
+مُبَرَّء	مُبَرَّأ	cleared, declared innocent
+مُبَشِّرَة	مُبَشِّرَة	bringing good news (of winds)
+مُبَوَّأ	مُبَوَّأ	a place to settle
+مُبْدِي	مُبۡدِي	one who reveals
+مُبْرِم	مُبۡرِم	one who settles a plan firmly
+مُبْعَد	مُبۡعَد	kept far away
+مُتَبَرِّجَة	مُتَبَرِّجَة	woman who displays her beauty
+مُتَبَّر	مُتَبَّر	doomed to destruction
+مُتَجانِف	مُتَجَانِف	leaning (toward sin)
+مُتَجاوِرَة	مُتَجَٰوِرَة	neighboring, side by side
+مُتَحَرِّف	مُتَحَرِّف	one who shifts position (in battle)
+مُتَحَيِّز	مُتَحَيِّز	one who joins (another group)
+مُتَراكِب	مُتَرَاكِب	layered one on another
+مُتَرَدِّيَة	مُتَرَدِّيَة	animal killed by a fall
+مُتَشاكِس	مُتَشَٰكِس	quarreling, at odds
+مُتَصَدِّع	مُتَصَدِّع	splitting apart
+مُتَصَدِّقَة	مُتَصَدِّقَة	woman who gives charity
+مُتَطَهِّر	مُتَطَهِّر	one who purifies himself
+مُتَعال	مُتَعَال	Most Exalted
+مُتَفَرِّق	مُتَفَرِّق	separate, many and different
+مُتَفَرِّقَة	مُتَفَرِّقَة	separate, different
+مُتَقَلَّب	مُتَقَلَّب	place of moving about
+مُتَكَلِّف	مُتَكَلِّف	one who pretends, makes things up
+مُتَلَقِّيان	مُتَلَقِّيَان	the two receivers (two angels)
+مُتَنافِس	مُتَنَٰفِس	one who competes, one who strives
+مُتَوَسِّم	مُتَوَسِّم	one who reads the signs
+مُتَوَفِّي	مُتَوَفِّي	one who takes (someone) in full
+مُتِمّ	مُتِمّ	one who completes
+مُتَّكَأ	مُتَّكَأ	a place to recline, a banquet
+مُثْقَلَة	مُثۡقَلَة	heavily laden (of a soul)
+مُثْلَى	مُثۡلَىٰ	best, ideal (way)
+مُجْتَمِع	مُجۡتَمِع	assembled, coming together
+مُحَرَّر	مُحَرَّر	dedicated, set free (for worship)
+مُحَرَّمَة	مُحَرَّمَة	forbidden (feminine)
+مُحَصَّنَة	مُحَصَّنَة	fortified
+مُحَلِّق	مُحَلِّق	one who shaves (his head)
+مُحِلِّي	مُحِلّ	one who treats as lawful
+مُحْتَضَر	مُحۡتَضَر	attended (each in turn)
+مُحْتَظِر	مُحۡتَظِر	one who builds a pen (for animals)
+مُحْسِنَة	مُحۡسِنَة	woman who does good
+مُخْبِت	مُخۡبِت	humble (before Allah)
+مُخْزِي	مُخۡزِي	one who disgraces
+مُخْسِر	مُخۡسِر	one who gives short measure
+مُخْضَرَّة	مُخۡضَرَّة	turned green
+مُخْلِف	مُخۡلِف	one who breaks (a promise)
+مُدَبِّرَة	مُدَبِّرَة	managing, arranging (affairs)
+مُدَّت	مُدَّة	set term, period
+مُدَّثِّر	مُدَّثِّر	one wrapped up in a cloak
+مُدَّخَل	مُدَّخَل	place to squeeze into
+مُدْحَض	مُدۡحَض	one who lost (the draw)
+مُدْرَك	مُدۡرَك	caught, overtaken
+مُدْهامَّتان	مُدۡهَآمَّتَان	both deep green
+مُدْهِن	مُدۡهِن	one who takes (it) lightly, indifferent
+مُذَبْذَب	مُذَبۡذَب	wavering (between two sides)
+مُذَكِّر	مُذَكِّر	one who reminds
+مُذْعِن	مُذۡعِن	one who submits promptly
+مُراغَم	مُرَٰغَم	place of refuge
+مُرْتاب	مُرۡتَاب	one who doubts
+مُرْتَقِب	مُرۡتَقِب	one who watches and waits
+مُرْجَوْن	مُرۡجَىٰ	one whose case is put off
+مُرْجِف	مُرۡجِف	one who spreads alarming rumors
+مُرْدِف	مُرۡدِف	following one after another
+مُرْسَلَة	مُرۡسَلَة	sent forth
+مُرْسِلَة	مُرۡسِلَة	woman who sends
+مُرْشِد	مُرۡشِد	guide to the right way
+مُرْضِعَة	مُرۡضِعَة	nursing mother
+مُزَحْزِح	مُزَحۡزِح	that which moves (someone) away
+مُزَّمِّل	مُزَّمِّل	one wrapped in his garments
+مُزْجاة	مُزۡجَىٰة	of little value
+مُزْدَجَر	مُزۡدَجَر	deterrent, stern warning
+مُزْن	مُزۡن	rain clouds
+مُسافِحَة	مُسَٰفِحَة	woman who commits fornication
+مُسَخَّر	مُسَخَّر	made to serve, subjected
+مُسَنَّدَة	مُسَنَّدَة	propped up (pieces of wood)
+مُسَوِّم	مُسَوِّم	one bearing a mark (of angels)
+مُسِيء	مُسِيٓء	evildoer
+مُسْتَأْخِر	مُسۡتَـٔۡخِر	one who comes later
+مُسْتَأْنِس	مُسۡتَـٔۡنِس	one who lingers to chat
+مُسْتَبِين	مُسۡتَبِين	clear, making things plain
+مُسْتَبْشِرَة	مُسۡتَبۡشِرَة	rejoicing at good news (of faces)
+مُسْتَبْصِر	مُسۡتَبۡصِر	clear-sighted, able to see
+مُسْتَخْف	مُسۡتَخۡف	one who hides
+مُسْتَخْلَف	مُسۡتَخۡلَف	made a successor, trustee
+مُسْتَسْلِم	مُسۡتَسۡلِم	one who surrenders
+مُسْتَطَر	مُسۡتَطَر	written down, recorded
+مُسْتَطِير	مُسۡتَطِير	widespread
+مُسْتَغْفِر	مُسۡتَغۡفِر	one who asks for forgiveness
+مُسْتَقْبِل	مُسۡتَقۡبِل	coming toward
+مُسْتَقْدِم	مُسۡتَقۡدِم	one who went before
+مُسْتَمْسِك	مُسۡتَمۡسِك	holding fast, clinging
+مُسْتَنفِرَة	مُسۡتَنفِرَة	startled, fleeing in fright
+مُسْتَيْقِن	مُسۡتَيۡقِن	convinced, sure
+مُسْفِرَة	مُسۡفِرَة	bright, shining (faces)
+مُسْمَع	مُسۡمَع	given a hearing, made to hear
+مُسْمِع	مُسۡمِع	one who makes (others) hear
+مُسْوَدَّة	مُسۡوَدَّة	blackened, darkened (faces)
+مُشَيَّدَة	مُشَيَّدَة	fortified, built high (towers)
+مُشْتَبِه	مُشۡتَبِه	looking alike
+مُصَفًّى	مُصَفًّى	purified, made clear
+مُصَلًّى	مُصَلًّى	place of prayer
+مُصَوِّر	مُصَوِّر	the Fashioner, the Giver of forms
+مُصِيب	مُصِيب	striking, about to befall
+مُصَّدِّق	مُصَّدِّق	one who gives charity
+مُصَّدِّقَة	مُصَّدِّقَة	woman who gives charity
+مُصْطَفَيْن	مُصۡطَفًى	chosen one
+مُضارّ	مُضَآرّ	one who means to harm (others)
+مُضاعَفَة	مُضَٰعَفَة	multiplied, doubled
+مُضِيّ	مُضِيّ	going forward
+مُضْطَرّ	مُضۡطَرّ	one in desperate need
+مُضْعِف	مُضۡعِف	one whose reward is multiplied
+مُطاع	مُطَاع	one who is obeyed
+مُطَفِّف	مُطَفِّف	one who cheats in measure and weight
+مُطَهَّر	مُطَهَّر	purified, made pure
+مُطَهِّر	مُطَهِّر	one who purifies (another)
+مُطَّلِع	مُطَّلِع	one who looks (at something)
+مُطَّهِّر	مُطَّهِّر	one who keeps himself pure
+مُطَّوِّع	مُطَّوِّع	one who gives willingly
+مُعَذِّر	مُعَذِّر	one who makes excuses
+مُعَطَّلَة	مُعَطَّلَة	abandoned, out of use
+مُعَقِّب	مُعَقِّب	one who can overturn (a judgment)
+مُعَقِّبَة	مُعَقِّبَة	guardian angel who comes in turns
+مُعَلَّقَة	مُعَلَّقَة	left hanging (neither wife nor divorced)
+مُعَلَّم	مُعَلَّم	one who is taught
+مُعَمَّر	مُعَمَّر	one given long life
+مُعَوِّق	مُعَوِّق	one who holds others back
+مُعْتَب	مُعۡتَب	one allowed to make amends
+مُعْتَرّ	مُعۡتَرّ	needy person who asks
+مُعْصِرَة	مُعۡصِرَة	cloud heavy with rain
+مُغاضِب	مُغَٰضِب	one who leaves in anger
+مُغَيِّر	مُغَيِّر	one who changes (something)
+مُغِيرَة	مُغِيرَة	raiding horse, charging at dawn
+مُغْتَسَل	مُغۡتَسَل	water to bathe in, place to bathe
+مُغْرَم	مُغۡرَم	burdened with debt
+مُفَتَّحَة	مُفَتَّحَة	opened wide
+مُفَصَّل	مُفَصَّل	explained in detail
+مُفَصَّلَة	مُفَصَّلَة	clear and separate (of signs)
+مُفْتَر	مُفۡتَر	one who makes things up
+مُفْتَرَيَة	مُفۡتَرَيَة	made up (of surahs)
+مُفْرَط	مُفۡرَط	abandoned, left behind
+مُقامَة	مُقَامَة	lasting stay
+مُقَدَّسَة	مُقَدَّسَة	holy, sacred (of a land)
+مُقَسِّمَة	مُقَسِّمَة	one that shares out, distributes
+مُقَصِّر	مُقَصِّر	one who shortens (the hair)
+مُقَنطَرَة	مُقَنطَرَة	piled up, heaped up
+مُقِيت	مُقِيت	Keeper, Overseer
+مُقْتَحِم	مُقۡتَحِم	rushing in
+مُقْتَدي	مُقۡتَدِي	one who follows an example
+مُقْتَرِف	مُقۡتَرِف	one who commits (sins)
+مُقْتَرِن	مُقۡتَرِن	joined together, accompanying
+مُقْتَسِم	مُقۡتَسِم	one who splits into parts
+مُقْتَصِدَة	مُقۡتَصِدَة	moderate, fair (of a community)
+مُقْتِر	مُقۡتِر	one with little means
+مُقْرِن	مُقۡرِن	able to master, strong enough
+مُقْمَح	مُقۡمَح	with head forced up
+مُقْنِعِي	مُقۡنِع	one with head raised (in dread)
+مُقْوي	مُقۡوِي	traveler in the desert
+مُكاء	مُكَآء	whistling
+مُكَرَّمَة	مُكَرَّمَة	held in honor
+مُكَلِّب	مُكَلِّب	one who trains hunting animals
+مُكِبّ	مُكِبّ	with face bent down
+مُكْث	مُكۡث	unhurried pace, intervals
+مُكْرِم	مُكۡرِم	one who gives honor
+مُلاق	مُلَٰق	one who will meet
+مُلْقِيَة	مُلۡقِيَة	one that brings down (a reminder)
+مُمَدَّدَة	مُمَدَّدَة	outstretched (of columns)
+مُمَرَّد	مُمَرَّد	made smooth, polished
+مُمِدّ	مُمِدّ	one who sends more help
+مُمْسِك	مُمۡسِك	one who withholds
+مُمْسِكَة	مُمۡسِكَة	one who withholds (feminine)
+مُمْطِر	مُمۡطِر	bringing rain
+مُناد	مُنَاد	one who calls out, caller
+مُنادِي	مُنَادِي	one who calls out, caller
+مُنبَثّ	مُنۡبَثّ	scattered, floating (as dust)
+مُنتَشِر	مُنتَشِر	spreading everywhere
+مُنتَهي	مُنتَهِي	one who stops, one who refrains
+مُنشَآت	مُنشَـَٔات	raised high (ships with their sails)
+مُنشَر	مُنشَر	brought back to life
+مُنشِئ	مُنشِئ	one who brings into being
+مُنفَطِر	مُنفَطِر	split apart
+مُنفَكّ	مُنفَكّ	one who leaves off, breaks away
+مُنفِق	مُنفِق	one who spends (in charity)
+مُنقَعِر	مُنقَعِر	uprooted
+مُنكِرَة	مُنكِرَة	denying, refusing to accept
+مُنَزَّل	مُنَزَّل	sent down (as revelation)
+مُنَزِّل	مُنَزِّل	one who sends down
+مُنَشَّرَة	مُنَشَّرَة	spread out wide (pages)
+مُنْخَنِقَة	مُنۡخَنِقَة	animal that was strangled
+مُنْهَمِر	مُنۡهَمِر	pouring down hard
+مُهاجِرَة	مُهَٰجِرَة	emigrant woman
+مُهان	مُهَان	humiliated, disgraced
+مُهْتَدِي	= مُهْتَدي
+مُهْلَك	مُهۡلَك	one who was destroyed
+مُهْلِكِي	= مُهْلِك
+مُواقِعُو	مُوَاقِع	one about to fall into
+مُورِيَة	مُورِيَة	one that strikes sparks
+مُوص	مُوص	one who makes a will
+مُوفي	مُوفِي	one who fulfills (a promise)
+مُوقَدَة	مُوقَدَة	kindled, set ablaze
+مُوهِن	مُوهِن	one who weakens (something)
+مُوَفُّو	مُوَفِّي	one who pays in full
+مُوَلِّي	مُوَلِّي	one who turns toward
+مِحال	مِحَال	might, power (to punish)
+مِداد	مِدَاد	ink
+مِراء	مِرَآء	argument, dispute
+مِرَّة	مِرَّة	strength, soundness
+مِرْفَق	مِرۡفَق	ease, comfort
+مِساس	مِسَاس	touching, contact
+مِسْك	مِسۡك	musk
+مِشْكاة	مِشۡكَوٰة	niche (for a lamp)
+مِعْشار	مِعۡشَار	a tenth
+مِلْء	مِلۡء	as much as fills (something)
+مِنسَأَت	مِنسَأَة	staff, walking stick
+مِنْهاج	مِنۡهَاج	a clear way, a method
+مِيكال	مِيكَىٰل	Mikal (the angel Michael)
+ناج	نَاج	one who is saved
+ناجَيْ	نَٰجَىٰ	he spoke privately (with someone)
+نازِعَة	نَٰزِعَة	one who pulls out with force
+ناسِكُو	نَاسِك	one who performs (a rite)
+ناشِئَة	نَاشِئَة	rising (in the night)
+ناشِرَة	نَٰشِرَة	one that spreads far and wide
+ناشِطَة	نَٰشِطَة	one who draws out gently
+ناصِبَة	نَاصِبَة	weary from toil
+ناضِرَة	نَاضِرَة	radiant, glowing
+ناعِمَة	نَاعِمَة	joyful, glowing with delight
+ناقُور	نَاقُور	the Trumpet
+ناكِب	نَٰكِب	straying, turning off (the path)
+ناكِسُوا	نَاكِس	hanging low (the head)
+ناهي	نَاهِي	one who forbids (evil)
+نَبْتَهِلْ	ٱبۡتَهَلَ	he prayed earnestly
+نَبْرَأَ	بَرَأَ	he created, brought into being
+نَتَجاوَزُ	تَجَاوَزَ	he overlooked, he passed over (sins)
+نَتَقْ	نَتَقَ	he raised high, he lifted up
+نَجاة	نَجَوٰة	salvation, rescue
+نَجَس	نَجَس	impure, unclean
+نَجْدَيْن	نَجۡدَيۡن	the two ways (good and evil)
+نَحِسَة	نَحِسَة	ill-fated, full of misfortune
+نَحْب	نَحۡب	vow; one's term of life
+نَحْس	نَحۡس	misfortune, calamity
+نَحْل	نَحۡل	bees
+نَخِرَة	نَخِرَة	decayed, crumbling (bones)
+نَخْزَى	خَزِيَ	he was disgraced
+نَدِيّ	نَدِيّ	assembly, gathering
+نَذِلَّ	ذَلَّ	he was humiliated
+نَزّاعَة	نَزَّاعَة	stripping away, tearing off
+نَزْلَة	نَزۡلَة	a descent, one coming down
+نَسِمُ	وَسَمَ	he branded, he marked
+نَسِيء	نَسِيٓء	postponing (of a sacred month)
+نَسِيّ	نَسِيّ	forgetful
+نَسْتَنسِخُ	ٱسۡتَنسَخَ	he had (it) written down
+نَسْر	نَسۡر	Nasr (an idol)
+نَسْفَعًۢ	سَفَعَ	he seized and dragged
+نَسْلَخُ	سَلَخَ	he stripped off, he drew out
+نَسْي	نَسۡي	a thing left and forgotten
+نَشْر	نَشۡر	a spreading
+نَشْط	نَشۡط	a gentle drawing out
+نَصُوح	نَصُوح	sincere (repentance)
+نَضِجَتْ	نَضِجَ	it was roasted, burned through
+نَضِيد	نَضِيد	arranged in layers
+نَضّاخَتان	نَضَّاخَتَان	two gushing (springs)
+نَطِيحَة	نَطِيحَة	animal gored to death
+نَطْوِي	طَوَىٰ	he folded, he rolled up
+نَظَر	نَظَر	a look, a gaze
+نَظِرَة	نَظِرَة	a delay, more time (to repay)
+نَظْرَة	نَظۡرَة	a glance
+نَعَّمَ	نَعَّمَ	he gave a life of ease
+نَعْلَي	نَعۡل	shoe, sandal
+نَعْماء	نَعۡمَآء	blessing, good fortune
+نَفاد	نَفَاد	running out, an end
+نَفَشَتْ	نَفَشَ	it strayed to graze at night
+نَفَق	نَفَق	tunnel
+نَفِير	نَفِير	manpower, number of fighters
+نَفّاثَة	نَفَّٰثَة	one who blows (on knots)
+نَفْحَة	نَفۡحَة	a breath, a whiff
+نَفْخَة	نَفۡخَة	one blast (of the Trumpet)
+نَقِيب	نَقِيب	leader, chief
+نَقَّبُ	نَقَّبَ	he searched through (the lands)
+نَقْب	نَقۡب	a hole, breaking through
+نَقْتَبِسْ	ٱقۡتَبَسَ	he took (some light or fire)
+نَقْع	نَقۡع	cloud of dust
+نَكِد	نَكِد	scanty, coming with difficulty
+نَكِرَ	نَكِرَ	he found (someone) strange
+نَكِّرُ	نَكَّرَ	he disguised, he altered
+نَمارِق	نَمَارِق	cushions
+نَمِيرُ	مَارَ	he brought food supplies
+نَمِيم	نَمِيم	malicious gossip
+نَمْلَة	نَمۡلَة	an ant
+نَواصِي	نَوَٰصِي	forelocks
+نَوَى	نَوَىٰ	date seeds, fruit stones
+نَيْل	نَيۡل	a gain, harm inflicted
+نُجازِي	جَٰزَىٰ	he requited, he paid back
+نُحاس	نُحَاس	smoke; molten copper
+نُداوِلُ	دَاوَلَ	he alternated, he gave by turns
+نُذُور	نُذُور	vows
+نُذْر	نُذۡر	a warning
+نُسْخَت	نُسۡخَة	inscription, written text
+نُصْب	نُصۡب	distress, hardship
+نُصْح	نُصۡح	sincere advice
+نُقَدِّسُ	قَدَّسَ	he declared holy, he sanctified
+نُقِرَ	نُقِرَ	it was sounded (the Trumpet)
+نُقْرِئُ	أَقۡرَأَ	he made (someone) recite
+نُكُر	نُكُر	terrible, dreadful
+نُكِسُ	نُكِسَ	he was turned back, turned over
+نُنشِزُ	أَنشَزَ	he raised up, set in place
+نُنَكِّسْ	نَكَّسَ	he reversed (someone's growth)
+نُون	نُون	great fish (Dhun-Nun is Yunus)
+نِحْلَة	نِحۡلَة	a gift given gladly
+هاؤُم	هَآؤُم	here, take it
+هار	هَار	crumbling, about to collapse
+هارُوت	هَٰرُوت	Harut (an angel in Babylon)
+هامِدَة	هَامِدَة	lifeless, barren (land)
+هاوِيَة	هَاوِيَة	deep pit (of Hell)
+هَجْر	هَجۡر	leaving, keeping away
+هَدّ	هَدّ	crashing down, collapse
+هَرَب	هَرَب	running away, escape
+هَزْل	هَزۡل	a joke, something not serious
+هَضِيم	هَضِيم	soft, tender
+هَضْم	هَضۡم	loss of what one is due
+هَلُوع	هَلُوع	anxious, impatient
+هَمَزَة	هَمَزَة	an evil prompting, a goading
+هَمّاز	هَمَّاز	one who always finds fault
+هَمْس	هَمۡس	a faint sound, a whisper
+هَوْن	هَوۡن	gentleness, humility
+هَيْتَ	هَيۡتَ	come here, come to me
+هُدِّمَتْ	هُدِّمَ	it was torn down, demolished
+هُدْهُد	هُدۡهُد	hoopoe (a bird)
+هُزِّ	هَزَّ	he shook (something)
+هُمَزَة	هُمَزَة	backbiter, slanderer
+هِيم	هِيم	camels mad with thirst
+واثَقَ	وَاثَقَ	he bound by a covenant
+واجِفَة	وَاجِفَة	pounding, trembling (hearts)
+وادِي	وَادِي	valley
+واعِظ	وَٰعِظ	one who admonishes
+واعِيَة	وَٰعِيَة	taking in, heeding (ear)
+وال	وَال	protector, one in charge
+واهِيَة	وَاهِيَة	frail, about to give way
+وَبِيل	وَبِيل	severe, crushing
+وَتِين	وَتِين	aorta, the heart's great vessel
+وَتْر	وَتۡر	odd (in number)
+وَجَبَتْ	وَجَبَ	it fell, it dropped down
+وَجِل	وَجِل	afraid
+وَجِلَة	وَجِلَة	fearful, trembling (hearts)
+وَحِيد	وَحِيد	alone, all by oneself
+وَدّ	وَدّ	Wadd (an idol)
+وَدَّعَ	وَدَّعَ	he said farewell, he forsook
+وَرَقَة	وَرَقَة	a leaf
+وَرِق	وَرِق	silver coins
+وَرِيد	وَرِيد	jugular vein
+وَرْدَة	وَرۡدَة	a rose, rose-red
+وَزَر	وَزَر	refuge, shelter
+وَسَط	وَسَط	middle, just and balanced
+وَسَطْ	وَسَطَ	he pushed into the middle
+وَسَقَ	وَسَقَ	it gathered in, it enveloped
+وَسْواس	وَسۡوَاس	whisperer (of evil)
+وَصِيد	وَصِيد	entrance, doorway
+وَصِيلَة	وَصِيلَة	waṣīlah (animal set free for idols)
+وَصَّلْ	وَصَّلَ	he conveyed, one part after another
+وَصْف	وَصۡف	a description, a claim
+وَطْء	وَطۡء	impression, firm effect
+وَفْد	وَفۡد	delegation, honored guests
+وَقار	وَقَار	greatness, majesty
+وَقَبَ	وَقَبَ	it grew dark, it spread over
+وَقْعَت	وَقۡعَة	happening, coming to pass
+وَكَزَ	وَكَزَ	he struck with his fist
+وَلِيجَة	وَلِيجَة	close confidant, intimate friend
+وَهّاج	وَهَّاج	blazing, burning bright
+وُجْد	وُجۡد	means, what one can afford
+وُحُوش	وُحُوش	wild beasts
+وُدّ	وُدّ	love, fondness
+وُسْطَى	وُسۡطَىٰ	the middle (prayer)
+وِجْهَة	وِجۡهَة	direction (to face)
+وِفاق	وِفَاق	fitting, a matching (reward)
+وِقْر	وِقۡر	a heavy load
+يابِس	يَابِس	dry
+ياقُوت	يَاقُوت	rubies
+يَأْتَلِ	ٱئۡتَلَىٰ	he swore (not to do a thing)
+يَأْلُ	أَلَا	he held back, he spared (effort)
+يَأْنِ	أَنَىٰ	it was time, its time came
+يَئُودُ	ءَادَ	it burdened, it wearied
+يَبَس	يَبَس	dry ground, a dry path
+يَبِيتُ	بَاتَ	he spent the night
+يَبْحَثُ	بَحَثَ	it scratched, it dug (the ground)
+يَتَجَرَّعُ	تَجَرَّعَ	he forced it down in sips
+يَتَجَنَّبُ	تَجَنَّبَ	he shunned, he steered clear of
+يَتَحاجُّ	تَحَآجَّ	they argued with one another
+يَتَحاكَمُ	تَحَاكَمَ	he took a dispute to be judged
+يَتَخَبَّطُ	تَخَبَّطَ	he struck (someone) into madness
+يَتَخَلَّفُ	تَخَلَّفَ	he stayed behind
+يَتَراجَعَ	تَرَاجَعَ	they returned to each other
+يَتَرَدَّدُ	تَرَدَّدَ	he wavered, he hesitated
+يَتَسَلَّلُ	تَسَلَّلَ	he slipped away quietly
+يَتَسَنَّهْ	تَسَنَّهَ	it spoiled with age
+يَتَغامَزُ	تَغَامَزَ	they winked at one another
+يَتَغَيَّرْ	تَغَيَّرَ	it changed
+يَتَفَجَّرُ	تَفَجَّرَ	it burst out (of rivers)
+يَتَفَضَّلَ	تَفَضَّلَ	he claimed to be superior
+يَتَفَقَّهُ	تَفَقَّهَ	he gained deep understanding
+يَتَفَيَّؤُا۟	تَفَيَّأَ	it moved around (of a shadow)
+يَتَلاوَمُ	تَلَٰوَمَ	they blamed one another
+يَتَلَطَّفْ	تَلَطَّفَ	he was careful and gentle
+يَتَمَطَّى	تَمَطَّىٰ	he walked with a swagger
+يَتَنافَسِ	تَنَافَسَ	they competed, they vied
+يَتَناهَ	تَنَاهَىٰ	they forbade one another
+يَتِرَ	وَتَرَ	he deprived (of what is due)
+يَتِيهُ	تَاهَ	he wandered lost
+يَتَّكِئُ	ٱتَّكَأَ	he reclined
+يَثْرِب	يَثۡرِب	Yathrib (old name of Madinah)
+يَثْنُ	ثَنَىٰ	he folded, he bent over
+يَجُرُّ	جَرَّ	he dragged, he pulled
+يَجْمَحُ	جَمَحَ	he bolted, he rushed headlong
+يَحُورَ	حَارَ	he returned
+يَحِضْ	حَاضَ	she menstruated
+يَحِيفَ	حَافَ	he was unjust
+يَحْطِمَ	حَطَمَ	he crushed
+يَحْمُوم	يَحۡمُوم	thick black smoke
+يَخْذُلْ	خَذَلَ	he forsook, he left without help
+يَدُسُّ	دَسَّ	he buried, he pushed into
+يَدِينُ	دَانَ	he followed (a religion)
+يَدْمَغُ	دَمَغَ	it smashed, it crushed
+يَرْتَعْ	رَتَعَ	he ate freely, he enjoyed himself
+يَرْتَقُ	ٱرۡتَقَىٰ	he climbed up, he ascended
+يَرْشُدُ	رَشَدَ	he was rightly guided
+يَرْكُمَ	رَكَمَ	he heaped up
+يَزِفُّ	زَفَّ	he hurried, he rushed
+يَسَّمَّعُ	تَسَمَّعَ	he tried to listen in
+يَسْبِتُ	سَبَتَ	he kept the Sabbath
+يَسْتَثْنُ	ٱسۡتَثۡنَىٰ	he made an exception (if Allah wills)
+يَسْتَحْسِرُ	ٱسۡتَحۡسَرَ	he grew weary, he tired
+يَسْتَسْخِرُ	ٱسۡتَسۡخَرَ	he made fun of, he took as a joke
+يَسْتَصْرِخُ	ٱسۡتَصۡرَخَ	he cried out (to someone) for help
+يَسْتَنقِذُ	ٱسۡتَنقَذَ	he got back, he recovered
+يَسْتَنكِحَ	ٱسۡتَنكَحَ	he wished to marry
+يَسْتَنۢبِئُ	ٱسۡتَنۡبَأَ	he asked for news
+يَسْتَنۢبِطُ	ٱسۡتَنۡبَطَ	he drew out (the meaning)
+يَسْتَوْفُ	ٱسۡتَوۡفَىٰ	he took in full
+يَسْرِ	سَرَىٰ	it passed on (the night)
+يَسْطُ	سَطَا	he attacked, he assaulted
+يَسْطُرُ	سَطَرَ	he wrote (in lines)
+يَسْلُبْ	سَلَبَ	he snatched away, he robbed
+يَشْوِي	شَوَىٰ	it scalded, it roasted
+يَصَّدَّعُ	تَصَدَّعَ	he was parted (from others)
+يَصَّعَّدُ	تَصَعَّدَ	he climbed with difficulty
+يَصْدُرُ	صَدَرَ	he went forth, he came out
+يَصْرِمُ	صَرَمَ	he harvested, he cut (fruit)
+يَصْطَرِخُ	ٱصۡطَرَخَ	he cried out loudly, he screamed
+يَصْعَدُ	صَعِدَ	it rose, it ascended
+يَطِيرُ	طَارَ	it flew
+يَطْلُبُ	طَلَبَ	he sought, he pursued
+يَطْهُرْ	طَهُرَ	he was clean, he became pure
+يَعُوق	يَعُوق	Ya'uq (an idol of Nuh's people)
+يَعْبَؤُا۟	عَبَأَ	he cared about, he gave weight to
+يَعْشُ	عَشَا	he turned a blind eye
+يَعْكُفُ	عَكَفَ	he stayed devoted (to)
+يَغُوث	يَغُوث	Yaghuth (an idol of Nuh's people)
+يَغُوصُ	غَاصَ	he dived
+يَغْتَب	ٱغۡتَابَ	he backbit
+يَغْلِي	غَلَىٰ	it boiled
+يَفْتَرِي	ٱفۡتَرَىٰ	he made up (a lie)
+يَفْتُرُ	فَتَرَ	he slackened, he let up
+يَفْرُطَ	فَرَطَ	he rushed to do harm
+يَقْتُرُ	قَتَرَ	he was stingy, he spent little
+يَقْطِين	يَقۡطِين	gourd plant
+يَكْلَؤُ	كَلَأَ	he guarded, he watched over
+يَلُ	وَلِيَ	he was near, next to
+يَلِتْ	لَاتَ	he reduced, he took away from
+يَلْفِظُ	لَفَظَ	he uttered (a word)
+يَمُوجُ	مَاجَ	it surged like waves
+يَمْهَدُ	مَهَدَ	he prepared, he made ready
+يَنقَضَّ	ٱنقَضَّ	it fell down, it collapsed
+يَنْع	يَنۡع	ripening, ripeness
+يَنْعِقُ	نَعَقَ	he shouted (at animals)
+يَهِيمُ	هَامَ	he wandered aimlessly
+يَهْجَعُ	هَجَعَ	he slept (at night)
+يُؤْثَرُ	أُثِرَ	it was handed down (from others)
+يُؤْلُ	ءَالَىٰ	he swore off (his wife)
+يُبَتِّكُ	بَتَّكَ	he slit, he cut off
+يُبَصَّرُ	بُصِّرَ	he was made to see
+يُبَطِّئَ	بَطَّأَ	he lagged behind, he held back
+يُبِينُ	أَبَانَ	he spoke clearly, he made clear
+يُبْلِسُ	أَبۡلَسَ	he despaired
+يُجاوِرُ	جَاوَرَ	he lived near as a neighbor
+يُجَنَّبُ	جُنِّبَ	he was kept far from
+يُجْبَى	جُبِيَ	it was gathered, it was brought in
+يُحْفِ	أَحۡفَىٰ	he pressed hard, he insisted
+يُحْمَدُ	حُمِدَ	he was praised
+يُحْمَى	حُمِيَ	it was heated
+يُخَيَّلُ	خُيِّلَ	it was made to seem
+يُخْرِبُ	أَخۡرَبَ	he wrecked, he destroyed
+يُدافِعُ	دَٰفَعَ	he defended
+يُرْضِعْ	= أَرْضَعَتْ
+يُزْلِقُ	أَزۡلَقَ	he made (someone) slip and fall
+يُسِيغُ	أَسَاغَ	he swallowed with ease
+يُسْجَرُ	سُجِرَ	he was burned (as fuel for the Fire)
+يُسْحِتَ	أَسۡحَتَ	he destroyed completely, he wiped out
+يُسْمِنُ	أَسۡمَنَ	it fattened, it nourished
+يُصَدَّعُ	صُدِّعَ	he was given a headache
+يُصْحَبُ	صُحِبَ	he was protected, he was helped
+يُصْدِرَ	أَصۡدَرَ	he took (his flock) away from water
+يُصْهَرُ	صُهِرَ	it was melted
+يُضاهِئُ	ضَٰهَأَ	he imitated
+يُضَيِّفُ	ضَيَّفَ	he took (someone) in as a guest
+يُطَوَّقُ	طُوِّقَ	he had (it) hung around his neck
+يُطِيقُ	أَطَاقَ	he could manage, he was able to bear
+يُطْلِعَ	أَطۡلَعَ	he let (someone) know, he showed
+يُعْظِمْ	أَعۡظَمَ	he made (something) great
+يُفَتَّرُ	فُتِّرَ	it was eased, made lighter
+يُقَلِّلُ	قَلَّلَ	he made (them) look few
+يُقْصِرُ	أَقۡصَرَ	he stopped, he held back
+يُمَسِّكُ	مَسَّكَ	he held firmly (to something)
+يُنازِعُ	نَٰزَعَ	he disputed (with someone)
+يُنفَ	نُفِيَ	he was exiled
+يُنَشَّؤُا۟	نُشِّئَ	he was brought up, raised
+يُنْغِضُ	أَنۡغَضَ	he shook (his head)
+يُواطِئُ	وَاطَأَ	he matched, he made agree
+يُوبِقْ	أَوۡبَقَ	he destroyed, he wrecked
+يُوثِقُ	أَوۡثَقَ	he tied up, he bound fast
+يُوصِي	= أَوْصا
+يُوفِضُ	أَوۡفَضَ	he hurried, he raced
+يُوقِعَ	أَوۡقَعَ	he brought about, he caused
+يُوَفِّقِ	وَفَّقَ	he reconciled, he brought together

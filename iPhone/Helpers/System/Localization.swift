@@ -301,19 +301,19 @@ enum AppLanguage {
     /// The folder of the app's second English table, the same words without their marks ("Sahih", not "Ṣaḥīḥ").
     /// `Scripts/simple_english.py` writes it into every target from the marked one, at each build.
     ///
-    /// It is named for a place: English as in South Georgia, islands nobody lives on. App Store Connect takes a
-    /// language with a real country behind it and nothing else (it refused `en-simple`, ITMS-90176, 2026-12-29).
-    /// Chosen by trying it on iOS 27, 18.6 and 17.5: of 1,451 phone languages only `en-GS` itself opens it, where
-    /// `en-PN` caught British phones, `en-CX` Australian ones and `en-x-plain` every one. Dates, numbers and
-    /// units stay the region's own.
-    static let simpleEnglish = "en-GS"
+    /// It is named for a place: English as in the United States' outlying islands, where nobody lives. App Store
+    /// Connect refused `en-simple` and then `en-GS` (ITMS-90176, 2026-12-29 and 30), though South Georgia has a real
+    /// country code, so a name has to be one of the older, widely listed locales. No phone opens it by accident: of
+    /// iOS 27's languages only `en-UM` itself does (`testNoPhoneFallsIntoTheTable`), where `en-PN` caught British
+    /// phones, `en-CX` Australian ones and `en-x-plain` every one. Dates, numbers and units stay the region's own.
+    static let simpleEnglish = "en-UM"
 
     /// What the table was called before (4.7.0's test builds), still in `AppleLanguages` where the marks were off.
-    private static let retiredSimpleEnglish = "en-simple"
+    private static let retiredSimpleEnglish: Set = ["en-simple", "en-GS"]
 
     /// The list `own` with the table's name of today at its head, nil when there is nothing to move.
     static func movingRetiredTable(_ own: [String]?) -> [String]? {
-        guard let own, own.first == retiredSimpleEnglish else { return nil }
+        guard let own, let first = own.first, retiredSimpleEnglish.contains(first) else { return nil }
         return [simpleEnglish] + own.dropFirst()
     }
 

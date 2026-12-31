@@ -763,6 +763,9 @@ struct GrammarWordRows: View {
     /// The word in its job's colour (or the accent); with an ending, only the ending coloured.
     private func painted(_ word: GrammarWord) -> AttributedString {
         let color = word.role?.color ?? accent
+        if let lights = word.lights {
+            return GrammarTint.attributed(word.arabic, ranges: lights.ranges(in: word.arabic), color: color)
+        }
         var text = AttributedString(word.arabic)
         guard let ending = word.ending, !ending.isEmpty else {
             text.foregroundColor = color
@@ -1219,9 +1222,33 @@ struct WatchGrammarExample: View {
     }
 }
 
+/// A lesson's pair on the watch: the same two phrases as two examples, each under the line that names it.
+private struct WatchGrammarPair: View {
+    let first: GrammarPairSide
+    let second: GrammarPairSide
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            side(first)
+            Divider()
+            side(second)
+        }
+    }
+
+    private func side(_ side: GrammarPairSide) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(side.label)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            WatchGrammarExample(example: side.example)
+        }
+    }
+}
+
 /// A lesson on the watch, in the order of the phone's: what it teaches, its words, the idea, the steps
 /// with their examples in the colours of their jobs and a question each, what to remember. Of the
-/// figures only the tables are drawn. The next lesson opens in place, so Back goes to the course.
+/// figures only the tables and the pairs are drawn. The next lesson opens in place, so Back goes to the course.
 struct GrammarLessonWatchView: View {
     @Environment(\.appearance) private var appearance
     @ObservedObject private var progress = GrammarLessonProgress.shared
@@ -1327,7 +1354,7 @@ struct GrammarLessonWatchView: View {
     private func ideaSection(_ lesson: GrammarLesson) -> some View {
         let idea = lesson.idea.filter { block in
             switch block {
-            case .figure(.table): return true
+            case .figure(.table), .figure(.pair): return true
             case .figure: return false
             default: return true
             }
@@ -1344,6 +1371,8 @@ struct GrammarLessonWatchView: View {
                             formula(roles)
                         case .figure(.table(let table)):
                             GrammarTableView(table: table)
+                        case .figure(.pair(let first, let second)):
+                            WatchGrammarPair(first: first, second: second)
                         case .figure:
                             EmptyView()
                         }
@@ -1412,6 +1441,8 @@ struct GrammarLessonWatchView: View {
                         .padding(.vertical, 2)
                 case .figure(.table(let table)):
                     GrammarTableView(table: table)
+                case .figure(.pair(let first, let second)):
+                    WatchGrammarPair(first: first, second: second)
                 case .figure:
                     EmptyView()
                 }

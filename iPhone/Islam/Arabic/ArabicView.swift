@@ -646,22 +646,15 @@ struct ArabicView: View {
         }
     }
 
-    /// A letter section with the shared counted header. `shuffle` adds the random button (iOS only -
-    /// it pushes through the grid's hidden navigation link, which the watch list doesn't have).
+    /// A letter section with the shared counted header (LETTERS itself is `lettersHeader`).
     @ViewBuilder
     private func countedLetterSection(_ title: String, _ letters: [LetterData], icon: String = HeaderSymbol.arabicLetters,
-                                      shuffle: Bool = false, sorts: Bool = false, footer: String? = nil) -> some View {
+                                      footer: String? = nil) -> some View {
         #if os(iOS)
         Section {
             letterCollection(letters)
         } header: {
-            SectionPillHeader(
-                title: title,
-                count: letters.count,
-                icon: icon,
-                onShuffle: shuffle ? { openDoor { if let letter = letters.randomElement() { gridSelection = letter } } } : nil,
-                sortPill: sorts ? AnyView(groupingPill) : nil
-            )
+            SectionPillHeader(title: title, count: letters.count, icon: icon)
         } footer: {
             if let footer { Text(footer) }
         }
@@ -1043,12 +1036,15 @@ struct ArabicView: View {
     private var standardLetterSections: some View {
         switch grouping {
         case .alphabetical:
-            countedLetterSection(String(localized: "LETTERS"), standardArabicLetters, shuffle: true, sorts: true)
+            Section {
+                letterCollection(standardArabicLetters)
+            } header: {
+                lettersHeader
+            }
         case .shape:
             // The families have titles of their own: the letters' title stays over them, for the pill.
             #if os(iOS)
-            Section(header: SectionPillHeader(title: String(localized: "LETTERS"), count: standardArabicLetters.count,
-                                              icon: HeaderSymbol.arabicLetters, sortPill: AnyView(groupingPill))) { }
+            Section(header: lettersHeader) { }
             #endif
             ForEach(similarityGroups.indices, id: \.self) { idx in
                 let group = similarityGroups[idx]
@@ -1105,45 +1101,34 @@ struct ArabicView: View {
 
                 CountPill(count: family.letters.count)
 
-                Image(systemName: "info")
-                    .font(.caption2.weight(.bold))
-                    .foregroundColor(settings.accentColor.color)
-                    .frame(width: SectionPillHeader.pillHeight, height: SectionPillHeader.pillHeight)
-                    .contentSurface(circle: true)
-                    .onTapGesture {
-                        settings.hapticFeedback()
-                        openDoor { door = .family(family) }
-                    }
-                    .accessibilityLabel("About \(family.displayName)")
-                    .accessibilityAddTraits(.isButton)
+                infoCircle(String(localized: "About \(family.displayName)")) { openDoor { door = .family(family) } }
             }
         } footer: {
             Text(family.summary)
         }
     }
 
-    /// What the active grouping IS, above the letters it regroups: its name in both languages, a
-    /// chip per axis of its shelf (the rule picker), the question it asks, a chip per family to
-    /// narrow the alphabet to just that one, and the way back.
+    /// What the letters are grouped by, over them: its name, which is also the choice of the rules beside it, the
+    /// question it asks, and a chip for each family to narrow the alphabet to that one.
+    ///
+    /// Abu, 2026-12-30: "Arabic alphabet choose/sort/filter looks so horrible bro also inconsistency with buttons".
+    /// It was five kinds of control at once: the sort under a title too long for its line ("GROUPED BY · TAJWEED
+    /// RULES"), outlined chips for the rules, filled chips for the families, and two glass buttons, one of which
+    /// only did what the sort does.
     private func axisBanner(_ axis: LetterAxis) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 10) {
-                bannerHeading(axis)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top, spacing: 12) {
+                    AccentIconChip(systemImage: axis.systemImage, size: 38)
 
-                // The shelf's axes, as chips (Abu, 2026-09-22: the menu names the shelf, the page
-                // picks the axis, "one can customize it in that row"). EVERY axis of the shelf, Heavy
-                // or Light included: it keeps its own menu button, but the Tajweed Rules row is the
-                // one place all the rules sit together (Abu, 2026-10-22: "a tajweed filter and it has
-                // like qalqalah nuun sakinah meem sakinah etc").
-                let siblings = axis.shelf.axes
-                if siblings.count > 1 {
-                    chipRow(selected: axis.id) {
-                        ForEach(siblings) { sibling in
-                            axisChip(sibling, isOn: sibling == axis) {
-                                setGrouping(.axis(sibling))
-                            }
-                            .id(sibling.id)
-                        }
+                    VStack(alignment: .leading, spacing: 3) {
+                        axisTitle(axis)
+                        bannerArabic(axis)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    infoCircle(String(localized: "About These Families")) {
+                        openDoor { door = .axes(title: axis.title, axes: [axis]) }
                     }
                 }
 
@@ -1153,109 +1138,110 @@ struct ArabicView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 chipRow(selected: focusedFamilyID ?? Self.allFamiliesChipID) {
-                    familyChip(title: String(localized: "All"), systemImage: "square.grid.2x2", isOn: focusedFamilyID == nil, tint: nil) {
+                    chip(String(localized: "All"), systemImage: "square.grid.2x2", isOn: focusedFamilyID == nil) {
                         focusedFamilyID = nil
                     }
                     .id(Self.allFamiliesChipID)
 
                     ForEach(axis.families) { family in
-                        familyChip(title: family.displayName, systemImage: family.systemImage,
-                                   isOn: focusedFamilyID == family.id, tint: family.legendColor) {
+                        chip(family.displayName, systemImage: family.systemImage,
+                             isOn: focusedFamilyID == family.id, tint: family.legendColor) {
                             focusedFamilyID = focusedFamilyID == family.id ? nil : family.id
                         }
                         .id(family.id)
                     }
                 }
 
-                // Inside the banner, not rows of their own: as two more rows the banner was taller
-                // than the letters it introduces.
-                HStack(spacing: 8) {
-                    bannerAction(String(localized: "About These Families"), systemImage: "book") {
-                        openDoor { door = .axes(title: axis.title, axes: [axis]) }
-                    }
-
-                    bannerAction(String(localized: "Alphabetical"), systemImage: "arrow.uturn.backward") {
-                        setGrouping(.alphabetical)
-                    }
-                }
-                // The two buttons one height when a title takes two lines.
-                .fixedSize(horizontal: false, vertical: true)
+                #if os(watchOS)
+                Button("Alphabetical") { setGrouping(.alphabetical) }
+                    .buttonStyle(.cardButton)
+                #endif
             }
             .padding(.vertical, 4)
             .id(Self.groupingTopID)
         } header: {
-            // The pill says what they are grouped by; the shelf's name joins it while the banner carries
-            // the shelf's chips ("GROUPED BY · TAJWEED RULES").
-            SectionHeaderLine(axis.shelf.axes.count > 1
-                              ? String(localized: "GROUPED BY \u{00B7} \(axis.shelf.transliteration.localizedUppercase)")
-                              : String(localized: "GROUPED BY"),
-                              icon: "rectangle.3.group") {
-                #if os(iOS)
-                groupingPill
-                #endif
+            lettersHeader
+        }
+    }
+
+    /// The rule by name; where its shelf has more of them, the name is the choice: the menu the reader's title is.
+    /// EVERY rule of the shelf, Heavy or Light included: the sort names it too, but this is the one place all the
+    /// rules sit together (Abu, 2026-10-22: "a tajweed filter and it has like qalqalah nuun sakinah meem sakinah etc").
+    @ViewBuilder
+    private func axisTitle(_ axis: LetterAxis) -> some View {
+        #if os(iOS)
+        let siblings = axis.shelf.axes
+        if siblings.count > 1 {
+            Menu {
+                MenuChoiceRows(axis.shelf.transliteration.shownMarks,
+                               choices: siblings.map { MenuChoice($0, $0.shortTitle, systemImage: $0.systemImage) },
+                               selection: axis) { setGrouping(.axis($0)) }
+            } label: {
+                HStack(spacing: 6) {
+                    Text(axis.title)
+                        .font(.headline)
+                        .foregroundColor(.primary)
+                        .multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(settings.accentColor.color)
+                }
+                .contentShape(Rectangle())
+            }
+            .fixedMenuOrder()
+            .accessibilityLabel(Text("Group By"))
+            .accessibilityValue(Text(axis.title))
+        } else {
+            Text(axis.title).font(.headline)
+        }
+        #else
+        Text(axis.title).font(.headline)
+        chipRow(selected: axis.id) {
+            ForEach(axis.shelf.axes) { sibling in
+                chip(sibling.shortTitle, systemImage: sibling.systemImage, isOn: sibling == axis) { setGrouping(.axis(sibling)) }
+                    .id(sibling.id)
             }
         }
+        #endif
+    }
+
+    /// LETTERS, with the sort beside it, over the alphabet in every order.
+    private var lettersHeader: some View {
+        #if os(iOS)
+        SectionPillHeader(
+            title: String(localized: "LETTERS"), count: standardArabicLetters.count, icon: HeaderSymbol.arabicLetters,
+            onShuffle: { openDoor { if let letter = standardArabicLetters.randomElement() { gridSelection = letter } } },
+            sortPill: AnyView(groupingPill)
+        )
+        #else
+        SectionPillHeader(title: String(localized: "LETTERS"), count: standardArabicLetters.count)
+        #endif
+    }
+
+    /// The round ⓘ that opens what a rule or a family is.
+    private func infoCircle(_ label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            settings.hapticFeedback()
+            action()
+        } label: {
+            Image(systemName: "info")
+                .font(.caption2.weight(.bold))
+                .foregroundColor(settings.accentColor.color)
+                .frame(width: SectionPillHeader.pillHeight, height: SectionPillHeader.pillHeight)
+                .contentSurface(circle: true)
+                // Larger to the finger than to the eye.
+                .contentShape(Rectangle().inset(by: -8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     /// The "All" chip's scroll id on the family row.
     private static let allFamiliesChipID = "all-families"
 
-    /// The axis's names: the English title over the transliteration beside the icon, with the Arabic
-    /// term opposite them when the three fit on one line and under them when they do not. Beside
-    /// the title a long one (the noon sakinah's) squeezed the English into a two-word column; alone
-    /// on a trailing line of its own it left a gap the width of the banner.
-    ///
-    /// Phone only, as `LetterTraitRow`'s heading is: `ViewThatFits` with two children does not
-    /// back-deploy on the watch.
-    @ViewBuilder
-    private func bannerHeading(_ axis: LetterAxis) -> some View {
-        #if os(iOS)
-        if #available(iOS 16.0, *) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 12) {
-                    AccentIconChip(systemImage: axis.systemImage, size: 34)
-                    bannerNames(axis)
-                    Spacer(minLength: 16)
-                    bannerArabic(axis)
-                }
-
-                stackedBannerHeading(axis)
-            }
-        } else {
-            stackedBannerHeading(axis)
-        }
-        #else
-        stackedBannerHeading(axis)
-        #endif
-    }
-
-    private func stackedBannerHeading(_ axis: LetterAxis) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            AccentIconChip(systemImage: axis.systemImage, size: 34)
-
-            VStack(alignment: .leading, spacing: 4) {
-                bannerNames(axis)
-                bannerArabic(axis)
-            }
-
-            Spacer(minLength: 0)
-        }
-    }
-
-    private func bannerNames(_ axis: LetterAxis) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(axis.title)
-                .font(.headline)
-
-            Text(axis.transliteration)
-                .font(.caption)
-                .foregroundColor(.secondary)
-        }
-    }
-
     private func bannerArabic(_ axis: LetterAxis) -> some View {
         Text(axis.arabic)
-            .font(settings.useFontArabic ? settings.scalableIslamArabicFont(base: 21, relativeTo: .title3) : .title3)
+            .font(settings.useFontArabic ? settings.scalableIslamArabicFont(base: 18, relativeTo: .body) : .body)
             .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
             .foregroundColor(settings.accentColor.color)
             .lineLimit(1)
@@ -1281,67 +1267,19 @@ struct ArabicView: View {
         }
     }
 
-    private func bannerAction(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+    /// One of a row of chips, lit while it is on, as the 99 Names' themes are.
+    private func chip(_ title: String, systemImage: String, isOn: Bool, tint: Color? = nil, action: @escaping () -> Void) -> some View {
         Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: systemImage)
-                    .font(.caption.weight(.semibold))
-
-                // The pair are equals: a long title wraps rather than shrinking beside the short one
-                // (Abu, 2026-12-10: "it's chopped").
-                Text(title)
-                    .font(.caption.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                    .wrapOnPhone(watchScale: 0.7)
-            }
-            .foregroundColor(settings.accentColor.color)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 8)
-            .padding(.horizontal, 8)
-            .contentShape(Rectangle())
-            .conditionalGlassEffect(clear: true, rectangle: true)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func familyChip(title: String, systemImage: String, isOn: Bool, tint: Color?, action: @escaping () -> Void) -> some View {
-        let color = tint ?? settings.accentColor.color
-        return Button {
             settings.hapticFeedback()
             withAnimation(.easeInOut) { action() }
         } label: {
-            Label(title, systemImage: systemImage)
-                .font(.caption.weight(.semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .foregroundColor(isOn ? .white : color)
-                .background(Capsule().fill(isOn ? color : color.opacity(0.12)))
+            HStack(spacing: 5) {
+                Image(systemName: systemImage)
+                Text(title)
+                    .lineLimit(1)
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn ? .isSelected : [])
-    }
-
-    /// A chip for one axis of the active shelf: outlined, unlike the tinted family chips under it,
-    /// because the two rows ask different questions (which axis, then which family).
-    private func axisChip(_ axis: LetterAxis, isOn: Bool, action: @escaping () -> Void) -> some View {
-        let color = settings.accentColor.color
-        return Button {
-            action()
-        } label: {
-            Label(axis.shortTitle, systemImage: axis.systemImage)
-                .font(.caption.weight(.semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .foregroundColor(isOn ? .white : color)
-                .background(Capsule().fill(isOn ? color : Color.clear))
-                .overlay(Capsule().strokeBorder(color.opacity(isOn ? 0 : 0.45), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
+        .buttonStyle(.accentChip(filled: isOn, tint: tint))
         .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
@@ -1352,17 +1290,9 @@ struct ArabicView: View {
         ListSortPill(grouping.title) { groupingMenuItems }
     }
 
-    /// The grouping menu, FLAT (Abu, 2026-09-22: "don't make them a menu in a menu"): the quick
-    /// groupings, alphabetical, similar shapes, heavy or light and (since 2026-11-30) sun and moon
-    /// letters, then one button per tajweed shelf (Makharij, Sifaat, Tajweed Rules). A shelf button lands on the
-    /// shelf's remembered axis, and the banner above the letters carries a chip for each axis on that
-    /// shelf, so the choice inside a shelf is made on the page, not in a submenu. Each SHELF is named
-    /// in English AND Arabic (Abu, 2026-09-20): the Arabic term is the one a teacher will use. The
-    /// groupings above the divider are English only, see `groupingButton`.
-    ///
-    /// Qalqalah was a button of its own here for a day (2026-10-22, "add qalqalah section"); the same
-    /// day Abu asked for "a tajweed filter and it has like qalqalah nuun sakinah meem sakinah etc"
-    /// instead, which is the Tajweed Rules shelf with Qalqalah as its first axis.
+    /// The grouping menu, FLAT (Abu, 2026-09-22: "don't make them a menu in a menu"): the orders, then the three
+    /// tajweed shelves (Makharij, Sifaat, Tajweed Rules). A shelf lands on the rule last chosen there, and the
+    /// card over the letters changes it (`axisTitle`).
     @ViewBuilder
     private var groupingMenuItems: some View {
         MenuChoiceRows(String(localized: "Order"),
@@ -1371,19 +1301,12 @@ struct ArabicView: View {
                        },
                        selection: grouping, choose: setGrouping)
 
-        Section(String(localized: "Tajweed")) {
-            ForEach(LetterAxis.Shelf.allCases) { shelf in
-                shelfButton(shelf)
-            }
-        }
-    }
-
-    private func shelfButton(_ shelf: LetterAxis.Shelf) -> some View {
-        Button {
-            setGrouping(.axis(preferredAxis(of: shelf)))
-        } label: {
-            Label("\(shelf.transliteration.shownMarks) \u{00B7} \(shelf.arabic)",
-                  systemImage: isOnShelf(shelf) ? "checkmark" : shelfIcon(shelf))
+        MenuChoiceRows(String(localized: "Tajweed"),
+                       choices: LetterAxis.Shelf.allCases.map { (shelf: LetterAxis.Shelf?) in
+                           MenuChoice(shelf, shelf?.transliteration.shownMarks ?? "", systemImage: shelf.map(shelfIcon) ?? "")
+                       },
+                       selection: LetterAxis.Shelf.allCases.first(where: isOnShelf)) { shelf in
+            if let shelf { setGrouping(.axis(preferredAxis(of: shelf))) }
         }
     }
 

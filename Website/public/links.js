@@ -60,7 +60,7 @@
     "verb-forms": "The Verb Forms", "weak-verbs": "Weak Verbs", derived: "Nouns Made from Verbs",
     nominal: "The Nominal Sentence", verbal: "The Verbal Sentence", idaafah: "IDaafah", adjectives: "Adjectives",
     kaana: "Kaana and Its Sisters", inna: "Inna and Its Sisters", objects: "The Five Objects",
-    "haal-tamyeez": "Haal and Tamyeez", exception: "Exception with Illaa", negation: "Negation and Questions",
+    "haal-tamyeez": "Haal and Tamyeez", counting: "Numbers and Counting", exception: "Exception with Illaa", negation: "Negation and Questions",
     conditional: "If and Then", faatiha: "Al-Faatiha, Word by Word", "in-numbers": "Grammar Stats",
     terms: "Grammar Terms"
   };

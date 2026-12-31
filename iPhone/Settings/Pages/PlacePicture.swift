@@ -21,11 +21,14 @@ struct PlacePicture: View {
     private let symbol: String
     private let tint: Color
 
+    /// 1 is the size it is drawn at; a card that leads with the feature's own picture shows it small.
+    private let scale: CGFloat
+
     @Environment(\.colorScheme) private var scheme
 
     private static let size = CGSize(width: 236, height: 180)
 
-    init?(place: InterfaceText, spot: Spot? = nil, symbol: String, tint: Color) {
+    init?(place: InterfaceText, spot: Spot? = nil, symbol: String, tint: Color, scale: CGFloat = 1) {
         // Compared without the marks of the transliteration ("Adhān tab"), so the names below stay plain.
         let english = place.english.foldingLatinDiacritics
         let screens: [(String, Screen)] = [
@@ -40,6 +43,7 @@ struct PlacePicture: View {
         self.spot = spot ?? .page
         self.symbol = symbol
         self.tint = tint
+        self.scale = scale
         // The reader's own words for the pages on the way, for the rows of a settings page.
         path = place.display.components(separatedBy: " › ").map { $0.trimmingCharacters(in: .whitespaces) }
     }
@@ -49,6 +53,8 @@ struct PlacePicture: View {
             if screen == .watch { watch(context, size) } else { phone(context, size) }
         }
         .frame(width: Self.size.width, height: Self.size.height)
+        .scaleEffect(scale)
+        .frame(width: Self.size.width * scale, height: Self.size.height * scale)
         .environment(\.layoutDirection, .leftToRight)
         .insidePicture()
         .accessibilityHidden(true)

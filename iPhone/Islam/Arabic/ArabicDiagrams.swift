@@ -486,9 +486,9 @@ extension LetterMapDiagram {
     /// ghunnah green, an unsaid letter grey), so ikhfaa, idghaam with ghunnah and iqlaab come out nearly
     /// the same green there, and the map exists to tell the rules apart. Clear (idhaar) stays plain ink,
     /// as the reader leaves it.
-    private static let idghaamHue = Color.teal
-    private static let iqlaabHue = Color.orange
-    private static let ikhfaaHue = Color.purple
+    static let idghaamHue = Color.teal
+    static let iqlaabHue = Color.orange
+    static let ikhfaaHue = Color.purple
 
     /// The letter after a noon with sukoon or a tanween, and the rule it brings: the four rules, idghaam
     /// with and without its ghunnah together (the page's strips below split them).

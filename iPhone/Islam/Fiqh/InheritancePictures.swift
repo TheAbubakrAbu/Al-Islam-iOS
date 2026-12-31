@@ -255,7 +255,7 @@ private struct FamilyPicture: View {
                 .padding(.top, 2)
             if !result.isEmpty { split(result) }
             if let selected, (counts[selected] ?? 0) > 0 {
-                details(selected, result)
+                FamilyMember(heir: selected, counts: $counts, selected: $selected, result: result)
             } else if let example {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(example.words.localizedDigits).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -291,7 +291,16 @@ private struct FamilyPicture: View {
         }
     }
 
-    private func details(_ heir: FaraidHeir, _ result: Faraid.Result) -> some View {
+}
+
+/// The relative tapped on the tree: the share and why, or who shuts them out, and how many there are.
+private struct FamilyMember: View {
+    let heir: FaraidHeir
+    @Binding var counts: [FaraidHeir: Int]
+    @Binding var selected: FaraidHeir?
+    let result: Faraid.Result
+
+    var body: some View {
         let count = counts[heir] ?? 0, award = result.awards.first { $0.heir == heir }
         return VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline) {
@@ -326,6 +335,29 @@ private struct FamilyPicture: View {
             counts[heir] = value > 0 ? value : nil
             if value == 0 { selected = nil }
         }
+    }
+}
+
+/// The tree on the calculator itself, over the family entered there: each share stands on its relative, and
+/// a relative who is shut out is grey. A tap adds one, so the page can be filled in from here too.
+struct CalculatorFamilyTree: View {
+    @Binding var counts: [FaraidHeir: Int]
+    let result: Faraid.Result
+    @State private var selected: FaraidHeir?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            FamilyTree(counts: $counts, selected: $selected, result: result)
+            if let selected, (counts[selected] ?? 0) > 0 {
+                FamilyMember(heir: selected, counts: $counts, selected: $selected, result: result)
+            } else {
+                Text("Tap a relative to add them, and the estate divides itself again")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 6)
     }
 }
 
@@ -577,6 +609,7 @@ struct InheritancePicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "homestead")
                 Section {
                     DataChartBlock(title: String(localized: "Tap a relative to add them, and the estate divides itself again"), note: nil) { FamilyPicture(family: family) }
                 } header: {

@@ -80,6 +80,12 @@ Hafs has them 6,643 times. A font not made for these texts shows a word with ano
 so did the Indopak, Hijazi and Kufi faces, the system's face, and every other app an ayah was copied or shared to.
 
 - **Our own faces draw the sign the text means** (`patch_quran_signs.py`, `build_hijazi_font.py`), for both characters.
+- **Every face has both shapes** (2026-12-30, Abu: "basic and indopak ... only supported one type of tanween instead of
+  both so can we have it support both"). Indopak drew the open ones as the plain ones until then, as mushafs printed in
+  South Asia do. No print has them in that hand, so `open_tanweens` sets the face's own strokes apart, in the
+  proportions of the Madinah mushaf.
+- **A picture is not a `Text`.** The share card of an ayah painted its own words and missed the change, so in Basic
+  ظُلُمَٰتٞ went out with a fatha and two dots. All share cards now paint with `ShareCardInks.inked`; use it in a new one.
 - **The system's face and other apps get Unicode's character.** `QuranSigns.standard` changes the three. `Text(marked:)`
   and `shownMarks` do it when the Basic face is on, and `String.sentText` does it for everything copied, shared, or put in
   a notification. A new share or copy button uses `sentText`.
@@ -90,6 +96,35 @@ so did the Indopak, Hijazi and Kufi faces, the system's face, and every other ap
   without its dot.
 
 `UnitTests/QuranSignTests` holds all of this.
+
+### Our faces beside the originals (2026-12-30)
+
+Abu: "i might've messed up some things by editing the font itself so compare it with an online one check all fonts also
+check sukoons and tiny letters too like alif sagheera". Each original was downloaded again, every glyph and rule was
+compared, and all 44,070 words of the twenty texts were drawn in both. No letter differs by accident.
+
+| Face | Its original | Edited by hand (May 2026) | Changed by our scripts, on purpose |
+| --- | --- | --- | --- |
+| Uthmani | King Fahd Complex, Hafs 2.2 | only the name | punctuation, wasl dots and imaalah marks that were black discs; dotless letters; words cut into parts for colours; stop signs lifted |
+| Warsh | King Fahd Complex, Warsh 2.1 | nothing | five signs Hafs needs; stop signs lifted; joined shapes cut for colours |
+| Indopak | IndoPak by QuranWBW | the two sukoons changed places; U+06E5 from the stopping sign وقفة to the small waaw; U+06E7 to a standing kasra; three open tanweens as copies of the plain ones | dotless letters, the signs of the other riwayat, digits, crowded marks, both tanweens |
+| Kufi | Noto Kufi Arabic | nothing | open tanweens, four signs, dotless letters |
+| Hijazi | hijazifont by Khalid Alabdullah | nothing | all of its marks are ours |
+
+- The tanweens, sukoons, dagger alif, small waaw, yaa, meem and noon of Uthmani and Warsh are the Complex's own.
+- The hand edits of Indopak were right, for the texts type those signs the Complex's way. Two things were left over: the
+  open tanweens looked like the plain ones, and a space after the small waaw was as wide as after a stopping sign, for
+  the sign it had been. Both are mended (`open_tanweens`, `no_stop`).
+- Left as it is: since 2026-08-26 `Uthmani.ttf` knows U+0622, so CoreText sets an alif and its madd as the one ready-made
+  آ. The madd sits a hair closer, and those words (923 in Hafs) are 0.06 em wider than in the Complex's own file.
+
+### Joined shapes
+
+Only `Uthmani.ttf` stands one letter on top of the next: 2,592 of the 77,629 words of Hafs. `calt` 93 and 94 set a tooth
+or a meem over ج ح خ (بِحَمۡدِ, يُحِبُّ, نَحۡنُ, مُخۡلِصِينَ: 1,374 times), 95 and 96 a laam (ٱلۡجِنِّ, ٱلۡحَمۡدُ: 890), 97 and 98 a meem
+under them (رَحۡمَةٗ, جَمِيعٗا: 328). Without those six rules the face joins the letters side by side, with shapes it already
+has. Warsh and Indopak only join a letter into the next at its top. Kufi and Basic join on the line and have one shared
+shape, laam with alif; Hijazi has none.
 
 ## 4. Signs on top of each other, or beside their letter
 

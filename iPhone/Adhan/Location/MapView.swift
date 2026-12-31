@@ -283,16 +283,8 @@ struct MapView: View {
                 onSelectCity?(location(of: item))
             } label: {
                 Text("Select \(city)")
-                    .font(.headline)
-                    .foregroundColor(accent)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.16)))
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.cardButton(tint: accent))
         }
     }
 

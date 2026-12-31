@@ -318,9 +318,9 @@ struct QuranPlannerToolbarButton: View {
     @ObservedObject private var quranData = QuranData.shared
 
     let openReader: PlannerRead
-    /// Simple Mode: the planner stays mounted (its settle hooks below stamp a finished plan, which is
+    /// The planner stays mounted (its settle hooks below stamp a finished plan, which is
     /// what the planner DOES, so they must keep running) but draws no button; the Quran tab's More menu
-    /// opens it through `presentRequest` (Docs/Product/Simple Mode Guide.md, rule 1).
+    /// opens it through `presentRequest`.
     var hidesButton = false
     var presentRequest: Binding<Bool> = .constant(false)
 
@@ -613,7 +613,7 @@ struct QuranPlannerView: View {
                 Text(editingGoal ? "Adjust Your Goal" : "Plan Your Khatm")
                     .font(.title3.weight(.semibold))
 
-                Text("Pick a goal, and each day tells you which surahs and pages to read. Miss a day and the days after it make room; you still finish on time.")
+                Text("Each day tells you what to read. Miss one and the days after it make room.")
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -654,7 +654,9 @@ struct QuranPlannerView: View {
                 .listRowSeparator(.hidden)
 
                 let left = PlannerKind.khatm.left(quranData.quran)
-                setupLines(left, share: PlannerBook.length(left) / Double(QuranPlannerMath.daysLeft(until: targetDate)))
+                let count = QuranPlannerMath.daysLeft(until: targetDate)
+                setupRoad(PlannerSetupRoad.days(left, over: count), share: PlannerBook.length(left) / Double(count),
+                          of: Double(PlannerBook.pages), left: left)
             } else {
                 Stepper(value: $pagesPerDay, in: 1...60) {
                     Text(pagesPerDay == 1 ? String(localized: "\(pagesPerDay) page a day") : String(localized: "\(pagesPerDay) pages a day"))
@@ -663,7 +665,8 @@ struct QuranPlannerView: View {
                 .listRowSeparator(.hidden)
 
                 let left = PlannerKind.khatm.left(quranData.quran), share = Double(pagesPerDay)
-                setupLines(left, share: share, finish: PlannerPortions.days(left, from: Date(), limit: .max) { _, _ in share }.last?.date)
+                setupRoad(PlannerPortions.days(left, from: Date(), limit: .max) { _, _ in share }, share: share,
+                          of: Double(PlannerBook.pages), left: left)
             }
         } header: {
             Text("GOAL")
@@ -694,12 +697,8 @@ struct QuranPlannerView: View {
             } label: {
                 Text(editingGoal ? "Save Goal" : "Start Plan")
                     .font(.headline)
-                    .foregroundColor(.primary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 12)
             }
-            .buttonStyle(.plain)
-            .conditionalGlassEffect(useColor: 0.25)
+            .buttonStyle(.glassAction)
             .listRowSeparator(.hidden)
             .confirmationDialog(
                 "Start a new khatm?",
@@ -731,27 +730,29 @@ struct QuranPlannerView: View {
         .themedListRowBackground()
     }
 
-    /// What the goal comes to: the pace, the day it ends, and what the first day would ask for.
-    private func setupLines(_ left: [PlannerBook.Ref], share: Double, finish: Date? = nil) -> some View {
-        let first = Array(left.prefix(PlannerPortions.cut(left, share: share)))
-        let pace = finish.map { String(localized: "You finish on \(Self.longDate.string(from: $0)).") } ?? String(localized: "That is \(PlannerWords.pace(share)).")
-        let today = first.isEmpty || editingGoal || editingRevision ? nil
-            : String(localized: "Today: \(PlannerWords.names(first, quran: quranData.quran)), \(PlannerWords.pages(first)).")
-        return summaryLine([pace, today].compactMap { $0 }.joined(separator: "\n"))
-    }
-
-    private func summaryLine(_ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "sparkles")
-                .font(.footnote)
-                .foregroundColor(accent2)
-                .accessibilityHidden(true)
-
-            Text(text)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    /// What the goal comes to, drawn as it is chosen (2026-12-30: until then two sentences): every day of the plan,
+    /// then the pace, the day it ends and what the first day would ask for.
+    private func setupRoad(_ days: [PlannerDay], share: Double, of total: Double, left: [PlannerBook.Ref], cycle: Int? = nil) -> some View {
+        let pace = share.formatted(.number.precision(.fractionLength(0 ... (share < 10 ? 1 : 0))))
+        let first = days.first?.refs ?? []
+        return VStack(alignment: .leading, spacing: 12) {
+            if !days.isEmpty {
+                PlannerSetupRoad(days: days, begun: max(total - PlannerBook.length(left), 0), total: total, cycle: cycle, quran: quranData.quran)
+                SummaryTileGrid(columns: 2) {
+                    statTile(value: pace, unit: pace == "1" ? String(localized: "page") : String(localized: "pages"),
+                             label: String(localized: "Daily Amount"), symbol: "book")
+                    statTile(value: Self.shortDate.string(from: days.last?.date ?? Date()), unit: "",
+                             label: cycle == nil ? String(localized: "You Finish") : String(localized: "First Pass Ends"), symbol: "flag.checkered")
+                }
+                if !editingGoal, !editingRevision {
+                    Text("Today: \(PlannerWords.names(first, quran: quranData.quran)), \(PlannerWords.pages(first)).")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
         }
+        .padding(.vertical, 6)
         .listRowSeparator(.hidden)
     }
 
@@ -846,7 +847,7 @@ struct QuranPlannerView: View {
                 Text(editingRevision ? "Adjust Your Revision" : "Plan Your Revision")
                     .font(.title3.weight(.semibold))
 
-                Text("Choose what you already know and how often to go through it. Each day tells you which surahs and pages to revise; miss a day and the rest spreads over the days left.")
+                Text("Choose what you already know and how often to go through it. Each day tells you what to revise.")
                     .font(.footnote)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
@@ -923,7 +924,8 @@ struct QuranPlannerView: View {
             .listRowSeparator(.hidden)
 
             if !refs.isEmpty {
-                setupLines(refs, share: PlannerBook.length(refs) / Double(max(1, revisionCycleDays)))
+                let length = PlannerBook.length(refs), days = max(1, revisionCycleDays)
+                setupRoad(PlannerSetupRoad.days(refs, over: days), share: length / Double(days), of: length, left: refs, cycle: days)
             }
         } header: {
             Text("CYCLE")
@@ -939,13 +941,9 @@ struct QuranPlannerView: View {
             } label: {
                 Text(editingRevision ? "Save Changes" : "Start Revision")
                     .font(.headline)
-                    .foregroundColor(refs.isEmpty ? .secondary : .primary)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.vertical, 12)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.glassAction)
             .disabled(refs.isEmpty)
-            .conditionalGlassEffect(useColor: 0.25)
             .listRowSeparator(.hidden)
 
             if editingRevision {
@@ -1582,6 +1580,10 @@ struct QuranPlannerView: View {
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+
+                if let taken = PlannerDaysTaken(plan: plan, today: max(0, totalCompleted - plan.dayStartCompleted)) {
+                    taken.padding(.top, 6)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
@@ -1645,12 +1647,6 @@ struct QuranPlannerView: View {
     private static let mediumDate: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
-        return formatter
-    }()
-
-    private static let longDate: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .long
         return formatter
     }()
 

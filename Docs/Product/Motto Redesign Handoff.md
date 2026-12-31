@@ -1,12 +1,12 @@
 # Motto Redesign Handoff
 
-Written 2026-12-25, brought up to date 2026-12-28, for the chat that takes the redesign over. It says what Abu wants, what is done, what is next, and what to watch out for. Everything listed as done is in the commit "Version 4.7.0 - Save 6" (2026-12-26), except the Settings home and Appearance (2026-12-28, not committed yet).
+Written 2026-12-25, brought up to date 2026-12-30, for the chat that takes the redesign over. It says what Abu wants, what is done, what is next, and what to watch out for. Everything listed as done is in the commit "Version 4.7.0 - Save 6" (2026-12-26), except the Settings home and Appearance (2026-12-28, not committed yet).
 
 ## In one minute
 
-- **The goal.** Simple Mode goes away. Every screen follows Abu's motto by itself instead: simple on top, powerful underneath. One screen at a time.
+- **The goal.** Simple Mode is gone (2026-12-30). Every screen follows Abu's motto by itself instead: simple on top, powerful underneath. One screen at a time.
 - **Done:** Multicolor as the default accent, the Adhan tab, the Quran tab, both Quran readers, the Hadith tab with its book and chapter pages, the hadith card, the summary on both tabs, the Islam tab with every page in it, and the Settings home with Appearance.
-- **Next:** sheets and menus, and Simple Mode deleted last. The welcome was redone on 2026-12-29 and no longer asks Simple or Full.
+- **Next:** sheets and menus. The welcome was redone on 2026-12-29 and no longer asks Simple or Full.
 
 ## Read first
 
@@ -103,21 +103,61 @@ Abu: "Look at all old and legacy stuff we have in the app", "make sure no alerts
 - **Questions that looked like alerts, 2026-12-30** (Abu: "when I remove a bookmark it seems like there is an alert"): they did, on iOS 26 and later. Every question now names its place (`LastTouch`, `questionDialog`).
 - **Left as a dialog on purpose**: a recitation that will not play. CarPlay and Siri read the same flag (`showInternetAlert`), so it has to change in all three at once.
 
+## Simple Mode, deleted on 2026-12-30
+
+Abu: "Get rid of simple mode now?" The switch, its page, its 31 trims, their check and their tests are gone. What was left of its file is `iPhone/Helpers/UI/TabDoors.swift` (the ⋯ menu and the capsules). The four Simple Mode documents in this folder are history.
+
+Nothing was dropped, and nothing changed for anyone who had it off. What became of each trim, for those who had it on:
+
+| Trim | Now |
+|---|---|
+| needAHand | Shown. Need a Hand? is a capsule until it is opened once, then a line in the ⋯ menu |
+| sectionCounts | Shown: Abu asked for the numbers back |
+| sectionSearch, sectionShuffles | Shown beside their titles, on the pages that have them |
+| outlineStar | Shown on the tiles where a tap on it makes a favorite |
+| heroStats | Shown on the resource pages' first card |
+| quickSearchHelp | Shown while the search is empty; it folds, and its trash puts it away for good |
+| optionalTimes | Shown beside Rakaah Guide under the prayer times |
+| atAGlance | A switch, On the Adhan Tab. **Stays off** for them |
+| prayerTracker | Shown once a prayer or a fast is marked, as for everyone; the same switch puts it away |
+| qadaRow | Shown in the tracker, so it too waits for the first mark |
+| travelFooter | Shown while traveling: View Full Prayers |
+| calendarFootStepper | Shown: the year can be changed at the end of the list too |
+| lastListenedTiles | Shown: Abu asked for Last Listened back |
+| juzRail | Shown; Quran Settings has its switch |
+| legendPill | Shown always |
+| findWholeQuran | Shown: a search in a surah can look in the whole Quran |
+| playRandomAyah, playOtherOptions | In the play button's menu, one level down |
+| hadithNarrators | A capsule |
+| hadithGrades | A switch, On the Hadith Tab. **Stays off** for them, with The Shelf |
+| bookStats, chapterStats | Shown: "I don't like u getting rid of chapters and Hadiths numbers" |
+| foldedGroups | Tools and Ask AI stand on the Islam tab; the More Resources page is gone |
+| prophetQuote, appsSection | Shown at the foot of the Islam tab |
+| cardTodayPills, dailyHubShuffles | Shown on the daily cards and the Today page |
+| spotlightCards, pageTipsRows, pageHelpDoors | Shown on the Tips & Tricks page and at the foot of the settings pages |
+
+An app that still has the key loses it at its first launch (`Settings.retireSimpleMode`), which writes the three "stays off" choices where the reader had made none.
+
+## Six notes, 2026-12-30
+
+- **One look for a button in a card**: `.cardButton` (Design Grammar 4). Change Home City and View Full Prayers were two different buttons; about thirty files now share one.
+- **View Full Prayer Tracker** is the name of the row that said History & Insights.
+- **The Arabic Alphabet** has one sort pill and one card with one row of chips. **The 99 Names** keep their sort while searching, and their themes in every order. The AI matches, which a search opens on, have a sort of their own: Best Match first, then By Number and Alphabetical.
+- **The Tasbih Counter's black box** is gone (Design Grammar 24). The Select Ayahs bar and the three hadith searches were filmed too, and draw none.
+- **A sheet's bottom bar stands on the sheet's own ground** (Design Grammar 4): on a half-height sheet the search field sat in a band of whatever was behind the sheet.
+
+- **Tested on the build of 23:30**: all 17 tap tests of the round pass. Four unit tests failed, each in work other chats had in progress (page 602's closing line and its highlight, the count of articles, two bare symbols), and each chat was told. The count of articles and the two symbols were put right the same night; page 602 is still open.
+
 ## Next
 
-1. Sheets and menus. (The welcome: done 2026-12-29, [Simple Mode Guide](Simple%20Mode%20Guide.md), "Splash".)
-2. **Delete Simple Mode.** It still exists and must not be extended. It has 31 trims left in [SimpleTrims.swift](../../iPhone/Settings/Model/SimpleTrims.swift):
+Sheets and menus, split between two chats since 2026-12-30 so nothing is done twice:
 
-| Where | Left |
+| Chat | Its part |
 |---|---|
-| Every tab | needAHand, sectionCounts, sectionSearch, sectionShuffles, outlineStar, heroStats, quickSearchHelp |
-| Adhan | optionalTimes, atAGlance, prayerTracker, qadaRow, travelFooter, calendarFootStepper |
-| Quran and readers | lastListenedTiles, juzRail, legendPill, findWholeQuran, playRandomAyah, playOtherOptions |
-| Hadith | hadithNarrators, hadithGrades, bookStats, chapterStats |
-| Islam | foldedGroups, prophetQuote, appsSection, cardTodayPills, dailyHubShuffles |
-| Settings | spotlightCards, pageTipsRows, pageHelpDoors |
-
-Each one needs a fate: a door for everyone, shown once it is used, or dropped. Then the switch and its Settings page go. `python3 Scripts/check_simple_trims.py` checks the list.
+| This one | The Adhan tab, the Islam tab, Settings, and what the tabs share (the summary, the player, tips, tutorials) |
+| Quran tab, readers and ayah menu | The Quran tab, both readers, the ayah and surah sheets, Reading Options, the Hadith tab's menus and sheets |
+| Qiraat and Surah Info | The word card and the qiraat sheets |
+| Toolbars and Share | Share |
 
 ## How Abu likes this done
 
@@ -136,7 +176,7 @@ Kept in `~/.claude/al-islam-motto/`, outside the project:
 - `shot.sh <file.png> <seconds> <launch arguments>` takes one picture and a small copy to look at. For the Islam tab: `shot.sh islam.png 14 -launchTabIslam`.
 - `side-by-side.py <out.png> <height> "Label::path" ...` puts pictures next to each other with labels.
 
-The simulator used so far is iPhone 17 Pro (Claude About Page), already slim. After a change, run the unit tests and the tap tests in `UITests/SimpleModeUITests.swift`. The full unit run was 2,022 tests in about 13 minutes on 2026-12-25.
+The simulator used so far is iPhone 17 Pro (Claude About Page), already slim. After a change, run the unit tests and the tap tests in `UITests/MottoUITests.swift`. The full unit run was 2,022 tests in about 13 minutes on 2026-12-25.
 
 ## Loose ends
 

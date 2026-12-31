@@ -5,7 +5,7 @@ import SwiftUI
 // and the dhikr that are said there. The same brush and the same rule as every other scene: a place and its
 // things, and no one in it.
 
-private extension ScenePainter {
+extension ScenePainter {
     /// A room: its wall down to `floor`, and the floor.
     func room(_ wall: [UInt32], floor y: Double, _ boards: [UInt32], skirting: UInt32? = nil) {
         rect(0, 0, 320, y, down(wall, 0, y)); rect(0, y, 320, 180 - y, down(boards, y, 180))

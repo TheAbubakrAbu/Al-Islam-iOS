@@ -17,7 +17,40 @@ Keep this in sync whenever a major feature ships (e.g. Hadith, Tafsir).
 
 ---
 
-## Recommended keyword field (primary)
+## For 4.7.0 (the owner said yes on 2026-12-30)
+
+```
+tafsir,hadith,hifz,bukhari,tracker,salah,adhan,qibla,dua,dhikr,ramadan,khatm,qiraat,iqamah,hijri
+```
+
+**96 / 100 characters.** Out: `quran` and `prayer` (the subtitle already has both), `namaz` and `muslim`. In: `khatm`, `qiraat`,
+`iqamah` and `hijri`.
+
+**Why.** On 2026-12-30 each word was looked up with Apple's public search service, up to 200 results a word. That is
+close to the App Store's own order but not the same, and Apple shows no figures for how often a word is searched.
+
+| Word | Al-Islam's place, US | UK | Ratings of the first app, US |
+|---|---|---|---|
+| islamic | 51 | 171 | 3,328 |
+| bukhari | 104 | 83 | 2,270 |
+| hifz | 189 | not checked | 11,457 |
+| adhan, namaz, qibla, dua, hadith, tafsir, ramadan | not in the list | not in the list | 1,207 to 51,849 |
+| salah | not in the list | not in the list | 32 (the third has 603,520) |
+| muslim | not in the list | not in the list | 603,520 |
+| prayer tracker | not in the list | not in the list | 66 |
+| quran, prayer times, dhikr | not in the list | not checked | 34,617; 603,484; 12,993 |
+| iqamah | not in the list | not checked | 3 |
+| khatm | not in the list | not checked | 24 |
+| qiraat | not in the list | not checked | 1 |
+| hijri calendar | not in the list | not checked | 8 |
+
+The big words mostly belong to apps with thousands of ratings. The four new ones have small apps in front, and Al-Islam
+does each of them well. Few people may search them, so this is a small step, not a jump. Look the words up again a
+month after 4.7.0 and keep what moved.
+
+---
+
+## Live keyword field (4.6.9 and 4.6.10)
 
 ```
 quran,tafsir,hadith,hifz,bukhari,prayer,tracker,salah,adhan,namaz,qibla,dua,dhikr,ramadan,muslim

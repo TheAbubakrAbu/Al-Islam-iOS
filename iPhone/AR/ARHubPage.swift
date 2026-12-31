@@ -42,7 +42,7 @@ struct ARHubPage: View {
                             opening = kind
                         } label: {
                             SettingsRowLabel(title: kind.title, systemImage: Self.symbol(kind), subtitle: Self.line(kind),
-                                             chip: AnyView(AccentIconChip(systemImage: Self.symbol(kind), size: Self.chipSize)),
+                                             chip: AnyView(Self.painting(kind)),
                                              subtitleLineLimit: 2, showsChevron: true)
                                 .contentShape(Rectangle())
                         }
@@ -107,6 +107,12 @@ struct ARHubPage: View {
             .frame(width: Self.chipSize, height: Self.chipSize)
             .clipShape(RoundedRectangle(cornerRadius: Self.chipSize * 0.24, style: .continuous))
             .accessibilityHidden(true)
+    }
+
+    /// What each view is of, painted, so the page is pictures from top to bottom.
+    private static func painting(_ kind: ARExperienceKind) -> some View {
+        SceneThumb(scene: kind == .qibla ? "kaabahNight" : kind == .sky ? "starMoonSun" : "crescent", ratio: 1, corner: chipSize * 0.24)
+            .frame(width: chipSize, height: chipSize)
     }
 
     private static func symbol(_ kind: ARExperienceKind) -> String {

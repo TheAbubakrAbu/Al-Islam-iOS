@@ -90,7 +90,7 @@ struct GrammarTestView: View {
                         .tint(appearance.accent)
                 }
 
-                HStack(spacing: 8) {
+                CardButtonRow {
                     if let next {
                         StudyHeroButton(title: passed == 0 && progress.placement == nil ? String(localized: "Start: \(next.title)") : String(localized: "Continue: \(next.title)"),
                                         systemImage: "play.fill", filled: true) {
@@ -102,7 +102,6 @@ struct GrammarTestView: View {
                         session = .placement
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
         }.folding(.message))
     }
@@ -319,6 +318,8 @@ struct GrammarTestSessionView: View {
     @State private var chosen: Int?
     @State private var hintShown = false
     @State private var right = 0
+    /// Each answer as it was given, right or not, for the dots of the results page.
+    @State private var marks: [Bool] = []
     @State private var hints = 0
     @State private var streak = 0
     @State private var missed: [GrammarTestQuestion] = []
@@ -374,6 +375,9 @@ struct GrammarTestSessionView: View {
         // The questions teach the marks, so the marks stay on whatever the reader has chosen elsewhere.
         .keepsTashkeel()
         .onAppear { if questions.isEmpty, !finished { start() } }
+        #if DEBUG
+        .onChange(of: questions.count) { _ in seedResult() }
+        #endif
     }
 
     private static let promptID = "grammarPrompt"
@@ -549,11 +553,27 @@ struct GrammarTestSessionView: View {
         .padding(.vertical, 2)
     }
 
+    #if DEBUG
+    private func seedResult() {
+        if isPlacement, let number = StudyResultSeed.placed {
+            placementResult = GrammarTestTier.all.indices.contains(number - 1) ? GrammarTestTier.all[number - 1] : nil
+            placementCleared = placementResult == nil
+            finished = true
+        } else if !isPlacement, let seed = StudyResultSeed.marks, !questions.isEmpty {
+            marks = Array(seed.prefix(questions.count))
+            right = marks.filter { $0 }.count
+            missed = zip(questions, marks).filter { !$1 }.map { $0.0 }
+            finished = true
+        }
+    }
+    #endif
+
     // MARK: Running
 
     private func start() {
         index = 0
         right = 0
+        marks = []
         hints = 0
         streak = 0
         missed = []
@@ -581,7 +601,7 @@ struct GrammarTestSessionView: View {
         }
     }
 
-    /// Builds a round off the main thread (the first one reads all thirty-six lessons) and shows it.
+    /// Builds a round off the main thread (the first one reads all thirty-seven lessons) and shows it.
     private func ask(_ build: @escaping @Sendable (inout GrammarTestFactory) -> [GrammarTestQuestion]) {
         questions = []
         let mode = mode
@@ -605,6 +625,7 @@ struct GrammarTestSessionView: View {
     private func choose(_ id: Int, in question: GrammarTestQuestion) {
         guard chosen == nil else { return }
         chosen = id
+        marks.append(wasRight(question))
         if wasRight(question) {
             right += 1
             streak += 1
@@ -732,7 +753,7 @@ struct GrammarTestSessionView: View {
         let againIsEmpty: Bool = { if case .missed = mode { return missed.isEmpty && progress.reviewable.isEmpty } else { return false } }()
 
         return Section {
-            StudyScoreCard(right: right, total: total, outcome: outcome,
+            StudyScoreCard(right: right, total: total, marks: marks, outcome: outcome,
                            message: StudyScoreCard.message(right: right, total: total, outcome: outcome, passMark: GrammarTestProgress.passMark),
                            hints: hints)
                 .id(Self.promptID)
@@ -770,9 +791,8 @@ struct GrammarTestSessionView: View {
     private var placementResults: some View {
         Section {
             VStack(spacing: 8) {
-                Image(systemName: placementCleared ? "checkmark.seal.fill" : "scope")
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundColor(accent)
+                StudyStartLadder(names: GrammarTestTier.all.map(\.title), start: placementResult.flatMap { GrammarTestTier.all.firstIndex(of: $0) })
+                    .padding(.bottom, 4)
 
                 if let tier = placementResult {
                     Text("Start at Chapter \(tier.number)")

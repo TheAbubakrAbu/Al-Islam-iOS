@@ -1,3 +1,5 @@
+> **History.** Simple Mode was removed on 2026-12-30: every screen is the simple one by itself now. What became of each of its trims is in [Motto Redesign Handoff](Motto%20Redesign%20Handoff.md). Nothing below describes the app as it is.
+
 # Simple Mode v2 Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

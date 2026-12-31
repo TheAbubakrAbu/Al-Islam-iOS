@@ -69,7 +69,7 @@ enum CloudSyncMerge {
 
     private static let deviceKeys: Set<String> = [
         // Text sizes, and what depends on the screen or the device's speed.
-        "fontArabicSize", "englishFontSize", "hadithArabicFontSize", "hadithEnglishFontSize", "islamArabicSizeIndex",
+        "fontArabicSize", "englishFontSize", "transliterationSizeStep", "saheehSizeStep", "clearQuranSizeStep", "hadithArabicFontSize", "hadithEnglishFontSize", "islamArabicSizeIndex",
         "arabicLetterSizeIndex", "qiraatExplorerFontSize", "ayahPreviewCardScale", "mushafFitPage", "mushafTwoPageSpread",
         "classicLook", "classicLookInLowPower", "keepScreenOn", "ayahSheetKeepsScreenOn", "hapticOn",
         // Notifications and what sounds with them.

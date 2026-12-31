@@ -56,12 +56,42 @@ final class MushafPageWheelTests: XCTestCase {
         XCTAssertFalse(app.pickerWheels.firstMatch.waitForExistence(timeout: 1), "the wheel stayed up after a typed jump")
     }
 
+    /// The card says what a page opens on, the slider crosses the mushaf, and Juz takes its place: a finger that slides
+    /// over the thirty shows where each begins and goes to the one it is lifted from.
+    func testTheSliderAndTheJuzGrid() {
+        let app = launch()
+        let wheel = openWheel(app)
+        let place = app.descendants(matching: .any)["jumpDestination"].firstMatch
+        XCTAssertTrue(place.label.contains("Baqarah"), "the card does not name page 6's surah: \(place.label)")
+        let slider = app.sliders.firstMatch
+        slider.adjust(toNormalizedSliderPosition: 0.9)
+        // Past the end, as a finger goes: `adjust` to 1 can stop a page or two short of it.
+        slider.coordinate(withNormalizedOffset: CGVector(dx: slider.normalizedSliderPosition, dy: 0.5))
+            .press(forDuration: 0.1, thenDragTo: slider.coordinate(withNormalizedOffset: CGVector(dx: 1.15, dy: 0.5)),
+                   withVelocity: .slow, thenHoldForDuration: 0.2)
+        let last = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in place.label.contains("Ikhl") }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [last], timeout: 5), .completed, "the slider's end is not page 604: \(place.label)")
+        XCTAssertEqual(wheel.value as? String, "Page 604", "the wheel did not follow the slider")
+
+        // Drawn as "Juzʾ", with the mark of the transliteration.
+        func juz(_ after: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label MATCHES %@", "Juz.?" + after)).firstMatch }
+        juz("").tap()
+        let second = juz(" 2"), twentieth = juz(" 20")
+        XCTAssertTrue(second.waitForExistence(timeout: 5), "the thirty juz did not come up")
+        Thread.sleep(forTimeInterval: 0.6)
+        second.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(forDuration: 0.15, thenDragTo: twentieth.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+                   withVelocity: .slow, thenHoldForDuration: 0.3)
+        assertPage(app, 382, after: "sliding to juz 20")
+        XCTAssertFalse(second.waitForExistence(timeout: 1), "the card stayed up after a juz was chosen")
+    }
+
     // MARK: Helpers
 
     private func launch() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabQuran",
-                               "-seedBool", "simpleMode=0", "-seedBool", "THEfirstLaunch=0",
+                               "-seedBool", "THEfirstLaunch=0",
                                "-quranPageMode", "-mushafPageLanguage", "arabic", "-displayQiraah", "",
                                "-lastRead", "2:30"]
         app.launch()

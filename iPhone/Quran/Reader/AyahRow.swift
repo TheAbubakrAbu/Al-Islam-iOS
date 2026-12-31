@@ -1911,6 +1911,11 @@ struct AyahRow: View, Equatable {
         #endif
     }
 
+    /// The size of a line that was given one of its own (`Settings.saheehSizeStep`): so many points from the rest.
+    private func ownSize(_ rest: CGFloat, _ step: Int) -> CGFloat {
+        step == 0 ? rest : max(rest + CGFloat(step) * textScale, 8)
+    }
+
     /// A translation's name with the ayah's place across from it (`pageJuzLine`), or either alone: the
     /// row's last line, so the place costs no line of its own wherever a translation shows.
     ///
@@ -2326,7 +2331,7 @@ struct AyahRow: View, Equatable {
                     HighlightedSnippet(
                         source: txt,
                         term: highlightQuery,
-                        font: .system(size: fontSizeEN),
+                        font: .system(size: ownSize(fontSizeEN, settings.transliterationSizeStep)),
                         accent: settings.accentColor.color,
                         fg: englishColor,
                         highlightAllahNames: choices.highlightAllah,
@@ -2348,13 +2353,14 @@ struct AyahRow: View, Equatable {
             if showEnglishSaheeh {
                 let prefix = prefixOnSaheeh ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textEnglishSaheeh
+                let size = ownSize(fontSizeEN, settings.saheehSizeStep)
                 let footnotes = translatorsNotes(.saheeh, on: ayah.textEnglishSaheeh)
                 VStack(alignment: .leading, spacing: 2) {
                     withLitWord { lit in
                         HighlightedSnippet(
                             source: txt,
                             term: highlightQuery,
-                            font: .system(size: fontSizeEN),
+                            font: .system(size: size),
                             accent: settings.accentColor.color,
                             fg: englishColor,
                             highlightAllahNames: choices.highlightAllah,
@@ -2375,7 +2381,7 @@ struct AyahRow: View, Equatable {
                     // The leading dash is the attribution mark Abu asked back for the list view
                     // (2026-11-09); both captions had read bare since 4.6.0.
                     translationFooter(footnotes, caption: saheehCaption, place: showEnglishMustafa || other != nil ? nil : place,
-                                      englishSize: fontSizeEN)
+                                      englishSize: size)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2387,13 +2393,14 @@ struct AyahRow: View, Equatable {
             if showEnglishMustafa {
                 let prefix = prefixOnMustafa ? "\(ayah.id). " : ""
                 let txt = prefix + ayah.textEnglishMustafa
+                let size = ownSize(fontSizeEN, settings.clearQuranSizeStep)
                 let footnotes = translatorsNotes(.clearQuran, on: ayah.textEnglishMustafa)
                 VStack(alignment: .leading, spacing: 2) {
                     withLitWord { lit in
                         HighlightedSnippet(
                             source: txt,
                             term: highlightQuery,
-                            font: .system(size: fontSizeEN),
+                            font: .system(size: size),
                             accent: settings.accentColor.color,
                             fg: englishColor,
                             highlightAllahNames: choices.highlightAllah,
@@ -2407,10 +2414,10 @@ struct AyahRow: View, Equatable {
                         )
                     }
                     .opensFootnotes(footnotes?.notes ?? [], accent: settings.accentColor.color)
-                    // Always named, Simple Mode or not: it is the translation someone chose over the
-                    // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
+                    // Always named: it is the translation someone chose over the
+                    // default, so the screen says which one it is.
                     translationFooter(footnotes, caption: namesTranslation ? "Clear Quran (Mustafa Khattab)" : nil,
-                                      place: other == nil ? place : nil, englishSize: fontSizeEN)
+                                      place: other == nil ? place : nil, englishSize: size)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)

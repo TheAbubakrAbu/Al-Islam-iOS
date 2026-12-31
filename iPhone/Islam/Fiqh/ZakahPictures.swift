@@ -343,6 +343,7 @@ struct ZakahPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "coins")
                 Section {
                     DataChartBlock(title: String(localized: "The less work the wealth took, the more of it is given"), note: nil) { FortyCoins() }
                 } header: {

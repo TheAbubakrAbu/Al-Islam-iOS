@@ -293,7 +293,7 @@ private struct QiraatImamChip: View {
     var body: some View {
         let seven = QiraatCity.isSeven(id)
         let ordinal = QiraatProfiles.ordinal(ofMaster: id).map(String.init) ?? ""
-        let died = QiraatProfiles.master(id: id).map { "d. \($0.diedAH)" } ?? ""
+        let died = QiraatProfiles.master(id: id).map { $0.englishYears.replacingOccurrences(of: "died", with: "d.").replacingOccurrences(of: " AH", with: "") } ?? ""
         Group {
             if wide {
                 HStack(spacing: 8) {

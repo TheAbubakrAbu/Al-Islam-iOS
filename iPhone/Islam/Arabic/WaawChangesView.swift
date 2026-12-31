@@ -76,9 +76,10 @@ struct WaawChangesView: View {
 
     private var qaffaynaSection: some View {
         Section {
-            ArticleStep(String(localized: "1. The root is **q-f-w**, to walk behind someone. The back of the neck is al-qafā. In the present tense you hear its wāw: yaqfū."))
-            ArticleStep(String(localized: "2. Doubling the fāʾ makes a new verb: to send one after another. Now the wāw is the fourth letter, and \u{201C}We sent\u{201D} would be qaffawnā."))
-            ArticleStep(String(localized: "3. A wāw that ends a verb of four letters or more, after a fatḥah, becomes a yāʾ. So the word is qaffaynā."))
+            WaawBecomesYaa()
+
+            Text("A wāw that ends a verb of four letters or more, after a fatḥah, becomes a yāʾ.")
+                .font(.prose)
 
             quranRow("\u{0648}\u{064E}\u{0642}\u{064E}\u{0641}\u{0651}\u{064E}\u{064A}\u{06E1}\u{0646}\u{064E}\u{0627}", reading: "wa-qaffaynā",
                      note: String(localized: "And We sent one after another (2:87)"),
@@ -180,10 +181,21 @@ struct WaawChangesView: View {
 
     private var spellingSection: some View {
         Section {
+            #if os(iOS)
+            DataChartBlock(title: String(localized: "How Often Each Is Spelled This Way")) {
+                DataRowChart(bars: Self.spelledWithWaaw.map {
+                    DataBar(label: $0.reading, value: Double($0.count), spoken: "\($0.count.formatted()), \($0.meaning)")
+                })
+            }
+            .padding(.vertical, 4)
+            #endif
             ForEach(Self.spelledWithWaaw) { word in
-                quranRow(word.arabic, reading: word.reading,
-                         note: String(localized: "\(word.meaning) (\(word.surah):\(word.ayah)): \(word.count) in the Quran"),
-                         surah: word.surah, ayah: word.ayah)
+                #if os(iOS)
+                let note = "\(word.meaning) (\(word.surah):\(word.ayah))".localizedDigits
+                #else
+                let note = String(localized: "\(word.meaning) (\(word.surah):\(word.ayah)): \(word.count) in the Quran")
+                #endif
+                quranRow(word.arabic, reading: word.reading, note: note, surah: word.surah, ayah: word.ayah)
             }
         } header: {
             ResourceSectionHeader(String(localized: "THE EIGHT WORDS WRITTEN THIS WAY"), icon: "square.grid.2x2")
@@ -213,6 +225,59 @@ struct WaawChangesView: View {
         ArabicExampleRow(arabic: arabic, transliteration: reading, note: note,
                          fontName: Settings.hafsUthmaniFontName,
                          recited: RecitedPlace(surah: surah, ayah: ayah, words: arabic))
+    }
+}
+
+/// The word on its way from the root to the page, one line a step, with the letter that changes lit in each.
+private struct WaawBecomesYaa: View {
+    private let settings = Settings.shared
+
+    private struct Step { let before: String; let letter: String; var after = ""; let reading: String; let says: String }
+
+    private static let steps = [
+        Step(before: "\u{0642} \u{0641} ", letter: "\u{0648}", reading: "q-f-w",
+             says: String(localized: "The root: to walk behind someone")),
+        Step(before: "\u{064A}\u{064E}\u{0642}\u{06E1}\u{0641}\u{064F}", letter: "\u{0648}", reading: "yaqfū",
+             says: String(localized: "The present tense: you hear the wāw")),
+        Step(before: "\u{0642}\u{064E}\u{0641}\u{0651}\u{064E}", letter: "\u{0648}\u{06E1}", after: "\u{0646}\u{064E}\u{0627}", reading: "qaffawnā",
+             says: String(localized: "Doubling the fāʾ makes a new verb, to send one after another, and the wāw is now the fourth letter")),
+        Step(before: "\u{0642}\u{064E}\u{0641}\u{0651}\u{064E}", letter: "\u{064A}\u{06E1}", after: "\u{0646}\u{064E}\u{0627}", reading: "qaffaynā",
+             says: String(localized: "The word the Quran has: the wāw is a yāʾ")),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Self.steps.indices, id: \.self) { index in
+                let step = Self.steps[index], isLast = index == Self.steps.count - 1
+                HStack(spacing: 12) {
+                    (Text(step.before) + Text(step.letter).foregroundColor(settings.accentColor.color) + Text(step.after))
+                        .font(Font.arabic(Settings.hafsUthmaniFontName, size: WatchMetric.pick(28, watch: 18), relativeTo: .title2))
+                        .arabicFontDesign(custom: true)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .frame(width: WatchMetric.pick(104, watch: 62), height: WatchMetric.pick(58, watch: 38))
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(settings.accentColor.color.opacity(isLast ? 0.2 : 0.08)))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(marked: step.reading)
+                            .font(.subheadline.weight(.semibold))
+                        Text(step.says)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                if !isLast {
+                    Image(systemName: "arrow.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .frame(width: WatchMetric.pick(104, watch: 62))
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 

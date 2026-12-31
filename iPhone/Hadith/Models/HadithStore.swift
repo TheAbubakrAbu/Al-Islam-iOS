@@ -1395,6 +1395,22 @@ final class HadithStore: ObservableObject {
         return nil
     }
 
+    /// Any chapter as likely as any other: a book first would make a short book's few chapters come up as often as the
+    /// thousands of a long one. A book whose count is not known yet counts as one chapter; a chapter with no hadith under
+    /// it is passed over.
+    func randomChapter() -> (book: HadithCatalogBook, data: HadithBookData, chapter: HadithBookData.Chapter)? {
+        var left = HadithCatalogBook.all.map { (book: $0, chapters: max(counts(for: $0)?.chapters ?? 1, 1)) }
+        while !left.isEmpty {
+            var place = Int.random(in: 0..<left.reduce(0) { $0 + $1.chapters })
+            let index = left.firstIndex { place -= $0.chapters; return place < 0 } ?? 0
+            let book = left.remove(at: index).book
+            if let data = self.book(book), let chapter = data.chapters.filter({ $0.rowCount > 0 }).randomElement() {
+                return (book, data, chapter)
+            }
+        }
+        return nil
+    }
+
     /// The row of a daily-worthy hadith in this book: the `index`-th one deterministically, or a
     /// random one when `index` is nil.
     private static func dailyWorthyRow(in data: HadithBookData, index: Int?) async -> Int? {

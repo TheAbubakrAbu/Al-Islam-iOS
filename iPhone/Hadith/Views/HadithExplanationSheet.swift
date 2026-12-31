@@ -70,6 +70,7 @@ struct HadithExplanationSheet: View {
                 }
             }
             .navigationTitle(Text(verbatim: title))
+            .sheetSubtitle(String(localized: "Explanation"), under: title)
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
         }

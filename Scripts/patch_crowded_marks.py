@@ -480,7 +480,8 @@ def prose_words():
         add(path.read_text(encoding="utf-8"))
     # A sign on a bare tatweel is set as no script at all, and none of this reaches it. A piece that begins with a sign is
     # the end of a word its book broke in two.
-    typed = sorted(one for one in words if is_letter(one[0]) and not re.search("[\u064B-\u0650\u0652]{2}", one))
+    # The same for a sign after an ayah's ring (حٰمۗ۝ۚ): the ring is no letter, and no rule reaches past it.
+    typed = sorted(one for one in words if is_letter(one[0]) and not re.search("[\u064B-\u0650\u0652]{2}|\u06DD[\u06D6-\u06ED]", one))
     return sorted({*typed, *written(typed)})
 
 

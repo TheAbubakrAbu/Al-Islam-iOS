@@ -159,6 +159,7 @@ nested types and argument labels (the old `.sheet(` false positive was WidgetGal
     `echo <the Al-Islam HEAD from step 3> > Al-Quran-iOS/.sync-base`. Then repeat steps 3 to 10 for Al-Adhan.
 11. **Check the store copy.** The siblings' `Docs/App Store/Whats New.md`, `Docs/App Store/Promotional Text.md` and
     `Docs/App Store/App Store Description.md` (rewritten 2026-10-13) describe features that only arrive with this sync.
+    (Simple Mode left Al-Islam on 2026-12-30: its line in both listings goes with the next sync.)
     Al-Quran claims Test Mode, the Revision plan, Word Study, Simple Mode and recitation that plays to the
     end of the juz or the Quran; Al-Adhan claims the 3D moon, the skyline, "Did you pray?" from a prayer
     notification, Simple Mode and the accuracy work. Confirm each one landed and works, or tell Abu which

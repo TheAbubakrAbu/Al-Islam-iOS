@@ -123,6 +123,7 @@ struct JournalPicturesView: View {
         let entries = entries.sorted { $0.createdAt < $1.createdAt }
         List {
             Group {
+                SceneSection(scene: "journalSill")
                 if entries.isEmpty {
                     Section {
                         EmptyStateView(message: Text("Every entry becomes a book on your shelf here, with your year of writing beside it."), symbol: "books.vertical", title: Text("Nothing written yet"))

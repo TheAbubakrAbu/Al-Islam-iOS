@@ -1270,6 +1270,9 @@ struct ArabicLetterPage: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if QuranLetterCounts.table.contains(where: { $0.letter == letterData.letter }) {
+                        LetterCountStrip(letter: letterData.letter)
+                    }
                 }
             }
 
@@ -2909,7 +2912,7 @@ enum ArabicWriteOut {
 /// switch.
 func arabicFaceDrawsEveryDot(_ fontName: String) -> Bool {
     fontName != Settings.systemArabicFontName
-        && fontName != Settings.hafsUthmaniFontName
+        && !(Settings.isHafsUthmaniFontName(fontName) && !Settings.hasLastYaaDots(fontName))
         && !Settings.isHijaziFontName(fontName)
 }
 

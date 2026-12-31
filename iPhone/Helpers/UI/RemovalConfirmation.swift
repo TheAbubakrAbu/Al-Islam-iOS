@@ -455,3 +455,19 @@ extension Settings {
     }
 }
 #endif
+
+#if os(iOS)
+extension View {
+    /// Swipe to delete, on a row that may ask first. The list drops a row the moment a destructive button is
+    /// tapped, `.onDelete`'s own included: with a question up the row had gone and come back a line lower,
+    /// and the question pointed at its neighbour (2026-12-30). A row that asks gets the same red button
+    /// without the role, so it stays where it is until the answer. `.onDelete` stays beside it, for the
+    /// minus signs of editing.
+    func swipeToDelete(asks: Bool, perform: @escaping () -> Void) -> some View {
+        swipeActions(edge: .trailing) {
+            Button(role: asks ? nil : .destructive, action: perform) { Label("Delete", systemImage: "trash") }
+                .tint(.red)
+        }
+    }
+}
+#endif

@@ -499,13 +499,8 @@ struct DuaSessionView: View {
                 Label(speaking ? String(localized: "Stop") : String(localized: "Listen"),
                       systemImage: speaking ? "stop.fill" : "speaker.wave.2")
                     .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 46)
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(settings.accentColor.color)
-            .conditionalGlassEffect(rectangle: true)
+            .buttonStyle(.glassAction(tinted: false, minHeight: 46))
 
             Button {
                 advance()

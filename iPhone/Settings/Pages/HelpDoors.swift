@@ -421,18 +421,6 @@ enum HelpDoorCatalog {
                                   systemImage: "sparkles", tint: SettingsTint.islam,
                                   landing: .screen { AnyView(AboutYouSettingsView()) }))
         }
-        // Simple Mode (Abu, 2026-10-10: "its too cluttered and too complex easy to get overwhelemd").
-        // Never seen in Simple Mode itself: this whole section steps aside there.
-        doors.append(HelpDoor(id: "islam.simple", tipID: "app.simple", title: String(localized: "Too Much on Screen?"),
-                              caption: String(localized: "Simple Mode keeps each tab to its essentials."),
-                              answerName: String(localized: "Simple Mode"),
-                              systemImage: "rectangle.compress.vertical", tint: SettingsTint.islam,
-                              landing: .screen { AnyView(SimpleModeSettingsView()) },
-                              value: settings.simpleMode ? String(localized: "On") : String(localized: "Off"), isOn: settings.simpleMode,
-                              actions: [.toggle(String(localized: "Simple Mode"), isOn: settings.simpleMode,
-                                                systemImage: "rectangle.compress.vertical") { on in
-                                  withAnimation(.easeInOut) { settings.simpleMode = on }
-                              }]))
         // Islam Settings' Arabic size (2026-12-20); it took the place of a Text Size for the whole tab.
         let arabicSized = settings.islamArabicSizeIndex > 0
         doors.append(HelpDoor(id: "islam.textsize", title: String(localized: "Text Too Small?"),
@@ -619,9 +607,8 @@ enum HadithReadingLanguage: String, CaseIterable, Identifiable {
 
 /// Raises a tab's Need a Hand? sheet from the tab bar root, the way `TabTutorialPresenter` raises a
 /// tutorial. The capsule that asks for it sits in a row that comes and goes with the tab's state (the
-/// Quran tab draws one under its summary and another in Simple Mode), and "Too Much on Screen?" turns
-/// Simple Mode on from inside the sheet, which takes the capsule away mid-tap. A presenter on the root
-/// outlives both.
+/// Quran tab draws one under its summary and another when the summary is put away). A presenter on the root
+/// outlives it.
 @MainActor
 final class HelpDoorsPresenter: ObservableObject {
     static let shared = HelpDoorsPresenter()
@@ -729,14 +716,11 @@ struct HelpDoorsSheet: View {
             List {
                 Group {
                     Section {
-                        // One row, 8 pt between cards like the grid tiles, and 1 pt of vertical padding so
-                        // the row's own inset lands the cards 17 pt from the section's edges on every side
-                        // (the Islam grid's measured rule).
-                        VStack(spacing: 8) {
-                            ForEach(doors) { door in
-                                HelpDoorCard(door: door, area: area) {
-                                    pushed = .door(door)
-                                }
+                        // One row of tiles, and 1 pt of vertical padding so the row's own inset lands the tiles
+                        // 17 pt from the section's edges on every side (the Islam grid's measured rule).
+                        FeatureTileGrid(doors) { door in
+                            HelpDoorCard(door: door, area: area) {
+                                pushed = .door(door)
                             }
                         }
                         .padding(.vertical, 1)
@@ -854,6 +838,7 @@ private struct HelpFeatureRow: View {
             .accessibilityAddTraits(unfolded ? .isSelected : [])
             .opensBelow(unfolded, spacing: 8) {
                 VStack(alignment: .leading, spacing: 8) {
+                    if let art = tip.art { FeaturePicture(art: art, tint: tip.area.tint, height: 80) }
                     Text(tip.detail.localizedDigits)
                         .font(.footnote)
                         .foregroundColor(.secondary)
@@ -882,20 +867,13 @@ private struct HelpFeatureRow: View {
     }
 }
 
-/// One door as a clear-glass card: the chip, the question, the caption under it, and the setting's
-/// state in a pill. Tap pushes the door's answer; press and hold opens its menu (`GridTileMenu`).
+/// One door as a tile: its setting drawn, the question, the caption under it, and the setting's state in
+/// a pill (a row with a chip until 2026-12-30). Tap pushes the door's answer; press and hold opens its menu (`GridTileMenu`).
 private struct HelpDoorCard: View {
     let door: HelpDoor
     let area: HelpDoorArea
     /// Pushes the door's answer, which the sheet holds (`HelpDoorsSheet.openDoor`).
     let open: () -> Void
-
-    @Environment(\.appearance) private var appearance
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    /// At the accessibility sizes the question wraps to several lines and a pill beside it would be a
-    /// sliver, so the pill goes under the caption.
-    private var stacks: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         GridTileMenu {
@@ -909,57 +887,14 @@ private struct HelpDoorCard: View {
     }
 
     private var card: some View {
-        HStack(spacing: 12) {
-            AccentIconChip(systemImage: door.systemImage, tint: door.tint, size: 32)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(door.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(door.caption)
-                    .font(.caption)
-                    .foregroundColor(.secondaryOnGlass)
-                    .lineLimit(stacks ? nil : 2)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if stacks, let value = door.value {
-                    statePill(value)
-                        .padding(.top, 4)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if !stacks, let value = door.value {
-                statePill(value)
-            }
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        // Clear glass, the tiles' own surface; nothing is tinted, so the pill alone says what is on.
-        .contentSurface(clear: true, rectangle: true)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(door.title)
-        .accessibilityValue(door.value ?? "")
-        .accessibilityHint(door.caption)
-    }
-
-    /// The state, accent while the setting is on and quiet while it is not. A capsule fill rather than
-    /// a second layer of glass: glass on glass reads as a smudge.
-    private func statePill(_ value: String) -> some View {
-        Text(value)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(door.isOn ? appearance.accent : Color.secondaryOnGlass)
-            .lineLimit(1)
-            .padding(.horizontal, 9)
-            .padding(.vertical, 4)
-            .background(
-                Capsule().fill(door.isOn ? appearance.accent.opacity(0.16) : Color.primary.opacity(0.08))
-            )
-            .fixedSize()
+        FeatureTile(art: FeatureArt.door(door.id, tip: door.tipID), symbol: door.systemImage, tint: door.tint,
+                    title: door.title, text: door.caption, value: door.value, isOn: door.isOn)
+            // Clear glass, the tiles' own surface; nothing is tinted, so the pill alone says what is on.
+            .contentSurface(clear: true, rectangle: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(door.title)
+            .accessibilityValue(door.value ?? "")
+            .accessibilityHint(door.caption)
     }
 
     @ViewBuilder
@@ -1256,9 +1191,6 @@ struct HelpDoorsSettingsSection: View {
                 SettingsToggle(String(localized: "Quick Search Help"), caption: String(localized: "Tips over the search before you type"), isOn: searchHelpShown)
             }
         }
-        // Simple Mode keeps Need a Hand? off every tab and draws Quick Search Help without its stored
-        // flags, so neither switch here would change anything on screen: the whole section steps aside.
-        .hiddenInSimple(.pageHelpDoors)
     }
 }
 #endif

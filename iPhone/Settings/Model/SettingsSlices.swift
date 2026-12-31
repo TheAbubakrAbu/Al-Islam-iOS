@@ -142,7 +142,7 @@ final class AppearanceSettings: ObservableObject, SettingsSlice {
     }
 }
 
-/// App-wide switches no tab owns: onboarding flags, Simple Mode, Advanced, haptics, keep screen on, the launch tab, grid modes, help doors, tab sections, the daily rollover hour.
+/// App-wide switches no tab owns: onboarding flags, Advanced, haptics, keep screen on, the launch tab, grid modes, help doors, tab sections, the daily rollover hour.
 final class SystemSettings: ObservableObject, SettingsSlice {
     static let shared = SystemSettings()
     static let label = "SystemSettings"
@@ -151,8 +151,8 @@ final class SystemSettings: ObservableObject, SettingsSlice {
         "dailyRolloverAtFajr", "gridModeIslamRaw", "gridModeSettingsRaw", "hapticOn",
         "helpDoorsCollapsed", "helpDoorsHidden", "keepScreenOn", "launchTab",
         "launchTabChosen", "needAHandOpened", "quranGridMode", "showJumpRail",
-        "showJuzRail", "simpleMode", "startHereHidden", "startHereVisited",
-        "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen", "whatsNew.welcomeVersionSeen",
+        "showJuzRail", "startHereHidden", "startHereVisited", "tabSectionChoices",
+        "tabSectionsCollapsed", "tutorialNudgesSeen", "whatsNew.welcomeVersionSeen",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -248,11 +248,6 @@ final class SystemSettings: ObservableObject, SettingsSlice {
     var showJuzRail: Bool {
         get { Settings.shared.showJuzRail }
         set { Settings.shared.showJuzRail = newValue }
-    }
-
-    var simpleMode: Bool {
-        get { Settings.shared.simpleMode }
-        set { Settings.shared.simpleMode = newValue }
     }
 
     var startHereHidden: Bool {
@@ -1353,28 +1348,29 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     static let keys: Set<String> = [
         "THEfontArabic", "THEkeepAyahSheetOpen", "acceptedBetaQiraatNotice", "automaticKhatmCompletion",
         "ayahPreviewCardScale", "ayahSheetKeepsScreenOn", "beginnerMode", "betaQiraatEnabled",
-        "cleanArabicText", "copyAyahArabic", "copyAyahEnglishMustafa", "copyAyahEnglishSaheeh",
-        "copyAyahOtherTranslation", "copyAyahTransliteration", "displayQiraah", "englishFontSize",
-        "fontArabicSize", "highlightAllahNames", "highlightPlayingWords", "keepAyahSheetOpenOnPlay",
-        "khatmGroupByJuz", "mushafFitPage", "mushafHafsPDFEdition", "mushafPDFAppearance",
-        "mushafPageLanguage", "mushafTwoPageSpread", "qiraatComparisonMode", "quranArabicScriptStyle",
+        "cleanArabicText", "clearQuranSizeStep", "copyAyahArabic", "copyAyahEnglishMustafa",
+        "copyAyahEnglishSaheeh", "copyAyahOtherTranslation", "copyAyahTransliteration", "displayQiraah",
+        "englishFontSize", "fontArabicSize", "highlightAllahNames", "highlightPlayingWords",
+        "keepAyahSheetOpenOnPlay", "khatmGroupByJuz", "mushafFitPage", "mushafHafsPDFEdition",
+        "mushafPDFAppearance", "mushafPageLanguage", "mushafTwoPageSpread", "quranArabicScriptStyle",
         "quranBackground", "quranPageMode", "quranSortDirection", "quranSortMode",
         "quranTestModeEndsOnLeave", "quranTestModeHides", "quranTestModeOn", "quranTestModeReveals",
         "quranTestModeRevealsRecited", "quranTranslationID", "quranTranslationStamp", "quranWaslSign",
         "reciteType", "reciter", "reciterId", "removeArabicDots",
-        "riwayahReadingRulesFullColor", "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah",
-        "saveLastReadAyah", "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation",
-        "showArabicText", "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa",
-        "showEnglishSaheeh", "showFavorites", "showFullSurahRow", "showMuqattaatHelper",
-        "showOtherQiraatReciters", "showPageJuzDividers", "showRevelationNumber", "showRiwayahReadingRules",
-        "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah",
-        "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa",
-        "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected",
-        "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6", "showTajweedMaddSeparated",
-        "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim", "showTranslationFootnotes",
-        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "translationVoiceArabicFirst",
-        "translationVoiceID", "useFontArabic", "westernAyahNumbers", "wordByWordInline",
-        "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
+        "riwayahReadingRulesFullColor", "riwayahTajweedHiddenRules", "saheehSizeStep", "saveLastListenedAyah",
+        "saveLastListenedSurah", "saveLastReadAyah", "searchForSurahs", "shareShowAyahInformation",
+        "shareShowSurahInformation", "showArabicText", "showAyahOfTheDay", "showBookmarks",
+        "showEnglishMustafa", "showEnglishSaheeh", "showFavorites", "showFullSurahRow",
+        "showMuqattaatHelper", "showOtherQiraatReciters", "showPageJuzDividers", "showRevelationNumber",
+        "showRiwayahReadingRules", "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors",
+        "showTajweedGeneralGhunnah", "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah",
+        "showTajweedIkhfaa", "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246",
+        "showTajweedMaddConnected", "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6",
+        "showTajweedMaddSeparated", "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim",
+        "showTranslationFootnotes", "showTransliteration", "showWordOfTheDay", "tajweedCustomColors",
+        "translationVoiceArabicFirst", "translationVoiceID", "transliterationSizeStep", "useFontArabic",
+        "westernAyahNumbers", "wordByWordInline", "wordByWordInlineTranslation", "wordByWordInlineTransliteration",
+        "wordByWordMeanings",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1421,6 +1417,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var cleanArabicText: Bool {
         get { Settings.shared.cleanArabicText }
         set { Settings.shared.cleanArabicText = newValue }
+    }
+
+    var clearQuranSizeStep: Int {
+        get { Settings.shared.clearQuranSizeStep }
+        set { Settings.shared.clearQuranSizeStep = newValue }
     }
 
     var copyAyahArabic: Bool {
@@ -1536,11 +1537,6 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         set { Settings.shared.mushafTwoPageSpread = newValue }
     }
 
-    var qiraatComparisonMode: Bool {
-        get { Settings.shared.qiraatComparisonMode }
-        set { Settings.shared.qiraatComparisonMode = newValue }
-    }
-
     var quranBackground: String {
         get { Settings.shared.quranBackground }
         set { Settings.shared.quranBackground = newValue }
@@ -1629,6 +1625,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         set { Settings.shared.riwayahTajweedHiddenRules = newValue }
     }
     #endif
+
+    var saheehSizeStep: Int {
+        get { Settings.shared.saheehSizeStep }
+        set { Settings.shared.saheehSizeStep = newValue }
+    }
 
     var saveLastListenedAyah: Bool {
         get { Settings.shared.saveLastListenedAyah }
@@ -1845,6 +1846,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var translationVoiceID: String {
         get { Settings.shared.translationVoiceID }
         set { Settings.shared.translationVoiceID = newValue }
+    }
+
+    var transliterationSizeStep: Int {
+        get { Settings.shared.transliterationSizeStep }
+        set { Settings.shared.transliterationSizeStep = newValue }
     }
 
     var useFontArabic: Bool {

@@ -2,6 +2,16 @@
 
 The **Promotional Text** field in App Store Connect: up to **170 characters**, shown above the description, updatable any time **without a new build**. Use it to spotlight the current release.
 
+## 4.7.0
+
+Send it the day 4.7.0 goes live, not before: it names features that 4.6.10 does not have.
+
+```
+New: a Fasting Tracker for Ramadan, the Qiblah on your floor in AR, the three mosques in 3D, iqamah times for your mosque, and a color for every tab.
+```
+
+**149 / 170 characters.**
+
 ## 4.6.6
 
 ```

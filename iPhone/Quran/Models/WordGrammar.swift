@@ -415,7 +415,10 @@ enum WordGrammarText {
         func label(_ token: String) -> String { WordGrammarLabels.feature[token] ?? "" }
 
         add(String(localized: "Part of speech"), WordGrammarLabels.pos[stem.tag] ?? "")
-        if let root { add(String(localized: "Root"), root, arabic: true) }
+        if let root {
+            add(String(localized: "Root"), root, arabic: true,
+                detail: RootMeaningStore.shared.id(ofLetters: root).flatMap { RootMeaningStore.shared.meaning(ofRoot: $0)?.meaning })
+        }
         if let lemma { add(String(localized: "Dictionary form"), lemma, arabic: true) }
         if let pattern {
             add(String(localized: "Pattern"), pattern.patternText, arabic: true,
@@ -928,9 +931,14 @@ struct WordRootPage: View {
                         .foregroundColor(appearance.accent)
                 }
 
+                RootMeaningLines(rootID: rootID)
+
+                spread(occurrences)
+
                 NavigationLink {
                     LazyDestination {
-                        RootOccurrencesView(title: String(localized: "Root \(root.letters)"), locations: occurrences, highlight: location)
+                        RootOccurrencesView(title: String(localized: "Root \(root.letters)"), locations: occurrences, highlight: location,
+                                            rootID: rootID, showsWords: false)
                     }
                 } label: {
                     HStack(spacing: 8) {
@@ -952,6 +960,23 @@ struct WordRootPage: View {
                     )
                 }
                 .buttonStyle(.plain)
+            }
+        }
+    }
+
+    /// Where the root falls, surah by surah; a tap moves the card to its first word there.
+    @ViewBuilder
+    private func spread(_ occurrences: [WordLocation]) -> some View {
+        let counts = Dictionary(grouping: occurrences, by: \.surah).mapValues(\.count)
+        if SurahSpread.isWorthDrawing(counts) {
+            SurahColumns(values: (1...114).map { Double(counts[$0] ?? 0) }, color: appearance.accent, height: 56,
+                         label: String(localized: "Across the Quran"), tap: { index in
+                if let first = occurrences.first(where: { $0.surah == index + 1 }) { onOpenWord(first) }
+            }) { index in
+                let count = counts[index + 1] ?? 0
+                let name = QuranData.shared.surah(index + 1)?.displayName ?? ""
+                return DataCallout("\(index + 1). \(name)", value: count == 0 ? String(localized: "None")
+                                   : count == 1 ? String(localized: "\(count) time") : String(localized: "\(count) times"))
             }
         }
     }
@@ -993,6 +1018,7 @@ struct WordRootPage: View {
     @ViewBuilder
     private func siblingsCard(rootID: Int, occurrences: [WordLocation], current: Int?) -> some View {
         let siblings = Self.siblings(occurrences: occurrences, excluding: current)
+        let most = siblings.first?.count ?? 1
         if !siblings.isEmpty {
             StudyCard(title: String(localized: "OTHER WORDS FROM THIS ROOT")) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -1010,9 +1036,17 @@ struct WordRootPage: View {
                                         .lineLimit(2)
                                         // The English gloss keeps its own direction in the Arabic interface.
                                         .leftToRightContent()
-                                    Text(sibling.count == 1 ? String(localized: "once in the Quran") : String(localized: "\(sibling.count) times in the Quran"))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                    HStack(spacing: 6) {
+                                        Capsule()
+                                            .fill(appearance.accent.opacity(0.75))
+                                            .frame(width: max(4, 110 * CGFloat(sibling.count) / CGFloat(most)), height: 6)
+                                        Text(sibling.count.formatted())
+                                            .font(.caption)
+                                            .monospacedDigit()
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(sibling.count == 1 ? String(localized: "once in the Quran") : String(localized: "\(sibling.count) times in the Quran"))
                                 }
                                 Spacer(minLength: 8)
                                 Text(sibling.lemma.text)

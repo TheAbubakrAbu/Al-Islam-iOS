@@ -328,10 +328,23 @@ enum ArticleVisuals {
         ArticleSection("THE FAMILY OF THE CLOAK", [
             .figure("cloakFamily"),
         ]),
+        ArticleSection("ALL HIS CHILDREN", [
+            .table("His seven children", columns: ["Child", "Mother", "Died"], rows: [
+                ["Al-Qāsim", "Khadījah", "In Makkah, about two years old"],
+                ["ʿAbdullāh", "Khadījah", "In Makkah, as a small child"],
+                ["Ibrāhīm", "Māriyah", "10 AH, eighteen months old"],
+                ["Zaynab", "Khadījah", "8 AH"],
+                ["Ruqayyah", "Khadījah", "2 AH"],
+                ["Umm Kulthūm", "Khadījah", "9 AH"],
+                ["Fāṭimah", "Khadījah", "11 AH, six months after him"],
+            ]),
+            .door(.article("ProphetChildrenView")),
+        ]),
         ArticleSection("THE BANŪ HĀSHIM AND THE PROPHET'S KIN", [
             .tree("Ahlul Bayt", arabic: "أَهلُ البَيت", note: "“The People of the House”: the family of the Prophet ﷺ", branches: [
                 ArticleBranch("His wives", "The Mothers of the Believers, whom “O people of the household” addresses first and foremost."),
                 ArticleBranch("The family of the cloak", "His daughter Fāṭimah, his cousin and son-in-law ʿAlī, and their sons al-Ḥasan and al-Ḥusayn."),
+                ArticleBranch("All his children", "Al-Qāsim, ʿAbdullāh, and Ibrāhīm, who died small; Zaynab, Ruqayyah, Umm Kulthūm, and Fāṭimah."),
                 ArticleBranch("His kin", "The relatives upon whom charity (Ṣadaqah) is forbidden: the families of ʿAlī, Jaʿfar, ʿAqīl, and al-ʿAbbās."),
             ]),
         ]),
@@ -3230,7 +3243,7 @@ enum ArticleVisuals {
                             QiraatProfileRow(
                                 title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), \(master.englishYears)",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3247,7 +3260,7 @@ enum ArticleVisuals {
                             QiraatProfileRow(
                                 title: master.id.englishDisplay,
                                 arabic: master.arabic,
-                                detail: "\(master.city.englishDisplay), died \(master.diedAH) AH",
+                                detail: "\(master.city.englishDisplay), \(master.englishYears)",
                                 note: QiraatProfiles.recitedTodayShort(master: master.id),
                                 ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
                             )
@@ -3265,7 +3278,7 @@ enum ArticleVisuals {
                             QiraatProfileRow(
                                 title: narrator.englishRiwayahName,
                                 arabic: narrator.arabic,
-                                detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
+                                detail: "\(narrator.city.englishDisplay), \(narrator.englishYears)",
                                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                 systemImage: "link"
                             )
@@ -3284,7 +3297,7 @@ enum ArticleVisuals {
                             QiraatProfileRow(
                                 title: narrator.englishRiwayahName,
                                 arabic: narrator.arabic,
-                                detail: "\(narrator.city.englishDisplay), died \(narrator.diedAH) AH",
+                                detail: "\(narrator.city.englishDisplay), \(narrator.englishYears)",
                                 note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
                                 systemImage: "link"
                             )
@@ -4524,6 +4537,16 @@ enum ArticleVisuals {
                 ArticleStat("2,210", "hadiths she narrated"),
                 ArticleStat("4th", "highest hadith narrator of all time"),
             ]),
+        ]),
+        ArticleSection("WHICH OF THEM HAD CHILDREN?", [
+            .table("Children from before him", columns: ["Wife", "Her children"], rows: [
+                ["Khadījah", "Two sons, Hind and Hālah, and a daughter, Hind"],
+                ["Sawdah", "A son, ʿAbdullāh, with as-Sakrān ibn ʿAmr"],
+                ["Umm Salamah", "Zaynab, Salamah, ʿUmar, and Durrah, with Abū Salamah"],
+                ["Umm Ḥabībah", "A daughter, Ḥabībah, with ʿUbaydullāh ibn Jaḥsh"],
+            ], note: "From Ibn Saʿd, aṭ-Ṭabaqāt 4/204, 8/14–15, 8/87, and 8/96. Some later books name Sawdah’s son ʿAbd ar-Raḥmān."),
+            .figure("wivesChildren"),
+            .door(.article("ProphetChildrenView")),
         ]),
         ArticleSection("WHY SO MANY MARRIAGES?", [
             .tree("The purposes of his marriages", branches: [

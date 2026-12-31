@@ -23,6 +23,8 @@ enum QiraatLetters {
         var raised: Unicode.Scalar? = nil
         /// What its dot says, where it has one (`Sign`).
         var dot: UInt32? = nil
+        /// Where it stands in the text, its marks with it, in UTF-16 units.
+        var span = NSRange(location: 0, length: 0)
     }
 
     /// A letter as it sounds: who it is, and what rides on it.
@@ -67,21 +69,23 @@ enum QiraatLetters {
         var letters: [Letter] = []
         let scalars = Array(text.unicodeScalars)
         var opens = true
+        var offset = 0
         func raise(_ scalar: Unicode.Scalar, as letter: Unicode.Scalar) {
-            letters.append(Letter(raw: "\u{0640}" + String(scalar), opensWord: false, raised: letter))
+            letters.append(Letter(raw: "\u{0640}" + String(scalar), opensWord: false, raised: letter, span: NSRange(location: offset, length: 1)))
         }
         for at in scalars.indices {
             let scalar = scalars[at]
+            defer { offset += UTF16.width(scalar) }
             if scalar.properties.isWhitespace {
                 opens = true
             } else if isLetter(scalar) {
-                letters.append(Letter(raw: String(scalar), opensWord: opens))
+                letters.append(Letter(raw: String(scalar), opensWord: opens, span: NSRange(location: offset, length: 1)))
                 opens = false
             } else if scalar.value == 0x0640 {
                 // A stroke that only carries a hamzah is the hamzah's seat: a letter of its own.
                 let marks = scalars[(at + 1)...].prefix { !isLetter($0) && $0.value != 0x0640 && !$0.properties.isWhitespace }
                 if marks.contains(where: { $0.value == 0x0654 || $0.value == 0x0655 }) {
-                    letters.append(Letter(raw: String(scalar), opensWord: opens))
+                    letters.append(Letter(raw: String(scalar), opensWord: opens, span: NSRange(location: offset, length: 1)))
                     opens = false
                 }
             } else if let last = letters.last {
@@ -100,6 +104,7 @@ enum QiraatLetters {
                     // A leaning dot written after the raised alef is the letter's before it: طُغۡيٰٜنِهِمۡ.
                     let holder = last.raised == "ا" && isLow(scalar) && letters.count > 1 ? letters.count - 2 : letters.count - 1
                     letters[holder].raw.unicodeScalars.append(scalar)
+                    letters[holder].span.length = offset + 1 - letters[holder].span.location
                 }
             }
         }
@@ -222,6 +227,59 @@ enum QiraatLetters {
             }
         }
         return level(one) == level(other)
+    }
+
+    // MARK: The same text, another tajweed
+
+    /// Whether two spellings are one word, its letters and its vowels, said by another rule of tajweed: a vowel that
+    /// leans or is passed over quickly, a hamzah softened, the lips rounded, a breath held. Where a print signs one of
+    /// these it leaves the letter's own vowel out, so the two are not asked to agree on it there.
+    static func sameButForTajweed(_ one: String, _ other: String) -> Bool {
+        let a = sound(one), b = sound(other)
+        guard a.count == b.count, a != b else { return false }
+        let leaning: Set<UInt32> = [Sign.lean, Sign.slightLean], unvowelled: Set<UInt32> = [Sign.softened, Sign.clipped, Sign.rounded]
+        let unheard: Set<UInt32> = [Sign.held, Sign.silent, Sign.joined, Sign.carried], vowels: Set<UInt32> = [Sign.fathah, Sign.dammah, Sign.kasrah]
+        return zip(a, b).allSatisfy { x, y in
+            guard x.base == y.base else { return false }
+            func level(_ marks: Set<UInt32>) -> Set<UInt32> {
+                let own = marks.subtracting(unheard)
+                return own.isDisjoint(with: leaning) ? own : own.subtracting(leaning).union([Sign.fathah])
+            }
+            let p = level(x.marks), q = level(y.marks)
+            guard !p.union(q).isDisjoint(with: unvowelled) else { return p == q }
+            return p.subtracting(unvowelled).subtracting(vowels) == q.subtracting(unvowelled).subtracting(vowels)
+        }
+    }
+
+    /// The letters two words part on, as ranges of each: those the table sets in a column that changes. A letter only
+    /// one of them has is marked there, and in the other on the letter it would follow.
+    static func parting(_ one: String, _ other: String) -> (one: [NSRange], other: [NSRange]) {
+        let words = [letters(of: one), letters(of: other)]
+        guard let columns = QiraatLetterTable.columns(words) else { return ([], []) }
+        let keys = words.map { $0.map(key) }
+        var marked: [Set<Int>] = [[], []]
+        for at in columns.indices {
+            let here = columns[at]
+            if let a = here[0], let b = here[1] {
+                if keys[0][a] != keys[1][b] { marked[0].insert(a); marked[1].insert(b) }
+                continue
+            }
+            for side in 0...1 {
+                if let own = here[side] {
+                    marked[side].insert(own)
+                } else if let near = columns[..<at].reversed().lazy.compactMap({ $0[side] }).first ?? columns[(at + 1)...].lazy.compactMap({ $0[side] }).first {
+                    marked[side].insert(near)
+                }
+            }
+        }
+        func ranges(_ side: Int) -> [NSRange] {
+            marked[side].sorted().map { index in
+                let letter = words[side][index]
+                // A letter written small above the line is lit with the one that carries it.
+                return letter.raised != nil && index > 0 ? NSUnionRange(words[side][index - 1].span, letter.span) : letter.span
+            }
+        }
+        return (ranges(0), ranges(1))
     }
 
     // MARK: Heard alone
@@ -554,8 +612,10 @@ struct QiraatLetterTable: Equatable {
 struct QiraatLetterGrid: View, Equatable {
     let table: QiraatLetterTable
     let accent: Color
+    /// The color of the columns that change, where it is not the accent.
+    var mark: Color? = nil
 
-    static func == (lhs: Self, rhs: Self) -> Bool { lhs.table == rhs.table && lhs.accent == rhs.accent }
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.table == rhs.table && lhs.accent == rhs.accent && lhs.mark == rhs.mark }
 
     @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 1
 
@@ -628,7 +688,7 @@ struct QiraatLetterGrid: View, Equatable {
     var body: some View {
         HeightFromWidth(height: { plot($0).height }) {
             ScrubPicture(
-                ink: { size in QiraatLetterGridInk(table: table, plot: plot(size.width), accent: accent).equatable() },
+                ink: { size in QiraatLetterGridInk(table: table, plot: plot(size.width), accent: accent, mark: mark ?? accent).equatable() },
                 find: { point, size -> Int? in
                     let plot = plot(size.width)
                     return plot.starts.indices.min { abs(plot.starts[$0] + plot.cell / 2 - point.x) < abs(plot.starts[$1] + plot.cell / 2 - point.x) }
@@ -680,6 +740,7 @@ private struct QiraatLetterGridInk: View, Equatable {
     let table: QiraatLetterTable
     let plot: QiraatLetterGrid.Plot
     let accent: Color
+    let mark: Color
 
     var body: some View {
         Canvas { context, size in
@@ -702,8 +763,8 @@ private struct QiraatLetterGridInk: View, Equatable {
                         context.stroke(shape, with: .color(.primary.opacity(0.3)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
                         continue
                     }
-                    context.fill(shape, with: .color(changes ? accent.opacity(0.16) : .primary.opacity(0.05)))
-                    if changes { context.stroke(shape, with: .color(accent.opacity(0.55)), lineWidth: 1) }
+                    context.fill(shape, with: .color(changes ? mark.opacity(0.16) : .primary.opacity(0.05)))
+                    if changes { context.stroke(shape, with: .color(mark.opacity(0.55)), lineWidth: 1) }
                     let points = min(24 * plot.scale, plot.cell * 0.68)
                     context.draw(context.mushafWord(cell.text, face: reading.face, size: points), at: CGPoint(x: box.midX, y: box.midY), anchor: .center)
                     let label = plot.labels[row][column]

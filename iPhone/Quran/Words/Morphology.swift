@@ -196,10 +196,13 @@ final class MorphologyStore: @unchecked Sendable {
         guard isBundled else { return }
         Task.detached(priority: .utility) {
             _ = MorphologyStore.shared.loadedOccurrences()
+            _ = RootMeaningStore.shared.meaning(ofRoot: 1)
         }
     }
 
     func unload() {
+        RootMeaningStore.shared.unload()
+        QuranLexiconStore.shared.unload()
         lock.lock(); defer { lock.unlock() }
         table = nil
         occurrences = nil
@@ -417,8 +420,16 @@ struct RootOccurrencesView: View {
     let locations: [WordLocation]
     /// The word the list was opened from, marked so the reader can find their place in a long list.
     var highlight: WordLocation? = nil
+    /// The root the words share, on a root's own page: what it means and the dictionary words it grew into stand
+    /// above its ayahs.
+    var rootID: Int? = nil
+    /// Off when a word card opened the page: each of those words opens a card, which has this page behind it.
+    var showsWords = true
     var onOpenAyah: ((Int, Int) -> Void)? = nil
 
+    @State private var words: [ListedWord] = []
+    @State private var showsEveryWord = false
+    @State private var studied: QuranWord?
     @State private var searchText = ""
     /// The ayah rows' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
     @State private var rowSheet: AyahRowSheetRequest?
@@ -491,6 +502,15 @@ struct RootOccurrencesView: View {
 
         ScrollViewReader { proxy in
         List {
+            if searchText.isEmpty, let rootID, RootMeaningStore.shared.meaning(ofRoot: rootID) != nil {
+                Section {
+                    RootMeaningLines(rootID: rootID)
+                        .padding(.vertical, 2)
+                } header: {
+                    ResourceSectionHeader(String(localized: "WHAT IT MEANS"), icon: "leaf")
+                }
+            }
+            if searchText.isEmpty, !words.isEmpty { wordsSection }
             if searchText.isEmpty, SurahSpread.isWorthDrawing(counts) {
                 Section {
                     SurahSpread(counts: counts, unit: { $0 == 1 ? String(localized: "\($0) time") : String(localized: "\($0) times") }) { surah in
@@ -514,7 +534,8 @@ struct RootOccurrencesView: View {
                 Section(footer:
                     // Two counts, each with its own singular: most dictionary forms come once.
                     Text(verbatim: [String(localized: "\(locations.count) words"), String(localized: "\(ayahCount) ayahs")].joined(separator: JoinSeparator.dot)
-                        + "\n" + String(localized: "The tinted word carries the root; roots come from the Quranic Arabic Corpus via the Quranic Universal Library."))
+                        + "\n" + String(localized: "The tinted word carries the root; roots come from the Quranic Arabic Corpus via the Quranic Universal Library.")
+                        + (rootID == nil ? "" : "\n" + String(localized: "What each root means was written for this app, after Ibn F\u{0101}ris and ar-R\u{0101}ghib.")))
                 ) { EmptyView() }
             }
         }
@@ -530,6 +551,27 @@ struct RootOccurrencesView: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .listedAyahSheets($rowSheet)
+        .sheet(item: $studied) { QuranWordStudySheet(word: $0) }
+        .task(id: rootID) {
+            guard let rootID, showsWords, words.isEmpty else { return }
+            words = await QuranLexiconStore.shared.loaded()?.words(ofRoot: rootID) ?? []
+        }
+    }
+
+    private static let firstWords = 5
+
+    /// The dictionary words the root grew into, most used first; one opens its card.
+    private var wordsSection: some View {
+        Section {
+            ForEach(showsEveryWord || words.count <= Self.firstWords + 1 ? words : Array(words.prefix(Self.firstWords))) { entry in
+                QuranWordRow(word: entry.word, isKnown: false, showsRank: false, showsRoot: false) { studied = entry.word }
+            }
+            if words.count > Self.firstWords + 1 {
+                ShowMoreRow(expanded: $showsEveryWord, total: words.count, noun: "", translated: true)
+            }
+        } header: {
+            SectionPillHeader(title: String(localized: "WORDS FROM THIS ROOT"), count: words.count, icon: "character.book.closed")
+        }
     }
 
     /// The reader's own row (`ListedAyahRow`), the root's words painted in the accent: the ⋯ and the

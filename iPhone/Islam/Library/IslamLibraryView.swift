@@ -527,6 +527,7 @@ enum IslamLibraryTaglines {
         "CaliphatesView": "From the Rightly Guided to the Ottomans, in outline",
         "AhlulBaytView": "Who the Prophet\u{2019}s household are, and the balanced position",
         "WivesView": "The Mothers of the Believers, and why he married each",
+        "ProphetChildrenView": "His three sons and four daughters, and who outlived him",
         "SahabahScholarsView": "Ibn ʿAbbās, Ibn Masʿūd, ʿĀʾishah and the first teachers",
         "SalafScholarsView": "The Tābiʿūn and the imāms of fiqh and hadith, briefly",
         "SalafiyyahView": "Following the way of the first three generations",

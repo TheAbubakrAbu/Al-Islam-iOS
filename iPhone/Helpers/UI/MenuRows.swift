@@ -389,10 +389,12 @@ struct NoteMenuRow: View {
 struct ArabicFaceMenuRows<Value: Hashable>: View {
     let faces: [(value: Value, title: String, fontName: String)]
     let selection: Value
+    /// Not in a menu that is itself called Arabic Font.
+    var isTitled = true
     let choose: (Value) -> Void
 
     var body: some View {
-        MenuChoiceRows(String(localized: "Arabic Font"), choices: faces.map {
+        MenuChoiceRows(String(localized: "Arabic Font"), showsTitle: isTitled, choices: faces.map {
             MenuChoice($0.value, $0.title, systemImage: "character.ar", picture: ArabicFaceGlyph.picture($0.fontName))
         }, selection: selection, choose: choose)
     }

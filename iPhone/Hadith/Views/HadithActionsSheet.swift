@@ -422,17 +422,24 @@ struct HadithActionsSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .leftToRightContent()
             }
-            if folds || expanded {
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) { expanded.toggle() }
-                } label: {
-                    Label(expanded ? "Show Less" : "Show More", systemImage: expanded ? "chevron.up" : "chevron.down")
-                        .labelStyle(TrailingIconLabelStyle())
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(accent)
+            // On one line where both fit, so the way it reached us takes no room from the buttons.
+            let showsMore = folds || expanded
+            if showsMore, counts.reach != nil {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        moreButton
+                        Spacer(minLength: 0)
+                        roadButton
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        roadButton
+                        moreButton
+                    }
                 }
-                .buttonStyle(.plain)
+            } else if showsMore {
+                moreButton
+            } else {
+                roadButton
             }
             if let note {
                 Label(note, systemImage: "note.text")
@@ -447,6 +454,33 @@ struct HadithActionsSheet: View {
             RoundedRectangle(cornerRadius: AyahActionsSheet.cardCornerRadius, style: .continuous)
                 .fill(Color.primary.opacity(0.05))
         )
+    }
+
+    private var moreButton: some View {
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { expanded.toggle() }
+        } label: {
+            Label(expanded ? "Show Less" : "Show More", systemImage: expanded ? "chevron.up" : "chevron.down")
+                .labelStyle(TrailingIconLabelStyle())
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(accent)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// How it reached us, a tap from its tree, or from its one chain.
+    @ViewBuilder
+    private var roadButton: some View {
+        if let reach = counts.reach {
+            Button {
+                settings.hapticFeedback()
+                onRequest(offers.tree ? .tree : .chain)
+            } label: {
+                HadithReachPicture(reach: reach, accent: accent).contentShape(Rectangle().inset(by: -8))
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     var body: some View {
@@ -493,11 +527,15 @@ final class HadithActionCounts: ObservableObject {
     let narrators: Int
     let chains: Int
     let similar: Int
+    /// How it reached us, for the line at the card's foot; nil where the app counts no chain of it.
+    let reach: HadithIsnadTreesPack.Summary?
 
     init(book: HadithCatalogBook, hadith: HadithBookData.Hadith, offers: HadithActionsSheet.Offers) {
         narrators = offers.chain ? HadithChainPage.narrators(book: book, hadith: hadith) : 0
         let tree = offers.tree ? HadithIsnadTreeStore.shared.summary(slug: book.slug, idInBook: hadith.idInBook) : nil
         chains = tree?.chains ?? 0
+        reach = offers.tree || offers.chain
+            ? HadithIsnadTreeStore.shared.reach(slug: book.slug, idInBook: hadith.idInBook).flatMap { $0.chains > 0 ? $0 : nil } : nil
         similar = offers.similar ? SimilarHadithsStore.shared.matchCount(slug: book.slug, idInBook: hadith.idInBook) : 0
     }
 

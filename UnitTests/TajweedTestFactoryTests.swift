@@ -27,6 +27,13 @@ final class TajweedTestFactoryTests: XCTestCase {
         tiers = TajweedTestLadder.tiers(in: course)
     }
 
+    /// A picture is set to a lesson by the lesson's id, so a renamed lesson would lose it without a word.
+    func testEveryLessonPictureHasItsLesson() throws {
+        let course = try XCTUnwrap(TajweedLessonsStore.shared.course())
+        let lessons = Set(course.chapters.flatMap(\.lessons).map(\.id))
+        XCTAssertEqual(Set(TajweedLessonPicture.byLesson.keys).subtracting(lessons), [])
+    }
+
     private func factory(seed: UInt64) -> TajweedTestFactory {
         var factory = TajweedTestFactory(tiers: tiers, quran: QuranData.shared)
         factory.generator = Seeded(state: seed)

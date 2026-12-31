@@ -1019,10 +1019,11 @@ struct InheritanceCalculatorView: View {
 
     private var resultSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "WHO INHERITS"), icon: "chart.pie")) {
-            if result.isEmpty {
-                EmptyStateView(message: Text("Add the surviving heirs below and their shares appear here as you go."),
-                               symbol: "divide", title: Text("Nothing to divide yet."))
-            } else {
+            #if os(iOS)
+            // The family is the answer drawn: every share on its relative, and who is shut out in grey.
+            CalculatorFamilyTree(counts: Binding(get: { counts }, set: { counts = $0 }), result: result)
+            #endif
+            if !result.isEmpty {
                 #if os(iOS)
                 estateSplit
                 #endif
@@ -1059,9 +1060,9 @@ struct InheritanceCalculatorView: View {
     /// and the fractions; the bar carries no text of its own.
     private var estateSplit: some View {
         let result = self.result
-        var parts = result.awards.enumerated().map { index, award in
+        var parts = result.awards.map { award in
             DataSplitBar.Part(id: award.heir.rawValue, value: award.share.doubleValue,
-                              color: DataPalette.categorical(index),
+                              color: award.heir.pictureColor(in: counts),
                               spoken: "\(award.heir.title) \(percent(award.share))")
         }
         if !result.unclaimed.isZero {
@@ -1078,9 +1079,9 @@ struct InheritanceCalculatorView: View {
         .padding(.vertical, 4)
     }
 
-    /// The heir's colour in the bar above: its place among the awards.
+    /// The heir's colour in the tree and the bar above.
     private func heirColor(_ award: Faraid.Award) -> Color {
-        DataPalette.categorical(result.awards.firstIndex { $0.id == award.id } ?? 99)
+        award.heir.pictureColor(in: counts)
     }
     #endif
 

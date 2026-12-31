@@ -852,6 +852,122 @@ struct HadithKindColumn: Identifiable {
     let kind: HadithClass
 }
 
+extension HadithKindColumn {
+    init(_ name: HadithNarrowness, count: Int) {
+        self.init(id: "\(name.rawValue)", title: name.title, arabic: name.arabic, count: count,
+                  meaning: name.definition, figure: name.figure, kind: HadithClass(name))
+    }
+
+    init(_ kind: HadithAttribution, count: Int) {
+        self.init(id: "\(kind.rawValue)", title: kind.title, arabic: kind.arabic, count: count,
+                  meaning: kind.meaning, figure: kind.figure, kind: HadithClass(kind))
+    }
+
+    /// The rungs of the reach figure, from the top.
+    static var rungNames: [String] {
+        [String(localized: "The Prophet ﷺ"), String(localized: "A Companion"),
+         String(localized: "A Successor"), String(localized: "The compiler")]
+    }
+}
+
+extension HadithNarrowness {
+    /// A little chain as narrow as the name allows, its narrowest layer lit.
+    var figure: HadithKindColumn.Figure {
+        switch self {
+        case .ghareeb: return .narrowest(layers: [2, 1, 3, 4], narrow: 1)
+        case .azeez: return .narrowest(layers: [3, 2, 3, 4], narrow: 1)
+        case .mashhoor: return .narrowest(layers: [4, 3, 4, 5], narrow: 1)
+        case .mutawaatir: return .narrowest(layers: [10, 10, 10, 10], narrow: nil)
+        }
+    }
+}
+
+extension HadithAttribution {
+    var figure: HadithKindColumn.Figure { .reach(rawValue - 1) }
+}
+
+/// What one kind means, on its own page: its little chain with the words beside it. A kind the chains do
+/// not draw (agreed upon, qudsi, the shortest chains) has none.
+struct HadithKindLesson: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let kind: HadithClass
+
+    private static let height: CGFloat = 96
+
+    static func draws(_ kind: HadithClass) -> Bool { kind.attribution != nil || !kind.names.isEmpty }
+
+    var body: some View {
+        if let attribution = kind.attribution {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    HadithKindFigure(figure: attribution.figure, accent: appearance.accent)
+                        .frame(width: 44, height: Self.height)
+                        .accessibilityHidden(true)
+                    rungs(ending: attribution.rawValue - 1)
+                }
+                words
+            }
+        } else if kind.names.count == 1, let name = kind.names.first {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                                                      : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+            layout {
+                HadithKindFigure(figure: name.figure, accent: appearance.accent)
+                    .frame(width: 124, height: Self.height)
+                    .accessibilityHidden(true)
+                words
+            }
+        } else if !kind.names.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(kind.names.sorted { $0.rawValue < $1.rawValue }) { name in
+                        VStack(spacing: 4) {
+                            HadithKindFigure(figure: name.figure, accent: appearance.accent)
+                                .frame(height: Self.height)
+                            Text(name.title)
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .insidePicture()
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .accessibilityHidden(true)
+                words
+            }
+        }
+    }
+
+    private var words: some View {
+        Text(kind.definition)
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The names of the rungs beside the chain, the one it stops at in full ink.
+    private func rungs(ending end: Int) -> some View {
+        let names = HadithKindColumn.rungNames
+        return GeometryReader { geometry in
+            ForEach(names.indices, id: \.self) { index in
+                Text(names[index])
+                    .font(.caption.weight(index == end ? .bold : .regular))
+                    .foregroundStyle(index == end ? AnyShapeStyle(appearance.accent) : index < end ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.secondary))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: geometry.size.width, alignment: .leading)
+                    .position(x: geometry.size.width / 2,
+                              y: geometry.size.height * HadithKindPicture.rungLevels[min(index, HadithKindPicture.rungLevels.count - 1)])
+            }
+        }
+        .frame(height: Self.height)
+        .insidePicture()
+        .accessibilityHidden(true)
+    }
+}
+
 /// The kinds side by side. A finger reads out the kind under it; a tap opens its hadiths. With `rungs`,
 /// the names of the reach figure's rungs stand in a column before the first.
 struct HadithKindPicture: View {
@@ -979,14 +1095,9 @@ struct HadithKindPicture: View {
 
     private func column(_ column: HadithKindColumn, figure: String, most: Int, lit: Bool) -> some View {
         VStack(spacing: 3) {
-            Canvas { context, size in
-                switch column.figure {
-                case let .narrowest(layers, narrow): drawLayers(layers, narrow: narrow, in: size, context: context)
-                case let .reach(rung): drawReach(rung, in: size, context: context)
-                }
-            }
-            .frame(height: figureHeight)
-            .opacity(lit ? 1 : 0.45)
+            HadithKindFigure(figure: column.figure, accent: accent)
+                .frame(height: figureHeight)
+                .opacity(lit ? 1 : 0.45)
             Text(column.title)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
@@ -1011,6 +1122,21 @@ struct HadithKindPicture: View {
             .frame(height: 4)
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}
+
+/// One kind's little chain, drawn to the box it is given.
+struct HadithKindFigure: View {
+    let figure: HadithKindColumn.Figure
+    let accent: Color
+
+    var body: some View {
+        Canvas { context, size in
+            switch figure {
+            case let .narrowest(layers, narrow): drawLayers(layers, narrow: narrow, in: size, context: context)
+            case let .reach(rung): drawReach(rung, in: size, context: context)
+            }
+        }
     }
 
     /// The Prophet ﷺ as a ring at the top, then each layer's narrators as dots, every dot joined to
@@ -1051,7 +1177,7 @@ struct HadithKindPicture: View {
     /// The rungs as faint lines; a chain rises from the compiler at the foot to the rung its report
     /// ends at, a dot at each rung it passes and a ringed dot where it stops.
     private func drawReach(_ rung: Int, in size: CGSize, context: GraphicsContext) {
-        let levels = Self.rungLevels.map { $0 * size.height }
+        let levels = HadithKindPicture.rungLevels.map { $0 * size.height }
         var guides = Path()
         for y in levels {
             guides.move(to: CGPoint(x: 0, y: y))

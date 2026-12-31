@@ -870,7 +870,6 @@ enum StressWalker {
                 ("showEnglishMustafa", { s.showEnglishMustafa.toggle(); return "\(s.showEnglishMustafa)" }),
                 ("showTranslationFootnotes", { s.showTranslationFootnotes.toggle(); return "\(s.showTranslationFootnotes)" }),
                 ("classicLook", { s.classicLook.toggle(); return "\(s.classicLook)" }),
-                ("simpleMode", { s.simpleMode.toggle(); return "\(s.simpleMode)" }),
                 ("quranPageMode", { s.quranPageMode.toggle(); return "\(s.quranPageMode)" }),
                 ("mushafTwoPageSpread", { s.mushafTwoPageSpread.toggle(); return "\(s.mushafTwoPageSpread)" }),
                 ("mushafPageLanguage", { let v = ["arabic", "pdf", "english"][self.random.below(3)]; s.mushafPageLanguage = v; return v }),

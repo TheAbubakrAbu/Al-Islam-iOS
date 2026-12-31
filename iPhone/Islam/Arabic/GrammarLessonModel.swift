@@ -229,8 +229,42 @@ struct GrammarWord: Identifiable {
     let english: String
     var ending: String? = nil
     var role: GrammarRole? = nil
+    /// Which letters the row lights, for a row that holds several forms of one word.
+    var lights: GrammarLights? = nil
 
     var id: String { arabic + "|" + english }
+}
+
+/// The letters a row of forms is about, lit while the rest stays in plain ink.
+enum GrammarLights {
+    /// A pattern on ف ع ل: every letter that is not one of the three, and a root letter that is doubled. The
+    /// yaa a present verb opens on is the present's own sign, not an added letter.
+    case added
+    /// The last letter of each form.
+    case last
+
+    func ranges(in text: String) -> [Range<String.Index>] {
+        var found: [Range<String.Index>] = []
+        for form in text.split(separator: " ") {
+            let bases = form.map { $0.unicodeScalars.first ?? " " }
+            let isPattern = bases.contains { Self.model.contains($0) }
+            for (place, index) in form.indices.enumerated() {
+                let lit: Bool
+                switch self {
+                case .last:
+                    lit = place == bases.count - 1
+                case .added:
+                    let doubled = form[index].unicodeScalars.contains("\u{0651}")
+                    let sign = place == 0 && bases[place] == "\u{064A}"
+                    lit = isPattern && !sign && (doubled || !Self.model.contains(bases[place]))
+                }
+                if lit { found.append(index..<form.index(after: index)) }
+            }
+        }
+        return found
+    }
+
+    private static let model: Set<Unicode.Scalar> = ["\u{0641}", "\u{0639}", "\u{0644}"]
 }
 
 /// The one question after a step, answered by what the step just showed.
@@ -331,6 +365,7 @@ struct GrammarLesson {
             case .text(let t): return GrammarMarkup.plain(t)
             case .formula(let roles): return roles.map { "\($0.english) (\($0.arabic))" }.joined(separator: " + ")
             case .figure(.table(let table)): return table.plainText
+            case .figure(.pair(let first, let second)): return "\(first.plainText)\n\(second.plainText)"
             case .figure: return nil
             }
         }
@@ -348,6 +383,7 @@ struct GrammarLesson {
                     lines += list.map { "\($0.arabic) \($0.reading): \(GrammarMarkup.plain($0.english))" }
                 case .text(let t): lines.append(GrammarMarkup.plain(t))
                 case .figure(.table(let table)): lines.append(table.plainText)
+                case .figure(.pair(let first, let second)): lines += [first.plainText, second.plainText]
                 case .figure: break
                 }
             }
@@ -550,6 +586,8 @@ enum GrammarFigure {
     case rootForms
     /// The small words that change the word after them, by what they do (`WordPowersFigure`).
     case wordPowers
+    /// Four roots in three boxes each, the waaw or the yaa lit (`WeakRootsFigure`).
+    case weakRoots
 
     /// Names down the side and Arabic across, one card a row (`GrammarTableView`). The one drawing the
     /// watch shows too.
@@ -605,4 +643,9 @@ extension GrammarTable.Cell {
 struct GrammarPairSide {
     let label: String
     let example: GrammarExample
+
+    /// The phrase as words, for the page search and the AI.
+    var plainText: String {
+        "\(label): \(example.arabic) \(example.reading), \(GrammarMarkup.plain(example.translation))"
+    }
 }

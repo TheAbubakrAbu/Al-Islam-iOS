@@ -183,6 +183,7 @@ enum PackAudit {
 
         for name in ["SimilarAyahs", "WordByWord", "ThematicTopics", "SurahSections", "TajweedLessons",
                      "Morphology", "Mutashabihat", "QuranTopics", "AyahThemes", "QiraatVariants",
+                     "QuranVocabulary", "QuranRoots", "QuranWordList",
                      // The Tilawa port's packs (loose xz, flat in the bundle).
                      "DailyReminders", "WordOfDay", "HadithTopics", "NamesDetails", "QiraatVariantAudio",
                      "QiraatPlaces", "Miracles", "HisnDuas"] {

@@ -94,8 +94,7 @@ struct SettingsSearchEntry: Identifiable {
     /// opening it turns the switch on (`revealsAdvancedSettings`), so a search never lands on a
     /// screen that hides the very thing that was searched for.
     var advanced: Bool = false
-    /// Whether the entry can be offered right now, as `AppTip.isAvailable` does for tips. The four
-    /// "Need a Hand?" entries land on a section Simple Mode hides, so in Simple they would be dead ends.
+    /// Whether the entry can be offered right now, as `AppTip.isAvailable` does for tips.
     /// `rank` drops an unavailable entry from every result list.
     var isAvailable: () -> Bool = { true }
 
@@ -163,9 +162,6 @@ struct SettingsSearchEntry: Identifiable {
         /// Your Stats: the person's own days in the app, drawn; and the page that says what is recorded.
         case youInNumbers
         case usageRecording
-        /// Simple Mode's page (`SimpleModeSettingsView`), its switch over the catalog of what it hides:
-        /// where its search entry, its tip and the Islam tab's "Too Much on Screen?" door land.
-        case simpleMode
         #if HAS_ICLOUD_BACKUP
         /// iCloud Backup: this device's profile, the others in the account, restore. Al-Islam's
         /// alone: the companion apps define no `HAS_ICLOUD_BACKUP` (sync-manifests, FLAG_SKIP).
@@ -237,7 +233,6 @@ struct SettingsSearchEntry: Identifiable {
             case .aboutYou: return "person.crop.circle.fill"
             case .youInNumbers: return "chart.bar.xaxis"
             case .usageRecording: return "lock.fill"
-            case .simpleMode: return "rectangle.compress.vertical"
             #if HAS_ICLOUD_BACKUP
             case .cloudBackup, .cloudBackupMore: return "icloud.fill"
             #endif
@@ -505,7 +500,6 @@ struct SettingsView: View {
         /// The home's doors under the areas (2026-12-13): each a selection like the hub rows, so its
         /// page fills the detail column rather than pushing inside the sidebar.
         case appearance
-        case simpleMode
         case widgets
         /// Settings › Storage: what the app takes on the phone, and what can be given back.
         case storage
@@ -760,6 +754,7 @@ struct SettingsView: View {
         case "fastingReminders": return .notificationsPage(.fastingReminders)
         case "iqamah": return .notificationsPage(.iqamah)
         case "fastingTracker": return .fastingTracker
+        case "prayerTracker": return .prayerTracker
         #endif
         #if HAS_QURAN
         case "quran": return .quranSettings
@@ -790,7 +785,6 @@ struct SettingsView: View {
         case "credits": return .credits
         case "youInNumbers": return .youInNumbers
         case "usageRecording": return .usageRecording
-        case "simpleMode": return .simpleMode
         case "widgets": return .widgets
         case "storage": return .storage
         case "tashkeelAndMarks": return .tashkeelAndMarks
@@ -872,7 +866,7 @@ struct SettingsView: View {
     ///
     /// The home since 2026-12-13 (Docs/Product/Settings Redesign Design.md, option A): the profile,
     /// the five areas, then three short cards of doors, GENERAL, HELP and THE APP, where Appearance,
-    /// Simple Mode, Widgets, the spotlight cards and the credits had been drawn in full (about eight
+    /// Widgets, the spotlight cards and the credits had been drawn in full (about eight
     /// screens). Each of those is one door now; nothing was taken away.
     @ViewBuilder
     private func settingsSections(split: Bool) -> some View {
@@ -965,14 +959,6 @@ struct SettingsView: View {
                      subtitle: WidgetsSettingsDoor.subtitle, split: split, selection: .widgets) {
                 WidgetsSettingsView()
             }
-
-            // The switch lives on its page now, above the list of what it moves and where.
-            homeDoor(String(localized: "Simple Mode"), systemImage: "rectangle.compress.vertical",
-                     subtitle: String(localized: "Keep each tab to its essentials"),
-                     value: systemSettings.simpleMode ? String(localized: "On") : String(localized: "Off"),
-                     split: split, selection: .simpleMode) {
-                SimpleModeSettingsView()
-            }
         }
     }
 
@@ -1050,8 +1036,6 @@ struct SettingsView: View {
                 SettingsIslamView()
             case .appearance:
                 AppearanceSettingsScreen()
-            case .simpleMode:
-                SimpleModeSettingsView()
             case .widgets:
                 WidgetsSettingsView()
             case .storage:
@@ -1620,7 +1604,6 @@ extension SettingsSearchEntry {
         .init(title: "Quranic Sukoon", path: "Settings → Tashkeel and Marks", keywords: "sukoon sukun jazm mark no vowel uthmani mushaf script spelling hadith dua islam arabic quranic writing", destination: .tashkeelAndMarks),
         .init(title: "Quranic Madd", path: "Settings → Tashkeel and Marks", keywords: "madd madda maddah alif hamza long uthmani mushaf script spelling hadith dua islam arabic quranic writing", destination: .tashkeelAndMarks),
         .init(title: "Transliteration Marks", path: "Settings → Tashkeel and Marks", keywords: "transliteration marks diacritics dots lines macron letters under accents plain english spelling hide show off on", destination: .tashkeelAndMarks, isAvailable: { AppLanguage.offersMarksChoice }),
-        .init(title: "Simple Mode", path: "Settings", keywords: "simple simpler busy clutter cluttered overwhelming overwhelmed essentials less minimal declutter calm fewer buttons", destination: .simpleMode),
         .init(title: "Need a Hand? on Every Tab", path: "Appearance → Look and Feel", keywords: "help shortcuts need a hand need help praying reading questions rows doors tabs hide show all nagging beginner transliteration", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Play the Launch Screen", path: "Appearance → Look and Feel → More Options", keywords: "launch screen opening animation splash intro logo replay again see", destination: .appearancePage(.lookAndFeelMore)),
         .init(title: "Show the Welcome Again", path: "Appearance → Look and Feel → More Options", keywords: "welcome splash onboarding intro first launch pages tutorial walkthrough replay again reopen start over", destination: .appearancePage(.lookAndFeelMore)),
@@ -2457,77 +2440,6 @@ struct ProfileTilesSection: View {
 }
 #endif
 
-// MARK: - Simple Mode
-
-/// Simple Mode's one switch, at the top of its page. The per-screen Advanced switches trim the
-/// SETTINGS screens; this trims the app's own chrome (Abu, 2026-10-07: "just make the app look less
-/// overwhelming and have a toggle to show more complicated stuff").
-///
-/// One switch, app-wide, where Advanced is one per screen: Advanced answers "show me the rest of
-/// THIS screen", which is a question about the screen in front of you. Simple Mode answers "I find
-/// the app busy", which is not: hunting a dozen switches to settle it would be the clutter it is
-/// meant to remove.
-///
-/// A master switch's section has no header, as in the iOS Settings app; the page title names it. Its
-/// one caption line says what it does, and the footer the one worry it has to answer before it is
-/// turned on: nothing stops working, and the list below says where each thing went.
-struct SimpleModeSection: View {
-    @ObservedObject private var systemSettings = SystemSettings.shared
-
-    var body: some View {
-        Section {
-            SettingsToggle(String(localized: "Simple Mode"), caption: String(localized: "Keep each tab to its essentials"),
-                           isOn: $systemSettings.simpleMode)
-        } footer: {
-            Text("Shortcuts move into the ⋯ menu at the top or into Settings, and the extras step aside. Nothing is turned off; the list below says where everything went.")
-        }
-    }
-}
-
-/// The Simple Mode page: the switch, then the live catalog of what Simple hides and where each thing
-/// went, one section per surface in the catalog's order (`SimpleTrim.grouped`, so a new trim lists
-/// itself here), then the two rules the catalog cannot show. The home's Simple Mode door, the search
-/// entry, the tip and the Islam tab's "Too Much on Screen?" door land here. The same in both
-/// modes: it is how someone in Full decides, and how someone in Simple finds a thing again.
-struct SimpleModeSettingsView: View {
-    var body: some View {
-        List {
-            Group {
-                SimpleModeSection()
-
-                ForEach(SimpleTrim.grouped, id: \.surface) { group in
-                    Section(header: Text(group.surface.title.localizedUppercase)) {
-                        ForEach(group.entries) { entry in
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(entry.title.localizedDigits)
-                                    .font(.subheadline)
-
-                                Text(entry.door.text)
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            .padding(.vertical, 2)
-                        }
-                    }
-                }
-
-                // Rules 9 and 4 of the design (what Simple does once, and what it never hides): no
-                // trim row can carry either.
-                Section {
-                    Text("Turning Simple Mode on also turns off Show Advanced Settings on Prayer Calculation; its ADVANCED switch brings the options back. Sheets, press-and-hold menus, search, play, the gear, the prayer bells and everything you made never change.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 2)
-                }
-            }
-            .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle("Simple Mode")
-    }
-}
-
 // MARK: - Reset All Settings
 
 #if os(iOS)
@@ -2764,13 +2676,7 @@ struct AdvancedSettingsSection: View {
         if settings.advanced(screen) {
             return String(localized: "Everything this screen has is shown. Off keeps it to the essentials; what is set here still applies.")
         }
-        let hidden = hides.map { String(localized: "Also here, with this on: \($0).") } ?? String(localized: "Shows every option this screen has.")
-        // Rule 9: Simple Mode folded this switch off when it was turned on, so the caption adds one
-        // sentence saying so, after the list of what the switch keeps out of sight (design 6.6).
-        if settings.simpleModeFoldsAdvanced {
-            return String(localized: "\(hidden) Simple Mode turned this off; turn it on to see every option here.")
-        }
-        return hidden
+        return hides.map { String(localized: "Also here, with this on: \($0).") } ?? String(localized: "Shows every option this screen has.")
     }
 }
 

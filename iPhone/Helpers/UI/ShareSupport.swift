@@ -607,7 +607,7 @@ struct PageShareSheet: View {
                     ShareCopyMenu(text: composed, image: img)
                 }
             } else {
-                LoadingStateView(message: nil, symbol: "photo", size: .page)
+                LoadingPicture()
             }
         case .text:
             ShareTextPreview(text: previewText, slot: slot) {

@@ -321,6 +321,7 @@ struct HadithChainSheet: View {
                 }
                 #endif
                 .navigationTitle(reference)
+                .sheetSubtitle(String(localized: "Chain of Narrators"), under: reference)
                 .navigationBarTitleDisplayMode(.inline)
                 .sheetDismissToolbar()
             }

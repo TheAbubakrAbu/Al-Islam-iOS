@@ -50,7 +50,6 @@ Checks (plain Python, no simulator; run from the repo root, EXIT 0 is the bar; `
 | `Scripts/check_cloud_manifest.py` | every `@AppStorage` / defaults key is classified in `CloudManifest.swift` |
 | `Scripts/qa/inner_capitals.py [part of a file name]` | every text the app ships, in every pack and language, for a capital or a digit inside a word ("GlorioUS", "Prohi8bition"); exits 1 on any. About a minute, no simulator. Its header says which script fixes which file |
 | `Scripts/qa/quran_translations_check.py` | needs the internet: every translation in the app's language list is whole at its source (6,236 ayahs), and every voice answers for a sample of ayahs. Run it before a release: a source that drops a translation leaves new readers with an error |
-| `Scripts/check_simple_trims.py` | every `SimpleTrim` case is read by a site, no raw `simpleMode` read outside the allow-list, and the Simple Mode Guide's generated table is current (`--write-guide` rewrites it, `--list` prints each trim with its readers) |
 
 `screens.txt` lines are `name|seconds|launch arguments`; a line starting with `!` runs a shell command with
 the app terminated. Set state with launch arguments (`-seedBool`, `-seedString`, `-displayQiraah ""`): on the

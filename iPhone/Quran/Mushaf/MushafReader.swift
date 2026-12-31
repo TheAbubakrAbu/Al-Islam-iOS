@@ -1137,12 +1137,11 @@ struct SurahPageReader<Controls: View>: View {
         return scannedMatches(in: pages, compiled: compiled, surahID: scope == .surah ? surahID : nil)
     }
 
-    /// What the find asks the whole-Quran engines for the text and filters in hand. Simple Mode has no
-    /// Quran scope (`.findWholeQuran`), so it asks for no scan.
+    /// What the find asks the whole-Quran engines for the text and filters in hand.
     private func wideFindAsk() -> ReaderWideAsk {
         guard searchActive || findBarRoom else { return ReaderWideAsk() }
         return ReaderWideAsk(text: pageSearchText, filters: findFilters, riwayah: settings.displayQiraahForArabic,
-                             scans: !settings.hides(.findWholeQuran))
+                             scans: true)
     }
 
     /// True while the scope in force waits on the engines for the text now in the field: the list
@@ -1518,8 +1517,8 @@ struct SurahPageReader<Controls: View>: View {
                 MushafPDFPageBody(document: facsimile, mushafPage: pages[index].page)
             } else if !facsimileKey.isEmpty {
                 // The edition is still extracting (first open of a `.pdf.xz`).
-                LoadingStateView(message: nil, symbol: "book", size: .page)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                MushafPageLines(page: pages[index])
+                    .transition(.opacity)
             } else {
                 MushafPageContent(
                     page: pages[index],
@@ -2040,7 +2039,7 @@ struct SurahPageReader<Controls: View>: View {
             let edition = Self.facsimileEdition(of: key)
             let document = await MushafPDFLibrary.loadDocument(for: edition.tag, hafsEdition: edition.hafsEdition)
             guard !Task.isCancelled, facsimileKey == key else { return }
-            facsimileDocument = document
+            withAnimation(.easeOut(duration: 0.2)) { facsimileDocument = document }
         }
         .onAppear {
             // Page mode's launch readiness: the Quran tab auto-pushes this reader behind the launch cover,
@@ -2861,10 +2860,9 @@ struct SurahPageReader<Controls: View>: View {
         .animation(.easeInOut(duration: 0.15), value: pageSearchFocused)
     }
 
-    /// Surah needs a surah on screen; Simple Mode leaves the whole Quran to the Quran tab's own search
-    /// (`.findWholeQuran`).
+    /// Surah needs a surah on screen.
     private func findScopes(_ scopeSurah: Surah?) -> [ReaderFindScope] {
-        [.page] + (scopeSurah != nil || findSurahID != nil ? [.surah] : []) + (settings.hides(.findWholeQuran) ? [] : [.quran])
+        [.page] + (scopeSurah != nil || findSurahID != nil ? [.surah] : []) + [.quran]
     }
 
     /// The find bar's transient rows, hung over it (`pageFindBar`). The typed-reference rows: "2:255" /
@@ -2883,7 +2881,7 @@ struct SurahPageReader<Controls: View>: View {
         let scope = findScope
         // The nearest wider scope that holds a match, one tap away.
         let widenToSurah = offersWiden && scope == .page ? counts?.surah.flatMap { $0 > 0 ? $0 : nil } : nil
-        let widenToQuran = offersWiden && widenToSurah == nil && scope != .quran && !settings.hides(.findWholeQuran)
+        let widenToQuran = offersWiden && widenToSurah == nil && scope != .quran
             ? counts?.quran.flatMap { $0 > 0 ? $0 : nil } : nil
         if !targets.isEmpty || showsNoMatches || showsList || widenToSurah != nil || widenToQuran != nil {
             VStack(spacing: 5) {
@@ -3140,15 +3138,12 @@ struct SurahPageReader<Controls: View>: View {
             let isOpen = activePicker == target
             if !isOpen {
                 pickerBaseGeometry = MushafPageRenderCache.currentGeometry
-                switch target {
-                case .page:
-                    pagePickerSelection = pageIndex
-                    pickerPageCount = max(pages.count, 1)
-                case .juz:
-                    juzPickerSelection = page.juz ?? 1
-                }
+                // Both, since the card changes from one to the other.
+                pagePickerSelection = pageIndex
+                pickerPageCount = max(pages.count, 1)
+                juzPickerSelection = page.juz ?? 1
             }
-            withAnimation(.easeInOut) { activePicker = isOpen ? nil : target }
+            withAnimation(isOpen ? .easeOut(duration: 0.16) : .cardOpens) { activePicker = isOpen ? nil : target }
         } onHold: {
             onChooseSurah?()
         } qiraah: {
@@ -3224,6 +3219,7 @@ struct SurahPageReader<Controls: View>: View {
                 .frame(maxWidth: wideBottomBars ? max(wideFooterWidth - 48, 0) : .infinity)
                 .padding(.horizontal, 24)
                 .padding(.bottom, footerHeight + BottomBarCushion.standard + 8)
+                .transition(ReaderJumpCard.arrival)
         }
     }
 
@@ -3237,7 +3233,7 @@ struct SurahPageReader<Controls: View>: View {
             Color.clear
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    withAnimation(.easeInOut) { activePicker = nil }
+                    withAnimation(.easeOut(duration: 0.16)) { activePicker = nil }
                 }
                 .accessibilityHidden(true)
         }
@@ -3262,8 +3258,7 @@ struct SurahPageReader<Controls: View>: View {
     /// and play buttons are one size. It was 62 while the progress bar rode under the meters; the bar
     /// went to the top (Abu, 2026-11-30: "Should progress view at the bottom for page be taken to the
     /// top so it can shrink and be same size as list and also make more room for page?",
-    /// `mushafProgressBar`) and the page has the 12 pt. Simple Mode's was 44 from 2026-10-11 ("make the
-    /// height of the button and the page/juz thing smaller") until the list's play button was the
+    /// `mushafProgressBar`) and the page has the 12 pt. The list's play button is the
     /// measure (Abu, 2026-11-30, asked whether the play button matched list mode: "Yes pls").
     private var footerHeight: CGFloat { 50 }
 
@@ -3280,14 +3275,15 @@ struct SurahPageReader<Controls: View>: View {
     /// The page and juz pickers, in place rather than as a sheet - jumping somewhere shouldn't cost a modal.
     /// Both use the same chrome; only what's being picked differs.
     private func inlinePicker(target: PickerTarget, pages: [MushafPage]) -> some View {
-        ReaderJumpWheel(
+        ReaderJumpCard(
             target: target, pageRows: pickerRowCount(pages),
             pageNumber: { pages.indices.contains($0) ? pages[$0].page : $0 + 1 },
             juzList: MushafPagination.juzRanges(pages, qiraah: settings.displayQiraahForArabic).keys.sorted(),
             pageSelection: $pagePickerSelection, juzSelection: $juzPickerSelection,
-            typedText: $typedJumpText, showsTyped: $showTypedJump
+            typedText: $typedJumpText, showsTyped: $showTypedJump,
+            change: { chosen in withAnimation(.cardOpens) { activePicker = chosen } }
         ) {
-            withAnimation(.easeInOut) { activePicker = nil }
+            withAnimation(.easeOut(duration: 0.16)) { activePicker = nil }
         } go: {
             switch target {
             case .page:
@@ -3449,6 +3445,19 @@ enum PageReaderControlsPart {
     case qiraah
 }
 
+/// What a page shows until it is there: its own lines (`MushafOutline`), never a spinner and never nothing.
+private struct MushafPageLines: View {
+    let page: MushafPage
+
+    var body: some View {
+        SkeletonPage(shape: MushafOutline.page(page))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement()
+            .accessibilityLabel("Loading…")
+            .accessibilityIdentifier("mushafPageLines")
+    }
+}
+
 /// One page of the mushaf. Its body is only built when the page scrolls into view.
 private struct MushafPageContent: View {
     private let settings = Settings.shared
@@ -3513,9 +3522,17 @@ private struct MushafPageContent: View {
     /// want that should be preprocessed before it opens").
     var opensReader: Bool = false
     /// On screen or sliding onto it, as the pager says (`MushafPageOnScreenKey`): such a page draws
-    /// itself on the spot when nothing is composed for it. False only for a neighbour the pager has
-    /// typeset ahead of a swipe, which may wait for its fit out of sight.
+    /// itself on the spot when nothing is composed for it, or its lines when that would take a while.
+    /// False only for a neighbour the pager has typeset ahead of a swipe, which may wait for its fit
+    /// out of sight.
     @Environment(\.mushafPageOnScreen) private var onScreen
+
+    /// Whether this page has been there to read. Not a published state: it is noted while the page is drawn.
+    private final class Life {
+        private(set) var wasDrawn = false
+        func noteDrawn() { wasDrawn = true }
+    }
+    @State private var life = Life()
 
     /// Padding around the ayah block; the composer measures fit against the same text width and height.
     /// No slack constants beyond these: the fit verifies against the real TextKit layout, so the text gets
@@ -3691,12 +3708,21 @@ private struct MushafPageContent: View {
             let resized = cached == nil && standIn == nil && seen && settings.mushafFitPage
                 && Self.composerShrinksPages(settings)
                 ? MushafPageRenderCache.resizedStandIn(page: page, width: width) : nil
-            let exact = cached ?? (standIn == nil && resized == nil
+            // Except a page turned or jumped to whose fit was never searched out: that search would hold the
+            // swipe for a tenth of a second and more, so its lines come in instead, and the page over them
+            // as its lane is done (Abu, 2026-12-31: "any time it does need progress view instead show the
+            // skeleton lines"). The page a reader opens on is made behind the reader's own outline, and one
+            // that has been read here is never taken away again.
+            let waits = cached == nil && standIn == nil && resized == nil && onScreen && !opensReader && !life.wasDrawn
+                && settings.mushafFitPage && Self.composerShrinksPages(settings)
+                && MushafPageRenderCache.needsSearch(page: page, width: width, height: textHeight)
+            let exact = cached ?? (standIn == nil && resized == nil && !waits
                 ? MushafPageRenderCache.renderNow(page: page, width: width, height: textHeight, onScreen: seen) : nil)
             // A band a page is actually shown at: its renders may stand in for a neighbouring band's
             // later (`nearestRendered`, `shownGeometries`).
             let _ = exact == nil ? () : MushafPageRenderCache.noteShown(width: width, height: textHeight)
             let shown = exact ?? standIn ?? resized?.rendered
+            let _ = shown == nil ? () : life.noteDrawn()
             ZStack {
                 if let shown {
                     // ONE text view for every render this page shows, the exact fit and the fallback
@@ -3705,19 +3731,19 @@ private struct MushafPageContent: View {
                     // the new UITextView had drawn, a blank blink on every re-wrap (measured 2026-09-21).
                     renderedPageBody(rendered: shown, width: width, visibleHeight: visibleHeight,
                                      layoutWidth: exact == nil && standIn == nil ? resized?.width : nil)
-                } else {
-                    // Nothing to draw, and nothing drawn: no loading placeholder (until 2026-12-12 a
-                    // pulsing book, and a spinner before that). Reached by a neighbour the pager has
-                    // typeset ahead and keeps out of sight, for the beat its fit takes on a lane, and
-                    // by what is not a page at all (a collapsed frame mid-navigation, a page of a
-                    // pagination no longer shown). A page on screen never comes here: `renderNow`
-                    // makes it above, and the trace line below says so if one ever does.
-                    let _ = MushafPageRenderCache.fitTrace("BLANK \(MushafPageRenderCache.traceLabel(page)) \(Int(width.rounded()))x\(Int(textHeight.rounded())) seen=\(seen ? 1 : 0)")
+                        // There at once, under the lines as they fade.
+                        .transition(.identity)
+                }
+                if shown == nil {
+                    // The page's own lines until it is there. Until 2026-12-31 nothing was drawn here, from
+                    // 2026-12-12 on, and a pulsing book or a spinner before that. A neighbour out of sight has
+                    // them too, for the beat its fit takes on a lane: a swipe that is quicker finds them there.
+                    let _ = MushafPageRenderCache.fitTrace("LINES \(MushafPageRenderCache.traceLabel(page)) \(Int(width.rounded()))x\(Int(textHeight.rounded())) seen=\(seen ? 1 : 0)")
                     #if DEBUG
-                    let _ = seen ? MushafBlankProbe.shared.note(\.blanks) : ()
+                    let _ = seen ? MushafBlankProbe.shared.note(\.lines) : ()
                     #endif
-                    Color.clear
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    MushafPageLines(page: page)
+                        .transition(.opacity)
                 }
             }
             // Clear of the floating sidebar's overlap (see `sideInsets` above).
@@ -3762,7 +3788,12 @@ private struct MushafPageContent: View {
                             }
                             MushafPageRenderCache.fitTrace("TASK \(MushafPageRenderCache.traceLabel(page)) \(Int(width.rounded()))x\(Int(textHeight.rounded())) settled=\(settled)")
                             MushafPageRenderCache.renderAsync(page: page, width: width, height: textHeight) {
-                                renderTick &+= 1
+                                // Over its lines; a page that was there all along is only set again.
+                                if life.wasDrawn {
+                                    renderTick &+= 1
+                                } else {
+                                    withAnimation(.easeOut(duration: 0.2)) { renderTick &+= 1 }
+                                }
                             }
                         }
                 }
@@ -4427,7 +4458,7 @@ struct MushafComposeConfig {
     }
 }
 
-/// The page reader footer's small progress ring (Full Mode's meters, `meter`, and Simple Mode's two
+/// The page reader footer's small progress ring (`meter`, and the two
 /// pills, `pageInfoPill`): a track with the fill over it, from the top and counterclockwise, the way a mushaf runs (`TrackedBar` fills
 /// its bars right to left here for the same reason).
 struct MushafMeterRing: View {
@@ -4785,22 +4816,22 @@ struct MushafPageComposer {
         // the isti'adhah instead, the same headers the list reader shows. A Fatiha whose first numbered ayah is
         // alhamdu (its basmala unnumbered) gets the basmala, again matching the list rule.
         let ornament: (text: String, font: UIFont)
-        // An English page is set in smaller type than an Arabic one, and at that size the Arabic here is a smudge.
-        let script = isEnglish ? size * 1.45 : size
         if surah.id == 9 || (surah.id == 1 && firstAyahIsBasmala) {
             // In the reader's own Arabic face (user rule: "just say audhubillahi mina... in the arabic font"). Its
-            // spaces are NO-BREAK, so it never splits mid-phrase.
-            ornament = (Self.taawwudhText.replacingOccurrences(of: " ", with: "\u{00A0}"), arabicFont(script * 0.7))
-        } else if let face = QuranFontCache.font(name: QuranGlyphFont.commonName, size: script * 0.94) {
+            // spaces are NO-BREAK, so it never splits mid-phrase. Its marks stand taller than the ornament, and it is
+            // brought down until the panel is the basmala's height.
+            let phrase = Self.taawwudhText.replacingOccurrences(of: " ", with: "\u{00A0}"), natural = plate.basmalahSize * 0.9
+            ornament = (phrase, arabicFont(natural * min(1, plate.basmalahSize / max(ink(of: phrase, arabicFont(natural)).height, 1))))
+        } else if let face = QuranFontCache.font(name: QuranGlyphFont.commonName, size: plate.basmalahSize) {
             ornament = (QuranGlyphFont.bismillahOrnament, face)
         } else {
-            ornament = (Self.basmalaText, arabicFont(script * 0.7))
+            ornament = (Self.basmalaText, arabicFont(plate.basmalahSize * 0.75))
         }
         let words = ink(of: ornament.text, ornament.font), panel = plate.panelHeight(ink: words.height)
         heading.append(NSAttributedString(string: ornament.text + "\n", attributes: [
             .font: ornament.font,
             .foregroundColor: accent,
-            .paragraphStyle: line(height: panel, after: isEnglish ? plate.gap * 2 : plate.gap),
+            .paragraphStyle: line(height: panel, after: isEnglish ? plate.gap + 1 : plate.gap),
             .mushafHeadingBaseline: panel / 2 + words.midY,
         ]))
         heading.addAttribute(.mushafHeadingPlate, value: plate,
@@ -7005,7 +7036,8 @@ enum MushafPageRenderCache {
     // (`SurahHeadingPlate`), another height than the name between two rules.
     // 22, 23: the tighter line box and the narrower margins (`fittedLineBox`, `textPadding`).
     // 24 to 26: that frame is shorter, and the basmala stands in a panel of its own under it.
-    nonisolated private static let fitterVersion = 26
+    // 27: the title and the basmala together take no more height than the heading before the frame did.
+    nonisolated private static let fitterVersion = 27
 
     nonisolated private static let persistedMetricsSalt: String = {
         let os = ProcessInfo.processInfo.operatingSystemVersion
@@ -7891,6 +7923,25 @@ enum MushafPageRenderCache {
         return rendered
     }
 
+    /// Where a page will stand on a screen of this size that has no bars yet: under the reader's top, as tall as the
+    /// band the reader last rested in.
+    static func room(in size: CGSize) -> CGRect {
+        let whole = CGRect(x: 0, y: 0, width: size.width, height: size.height * 0.8)
+        guard let band = lastGeometry ?? persistedGeometry, band.width <= size.width, band.height < size.height else { return whole }
+        return CGRect(x: 0, y: 0, width: size.width, height: band.height)
+    }
+
+    /// Whether making this page here and now would mean searching its fit out: no lane has finished it, and no
+    /// launch has stored its numbers.
+    static func needsSearch(page: MushafPage, width: CGFloat, height: CGFloat) -> Bool {
+        guard !isDegenerate(width: width, height: height), page.paginationKey == displayedPaginationKey else { return false }
+        let key = cacheKey(page: page, width: width, height: height, signature: settingsSignature) as String
+        productsCondition.lock()
+        let made = products[key] != nil
+        productsCondition.unlock()
+        return !made && persistedMetrics(for: metricsKey(page: page, width: width, height: height, config: .current())) == nil
+    }
+
     // MARK: The whole book's fit numbers, searched out ahead
 
     /// The sweep last started, as pagination, geometry and settings: the same one never runs twice.
@@ -8175,17 +8226,16 @@ extension AyahHighlightColor {
 /// turns pages with REAL swipes (a scripted turn goes through `Coordinator.show`, never the gesture)
 /// and reads the counts off an invisible accessibility element on the pager.
 ///
-/// * `blanks`: a page drawn with nothing in it while on screen. Must stay 0 (Abu, 2026-12-12: "I
-///   NEVER WANT PROGRESS VIEW TO HAPPEN").
+/// * `lines`: a page drawn as its lines while on screen (`MushafPageLines`), so a run in which the
+///   prepared pages kept ahead of the finger cannot pass by default.
 /// * `swipes`: a page the gesture began bringing in (`willTransitionTo`), so a run whose swipes
 ///   turned nothing cannot pass by default.
-/// * `made`: a page made on the spot because it was on screen with nothing composed, so a run in
-///   which the prepared pages kept ahead of the finger cannot pass by default either.
+/// * `made`: a page made on the spot because it was on screen with nothing composed.
 @MainActor
 final class MushafBlankProbe: ObservableObject {
     static let shared = MushafBlankProbe()
     nonisolated static let isEnabled = ProcessInfo.processInfo.arguments.contains("-pageBlankProbe")
-    @Published fileprivate(set) var blanks = 0
+    @Published fileprivate(set) var lines = 0
     @Published fileprivate(set) var swipes = 0
     @Published fileprivate(set) var made = 0
 
@@ -8205,7 +8255,7 @@ private struct MushafBlankProbeView: View {
             .accessibilityElement()
             .accessibilityIdentifier("mushafBlankProbe")
             .accessibilityLabel("blank page probe")
-            .accessibilityValue("blanks=\(probe.blanks) swipes=\(probe.swipes) made=\(probe.made)")
+            .accessibilityValue("lines=\(probe.lines) swipes=\(probe.swipes) made=\(probe.made)")
             .allowsHitTesting(false)
     }
 }
@@ -9241,6 +9291,8 @@ final class MushafPageLayoutManager: NSLayoutManager {
     static let reachBelowThePage: CGFloat = 2
     /// How far over the column the first line's row may reach: the page's own vertical padding.
     private static let reachAboveThePage: CGFloat = 1.5
+    /// The air between a surah's frame or panel and a lit row beside it.
+    private static let clearOfAHeading: CGFloat = 2
 
     private struct Line {
         let fragment: CGRect
@@ -9250,7 +9302,8 @@ final class MushafPageLayoutManager: NSLayoutManager {
         /// A line of running text: its box is pinned to the body face (`MushafPageComposer.paragraph`).
         /// A surah heading's lines are not, and are filled whole.
         let isRunningText: Bool
-        /// The pinned box's height (the fragment's own, on a heading).
+        let isHeading: Bool
+        /// The pinned box's height: the fragment's, less the space over it on a heading.
         let box: CGFloat
         /// The leading its paragraph sets under each of its lines but the last.
         let leading: CGFloat
@@ -9566,6 +9619,7 @@ final class MushafPageLayoutManager: NSLayoutManager {
         enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: numberOfGlyphs)) { fragment, used, _, glyphs, _ in
             let characters = self.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
             var isRunningText = false
+            var isHeading = false
             var box = fragment.height
             var leading: CGFloat = 0
             var fillsMeasure = false
@@ -9573,17 +9627,20 @@ final class MushafPageLayoutManager: NSLayoutManager {
             if characters.location < storage.length {
                 let attributes = storage.attributes(at: characters.location, effectiveRange: nil)
                 fillsMeasure = attributes[.mushafWashFillsMeasure] != nil
+                isHeading = attributes[.mushafHeadingPlate] != nil
                 if let style = attributes[.paragraphStyle] as? NSParagraphStyle {
                     leftToRight = style.baseWritingDirection == .leftToRight
-                    if style.maximumLineHeight > 0, attributes[.mushafHeadingPlate] == nil, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 {
-                        isRunningText = true
+                    if style.maximumLineHeight > 0, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 {
                         box = style.maximumLineHeight
-                        leading = max(0, style.lineSpacing)
+                        if !isHeading {
+                            isRunningText = true
+                            leading = max(0, style.lineSpacing)
+                        }
                     }
                 }
             }
             lines.append(Line(fragment: fragment, used: used, glyphs: glyphs, characters: characters,
-                              isRunningText: isRunningText, box: box, leading: leading,
+                              isRunningText: isRunningText, isHeading: isHeading, box: box, leading: leading,
                               fillsMeasure: fillsMeasure, leftToRight: leftToRight,
                               top: fragment.minY, bottom: fragment.maxY))
         }
@@ -9603,14 +9660,16 @@ final class MushafPageLayoutManager: NSLayoutManager {
             lines[index].bottom = middle + pitch / 2
         }
         // One line's row ends where the next one's starts. Running text decides the edge it shares
-        // with a heading; two paragraphs of running text meet halfway.
+        // with a heading, short of the heading's own frame and panel by `clearOfAHeading`; two
+        // paragraphs of running text meet halfway.
         for index in lines.indices.dropLast() {
             let upper = lines[index], lower = lines[index + 1]
             guard abs(lower.fragment.minY - upper.fragment.maxY) < 0.5 else { continue }
             let edge: CGFloat
             switch (upper.isRunningText, lower.isRunningText) {
             case (true, true): edge = (upper.bottom + lower.top) / 2
-            case (false, true): edge = lower.top
+            case (false, true): edge = upper.isHeading ? max(lower.top, upper.used.maxY + Self.clearOfAHeading) : lower.top
+            case (true, false) where lower.isHeading: edge = min(upper.bottom, lower.used.maxY - lower.box - Self.clearOfAHeading)
             default: edge = upper.bottom
             }
             lines[index].bottom = edge
@@ -11251,15 +11310,11 @@ struct TypedJumpCard: View {
                 .focused($focused)
                 .submitLabel(.go)
                 .onSubmit { if number != nil { onGo() } }
-            HStack(spacing: 10) {
-                Button { dismiss() } label: {
-                    Text("Cancel").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                Button { onGo() } label: {
-                    Text("Go").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
+            CardButtonRow {
+                Button("Cancel") { dismiss() }
+                    .buttonStyle(.cardButton(tint: tint))
+                Button("Go") { onGo() }
+                    .buttonStyle(.cardButton(isMain: true, tint: tint))
                 // Dimmed, not `.disabled`: a disabled prominent button turned into a black pill on
                 // the popover's glass.
                 .opacity(number == nil ? 0.45 : 1)

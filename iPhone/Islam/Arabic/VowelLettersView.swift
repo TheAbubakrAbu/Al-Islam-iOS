@@ -121,14 +121,7 @@ struct VowelLettersView: View {
 
     private var howToTellSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
-                ArticleBullet(String(localized: "- **Is it alif?** A vowel: the long \u{201C}aa\u{201D} after a fatha. A hamza on it (\u{0623} \u{0625}) is a different letter, and that hamza is a consonant."))
-                ArticleBullet(String(localized: "- **Does it open the word?** A consonant. No Arabic word begins on a vowel."))
-                ArticleBullet(String(localized: "- **Does it carry a fatha, kasra, damma, tanween or shaddah?** A consonant: a letter with a vowel of its own is a consonant."))
-                ArticleBullet(String(localized: "- **A sukoon, with a fatha before it?** A consonant: the leen (soft) letter. The fatha glides into it, \u{201C}aw\u{201D} or \u{201C}ay\u{201D}, and nothing is stretched."))
-                ArticleBullet(String(localized: "- **No mark, and the matching vowel before it?** A vowel: a damma before waaw makes the long \u{201C}oo\u{201D}, a kasra before yaa the long \u{201C}ee\u{201D}, held for 2 counts."))
-            }
-            .font(.body)
+            VowelLetterLadder()
         } header: {
             Text("HOW TO TELL")
         } footer: {
@@ -151,6 +144,111 @@ struct VowelLettersView: View {
             Text("PRACTICE")
         } footer: {
             Text("Ten Quran words a round, half of them vowels and half consonants. After each answer you see the rule that decides it.")
+        }
+    }
+}
+
+// MARK: - Five questions, in order
+
+/// The five questions down one line, asked from the top: the first yes turns off the line to its answer, with
+/// a word it settles. The words are the bank's own, picked by the rule that decides them.
+private struct VowelLetterLadder: View {
+    @Environment(\.appearance) private var appearance
+    /// Snapshotted as the page builds it (`VowelRoleSection`).
+    var quranicSukoon: Bool = Settings.shared.quranicSukoonInLetterPractice
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private struct Step {
+        let question: String
+        let note: String
+        let letter: String
+        let reason: VowelLetterRoles.Reason
+    }
+
+    private static let steps = [
+        Step(question: String(localized: "Is it alif?"),
+             note: String(localized: "The long \u{201C}aa\u{201D} after a fatha. A hamza on it (\u{0623} \u{0625}) is another letter, and a consonant; so is the hamzat al-wasl (\u{0671}) that opens a word."),
+             letter: VowelLetterRoles.alif, reason: .alifLong),
+        Step(question: String(localized: "Does it open the word?"),
+             note: String(localized: "No Arabic word begins on a vowel."),
+             letter: VowelLetterRoles.waaw, reason: .opensWord),
+        Step(question: String(localized: "Does it carry a vowel, a tanween or a shaddah?"),
+             note: String(localized: "Then it has a sound of its own."),
+             letter: VowelLetterRoles.yaa, reason: .ownVowel),
+        Step(question: String(localized: "A sukoon, with a fatha before it?"),
+             note: String(localized: "The leen (soft) letter: \u{201C}aw\u{201D} or \u{201C}ay\u{201D}, and nothing is stretched."),
+             letter: VowelLetterRoles.waaw, reason: .leen),
+        Step(question: String(localized: "No mark, and the matching vowel before it?"),
+             note: String(localized: "The long \u{201C}oo\u{201D} or \u{201C}ee\u{201D}, held for 2 counts."),
+             letter: VowelLetterRoles.yaa, reason: .longVowel),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Self.steps.indices, id: \.self) { row(Self.steps[$0], index: $0) }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func row(_ step: Step, index: Int) -> some View {
+        let word = VowelLetterRoles.examples(for: step.letter).first { $0.reason == step.reason }
+        let tint = step.reason.isVowel ? appearance.accent : Color.secondary
+        return HStack(alignment: .top, spacing: 12) {
+            Text((index + 1).formatted())
+                .font(.caption.weight(.heavy))
+                .foregroundColor(step.reason.isVowel ? appearance.accent : .primary)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(tint.opacity(0.16)))
+                .insidePicture()
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    asked(step)
+                    answer(step, word: word)
+                }
+                Spacer(minLength: 0)
+            } else {
+                asked(step)
+                Spacer(minLength: 0)
+                answer(step, word: word)
+            }
+        }
+        .padding(.bottom, index == Self.steps.count - 1 ? 4 : 16)
+        // No carries on down to the next question.
+        .background(alignment: .topLeading) {
+            if index < Self.steps.count - 1 {
+                Rectangle()
+                    .fill(Color.secondary.opacity(0.35))
+                    .frame(width: 1.5)
+                    .padding(.top, 30)
+                    .padding(.bottom, 2)
+                    .padding(.leading, 13.25)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func asked(_ step: Step) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(step.question)
+                .font(.subheadline.weight(.semibold))
+            Text(step.note)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 4)
+    }
+
+    private func answer(_ step: Step, word: VowelLetterRoles.Occurrence?) -> some View {
+        VStack(alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
+            if let word {
+                VowelRoleText.tinted(word, quranicSukoon: quranicSukoon, tint: appearance.accent)
+                    .font(appearance.useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title3) : .title3)
+                    .arabicFontDesign(custom: appearance.useFontArabic && appearance.islamUsesCustomArabicFace)
+                    .fixedSize()
+            }
+            VowelVerdictChip(isVowel: step.reason.isVowel)
         }
     }
 }
@@ -577,18 +675,9 @@ struct VowelOrConsonantPracticeView: View {
                     Spacer(minLength: 0)
                 }
 
-                Button {
-                    Settings.shared.hapticFeedback()
+                StudyAdvanceButton(title: index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question")) {
                     advance()
-                } label: {
-                    Text(index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question"))
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(appearance.accent)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .conditionalGlassEffect(rectangle: true)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

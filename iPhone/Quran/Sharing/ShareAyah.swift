@@ -623,7 +623,8 @@ struct ShareAyahSheet: View {
 
     private static func qiraahLabels(displayQiraah: String) -> (english: String, arabic: String) {
         let option = Settings.Riwayah.option(for: displayQiraah)
-        return (option.label.markedName, option.arabic)
+        // Not "(default)": that is a word for this app's own lists, and the card goes to someone else.
+        return (option.displayLabel(omitsDefaultSuffix: true), option.arabic)
     }
 
     /// The card's appearance and its information lines, as the toolbar options menu (Design Grammar
@@ -727,7 +728,8 @@ struct ShareAyahSheet: View {
                 ))
             },
             set: { val in
-                let chosen = val == Settings.hijaziFontName ? Settings.currentHijaziFontName : val
+                let chosen = val == Settings.hijaziFontName ? Settings.currentHijaziFontName
+                    : val == Settings.hafsUthmaniFontName ? Settings.currentUthmaniFontName : val
                 let normalizedFont = Settings.normalizedArabicFontName(chosen)
                 storedShareArabicFont = normalizedFont
                 shareSettings = ShareSettings(
@@ -904,7 +906,7 @@ struct ShareAyahSheet: View {
                 cardPreview(img, in: slot)
             } else {
                 // First render only.
-                LoadingStateView(message: nil, symbol: "photo", size: .page)
+                LoadingPicture()
             }
         case .text:
             // Long text scrolls rather than shrinking to fit; short text rests in the middle.
@@ -1576,13 +1578,15 @@ extension ShareAyahSheet {
         func add(_ kind: ShareCardPiece.Kind, gap: CGFloat) {
             pieces.append(ShareCardPiece(kind: kind, gapAbove: pieces.isEmpty ? 0 : gap))
         }
+        let inks = ShareCardInks(palette: palette, accent: accent)
         /// Words on the card, every run on the card's ground at 3:1 or better: the tajweed colors
         /// (made for the reader's white or black page) and any custom ones, which the designs' own
         /// inks already clear.
+        ///
+        /// `inked` like every other card (2026-12-30): this one painted for itself, and in Basic an open tanween (ظُلُمَٰتٞ)
+        /// came out as another sign. The card has a face of its own, so 81:24 (`QuranSigns`) goes by that one.
         func addText(_ text: NSAttributedString, gap: CGFloat) {
-            let inked = NSMutableAttributedString(attributedString: text)
-            ShareInk.enforce(inked, palette: palette, minimum: 3)
-            add(.text(inked), gap: gap)
+            add(.text(inks.inked(QuranSigns.standard(text, asRead: arabicFontName == Settings.systemArabicFontName))), gap: gap)
         }
         func words(_ string: String, _ attributes: [NSAttributedString.Key: Any], highlightAllah: Bool = true) -> NSAttributedString {
             Self.allahHighlightedAttributedString(string, attributes: attributes,
@@ -1739,7 +1743,7 @@ extension ShareAyahSheet {
             let drawing = ShareChainDrawing.qiraat(layout)
             if !drawing.isEmpty {
                 addText(ShareCardComposer.kicker(String(localized: "Chain to the Prophet ﷺ"), color: palette.caption, paragraph: centerParagraph), gap: 26)
-                add(.diagram(drawing.diagram(inks: ShareCardInks(palette: palette, accent: accent), type: type, minimumScale: 0.8)), gap: 14)
+                add(.diagram(drawing.diagram(inks: inks, type: type, minimumScale: 0.8)), gap: 14)
             }
         }
 
@@ -1747,7 +1751,7 @@ extension ShareAyahSheet {
         let watermark = Self.backdropWatermark(backdrop: backdrop, surah: first.surah, ayah: first.ayah, tail: first.tail, shareSettings: shareSettings,
                                                qiraah: qiraah, fontName: arabicFontName, width: maxWidth, color: palette.arabic)
         // Measured, painted and signed by the composer every share card shares (ShareCard.swift).
-        return ShareCardComposer.render(pieces: pieces, backdrop: backdrop, inks: ShareCardInks(palette: palette, accent: accent),
+        return ShareCardComposer.render(pieces: pieces, backdrop: backdrop, inks: inks,
                                         width: maxWidth, watermark: watermark)
     }
 

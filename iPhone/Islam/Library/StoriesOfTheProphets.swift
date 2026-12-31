@@ -1243,6 +1243,7 @@ struct StoryMuhammadView: View {
                 ["Umm Kulthūm", "Married ʿUthmān after Ruqayyah"],
                 ["Fāṭimah", "The youngest daughter; married ʿAlī; the only child to outlive him"],
             ], note: "Every one of his children but Ibrāhīm was born to Khadījah."),
+            .door(.article("ProphetChildrenView")),
             .door(.article("CompanionFatimahView")),
             .door(.article("AhlulBaytView")),
             .text("No prophet came from his near family. His line meets the prophets at Ismāʿīl and Ibrāhīm (peace be upon them), whose prayer at the Kaʿbah asked for a messenger from their own offspring, as the next sections show."),
@@ -2331,6 +2332,7 @@ struct StoryNuhView: View {
             .ayah("71:5-9"),
             .text("He tried every hour and every register: by night and by day, to crowds and to one man at a time, aloud and in confidence. They answered with their bodies, fingers in their ears and garments pulled over their heads, so that they could neither hear him nor be seen listening. Then he tells his Lord what he had offered them:"),
             .ayah("71:10-12", words: 0...5),
+            .figure("nuhPromise"),
             .text("Forgiveness first, and then rain, wealth, sons, gardens and rivers. A people of farmers and herdsmen could not have been offered anything more concrete. The scholars took from these āyāt that seeking forgiveness opens the doors of provision. Al-Ḥasan al-Baṣrī (may Allah have mercy on him) is reported to have been visited by one man complaining of drought, another of poverty, another of a barren garden and another of having no children, and to have told each of them to seek Allah’s forgiveness; when asked why he gave one answer to four complaints, he recited these āyāt."),
             .longOnly(.text("Al-Qurṭubī (may Allah have mercy on him), who reports that story, also reports from ash-Shaʿbī that ʿUmar ibn al-Khaṭṭāb (may Allah be pleased with him) went out to pray for rain and did nothing but seek forgiveness until he came back. When he was asked why he had not prayed for rain, he said that he had sought it through the majādīḥ of the sky, the word the Arabs used for the stars they believed brought rain: what truly brings the rain down, he meant, is seeking Allah’s forgiveness.")),
             .text("When the promise did not move them, he reasoned with them from what they could see: the stages of their own creation, the heavens in layers with the moon and the sun set in them, plants growing from the earth as they had grown from it, and the earth spread out with roads to travel."),
@@ -2345,6 +2347,7 @@ struct StoryNuhView: View {
             .ayah("71:5-9"),
             .text("He tried every hour and every register, and they answered with fingers in their ears and garments pulled over their heads. Then he tells his Lord what he had offered them: forgiveness first, and then rain, wealth, sons, gardens and rivers. The scholars took from these āyāt that seeking forgiveness opens the doors of provision."),
             .ayah("71:10-12", words: 0...5),
+            .figure("nuhPromise"),
             .text("When the promise did not move them, he reasoned with them from the creation they could see, and none of it reached them."),
         ]),
         ArticleSection("THE CHIEFS AND THE WEAK", only: .long, [
@@ -2684,6 +2687,7 @@ struct StoryHudView: View {
             .ayah("51:41-42"),
             .text("It was a screaming, biting wind, loosed on them for seven nights and eight days without a pause, and it left them fallen like the hollow trunks of palm trees:"),
             .ayah("69:6-8"),
+            .figure("hudWind"),
             .longOnly(.markdown("The commentators explain the words one by one. **Ṣarṣar** is bitterly cold. **Ātiyah** is violent beyond control: Qatādah said it defied them until it pierced their hearts, and ʿAlī (may Allah be pleased with him) and others said it defied its keepers and went out beyond measure. **Ḥusūman** means complete and consecutive, as Ibn Masʿūd, Ibn ʿAbbās, Mujāhid, ʿIkrimah and ath-Thawrī explained it; ʿIkrimah and ar-Rabīʿ also explained it as days of ill fortune for them. As for the hollow palm trunks, and the uprooted ones of Sūrah al-Qamar, Ibn Kathīr explains that the wind lifted a man until he was out of sight and threw him down on his head, which split, leaving the body lying like the trunk of a palm felled without its branches.")),
             .longOnly(.text("It is said that these are the days people call the aʿjāz, the tail end of winter, and that the Arabs called them the days of the old woman because, as al-Baghawī (may Allah have mercy on him) relates, an old woman of ʿĀd hid in a tunnel and the wind killed her on the eighth day. Ibn Kathīr passes it on with the words it is said and leaves it with: Allah knows best.")),
             .ayah("54:19-20"),
@@ -2697,7 +2701,6 @@ struct StoryHudView: View {
                 ArticleMoment("What it left", "ʿĀd fallen like hollow palm trunks", "Whatever it touched it left like crumbled ruins."),
                 ArticleMoment("The believers", "Hūd and those with him are saved", "By a mercy from Allah. The Quran’s last word on ʿĀd is a verdict and a curse."),
             ], title: "How ʿĀd ended"),
-            .figure("hudWind"),
         ]),
         ArticleSection("THE TWO WINDS", [
             .text("The Prophet (peace be upon him) saw the wind of ʿĀd in his own life. At the Battle of the Trench, in 5 AH (627 CE), the armies camped around Madinah were scattered by a wind:"),
@@ -3813,6 +3816,7 @@ struct StoryLutView: View {
             .longOnly(.text("The exception in Sūrah Hūd, except your wife, is read in two ways among the canonical readings. Most read it imraʾataka, which makes her an exception to travel with your family: she was not taken at all. Ibn Kathīr and Abū ʿAmr of the readers read imraʾatuka, which can make her an exception to let none of you look back: she went out with them, and she looked back. Ibn Kathīr the commentator notes both and relates a report that she heard the crash of the punishment, turned and cried, O my people, and a stone struck her; he counts that detail among the Isrāʾīliyyāt, neither confirmed nor denied. Either way the Quran’s word is the same: she was among those who stayed behind, in the punishment that fell on her people. And Ibn Kathīr explains why the angels gave the time as good news. Lūṭ, after that night, wanted the punishment at once; they told him that the dawn was near.")),
             .text("Their appointment was the morning, and the angels asked the question that has steadied believers ever since: is the morning not near? Only one household left. The Quran counts the believers in Sadūm and finds a single house:"),
             .ayah("51:35-36"),
+            .figure("oneHouse"),
             .longOnly(.text("The same family is called believers in one āyah and Muslims in the next, because it was both, and it was very small. A whole region and its towns produced one household of faith, and that household was enough for Allah to rescue before He destroyed the rest. In Sūrah al-Qamar He calls their rescue at the hour before dawn a favour, the reward of those who are grateful:")),
             .longOnly(.ayah("54:34-35")),
             .shortOnly(.text("A whole region produced one household of faith, and that household was enough for Allah to rescue before He destroyed the rest.")),
@@ -4626,6 +4630,7 @@ struct StoryYusufView: View {
         ArticleSection("THE DREAM AND THE WELL", [
             .text("The story begins with a boy telling his father his dream, and the father understanding at once:"),
             .ayah("12:4-6"),
+            .figure("yusufDream"),
             .longOnly(.text("Eleven stars for eleven brothers, the sun and moon for his parents. Yaʿqūb told him to keep it from his brothers, because Satan would use it against them. The Prophet taught the same manners for every good dream:")),
             .shortOnly(.text("Eleven stars for eleven brothers, the sun and moon for his parents. Yaʿqūb told him to keep it from his brothers, because Satan would use it against them.")),
             .longOnly(.hadith("bukhari:7044", cite: "Ṣaḥīḥ al-Bukhārī 7044", arabic: 41...55, english: [36...66])),
@@ -4712,6 +4717,7 @@ struct StoryYusufView: View {
         ArticleSection("THE KING'S DREAM AND A NAME CLEARED", [
             .text("Years later the king dreamed of seven fat cows eaten by seven lean ones, and seven green ears of grain and seven dry. His nobles called it a jumble of dreams, and the cupbearer at last remembered the man in prison. Yūsuf interpreted it without a word of reproach for the years he had been forgotten, and gave Egypt a policy with it:"),
             .ayah("12:47-49"),
+            .figure("yusufYears"),
             .longOnly(.text("The courtiers had had no answer. A jumble of dreams, they said, and we are not learned in interpreting them; and then the one who had been freed remembered, after a time:")),
             .longOnly(.ayah("12:44-45")),
             .longOnly(.text("Ibn Kathīr points to what Yūsuf did not do: he did not reproach the man for forgetting him, and he did not make his release the price of the answer. As-Saʿdī adds that a good answer gives the asker what will help him beyond his question, as Yūsuf added the plan for the fourteen years, and even a year the dream had not shown, the year of rain and pressing after the famine.")),
@@ -4732,7 +4738,6 @@ struct StoryYusufView: View {
             .longOnly(.text("As-Saʿdī reconciles the two. Yūsuf asked for the good of everyone, not out of greed for office, knowing in himself a competence the king had not yet seen; seeking a post is blamed when the seeker is unfit, when another is as fit, or when he does not mean to establish Allah’s command by it. Ibn Kathīr adds that a man may speak of his own ability when it is unknown and there is a need. The king had already said as much of him, and Allah tells what it led to, and what is better still:")),
             .longOnly(.ayah("12:54")),
             .longOnly(.ayah("12:56-57")),
-            .figure("yusufYears"),
         ]),
         ArticleSection("THE BROTHERS AND BINYĀMĪN", [
             .text("The famine reached Canaan, and the brothers came to Egypt for grain:"),
@@ -4786,12 +4791,8 @@ struct StoryYusufView: View {
             .longOnly(.ayah("12:96-98")),
             .longOnly(.text("The bearer of good tidings, Mujāhid and as-Suddī said, was Judah, who had carried the shirt with the false blood and wanted to wipe that out by carrying this one. Muslim writers have noticed that the story turns on a shirt three times: stained to hide a crime, torn to prove an innocence, and cast over a father’s face to give back his sight. I will ask forgiveness for you, Yaʿqūb said, and Ibn Masʿūd, Ibrāhīm at-Taymī and others said he waited for the last part of the night, the hour of which the Prophet said:")),
             .longOnly(.hadith("bukhari:1145", cite: "Ṣaḥīḥ al-Bukhārī 1145", arabic: 35...60, english: [4...67])),
+            .figure("threeShirts"),
             .longOnly(.text("As-Saʿdī draws the lesson of the brothers’ end: a servant is judged by the perfection of his end, not the faults of his beginning. Men who had thrown their brother into a well ended in sincere repentance, their brother’s full pardon and their father’s prayer.")),
-            .longOnly(.tree("The shirt", note: "Muslim writers have noticed that the story turns on a shirt three times", branches: [
-                ArticleBranch("Stained", "With false blood, to hide a crime."),
-                ArticleBranch("Torn", "From the back, to prove an innocence."),
-                ArticleBranch("Cast", "Over his father’s face, to give back his sight."),
-            ])),
         ]),
         ArticleSection("THE DREAM FULFILLED", [
             .text("The family came to Egypt, and his parents and his eleven brothers fell down before him in prostration. How he named what had happened is the last lesson of the story:"),
@@ -4817,7 +4818,6 @@ struct StoryYusufView: View {
                 ArticleMoment("The famine", "His brothers come for grain", "He tests them, keeps his full brother with him, and on their third visit forgives them all."),
                 ArticleMoment("The dream fulfilled", "His family comes to Egypt", "His parents and his eleven brothers fall down before him in prostration."),
             ], title: "From the dream to its fulfilment"),
-            .figure("yusufDream"),
         ]),
         ArticleSection("THE SŪRAH'S LAST TEN ĀYĀT", only: .long, [
             .text("Between the prayer and that closing āyah lie nine more, which turn from Yūsuf to the Prophet and to everyone who hears the story, and tell them what it was for. It was news of the unseen that he could not have known (12:102), and still most people would not believe:"),
@@ -5740,6 +5740,7 @@ struct StoryMusaPharaohView: View {
         ArticleSection("SIGNS UPON SIGNS", [
             .text("Mūsā stayed in Egypt, and Allah sent sign after sign on Pharaoh’s people, nine in all:"),
             .ayah("17:101-102"),
+            .shortOnly(.figure("musaSigns")),
             .longOnly(.text("Which were the nine? Ibn Kathīr gives the list from Ibn ʿAbbās, Mujāhid, ʿIkrimah, ash-Shaʿbī and Qatādah: the staff, the hand, the years of drought, the shortage of fruits, the flood, the locusts, the lice, the frogs and the blood. Sūrat an-Naml names the first two at the fire, and Sūrat al-Aʿrāf sets out the rest. A narration in at-Tirmidhī lists nine commandments instead; Ibn Kathīr judged it problematic, thought its narrator had confused the nine signs with the ten words of the Torah, and pointed out that commandments are no proof against Pharaoh.")),
             .longOnly(.tree("The nine signs", note: "As Ibn Kathīr lists them from Ibn ʿAbbās, Mujāhid, ʿIkrimah, ash-Shaʿbī and Qatādah", branches: [
                 ArticleBranch("At the fire", "The staff and the hand."),
@@ -5753,6 +5754,7 @@ struct StoryMusaPharaohView: View {
             .ayah("7:133-135"),
             .text("The flood, the locusts, the lice, the frogs and the blood, each a distinct sign. Each time they begged Mūsā to pray for them and promised to believe and release Banī Isrāʾīl, and each time the plague lifted they broke their word. In Sūrat az-Zukhruf they still call him magician in the very sentence in which they ask for his prayer, and Pharaoh answers with the argument of every ruler whose case has run out:"),
             .ayah("43:49-54"),
+            .figure("musaRounds"),
             .markdown("Is not the kingdom of Egypt mine, and these rivers flowing beneath me? Am I not better than this contemptible man who can hardly speak clearly? Then the Quran’s diagnosis: **fa-stakhaffa qawmahū fa-aṭāʿūh**, he made his people light-minded and they obeyed him, for they were a defiantly disobedient people. A tyrant does not rule by force alone; he rules by making his people too shallow to think, and they share his guilt by agreeing to it."),
             .longOnly(.text("As-Saʿdī marvels at the same men on another āyah: the chiefs who thought themselves the minds of the kingdom, and yet let one man play with their reason. Their sinfulness, he says, corrupted their religion first, and their reason followed it.")),
             .longOnly(.text("The next āyah of Sūrat az-Zukhruf says what ended Allah’s patience with them:")),
@@ -5762,8 +5764,7 @@ struct StoryMusaPharaohView: View {
             .text("At the end Mūsā prayed against them, and Hārūn with him, and the answer came to both:"),
             .ayah("10:88-89"),
             .longOnly(.text("The supplication of you both has been answered, so be steadfast. The answer and the command came together, and the fulfilment came later: Ibn Kathīr reports from Ibn Jurayj that the early scholars used to say Pharaoh lived forty years after this prayer, while Muḥammad ibn ʿAlī ibn al-Ḥusayn said forty days. Either way, an answered prayer is not always an immediate one, and what was asked of the two brothers in the meantime was steadfastness.")),
-            .figure("musaSigns"),
-            .figure("musaRounds"),
+            .longOnly(.figure("musaSigns")),
             .door(.prophetMiracle("musa-nine-signs")),
         ]),
         ArticleSection("THE SEA AND PHARAOH'S LAST WORDS", [
@@ -6826,6 +6827,7 @@ struct StorySulaymanView: View {
             .ayah("38:36-40"),
             .ayah("34:12-13"),
             .shortOnly(.text("The wind carried him a month’s journey in a morning and another in an evening, and a spring of molten copper flowed for him. Jinn built for him under his command; the statues they made were lawful in the law of that time and are forbidden in ours. And the command to the family of Dāwūd was not to enjoy it, but to work in gratitude: few of My servants are grateful.")),
+            .shortOnly(.figure("windMap")),
             .longOnly(.text("The wind carried him a month’s journey in a morning and another in an evening. In Sūrah al-Anbiyāʾ it is called ʿāṣifah, blowing hard (21:81), and in Sūrah Ṣād rukhāʾ, gentle, going wherever he directed; the commentators reconcile the two: swift in its course, and gentle and obedient to him. A spring of molten copper flowed for him. Jinn built for him under his command, and any of them who turned from it tasted punishment. The statues they made were lawful in the law of that time and are forbidden in ours, as the scholars of this community explain. And the command to the family of Dāwūd was not to enjoy it, but to work in gratitude, with Allah’s comment: few of My servants are grateful.")),
             .longOnly(.ayah("21:81-82")),
             .table("What Sulaymān was given", columns: ["Gift", "What it was"], rows: [

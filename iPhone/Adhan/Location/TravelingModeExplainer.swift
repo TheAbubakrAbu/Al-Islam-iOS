@@ -217,21 +217,11 @@ struct LearnMoreButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button {
+        Button("Learn More") {
             settings.hapticFeedback()
             action()
-        } label: {
-            // Wraps rather than shrinks at the largest sizes (Abu, 2026-12-10: "it's chopped").
-            Text("Learn More")
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-                .foregroundColor(settings.accentColor.accent2)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(8)
-                .conditionalGlassEffect(chip: .subheadline)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(tint: settings.adhanInk(.words)))
     }
 }
 

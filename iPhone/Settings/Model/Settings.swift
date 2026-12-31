@@ -451,14 +451,6 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             #endif
         }
 
-        // Comparison mode is a riwayah feature: with riwayah/qiraah hidden it must be off. The
-        // showOtherQiraatReciters didSet enforces this on every change; this covers installs that
-        // stored the stale pair before the rule existed. Raw write - didSets must not fire in init.
-        if !UserDefaults.standard.bool(forKey: "showOtherQiraatReciters"),
-           UserDefaults.standard.bool(forKey: "qiraatComparisonMode") {
-            UserDefaults.standard.set(false, forKey: "qiraatComparisonMode")
-        }
-
         #if DEBUG
         // Headless riwayah forcing for simulator verification: `-displayQiraah <tag>` seeds the
         // riwayah + beta unlock BEFORE anything derives from them. Raw UserDefaults writes on
@@ -519,12 +511,6 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         if let idx = ProcessInfo.processInfo.arguments.firstIndex(of: "-quranSortMode"),
            ProcessInfo.processInfo.arguments.indices.contains(idx + 1) {
             UserDefaults.standard.set(ProcessInfo.processInfo.arguments[idx + 1], forKey: "quranSortMode")
-        }
-        if ProcessInfo.processInfo.arguments.contains("-qiraatComparisonMode") {
-            // Comparison requires riwayah/qiraah shown (the init reconcile above would otherwise
-            // clear it on the next launch), so the seed sets the pair.
-            UserDefaults.standard.set(true, forKey: "showOtherQiraatReciters")
-            UserDefaults.standard.set(true, forKey: "qiraatComparisonMode")
         }
         // Same headless-verification pattern for the facsimile: `-mushafPageLanguage pdf` puts page
         // mode on the printed mushaf, `-mushafPDFAppearance light|night|auto` pins its lighting.
@@ -1473,6 +1459,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // How this install's own `AppleLanguages` came to name the English without its marks (Localization.swift);
         // the switch itself is the preference.
         "simpleEnglishFollowsPhone", "simpleEnglishWritten",
+        // Which travel question was closed on this device: it stands for this device's own trip.
+        "automaticQuestionAside",
         "didAdoptMinshawiAdhanDefault", "ReciterDownloadManagerDedupeVersion", "hadithLastRead", "groupBySurah",
         "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "advancedSwitchesTrimmed.2026-12-22", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
         "tutorialNudgesReset.2026-12-02b", "skyAndCompactRowsAdopted.2026-12-19", "multicolorAdopted.2026-12-23",
@@ -1535,6 +1523,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "gridModeArabicRaw", "gridModeNamesRaw", "duaGridMode", "hisnGridMode", "hadithChapterGridMode",
         "shouldShowRateAlert", "showJuzJumpGrid", "hadithChainShowsEnglish", "keepAyahSheetOpen",
         "mushafBottomBarsCollapsed", "mushaf.foldTwins", "readerSearchOnTop",
+        // Simple Mode, gone on 2026-12-30: read once more by `retireSimpleMode`.
+        "simpleMode",
     ] + AdvancedScreen.retiredStorageKeys + pauseStorageKeys + [
         // Today's picks: tomorrow they are wrong anyway.
         "hijriDate", "ayahOfTheDayHiddenDate", "ayahOfTheDayOverride", "hadithOfTheDayHiddenDate", "hadithOfTheDayOverride", "hadithOfTheDayResolved",
@@ -1625,7 +1615,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // old `@AppStorage` wrappers observed their keys; the domain removal alone posts no KVO,
         // measured 2026-09-21). A `@Setting` observes nothing: the one publish comes from
         // `storedContentWasReplaced` below. The per-key pass stays, since a view's own `@AppStorage`
-        // (`SimpleTrimGate`) still watches its key, and the domain removal still runs as the sweep
+        // still watches its key, and the domain removal still runs as the sweep
         // for anything the snapshot above did not see.
         for key in domain.keys where preserved[key] == nil {
             standard.removeObject(forKey: key)
@@ -2918,9 +2908,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("locationAlertSnoozedUntil") var locationAlertSnoozedUntil: Double = 0
     @Setting("notificationAlertSnoozedUntil") var notificationAlertSnoozedUntil: Double = 0
 
-    /// Quiets the location (or the notification) dialog for `SimpleMode.nagSnooze`.
+    /// Quiets the location (or the notification) dialog for `PermissionSnooze.length`.
     func snoozePermissionAlert(location: Bool, now: Date = Date()) {
-        let until = now.timeIntervalSince1970 + SimpleMode.nagSnooze
+        let until = now.timeIntervalSince1970 + PermissionSnooze.length
         if location {
             locationAlertSnoozedUntil = until
         } else {
@@ -3616,26 +3606,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     private func warmRiwayahPacks() {}
     #endif
 
-    /// When on, SurahView shows a qiraat picker above the search bar to compare riwayat in that view.
-    @Setting("qiraatComparisonMode") var qiraatComparisonMode: Bool = false
+    /// Show Riwayah / Qiraah: the readings across the app, and the reciters of them.
+    @Setting("showOtherQiraatReciters") var showOtherQiraatReciters: Bool = false
 
-
-    /// When on, ReciterListView reveals non-Hafs qiraat reciters.
-    /// Hiding riwayah/qiraah also switches comparison mode off: comparison is a riwayah feature, and
-    /// leaving it on would keep riwayah pickers in the reader after the user asked for none of it.
-    @Setting("showOtherQiraatReciters") var showOtherQiraatReciters: Bool = false {
-        didSet {
-            guard oldValue != showOtherQiraatReciters else { return }
-            if !showOtherQiraatReciters && qiraatComparisonMode {
-                qiraatComparisonMode = false
-            }
-        }
-    }
-
-    /// Unlocks the 12 machine-extracted riwayat (Ibn Amir, Hamzah, al-Kisai, Abu Jafar,
-    /// Yaqub, Khalaf al-Ashir). Their text is BETA - digitized from a printed mushaf set
-    /// and not yet verified word-by-word, so it stays opt-in and never appears in
-    /// comparison mode while off. Turning it off also drops a selected beta riwayah back
+    /// Beta Riwayat, the switch on the riwayah picker (`QiraahPickerCard`): the 12 machine-extracted riwayat
+    /// (Ibn Amir, Hamzah, al-Kisai, Abu Jafar, Yaqub, Khalaf al-Ashir). Their text is BETA - digitized from a
+    /// printed mushaf set and not yet verified word-by-word, so it stays opt-in. (Until 2026-12-30 it was offered
+    /// only behind a second switch, Comparison Mode, stored as "qiraatComparisonMode".) Turning it off also drops a selected beta riwayah back
     /// to Hafs, so no unverified text can be left on screen by a stale setting.
     @Setting("betaQiraatEnabled") var betaQiraatEnabled: Bool = false {
         didSet {
@@ -3906,6 +3883,12 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("showTransliteration") var showTransliteration: Bool = false
     @Setting("showEnglishSaheeh") var showEnglishSaheeh: Bool = true
     @Setting("showEnglishMustafa") var showEnglishMustafa: Bool = false
+    /// How many points larger or smaller than `englishFontSize` each of the three is set in the list (Abu, 2026-12-30:
+    /// "customize clear Quran saheeh transmit etc"); the size buttons and the slider move them all together.
+    @Setting("transliterationSizeStep") var transliterationSizeStep: Int = 0
+    @Setting("saheehSizeStep") var saheehSizeStep: Int = 0
+    @Setting("clearQuranSizeStep") var clearQuranSizeStep: Int = 0
+    static let englishLineSizeSteps = -6...6
     /// The numbers of the translators' footnotes in the English, and the button that opens them (`TranslationFootnotes`).
     @Setting("showTranslationFootnotes") var showTranslationFootnotes: Bool = true
     /// The translation in another language shown with the Arabic (`QuranTranslation.id`), "" for none
@@ -4289,6 +4272,25 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         adoptSkyAndCompactRowsOnce()
         // And Multicolor for an app still on the old default green, once (2026-12-23).
         adoptMulticolorOnce(in: group)
+        // And Simple Mode, gone since 2026-12-30.
+        retireSimpleMode()
+    }
+
+    /// Simple Mode is gone (Abu, 2026-12-30: "Get rid of simple mode now?"): every screen is the simple one by
+    /// itself. For someone who had it on, the sections it kept off their tabs stay off, each with its switch on
+    /// that tab's settings page, unless they had chosen; the small things it hid (counts, shuffles, Need a
+    /// Hand?) come back. The stored key goes, so this has nothing left to do the next time.
+    /// Plain strings: the sections' own type (TabSections.swift) is the iPhone's, and this compiles everywhere.
+    static func retireSimpleMode() {
+        let defaults = UserDefaults.standard
+        guard let wasOn = defaults.object(forKey: "simpleMode") as? Bool else { return }
+        defaults.removeObject(forKey: "simpleMode")
+        guard wasOn else { return }
+        let chosen = (defaults.string(forKey: "tabSectionChoices") ?? "").split(separator: ",").map(String.init)
+        let away = ["adhan.glance", "hadith.grades", "hadith.shelf"]
+            .filter { key in !chosen.contains { $0.hasPrefix(key + ":") } }
+            .map { $0 + ":0" }
+        defaults.set((chosen + away).sorted().joined(separator: ","), forKey: "tabSectionChoices")
     }
 
     /// `showHelpShortcuts` (one Bool; off put every tab's Need a Hand? rows away) was replaced by the
@@ -4401,8 +4403,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             // The Hafs face with the dots under a final ya (`UthmaniProse.ttf`, Scripts/build_uthmani_
             // prose_font.py). The mushaf writes a final ya without dots, so the Quran's own face draws
             // رضي as رضى and علي (Ali) like على (upon); this text is prose (Abu, 2026-12-07, on a
-            // hadith's Explanation page). The phone, its widgets and the watch bundle it.
-            case .uthmani: return Settings.hafsUthmaniProseFontName
+            // hadith's Explanation page). The phone, its widgets and the watch bundle it. With Letters Side by
+            // Side on, it follows the Quran's Uthmani, as Hijazi follows its mark style below.
+            case .uthmani: return Settings.dottedUthmaniFontName(for: Settings.currentUthmaniFontName)
             case .indopak: return Settings.indopakFontName
             case .kufi: return Settings.kufiFontName
             // "Hijazi" follows whichever mark style the Quran font picker is on (light, bold or dot
@@ -4551,6 +4554,43 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// The same face for prose (Hadith, Duas, Adhkar, the 99 Names): a final ya keeps its two dots.
     /// It starts with `hafsFontNamePrefix`, so every "is this the Hafs hand" test still holds.
     static let hafsUthmaniProseFontName = "KFGQPCHAFSUthmanicProse-Regular"
+    /// The two faces above with every letter on the line (Letters Side by Side): the mushaf's hand stands a
+    /// letter on top of a following ج ح خ (ٱلۡجِنِّ, بِحَمۡدِ), and these leave out the six rules that do it, nothing
+    /// else (`UthmaniApart.ttf`, `UthmaniProseApart.ttf`, Scripts/build_uthmani_apart_fonts.py). Abu, 2026-12-30:
+    /// "Should we turn those off? Or have them like settings like dots under yaa".
+    static let hafsUthmaniApartFontName = "KFGQPCHAFSUthmanicScript-Apart"
+    static let hafsUthmaniProseApartFontName = "KFGQPCHAFSUthmanicProse-Apart"
+
+    /// Uthmani's two refinements travel in the font's name, so everything that is handed the reader's face has them.
+    /// Ask these instead of comparing a name with one of the four.
+    static func hafsUthmaniFontName(dots: Bool, apart: Bool) -> String {
+        switch (dots, apart) {
+        case (false, false): return hafsUthmaniFontName
+        case (true, false): return hafsUthmaniProseFontName
+        case (false, true): return hafsUthmaniApartFontName
+        case (true, true): return hafsUthmaniProseApartFontName
+        }
+    }
+    static func hasLastYaaDots(_ name: String) -> Bool { name == hafsUthmaniProseFontName || name == hafsUthmaniProseApartFontName }
+    static func hasLettersApart(_ name: String) -> Bool { name == hafsUthmaniApartFontName || name == hafsUthmaniProseApartFontName }
+    static func isHafsUthmaniFontName(_ name: String) -> Bool {
+        name == hafsUthmaniFontName || hasLastYaaDots(name) || hasLettersApart(name)
+    }
+    /// An Uthmani face with the dots of a last yaa, for prose and lone letters; any other face as it is.
+    static func dottedUthmaniFontName(for name: String) -> String {
+        guard isHafsUthmaniFontName(name) else { return name }
+        return drawableArabicFontName(hafsUthmaniFontName(dots: true, apart: hasLettersApart(name)))
+    }
+    /// An Uthmani face without them, as the mushaf writes an ayah; any other face as it is.
+    static func bareUthmaniFontName(for name: String) -> String {
+        guard isHafsUthmaniFontName(name) else { return name }
+        return drawableArabicFontName(hafsUthmaniFontName(dots: false, apart: hasLettersApart(name)))
+    }
+    /// The Uthmani the Quran font picker is on, or the mushaf's own when it is on another face.
+    static var currentUthmaniFontName: String {
+        let name = Settings.shared.fontArabic
+        return isHafsUthmaniFontName(name) ? name : hafsUthmaniFontName
+    }
 
     #if canImport(UIKit)
     private static var drawableFontMemo: [String: String] = [:]
@@ -4573,7 +4613,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     #else
     static func drawableArabicFontName(_ name: String) -> String { name }
     #endif
-    /// What both Hafs faces' PostScript names start with: the test for "is this the mushaf's own
+    /// What every Hafs face's PostScript name starts with: the test for "is this the mushaf's own
     /// hand", whose Arabic-Indic digits are ayah medallions rather than plain numerals.
     static let hafsFontNamePrefix = "KFGQPCHAFS"
     /// Migration sentinel only. The app once bundled the KFGQPC Qunbul face (as `Qiraat.ttf`)
@@ -4624,7 +4664,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     static func isHijaziFontName(_ name: String) -> Bool { HijaziMarkStyle(rawValue: name) != nil }
     /// What a five-way face picker shows for a stored name: every Hijazi mark style reads as "Hijazi".
     static func pickerFaceName(for name: String) -> String {
-        if name == hafsUthmaniProseFontName { return hafsUthmaniFontName }
+        if isHafsUthmaniFontName(name) { return hafsUthmaniFontName }
         return isHijaziFontName(name) ? hijaziFontName : name
     }
     /// The Hijazi mark style the Quran font picker is on, or the default (light) one when it is on
@@ -5008,14 +5048,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("cloudBackup.offerVersionSeen") var cloudOfferVersionSeen: Int = 0
 
     /// The welcome redone on 2026-12-29 (SplashScreen.swift), shown once to everyone who already had the app, on their
-    /// own choices. OFF until Abu says it is good ("if it's good let's show it to everyone even people who've already
-    /// seen it"): turning it on is this line. What's New waits for the next time the app opens (`WhatsNewCenter`).
-    static let showsWelcomeToEveryone: Bool = {
-        #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-welcomeEveryone") { return true }
-        #endif
-        return false
-    }()
+    /// own choices. ON since 2026-12-30, when Abu said yes to it ("if it's good let's show it to everyone even people
+    /// who've already seen it"). What's New waits for the next time the app opens (`WhatsNewCenter`). A test's launch
+    /// (`-skipNotificationPrompt`) is spared it, unless it asks with `-welcomeEveryone` (`RootAppearance.welcomesBack`).
+    static let showsWelcomeToEveryone = true
     static let welcomeCurrentVersion = 1
     /// Beside What's New's own record: about this device, never in a backup.
     @Setting("whatsNew.welcomeVersionSeen") var welcomeVersionSeen: Int = 0
@@ -5046,7 +5082,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("tutorialNudgesSeen") var tutorialNudgesSeenRaw: String = ""
     /// The tabs' foldable sections (TabSections.swift: the Adhan tab's PRAYER TRACKER and AT A GLANCE
     /// so far). The reader's own choice per section, "adhan.glance:1,adhan.tracker:0" (a section with
-    /// no entry follows its default: shown, or Simple Mode's rule where it has one), and the sections
+    /// no entry follows its default: shown, or waiting for its first use), and the sections
     /// folded down to their header, comma separated.
     @Setting("tabSectionChoices") var tabSectionChoicesRaw: String = ""
     @Setting("tabSectionsCollapsed") var tabSectionsCollapsedRaw: String = ""
@@ -5131,39 +5167,6 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// anyone who had the old switch on still sees every option on first launch after the update.
     @Setting("advancedSettings") var advancedSettings: Bool = false
 
-    /// Simple Mode: the same idea as the per-screen Advanced switch, turned on the APP'S OWN CHROME
-    /// rather than its settings screens (Abu, 2026-10-07: "i want complicated and cluttered and
-    /// complex stuff to disappear from the interface whether that be tool bar ... just make the app
-    /// look less overwhelming and have a toggle to show more complicated stuff").
-    ///
-    /// OFF by default, for everyone - new installs and existing ones alike (Abu, same message: "off
-    /// by default for everyone"). Nobody's app rearranges itself under them on update; the trimmed
-    /// interface is something they turn on.
-    ///
-    /// The rule it follows is the Advanced switch's rule exactly: hiding a control NEVER changes what
-    /// the app does, only what is on screen. Every setting a hidden control drives keeps its value and
-    /// keeps applying, so turning Simple Mode on and off again lands back where it started.
-    ///
-    /// 2026-10-10 (Abu: "right now its worthless"): the only-door rule became a MOVE, not a veto.
-    /// Anything hidden from a tab stays one tap away, in that tab's ⋯ More menu or in Settings, and a
-    /// short list of details is dropped outright. The rules are in Docs/Product/Simple Mode Guide.md;
-    /// the catalog of every trim is `SimpleTrim` in iPhone/Settings/Model/SimpleTrims.swift, which views
-    /// read through `hides(_:)` and `hiddenInSimple(_:)`. New installs choose it on the splash's second
-    /// step (Full preselected); existing installs are never asked.
-    ///
-    /// The one action the switch takes (rule 9, Docs/Product/Simple Mode v2 Design.md): turning it ON
-    /// folds both Advanced switches off (`foldAllAdvancedSettings()`), once, on the
-    /// off-to-on edge. Turning it off restores nothing, and a switch turned back on while Simple Mode
-    /// is on (by hand, or by search's `revealAllAdvancedSettings()`) stays on. The flip comes from a
-    /// Toggle or the splash, never from a view body; a `-seedBool` launch writes the key directly and
-    /// folds nothing.
-    @Setting("simpleMode") var simpleMode: Bool = false {
-        didSet {
-            guard simpleMode, !oldValue else { return }
-            foldAllAdvancedSettings()
-        }
-    }
-
     /// Test Mode (Abu, 2026-10-11): the readers hide the Quran's text until an ayah is tapped, for
     /// reciting from memory. The switch lives in both readers' play menus and on its own settings page
     /// (`QuranTestModeSettingsView`); the session state is `QuranTestMode`. These four are its options.
@@ -5231,15 +5234,6 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     func revealAllAdvancedSettings() {
         for screen in AdvancedScreen.allCases where !advanced(screen) {
             setAdvanced(screen, true)
-        }
-    }
-
-    /// Turns every screen's switch off: Simple Mode's one action, run by `simpleMode`'s `didSet` when it
-    /// turns on (rule 9, Docs/Product/Simple Mode v2 Design.md). It changes only what the settings
-    /// screens show, so rule 1 holds: every hidden option keeps its value and keeps applying.
-    func foldAllAdvancedSettings() {
-        for screen in AdvancedScreen.allCases {
-            setAdvanced(screen, false)
         }
     }
 
@@ -6081,3 +6075,22 @@ extension Settings {
     static var unwantedCharSetForTests: CharacterSet { unwantedCharSet }
 }
 #endif
+
+extension Settings {
+    /// The color of the controls beside the Quran's text: quiet under Multicolor, so the text keeps the
+    /// color, and the accent when one color was chosen.
+    var readerControlInk: Color {
+        wearsMulticolor ? .secondary : accentColor.color
+    }
+}
+
+/// How long Ignore quiets the Adhan tab's location and notification dialogs (Abu, 2026-10-10: "for ignore
+/// snoozing make it wait a day"). Never Ask Again stays permanent.
+enum PermissionSnooze {
+    static let length: TimeInterval = 86_400
+
+    /// Whether a dialog snoozed until `until` (seconds since 1970; 0 = never snoozed) is still quiet.
+    static func isOn(until: Double, now: Date) -> Bool {
+        now.timeIntervalSince1970 < until
+    }
+}

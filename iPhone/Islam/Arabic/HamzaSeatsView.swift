@@ -148,6 +148,9 @@ struct HamzaSeatsView: View {
             Text("Look at two vowels: the one on the hamzah, and the one just before it. The stronger of the two picks the seat. A sukūn is weaker than all three.")
                 .font(.prose)
 
+            #if os(iOS)
+            HamzaSeatPicker()
+            #else
             SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 3,
                             spacing: WatchMetric.pick(8, watch: 4), alignment: .top, rightToLeft: true) {
                 ArabicMarkTile(glyph: "\u{0626}", title: String(localized: "Kasrah"), caption: String(localized: "Strongest: a yāʾ"))
@@ -156,6 +159,7 @@ struct HamzaSeatsView: View {
             }
             .padding(.vertical, 4)
             .watchBareRow()
+            #endif
 
             quranRow("\u{0633}\u{064F}\u{0626}\u{0650}\u{0644}\u{064E}", reading: "suʾila",
                      note: String(localized: "Was asked (2:108): a kasrah on it, a ḍammah before it. The kasrah is stronger, so a yāʾ"),
@@ -299,6 +303,177 @@ struct HamzaSeatsView: View {
                          recited: RecitedPlace(surah: surah, ayah: ayah, words: arabic))
     }
 }
+
+// MARK: - Two vowels, one seat
+
+/// The vowels that choose a hamzah's seat, strongest first, as the page ranks them.
+enum HamzaVowel: Int, CaseIterable, Identifiable {
+    case kasrah, dammah, fathah, sukun
+
+    var id: Int { rawValue }
+
+    var name: String {
+        switch self {
+        case .kasrah: return String(localized: "Kasrah")
+        case .dammah: return String(localized: "Ḍammah")
+        case .fathah: return String(localized: "Fatḥah")
+        case .sukun: return String(localized: "Sukūn")
+        }
+    }
+
+    var mark: String {
+        switch self {
+        case .kasrah: return "\u{0650}"
+        case .dammah: return "\u{064F}"
+        case .fathah: return "\u{064E}"
+        case .sukun: return "\u{06E1}"
+        }
+    }
+
+    /// The hamzah on the letter this vowel asks for. A sukoon asks for none.
+    var seat: (glyph: String, name: String)? {
+        switch self {
+        case .kasrah: return ("\u{0626}", String(localized: "On a yāʾ"))
+        case .dammah: return ("\u{0624}", String(localized: "On a wāw"))
+        case .fathah: return ("\u{0623}", String(localized: "On an alif"))
+        case .sukun: return nil
+        }
+    }
+
+    /// The stronger of a hamzah's own vowel and the one before it.
+    static func winner(on own: HamzaVowel, before: HamzaVowel) -> HamzaVowel {
+        own.rawValue <= before.rawValue ? own : before
+    }
+}
+
+#if os(iOS)
+/// The rule for a hamzah in the middle, to try: its own vowel, the one before it, and the seat the stronger
+/// of the two picks. Each row runs from the strongest on the right to the weakest, so the winner is the one
+/// further right; a word of this page that has the two chosen stands under the seat.
+private struct HamzaSeatPicker: View {
+    @Environment(\.appearance) private var appearance
+    @State private var own = HamzaVowel.kasrah
+    @State private var before = HamzaVowel.dammah
+
+    private struct Example {
+        let own: HamzaVowel
+        let before: HamzaVowel
+        let arabic: String
+        let reading: String
+    }
+
+    // The words of the two sections below, by the two vowels their notes name.
+    private static let examples = [
+        Example(own: .kasrah, before: .dammah, arabic: "\u{0633}\u{064F}\u{0626}\u{0650}\u{0644}\u{064E}", reading: "suʾila"),
+        Example(own: .sukun, before: .kasrah, arabic: "\u{0623}\u{064E}\u{0646}\u{06E2}\u{0628}\u{0650}\u{0626}\u{06E1}\u{0647}\u{064F}\u{0645}", reading: "anbiʾhum"),
+        Example(own: .sukun, before: .dammah, arabic: "\u{064A}\u{064F}\u{0624}\u{06E1}\u{0645}\u{0650}\u{0646}\u{064F}\u{0648}\u{0646}\u{064E}", reading: "yuʾminūna"),
+        Example(own: .fathah, before: .fathah, arabic: "\u{0633}\u{064E}\u{0623}\u{064E}\u{0644}\u{064E}", reading: "saʾala"),
+        Example(own: .fathah, before: .kasrah, arabic: "\u{0633}\u{064E}\u{064A}\u{0651}\u{0650}\u{0626}\u{064E}\u{0629}\u{0657}", reading: "sayyiʾatan"),
+        Example(own: .fathah, before: .dammah, arabic: "\u{064A}\u{064F}\u{0624}\u{064E}\u{0627}\u{062E}\u{0650}\u{0630}\u{064F}\u{0643}\u{064F}\u{0645}\u{064F}", reading: "yuʾākhidhukum"),
+    ]
+
+    private var winner: HamzaVowel { .winner(on: own, before: before) }
+    private var example: Example? { Self.examples.first { $0.own == own && $0.before == before } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            row(String(localized: "On the hamzah"), chosen: own, other: before) { own = $0 }
+            row(String(localized: "Just before it"), chosen: before, other: own) { before = $0 }
+            result
+        }
+        .padding(.vertical, 8)
+    }
+
+    private func row(_ title: String, chosen: HamzaVowel, other: HamzaVowel,
+                     choose: @escaping (HamzaVowel) -> Void) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                ForEach(HamzaVowel.allCases) { vowel in
+                    // Two sukoons side by side leave no vowel to choose by.
+                    let isOff = vowel == .sukun && other == .sukun
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        withAnimation(.easeInOut(duration: 0.2)) { choose(vowel) }
+                    } label: {
+                        chip(vowel, isChosen: vowel == chosen, wins: vowel == chosen && vowel == winner)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(isOff)
+                    .opacity(isOff ? 0.35 : 1)
+                    .accessibilityLabel("\(title): \(vowel.name)")
+                    .accessibilityAddTraits(vowel == chosen ? .isSelected : [])
+                }
+            }
+            .insidePicture()
+            // Strongest on the right, as the script runs.
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+    }
+
+    private func chip(_ vowel: HamzaVowel, isChosen: Bool, wins: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text(verbatim: "\u{0640}\(vowel.mark)")
+                .font(Font.arabic(Settings.hafsUthmaniFontName, size: 26))
+                .arabicFontDesign(custom: true)
+                .foregroundColor(isChosen ? appearance.accent : .secondary)
+                .frame(height: 38)
+            Text(vowel.name)
+                .font(.caption2.weight(isChosen ? .bold : .regular))
+                .foregroundColor(isChosen ? .primary : .secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, minHeight: 62)
+        .padding(.horizontal, 2)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .fill(isChosen ? appearance.accent.opacity(0.16) : Color.secondary.opacity(0.08)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+            .strokeBorder(appearance.accent, lineWidth: wins ? 2 : 0))
+        .contentShape(Rectangle())
+    }
+
+    @ViewBuilder private var result: some View {
+        if let seat = winner.seat {
+            HStack(spacing: 14) {
+                Text(seat.glyph + own.mark)
+                    .font(Font.arabic(Settings.hafsUthmaniFontName, size: 40))
+                    .arabicFontDesign(custom: true)
+                    .foregroundColor(appearance.accent)
+                    .frame(width: 72, height: 80)
+                    .insidePicture()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(seat.name)
+                        .font(.headline)
+                    Text(own == before ? String(localized: "Both are the same: \(winner.name)")
+                                       : String(localized: "The stronger of the two: \(winner.name)"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(example?.arabic ?? " ")
+                        .font(Font.arabic(Settings.hafsUthmaniFontName, size: 24))
+                        .arabicFontDesign(custom: true)
+                    Text(marked: example?.reading ?? " ")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .insidePicture()
+            }
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, minHeight: 88)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(appearance.accent.opacity(0.08)))
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+#endif
 
 /// How many times the Hafs text writes the hamzah each way. A hamzah the mushaf sets under a final yaa
 /// (تِلۡقَآيِٕ) or a final waaw counts on that letter, so the line's are the ones with no letter at all.

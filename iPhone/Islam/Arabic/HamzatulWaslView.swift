@@ -271,6 +271,10 @@ struct HamzatulWaslView: View {
 
     private var startSection: some View {
         Section {
+            #if os(iOS) && HAS_QURAN
+            TajweedArt(.starts)
+            #endif
+
             ForEach(WaslData.starts.filter { $0.group == .article }.prefix(5), id: \.arabic) { item in
                 startRow(item)
             }
@@ -1281,18 +1285,9 @@ struct HamzatulWaslPracticeView: View {
                     }
                 }
 
-                Button {
-                    Settings.shared.hapticFeedback()
+                StudyAdvanceButton(title: index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question")) {
                     advance()
-                } label: {
-                    Text(index + 1 == questions.count ? String(localized: "See Results") : String(localized: "Next Question"))
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(appearance.accent)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .conditionalGlassEffect(rectangle: true)
                 }
-                .buttonStyle(.plain)
             }
         }
     }

@@ -1413,7 +1413,7 @@ private struct TabBarPlaces: UIViewRepresentable {
 /// A tab the launch did not prepare (Low Power Mode prepares none but the first) opens on its skeleton the
 /// first time it is tapped, as a pushed page does. One prepared behind the cover is there whole.
 private struct TabOpening: ViewModifier {
-    @State private var opening: PageOpening? = LaunchWarmup.shared.isWarm ? PageOpening() : nil
+    @State private var opening: PageOpening? = LaunchWarmup.shared.isWarm ? .ofPage(heavy: true) : nil
 
     func body(content: Content) -> some View {
         content.environment(\.pageOpening, opening)

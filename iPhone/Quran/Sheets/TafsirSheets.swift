@@ -222,10 +222,6 @@ struct AyahTafsirSheet: View {
                         VStack(alignment: .leading, spacing: 16) {
                             arabicAyahsCard
                             comparisonLinks
-                            // Under the ayah, not over it (Abu, 2026-11-30: the notice "should either be
-                            // removed or placed underneath ... same thing with tafsir built into the
-                            // app"): the ayah is what the sheet opens on.
-                            noticeCard
 
                             if let tafsirText = selectedTafsirText {
                                 VStack(alignment: selectedAuthor.isArabic ? .trailing : .leading, spacing: 12) {
@@ -277,6 +273,10 @@ struct AyahTafsirSheet: View {
                                     message: String(localized: "This edition has no tafsir for this ayah.")
                                 )
                             }
+
+                            // The last thing on the page (Abu, 2026-11-30: it "should either be removed or placed
+                            // underneath"): over the text, it was what the sheet opened on.
+                            noticeCard
                         }
                         .padding()
                     }
@@ -304,6 +304,7 @@ struct AyahTafsirSheet: View {
             // Title reflects the tafsir's FULL range: when the selected tafsir groups several ayahs (Ibn
             // Kathir often does) it reads e.g. "Al-Baqarah 1:1-5", not just the tapped ayah.
             .navigationTitle(ayahSheetTitle(surahNumber: surahNumber, ayahNumber: tafsirAyahRange.lowerBound, endAyah: tafsirAyahRange.upperBound))
+            .sheetSubtitle(String(localized: "Tafsir"), under: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: tafsirAyahRange.lowerBound, endAyah: tafsirAyahRange.upperBound))
             .navigationBarTitleDisplayMode(.inline)
             // The app's own bottom search bar, not `.searchable` - matching the reciter picker
             // (`SettingsQuranView.reciterSearchControlsInset`) and every other search in the app.
@@ -500,7 +501,8 @@ struct AyahTafsirSheet: View {
             // No size stepper here (Abu, 2026-10-22: "for tafsir dont have + or -"), and a FIXED 80%
             // (Abu, 2026-10-28: "it is so big make it like 80% and make it fixed not able to be
             // changed"): it no longer follows the actions sheet's remembered scale.
-            AyahPreviewCard(surah: surah, ayahs: tafsirArabicAyahs, fixedScale: 0.8, drawsHafs: true)
+            AyahPreviewCard(surah: surah, ayahs: tafsirArabicAyahs, fixedScale: 0.8, drawsHafs: true,
+                            foldsTranslations: AyahPreviewCard.hasLongTranslations(tafsirArabicAyahs))
                 .animation(.easeInOut, value: tafsirRangeTitle)
         }
     }
@@ -510,7 +512,7 @@ struct AyahTafsirSheet: View {
     /// page in it ... and show qiraah comparison too if show qiraah is true"). The same titles and
     /// icons as the ayah menus' Study Ayah entries, and the same gate on the riwayat door.
     private var comparisonLinks: some View {
-        HStack(spacing: 8) {
+        CardButtonRow {
             if settings.isHafsDisplay {
                 comparisonLink(title: String(localized: "Translation Comparison"), systemImage: "character.book.closed") {
                     AyahEnglishComparisonSheet(surahNumber: surahNumber, ayahNumber: ayahNumber, embedded: true)
@@ -526,8 +528,6 @@ struct AyahTafsirSheet: View {
                 }
             }
         }
-        // One height for both, though the longer title shrinks to fit.
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func comparisonLink<Destination: View>(
@@ -537,20 +537,8 @@ struct AyahTafsirSheet: View {
     ) -> some View {
         NavigationLink(destination: LazyDestination(build: destination)) {
             Label(title, systemImage: systemImage)
-                .font(.caption.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .foregroundStyle(settings.accentColor.accent1)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.vertical, 9)
-                .padding(.horizontal, 10)
-                .background(
-                    Capsule(style: .continuous)
-                        .fill(settings.accentColor.accent1.opacity(0.12))
-                )
-                .contentShape(Capsule(style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(tint: settings.accentColor.accent1))
         .simultaneousGesture(TapGesture().onEnded { settings.hapticFeedback() })
     }
 
@@ -915,9 +903,6 @@ struct SurahInfoSheet: View {
                             // theme charts and graphics like showing how the themes change").
                             surahThemesCard
                                 .id(Self.themesAnchor)
-                            // Under the surah, not over it (Abu, 2026-11-30: "About this Surah ... should
-                            // either be removed or placed underneath Surah row").
-                            noticeCard
                             surahTafsirDoor
 
                             if let source = selectedSource {
@@ -962,6 +947,10 @@ struct SurahInfoSheet: View {
                                 .id(source.name)
                                 .textSelection(.enabled)
                             }
+
+                            // The last thing on the page (Abu, 2026-11-30: it "should either be removed or placed
+                            // underneath"): over the text, it was what the sheet opened on.
+                            noticeCard
                         }
                         .padding()
                     }
@@ -1135,7 +1124,7 @@ struct SurahInfoSheet: View {
             }
             #endif
         }
-        .modifier(SheetPresentationModifier())
+        .modifier(SheetPresentationModifier(startLarge: true))
     }
 
     private var noticeCard: some View {
@@ -1163,20 +1152,8 @@ struct SurahInfoSheet: View {
         if let surah = quranData.surah(surahNumber) {
             NavigationLink(destination: LazyDestination { SurahTafsirView(surah: surah) }) {
                 Label("Tafsir of the Whole Surah", systemImage: "text.book.closed")
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .foregroundStyle(settings.accentColor.accent1)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 12)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(settings.accentColor.accent1.opacity(0.12))
-                    )
-                    .contentShape(Capsule(style: .continuous))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.cardButton(tint: settings.accentColor.accent1))
             .simultaneousGesture(TapGesture().onEnded { settings.hapticFeedback() })
         }
     }
@@ -1273,6 +1250,11 @@ struct SurahTafsirView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
+                    if groups.count > 1 {
+                        SurahTafsirGroupsStrip(groups: groups, accent: settings.accentColor.color) { group in
+                            withAnimation(.easeInOut) { proxy.scrollTo(group, anchor: .top) }
+                        }
+                    }
                     ForEach(groups) { group in
                         SurahTafsirGroupView(surah: surah, group: group, author: selectedAuthor)
                             .id(group.id)
@@ -1318,6 +1300,54 @@ struct SurahTafsirView: View {
     }
 }
 
+/// The surah as this edition divides it: a block for each group of ayahs explained together, as wide as its
+/// ayahs, faint where the edition says nothing. A tap goes to the group.
+private struct SurahTafsirGroupsStrip: View {
+    let groups: [TafsirSurahGroup]
+    let accent: Color
+    let go: (Int) -> Void
+
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        let total = CGFloat(max(groups.last?.end ?? 1, 1))
+        VStack(alignment: .leading, spacing: 6) {
+            HeightFromWidth(height: { _ in 26 }) {
+                GeometryReader { geometry in
+                    let size = geometry.size, step = size.width / total
+                    // Too narrow for a gap between every two, neighbours take turns in a lighter shade.
+                    let gap: CGFloat = size.width / CGFloat(groups.count) > 5 ? 1.5 : 0
+                    let block = { (index: Int) -> CGRect in
+                        let from = step * CGFloat(groups[index].start - 1), wide = max(step * CGFloat(groups[index].range.count) - gap, 0.5)
+                        return CGRect(x: direction == .rightToLeft ? size.width - from - wide : from, y: 0, width: wide, height: size.height)
+                    }
+                    ZStack(alignment: .topLeading) {
+                        Canvas { context, _ in
+                            for index in groups.indices {
+                                let ink = !groups[index].hasTafsir ? 0.15 : gap == 0 && !index.isMultiple(of: 2) ? 0.55 : 0.9
+                                context.fill(Path(roundedRect: block(index), cornerRadius: gap == 0 ? 0 : 2), with: .color(accent.opacity(ink)))
+                            }
+                        }
+                        PictureScrub<Int>(find: { point in
+                            let along = direction == .rightToLeft ? size.width - point.x : point.x
+                            let ayah = min(max(Int(along / step) + 1, 1), Int(total))
+                            return groups.firstIndex { $0.range.contains(ayah) }.map { PictureSpot(id: $0, frame: block($0), corner: 2) }
+                        }, callout: { index in
+                            DataCallout(nil, value: SurahTafsirView.rangeLabel(groups[index]).localizedDigits)
+                        }, tap: { go(groups[$0].id) })
+                    }
+                }
+            }
+            Text("Each block is explained together. Tap one to go to it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        // VoiceOver has the same jump in Go to Ayah.
+        .accessibilityHidden(true)
+    }
+}
+
 /// One group of the whole-surah tafsir: its ayahs one under the next (the tafsir sheet's card, at its
 /// fixed 80%, which names the reference), then the passage. A view of its own so the passage is read only
 /// once the group is on screen.
@@ -1349,7 +1379,8 @@ private struct SurahTafsirGroupView: View {
         let arabic = author.isArabic
         VStack(alignment: .leading, spacing: 12) {
             // The card names the reference itself ("Al-Baqarah 2:1-5"), so no heading over it.
-            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8, drawsHafs: true)
+            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8, drawsHafs: true,
+                            foldsTranslations: AyahPreviewCard.hasLongTranslations(ayahs))
 
             if let content {
                 TafsirMarkdownView(

@@ -217,6 +217,18 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The shortest and the longest it is held, for the row of beads beside `countLabel`; nil where it has none.
+    var countRange: ClosedRange<Int>? {
+        switch self {
+        case .maddNatural, .maddNaturalMiniature, .idghamGhunnah, .generalGhunnah, .ikhfaaLight, .ikhfaaHeavy, .iqlaab: return 2 ... 2
+        case .maddSukoon: return 2 ... 6
+        case .maddSeparated: return 2 ... 5
+        case .maddConnected: return 4 ... 5
+        case .maddNecessary: return 6 ... 6
+        default: return nil
+        }
+    }
+
     var applicableLettersDetail: String? {
         switch self {
         case .idghamBilaGhunnah:
@@ -455,6 +467,24 @@ enum TajweedRuleAlias: String, CaseIterable {
     }
 }
 
+/// How long a rule is held, a bead to a count: solid to its shortest, pale as far as it may go, as the course's madd
+/// ruler draws it.
+struct CountBeads: View {
+    let range: ClosedRange<Int>
+    let color: Color
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(1 ... range.upperBound, id: \.self) { count in
+                Capsule()
+                    .fill(color.opacity(count <= range.lowerBound ? 1 : 0.3))
+                    .frame(width: 12, height: 7)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// One rule as the word card lists it: the color painted on the letters, under the rule's own name.
 struct TajweedWordRule: Identifiable, Hashable {
     /// The legend category whose color is painted (and whose switch hides it).
@@ -473,6 +503,8 @@ struct TajweedWordRule: Identifiable, Hashable {
         case nil: return category.countLabel
         }
     }
+    /// `countLabel` as a row of beads: the shortest it is held, and the longest.
+    var countRange: ClosedRange<Int>? { alias == nil ? category.countRange : 2 ... 2 }
     var englishTitle: String { alias?.englishTitle ?? category.englishTitle }
     var arabicTitle: String { alias?.arabicTitle ?? category.arabicTitle }
     var transliteration: String { alias?.transliteration ?? category.transliteration }

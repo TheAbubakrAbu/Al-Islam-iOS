@@ -180,6 +180,125 @@ struct MonthOfMoons: View {
     }
 }
 
+// MARK: - Two months on one ruler
+
+/// The night of a date and where it falls in both calendars: its moon, and the whole Hijri month laid over the
+/// solar months it runs through, day under day, with one line across them at the date. A finger along the ruler
+/// moves the date.
+struct TwoCalendars: View {
+    @Binding var date: Date
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    private struct Solar { let name: String; let first: Int; let last: Int }
+
+    private static let monthName = Date.FormatStyle(calendar: HijriDates.gregorian).month(.wide)
+
+    /// The solar months under a Hijri month, each by the Hijri days it covers.
+    private static func solar(_ days: [Date]) -> [Solar] {
+        var spans: [Solar] = []
+        for (index, day) in days.enumerated() {
+            let name = day.formatted(monthName)
+            if let last = spans.last, last.name == name {
+                spans[spans.count - 1] = Solar(name: name, first: last.first, last: index + 1)
+            } else {
+                spans.append(Solar(name: name, first: index + 1, last: index + 1))
+            }
+        }
+        return spans
+    }
+
+    var body: some View {
+        let parts = HijriDates.hijri.dateComponents([.year, .month, .day], from: date)
+        let year = parts.year ?? 1448, month = parts.month ?? 1, chosen = parts.day ?? 1
+        let days = (1 ... HijriDates.days(inMonth: month, of: year)).map { HijriDates.date(year, month, $0) }
+        let night = days[min(max(chosen, 1), days.count) - 1], phase = MoonPhase.on(night)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 14) {
+                MoonPhaseView(date: night, diameter: 56, fades: false)
+                    .frame(width: 84, height: 84)
+                    .background(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(LinearGradient(colors: [Color(red: 0.04, green: 0.06, blue: 0.17), Color(red: 0.10, green: 0.14, blue: 0.32)], startPoint: .top, endPoint: .bottom))
+                    )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("The moon that night")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Text(phase.name)
+                        .font(.headline)
+                    Text(phase.illumination.formatted(.percent.precision(.fractionLength(0))))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+
+            ruler(days: days, solar: Self.solar(days), month: month, chosen: chosen, night: night) {
+                date = HijriDates.date(year, month, $0)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func ruler(days: [Date], solar: [Solar], month: Int, chosen: Int, night: Date, move: @escaping (Int) -> Void) -> some View {
+        let lunar = appearance.accent, other = DataPalette.categorical(0)
+        let solarDay = HijriDates.gregorian.component(.day, from: night)
+        return GeometryReader { geometry in
+            let size = geometry.size, step = size.width / CGFloat(days.count), mirrored = direction == .rightToLeft
+            /// The left edge of a run of days, however the ruler runs.
+            let left = { (first: Int, last: Int) -> CGFloat in mirrored ? size.width - CGFloat(last) * step : CGFloat(first - 1) * step }
+            let at = left(chosen, chosen) + step / 2
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    func bar(_ name: String, first: Int, last: Int, top: CGFloat, color: Color) {
+                        let box = CGRect(x: left(first, last) + 1, y: top, width: CGFloat(last - first + 1) * step - 2, height: 30)
+                        context.fill(Path(roundedRect: box, cornerRadius: 8), with: .color(color.opacity(0.2)))
+                        for day in first ..< last {
+                            let x = mirrored ? size.width - CGFloat(day) * step : CGFloat(day) * step
+                            var tick = Path()
+                            tick.move(to: CGPoint(x: x, y: top + 23)); tick.addLine(to: CGPoint(x: x, y: top + 30))
+                            context.stroke(tick, with: .color(color.opacity(0.6)), lineWidth: 1)
+                        }
+                        let fit = WordFit.size(name, from: 13, weight: .semibold, width: box.width - 8)
+                        if fit >= 7 {
+                            context.draw(Text(name).font(.system(size: fit, weight: .semibold)).foregroundColor(.primary), at: CGPoint(x: box.midX, y: top + 12))
+                        }
+                    }
+                    bar(monthNames[month - 1], first: 1, last: days.count, top: 24, color: lunar)
+                    for span in solar { bar(span.name, first: span.first, last: span.last, top: 58, color: other) }
+
+                    var line = Path()
+                    line.move(to: CGPoint(x: at, y: 20)); line.addLine(to: CGPoint(x: at, y: 92))
+                    context.stroke(line, with: .color(.primary), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                    func number(_ value: Int, y: CGFloat, color: Color) {
+                        let mark = context.resolve(Text(value.formatted()).font(.system(size: 13, weight: .bold)).foregroundColor(color))
+                        let wide = mark.measure(in: size).width / 2
+                        context.draw(mark, at: CGPoint(x: min(max(at, wide), size.width - wide), y: y))
+                    }
+                    number(chosen, y: 9, color: lunar)
+                    number(solarDay, y: 103, color: other)
+                }
+                PictureScrub<Int>(find: { point in
+                    let along = mirrored ? size.width - point.x : point.x
+                    let day = min(max(Int(along / step) + 1, 1), days.count)
+                    return PictureSpot(id: day, frame: CGRect(x: left(day, day), y: 24, width: step, height: 64))
+                }, callout: { _ in nil }, tap: move, reached: move, ringed: false)
+            }
+        }
+        .frame(height: 112)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(chosen.formatted()) \(monthNames[month - 1]), \(HijriDates.text(night))"))
+        .accessibilityAdjustableAction { way in
+            move(min(max(chosen + (way == .increment ? 1 : -1), 1), days.count))
+        }
+    }
+}
+
 // MARK: - The year as a wheel
 
 /// The twelve months round a wheel, each as long as it is this year, with the days that are marked in it,
@@ -654,6 +773,7 @@ struct HijriPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "moonRow")
                 Section {
                     DataChartBlock(title: String(localized: "Slide round the month and watch its moon"), note: nil) { MonthOfMoons(year: year, month: month, day: day, shift: shift) }
                 } header: {

@@ -716,6 +716,7 @@ final class PhoneRakahCounterSession: ObservableObject {
 
 /// The Rakah Counter resource: how many rakahs, Start, and how it counts.
 struct RakahCounterPhoneView: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -887,8 +888,28 @@ struct RakahCounterPhoneView: View {
                 // The rows' size, not the header's: on the Section it shrank the header too.
                 Group {
                     if hasCamera {
-                        Text(String(localized: "Put the phone where your chest comes down, between where your knees and your hands will be.").namingThisDevice)
-                        Text(String(localized: "A sujood counts when your body stays over the phone for about a second. The number changes as you rise from the second sujood.").namingThisDevice)
+                        let place = Text(String(localized: "Put the phone where your chest comes down, between where your knees and your hands will be.").namingThisDevice)
+                        // The words beside the mat, and under it at the largest text sizes.
+                        Group {
+                            if dynamicTypeSize.isAccessibilitySize {
+                                VStack(alignment: .leading, spacing: 10) {
+                                    PhoneOnMat()
+                                    place.fixedSize(horizontal: false, vertical: true)
+                                }
+                            } else {
+                                HStack(spacing: 16) {
+                                    PhoneOnMat()
+                                    place.fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                        }
+                        .padding(.vertical, 4)
+                        VStack(alignment: .leading, spacing: 8) {
+                            RakahChangeLine()
+                            Text(String(localized: "A sujood counts when your body stays over the phone for about a second. The number changes as you rise from the second sujood.").namingThisDevice)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 4)
                         Text("Sujūd close together are one rakʿah. If it sees only one of your two, the number moves on once you are standing again.")
                         Text("It shows when the tashahhud comes and when you are in the last rakah. Sujood as-sahw at the end adds nothing.")
                         Text(String(localized: "Lifting the phone pauses the count until you put it down again.").namingThisDevice)
@@ -976,7 +997,7 @@ struct RakahCounterPhoneView: View {
 
     /// The counting screen has closed: ask, once, when the tracker has no answer for that prayer.
     /// Not of someone who put the tracker away by hand (its three answers still sit under LAST
-    /// PRAYER); a tracker Simple Mode leaves off the tab still asks (`raisesRakahTrackerQuestion`).
+    /// PRAYER); a tracker still waiting for its first mark asks (`raisesRakahTrackerQuestion`).
     private func askAboutLastPrayer() {
         #if HAS_ADHAN
         guard owesQuestion else { return }

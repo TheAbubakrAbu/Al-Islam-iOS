@@ -1017,6 +1017,75 @@ struct FigureSplitView: View {
     }
 }
 
+// MARK: - One thing answered by another
+
+/// Two columns of short words, each on the left leading to the one beside it.
+struct FigurePairs: Equatable {
+    struct Row: Equatable {
+        let left: String, right: String
+        /// Where the right is written, over its words: an āyah's number.
+        var place = ""
+        init(_ left: String, _ right: String, _ place: String = "") { self.left = left; self.right = right; self.place = place }
+    }
+    let left: String, right: String
+    let rows: [Row]
+    var leftPaint = 1, rightPaint = 2
+}
+
+struct FigurePairsView: View {
+    let pairs: FigurePairs
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let down = typeSize.isAccessibilitySize
+        VStack(spacing: down ? 16 : 8) {
+            if !down {
+                HStack(alignment: .bottom, spacing: 24) { head(pairs.left, pairs.leftPaint); head(pairs.right, pairs.rightPaint) }.accessibilityHidden(true)
+            }
+            ForEach(pairs.rows.indices, id: \.self) { index in
+                let row = pairs.rows[index]
+                Group {
+                    if down {
+                        VStack(spacing: 3) {
+                            head(pairs.left, pairs.leftPaint); cell("", row.left, pairs.leftPaint)
+                            FigureArrow(down: true).frame(width: 14, height: 16)
+                            head(pairs.right, pairs.rightPaint); cell(row.place, row.right, pairs.rightPaint)
+                        }
+                    } else {
+                        HStack(spacing: 3) {
+                            cell("", row.left, pairs.leftPaint)
+                            FigureArrow().frame(width: 18, height: 14)
+                            cell(row.place, row.right, pairs.rightPaint)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(pairs.left): \(row.left). \(pairs.right): \([row.place, row.right].filter { !$0.isEmpty }.joined(separator: ", "))."))
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func head(_ words: String, _ paint: Int) -> some View {
+        Text(verbatim: words).font(.caption.weight(.heavy)).foregroundStyle(FigurePaint.color(paint)).multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)
+    }
+
+    /// The two of a row fill its height, whichever has more words.
+    private func cell(_ place: String, _ words: String, _ paint: Int) -> some View {
+        VStack(spacing: 1) {
+            if !place.isEmpty { Text(verbatim: place).font(.caption.weight(.heavy)).monospacedDigit() }
+            Text(verbatim: words).font(.caption)
+        }
+        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 8).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .figureBox(FigurePaint.color(paint), strength: 0.14)
+    }
+}
+
 /// A card's head or its foot: rounded at that end only.
 private struct HalfRounded: Shape {
     let top: Bool

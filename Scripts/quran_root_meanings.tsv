@@ -1,0 +1,1652 @@
+# What every root of the Quran means: root <tab> meaning <tab> how the meaning runs through its words.
+#
+# The app's own words (Abu approved the wording on twenty of them, 2026-12-31). Each line was checked against
+# Ibn Faris (Maqayis al-Lughah) and ar-Raghib (al-Mufradat); neither book is copied. Where scholars differ the
+# line gives both views or says so, and no line explains an attribute of Allah away.
+#
+# The letters are spelled as Morphology.json.xz spells them (a hamza is a bare alif) and stand in its order.
+# The third column is needed where a root has three dictionary forms or more. After a change run
+# python3 Scripts/build_quran_roots.py, which refuses a line that is too long, has a dash or Arabic letters,
+# names an ayah without the root, or names a word the root does not have in the Quran.
+د ع و	To call someone toward you with your voice; so to pray, and to invite.	daʿā, he called; duʿāʾ, calling on Allah; daʿwah, a call; dāʿī, one who calls; yaddaʿūn, they ask for (36:57).
+ر ج ل	The foot; so one who goes on foot; and a man.	arjul, feet; rajil, soldiers on foot (17:64); rajul, a man; rijāl, men, or people on foot (22:27).
+ف ق د	To miss what one once had; so to look for what is missing.
+خ و ن	To break a trust, to fall short of the loyalty that is owed.	khānū, they betrayed; khiyānah, betrayal; khawwān, one who betrays again and again; khāʾinah, a sly glance (40:19).
+ث و ي	To stay in a place and settle; so a home, a final lodging.
+ر ق د	To sleep; so the place where one sleeps.
+ض ف د ع	A frog.
+س ج ر	To fill up; and to feed a fire until it blazes.	yusjarūn, they are burned (40:72); masjūr, a sea filled, or set on fire (52:6); sujjirat, the same of the seas (81:6).
+ق س ط	A fair share. To give people theirs is justice; to take it from them is injustice.	al-qisṭ, justice; al-muqsiṭīn, those who are fair (5:42); al-qāsiṭūn, the unjust (72:14).
+ق د س	To be pure, to be holy, free of every fault.	al-quddūs, the One free of every fault; nuqaddis, we declare You holy (2:30); al-muqaddasah, the holy land (5:21).
+و ن ي	To grow weak and slow down (20:42).
+ر س و	To be fixed firm and still; so the mountains, and a ship at rest.	arsāhā, He fixed them firm (79:32); rawāsī, firm mountains; mursā, coming to rest, as of a ship (11:41) and the Hour.
+ش ط ط	To go too far; so to speak or judge in a way that is far from right.
+ش ع ل	To blaze up; so white hair spreading over the head like fire (19:4).
+ع ل و	To be high, to rise above; and, of people, to be proud and overbearing.	al-ʿAliyy, the Most High; ʿalā, he rose up in pride (28:4); taʿālaw, come; ʿilliyyūn, a high place (83:19).
+ف ت ي	To be young and fresh; also to give a ruling that makes a matter clear.	fatā, a young man, a servant; fityah, the youths of the Cave (18:13); yastaftūnak, they ask you for a ruling (4:127).
+ب ل و	To wear out; so to test, trying a person with ease and with hardship.	yablā, it wears out (20:120); ibtalā, He tested (2:124); balāʾ, a test; nablūkum, We test you, by bad and good (21:35).
+ر ج ز	To shake; so a punishment that strikes people; also filth, and idols (74:5).
+و س ط	The middle; so what is best and fairest, since it leans to neither side.	wasaṭ, fair and best, said of the Muslim nation (2:143); wusṭā, the middle prayer (2:238); awsaṭ, the fairest (68:28).
+س ق ف	A roof, raised high over what is below; the sky is called one (21:32).
+و ث ق	To tie tight; so a binding promise that is not to be broken.	wathāq, the rope that binds a captive (47:4); mīthāq, a solemn covenant; wuthqā, the firmest, a sure hold (2:256).
+د س و	To hide a thing and press it down; so to bury the soul under its sins.
+ق و ل	To say; speech.	qāla, he said; qul, say; qawl, a saying.
+ح س س	To sense a thing, to feel it; also to kill.	aḥassa, he sensed (3:52); taḥassasū, seek news (12:87); ḥasīs, a faint sound (21:102); taḥussūnahum, killing them (3:152).
+ر د م	To fill a gap with stone; so a strong barrier.
+د خ ل	To enter, to go inside; so also a deceit slipped into a thing.	dakhala, he entered; yudkhilu, He lets in; mudkhal, an entrance (17:80); dakhal, a hidden deceit (16:92).
+ف خ ر	To boast, to count up what one is proud of; also baked clay.	fakhūr, a boaster; tafākhur, boasting to one another (57:20); al-fakhkhār, pottery, which rings when struck (55:14).
+ذ ر و	To scatter, as the wind blows dust and straw apart.	tadhrū, the winds scatter it (18:45); dhāriyāt, the scattering winds (51:1); dharw, a scattering (51:1).
+ش ح ن	To fill up, to load; said of a ship full of people and goods.
+د س ر	To push hard, to drive in; so the nails driven into a ship's planks.
+ف ك ر	To turn a thing over in the heart, to reflect on it.
+و ل ج	To go into a thing, above all through a narrow way.	yalij, it goes through (7:40); yūlij, He makes the night go into the day (22:61); walījah, a friend let in on secrets (9:16).
+ر ف ث	Intimate talk one is shy to say aloud; so intimacy between husband and wife.
+ر ه ط	A small band of men, up to ten; also a man's own clan (11:91).
+ع ف و	To leave, to let go; so to pardon. Also what is extra, more than is needed.	ʿafā, he pardoned; ʿafuww, One who pardons much; ʿafw, what you can spare (2:219); ʿafaw, they grew in number (7:95).
+ص ب ا	To leave one religion for another; it names the Sabians, a religious people of old.
+ب ل د	A land or region; so a town or city, Makkah above all.
+ز خ ر ف	Gold and showy decoration; so pretty words that deceive (6:112).
+ع ص و	A staff, a stick to lean on.
+ا ر ض	The earth, the ground beneath the sky; also a land or country.
+ف ي ا	To return, above all to what is good.	fāʾat, it returned (49:9); yatafayyaʾ, shadows turn (16:48); afāʾa, He gave back, as gains won without a battle (59:6).
+ف و ق	Above, over; also to return, as one wakes from a faint.	fawq, above; afāqa, he came to himself again (7:143); fawāq, a pause, a turning back (38:15).
+ص ف ف	To line up, to set in a straight row.	ṣaff, a row; maṣfūfah, set in rows; ṣāffāt, birds with their wings spread in a line (24:41).
+د م د م	To destroy a people, covering them over with punishment.
+ج م ع	To join together what was apart, to gather it.	jamaʿa, he gathered; jamīʿ, all together; ajmaʿū, they agreed as one (12:15); jumuʿah, Friday, when people gather (62:9).
+ط و ف	To go around a thing; so also what closes in all around, like a flood.	ṭāʾifīn, those who circle the House (2:125); ṭāʾifah, a group of people; ṭūfān, the flood of Nuh (29:14).
+غ ر ر	To catch someone off guard; so to deceive with a false hope.	gharra, he deceived; ghurūr, deception; al-gharūr, the deceiver, above all Satan (31:33).
+ر ك س	To turn a thing over on its head; so to throw someone back to what they had left.
+خ ب ر	To know a thing from the inside; so news, which brings knowledge.	khabīr, fully aware; khubr, full knowledge (18:68); khabar, news (27:7); akhbār, the news the earth will tell (99:4).
+ت ي ه	To wander lost, not knowing the way.
+ا ب د	Time without end: forever; and after "not", never.
+ش م س	The sun, always on the move.
+ز ف ف	To hurry along with quick, light steps.
+ف ض ل	What is over and above; so bounty, favor, and to be better than another.	faḍl, bounty, more than what is due; faḍḍala, he favored one over another; yatafaḍḍal, he sets himself above you (23:24).
+ط ع م	To taste, to eat; so food, and to feed others.	ṭaʿām, food; aṭʿama, he fed; istaṭʿamā, the two asked for food (18:77); ṭaʿm, taste (47:15).
+ب و ا	To go back to a place and settle; so to come back carrying something, as guilt.	bāʾa, he came back with Allah's anger on him (3:162); bawwaʾnā, We settled them (10:93); tabawwaʾā, settle, you two (10:87).
+ع ب ا	A load, a weight; so to give weight to someone, to care about them.
+ج م د	To turn solid, as water freezes; so to stand firm, without moving.
+ه د ي	To go in front and show the way; so guidance, and a gift sent to someone.	hadā, he guided; hudā, guidance; ihtadā, he took the right way; hadiyyah, a gift; hady, an animal sent as an offering (5:95).
+ا ل ل	A bond that must be honored, whether of family or of promise.
+ح ظ ر	To fence off; so what is kept back, and a man who builds a pen for his animals.
+ح ر ك	To move; the opposite of being still.
+ع ص م	To hold fast; so to protect, to keep from harm.	yaʿtaṣim, holds fast to Allah (3:101); yaʿṣimuka, He protects you (5:67); ʿāṣim, a protector; ʿiṣam, marriage ties (60:10).
+ج ن ب	The side; so to keep to one side, away from a thing.	janb, the side of the body; ijtanabū, they kept away (39:17); junub, kept from prayer until bathing (4:43).
+ن و ر	Light that spreads; and fire, which gives light.	nūr, light; nār, fire, most often the Fire of Hell; munīr, giving light (33:46).
+ك ل ح	To scowl horribly, the lips drawn back from the teeth (23:104).
+د ب ب	To creep, to move lightly over the ground; so any creature that moves on the earth.
+ب ت ر	To cut off short; so one cut off from all good, with none to carry on his name.
+ح ف ف	To line a thing on its sides, to surround it.
+ث ل ل	A large company of people.
+ن ط ف	A drop of clear water; so the drop of fluid from which a person is made.
+ب ك ر	The early part of a thing; so morning, and what is still new or young.	bukrah, early morning; ibkār, the early hours (3:41); bikr, a cow too young to calve (2:68); abkār, virgins (56:36).
+ع ي ب	A fault, a flaw; so to spoil a thing by giving it one.
+ج ب ر	High beyond reach, with power to compel: a name of Allah; in people, a tyrant.
+ع ش ر	Ten; also to live closely with others.	ʿashr, ten; miʿshār, a tenth (34:45); ʿashīrah, close family (26:214); ʿāshirūhunna, live with them kindly (4:19).
+ح ل ف	To swear an oath, which binds the one who swears it.
+ب و ب	A door or a gate, the way into a place.
+د و ن	Close to a thing but short of it; so below it, less than it, or other than it.
+س ب ق	To go ahead, to get there before others.	sabaqa, he went ahead; sābiq, one who is in front; nastabiq, we were racing (12:17); masbūq, outrun (56:60).
+ر م م	To be worn out and decayed, as old bones are.
+د س س	To push a thing into hiding, as one buries it in the soil.
+ع ك ف	To stay with a thing and not leave it, out of devotion.	ʿākif, one who stays on, as in the mosque (2:187); yaʿkufūn, they keep to their idols (7:138); maʿkūf, held back (48:25).
+ز ح ف	To move forward slowly, as a child crawls; so an army advancing in a mass.
+ن ض ر	Beauty that is bright and fresh, as on a happy face.
+ح ي ر	To be confused, going back and forth without finding the way.
+ف ض ح	To uncover someone's faults, to shame them before others.
+م س خ	To change a thing from its form into a worse one (36:67).
+ف ر ق	To set two things apart; so a group, and the telling of truth from falsehood.	faraqnā, We parted the sea (2:50); farīq, a group; al-furqān, what parts true from false; yafraqūn, they are afraid (9:56).
+ت ف ث	The dust, uncut nails and untrimmed hair that pilgrims clean away.
+ع ز م	To make up one's mind firmly, to decide and not turn back.
+ح ط ب	Wood gathered for burning.
+ب ر ا	To be clear and free of a thing; also to create.	barīʾ, innocent, having no part in; barāʾah, a cutting of ties (9:1); bāriʾ, the Maker (59:24); bariyyah, creatures (98:6).
+ع و ن	To help, to give support.	nastaʿīn, we ask You for help (1:5); taʿāwanū, help one another (5:2); mustaʿān, the One asked for help (12:18).
+ط م ن	To be still and settled after being troubled; so a heart at rest.	taṭmaʾinn, hearts find rest (13:28); muṭmaʾinn, at peace in faith (16:106); muṭmaʾinnah, the soul at peace (89:27).
+ض ح و	The bright morning, once the sun is well up; and to be out in its heat.
+و ز ر	A heavy load; so sin, which a person must carry; also a refuge.	wizr, a load, a sin; wāzirah, one who carries; wazīr, a helper who shares the load (20:29); wazar, a refuge (75:11).
+ج ل ل	To be great; so majesty, a word used of Allah.
+ج ر ز	To cut off; so bare land, where nothing grows.
+ع ث و	To spread corruption, to do great harm in the land.
+ص ب و	A young child; also to lean toward a thing with longing, as the young do (12:33).
+ن ب ت	To grow up out of the earth; so plants.	nabāt, plants; tanbut, it grows (23:20); anbata, He made grow, said of crops and of Maryam (3:37).
+ل د د	To argue fiercely and refuse to yield.
+ل ح ي	The jawbone, and the beard that grows on it (20:94).
+ه ج ع	To sleep at night (51:17).
+ع ذ ر	An excuse; to give a reason that would clear one of blame.	ʿudhr, an excuse (18:76); yaʿtadhirūn, they make excuses (9:94); muʿadhdhirūn, those who came with excuses (9:90).
+ظ م ا	Thirst; to be in need of water.	ẓamaʾ, thirst (9:120); taẓmaʾ, you feel thirst (20:119); ẓamʾān, a thirsty man fooled by a mirage (24:39).
+س ل س ل	A chain, link after link.
+ع ض ل	To be tight and hard; so to hold a woman back from what is her right.
+ك ب ر	To be big, to be great; so old age, and the pride of thinking oneself great.	kabīr, great, or old; al-kibar, old age (2:266); istakbara, he was too proud; takbīr, declaring that Allah is great (17:111).
+ق ل ع	To pull out, to leave a place; so to stop, as rain does.
+ن ق ع	Dust that rises into the air, as from running horses (100:4).
+ه ب ط	To go down, to come down to lower ground.
+ق ل ل	To be little or few; so to lift a load as if it were little.	qalīl, little, few; yuqallil, He makes you seem few (8:44); aqallat, the winds lift heavy clouds (7:57).
+ش ط ر	Half of a thing; also the direction one faces.
+ن و ق	A she-camel; in the Quran, the one sent as a sign to the people of Salih.
+س ر ج	A lamp that burns and gives light; the sun is called one (71:16).
+ق و ع	Flat, open land with no rise in it.
+ق ت ل	To kill, to take a life.	qatala, he killed; qātala, he fought, one side against the other; qitāl, fighting; al-qatlā, those killed (2:178).
+خ د ع	To hide what one means; so to trick and deceive.	yukhādiʿūn, they try to trick Allah and the believers; yakhdaʿūn, they trick only themselves (2:9).
+ق ث ا	Cucumbers.
+ا خ و	A brother or sister, by birth, by people or by faith.	akh, a brother; ukht, a sister; ikhwah, brothers, as all believers are (49:10).
+ف ت ا	To stop; it is said with "not", so it means to keep on doing.
+ب ر ر	True goodness, dutiful and kind; also dry land, the opposite of the sea.	birr, goodness in faith and in deeds (2:177); abrār, the truly good; tabarrū, you do good (2:224); barr, dry land.
+ع ق ب	The heel; so what comes after: an end, a result. Also a steep path.	aʿqāb, heels; ʿāqibah, how a thing ends; ʿiqāb, punishment, which follows the deed; ʿaqabah, the steep path (90:11).
+ط ل ح	The name of a tree: in the best known view, the banana.
+ا ف ك	To turn a thing away from how it should be; so a lie, truth turned around.	ifk, a lie; affāk, a great liar (26:222); yuʾfakūn, they are turned away; muʾtafikāt, towns overturned (9:70).
+س ا ل	To ask, for an answer or for something you need.	saʾala, he asked; sāʾil, one who asks, or begs; masʾūl, to be asked about (17:34); suʾl, a request (20:36).
+ج ب ت	Magic, and anything false that is worshiped besides Allah.
+ق ض ض	To give way and fall, as a wall does.
+د ه ي	To strike with something terrible; so a disaster.
+ن ف خ	To blow into a thing: a fire, a trumpet, or a shape of clay.
+د ف ا	Warmth, and whatever keeps the cold away.
+ك ظ م	To shut in and hold back, like the breath; so to keep anger or grief inside.	kāẓimīn, those who hold back anger (3:134); kaẓīm, full of grief kept inside (12:84); makẓūm, choked with grief (68:48).
+ج و ز	To cross a place and leave it behind; so to pass over a person's faults.
+ي م م	To head for a thing on purpose, as in tayammum for prayer; also the sea, or a great river.
+ب ي ت	A house, a place to spend the night; so to do a thing by night.	bayt, a house; yabītūn, they spend the night (25:64); bayyata, he planned by night (4:81); bayāt, by night (7:4).
+ح ن ج ر	The throat.
+ع ر ر	To come up to someone in need; so a poor person who comes hoping to be given.
+ر ج ع	To go back to where one was, to return.	rajaʿa, he returned; marjiʿ, the return to Allah; rajʿ, the rain that keeps returning (86:11).
+ن ب ذ	To throw a thing aside as worthless; so to go off alone, away from people (19:16).
+ل ج ا	To run to a place for safety; so a refuge.
+ج ن ف	To lean away from what is right and fair.
+ر ع ب	Terror that fills the heart.
+ل غ و	What counts for nothing; so empty, useless talk.	laghw, empty talk, or an oath not meant (2:225); lāghiyah, an idle word (88:11); ilghaw, drown it in noise (41:26).
+ع ص ب	To bind tightly; so a close, united group, and a hard, tense day.
+و س و س	A faint sound, a whisper.	waswasa, he whispered; al-waswās, the whisperer (114:4).
+ط م ع	A strong hope in the heart, a longing for something.
+ن ص ي	The forelock, the hair at the front of the head, by which one is seized and led.
+س ي ر	To move along, to journey, by night or by day.	sāra, he set out; sīrū, travel (6:11); sayyārah, a caravan (12:19); suyyirat, the mountains are set moving (81:3).
+ك ب ك ب	To be hurled down, tumbling over and over.
+ك ن س	To go into hiding, as a gazelle does in its den; so stars that hide (81:16).
+ح ي ي	Life, the opposite of death; also to feel shy or ashamed.	ḥayy, alive; aḥyā, He gave life (2:164); taḥiyyah, a greeting that wishes life (24:61); istiḥyāʾ, shyness (28:25).
+ق ر ن	To join one thing to another, to tie together; also a horn.	qarn, a generation, joined in one time; qarīn, a constant companion; muqarranīn, chained together (14:49).
+ق ر ي	To gather; so a town, where people gather.
+س ف ن	To shave a surface; so a ship, which cuts along the face of the water.
+م ه ن	To be low and of little worth; so weak, looked down on.
+ف ز ع	Sudden fright, terror.	al-fazaʿ, the great terror of the Last Day (21:103); faziʿū, they were terrified; fuzziʿa, the terror is lifted (34:23).
+ض ر ب	To strike; from it, to set out through the land, and to set forth an example.	ḍaraba is all three: striking, traveling (4:101) and giving an example (14:24).
+ص ل ب	To be hard and firm; so the backbone. Also to crucify.	ṣulb, the backbone (86:7); aṣlābikum, your own loins (4:23); mā ṣalabūhu, they did not crucify him (4:157).
+ز ي ل	To move apart, to separate; and with "not" before it, to go on without stopping.
+د ح ض	To slip and lose one's footing; so an argument that cannot stand.	yudḥiḍū, to make the truth slip (18:56); dāḥiḍah, unable to stand (42:16); mudḥaḍīn, those who lost (37:141).
+ب د ل	To put one thing in place of another; so to exchange, to change.	baddala, he changed; yastabdil, He puts others in your place (47:38); badal, an exchange (18:50).
+خ ر ص	To guess; so to lie, saying what one does not know.
+ا ن ف	The nose; also the start of a thing, so what was said just now.
+ر م ح	A spear.
+ص ل ص ل	Dry clay that rings when it is struck.
+ا ف ف	The sound a person makes when annoyed or disgusted, like "ugh".
+غ س ل	To wash a thing clean with water.	taghtasilū, you bathe (4:43); mughtasal, water to wash in (38:42); ghislīn, what runs off the wounds in the Fire (69:36).
+ن و م	Sleep, when the body is still and at rest.	nawm, sleep; manām, sleep, or a dream seen in it (37:102); nāʾimūn, people asleep (7:97).
+ك و ي	To burn the skin with hot metal, to brand (9:35).
+ب ر ص	A skin disease that leaves white patches.
+ط غ ي	To go past the limit, as a flood does; so to rebel and do great wrong.	ṭaghā, he went too far, and water flooded (69:11); ṭughyān, defiance; ṭāghūt, what is worshiped besides Allah.
+ك ف ل	To take someone into one's care and answer for him; also a share.	yakful, he takes care of (3:44); kafīl, a guarantor (16:91); kifl, a share (4:85); Dhul-Kifl, a man's name (21:85).
+س ت ر	To cover, to screen from sight.	sitr, a shelter from the sun (18:90); mastūr, hidden from view (17:45); tastatirūn, you hide yourselves (41:22).
+ط ر ف	The edge or end of a thing; also the glance of an eye.
+ذ ع ن	To give in readily, to obey without resisting.
+ج و ر	To turn off the path; also to be a neighbor, and to give someone protection.	jār, a neighbor (4:36); jāʾir, off the path (16:9); istajāraka, he asks you for safety (9:6); yujīr, He protects (23:88).
+ش ه ب	White light in the dark; so a bright flame, and the fires that shoot across the sky.
+س ر ع	To be quick; the opposite of slow.	sarīʿ, swift; yusāriʿūn, they hurry, to good (3:114) or to sin (5:62); sirāʿ, hurrying from the graves (50:44).
+و ح ي	To pass knowledge to someone quickly and quietly; so revelation from Allah.
+ف ر ح	To be glad; a joy that may be right, or may be proud and careless.
+ف ر ع	The top of a thing, what rises high; so the branches of a tree.
+ا ز ر	Strength; so to back someone up and make him strong.
+ب ق ع	A patch of land that stands apart from the land around it.
+ن ج د	High ground; so the two clear roads, good and evil (90:10).
+س م د	To carry on with the head held high; so to play and pay no attention.
+م س ك	To hold on to a thing and keep it from going; also musk.	amsaka, he held back; istamsaka, he took firm hold (2:256); yumassikūn, they hold fast (7:170); misk, musk (83:26).
+ب ذ ر	To scatter seed; so to scatter wealth, wasting it.	tubadhdhir, you waste (17:26); tabdhīr, throwing wealth about like seed; mubadhdhirīn, those who waste it (17:27).
+ر و د	To go back and forth in search of a thing; so to want; also gently, slowly.	arāda, he wanted; turāwidu, she tries to tempt him (12:30); ruwayd, gently, for a little while (86:17).
+م ي ل	To lean to one side; so to be unfair, or to rush upon someone.	tamīlū, you lean to one wife only (4:129); mayl, a leaning (4:27); maylah, one sudden attack (4:102).
+م ز ج	To mix; so what is blended into a drink.
+ف ر ث	What lies in an animal's stomach, crumbled and half digested.
+م ك ر	To plan in secret, turning someone from his aim before he knows it.	makara, he plotted; makr, a plot, a plan; mākirīn, those who plan, and Allah is the best of them (3:54).
+ر د د	To turn a thing back, to return it.	radda, He turned them back (33:25); irtaddū, they turned back from faith (47:25); yataraddadūn, they waver (9:45).
+ا ر ك	A cushioned couch under a canopy, where the people of Paradise recline.
+ر ق ب	To stand upright and watch closely; so the neck, and a slave, called by the neck.	raqīb, one who watches; yataraqqabu, looking about in fear (28:18); raqabah, a neck, meaning a slave to be freed (90:13).
+ل س ن	The tongue; so a language, which the tongue speaks.
+ه م ر	To pour down hard, as heavy rain (54:11).
+خ ش ي	To fear; often a fear mixed with awe, from knowing what is feared.
+م ر ر	To pass by; so one time, a turn. Also bitter, the opposite of sweet.	marra, he passed by (2:259); marrah, one time; amarr, more bitter (54:46); mirrah, strength (53:6).
+س ل ح	A weapon, anything used for fighting.
+ا ث ل	The tamarisk, a tall desert tree with thin leaves and good wood.
+ش ع ب	To split into branches; so a people with its tribes, and a shadow in three parts (77:30).
+ط ع ن	To stab, as with a spear; so to attack with words.
+غ ط ش	Dimness, as in weak eyes; so to make the night dark.
+ح و ي	To gather in and hold; so the insides of an animal; also a dark color.
+ت س ع	Nine.
+ص ب ب	To pour down from above.
+س ل و	Comfort that takes sorrow away; and a bird like the quail, sent down as food.
+ف ط ر	To split open; so to bring something into being for the first time.	faṭara, he brought into being; fiṭrah, our inborn nature (30:30); infaṭarat, it split (82:1); fuṭūr, cracks (67:3).
+خ ض د	To bend a soft branch; so a tree with its thorns taken off.
+ن ض خ	To gush out strongly, as a spring full of water does.
+د ف ع	To push a thing away; so to drive off harm, to defend; also to hand over.	idfaʿ, push back (23:96); dāfiʿ, one who can turn it away; yudāfiʿu, He defends (22:38); dafaʿtum, you handed over (4:6).
+و ح د	One, with no other beside it.	wāḥid, one; waḥdahū, He alone; waḥīd, all by himself (74:11).
+ث ج ج	To pour down hard and in plenty, like heavy rain.
+ع ذ ب	Painful punishment; also, as a separate word, water that is sweet to drink.	ʿadhāb, punishment; ʿadhdhaba, He punished; ʿadhb, sweet water (25:53).
+ف ر ي	To cut a hide to shape; so to make up a lie.	iftarā, he made up a lie; muftarā, made up (28:36); fariyy, a shocking thing (19:27).
+ب ط ا	To be slow; so to hang back, or to hold others back.
+س ب ط	To spread out from one root; so the tribes that came from the sons of Yaqub.
+ا ج ج	To blaze, to burn; so water so salty that it burns.
+ع م ي	To be blind, in the eyes or in the heart; and to be hidden from sight.	aʿmā, blind; ʿamiya, he was blind to it (6:104); ʿamīn, blind at heart (7:64); ʿummiyat, it was hidden from you (11:28).
+ق ط ع	To cut off, to separate one thing from another.	yaqṭaʿūn, they cut ties (2:27); taqaṭṭaʿa, it was severed (6:94); qiṭʿ, a part of the night (11:81).
+ل ح ن	To turn speech from its plain way; so a tone that gives the speaker away (47:30).
+ا د ي	To bring a thing to where it is due; so to hand over, to pay in full.
+ح س م	To cut off for good; so days of wind, one after another, that finished a people.
+م ت ن	To be hard and strong all the way through; so firm.
+س ه و	To let the mind wander off; so to be careless, as some are of their prayer (107:5).
+ق و س	A bow, for shooting arrows.
+ح د ق	To go all around a thing; so a garden closed in on all sides.
+ض ي ع	To be lost, to go to waste; and to neglect a thing until it is lost.
+ض غ ن	A grudge, hatred kept hidden in the heart.
+ع ل ن	To be out in the open; the opposite of secret.
+ه ر ع	To rush along as if driven from behind.
+غ د ر	To leave a thing behind, to leave it out.
+ف ي ض	To overflow, as water and tears do; so for people to pour out together.
+م د د	To draw a thing out long; so to spread it, and to add more to it.	madda, He spread the earth (13:3); amadda, he gave more; muddah, a set term (9:4); midād, ink (18:109).
+س ر د ق	The walls of a great tent, closing in on every side. A borrowed word.
+ل ه م	To swallow; so to inspire, putting a thing deep into the soul (91:8).
+ش ج ر	A tree, its branches rising and crossing; so to be tangled up in a quarrel.	shajarah, a tree; shajar, trees and plants; shajara, it became a quarrel, tangled like branches (4:65).
+م ص ر	A border; so a city with its limits (2:61), and the land of Egypt (12:21).
+ل و ذ	To take cover behind something; so to slip away hiding behind others (24:63).
+غ ث و	The scum and dead leaves a flood carries along; so what is worthless.
+ح ل ل	To untie a knot; so to be allowed; also to stop and stay in a place.	ḥalāl, allowed; aḥalla, He allowed (2:275); taḥillah, release from an oath (66:2); taḥullu, it lands by their homes (13:31).
+ح ب ل	A rope; so a bond that ties people, and the great vein of the neck.
+ك ف ف	To close and hold back; so the palm of the hand, which closes on things.	kaffa, he held back; kaffayhi, his two palms (13:14); kāffah, all together, no one left out (2:208).
+ح م م	Great heat, so boiling water; also blackness, as of smoke; and a close friend.
+خ ط ا	To miss the right way; so a mistake, and a sin.	khaṭaʾ, by mistake (4:92); akhṭaʾnā, we made a mistake (2:286); khaṭīʾah, a sin (4:112); khiṭʾ, a great sin (17:31).
+ف ت ل	To twist a cord; so the thin thread in a date pit, the least of things.
+ح ذ ر	To be alert and on guard against something feared.	yaḥdharu, he fears (39:9); yuḥadhdhiru, He warns (3:28); ḥidhr, taking care in war (4:71); ḥādhirūn, on guard (26:56).
+ا ن س	To be seen and familiar; so human beings, unlike the unseen jinn.	ins, humankind; insān, a human being; ānasa, he caught sight of (28:29); tastaʾnisū, you ask and are welcomed (24:27).
+خ و ض	To wade into water; so to plunge into talk, mostly idle or false talk.	khāḍū, they plunged into idle talk (9:69); khawḍ, such talk; khāʾiḍīn, those who plunge into it (74:45).
+غ ب ن	To cheat someone in a deal; so the Day when losers see what they lost.
+ه م س	A sound so faint that it is barely heard, as of soft footsteps (20:108).
+ج ل د	Skin, the strong cover of the body; so to whip, striking the skin.	julūd, skins (4:56), and hides used for tents (16:80); jaldah, one lash (24:2).
+ع ر ض	Breadth, the side of a thing; so to lay it out in view, and to turn aside.	ʿarḍ, width (3:133); aʿraḍa, he turned away; ʿaraḍa, he showed; ʿāriḍ, a cloud across the sky (46:24).
+غ ط و	To put a cover over a thing; a cover, as over the eyes.
+ع ص ي	To go against a command, to disobey.	ʿaṣā, he disobeyed; ʿaṣiyy, always disobeying (19:44); maʿṣiyah, going against an order (58:8); ʿiṣyān, disobedience (49:7).
+ض ن ك	Narrow and tight; so a life of hardship.
+خ ب ا	To hide a thing away; so whatever is hidden.
+ا م ت	A rise or dip in the ground, any unevenness.
+ا ذ ن	The ear and what reaches it: to let someone know, to call out, to permit.	udhun, an ear; idhn, permission; istaʾdhana, he asked permission; adhān, an announcement (9:3).
+ر ي ن	Rust that covers a shining thing; so sins covering the heart (83:14).
+م ح ل	Strength, or severity in punishing; said of Allah in 13:13.
+ر ه ق	To come over a thing and cover it; so to load someone with what is hard.	yarhaqu, it covers (10:26); turhiqnī, do not load me with hardship (18:73); rahaq, a burden, or sin (72:6).
+ح ل ق	The throat; and to shave the head.	taḥliqū, shave (2:196); muḥalliqīn, with heads shaved (48:27); ḥulqūm, the throat (56:83).
+ك و د	To be about to do a thing; almost, nearly.
+ل م س	To touch with the hand; so to feel for a thing and seek it.
+س ك ت	To fall silent; so to calm down, said of anger (7:154).
+ج ل ب	To drive together from one place to another; also to cover, so a wide outer garment.
+ر غ م	Dust, and having one's nose pushed into it; also a place to escape to (4:100).
+خ س ف	To sink out of sight; so the earth swallowing people, and the moon going dark.
+ن ب ع	To flow up out of the ground; so a spring of water.
+ض ع ف	To be weak; also to double a thing, adding as much again.	ḍaʿīf, weak; mustaḍʿafūn, people treated as weak and oppressed; ḍiʿf, double; yuḍāʿif, He multiplies.
+ك ل و	Both, the two of them together.
+ز ي غ	To lean away from what is straight; so to turn aside from the truth.	zāgha, it swerved (53:17); azāgha, he made it swerve (61:5); zaygh, a leaning away from the truth (3:7).
+م ح ص	To clear a thing of what is mixed in it, as fire clears gold; so to purify.
+ع ج م	To be unclear in speech; so one whose language is not Arabic.
+ج ل و	To come out into the open; so to show clearly, and to be sent out of one's home.	tajallā, the day when it shines out (92:2); jallāhā, shows it clearly (91:3); jalāʾ, exile from home (59:3).
+م ع ي	The bowels, the gut (47:15).
+ق د ح	To strike fire from stone, as the hooves of galloping horses do.
+د ر ر	To flow freely, as milk does; so rain pouring down; and to gleam like a pearl.
+ص ل و	To pray, to call upon Allah; and to bless, or to ask blessing for someone.	ṣalāh, the prayer; ṣallā, he prayed; yuṣallūn, they send blessings (33:56); muṣallā, a place of prayer (2:125).
+ت ر ب	Dust, soil; also people who are equals, of the same age.	turāb, dust; matrabah, poverty, down in the dust (90:16); atrāb, of equal age (38:52); tarāʾib, the chest bones (86:7).
+ح ش ر	To gather people and drive them together to one place.	ḥashara, he gathered (79:23); ḥāshirīn, men sent to gather others (7:111); ḥashr, the gathering of all people (50:44).
+ر ق ق	To be thin and fine; so a thin skin to write on, parchment.
+س ت ت	Six, and from it sixty.
+ع م ر	To live, to fill a place with life; so a lifetime, and to visit.	ʿumur, a lifetime; yaʿmurū, they care for the mosques (9:17); ʿumrah, a visit to the House of Allah (2:196).
+ك س ب	To seek and gain; so to earn good or bad by what one does.
+ر ا س	The head, the top of a thing; so also the main sum of a loan (2:279).
+ض ر ع	To be soft and low; so to humble oneself and plead. Also a bitter, thorny plant.	yataḍarraʿūn, they humble themselves; taḍarruʿ, humble pleading; ḍarīʿ, a thorny plant, food of the Fire (88:6).
+س ط ر	To set things in a row; so to write, line after line.	yasṭurūn, they write (68:1); masṭūr, written; asāṭīr, old tales; muṣayṭir, one in control of others (88:22).
+ن ز ف	To drain out, as a well runs dry; so to lose one's mind to drink.
+ح و ر	To go back; so talk that goes back and forth; also bright white.	yaḥūr, he goes back (84:14); taḥāwur, a talk (58:1); ḥūr, bright-eyed maidens (55:72); ḥawāriyyūn, Isa's helpers (3:52).
+ن ش ا	To rise; so to bring into being and to raise up, as a child grows.	anshaʾa, he brought into being; nashʾah, a creation; nāshiʾah, rising in the night to pray (73:6).
+ر ك ع	To bend forward, to bow; so the bowing in prayer.
+ب ث ث	To scatter and spread about; also to let out a hidden sorrow.	baththa, He spread creatures over the earth (2:164); mabthūth, scattered (101:4); bathth, grief too great to keep in (12:86).
+ف ا د	Heat, as of roasting; so the heart, for the warmth in it.
+ب خ س	To give less than is due, to cheat; so a price far too low.
+ف ه م	To understand, to see what a thing means.
+ن ك ف	To turn away from a thing in pride, as if it were beneath one.
+و س م	To put a mark on a thing, to brand it; so to read the signs that others miss (15:75).
+ع ر و	A handle, a firm hold; also to come over someone, to strike them.
+غ ل ي	To boil, to bubble up with heat.
+ع س ر	To be hard, tight and difficult; the opposite of ease.	ʿusr, hardship, and ease comes with it (94:5); ʿusrah, being short of money (2:280); ʿasīr, hard.
+ق ص ص	To follow a track step by step; so to tell a story, and to repay a harm in kind.	qaṣaṣ, going back over one's tracks (18:64), or a story (12:3); qiṣāṣ, a penalty equal to the harm (2:178).
+ر و ح	Wind and breath; so spirit, scent and relief; also coming home in the evening.	rīḥ, wind, or a scent (12:94); rūḥ, spirit; rawḥ, relief from Allah (12:87); turīḥūn, you bring herds home (16:6).
+ن ق ب	To make a hole through a thing; so to go all through a land, or deep into a matter.	naqb, a hole through a wall (18:97); naqqabū, they searched the lands (50:36); naqīb, a chief who knows his people (5:12).
+ك ب ت	To push back in disgrace, to humble an enemy.
+ن ك ر	Not to know a thing; so to reject it, and what a sound heart rejects as wrong.	nakirahum, they seemed strange to him (11:70); munkar, what is known to be wrong; nakkirū, disguise it (27:41).
+ف ر ت	Water that is sweet and good to drink.
+ص غ ر	To be little, in size or in standing; so to be brought low.	ṣaghīr, small; aṣghar, smaller (10:61); ṣāghirūn, people brought low (9:29); ṣaghār, disgrace (6:124).
+ق ش ع ر	For the skin to shiver, as it does from awe.
+ر ك د	To be still and calm, not moving.
+ص ح ب	To keep close to someone; so a companion, and the people who belong to a place.	ṣāḥib, a companion; aṣḥāb, the people of a place, as of the Garden; ṣāḥibah, a wife (72:3).
+و ه ن	To be weak, to lose strength.	wahana, it has grown weak, said of old bones (19:4); wahn, weakness (31:14); awhan, the weakest of houses (29:41).
+ك ع ب	To stand out, to be raised; so the ankle bone, and the Kaʿbah.	kaʿbayn, the two ankles (5:6); al-kaʿbah, the raised, four-sided House (5:95); kawāʿib, women in the bloom of youth (78:33).
+ج ث و	To go down on the knees, to kneel.
+ل ق ح	To make fruitful; so winds that fill the clouds with rain and pollinate trees (15:22).
+م ش ي	To walk, to go about on foot.	mashaw, they walked (2:20); mashy, one's way of walking (31:19); mashshāʾ, always going about with gossip (68:11).
+ذ ا م	To find fault with and look down on; so to be in disgrace.
+ز ج ج	Glass.
+غ و ط	Low, sunken ground; so the place where people went to relieve themselves.
+ر و ض	A meadow, green and well watered; so the gardens of Paradise.
+س ك ن	To grow still after moving; so to settle in a place, and to find calm.	masākin, homes; sakīnah, calm; miskīn, a poor person; sikkīn, a knife, which stills what it cuts (12:31).
+ق ر ض	To cut; so a loan, a piece cut from one's wealth.	yuqriḍ, he lends (2:245); qarḍ, a loan; taqriḍ, the sun passes them by, as if cutting past (18:17).
+ن ك د	To come out only little and with difficulty, as a crop from bad soil (7:58).
+ر د ف	To follow close behind, one after another.	radifa, it has come close behind (27:72); murdifīn, row after row (8:9); rādifah, the blast that follows the first (79:7).
+غ ي ب	To be hidden from the eyes; so the unseen, and to be absent.	al-ghayb, the unseen; ghayābah, the dark bottom of a well (12:10); yaghtab, he speaks ill of someone absent (49:12).
+ز ل ق	To slip; so bare ground too smooth to stand on.
+ف ج ج	A wide opening; so a broad road between mountains.
+ج ف و	To draw away from a thing, not resting close against it.
+ه ج ر	To cut off and leave; so to leave one's home for the sake of Allah.	hājara, he left his home for Allah; muhājir, one who does so; mahjūr, abandoned (25:30); hajr, keeping away (73:10).
+م و ل	Wealth, all that a person owns.
+ح ف و	To go to great lengths; so to ask until one knows, to be very kind, and to press hard.
+ق ع ر	The very bottom of a thing; so a tree torn up from its roots.
+ذ ل ل	To be low, soft and easy; so humility, disgrace, and an animal that is tame.	dhillah, disgrace; dhull, humility (17:24); dhalūl, tame, easy to use (67:15); dhullilat, hung low, easy to reach (76:14).
+ب غ ي	To seek; also to go past the limit, so to wrong others.	ibtaghā, he sought; baghy, wronging others; baghiyy, an unchaste woman (19:20); yanbaghī, it is fitting (19:92).
+ه و ر	To crumble and fall in, as the worn edge of a bank does (9:109).
+ك ر س	Things pressed together, one upon another; and from it kursī, a seat.
+ش ي خ	An old man.
+ك ف ا	An equal, a match; Allah has none (112:4).
+ب و ل	The state a person is in; also the mind, what one cares about.
+ت ر ف	A life of ease and luxury; so people spoiled by plenty.
+ا ز ف	To draw near, with little time left; so the Day that is close at hand.
+ق ف ل	To be hard and tight; so a lock.
+غ د ق	Plentiful, said of water that flows freely.
+د ل و	A bucket let down into a well; so to come down near, and to pass a thing to someone.	dalw, a bucket; adlā, he let it down (12:19); tadallā, came down close (53:8); tudlū, you pass it to the judges (2:188).
+ي م ن	The right hand and right side; so an oath, since people clasped right hands to swear.	yamīn, the right hand, or an oath; ayman, on the right side (19:52); maymanah, the right, the side of the blessed (56:8).
+ق ي ل	To rest at midday, out of the heat.
+ه ن ا	Good that comes with ease; so food and drink that are pleasant and do no harm.
+ا ح د	One. Allah is the One, with no equal; also any one person, anyone.
+ش ر ع	An open path down to water; so a clear way to live, laid down by Allah.	sharaʿa, he laid down (42:13); shirʿah, a law (5:48); sharīʿah, a clear way (45:18); shurraʿ, fish in plain view (7:163).
+ر ج س	Filth, what is foul, whether seen or not; also punishment (7:71).
+ن س ل	To slip out; so offspring, who come from their parents, and to come rushing along.
+ص ي ح	A loud cry; so the blast that destroyed whole peoples, or that calls up the dead.
+ن ب ز	To call people by hurtful nicknames (49:11).
+ق ط ف	To pick fruit; the bunches ready to be picked.
+ص د ف	To turn away from a thing; also the side of a mountain (18:96).
+خ ب و	For a fire to die down, its flames gone quiet.
+و ب ل	What is heavy and hard: a heavy rain, and the heavy outcome of a bad deed.	wābil, heavy rain; wabāl, the heavy result of a deed (5:95); wabīl, crushing, hard to bear (73:16).
+ر ف د	To support someone with a gift; in 11:99 the evil gift is a curse.
+ق ر د	An ape, a monkey.
+ج ر د	Locusts, which strip the land bare.
+ع ل ق	To hang; to cling to a thing.	ʿalaqah, a clot that clings in the womb (23:14); ʿalaq, clinging blood (96:2); muʿallaqah, a wife left hanging (4:129).
+س ل ل	To draw out gently; so what is drawn from a thing, and to slip away unseen.
+ك ي ف	How; the word that asks about the state of a thing.
+س ب ح	To swim or glide swiftly; and to declare Allah free of every fault.	yasbaḥūn, they glide, each in its orbit (21:33); sabbaḥa, he glorified Allah; subḥān, said of Allah: far above every fault.
+ه ل ع	To be greedy and quick to panic, with no patience (70:19).
+ت و ب	To turn back; so to leave a sin and return to Allah.	tāba, he repented, or Allah accepted it from him; tawbah, repentance; tawwāb, Allah, who accepts it again and again.
+ف د ي	To save someone by giving something in exchange, a ransom.	fadaynā, We ransomed (37:107); iftadā, he offered a ransom; fidyah, what is given in place of a fast (2:184).
+ض ي ق	To be narrow and tight, the opposite of wide; so to be distressed.	ḍāqa, it grew tight; ḍayyiq, narrow; ḍayq, distress; tuḍayyiqū, to make things hard for them (65:6).
+س ه ل	Soft and easy, not rough; so level plains.
+ف ر ج	An opening, a gap; so to split open; and the private parts.
+ه ل ك	To fall into ruin; so to perish, to die.	halaka, he died (4:176); ahlaka, he destroyed; hālik, sure to perish (28:88); tahlukah, ruin (2:195).
+ر ت ق	To be joined and closed, with no gap.
+ك ر ه	To dislike, the opposite of love; so hardship, and forcing someone against his will.	kariha, he disliked; kurh, a hardship (46:15); ikrāh, force (2:256); makrūh, hated (17:38).
+ق ب ر	A grave; to bury the dead.	qabr, a grave; aqbara, He gave him a grave (80:21); maqābir, graveyards (102:2).
+ن ط ح	To strike with the horns; so an animal gored to death by another (5:3).
+ص م م	To be blocked up, with no opening; so to be deaf.	ṣumm, deaf, often to the truth; ṣammū, they became deaf (5:71); aṣammahum, He made them deaf (47:23).
+ج ح م	Fire blazing at its hottest; so Hellfire.
+ف و ه	The mouth, which people eat and speak with.
+ا س ف	Deep grief over what is lost; also anger.	asaf, sorrow (18:6); asif, angry and grieved (7:150); āsafūnā, they angered Us (43:55).
+غ ب ر	To stay behind when others go; also dust.
+ص ح ف	A thing spread out flat; so written pages, and wide dishes (43:71).
+ق ص د	To head straight for a place; so to keep to the middle, without excess.	qaṣd, the straight way (16:9); muqtaṣid, one who keeps to the middle; qāṣid, easy, said of a journey (9:42).
+ع و ق	To hold people back, to keep them from doing good.
+ص ن م	An idol, a figure of wood or metal made to be worshiped.
+ب ل ع	To swallow, as the earth was told to swallow its water.
+ن ح ر	The top of the chest; so to slaughter an animal there in sacrifice (108:2).
+ف و ر	To boil up, to gush; so at once, before a thing has cooled down.
+م ي ز	To separate things that are mixed.	yamīz, He separates bad from good (3:179); wa-mtāzū, and stand apart (36:59); tamayyazu, it nearly bursts with rage (67:8).
+ف ر غ	To be empty; so to finish a task and be free, and to pour out.	faraghta, you are free of a task (94:7); fārigh, a mother's heart, emptied (28:10); afrigh, pour out (2:250).
+م ا ي	A hundred.
+ك ذ ب	To lie, the opposite of telling the truth; and to call a thing a lie.	kadhaba, he lied; kadhdhaba, he called it a lie, he denied; kadhib, a lie; kādhib, a liar; kadhdhāb, a great liar.
+ش و ب	To mix one thing with another.
+غ ي ظ	Burning anger, the strongest kind.	al-ghayẓ, rage, which the good hold back (3:134); yaghīẓ, it enrages; taghayyuẓ, the raging of the Fire (25:12).
+ن ط ق	To speak, to make sounds that carry a meaning.	yanṭiq, he speaks; anṭaqa, he gave the power of speech (41:21); manṭiq, the speech of the birds (27:16).
+ك ب ب	To throw a person down on the face, or to fall face down.
+غ ل ف	To be wrapped in a cover, as a sword is in its sheath.
+ص ب ح	Morning, when the light comes; so a lamp, and to become, as one wakes to find a thing so.	ṣubḥ, dawn; iṣbāḥ, daybreak (6:96); miṣbāḥ, a lamp (24:35); aṣbaḥa, he became.
+د ه م	Darkness, blackness; so a green so deep it looks almost black.
+ع ي ل	To be poor, to be in need.
+ح ن ذ	To roast meat on hot stones.
+ل د ن	At, with; so what comes from someone's presence, most often from Allah.
+ص م د	To turn to, to seek out; so the Master whom all turn to in their needs.
+ل ي ن	To be soft, the opposite of rough; so to be gentle. Also a palm tree.	linta, you were gentle (3:159); layyin, mild words (20:44); alannā, We made iron soft (34:10); līnah, a palm tree (59:5).
+ث ب ي	A band of people; so going out group by group.
+م ج س	The Magians, a people of Persia who worshiped fire (22:17). A borrowed word.
+ح س ر	To strip bare, to be worn out; so sharp regret over what is lost.	ḥasrah, bitter regret (3:156); maḥsūr, left with nothing (17:29); ḥasīr, worn out (67:4).
+خ ض ر	The color green; so fresh, growing plants.	khaḍir, green shoots (6:99); mukhḍarrah, land turned green by rain (22:63); khuḍr, green clothes in Paradise (18:31).
+ح ب ك	To weave a thing strong and fine; so the sky, well made and lined with paths.
+ح ف ر	To dig, so a pit; also the first state of a thing, to which it goes back.
+ن س ب	To be joined to; so family ties through father and mother.
+ل و م	To blame, to find fault with someone for what was done.	lūmū, blame yourselves (14:22); lāʾim, one who blames (5:54); malūm, blamed; al-lawwāmah, the soul that blames itself (75:2).
+ح ص ب	Pebbles; so a wind that throws stones, and what is thrown into a fire to burn.
+ط ح و	To spread a thing out wide.
+ج و س	To go in and out among houses, searching through them.
+ب ت ل	To cut oneself off from all else, giving oneself to Allah in worship.
+ل ي س	Is not; the word that says a thing is not so.
+ج ر ح	To wound, cutting the skin; also to earn by what the hands and limbs do.	jurūḥ, wounds (5:45); jaraḥtum, what you earned by day (6:60); ijtaraḥū, they did evil deeds (45:21).
+ب خ ع	To kill oneself with grief.
+ع ق د	To tie a firm knot; so to make a promise that binds.	ʿuqdah, a knot in the tongue (20:27), or the marriage tie (2:235); ʿuqūd, contracts (5:1); ʿaqqadtum, you swore (5:89).
+ص و ب	To come down and land, as rain does; so to hit, to befall, to be right.	aṣāba, it struck; muṣībah, a disaster that strikes; ṣayyib, a rainstorm (2:19); ṣawāb, what is right (78:38).
+ف ق ع	Pure and bright, said of the color yellow.
+ح ث ث	To urge on; so quickly, without slowing.
+ع و ج	To be bent, crooked; the opposite of straight.
+م ج د	The height of honor and generosity; so glory.
+ج و و	The open air between the earth and the sky.
+ع ش و	The first dark of night, when it is hard to see; so to turn a blind eye.	ʿishāʾ, early night (12:16); ʿashiyy, evening; yaʿshu, he turns a blind eye to the Reminder (43:36).
+ط ر ح	To throw a thing away, far off.
+غ ر ق	To sink in water, to drown; also to go to the very end of a thing.	aghraqnā, We drowned; mughraqūn, the drowned; gharq, going all the way, with full force (79:1).
+ش ف ي	To heal, in the body or in the heart.
+ن و ا	To rise with effort; so a load so heavy that it weighs its carriers down (28:76).
+م ح ن	To test, to find out what is truly inside.
+ن ه ج	A road that is plain to see; so a clear way to follow (5:48).
+ق م ع	To beat back, to humble by force; so the iron rods of Hell.
+د ع ع	To push hard and roughly, to shove away.
+ن ا ي	To be far; so to keep away and turn aside.
+ص ي ص	A fortress; anything used to defend oneself, even a bull's horn.
+ج ز ا	One part of a whole, a share of it.
+د ر ا	To push away, to ward off; so to push the blame onto one another (2:72).
+ب ر م	To twist a rope tight; so to settle a plan firmly.
+ن ع ل	A shoe or sandal, worn under the foot.
+ل ه و	To be taken up with one thing and forget another; so idle amusement.	lahw, amusement; alhākum, it has kept you distracted (102:1); lāhiyah, with hearts far away (21:3).
+م ه ل	To go slowly, to give time; also molten metal, or thick burning oil.	mahhil, give them time (86:17); amhil, leave them for a while (86:17); muhl, molten metal or burning oil (18:29).
+ه م د	To die out, as a fire does; so land that is dry and lifeless (22:5).
+م ض ي	To go on, to pass; so what has gone before.
+ا ل ت	To take away from what is due, to make it less.
+ح و ز	To gather a thing in; so to fall back and join one's own group.
+ح م د	To praise someone for the good in them; the opposite of blame.	al-ḥamd, all praise; ḥamīd, worthy of praise; maḥmūd, praised (17:79); Muhammad ﷺ, one praised often (3:144).
+س ف ر	To uncover, to come out into the open; so to travel, leaving home.	safar, a journey; asfara, it grew bright (74:34); asfār, books, which make things clear (62:5); safarah, scribes (80:15).
+ر ق ي	To climb up; also to recite words over the sick, seeking a cure.	tarqā, you climb into the sky (17:93); yartaqū, let them climb (38:10); rāqī, one who recites to cure (75:27).
+خ ش ع	To be low and still; so to be humble in heart, eyes and voice.	khāshiʿūn, humble in prayer (23:2); khashaʿat, voices are hushed (20:108); khāshiʿah, land lying low and dry (41:39).
+ب س ق	To grow very tall, as palm trees do.
+م ض غ	To chew; so a lump of flesh, small as a mouthful, a stage before birth.
+س ح ق	To be very far off; so suḥqan, "away with them," said of the people of the Blaze (67:11).
+ظ ل ل	Shade, which covers and shelters; also to stay as one is, to go on doing.	ẓill, shade; ẓallalnā, We gave shade (2:57); ẓullah, a cloud overhead (26:189); ẓalla, his face stays dark (16:58).
+ع ن ت	Hardship, a strain too heavy to bear.	ʿanittum, you suffer (9:128); aʿnatakum, He would have burdened you (2:220); ʿanat, the strain that leads to sin (4:25).
+ق س ر	To overpower by force; so a lion, or hunters.
+س و ي	To be even and straight; so to be equal, to shape well, and to rise over a thing.	sawāʾ, equal; sawwā, he shaped it well; suwā, a fair place for all (20:58); istawā, He rose over the Throne (20:5).
+ص ك ك	To strike one thing hard against another.
+س م و	Height, what is above; so the sky, and a name, which lifts a thing up to be known.	samāʾ, the sky; ism, a name; musammā, named, so a set time (2:282); samiyy, a namesake (19:7).
+غ ي ر	Other than, not the same; so to change, to make a thing other than it was.	ghayr, other than, not; yughayyirū, they change what is in themselves (13:11); yataghayyar, to change, as milk does (47:15).
+ص ل د	Hard, bare rock where nothing grows.
+ف ق ر	The bones of the back; so to be poor, as if one's back were broken.	al-fuqarāʾ, those in need, as all people are of Allah (35:15); faqr, poverty (2:268); fāqirah, a back-breaking blow (75:25).
+س ب ب	A rope; so any means or way that leads to a thing. Also to insult.
+س ك ر	To have the mind clouded; so to be drunk.	sukārā, drunk; sakar, strong drink (16:67); sakrah, the daze of death (50:19); sukkirat, dazzled (15:15).
+ق ل ي	To dislike strongly, to detest.
+ف ا ي	A band of people who stand by one another, as in battle.
+ب ا س	Hardship, force, severe trouble; also a word for what is bad.	baʾs, might, or fierce fighting; baʾsāʾ, hard times; biʾsa, how bad it is; bāʾis, one in hard need (22:28).
+ز ل ز ل	To shake, again and again.	zilzāl, an earthquake (99:1); zulzilū, they were shaken (33:11).
+ن ق ض	To undo what was tied or built; so to break a promise.	naqaḍat, she undid her yarn (16:92); yanquḍūn, they break their pledge; anqaḍa, it weighed the back down (94:3).
+ز ه د	To care little for a thing, to be glad to let it go.
+ب د ر	To hurry, to rush to a thing before its time.
+ص د ق	To be true and sound; so to speak the truth, and to give for Allah sincerely.	ṣadaqa, he spoke the truth; ṣaddaqa, he held it to be true; ṣadaqah, charity; ṣadīq, a true friend (24:61).
+س ر ي	To travel by night; also a small stream that flows.	asrā, He took His servant by night (17:1); yasr, it passes, said of the night (89:4); sariyy, a stream (19:24).
+ن ح ل	A gift given freely, with nothing asked in return (4:4); also the bee (16:68).
+ح ز ب	A group of people who band together on one side.
+س ل ف	To be in the past, to come earlier; so the people who went before.	salafa, it is past (2:275); aslafat, what each soul sent ahead (10:30); salaf, people gone before, a lesson (43:56).
+ط ر و	Fresh and tender, as meat just taken from the sea.
+ن ض د	To stack things in order, one upon another.
+ف ل ن	So-and-so: a word said in place of a person's name.
+ع ي ر	A caravan: camels loaded with goods, and the people with them.
+ب ي ض	White; so also eggs, from their color.	abyaḍ, white (2:187); ibyaḍḍat, faces that turned bright white (3:107); bayḍ, eggs kept safe (37:49).
+غ ز و	To go out to meet an enemy in battle.
+ج ر ي	To flow, to run on as water does.	tajrī, rivers flow (2:25); jāriyah, a flowing spring (88:12), or a ship running on the water (69:11).
+ل ب د	To press together in layers, like felt; so a packed crowd (72:19), or piles of wealth (90:6).
+ن س و	Women; the word is only for several, since one woman is called imraʾah.
+ج ذ ذ	To break into pieces; to cut a thing off so that it stops.
+ع ب س	To frown, the face drawn tight; so a grim, harsh day.
+ن غ ض	To shake; so to wag the head at someone in disbelief (17:51).
+ا ج ل	A set time and the point where it ends; also the cause of a thing.	ajal, a set term, as of a life or a debt; muʾajjal, given a fixed time (3:145); ajl, because of (5:32).
+ر ف ت	To crush a thing until it crumbles; so crumbled bits.
+ل ز ب	To stick and hold firm; so sticky clay (37:11).
+ل ا ل ا	To shine and sparkle; so a pearl, named for its gleam.
+س ق ط	To fall, to drop down.	saqaṭū, they fell (9:49); tusāqiṭ, the palm drops its dates (19:25); sāqiṭ, falling (52:44).
+ش ر د	To scatter and drive off; so to punish some in a way that scares off the rest (8:57).
+س ه م	An arrow for drawing lots, and the share it wins; so to draw lots (37:141).
+ج س د	A body, a solid form.
+ا ل م	Pain, to feel pain; so a punishment that hurts.
+ي ا س	To give up hope.	yaʾisa, he gave up hope; istayʾasū, they lost all hope (12:80); yayʾas (13:31), which many scholars explain as "to know".
+ل ب ث	To stay in a place, to remain for a time.
+ز ج و	To push along gently, as wind drives clouds; so poor goods, hard to pass on (12:88).
+ج ب ي	To gather in, like water into a basin; so to pick out and choose.	ijtabāhu, He chose him (16:121); yujbā, fruits are brought in to it (28:57); jawābī, great water basins (34:13).
+س ف ك	To shed, to spill; said of blood.
+ن ف ع	To be of use, to do good; the opposite of harm.	yanfaʿ, it benefits; nafʿ, a benefit; manāfiʿ, the many uses of a thing, as of livestock (16:5).
+غ م م	To cover; so clouds, which hide the sun, and grief, which covers the heart.	ghamām, clouds; ghamm, grief; ghummah, a thing left covered and unclear (10:71).
+خ ب ز	To beat with the hand, as a baker beats dough; so bread.
+ص ي ر	To come to, to end up at; so the place where all arrive at last.
+ع ز ل	To set apart, to keep away from.	iʿtazala, he kept away; maʿzil, a place apart (11:42); maʿzūlūn, kept away from hearing (26:212).
+خ ف ف	To be light, the opposite of heavy; so to make a thing easier.	khaffat, light on the scales (7:9); khafīf, light (7:189); khaffafa, He made it easier (8:66); takhfīf, a lightening (2:178).
+و ك د	To tie firmly; so to make an oath firm and binding (16:91).
+و ه ي	To come loose and split; so to be weak, as the sky will be on the Last Day (69:16).
+د و م	To stay still and settled; so to last, to go on.
+ف ت ر	To slacken, to grow weak after being strong.	yafturūn, they slacken (21:20); yufattar, it is made lighter (43:75); fatrah, a gap between messengers (5:19).
+ح ر د	To set out with a firm aim; or to hold back from others in anger.
+س د ر	The lote tree, a thorny tree that gives good shade.
+ع ر ف	To know, to recognize; so what is known to be good. Also a high place.	ʿarafa, he recognized; maʿrūf, what is known to be good; iʿtarafū, they admitted (9:102); al-Aʿrāf, the heights (7:46).
+غ ض ب	To be hard and strong; so anger, displeasure grown strong.	ghaḍiba, he was angry; ghaḍbān, very angry, said of Musa (7:150); al-maghḍūb, those who earned anger (1:7).
+م ن ي	To measure out and decree; so to picture a thing and wish for it; also semen.	tamannā, he wished; amānī, empty wishes (2:78); manī, semen, from which a person is formed (75:37); Manāt, an idol (53:20).
+ذ ر ا	To scatter seed; so to create, and spread what is created.
+ط ل ع	To come up into view, as the sun does; so to look upon a thing, to find out.	ṭulūʿ, the sun's rising; maṭlaʿ, the coming of dawn (97:5); aṭṭaliʿu, I look (28:38); ṭalʿ, a palm's first fruit.
+ن ف ح	A breath of wind or scent; so a mere touch of a thing, even of punishment (21:46).
+ق ر ب	To be near, the opposite of far.	qarīb, near; al-qurbā, family; qurbān, an offering to come near to Allah (5:27); iqtaraba, it drew near.
+ك ف ر	To cover a thing; so to disbelieve, covering over the truth.	kāfir covers the truth; kaffārah covers a sin; kuffār in 57:20 are farmers, covering seed.
+م ك و	To whistle; the idol worshipers' prayer at the House was whistling and clapping (8:35).
+ص ي ف	Summer.
+ج ز ع	To cut a rope through; so to break down when trouble comes, the opposite of patience.
+ش خ ص	To rise up; so eyes raised and fixed, staring in fear.
+ك ا س	A cup with a drink in it.
+ا ن ي	To reach its right time or full heat; also hours, vessels, and "how?" in a question.	yaʾni, has the time come (57:16); ānāʾ, hours of the night; ān, at full boil (55:44); annā, how, or from where.
+ش و ر	To bring a thing out and show it; so to point, and to draw out what others think.	ashārat, she pointed (19:29); shāwir, ask what they think (3:159); shūrā, deciding by talking together (42:38).
+خ ي ب	To fail, to come away without the good that was hoped for.
+ض م م	To bring one thing close against another, to draw it in.
+ز م ل	To wrap up; so one who is wrapped in his clothes.
+ق ر ف	To peel off bark; so to earn or to do something, good or bad.
+ا م ن	To be safe, the heart at rest; so to trust and to believe.	amina, he was safe; amīn, trustworthy; īmān, faith; muʾmin, a believer.
+ج و ع	To be hungry; hunger, the opposite of being full.
+س ر ف	To go past the limit, in spending or in anything else.	asrafū, they went too far (39:53); lam yusrifū, they did not overspend (25:67); musrif, one who goes past the limit.
+ن ق ر	To peck or tap a thing until it leaves a small hole.	naqīr, the tiny dent in a date stone (4:53); nuqira, it is sounded; nāqūr, the trumpet (74:8).
+ر ب ط	To tie fast; so to make firm, and to hold one's post.	rabaṭnā, We made her heart firm (28:10); rābiṭū, hold your posts (3:200); ribāṭ, horses kept tied and ready (8:60).
+ق ب س	A flame taken from a fire; so to take light from someone else.
+و ت ن	The great blood vessel of the heart; when it is cut, a person dies (69:46).
+ش ك و	To complain, to tell of one's pain.	ashkū, I tell my grief to Allah (12:86); tashtakī, she complains to Allah (58:1); mishkāh, a niche for a lamp (24:35).
+ر ي ع	High ground, seen from afar; or a road.
+ط م م	To cover a thing until it is buried; so the overwhelming event, the Day of Judgment.
+ن خ ل	The date palm.	nakhl and nakhīl, date palms; nakhlah, a single palm, like the one Maryam shook for its dates (19:25).
+ح ر ر	Heat; also to be free and pure; and silk.	ḥarr, heat (9:81); ḥurr, a free man (2:178); taḥrīr, freeing a slave; muḥarrar, given only to Allah's service (3:35).
+ا ل و	To fall short, to hold back effort; to swear an oath; and favors, blessings.	ālāʾ, favors; lā yaʾlūnakum, they spare no effort to harm you (3:118); yuʾlūn, they swear off their wives (2:226).
+ر ز ق	To give someone what they live on; so any good that Allah provides.	razaqa, He provided; rizq, what is provided; razzāq, the One who always provides, said only of Allah (51:58).
+ع ن ب	Grapes, and the vine they grow on.
+ق و ب	The length of a bow, or from its grip to its tip; so a short distance.
+م خ ض	To shake and churn, as milk is churned; so the pains of giving birth (19:23).
+م ل ل	A religion, the way a people follows; also to dictate to a writer (2:282).
+ق ت ر	To give too little, to be tight; also a dark dust that covers.	yaqturū, they are stingy (25:67); al-muqtir, one who has little (2:236); qatarah, darkness over the face (80:41).
+ن ه ر	To cut open and flow wide; so a river, and daylight; also to drive someone off harshly.	nahar, a river, cutting the land; nahār, day, light breaking open the dark; lā tanhar, do not drive him off (93:10).
+د ح ر	To drive away, to push far off.
+ح و ط	To surround a thing on every side; so to know all of it.	uḥīṭa, they were trapped on every side (10:22); aḥāṭa, He takes in all things in knowledge (65:12); muḥīṭ, surrounding.
+س و ا	To be bad and ugly; so evil, harm and sin.	sūʾ, evil or harm; sayyiʾah, a bad deed; asāʾa, he did wrong; sawʾāt, private parts, shameful to show (7:26).
+و د ي	A valley where water runs; also the money paid to the family of a person killed.	wādī, a valley; awdiyah, valleys; diyah, blood money (4:92).
+ر ج و	To hope; also to put off until later; also the edge of a thing.	yarjū, he hopes; marjuww, one they had hopes in (11:62); murjawn, left waiting (9:106); arjāʾ, edges (69:17).
+د ف ق	To pour out in a gush.
+ذ ب ذ ب	To swing to and fro; so to waver, settled on neither side.
+ك ل ا	To watch over a thing and keep it safe (21:42).
+خ ي ط	A thread, long and thin; and the needle that sews with it.
+ش و ظ	A flame of fire with no smoke in it.
+خ ي ل	To picture a thing in the mind; so to fancy oneself great, to be proud; and horses.	yukhayyalu, it was made to seem (20:66); mukhtāl, one who struts with pride; khayl, horses.
+و ز ن	To weigh; so fairness, and giving each thing its due measure.	zinū, weigh (17:35); mīzān, a balance, a scale; wazn, weight; mawzūn, in due measure (15:19).
+و ش ي	A patch or mark that differs from the main color, as on the coat of a cow (2:71).
+ع ر ي	To be bare, without clothes; so bare, open land.
+ع ظ م	Great, in size or in rank; and bone, named for its strength.	ʿaẓīm, great; yuʿaẓẓim, he honors (22:30); ʿaẓm, bone (19:4); ʿiẓām, bones (23:14).
+غ ن م	To gain what one did not own before; also sheep and goats.	ghanimtum, what you gained in war (8:41); maghānim, war gains; ghanam, sheep and goats (20:18).
+د ل ل	To show the way to a thing; so a sign that points to it.
+ه ش ش	To be soft; so to beat the soft leaves down from a tree for sheep (20:18).
+و ك ل	To hand a matter over to someone and rely on them for it.	tawakkaltu, I put my trust in Him (9:129); wakīl, one trusted to take care of a matter; wukkila, put in charge (32:11).
+ق ص ر	To be short, to shorten; also to hold in, to keep within.	taqṣurū, you shorten the prayer (4:101); qaṣr, a palace; qāṣirāt, women who hold back their gaze (37:48).
+ر ح ب	To be wide and roomy; so a welcome, wishing a guest plenty of room.
+خ م س	Five.	khamsah, five; khamsīn, fifty; khāmisah, the fifth; khumus, one fifth (8:41).
+ز ق م	To gulp down; so zaqqūm, the foul tree that the people of Hell will eat.
+م ط ر	Rain; and to rain down, often stones sent as a punishment.	maṭar, rain (4:102); amṭarnā, We rained down stones on them (15:74); mumṭir, bringing rain (46:24).
+د م ع	Tears.
+ق ل ب	To turn a thing over or around; so the heart, some say, for how it turns.	qalb, the heart; inqalaba, he turned back (22:11); yuqallib, he turns over (18:42); taqallub, turning, moving about (2:144).
+س م م	A narrow hole, like the eye of a needle; and a burning wind that gets into the body.
+ش ر ط	A mark by which a thing is known; so the signs of the Hour (47:18).
+ف ض ض	To break apart and scatter, as a crowd does; also silver.
+ق ض ي	To settle a matter and carry it through to its end.	qaḍā, he decreed, or he finished; qāḍ, one who judges (20:72); al-qāḍiyah, the death that ends everything (69:27).
+ع ف ف	To hold oneself back from what is not fitting: desire, money, or asking people.
+ف ص م	To crack, even without breaking in two.
+ص ن ع	To make a thing, to do it with skill.	ṣanaʿū, they made; ṣunʿ, the work of Allah (27:88); ṣanʿah, making armor (21:80); maṣāniʿ, strongholds (26:129).
+و ب ر	The soft, woolly hair of camels (16:80).
+ع ف ر	Strong and cunning; used of a powerful jinn.
+ك ش ف	To lift a cover off a thing; so to take harm away.	kashafa, he took away; kāshif, one who takes harm away (6:17); kāshifah, one to uncover the Hour (53:58).
+ك ث ب	To pile up; so a heap of sand.
+د ب ر	The back or end of a thing; so to look to how a matter ends: to plan, to ponder.	dubur, the back; adbara, he turned away; yudabbiru, He arranges; yatadabbarūn, they ponder where the words lead.
+ل ه ث	To pant with the tongue hanging out, as a dog does (7:176).
+ح ر ف	An edge; so to turn a thing away from its proper line.	ḥarf, the edge, where a doubter worships (22:11); yuḥarrifūn, they twist words from their places (4:46).
+ح ر ق	To burn, to set on fire.	ḥarriqūhu, "burn him", said about Ibrahim (21:68); ḥarīq, the burning Fire (3:181).
+ث ق ل	To be heavy; so weight, loads and burdens.	thaqīl, heavy; mithqāl, a thing's weight (99:7); athqāl, loads (16:7); muthqalūn, weighed down (52:40).
+س ر ب	To go off freely over the land; so to slip away and to flow.	sārib, going about freely (13:10); sarab, a slipping away (18:61); sarāb, a mirage, which seems to flow (24:39).
+خ ط ب	To speak with someone face to face; so a serious matter that people talk over.	khāṭaba, he spoke to (25:63); khiṭāb, speech (38:20); khiṭbah, asking to marry (2:235); khaṭb, a serious matter (20:95).
+س ح ت	To strip a thing away until nothing is left; so forbidden gain, which strips away honor.
+ن و ي	The stone inside a date (6:95); also to set one's aim on a thing, to intend it.
+ن ص ر	To come to someone's help and give them victory.	naṣara, he helped; naṣr, help and victory; anṣār, helpers; intaṣara, he defended himself; naṣārā, the Christians.
+ج ي ا	To come; and to come with a thing, which is to bring it.
+ق د ر	The full measure of a thing; so to set its measure, and to have power over it.	qaddara, he measured out; yaqdir, He gives in small measure (13:26); qadar, Allah's decree; qādir, able; qudūr, pots (34:13).
+ع ق ل	To tie and hold back; so to understand, since reason holds a person back.	In the Quran always a verb: taʿqilūn, you use your reason.
+ع س ع س	Of the night: to come on, or to fade away, its darkness still thin.
+ن س خ	To put one thing in place of another; so to lift a ruling, and to copy a text.	nansakh, We lift a verse (2:106); nuskhah, what was written (7:154); nastansikh, We have it written down (45:29).
+ر ج ج	To shake violently.
+س ي ح	To go freely over the land, as water flows.	sīḥū, travel about (9:2); sāʾiḥūn, men who fast, or travel for Allah (9:112); sāʾiḥāt, women who do so (66:5).
+ج ف ن	To go around a thing and hold it; so a large bowl for serving food.
+خ ي م	To settle and stay in a place; so a tent, a pavilion.
+س ي ل	To flow, as water runs down a valley.	sālat, the valleys flowed (13:17); sayl, a flood (34:16); asalnā, We made copper flow (34:12).
+ق ن ط ر	A great heap of wealth, piled up.
+ع ب ق ر	A rare and splendid thing; in 55:76, the beautiful carpets of the Garden.
+ج و ب	To cut through; so an answer, which crosses over to the one who asked.	jābū, they carved the rock (89:9); jawāb, an answer; istajābū, they answered the call (3:172).
+ق س س	A Christian priest, a man of learning and worship.
+ن ش ر	To open a thing out and spread it; so to bring the dead back to life.	yanshur, he spreads; manshūr, spread open (17:13); nushūr, rising from the dead; muntashir, spreading out (54:7).
+ن ع ج	Pure whiteness; so a ewe, a female sheep.
+ج ز ي	To stand in place of a thing, to match it; so to repay, for good or for bad.	jazāʾ, repayment; tajzī, to stand in for another (2:48); jizyah, a tax on non-Muslims under Muslim rule (9:29).
+ن ص ح	To be pure, with nothing mixed in; so to want only good for someone, and advise them.	naṣaḥtu, I gave sincere advice (7:79); nāṣiḥ, a sincere adviser; naṣūḥ, pure and sincere, said of repentance (66:8).
+م ح و	To wipe a thing away and leave no trace of it.
+ض ج ع	To lie down on one's side; so a bed, or any place where one lies.
+ح ص ح ص	To become clear after being hidden.
+و ع ظ	To remind and warn someone in a way that softens the heart.	yaʿiẓ, he gives such a reminder (31:13); mawʿiẓah, a reminder that moves the heart; wāʿiẓīn, those who give it (26:136).
+س ر د	To join one piece to the next in a row; so the linked rings of armor.
+ش ط ا	The side of a valley; also the shoots that come up around a plant.
+ث ب ر	Ruin, destruction; the cry of a person who is lost.
+ص ب غ	To dip and color; so the religion Allah gives (2:138), and a dip for bread (23:20).
+و ص ي	To join on; so to charge someone with a thing, and the will a person leaves behind.	waṣṣā, he charged, he instructed; waṣiyyah, a will; tawāṣaw, they urged one another (103:3).
+خ ض ع	To bow low, to give in; so to make one's voice soft.
+خ ب ط	To strike out wildly, as a camel stamps the ground; so to shake a person with madness.
+ص ر ص ر	A wind that is bitterly cold and roars.
+ش ه ر	To be clear and well known; so a month, known by its new moon.
+ب ه ت	To stun, to leave speechless; so a lie about someone so bad that it shocks.
+ص م ع	To be drawn in tight; so a monastery, a building that narrows to a closed top.
+ف ت ن	To put gold in the fire to test it; so a trial, which shows what people are.	fitnah, a trial, or force used to turn people from faith (2:191); fatannā, We tested; yuftanūn, they are burned (51:13).
+ج ر م	To cut fruit from a tree; so to earn, above all to earn a sin.	ajramū, they did crimes; mujrim, one who does them; lā jarama, without doubt (11:22); yajrimannakum, push you to wrong (5:2).
+ع ث ر	To stumble; so to come upon a thing without looking for it.
+ض ب ح	The panting of horses as they run hard.
+ن د و	To call out; also to gather, and the place where people meet.	nādā, he called out; nidāʾ, a call; munādī, a caller (3:193); nādī, a meeting place (29:29); nadī, an assembly (19:73).
+و ص ف	To describe, to say what a thing is like, whether truly or falsely.
+م و ت	Death; to lose life and strength.	māta, he died; amāta, He gives death (53:44); mayt, lifeless, as dry land (50:11); maytah, an animal found dead (5:3).
+ا ر ب	A need, a want; so the uses of a thing, and a man's desire for women.
+ك ل ب	A dog; and to train dogs or other animals to hunt (5:4).
+ف ر ر	To run away, to flee.	farrat, it fled (74:51); firrū, flee, said of fleeing to Allah (51:50); al-mafarr, a place to flee to (75:10).
+ث ن ي	Two; to fold a thing double, to do it a second time.	ithnayn, two; mathānī, verses repeated again and again (15:87); yathnūn, they fold up their chests to hide (11:5).
+ح ر ج	A tight place, like trees crowded together; so unease in the heart, hardship, and blame.
+ر ب ح	To make a profit in trade.
+م ز ق	To tear to pieces; so to scatter far and wide.
+ب ع ث ر	To turn upside down and bring out what is inside.
+ن و س	People, mankind. Scholars differ over where the word comes from.
+ب ح ر	A wide stretch of water, a sea or great river; also a camel whose ear was slit wide.
+ث و ب	To come back; so a reward, which comes back to the doer; also clothes.	thawāb, a reward; mathābah, a place people keep returning to (2:125); athābahum, He rewarded them (5:85); thiyāb, clothes.
+ج ذ ع	The trunk of a tree, in the Quran always a palm.
+ر س ل	To let go, to send off freely; so to send someone with a message.	arsala, He sent; rasūl, a messenger; risālah, a message; mursalāt, those sent forth (77:1).
+ن ذ ر	To warn of a danger ahead; also to vow, to bind oneself to do a thing.	andhara, he warned; nadhīr, a warner; nadhartu, I vowed (3:35); nudhūr, vows (22:29).
+ج ن ي	To pick fruit; so fruit that is fresh and ready to pick.
+ق ص م	To break to pieces; so to destroy completely.
+ش ا م	The left side; also bad fortune.
+ن ه ي	To reach the end and stop; so to forbid, and the mind, which holds a person back from wrong.	nahā, he forbade; intahā, he stopped; muntahā, the furthest end (53:14); nuhā, minds that forbid what is bad (20:54).
+ا ي ي	A clear sign that points to something; also "which?", and the call "O you".	āyah, a sign, a wonder, or a verse of the Quran; ayy, which, what; ayyuhā, O you, calling people to listen.
+م ل و	A long stretch of time; so to give someone more time. Also to dictate (25:5).
+ه ا ت	Bring it here! In the Quran, always said to people asked for their proof.
+ح د د	A limit that holds things back; also an edge, so what is sharp; and iron, for its hardness.	ḥudūd, limits set by Allah (2:187); ḥidād, sharp tongues (33:19); ḥadīd, iron (57:25); ḥādda, he opposed (58:22).
+ف ك ه	To find a thing pleasant; so fruit, and light, joking talk.	fākihah, fruit, eaten for pleasure; fākihūn, enjoying themselves (36:55); fakihīn, laughing and joking (83:31).
+خ ت ر	To go slack; so to break one's word and betray.
+ح ي د	To turn aside, trying to get away from a thing.
+ا و ل	The first, the beginning; and to go back to, so where a thing ends up.	awwal, first; taʾwīl, where a thing ends up, or its meaning; āl, a man's family and followers; ulū, those who have.
+ي س ر	To be easy and light; the opposite of hardship.	yusr, ease; yassara, he made easy; maysarah, a time when paying is easy (2:280); maysir, gambling (2:219).
+خ ل ل	The space between things; so the dearest friend, whose love goes deep into the heart.	khilāl, through the middle of (17:5); khalīl, a dearest friend, as Allah took Ibrahim (4:125); khullah, friendship (2:254).
+ب س ل	To hold back, to shut in; so to be given up to ruin for one's own deeds.
+ل ب ب	The pure core of a thing; so a sound, clear mind.
+ز ب ن	To push hard; so the angels who push people into the Fire (96:18).
+ح م ا	Dark mud that has stood long in water.
+ح ن ك	The jaw; so to take full control, as one holds an animal by the bridle at its jaw.
+ح ر ي	To seek out what is best and aim for it.
+س غ ب	Severe hunger, the kind that wears a person out.
+س ف ح	To pour out, as blood is spilled; so to waste oneself in relations outside marriage.	masfūḥ, poured out, said of blood (6:145); musāfiḥīn, men who commit fornication; musāfiḥāt, women who do (4:25).
+ب ي د	To perish, to come to an end.
+د ه ن	Oil, soft and smooth; so to go soft on the truth to please people.	duhn, oil (23:20); tudhinu, you go soft and give way (68:9); mudhinūn, those who treat it lightly (56:81).
+ث ر ي	Damp soil, the earth beneath the surface.
+ع ب ث	To do a thing for no real purpose, as idle play.
+ش ر ب	To drink.	shariba, he drank; sharāb, a drink; mashrab, a drinking place (2:60); shirb, a share of the water (26:155).
+ب س ط	To spread out, to stretch wide; so to give plenty.	yabsuṭu, He gives plenty (13:26); bisāṭ, the earth spread out wide (71:19); basṭah, more in knowledge and body (2:247).
+ك و ك ب	A star, a shining light in the sky.
+ر ك ب	To be on top of a thing; so to ride, and to put a thing together, part on part.	irkab, get on board (11:42); rakb, riders (8:42); mutarākib, grains piled close (6:99); rakkabaka, He formed you (82:8).
+ط م س	To wipe out, to erase until no trace is left.
+س ل ق	To strike and hurt; said of lashing out at people with sharp tongues (33:19).
+ل ظ ي	A pure flame; so a fire that blazes, and a name of Hell.
+ك م ه	To be blind, above all from birth.
+ض ه ا	To be like another, to imitate.
+ب ض ع	A piece cut off; so goods set apart for trade, and "a few", from three to nine.
+س د د	To close a gap, to block; so words that are sound and right, with no gap in them.
+ث ي ب	A woman who has been married before.
+ق و ي	To be strong, the opposite of weak; also empty, barren land.	qawī, strong; quwwah, strength; al-muqwīn, travelers in empty land (56:73).
+ب ج س	For water to break out through a narrow opening, as from a rock.
+ق س و	To be hard, as a stone is; so a heart that nothing softens.	qasat, your hearts grew hard (2:74); qaswah, hardness; qāsiyah, hard, said of hearts (5:13).
+و ط ن	The place where a person settles, a home; in 9:25, the places where battles were fought.
+ن س ك	Worship done to draw near to Allah, above all the rites of Hajj and the sacrifice.	mansak, a rite, or the place for it; manāsik, the rites of Hajj (2:200); nusuk, a sacrifice (2:196).
+خ ص ف	To lay one piece over another and join them, as one mends a shoe.
+ب ن ي	To build, joining part to part; also a son, a daughter, children.	banā, he built; bunyān, a building (18:21); ibn, a son; banū, sons, or a people, as the Children of Israel; banāt, daughters.
+ق م ط ر	Hard and grim, said of a day full of distress.
+ض ر ر	Harm, the opposite of benefit; so hardship, and being forced by need.	yaḍurr, it harms; ḍarrāʾ, hard times; uḍṭurra, he was forced by need; ḍarar, a disability (4:95).
+ح ظ ظ	A share set for a person; so good fortune.
+ت ع س	To stumble and fall on one's face; so misery and ruin.
+ب ي ع	To sell, to trade; also to pledge loyalty.	bayʿ, trade; tabāyaʿtum, you trade with one another (2:282); yubāyiʿūn, they pledge loyalty (48:10); biyaʿ, churches (22:40).
+س م ك	To raise high; so the height of the sky above us (79:28).
+خ ش ب	Rough, hard wood; so logs or planks.
+ن س ا	To put off, as they did a sacred month (9:37); also a staff to push with (34:14).
+و ث ن	An idol, such as a stone that people worship.
+س ن م	To be high, like the hump of a camel; so Tasnīm, a spring in Paradise (83:27).
+ط و ي	To fold, to roll up, as a written page is rolled.	naṭwī, We will fold up the sky (21:104); maṭwiyyāt, folded (39:67); Ṭuwā, the name of a valley (20:12).
+ن ب ط	To dig until water comes out; so to draw out the truth of a matter (4:83).
+ا و ي	To go to a place of shelter; also to take someone in.	awā, he took shelter (18:10); āwā, he took in (12:69); maʾwā, the place one ends up: Paradise or the Fire.
+ح ي ث	Where, wherever.
+ل ح ق	To catch up with, to reach; so to join.
+ع م د	Upright, as a pillar is; so to aim straight at a thing, to do it on purpose.	ʿamad, pillars (13:2); ʿimād, tall pillars (89:7); mutaʿammid, one who does it on purpose (4:93).
+ظ ع ن	To set out, to move from one place to another.
+ك د ي	To dig and strike hard ground; so to give a little, then give no more (53:34).
+خ م د	For a fire to go out; so to be still in death.
+ض ي ز	To cut a person's share short; so an unfair division.
+ف س د	To go bad, to spoil; the opposite of being sound and right.	fasadat, it would have gone to ruin (2:251); fasād, corruption; mufsid, one who spoils what was good.
+ر ح ق	The purest, finest wine, a drink of Paradise (83:25).
+ق ص و	To be far off, at the farthest end.	al-aqṣā, the farthest, the mosque in Jerusalem (17:1); qaṣī, far away (19:22); al-quṣwā, the farther side (8:42).
+س ح ل	To scrape a surface away; so the shore, which the water scrapes.
+ن ع س	Drowsiness, a light sleep.
+خ ذ ل	To leave someone without help when they need it.	yakhdhulkum, He leaves you without help (3:160); makhdhūl, left helpless (17:22); khadhūl, one who lets you down (25:29).
+ق و م	To stand up, to be upright; so to keep a thing going; also a people.	aqāma, he kept up the prayer; mustaqīm, straight; al-qayyūm, the One who sustains all (2:255); qawm, a people.
+ا ث م	To be slow and lag behind; so sin, which holds a person back from good.	ithm, sin; āthim, sinful (2:283); athīm, deep in sin; athām, the penalty for sin (25:68).
+و ق ع	To fall, to come down; so to happen, sure and real.	waqaʿa, it fell, it came to pass; al-wāqiʿah, the Event, the Last Day (56:1); mawāqiʿ, where the stars set (56:75).
+و ج ب	To fall, as the slaughtered camel falls on its side (22:36); so to fall due, to be a duty.
+ج و ف	The hollow inside of a thing, as the inside of the body.
+ص ي د	To hunt, to catch a wild animal; and the animal that is caught.
+ك ن ز	To pile up and store away; so a treasure, and wealth that is hoarded.
+ذ ك ر	To bring to mind and to speak of, the opposite of forgetting; also a male.	dhakara, he remembered; dhikr, remembrance, and a name of the Quran (15:9); tadhkirah, a reminder; dhakar, a male.
+س ل ب	To snatch a thing away from someone.
+س ح ب	To drag along; so a cloud, dragged across the sky.
+ط ل ل	The lightest rain, a drizzle.
+ب ر ك	To stay firm, as a camel kneels; so good that stays and grows.	mubārak, blessed; barakāt, blessings; tabāraka, said only of Allah.
+ه و ن	To be calm and gentle, or to be easy; and to be brought low, in disgrace.	hawn, gently and humbly (25:63); hayyin, easy; muhīn, humiliating; muhān, disgraced (25:69).
+ز ر ع	To make seed grow; so a crop.	tazraʿūn, you sow (12:47); zarʿ, crops; zurrāʿ, farmers (48:29); zāriʿūn, the ones who make it grow (56:64).
+ا م و	A slave woman, one who belongs to a master.
+ل و ي	To twist, to bend aside.	talwū, you twist your witness (4:135); layy, a twist of the tongue (4:46); lawwaw, they turned their heads away (63:5).
+ر ع د	To shake and rumble; so thunder.
+و ج د	To find; so what a person has, the means at hand (65:6).
+ج ن ح	To lean to one side; so a wing at the side, and blame, a leaning away from right.	janāḥ, a wing (6:38), or a person's side; janaḥū, they leaned toward peace (8:61); junāḥ, blame.
+ج ن د	A force gathered to help; an army.
+ك ر ب	A thing strong and tight, like a hard knot; so heavy distress.
+ب ع ر	A camel, male or female.
+ر ف ر ف	To flutter and spread, like a bird's wings; so cushions or cloths spread out (55:76).
+ح ص ر	To shut in, to hold back.	ḥaṣirat, their hearts were tight (4:90); ḥaṣūr, holding back from desire (3:39); ḥaṣīr, a prison (17:8).
+ا س س	The base a building stands on; to lay a foundation.
+خ ن س	To slip back out of sight, as stars do, and Satan when Allah is remembered.
+ب ع ل	A husband; also the name of an idol, Baʿl (37:125).
+ش ف و	The very edge of a thing, such as a pit or a cliff.
+ع م ل	To do a thing on purpose, to work.	ʿamila, he did; ʿamal, a deed; ʿāmil, one who does; ʿāmilah, worn out with work (88:3).
+ط ف ل	A small child, still young and tender.
+ز م ر	A small group; so crowds moving along, group after group.
+ح ض ر	To be present, to come to a place.	ḥaḍara, death came to him (2:133); aḥḍarat, what a soul has brought (81:14); muḥḍar, brought forward (3:30).
+ر ه و	To be calm and still, or to lie open; the sea left as it was (44:24).
+د م ر	To bring complete ruin on a thing, to destroy it.
+ذ و د	To hold back and keep away, as a herder does with a flock.
+ن ف ي	To drive a thing away; so to banish a person from the land (5:33).
+ن ف ق	To run out, to be used up; and a tunnel with a second way out.	anfaqa, he spent; nafaq, a tunnel (6:35); munāfiq goes in by one door and out by another.
+ق م ل	Lice, or other tiny insects, such as young locusts.
+ا ذ ي	What hurts or bothers a person; to cause harm, by word or by deed.
+غ ش و	To cover over; so to come over someone, as night, sleep or fear does.	ghishāwah, a veil over the eyes; yaghshā, it covers; al-ghāshiyah, the Hour that comes over everyone (88:1).
+و ع د	To promise, whether good or bad; and to threaten.	waʿada, he promised; mawʿid, a promised time or place; mīʿād, an appointed time; waʿīd, always a threat.
+س ق م	To be sick in the body.
+ن ك ح	To marry.	nakaḥa, he married; nikāḥ, marriage; tunkiḥū, give someone in marriage (2:221).
+ت ح ت	Under, beneath, the opposite of above.
+ح ط م	To smash a thing, to break it to bits.	yaḥṭimannakum, lest he crush you (27:18); ḥuṭām, dry broken bits (39:21); al-ḥuṭamah, the Fire that crushes (104:4).
+س ف ل	To be low; the opposite of high.	asfal, lower, and lowest; sāfil, the underside (11:82); suflā, the lowest (9:40).
+ص و ت	A sound, a voice.
+ص ر م	To cut; so to pick the fruit off the trees.	yaṣrimunna, they will cut its fruit (68:17); ṣārimīn, ready to cut (68:22); ṣarīm, stripped bare, or black as night (68:20).
+ه ز م	To press on a thing until it breaks; so to defeat an army.
+م ر ح	Joy so wild that it cannot keep still; so to strut with pride.
+خ ر ط م	A snout, a trunk; said of a proud man's nose, to shame him.
+و س ق	To gather together and carry; so the moon when its light has gathered full (84:18).
+ق ر ر	To settle and stay in place; also coolness.	qarār, a place to settle; aqrarnā, we affirmed (3:81); qurrah, coolness of the eyes: joy (25:74); qawārīr, glass (27:44).
+ر ش د	To be on the straight, right road, the opposite of going astray.	yarshudūn, they find the right way (2:186); rushd, sound judgment (4:6); murshid, a guide (18:17).
+غ ص ص	To choke; food that sticks in the throat.
+س ا م	To grow tired of a thing because it goes on so long.
+ش ي ع	A group that follows and backs one another; also to spread, as talk spreads (24:19).
+ذ ق ن	The chin, where the two jaws meet.
+ز ب د	Foam, the froth on top of flowing water.
+ش ك ر	To know a favor and show it; the opposite of kufr, covering it.	shakara, he gave thanks; shākir, thankful; shakūr, very thankful.
+ث خ ن	To be thick and heavy; so to strike an enemy down until he cannot fight.
+ح ي ض	A woman's monthly bleeding.
+ذ ا ب	A wolf.
+و ج ه	The face; so the way one faces, and high standing among people.	wajh, a face; wajjahtu, I have turned my face (6:79); wijhah, a direction to face (2:148); wajīh, honored (3:45).
+خ ل و	To be empty, to be alone; so to be past and gone.	khalā, he was alone with (2:76), or passed by (35:24); khallū, let them go (9:5); takhallat, the earth empties itself (84:4).
+غ س ق	The dark of the night; also a foul fluid in Hell.	ghasaq, the darkness of night (17:78); ghāsiq, the night as it grows dark (113:3); ghassāq, the foul fluid of Hell (38:57).
+ر ج م	To throw stones; so to cast out, and to throw out a guess.	rajamnāka, we would have stoned you (11:91); rajīm, cast out, said of Satan; rujūm, missiles (67:5); rajm, a guess (18:22).
+ع ج ل	To hurry, to want a thing before its time; also a calf.	ʿajūl, always in a hurry (17:11); al-ʿājilah, this life, which passes quickly (17:18); ʿijl, a calf.
+ش ر ك	To have a share in a thing with another; so to worship others along with Allah.	sharīk, a partner; ashraka, he set up partners with Allah; shirk, that sin; mushtarikūn, sharing together (37:33).
+ض و ا	Light that shines out, and to light up what is around.
+ح ي ف	To lean to one side in judging; so to be unfair.
+ج ف ا	The scum that a flood or a boiling pot throws off; a thing of no use.
+ف ل ق	To split open; so the dawn, when the dark is split by light.	fāliq, the One who splits the seed (6:95); infalaqa, the sea split (26:63); al-falaq, the dawn (113:1).
+د ث ر	To lay one thing over another; so to wrap oneself in a cloak.
+ن ي ل	To reach a thing and get it.
+ا ج ر	Pay for work; so the reward Allah gives for good deeds.	ajr, pay or reward; istaʾjirhu, hire him (28:26); taʾjuranī, you work for me (28:27).
+م ت ع	To have the use and enjoyment of a thing for a time.	matāʿ, goods and enjoyment that last a while; mattaʿnā, We let them enjoy (10:98); istamtaʿa, he had the use of (6:128).
+ص ف د	Chains that bind a prisoner.
+ر ا ي	To see, with the eye or with the heart.	raʾā, he saw; ruʾyā, a dream; yurāʾūn, they act so as to be seen (4:142); riʾy, how a thing looks (19:74).
+س ع ر	To blaze up, as a fire that is fed until it burns high.	saʿīr, a blazing fire; suʿʿirat, set ablaze (81:12); suʿur, madness, like a fire inside a person (54:24).
+م ش ج	To mix; so the mingled drop a person is made from (76:2).
+ص غ و	To lean toward; said of hearts that incline to a thing.
+ز و د	To take supplies for a journey; so provision, the best being taqwā (2:197).
+ن و ش	To reach out and take hold of a thing (34:52).
+س ن ن	To run on smoothly; so a way that is followed again and again. Also a tooth.	sunnah, a way that is followed; sunan, such ways (4:26); masnūn, said of altered or shaped mud (15:26); sinn, a tooth.
+و ف ي	To be complete; so to keep a promise, to pay in full, and to take in full, as souls are taken.	awfā, he kept his word (3:76); waffā, he fulfilled it all (53:37); yatawaffā, He takes souls, at death and in sleep (39:42).
+ط ي ر	To fly; a bird. So also an omen, which people once read in the flight of birds.	ṭayr, birds; yaṭṭayyarū, they blame bad luck (7:131); ṭāʾir, a person's deeds (17:13); mustaṭīr, spreading wide (76:7).
+ه ش م	To crush; so dry plants broken into bits.
+ق ط ط	To cut across; so a person's share, or the written record of it.
+ن ف ث	To blow with a little spit, as those who work magic blow on knots (113:4).
+ق ي ض	An eggshell; so to set a companion over someone, one who covers them like a shell.
+ع ي ي	To be worn out, unable to carry on with a task.
+س ن د	To rest one thing against another; so propped up, like planks on a wall (63:4).
+ل ب س	To cover or mix one thing with another; so to wear, and to confuse.	libās, clothing; talbisū, you mix truth with falsehood (2:42); labūs, armor to wear (21:80); labs, confusion (50:15).
+ب ه ج	Beauty and freshness that gladden the one who sees them.
+ر ه ن	To hold a thing as a pledge until what is owed is paid.	rihān, pledges held for a debt (2:283); rahīnah, each soul is held by what it earned (74:38).
+و ذ ر	To leave a thing and let it be; also to leave behind.
+و ف ض	To hurry, to rush along (70:43).
+م ر د	To be bare, as a tree without leaves; so bare of all good, a rebel.	mārid, a rebel (37:7); marīd, rebellious (4:117); maradū, hardened in hypocrisy (9:101); mumarrad, made smooth (27:44).
+و ز ع	To hold back and keep in order; and to stir someone's heart to do a thing (27:19).
+ح ص ل	To bring out what is inside and gather it, as gold is taken from its ore.
+و د د	To love; and to wish for a thing.	wadda, he wished; mawaddah, love; al-Wadūd, the Most Loving (85:14); Wadd, the name of an idol (71:23).
+ب ك م	To be mute, unable to speak.
+س ن ب ل	An ear of grain, as on wheat.	sunbulah, one ear; sanābil, the seven ears from one seed (2:261); sunbul, the ears that keep grain safe (12:47).
+ع ي ش	To live; so a living, what a person lives on.	ʿīshah, a life that pleases (69:21); maʿāyish, what you live on (7:10); maʿāsh, day, the time to earn a living (78:11).
+غ ر و	To stick fast, as glue does; so to stir people up against one another.
+ق س ط س	A balance, a scale. A borrowed word.	qisṭās, only in 17:35 and 26:182.
+ل ق م	To take food into the mouth; so the fish swallowed Yunus (37:142).
+ه ب و	Fine dust that floats in the air, seen only in a beam of sunlight.
+ب ن ن	Fingers and fingertips.
+ف ص ح	To be pure, as milk clear of its froth; so to speak clearly and well.
+ع ق ر	To cut a camel's legs and bring it down; also barren, unable to have children.
+ف ظ ظ	To be rude and rough in manner, hard for others to bear.
+ش د د	To be strong and hard; to tie tight.	shadīd, strong, severe; ashadd, stronger, more severe; ushdud, make strong (20:31); ashudd, a person's full strength (6:152).
+غ م ز	To poke; so to wink or nudge, making fun of someone.
+ف ن ن	A branch, leafy and fresh; also a kind, a variety.
+ف و ت	To slip away, out of reach.	fātakum, it slipped past you (3:153); fawt, escape (34:51); tafāwut, one part out of step with another, a flaw (67:3).
+ذ و ق	To taste; so to feel a thing for oneself, sweet or bitter.	dhuq, taste it (44:49); adhaqnā, We let them taste; dhāʾiqah, every soul will taste death (3:185).
+ك ه ل	To reach full strength; so a man in his mature years, when gray hair shows.
+س ل خ	To strip off, as a skin is stripped; so daylight drawn off the night, and months that end.
+ه ط ع	To hurry forward with the neck stretched out and the eyes fixed ahead.
+خ ر ج	To go out, to come out.	kharaja, he went out; akhraja, he brought out; makhraj, a way out (65:2); kharāj, payment, wealth given out (23:72).
+ت ل و	To come right after; so to recite, one verse following another.	talāhā, the moon follows the sun (91:2); yatlū, he recites; tilāwah, reciting (2:121); tāliyāt, those who recite (37:3).
+ح ص ن	To guard in a strong place; so a fortress, and a woman who guards her chastity.	ḥuṣūn, fortresses (59:2); aḥṣanat, she guarded her chastity (21:91); muḥṣanāt, chaste women, or married ones (4:24).
+ب و ر	To be ruined, to come to nothing, like goods that no one buys.	yabūr, it comes to nothing (35:10); būr, a ruined people (25:18); bawār, ruin (14:28).
+ك ي ن	To give in and be humbled.
+ق ض ب	To cut; so green plants that are cut for food or fodder.
+ص ب ع	A finger.
+ف ح ش	To be ugly beyond all limits; so a shameful deed or word.
+غ ل و	To rise past the limit; so to go too far in a matter.
+ص ر ط	A road, clear and straight.
+ض ل ل	To lose the way, to be lost; so to stray from the truth.	ḍalla, he strayed; aḍalla, he led astray; ḍalalnā, we are lost in the earth (32:10); taḍlīl, going to waste (105:2).
+ن ك س	To turn a thing upside down, its head to the bottom.	nākisū, hanging their heads (32:12); nunakkis, We turn his strength back to weakness in old age (36:68).
+و ص د	To shut a thing tight; also the entrance of a place, its doorstep (18:18).
+ب ك ي	To weep, to shed tears.	bakat, it wept (44:29); bukiyy, weeping in prostration (19:58); abkā, He makes people weep (53:43).
+ا ث ث	Plenty, things piled up together; so the goods and furnishings of a home.
+س و ر	To rise high; so a wall, and a surah. Also a bracelet.	sūr, a wall (57:13); tasawwarū, they climbed over the wall (38:21); sūrah, a chapter of the Quran; asāwir, bracelets.
+ل غ ب	To be tired and worn out; weariness.
+ذ ر ر	Tiny things that scatter, like small ants; so a speck, and the children that spread from us.	dharrah, a speck; dhurriyyah, a person's children, and theirs after them.
+ه م ن	To watch over a thing and bear witness; said of Allah (59:23) and of the Quran (5:48).
+ر ك ن	The strong side of a thing; so a firm support, and to lean on someone.
+ن ح ت	To carve wood or stone; so homes cut out of the mountains.
+ا م د	A stretch of time or distance, and the far point where it ends.
+ش غ ل	To be busy, taken up with one thing and away from others.
+ن س ف	To tear a thing up from its place and scatter it, as wind scatters dust.
+و ا ل	To run to safety; so a refuge, a way of escape (18:58).
+غ ر ف	To scoop up, as the hand lifts water; also a high room.	ightarafa, he scooped up a handful (2:249); ghuraf, the high rooms of Paradise (39:20).
+غ ر م	To cling and not let go; so a debt, which holds on to the one who owes it.	ghārimīn, those in debt (9:60); maghram, a payment that weighs on one; gharām, a punishment that clings (25:65).
+ع ض و	To cut into parts, as meat is cut; so to split a thing up.
+ب د ع	To make a thing for the first time, copying nothing before it.	badīʿ, the Maker of the heavens and earth, with no model (2:117); bidʿ, a new thing (46:9); ibtadaʿūhā, they invented it.
+م ر ي	To stroke a camel to draw out her milk; so to draw out an argument, and to doubt.	miryah, doubt; mumtarīn, those who doubt; yumārūn, they argue (42:18); mirāʾ, an argument (18:22).
+ف ج و	A wide open space between two things.
+ز ي د	To add, to become more.	zāda, he added; izdādū, they increased (3:90); ziyādah, an addition (9:37); mazīd, still more (50:30).
+ف س ق	To slip out, as a date comes out of its skin; so to leave obedience to Allah.	fasaqa, he broke away from his Lord's command (18:50); fāsiq, one who leaves obedience; fusūq, disobedience.
+د و ر	To turn in a circle; so a home, ringed by its walls, and a turn of bad fortune.	tadūru, their eyes roll (33:19); dār, a home; dāʾirah, a turn of misfortune (9:98); dayyār, anyone living there (71:26).
+ض ح ك	To laugh, the face opening and the teeth showing.	ḍaḥikat, she laughed (11:71); taḍḥakūn, you laugh; aḍḥaka, He makes people laugh (53:43).
+ل ه ب	A flame of fire; also part of the name Abu Lahab (111:1).
+س ل ك	To pass into a thing: to travel a road, or to put one thing inside another.
+ن ج م	To come up and appear; so a star. In 55:6, stars, or plants with no trunk.
+س ب غ	To be full and ample, like long armor that covers the body; so to give favors in full.
+ا م م	To head for; so what people turn to and gather around: a mother, a leader, a nation.	umm, a mother, or the source of a thing; ummah, a community; imām, one who goes in front; āmmīn, heading for (5:2).
+ع ز و	To belong to a group by name; so separate bands of people.
+س ق ي	To give water, to give a drink.	saqā, he gave a drink; siqāyah, giving water (9:19), or a cup (12:70); suqyā, her turn to drink (91:13).
+و ت ر	A single one, an odd number; so one after another; also to take away what is due.	watr, the odd (89:3); tatrā, one after another (23:44); lan yatirakum, He will not take what you are due (47:35).
+ج ي د	The neck.
+س خ ط	Strong anger, the opposite of being pleased.	sakhiṭa, he was angry; sakhaṭ, anger (3:162); askhaṭa, he caused anger (47:28).
+ج ر ر	To drag, to pull along.
+س ن ه	A year; so to go bad as the years pass (2:259).
+م ك ن	To have a firm place; so to give someone power and a sure footing.	makkannā, We gave a firm place (12:21); makīn, secure, high in standing (12:54); amkana, he gave power over them (8:71).
+ص د ر	The chest, where the heart is; also to come away from a place, as from water.	ṣadr, the chest; yuṣdir, they take their flocks away from the water (28:23); yaṣdur, people will come out (99:6).
+ح ب ب	To hold to a thing, so love; also grain, the seed of a plant.	ḥubb, love; aḥabb, more loved; istaḥabbū, they loved one thing over another (9:23); ḥabbah, a grain (2:261).
+ق ط ر	The far side of a thing; also tar, which drips; and molten copper.	aqṭār, the far regions of the sky and earth (55:33); qaṭirān, tar (14:50); al-qiṭr, molten copper (34:12).
+م ي د	To shake and sway; also a table spread with food (5:112).
+ش ب ه	To be alike, at times so alike that one is taken for the other.	tashābaha, it looks alike (2:70); mutashābih, much alike (2:25); shubbiha, it was made to seem so to them (4:157).
+ن ت ق	To pull a thing up from its place; so the mountain raised over a people (7:171).
+ع ق م	Barren: bearing no child, bringing no rain, holding no good.
+ك ه ن	A soothsayer, one who claims by guesswork to know hidden things.
+ح س ن	Beauty and goodness; the opposite of what is ugly or bad.	ḥusn, beauty or goodness; aḥsan, better or best; iḥsān, doing good and doing it well; muḥsin, one who does so.
+د ر ه م	A dirham, a silver coin.
+خ د د	A long cut going down into the ground, a trench; also the cheek.
+ا ف ق	The far edges of a thing; so the horizon, and the far regions of the world.
+ق د م	To go before, to be ahead; so the foot, and what is old.	qaddamat, it sent ahead; aqdām, feet; qadīm, old; yaqdum, he goes in front of his people (11:98).
+ا س و	An example to follow in someone else; also to grieve over a thing.
+ص ف ر	Yellow; and to turn yellow, as plants do when they dry up.	ṣafrāʾ, the yellow cow (2:69); muṣfarr, crops turned yellow (30:51); ṣufr, yellow, of camels (77:33).
+ظ ن ن	To think a thing without being sure; and, at times, to be certain of it.	ẓanna, he thought; ẓann, a guess, no use against the truth (10:36); yaẓunnūn, they are certain (2:46).
+ق ب ح	To be ugly, the opposite of beautiful; so to be made hateful and cast off.
+ث ق ب	To pierce; so a star or flame whose light cuts through the dark.
+ك ت ب	To join one thing to another; so to write, joining letter to letter.	kitāb is what is written; kutiba, "it is prescribed", is written as a duty (2:183).
+ن د م	To regret, to be sorry over what is done and past.
+و ق ب	To go in and settle; so the night when its darkness comes over everything (113:3).
+ن ح س	Misfortune, the opposite of good fortune; also smoke, or copper.	naḥs, a day of misfortune (54:19); naḥisāt, days of misfortune (41:16); nuḥās, smoke, or molten copper (55:35).
+ت ر ق	The collarbones; the soul rises to them when a person is dying.
+ع ب ر	To cross over; so to pass from what you see to the lesson behind it.	ʿābir, one passing through (4:43); taʿburūn, you tell a dream's meaning (12:43); ʿibrah, a lesson.
+ط و ل	To be long, in size or in time; so also plenty, having enough to spare.	ṭāla, it grew long; ṭawīl, long; ṭawl, the means to marry (4:25), and the bounty of Allah (40:3).
+غ ل ظ	To be thick and rough, as a strong stem is; so to be harsh, or firm.	ghalīẓ, harsh, or of a pledge, firm (4:21); ghilẓah, toughness toward an enemy (9:123).
+ن ف د	To run out, until nothing is left.
+ش ف ع	To join one to another, making a pair; so to speak up for someone, to intercede.	shafʿ, an even number, a pair (89:3); shafāʿah, speaking up for another; shafīʿ, one who does so.
+ز ر ي	To look down on someone, to think little of them.
+ح ب س	To hold back, to keep from going.
+و ق ر	Weight: a load, or a heaviness in the ears; so dignity, and the honor given to someone.	waqr, ears too heavy to hear; wiqr, a load (51:2); waqār, greatness (71:13); tuwaqqirū, that you honor him (48:9).
+ف ر ض	To cut a notch in something hard; so to set a duty, marked and fixed.	faraḍa, he made binding; farīḍah, a fixed duty or share; mafrūḍ, a set share (4:7); fāriḍ, an old cow (2:68).
+ح ض ض	To urge someone to act; in the Quran, always to feed the poor.
+ح ر س	To guard a place; so the guards who keep watch over it.
+ع ر ش	To build up high, to raise a frame or a roof; so a throne.	ʿarsh, a throne; yaʿrishūn, they build (7:137); maʿrūshāt, vines raised on frames (6:141); ʿurūsh, roofs (2:259).
+و ا د	To bury alive under the weight of the earth, as was done to baby girls (81:8).
+ج د ث	A grave.
+ل ي ت	To take away part of what is due to someone (49:14).
+ص م ت	To be closed up; so to keep silent.
+س د س	Six: the sixth in a count, and a sixth part.
+و ك ا	To lean on a thing for support; so to recline in comfort.	atawakkaʾu, I lean, said of a staff (20:18); muttakiʾīn, people reclining at ease; muttakaʾ, a seat to recline on (12:31).
+ر ط ب	To be fresh and moist, the opposite of dry; so a fresh, ripe date.
+س ب ل	A road, open and easy to walk; so a way of life, and any way to reach a thing.
+ش ن ا	To hate someone and want nothing to do with them.
+ص و ف	Wool, the coat of a sheep.
+ه و د	To turn back and repent; also the Jews, and the name of the prophet Hud.	hudnā, we have turned back to You (7:156); hādū, those who became Jews; hūd, the Jews, or the prophet Hud.
+و ر ي	To hide a thing behind something; so what is behind; also to strike a spark for fire.	yuwārī, he hides (5:31); tawārat, it went out of sight (38:32); warāʾ, behind, or beyond; tūrūn, you light a fire (56:71).
+ن ك ب	To turn aside from the path; also the shoulder, and so the wide sides of the earth (67:15).
+ك ش ط	To strip off, as the skin is taken off an animal; so the sky stripped away (81:11).
+ب ر ق	To flash, to shine; so lightning, and eyes dazzled with fear.	barq, lightning; bariqa, for the eyes to be dazzled (75:7); abārīq, shining jugs (56:18).
+ظ ف ر	A claw, a nail; also to win, to gain the upper hand.
+ر ا ف	Tenderness and mercy.
+س و ق	To drive along from behind, as a herd is driven; so a market, and the leg one walks on.	sīqa, they were driven along (39:71); aswāq, markets (25:7); sāq, a leg (75:29); sūq, stems (48:29).
+ا و ه	To sigh aloud; so one whose heart is soft and who calls on Allah often.
+غ ر ب	Of the sun, to set; so the west, where it sets; also a crow.	gharabat, it set; maghrib, the place where the sun sets; ghurāb, a crow; gharābīb, deep black (35:27).
+ص ر ع	To throw to the ground; so people lying where they fell (69:7).
+ش ه د	To be there and see for oneself; so to bear witness.	shahida, he was present (2:185); shāhid, a witness; shahādah, testimony; shuhadāʾ, also those killed in Allah's way (4:69).
+ف ل ك	Something round; so the path of the sun and moon in the sky; also a ship.
+ح و ت	A fish, above all a very large one.
+ر ب ص	To wait and watch for a thing to happen.	tarabbaṣū, wait and see (9:24); mutarabbiṣ, one who waits (20:135); tarabbuṣ, a set time of waiting (2:226).
+ن ز ع	To pull out, to strip away; so to pull against each other, to dispute.	nazaʿa, he drew out (7:108); tanāzaʿū, they disputed; nāziʿāt, those pulling out souls (79:1); nazzāʿah, peeling off (70:16).
+ق ط م ر	The thin skin on a date pit; so the very least thing.
+ن ك ل	A shackle that holds back; so a punishment that stops others from doing the same.	ankāl, shackles (73:12); nakāl, a punishment that warns others; tankīl, punishing in that way (4:84).
+ح ف ظ	To look after a thing so that it is not lost or harmed.	ḥafiẓa, He guarded (4:34); ḥāfiẓ, a guardian; ḥāfiẓū, keep to your prayers (2:238); maḥfūẓ, protected (85:22).
+خ ل ق	To measure out; so to create; also a person's character, and a share.	khalaqa, He created; khuluq, character (68:4); khalāq, a share (3:77); ikhtilāq, a made up story (38:7).
+و ك ز	To strike or shove with a closed fist (28:15).
+ل ق ف	To catch and snatch up swiftly, by hand or mouth; so to swallow up.
+ح ط ط	To take a load down; so a prayer for sins to be taken off.
+س ح ر	Magic, to bewitch and deceive; also the last part of the night, just before dawn.	siḥr, magic; sāḥir, a magician; masḥūr, bewitched; saḥar, the time before dawn (54:34).
+خ ن ق	To be narrow and tight; so to choke, to strangle.
+ن ق ذ	To rescue a thing, to get it out of danger or out of another's grasp.
+ج م ل	Beauty; also a whole, all of it together; and a camel.	jamīl, beautiful (12:18); jamāl, beauty (16:6); jumlah, all at once (25:32); jamal, a camel (7:40).
+ع ر م	To be fierce and violent; in 34:16, the flood that burst the dam, or the dam itself.
+ل ق ب	A name given to someone besides his own; in 49:11, one meant to hurt.
+ش ي ب	Hair turning white with age.	shayb, white hair (19:4); shaybah, the white hair of old age (30:54); shīb, white haired, said of children (73:17).
+ش م ت	To be glad when trouble strikes someone you hate.
+ج ن ن	To cover, to be hidden from sight.	jannah, a garden hidden by its trees; jinn, unseen; junnah, a shield; ajinnah, babies in the womb.
+ب ر ز	To come out into the open, where all can see.	barazū, they went out to face an army (2:250); bārizah, the earth laid bare (18:47); burrizat, brought into view (26:91).
+ض ي ر	Harm, hurt.
+ر ص ص	To fit together tightly with no gap, like a solid wall.
+ف ك ك	To undo what is joined; so to free a slave, and to leave a way behind.
+ج ح د	To deny a thing while knowing it is true.
+س ر ر	What is kept within: a secret, and the joy that fills the heart.	asarra, he hid it; surūr, joy (76:11); sarrāʾ, times of ease (3:134); surur, couches for people at ease (15:47).
+ح د ب	A hump; so a rise in the ground, a hill.
+م ع ن	To flow easily; and māʿūn, small things neighbors lend, or zakah (107:7).
+ه ي ت	Come here! Said to Yusuf by the woman in whose house he lived (12:23).
+خ ل ط	To mix one thing with another.	khalaṭū, they mixed good deeds with bad (9:102); tukhāliṭūhum, you mix with them (2:220); khulaṭāʾ, partners (38:24).
+ط ي ن	Clay, earth mixed with water.
+ل ع ب	To play; to do a thing with no serious aim.	yalʿab, he plays (12:12); laʿib, play; lāʿibīn, playing: the heavens were not made in play (21:16).
+غ و ث	Help that comes to someone who cries out in distress.
+ق ف و	The back of the neck; so to come behind, to follow after.
+ب ع د	To be far; also after, the opposite of before.	baʿd, after; baʿīd, far; mubʿadūn, those kept far from the Fire (21:101).
+ف ر د	To be single, alone, one by itself.
+ل ف و	To come upon, to find.
+ص ه ر	To melt; also the family tie that comes through marriage.
+ت ل ل	To lay someone down on the ground, as Ibrahim did with his son.
+ض م ر	To be lean and light of flesh, as a mount is after a long journey.
+ف ج ر	To split wide open; so dawn, a gushing spring, and sin, which bursts the limits.	al-fajr, light breaking through the dark; infajarat, it gushed out (2:60); fujjār, those who burst out into sin.
+ف ر ش	To spread a thing out flat.	farashnā, We spread out the earth (51:48); firāsh, a bed, a place spread for resting (2:22); al-farāsh, moths (101:4).
+ف ر ه	To be skilled at one's work; or to be proud and pleased with oneself.
+ز ه ق	To pass away, to be gone.	zahaqa, it vanished; zahūq, bound to vanish (17:81); zāhiq, gone (21:18); tazhaqa, their souls depart (9:55).
+س ل م	To be whole and free from harm; so peace, and giving oneself over to Allah.	salām, peace; aslama, he gave himself over to Allah; muslim, one who does so; sullam, a ladder (6:35).
+ث ل ث	Three; a third.	thalāthah, three; thuluth, a third of a thing (4:11); thālith, the third one (36:14); thulāth, in threes (35:1).
+ه م م	To set one's mind on doing a thing; also a worry that weighs on the mind.
+ف ز ز	To be light, easily moved; so to stir someone up, or to drive them out.
+ل ب ن	Milk.
+ل م ح	A flash, as of lightning; so a quick glance of the eye.
+خ ط ف	To snatch a thing away fast.	khaṭifa, snatched (37:10); yakhṭaf, lightning nearly takes their sight (2:20); nutakhaṭṭaf, we would be swept off (28:57).
+غ ز ل	To spin; yarn that has been spun.
+ر م ي	To throw, to shoot; so to throw an accusation at someone.
+ش م ل	To wrap all around and take in; also the left side.	ishtamalat, what the wombs hold (6:143); shimāl, the left (18:17); shamāʾil, their left sides (7:17).
+خ ل ع	To take off, as one takes off clothes or shoes.
+ذ ه ل	To forget a thing because fear or worry has filled the mind.
+ف ن د	A mind weakened by old age; so to say that someone has lost good sense.
+ز ح ز ح	To move a thing far away, well clear.
+ج و د	To give freely, to be excellent; so fine, fast horses; also al-Jūdī, a mountain.
+ن ك ص	To turn back on one's heels, out of fear or away from something good.
+ر ج ف	To shake hard; so to stir people up with alarming rumors.	tarjufu, it shakes (73:14); rajfah, an earthquake; rājifah, the blast shaking all (79:6); murjifūn, rumor spreaders (33:60).
+ش ر ي	To trade one thing for another; so it can mean to sell, and also to buy.	sharaw, they sold (12:20); ishtarā, he bought (9:111); ishtaraw, they took error and gave up guidance (2:16).
+ر ق م	To mark or write clearly; so a thing that is inscribed.
+خ ف ت	To speak in a whisper, keeping the voice down.
+ش ك ل	To be alike; so things of the same kind, and the way a person is used to acting (17:84).
+ح ر ص	To want a thing very much, sometimes too much.	taḥriṣ, you long for them to be guided (16:37); ḥarīṣ, full of care for your good (9:128); aḥraṣ, greediest for life (2:96).
+ك و ن	To be; to come to be.	kāna, he was; kun, "Be!" (3:47); makān, a place, where a thing is; makānah, a position (6:135).
+ب ط ش	To seize with force, to strike hard.	yabṭish, he strikes (28:19); baṭsh, a hard seizing (85:12); baṭshah, one great seizing (44:16).
+ف ي ل	An elephant.
+ك س ل	To feel heavy and slow about a thing one should do; laziness.
+ح ل ي	To adorn; so jewelry and ornaments.	yuḥallawn, they will be adorned (18:31); ḥilyah, ornaments (13:17); ḥuliyy, jewelry (7:148).
+و ص ب	To last, without a break or an end.
+س ر ق	To take in secret what is not yours, to steal.	saraqa, he stole (12:77); sāriq, a thief; istaraqa, he listened in secret, stealing what he heard (15:18).
+ح ي ن	A time, whether short or long; the moment when a thing happens.
+ع د ل	To be even, to balance two sides; so to be fair, and to treat as equal.
+ز و ج	One of a pair, and the pair itself; so a husband or a wife; also a kind.
+س م ن	To be fat, the opposite of thin; so to feed the body well.
+ض د د	An opposite; one who stands against another.
+و ف د	A group that comes to a ruler as honored guests (19:85).
+ش ع ر	Hair (16:80); also to sense, to notice; so a poet, and a sign by which a thing is known.	yashʿurūn, they notice; shāʿir, a poet; shaʿāʾir, the signs of Allah's worship (2:158); shiʿrā, the star Sirius (53:49).
+ل ف ظ	To throw a thing out of the mouth; so to utter a word (50:18).
+د ر ج	To go step by step; so a step up, a rank, and leading someone on little by little.
+و ر ث	To inherit: what one person had passes on to another.	waritha, he inherited; awratha, He gave as an inheritance; wārith, an heir; mīrāth, what is passed on (3:180).
+ك ي د	To work at a thing with effort; so to plan, or to plot against someone.	kayd, a plot or a plan; kīdūni, plot against me (7:195); makīdūn, those caught in the plot (52:42).
+س ج ل	Stones of hard baked clay; also a scroll for writing.
+ز ك و	To grow and do well; also to be pure and clean.	zakāh, the charity that purifies; tazakkā, he purified himself; zakiyy, pure (19:19); azkā, purer and better (2:232).
+ا ب ل	Camels; also birds in flock after flock, like herd after herd.
+ج ه د	Hardship and effort; so to spend all the strength one has.	jāhada, he strove; jihād, striving, as with the Quran (25:52); juhd, all that a person is able to give (9:79).
+ر ي ش	A bird's feathers; so fine clothes that adorn a person.
+ج ث م	To sink to the ground and stay there without moving, like a sitting bird.
+ت ب ب	To be ruined, to lose everything.	tabbat, may they perish, the hands of Abu Lahab (111:1); tabāb, ruin (40:37); tatbīb, only more loss (11:101).
+م س د	To twist tight; so a rope of twisted palm fiber (111:5).
+ع ر ج	To climb, to go up; also to limp, leaning to one side.	yaʿruju, it goes up (32:5); maʿārij, the ways up (70:3); aʿraj, one who limps (24:61).
+د ل ك	To slip gently from its place; so the sun's sinking from its midday height.
+خ ط و	A step, the space between the two feet in walking.
+و ف ر	To be full and plentiful, with nothing missing (17:63).
+س و ع	A stretch of time, an hour; so the Hour, the Last Day. Also Suwāʿ, an idol (71:23).
+ز ف ر	A deep, heavy, groaning breath; the sound heard in the Fire.
+ف ش ل	To lose heart, to grow weak out of fear.
+ح ت م	To settle a thing so that it must happen.
+ك و ر	To wind a thing round and round, like a turban; so to wrap up and fold over.
+ك ن ن	To cover a thing and keep it safe or hidden.	maknūn, kept safe (37:49); akinnah, covers over hearts (6:25); aknān, places of shelter (16:81); tukinnu, it hides (27:74).
+ق ب ض	To close the hand on a thing; so to take hold, to hold back, to draw in.	qabḍah, a handful (20:96); maqbūḍah, handed over (2:283); yaqbiḍūn, they close their hands and will not give (9:67).
+خ س ا	To drive off with scorn, as one chases away a dog; so to be humbled.
+س و د	Black, the opposite of white; and a chief, the head of a people.	aswad, black (2:187); iswaddat, they turned dark (3:106); muswadd, darkened (16:58); sayyid, a leader (3:39).
+ي ق ن	To be sure, with no doubt left.	yaqīn, certainty, and death, which is certain (15:99); yūqinūn, they are sure; istayqanat, their souls were sure (27:14).
+ع د و	To go past the limit; so to do wrong to others, and to be an enemy.	ʿaduww, an enemy; iʿtadā, he crossed the limit; ʿudwān, aggression; ʿudwah, the side of a valley (8:42).
+ه م ز	To press or prod; so to push a person toward evil, and to speak ill of people.	hamazāt, the promptings of devils (23:97); hammāz, one always finding fault (68:11); humazah, a backbiter (104:1).
+ع ر ج ن	The stalk that holds a bunch of dates, thin and curved once it dries.
+ص ل ح	To be good and sound, the opposite of spoiled; so to put things right.	ṣāliḥāt, good deeds; aṣlaḥa, he put right; muṣliḥ, one who puts things right; ṣulḥ, making peace (4:128).
+ف ق ه	To grasp a matter well, to see the meaning that lies behind it.
+ع س ل	Honey.
+ع ب د	To be a servant, humble and obedient; so to worship.	ʿabd, a servant, or a slave; ʿabada, he worshiped; ʿibādah, worship; ʿabbadta, you enslaved (26:22).
+و ج ف	To move fast and shake: horses made to gallop (59:6), and hearts that pound (79:8).
+ا ص ل	The root or base a thing rests on; also the late afternoon, toward sunset.
+ل م ز	To pick at people's faults and speak ill of them.
+ط و ق	A collar, a ring; so to be able, to get one's arms around a thing.	yuṭawwaqūn, it will be hung on their necks (3:180); ṭāqah, strength (2:249); yuṭīqūn, they are able to do it (2:184).
+ه ي ل	To pour out loosely, as sand that slides when it is touched (73:14).
+ج س م	A body, with its size and build.
+م ل ح	Salt, named for its whiteness; so the salty sea.
+ك ل م	Speech that carries a meaning; so a word, and to speak to someone.	kalimah, a word; kalām, speech; kallama, he spoke to; Allah spoke to Musa (4:164).
+ا ي د	Strength; so to give strength, to back someone up.
+ع ص ف	Dry husks, light and broken; so to blow hard, as a storm that breaks things up.	ʿaṣf, husks (105:5); ʿāṣif, a stormy wind (10:22); ʿāṣifāt, winds that blow hard (77:2).
+ح ن ن	Tender love and mercy, as a mother longs for her child.
+د ر س	To tread a path until it wears down; so to go over a book again and again, to study.
+س ر ح	To send out freely, as herds go out to graze; so to release, as in divorce.	tasraḥūn, you send them out to graze (16:6); sarāḥ, a release (33:28); tasrīḥ, letting a wife go (2:229).
+ل ف ت	To turn a thing from its way; so to turn the head and look back.
+غ ض ض	To hold back, to lower: the eyes from looking, or the voice.
+د ح و	To spread out and make smooth.
+ه ي ج	To wither, as green plants dry and turn yellow; also to be stirred up.
+د م و	Blood.
+ب ي ن	The space between two things; so to stand apart, to be clear.	bayna, between; mubīn, clear; bayyinah, a clear proof; tabayyana, it became clear; bayān, clear speech (55:4).
+د ا ب	To keep at a thing without stopping; so a habit, a lasting way.	daʾb, a habit; daʾab, steadily, year after year (12:47); dāʾibayn, the sun and moon, never stopping (14:33).
+ذ ر ع	The arm, and measuring by its length; so how far a person's strength reaches.
+ب ق ر	Cattle, cows and oxen.	baqarah, a single cow, as in the story that names surah 2 (2:67); baqar, cattle (6:144); baqarāt, cows (12:43).
+ن ف ش	To spread out loosely: wool fluffed up, or sheep grazing at night with no shepherd.
+ح ك م	To hold back from wrong; so to judge, and wisdom, which holds back from foolishness.	ḥakama, He judged (40:48); ḥikmah, wisdom; ḥakīm, wise; muḥkamāt, verses made firm and clear (3:7).
+ز ج ر	To drive on or hold back with a shout.	zājirāt, those who drive on, said of angels (37:2); zajrah, one shout (37:19); muzdajar, what holds back from wrong (54:4).
+ع و ذ	To run to someone for safety, to take shelter with them.	aʿūdhu, I seek refuge; maʿādh Allah, I take refuge in Allah (12:23); uʿīdhuhā, I put her in Your protection (3:36).
+خ م ر	To cover or veil; so a head cover, and wine, which veils the mind.
+ه ض م	To press in; so to take from a person's due (20:112), and soft fruit, packed close (26:148).
+ح ق ف	Long, curved hills of sand; the land where the people of Hud lived.
+ش ت و	Winter, the opposite of summer.
+و ض ن	To weave tightly, as a coat of armor is woven; so couches finely woven (56:15).
+ز ب ر	To write firmly; so a scripture; also a solid block of iron.	zubur, scriptures; zabūr, the scripture given to Dawud (4:163); zubar, blocks of iron (18:96).
+ق ن ط	To give up all hope of good.	qanaṭū, they gave up hope (42:28); lā taqnaṭū, do not despair of Allah's mercy (39:53); qanūṭ, quick to despair (41:49).
+ا د د	A grave and monstrous thing, such as saying that Allah has a son.
+ك و ب	A cup with no handle.
+ن ج و	To get clear of danger, to be saved; also to talk in private.	najā, he was saved (12:45); najjā, he saved; najāh, being saved (40:41); najwā, secret talk; najī, in private (12:80).
+س ف ه	To be light, with little weight; so to be foolish and lack good sense.	safiha, he made a fool of himself (2:130); safīh, one who lacks good sense; safāhah, foolishness (7:66).
+ك ي ل	To measure out, as grain is measured.	kayl, a measure; mikyāl, what one measures with (11:84); iktālū, they took by measure (83:2); kālū, they measured out (83:3).
+و ف ق	To fit, as two things match; so to bring people to agree, and to grant success.	wifāq, a repayment that fits (78:26); yuwaffiq, He brings the two to agree (4:35); tawfīq, success from Allah (11:88).
+ط و ر	A mountain, above all Mount Sinai; also a stage, one state after another.
+ع م ق	Deep, going far down; so, of a road, far away.
+ن ف ر	To start away from a place: to flee in dislike, or to set out for battle.	nufūr, running away from the truth; infirū, march out (9:41); nafar, a group of people; mustanfirah, startled (74:50).
+ب ه ل	To plead with Allah with all one's heart; in 3:61, asking Him to curse the liars.
+ي ب س	To be dry, after being wet.	yābis, dry (6:59); yābisāt, dried up, said of ears of grain (12:43); yabas, dry ground, a path through the sea (20:77).
+غ ل م	A boy; a youth whose mustache is beginning to show.
+ل ع ن	To drive away and put far from all good; so to curse.	laʿana, he cursed; laʿnah, a curse; malʿūnīn, cursed ones (33:61); lāʿinūn, those who curse (2:159).
+ص ل ي	To be in the heat of a fire and burn; also to warm oneself by it.	yaṣlā, he will burn; nuṣlīhi, We will cast him into the Fire (4:30); taṣṭalūn, you warm yourselves (27:7).
+ف س ر	To make a thing clear, to explain what was hidden.
+غ و ر	To sink down low; so water sunk into the ground, and a cave.	ghawr, water sunk out of reach (18:41); al-ghār, the cave (9:40); maghārāt, caves to hide in (9:57).
+ع د د	To count; and to get a thing ready.	ʿadad, a number; ʿiddah, a count of days, and a wife's waiting time (65:1); aʿadda, He prepared.
+ش م خ	To be high, to tower up, as mountains do.
+ح ي ص	To turn aside from harm; so a way to escape.
+ب ق ي	To stay, to last; the opposite of passing away.	abqā, more lasting, as the next life is (87:17); bāqiyāt, good deeds that last (18:46); baqiyyah, what is left (2:248).
+ك س د	Goods that nobody wants; so trade that goes slow (9:24).
+ن ش ط	To move lightly; and to draw a thing out with ease, as the angels draw out souls (79:2).
+ج ع ل	To make, to place, to appoint.	jaʿala, he made; jāʿil, one who places (2:30).
+ذ ي ع	To spread news around until everyone knows it.
+ق د د	To tear or cut lengthwise; so strips, and groups that go different ways.
+م ن ع	To hold back, to refuse; the opposite of giving.	manaʿa, he held back; mannāʿ, always holding back good (50:25); manūʿ, stingy (70:21); māniʿah, keeping them safe (59:2).
+ح م ل	To carry, to bear a load; so to be pregnant.	ḥamala, he carried; ḥiml, a camel's load (12:72); ḥaml, a baby in the womb (22:2); ḥammālah, the carrier of firewood (111:4).
+ح ج ز	To stand between two things and keep them apart; a barrier.
+ل ذ ذ	To taste good; so delight and pleasure.
+ا ن ث	A female, the opposite of a male.
+و ب ق	To perish, to destroy; so a place of ruin set between people (18:52).
+ر س س	The name of a place, a well or a valley, whose people denied the truth.
+ص و ر	To shape, to form; also a horn that is blown; and to draw a thing close.	ṣūrah, a form; ṣawwara, He shaped; al-Muṣawwir, the Shaper (59:24); ṣūr, the trumpet; ṣurhunna, draw them close (2:260).
+ع ت ل	To drag roughly, by force; so a harsh and cruel man.
+ق ل م	To trim; so a pen, cut to a point from a reed.
+ح ج ر	Stone; and to wall off, so what is forbidden, and a private room.	ḥajar, a stone (2:60); ḥijr, forbidden (6:138), or good sense, which holds back (89:5); ḥujurāt, rooms (49:4).
+ذ ه ب	To go, to pass away; also gold.	dhahaba, he went; adhhaba, He took away (35:34); dhahāb, a taking away (23:18); dhahab, gold.
+ش ك ك	To fix two things together; so doubt, when a person cannot choose between two.
+غ ي ض	To sink away and grow less, as water does into the ground.
+ن ف س	Breath; so the soul, and a person's own self.	nafs, a soul, a self; tanaffasa, it breathed, said of the dawn (81:18); mutanāfisūn, people racing for the best (83:26).
+ر ص د	To lie in wait on a path, watching and ready.	raṣad, guards keeping watch (72:27); marṣad, a lookout post (9:5); irṣād, making ready a base for enemies (9:107).
+ا ن م	Living creatures, all that Allah put on the earth.
+ق م ر	Whiteness; so the moon, for its white light.
+ط ي ب	To be good, pure and pleasant; the opposite of foul.	ṭayyib, good and pure; ṭayyibāt, good things; ṭāba, it is pleasing (4:3); ṭūbā, joy and every good (13:29).
+خ ط ط	To draw a long mark; so to write.
+س ط ح	To spread a thing out flat, as the earth is spread.
+د خ ر	To be brought low; to be humble, or humbled.
+د و ل	To pass from one to another, to take turns.
+خ م ط	Bitter fruit; or the arak tree, which has no thorns.
+خ ص م	To argue against someone, each holding to their own side.	khaṣm, people in a dispute (38:21); ikhtaṣamū, they argued (22:19); khaṣīm, one who argues openly (16:4).
+س و ح	An open space, like the yard in front of houses.
+ث م ن	The price paid for a thing; also eight.	thaman, a price; thamāniyah, eight; thumun, an eighth (4:12); thamānīn, eighty (24:4).
+ن ث ر	To scatter about, as dust, pearls, or stars.
+ق ر ط س	A sheet to write on, of paper or parchment.
+ر ب ع	Four.	arbaʿah, four; rābiʿ, the fourth (18:22); rubuʿ, a fourth part (4:12); rubāʿ, by fours (4:3).
+ف ص ل	To part one thing from another; so to decide, to explain in detail, and to wean.	al-faṣl, deciding, as in the Day of Decision (77:38); faṣṣala, he explained point by point; fiṣāl, weaning (2:233).
+ص ع د	To go up; so a climb that is steep and hard. Also the surface of the earth.	yaṣʿad, it goes up (35:10); yaṣṣaʿʿad, he struggles upward (6:125); ṣaʿūd, a hard climb (74:17); ṣaʿīd, earth (4:43).
+ح ج ب	To block the way to a thing; so a screen or curtain that keeps two sides apart.
+م س و	Evening; to reach the evening (30:17).
+م ط و	To stretch out; so to walk with a proud swagger (75:33).
+ط ف ا	To go out, as a fire does; and to put it out.
+د ن ر	A dinar, a gold coin. A borrowed word.
+خ س ر	To lose, to end up with less than one had.	khasira, he lost (4:119); khusr, loss (103:2); tukhsirū, as in "do not give short weight" (55:9); khāsirīn, the losers.
+ع و ل	To lean to one side; so to be unfair.
+ك س و	To clothe; clothing. Allah clothes the bones with flesh (23:14).
+ن ع ق	To shout at sheep, as a shepherd does to drive them (2:171).
+ط ل ق	To release, to set free; so to divorce, and to set off on one's way.	ṭallaqa, he divorced, untying the marriage; muṭallaqāt, divorced women; inṭaliqū, set off (77:29).
+ر خ و	To be soft and easy; so a wind that blows gently.
+ذ ب ح	To cut open the throat; so to slaughter an animal, to sacrifice.	dhubiḥa, it was slaughtered (5:3); yudhabbiḥu, slaughtering one after another (28:4); dhibḥ, a sacrifice (37:107).
+غ و ي	To go astray, deep in what is false; the opposite of being rightly guided.	ghawā, he strayed; al-ghayy, the wrong way, set against the right one (2:256); aghwaynā, we led astray (28:63).
+ش ا ن	A matter or a concern, most of all an important one.
+ح ل م	To be calm and slow to anger; also a dream, and the age of becoming an adult.
+و ر ق	The leaves of a tree; also silver money.	waraq, leaves (7:22); waraqah, a single leaf (6:59); wariq, silver coins (18:19).
+خ ف ض	To lower, the opposite of raising; so to lower the wing, which is to be gentle.
+ب ط ن	The belly; so the inside of a thing, what is hidden from view.	baṭn, the belly, or the womb; bāṭin, inner, hidden; biṭānah, close friends let in on secrets (3:118).
+س ج ن	To shut a person up, to imprison.	sijn, a prison; masjūn, a prisoner (26:29); sijjīn, where the record of the wicked is kept (83:7).
+ك ن د	To cut off; land that grows nothing.	kanūd, ungrateful (100:6): thanks is cut off.
+د ك ك	To pound a thing until it is flat and level.	dukkat, it was pounded flat; dakkāʾ, leveled (18:98); dakkah, one crushing blow (69:14).
+ت و ر	A time, a turn: once, and then once more.
+و ص ل	To join one thing to another; so to keep ties, and to reach a place.	yaṣil, it reaches; yūṣal, be joined; waṣṣalnā, We sent part after part (28:51); waṣīlah, an animal freed for idols (5:103).
+غ ل ب	To overpower, to win; also to be thick and strong.	ghalabat, it overcame (2:249); maghlūb, overpowered (54:10); ghulb, gardens thick with trees (80:30).
+ا خ ذ	To take, to take hold of; so also to seize in punishment.	akhadha, he took; ittakhadha, he took for himself; akhdh, a seizing (11:102); yuʾākhidh, He takes to task (16:61).
+ل و ن	Color, the look of a thing; so the different kinds of a thing.
+ي و م	A day; and any stretch of time, such as the Day of Judgment.
+ر ض و	To be pleased and content, the opposite of being angry.	raḍiya, he was pleased; riḍwān, being well pleased, said of Allah; tarāḍī, when both sides are content (4:29).
+ز ل م	Plain arrows without feathers, once used to draw lots and seek omens.
+ل ز م	To stay with a thing and never leave it; so to bind someone to it.
+س ي ب	To let go free; so a camel set loose for the idols, never to be used (5:103).
+س ه ر	To stay awake at night; and as-sāhirah, the open face of the earth (79:14).
+ن ح ب	A vow; so to keep one's vow to the end, even to death (33:23).
+ص ع ق	A great crash; so a thunderbolt, and to fall down senseless or dead.	ṣāʿiqah, a thunderbolt; ṣaʿiqa, they fall dead at the Horn (39:68); ṣaʿiq, fallen senseless, said of Musa (7:143).
+ح س ب	To count; so to reckon deeds, and to suppose a thing is so; also to be enough.	ḥisāb, counting, and the reckoning of deeds; ḥasiba, he thought; ḥasbunā, Allah is enough for us (3:173).
+ب ر ه ن	A clear proof that settles a matter.
+ش ه ق	To draw in the breath with a harsh sound; said of the Fire and its people.
+م ي ر	To bring food home for the family (12:65).
+ا خ ر	What comes after: the last, the later; also another, other than the first.	al-ākhirah, the life after this one; ākhar, another; akhkhara, he put off; yastaʾkhirūn, they delay (7:34).
+ج ذ و	A piece of burning wood, still glowing when the flames are gone.
+ح ص د	To cut a crop, to reap it; so to be cut down like a harvest.	ḥaṣadtum, you reaped (12:47); ḥaṣād, harvest time (6:141); ḥaṣīd, a field cut down (10:24), or a ruined town (11:100).
+ز ن م	A flap of skin hanging from a goat's ear; so one attached to a people but not of them.
+ع ي ن	The eye; and, named after it, a spring of water.	ʿayn, an eye, or a spring; ʿīn, having large, lovely eyes; maʿīn, flowing water, plain to see (67:30).
+ش ر ق	To rise and shine, as the sun does; so the east, where it rises.	mashriq, the east; mushriqīn, at sunrise (15:73); ishrāq, sunrise and its light (38:18); ashraqat, it shone (39:69).
+ص ر ر	To tie up tight; so to hold on to a sin. Also biting cold, and a loud cry.	aṣarrū, they held on to their wrong (71:7); ṣirr, biting cold (3:117); ṣarrah, a loud cry (51:29).
+ع ز ز	To be strong and never overcome; so might and honor.	al-ʿAzīz, the Mighty; ʿizzah, might, honor; tuʿizzu, You give honor (3:26); ʿazzaznā, We strengthened (36:14).
+ذ ب ب	A fly.
+و ل د	To give birth; so a child, and the parents.	walad, a child; wālid, a father; wālidah, a mother (2:233); walīd, a child (26:18); lam yalid, He does not beget (112:3).
+ل ح د	To lean away from the straight; so to turn from the truth.	yulḥidūn, they turn from what is right (7:180); ilḥād, straying into wrong (22:25); multaḥad, a refuge to turn to (18:27).
+د ي ن	To submit and obey; so religion; also to owe, and to be repaid for what one did.	dīn, religion, and repayment (1:4); dayn, a debt; yadīnūn, they follow as religion (9:29).
+ب ع ث	To stir up and send off; so to send a messenger, and to raise the dead.	baʿatha, He sent, or He raised up; baʿth, the raising of the dead (22:5); inbaʿatha, he got up and set out (91:12).
+ت م م	To be complete, with nothing missing.	atamma, he completed; tammat, it was fulfilled (6:115); tamām, completion (6:154); mutimm, One who completes (61:8).
+ك ف ي	To be enough, so that nothing more is needed.
+و ج ل	To feel fear within, as a heart that trembles.	wajilat, hearts tremble (8:2); wajilūn, people afraid (15:52); wajilah, hearts full of fear (23:60).
+غ ن ي	To have enough and need nothing more; so to be rich, and to be of use.	al-ghanī, the One who needs nothing; aghnā, he made rich, or was of use; istaghnā, he felt no need (80:5).
+ن ش ز	High ground, and to rise up; so to rise against a husband or wife.	unshuzū, get up (58:11); nunshizuhā, We raise up the bones (2:259); nushūz, turning against one's spouse (4:128).
+ا س ر	To tie up and hold fast; so a captive, and the firm build of the body.	asīr, a captive (76:8); taʾsirūn, you take captive (33:26); asr, the body's frame, bound together firmly (76:28).
+ر و غ	To turn aside quietly, as a fox slips away.
+ص ف ن	A horse standing on three legs, the fourth resting on the tip of its hoof.
+ا ل ه	To worship; so one who is worshiped, and Allah, who alone deserves it.	ilāh, a god, anything worshiped; Allah, the only true God; allāhumma, O Allah (3:26).
+ص و م	To hold back from a thing: from food and drink, or from speech.	ṣiyām, fasting; ṣawm, a fast from speaking (19:26); ṣāʾimīn, those who fast (33:35).
+ر ف ق	To be gentle and easy with; so a companion, and a thing to lean and rest on.	rafīq, a companion (4:69); mirfaq, ease (18:16); marāfiq, elbows, to lean on (5:6); murtafaq, a resting place (18:29).
+ص د ع	To split a hard thing; so to speak out openly.	fa-ṣdaʿ, so speak out (15:94); ṣadʿ, the earth splitting for plants (86:12); mutaṣaddiʿ, breaking apart (59:21).
+ا س ن	To go bad, said of water whose taste and smell have changed.
+ب غ ل	A mule, born of a donkey and a horse.
+ص ف ح	The flat side of a thing; so to turn from a person's fault, and pardon it without blame.
+و ق ي	To guard a thing from harm by putting something in between.	waqā, he protected; taqwā puts obedience between you and Allah's punishment.
+ح س د	To envy, to wish that someone would lose the good they have.	ḥasada, he envied (113:5); ḥāsid, an envier (113:5); ḥasad, envy (2:109).
+ح و ب	A sin, a thing people are warned away from.
+ك ر ر	To go back to a thing after the first time; so a return, another chance.
+ف ت ق	To split apart what was joined together.
+ك ف ت	To gather and hold close, as the earth holds the living and the dead (77:25).
+ن ك ث	To untwist spun thread; so to break a promise or an oath.
+س ب ت	To stop and rest; so the Sabbath, the day of rest.	sabt, the Sabbath; subāt, rest, said of sleep (25:47); yasbitūn, they keep the Sabbath (7:163).
+س ر م د	Going on and on without a break.
+ق ح م	To throw oneself into something hard or frightening.
+ب س س	To crumble a thing to bits; or to drive it along.
+ه و ي	To be empty, and to fall; so desire, which drags a person down.	hawā is both: a desire, and it fell (53:1); hāwiyah, the pit of Hell (101:9); hawāʾ, empty (14:43).
+م ل ك	To hold a thing firmly in one's power; so to own and to rule. Also an angel.	mālik, a master, an owner; malik, a king; mulk, kingship; malakūt, the great kingdom (6:75); malak, an angel.
+ك ت م	To hide a matter, to keep it from others.
+و ه ج	The light and heat of a burning fire; so the blazing sun (78:13).
+ن ز غ	To step in and spoil things between people; so a nudge to evil from Shayṭān.
+ر غ د	Good living, plentiful and easy.
+خ م ص	To be thin and sunken in the belly; so the sharp hunger that hollows it.
+خ ب ت	Low, level land; so a heart that is humble and at rest.
+ش ت ت	To be scattered; so separate groups, and things of many kinds.
+ب س م	To smile, which is less than to laugh.
+ث ع ب	To flow out and stretch along, like water; so a great, long snake.
+ج ي ب	The opening of a shirt at the neck and chest.
+ل و ت	The word lāta: it is no longer the time for a thing (38:3).
+ج د د	To cut; so new, like freshly cut cloth; also a streak of color, and majesty.	jadīd, new; judad, streaks of color in the mountains (35:27); jadd, the majesty of our Lord (72:3).
+ح ر م	To keep people off a thing; so what is forbidden, and what is sacred.	ḥarrama, He forbade; ḥarām, forbidden, or sacred as the Mosque in Makkah is (2:144); maḥrūm, kept from a share (51:19).
+ذ م م	To blame, the opposite of praise; so a pledge, since breaking it brings blame.
+ل ق ي	To meet, to come face to face; also to throw.	laqū, they met; liqāʾ, a meeting; alqā, he threw; talaqqā, he received (2:37); tilqāʾ, toward (7:47).
+ج د ل	To twist a rope tight; so to argue, each one trying to twist the other around.	jādalū, they argued; jidāl, quarreling (2:197); jadal, love of arguing (18:54).
+خ و ي	To be empty and hollow; so a deserted house, fallen in.
+ي د ي	The hand; and what is "between the two hands" is what lies in front.
+ر م ن	A pomegranate.
+ب ت ك	To cut or slit, as they used to slit the ears of cattle.
+ج س س	To feel gently, as for a pulse; so to spy, searching out what people hide.
+ر غ ب	To want strongly; so to turn to a thing in hope, or to turn away from it.	rāghibūn, turning to Allah in hope (9:59); raghab, hope (21:90); yarghabu, he turns away (2:130).
+و س ن	Drowsiness, the first touch of sleep, which never comes over Allah (2:255).
+غ ف ر	To cover and shield; so to forgive, hiding a sin and sparing its punishment.	ghafara, he forgave; maghfirah, forgiveness; al-ghafūr, the One who forgives much; istaghfir, ask for forgiveness.
+ل ف ح	To scorch, as fire or a hot wind burns the face (23:104).
+ن و ص	To run for shelter; so a way of escape (38:3).
+م س س	To touch; so for good or harm to reach a person.	massa, it touched; mass, a touch (54:48); misās, contact (20:97); yatamāssā, they touch as husband and wife (58:3).
+ق ر ع	To strike, to knock hard; so a sudden disaster, and a name for the Last Day.
+خ ت م	To reach the end of a thing; so to seal it shut.	khatama, He sealed their hearts (2:7); khātam, the seal, the last of the prophets (33:40); khitām, a seal of musk (83:26).
+ر ت ل	To set in even order, like well-spaced teeth; so to recite slowly and clearly.
+ك س ف	To cut a piece from a thing; so pieces of cloud or of the sky.
+ن ع م	Ease and good living; so a blessing, and the livestock people live by.	niʿmah, a blessing; naʿīm, bliss; anʿām, livestock, a great blessing to their owners; niʿma, how excellent.
+ا ب ي	To refuse, to firmly turn a thing down.
+ن و ب	To come back again and again; so to turn back to Allah.
+ل ج ج	To go on stubbornly and not stop; also deep water, wave upon wave.	lajjū, they persisted (67:21); lujjī, a deep sea (24:40); lujjah, a pool of deep water (27:44).
+خ ف ي	To be hidden from the eye or the ear.	yakhfā, it is hidden (3:5); tukhfū, you hide (3:29); khafiyy, a call in a low voice (19:3); akhfā, more hidden still (20:7).
+د ر ي	To find out a thing and know it; so to let someone know.
+ك ل ف	To lay a hard duty on someone; and to put on what is not truly one's own (38:86).
+ف و ج	A crowd, a group of people passing by together.
+ح و ج	A need, something a person wants and does not have.
+خ ل ف	To come behind or after another; so to take their place; also to differ.	khalf, behind; khalīfah, one who follows and takes charge (2:30); ikhtalafū, they differed; akhlafū, they broke a vow (9:77).
+ف و ض	To hand a matter over to another, to entrust it.
+س و م	To go after a thing; so to graze herds, and to put people through pain. Also a mark.	tusīmūn, you graze your herds (16:10); yasūmūn, they made you suffer (2:49); sīmā, a mark; musawwamah, marked (11:83).
+ج م ح	To bolt, as a horse runs off and its rider cannot hold it.
+ص ف ص ف	Flat, level ground, even from end to end.
+ح ن ث	A sin; so to break an oath one has sworn.
+ع ت ب	Blame, displeasure; so to ask for it to be lifted, to win back favor.
+ك ث ر	To be many or much, the opposite of few.	kathīr, many; akthar, most; takāthur, rivalry over having more (102:1); al-kawthar, a river in Paradise (108:1).
+ه ر ب	To run away, to flee (72:12).
+ق و ت	The food that keeps a body alive; so to provide for, and to watch over.
+ت ب ع	To follow, to go behind someone or go by what he says.	tabiʿa, he followed; ittabaʿa, he followed a way or a guide; tabaʿ, followers (14:21); mutatābiʿayn, two in a row (4:92).
+ع ط ل	To be left empty, with no one to use it or care for it.
+ب غ ض	Hatred, the opposite of love.
+ش ق و	To be wretched, in hardship; the opposite of happiness.	shaqū, they were wretched (11:106); shaqiyy, wretched; ashqā, the most wretched (87:11); shiqwah, misery (23:106).
+ق ب ل	To face a thing, to come toward it; so what comes before, and to accept.	qabl, before; qiblah, the direction faced in prayer; aqbala, he came forward; taqabbal, accept (2:127).
+س ط و	To rush at someone with force, to attack.
+غ ل ل	To slip inside a thing and stay; so hidden malice, a shackle, and secret theft.	ghill, malice lodged in the heart; aghlāl, shackles; ghalla, he hid away some of the war gains (3:161).
+خ ي ر	To lean toward a thing; so good, which everyone leans toward, and to choose.	khayr, good, or better; khayrāt, good deeds; ikhtartuka, I have chosen you (20:13); khiyarah, a choice.
+ا ف ل	To set and disappear, as the stars, the moon and the sun do.
+ق م ص	A shirt, something put on over the body.
+ص ر خ	To cry out loud; so to call for help, and to come when called.	yaṣṭarikhūn, they cry out (35:37); yastaṣrikh, he calls for help (28:18); muṣrikh, one who comes to help (14:22).
+ث ر ب	To blame someone for a wrong, to scold him for it.
+ض غ ث	A handful of mixed grass or twigs; so jumbled, confused dreams.
+ف ل ح	To split open, as a farmer splits the earth; and to win lasting success.	aflaḥa, he has succeeded; mufliḥūn, the successful.
+م ز ن	Clouds that carry rain (56:69).
+ظ ه ر	The back; and to come into the open, to be seen, to gain the upper hand.	ẓahr, the back; ẓahīr, a helper who backs you; ẓahara, it appeared; ẓāhir, open; ẓahīrah, noon (24:58).
+ط ر د	To drive away, to send off.
+ق ل د	To twist a cord, to hang it on the neck; also keys, or treasuries.
+س و ل	To make a wrong thing look attractive to oneself or to others.
+ل م م	To gather things together; also to come near a thing and not stay.	lamm, taking it all, one's own and others' (89:19); lamam, small sins slipped into and left (53:32); halumma, come, bring.
+ا ص ر	To tie and hold fast; so a binding promise, and a heavy burden.
+ل ط ف	To be fine and subtle; so gentle kindness, and acting with quiet care (18:19).
+ل و ح	To gleam, to show; also a flat board or tablet, and to scorch the skin (74:29).
+ث ب ط	To hold a person back from doing something.
+ا ت ي	To come, to bring; and to give.	atā, he came; ātā, he gave; ītāʾ, giving (16:90); maʾtiyy, sure to come (19:61).
+ع ج ف	To be thin and bony, with no fat left.
+ي ق ظ	To be awake (18:18).
+غ ل ق	To shut a door fast, to bolt it.
+ك ه ف	A cave in a mountain.
+ك د ح	To toil and strive hard, as if the effort leaves its mark.
+غ م ض	To close the eyes; so to let a fault pass, as if not seeing it.
+ع ر ب	To speak clearly; so the Arabs and their language. Also a wife's warmth and love.	ʿarabī, clear Arabic; aʿrāb, the Arabs of the desert; ʿurub, wives loving to their husbands (56:37).
+ف س ح	To make room, to widen a place for others.
+ج ه ل	Not to know; also to act rashly, without calm or sense.	jāhil, one who does not know; jahālah, doing wrong foolishly (4:17); jāhiliyyah, the ways before Islam (48:26).
+ب ر د	Cold, coolness, the opposite of heat.	bard, coolness, as the fire became for Ibrahim (21:69); barad, hail (24:43); bārid, cool (56:44).
+ن و ن	A great fish; so Dhun-Nun, the man of the fish, who is Yunus (21:87).
+ن ص ب	To set a thing upright; so a set share, and the weariness of long toil.	nuṣibat, set upright (88:19); nuṣub, stones set up for idols (5:3); naṣīb, a set share; naṣab, weariness.
+ع ه د	To keep, to look after; so a promise that must be kept, and a command to someone.	ʿahd, a covenant; ʿāhada, he gave his pledge (48:10); ʿahidnā, We gave a command (2:125).
+ش ي د	To build high and strong, with plaster.
+ا ك ل	To eat; also to use up, as in eating up wealth that is not yours.	akala, he ate; ukul, the fruit a tree gives; akkālūn, greedy eaters of the unlawful (5:42); maʾkūl, eaten up (105:5).
+ج ث ث	To tear a plant out of the ground, roots and all.
+ط ب ع	To stamp, to press a seal on; so to seal a heart shut.
+ج ر ف	To sweep a thing away; so a bank of earth that floodwater has eaten into.
+ه ز ز	To shake, to make a thing move; so earth that stirs as new plants push up.
+غ و ل	To harm a person unawares; so the harm in wine, which the wine of Paradise lacks.
+و ق ف	To stand still; so to make people stop and stand to be questioned.
+و ل ي	To be near; so to befriend, protect and take charge; also to turn, toward or away.	waliyy, a close friend, a protector; mawlā, a protector; awlā, nearer (3:68); tawallā, he turned away, or he befriended.
+ق ن ت	To obey with a humble heart, and to stay with it.	qānit, one who obeys humbly; qānitīn, standing humbly in prayer (2:238); uqnutī, be devoted to your Lord (3:43).
+خ و ل	To look after a thing; so to grant it to someone; also a mother's brother or sister.	khawwala, He granted; khāl, a mother's brother; khālāt, a mother's sisters.
+خ ر د ل	Mustard; its tiny seed stands for the smallest weight.
+ص ر ف	To turn a thing from one way to another.	ṣarafa, he turned it away; ṣarrafnā, We explained in many ways (17:41); taṣrīf, the turning of the winds (2:164).
+ا ب ق	To run away, as a servant flees from his master.
+ب ش ر	The skin, what shows of a person; so a human being, and news that lights up the face.	bashar, a human being; bushrā, good news, which shows on the face; bāshirūhunna, lie with your wives (2:187).
+ع ز ب	To be far off, out of reach; so to escape notice.
+ك ب د	Hardship, the toil a person struggles through; also the liver.
+ق س م	To divide into shares; also to swear an oath.	qasamnā, We shared out (43:32); aqsamū, they swore; tastaqsimū, to seek one's lot by drawing arrows (5:3).
+ط ر ق	To strike, to beat; so a road, beaten by feet; and to come at night.	ṭarīq, a road; ṭarīqah, a way of life (20:63); ṭarāʾiq, paths above us (23:17); ṭāriq, the star that comes at night (86:1).
+ب ح ث	To scratch in the ground, searching for something.
+ا ث ر	The mark a thing leaves behind; also to put one thing ahead of another.	athar, a footprint or trace; āthara, he preferred; athārah, a remnant (46:4); yuʾthar, handed down (74:24).
+ح ر ض	To waste away until close to death; also to urge people strongly to act.
+ث و ر	To stir up, as wind raises clouds and a plow turns the soil.
+ط م ث	To touch; used of maidens whom no one has ever touched.
+و ح ش	A wild animal, one that keeps away from people (81:5).
+ه ي م	Raging thirst; so camels that cannot drink enough (56:55), and to wander lost (26:225).
+ج ب ب	To cut; so a deep well, cut into the ground and not lined with stone.
+ت ق ن	To make a thing well, firm and without fault.
+ش ط ن	To be far away; so shayṭān, a rebel far from all good, whether jinn or human.
+ع د س	Lentils.
+ع ط و	To reach out and take; so to hand over, to give.	aʿṭā, he gave; ʿaṭāʾ, a gift; taʿāṭā, he reached out, then struck (54:29).
+ر ح م	Mercy and tenderness; also the womb, and the family it joins.	raḥmah is mercy; arḥām are wombs, and the relatives tied through them (4:1).
+ح و ش	A word that keeps all fault far from someone, as in "Allah forbid".
+خ و ف	To fear, to expect harm; also to wear away little by little.	khāfa, he feared; khawf, fear; takhwīf, a warning (17:59); takhawwuf, a slow wearing away (16:47).
+ع ز ر	To support someone and hold them in honor.
+ز ي ت	Olive oil, and the olive it comes from.	zayt, oil (24:35); zaytūnah, an olive tree (24:35); zaytūn, olives.
+ع م ه	To wander about lost, not knowing which way to turn.
+خ ن ز ر	A pig.
+ف ع ل	To do a thing; a deed.	faʿala, he did; faʿlah, one deed (26:19); mafʿūl, done, sure to happen; faʿʿāl, the One who does whatever He wills (11:107).
+ق ر ا	To bring together; so to recite, joining word to word; also a monthly cycle.	iqraʾ, recite (96:1); the Quran, the Book that is recited; qurūʾ, a woman's monthly cycles (2:228).
+خ ز ي	Disgrace; to be brought low and put to shame.	khizy, disgrace (11:66); nakhzā, we are put to shame (20:134); akhzā, more shameful (41:16).
+ز ي ن	Beauty; and to make a thing look beautiful, even when it is not.	zīnah, adornment; zayyana, he made it beautiful; zuyyina, made to look good, even an evil deed (35:8).
+ص ف و	To be clear and pure, with nothing mixed in; so to pick out the best.	iṣṭafā, he chose; muṣṭafayn, the chosen (38:47); muṣaffā, honey made pure (47:15); ṣafwān, a smooth rock (2:264).
+ف ت ح	To open what is closed; so to judge between people, and to give victory.	fataḥū, they opened (12:65); fatḥ, a victory; mafātiḥ, keys (6:59); al-fattāḥ, the Judge, who opens what is closed (34:26).
+ن ج س	To be unclean, the opposite of pure (9:28).
+ب ق ل	Green herbs and vegetables, plants with no woody stem.
+ر ض ع	To drink milk at the breast; so to nurse a baby.	arḍaʿat, she nursed; murḍiʿah, a nursing mother (22:2); tastarḍiʿū, you find another woman to nurse (2:233).
+و ر د	To come down to water to drink; so to arrive; also a rose, and its red color.	warada, he came to the water (28:23); wārid, the one sent for water (12:19); wardah, rose red (55:37); warīd, a neck vein.
+ن ق م	To find fault and object to a thing; so to punish for it.	naqamū, they resented (9:74); intaqama, he punished; muntaqimūn, those who punish a wrong (32:22).
+ق م ح	To lift the head and keep it up, as a camel refusing water does.
+د ه ق	Filled to the brim.
+ث ب ت	To stand firm, to stay in place.	thābit, firm, like a good tree's root (14:24); thabbit, make firm (2:250); yuthbit, He keeps in place (13:39).
+ج ل س	To sit; so a gathering, where people sit together.
+ب ط ل	To come to nothing; so what is false, with nothing to stand on.	bāṭil, falsehood, the opposite of truth; baṭala, it came to nothing (7:118); tubṭilū, you make your deeds worthless (47:33).
+ح ج ج	To head for a place, so the pilgrimage; a proof, which heads for the truth; and a year.	ḥajj, the pilgrimage to Makkah; ḥujjah, a proof; ḥājja, he argued (2:258); ḥijaj, years (28:27).
+ش م ز	To shrink back in dislike; said of hearts (39:45).
+ث م ر	The fruit a tree gives; so what a thing yields.	thamarah, a fruit (2:25); thamarāt, fruits and crops; athmara, it bore fruit (6:99); thamar, fruit, or wealth (18:34).
+ح و ذ	To drive hard, as a herder drives camels; so to take control of someone.
+ع ن و	To be humbled and give in, as a captive does.
+ن ص ف	A half.
+ع ض د	The upper arm; so a helper who gives strength.
+خ و ر	The lowing sound a cow or bull makes.
+ع ت و	To go past all bounds, too proud to obey; also to reach an extreme.	ʿataw, they defied; ʿutuww, arrogance (25:21); ʿātiyah, a violent wind (69:6); ʿitiyy, extreme old age (19:8).
+د ن و	To be near; so the nearer life, this world; and what is lower or less.	dunyā, this world, the nearer life; danā, he drew near (53:8); adnā, nearer, lower or less; dāniyah, hanging within reach.
+س خ ر	To make a thing obey and serve; also to look down on someone and mock.	sakhkhara, he made it serve; sakhira, he mocked; sukhriyy, one who works for another (43:32).
+م ل ا	To fill; so the chiefs of a people, whose presence fills the eyes.	malaʾ, the chiefs, or the angels on high (38:69); muliʾat, it was filled (72:8); milʾ, enough to fill the earth (3:91).
+غ ف ل	To leave a thing without noticing it, to be unaware.	ghāfil, unaware; ghaflah, heedlessness; al-ghāfilāt, innocent women who suspect nothing (24:23).
+ن ظ ر	To look at a thing and take it in; so to wait, looking for its time to come.	naẓara, he looked; nāẓirah, looking at their Lord (75:23); muntaẓirūn, people waiting; naẓirah, more time to pay (2:280).
+ج ر ع	To swallow in gulps, forcing each one down.
+غ د و	The early morning, and going out in it; also tomorrow.	ghadāh, the morning; ughdū, go early (68:22); ghadāʾ, the morning meal (18:62); ghad, tomorrow.
+م خ ر	To cut through; so ships that cut their way through the water.
+ص ن و	One of two alike, as two palm trees growing from a single root.
+ش ف ق	To be tender; so care mixed with fear, and the soft glow after sunset.	mushfiqūn, afraid and careful; ashfaqna, they were afraid of it (33:72); shafaq, the glow after sunset (84:16).
+ب ز غ	To rise and begin to shine, as the sun and the moon do.
+ع ن د	With, near, in someone's keeping; also to be stubborn and turn from the truth.
+س ل ط	To have power over someone; so authority, and a proof that wins the argument.
+ح ن ف	To lean away from what is false toward what is true; so to worship Allah alone.
+ط ل ب	To look for, to seek.	yaṭlubu, night goes after day (7:54); ṭālib, the one who seeks; maṭlūb, what is sought (22:73).
+ه د د	To crash down in ruin, as a mountain falling to pieces (19:90).
+ا م ر	To command; also a matter, an affair; and a thing strange and grave.	amara, he commanded; amr, a command or a matter; ammārah, always urging to evil (12:53); imr, a grave thing (18:71).
+ن ب ا	News that matters; so a prophet, given news by Allah to pass on.	nabaʾ, great news; nabbaʾa, he told; nabī, a prophet; nubuwwah, prophethood.
+ع ت د	To be at hand and ready; so to prepare a thing ahead of time.
+ر ذ ل	The lowest and worst of a thing.
+ب ر ح	To leave a place, to move away; with "not", to keep on and not stop.
+س م ر	The dark of night, and sitting up to talk in it; also as-Sāmirī, who made the calf.
+ب س ر	To scowl, the face turning dark and grim.
+و ق د	To burn with a flame; so to light a fire.	awqadū, they lit a fire (5:64); istawqada, he lit a fire (2:17); waqūd, fuel; mūqadah, set blazing (104:6).
+ط ه ر	To be clean and pure, free of all dirt, in body or in heart.	ṭahūr, pure water (25:48); muṭahharah, made pure; yaṭhurna, they are clean after their period (2:222).
+ح ب ر	A beautiful mark; so a scholar, whose mark stays, and joy that shows on the face.
+ع ط ف	To bend, to fold over; so one's side, which a proud person turns away.
+ص ر ح	To be clear and in plain view; so a high palace that stands out.
+ف و ز	To win what is good and come away safe from harm.	fāza, he won, kept from the Fire (3:185); fawz, a win; mafāzah, a safe escape (3:188); mafāz, the place of winning (78:31).
+ك د ر	To be cloudy, the opposite of clear; in 81:2, stars that lose their light, or scatter.
+م و ر	To sway back and forth; so the sky, or the earth, will heave (52:9, 67:16).
+ر و ع	Fright that strikes the heart.
+ظ ل م	Darkness; and putting a thing where it does not belong, which is wrong.	ẓulumāt, darknesses; ẓulm, wrongdoing; ẓālim, a wrongdoer.
+ح ر ب	War, which strips people of what they own; also the best place in a house, so one for prayer.	ḥarb, war (8:57); ḥāraba, he made war (9:107); miḥrāb, the place where Maryam prayed (3:37).
+ح ق ق	To be true, firm and certain; so what is right, and what is owed.	ḥaqq, the truth, or a right; ḥaqqa, it came true (36:7); aḥaqq, having more right (2:228); al-ḥāqqah, the sure Day (69:2).
+ش ر ذ م	A small group, cut off from the rest.
+ج ب ل	A mountain; so a great mass of people, the generations of the past.
+و ق ذ	To beat with a stick; so an animal beaten to death (5:3).
+ك م ل	To be complete, with nothing missing.	akmaltu, I have completed your religion (5:3); kāmilah, in full (16:25); kāmilayn, two full years (2:233).
+ع ج ب	To find a thing great or strange; so to wonder, and to be pleased.	ʿajab, a wonder; taʿjab, you are amazed (13:5); ʿajīb, amazing; aʿjaba, it pleased.
+ل ح م	Flesh, meat.
+غ ي ث	Rain, the welcome rain that brings the land to life.
+ع ت ق	To be old and noble, and to be free; so the Ancient House, the Kaʿbah.
+و د ع	To leave; so to say farewell, and to leave a thing in safe keeping.	daʿ, leave it, pay no mind (33:48); mā waddaʿaka, He has not left you (93:3); mustawdaʿ, a place of keeping (6:98).
+ش غ ف	The covering of the heart; so a love that goes right through to it (12:30).
+ز ر ق	Blue; so eyes gone blue, or blind, on the Day of Judgment (20:102).
+م و ج	To surge and toss; so the waves of the sea.
+ط و د	A great, high mountain.
+ذ ك و	To be sharp, to blaze like fire; also to slaughter an animal in the proper way.
+ض ا ن	Sheep.
+ب د ا	To begin; so to bring creation into being for the first time.
+ن د د	An equal, a rival; so whatever people set up beside Allah.
+ف ر ط	To go ahead; so to rush past the limit, or to fall short and neglect.	farraṭnā, we neglected (6:31); yafruṭ, he rushes to do harm (20:45); furuṭ, past all bounds (18:28).
+م د ن	A city; and Madyan, the land of Shuayb's people.	madīnah, a city, or Madinah itself (9:101); madāʾin, cities (7:111); Madyan, where Shuayb was sent (7:85).
+و ت د	A peg or stake driven into the ground, as to hold a tent firm.
+ذ خ ر	To store a thing up for later.
+خ ل د	To stay on and on; so to live forever.	khālid, staying forever; khuld, life without end; akhlada, he clung to the earth (7:176); mukhalladūn, ever young (56:17).
+ب غ ت	To come suddenly, when no one expects it.
+ر د ا	One who stands behind another in support; a helper.
+ا م ل	Hope that reaches ahead, waiting for what may come.
+ز ه ر	Brightness and beauty, as of a blossom; so the passing splendor of this life.
+س ع ي	To walk fast; so to work hard for a thing, good or bad.
+ص خ ر	A large, hard rock.
+ج ه ر	To be out in the open, plain to the eye or loud to the ear.	jahara, he spoke aloud (13:10); jahrah, plain before the eyes (2:55); jihār, calling out in the open (71:8).
+د خ ن	Smoke.
+و س ل	To long to come near; so a way of coming near to Allah, by obeying Him (5:35).
+ز ع م	To claim a thing without proof, often falsely; also to answer for a thing, to guarantee it.	zaʿama, he claimed (64:7); zaʿm, a mere claim (6:136); zaʿīm, one who guarantees (12:72).
+ج ا ر	To cry out loud, begging for help.
+ر ك ض	To strike with the foot; so to run, to flee.
+س ف ع	To grab hold and drag, here by the hair above the forehead (96:15).
+س ب ع	Seven; and also a beast of prey.	sabʿ and sabʿah, seven; sabʿūn, seventy (69:32); sabuʿ, a beast of prey (5:3).
+ب ر ج	To stand out and be seen; also a high fort.	burūj, high forts (4:78), and the great stars of the sky (85:1); tabarruj, showing off one's beauty (33:33).
+ق ن و	A cluster of dates on the palm.
+خ ر ر	To fall from above with a sound, as water does; so to drop down in prostration.
+ب ص ل	Onions, one of the foods the people of Musa asked him for.
+ب د و	To appear, to come out in the open; so the open desert and its people.	badā, it appeared; tubdū, you show (2:271); badw, desert life (12:100); bādūn, living out in the desert (33:20).
+و ض ع	To set a thing down in its place; so to give birth, laying the load down.	waḍaʿa, he set in place (55:7); waḍaʿat, she gave birth (3:36); mawāḍiʿ, places; awḍaʿū, they would have rushed (9:47).
+م ح ق	To shrink away, as the moon wanes; so to destroy a thing or take away its blessing.
+ا ب ب	Grass and wild pasture, the grazing that animals live on.
+ص د د	To turn away from a thing, or to turn others away from it.	ṣadda, he turned away, or kept others away; ṣudūd, turning away (4:61); ṣadīd, pus, a drink in the Fire (14:16).
+ز م ه ر	Bitter, freezing cold.
+ش ح م	The fat of an animal.
+خ ب ث	To be bad and foul; the opposite of good and pure.	khabīth, what is bad (2:267); khabīthah, a bad word, like a bad tree (14:26); khabutha, said of poor land (7:58).
+و ع ي	To gather in and hold: goods in a bag, or words in the memory.	wiʿāʾ, a bag (12:76); awʿā, he stored wealth away (70:18); wāʿiyah, an ear that takes in and keeps (69:12).
+خ ص ص	A gap; so to set someone apart from the rest; and poverty, a gap in what one has.	yakhtaṣṣu, He chooses for His mercy (2:105); khāṣṣah, only some and not others (8:25); khaṣāṣah, poverty (59:9).
+ب ا ر	A well, a hole dug down to water.
+ج د ر	A wall that stands up from the ground; also to be fit or likely for a thing.	jidār, a wall (18:77); judur, walls (59:14); ajdar, more likely (9:97).
+غ م ر	Deep water that covers what it holds; so being sunk in error, or in the agony of death.
+ح ر ث	To plow and sow the land; so a crop, and whatever a person works to earn.
+ن ض ج	To be cooked all the way through.
+ا و د	To weigh down until a thing bends; so to burden, to tire.
+ك ر م	To be noble and of high worth; so generosity, and honor shown to others.	karīm, noble, generous; akram, most generous (96:3); ikrām, honor (55:27); mukramūn, honored.
+س ج و	To be still and to cover over, as the night does when it settles.
+ه ز ل	Thinness and weakness; so joking talk with nothing serious in it (86:14).
+ش ق ق	To split open; so to break away from others, and to be hard to bear.	inshaqqat, it split open (84:1); shiqāq, a split between people; shāqqū, they opposed (8:13); shiqq, hardship (16:7).
+ح م ر	The color red; also a donkey.
+ز و ل	To move out of place; so to pass away and come to an end.
+ش ي ا	To will, to want; and a thing, anything at all.
+ف و م	Garlic; or wheat, as others said.
+ع و م	A year.
+ح م ي	To be very hot; so pride that burns in the heart; also to guard a thing.	ḥāmiyah, blazing hot (88:4); yuḥmā, it is heated (9:35); ḥamiyyah, fierce pride (48:26); ḥām, a camel kept from work (5:103).
+ا ل ف	To join, to bring together in harmony; also a thousand.	allafa, He joined their hearts (8:63); īlāf, what they are used to (106:1); alf, a thousand, where smaller numbers join.
+ش ك س	To have a bad temper; so partners who keep quarreling (39:29).
+س د ي	To be left to oneself, with nothing commanded and nothing forbidden.
+ر س خ	To be fixed firm and deep; so to be well grounded in knowledge.
+ز ل ل	To slip without meaning to; so to fall into error.	tazilla, a foot slips (16:94); zalaltum, you slip into error (2:209); istazalla, Satan made them slip (3:155).
+ق ذ ف	To throw hard and far, to hurl.
+ر ع ي	To watch over and keep; so to tend a flock, and to keep a trust.	rāʿūn, those who keep their trusts (23:8); riʿāʾ, shepherds (28:23); marʿā, pasture (87:4); rāʿinā, attend to us (2:104).
+ر ح ل	To set out on a journey; so a journey, and the bags a traveler packs.
+ذ ن ب	The tail of a thing; so a sin, for what trails after it; also a full share.
+خ د ن	A close companion; in the Quran, a secret lover.
+ح ص ي	To count fully, missing nothing; from the pebbles people used to count with.
+ت ج ر	To trade, to buy and sell for profit.
+ب ه م	To be closed and unclear; so animals, which cannot speak.
+ل ف ف	To wind or fold one thing around another.	alfāf, gardens grown thick together (78:16); iltaffat, leg is wound on leg (75:29); lafīf, all in one crowd (17:104).
+ص خ خ	A sound so loud that it deafens; so the great cry of the Last Day (80:33).
+م س ح	To pass the hand over a thing, to wipe it; also al-Masīḥ, a title of Isa.	fa-msaḥū, wipe your faces and hands (4:43); masḥ, stroking (38:33); al-masīḥ, the Messiah, Isa son of Maryam (3:45).
+س ك ب	To pour out, as flowing water is poured.
+ه ل ل	To call out; so calling a name over a slaughter, and the new moon, greeted with a call.
+ب ط ر	To be spoiled by good things, proud and thankless for them.
+ح ف د	To be quick to help and serve; so grandchildren, or helpers.
+ن ق ص	To be less, to make less; the opposite of increase.	yunqaṣ, it is made less (35:11); naqṣ, loss (2:155); manqūṣ, made less (11:109).
+و ه ب	To give freely, asking nothing in return.
+ق ر ح	A wound, and the pain of it.
+ع ن ق	The neck.
+غ و ص	To dive under the water, and bring up what lies there.
+ر م ز	To make a sign, as with the lips or eyebrows, instead of speaking out.
+ا ب و	To feed and raise; so a father, and the forefathers before him.	ab, a father; abawāhu, his two parents (4:11); ābāʾ, fathers, and the forefathers further back.
+ر ب و	To grow and rise; so a hill, the extra taken on a loan, and bringing up a child.	rabat, it swelled (22:5); rabwah, a hill; ribā, the extra taken on a loan; rabbayānī, they brought me up (17:24).
+م ر ض	To be ill, out of good health; the heart can be ill too, with doubt or desire.	maraḍ, an illness, or hypocrisy in the heart (2:10); marīḍ, someone ill; mariḍtu, I fall ill (26:80).
+ت ب ر	To smash, to destroy completely.	mutabbar, bound to be destroyed (7:139); tatbīr, utter destruction (25:39); tabār, ruin (71:28).
+خ ل ص	To be pure, with nothing else mixed in; so to worship Allah alone.	khāliṣ, pure (39:3); mukhliṣ, sincere to Allah (39:2); mukhlaṣ, chosen (19:51); khalaṣū, they went off alone (12:80).
+و س ع	To be wide, to have room; so plenty, and what a person is able to do.	wasiʿa, it was wide enough to hold; wāsiʿ, vast; saʿah, plenty; wusʿ, as much as one can bear.
+ش ح ح	To hold back what one has, out of greed.
+و ط ا	To step on, to tread; so to match, as one foot steps where another has stepped.	yaṭaʾūn, they step on (9:120); waṭʾ, a firm tread, said of praying at night (73:6); yuwāṭiʾū, to make match (9:37).
+ع س ي	Perhaps, it may well be; a word that gives hope.
+ا ه ل	The people who belong to a person or a place: family, household, followers.
+س م ع	To hear, and to listen.	samiʿa, he heard; istamaʿa, he listened closely; samʿ, hearing; samīʿ, all-hearing, a name of Allah.
+ق ن ع	To be content with what one is given; also to lift the head and hold it up.
+ش ر ح	To open out and spread wide; so to open the heart, with light and calm.
+ا و ب	To go back, to return; and to keep returning.	maʾāb, the place one returns to; iyāb, a return (88:25); awwāb, one who keeps turning back to Allah.
+و د ق	Rain, the drops that come out of the clouds.
+ق د و	To follow someone's example, to do as they did.
+ق ص ف	To break with a crash; so a wind that smashes what it meets.
+ب ص ر	To see; so insight, seeing with the heart.	abṣara, he saw; baṣīr, one who sees, and Allah, who sees all; baṣāʾir, clear proofs to see by (6:104).
+ل ح ف	To wrap around and cling, as a blanket does; so to beg and not let go (2:273).
+و ق ت	A time that is fixed and set.	waqt, a set time; mīqāt, a time appointed for a thing; mawqūt, due at fixed times, said of prayer (4:103).
+ر ه ب	To fear; so a monk, who gives himself to worship out of fear of Allah.	yarhabūn, they fear (7:154); turhibūn, you strike fear (8:60); ruhbān, monks; rahbāniyyah, the life of a monk (57:27).
+ل ق ط	To pick up what one comes upon, as Yusuf and Musa were picked up.
+ن م م	To let out what people say and carry it around to set them against each other (68:11).
+ر ك ز	A faint sound, barely heard.
+ش و ي	To roast, to scald; also the skin of the head, or the hands and feet (70:16).
+ح و ل	To turn, to change; so a year, which comes around; what is around; and to come between.	ḥawl, a year (2:240), or what is around (19:68); ḥāla, it came between (11:43); ḥīlah, a way out (4:98).
+ط و ع	To yield willingly, to go along with; so to obey, and to be able.	aṭāʿa, he obeyed; ṭawʿ, willingly; taṭawwaʿa, he did more good by choice; istaṭāʿa, he was able.
+ث ق ف	To come upon someone and get hold of him.
+ر ت ع	To eat and roam freely, as animals do in rich pasture.
+ك ل ل	All of a thing, every one of it; also to be worn out, a burden.	kull, all, every; kullamā, every time; kall, a burden (16:76); kalālah, one who dies with no parent or child (4:12).
+ز و ر	To lean to one side; so falsehood, which leans away from the truth; also to visit.	tazāwaru, it leans away (18:17); zūr, false speech (22:30); zurtum, you visited the graves (102:2).
+ن ف ذ	To pass right through, as an arrow goes in and comes out the other side.
+ص ع ر	To twist the neck; so to turn one's cheek away from people in pride (31:18).
+ع م م	An uncle or an aunt on the father's side.
+م ر ا	A person, man or woman; also food that goes down easily.	marʾ, a man (2:102); imruʾ, a man (4:176); imraʾah, a woman, a wife; marīʾ, wholesome, easy to swallow (4:4).
+و ج س	To sense something quietly within; so a fear felt and kept inside.
+ج ب ه	The forehead, the part that touches the ground in prayer.
+د ه ر	Time, the whole long stretch of it.
+م ث ل	To be like another thing; so an example, set beside what it explains.	mithl, like; mathal, an example; tamaththala, he took the likeness of a man (19:17); tamāthīl, statues (21:52).
+خ ر ق	To tear through a thing; so to make up a lie without knowledge.
+ح ب ط	For an animal to swell up and die from overeating; so for deeds to come to nothing.
+ع و ر	An open, unguarded gap; so what must be kept covered or private.
+ص ب ر	To hold back; to hold oneself firm.	ṣabr is holding firm in hardship; ṣabbār does it again and again.
+ق ن ي	To keep a thing as one's own; so to give someone what lasts, or what contents them.
+ع ه ن	Wool, above all wool that has been dyed.
+ز ن ي	Sexual relations outside marriage.	zinā, the act itself (17:32); yaznūn, they commit it (25:68); zānī, a man who does so; zāniyah, a woman who does so.
+ج م م	A great amount gathered up, as water fills a well.
+م ن ن	To do a great favor, or to remind someone of it; also to cut off.	manna, he did a favor; mann, boasting of a gift (2:264), or manna, a food (2:57); mamnūn, cut off; manūn, death (52:30).
+ع ص ر	To press, to squeeze out; also time, the passing age.	aʿṣiru, I press grapes (12:36); muʿṣirāt, clouds that pour rain (78:14); ʿaṣr, time (103:1); iʿṣār, a whirlwind (2:266).
+ش ه و	To want a thing strongly, to crave it.	ishtahat, it desired (21:102); shahwah, desire, lust (7:81); shahawāt, the things people crave (3:14).
+ر ب ب	To take charge of a thing, care for it and raise it; so its owner, the Lord.	rabb, lord and owner; rabbāniyyīn, people devoted to the Lord (3:79); rabāʾib, stepdaughters, raised in the home (4:23).
+ر ف ع	To raise, to lift up, the opposite of lowering.	rafaʿa, He raised; rāfiʿuka, I will raise you to Me, said to Isa (3:55); marfūʿah, raised high (56:34).
+ه د م	To tear down a building (22:40).
+م ر ج	To let loose and mix together; so what is confused.	maraja, He let two seas meet (55:19); marīj, confused (50:5); mārij, a flame (55:15); marjān, coral or small pearls.
+س و غ	To go down the throat easily, as a pleasant drink does.
+ش ف ه	A lip; each person is given two (90:9).
+ج ب ن	The side of the forehead.
+ع ل م	A mark that tells one thing from another; so to know a thing as it really is.	ʿalima, he knew; ʿilm, knowledge; ʿallama, he taught; ʿālamīn, the worlds, all that Allah made.
+ب د ن	The body; so the large, well-fed animals offered at Hajj.
+ز ل ف	To come near, to be brought close.	uzlifat, it is brought near (81:13); zulfā, nearness to Allah (34:37); zulaf, early hours of the night (11:114).
+ف ن ي	To come to an end, to pass away.
+ط ف ق	To begin to do a thing and go on doing it.
+ن ز ل	To come down from above; so what Allah sends down, like the Quran and the rain.	nazala, it came down; anzala, He sent down; tanzīl, a sending down; manāzil, stages (10:5); nuzul, a guest's welcome (3:198).
+ك م م	To cover over; so the sheath that wraps a fruit before it opens.
+ن س ي	To forget; also to leave a thing behind.	nasiya, he forgot; ansā, he made someone forget; nasy, a thing left and forgotten (19:23).
+د ر ك	To catch up with a thing, to reach it; also the lowest depth.	adraka, it overtook him (10:90); mudrakūn, overtaken (26:61); dark, the lowest depth (4:145).
+ح ز ن	Rough, hard ground; so grief, which sits rough in the heart.	taḥzan, as in "do not grieve" (9:40); ḥuzn, grief (12:84); ḥazan, sorrow (35:34).
+ع و د	To go back, to come again. Also the name of a people, ʿĀd.	ʿāda, he went back; yuʿīdu, He brings back; maʿād, a place to return to (28:85); ʿīd, a feast day that comes again (5:114).
+م ه د	To make a place smooth and ready; so a cradle, a bed.	mahd, a cradle (3:46); mihād, a resting place; yamhadūn, they prepare (30:44); mahhadtu, I made life easy (74:14).
+س ن و	A year; at times a year of drought and hunger (7:130).
+س ر ب ل	A shirt; so any garment, even the armor worn in battle (16:81).
+ط ف ف	A slight, small amount; so to give less than the full measure.
+ع ض ض	To bite down on a thing.
+خ ر ب	To be in ruins; so to tear a building down.
+م ل ق	To be bare and smooth; so to be left bare of wealth, poverty.
+ن ف ل	An extra, given beyond what is due; so a prayer beyond the duty, and the spoils of war.
+ح ق ب	A long stretch of time, with no set number of years.
+ف ض و	A wide, open space; so to go in to one another, as husband and wife do.
+ح ي ق	To come down on people and catch them, said of harm and punishment.
+ر د ي	To fall from a height; so to be ruined, to perish.	mutaraddiyah, an animal killed by a fall (5:3); taraddā, he falls to ruin (92:11); ardākum, it ruined you (41:23).
+ا ش ر	Reckless pride, to be puffed up and insolent.
+غ ص ب	To take a thing by force, with no right to it.
+ن س ر	An eagle or vulture; and Nasr, an idol of Nuh's people (71:23).
+ح د ث	To come about after not being there; so speech, which comes bit by bit.	ḥadīth, speech or a story; ḥaddith, tell of it (93:11); muḥdath, newly sent down (21:2).
+ه د ه د	A hoopoe, a crested bird; the one that brought news to Sulayman (27:20).
+ا ز ز	To stir up, as boiling shakes a pot; so to goad people into wrong.
+ت ر ك	To leave a thing, to let it be, to leave it behind.
+م و ه	Water.
+س ج د	To lower oneself in humility; so to put the forehead on the ground in worship.	sajada, he prostrated; sājid, one who prostrates; masjid, a place to prostrate in.
+ل ي ل	Night, the time from sunset to dawn.
+ق ع د	To sit; so the base that a building rests on.	qaʿada, he sat, or stayed behind (9:90); maqʿad, a seat (54:55); al-qawāʿid, foundations (2:127), or older women (24:60).
+ض ي ف	To lean toward, to turn aside to; so a guest, who turns in to stay with you.
+ض ن ن	To be stingy with something precious, to hold it back.
+م ق ت	Strong hatred for something ugly and shameful.
+س ع د	Good fortune and happiness; the opposite of misery.
+و ط ر	A need or a wish that matters to a person (33:37).
+ع ج ز	To be unable, to fall short; also the back or lower end of a thing.	muʿjizīn, those who escape, as none can escape Allah; ʿajūz, an old woman; aʿjāz, trunks of palms (54:20).
+خ ز ن	To store a thing away and keep it safe.	khazāʾin, stores of treasure (6:50); khazanah, the keepers of Hell (39:71) and of Paradise (39:73).
+ص و ع	A cup for drinking, also used to measure out grain.
+خ ب ل	Harm that ruins the mind or the body; so trouble and ruin.
+ن ص ت	To be silent in order to listen.
+ق ه ر	To overpower, to have full control over.	al-qahhār, the One who overpowers all; al-qāhir, the One in full control (6:18); lā taqhar, do not crush the orphan (93:9).
+س و ط	To mix together; so a whip, braided out of several strips (89:13).
+ب ع ض	A part of a thing, some of it; also the mosquito, so small a creature.
+ا ي م	A person with no husband or wife.
+ع ن ك ب	A spider.
+ن م ل	Small, light things that gather in number: ants; also the tips of the fingers.	naml, ants; namlah, a single ant (27:18); anāmil, the fingertips (3:119).
+ر ي ب	Doubt that leaves the heart uneasy.	rayb, doubt; irtābū, they doubted; murīb, causing deep doubt (11:62); rībah, a doubt that stays in the heart (9:110).
+ن خ ر	To rot and go hollow, as old bones do (79:11).
+ش و ك	A thorn, sharp and hard; so the strength and weapons of an army (8:7).
+ه ز ا	To mock, to make fun of.	huzuw, a thing made fun of; yastahziʾūn, they mock; mustahziʾūn, mockers (2:14).
+م ك ث	To stay and wait, in no hurry.	makatha, he stayed (27:22); mākithīn, staying there forever (18:3); mukth, little by little, unhurried (17:106).
+ي ت م	An orphan: a child who has lost the father before growing up.
+ب ل س	To lose all hope, silent with despair.
+ج ه ز	To pack and prepare someone for a journey; so the supplies packed.
+ر م د	Ashes.
+ه ي ا	The shape a thing has; and to make a thing ready.
+ب ل غ	To reach the end of a thing; so to deliver a message all the way.	balagha, he reached; balāgh, delivering the message; balligh, deliver it (5:67); balīgh, words that reach the heart (4:63).
+ت ي ن	The fig, by which Allah swears in the surah named after it.
+ي ن ع	Of fruit: to grow ripe and ready to pick (6:99).
+ب خ ل	To be stingy, to hold back what should be given.
+ص د ي	An echo; so empty clapping (8:35), and to turn to someone and give attention (80:6).
+ش ر ر	Evil, the opposite of good; also the sparks that fly from a fire (77:32).
+ر ك م	To pile a thing up, one part on another.	yarkuma, to pile them up (8:37); rukām, clouds heaped high (24:43); markūm, piled up (52:44).
+م ع ز	To be tough; so the goat, hardier than the sheep (6:143).
+ه ج د	Sleep; so tahajjud, giving up sleep in the night to pray (17:79).
+د م غ	To strike the head right through to the brain; so truth crushing falsehood (21:18).
+ط ب ق	To lay one thing over another, covering it; so layers, and stage after stage.

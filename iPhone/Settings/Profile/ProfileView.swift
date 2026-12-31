@@ -485,7 +485,7 @@ struct ProfileView: View {
             .padding(.vertical, 12)
             .heldToReadingColumn()
         }
-        .opensOnSkeleton(.list)
+        .opensOnSkeleton(.resource)
         .onAppear {
             guard landsOnAchievements, !landed else { return }
             landed = true

@@ -571,23 +571,9 @@ struct HadithFavoritesView: View {
                             savedLine(title: mark.displayReference,
                                       detail: mark.englishPreview.flatMap { $0.isEmpty ? nil : $0 } ?? mark.preview,
                                       titleIsAccent: true)
+                                .swipeToDelete(asks: !(mark.note ?? "").isEmpty) { remove([mark]) }
                         }
-                        .onDelete { offsets in
-                            let going = offsets.map { marks[$0] }
-                            let remove = { userData.removeBookmarks(Set(going.map { "\($0.slug)|\($0.idInBook)" })) }
-                            // A note goes with its bookmark: asked first, as everywhere else (2026-12-26).
-                            if going.count == 1, let only = going.first, !(only.note ?? "").isEmpty {
-                                let name = only.displayReference
-                                RemovalConfirmation.present(
-                                    title: String(localized: "Remove bookmark and delete note?"),
-                                    message: String(localized: "\(name) will be removed from your bookmarks, and its note will be deleted."),
-                                    confirmTitle: String(localized: "Remove Bookmark"),
-                                    onConfirm: remove
-                                )
-                            } else {
-                                remove()
-                            }
-                        }
+                        .onDelete { offsets in remove(offsets.map { marks[$0] }) }
                     }
                 }
 
@@ -624,6 +610,19 @@ struct HadithFavoritesView: View {
             }
         }
         .environment(\.editMode, $editMode)
+    }
+
+    /// A note goes with its bookmark: asked first, as everywhere else (2026-12-26).
+    private func remove(_ going: [HadithBookmark]) {
+        let erase = { userData.removeBookmarks(Set(going.map { "\($0.slug)|\($0.idInBook)" })) }
+        guard going.count == 1, let only = going.first, !(only.note ?? "").isEmpty else { return erase() }
+        let name = only.displayReference
+        RemovalConfirmation.present(
+            title: String(localized: "Remove bookmark and delete note?"),
+            message: String(localized: "\(name) will be removed from your bookmarks, and its note will be deleted."),
+            confirmTitle: String(localized: "Remove Bookmark"),
+            onConfirm: erase
+        )
     }
 
     /// One saved item: its name, and under it the Arabic title, the book, or the start of the hadith.
@@ -680,7 +679,7 @@ extension SettingsSearchEntry {
         .init(title: "Your Summary on the Hadith Tab", path: "Hadith Settings", keywords: "your summary tiles show hide remove collapse fold put away hadith of the day last read today hadith tab", destination: .hadithSettings),
         .init(title: "Grades Chart on the Hadith Tab", path: "Hadith Settings", keywords: "grades chart graded how each book is graded sahih hasan daif weak show hide remove collapse fold put away hadith tab stats", destination: .hadithSettings),
         .init(title: "The Shelf on the Hadith Tab", path: "Hadith Settings", keywords: "shelf bookshelf books spines picture every book thick size show hide remove collapse fold put away hadith tab stats", destination: .hadithSettings),
-        .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .helpAndTips(.hadith), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .helpAndTips(.hadith)),
         .init(title: "Show Hadith Arabic", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic text toggle display", destination: .hadithPage(.arabicText)),
         .init(title: "Show Hadith Grading in Arabic", path: "Hadith Settings → Arabic Text", keywords: "grade grading graded verdict ruling authenticity sahih hasan daif da'if albani arabic الدرجة حكم صحيح حسن ضعيف", destination: .hadithPage(.arabicText)),
         .init(title: "Chain of Narrators: Above, Below or Hidden", path: "Hadith Settings → Arabic Text", keywords: "chain isnad narrators hide hidden show above below before after top bottom sanad", destination: .hadithPage(.arabicText)),

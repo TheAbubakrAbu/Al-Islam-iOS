@@ -170,15 +170,29 @@ struct IqamahPrayerView: View {
         if rule == .off { return String(localized: "No iqamah reminder or counter for this prayer.") }
         guard let today else { return nil }
         let adhan = settings.formatDate(today.adhan)
-        if let iqamah = today.iqamah {
-            return String(localized: "Today the adhan is at \(adhan) and the iqamah at \(settings.formatDate(iqamah)).")
-        }
+        // The line at the top of the page says it.
+        if today.iqamah != nil { return nil }
         return String(localized: "Today the adhan is at \(adhan), so this time does not fit it. Nothing is sent until you change it.")
+    }
+
+    /// Where the reminder falls between the two calls today, as the notification has it.
+    private func reminder(_ adhan: Date, _ iqamah: Date) -> Date? {
+        guard settings.iqamahNotification else { return nil }
+        return IqamahTimes.reminder(for: iqamah, adhan: adhan, lead: settings.iqamahNotificationLead)
     }
 
     var body: some View {
         List {
             Group {
+                if let today, let iqamah = today.iqamah {
+                    Section(header: Text("TODAY")) {
+                        DataStretchBar(start: .init(title: String(localized: "Adhan"), systemImage: "speaker.wave.2.fill", date: today.adhan),
+                                       end: .init(title: String(localized: "Iqamah"), systemImage: "person.3.fill", date: iqamah),
+                                       marks: reminder(today.adhan, iqamah).map { [("bell.fill", $0)] } ?? [])
+                            .padding(.vertical, 6)
+                    }
+                }
+
                 Section {
                     Picker(String(localized: "Iqamah"), selection: kind) {
                         Text("Minutes After the Adhan").tag(Kind.after)

@@ -13,8 +13,8 @@ import Foundation
 //     about after the middle of the night, with "late" as an answer, because the app does not rule
 //     on where its time ends (`Settings.prayerWindowEnd`),
 //   - the tracker holds no answer for it yet, and the day is not paused,
-//   - the reader has not put the tracker away by hand (phone). A tracker Simple Mode leaves off the
-//     Adhan tab still asks: hiding never changes behaviour (TabSections.swift).
+//   - the reader has not put the tracker away by hand (phone). A tracker not on the Adhan
+//     tab yet still asks: hiding never changes behaviour (TabSections.swift).
 // The phone also shows the tracker's own three answers under LAST PRAYER. The watch holds no tracker,
 // so a yes given there travels to the phone (`RakahWatchAnswers`).
 //
@@ -73,10 +73,10 @@ enum RakahTrackerLink {
 
     /// Whether a matched prayer's question is raised once the counting screen closes. `trackerChoice`
     /// is the reader's own choice for the PRAYER TRACKER section: true shown, false put away, nil
-    /// never chosen. Only a tracker put away by hand silences the question. One that Simple Mode
-    /// leaves off the tab still asks, as a tapped prayer notification does, and a yes is what brings
+    /// never chosen. Only a tracker put away by hand silences the question. One that is
+    /// not on the tab yet still asks, as a tapped prayer notification does, and a yes is what brings
     /// the tracker onto the tab (found 2026-12-22: asking only while the section showed meant a
-    /// new reader in Simple Mode was never asked at all).
+    /// new reader was never asked at all).
     static func raisesQuestion(asks: Bool, trackerChoice: Bool?) -> Bool {
         asks && trackerChoice != false
     }

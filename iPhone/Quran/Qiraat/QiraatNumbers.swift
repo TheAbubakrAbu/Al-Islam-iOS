@@ -62,6 +62,20 @@ enum QiraatRoster {
         return voices
     }()
 
+    /// A reader's color: his city's, wherever he is drawn. The riwayah picker wears it too (Abu, 2026-12-30: "each qiraah
+    /// city or each qiraah gets a unique color. How do we do it for the branches let's do that").
+    static func color(ofReader teacher: String) -> Color {
+        imams.first { $0.id == teacher }?.color ?? Color(.systemGray)
+    }
+
+    /// Words on that color: at least 4.5 to 1, light and dark. White on its light blue is 4.1, so it is bold there.
+    static func ink(onReader teacher: String) -> Color {
+        let city = imams.first { $0.id == teacher }?.city ?? 0
+        // Madinah's blue and Baghdad's green are deep enough in light for white; every other step takes black.
+        let takesWhite = [0, 5].contains(city)
+        return Color(UIColor { $0.userInterfaceStyle == .light && takesWhite ? .white : .black })
+    }
+
     static func voice(_ tag: String) -> Voice? {
         let canonical = Settings.Riwayah.canonicalTag(tag)
         return voices.first { $0.tag == canonical }

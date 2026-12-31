@@ -8,7 +8,8 @@ import XCTest
 /// tanweens; four faces drew Unicode's meaning of them until 2026-12-24 (`QuranSigns`, `Scripts/patch_quran_signs.py`).
 final class QuranSignTests: XCTestCase {
     private static let faces = [
-        Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName, Settings.warshUthmaniFontName,
+        Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName,
+        Settings.hafsUthmaniApartFontName, Settings.hafsUthmaniProseApartFontName, Settings.warshUthmaniFontName,
         Settings.indopakFontName, Settings.kufiFontName,
         "AlIslamHijazi-Regular", "AlIslamHijazi3-Regular", "AlIslamHijazi4-Regular",
     ]
@@ -28,8 +29,8 @@ final class QuranSignTests: XCTestCase {
         return count
     }
 
-    /// An open tanween is its vowel twice, or the face's one shape for that tanween; and both ways of typing it are the
-    /// same glyph.
+    /// An open tanween is its vowel twice and not the plain tanween (Indopak drew the two alike until 2026-12-30), and both
+    /// ways of typing it are the same glyph.
     func testEveryFaceDrawsTheOpenTanweens() throws {
         let vowels: [UInt16] = [0x064E, 0x064F, 0x0650]
         let stacked: [UInt16] = [0x064B, 0x064C, 0x064D]
@@ -41,8 +42,8 @@ final class QuranSignTests: XCTestCase {
                 XCTAssertNotEqual(open, 0, sign)
                 XCTAssertEqual(open, glyph(Self.standard[index], in: font), "\(sign): not what Unicode's character draws")
                 let vowel = strokes(glyph(vowels[index], in: font), in: font)
-                XCTAssertTrue(open == glyph(stacked[index], in: font) || strokes(open, in: font) == 2 * vowel,
-                              "\(sign) is not two of its vowel")
+                XCTAssertNotEqual(open, glyph(stacked[index], in: font), "\(sign): drawn as the plain tanween")
+                XCTAssertEqual(strokes(open, in: font), 2 * vowel, "\(sign) is not two of its vowel")
             }
             XCTAssertEqual(Set(Self.typed.map { glyph($0, in: font) }).count, 3, "\(name): two tanweens look the same")
         }
@@ -55,7 +56,7 @@ final class QuranSignTests: XCTestCase {
             var beside = glyph(0x06DF, in: font)
             XCTAssertNotEqual(beside, glyph(0x06EC, in: font), name)
             XCTAssertNotEqual(beside, 0, name)
-            let isUthmani = [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName].contains(name)
+            let isUthmani = Settings.isHafsUthmaniFontName(name)
             guard !isUthmani, name != Settings.warshUthmaniFontName else { continue }  // drawn beside by the face itself
             var advance = CGSize.zero
             CTFontGetAdvancesForGlyphs(font, .horizontal, &beside, &advance, 1)
@@ -124,7 +125,7 @@ final class QuranSignTests: XCTestCase {
                 XCTAssertFalse(sign.intersects(under), "\(name), \(word): on what is under it")
             }
         }
-        let uthmani = [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName]
+        let uthmani = Self.faces.filter(Settings.isHafsUthmaniFontName)
         let warsh = [Settings.warshUthmaniFontName]
         // 11:76, the dot over the seen; 20:59, the tanween over the haa; 58:2, the madd over the laam, whose shape holds the
         // shaddah and the fatha.
@@ -146,13 +147,78 @@ final class QuranSignTests: XCTestCase {
                      "\u{0627}\u{0644}\u{0646}\u{0651}\u{064E}\u{0628}\u{0650}\u{064A}\u{0651}\u{0650}",
                      "\u{0639}\u{064E}\u{0644}\u{0650}\u{064A}\u{0651}\u{064D}",
                      "\u{0645}\u{064E}\u{0647}\u{0652}\u{062F}\u{0650}\u{064A}\u{0651}\u{064D}"] {
-            let outlines = try outlines(word, in: Settings.hafsUthmaniProseFontName)
-            let places = Array(word.utf16)
-            let yaa = try XCTUnwrap(places.lastIndex(of: 0x064A)), kasra = places.count - 1
-            let (dotted, mark) = (try XCTUnwrap(outlines[yaa]), try XCTUnwrap(outlines[kasra]))
-            XCTAssertFalse(mark.intersects(dotted), "\(word): on the dots")
-            XCTAssertLessThan(mark.boundingBoxOfPath.maxY, dotted.boundingBoxOfPath.minY, "\(word): not under them")
-            XCTAssertTrue((dotted.boundingBoxOfPath.minX...dotted.boundingBoxOfPath.maxX).contains(mark.boundingBoxOfPath.midX), word)
+            for face in [Settings.hafsUthmaniProseFontName, Settings.hafsUthmaniProseApartFontName] {
+                let outlines = try outlines(word, in: face)
+                let places = Array(word.utf16)
+                let yaa = try XCTUnwrap(places.lastIndex(of: 0x064A)), kasra = places.count - 1
+                let (dotted, mark) = (try XCTUnwrap(outlines[yaa]), try XCTUnwrap(outlines[kasra]))
+                XCTAssertFalse(mark.intersects(dotted), "\(word): on the dots")
+                XCTAssertLessThan(mark.boundingBoxOfPath.maxY, dotted.boundingBoxOfPath.minY, "\(word): not under them")
+                XCTAssertTrue((dotted.boundingBoxOfPath.minX...dotted.boundingBoxOfPath.maxX).contains(mark.boundingBoxOfPath.midX), word)
+            }
+        }
+    }
+
+    /// Letters Side by Side: ٱلۡجِنِّ, نَحۡنُ, بِحَمۡدِ and مُخۡلِصِينَ stand a letter on top of the next in the mushaf's own face, and
+    /// رَحۡمَةٗ lifts its haa over the meem. The twins set every one of them on the line, and draw any other word the same.
+    func testTheTwinsStandNoLetterOnAnother() throws {
+        let pairs = [("\u{0671}\u{0644}\u{06E1}\u{062C}\u{0650}\u{0646}\u{0651}\u{0650}", 1, 3), ("\u{0646}\u{064E}\u{062D}\u{06E1}\u{0646}\u{064F}", 0, 2),
+                     ("\u{0628}\u{0650}\u{062D}\u{064E}\u{0645}\u{06E1}\u{062F}\u{0650}", 0, 2),
+                     ("\u{0645}\u{064F}\u{062E}\u{06E1}\u{0644}\u{0650}\u{0635}\u{0650}\u{064A}\u{0646}\u{064E}", 0, 2)]
+        let mercy = "\u{0631}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{0629}\u{0657}"
+        for dots in [false, true] {
+            let stacked = Settings.hafsUthmaniFontName(dots: dots, apart: false), apart = Settings.hafsUthmaniFontName(dots: dots, apart: true)
+            for (word, first, second) in pairs {
+                for (face, onTop) in [(stacked, true), (apart, false)] {
+                    let boxes = try ink(word, in: face)
+                    XCTAssertEqual(try XCTUnwrap(boxes[first]).minX < (try XCTUnwrap(boxes[second])).midX, onTop, "\(face), \(word)")
+                }
+            }
+            XCTAssertGreaterThan(try XCTUnwrap(ink(mercy, in: stacked)[2]).minY, 10)
+            XCTAssertLessThan(try XCTUnwrap(ink(mercy, in: apart)[2]).minY, 1)
+            // لَآ إِلَٰهَ and ٱلۡأَرۡضِ: a laam with its alif stays one shape.
+            for word in ["\u{0644}\u{064E}\u{0627}\u{0653} \u{0625}\u{0650}\u{0644}\u{064E}\u{0670}\u{0647}\u{064E}", "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"] {
+                XCTAssertEqual(try ink(word, in: stacked), try ink(word, in: apart), word)
+            }
+        }
+    }
+
+    /// The two refinements of Uthmani are one name: turning one on keeps the other, every picker still says Uthmani, an
+    /// ayah inside prose loses the dots and nothing else, and the duas and hadiths follow the Quran's letters.
+    @MainActor func testTheRefinementsOfUthmaniKeepEachOther() throws {
+        let settings = Settings.shared, chosen = settings.fontArabic
+        defer { settings.fontArabic = chosen }
+        for dots in [false, true] {
+            for apart in [false, true] {
+                let name = Settings.hafsUthmaniFontName(dots: dots, apart: apart)
+                XCTAssertEqual(UIFont(name: name, size: 20)?.fontName, name, "not in the app")
+                XCTAssertEqual(Settings.hasLastYaaDots(name), dots)
+                XCTAssertEqual(Settings.hasLettersApart(name), apart)
+                XCTAssertEqual(Settings.pickerFaceName(for: name), Settings.hafsUthmaniFontName)
+                XCTAssertEqual(Settings.arabicFace(forQuranFontName: name), .uthmani)
+                XCTAssertEqual(Settings.quranArabicFontName(selectedFontName: name, qiraah: nil, style: .madani), name)
+                XCTAssertEqual(Settings.quranArabicFontName(selectedFontName: name, qiraah: nil, style: .maghribi), Settings.warshUthmaniFontName)
+                XCTAssertEqual(Settings.dottedUthmaniFontName(for: name), Settings.hafsUthmaniFontName(dots: true, apart: apart))
+                XCTAssertEqual(Settings.bareUthmaniFontName(for: name), Settings.hafsUthmaniFontName(dots: false, apart: apart))
+                XCTAssertEqual(arabicFaceDrawsEveryDot(name), dots)
+                settings.fontArabic = name
+                XCTAssertEqual(Settings.IslamArabicFace.uthmani.fontName, Settings.hafsUthmaniFontName(dots: true, apart: apart))
+            }
+        }
+        settings.fontArabic = Settings.kufiFontName
+        XCTAssertEqual(Settings.IslamArabicFace.uthmani.fontName, Settings.hafsUthmaniProseFontName)
+        XCTAssertEqual(Settings.dottedUthmaniFontName(for: Settings.kufiFontName), Settings.kufiFontName)
+    }
+
+    /// مَآ is as wide as مَا, as the King Fahd Complex draws it, and a typed آ is drawn as an alif and its madd. Between
+    /// August and December 2026 the two came out as one ready-made letter, wider and with the madd closer
+    /// (`part_alef_madda` in `Scripts/patch_quran_font_coverage.py`).
+    func testAMaddDoesNotWidenItsAlif() throws {
+        for name in Self.faces.filter(Settings.isHafsUthmaniFontName) {
+            let font = try XCTUnwrap(UIFont(name: name, size: 100), name)
+            func width(_ text: String) -> CGFloat { NSAttributedString(string: text, attributes: [.font: font]).size().width }
+            XCTAssertEqual(width("\u{0645}\u{064E}\u{0627}\u{0653}"), width("\u{0645}\u{064E}\u{0627}"), accuracy: 0.01, name)
+            XCTAssertEqual(width("\u{0645}\u{064E}\u{0622}"), width("\u{0645}\u{064E}\u{0627}"), accuracy: 0.01, name)
         }
     }
 
@@ -172,6 +238,38 @@ final class QuranSignTests: XCTestCase {
         XCTAssertEqual(QuranSigns.standard(dotless, asRead: true), "\u{066E}\u{0650}\u{200D}\u{0637}\u{064E}\u{06BA}\u{0650}\u{0649}\u{06BA}\u{08F2}")
         // As the readers' texts are laid side by side, the two words are one skeleton.
         XCTAssertNotNil(QiraatThreadsModel.skeleton([word, "\u{0628}\u{0650}\u{0636}\u{064E}\u{0646}\u{0650}\u{064A}\u{0646}\u{0656}"]))
+    }
+
+    /// Indopak's U+06E5 was the stopping sign وقفة before it was the small waaw, and kept the wide space of one: a hole
+    /// after every لَهُۥ (`no_stop` in `Scripts/patch_quran_signs.py`).
+    func testNoWiderSpaceAfterASmallWaaw() throws {
+        func width(_ text: String) throws -> CGFloat {
+            let font = try XCTUnwrap(UIFont(name: Settings.indopakFontName, size: 100))
+            return NSAttributedString(string: text, attributes: [.font: font]).size().width
+        }
+        let word = "\u{0644}\u{064E}\u{0647}\u{064F}", next = " \u{0645}\u{064E}\u{0627}"
+        XCTAssertEqual(try width(word + "\u{06E5}" + next), try width(word + next), accuracy: 0.5)
+    }
+
+    /// The picture of an ayah in Basic is the picture of the same ayah typed with Unicode's own tanweens. The card painted
+    /// for itself and left the signs as they were, so ظُلُمَٰتٞ was sent with a fatha and two dots (2026-12-30).
+    @MainActor func testTheShareCardDrawsTheOpenTanweens() async throws {
+        await QuranData.shared.waitUntilLoaded()
+        let surah = try XCTUnwrap(QuranData.shared.quran.first { $0.id == 2 })
+        let ayah = try XCTUnwrap(surah.ayahs.first { $0.id == 19 })
+        var fields = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(ayah)) as? [String: Any])
+        let typed = try XCTUnwrap(fields["textArabic"] as? String)
+        XCTAssertNotEqual(typed, QuranSigns.standard(typed))
+        fields["textArabic"] = QuranSigns.standard(typed)
+        let standard = try JSONDecoder().decode(Ayah.self, from: JSONSerialization.data(withJSONObject: fields))
+        func card(_ ayah: Ayah) -> Data? {
+            var parts = ShareSettings()
+            parts.arabic = true
+            parts.shareArabicFont = Settings.systemArabicFontName
+            return ShareAyahSheet.composeCard(surah: surah, ayah: ayah, hafsAyah: ayah, shareSettings: parts, settings: .shared,
+                                              qiraah: "", includeNote: false, noteText: nil, screenWidth: 402, backdrop: .classic).pngData()
+        }
+        XCTAssertEqual(try XCTUnwrap(card(ayah)), try XCTUnwrap(card(standard)))
     }
 
     /// The system's Arabic face has the open tanweens where Unicode put them, which is what `QuranSigns` relies on.

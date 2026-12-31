@@ -719,10 +719,69 @@ private struct HadithNarratorsSearchField: View {
     }
 }
 
+/// How many narrators stand in each generation, a bar each; a tap holds the list to that generation and a
+/// second tap lets it go (number chips until 2026-12-30).
+private struct HadithGenerationBars: View {
+    let generations: [(generation: Int, count: Int)]
+    let chosen: Int?
+    let accent: Color
+    let choose: (Int) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var grown: CGFloat = 1
+
+    var body: some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        let top = CGFloat(max(generations.map(\.count).max() ?? 1, 1))
+        let names = generations.map { HadithNarratorGeneration.title($0.generation) }
+        let nameWidth = min(DataTextWidth.widest(names, size: 12, weight: .semibold) * grown + 2, 170)
+        let countWidth = DataTextWidth.widest(generations.map { $0.count.formatted() }, size: 11) * grown + 4
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(generations.enumerated()), id: \.element.generation) { index, entry in
+                let active = chosen == entry.generation
+                layout {
+                    Text(verbatim: names[index])
+                        .font(.caption.weight(active ? .semibold : .regular))
+                        .foregroundStyle(active ? accent : Color.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(stacked ? 0.55 : 0.75)
+                        .frame(width: stacked ? nil : nameWidth, alignment: .leading)
+                    GeometryReader { geometry in
+                        HStack(spacing: 4) {
+                            RoundedRectangle(cornerRadius: 3, style: .continuous)
+                                .fill(accent.opacity(chosen == nil || active ? 1 : 0.3))
+                                .frame(width: max(2, (geometry.size.width - countWidth - 4) * CGFloat(entry.count) / top), height: 15)
+                            Text(verbatim: entry.count.formatted())
+                                .font(.caption2)
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
+                        .frame(maxHeight: .infinity)
+                    }
+                }
+                .frame(height: stacked ? 32 * grown + 6 : max(28, 20 * grown))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: names[index]))
+                .accessibilityValue(Text(verbatim: String(localized: "\(entry.count) narrators")))
+                .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction { choose(entry.generation) }
+            }
+        }
+        .dataSlotScrub(.vertical, count: generations.count, tap: { index in
+            Settings.shared.hapticFeedback()
+            choose(generations[index].generation)
+        }) { index in
+            DataCallout(names[index], value: String(localized: "\(generations[index].count) narrators"))
+        }
+    }
+}
+
 /// The index of every narrator of the shelf's chains (Abu, 2026-10-31: "a narrators section ... that
 /// shows all the narrators in all the different levels (like first middle or last or all), sort by
 /// sahabah, tabieen, etc"), reached from the Hadith tab's NARRATORS section: searched by name in
-/// either script from the bar at its foot, held to a generation by the chips of its hero or to a
+/// either script from the bar at its foot, held to a generation by the bars of its hero or to a
 /// place in the chain from the menu beside the search field, grouped by generation, sorted by how
 /// much each narrates or by name.
 struct HadithNarratorsIndexView: View {
@@ -792,7 +851,7 @@ struct HadithNarratorsIndexView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    /// What the page is, how many it holds, and the generations as the chips that hold the list to
+    /// What the page is, how many it holds, and the generations as the bars that hold the list to
     /// one of them. Held to a book or a chapter, it says which: the book's title (and the
     /// chapter's) over the door's own words.
     private var hero: some View {
@@ -806,19 +865,8 @@ struct HadithNarratorsIndexView: View {
             message: scope?.caption
                 ?? String(localized: "\(model.profiles.count) narrators of the chains the app can read, from the Companions down to the compilers' own teachers, each with every narration that names him.")
         ) {
-            FlowLayout(spacing: 6) {
-                ForEach(model.generations, id: \.generation) { entry in
-                    let active = model.generation == entry.generation
-                    Button {
-                        settings.hapticFeedback()
-                        withAnimation(.easeInOut) { model.generation = active ? nil : entry.generation }
-                    } label: {
-                        Text(verbatim: "\(HadithNarratorGeneration.title(entry.generation)) \(entry.count.formatted())")
-                            .monospacedDigit()
-                    }
-                    .buttonStyle(.accentChip(filled: active))
-                    .accessibilityAddTraits(active ? .isSelected : [])
-                }
+            HadithGenerationBars(generations: model.generations, chosen: model.generation, accent: appearance.accent) { pick in
+                withAnimation(.easeInOut) { model.generation = model.generation == pick ? nil : pick }
             }
             .padding(.top, 2)
         }.folding(.message))
@@ -956,10 +1004,96 @@ struct HadithNarratorsIndexView: View {
     }
 }
 
+/// A door of the Narrators & Chains page: a small drawing of what is behind it, its name and one line.
+struct HadithPictureDoorLabel: View {
+    let title: String
+    let caption: String
+    let art: HadithDoorArt.Subject
+
+    var body: some View {
+        HStack(spacing: 8) {
+            PictureDoorLabel(title: title, caption: caption) { HadithDoorArt(subject: art) }
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+    }
+}
+
+/// The drawings on those doors, in dots and lines: what a page is about, never its numbers.
+struct HadithDoorArt: View {
+    /// Layers that widen, many chains to one hadith, a short chain over a long one, chains of three
+    /// narrowest points, and bars.
+    enum Subject { case narrators, mostChains, shortest, kinds, numbers }
+
+    @Environment(\.appearance) private var appearance
+    let subject: Subject
+
+    var body: some View {
+        let accent = appearance.accent
+        Canvas { context, size in
+            func dot(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat = 2.6, _ strength: Double = 1) {
+                context.fill(Path(ellipseIn: CGRect(x: x * size.width - radius, y: y * size.height - radius,
+                                                    width: radius * 2, height: radius * 2)), with: .color(accent.opacity(strength)))
+            }
+            func line(_ from: (CGFloat, CGFloat), _ to: (CGFloat, CGFloat), _ strength: Double = 0.45) {
+                var path = Path()
+                path.move(to: CGPoint(x: from.0 * size.width, y: from.1 * size.height))
+                path.addLine(to: CGPoint(x: to.0 * size.width, y: to.1 * size.height))
+                context.stroke(path, with: .color(accent.opacity(strength)), lineWidth: 1.2)
+            }
+            switch subject {
+            case .narrators:
+                for (row, count) in [3, 5, 8].enumerated() {
+                    let spread = CGFloat(count - 1) * 0.12
+                    for index in 0 ..< count {
+                        dot(0.5 - spread / 2 + CGFloat(index) * 0.12, 0.16 + CGFloat(row) * 0.34, 3, 1 - Double(row) * 0.25)
+                    }
+                }
+            case .mostChains:
+                for index in 0 ..< 7 {
+                    let x = 0.08 + CGFloat(index) * 0.14, middle = 0.5 + (x - 0.5) * 0.6
+                    line((x, 0.1), (middle, 0.5))
+                    line((middle, 0.5), (0.5, 0.9))
+                    dot(x, 0.1, 2.4, 0.6)
+                    dot(middle, 0.5, 2.4, 0.6)
+                }
+                dot(0.5, 0.9, 4)
+            case .shortest:
+                line((0.06, 0.28), (0.5, 0.28), 1)
+                line((0.06, 0.74), (0.94, 0.74), 0.3)
+                for index in 0 ..< 3 { dot(0.06 + CGFloat(index) * 0.22, 0.28, 3.6) }
+                for index in 0 ..< 7 { dot(0.06 + CGFloat(index) * 0.88 / 6, 0.74, 2.6, 0.4) }
+            case .kinds:
+                for (column, waist) in [1, 2, 3].enumerated() {
+                    let centre = 0.16 + CGFloat(column) * 0.34
+                    for end in [-1, 0, 1] {
+                        for point in 0 ..< waist {
+                            let middle = centre + (CGFloat(point) - CGFloat(waist - 1) / 2) * 0.09
+                            line((centre + CGFloat(end) * 0.11, 0.08), (middle, 0.5), 0.35)
+                            line((middle, 0.5), (centre + CGFloat(end) * 0.11, 0.92), 0.35)
+                        }
+                        dot(centre + CGFloat(end) * 0.11, 0.08, 1.8, 0.5)
+                        dot(centre + CGFloat(end) * 0.11, 0.92, 1.8, 0.5)
+                    }
+                    for point in 0 ..< waist { dot(centre + (CGFloat(point) - CGFloat(waist - 1) / 2) * 0.09, 0.5, 2.8) }
+                }
+            case .numbers:
+                for (index, height) in [0.3, 0.6, 0.95, 0.75, 0.45, 0.25].enumerated() {
+                    let bar = CGRect(x: (0.04 + CGFloat(index) * 0.16) * size.width, y: (1 - height) * size.height,
+                                     width: 0.11 * size.width, height: height * size.height)
+                    context.fill(Path(roundedRect: bar, cornerRadius: 2), with: .color(accent.opacity(index == 2 ? 1 : 0.55)))
+                }
+            }
+        }
+    }
+}
+
 /// The door to the index, on the Hadith tab under the books (TabSections.swift): the count and what
 /// the page holds, pushed through the tab's one destination.
 struct HadithNarratorsDoor: View {
-    @Environment(\.appearance) private var appearance
     private let settings = Settings.shared
 
     let open: () -> Void
@@ -971,26 +1105,10 @@ struct HadithNarratorsDoor: View {
             settings.hapticFeedback()
             open()
         } label: {
-            HStack {
-                Label {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Narrators of the Hadith")
-                            .foregroundColor(.primary)
-                        Text(count.map { String(localized: "\($0) narrators, from the Companions to the compilers' teachers") }
-                             ?? String(localized: "From the Companions to the compilers' teachers"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                } icon: {
-                    Image(systemName: "person.text.rectangle.fill")
-                        .foregroundColor(appearance.accent)
-                }
-                Spacer()
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .contentShape(Rectangle())
+            HadithPictureDoorLabel(title: String(localized: "Narrators of the Hadith"),
+                                   caption: count.map { String(localized: "\($0) narrators, from the Companions to the compilers' teachers") }
+                                       ?? String(localized: "From the Companions to the compilers' teachers"),
+                                   art: .narrators)
         }
         .buttonStyle(.plain)
         // The pack opens off the main thread; the row reads before the count arrives. The same
@@ -1097,7 +1215,7 @@ struct HadithNarratorsHubView: View {
                 systemImage: "person.text.rectangle.fill",
                 headline: String(localized: "Who carried the hadiths, and how"),
                 message: String(localized: "Every narrator in the chains of the books here, the hadiths that came down by the most chains, and each kind of hadith with how many of each.")
-            ).folding(.message))
+            ).scene("road").folding(.message))
 
             Section {
                 HadithNarratorsDoor { open = .index }
@@ -1218,13 +1336,8 @@ struct HadithNarratorCard: View {
                 open()
             } label: {
                 Label(String(localized: "All \(profile.narrations) Narrations"), systemImage: "person.text.rectangle")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 9)
-                    .foregroundColor(accent)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.cardButton(tint: accent))
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)

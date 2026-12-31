@@ -728,8 +728,10 @@ struct QiraatExplorerView: View {
     private func ayahCard(_ place: QiraatPlace) -> some View {
         let differing = place.differingTags.count
         let available = place.sides.count - place.unavailableTags.count
+        let onlyTajweed = !place.sites.isEmpty && place.sites.allSatisfy(\.isOnlyTajweed)
         return ayahCard(text: place.hafsText, tokens: place.hafsTokens, tinted: place.hafsTint, english: place.english,
-                        summary: differing > 0 ? String(localized: "\(differing) of \(available) riwayat differ")
+                        summary: differing > 0 ? onlyTajweed ? String(localized: "\(differing) of \(available) differ in tajweed only")
+                            : String(localized: "\(differing) of \(available) riwayat differ")
                             : place.lockedReaders.isEmpty ? String(localized: "Same words in all") : String(localized: "Differs in beta text"),
                         summaryTinted: differing > 0)
     }
@@ -761,6 +763,7 @@ struct QiraatExplorerView: View {
             QiraatArabicText(text: text, tokens: tokens, tinted: tinted,
                              accent: accent, fontName: face(""), size: fontSize, customFace: customFace)
                 .equatable()
+            QiraatTintKey(spec: tinted, accent: accent)
 
             if !english.isEmpty {
                 // The ayah's English translation keeps the left edge in the Arabic interface.
@@ -778,7 +781,7 @@ struct QiraatExplorerView: View {
 
     private func tintedEnglish(_ english: String, text: String, tokens: [QiraatWordDiff.Token], tinted: QiraatTint.Spec) -> AttributedString {
         var out = AttributedString(english)
-        guard !tinted.isEmpty, let ayah = QuranData.shared.ayah(surah: surahID, ayah: hafsAyah), ayah.textEnglishSaheeh == english else { return out }
+        guard tinted.marksText, let ayah = QuranData.shared.ayah(surah: surahID, ayah: hafsAyah), ayah.textEnglishSaheeh == english else { return out }
         let places = tokens.indices.filter { index in
             tinted.words.contains(index)
                 || tinted.letters.contains { NSIntersectionRange($0, NSRange(tokens[index].range, in: text)).length > 0 }
@@ -935,6 +938,7 @@ struct QiraatExplorerView: View {
                 QiraatArabicText(text: change.riwayahText, tokens: change.diff.riwayah, tinted: place.tint(tag),
                                  accent: accent, fontName: face(tag), size: fontSize, customFace: customFace)
                     .equatable()
+                QiraatTintKey(spec: place.tint(tag), accent: accent)
             }
         }
         .padding(.vertical, 4)
@@ -1018,8 +1022,7 @@ struct QiraatExplorerView: View {
     }
 
     private var loadingRow: some View {
-        LoadingStateView("Lining up the riwayat…", symbol: "arrow.left.and.right.text.vertical")
-            .frame(maxWidth: .infinity, minHeight: 72)
+        LoadingRows(spoken: "Lining up the riwayat…", symbol: "arrow.left.and.right.text.vertical", count: 3, ayahs: true)
     }
 
     // MARK: Compare Two
@@ -1165,6 +1168,7 @@ struct QiraatExplorerView: View {
                 QiraatArabicText(text: text.text, tokens: text.tokens, tinted: tinted,
                                  accent: accent, fontName: face(tag), size: fontSize, customFace: customFace)
                     .equatable()
+                QiraatTintKey(spec: tinted, accent: accent)
             } else {
                 Text("This ayah is not separate in this riwayah.")
                     .font(.footnote)
@@ -1534,7 +1538,7 @@ struct QiraatSiteReadingRow: View {
                 if !reading.notes.isEmpty {
                     VStack(alignment: .leading, spacing: 5) {
                         ForEach(reading.notes) { note in
-                            QiraatSiteNoteChip(note: note, accent: accent, fontName: fontName)
+                            QiraatSiteNoteChip(note: note, color: QiraatTint.color(ofRule: note.key, tag: reading.fontTag, beside: accent), fontName: fontName)
                         }
                     }
                 }
@@ -1544,20 +1548,10 @@ struct QiraatSiteReadingRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The words, in the accent when emphasized: only the letters that change (the print's, or the
-    /// words' own where the print marks none) when the reading is set against Hafs's reading, which
-    /// is what the letters were measured from, in either position (Compare Two puts the riwayah first
-    /// and carries its letters onto Hafs's words); whole where it is set against another riwayah's
-    /// own reading (two riwayat that both change the word).
+    /// The words, with the letters that differ marked in every reading, Hafs's too: in the accent where the text
+    /// differs, in the rule's own color where only the tajweed does. Whole where nothing says which letters.
     private var arabicLabel: Text {
-        if reading.text.isEmpty {
-            return Text(String(localized: "(none)")).foregroundColor(emphasized ? accent : .primary)
-        }
-        if emphasized, let letters = reading.letters, reading.readsAsHafs || site.readings.first?.readsAsHafs == true {
-            return Text(QiraatTint.attributed(reading.text, tokens: [], spec: QiraatTint.Spec(letters: letters),
-                                              base: .primary, tint: accent))
-        }
-        return Text(reading.text).foregroundColor(emphasized ? accent : .primary)
+        reading.arabic(emphasized: emphasized, accent: accent)
     }
 
     @ViewBuilder
@@ -1576,21 +1570,73 @@ struct QiraatSiteReadingRow: View {
                 QiraatReaderBeads(tags: reading.tags).equatable()
             }
         }
+        // On a card where the others' text differs, a reading that is Hafs's text by another rule says so. Where they
+        // are all so, the card's header does.
+        if reading.isOnlyTajweed, !site.isOnlyTajweed {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Image(systemName: QiraatSiteTerm.tajweed.systemImage)
+                    .foregroundColor(reading.tint?.ruleColors(beside: accent).first ?? accent)
+                Text(QiraatSiteTerm.tajweed.title)
+            }
+            .font(.caption.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+extension QiraatSiteReading {
+    /// The words, with the letters that differ marked.
+    func arabic(emphasized: Bool, accent: Color) -> Text {
+        if text.isEmpty { return Text(String(localized: "(none)")).foregroundColor(emphasized ? accent : .primary) }
+        if let tint, !tint.isEmpty {
+            return Text(QiraatTint.attributed(text, tokens: [], spec: tint, base: .primary, tint: accent))
+        }
+        return Text(text).foregroundColor(emphasized ? accent : .primary)
+    }
+}
+
+/// What the two kinds of color on an ayah say, where some of it is only tajweed: the accent for another text, a rule's
+/// own color for the same text said by another rule.
+struct QiraatTintKey: View {
+    let spec: QiraatTint.Spec
+    let accent: Color
+
+    var body: some View {
+        if !spec.rules.isEmpty {
+            FlowLayout(spacing: 12) {
+                if spec.marksText { line(String(localized: "The text differs"), [accent]) }
+                line(QiraatSiteTerm.tajweed.title, Array(spec.ruleColors(beside: accent).prefix(3)))
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func line(_ text: String, _ colors: [Color]) -> some View {
+        HStack(spacing: 6) {
+            HStack(spacing: 3) {
+                ForEach(Array(colors.enumerated()), id: \.offset) { _, color in
+                    Circle().fill(color).frame(width: 9, height: 9)
+                }
+            }
+            Text(text)
+        }
     }
 }
 
 /// One change a reading makes to one word that the reference does not name, as a pill: the word in
-/// the accent and what its print marks on it ("Plural mīm linked with a small wāw").
+/// its rule's color and what its print marks on it ("Plural mīm linked with a small wāw").
 struct QiraatSiteNoteChip: View {
     let note: QiraatSiteNote
-    let accent: Color
+    let color: Color
     let fontName: String
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
             Text(verbatim: note.word)
                 .font(.custom(fontName, size: 18, relativeTo: .body))
-                .foregroundColor(accent)
+                .foregroundColor(color)
                 .environment(\.layoutDirection, .rightToLeft)
                 .fixedSize()
             Text(verbatim: note.text)
@@ -1600,7 +1646,7 @@ struct QiraatSiteNoteChip: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.10)))
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(color.opacity(0.12)))
         .accessibilityElement(children: .combine)
     }
 }
@@ -1775,11 +1821,6 @@ struct QiraahCard: View {
         reading.contains(Settings.Riwayah.canonicalTag(narrator.id))
     }
 
-    /// The years between a birth and a death year, where the birth year is known.
-    static func age(born: Int?, died: Int) -> Int? {
-        born.map { died - $0 }
-    }
-
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             if let master = QiraatProfiles.master(id: qiraah.teacher) {
@@ -1812,7 +1853,7 @@ struct QiraahCard: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 readOn(master.id)
-                if Self.age(born: master.bornAH, died: master.diedAH) != nil
+                if master.bornAH != nil
                     || narrators.contains(where: { $0.bornAH != nil }) {
                     Text("Ages are in hijri years, from the years of birth and death the sources give, so one may be a year out.")
                         .font(.caption)
@@ -1840,13 +1881,8 @@ struct QiraahCard: View {
             action()
         } label: {
             Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 9)
-                .foregroundColor(accent)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(tint: accent))
     }
 
     /// "Asim" over "Imam 5 of the ten", his Arabic name at the far side.
@@ -1896,12 +1932,13 @@ struct QiraahCard: View {
     private func factTiles(_ master: QiraahMasterProfile) -> some View {
         tile(String(localized: "City"), master.city.localizedDisplay)
         if let born = master.bornAH {
-            tile(String(localized: "Born"), String(localized: "\(String(born).localizedDigits) AH"))
+            let year = String(born).localizedDigits
+            tile(String(localized: "Born"), master.bornAbout ? String(localized: "c. \(year) AH") : String(localized: "\(year) AH"))
         }
         tile(String(localized: "Died"), String(localized: "\(String(master.diedAH).localizedDigits) AH"),
              under: String(localized: "\(String(master.diedCE).localizedDigits) CE"))
-        if let age = Self.age(born: master.bornAH, died: master.diedAH) {
-            tile(String(localized: "Age"), age.formatted())
+        if let age = QiraatProfiles.age(born: master.bornAH, about: master.bornAbout, died: master.diedAH) {
+            tile(String(localized: "Age"), master.bornAbout ? String(localized: "c. \(age.formatted())") : age.formatted())
         } else {
             tile(String(localized: "Age"), String(localized: "Unknown"), under: String(localized: "No birth year"))
         }
@@ -1981,13 +2018,13 @@ struct QiraahCard: View {
                 .lineLimit(2)
             Group {
                 Text(verbatim: narrator.city.localizedDisplay)
-                if let born = narrator.bornAH {
-                    Text("Born \(String(born).localizedDigits) AH")
+                if let born = narrator.bornAH.map({ String($0).localizedDigits }) {
+                    Text(narrator.bornAbout ? "Born c. \(born) AH" : "Born \(born) AH")
                 }
                 Text("Died \(String(narrator.diedAH).localizedDigits) AH")
                 Text("\(narrator.diedCE.localizedDigits) CE")
-                if let age = Self.age(born: narrator.bornAH, died: narrator.diedAH) {
-                    Text("Aged \(age.formatted())")
+                if let age = QiraatProfiles.age(born: narrator.bornAH, about: narrator.bornAbout, died: narrator.diedAH)?.formatted() {
+                    Text("Aged \(narrator.bornAbout ? String(localized: "c. \(age)") : age)")
                 }
             }
             .font(.caption)
@@ -2135,10 +2172,17 @@ extension View {
 /// of that", of the "Differs in sense" headers explaining themselves the way a hadith's chips do).
 /// The legend is the one `QiraatVariantsStore.Juncture.senseNote` infers from the matrix: "A" renders
 /// differently in English, "B" alike, an "M" suffix where the early codices spell the word differently.
+/// `tajweed` is the app's own (Abu, 2026-12-30: "make it clear that this isn't a difference in text and only difference
+/// in tajweed"): every reading of the site has Hafs's letters and vowels, said by another rule.
 enum QiraatSiteTerm: String, Identifiable, CaseIterable {
-    case sense, form, codices
+    case tajweed, sense, form, codices
 
     var id: String { rawValue }
+
+    /// The parts of a site's caption. The same text is no "another form".
+    static func of(_ site: QiraatSite) -> [QiraatSiteTerm] {
+        site.isOnlyTajweed ? [.tajweed] + of(site.category).filter { $0 != .form } : of(site.category)
+    }
 
     /// The parts of a code, in the caption's order.
     static func of(_ category: String?) -> [QiraatSiteTerm] {
@@ -2156,6 +2200,7 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
     /// The caption's own words.
     var title: String {
         switch self {
+        case .tajweed: return String(localized: "Same text, different tajweed")
         case .sense: return String(localized: "Differs in sense")
         case .form: return String(localized: "Same sense, another form")
         case .codices: return String(localized: "The early codices spell it differently")
@@ -2164,6 +2209,7 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
 
     var arabic: String {
         switch self {
+        case .tajweed: return "اختِلَافٌ فِي التَّجوِيد"
         case .sense: return "اختِلَافٌ فِي المَعنَى"
         case .form: return "اختِلَافٌ فِي اللَّفظ"
         case .codices: return "اختِلَافُ الرَّسم"
@@ -2172,6 +2218,7 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
 
     var systemImage: String {
         switch self {
+        case .tajweed: return "equal.circle"
         case .sense: return "text.bubble"
         case .form: return "waveform"
         case .codices: return "book.closed"
@@ -2181,6 +2228,8 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
     /// What the scholars mean by it.
     var meaning: String {
         switch self {
+        case .tajweed:
+            return String(localized: "The word is the same in every reading here: the same letters, the same vowels, the same meaning. Only how it is recited changes, by a rule of tajweed that reader keeps. Its letters wear the rule's own color, lightened. The accent color is for a word whose text differs.")
         case .sense:
             return String(localized: "The readings carry different meanings, and each is Quran as it was sent down. Neither cancels the other: together they say more than either says alone.")
         case .form:
@@ -2193,6 +2242,7 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
     /// A known place it happens, in the Arabic of each reading, Hafs's first.
     var example: [String] {
         switch self {
+        case .tajweed: return ["ٱلۡهُدَىٰ", "ٱلۡهُد۪ىٰ"]
         case .sense: return ["مَٰلِكِ", "مَلِكِ"]
         case .form: return ["عَلَيۡهِمۡ", "عَلَيۡهُمۡ"]
         case .codices: return ["وَسَارِعُوٓا۟", "سَارِعُوٓا۟"]
@@ -2202,6 +2252,8 @@ enum QiraatSiteTerm: String, Identifiable, CaseIterable {
     /// Who reads the example which way, and what it comes to.
     var exampleNote: String {
         switch self {
+        case .tajweed:
+            return String(localized: "Al-Baqarah 2:120. Hamzah, al-Kisai and Khalaf al-Ashir lean the last vowel toward “eh” (imalah). It is the same word, guidance, for all of them.")
         case .sense:
             return String(localized: "Al-Fatihah 1:4. Asim, al-Kisai, Yaqub and Khalaf al-Ashir read Owner of the Day of Judgement, the others King of it. Allah is both.")
         case .form:
@@ -2223,7 +2275,7 @@ struct QiraatSiteHeader: View {
     @State private var explaining: QiraatSiteTerm?
 
     var body: some View {
-        let terms = QiraatSiteTerm.of(site.category)
+        let terms = QiraatSiteTerm.of(site)
         if terms.isEmpty {
             Text(QiraatSiteCopy.header(site, index: index, of: count))
         } else {
@@ -2314,9 +2366,11 @@ struct QiraatSiteTermCard: View {
             }
             .padding(10)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.07)))
-            Text("From the reference's own code for this place, read the way its readings are rendered in English.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            if term != .tajweed {
+                Text("From the reference's own code for this place, read the way its readings are rendered in English.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
         // A section header writes its words in capitals; the card is prose.

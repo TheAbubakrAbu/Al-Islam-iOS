@@ -69,7 +69,7 @@ struct PlannerTodaySection: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(today.isDone ? String(localized: "Done for today") : names)
                     .font(.title3.weight(.bold))
-                Text(verbatim: today.isDone ? names + " · " + count : count + " · " + pages)
+                Text(verbatim: (today.isDone ? names + " · " : "") + count + " · " + pages)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -335,12 +335,22 @@ struct PlannerDaysPage: View {
 
     var body: some View {
         let quran = quranData.quran
+        let today = PlannerToday(kind, quran: quran).map { PlannerDay(date: Calendar.current.startOfDay(for: Date()), refs: $0.refs) }
+        let days = [today].compactMap { $0 } + kind.comingDays(quran)
+        ScrollViewReader { proxy in
         List {
-            Section {
-                if let today = PlannerToday(kind, quran: quran) {
-                    PlannerDayRow(day: PlannerDay(date: Date(), refs: today.refs), isLead: true)
+            // Three days are read at a glance as they are.
+            if days.count > 3 {
+                Section {
+                    PlannerCalendar(days: days, quran: quran) { day in
+                        withAnimation(.easeInOut) { proxy.scrollTo(day.id, anchor: .top) }
+                    }
                 }
-                ForEach(kind.comingDays(quran)) { PlannerDayRow(day: $0, isLead: false) }
+                .themedListRowBackground()
+            }
+
+            Section {
+                ForEach(days) { PlannerDayRow(day: $0, isLead: $0.id == today?.id) }
             } footer: {
                 Text(kind == .khatm ? "Worked out from what is left to read. Read more one day, or miss one, and the days after it change with you."
                      : "Worked out from what is left of this cycle. Revise more one day, or miss one, and the days after it change with you.")
@@ -348,6 +358,7 @@ struct PlannerDaysPage: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
+        }
         .navigationTitle("Every Day of the Plan")
         .navigationBarTitleDisplayMode(.inline)
     }

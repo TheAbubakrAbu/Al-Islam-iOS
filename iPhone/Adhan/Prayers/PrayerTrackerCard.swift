@@ -651,7 +651,7 @@ extension View {
 // MARK: - The tracker section (Adhan tab, underneath Prayer Times)
 
 extension View {
-    /// For a page of the Adhan tab opened by a row's own link (History & Insights, Qada Prayers), which the tab
+    /// For a page of the Adhan tab opened by a row's own link (View Full Prayer Tracker, Qada Prayers), which the tab
     /// holds no state for: it closes itself when something outside asks for the tab (a control, a notification's
     /// button, a prayer widget). The request waited under the page, and the compass or the pause question came up
     /// whenever the reader next went back (2026-12-26).
@@ -748,7 +748,7 @@ struct PrayerTrackerSection: View {
                             AccentIconChip(systemImage: "chart.bar.xaxis", tint: settings.adhanChip(.tracker).fill, size: 26,
                                            glyph: settings.adhanChip(.tracker).glyph)
 
-                            Text("History & Insights")
+                            Text("View Full Prayer Tracker")
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundColor(.primary)
                         }
@@ -756,14 +756,11 @@ struct PrayerTrackerSection: View {
                     }
 
                     // Qada Prayers (QadaViews.swift). Abu, 2026-12-06, of its capsule under the location:
-                    // "put it in prayer tracker". Simple Mode keeps it for whoever has set up a count;
-                    // History & Insights' QADA PRAYERS is there for everyone.
-                    if !settings.hides(.qadaRow, unless: settings.hasQadaLedger) {
-                        NavigationLink {
-                            LazyDestination { QadaView().closesForAdhanRequest() }
-                        } label: {
-                            QadaDoorLabel(showsSubtitle: false)
-                        }
+                    // "put it in prayer tracker".
+                    NavigationLink {
+                        LazyDestination { QadaView().closesForAdhanRequest() }
+                    } label: {
+                        QadaDoorLabel(showsSubtitle: false)
                     }
 
                     // The Fasting Tracker (FastingViews.swift), the third of the trackers' doors.
@@ -946,7 +943,7 @@ struct PrayerTrackerSection: View {
                         .font(.subheadline.weight(.semibold))
 
                     Text(paused
-                         ? "Exempt days never count against your streaks. Resume any time in History & Insights."
+                         ? "Exempt days never count against your streaks. Resume any time from the full prayer tracker."
                          : "It won't count against your streaks.")
                         .font(.caption)
                         .foregroundColor(.secondary)

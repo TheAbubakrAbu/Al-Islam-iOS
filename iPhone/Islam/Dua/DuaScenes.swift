@@ -123,6 +123,17 @@ struct SceneBanner: View {
     }
 }
 
+/// The painting a page of pictures opens on, in a section of its own at the top, as a dua's chapter has
+/// (Abu, 2026-12-30). No words on it: the bar above names the page. Flatter than a chapter's, so the first
+/// chart is still on the first screen.
+struct SceneSection: View {
+    let scene: String
+
+    var body: some View {
+        Section { SceneBanner(scene: scene, ratio: 2.8).articleCardRow() }
+    }
+}
+
 /// The scene in a tile or beside a row, with no words on it.
 struct SceneThumb: View {
     let scene: String

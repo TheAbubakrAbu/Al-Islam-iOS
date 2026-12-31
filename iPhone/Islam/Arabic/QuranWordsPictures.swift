@@ -456,6 +456,7 @@ struct QuranWordsPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "nightWell")
                 Section {
                     DataChartBlock(title: String(localized: "The sky of the Quran\u{2019}s words"),
                                    note: String(localized: "The larger, the more often it comes. A word you mark known is lit. Tap one to open it.")) {
@@ -578,13 +579,14 @@ struct QuranWordsPicturesView: View {
                         .buttonStyle(.borderless)
                         Spacer(minLength: 0)
                     }
+                    RootMeaningLines(rootID: tree.id, showsWords: false)
                     RootTreeView(tree: tree, accent: appearance.accent)
                 }
             }
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
 
             NavigationLink(destination: LazyDestination {
-                RootOccurrencesView(title: String(localized: "Root \(tree.letters)"), locations: MorphologyStore.shared.occurrences(ofRoot: tree.id))
+                RootOccurrencesView(title: String(localized: "Root \(tree.letters)"), locations: MorphologyStore.shared.occurrences(ofRoot: tree.id), rootID: tree.id)
             }) {
                 Label("Every Word From This Root", systemImage: "text.magnifyingglass")
             }

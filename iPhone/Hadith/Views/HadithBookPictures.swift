@@ -908,7 +908,7 @@ struct HadithBookNumbersView: View {
             arabic: AppLanguage.isArabicScript ? nil : HadithTashkeel.name(book.arabicTitle),
             message: String(localized: "Slide a finger across any picture to read it, and tap to open what it shows."),
             stats: stats
-        ))
+        ).scene("library").folding(.message))
     }
 
     private func open(_ chapter: Int, _ hadith: Int?) { door = .chapter(chapter, hadith: hadith) }

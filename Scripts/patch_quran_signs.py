@@ -21,10 +21,18 @@ hidden problems and every sign was drawn in every face:
 
 The three tanweens come 6,643 times in Hafs alone.
 
-HOW: IndoPak has one shape for each tanween, as its mushafs do, so the open ones are drawn as the plain ones; the
-small yaa is its own upright sign under the letter, as its mushafs print بِهٖ. Kufi gets the open tanweens as the
-Madinah mushaf shows them, the two strokes apart instead of one over the other. The dot beside the alif takes a
-place of its own on the line; the other signs hang where the sukoon or the kasra hangs.
+HOW: IndoPak's small yaa is its own upright sign under the letter, as its mushafs print بِهٖ. IndoPak and Kufi get the
+open tanweens as the Madinah mushaf shows them, the two strokes apart instead of one over the other. The dot beside
+the alif takes a place of its own on the line; the other signs hang where the sukoon or the kasra hangs.
+
+BOTH TANWEENS IN INDOPAK (2026-12-30, Abu: "basic and indopak ... only supported one type of tanween instead of both so
+can we have it support both"). Mushafs printed in South Asia write one shape for each tanween, and so does the Complex's
+own Nastaleeq face, so there is no drawing to take over: `open_tanweens` sets the face's own strokes side by side the
+way the Madinah mushaf does. Until then the open ones were drawn as the plain ones.
+
+THE SMALL WAAW OF INDOPAK. In the face as it came, U+06E5 was the stopping sign وقفة, and a space beside a stopping sign
+is almost twice as wide. The sign was redrawn as the small waaw in May 2026 and the wide space stayed: a hole after
+لَهُۥ, 1,256 times in Hafs. `no_stop` takes it out of the face's list of stopping signs.
 
 THE SMALL ZAA OF 81:24. Ibn Kathir, Abu Amr, al-Kisai and Ruways read بِظَنِينٖ where Hafs reads بِضَنِينٖ. Their prints
 keep the daad of the written word and set a small zaa over it, with the fatha over that. There is no character for it, so
@@ -59,6 +67,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "Resources/Fonts"
 DOT_BESIDE = "quran.dotbeside"
 SMALL_ZAA = "quran.smallzaa"  # in every face this script has been over
+OPEN_FATH, OPEN_DAMM, OPEN_KASR = "quran.openfath", "quran.opendamm", "quran.openkasr"
 SMALL_TAH = "quran.smalltah"  # the same sign with the dots hidden (Hide Dots writes the daad as a saad and leaves the zaa)
 
 
@@ -245,8 +254,6 @@ def uthmani(face):
 
 def indopak(face):
     small_zaa(face.font, "uFEC0", "uFEC8", "u064E", "calt")
-    for typed, drawn in ((0x0657, "u064B"), (0x065E, "u064C"), (0x0656, "u064D")):
-        set_cmap(face.font, typed, drawn)
     # The upright small yaa of the face, set clear of the kasra it always follows.
     face.sign(0x06E6, "quran.longkasra", face.shape("u06E7"), like="u06E7")
     face.climb("quran.longkasra", "u0650", -375, 40)
@@ -260,6 +267,79 @@ def indopak(face):
     face.climb("quran.ringunder", "u0650", -20, -350)
     fatha = box(face.shape("u064E"))
     face.sign(0x06E4, "quran.line", bar(fatha[0] - 60, fatha[2] + 60, fatha[1] + 60, 70), like="u064E")
+
+
+def open_tanweens(face):
+    """The open tanweens of the IndoPak face, from its own strokes. The letters are steep, so the two strokes part along
+    their own slope and not only sideways, or they would run into one another."""
+    lower, upper = sorted(([part] for part in face.shape("u064B")), key=lambda part: box(part)[1])
+    middle = sum(box(face.shape("u064B"))[::2]) / 2
+
+    def pair(size, aside, dy):
+        """The stroke, and once more `aside` of its width to the left and `dy` higher, with their middle where the plain
+        tanween has its own."""
+        stroke = moved(lower, sx=size)
+        x0, _, x1, _ = box(stroke)
+        both = stroke + moved(stroke, -aside * (x1 - x0), dy)
+        left, bottom, right, _ = box(both)
+        return moved(both, middle - (left + right) / 2, -bottom)
+
+    fath, kasr = pair(0.8, 0.68, 125), pair(0.8, 0.41, -290)
+    damma = moved(face.shape("u064F"), sx=0.86)
+    x0, y0, x1, _ = box(damma)
+    damma = moved(damma, -x0, -y0)
+    damm = damma + moved(damma, -0.86 * (x1 - x0))
+    left, _, right, _ = box(damm)
+    damm = moved(damm, middle - (left + right) / 2)
+    for typed, name, parts, like in ((0x0657, OPEN_FATH, moved(fath, dy=box(face.shape("u064B"))[1]), "u064B"),
+                                     (0x065E, OPEN_DAMM, moved(damm, dy=box(face.shape("u064C"))[1]), "u064C"),
+                                     (0x0656, OPEN_KASR, moved(kasr, dy=box(face.shape("u064D"))[3] - box(kasr)[3]), "u064D")):
+        face.sign(typed, name, parts, like=like)
+        stands_as(face.font, name, like)
+
+
+def rules(font):
+    """Every rule of the face that looks at the glyphs around it, with its lists of glyphs."""
+    for tag in ("GSUB", "GPOS"):
+        for made in font[tag].table.LookupList.Lookup:
+            for sub in made.SubTable:
+                sub = getattr(sub, "ExtSubTable", sub)
+                around = [one for part in ("BacktrackCoverage", "InputCoverage", "LookAheadCoverage")
+                          for one in (getattr(sub, part, None) or []) if isinstance(getattr(sub, part), list)]
+                yield sub, around
+
+
+def stands_as(font, name, like):
+    """Where the face's rules list the marks a letter can carry, the new one is among them like the old. A list of one
+    glyph is a place `patch_crowded_marks.py` measured for that glyph's own ink, and is left."""
+    for _, around in rules(font):
+        for one in around:
+            if like in one.glyphs and len(one.glyphs) > 1 and name not in one.glyphs:
+                one.glyphs = sorted({*one.glyphs, name}, key=font.getGlyphID)
+
+
+def no_stop(font, name="u06E5", stop="u06D6"):
+    """Take a sign out of the lists in which the face keeps its stopping signs. True when it was in one."""
+    found = False
+    for sub, around in rules(font):
+        for one in around:
+            if name in one.glyphs and stop in one.glyphs:
+                one.glyphs, found = [glyph for glyph in one.glyphs if glyph != name], True
+        covered = getattr(sub, "Coverage", None)
+        if covered is None or name not in covered.glyphs or stop not in covered.glyphs:
+            continue
+        found, at = True, covered.glyphs.index(name)
+        covered.glyphs = [glyph for glyph in covered.glyphs if glyph != name]
+        if hasattr(sub, "PairSet"):                          # one list of pairs for each first glyph
+            del sub.PairSet[at]
+            sub.PairSetCount = len(sub.PairSet)
+            for pairs in sub.PairSet:
+                pairs.PairValueRecord = [pair for pair in pairs.PairValueRecord if pair.SecondGlyph != name]
+                pairs.PairValueCount = len(pairs.PairValueRecord)
+        elif isinstance(getattr(sub, "Value", None), list):  # one place for each glyph
+            del sub.Value[at]
+            sub.ValueCount = len(sub.Value)
+    return found
 
 
 def kufi(face):
@@ -328,7 +408,13 @@ def patch(path):
     tah = SMALL_TAH in face.font.getGlyphOrder()
     if not tah:
         small_zaa(face.font, *SMALL_TAHS[path.name], name=SMALL_TAH, letter=0x0637)
-    if not standard_tanweens(face.font) and drawn and tah:
+    indopak_added = False
+    if path.name == "Indopak.ttf":
+        indopak_added = no_stop(face.font)
+        if OPEN_FATH not in face.font.getGlyphOrder():
+            open_tanweens(face)
+            indopak_added = True
+    if not standard_tanweens(face.font) and drawn and tah and not indopak_added:
         print(f"{path.name}: the signs are there - already patched")
         return False
     face.font.save(path)

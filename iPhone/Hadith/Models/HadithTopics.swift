@@ -48,6 +48,22 @@ struct HadithLane: Identifiable {
     let subtitle: String
 }
 
+extension HadithTopic {
+    /// The painting on the topic's tile and across its own page (2026-12-30): the place or the thing it is about,
+    /// and a quiet place where that is not to be drawn (the Hereafter, what Allah says of Himself).
+    var scene: String { Self.scenes[id] ?? "library" }
+
+    private static let scenes: [String: String] = [
+        "popular": "lanterns",
+        "dhikr": "beads", "dua": "dawn", "protection": "fortress",
+        "character": "meadow", "mercy": "orchard", "community": "majlis",
+        "purification": "ablution", "prayer": "prayerMat", "quran": "openMushaf", "fasting": "datesAndWater", "hajj": "kaabahDay",
+        "intention": "morningWindow", "faith": "olives", "taqwa": "forkRoads", "knowledge": "studyDesk", "hope": "rainMercy",
+        "hereafter": "lastLight", "qudsi": "nightSky",
+        "family": "homeDoor", "charity": "coins", "trade": "market",
+    ]
+}
+
 final class HadithTopicsStore: @unchecked Sendable {
     static let shared = HadithTopicsStore()
 
@@ -215,7 +231,8 @@ struct HadithTopicsHubView: View {
             case .encyclopedia: HadeethEncView(navigationTitleOverride: String(localized: "Browse by Topic"))
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        // Ten points of air, so the painting the page opens on does not touch the switch.
+        .safeAreaInset(edge: .top, spacing: 10) {
             if Family.allCases.allSatisfy(\.isBundled) {
                 Picker("Corpus", selection: $family) {
                     ForEach(Family.allCases) { item in
@@ -237,6 +254,9 @@ struct HadithTopicsHubView: View {
 struct HadithTopicsView: View {
 
     private let store = HadithTopicsStore.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The topic a tile opens. One push for the grid: a link in each tile would open every tile of its row.
+    @State private var opened: HadithTopic?
 
     #if DEBUG
     /// "-openHadithTopic <id>": that subject pushed as the library appears, for screenshots.
@@ -259,35 +279,17 @@ struct HadithTopicsView: View {
                     systemImage: "square.grid.2x2.fill",
                     headline: String(localized: "The same subject across the books"),
                     message: String(localized: "\(store.entries.count) narrations from Bukhari, Muslim, Abu Dawud and at-Tirmidhi, each with a title, filed under \(store.topics.count) subjects. Open one to read how each collection words it.")
-                ).folding(.message))
+                ).scene("library").folding(.message))
 
                 ForEach(store.lanes) { lane in
                     Section(header: laneHeader(lane)) {
-                        ForEach(store.rows(inLane: lane)) { topic in
-                            NavigationLink(destination: LazyDestination { HadithTopicView(topic: topic) }) {
-                                HStack(spacing: 12) {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(topic.label.localizedDisplay)
-                                            .font(.subheadline.weight(.semibold))
-                                        if topic.isWholeLane {
-                                            // The header above already says what the lane is; the
-                                            // row names what is in it, in the titles its page shows.
-                                            Text(verbatim: store.entries(for: topic).map(\.title).joined(separator: ", "))
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                                .lineLimit(2)
-                                        } else {
-                                            Text(topic.subtitle.localizedDisplay)
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                                .fixedSize(horizontal: false, vertical: true)
-                                        }
-                                    }
-                                    Spacer(minLength: 8)
-                                    CountPill(count: store.count(for: topic))
-                                }
-                                .padding(.vertical, 2)
+                        let topics = store.rows(inLane: lane)
+                        if topics.count == 1 {
+                            ForEach(topics) { topic in
+                                NavigationLink(destination: LazyDestination { HadithTopicView(topic: topic) }) { row(topic) }
                             }
+                        } else {
+                            tiles(topics)
                         }
                     }
                 }
@@ -301,6 +303,7 @@ struct HadithTopicsView: View {
         .applyConditionalListStyle()
         .navigationTitle("Browse by Topic")
         .navigationBarTitleDisplayMode(.inline)
+        .pushDestination(item: $opened) { HadithTopicView(topic: $0) }
         #if DEBUG
         .debugPushDestination(isPresented: $debugOpenTopic) {
             if let id = Self.debugTopicID, let topic = store.topic(id: id) {
@@ -313,6 +316,51 @@ struct HadithTopicsView: View {
             }
         }
         #endif
+    }
+
+    /// A lane's subjects as painted tiles, three across as Hisn al-Muslim's shelves are.
+    private func tiles(_ topics: [HadithTopic]) -> some View {
+        let columns = dynamicTypeSize.isAccessibilitySize ? 2 : 3
+        let wide = dynamicTypeSize.isAccessibilitySize ? nil : WideColumns(6, tile: 108)
+        let chunk = tileGridChunk(columns: columns, wide: wide?.count ?? 0)
+        return ForEach(Array(stride(from: 0, to: topics.count, by: chunk)), id: \.self) { start in
+            SummaryTileGrid(columns: columns, wide: wide) {
+                ForEach(topics[start..<min(start + chunk, topics.count)]) { topic in
+                    DuaShelfTile(title: topic.label.localizedDisplay, systemImage: "square.grid.2x2.fill",
+                                 caption: topic.subtitle.localizedDisplay, count: store.count(for: topic), scene: topic.scene) {
+                        if opened == nil { opened = topic }
+                    }
+                }
+            }
+            .tileGridChunkRow(start: start, count: topics.count, chunk: chunk)
+        }
+    }
+
+    /// A lane of one: its painting beside what is in it.
+    private func row(_ topic: HadithTopic) -> some View {
+        HStack(spacing: 12) {
+            SceneThumb(scene: topic.scene).frame(width: 96)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(topic.label.localizedDisplay)
+                    .font(.subheadline.weight(.semibold))
+                if topic.isWholeLane {
+                    // The header above already says what the lane is; the row names what is in it, in the
+                    // titles its page shows.
+                    Text(verbatim: store.entries(for: topic).map(\.title).joined(separator: ", "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                } else {
+                    Text(topic.subtitle.localizedDisplay)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            CountPill(count: store.count(for: topic))
+        }
+        .padding(.vertical, 2)
     }
 
     private func laneHeader(_ lane: HadithLane) -> some View {
@@ -376,7 +424,7 @@ struct HadithTopicView: View {
                     systemImage: "square.grid.2x2.fill",
                     headline: topic.label.localizedDisplay,
                     message: topic.subtitle.localizedDisplay
-                ).folding(.message))
+                ).scene(topic.scene).folding(.message))
 
                 if loading {
                     Section {

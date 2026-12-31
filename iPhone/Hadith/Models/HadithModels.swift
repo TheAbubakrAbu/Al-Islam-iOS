@@ -48,6 +48,9 @@ struct HadithCatalogBook: Identifiable, Hashable {
     let authorArabic: String
     /// "d. 256 AH / 870 CE" - when the compiler died (the classical way these books are dated).
     let era: String
+    /// When he was born, for the lines that give both years (Abu, 2026-12-30: "Show both if there's enough space like for
+    /// book"). Nil where no source gives it: al-Khatib at-Tabrizi.
+    var born: Birth? = nil
     /// 1-2 lines shown in the catalog list.
     let shortDescription: String
     /// The fuller story shown at the top of the book's own screen.
@@ -62,6 +65,12 @@ struct HadithCatalogBook: Identifiable, Hashable {
     /// translate the name of the shortened book and mention the full name in Arabic and English and
     /// translation"). The story no longer opens with "Its full title is ...": this carries it.
     let name: Name
+    struct Birth: Hashable {
+        let hijri: Int
+        let ce: Int
+        /// The sources give it loosely, or give two.
+        var about = false
+    }
     struct Name: Hashable {
         /// The short title (`englishTitle`) in English: "The Authentic Collection of al-Bukhari".
         let meaning: String
@@ -89,6 +98,10 @@ struct HadithCatalogBook: Identifiable, Hashable {
     /// hadith book for grid and list"): the same date, with the spoken form VoiceOver reads for it.
     var eraAccessibilityLabel: String {
         switch eraYears {
+        case let .died(hijri, ce, _)? where born != nil:
+            let bornText = born.map { $0.about ? String(localized: "c. \(Self.year($0.hijri)) AH") : String(localized: "\(Self.year($0.hijri)) AH") } ?? ""
+            let diedText = String(localized: "\(Self.year(hijri)) AH"), ceText = String(localized: "\(Self.year(ce)) CE")
+            return String(localized: "Compiler born \(bornText), died \(diedText), \(ceText)")
         case let .died(hijri, ce, circa)?:
             let hijriText = String(localized: "\(Self.year(hijri)) AH"), ceText = String(localized: "\(Self.year(ce)) CE")
             return circa ? String(localized: "Compiler died about \(hijriText), \(ceText)")
@@ -100,10 +113,13 @@ struct HadithCatalogBook: Identifiable, Hashable {
         }
     }
 
-    /// `era` as the reader sees it: rebuilt from its years through the catalog, so an Arabic interface
-    /// reads "ت. ٢٥٦ هـ / ٨٧٠ م" while English reads exactly the stored `era`, which stays the data.
+    /// The compiler's years as the reader sees them: "194–256 AH / 810–870 CE", and "d. c. 741 AH / 1340 CE" where his
+    /// birth is not known. Rebuilt from the years through the catalog, so an Arabic interface has them in its own digits;
+    /// `era` stays the data.
     var eraDisplay: String {
         switch eraYears {
+        case .died? where born != nil:
+            return eraStat.value + " / " + eraStat.label
         case let .died(hijri, ce, circa)?:
             let hijriText = Self.year(hijri), ceText = Self.year(ce)
             return circa ? String(localized: "d. c. \(hijriText) AH / \(ceText) CE")
@@ -116,11 +132,28 @@ struct HadithCatalogBook: Identifiable, Hashable {
         }
     }
 
-    /// `era` as a hero figure: the year set large, what it dates under it. "d. 256 AH / 870 CE" ->
-    /// ("256 AH", "died, 870 CE"); "d. c. 741 AH / 1340 CE" -> ("c. 741 AH", "died, 1340 CE");
+    /// `era` is when its compiler lived, not when the book was compiled.
+    var isEraTheCompilers: Bool {
+        if case .died? = eraYears { return true }
+        return false
+    }
+
+    /// The year he died, short: "256 AH".
+    var diedShort: String {
+        guard case let .died(hijri, _, circa)? = eraYears else { return eraStat.value }
+        return circa ? String(localized: "c. \(Self.year(hijri)) AH") : String(localized: "\(Self.year(hijri)) AH")
+    }
+
+    /// `era` as a hero figure: the years set large, the same in the other calendar after them. "194–256 AH",
+    /// "810–870 CE". With no birth, "d. 256 AH / 870 CE" -> ("256 AH", "died, 870 CE"); "d. c. 741 AH / 1340 CE" -> ("c. 741 AH", "died, 1340 CE");
     /// "Compiled 1980 CE" -> ("1980 CE", "compiled").
     var eraStat: (value: String, label: String) {
         switch eraYears {
+        case let .died(hijri, ce, _)? where born != nil:
+            guard let born else { return (era.localizedDisplay, "") }
+            let years = "\(Self.year(born.hijri))–\(Self.year(hijri))", ceYears = "\(Self.year(born.ce))–\(Self.year(ce))"
+            return (born.about ? String(localized: "c. \(years) AH") : String(localized: "\(years) AH"),
+                    String(localized: "\(ceYears) CE"))
         case let .died(hijri, ce, circa)?:
             let hijriText = Self.year(hijri), ceText = String(localized: "\(Self.year(ce)) CE")
             return (circa ? String(localized: "c. \(hijriText) AH") : String(localized: "\(hijriText) AH"),
@@ -176,6 +209,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .six,
             authorEnglish: "Imam Muhammad ibn Ismail al-Bukhari", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ",
             era: "d. 256 AH / 870 CE",
+            born: Birth(hijri: 194, ce: 810),
             shortDescription: String(localized: "The most authentic book after the Quran, sifted from hundreds of thousands of narrations."),
             longDescription: String(localized: "Compiled over sixteen years by Imam al-Bukhari (الإِمَامُ البُخَارِيُّ), who sifted its 7,277 hadiths (numbered up to 7,563 in the sunnah.com numbering this app uses, and about 2,600 without repetition) from hundreds of thousands he examined under the strictest standards of authenticity.\n\nMuslims across every generation have regarded it as the most authentic book after the Quran itself."),
             aliases: ["bukhari", "bukharee", "bukhary", "albukhari", "bokhari", "buhari", "bukhaari"],
@@ -193,6 +227,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .six,
             authorEnglish: "Imam Muslim ibn al-Hajjaj", authorArabic: "الإِمَامُ مُسلِمُ بنُ الحَجَّاجِ",
             era: "d. 261 AH / 875 CE",
+            born: Birth(hijri: 204, ce: 820, about: true),
             shortDescription: String(localized: "The second most authentic collection, every hadith gathered with its chains side by side."),
             longDescription: String(localized: "Compiled by Imam Muslim ibn al-Hajjaj of Naysabur (الإِمَامُ مُسلِمُ بنُ الحَجَّاجِ النَّيسَابُورِيُّ), a student of Imam al-Bukhari.\n\nAlongside Sahih al-Bukhari it forms the Sahihayn, the two most authentic books of hadith, this the second of them. Scholars especially prize its arrangement: every narration of a hadith is gathered in one place with its chains compared side by side."),
             aliases: ["muslim", "sahihmuslim", "muslem", "moslem"],
@@ -210,6 +245,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .six,
             authorEnglish: "Imam Muhammad ibn Yazid ibn Majah", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ يَزِيدَ بنِ مَاجَه",
             era: "d. 273 AH / 887 CE",
+            born: Birth(hijri: 209, ce: 824),
             shortDescription: String(localized: "The sixth of the Six Books, preserving many hadiths found in none of the other five."),
             longDescription: String(localized: "Compiled by Imam Ibn Majah of Qazwin (الإِمَامُ ابنُ مَاجَه القَزوِينِيُّ), it completes the famous Six Books (al-Kutub as-Sittah), and its particular value is the many hadiths (the zawa’id) it preserves that appear in none of the other five."),
             aliases: ["ibnmajah", "majah", "ibnmaja", "maja"],
@@ -227,6 +263,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .six,
             authorEnglish: "Imam Abu Dawud as-Sijistani", authorArabic: "الإِمَامُ أَبُو دَاوُدَ السِّجِستَانِيُّ",
             era: "d. 275 AH / 889 CE",
+            born: Birth(hijri: 202, ce: 817),
             shortDescription: String(localized: "The Sunan of legal rulings, its hadiths chosen from 500,000 he collected."),
             longDescription: String(localized: "Imam Abu Dawud (الإِمَامُ أَبُو دَاوُدَ) selected its hadiths (4,800 by his own count; this edition carries 5,276 narrations) from the 500,000 he had collected: the Sunan of legal rulings, focused on the narrations jurists build upon.\n\nHe remarked that four hadiths of it suffice a person for their religion, among them “Actions are by intentions.”"),
             aliases: ["abudawud", "abidawud", "abudaud", "abidaud", "dawud", "daud", "dawood", "abudawood", "dawoud", "daood", "abu"],
@@ -244,6 +281,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .six,
             authorEnglish: "Imam Muhammad ibn Isa at-Tirmidhi", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ عِيسَى التِّرمِذِيُّ",
             era: "d. 279 AH / 892 CE",
+            born: Birth(hijri: 209, ce: 824, about: true),
             shortDescription: String(localized: "The graded collection, noting each hadith's strength and the jurists' positions."),
             longDescription: String(localized: "Also known as al-Jami’ al-Kabir, “the great comprehensive collection.” Compiled by Imam at-Tirmidhi (الإِمَامُ التِّرمِذِيُّ), a student of Imam al-Bukhari.\n\nIts distinction is method: after most hadiths he states the grading (sahih, hasan, or otherwise) and which schools of law acted upon it, as much a manual of hadith science as a collection."),
             aliases: ["tirmidhi", "tirmizi", "tirmidhee", "attirmidhi", "altirmidhi", "tirmidi", "termizi", "termidhi", "tirmithi", "tirmizee"],
@@ -261,6 +299,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .six,
             authorEnglish: "Imam Ahmad ibn Shu'ayb an-Nasa'i", authorArabic: "الإِمَامُ أَحمَدُ بنُ شُعَيبٍ النَّسَائِيُّ",
             era: "d. 303 AH / 915 CE",
+            born: Birth(hijri: 215, ce: 830),
             shortDescription: String(localized: "The strictest of the four Sunan in its conditions for accepting narrators."),
             longDescription: String(localized: "Also called as-Sunan as-Sughra, “the smaller Sunan”: Imam an-Nasa’i’s (الإِمَامُ النَّسَائِيُّ) own refinement of his larger Sunan, keeping the narrations he judged strongest.\n\nHis conditions for accepting narrators were the most rigorous among the authors of the four Sunan."),
             aliases: ["nasai", "nisai", "nasaee", "annasai", "alnasai", "annisai", "alnisai", "nasaai", "nassai", "nasayi"],
@@ -279,6 +318,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .early,
             authorEnglish: "Imam Malik ibn Anas", authorArabic: "الإِمَامُ مَالِكُ بنُ أَنَسٍ",
             era: "d. 179 AH / 795 CE",
+            born: Birth(hijri: 93, ce: 711),
             shortDescription: String(localized: "The earliest collection of all, joining hadith with the practice of Madinah."),
             longDescription: String(localized: "The Muwatta of Imam Malik (الإِمَامُ مَالِكٌ), the Imam of Madinah, is the earliest collection in this library, compiled a full century before Bukhari and Muslim.\n\nIt weaves hadith together with the established practice of the people of Madinah. Imam ash-Shafi’i called it the soundest book of its time."),
             aliases: ["malik", "muwatta", "muwattamalik", "almuwatta", "muatta", "mowatta", "muwata"],
@@ -296,6 +336,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .early,
             authorEnglish: "Imam Ahmad ibn Hanbal", authorArabic: "الإِمَامُ أَحمَدُ بنُ حَنبَلٍ",
             era: "d. 241 AH / 855 CE",
+            born: Birth(hijri: 164, ce: 780),
             shortDescription: String(localized: "The great Musnad, arranged by the Companion who narrates each hadith."),
             longDescription: String(localized: "The great Musnad of Imam Ahmad (الإِمَامُ أَحمَدُ بنُ حَنبَلٍ), founder of the Hanbali school and the towering hadith scholar of his age.\n\nUnlike the Sunan books it is arranged by the narrating Companion rather than by topic. The whole Musnad is here in Arabic, over 27,000 narrations numbered as in the ar-Risalah edition; the opening 1,359, the musnads of the first Companions, also carry an English translation."),
             aliases: ["ahmad", "ahmed", "musnadahmad", "musnadahmed"],
@@ -313,6 +354,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .early,
             authorEnglish: "Imam Abdullah ibn Abd ar-Rahman ad-Darimi", authorArabic: "الإِمَامُ عَبدُ اللَّهِ بنُ عَبدِ الرَّحمَنِ الدَّارِمِيُّ",
             era: "d. 255 AH / 869 CE",
+            born: Birth(hijri: 181, ce: 797),
             shortDescription: String(localized: "The early Sunan of a teacher of Muslim, Abu Dawud, and at-Tirmidhi."),
             longDescription: String(localized: "Widely known as Sunan ad-Darimi. Compiled by Imam ad-Darimi of Samarqand (الإِمَامُ الدَّارِمِيُّ), a hadith master whose students included Imam Muslim, Abu Dawud, and at-Tirmidhi.\n\nHis Sunan opens with a celebrated introduction on the Prophet’s ﷺ status and the etiquette of knowledge."),
             aliases: ["darimi", "daremi", "addarimi", "aldarimi"],
@@ -350,6 +392,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .forties,
             authorEnglish: "Imam Yahya ibn Sharaf an-Nawawi", authorArabic: "الإِمَامُ يَحيَى بنُ شَرَفٍ النَّوَوِيُّ",
             era: "d. 676 AH / 1277 CE",
+            born: Birth(hijri: 631, ce: 1233),
             shortDescription: String(localized: "The forty-two foundational hadiths, each an axis the religion turns upon."),
             longDescription: String(localized: "Imam an-Nawawi (الإِمَامُ النَّوَوِيُّ) gathered forty-two foundational hadiths (mostly from Bukhari and Muslim), each chosen because scholars described it as an axis the religion turns upon.\n\nMemorized across the Muslim world for over seven centuries, it is usually the first hadith book a student ever studies."),
             aliases: ["nawawi", "nawawi40", "arbaeen", "arbain", "arbaeennawawi", "fortynawawi", "nawawee", "nawawy"],
@@ -367,6 +410,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .forties,
             authorEnglish: "Shah Waliullah ad-Dihlawi", authorArabic: "شَاه وَلِيُّ اللَّهِ الدِّهلَوِيُّ",
             era: "d. 1176 AH / 1762 CE",
+            born: Birth(hijri: 1114, ce: 1703),
             shortDescription: String(localized: "The forty concise hadiths with the shortest, most elevated chains."),
             longDescription: String(localized: "Collected by Shah Waliullah of Delhi (شَاه وَلِيُّ اللَّهِ الدِّهلَوِيُّ), the reviver of hadith studies in the Indian subcontinent.\n\nHe chose forty concise hadiths distinguished by their short, elevated chains of transmission: comprehensive words gathered in the briefest form."),
             aliases: ["shahwaliullah", "waliullah", "shahwaliullah40"],
@@ -385,6 +429,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .other,
             authorEnglish: "Imam Muhammad ibn Ismail al-Bukhari", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ",
             era: "d. 256 AH / 870 CE",
+            born: Birth(hijri: 194, ce: 810),
             shortDescription: String(localized: "The book of manners, Imam al-Bukhari's own work on family and character."),
             longDescription: String(localized: "Imam al-Bukhari’s (الإِمَامُ البُخَارِيُّ) dedicated book of Islamic manners: over 1,300 narrations on treating parents, neighbors, children, and guests; on speech, anger, mercy, and the everyday character the Prophet ﷺ taught; the gentler companion to his Sahih."),
             aliases: ["adab", "adabmufrad", "adabalmufrad", "aladabalmufrad"],
@@ -402,6 +447,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .other,
             authorEnglish: "Imam Muhammad ibn Isa at-Tirmidhi", authorArabic: "الإِمَامُ مُحَمَّدُ بنُ عِيسَى التِّرمِذِيُّ",
             era: "d. 279 AH / 892 CE",
+            born: Birth(hijri: 209, ce: 824, about: true),
             shortDescription: String(localized: "The portrait of the Prophet ﷺ, his appearance, habits, and character."),
             longDescription: String(localized: "Imam at-Tirmidhi’s (الإِمَامُ التِّرمِذِيُّ) beloved portrait of the Prophet ﷺ: around 400 narrations describing his appearance, dress, food, sleep, worship, humility, and character, gathered so that those who never saw him ﷺ could almost see him."),
             aliases: ["shamail", "shamaail", "shamailmuhammadiyah"],
@@ -419,6 +465,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .other,
             authorEnglish: "Imam Yahya ibn Sharaf an-Nawawi", authorArabic: "الإِمَامُ يَحيَى بنُ شَرَفٍ النَّوَوِيُّ",
             era: "d. 676 AH / 1277 CE",
+            born: Birth(hijri: 631, ce: 1233),
             shortDescription: String(localized: "The Gardens of the Righteous, the world's most-read book of the daily Sunnah."),
             longDescription: String(localized: "By Imam an-Nawawi (الإِمَامُ النَّوَوِيُّ): around 1,900 hadiths on worship, character, and everyday conduct, arranged under verses of the Quran.\n\nPerhaps the most widely read hadith book in the world, a practical guide to living the Sunnah day by day."),
             aliases: ["riyad", "riyadh", "riyadassalihin", "riyadussalihin", "riyadsaliheen", "riyadhussaliheen", "salihin", "saliheen", "riad", "riadh"],
@@ -453,6 +500,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .other,
             authorEnglish: "Imam Ibn Hajar al-Asqalani", authorArabic: "الإِمَامُ ابنُ حَجَرٍ العَسقَلَانِيُّ",
             era: "d. 852 AH / 1449 CE",
+            born: Birth(hijri: 773, ce: 1372),
             shortDescription: String(localized: "The evidences of Islamic law, the hadiths behind the legal rulings of fiqh."),
             longDescription: String(localized: "By Ibn Hajar al-Asqalani (ابنُ حَجَرٍ العَسقَلَانِيُّ), the commentator of Sahih al-Bukhari: 1,767 hadiths in this edition that serve as the evidences for Islamic legal rulings, each with its source noted; studied wherever fiqh is taught."),
             aliases: ["bulugh", "buloogh", "bulughalmaram", "bulughmaram"],
@@ -494,6 +542,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             group: .other,
             authorEnglish: "Imam Ahmad ibn Hanbal", authorArabic: "الإِمَامُ أَحمَدُ بنُ حَنبَلٍ",
             era: "d. 241 AH / 855 CE",
+            born: Birth(hijri: 164, ce: 780),
             shortDescription: String(localized: "The narrations of the Musnad with only three narrators between Imam Ahmad and the Prophet ﷺ."),
             longDescription: String(localized: "A thulathi is a hadith whose chain has only three narrators between the compiler and the Prophet ﷺ, the shortest chains the great collections hold, and prized for it. These are the thulathiyyat in the Musnad of Imam Ahmad (أَحمَدُ بنُ حَنبَلٍ), arranged by the Companion who narrates them."),
             aliases: ["thulathiyyat", "thulathiyat", "threenarrator", "thulathi"],

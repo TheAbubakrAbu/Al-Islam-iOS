@@ -25,6 +25,18 @@ enum HajjGuide {
         /// it to show, in the map's units.
         let middle: simd_float3
         let near: HolySite.Near
+
+        /// The places the day's title names, in the order they are walked: the ids of `HajjGuide.info`.
+        var stops: [String] {
+            switch id {
+            case "tarwiyah": return ["makkah", "mina"]
+            case "arafah": return ["mina", "arafah"]
+            case "muzdalifah": return ["arafah", "muzdalifah"]
+            case "nahr": return ["muzdalifah", "mina", "makkah"]
+            case "tashriq": return ["mina"]
+            default: return []
+            }
+        }
     }
 
     static let steps: [Step] = [

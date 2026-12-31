@@ -216,18 +216,13 @@ struct SmallLettersView: View {
 
     private var marksSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 6) {
-                ArticleBullet(String(localized: "- **Fatḥah, kasrah, ḍammah**: a small alif laid on its side, a small yāʾ worn down to a stroke, and a small wāw. Each short vowel is its long vowel drawn small."))
-                ArticleBullet(String(localized: "- **Shaddah**: the head of a shīn, from shadīd, strong."))
-                ArticleBullet(String(localized: "- **Sukūn in the muṣḥaf**: the head of a khāʾ with no dot, from khafīf, light."))
-                ArticleBullet(String(localized: "- **Hamzah**: the head of an ʿayn, the letter made nearest to it."))
-                ArticleBullet(String(localized: "- **Hamzat al-waṣl**: the head of a ṣād, from ṣilah, joining."))
+            ForEach(Self.origins) { origin in
+                originRow(origin)
             }
-            .font(.prose)
         } header: {
             ResourceSectionHeader(String(localized: "EVERY MARK BEGAN AS A LETTER"), icon: "character.textbox")
         } footer: {
-            Text("These shapes are credited to al-Khalīl ibn Aḥmad, who died about 170 AH (786 CE). Before him the vowels were coloured dots, the work of Abū al-Aswad ad-Duʾalī.")
+            Text("Each short vowel is its long vowel drawn small.") + Text(verbatim: " ") + Text("These shapes are credited to al-Khalīl ibn Aḥmad, who died about 170 AH (786 CE). Before him the vowels were coloured dots, the work of Abū al-Aswad ad-Duʾalī.")
         }
     }
 
@@ -266,6 +261,58 @@ struct SmallLettersView: View {
         } footer: {
             Text("This app can draw hamzat al-waṣl either way: Quran Settings → Arabic Text → More Options → Hamzat al-Waṣl.")
         }
+    }
+
+    /// A mark and the letter it was drawn from.
+    private struct Origin: Identifiable {
+        let letter: String
+        let mark: String
+        let name: String
+        let from: String
+        var id: String { mark }
+    }
+
+    private static let origins = [
+        Origin(letter: "\u{0627}", mark: "\u{0640}\u{064E}", name: String(localized: "Fatḥah"), from: String(localized: "A small alif laid on its side")),
+        Origin(letter: "\u{064A}", mark: "\u{0640}\u{0650}", name: String(localized: "Kasrah"), from: String(localized: "A small yāʾ worn down to a stroke")),
+        Origin(letter: "\u{0648}", mark: "\u{0640}\u{064F}", name: String(localized: "Ḍammah"), from: String(localized: "A small wāw")),
+        Origin(letter: "\u{0634}", mark: "\u{0640}\u{0651}", name: String(localized: "Shaddah"), from: String(localized: "The head of a shīn, from shadīd, strong")),
+        Origin(letter: "\u{062E}", mark: "\u{0640}\u{06E1}", name: String(localized: "Sukūn in the muṣḥaf"), from: String(localized: "The head of a khāʾ with no dot, from khafīf, light")),
+        Origin(letter: "\u{0639}", mark: "\u{0621}", name: String(localized: "Hamza"), from: String(localized: "The head of an ʿayn, a throat letter made close to it")),
+        Origin(letter: "\u{0635}", mark: "\u{0671}", name: String(localized: "Hamzat al-waṣl"), from: String(localized: "The head of a ṣād, from ṣilah, joining")),
+    ]
+
+    private func originRow(_ origin: Origin) -> some View {
+        HStack(spacing: WatchMetric.pick(14, watch: 8)) {
+            HStack(spacing: WatchMetric.pick(8, watch: 3)) {
+                // The mushaf's own face draws a yaa standing alone with no dots; this one keeps them.
+                Text(origin.letter)
+                    .font(Font.arabic(Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName), size: WatchMetric.pick(26, watch: 17), relativeTo: .title2))
+                    .foregroundColor(.secondary)
+                Image(systemName: "arrow.forward")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.secondary)
+                Text(origin.mark)
+                    .font(uthmani(WatchMetric.pick(30, watch: 19), relativeTo: .title2))
+                    .foregroundColor(settings.accentColor.color)
+            }
+            .arabicFontDesign(custom: true)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(width: WatchMetric.pick(108, watch: 66), height: WatchMetric.pick(56, watch: 38))
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(settings.accentColor.color.opacity(0.08)))
+            .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(origin.name)
+                    .font(.subheadline.weight(.semibold))
+                Text(origin.from)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// A Quran word or phrase in the Uthmani hand, said by the reciter.

@@ -152,9 +152,8 @@ final class NamesDetailsStore: @unchecked Sendable {
 
 // MARK: - Theme chips
 
-/// The nine ways to browse the 99: a row of capsules over the list, one lit at a time.
+/// The nine ways to browse the 99: a row of chips over the list, one lit at a time.
 struct NameThemeChips: View {
-    @Environment(\.appearance) private var appearance
     @ObservedObject private var readiness = NamesDetailsStore.shared.readiness
     @Binding var active: String?
 
@@ -179,13 +178,9 @@ struct NameThemeChips: View {
             withAnimation(.easeInOut(duration: 0.2)) { active = id }
         } label: {
             Text(label)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(lit ? .white : appearance.accent)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 6)
-                .background(ChipShape(.caption).fill(lit ? appearance.accent : appearance.accent.opacity(0.12)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.accentChip(filled: lit))
+        .accessibilityAddTraits(lit ? .isSelected : [])
     }
 }
 
@@ -203,6 +198,8 @@ struct NameDetailView: View {
     /// The verse a tap opens in the reader. Pushed from state, not by a `NavigationLink` around the
     /// row: a link takes every tap in its row, the ⋯ and the ▶ included (`one-link-per-list-row`).
     @State private var openedVerse: HighlightedAyahRef?
+    /// The name's root, its page opened from the chip under the name.
+    @State private var openedRoot: Int?
     #endif
 
     let name: NameOfAllah
@@ -288,6 +285,12 @@ struct NameDetailView: View {
                 SurahView(surah: surah, ayah: verse.ayahID)
             }
         }
+        #if os(iOS)
+        .pushDestination(item: $openedRoot) { id in
+            RootOccurrencesView(title: String(localized: "Root \(MorphologyStore.shared.root(id: id)?.letters ?? "")"),
+                                locations: MorphologyStore.shared.occurrences(ofRoot: id), rootID: id)
+        }
+        #endif
         #endif
     }
 
@@ -318,9 +321,7 @@ struct NameDetailView: View {
                 if let depth {
                     HStack(spacing: 8) {
                         chip(NamesDetailsStore.shared.themeLabel(depth.theme).localizedDisplay, systemImage: "square.grid.2x2")
-                        if !depth.root.isEmpty {
-                            chip(String(localized: "Root \(depth.root)"), systemImage: nil)
-                        }
+                        if !depth.root.isEmpty { rootChip(depth.root) }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
@@ -337,7 +338,29 @@ struct NameDetailView: View {
         }
     }
 
-    private func chip(_ text: String, systemImage: String?) -> some View {
+    /// The name's root, a door to the root's own page: what it means, its words and its ayahs. The meaning is not
+    /// written here: it is the language's, and what the name says of Allah is the section below.
+    @ViewBuilder
+    private func rootChip(_ letters: String) -> some View {
+        let label = String(localized: "Root \(letters)")
+        #if HAS_QURAN && os(iOS)
+        if let id = RootMeaningStore.shared.id(ofLetters: letters) {
+            Button {
+                Settings.shared.hapticFeedback()
+                openedRoot = id
+            } label: {
+                chip(label, systemImage: nil, opens: true)
+            }
+            .buttonStyle(.plain)
+        } else {
+            chip(label, systemImage: nil)
+        }
+        #else
+        chip(label, systemImage: nil)
+        #endif
+    }
+
+    private func chip(_ text: String, systemImage: String?, opens: Bool = false) -> some View {
         HStack(spacing: 4) {
             if let systemImage {
                 Image(systemName: systemImage)
@@ -345,6 +368,10 @@ struct NameDetailView: View {
             }
             Text(text)
                 .font(.caption.weight(.semibold))
+            if opens {
+                Image(systemName: "chevron.forward")
+                    .font(.caption2.weight(.semibold))
+            }
         }
         .foregroundColor(accent)
         .padding(.horizontal, 9)

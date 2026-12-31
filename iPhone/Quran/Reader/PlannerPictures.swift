@@ -207,6 +207,346 @@ struct KhatmRoad: View {
     }
 }
 
+/// A plan before it is started: a column for each day, as tall as the pages behind the reader by its end, the
+/// day's own on top. The width stands for the same months while the goal moves, so a sooner finish is a steeper
+/// climb and a bigger step each day. A revision climbs again from the start of each cycle.
+struct PlannerSetupRoad: View {
+    /// One pass, from today.
+    let days: [PlannerDay]
+    /// The pages read before it, and of the whole.
+    let begun: Double
+    let total: Double
+    /// A revision's days to a cycle; nil for a khatm, which ends.
+    var cycle: Int? = nil
+    let quran: [Surah]
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+    @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 15
+
+    /// The days of a goal, each with its share of what is left.
+    static func days(_ left: [PlannerBook.Ref], over count: Int) -> [PlannerDay] {
+        let today = Date()
+        let last = Calendar.current.date(byAdding: .day, value: max(count, 1) - 1, to: Calendar.current.startOfDay(for: today)) ?? today
+        return PlannerPortions.days(left, from: today, limit: .max) { rest, date in
+            rest / Double(QuranPlannerMath.daysElapsed(since: date, to: last) + 1)
+        }
+    }
+
+    /// How many days the width stands for.
+    private var span: Int {
+        let wanted = max(cycle ?? days.count, 1)
+        return (cycle == nil ? [92, 183, 366] : [31, 92]).first { $0 >= wanted } ?? wanted
+    }
+
+    /// The day of the pass that a column shows; nil after a khatm's last, and on a cycle's days to spare.
+    private func day(_ column: Int) -> PlannerDay? {
+        let place = cycle.map { column % max($0, 1) } ?? column
+        return days.indices.contains(place) ? days[place] : nil
+    }
+
+    var body: some View {
+        let span = span, top = max(total, 0.01)
+        let ends = days.reduce(into: [begun]) { $0.append(min($0[$0.count - 1] + PlannerBook.length($1.refs), total)) }
+        VStack(alignment: .leading, spacing: 4) {
+            // A set's own count of pages is said where the set is chosen.
+            if cycle == nil {
+                Text("\(Int(total.rounded()).formatted()) pages")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+            HeightFromWidth(height: { _ in 116 }) {
+                GeometryReader { geometry in
+                    let size = geometry.size, step = size.width / CGFloat(span)
+                    let mirrored = direction == .rightToLeft
+                    let left = { (column: Int) -> CGFloat in mirrored ? size.width - step * CGFloat(column + 1) : step * CGFloat(column) }
+                    ZStack(alignment: .topLeading) {
+                        Canvas { context, _ in
+                            var before = Path(), own = Path()
+                            let width = step > 3 ? step - 1 : step
+                            for column in 0 ..< span {
+                                let place = cycle.map { column % max($0, 1) } ?? column
+                                guard place < days.count || cycle != nil else { break }
+                                let from = size.height * CGFloat(ends[min(place, ends.count - 1)] / top)
+                                let to = size.height * CGFloat(ends[min(place + 1, ends.count - 1)] / top)
+                                before.addRect(CGRect(x: left(column), y: size.height - from, width: width, height: from))
+                                own.addRect(CGRect(x: left(column), y: size.height - to, width: width, height: max(to - from, place < days.count ? 1 : 0)))
+                            }
+                            context.fill(before, with: .color(appearance.accent.opacity(0.22)))
+                            context.fill(own, with: .color(appearance.accent))
+                            var ground = Path()
+                            for y in [0.25, size.height - 0.25] {
+                                ground.move(to: CGPoint(x: 0, y: y))
+                                ground.addLine(to: CGPoint(x: size.width, y: y))
+                            }
+                            context.stroke(ground, with: .color(Color.primary.opacity(0.2)), lineWidth: 0.5)
+                        }
+                        PictureScrub<Int>(find: { point in
+                            let along = mirrored ? size.width - point.x : point.x
+                            let column = min(max(Int(along / step), 0), span - 1)
+                            guard day(column) != nil else { return nil }
+                            return PictureSpot(id: column, frame: CGRect(x: left(column), y: 0, width: step, height: size.height), corner: 1)
+                        }, callout: callout)
+                    }
+                }
+            }
+            GeometryReader { geometry in
+                // Under the last day of the pass: the day it ends.
+                let ends = min(cycle ?? days.count, span), x = geometry.size.width * CGFloat(ends) / CGFloat(span)
+                let last = days.last.map { $0.date.formatted(.dateTime.month(.abbreviated).day()) } ?? ""
+                let wide = DataTextWidth.widest([last], size: labelHeight * 0.85, weight: .semibold) + 4
+                let first = DataTextWidth.widest([String(localized: "Today")], size: labelHeight * 0.85) + 10
+                let start = min(max(x - wide / 2, 0), max(geometry.size.width - wide, 0))
+                ZStack(alignment: .topLeading) {
+                    if start > first { Text("Today").foregroundStyle(.secondary) }
+                    Text(last)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(appearance.accent)
+                        .offset(x: start)
+                }
+                .font(.caption2)
+                .lineLimit(1)
+                .fixedSize()
+            }
+            .frame(height: labelHeight)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("The Way to the End"))
+        .accessibilityValue(days.count == 1 ? String(localized: "\(days.count) day") : String(localized: "\(days.count) days"))
+    }
+
+    private func callout(_ column: Int) -> DataCallout? {
+        guard let day = day(column) else { return nil }
+        let date = Calendar.current.date(byAdding: .day, value: column, to: Calendar.current.startOfDay(for: Date())) ?? day.date
+        return DataCallout(PlannerWords.day(date), lines: [
+            DataCallout.Line(value: PlannerWords.names(day.refs, quran: quran), color: appearance.accent),
+            DataCallout.Line(value: PlannerWords.pages(day.refs)),
+        ])
+    }
+}
+
+/// A finished khatm's days, a column each for the ayahs read in it. The plan keeps thirty days, so a longer khatm
+/// shows its last.
+struct PlannerDaysTaken: View {
+    let days: [(date: Date, count: Int)]
+    /// Whether the khatm began before the first of them.
+    let isCut: Bool
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    /// `today`: the ayahs read in the plan's own day, which its history does not hold yet.
+    init?(plan: QuranPlan, today: Int) {
+        guard let finish = plan.completedDate, let history = plan.history else { return nil }
+        let calendar = Calendar.current
+        let count = QuranPlannerMath.daysElapsed(since: plan.startDate, to: finish) + 1
+        let all = (0 ..< min(count, 30)).reversed().compactMap { ago -> (key: String, date: Date)? in
+            calendar.date(byAdding: .day, value: -ago, to: finish).map { (QuranPlan.dayKey(for: $0), $0) }
+        }
+        // Days since the finish push the first ones out of the history: those are left out, never drawn as empty.
+        guard let first = history.keys.min(), let start = all.firstIndex(where: { $0.key >= first }) else { return nil }
+        days = all[start...].map { ($0.date, history[$0.key] ?? ($0.key == plan.dayKey ? today : 0)) }
+        isCut = days.count < count
+        guard days.count > 2, days.contains(where: { $0.count > 0 }) else { return nil }
+    }
+
+    var body: some View {
+        let top = CGFloat(max(days.map(\.count).max() ?? 1, 1))
+        VStack(alignment: .leading, spacing: 5) {
+            Text(isCut ? String(localized: "What You Read Each Day, the Last \(days.count) Days") : String(localized: "What You Read Each Day"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 4)
+            HeightFromWidth(height: { _ in 84 }) {
+                GeometryReader { geometry in
+                    let size = geometry.size, step = size.width / CGFloat(days.count), width = min(step * 0.74, 26)
+                    let bar = { (index: Int) -> CGRect in
+                        let place = direction == .rightToLeft ? days.count - 1 - index : index
+                        let tall = max(size.height * CGFloat(days[index].count) / top, 2)
+                        return CGRect(x: step * (CGFloat(place) + 0.5) - width / 2, y: size.height - tall, width: width, height: tall)
+                    }
+                    ZStack(alignment: .topLeading) {
+                        Canvas { context, _ in
+                            for index in days.indices {
+                                context.fill(Path(roundedRect: bar(index), cornerRadius: min(width / 4, 4)),
+                                             with: .color(days[index].count > 0 ? appearance.accent : Color.primary.opacity(0.15)))
+                            }
+                        }
+                        PictureScrub<Int>(find: { point in
+                            let place = min(max(Int(point.x / step), 0), days.count - 1)
+                            let index = direction == .rightToLeft ? days.count - 1 - place : place
+                            return PictureSpot(id: index, frame: bar(index), corner: min(width / 4, 4))
+                        }, callout: { index in
+                            DataCallout(days[index].date.formatted(.dateTime.month(.abbreviated).day()), value: Self.ayahs(days[index].count))
+                        })
+                    }
+                }
+            }
+            HStack {
+                Text(verbatim: days.first?.date.formatted(.dateTime.month(.abbreviated).day()) ?? "")
+                Spacer(minLength: 8)
+                Text(verbatim: days.last?.date.formatted(.dateTime.month(.abbreviated).day()) ?? "")
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("What You Read Each Day"))
+        .accessibilityValue(Text(verbatim: days.map { "\($0.date.formatted(.dateTime.month(.wide).day())): \(Self.ayahs($0.count))" }.joined(separator: ", ")))
+    }
+
+    private static func ayahs(_ count: Int) -> String {
+        count == 1 ? String(localized: "\(count) ayah") : String(localized: "\(count) ayahs")
+    }
+}
+
+/// Every day of the plan on a calendar, each as deep as the juz it ends in. A month or four is weeks of seven;
+/// a longer plan is a line for each month, so the list under it is never pages away. A tap goes to the day.
+struct PlannerCalendar: View {
+    /// Today first, one after another.
+    let days: [PlannerDay]
+    let quran: [Surah]
+    let go: (PlannerDay) -> Void
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    /// Where the days stand, worked out for a width.
+    private struct Plan {
+        var frames: [CGRect] = []
+        var months: [(name: String, at: CGPoint)] = []
+        var height: CGFloat = 0
+        var isWeeks = true
+    }
+
+    private static let weekday: CGFloat = 16
+    private static let gap: CGFloat = 3
+
+    private func plan(width: CGFloat) -> Plan {
+        let calendar = Calendar.current
+        var plan = Plan()
+        guard let first = days.first?.date else { return plan }
+        let lead = (calendar.component(.weekday, from: first) - calendar.firstWeekday + 7) % 7
+        plan.isWeeks = lead + days.count <= 18 * 7
+        if plan.isWeeks {
+            let cell = (width - Self.gap * 6) / 7
+            let tall: CGFloat = lead + days.count <= 6 * 7 ? 36 : 28
+            for index in days.indices {
+                let place = lead + index
+                plan.frames.append(CGRect(x: (cell + Self.gap) * CGFloat(place % 7), y: Self.weekday + (tall + Self.gap) * CGFloat(place / 7), width: cell, height: tall))
+            }
+            plan.height = Self.weekday + (tall + Self.gap) * CGFloat((lead + days.count + 6) / 7) - Self.gap
+        } else {
+            let names: CGFloat = 40, cell = (width - names) / 31, tall: CGFloat = 16
+            var row = -1, month = -1
+            for day in days {
+                let now = calendar.component(.month, from: day.date)
+                if now != month {
+                    month = now
+                    row += 1
+                    plan.months.append((day.date.formatted(.dateTime.month(.abbreviated)), CGPoint(x: 0, y: (tall + Self.gap) * CGFloat(row) + tall / 2)))
+                }
+                let date = calendar.component(.day, from: day.date)
+                plan.frames.append(CGRect(x: names + cell * CGFloat(date - 1), y: (tall + Self.gap) * CGFloat(row), width: cell - 1, height: tall))
+            }
+            plan.height = (tall + Self.gap) * CGFloat(row + 1) - Self.gap
+        }
+        if direction == .rightToLeft {
+            plan.frames = plan.frames.map { CGRect(x: width - $0.maxX, y: $0.minY, width: $0.width, height: $0.height) }
+            plan.months = plan.months.map { ($0.name, CGPoint(x: width - $0.at.x, y: $0.at.y)) }
+        }
+        return plan
+    }
+
+    /// The ink stays the page's own over the deepest of them, in the light and in the dark.
+    private func shade(_ juz: Int) -> Color { appearance.accent.opacity(0.1 + 0.5 * Double(juz) / 30) }
+
+    private func juz(_ day: PlannerDay) -> ClosedRange<Int> {
+        let first = day.refs.first?.juz ?? 1, last = day.refs.last?.juz ?? 1
+        return min(first, last)...max(first, last)
+    }
+
+    var body: some View {
+        let ends = days.map(juz)
+        let low = ends.map(\.lowerBound).min() ?? 1, high = ends.map(\.upperBound).max() ?? 30
+        DataChartBlock(title: String(localized: "The Juz of Each Day"), note: String(localized: "Tap a day to go to it in the list.")) {
+            VStack(alignment: .leading, spacing: 10) {
+                HeightFromWidth(height: { plan(width: $0).height }) {
+                    GeometryReader { geometry in
+                        let plan = plan(width: geometry.size.width)
+                        ZStack(alignment: .topLeading) {
+                            Canvas { context, size in
+                                draw(plan, ends: ends, in: size, context)
+                            }
+                            PictureScrub<Int>(find: { point in
+                                guard let index = plan.frames.firstIndex(where: { $0.insetBy(dx: -Self.gap / 2, dy: -Self.gap / 2).contains(point) }) else { return nil }
+                                return PictureSpot(id: index, frame: plan.frames[index], corner: plan.isWeeks ? 7 : 2)
+                            }, callout: { index in
+                                guard days.indices.contains(index) else { return nil }
+                                let day = days[index], juz = ends[index]
+                                return DataCallout(PlannerWords.day(day.date), lines: [
+                                    DataCallout.Line(value: PlannerWords.names(day.refs, quran: quran)),
+                                    DataCallout.Line(value: juz.count == 1 ? String(localized: "Juz \(juz.lowerBound)") : String(localized: "Juz \(juz.lowerBound) to \(juz.upperBound)"),
+                                                     color: shade(juz.upperBound)),
+                                ])
+                            }, tap: { if days.indices.contains($0) { go(days[$0]) } })
+                        }
+                    }
+                }
+                .insidePicture()
+                // The rows under it say each day in full.
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(days.count == 1 ? String(localized: "\(days.count) day") : String(localized: "\(days.count) days"))
+
+                if high > low {
+                    HStack(spacing: 8) {
+                        Text("Juz \(low)")
+                        LinearGradient(colors: [shade(low), shade(high)], startPoint: .leading, endPoint: .trailing)
+                            .frame(height: 8)
+                            .clipShape(Capsule())
+                        Text("Juz \(high)")
+                    }
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+    }
+
+    private func draw(_ plan: Plan, ends: [ClosedRange<Int>], in size: CGSize, _ context: GraphicsContext) {
+        let calendar = Calendar.current
+        if plan.isWeeks {
+            let names = calendar.veryShortStandaloneWeekdaySymbols, cell = (size.width - Self.gap * 6) / 7
+            for column in 0 ..< 7 {
+                let middle = (cell + Self.gap) * CGFloat(column) + cell / 2
+                context.draw(Text(names[(calendar.firstWeekday - 1 + column) % 7]).font(.caption2).foregroundColor(.secondary),
+                             at: CGPoint(x: direction == .rightToLeft ? size.width - middle : middle, y: Self.weekday / 2 - 2))
+            }
+        }
+        for month in plan.months {
+            context.draw(Text(month.name).font(.caption2).foregroundColor(.secondary), at: month.at,
+                         anchor: direction == .rightToLeft ? .trailing : .leading)
+        }
+        for index in plan.frames.indices {
+            let frame = plan.frames[index], date = calendar.component(.day, from: days[index].date)
+            let box = Path(roundedRect: frame, cornerRadius: plan.isWeeks ? 7 : 2)
+            context.fill(box, with: .color(shade(ends[index].upperBound)))
+            if index == 0 { context.stroke(box, with: .color(appearance.accent), lineWidth: 1.5) }
+            guard plan.isWeeks else { continue }
+            // A month's first day says which month it is.
+            let named = date == 1 || index == 0
+            context.draw(Text(date.formatted()).font(.caption.weight(index == 0 ? .bold : .medium)).monospacedDigit().foregroundColor(.primary),
+                         at: CGPoint(x: frame.midX, y: frame.midY + (named ? 6 : 0)))
+            if named {
+                context.draw(Text(days[index].date.formatted(.dateTime.month(.abbreviated))).font(.system(size: 10, weight: .semibold)).foregroundColor(.secondary),
+                             at: CGPoint(x: frame.midX, y: frame.midY - 8))
+            }
+        }
+    }
+}
+
 /// The mushaf's pages filled in: a row for each juz, a square for each page.
 struct PlannerPages: View {
     enum Kind { case read, revised }
@@ -416,14 +756,8 @@ struct KhatmCard: View {
                     .font(.headline)
                 Button(action: startAgain) {
                     Label("Start Again", systemImage: "arrow.counterclockwise")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(appearance.accent)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 9)
-                        .background(appearance.accent.opacity(0.14), in: Capsule())
-                        .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.cardButton(hugs: true))
             }
             Spacer(minLength: 0)
         }

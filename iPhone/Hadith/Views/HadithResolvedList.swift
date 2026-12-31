@@ -1345,7 +1345,10 @@ struct HadithReachLine: View {
     private func doorWords(_ counted: HadithIsnadTreesPack.Summary?) -> String {
         if door == .length, let length = reach?.length, length > 0 { return Self.lengthWords(length) }
         guard let reach = counted else { return String(localized: "Details") }
-        if door == .hadiths { return Self.words(reach) }
+        return door == .hadiths ? Self.words(reach) : Self.short(reach)
+    }
+
+    static func short(_ reach: HadithIsnadTreesPack.Summary) -> String {
         var parts = [reach.chains == 1 ? String(localized: "1 chain") : String(localized: "\(reach.chains) chains")]
         if reach.books > 1 { parts.append(String(localized: "\(reach.books) books")) }
         return parts.joined(separator: JoinSeparator.dot)
@@ -1440,7 +1443,8 @@ struct HadithReachLine: View {
 
 /// Everything the app knows of a hadith beside its text: how strong it is, how widely it was passed on,
 /// whose words it ends with and how long its chain is. Each is a row in plain words that unfolds into its
-/// full explanation (`HadithTermCard`), with the tree of narrators, or the one chain, at the top.
+/// full explanation (`HadithTermCard`), with how it reached us drawn at the top (2026-12-30) over the door to
+/// the tree of narrators, or to the one chain.
 struct HadithFactsSheet: View {
     let reference: String
     let reach: HadithIsnadTreesPack.Summary?
@@ -1452,6 +1456,22 @@ struct HadithFactsSheet: View {
     /// Opens the tree of narrators, or the one chain; nil where the hadith has neither.
     let open: (() -> Void)?
     @State private var opened: HadithReachLine.Term?
+
+    /// The chains' ends round their narrowest point, or a lone chain's narrators.
+    @ViewBuilder
+    private var road: some View {
+        if let reach, reach.chains > 0 {
+            let raised = reach.raised || attribution == .marfoo
+            if reach.hasEnds, reach.chains > 1 {
+                HadithNarrowestDiagram(reach: reach, accent: accent, companions: raised)
+            } else if reach.length > 0 {
+                HadithChainLengthDiagram(length: reach.length, raised: raised, accent: accent)
+            }
+        }
+    }
+
+    /// The narrowest point's card leaves its own drawing out where the sheet opens on it.
+    private var drawsNarrowest: Bool { open != nil && (reach.map { $0.hasEnds && $0.chains > 1 } ?? false) }
 
     private struct Fact: Identifiable {
         let term: HadithReachLine.Term
@@ -1501,6 +1521,7 @@ struct HadithFactsSheet: View {
                 Group {
                     if let open {
                         Section {
+                            road
                             Button {
                                 Settings.shared.hapticFeedback()
                                 open()
@@ -1521,7 +1542,7 @@ struct HadithFactsSheet: View {
                             row(fact)
                             if opened == fact.term {
                                 HadithTermCard(term: fact.term, reach: reach, attribution: attribution, verdicts: verdicts,
-                                               accent: accent, open: nil)
+                                               drawsNarrowest: !drawsNarrowest, accent: accent, open: nil)
                                     .frame(maxWidth: .infinity)
                                     .listRowInsets(EdgeInsets())
                             }
@@ -1581,6 +1602,8 @@ struct HadithTermCard: View {
     /// Whether the card lists who gave which verdict. Not where it opens from the grade line, which says so itself
     /// right beside it: the meanings then come first.
     var listsVerdicts = true
+    /// Whether the narrowest point is drawn: not under a page that opens on the same drawing.
+    var drawsNarrowest = true
     let accent: Color
     let open: (() -> Void)?
 
@@ -1609,7 +1632,7 @@ struct HadithTermCard: View {
                     // still don't get what narrower point means does that mean the companion? Explain
                     // what it means simply there and maybe show a diagram").
                     here(Self.narrowestHere(reach, name))
-                    if reach.hasEnds {
+                    if reach.hasEnds, drawsNarrowest {
                         HadithNarrowestDiagram(reach: reach, accent: accent,
                                                companions: reach.raised || attribution == .marfoo)
                     }
@@ -1717,13 +1740,8 @@ struct HadithTermCard: View {
                 } label: {
                     Label(reach.hasTree ? String(localized: "Tree of Narrators") : String(localized: "Chain of Narrators"),
                           systemImage: "arrow.triangle.branch")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .foregroundColor(accent)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.cardButton(tint: accent))
                 .padding(.top, 2)
             }
         }
@@ -2092,6 +2110,40 @@ struct HadithChainLengthDiagram: View {
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: HadithReachLine.lengthWords(length)))
+    }
+}
+
+/// How a hadith reached us in one small line, for the foot of its card on the hold sheet: a dot for each
+/// narrator in its own chain, then how many chains and books carry it.
+struct HadithReachPicture: View {
+    let reach: HadithIsnadTreesPack.Summary
+    let accent: Color
+
+    var body: some View {
+        HStack(spacing: 7) {
+            if reach.length > 0 {
+                let count = min(reach.length, 10), step: CGFloat = 11
+                Canvas { context, size in
+                    let y = size.height / 2
+                    var line = Path()
+                    line.move(to: CGPoint(x: 3.5, y: y))
+                    line.addLine(to: CGPoint(x: size.width - 3.5, y: y))
+                    context.stroke(line, with: .color(accent.opacity(0.4)), lineWidth: 1.5)
+                    for index in 0 ..< count {
+                        context.fill(Path(ellipseIn: CGRect(x: CGFloat(index) * step, y: y - 3.5, width: 7, height: 7)), with: .color(accent))
+                    }
+                }
+                .frame(width: CGFloat(count - 1) * step + 7, height: 12)
+            }
+            Text(verbatim: HadithReachLine.short(reach))
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: HadithReachLine.spoken(reach)))
     }
 }
 

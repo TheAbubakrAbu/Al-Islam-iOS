@@ -446,6 +446,19 @@ final class IslamPicturesTests: XCTestCase {
         }
     }
 
+    /// Every sunnah opens on the painting that suits its own subject, and no painting opens page after page.
+    @MainActor
+    func testEverySunnahHasItsOwnScene() {
+        XCTAssertEqual(Set(ArticleScenes.sunnahPages.keys), Set(SunnahView.entries.map(\.id)))
+        for (id, placed) in ArticleScenes.sunnahPages {
+            XCTAssertNotNil(ArticleScenes.all[placed.scene], "\(id) opens with \(placed.scene), which is not drawn")
+            XCTAssertFalse(placed.caption.isEmpty, id)
+        }
+        for (scene, pages) in Dictionary(grouping: ArticleScenes.sunnahPages, by: \.value.scene) {
+            XCTAssertLessThanOrEqual(pages.count, 10, "\(scene) opens \(pages.map(\.key).sorted())")
+        }
+    }
+
     /// A figure an article names is one that is written, and every figure is shown in an article. Read from the
     /// articles' own source: a view-based page has no list of its blocks to ask.
     func testEveryFigureAnArticleNamesIsWritten() throws {
@@ -540,6 +553,7 @@ final class IslamPicturesTests: XCTestCase {
             case .sides(let sides): XCTAssertFalse(sides.rows.isEmpty, key)
             case .links(let links): XCTAssertTrue(links.rows.allSatisfy { $0.links.count == links.heads.count && $0.links.allSatisfy("ox?2".contains) }, key)
             case .split(let split): XCTAssertTrue((2 ... 4).contains(split.branches.count), key)
+            case .pairs(let pairs): XCTAssertTrue(pairs.rows.count >= 2 && pairs.rows.allSatisfy { !$0.left.isEmpty && !$0.right.isEmpty }, key)
             case .mentions(let mentions): XCTAssertFalse(mentions.counts.isEmpty, key)
             case .drawing(let drawing): XCTAssertFalse(drawing.words.isEmpty, key)
             }

@@ -46,6 +46,23 @@ enum QiraatRuleKind: String, CaseIterable, Identifiable {
         }
     }
 
+    /// The legend's key for it, whose color its letters wear, or the prints' "differs from Hafs" where no legend names it.
+    func legendKey(_ way: QiraatRuleWay = .plain) -> String {
+        switch self {
+        case .lean: return way == .slight ? "taqlil" : "imalah"
+        case .meem: return "silah_meem"
+        case .pronoun, .dammah: return "ha_dhamir"
+        case .merging, .noHum: return "idgham"
+        case .doubled: return "tashdid_ta"
+        case .hum: return "ghunnah_kha_ghayn"
+        case .sad: return "ishmam_sad"
+        case .raa: return "raa_muraqqaqah"
+        case .laam: return "lam_mughallazah"
+        case .sakt: return "sakt"
+        case .hamzah, .moved, .added, .lips, .openYaa, .addedYaa: return QiraatTint.unnamedRule
+        }
+    }
+
     /// The teachers' word for it, where a student will meet one.
     var term: String? {
         switch self {
@@ -120,6 +137,18 @@ struct QiraatRuleSpot: Equatable {
     let text: String
     /// The Hafs word whose hamzah it is: the second of the two where its vowel goes to the word before.
     var bearer: Int? = nil
+    /// The letters of `text` his print colours for the rule, and Hafs's own words, which tell them where it colours none.
+    var letters: [NSRange] = []
+    var beside = ""
+
+    /// The letters of `text` the rule is about.
+    var marked: [NSRange] {
+        guard letters.isEmpty else { return letters }
+        if kind == .lean {
+            return QiraatLetters.letters(of: text).filter { $0.dot == QiraatLetters.Sign.lean || $0.dot == QiraatLetters.Sign.slightLean }.map(\.span)
+        }
+        return beside.isEmpty ? [] : QiraatLetters.parting(beside, text).other
+    }
 
     var place: Int { word * 4 + min(over, 3) }
     var words: ClosedRange<Int> { word...(word + over) }
@@ -145,6 +174,8 @@ struct QiraatRuleEntry: Identifiable, Equatable {
         let text: String
         /// Whose text it is set from, for its face.
         let fontTag: String
+        /// The letters the rule is about, in its color.
+        var tint = QiraatTint.Spec()
     }
 
     struct Row: Identifiable, Equatable {
@@ -176,7 +207,11 @@ struct QiraatRuleEntry: Identifiable, Equatable {
                     var here = found[spot.place] ?? ([:], [:])
                     guard !here.ways.values.contains(where: { $0.contains(tag) }) else { continue }
                     here.ways[spot.way, default: []].append(tag)
-                    if here.texts[spot.way] == nil { here.texts[spot.way] = Word(id: spot.place, text: spot.text, fontTag: tag) }
+                    if here.texts[spot.way] == nil {
+                        let key = kind.legendKey(spot.way)
+                        here.texts[spot.way] = Word(id: spot.place, text: spot.text, fontTag: tag,
+                                                    tint: QiraatTint.Spec(rules: spot.marked.map { QiraatTint.Rule(range: $0, key: key, tag: tag) }))
+                    }
                     found[spot.place] = here
                 }
             }
@@ -322,8 +357,16 @@ enum QiraatRuleFinder {
             func add(_ kind: QiraatRuleKind, _ way: QiraatRuleWay = .plain, at h: Int, _ words: ClosedRange<Int>, bearer: Int? = nil) {
                 let word = h - side.hafsBase, over = words.count - 1
                 guard hafs.indices.contains(word), hafs.indices.contains(word + over), words.allSatisfy(own.indices.contains) else { return }
+                var letters: [NSRange] = [], at = 0
+                for i in words {
+                    if let extents = change.riwayahRuleLetters[i]?[kind.legendKey(way)] {
+                        letters += QiraatLetterDiff.ownLetterRanges(word: own[i].shown, extents: extents).map { NSRange(location: at + $0.location, length: $0.length) }
+                    }
+                    at += own[i].shown.utf16.count + 1
+                }
                 found.spots.append(QiraatRuleSpot(kind: kind, way: way, word: word, over: over, text: words.map { own[$0].shown }.joined(separator: " "),
-                                                  bearer: bearer.map { $0 - side.hafsBase }))
+                                                  bearer: bearer.map { $0 - side.hafsBase }, letters: letters,
+                                                  beside: (h...(h + over)).compactMap { theirs.indices.contains($0) ? theirs[$0].shown : nil }.joined(separator: " ")))
             }
             var mine: [Int: Word] = [:]
             // A word beside one his print writes joined (بَعۡدَمَا) is paired by its letters alone.

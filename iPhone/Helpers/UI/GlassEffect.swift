@@ -337,7 +337,7 @@ struct SheetPresentationModifier: ViewModifier {
     /// preference), so the sheet never stacks a second one under it.
     @State private var listDrawsNowPlaying = false
     /// A sheet comes up on its skeleton, as a pushed page does.
-    @State private var opening = PageOpening()
+    @State private var opening = PageOpening.ofPage()
 
     init(startLarge: Bool = false, dismissDisabled: Bool = false) {
         _isLarge = State(initialValue: startLarge)
@@ -348,7 +348,7 @@ struct SheetPresentationModifier: ViewModifier {
         detents(content)
             .environment(\.nowPlayingInSheet, true)
             .environment(\.pageOpening, opening)
-            .environment(\.skeletonShape, .sheet)
+            .environment(\.skeletonShape, .list)
             #if DEBUG
             .onAppear { opening.trace(Content.self) }
             #endif
@@ -776,6 +776,7 @@ private struct CardAnchor<Card: View>: UIViewRepresentable {
         let isPresented = $isPresented
         view.setOpen = { if isPresented.wrappedValue != $0 { isPresented.wrappedValue = $0 } }
         view.makeCard = { AnyView(card().environment(\.self, environment)) }
+        view.colorScheme = environment.colorScheme
         view.sync(open: self.isPresented && isReachable)
     }
 
@@ -787,6 +788,7 @@ private struct CardAnchor<Card: View>: UIViewRepresentable {
 final class CardAnchorView: UIView {
     var setOpen: (Bool) -> Void = { _ in }
     var makeCard: () -> AnyView = { AnyView(EmptyView()) }
+    var colorScheme = ColorScheme.light
     private(set) var isShown = false
     /// Asked to show before it had a window or a frame (a card opened as its page appears).
     private var isWaiting = false
@@ -880,6 +882,9 @@ final class CardStageModel: ObservableObject {
         /// The control's frame on the stage.
         var anchor: CGRect
         var card: AnyView
+        /// The control's, for what the card stands on: a page under a drawn sky is dark on a phone that is light, and
+        /// its cards were white words on white.
+        var colorScheme: ColorScheme
     }
 
     @Published var shown: Shown?
@@ -938,7 +943,8 @@ final class CardStagePresenter: NSObject {
         putAway?.cancel()
         measure()
         count += 1
-        model.shown = CardStageModel.Shown(id: count, anchor: anchor.convert(anchor.bounds, to: overlay), card: anchor.makeCard())
+        model.shown = CardStageModel.Shown(id: count, anchor: anchor.convert(anchor.bounds, to: overlay), card: anchor.makeCard(),
+                                               colorScheme: anchor.colorScheme)
         watch()
         overlay.accessibilityViewIsModal = true
         UIAccessibility.post(notification: .screenChanged, argument: host.view)
@@ -948,6 +954,7 @@ final class CardStagePresenter: NSObject {
     func refresh(_ anchor: CardAnchorView) {
         guard owner === anchor, var shown = model.shown else { return }
         shown.card = anchor.makeCard()
+        shown.colorScheme = anchor.colorScheme
         shown.anchor = anchor.convert(anchor.bounds, to: overlay)
         model.shown = shown
     }
@@ -1111,18 +1118,36 @@ private struct CardStage: View {
         // The stage is measured in the screen's own points, left to right; the card inside keeps its language's
         // direction, which came with its environment.
         .environment(\.layoutDirection, .leftToRight)
-        // In with a short spring, out faster still: a card that lingers after the tap that sent it away reads as lag.
-        .animation(model.shown == nil || reduceMotion ? .easeOut(duration: 0.12) : .spring(response: 0.2, dampingFraction: 0.88),
+        // In with a soft spring, out faster: a card that lingers after the tap that sent it away reads as lag. (The
+        // spring was 0.2 until 2026-12-30, when Abu said it "seems instant how the popover comes". What made the old
+        // cards lag was two presentations end to end, not the length of a motion: this one starts with the tap, and
+        // the card takes touches from its first frame.)
+        .animation(model.shown == nil ? .easeOut(duration: 0.16) : reduceMotion ? .easeOut(duration: 0.2) : .cardOpens,
                    value: model.shown?.id)
     }
 
-    /// Out of its control and back into nothing: the card grows from the beak's tip, and fades where it stands.
+    /// Out of its control and back to it: the card grows from the beak's tip, and fades as it starts back.
     private func arrival(of shown: CardStageModel.Shown) -> AnyTransition {
         guard !reduceMotion, model.bounds.width > 0, model.bounds.height > 0 else { return .opacity }
         let below = CardPlacement.opensBelow(shown.anchor, in: model.region)
         let tip = UnitPoint(x: shown.anchor.midX / model.bounds.width,
                             y: (below ? shown.anchor.maxY : shown.anchor.minY) / model.bounds.height)
-        return .asymmetric(insertion: .scale(scale: 0.9, anchor: tip).combined(with: .opacity), removal: .opacity)
+        return .asymmetric(insertion: .scale(scale: 0.72, anchor: tip).combined(with: .opacity),
+                           removal: .scale(scale: 0.94, anchor: tip).combined(with: .opacity))
+    }
+}
+
+/// What every card stands on.
+private struct CardGround: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: CardStageMetrics.corner, style: .continuous)
+        content
+            .background(.thickMaterial)
+            .clipShape(shape)
+            .overlay { shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1).allowsHitTesting(false) }
+            .shadow(color: .black.opacity(colorScheme == .dark ? 0.45 : 0.2), radius: 20, y: 8)
     }
 }
 
@@ -1130,17 +1155,12 @@ private struct CardBubble: View {
     let shown: CardStageModel.Shown
     let region: CGRect
     let report: (CGRect) -> Void
-    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let below = CardPlacement.opensBelow(shown.anchor, in: region)
-        let shape = RoundedRectangle(cornerRadius: CardStageMetrics.corner, style: .continuous)
         CardPlacement(anchor: shown.anchor, region: region, below: below) {
             shown.card
-                .background(.thickMaterial)
-                .clipShape(shape)
-                .overlay { shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 1).allowsHitTesting(false) }
-                .shadow(color: .black.opacity(colorScheme == .dark ? 0.45 : 0.2), radius: 20, y: 8)
+                .cardGround()
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(CardStageMetrics.space)) } action: { report($0) }
             CardBeak()
                 .fill(.thickMaterial)
@@ -1149,6 +1169,7 @@ private struct CardBubble: View {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+        .environment(\.colorScheme, shown.colorScheme)
     }
 }
 
@@ -1227,6 +1248,109 @@ extension View {
     /// A card's width: `ideal` where the screen has the room, narrower where it has not.
     func popoverCardWidth(_ ideal: CGFloat) -> some View {
         frame(minWidth: 0, idealWidth: ideal, maxWidth: ideal, alignment: .leading)
+    }
+
+    /// The ground of a card at its control, for one a screen draws itself (`ReaderJumpCard`).
+    func cardGround() -> some View { modifier(CardGround()) }
+}
+
+extension Animation {
+    /// A card coming out of its control.
+    static var cardOpens: Animation { .spring(response: 0.36, dampingFraction: 0.84) }
+}
+
+// MARK: - A finger over a card's choices
+
+/// Where each choice stands, for the finger. A box, not state: nothing is drawn from it.
+final class SlidePlaces<ID: Hashable> {
+    var frames: [ID: CGRect] = [:]
+    fileprivate var lastChoice = Date.distantPast
+}
+
+/// One surface over all of a card's choices, as Datapad's menu has over its tiles (Abu, 2026-12-30: "allow me to like
+/// slide it with my hands rather than just be buttons have it be either"). A tap chooses the one under it. A finger that
+/// rests on them and slides lights each as it comes to it, with a tick, and chooses the one it is lifted from; lifted
+/// off them all, it chooses nothing.
+///
+/// Where the card `scrolls`, a finger that moves at once scrolls it, and one that rests for a moment first slides.
+private struct SlideToChoose<ID: Hashable>: ViewModifier {
+    let offered: [ID]
+    let places: SlidePlaces<ID>
+    let space: String
+    let scrolls: Bool
+    @Binding var lit: ID?
+    let choose: (ID) -> Void
+    /// Taken back by the system with the touch, when that ends without being heard of.
+    @GestureState private var isTouching = false
+
+    func body(content: Content) -> some View {
+        Group {
+            if scrolls {
+                content.contentShape(Rectangle()).gesture(tap.simultaneously(with: hold))
+            } else {
+                content.contentShape(Rectangle()).gesture(slide)
+            }
+        }
+        .onChange(of: isTouching) { if !$0 { lit = nil } }
+    }
+
+    private var drag: DragGesture { DragGesture(minimumDistance: 0, coordinateSpace: .named(space)) }
+
+    private var slide: some Gesture {
+        drag
+            .updating($isTouching) { _, state, _ in state = true }
+            .onChanged { light(at: $0.location, ticks: $0.translation != .zero) }
+            .onEnded { take(at: $0.location) }
+    }
+
+    private var tap: some Gesture {
+        SpatialTapGesture(coordinateSpace: .named(space)).onEnded { take(at: $0.location) }
+    }
+
+    private var hold: some Gesture {
+        LongPressGesture(minimumDuration: 0.18, maximumDistance: 8)
+            .sequenced(before: drag)
+            .updating($isTouching) { value, state, _ in if case .second = value { state = true } }
+            // The first tick says that the finger slides now and no longer scrolls.
+            .onChanged { if case .second(_, let drag?) = $0 { light(at: drag.location, ticks: true) } }
+            .onEnded { if case .second(_, let drag?) = $0 { take(at: drag.location) } }
+    }
+
+    private func light(at point: CGPoint, ticks: Bool) {
+        let next = choice(at: point)
+        guard next != lit else { return }
+        // A tick from one to the next. (Not for the first of a tap: choosing it is felt.)
+        if next != nil, ticks { Settings.shared.hapticSelection() }
+        lit = next
+    }
+
+    /// Once for each finger: a hold that never moved ends as a tap too.
+    private func take(at point: CGPoint) {
+        guard let chosen = choice(at: point), Date().timeIntervalSince(places.lastChoice) > 0.3 else { return }
+        places.lastChoice = Date()
+        choose(chosen)
+    }
+
+    /// The gaps between choices are shared out, so that no lift falls between two.
+    private func choice(at point: CGPoint) -> ID? {
+        offered.first { places.frames[$0]?.insetBy(dx: -4, dy: -3).contains(point) == true }
+    }
+}
+
+extension View {
+    /// Makes the choices inside, each a `slideChoice`, answer to a tap and to a finger that slides over them.
+    /// In a card that `scrolls`, hold its scroll still while something is `lit` (`scrollDisabled`).
+    func slideToChoose<ID: Hashable>(_ offered: [ID], places: SlidePlaces<ID>, space: String, scrolls: Bool = false, lit: Binding<ID?>,
+                                     choose: @escaping (ID) -> Void) -> some View {
+        modifier(SlideToChoose(offered: offered, places: places, space: space, scrolls: scrolls, lit: lit, choose: choose))
+    }
+
+    /// One choice under `slideToChoose`. The finger is the surface's, so this is a button to VoiceOver and a keyboard alone.
+    func slideChoice<ID: Hashable>(_ id: ID, places: SlidePlaces<ID>, space: String, choose: @escaping (ID) -> Void) -> some View {
+        onGeometryChange(for: CGRect.self) { $0.frame(in: .named(space)) } action: { places.frames[id] = $0 }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { choose(id) }
     }
 }
 #endif

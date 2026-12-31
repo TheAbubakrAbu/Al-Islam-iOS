@@ -54,6 +54,47 @@ enum QuranLetterCounts {
     static let total = table.reduce(0) { $0 + $1.count }
 }
 
+/// The 28 as bars from the most written to the least, one letter lit: where it stands among them.
+struct LetterCountStrip: View {
+    let letter: String
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var direction
+
+    private static let ranked = QuranLetterCounts.table.sorted { $0.count > $1.count }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let size = geometry.size, step = size.width / CGFloat(Self.ranked.count)
+            let top = CGFloat(Self.ranked.first?.count ?? 1)
+            let boxes = Self.ranked.indices.map { index -> CGRect in
+                let tall = max(size.height * CGFloat(Self.ranked[index].count) / top, 2)
+                let place = direction == .rightToLeft ? Self.ranked.count - 1 - index : index
+                return CGRect(x: CGFloat(place) * step + 0.75, y: size.height - tall, width: step - 1.5, height: tall)
+            }
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    for (index, box) in boxes.enumerated() {
+                        context.fill(Path(roundedRect: box, cornerRadius: 1.5),
+                                     with: .color(Self.ranked[index].letter == letter ? appearance.accent : Color.primary.opacity(0.16)))
+                    }
+                }
+                PictureScrub<Int>(find: { point in
+                    guard let index = boxes.indices.min(by: { abs(boxes[$0].midX - point.x) < abs(boxes[$1].midX - point.x) }) else { return nil }
+                    return PictureSpot(id: index, frame: boxes[index], corner: 1)
+                }, callout: { index in
+                    DataCallout(Self.ranked[index].letter, value: Self.ranked[index].count.formatted())
+                })
+            }
+        }
+        .frame(maxWidth: 220)
+        .frame(height: 30)
+        .environment(\.layoutDirection, .leftToRight)
+        // The line over it says the count.
+        .accessibilityHidden(true)
+    }
+}
+
 struct QuranLettersView: View {
     @Environment(\.appearance) private var appearance
     /// The pictures' counts, kept for the session (`StatsCount`) and made ahead of the page by its door.
@@ -102,7 +143,7 @@ struct QuranLettersView: View {
                     ResourceHeroStat(total.formatted(), String(localized: "letters")),
                     ResourceHeroStat("28".localizedDigits, String(localized: "in the alphabet")),
                 ]
-            ).folding(.message))
+            ).scene("reedPen").folding(.message))
 
             Section {
                 DataChartBlock(

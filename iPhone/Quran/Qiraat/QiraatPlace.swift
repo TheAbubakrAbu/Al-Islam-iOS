@@ -101,11 +101,13 @@ struct QiraatSiteReading: Identifiable, Equatable {
     var tags: [String]
     var english = ""
     var transliteration = ""
-    /// The UTF-16 ranges of `text` to set in the accent when the reading is emphasized: the letters
-    /// the print marks as read differently from Hafs in the words it changes, and whole words where
-    /// it marks nothing. Nil for Hafs's own reading and for a riwayah without print letters, whose
-    /// whole reading takes the accent.
+    /// The UTF-16 ranges of `text` to set in the accent: the letters that differ, in Hafs's reading as in the others
+    /// (Abu, 2026-12-30: "you only highlight one, highlight both"). In a riwayah's own words they are the letters its
+    /// print marks, or, where it marks none, those the two words disagree on; in Hafs's, the letters all of theirs
+    /// answer to. Nil where nothing says which (a riwayah without print letters): the reading whole.
     var letters: [NSRange]? = nil
+    /// Where the text is the same and only the tajweed differs, each in its rule's color.
+    var rules: [QiraatTint.Rule] = []
     /// The reference's word on the reading's form ("This is a passive form IV verb."), or "".
     var explanation = ""
     /// Its form and root as the reference files them, or "".
@@ -122,6 +124,22 @@ struct QiraatSiteReading: Identifiable, Equatable {
     /// The site's first reading: Hafs's words, read so by Hafs and by every riwayah grouped with him
     /// (Compare Two renames the groups by side and keeps the ids).
     var readsAsHafs: Bool { id == 0 }
+    /// What it wears, once the letters that differ are known.
+    var tint: QiraatTint.Spec? { letters.map { QiraatTint.Spec(letters: $0, rules: rules) } }
+    /// The same text as Hafs, recited by another rule.
+    var isOnlyTajweed: Bool { !readsAsHafs && letters?.isEmpty == true && !rules.isEmpty }
+}
+
+extension QiraatSiteReading {
+    /// Wears what each of `specs` marks; with nothing to go by, the letters are not known.
+    mutating func wear(_ specs: [QiraatTint.Spec]?) {
+        let all = QiraatPlaceBuilder.normalized((specs ?? []).reduce(into: QiraatTint.Spec()) { total, spec in
+            total.letters += spec.letters
+            total.rules += spec.rules
+        })
+        letters = specs == nil ? nil : all.letters
+        rules = all.rules
+    }
 }
 
 /// One rule a reading's print colours on one of its changed words.
@@ -163,6 +181,9 @@ struct QiraatSite: Identifiable {
     var row: Int?
 
     var id: Int { range.lowerBound }
+
+    /// Everyone reads the same text here, each by the tajweed of his own reading.
+    var isOnlyTajweed: Bool { readings.count > 1 && readings.dropFirst().allSatisfy { !$0.rules.isEmpty && $0.letters?.isEmpty == true } }
 
     func reading(of tag: String) -> QiraatSiteReading? {
         readings.first { $0.tags.contains(tag) }
@@ -309,14 +330,27 @@ enum QiraatPlaceBuilder {
         }
         let referenceTags = annotate ? Self.addUnshown(&sites, surah: surah, hafsAyah: hafsAyah, hafsTokens: hafsTokens, shown: tags) : []
         var tints = Self.tints(hafsText: hafsText, hafsTokens: hafsTokens, sides: sides, sites: sites)
-        for site in sites where site.changedHafs.isEmpty && site.changedRiwayah.isEmpty { tints.hafs.words.formUnion(site.range) }
-        return QiraatPlace(surah: surah, hafsAyah: hafsAyah, everyDifference: everyDifference,
+        // The words only the reference's readers read otherwise: no text of theirs is here, so the card's own letters.
+        for site in sites where site.changedHafs.isEmpty && site.changedRiwayah.isEmpty {
+            add(standing(site, in: hafsText, hafsTokens: hafsTokens), to: &tints.hafs)
+        }
+        tints.hafs = normalized(tints.hafs)
+        var place = QiraatPlace(surah: surah, hafsAyah: hafsAyah, everyDifference: everyDifference,
                            hafsText: hafsText, hafsTokens: hafsTokens, english: ayah?.textEnglishSaheeh ?? "",
                            sides: sides, sites: sites, audioTags: audioTags, hasReference: hasReference,
                            hafsTint: tints.hafs, riwayahTints: tints.riwayah,
                            madds: annotate ? QiraatMaddSpot.spots(hafsTokens: hafsTokens, sides: sides) : [:],
                            rules: annotate ? QiraatRuleFinder.spots(hafsTokens: hafsTokens, sides: sides, sites: sites) : [:],
                            referenceTags: referenceTags)
+        // A vowel a riwayah inclines has no card of its own; under Every Difference his text marks it all the same.
+        if everyDifference, !hafsTokens.isEmpty {
+            for side in sides where !place.leaned(side).isEmpty {
+                var tint = place.tint(side.tag)
+                tint.rules += pairMarks("", side.tag, over: 0...(hafsTokens.count - 1), in: place, everyDifference: true).b.rules
+                place.riwayahTints[side.tag] = normalized(tint)
+            }
+        }
+        return place
     }
 
     /// Each riwayah resolved and diffed against Hafs, side by side on every core: the first place in
@@ -483,7 +517,7 @@ enum QiraatPlaceBuilder {
                 // site took along stays plain. `shown` drops only stop signs, which are no cluster,
                 // so the pack's cluster extents hold on the shown word.
                 var text = ""
-                var letters: [NSRange] = []
+                var spec = QiraatTint.Spec()
                 var key: [QiraatLetters.Key] = []
                 var unwritten: [QiraatSiteNote] = []
                 let hafsOf = Dictionary(uniqueKeysWithValues: changes.compactMap { unit in
@@ -501,11 +535,9 @@ enum QiraatPlaceBuilder {
                     }
                     let at = text.utf16.count
                     if change.hasPrintLetters, changedTokens.contains(token) {
-                        if let own = ownWordLetters(change, token: token, word: word) {
-                            letters += own.map { NSRange(location: at + $0.location, length: $0.length) }
-                        } else {
-                            letters.append(NSRange(location: at, length: word.utf16.count))
-                        }
+                        let rule = change.tajweedRule(token)
+                        spec.mark(ownWordLetters(change, token: token, word: word, rule: rule) ?? [NSRange(location: 0, length: word.utf16.count)],
+                                  at: at, rule: rule, tag: side.tag)
                     }
                     text += word
                 }
@@ -529,8 +561,8 @@ enum QiraatPlaceBuilder {
                         }
                     }
                     readings.append(QiraatSiteReading(id: readings.count, text: text, fontTag: side.tag, tags: [side.tag],
-                                                      letters: change.hasPrintLetters && !letters.isEmpty ? letters : nil,
-                                                      notes: notes, sound: key))
+                                                      letters: change.hasPrintLetters && !spec.isEmpty ? spec.letters : nil,
+                                                      rules: spec.rules, notes: notes, sound: key))
                 }
             }
 
@@ -538,8 +570,14 @@ enum QiraatPlaceBuilder {
             for index in readings.indices { readings[index].tags.sort { rank($0) < rank($1) } }
             let others = readings.dropFirst().sorted { rank($0.tags.first ?? "") < rank($1.tags.first ?? "") }
             guard !others.isEmpty else { continue }
-            sites.append(QiraatSite(range: range, readings: [readings[0]] + others, changedHafs: changedHafs,
-                                    changedRiwayah: changedRiwayah, aligned: aligned))
+            var site = QiraatSite(range: range, readings: [readings[0]] + others, changedHafs: changedHafs,
+                                  changedRiwayah: changedRiwayah, aligned: aligned)
+            // Hafs's word wears the letters every other reading answers to, each carried from the print it is shown in.
+            let carried = others.compactMap { reading in
+                perSide.first { $0.0.tag == reading.fontTag }.flatMap { hafsReadingMarks(site, from: $0.0, hafsTokens: hafsTokens) }
+            }
+            if !carried.isEmpty { site.readings[0].wear(carried) }
+            sites.append(site)
         }
         return sites
     }
@@ -609,6 +647,10 @@ enum QiraatPlaceBuilder {
                 var reading = QiraatSiteReading(id: (site.readings.map(\.id).max() ?? 0) + 1, text: own.text,
                                                 fontTag: Settings.Riwayah.hafsTag, tags: [tag], sound: QiraatLetters.sound(own.text))
                 describe(&reading, by: own)
+                // Only the reference's words for it: the two spellings say which letters part.
+                let marks = QiraatTint.marks(site.readings[0].text, own.text, tag: tag)
+                reading.wear([marks.other])
+                site.readings[0].wear([site.readings[0].tint ?? .none, marks.one])
                 site.readings.append(reading)
             }
         }
@@ -730,60 +772,111 @@ enum QiraatPlaceBuilder {
                   readingA.id != readingB.id else { continue }
             readingA.tags = [a]
             readingB.tags = [b]
-            // The riwayah first and Hafs's reading second: the emphasized reading is Hafs's words, so
-            // the first side's letters are carried onto them (the way the Hafs card gets them).
-            if readingB.readsAsHafs, !a.isEmpty, let sideA = place.side(a) {
-                readingB.letters = hafsReadingLetters(site, from: sideA, hafsTokens: place.hafsTokens)
+            // What the two part on, and nothing the others do. Against Hafs's reading a side's own letters are what
+            // it was measured by, carried onto his words; two riwayat that both change the word are set against
+            // each other, spelling to spelling.
+            if readingA.readsAsHafs || readingB.readsAsHafs {
+                let other = place.side(readingA.readsAsHafs ? b : a)
+                let onHafs = other.flatMap { hafsReadingMarks(site, from: $0, hafsTokens: place.hafsTokens) }
+                if readingA.readsAsHafs { readingA.wear(onHafs.map { [$0] }) } else { readingB.wear(onHafs.map { [$0] }) }
+            } else {
+                let marks = QiraatTint.marks(readingA.text, readingB.text, tag: QiraatAlignment.lean(readingB.text) == nil ? a : b)
+                readingA.wear([marks.one])
+                readingB.wear([marks.other])
             }
             var pair = site
             pair.readings = [readingA, readingB]
             kept.append(pair)
-            add(tint(a, against: b, in: site, place: place), to: &aTint)
-            add(tint(b, against: a, in: site, place: place), to: &bTint)
+            guard !place.everyDifference else { continue }
+            let tints = pairMarks(a, b, over: site.range, in: place, everyDifference: true)
+            add(tints.a, to: &aTint)
+            add(tints.b, to: &bTint)
+        }
+        // Every Difference: a vowel one of them inclines has no card of its own, and its letters are marked all the same.
+        if place.everyDifference, !place.hafsTokens.isEmpty {
+            (aTint, bTint) = pairMarks(a, b, over: 0...(place.hafsTokens.count - 1), in: place, everyDifference: true)
         }
         return QiraatDuelPlace(a: a, b: b, place: place, sites: kept, aTint: normalized(aTint), bTint: normalized(bTint))
     }
 
-    /// What `tag`'s text tints where it and `other` part ways at `site`: its own changed words, or,
-    /// where it reads as Hafs, its words standing where `other` changes. The letters where they are
-    /// exact: a side's print letters are measured from Hafs, so they are the letters that part from
-    /// `other` only when `other` reads as Hafs there (and are then carried onto `other`'s words too);
-    /// where both sides change the word, each keeps it whole.
-    private static func tint(_ tag: String, against other: String, in site: QiraatSite, place: QiraatPlace) -> QiraatTint.Spec {
-        var spec = QiraatTint.Spec()
-        if !tag.isEmpty, let own = site.changedRiwayah[tag], !own.isEmpty {
-            let otherReadsAsHafs = other.isEmpty || (site.reading(of: other)?.readsAsHafs ?? false)
-            let change = place.side(tag)?.change
-            for token in own {
-                if otherReadsAsHafs, let change, let letters = ownLetters(change, token: token) {
-                    spec.letters += letters
-                } else {
-                    spec.words.insert(token)
-                }
+    /// What two riwayat's whole texts wear against each other, word by word over the Hafs words of `range` ("" is
+    /// Hafs): the letters where they part on both sides, as text or as a rule of tajweed. A side's own letters are
+    /// measured from Hafs, so they serve where the other reads the word as he does and are carried onto its word;
+    /// where both change it, their two spellings are compared. A word only one of them has is whole.
+    static func pairMarks(_ a: String, _ b: String, over range: ClosedRange<Int>, in place: QiraatPlace,
+                          everyDifference: Bool) -> (a: QiraatTint.Spec, b: QiraatTint.Spec) {
+        let tags = [a, b]
+        let sides = tags.map(place.side)
+        guard zip(tags, sides).allSatisfy({ $0.isEmpty || $1?.change != nil }) else { return (.none, .none) }
+        let units = sides.map { side in side?.change.map { QiraatAlignment.units(of: $0, everyDifference: everyDifference) } ?? [] }
+            .map { $0.filter { everyDifference ? $0.differs : $0.isChange } }
+        let changedHafs = units.map { Set($0.flatMap { Array($0.hafs) }) }
+        let own = sides.map { side in side?.change.map { $0.diff.pairs.merging($0.letterPairs) { _, new in new } } ?? [:] }
+        var specs = [QiraatTint.Spec(), QiraatTint.Spec()]
+        /// The words of each side met below, so what is left is what no Hafs word answers to.
+        var met: [Set<Int>] = [[], []]
+
+        func word(_ side: Int, at h: Int) -> (index: Int, text: String, start: Int)? {
+            guard !tags[side].isEmpty else {
+                let token = place.hafsTokens[h]
+                return (h, token.text, token.range.lowerBound.utf16Offset(in: place.hafsText))
             }
-            return spec
+            guard let holder = sides[side], let change = holder.change, let index = own[side][h + holder.hafsBase],
+                  change.diff.riwayah.indices.contains(index) else { return nil }
+            let token = change.diff.riwayah[index]
+            return (index, token.text, token.range.lowerBound.utf16Offset(in: change.riwayahText))
         }
-        let hafsWords = site.changedHafs[other] ?? []
-        let otherSide = place.side(other)
-        if tag.isEmpty {
-            for h in hafsWords where place.hafsTokens.indices.contains(h) {
-                if let letters = carriedLetters(from: otherSide, hafsToken: h, onto: place.hafsTokens[h], in: place.hafsText) {
-                    spec.letters += letters
-                } else {
-                    spec.words.insert(h)
-                }
+
+        for h in range where place.hafsTokens.indices.contains(h) {
+            let words = [word(0, at: h), word(1, at: h)]
+            for side in 0...1 where !tags[side].isEmpty { if let index = words[side]?.index { met[side].insert(index) } }
+            let changes = (0...1).map { side in sides[side].map { changedHafs[side].contains(h + $0.hafsBase) } ?? false }
+            guard changes[0] || changes[1] else { continue }
+            guard let one = words[0], let other = words[1] else {
+                for side in 0...1 { if let index = words[side]?.index { specs[side].words.insert(index) } }
+                continue
             }
-        } else if let change = place.side(tag)?.change {
-            for h in hafsWords {
-                guard let own = site.aligned[tag]?[h], change.diff.riwayah.indices.contains(own) else { continue }
-                if let letters = carriedLetters(from: otherSide, hafsToken: h, onto: change.diff.riwayah[own], in: change.riwayahText) {
-                    spec.letters += letters
+            if changes[0], changes[1] {
+                guard QiraatLetters.sound(one.text) != QiraatLetters.sound(other.text) else { continue }
+                let marks = QiraatTint.marks(of: one.text, and: other.text)
+                let tag = QiraatAlignment.lean(other.text) == nil ? a : b
+                specs[0].mark(marks.one, at: one.start, rule: marks.rule, tag: tag)
+                specs[1].mark(marks.other, at: other.start, rule: marks.rule, tag: tag)
+                continue
+            }
+            let from = changes[0] ? 0 : 1, onto = 1 - from
+            guard let holder = sides[from], let change = holder.change else { continue }
+            let mine = words[from]!, theirs = words[onto]!
+            let rule = change.tajweedRule(mine.index)
+            for (side, word, letters) in [(from, mine, ownWordLetters(change, token: mine.index, word: mine.text, rule: rule)),
+                                          (onto, theirs, carriedWordLetters(from: holder, hafsToken: h, hafsWord: theirs.text, rule: rule))] {
+                if let letters {
+                    specs[side].mark(letters, at: word.start, rule: rule, tag: holder.tag)
+                } else if let rule {
+                    specs[side].mark([NSRange(location: 0, length: word.text.utf16.count)], at: word.start, rule: rule, tag: holder.tag)
                 } else {
-                    spec.words.insert(own)
+                    specs[side].words.insert(word.index)
                 }
             }
         }
-        return spec
+
+        // The words a side adds, or has another number of, in a gap that touches the range.
+        var left: [[(index: Int, sound: [QiraatLetters.Key])]] = [[], []]
+        for side in 0...1 {
+            guard let holder = sides[side], let change = holder.change else { continue }
+            for unit in units[side] {
+                let low = unit.hafs.lowerBound - holder.hafsBase, high = max(unit.hafs.upperBound - 1, unit.hafs.lowerBound) - holder.hafsBase
+                guard low <= range.upperBound + 1, high >= range.lowerBound else { continue }
+                for index in unit.riwayah where !met[side].contains(index) {
+                    left[side].append((index, QiraatLetters.sound(change.diff.riwayah[index].text)))
+                }
+            }
+        }
+        for side in 0...1 {
+            let theirs = left[1 - side].map(\.sound)
+            for (index, sound) in left[side] where !theirs.contains(sound) { specs[side].words.insert(index) }
+        }
+        return (specs[0], specs[1])
     }
 
     // MARK: Letters
@@ -802,15 +895,17 @@ enum QiraatPlaceBuilder {
             var own = QiraatTint.Spec()
             for site in sites {
                 for h in site.changedHafs[side.tag] ?? [] where hafsTokens.indices.contains(h) {
-                    if let letters = carriedLetters(from: side, hafsToken: h, onto: hafsTokens[h], in: hafsText) {
-                        hafs.letters += letters
+                    let word = hafsTokens[h], rule = rule(of: side, at: h)
+                    if let letters = carriedWordLetters(from: side, hafsToken: h, hafsWord: word.text, rule: rule) ?? (rule == nil ? nil : [NSRange(location: 0, length: word.text.utf16.count)]) {
+                        hafs.mark(letters, at: word.range.lowerBound.utf16Offset(in: hafsText), rule: rule, tag: side.tag)
                     } else {
                         hafs.words.insert(h)
                     }
                 }
-                for token in site.changedRiwayah[side.tag] ?? [] {
-                    if let letters = ownLetters(change, token: token) {
-                        own.letters += letters
+                for token in site.changedRiwayah[side.tag] ?? [] where change.diff.riwayah.indices.contains(token) {
+                    let word = change.diff.riwayah[token], rule = change.hasPrintLetters ? change.tajweedRule(token) : nil
+                    if let letters = ownWordLetters(change, token: token, word: word.text, rule: rule) ?? (rule == nil ? nil : [NSRange(location: 0, length: word.text.utf16.count)]) {
+                        own.mark(letters, at: word.range.lowerBound.utf16Offset(in: change.riwayahText), rule: rule, tag: side.tag)
                     } else {
                         own.words.insert(token)
                     }
@@ -821,13 +916,26 @@ enum QiraatPlaceBuilder {
         return (normalized(hafs), riwayah)
     }
 
+    /// The rule that is all `side` changes of the Hafs word `hafsToken` (local to the ayah), or nil where the text differs.
+    private static func rule(of side: QiraatPlaceSide, at hafsToken: Int) -> String? {
+        guard let change = side.change, change.hasPrintLetters, let own = change.letterPairs[hafsToken + side.hafsBase] else { return nil }
+        return change.tajweedRule(own)
+    }
+
+    /// What the print marks on the riwayah's word `token`, as cluster extents: the letters of the rule that is all there is
+    /// between it and Hafs's, else those it colours as read differently.
+    private static func extents(_ change: QiraatChange, token: Int, rule: String?) -> [(lo: Int, hi: Int)]? {
+        if let rule, let own = change.riwayahRuleLetters[token]?[rule], !own.isEmpty { return own }
+        return change.riwayahLetters[token].flatMap { $0.isEmpty ? nil : $0 }
+    }
+
     /// `change`'s letters inside its own word `token`, given as `word` (the token's text, or the
     /// reading's stop-sign-free copy of it; clusters are the same): the print's, or, where the print
     /// marks none, the letters the word and its Hafs counterpart disagree on. Nil when neither says
     /// anything (no print letters, or the two words agree letter for letter), which tints the word whole.
-    private static func ownWordLetters(_ change: QiraatChange, token: Int, word: String) -> [NSRange]? {
+    private static func ownWordLetters(_ change: QiraatChange, token: Int, word: String, rule: String?) -> [NSRange]? {
         guard change.hasPrintLetters else { return nil }
-        if let extents = change.riwayahLetters[token], !extents.isEmpty {
+        if let extents = extents(change, token: token, rule: rule) {
             let ranges = QiraatLetterDiff.ownLetterRanges(word: word, extents: extents)
             return ranges.isEmpty ? nil : ranges
         }
@@ -841,13 +949,13 @@ enum QiraatPlaceBuilder {
     /// Hafs's own word (or a riwayah's that reads it as Hafs does, or the reading's stop-sign-free
     /// copy): the print's letters projected, or, where the print marks none, the letters the two
     /// words disagree on. Nil when the riwayah pairs no word with it or neither says anything.
-    private static func carriedWordLetters(from side: QiraatPlaceSide?, hafsToken: Int, hafsWord: String) -> [NSRange]? {
+    private static func carriedWordLetters(from side: QiraatPlaceSide?, hafsToken: Int, hafsWord: String, rule: String?) -> [NSRange]? {
         guard let side, let change = side.change, change.hasPrintLetters,
               let paired = change.letterPairs[hafsToken + side.hafsBase], change.diff.riwayah.indices.contains(paired)
         else { return nil }
         let riwayahWord = change.diff.riwayah[paired].text
         let ranges: [NSRange]
-        if let extents = change.riwayahLetters[paired], !extents.isEmpty {
+        if let extents = extents(change, token: paired, rule: rule) {
             ranges = QiraatLetterDiff.projectedRanges(hafsWord: hafsWord, riwayahWord: riwayahWord, extents: extents)
         } else {
             ranges = QiraatLetterDiff.wordDiffRanges(hafsWord: hafsWord, riwayahWord: riwayahWord).hafs
@@ -855,58 +963,60 @@ enum QiraatPlaceBuilder {
         return ranges.isEmpty ? nil : ranges
     }
 
-    /// `ownWordLetters` over the change's whole text.
-    private static func ownLetters(_ change: QiraatChange, token: Int) -> [NSRange]? {
-        guard change.diff.riwayah.indices.contains(token) else { return nil }
-        let word = change.diff.riwayah[token]
-        return ownWordLetters(change, token: token, word: word.text)
-            .map { offset($0, by: word.range.lowerBound.utf16Offset(in: change.riwayahText)) }
-    }
-
-    /// `carriedWordLetters` onto `word` over `text`.
-    private static func carriedLetters(from side: QiraatPlaceSide?, hafsToken: Int, onto word: QiraatWordDiff.Token,
-                                       in text: String) -> [NSRange]? {
-        carriedWordLetters(from: side, hafsToken: hafsToken, hafsWord: word.text)
-            .map { offset($0, by: word.range.lowerBound.utf16Offset(in: text)) }
-    }
-
     /// Hafs's reading of `site` with `side`'s letters carried onto it: the words as the reading
     /// shows them (`shown`, joined by spaces, the way `sites` built its text), each word the side
     /// changes with the carried letters, or whole where neither the print nor the words say which.
-    private static func hafsReadingLetters(_ site: QiraatSite, from side: QiraatPlaceSide,
-                                           hafsTokens: [QiraatWordDiff.Token]) -> [NSRange]? {
+    private static func hafsReadingMarks(_ site: QiraatSite, from side: QiraatPlaceSide,
+                                         hafsTokens: [QiraatWordDiff.Token]) -> QiraatTint.Spec? {
         guard side.change?.hasPrintLetters == true else { return nil }
         let changed = Set(site.changedHafs[side.tag] ?? [])
         var at = 0
-        var letters: [NSRange] = []
+        var spec = QiraatTint.Spec()
         for h in site.range where hafsTokens.indices.contains(h) {
             let word = shown(hafsTokens[h].text)
             guard !word.isEmpty else { continue }
             if at > 0 { at += 1 }
             if changed.contains(h) {
-                if let carried = carriedWordLetters(from: side, hafsToken: h, hafsWord: word) {
-                    letters += offset(carried, by: at)
-                } else {
-                    letters.append(NSRange(location: at, length: word.utf16.count))
-                }
+                let rule = rule(of: side, at: h)
+                spec.mark(carriedWordLetters(from: side, hafsToken: h, hafsWord: word, rule: rule) ?? [NSRange(location: 0, length: word.utf16.count)],
+                          at: at, rule: rule, tag: side.tag)
             }
             at += word.utf16.count
         }
-        return letters.isEmpty ? nil : letters
+        return spec.isEmpty ? nil : spec
     }
 
-    private static func offset(_ ranges: [NSRange], by base: Int) -> [NSRange] {
-        ranges.map { NSRange(location: base + $0.location, length: $0.length) }
+    /// What Hafs's reading of `site` wears, where its words stand in the whole ayah.
+    private static func standing(_ site: QiraatSite, in hafsText: String, hafsTokens: [QiraatWordDiff.Token]) -> QiraatTint.Spec {
+        guard let tint = site.readings.first?.tint else { return QiraatTint.Spec(words: Set(site.range)) }
+        var at = 0
+        var spec = QiraatTint.Spec()
+        for h in site.range where hafsTokens.indices.contains(h) {
+            let word = shown(hafsTokens[h].text)
+            guard !word.isEmpty else { continue }
+            if at > 0 { at += 1 }
+            let here = NSRange(location: at, length: word.utf16.count)
+            let start = hafsTokens[h].range.lowerBound.utf16Offset(in: hafsText) - at
+            func moved(_ range: NSRange) -> NSRange? {
+                let part = NSIntersectionRange(range, here)
+                return part.length > 0 ? NSRange(location: part.location + start, length: part.length) : nil
+            }
+            spec.letters += tint.letters.compactMap(moved)
+            spec.rules += tint.rules.compactMap { rule in moved(rule.range).map { QiraatTint.Rule(range: $0, key: rule.key, tag: rule.tag) } }
+            at += word.utf16.count
+        }
+        return spec
     }
 
     private static func add(_ spec: QiraatTint.Spec, to total: inout QiraatTint.Spec) {
         total.words.formUnion(spec.words)
         total.letters += spec.letters
+        total.rules += spec.rules
     }
 
     /// The letter ranges sorted and merged (two riwayat marking one Hafs letter give it once), so
     /// equal tints compare equal and the card's layout is left alone.
-    private static func normalized(_ spec: QiraatTint.Spec) -> QiraatTint.Spec {
+    static func normalized(_ spec: QiraatTint.Spec) -> QiraatTint.Spec {
         var merged: [NSRange] = []
         for range in spec.letters.sorted(by: { $0.location < $1.location }) {
             if let last = merged.last, range.location <= NSMaxRange(last) {
@@ -915,7 +1025,14 @@ enum QiraatPlaceBuilder {
                 merged.append(range)
             }
         }
-        return QiraatTint.Spec(words: spec.words, letters: merged)
+        // A letter whose text differs is no matter of tajweed alone, and a rule marked by two riwayat is marked once.
+        var rules: [QiraatTint.Rule] = []
+        for rule in spec.rules.sorted(by: { $0.range.location < $1.range.location })
+        where !merged.contains(where: { NSIntersectionRange($0, rule.range).length > 0 })
+            && !rules.contains(where: { $0.key == rule.key && NSIntersectionRange($0.range, rule.range).length > 0 }) {
+            rules.append(rule)
+        }
+        return QiraatTint.Spec(words: spec.words, letters: merged, rules: rules)
     }
 
     /// The Hafs ayahs of a surah where either side differs from Hafs under the tier: every place the

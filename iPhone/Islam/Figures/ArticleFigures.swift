@@ -36,6 +36,7 @@ struct ArticleFigure {
         case sides(FigureSides)
         case links(FigureLinks)
         case split(FigureSplit)
+        case pairs(FigurePairs)
         case mentions(FigureMentions)
         case drawing(FigureDrawing)
     }
@@ -75,6 +76,7 @@ struct ArticleFigure {
         case .sides: return "arrow.left.arrow.right"
         case .links: return "link"
         case .split: return "list.bullet.indent"
+        case .pairs: return "arrow.right.square"
         case .mentions: return "chart.bar"
         case .drawing: return "scribble.variable"
         }
@@ -84,7 +86,7 @@ struct ArticleFigure {
 enum ArticleFigures {
     static let all: [String: ArticleFigure] = {
         var all: [String: ArticleFigure] = [:]
-        for part in [stories, people, scripture, practice, proofs, signs, creation] + [moreBelief, moreFaiths, moreMiracles, morePeople, moreScripture, moreSigns, moreStories, moreWorship] { all.merge(part) { _, new in new } }
+        for part in [stories, people, scripture, practice, proofs, signs, creation] + [moreBelief, moreFaiths, moreMiracles, morePeople, moreScripture, moreSigns, moreStories, moreWorship, sunnahFigures] { all.merge(part) { _, new in new } }
         return all
     }()
 }
@@ -107,6 +109,7 @@ private struct ArticleFigureDrawingMore: View {
         case .sides(let sides): FigureSidesView(sides: sides)
         case .links(let links): FigureLinksView(links: links)
         case .split(let split): FigureSplitView(split: split)
+        case .pairs(let pairs): FigurePairsView(pairs: pairs)
         case .mentions(let mentions): FigureMentionsView(mentions: mentions)
         case .drawing(let drawing): FigureDrawingView(drawing: drawing)
         default: EmptyView()

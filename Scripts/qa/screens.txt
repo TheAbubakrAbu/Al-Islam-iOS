@@ -61,7 +61,7 @@ quran-surah-info|9|-launchTabQuran -quranListMode -lastRead 2:1 -openSurahInfo
 quran-word-of-day|8|-launchTabQuran -openWordOfDay
 quran-play|12|-launchTabQuran -quranListMode -lastRead 1:1 -playSurah 1:1
 islam-qiraat-analysis|9|-launchTabIslam -islamDestination tajweedFoundations -showQiraatAnalysis
-quran-comparison|9|-launchTabQuran -quranListMode -lastRead 2:1 -qiraatComparisonMode
+quran-comparison|9|-launchTabQuran -quranListMode -lastRead 2:1 -seedBool showOtherQiraatReciters=1
 quran-custom-range|8|-launchTabQuran -quranListMode -lastRead 2:1 -showCustomRangeSheet
 hadith|8|-launchTabHadith
 hadith-book|9|-launchTabHadith -launchHadithBook bukhari

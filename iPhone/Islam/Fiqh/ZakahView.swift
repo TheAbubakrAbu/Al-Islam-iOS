@@ -667,6 +667,11 @@ struct ZakahCalculatorView: View {
 
     private var otherZakahSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "OTHER ZAKAAH, NOT COUNTED ABOVE"), icon: "list.bullet")) {
+            DataChartBlock(title: String(localized: "How Much Is Due of Each"),
+                           note: String(localized: "Livestock goes by the number of head, not by a share.")) {
+                DataRowChart(bars: Self.rates, figure: { Self.percent($0.value) })
+            }
+            .padding(.vertical, 4)
             otherRow(String(localized: "Crops and fruit"),
                      detail: String(localized: "A tenth of what rain or a spring watered, a twentieth of what you paid to irrigate (al-Bukhari 1483). Due on harvest day, with no year to wait out: وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ, \"and give its due on the day of its harvest\" (6:141). The threshold is five awsuq, about 612kg of the dried crop.")
                          + " " + String(localized: "That is by Ibn ʿUthaymīn's measure, 2.04kg to the saa'. At the 3kg the Zakāt al-Fiṭr page gives, to be safe, it would be 900kg."))
@@ -676,6 +681,14 @@ struct ZakahCalculatorView: View {
                      detail: String(localized: "A fifth, straight away: وَفِى ٱلرِّكَازِ ٱلخُمُسُ (al-Bukhari 1499). No threshold and no year to wait."))
         }
     }
+
+    /// The rates of the rows below, beside the calculator's own fortieth.
+    private static let rates: [DataBar] = [
+        (String(localized: "Wealth held a year"), 1.0 / 40), (String(localized: "Crops you irrigate"), 1.0 / 20),
+        (String(localized: "Crops rain waters"), 1.0 / 10), (String(localized: "Buried treasure"), 1.0 / 5),
+    ].map { DataBar(label: $0.0, value: $0.1, spoken: percent($0.1)) }
+
+    private static func percent(_ share: Double) -> String { share.formatted(.percent.precision(.fractionLength(0 ... 1))) }
 
     private func otherRow(_ title: String, detail: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {

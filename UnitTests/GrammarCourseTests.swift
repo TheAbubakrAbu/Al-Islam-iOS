@@ -6,16 +6,20 @@ enum GrammarCourseFixtures {
     static var allExamples: [GrammarExample] {
         ArabicGrammarTopic.lessons.compactMap(\.lesson).flatMap { lesson in
             lesson.steps.flatMap { step in
-                step.items.compactMap { item -> GrammarExample? in
-                    if case .example(let example) = item { return example }
-                    return nil
+                step.items.flatMap { item -> [GrammarExample] in
+                    if case .example(let example) = item { return [example] }
+                    if case .figure(.pair(let first, let second)) = item { return [first.example, second.example] }
+                    return []
                 }
+            } + lesson.idea.flatMap { block -> [GrammarExample] in
+                if case .figure(.pair(let first, let second)) = block { return [first.example, second.example] }
+                return []
             }
         }
     }
 }
 
-/// The grammar course (Docs/Product/Grammar Course Design.md): 8 chapters, 36 lessons in teaching
+/// The grammar course (Docs/Product/Grammar Course Design.md): 8 chapters, 37 lessons in teaching
 /// order, every old page id still opening its lesson, progress saved, and every lesson's content held
 /// to the rules a reader relies on (its parts rebuild its quote, splits never break a joined word,
 /// each term taught once).
@@ -23,8 +27,8 @@ final class GrammarCourseTests: XCTestCase {
 
     func testCourseShape() {
         XCTAssertEqual(GrammarChapter.allCases.count, 8)
-        XCTAssertEqual(ArabicGrammarTopic.lessons.count, 36)
-        XCTAssertEqual(GrammarChapter.allCases.map { $0.topics.count }, [4, 7, 3, 2, 7, 6, 5, 2])
+        XCTAssertEqual(ArabicGrammarTopic.lessons.count, 37)
+        XCTAssertEqual(GrammarChapter.allCases.map { $0.topics.count }, [4, 7, 3, 2, 7, 6, 6, 2])
         XCTAssertEqual(ArabicGrammarTopic.lessons.first, .overview); XCTAssertEqual(ArabicGrammarTopic.lessons.last, .inNumbers)
         XCTAssertNil(ArabicGrammarTopic.terms.chapter)
         XCTAssertEqual(ArabicGrammarTopic.nominal.number, 24)
@@ -134,6 +138,19 @@ final class GrammarCourseTests: XCTestCase {
                 }
             }
         }
+    }
+
+    /// The letters lit in a row of forms: what is not ف ع ل, a root letter that is doubled, never the yaa a
+    /// present verb opens on.
+    func testLitLetters() {
+        func lit(_ text: String, _ lights: GrammarLights) -> [String] {
+            lights.ranges(in: text).map { String(String(text[$0]).unicodeScalars.prefix(1)) }
+        }
+        XCTAssertEqual(lit("فَعَلَ  يَفۡعَلُ", .added), [])
+        XCTAssertEqual(lit("فَعَّلَ", .added), ["ع"])
+        XCTAssertEqual(lit("ٱسۡتَفۡعَلَ", .added), ["ٱ", "س", "ت"])
+        XCTAssertEqual(lit("ذِكۡر", .added), [], "a word that is no pattern on ف ع ل")
+        XCTAssertEqual(lit("أَبُو  أَبَا  أَبِي", .last), ["و", "ا", "ي"])
     }
 
     // Every example in every lesson that has data. They pass with no lessons and then guard every chapter.

@@ -36,10 +36,13 @@ struct WelcomeActionBar: View {
     /// The secondary row's height is kept even with nothing in it, so a page without Skip (the
     /// welcome's first) has its button where the pages after it have theirs.
     var holdsSecondaryRow = false
+    /// What the actions act on, where the words don't say it: the page a bar came from (`WelcomePageBar`), the backup
+    /// it offers. Part of `==` below.
+    var actsOn = ""
 
     var body: some View {
         VStack(spacing: 6) {
-            // The call to action every notice in the app ends with (`BetaTextConsentCard`, the Adhan
+            // The call to action every notice in the app ends with (the Adhan
             // tab's location ask): glass with the accent in it and on its label
             // (`GlassActionButtonStyle`). From 2026-10-26 to 2026-11-18 it was the system's prominent
             // button, a solid accent slab under a white label.
@@ -128,9 +131,10 @@ struct WelcomeActionBar: View {
     }
 }
 
-/// What the bar shows, not what its buttons do: closures don't compare, and every action here reads
-/// its page's state when tapped, not when the bar was made. (The splash tells pages apart by their
-/// slot, `WelcomeBarPreference`, never by this: two questions' bars read alike.)
+/// What the bar shows and what it acts on: closures don't compare, and every other action here reads its
+/// page's state when tapped, not when the bar was made. SwiftUI asks this too, and leaves a bar as it was
+/// drawn when the next one is equal. By their words alone two questions' bars were, so Continue on How do
+/// you like to read? was now and then still the page before's: it moved on, and Pages was never saved (2026-12-30).
 extension WelcomeActionBar: Equatable {
     static func == (lhs: WelcomeActionBar, rhs: WelcomeActionBar) -> Bool {
         lhs.primaryTitle == rhs.primaryTitle
@@ -141,6 +145,7 @@ extension WelcomeActionBar: Equatable {
             && lhs.secondaryIdentifier == rhs.secondaryIdentifier
             && (lhs.backAction == nil) == (rhs.backAction == nil)
             && lhs.holdsSecondaryRow == rhs.holdsSecondaryRow
+            && lhs.actsOn == rhs.actsOn
     }
 }
 
@@ -184,13 +189,19 @@ struct WelcomePageBar: View {
         if let slot {
             Color.clear
                 .frame(height: 0)
-                .preference(key: WelcomeBarPreference.self, value: [slot: bar])
+                .preference(key: WelcomeBarPreference.self, value: [slot: ofPage(slot)])
         } else {
             bar
                 .frame(maxWidth: 560)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
         }
+    }
+
+    private func ofPage(_ slot: Int) -> WelcomeActionBar {
+        var bar = self.bar
+        bar.actsOn = "\(slot) \(bar.actsOn)"
+        return bar
     }
 }
 

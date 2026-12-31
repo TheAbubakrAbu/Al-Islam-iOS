@@ -563,14 +563,27 @@ final class MushafShortSectionTests: XCTestCase {
     }
 
     /// A surah's short closing line, where no size within reach fills it, is centered at its
-    /// natural gaps instead of stretched: al-Kawthar at the foot of page 602.
+    /// natural gaps instead of stretched. Which surahs that is moves with the page's size (it was
+    /// al-Kawthar until page 602 gained three points), so every short surah is asked.
     @MainActor
     func testAShortSurahsClosingLineIsCentered() async {
         let pages = await pages()
-        let (set, plan, _) = setting(of: 108, on: pages[601], height: 638.7)
-        XCTAssertTrue(plan.centersClosingLine)
-        XCTAssertTrue(set.centeredClose)
-        XCTAssertLessThan(set.widestGap, 0.5, "the line above the centered one opened \(set.widestGap) em")
+        var centered: [String] = []
+        for page in pages where page.page >= 595 {
+            for height in Self.heights {
+                let composer = MushafPageComposer(page: page, config: config)
+                let plans = composer.segmentSettings(size: composer.fittedSize(availableWidth: Self.measure, availableHeight: height),
+                                                     width: Self.measure)
+                for (segment, plan) in zip(page.segments, plans) where plan.centersClosingLine {
+                    let label = "\(segment.surah.id) on page \(page.page) at \(height)"
+                    let (set, _, _) = setting(of: segment.surah.id, on: page, height: height)
+                    XCTAssertTrue(set.centeredClose, "\(label): its closing line is stretched")
+                    XCTAssertLessThan(set.widestGap, 0.5, "\(label): the line above the centered one opened \(set.widestGap) em")
+                    centered.append(label)
+                }
+            }
+        }
+        XCTAssertFalse(centered.isEmpty, "no short surah closes on a centered line: the rule has nothing left to do, or never runs")
     }
 
     /// The rule is for the rare sparse section: a page of running text keeps the page's own setting
@@ -835,6 +848,20 @@ final class MushafShortSectionTests: XCTestCase {
                 }
                 if index + 1 < lines.count, lines[index + 1].isRunningText, follows(index + 1, index) {
                     bottom = (bottom + wanted(index + 1).top) / 2
+                }
+                // Beside a surah's title the row stops short of its frame or panel, 2 points of air between them.
+                func isTitle(_ index: Int) -> Bool {
+                    lines.indices.contains(index) && page.text.attribute(
+                        .mushafHeadingPlate, at: stack.manager.characterIndexForGlyph(at: lines[index].glyphs.location), effectiveRange: nil) != nil
+                }
+                if isTitle(index - 1), follows(index, index - 1) {
+                    top = max(top, stack.manager.lineFragmentUsedRect(forGlyphAt: lines[index - 1].glyphs.location, effectiveRange: nil).maxY + 2)
+                }
+                if isTitle(index + 1), follows(index + 1, index),
+                   let plate = page.text.attribute(.mushafHeadingPlate, at: stack.manager.characterIndexForGlyph(at: lines[index + 1].glyphs.location),
+                                                   effectiveRange: nil) as? SurahHeadingPlate {
+                    let foot = stack.manager.lineFragmentUsedRect(forGlyphAt: lines[index + 1].glyphs.location, effectiveRange: nil).maxY
+                    bottom = min(bottom, foot - plate.height - 2)
                 }
                 XCTAssertEqual(row.top, top, accuracy: 0.05, "\(label): the top of its row")
                 XCTAssertEqual(row.bottom, bottom, accuracy: 0.05, "\(label): the foot of its row")

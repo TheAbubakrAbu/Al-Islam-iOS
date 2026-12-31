@@ -268,7 +268,7 @@ struct IslamicEventBanner: View {
             .foregroundColor(now ? .white : accent)
             .padding(.horizontal, 9)
             .padding(.vertical, 4)
-            .background(Capsule().fill(now ? TravelingModeBanner.fill(for: accent, dark: colorScheme == .dark) : accent.opacity(0.14)))
+            .background(Capsule().fill(now ? accent.underWhiteText(dark: colorScheme == .dark) : accent.opacity(0.14)))
             .fixedSize()
     }
 

@@ -10,7 +10,8 @@ import SwiftUI
 
 #if HAS_QURAN
 /// The Quran settings' sub-screens, each a row on the Quran Settings root.
-enum SettingsQuranPage: String, CaseIterable, Hashable {
+enum SettingsQuranPage: String, CaseIterable, Hashable, Identifiable {
+    var id: Self { self }
     case recitation, readingView, arabicText, englishText, otherLanguages, testMode, highlightThemes, sunnahReminders, favorites
     /// The More Options pages behind Reading View and Arabic Text (Settings Redesign Design.md,
     /// section 3), named so a search result or a tip opens them on their own.
@@ -617,7 +618,7 @@ extension SettingsSearchEntry.Destination {
         #endif
         case .islamSettings, .islamPage: return .islam
         case .appearance, .appearancePage: return .appearance
-        case .aboutYou, .simpleMode, .youInNumbers, .usageRecording: return .general
+        case .aboutYou, .youInNumbers, .usageRecording: return .general
         #if HAS_ICLOUD_BACKUP
         case .cloudBackup, .cloudBackupMore: return .general
         #endif
@@ -697,7 +698,7 @@ extension SettingsSearchEntry {
         #endif
     }
 
-    /// The index minus entries that are unavailable right now (the Need a Hand? entries in Simple). The
+    /// The index minus entries that are unavailable right now. The
     /// semantic matches and Ask AI's settings lane read this, since they bypass `rank`.
     static func available() -> [SettingsSearchEntry] {
         all.filter { $0.isAvailable() }
@@ -832,7 +833,6 @@ enum SettingsSearchDestinationView {
         case .aboutYou: AboutYouSettingsView()
         case .youInNumbers: StatsHost(.you)
         case .usageRecording: UsageRecordingView()
-        case .simpleMode: SimpleModeSettingsView()
         #if HAS_ICLOUD_BACKUP
         case .cloudBackup: CloudBackupSettingsView()
         case .cloudBackupMore: CloudMoreOptionsView()

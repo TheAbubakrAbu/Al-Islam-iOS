@@ -37,14 +37,18 @@ final class StatsPageDoorsTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-travelAutomatic", "0",
                                "-travelTurnOnAutomatic", "0", "-travelTurnOffAutomatic", "0",
-                               "-seedBool", "simpleMode=0", "-launchTabIslam"]
+                               "-launchTabIslam"]
         app.launch()
         // The capsule itself, the road a person takes.
         let capsule = app.buttons["Stats"].firstMatch
         XCTAssertTrue(capsule.waitForExistence(timeout: 30), "the Islam tab has no Stats capsule")
         // The fourth of the row, past its edge until the Tutorial and Need a Hand? have been used. By frame:
         // asking a button past the edge whether it can be tapped fails the test.
-        if capsule.frame.midX > app.frame.maxX - 40 { app.buttons["About"].firstMatch.swipeLeft() }
+        if capsule.frame.midX > app.frame.maxX - 40 {
+            app.buttons["About"].firstMatch.swipeLeft()
+            // The row springs back from its end for about a second, and a tap meanwhile only stops it.
+            Thread.sleep(forTimeInterval: 2)
+        }
         capsule.tap()
         let bar = app.navigationBars["Islam Stats"]
         XCTAssertTrue(bar.waitForExistence(timeout: 8), "the capsule did not open Islam Stats")
@@ -104,7 +108,7 @@ final class StatsPageDoorsTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-travelAutomatic", "0",
                                "-travelTurnOnAutomatic", "0", "-travelTurnOffAutomatic", "0",
-                               "-seedBool", "simpleMode=0,showOtherQiraatReciters=1",
+                               "-seedBool", "showOtherQiraatReciters=1",
                                "-launchTabQuran", "-openQuranNumbers"]
         app.launch()
         XCTAssertTrue(app.navigationBars["Quran Stats"].waitForExistence(timeout: 30), "Quran Stats did not open")
@@ -191,7 +195,7 @@ final class StatsPageDoorsTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-travelAutomatic", "0",
                                "-travelTurnOnAutomatic", "0", "-travelTurnOffAutomatic", "0",
-                               "-seedBool", "simpleMode=0"] + arguments
+                               ] + arguments
         app.launch()
 
         let progress = app.buttons["View All Progress"].firstMatch
@@ -320,7 +324,7 @@ final class CreditsDoorsTests: XCTestCase {
 
     /// The menu every tile has. It was a dialog of two copies until 2026-12-29.
     func testHoldingAnAppIconOpensItsMenu() {
-        let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=0"])
+        let app = launch(["-launchTabIslam"])
         let icon = app.buttons["Al-Quran"].firstMatch
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 40) || app.buttons["Islam"].firstMatch.waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 8)
@@ -419,6 +423,43 @@ final class AutomaticQuestionTests: XCTestCase {
         XCTAssertTrue(keepOn.waitForNonExistence(timeout: 5))
         keep("4 kept")
     }
+
+    /// At a large accessibility text size the two answers can still be reached: the card ran off the screen
+    /// with both of them on it (2026-12-30).
+    func testBothAnswersAreReachedAtLargeText() {
+        let app = launch(["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"])
+        let keepOn = app.buttons["questionKeep"], turnOff = app.buttons["questionPutBack"]
+        XCTAssertTrue(keepOn.waitForExistence(timeout: 20))
+        if !turnOff.isHittable {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.75))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.4)))
+            Thread.sleep(forTimeInterval: 1)
+        }
+        keep("6 large text")
+        XCTAssertTrue(keepOn.exists, "the drag closed the card")
+        XCTAssertTrue(turnOff.isHittable, "Turn Off cannot be reached")
+        XCTAssertLessThan(turnOff.frame.maxY, app.frame.maxY)
+    }
+
+    /// The same card at the switch that caused it, in Settings.
+    func testTheSwitchInSettingsAsksAtItself() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-skipNotificationPrompt", "-launchTabSettings", "-settingsOpen", "travelingMode",
+                               "-calculationAutoChanged", "0", "-travelingMode", "0", "-seedClear", "automaticQuestionAside",
+                               "-seedBool", "travelTurnOnAutomatic=0,travelTurnOffAutomatic=0,travelAutomatic=0"]
+        app.launch()
+        let automatic = app.switches.matching(NSPredicate(format: "label CONTAINS 'Automatic Traveling Mode'")).firstMatch
+        XCTAssertTrue(automatic.waitForExistence(timeout: 30))
+        let place = automatic.frame
+        automatic.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+        let keepOn = app.buttons["questionKeep"]
+        guard keepOn.waitForExistence(timeout: 10) else { throw XCTSkip("this simulator is at its home city") }
+        keep("5 in Settings")
+        XCTAssertLessThan(abs(keepOn.frame.midY - place.midY), 320, "the card does not stand at the switch")
+        keepOn.tap()
+        XCTAssertTrue(keepOn.waitForNonExistence(timeout: 5))
+    }
 }
 
 /// Taking a bookmark off from the ayah's own sheet asks on a card at the tile that was tapped. Raised without a
@@ -431,7 +472,7 @@ final class RemovalQuestionTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-launchTabQuran", "-quranListMode", "-lastRead", "112:1", "-openRowSheet", "actions",
                                "-displayQiraah", "", "-travelingMode", "0", "-travelAutomatic", "0", "-travelTurnOnAutomatic", "0",
-                               "-seedBool", "simpleMode=0,THEfirstLaunch=0"]
+                               "-seedBool", "THEfirstLaunch=0"]
         app.launch()
         let mark = app.buttons.matching(NSPredicate(format: "label IN {'Bookmark', 'Bookmark Ayah', 'Bookmark Āyah'}")).firstMatch
         let marked = app.buttons.matching(NSPredicate(format: "label IN {'Unbookmark', 'Unbookmark Ayah', 'Unbookmark Āyah', 'Bookmarked'}")).firstMatch
@@ -456,7 +497,77 @@ final class RemovalQuestionTests: XCTestCase {
         shot.lifetime = .keepAlways
         add(shot)
         XCTAssertLessThan(abs(remove.frame.midY - tile.midY), 240, "the question does not stand at the tile")
+        // The alert it used to be stood mid-screen, near enough to pass the line above, with a Cancel on it.
+        if #available(iOS 26.0, *) { XCTAssertFalse(app.buttons["Cancel"].exists, "drawn as an alert") }
         remove.tap()
         XCTAssertTrue(remove.waitForNonExistence(timeout: 5))
+    }
+}
+
+/// The Tasbih Counter's card gives the list its room while the list is read, and still counts (2026-12-30).
+final class TasbihCardTests: XCTestCase {
+    private func keep(_ name: String) {
+        Thread.sleep(forTimeInterval: 1)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+
+    func testTheCardSlimsWhileTheListIsRead() throws {
+        continueAfterFailure = false
+        guard #available(iOS 18.0, *) else { throw XCTSkip("the card stays whole before iOS 18") }
+        MonkeyTests.skipQuiescenceWait()
+        let app = XCUIApplication()
+        app.launchArguments = ["-skipNotificationPrompt", "-launchTabIslam", "-islamDestination", "tasbihCounter",
+                               "-travelTurnOnAutomatic", "0", "-calculationAutoChanged", "0", "-seedBool", "THEfirstLaunch=0"]
+        app.launch()
+        let count = app.buttons["Count"].firstMatch, whole = app.buttons["Show More"].firstMatch
+        XCTAssertTrue(count.waitForExistence(timeout: 30))
+        XCTAssertFalse(whole.exists, "whole at the top of the page")
+        keep("1 whole")
+        // On the list, above the card: a swipe on the whole screen starts on the card, which does not scroll.
+        // More than once: on a busy Mac the launch cover is still over the page at the first swipe.
+        for _ in 0..<5 where !whole.exists {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.18)))
+            _ = whole.waitForExistence(timeout: 5)
+        }
+        XCTAssertTrue(whole.exists, "still whole after a scroll")
+        keep("2 slim")
+        let laps = app.staticTexts.matching(NSPredicate(format: "label MATCHES '[0-9]+ / [0-9]+'")).firstMatch
+        let before = laps.label
+        count.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertNotEqual(laps.label, before, "Count on the slim bar did not count")
+        XCTAssertTrue(whole.exists, "counting brought the whole card back")
+        whole.tap()
+        XCTAssertTrue(whole.waitForNonExistence(timeout: 5), "the chevron did not bring the card back")
+        keep("3 whole again")
+    }
+}
+
+/// A tip says one sentence, and the rest opens under it (2026-12-30).
+final class TipRowTests: XCTestCase {
+    func testTheRestOfATipOpensUnderIt() {
+        continueAfterFailure = false
+        MonkeyTests.skipQuiescenceWait()
+        let app = XCUIApplication()
+        app.launchArguments = ["-skipNotificationPrompt", "-launchTabSettings", "-settingsOpen", "tipsQuran",
+                               "-travelTurnOnAutomatic", "0", "-calculationAutoChanged", "0", "-seedBool", "THEfirstLaunch=0"]
+        app.launch()
+        let more = app.buttons["Show More"].firstMatch, less = app.buttons["Show Less"].firstMatch
+        for _ in 0..<4 where !more.waitForExistence(timeout: 8) { app.swipeUp() }
+        XCTAssertTrue(more.exists, "no tip has more to say")
+        XCTAssertFalse(less.exists)
+        more.tap()
+        XCTAssertTrue(less.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "a tip opened"
+        shot.lifetime = .keepAlways
+        add(shot)
+        less.tap()
+        XCTAssertTrue(less.waitForNonExistence(timeout: 5))
     }
 }

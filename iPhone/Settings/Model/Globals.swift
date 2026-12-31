@@ -1679,7 +1679,7 @@ enum QuranicInline {
     static func apply(to string: NSMutableAttributedString) {
         for range in ranges(in: string.string) {
             let size = (string.attribute(.font, at: range.location, effectiveRange: nil) as? UIFont)?.pointSize ?? 17
-            guard let face = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale) else { continue }
+            guard let face = UIFont(name: Settings.bareUthmaniFontName(for: Settings.currentUthmaniFontName), size: size * scale) else { continue }
             string.addAttribute(.font, value: face, range: range)
         }
     }
@@ -1752,7 +1752,7 @@ enum ArabicInline {
             if QuranicInline.isForeign(words) {
                 font = UIFont.roundedSystemFont(ofSize: size * systemScale)
             } else if run.quranic {
-                font = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale * lift)
+                font = UIFont(name: Settings.bareUthmaniFontName(for: Settings.currentUthmaniFontName), size: size * scale * lift)
             } else if face == .basic {
                 font = UIFont.roundedSystemFont(ofSize: size * systemScale * lift)
             } else {
@@ -1983,7 +1983,7 @@ enum ArabicPassage {
     static func apply(to string: NSMutableAttributedString, size: CGFloat, face: String, isAyah: Bool = false) {
         let whole = NSRange(location: 0, length: string.length)
         let isSystem = face == Settings.systemArabicFontName
-        let ayahFace = isSystem || face == Settings.hafsUthmaniProseFontName ? Settings.hafsUthmaniFontName : face
+        let ayahFace = isSystem ? Settings.hafsUthmaniFontName : Settings.bareUthmaniFontName(for: face)
         var bold: [NSRange] = []
         string.enumerateAttribute(.font, in: whole) { value, range, _ in
             if let current = value as? UIFont, current.fontDescriptor.symbolicTraits.contains(.traitBold) { bold.append(range) }
@@ -2092,7 +2092,7 @@ extension Text {
             return
         }
         let string = text as NSString
-        let face = Font.custom(Settings.hafsUthmaniFontName, size: size * QuranicInline.scale, relativeTo: style)
+        let face = Font.custom(Settings.bareUthmaniFontName(for: Settings.currentUthmaniFontName), size: size * QuranicInline.scale, relativeTo: style)
         var result = Text(verbatim: "")
         var cursor = 0
         for range in found {
@@ -2886,21 +2886,37 @@ struct EmptyDoor: View {
 
 #if os(iOS)
 /// What a page looks like before it is there, in outline (see `PageOpening`).
-enum SkeletonShape {
-    /// Cards of rows: a settings page, a resource, an index.
+enum SkeletonShape: Equatable {
+    /// Cards of rows: a settings page, an index, what a sheet holds.
     case list
-    /// Cards of rows and nothing over them: what a sheet holds.
-    case sheet
+    /// The same under a hero card: a resource of the Islam tab.
+    case resource
     /// A hero and cards of text.
     case article
     /// A surah as a list: an ayah to a card.
     case ayahs
     /// A hadith chapter: a longer card each.
     case hadiths
-    /// A page of the mushaf: fifteen lines and no card.
-    case mushaf
     /// Rows alone, for a section whose card the list draws (`LoadingRows`).
     case rows
+    /// The same for rows of Arabic over its translation: ayahs a search finds.
+    case ayahRows
+    /// A picture being made, to share.
+    case picture
+    /// What the page itself draws, from what will stand on it (a page of the mushaf, `MushafOutline`).
+    case drawn(SkeletonDrawing)
+}
+
+/// An outline drawn by the page it is of.
+struct SkeletonDrawing: Equatable {
+    /// What it is of: the same is not drawn twice.
+    let id: String
+    /// Which way its light passes over it: the way it is read.
+    let leftToRight: Bool
+    /// On a canvas of this size: the bars, and what wears the reader's color.
+    let draw: @MainActor (CGSize) -> (bars: CGPath, tints: CGPath)
+
+    static func == (one: Self, other: Self) -> Bool { one.id == other.id && one.leftToRight == other.leftToRight }
 }
 
 /// A page on its way in (Abu, 2026-12-30: "In any place there is lag to open have the skeleton thing hiding
@@ -2911,6 +2927,11 @@ enum SkeletonShape {
 /// third of a second. Now the page slides in at once on a skeleton (`SkeletonPage`, Placeholders.swift),
 /// its title and buttons already in place, and its list is built behind it.
 ///
+/// Only a page that takes its time does (Abu, the same day: "I think a cause of the lag is the skeleton, so
+/// maybe only show skeleton for slow things that last a while"). A quick page opens whole, as pages always
+/// did: a few frames of gray in front of one that needs no more than that was a hiccup of its own. `PagePace`
+/// knows which is which on this device.
+///
 /// One per push or sheet, handed down by `OpeningHost` (every `LazyDestination`, so nearly every push in the
 /// app, and every sheet's presentation modifier). The list style reads it (`OpensOnSkeleton`), so a page
 /// needs nothing of its own. A tab's root has none and opens as it always did.
@@ -2918,16 +2939,76 @@ enum SkeletonShape {
 final class PageOpening: ObservableObject {
     enum Stage { case skeleton, building, shown }
 
-    @Published private(set) var stage: Stage
+    /// Not `@Published`: a quick page is whole before its first frame, which is settled while it is drawn (`meet`).
+    private(set) var stage: Stage { willSet { if met { objectWillChange.send() } } }
     /// The outline over a page that is up while its rows are changed for others (`cover`).
     @Published private(set) var covered: SkeletonShape?
     private var began: Bool
+    private var met: Bool
+    private let heavy: Bool
+    private var name = ""
     private var waiting: [@MainActor () -> Void] = []
 
-    /// `shown`: a page that must be whole from its first frame.
-    init(shown: Bool = false) {
+    /// What a page loads while its skeleton is up. SwiftUI redraws a view for a `@State` only once the view has
+    /// READ it, and what only a row reads, or the closure of a `ScrollViewReader`, nobody has read yet: set as the
+    /// page appears, it was never drawn (the city's sheet said "No prayer times available" for the reader's own
+    /// city, 2026-12-30). So a page drawn while an opening is under way reads its turn too (`watch`, called by
+    /// everything a page's body names on its way to a gate), and is drawn again as its rows are made.
+    private let turn: AnyObject?
+    private struct UnderWay { weak var opening: PageOpening? }
+    private static var underWay: [UnderWay] = []
+
+    static func watch() {
+        guard #available(iOS 17, *) else { return }
+        for one in underWay { _ = (one.opening?.turn as? OpeningTurn)?.count }
+    }
+
+    private func redrawPage() {
+        settled()
+        if #available(iOS 17, *) { (turn as? OpeningTurn)?.count += 1 }
+    }
+
+    private func settled() { Self.underWay.removeAll { $0.opening == nil || $0.opening === self } }
+
+    /// For a page that is a view of its own. Whole before iOS 17, where a page cannot watch its opening.
+    static func ofPage(heavy: Bool = false) -> PageOpening {
+        if #available(iOS 17, *) { return PageOpening(heavy: heavy) }
+        return PageOpening(shown: true)
+    }
+
+    /// `shown`: a page that must be whole from its first frame. `heavy`: one to take for slow until it is known.
+    init(shown: Bool = false, heavy: Bool = false) {
         stage = shown ? .shown : .skeleton
         began = shown
+        met = shown
+        self.heavy = heavy
+        if #available(iOS 17, *), !shown { turn = OpeningTurn() } else { turn = nil }
+        guard !shown else { return }
+        Self.underWay.removeAll { $0.opening == nil }
+        Self.underWay.append(UnderWay(opening: self))
+    }
+
+    /// The page is about to be drawn for the first time: whole, if it is quick here. One that has not been
+    /// timed yet goes by its outline: those that name one of their own are the long ones.
+    func meet(_ page: @autoclosure () -> String, shape: SkeletonShape) {
+        guard !met else { return }
+        name = page()
+        if PagePace.isQuick(name, untimed: shape == .list && !heavy) {
+            stage = .shown
+            began = true
+            settled()
+            time(name)
+        }
+        met = true
+    }
+
+    /// From now to the first frame with the page in it.
+    private func time(_ name: String) {
+        let started = CACurrentMediaTime()
+        Task { @MainActor in
+            await FrameWait.frames(1)
+            PagePace.took(name, CACurrentMediaTime() - started)
+        }
     }
 
     fileprivate func built(_ action: @escaping @MainActor () -> Void) {
@@ -2941,26 +3022,37 @@ final class PageOpening: ObservableObject {
     }
 
     /// For a page that is up and about to lay out other rows (another surah, another chapter, the list for
-    /// the mushaf): the skeleton goes over it at once, `change` is made when that is on the screen, and it
-    /// lifts as the new rows are laid out. The page stays where it is, with all it knows.
-    func cover(_ shape: SkeletonShape, _ change: @escaping @MainActor () -> Void) {
+    /// the mushaf). Quick ones just change. For the others the skeleton goes over the page at once, `change`
+    /// is made when that is on the screen, and it lifts as the new rows are laid out. The page stays where it
+    /// is, with all it knows.
+    func cover(_ shape: SkeletonShape, as page: String, _ change: @escaping @MainActor () -> Void) {
         guard stage == .shown, covered == nil else { change(); return }
+        let name = "to " + page
+        guard !PagePace.isQuick(name, untimed: false) else {
+            time(name)
+            change()
+            return
+        }
         covered = shape
         Task { @MainActor in
-            await FrameWait.frames(2)
+            await FrameWait.frames(1)
             let started = CACurrentMediaTime()
             change()
             await FrameWait.frames(2)
-            if CACurrentMediaTime() - started < Self.blink {
-                covered = nil
-            } else {
-                withAnimation(.easeOut(duration: 0.2)) { covered = nil }
-            }
+            Self.lift(name, since: started) { covered = nil }
         }
     }
 
-    /// A build shorter than this is a blink: what it made takes the skeleton's place outright.
-    private static let blink: CFTimeInterval = 0.12
+    /// The page is there: outright after a blink, else fading in over its skeleton.
+    private static func lift(_ name: String, since started: CFTimeInterval, _ change: () -> Void) {
+        let took = CACurrentMediaTime() - started
+        PagePace.took(name, took)
+        if took < 0.1 {
+            change()
+        } else {
+            withAnimation(.easeOut(duration: 0.15)) { change() }
+        }
+    }
 
     private func runWaiting() {
         let ready = waiting
@@ -2988,15 +3080,14 @@ final class PageOpening: ObservableObject {
             let took = (CACurrentMediaTime() - made) * 1000
             let names = String(reflecting: page).split { !$0.isLetter && $0 != "." }
                 .filter { $0.hasPrefix("iPhone.") }.map { $0.dropFirst(7) }.prefix(4).joined(separator: ">")
-            Self.write(String(format: "%@ after %.0f ms: %@", began ? "skeleton" : "WHOLE", took, names))
+            Self.write(String(format: "%@ after %.0f ms: %@ %@", stage == .shown ? "whole" : "skeleton", took, name, names))
         }
     }
     #endif
 
-    /// The skeleton is on the page. Two frames later, when it is on the SCREEN and the slide has begun, the
+    /// The skeleton is on the page. A frame later, when it is on the SCREEN and the slide has begun, the
     /// content is built behind it; the slide and the skeleton's pulse are the render server's, so they go on
-    /// while the main thread is busy. A page that was ready in a blink takes the skeleton's place outright;
-    /// one that took longer fades in over it.
+    /// while the main thread is busy.
     func begin() {
         guard !began else { return }
         #if DEBUG
@@ -3005,25 +3096,91 @@ final class PageOpening: ObservableObject {
         #endif
         began = true
         Task { @MainActor in
-            await FrameWait.frames(2)
+            await FrameWait.frames(1)
             let started = CACurrentMediaTime()
             stage = .building
-            await FrameWait.frames(2)
+            redrawPage()
+            await FrameWait.frames(1)
             if !waiting.isEmpty {
                 runWaiting()
                 await FrameWait.frames(2)
             }
-            let took = CACurrentMediaTime() - started
             #if DEBUG
-            if Self.traces { Self.write(String(format: "built in %.0f ms", took * 1000)) }
+            if Self.traces { Self.write(String(format: "built in %.0f ms: %@", (CACurrentMediaTime() - started) * 1000, name)) }
             #endif
-            if took < Self.blink {
-                stage = .shown
-            } else {
-                withAnimation(.easeOut(duration: 0.2)) { stage = .shown }
-            }
+            Self.lift(name, since: started) { stage = .shown }
         }
     }
+}
+
+@available(iOS 17, *)
+@Observable
+private final class OpeningTurn {
+    var count = 0
+}
+
+/// How long each page takes to build on this device, by the place in the code that draws its list: what
+/// decides whether it opens whole or on its skeleton (`PageOpening`). Learned as the pages open, and kept
+/// until the next version, whose pages are other pages.
+///
+/// Measured on 2026-12-30, ten Settings pages three ways (a simulator on a crowded Mac, 150 to 400 ms a
+/// page). Whole: that long before anything moved. Always a skeleton: moving after 75 ms, and there 60 to 80
+/// ms LATER than whole. A plain page whose gray waited a quarter of a second: as soon as whole, but it slid
+/// in empty, which looked worst of all. So the choice is made before the page is drawn.
+@MainActor
+enum PagePace {
+    /// The longest a tap is held for a page to open whole.
+    static let limit: CFTimeInterval = 0.15
+
+    private struct Record: Codable { var version: String, pace: [String: Double] }
+    private static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+    private static let file = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?.appendingPathComponent("page-pace.json")
+    private static var saving = false
+    /// The pages this launch has opened.
+    private static var opened: Set<String> = []
+    private static var pace: [String: Double] = {
+        guard let file, let data = try? Data(contentsOf: file), let record = try? JSONDecoder().decode(Record.self, from: data),
+              record.version == version else { return [:] }
+        return record.pace
+    }()
+
+    /// The first opening of a launch is a page of its own: it reads the fonts, the symbols and the code, and
+    /// takes two or three times what the next one does (the Prayer Tracker 257 ms, then 123).
+    private static func key(_ page: String) -> String { opened.contains(page) ? page : first(page) }
+    private static func first(_ page: String) -> String { page + " first" }
+
+    static func isQuick(_ page: String, untimed: Bool) -> Bool {
+        #if DEBUG
+        // `-openingWay whole|skeleton`: every page that way, for a film or a measurement.
+        if let way { return way == "whole" }
+        #endif
+        if let known = pace[key(page)] { return known < limit }
+        // Quick on its first opening is quick on the next.
+        return untimed || pace[first(page)].map { $0 < limit } ?? false
+    }
+
+    /// Falls at once and rises by half, so one busy moment does not make a slow page of a quick one for long.
+    static func took(_ page: String, _ seconds: CFTimeInterval) {
+        let took = min(seconds, 1), key = key(page)
+        pace[key] = pace[key].map { min(took, ($0 + took) / 2) } ?? took
+        opened.insert(page)
+        guard !saving, let file else { return }
+        saving = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            saving = false
+            let record = Record(version: version, pace: pace)
+            DispatchQueue.global(qos: .utility).async { try? JSONEncoder().encode(record).write(to: file, options: .atomic) }
+        }
+    }
+
+    #if DEBUG
+    private static let way: String? = {
+        let all = ProcessInfo.processInfo.arguments
+        guard !all.contains("-holdSkeleton") else { return "skeleton" }
+        guard let at = all.firstIndex(of: "-openingWay"), all.indices.contains(at + 1) else { return nil }
+        return all[at + 1]
+    }()
+    #endif
 }
 
 /// Waits for whole frames of the display, which a sleep cannot promise.
@@ -3060,7 +3217,7 @@ private final class FrameWait: NSObject {
 
 /// Hands a page its `PageOpening`.
 struct OpeningHost<Content: View>: View {
-    @State private var opening = PageOpening()
+    @State private var opening = PageOpening.ofPage()
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -3074,6 +3231,7 @@ struct OpeningHost<Content: View>: View {
 #else
 /// The watch and the widgets open their pages whole.
 final class PageOpening {
+    static func watch() {}
     @MainActor fileprivate func built(_ action: @escaping @MainActor () -> Void) { DispatchQueue.main.async { action() } }
 }
 #endif
@@ -4377,6 +4535,7 @@ enum NewerSymbol {
         "book.pages": (.iOS17, "book"),
         "book.pages.fill": (.iOS17, "book.fill"),
         "calendar.badge.checkmark": (.iOS17, "calendar"),
+        "car.side.fill": (.iOS16_1, "car.fill"),
         "character.magnify": (.iOS17, "text.magnifyingglass"),
         "character.square.ar": (.iOS18, "character.textbox.ar"),
         "ear.badge.waveform": (.iOS17, "ear.and.waveform"),

@@ -632,12 +632,17 @@ struct ArabicFaceTiles<Face: Hashable>: View {
 /// What a line of the reader says, under the switch that shows it: its own words for one ayah.
 struct SettingsSampleLine: View {
     let text: String
+    /// The size it is read in, where the page is about that; the page's own small text otherwise.
+    var size: Double? = nil
 
-    init(_ text: String) { self.text = text }
+    init(_ text: String, size: Double? = nil) {
+        self.text = text
+        self.size = size
+    }
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
+            .font(size.map { .system(size: $0) } ?? .subheadline)
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

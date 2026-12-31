@@ -29,11 +29,11 @@ SLICES = {
          'classicLookInLowPower', 'liquidGlassEverywhere', 'showAccentGlow', 'alIslamGlow', 'colorSchemeString',
          'userBackgroundRaw', 'hideTransliterationMarks', 'quranicSukoon', 'quranicMadd'}),
     'SystemSettings': (
-        'App-wide switches no tab owns: onboarding flags, Simple Mode, Advanced, haptics, keep screen on, '
+        'App-wide switches no tab owns: onboarding flags, Advanced, haptics, keep screen on, '
         'the launch tab, grid modes, help doors, tab sections, the daily rollover hour.',
         {'firstLaunch', 'aboutYouVersionSeen', 'cloudOfferVersionSeen', 'welcomeVersionSeen', 'startHereHidden', 'startHereVisitedRaw',
          'helpDoorsHiddenRaw', 'helpDoorsCollapsedRaw', 'tabSectionChoicesRaw', 'tabSectionsCollapsedRaw', 'launchTabRaw', 'launchTabChosen', 'hapticOn', 'keepScreenOnRaw',
-         'advancedSettings', 'simpleMode', 'gridMode', 'gridModeIslamRaw',
+         'advancedSettings', 'gridMode', 'gridModeIslamRaw',
          'gridModeSettingsRaw', 'dailyRolloverAtFajr', 'showJumpRail', 'showJuzRail', 'tutorialNudgesSeenRaw', 'needAHandOpenedRaw'}),
     'AdhanSettings': (
         'Prayer times, notifications, nagging, adhan sounds, travel, calculation, the sky and the '
@@ -60,13 +60,13 @@ SLICES = {
          'mushafTwoPageSpread', 'mushafPageLanguage', 'mushafPDFAppearance', 'mushafHafsPDFEdition',
          'showMuqattaatHelper', 'showSimilarAyahCounts', 'showAyahInformation', 'showSurahInformation', 'beginnerMode', 'quranSortModeRaw',
          'quranSortDirectionRaw', 'khatmGroupByJuz', 'searchForSurahs', 'saveLastReadAyah', 'saveLastListenedSurah',
-         'saveLastListenedAyah', 'showAyahOfTheDay', 'showWordOfTheDay', 'displayQiraah', 'qiraatComparisonMode',
+         'saveLastListenedAyah', 'showAyahOfTheDay', 'showWordOfTheDay', 'displayQiraah',
          'showOtherQiraatReciters', 'betaQiraatEnabled', 'acceptedBetaQiraatNotice', 'riwayahTajweedHiddenRules',
          'showRiwayahReadingRules', 'riwayahReadingRulesFullColor',
          'tajweedCustomColors', 'showArabicText', 'highlightAllahNames', 'keepAyahSheetOpen', 'keepAyahSheetOpenOnPlay', 'waslSignRaw',
          'ayahSheetKeepsScreenOn', 'ayahPreviewCardScale',
          'cleanArabicText', 'removeArabicDots', 'showTransliteration', 'showEnglishSaheeh', 'showEnglishMustafa',
-         'showTranslationFootnotes',
+         'showTranslationFootnotes', 'transliterationSizeStep', 'saheehSizeStep', 'clearQuranSizeStep',
          'quranTranslationID', 'quranTranslationStamp', 'translationVoiceID', 'translationVoiceArabicFirst',
          'showPageJuzDividers', 'showFullSurahRow', 'showRevelationNumber', 'englishFontSize', 'fontArabic', 'fontArabicSize', 'useFontArabic',
          'arabicScriptStyleRaw', 'automaticKhatmCompletion', 'highlightPlayingWords', 'westernAyahNumbers'}),

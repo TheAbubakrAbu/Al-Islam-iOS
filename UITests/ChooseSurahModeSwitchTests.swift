@@ -113,10 +113,11 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Sūrah \(id),")).firstMatch
     }
 
-    private func launch(_ arguments: [String], grid: Bool = false) -> XCUIApplication {
+    /// `switches`: settings to start with ("showArabicText=1,..."). The app reads one `-seedBool` alone.
+    private func launch(_ arguments: [String], grid: Bool = false, switches: String = "") -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabQuran",
-                               "-seedBool", "simpleMode=0,quranGridMode=\(grid ? 1 : 0)", "-quranSortMode", "surah",
+                               "-seedBool", "quranGridMode=\(grid ? 1 : 0)" + (switches.isEmpty ? "" : "," + switches), "-quranSortMode", "surah",
                                "-seedString", "quranSortDirection=ascending"] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
@@ -181,7 +182,6 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         XCTFail("the Choose Surah sheet is still open after tapping surah \(id)")
     }
 
-    /// Opens Reading Options and taps List, Pages or Printed PDF.
     /// The title menu's pairs (Abu, 2026-12-29: "left and right Surah left and right juz and only on list left and right
     /// page"): the menu stays open from tap to tap and its names move with the reader. Then the next surah opens at its own
     /// first ayah, whatever was landed on in the one before it (it opened at 3:142 after 2:142 and a step to juz 3).
@@ -189,25 +189,67 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         var app = launch(["-quranListMode", "-lastRead", "2:142"])
         openTitleMenu(app)
         XCTAssertTrue(step(app, "Page 21").exists)
+        // Under the star and Surah Info, with only Test Mode below; the list's arrows are up and down, the one before first.
+        let previous = step(app, "1 Al-Fātiḥah").frame, next = step(app, "3 Āli .Imrān").frame
+        XCTAssertLessThan(previous.midX, next.midX)
+        XCTAssertGreaterThan(previous.minY, app.buttons["Sūrah Info"].frame.midY)
+        XCTAssertLessThan(step(app, "Page 23").frame.midY, testMode(app).frame.midY)
+        XCTAssertEqual(step(app, "Juz.? 3").frame.height, next.height, accuracy: 2, "the juz pair is another height than the surah pair")
         step(app, "Page 23").tap()
         XCTAssertTrue(step(app, "Page 24").waitForExistence(timeout: 5), "the menu closed, or did not move on to page 23")
         XCTAssertTrue(step(app, "Page 22").exists)
-        step(app, "3", of: "Juz").tap()
+        step(app, "Juz.? 3").tap()
         XCTAssertTrue(step(app, "Page 43").waitForExistence(timeout: 5), "juz 3 begins on page 42")
-        step(app, "Imrān").tap()
+        step(app, "3 Āli .Imrān").tap()
         XCTAssertTrue(step(app, "Page 51").waitForExistence(timeout: 5), "Ali Imran did not open at its beginning, page 50")
-        step(app, "Al-Baqarah").tap()
-        step(app, "Al-Fātiḥah").tap()
+        step(app, "2 Al-Baqarah").tap()
+        step(app, "1 Al-Fātiḥah").tap()
         XCTAssertTrue(step(app, "Page 2").waitForExistence(timeout: 5))
-        let end = app.buttons.matching(NSPredicate(format: "label CONTAINS 'First Sūrah'")).firstMatch
+        let end = step(app, "First Sūrah")
         XCTAssertTrue(end.exists && !end.isEnabled, "nothing is before al-Fatihah, and the button says so")
 
         app = launch(["-quranPageMode", "-mushafPageLanguage", "arabic", "-lastRead", "60:1"])
         openTitleMenu(app)
         XCTAssertFalse(step(app, "Page 550").exists, "a page is turned by a swipe")
-        step(app, "29", of: "Juz").tap()
-        XCTAssertTrue(step(app, "30", of: "Juz").waitForExistence(timeout: 8))
-        XCTAssertTrue(step(app, "Al-Qalam").exists, "juz 29 opens on al-Mulk")
+        // A mushaf turns to the right: what is next stands on the left.
+        XCTAssertLessThan(step(app, "61 Aṣ-Ṣaff").frame.midX, step(app, "59 Al-Ḥashr").frame.midX)
+        XCTAssertLessThan(step(app, "Juz.? 29").frame.midX, step(app, "Juz.? 27").frame.midX)
+        step(app, "Juz.? 29").tap()
+        XCTAssertTrue(step(app, "Juz.? 30").waitForExistence(timeout: 8))
+        XCTAssertTrue(step(app, "68 Al-Qalam").exists, "juz 29 opens on al-Mulk")
+    }
+
+    /// Reading Options in the list: each of the texts is a switch, and the menu stays open under it; the font is chosen
+    /// there, and Customize opens the English's own page (Abu, 2026-12-30).
+    func testReadingOptionsTurnTheListsTextsOnAndOff() {
+        // The switches are saved: whatever becomes of this test, the ones after it find the Arabic on.
+        addTeardownBlock { [self] in
+            _ = launch([], switches: "showArabicText=1,showEnglishSaheeh=1,showEnglishMustafa=0,showTransliteration=1")
+        }
+        let app = launch(["-quranListMode", "-lastRead", "94:6"],
+                         switches: "showArabicText=1,showEnglishSaheeh=1,showEnglishMustafa=0,showTransliteration=0")
+        let menu = app.buttons["readerModeButton"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 15), "no Reading Options on screen")
+        Thread.sleep(forTimeInterval: 3)
+        menu.tap()
+        let clear = app.buttons["Clear Quran"].firstMatch, saheeh = app.buttons["Ṣaḥīḥ"].firstMatch
+        XCTAssertTrue(clear.waitForExistence(timeout: 5), "Reading Options has no Clear Quran")
+        clear.tap()
+        XCTAssertTrue(saheeh.waitForExistence(timeout: 2), "the menu closed")
+        saheeh.tap()
+        app.buttons["Arabic"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(clear.isEnabled, "the last text on can be turned off")
+        app.buttons["Arabic"].firstMatch.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Arabic Font'")).firstMatch.waitForExistence(timeout: 5),
+                      "no Arabic font in Reading Options")
+        app.buttons["Customize"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["English Text"].waitForExistence(timeout: 8), "Customize did not open the English's page")
+        XCTAssertTrue(app.steppers.firstMatch.waitForExistence(timeout: 5), "no size of its own for a line that is on")
+        // An open menu hides the reader from the test, so what the switches did is looked at once it is alone again.
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Clear Quran (Mustafa Khattab)"].firstMatch.waitForExistence(timeout: 5), "the Clear Quran did not come on")
+        XCTAssertFalse(app.staticTexts["Saheeh International"].firstMatch.exists, "Saheeh International is still on")
     }
 
     private func openTitleMenu(_ app: XCUIApplication) {
@@ -218,13 +260,17 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         XCTAssertTrue(app.buttons["Choose Sūrah"].waitForExistence(timeout: 5), "the title opened no menu")
     }
 
-    /// A side of a pair: the arrow is part of its words, so "Page 2" is not "Page 21".
-    private func step(_ app: XCUIApplication, _ name: String, of unit: String = "") -> XCUIElement {
-        let tail = "[^0-9]*$"
-        return app.buttons.matching(NSPredicate(format: "label MATCHES %@", "(?s)(\u{2039}|Previous|Next|\(unit)).*" + name + tail))
-            .firstMatch
+    /// A side of a pair, by all of its name ("Page 2" is not "Page 21"). A menu has no other label for it: which side it
+    /// is, is where it stands.
+    private func step(_ app: XCUIApplication, _ name: String) -> XCUIElement {
+        app.buttons.matching(NSPredicate(format: "label MATCHES %@", name)).firstMatch
     }
 
+    private func testMode(_ app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Test Mode'")).firstMatch
+    }
+
+    /// Opens Reading Options and taps List, Pages or Printed PDF.
     private func switchReadingMode(_ app: XCUIApplication, to item: String) {
         let menu = app.buttons["readerModeButton"]
         XCTAssertTrue(menu.waitForExistence(timeout: 10), "no Reading Options on screen")

@@ -89,10 +89,10 @@ Rows, +1 and its long press menu, today summary, pace, history and ⋯ menu. All
 
 ### Task 4: Doors into it (Adhan tab)
 - A Prayer Tracker section next to TO MAKE UP. When a ledger exists, the Missed Prayers section footer points to it.
-- A Qada Prayers row in the Adhan tab's PRAYER TRACKER section, under History & Insights. (First built as a capsule in `TabCapsuleRow`; moved on 2026-12-06.)
+- A Qada Prayers row in the Adhan tab's PRAYER TRACKER section, under View Full Prayer Tracker. (First built as a capsule in `TabCapsuleRow`; moved on 2026-12-06.)
 - An optional At a Glance line: "Qada: 412 left · 2 today".
 - No switch of its own: it shows and hides with the PRAYER TRACKER section.
-- Simple Mode: hidden until a ledger exists. Once there is one, it stays.
+- (Simple Mode, which hid it until a ledger existed, went on 2026-12-30.)
 
 ### Task 5: Reminder
 One daily local notification. It's skipped on days the goal is already met.
@@ -137,7 +137,7 @@ The three open questions were answered with the plan's defaults, and Abu left th
   - The setup sheet has Enter Amounts and From a Date, Include Witr, Add My Missed Prayers and the totals, and the standard X and checkmark.
 - **Doors:**
   - QADA PRAYERS on the Prayer Tracker page, under TO MAKE UP.
-  - A Qada Prayers row in the Adhan tab's PRAYER TRACKER section, under History & Insights (`QadaDoorLabel`, shared with the tracker page). Abu, 2026-12-06, moved it there from a capsule in the row under the location ("nah put it in prayer tracker"); the capsule's switch (`TabSection.adhanQada`) went with it.
+  - A Qada Prayers row in the Adhan tab's PRAYER TRACKER section, under View Full Prayer Tracker (`QadaDoorLabel`, shared with the tracker page). Abu, 2026-12-06, moved it there from a capsule in the row under the location ("nah put it in prayer tracker"); the capsule's switch (`TabSection.adhanQada`) went with it.
   - Simple Mode hides that row until a count is set up (`SimpleTrim.qadaRow`; the Simple Mode Guide's table was regenerated).
 - **DEBUG launch arguments:** `-openQada` makes the page the Adhan tab's root (as `-openPrayerTracker` does), `-openQadaSetup` opens the setup sheet over it, and `-seedQadaDemo` seeds a count and two weeks of history on a simulator with none.
 - **Article:** How to Make Up Missed Prayers (`MissedPrayerView`, both lengths, and its diagrams copy in ArticleVisuals.swift) lists the "not made up" view first, names Ibn Baz, Ibn al-Uthaymin and al-Albani with it, adds "Was it sleep, or was it on purpose?" to its questions, and cites the three Ibn Baz fatwas and IslamQA 111783. The Ask AI corpus (`Scripts/build_islam_corpus.py`) still needs a rebuild: on 2026-12-06 it stopped on another chat's re-exported bukhari.hpk (ScienceOfHadith.swift's `bukhari:5472` range).

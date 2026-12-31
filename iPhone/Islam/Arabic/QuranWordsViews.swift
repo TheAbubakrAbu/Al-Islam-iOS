@@ -31,6 +31,10 @@ struct QuranWordsView: View {
     /// A word tapped on the most-common chart: its card, as a row of a tier opens it.
     @State private var studied: QuranWord?
     @State private var confirmReset = false
+    #if HAS_QURAN
+    /// How many roots and words the two doors hold.
+    @State private var lexiconCounts: [LexiconQuery.Side: Int] = [:]
+    #endif
 
     #if DEBUG
     @State private var debugTier: QuranWordsTier?
@@ -62,6 +66,7 @@ struct QuranWordsView: View {
                     #endif
                     tiersSection(vocabulary)
                     #if HAS_QURAN
+                    lexiconSection
                     tajweedSection
                     #endif
                     reviewSection(vocabulary)
@@ -232,6 +237,28 @@ struct QuranWordsView: View {
     }
 
     #if HAS_QURAN
+    /// Beyond the 500: every root of the Quran and every dictionary word, right under the tiers (Abu, 2026-12-31:
+    /// "have a place where I can view all roots and all words and which ones are most common in the Quran").
+    private var lexiconSection: some View {
+        Section {
+            ForEach(LexiconQuery.Side.allCases, id: \.self) { side in
+                NavigationLink(destination: LazyDestination { QuranLexiconView(side: side) }) {
+                    HStack(spacing: 8) {
+                        TajweedLinkLabel(systemImage: side.systemImage, title: side.title, caption: side.caption)
+                        Spacer(minLength: 0)
+                        if let count = lexiconCounts[side] { CountPill(count: count, inRow: true) }
+                    }
+                }
+            }
+        } header: {
+            StudySectionHeader(String(localized: "LOOK THEM ALL UP"), systemImage: "text.magnifyingglass")
+        }
+        .task {
+            guard lexiconCounts.isEmpty, let lexicon = await QuranLexiconStore.shared.loaded() else { return }
+            lexiconCounts = [.roots: lexicon.roots.count, .words: lexicon.words.count]
+        }
+    }
+
     /// The rules of tajweed counted the way the words are, right under the words (Abu, 2026-11-30,
     /// making Quran Words an Islam resource: "learn common words of the quran (include the tajweed
     /// stuff)"). It sat at the foot of THE NUMBERS before, under the chart.
@@ -424,6 +451,18 @@ struct QuranWordsTierView: View {
     @State private var studied: QuranWord?
     @State private var session: QuranWordsSessionView.Mode?
 
+    /// Every word of the Quran as one bar: a slice a tier, this one lit, then the words no tier has.
+    private var slices: [DataSplitBar.Part] {
+        let shares = vocabulary.tiers.map { (tier: $0, share: vocabulary.share(of: $0)) }
+        let rest = max(100 - shares.reduce(0) { $0 + $1.share }, 0)
+        return shares.map { entry in
+            DataSplitBar.Part(id: entry.tier.id, value: entry.share,
+                              color: entry.tier.id == tier.id ? appearance.accent : appearance.accent.opacity(0.25),
+                              spoken: QuranWordsFormat.percent(entry.share), heading: entry.tier.title)
+        } + [DataSplitBar.Part(id: "rest", value: rest, color: Color.primary.opacity(0.1),
+                               spoken: QuranWordsFormat.percent(rest), heading: String(localized: "All the other words"))]
+    }
+
     var body: some View {
         let knownCount = known.knownCount(in: tier.words)
         let record = progress.record(for: tier)
@@ -440,6 +479,7 @@ struct QuranWordsTierView: View {
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
+                        DataSplitBar(parts: slices, height: 22)
                         Text("These \(tier.words.count) words, with every form of each, make up this share of everything you recite. You know \(knownCount) of them.")
                             .font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
@@ -516,8 +556,13 @@ struct QuranWordRow: View {
 
     let word: QuranWord
     let isKnown: Bool
+    /// Its place among the most common, left out where the list is in another order.
+    var showsRank = true
+    /// Left out on the page of the root itself.
+    var showsRoot = true
     let open: () -> Void
-    let toggleKnown: () -> Void
+    /// Nil where the list is for looking up, not for learning (All Roots and Words): no mark to set.
+    var toggleKnown: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 10) {
@@ -526,11 +571,15 @@ struct QuranWordRow: View {
                 open()
             } label: {
                 HStack(spacing: 10) {
-                    Text("\(word.rank)")
-                        .font(.caption.weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(minWidth: 26, alignment: .leading)
+                    if showsRank {
+                        Text(word.rank.formatted())
+                            .font(.caption.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(minWidth: 26, alignment: .leading)
+                    }
 
                     VStack(alignment: .leading, spacing: 3) {
                         Text(word.meaning)
@@ -538,7 +587,7 @@ struct QuranWordRow: View {
                             .foregroundColor(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 6) {
-                            if !word.root.isEmpty {
+                            if !word.root.isEmpty, showsRoot {
                                 // The reader's Islam-tab face, not the system one (Abu, 2026-12-09).
                                 Text(word.root)
                                     .islamArabicFace(base: 12, relativeTo: .caption)
@@ -550,7 +599,7 @@ struct QuranWordRow: View {
                                     .font(.caption.weight(.semibold))
                                     .foregroundColor(appearance.accent)
                             }
-                            Text("\(word.uses) times")
+                            Text(word.uses == 1 ? String(localized: "Once in the Quran") : String(localized: "\(word.uses) times"))
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
@@ -573,19 +622,21 @@ struct QuranWordRow: View {
             .accessibilityLabel(Text("\(word.arabic), \(word.meaning), \(word.uses) times"))
             .accessibilityHint(Text("Opens the word in the Quran"))
 
-            Button {
-                Settings.shared.hapticFeedback()
-                toggleKnown()
-            } label: {
-                Image(systemName: isKnown ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundColor(isKnown ? appearance.accent : .secondary.opacity(0.6))
-                    .frame(width: 32, height: 32)
-                    .contentShape(Rectangle())
+            if let toggleKnown {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    toggleKnown()
+                } label: {
+                    Image(systemName: isKnown ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundColor(isKnown ? appearance.accent : .secondary.opacity(0.6))
+                        .frame(width: 32, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(Text(isKnown ? "Known" : "Not marked known"))
+                .accessibilityHint(Text(isKnown ? "Removes the known mark" : "Marks the word known"))
             }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(Text(isKnown ? "Known" : "Not marked known"))
-            .accessibilityHint(Text(isKnown ? "Removes the known mark" : "Marks the word known"))
         }
         .padding(.vertical, 2)
         .contextMenu {
@@ -659,6 +710,8 @@ struct QuranWordsSessionView: View {
     @State private var index = 0
     @State private var chosen: Int?
     @State private var right = 0
+    /// Each answer as it was given, right or not, for the dots of the results page.
+    @State private var marks: [Bool] = []
     @State private var streak = 0
     @State private var missed: [QuranWord] = []
     @State private var answeredRight: [QuranWord] = []
@@ -804,6 +857,7 @@ struct QuranWordsSessionView: View {
     private func start() {
         index = 0
         right = 0
+        marks = []
         streak = 0
         missed = []
         answeredRight = []
@@ -823,6 +877,7 @@ struct QuranWordsSessionView: View {
     private func choose(_ choice: Int, in question: QuranWordsQuestion) {
         guard chosen == nil else { return }
         chosen = choice
+        marks.append(choice == question.answer)
         if choice == question.answer {
             right += 1
             streak += 1
@@ -874,7 +929,7 @@ struct QuranWordsSessionView: View {
         let nextTier = tier.flatMap { current in vocabulary.tiers.first { $0.number == current.number + 1 } }
 
         Section {
-            StudyScoreCard(right: right, total: total, outcome: outcome,
+            StudyScoreCard(right: right, total: total, marks: marks, outcome: outcome,
                            message: total == 0 ? String(localized: "Nothing is waiting for review.")
                                : StudyScoreCard.message(right: right, total: total, outcome: outcome, passMark: QuranWordsProgress.passMark))
                 .id(Self.promptID)

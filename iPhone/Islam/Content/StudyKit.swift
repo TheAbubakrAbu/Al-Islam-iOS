@@ -567,39 +567,28 @@ extension View {
 /// A full-width row button on a results or tier page: filled in the accent when prominent, washed
 /// otherwise. Result buttons in a Section need the separator hidden or stray hairlines cut between them.
 struct StudyResultButton: View {
-    @Environment(\.appearance) private var appearance
-
     let title: String
     let systemImage: String
     var prominent = false
     let action: () -> Void
 
     var body: some View {
-        let accent = appearance.accent
         Button {
             Settings.shared.hapticFeedback()
             action()
         } label: {
             StudyIconText(title, systemImage: systemImage)
-                .font(.body.weight(.semibold))
-                .foregroundColor(prominent ? .white : accent)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(prominent ? accent : accent.opacity(0.12))
-                )
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(isMain: prominent))
+        #if os(iOS)
+        // Buttons part themselves; a line between two of them began at their words, half way across the card.
         .listRowSeparator(.hidden)
+        #endif
     }
 }
 
 /// The "Next" / "See Results" button under an answered question: glass, in the accent.
 struct StudyAdvanceButton: View {
-    @Environment(\.appearance) private var appearance
-
     let title: String
     let action: () -> Void
 
@@ -610,12 +599,8 @@ struct StudyAdvanceButton: View {
         } label: {
             Text(title)
                 .font(.body.weight(.semibold))
-                .foregroundColor(appearance.accent)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .conditionalGlassEffect(rectangle: true)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glassAction)
     }
 }
 
@@ -650,8 +635,6 @@ struct StudyHintChip: View {
 
 /// Undo, Clear, Check: the small controls of a hands-on question, in one row.
 struct StudyControlButton: View {
-    @Environment(\.appearance) private var appearance
-
     let title: String
     let systemImage: String
     var enabled = true
@@ -659,26 +642,15 @@ struct StudyControlButton: View {
     let action: () -> Void
 
     var body: some View {
-        let accent = appearance.accent
         Button {
             guard enabled else { return }
             Settings.shared.hapticFeedback()
             withAnimation(.easeInOut(duration: 0.15)) { action() }
         } label: {
             StudyIconText(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .foregroundColor(filled ? .white : accent)
-                // As tall as its row, which the caller fixes (`.fixedSize(horizontal: false, vertical: true)`).
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.vertical, 9)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(filled ? accent : accent.opacity(0.12))
-                )
-                .opacity(enabled ? 1 : 0.4)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(isMain: filled))
+        .opacity(enabled ? 1 : 0.4)
     }
 }
 
@@ -708,40 +680,19 @@ struct StudySpeakerButton: View {
 
 /// The two small buttons of a hero's footer: Start/Continue and Find My Level.
 struct StudyHeroButton: View {
-    @Environment(\.appearance) private var appearance
-
     let title: String
     let systemImage: String
     var filled = false
     let action: () -> Void
 
     var body: some View {
-        let accent = appearance.accent
         Button {
             Settings.shared.hapticFeedback()
             action()
         } label: {
-            HStack(spacing: 5) {
-                Image(systemName: systemImage)
-                    .font(.caption.weight(.semibold))
-
-                Text(title)
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-            .foregroundColor(filled ? .white : accent)
-            // As tall as its row, which the caller fixes (`.fixedSize(horizontal: false, vertical: true)`).
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 9)
-            .padding(.horizontal, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(filled ? accent : accent.opacity(0.12))
-            )
-            .contentShape(Rectangle())
+            StudyIconText(title, systemImage: systemImage)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(isMain: filled))
     }
 }
 
@@ -1112,12 +1063,98 @@ struct StudyVerdictLine: View {
     }
 }
 
-/// The top of a results page: the score set large, the outcome, a sentence about it, the hints used.
+/// The score as a ring, filled by the share that was right, with a notch where a pass begins.
+private struct StudyScoreRing: View {
+    @Environment(\.appearance) private var appearance
+
+    let right: Int
+    let total: Int
+    let showsPassLine: Bool
+
+    private static let side: CGFloat = 128
+    private static let line: CGFloat = 13
+
+    var body: some View {
+        let share = total == 0 ? 0 : Double(right) / Double(total)
+        let pass = Double(StudyLadderProgress.passMark) / 100
+        let angle = (pass * 360 - 90) * .pi / 180
+        ZStack {
+            Circle()
+                .stroke(Color.primary.opacity(0.1), lineWidth: Self.line)
+            Circle()
+                .trim(from: 0, to: share)
+                .stroke(appearance.accent, style: StrokeStyle(lineWidth: Self.line, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+            Text("\(right) of \(total)")
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .foregroundColor(appearance.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: Self.side - Self.line * 2 - 8)
+            if showsPassLine {
+                Capsule()
+                    .fill(Color.primary)
+                    .frame(width: Self.line + 8, height: 3)
+                    .rotationEffect(.radians(angle))
+                    .offset(x: cos(angle) * Self.side / 2, y: sin(angle) * Self.side / 2)
+                Text(pass.formatted(.percent.precision(.fractionLength(0))))
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .offset(x: cos(angle) * (Self.side / 2 + 30), y: sin(angle) * (Self.side / 2 + 30))
+                    .accessibilityHidden(true)
+            }
+        }
+        .insidePicture()
+        .frame(width: Self.side, height: Self.side)
+        .padding(Self.line / 2 + 2)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A dot for each question in the order it was asked: filled for a right answer, a crossed ring for a miss.
+private struct StudyAnswerDots: View {
+    @Environment(\.appearance) private var appearance
+
+    let marks: [Bool]
+
+    var body: some View {
+        WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .center) {
+            ForEach(marks.indices, id: \.self) { index in
+                Image(systemName: marks[index] ? "circle.fill" : "xmark.circle")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(marks[index] ? appearance.accent : .red)
+            }
+        }
+        // The misses are listed in words under the card.
+        .accessibilityHidden(true)
+    }
+}
+
+#if DEBUG
+/// `-studyResult 1101111011` (a digit an answer) opens a round on its results page, and `-studyPlaced 4` a
+/// placement on its answer. Nothing is saved.
+enum StudyResultSeed {
+    static let marks: [Bool]? = value("-studyResult").map { $0.map { $0 == "1" } }
+    static let placed: Int? = value("-studyPlaced").flatMap(Int.init)
+
+    private static func value(_ name: String) -> String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
+    }
+}
+#endif
+
+/// The top of a results page: the score as a ring, a dot an answer, the outcome, a sentence about it, the
+/// hints used.
 struct StudyScoreCard: View {
     @Environment(\.appearance) private var appearance
 
     let right: Int
     let total: Int
+    /// Each answer in the order it was asked, right or not.
+    var marks: [Bool] = []
     /// nil for a round that is not scored against a tier (practice, review).
     var outcome: StudyOutcome? = nil
     let message: String
@@ -1137,9 +1174,12 @@ struct StudyScoreCard: View {
                     .font(.headline)
                     .foregroundColor(accent)
             } else {
-                Text("\(right) of \(total)")
-                    .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .foregroundColor(accent)
+                StudyScoreRing(right: right, total: total, showsPassLine: outcome != nil)
+
+                if marks.count == total, total > 1 {
+                    StudyAnswerDots(marks: marks)
+                        .padding(.vertical, 2)
+                }
             }
 
             if let outcome {

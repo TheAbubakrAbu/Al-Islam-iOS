@@ -10,7 +10,7 @@ import SwiftUI
 
 /// Two short phrases one over the other: the same words with the endings swapped, a noun with and without
 /// al, a sentence that opens on a noun over one that opens on a verb. Each part wears its job's colour and
-/// name, as in every example card, so the eye finds what moved.
+/// name, as in every example card, so the eye finds what moved. A tap says a made-up phrase aloud.
 struct GrammarPairFigure: View {
     @Environment(\.appearance) private var appearance
 
@@ -27,6 +27,7 @@ struct GrammarPairFigure: View {
 
     private func card(_ side: GrammarPairSide) -> some View {
         let example = side.example
+        let isQuran = example.reference != nil
         return VStack(spacing: 8) {
             Text(side.label)
                 .font(.caption.weight(.bold))
@@ -37,8 +38,9 @@ struct GrammarPairFigure: View {
             WrappingHStack(spacing: 6, lineSpacing: 8, alignment: .center) {
                 ForEach(Array(example.parts.enumerated()), id: \.offset) { _, part in
                     GrammarPartBlock(part: part, hasJobs: example.hasJobs,
-                                     font: appearance.islamArabicFont(base: 28, relativeTo: .title),
-                                     customFace: appearance.islamUsesCustomArabicFace, accent: appearance.accent)
+                                     font: isQuran ? .arabic(Settings.hafsUthmaniFontName, size: 28, relativeTo: .title)
+                                                   : appearance.islamArabicFont(base: 28, relativeTo: .title),
+                                     customFace: isQuran || appearance.islamUsesCustomArabicFace, accent: appearance.accent)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -55,14 +57,26 @@ struct GrammarPairFigure: View {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                if let reference = example.reference {
+                    Text(QuranSurahNames.naming(String(localized: "Quran \(reference)")).articleDisplayDigits)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
             }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .padding(.horizontal, 10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(appearance.accent.opacity(0.08)))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard !isQuran else { return }
+            Settings.shared.hapticFeedback()
+            ArabicSpeech.shared.speak(example.arabic)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(side.label): \(example.arabic), \(GrammarMarkup.plain(example.translation))")
+        .accessibilityAddTraits(isQuran ? [] : .isButton)
     }
 }
 
@@ -129,6 +143,74 @@ struct RootFormsFigure: View {
         .padding(.vertical, 9)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Form \(form.number): \(DiagramPaint.plain(form.arabic)), \(form.english)"))
+    }
+}
+
+// MARK: - Where the weak letter sits
+
+/// Four roots, three boxes each and read from the right, with the waaw or the yaa lit: first, in the middle,
+/// last, or twice.
+struct WeakRootsFigure: View {
+    @Environment(\.appearance) private var appearance
+    private let side: CGFloat = 42
+
+    private struct Kind: Identifiable {
+        let name: String
+        let root: [String]
+        let weak: Set<Int>
+        let verb: String
+
+        var id: String { verb }
+    }
+
+    // The verbs of the lesson's first step, and the letters its present tenses show.
+    private static let kinds = [
+        Kind(name: String(localized: "Weak first"), root: ["و", "ع", "د"], weak: [0], verb: "وَعَدَ"),
+        Kind(name: String(localized: "Hollow"), root: ["ق", "و", "ل"], weak: [1], verb: "قَالَ"),
+        Kind(name: String(localized: "Weak last"), root: ["د", "ع", "و"], weak: [2], verb: "دَعَا"),
+        Kind(name: String(localized: "Doubly weak"), root: ["و", "ق", "ي"], weak: [0, 2], verb: "وَقَىٰ"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Self.kinds) { kind in
+                if kind.name != Self.kinds[0].name { Divider() }
+                row(kind)
+            }
+        }
+        .padding(.vertical, 2)
+        .padding(.horizontal, 12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(appearance.accent.opacity(0.08)))
+        .padding(.vertical, 4)
+    }
+
+    private func row(_ kind: Kind) -> some View {
+        BesideOrBelow(spacing: 12, lineSpacing: 6) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(kind.name)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                DiagramArabic(kind.verb, size: 22, lit: appearance.accent, quran: false)
+            }
+        } value: {
+            HStack(spacing: 5) {
+                ForEach(Array(kind.root.enumerated()), id: \.offset) { place, letter in
+                    let lit = kind.weak.contains(place)
+                    DiagramArabic(letter, size: 24, lit: appearance.accent,
+                                  base: lit ? appearance.accent : .primary, quran: false)
+                        .frame(width: side, height: side)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(lit ? appearance.accent.opacity(0.18) : Color.secondary.opacity(0.10)))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(appearance.accent, lineWidth: lit ? 1.5 : 0))
+                }
+            }
+            .insidePicture()
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+        .padding(.vertical, 9)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(kind.name): \(kind.verb), \(kind.root.joined(separator: " "))")
     }
 }
 

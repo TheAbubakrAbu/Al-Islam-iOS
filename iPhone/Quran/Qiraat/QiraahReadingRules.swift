@@ -492,10 +492,10 @@ enum QiraahReadingRules {
             } else if glyph.base != 0x0648 {
                 // Stopped on, the last letter of the ayah rests and is read.
                 if index == lastLetter { continue }
-                // A consonant is gone only into a doubled letter (قَد تَّبَيَّنَ), or a ط into the ت after it
-                // (بَسَطتَ). The Madani pages write ٱلَّذِينَ, ٱلَّتِي and ٱلَّيۡلِ with one bare lam, which is read.
-                guard let after = heard(after: index, page) else { continue }
-                guard page[after].doubled || (glyph.base == 0x0637 && page[after].base == 0x062A) else { continue }
+                // A consonant is gone only into a doubled letter (قَد تَّبَيَّنَ). The ط of بَسَطتَ goes in by half:
+                // its heaviness is still heard, so it is not a letter left unread, as on Hafs's page
+                // (2026-12-29). The Madani pages write ٱلَّذِينَ, ٱلَّتِي and ٱلَّيۡلِ with one bare lam, which is read.
+                guard let after = heard(after: index, page), page[after].doubled else { continue }
             }
             paint.put(.droppedLetter, glyph.letter, Rank.dropped)
         }
@@ -505,11 +505,10 @@ enum QiraahReadingRules {
 
     private static func bounces(_ page: [Glyph], last: Int?, into paint: inout Paint) {
         for (index, glyph) in page.enumerated() where bounce.contains(glyph.base) && glyph.resting && !glyph.maddah {
-            // The Madani pages keep the rest sign on a ط that goes into the doubled ت after it (بَسَطۡتَّ,
-            // أَحَطۡتُّ). It has no bounce there, and takes the colour Hafs's bare one has (بَسَطتَ).
+            // The Madani pages keep the rest sign on a ط that goes by half into the doubled ت after it (بَسَطۡتَّ,
+            // أَحَطۡتُّ). It has no bounce there, and stays the heavy letter Hafs's bare one is (بَسَطتَ).
             if glyph.base == 0x0637, let after = heard(after: index, page), page[after].word == glyph.word,
                page[after].base == 0x062A, page[after].doubled {
-                paint.put(.droppedLetter, glyph.whole, Rank.dropped)
                 continue
             }
             paint.put(.qalqalah, glyph.letter, Rank.qalqalah)
@@ -518,6 +517,8 @@ enum QiraahReadingRules {
         // Stopped on, the last letter of the ayah rests too.
         if let last, bounce.contains(page[last].base), !page[last].resting, !page[last].fathatan {
             paint.put(.qalqalah, page[last].letter, Rank.qalqalah)
+            // وَتَبَّ (111:1): the shaddah makes that stop the strongest bounce, and wears its colour.
+            if let doubled = page[last].place(of: 0x0651) { paint.put(.qalqalah, NSRange(location: doubled, length: 1), Rank.qalqalah) }
         }
     }
 

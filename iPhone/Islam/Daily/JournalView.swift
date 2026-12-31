@@ -697,7 +697,10 @@ struct JournalView: View {
                                 entryRow(entry)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                                Button(role: .destructive) { confirmDelete = entry } label: { Label("Delete", systemImage: "trash") }
+                                // Red without the destructive role: it asks, and the role takes the row at once
+                                // (`swipeToDelete`).
+                                Button { confirmDelete = entry } label: { Label("Delete", systemImage: "trash") }
+                                    .tint(.red)
                                 Button { store.togglePin(id: entry.id) } label: {
                                     Label(entry.pinned ? String(localized: "Unfavorite") : String(localized: "Favorite"), systemImage: entry.pinned ? "star.fill" : "star")
                                 }
@@ -908,7 +911,6 @@ struct JournalView: View {
                 Text(title)
                 Text("\(count)")
                     .foregroundColor(selected ? .white.opacity(0.85) : .secondary)
-                    .hiddenInSimple(.sectionCounts)
             }
             .font(.caption.weight(.semibold))
             .foregroundColor(selected ? .white : .primary)

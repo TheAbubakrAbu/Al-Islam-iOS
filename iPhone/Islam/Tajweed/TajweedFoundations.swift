@@ -975,10 +975,7 @@ struct TajweedWordCard: View {
                 }
                 if stacked {
                     VStack(alignment: .leading, spacing: 4) {
-                        arabic(word.arabic)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                            // On the right, as Arabic sits, in either interface.
-                            .environment(\.layoutDirection, .leftToRight)
+                        stackedArabic(word.arabic, isFirst: index == 0)
                         reading(word)
                     }
                 } else {
@@ -996,6 +993,28 @@ struct TajweedWordCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.45, radius: 14))
         .padding(.vertical, 3)
+    }
+
+    /// A word on its own line; "written ← said" is drawn as the two of them side by side.
+    @ViewBuilder
+    private func stackedArabic(_ text: String, isFirst: Bool) -> some View {
+        #if os(iOS)
+        let sides = text.components(separatedBy: " ← ")
+        if sides.count == 2 {
+            TajweedWrittenSaid(written: sides[0], said: sides[1], isNamed: isFirst, size: size)
+        } else {
+            stackedLine(text)
+        }
+        #else
+        stackedLine(text)
+        #endif
+    }
+
+    private func stackedLine(_ text: String) -> some View {
+        arabic(text)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // On the right, as Arabic sits, in either interface.
+            .environment(\.layoutDirection, .leftToRight)
     }
 
     private func arabic(_ text: String) -> some View {
@@ -1026,6 +1045,60 @@ struct TajweedWordCard: View {
         }
     }
 }
+
+#if os(iOS)
+/// What is written, then what is said, from the right: the letters that change lit in both.
+private struct TajweedWrittenSaid: View {
+    @Environment(\.appearance) private var appearance
+
+    let written: String
+    let said: String
+    /// The two names over the tiles, on a card's first pair only.
+    let isNamed: Bool
+    let size: CGFloat
+
+    var body: some View {
+        let pair = Self.marked(written.decomposingAlefMadda, said.decomposingAlefMadda)
+        HStack(alignment: .bottom, spacing: 8) {
+            tile(pair.written, name: String(localized: "Written"), ground: Color.primary.opacity(0.05))
+            // The same word twice is a word nothing happens to.
+            Image(systemName: written == said ? "equal" : "arrow.forward")
+                .font(.footnote.weight(.bold))
+                .foregroundStyle(.secondary)
+                .frame(height: 52)
+            tile(pair.said, name: String(localized: "Said"), ground: appearance.accent.opacity(0.13))
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func tile(_ word: String, name: String, ground: Color) -> some View {
+        VStack(spacing: 4) {
+            if isNamed {
+                Text(name).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            DiagramArabic(word, size: size, lit: appearance.accent)
+                .frame(maxWidth: .infinity)
+                .frame(height: 52)
+                .padding(.horizontal, 6)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ground))
+        }
+    }
+
+    /// The two in `DiagramPaint`'s brackets, from the first letter that differs; in a phrase, up to the last.
+    static func marked(_ written: String, _ said: String) -> (written: String, said: String) {
+        let head = zip(written, said).prefix { $0 == $1 }.count
+        let room = min(written.count, said.count) - head
+        let tail = written.contains(" ") ? min(room, zip(written.reversed(), said.reversed()).prefix { $0 == $1 }.count) : 0
+        func mark(_ word: String) -> String {
+            let middle = word.dropFirst(head).dropLast(tail)
+            return middle.isEmpty ? word : word.prefix(head) + "[" + middle + "]" + word.suffix(tail)
+        }
+        return (mark(written), mark(said))
+    }
+}
+#endif
 
 /// A line of the Quran set on its own card, centered, under an optional label and with how it reads
 /// under it. `quranic` false sets a line from outside the Quran (a hadith) in the face the Hadith tab

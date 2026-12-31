@@ -97,6 +97,7 @@ struct TajweedCoursePicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "lanterns")
                 if let course { sections(course) }
             }
             .themedListRowBackground()

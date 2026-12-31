@@ -206,8 +206,8 @@ final class RakahTrackerLinkTests: XCTestCase {
     // MARK: Who is asked
 
     /// Found 2026-12-22 on the first real screen: the question was tied to the tracker SHOWING on
-    /// the Adhan tab, and Simple Mode leaves it off that tab for anyone who has not marked a prayer
-    /// lately, so a new reader was never asked. Only a tracker put away by hand silences it.
+    /// the Adhan tab, and it waits off that tab for anyone who has not marked a prayer
+    /// yet, so a new reader was never asked. Only a tracker put away by hand silences it.
     func testOnlyATrackerPutAwayByHandSilencesTheQuestion() {
         XCTAssertTrue(RakahTrackerLink.raisesQuestion(asks: true, trackerChoice: nil), "never chosen: asked")
         XCTAssertTrue(RakahTrackerLink.raisesQuestion(asks: true, trackerChoice: true))
@@ -334,7 +334,7 @@ final class RakahTrackerLinkStoreTests: XCTestCase {
         let settings = Settings.shared
         settings.setTabSectionChoice(.adhanTracker, nil)
         let question = try XCTUnwrap(settings.rakahTrackerQuestion(counted: 4, at: try inAsr()))
-        // Whether or not Simple Mode has the section on the tab right now.
+        // Whether or not the section is on the tab right now.
         XCTAssertTrue(settings.raisesRakahTrackerQuestion(question))
     }
 

@@ -486,18 +486,22 @@ enum QuotedArabic {
 
     /// The Arabic runs, the honorifics left to the system face: ﷺ is one drawn sign, not a word.
     static func runs(in text: String) -> [(range: NSRange, quranic: Bool)] {
-        guard text.utf16.contains(where: { (0x0600...0x08FF).contains($0) || (0xFB50...0xFDEF).contains($0) || (0xFE70...0xFEFC).contains($0) }),
-              !QuranicInline.isMostlyArabic(text) else { return [] }
+        guard text.utf16.contains(where: { (0x0600...0x08FF).contains($0) || (0xFB50...0xFDEF).contains($0) || (0xFE70...0xFEFC).contains($0) }) else { return [] }
         let string = text as NSString
-        return QuranicInline.arabicRuns(in: text).filter { run in
+        let runs = QuranicInline.arabicRuns(in: text).filter { run in
             string.substring(with: run.range).unicodeScalars.contains { CharacterSet.letters.contains($0) && !(0xFDF0...0xFDFF).contains($0.value) }
         }
+        // An Arabic passage is left alone. A sentence that opens in English and lists Arabic words is not one,
+        // though their marks outnumber its letters: untouched, it was drawn from its last word to its first.
+        let first = text.unicodeScalars.first { CharacterSet.letters.contains($0) }?.value ?? 0
+        let listsWords = runs.count > 1 && first < 0x0590
+        return listsWords || !QuranicInline.isMostlyArabic(text) ? runs : []
     }
 
     /// `face` nil is Basic, the system's own Arabic, which still cannot draw the mushaf's marks. `scale` is
     /// over the size each face is set at for a name (`ArabicNameMetrics.scale`).
     private static func pieces(_ text: String, runs: [(range: NSRange, quranic: Bool)], face: String?, size: CGFloat, scale: CGFloat) -> [Piece] {
-        let uthmani = Settings.hafsUthmaniFontName
+        let uthmani = Settings.bareUthmaniFontName(for: Settings.currentUthmaniFontName)
         func points(_ name: String) -> CGFloat { size * scale * ArabicNameMetrics.scale(for: name) }
         let plain = face.map { Font.custom($0, fixedSize: points($0)) }
         let quranic = Font.custom(uthmani, fixedSize: points(uthmani))
@@ -521,14 +525,17 @@ enum QuotedArabic {
         }
         let string = text as NSString
         var cursor = 0
+        // What follows an Arabic word belongs to it, for the system, until an English letter: a list with only
+        // commas printed backwards, and an ayah's number stood before its word ("(11:41) مجرىها", 2026-12-30). A
+        // left-to-right mark ends the Arabic there.
+        func endsArabic(before stretch: String) -> Bool {
+            if [",", ";"].contains(stretch.trimmingCharacters(in: .whitespaces)) { return true }
+            return stretch.unicodeScalars.first { CharacterSet.alphanumerics.contains($0) }.map(CharacterSet.decimalDigits.contains) ?? false
+        }
         for run in runs {
             if run.range.location > cursor {
                 let between = string.substring(with: NSRange(location: cursor, length: run.range.location - cursor))
-                // Two Arabic words with only a comma between them are one right-to-left stretch to the
-                // system, which printed the English list backwards: a left-to-right mark ends it there.
-                if cursor > 0, [",", ";"].contains(between.trimmingCharacters(in: .whitespaces)) {
-                    result.append(Piece(text: "\u{200E}", font: nil))
-                }
+                if cursor > 0, endsArabic(before: between) { result.append(Piece(text: "\u{200E}", font: nil)) }
                 english(between, at: cursor)
             }
             // A phrase of two or three words (a root's و ق ي) stays on one line.
@@ -539,7 +546,11 @@ enum QuotedArabic {
                                 font: QuranicInline.isForeign(words) ? nil : run.quranic ? quranic : plain))
             cursor = run.range.location + run.range.length
         }
-        if cursor < string.length { english(string.substring(from: cursor), at: cursor) }
+        if cursor < string.length {
+            let rest = string.substring(from: cursor)
+            if endsArabic(before: rest) { result.append(Piece(text: "\u{200E}", font: nil)) }
+            english(rest, at: cursor)
+        }
         // The last line can be one word with no space of its own: a space of no width measures it too.
         if spaceFace != nil { result.append(Piece(text: " ", font: spaceFont, kern: -advance)) }
         return result
@@ -1429,10 +1440,15 @@ extension View {
 /// top and claims it in `SheetNowPlayingClaims`; while any screen on screen holds a claim, the
 /// container draws none.
 struct SheetNavigationContainer<Content: View>: View {
-    @ViewBuilder let content: () -> Content
+    private let content: () -> Content
     @Environment(\.nowPlayingInSheet) private var inSheet
     @ObservedObject private var playback = PlaybackVisibility.shared
     @StateObject private var claims = SheetNowPlayingClaims()
+
+    init(@ViewBuilder content: @escaping () -> Content) {
+        self.content = content
+        PageOpening.watch()
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1667,9 +1683,14 @@ struct AdaptiveSafeArea<InsetContent: View>: ViewModifier {
                     // container drew under the stack. A bar the rows scroll under shows them in full
                     // ink there, between the player and the field and under both: iOS 26's
                     // scroll-edge fade never draws inside a sheet (2026-11-01, measured again 11-16).
+                    // The bar stands on the page's own ground. With none, a half-height sheet's glass showed
+                    // through there, and the search field sat in a band of whatever lay behind the sheet: pink
+                    // under a sunset in Prayer Calculation (2026-12-30).
                     VStack(spacing: 0) {
                         base
                         bar
+                            .frame(maxWidth: .infinity)
+                            .background { if groundsBar { PageGround().ignoresSafeArea() } }
                     }
                 } else {
                     placed(base, bar)
@@ -1897,9 +1918,11 @@ extension View {
     /// holds that switch wants it; every other List keeps the style it opened with (see
     /// `ConditionalListStyle.latchedDefaultView`).
     func applyConditionalListStyle(disableNowPlayingInset: Bool = false, topContentMargin: CGFloat = 0,
-                                   readingWidth: Bool = true, followsListViewLive: Bool = false) -> some View {
-        modifier(ConditionalListStyle(disableNowPlayingInset: disableNowPlayingInset, topContentMargin: topContentMargin,
-                                      readingWidth: readingWidth, followsListViewLive: followsListViewLive))
+                                   readingWidth: Bool = true, followsListViewLive: Bool = false,
+                                   file: StaticString = #fileID, line: UInt = #line) -> some View {
+        PageOpening.watch()
+        return modifier(ConditionalListStyle(disableNowPlayingInset: disableNowPlayingInset, topContentMargin: topContentMargin,
+                                      readingWidth: readingWidth, followsListViewLive: followsListViewLive, file: file, line: line))
     }
 
 
@@ -1935,7 +1958,8 @@ extension View {
     func selectableArticleList(article: String? = nil, fallback: IslamArticle? = nil,
                                disableNowPlayingInset: Bool = false, topContentMargin: CGFloat = 0,
                                pageSearch: Bool = true, kind: ArticleSearchKind = .article) -> some View {
-        modifier(SelectableArticleList(article: article, fallback: fallback,
+        PageOpening.watch()
+        return modifier(SelectableArticleList(article: article, fallback: fallback,
                                        disableNowPlayingInset: disableNowPlayingInset,
                                        topContentMargin: topContentMargin, pageSearch: pageSearch, kind: kind))
     }
@@ -1962,7 +1986,8 @@ extension View {
                         page: @escaping () -> IslamArticle?, ai: @escaping () -> IslamArticle?,
                         disableNowPlayingInset: Bool = false, visuals: Int = 0,
                         steps: PageSteps? = nil, settingsGear: Bool = true) -> some View {
-        modifier(SelectableArticleList(article: id, fallback: nil, disableNowPlayingInset: disableNowPlayingInset,
+        PageOpening.watch()
+        return modifier(SelectableArticleList(article: id, fallback: nil, disableNowPlayingInset: disableNowPlayingInset,
                                        topContentMargin: 0, pageSearch: true, kind: kind,
                                        page: page, ai: ai, share: share, steps: steps, settingsGear: settingsGear,
                                        visuals: visuals))
@@ -2446,19 +2471,16 @@ struct WatchTopGlowOverlay: View {
 /// paint a black wash behind light-mode sheet content.
 struct AccentWashedBackground: ViewModifier {
     @Environment(\.appearance) private var appearance
-    @Environment(\.colorScheme) private var systemColorScheme
     /// A List's own latched "Default List View" (`ConditionalListStyle`), so its ground matches the
     /// style it kept; nil follows the setting.
     var defaultViewOverride: Bool? = nil
-
-    private var usesDefaultView: Bool { defaultViewOverride ?? appearance.defaultView }
 
     func body(content: Content) -> some View {
         #if os(iOS)
         content
             .background(
                 ZStack(alignment: .top) {
-                    resolvedBackground
+                    PageGround(defaultViewOverride: defaultViewOverride)
 
                     AccentGlowOverlay()
                 }
@@ -2482,21 +2504,29 @@ struct AccentWashedBackground: ViewModifier {
         content
         #endif
     }
+}
 
-    #if os(iOS)
-    /// The list background every theme resolves to - identical to what `ConditionalListStyle` painted
-    /// historically (`resolvedListBackground`), kept in ONE place now.
-    private var resolvedBackground: Color {
+#if os(iOS)
+/// The color every theme resolves a page's ground to, without the glow: under a list (`AccentWashedBackground`), and
+/// under a sheet's bottom bar, which stands on the same ground as the list above it (`AdaptiveSafeArea`).
+struct PageGround: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var systemColorScheme
+    var defaultViewOverride: Bool? = nil
+
+    var body: some View { color }
+
+    private var color: Color {
         if appearance.hasCustomTheme {
             return appearance.themeBackground ?? Color(.systemGroupedBackground)
         }
-        if usesDefaultView {
+        if defaultViewOverride ?? appearance.defaultView {
             return Color(.systemGroupedBackground)
         }
         return (appearance.colorScheme ?? systemColorScheme) == .dark ? .black : .white
     }
-    #endif
 }
+#endif
 
 /// The reading theme's base color alone (no glow, no scheme assertion) - for the page-mode readers,
 /// which draw their own `AccentGlowOverlay` but historically fell through to the bare system window
@@ -2637,6 +2667,9 @@ struct ConditionalListStyle: ViewModifier {
     var topContentMargin: CGFloat = 0
     var readingWidth: Bool = true
     var followsListViewLive: Bool = false
+    /// The page's name for `PagePace`.
+    let file: StaticString
+    let line: UInt
 
     /// "Default List View" as this List first appeared with it. The style is an `AnyView` swap (the two
     /// list styles are different types), so a live flip destroyed and rebuilt every mounted List, 277
@@ -2698,7 +2731,7 @@ struct ConditionalListStyle: ViewModifier {
     @ViewBuilder
     private func styledContent(_ content: Content) -> some View {
         // A page on its way in holds its list back until its skeleton is up (`PageOpening`).
-        let held = content.modifier(OpensOnSkeleton())
+        let held = content.modifier(OpensOnSkeleton(file: file, line: line))
         let base = (usesDefaultView ? AnyView(held) : AnyView(held.listStyle(.plain)))
             // The style the rows are drawn in, for a row that paints its own cell (`rowWash`).
             .environment(\.listUsesDefaultView, usesDefaultView)
@@ -4876,10 +4909,7 @@ private struct SidebarCellProbe: UIViewRepresentable {
 }
 #endif
 
-/// The corner star of `gridFavoriteStar`. A view of its own so it can watch Simple Mode itself: in
-/// Simple Mode a tile that is not a favorite draws no star (`SimpleTrim.outlineStar`; every tile's
-/// press-and-hold menu still offers Favorite), and an Equatable tile around it may not redraw when the
-/// switch flips, where this view does (`hiddenInSimple` owns the observation).
+/// The corner star of `gridFavoriteStar`.
 private struct GridFavoriteStar: View {
     let isFavorite: Bool
     let accent: Color
@@ -4909,7 +4939,6 @@ private struct GridFavoriteStar: View {
             // A tap-gesture image: VoiceOver announced it as an image, not something to press.
             .accessibilityRemoveTraits(.isImage)
             .accessibilityAddTraits(.isButton)
-            .hiddenInSimple(.outlineStar, unless: isFavorite)
     }
 }
 
@@ -5165,9 +5194,7 @@ enum SearchResultCount {
 }
 
 /// The small numeric badge the Quran tab's section headers wear: caption-semibold, monospaced digits,
-/// on the content surface (glass until 2026-11-22: it is a read-out, not a control). One view so every counted section in the app shows the identical pill. Counts are details
-/// (Simple Mode spec rule 8), so the pill hides itself in Simple Mode and every caller is covered; the
-/// rule's exceptions do not use this view.
+/// on the content surface (glass until 2026-11-22: it is a read-out, not a control). One view so every counted section in the app shows the identical pill.
 struct CountPill: View {
     @Environment(\.appearance) private var appearance
 
@@ -5191,7 +5218,6 @@ struct CountPill: View {
                     .monospacedDigit()
                     .foregroundStyle(appearance.accent)
                     .fixedSize()
-                    .hiddenInSimple(.sectionCounts)
             } else {
                 pill(Text("\(count)\(overflow ? "+" : "")").font(.footnote.weight(.semibold)))
                     .lineLimit(1)
@@ -5210,7 +5236,6 @@ struct CountPill: View {
             .padding(.horizontal, WatchMetric.pick(8, watch: 6))
             .padding(.vertical, WatchMetric.pick(4, watch: 2))
             .contentSurface()
-            .hiddenInSimple(.sectionCounts)
     }
 }
 
@@ -5903,8 +5928,7 @@ struct SectionPillHeader: View {
         // The trailing cluster's ONE ordering rule, app-wide: the count pill sits at the far LEFT
         // of the cluster (it is information, not a control), then the buttons: search, shuffle, trash,
         // then the expand chevron. SurahsHeader lays out the same way; a header that hand-rolls its
-        // cluster must follow this order too. Simple Mode drops the count, search and shuffle (each
-        // hides itself; the trash and the chevron stay). The English-only tag is information too, so
+        // cluster must follow this order too. The English-only tag is information too, so
         // it comes first.
         if englishOnly && EnglishOnly.isShown {
             EnglishOnlyTag()
@@ -5927,7 +5951,6 @@ struct SectionPillHeader: View {
                 .accessibilityLabel("Search \(title.lowercased())")
                 .accessibilityRemoveTraits(.isImage)
                 .accessibilityAddTraits(.isButton)
-                .hiddenInSimple(.sectionSearch)
         }
 
         if let onShuffle {
@@ -5946,7 +5969,6 @@ struct SectionPillHeader: View {
                 // Tap-gesture images: without these VoiceOver said "image" and offered no action.
                 .accessibilityRemoveTraits(.isImage)
                 .accessibilityAddTraits(.isButton)
-                .hiddenInSimple(.sectionShuffles)
         }
         #endif
 
@@ -6643,6 +6665,145 @@ extension ButtonStyle where Self == GlassActionButtonStyle {
     static func glassAction(tinted: Bool = true, minHeight: CGFloat = GlassActionButtonStyle.standardHeight,
                             cornerRadius: CGFloat? = nil) -> GlassActionButtonStyle {
         GlassActionButtonStyle(tinted: tinted, minHeight: minHeight, cornerRadius: cornerRadius)
+    }
+}
+
+/// A button INSIDE a card, a row or a popover, as wide as it is offered (Change Home City, View Full Prayers,
+/// Learn More, Tree of Narrators): the accent's words on a breath of the accent, at one height, in one shape
+/// and in one font, wherever it stands.
+///
+/// Abu, 2026-12-30: "We need consistency in buttons and components ... like change home city and view full
+/// prayers". The two were 36 and 37 points tall, one filled and one glass, one in the footnote font and one in
+/// the body; nine more had each been drawn by hand since. The page's or the sheet's own action, standing by
+/// itself, is `GlassActionButtonStyle`; a small chip beside words is `AccentChipButtonStyle`.
+///
+/// `isMain` fills it, for the one of several that is the answer most people want. Two side by side go in a
+/// `CardButtonRow`, which gives them one height.
+struct CardButtonStyle: ButtonStyle {
+    var isMain = false
+    /// The words' own color where it is not the accent (the Adhan tab's quiet words under Multicolor).
+    var tint: Color? = nil
+    /// Only as wide as its words, where it stands beside or under text instead of filling the card.
+    var hugs = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .cardButtonLook(isMain: isMain, tint: tint, hugs: hugs, isPressed: configuration.isPressed)
+    }
+}
+
+/// What a `.cardButton` looks like, for the label of a `Menu`, which takes no button style.
+private struct CardButtonLook: ViewModifier {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.skyPageFill) private var skyPageFill
+    @Environment(\.sharesCardButtonHeight) private var sharesHeight
+
+    /// With the finger's margin around it the target is 44 points.
+    #if os(watchOS)
+    private static let height: CGFloat = 32
+    #else
+    private static let height: CGFloat = 40
+    #endif
+
+    let isMain: Bool
+    let tint: Color?
+    let hugs: Bool
+    let isPressed: Bool
+
+    func body(content: Content) -> some View {
+        let accent = tint ?? appearance.accent
+        let shape = ChipShape(.subheadline)
+        let words = content
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(isMain ? .white : accent)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, hugs ? 16 : 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: hugs ? nil : .infinity, minHeight: Self.height, maxHeight: sharesHeight ? .infinity : nil)
+        Group {
+            if skyPageFill && !isMain {
+                // Under the Adhan tab's whole-tab sky the page behind is a picture, so the quiet button is clear
+                // glass there, as every other shape on that page is.
+                words.conditionalGlassEffect(chip: .subheadline)
+            } else {
+                words.background(shape.fill(isMain ? accent.underWhiteText(dark: colorScheme == .dark) : accent.opacity(0.14)))
+            }
+        }
+        .contentShape(Rectangle().inset(by: -2))
+        .pointerHighlight(shape)
+        .opacity(isEnabled ? (isPressed ? 0.6 : 1) : 0.5)
+    }
+}
+
+extension View {
+    /// See `CardButtonStyle`.
+    func cardButtonLook(isMain: Bool = false, tint: Color? = nil, hugs: Bool = false, isPressed: Bool = false) -> some View {
+        modifier(CardButtonLook(isMain: isMain, tint: tint, hugs: hugs, isPressed: isPressed))
+    }
+}
+
+extension Color {
+    /// This color as the ground of white words, darkened only as far as they need to read at 4.5:1. Worked out
+    /// where it is drawn: a fixed shade took Multicolor's color from the tab the app was on, so a badge drawn
+    /// while coming from Settings stayed green on the gold Adhan tab.
+    func underWhiteText(dark: Bool) -> Color {
+        #if os(iOS)
+        let base = UIColor(self)
+        let style = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
+        let white = AccentContrast.RGB(r: 1, g: 1, b: 1)
+        return Color(UIColor { traits in
+            let shade = AccentContrast.rgb(base.resolvedColor(with: UITraitCollection(traitsFrom: [traits, style])))
+            return AccentContrast.uiColor(AccentContrast.legible(shade, against: white, target: AccentContrast.textRatio))
+        })
+        #else
+        return self
+        #endif
+    }
+}
+
+extension ButtonStyle where Self == CardButtonStyle {
+    /// `.buttonStyle(.cardButton)`: a button inside a card, a row or a popover.
+    static var cardButton: CardButtonStyle { CardButtonStyle() }
+
+    /// The card's main answer, filled; a button in a color of its own; or one no wider than its words.
+    static func cardButton(isMain: Bool = false, tint: Color? = nil, hugs: Bool = false) -> CardButtonStyle {
+        CardButtonStyle(isMain: isMain, tint: tint, hugs: hugs)
+    }
+}
+
+/// Two or three `.cardButton`s side by side, each as tall as the tallest, whichever language makes one of them
+/// wrap. One under another at the accessibility sizes, where half a row holds a few letters.
+struct CardButtonRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 8) { content() }
+            } else {
+                HStack(spacing: 8) { content() }
+            }
+        }
+        .sharesCardButtonHeight()
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension View {
+    /// The `.cardButton`s in here are each as tall as they are offered: `CardButtonRow`'s, and a flow's whose rows
+    /// have one height.
+    func sharesCardButtonHeight() -> some View { environment(\.sharesCardButtonHeight, true) }
+}
+
+private struct SharesCardButtonHeightKey: EnvironmentKey { static let defaultValue = false }
+
+extension EnvironmentValues {
+    fileprivate var sharesCardButtonHeight: Bool {
+        get { self[SharesCardButtonHeightKey.self] }
+        set { self[SharesCardButtonHeightKey.self] = newValue }
     }
 }
 

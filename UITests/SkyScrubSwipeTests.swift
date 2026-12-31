@@ -190,7 +190,7 @@ final class SkyScrubSwipeTests: XCTestCase {
     private func launch(_ arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabAdhan",
-                               "-seedBool", "simpleMode=0,THEfirstLaunch=0,showSkyView=1",
+                               "-seedBool", "THEfirstLaunch=0,showSkyView=1",
                                "-skyScrubProbe"] + arguments
         // `-skyNow` is a time on the phone's clock, and the sun's place at it is worked out for the
         // simulator's location (Irvine). A Mac on another continent's time would put the sun elsewhere.

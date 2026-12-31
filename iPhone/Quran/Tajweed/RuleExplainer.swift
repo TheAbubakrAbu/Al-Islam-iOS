@@ -133,14 +133,8 @@ struct ExplainButton<Label: View>: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { self.page = page }
         } label: {
             SwiftUI.Label(title, systemImage: systemImage)
-                .font(.subheadline.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 9)
-                .foregroundColor(accent)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.cardButton(tint: accent))
     }
 
     @ViewBuilder

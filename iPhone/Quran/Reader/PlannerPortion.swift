@@ -393,16 +393,37 @@ enum PlannerWords {
             : String(localized: "\(names[0]), \(names[1]) and \(names.count - 2) more")
     }
 
-    /// "page 582", "pages 582 to 585", or how many when they do not follow each other.
-    static func pages(_ refs: [PlannerBook.Ref]) -> String {
-        let pages = Set(refs.compactMap(\.page)).sorted()
-        guard let first = pages.first, let last = pages.last else { return "" }
-        if first == last { return String(localized: "page \(first)") }
-        return last - first == pages.count - 1 ? String(localized: "pages \(first) to \(last)") : String(localized: "\(pages.count) pages")
-    }
+    /// The pages themselves, however far apart the surahs are: "page 582", "pages 582 to 585", "pages 440 to 445 and
+    /// 562 to 564". It said "9 pages" for the last until 2026-12-31 (Abu: "I want you to tell me what pages to read
+    /// too"). Past `most` stretches the rest are counted, as `names` does.
+    static func pages(_ refs: [PlannerBook.Ref], most: Int = 6) -> String { pages(refs, most: most, space: " ") }
 
-    /// The same in a line that may wrap: it moves down whole, never "pages 65" over "to 74".
-    static func wholePages(_ refs: [PlannerBook.Ref]) -> String { pages(refs).replacingOccurrences(of: " ", with: "\u{00A0}") }
+    /// The same in a line that may wrap: a stretch moves down whole, never "pages 65" over "to 74".
+    static func wholePages(_ refs: [PlannerBook.Ref], most: Int = 6) -> String { pages(refs, most: most, space: "\u{00A0}") }
+
+    private static func pages(_ refs: [PlannerBook.Ref], most: Int, space: String) -> String {
+        var runs: [ClosedRange<Int>] = []
+        for page in Set(refs.compactMap(\.page)).sorted() {
+            if let last = runs.last, page == last.upperBound + 1 { runs[runs.count - 1] = last.lowerBound...page } else { runs.append(page...page) }
+        }
+        func held(_ words: String) -> String { words.replacingOccurrences(of: " ", with: space) }
+        guard let first = runs.first else { return "" }
+        guard runs.count > 1 else {
+            return held(first.count == 1 ? String(localized: "page \(first.lowerBound)") : String(localized: "pages \(first.lowerBound) to \(first.upperBound)"))
+        }
+        let shown = runs.count > most ? most - 1 : runs.count
+        var pieces = runs.prefix(shown).map { run in
+            run.count == 1 ? "\(run.lowerBound)".localizedDigits
+                : held(String(localized: "\(run.lowerBound) to \(run.upperBound)", comment: "Page numbers, first to last"))
+        }
+        let rest = runs.dropFirst(shown).reduce(0) { $0 + $1.count }
+        if rest > 0 { pieces.append(held(String(localized: "\(rest) more", comment: "Pages left out of a list of pages"))) }
+        let list = pieces.sentenceList { $0.dropLast().joined(separator: ", ") + " and " + ($0.last ?? "") }
+        var line = String(localized: "pages \(list)", comment: "A list of page numbers")
+        // The word stays with the first number.
+        if let start = line.range(of: " " + pieces[0]) { line.replaceSubrange(start, with: space + pieces[0]) }
+        return line
+    }
 
     /// "40 ayahs", or which ones of a surah that is not all there.
     static func ayahs(_ refs: [PlannerBook.Ref], quran: [Surah]) -> String {
@@ -415,14 +436,6 @@ enum PlannerWords {
 
     static func count(_ refs: [PlannerBook.Ref]) -> String {
         refs.count == 1 ? String(localized: "\(refs.count) ayah") : String(localized: "\(refs.count) ayahs")
-    }
-
-    /// A pace, as a person says it: "about 10 pages a day", "about half a page a day".
-    static func pace(_ pages: Double) -> String {
-        if pages < 0.35 { return String(localized: "a few ayahs a day") }
-        if pages < 0.75 { return String(localized: "about half a page a day") }
-        let whole = Int(pages.rounded())
-        return whole <= 1 ? String(localized: "about a page a day") : String(localized: "about \(whole) pages a day")
     }
 
     /// "Tomorrow", "Thursday", or "Thu, Jan 7" past a week.

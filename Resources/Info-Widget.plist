@@ -13,6 +13,8 @@
 		<string>Hijazi3.ttf</string>
 		<string>Hijazi4.ttf</string>
 		<string>UthmaniProse.ttf</string>
+		<string>UthmaniApart.ttf</string>
+		<string>UthmaniProseApart.ttf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

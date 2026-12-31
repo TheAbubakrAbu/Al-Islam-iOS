@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import iPhone
 
@@ -228,7 +229,8 @@ final class QiraatPlaceTests: XCTestCase {
         let reading = try XCTUnwrap(place.sites.first?.reading(of: warsh))
         XCTAssertEqual(reading.text, "\u{0645}\u{064E}\u{0644}\u{0650}\u{0643}\u{0650}")
         XCTAssertEqual(texts(reading.text, reading.letters), ["\u{0645}\u{064E}"])
-        XCTAssertNil(place.sites.first?.readings[0].letters, "Hafs's own reading carries no letters")
+        XCTAssertEqual(texts(place.hafsText, place.sites.first?.readings[0].letters), ["\u{0645}\u{064E}\u{0670}"],
+                       "Hafs's reading wears the letter it answers to")
 
         let duel = QiraatPlaceBuilder.duel(a: "", b: warsh, place: place)
         XCTAssertEqual(texts(owner, duel.aTint.letters), ["\u{0645}\u{064E}\u{0670}"])
@@ -286,8 +288,8 @@ final class QiraatPlaceTests: XCTestCase {
     }
 
     /// Compare Two of two riwayat: where one reads as Hafs, the other's letters are carried onto its
-    /// word; where both change the word, each keeps it whole, since a print's letters are measured
-    /// from Hafs and not from the other riwayah.
+    /// word; where both change the word, their two spellings are compared, since a print's letters are
+    /// measured from Hafs and not from the other riwayah.
     func testDuelOfTwoRiwayatCarriesLettersOnlyOntoAHafsReading() throws {
         var alike = change(hafs: owner, riwayah: owner)
         alike.hasPrintLetters = true
@@ -304,11 +306,129 @@ final class QiraatPlaceTests: XCTestCase {
 
         let bothChange = QiraatPlaceBuilder.duel(a: qalun, b: warsh, place: place)
         XCTAssertEqual(bothChange.sites.count, 1)
-        XCTAssertEqual(bothChange.aTint, QiraatTint.Spec(words: [0]))
-        XCTAssertEqual(bothChange.bTint, QiraatTint.Spec(words: [0]))
+        XCTAssertEqual(texts(other, bothChange.aTint.letters), ["\u{0647}\u{064E}"])
+        XCTAssertEqual(texts(king, bothChange.bTint.letters), ["\u{0645}\u{064E}"])
         let site = try XCTUnwrap(bothChange.sites.first)
-        XCTAssertFalse(site.readings[0].readsAsHafs, "the first reading is Qalun's own, so the row sets Warsh's whole")
-        XCTAssertNotNil(site.readings[1].letters)
+        XCTAssertFalse(site.readings[0].readsAsHafs)
+        XCTAssertEqual(texts(site.readings[0].text, site.readings[0].letters), ["\u{0647}\u{064E}"])
+        XCTAssertEqual(texts(site.readings[1].text, site.readings[1].letters), ["\u{0645}\u{064E}"])
+    }
+
+    /// The same text by another rule (Abu, 2026-12-30: "make it clear that this isn't a difference in text and only
+    /// difference in tajweed"): a joined meem, a leaned vowel and a softened hamzah wear their rule on both sides and
+    /// no accent; another vowel, another letter and a hamzah gone are the text.
+    func testOnlyTajweedIsARuleAndNotTheText() throws {
+        XCTAssertEqual(QiraatTint.rule(between: "ٱلۡهُدَىٰ", and: "ٱلۡهُد۪ىٰ"), "taqlil", "a ring under the letter: the slight lean")
+        XCTAssertEqual(QiraatTint.rule(between: "ٱلۡهُدَىٰ", and: "ٱلۡهُد\u{065C}ىٰ"), "imalah", "a full dot: the full lean")
+        XCTAssertNil(QiraatTint.rule(between: "عَلَيۡهِمۡ", and: "عَلَيۡهُمۡ"), "another vowel is another text")
+        XCTAssertNil(QiraatTint.rule(between: "يُؤۡمِنُونَ", and: "يُومِنُونَ"), "a hamzah gone is another text")
+        XCTAssertNil(QiraatTint.rule(between: "مَٰلِكِ", and: "مَلِكِ"))
+        XCTAssertNil(QiraatTint.rule(between: "قُلۡ", and: "قُلۡ"), "nothing differs")
+
+        let hafs = "\u{0645}\u{0650}\u{0646} \u{0631}\u{0628}\u{0647}\u{0645}\u{06E1}"             // مِن ربهمۡ
+        let joined = "\u{0645}\u{0650}\u{0646} \u{0631}\u{0628}\u{0647}\u{0645}\u{064F}\u{06E5}"  // مِن ربهمُۥ
+        var flagged = change(hafs: hafs, riwayah: joined, letterHafs: [1], letterRiwayah: [1])
+        flagged.hasPrintLetters = true
+        flagged.letterPairs = [0: 0, 1: 1]
+        flagged.riwayahRuleKeys = [1: ["silah_meem"]]
+        let place = place(hafs, [side(qalun, flagged)], every: true)
+        let site = try XCTUnwrap(place.sites.first)
+        XCTAssertTrue(site.isOnlyTajweed)
+        XCTAssertEqual(QiraatSiteTerm.of(site), [.tajweed])
+        XCTAssertFalse(place.hafsTint.marksText)
+        XCTAssertEqual(texts(hafs, place.hafsTint.rules.map(\.range)), ["\u{0645}\u{06E1}"])
+        XCTAssertEqual(texts(joined, place.tint(qalun).rules.map(\.range)), ["\u{0645}\u{064F}\u{06E5}"])
+        XCTAssertEqual(place.tint(qalun).rules.map(\.key), ["silah_meem"])
+        XCTAssertEqual(site.readings.map { $0.rules.count }, [1, 1], "Hafs's word wears it too")
+        XCTAssertEqual(site.readings.map(\.letters), [[], []])
+
+        // One reader's other text beside it: the card says of each what it is.
+        let another = "\u{0645}\u{0650}\u{0646} \u{0631}\u{0628}\u{0647}\u{0627}"                    // مِن ربها
+        var text = change(hafs: hafs, riwayah: another, wordHafs: [1], wordRiwayah: [1])
+        text.hasPrintLetters = true
+        text.letterPairs = [0: 0, 1: 1]
+        let mixed = self.place(hafs, [side(qalun, flagged), side(warsh, text)], every: true)
+        let both = try XCTUnwrap(mixed.sites.first)
+        XCTAssertFalse(both.isOnlyTajweed)
+        XCTAssertEqual(both.reading(of: qalun)?.isOnlyTajweed, true)
+        XCTAssertEqual(both.reading(of: warsh)?.isOnlyTajweed, false)
+        XCTAssertTrue(mixed.hafsTint.marksText)
+        XCTAssertTrue(mixed.hafsTint.rules.isEmpty, "the letter whose text differs is not marked as tajweed too")
+    }
+
+    /// Every reading of every place of the Quran that has a card marks what differs, on both sides, and a card called
+    /// "same text" has readings with Hafs's letters.
+    @MainActor
+    func testEveryCardMarksBothSides() async throws {
+        try await withRiwayahColumns {
+            let data = QuranData.shared
+            let tags = Settings.Riwayah.allOptions.map(\.tag).filter { !$0.isEmpty }
+            var bare: [String] = [], cards = 0, tajweed = 0
+            // Every fifth ayah: a different set of words each time, and the whole Quran in its shape.
+            for surah in data.quran {
+                for ayah in surah.ayahs where (surah.id + ayah.id) % 5 == 0 {
+                    let place = await QiraatPlaceBuilder.build(surah: surah.id, hafsAyah: ayah.id, tags: tags, everyDifference: true, quranData: data)
+                    for site in place.sites {
+                        cards += 1
+                        if site.isOnlyTajweed { tajweed += 1 }
+                        for reading in site.readings where reading.tint?.isEmpty ?? true { bare.append("\(place.key) \(reading.tags.first ?? "") \(reading.text)") }
+                        for reading in site.readings {
+                            let length = reading.text.utf16.count
+                            for range in (reading.letters ?? []) + reading.rules.map(\.range) { XCTAssertLessThanOrEqual(NSMaxRange(range), length, place.key) }
+                        }
+                    }
+                }
+            }
+            print("QIRAAT CARDS \(cards), only tajweed \(tajweed), with a side unmarked \(bare.count): \(bare.prefix(20))")
+            XCTAssertGreaterThan(cards, 3_000)
+            XCTAssertLessThan(bare.count * 200, cards, "a card in two hundred: \(bare.prefix(30))")
+        }
+    }
+
+    /// A rule's color on a word is the legend's own, lighter, and still legible as large Arabic.
+    func testARulesColorIsLighterAndLegible() {
+        func parts(_ color: UIColor, _ style: UIUserInterfaceStyle) -> [CGFloat] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            color.resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return [r, g, b]
+        }
+        func luminance(_ rgb: [CGFloat]) -> CGFloat {
+            let linear = rgb.map { $0 <= 0.03928 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        for option in Settings.Riwayah.allOptions where !option.tag.isEmpty {
+            // Beside no accent, and beside one of a rule's own hue, where it goes lighter still.
+            for (entry, accent) in QiraahTajweedStore.shared.legend(for: option.tag).flatMap({ [($0, UIColor?.none), ($0, $0.uiColor)] }) {
+                let light = ReadingRuleTone.light(entry.uiColor, beside: accent)
+                for style in [UIUserInterfaceStyle.light, .dark] {
+                    let own = luminance(parts(entry.uiColor, style)), soft = luminance(parts(light, style))
+                    XCTAssertGreaterThanOrEqual(soft, own - 0.001, "\(option.tag) \(entry.key)")
+                    let contrast = style == .light ? 1.05 / (soft + 0.05) : (soft + 0.05) / 0.05
+                    let ownContrast = style == .light ? 1.05 / (own + 0.05) : (own + 0.05) / 0.05
+                    XCTAssertGreaterThanOrEqual(contrast, min(2.95, ownContrast - 0.01), "\(option.tag) \(entry.key)")
+                }
+            }
+        }
+    }
+
+    /// The key under a text shows a color once, however many rules of its print share it.
+    func testTheKeyShowsAColorOnce() {
+        let accent = Color.green, keys = QiraahTajweedStore.shared.legend(for: warsh).map(\.key)
+        XCTAssertFalse(keys.isEmpty)
+        let rules = keys.enumerated().map { QiraatTint.Rule(range: NSRange(location: $0.offset, length: 1), key: $0.element, tag: warsh) }
+        let shown = QiraatTint.Spec(rules: rules).ruleColors(beside: accent)
+        XCTAssertFalse(shown.isEmpty)
+        func parts(_ color: Color) -> [CGFloat] {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+            UIColor(color).getRed(&r, green: &g, blue: &b, alpha: nil)
+            return [r, g, b]
+        }
+        for (index, color) in shown.enumerated() {
+            for other in shown[(index + 1)...] {
+                XCTAssertGreaterThanOrEqual(zip(parts(color), parts(other)).map { abs($0 - $1) }.max() ?? 0, 0.07)
+            }
+        }
+        XCTAssertEqual(QiraatTint.Spec(rules: rules + rules).ruleColors(beside: accent).count, shown.count)
     }
 
     /// Who reads it (Abu, 2026-11-29): a qiraah whose two riwayat both read it as "Asim (Hafs and
@@ -424,8 +544,8 @@ final class QiraatPlaceTests: XCTestCase {
 
     /// A qiraah's card gives ages only where the birth year is known, in hijri years.
     func testAQiraahCardsAgesComeFromKnownBirthYears() {
-        XCTAssertEqual(QiraahCard.age(born: 90, died: 180), 90)
-        XCTAssertNil(QiraahCard.age(born: nil, died: 127))
+        XCTAssertEqual(QiraatProfiles.age(born: 90, about: false, died: 180), 90)
+        XCTAssertNil(QiraatProfiles.age(born: nil, about: false, died: 127))
         // Every imam and narrator the card names has a profile, a city and a death year.
         for id in QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs {
             let master = QiraatProfiles.master(id: id)
@@ -592,13 +712,17 @@ final class QiraatPlaceTests: XCTestCase {
             let bazziText = try XCTUnwrap(quranData.ayah(surah: 2, ayah: 2)).rawArabicText(surahId: 2, qiraahOverride: bazzi)
             guard bazziText != hafsText, QiraatLetterDiff.hasLetterPack(tag: bazzi) else { return }
             let two = await QiraatPlaceBuilder.build(surah: 2, hafsAyah: 3, tags: [warsh, bazzi], everyDifference: true, quranData: quranData)
-            XCTAssertEqual(texts(two.hafsText, two.hafsTint.letters), ["\u{0624}\u{06E1}", "\u{0645}\u{06E1}"])
+            XCTAssertEqual(texts(two.hafsText, two.hafsTint.letters), ["\u{0624}\u{06E1}"], "his silah is tajweed, not text")
+            XCTAssertEqual(texts(two.hafsText, two.hafsTint.rules.map(\.range)), ["\u{0645}\u{06E1}"])
             XCTAssertEqual(two.hafsTint.words, [])
             let bazziChange = try XCTUnwrap(two.side(bazzi)?.change)
-            XCTAssertEqual(texts(bazziChange.riwayahText, two.tint(bazzi).letters), ["\u{0645}\u{064F}\u{06E5}"])
+            XCTAssertEqual(two.tint(bazzi).letters, [])
+            XCTAssertEqual(texts(bazziChange.riwayahText, two.tint(bazzi).rules.map(\.range)), ["\u{0645}\u{064F}\u{06E5}"])
+            XCTAssertEqual(two.tint(bazzi).rules.map(\.key), ["silah_meem"])
             let silahSite = try XCTUnwrap(two.sites.first { $0.reading(of: bazzi)?.readsAsHafs == false })
             let bazziReading = try XCTUnwrap(silahSite.reading(of: bazzi))
-            XCTAssertEqual(texts(bazziReading.text, bazziReading.letters), ["\u{0645}\u{064F}\u{06E5}"])
+            XCTAssertEqual(texts(bazziReading.text, bazziReading.rules.map(\.range)), ["\u{0645}\u{064F}\u{06E5}"])
+            XCTAssertTrue(silahSite.isOnlyTajweed)
         }
     }
 

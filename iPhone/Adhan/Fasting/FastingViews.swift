@@ -456,6 +456,9 @@ struct FastingView: View {
                 .padding(.vertical, 6)
                 .listRowSeparator(.hidden)
                 .id("year")
+                DataChartBlock(title: String(localized: "The year's fasts"), note: String(localized: "A dot is a day you fasted.")) {
+                    FastingYearMap(calendar: calendar, today: today, record: record)
+                }
             }
             .themedListRowBackground()
         }
@@ -532,37 +535,14 @@ struct FastingView: View {
 private struct FastingTimesRow: View {
     @ObservedObject private var live = LiveState.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         if let times = live.prayers?.prayers,
            let fajr = times.first(where: { $0.nameTransliteration == "Fajr" })?.time,
            let maghrib = times.first(where: { $0.nameTransliteration.hasPrefix("Maghrib") })?.time {
-            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, alignment: .top) {
-                tile(String(localized: "Suhoor Ends"), systemImage: "sunrise.fill", time: fajr)
-                tile(String(localized: "Iftar"), systemImage: "sunset.fill", time: maghrib)
-            }
+            DataStretchBar(start: .init(title: String(localized: "Suhoor Ends"), systemImage: "sunrise.fill", date: fajr),
+                           end: .init(title: String(localized: "Iftar"), systemImage: "sunset.fill", date: maghrib))
         }
-    }
-
-    private func tile(_ title: String, systemImage: String, time: Date) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: 5) {
-                Image(systemName: systemImage)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.caption)
-            .foregroundColor(.secondary)
-            Text(ClockFormat.string(time))
-                .font(.headline.monospacedDigit())
-                .foregroundColor(.primary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(12)
-        .contentSurface(rectangle: true)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -593,6 +573,157 @@ private struct FastingAheadRow: View {
         SettingsRowLabel(title: title, systemImage: systemImage, subtitle: caption,
                          tint: Settings.shared.accentColor.accent2, value: value)
             .accessibilityElement(children: .combine)
+    }
+}
+
+/// The whole Hijri year at once, a month to a line and a day to a square: Ramadan, the days it is good to fast,
+/// the days no fast is allowed, and with a record the days that were fasted. The page of rulings opens on it, so
+/// which day is which is seen before the first hadith is read. A finger names the day under it.
+struct FastingYearMap: View {
+    let calendar: FastingCalendar
+    let today: FastingDay
+    var record: FastingRecord? = nil
+
+    private let months: [[FastingDay]]
+    @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.layoutDirection) private var direction
+
+    init(calendar: FastingCalendar, today: FastingDay, record: FastingRecord? = nil) {
+        self.calendar = calendar
+        self.today = today
+        self.record = record
+        months = (1 ... 12).map { calendar.days(ofHijriYear: today.hijriYear, month: $0) }
+    }
+
+    /// What a day is, in the order its color is chosen.
+    enum Kind: CaseIterable {
+        case ramadan, best, weekly, forbidden, late, plain
+
+        init(_ day: FastingDay) {
+            if day.isRamadan { self = .ramadan }
+            else if day.isForbidden { self = .forbidden }
+            else if day.isLateShaban { self = .late }
+            else if day.occasions.contains(where: { [.arafah, .ashura, .tasua, .dhulHijjah, .whiteDay].contains($0) }) { self = .best }
+            // All of Muharram is the best month after Ramadan (Muslim 1163), and he fasted most in Sha'ban (al-Bukhari 1969).
+            else if !day.occasions.isEmpty || day.hijriMonth == 1 || day.hijriMonth == 8 { self = .weekly }
+            else { self = .plain }
+        }
+
+        var color: Color {
+            switch self {
+            case .ramadan: return DataPalette.categorical(5)
+            case .best: return DataPalette.categorical(3)
+            case .weekly: return DataPalette.categorical(3).opacity(0.38)
+            case .forbidden: return PrayerMark.missed.tint
+            case .late: return Color.secondary.opacity(0.45)
+            case .plain: return Color.primary.opacity(0.08)
+            }
+        }
+
+        var name: String {
+            switch self {
+            case .ramadan: return String(localized: "Ramadan")
+            case .best: return String(localized: "The best days to fast")
+            case .weekly: return String(localized: "Other good days to fast")
+            case .forbidden: return String(localized: "No fast is allowed")
+            case .late: return String(localized: "Only a day you usually fast, or a make-up fast")
+            case .plain: return String(localized: "Any other day")
+            }
+        }
+    }
+
+    private static let gap: CGFloat = 1.5
+    /// At the largest text sizes a month's name stands over its days, where it has room to be as big as the page.
+    private var isTall: Bool { textSize.isAccessibilitySize }
+    /// Drawn by hand, so a right-to-left interface turns it by hand: the names at the right, the 1st beside them.
+    private var isMirrored: Bool { direction == .rightToLeft }
+    private var line: CGFloat { isTall ? 52 : 17 }
+    private var above: CGFloat { isTall ? 28 : 0 }
+    private static let nameSize: CGFloat = 11
+    /// The names' own width at that size, all twelve set in one size whatever the longest needs.
+    private var names: CGFloat { DataTextWidth.widest((1 ... 12).map(FastingNames.month), size: Self.nameSize) + 2 }
+
+    /// The names give way before the squares do.
+    private func lead(_ width: CGFloat) -> CGFloat { isTall ? 0 : min(names + 7, width * 0.31) }
+    private func cell(_ width: CGFloat) -> CGFloat { max(3, (width - lead(width)) / 30 - Self.gap) }
+
+    private func frame(_ month: Int, _ day: Int, _ width: CGFloat) -> CGRect {
+        let cell = cell(width), x = lead(width) + CGFloat(day) * (cell + Self.gap)
+        return CGRect(x: isMirrored ? width - x - cell : x, y: CGFloat(month) * line + above + 1.5, width: cell, height: isTall ? 17 : line - 4)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            GeometryReader { geometry in
+                let width = geometry.size.width, size = isTall ? 22 : Self.nameSize * min(1, (lead(width) - 7) / names)
+                ZStack(alignment: .topLeading) {
+                    ForEach(months.indices, id: \.self) { month in
+                        Text(FastingNames.month(month + 1))
+                            .font(.system(size: size))
+                            .foregroundStyle(month + 1 == today.hijriMonth ? .primary : .secondary)
+                            .fixedSize()
+                            .frame(width: isTall ? width : lead(width) - 6, height: isTall ? above : line, alignment: isMirrored ? .trailing : .leading)
+                            .offset(x: isMirrored && !isTall ? width - lead(width) + 6 : 0, y: CGFloat(month) * line)
+                    }
+                    Canvas { context, _ in
+                        for (month, days) in months.enumerated() {
+                            for (index, day) in days.enumerated() { draw(day, in: frame(month, index, width), context) }
+                        }
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+                .overlay {
+                    PictureScrub(find: { point in
+                        let along = (isMirrored ? width - point.x : point.x) - lead(width)
+                        let month = Int(point.y / line), index = Int(along / (cell(width) + Self.gap))
+                        guard months.indices.contains(month), months[month].indices.contains(index) else { return nil }
+                        return PictureSpot(id: months[month][index].key, frame: frame(month, index, width), corner: 2)
+                    }, callout: { key in
+                        months.joined().first { $0.key == key }.map(said)
+                    })
+                }
+            }
+            .frame(height: line * 12)
+            FlowLegend(names: [Kind.ramadan, .best, .weekly, .forbidden, .late].map { ($0.name, $0.color) })
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("The year's fasts"))
+        .accessibilityValue(Text(verbatim: spoken))
+    }
+
+    private func draw(_ day: FastingDay, in box: CGRect, _ context: GraphicsContext) {
+        let kind = Kind(day), square = Path(roundedRect: box, cornerRadius: 2)
+        context.fill(square, with: .color(kind.color))
+        // A shape as well as a color: a day that may not be fasted is struck through.
+        if kind == .forbidden {
+            var strike = Path()
+            strike.move(to: CGPoint(x: box.minX + 1.5, y: box.maxY - 1.5))
+            strike.addLine(to: CGPoint(x: box.maxX - 1.5, y: box.minY + 1.5))
+            context.stroke(strike, with: .color(.white), style: StrokeStyle(lineWidth: 1.4, lineCap: .round))
+        }
+        if let record, record.mark(day.key).isFast {
+            let r = min(box.width, box.height) * 0.27
+            context.fill(Path(ellipseIn: CGRect(x: box.midX - r, y: box.midY - r, width: r * 2, height: r * 2)), with: .color(kind == .plain || kind == .late ? .primary : .white))
+        }
+        if day.key == today.key {
+            context.stroke(Path(roundedRect: box.insetBy(dx: -1.5, dy: -1.5), cornerRadius: 3), with: .color(.primary), lineWidth: 1.5)
+        }
+    }
+
+    private func said(_ day: FastingDay) -> DataCallout {
+        let kind = Kind(day)
+        let reason = day.isForbidden || kind == .late ? [day.reasonText, kind.name].filter { !$0.isEmpty }.joined(separator: JoinSeparator.dot)
+            : day.reasonText.isEmpty ? kind.name : day.reasonText
+        return DataCallout("\(day.hijriText)\(JoinSeparator.dot)\(day.civilText)", value: reason, color: kind == .plain ? nil : kind.color)
+    }
+
+    /// The days that fall once a year, with their dates.
+    private var spoken: String {
+        var seen = Set<FastingDay.Occasion>()
+        return months.joined().compactMap { day -> String? in
+            guard let occasion = day.occasions.first, ![.monday, .thursday, .whiteDay, .shawwal].contains(occasion), seen.insert(occasion).inserted else { return nil }
+            return "\(FastingNames.occasion(occasion)), \(day.hijriText), \(day.civilText)"
+        }.joined(separator: "; ")
     }
 }
 

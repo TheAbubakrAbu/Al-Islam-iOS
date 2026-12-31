@@ -150,7 +150,7 @@ struct TajweedTestView: View {
                             .tint(accent)
                     }
 
-                    HStack(spacing: 8) {
+                    CardButtonRow {
                         if let next {
                             StudyHeroButton(title: passed == 0 && progress.placement == nil ? String(localized: "Start: \(next.title)") : String(localized: "Continue: \(next.title)"),
                                             systemImage: "play.fill", filled: true) {
@@ -162,7 +162,6 @@ struct TajweedTestView: View {
                             session = .placement
                         }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }.folding(.message))
@@ -395,6 +394,8 @@ struct TajweedTestSessionView: View {
     @State private var hintShown = false
     @State private var hintedThisQuestion = false
     @State private var right = 0
+    /// Each answer as it was given, right or not, for the dots of the results page.
+    @State private var marks: [Bool] = []
     @State private var hints = 0
     @State private var streak = 0
     @State private var missed: [TajweedTestQuestion] = []
@@ -460,6 +461,9 @@ struct TajweedTestSessionView: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { if questions.isEmpty, !finished, !loading { start() } }
+        #if DEBUG
+        .onChange(of: questions.count) { _ in seedResult() }
+        #endif
     }
 
     private static let promptID = "tajweedPrompt"
@@ -654,6 +658,21 @@ struct TajweedTestSessionView: View {
         .padding(.vertical, 2)
     }
 
+    #if DEBUG
+    private func seedResult() {
+        if isPlacement, let number = StudyResultSeed.placed {
+            placementResult = tiers.indices.contains(number - 1) ? tiers[number - 1] : nil
+            placementCleared = placementResult == nil
+            finished = true
+        } else if !isPlacement, let seed = StudyResultSeed.marks, !questions.isEmpty {
+            marks = Array(seed.prefix(questions.count))
+            right = marks.filter { $0 }.count
+            missed = zip(questions, marks).filter { !$1 }.map { $0.0 }
+            finished = true
+        }
+    }
+    #endif
+
     // MARK: Running
 
     private func start() {
@@ -661,6 +680,7 @@ struct TajweedTestSessionView: View {
         questions = []
         index = 0
         right = 0
+        marks = []
         hints = 0
         streak = 0
         missed = []
@@ -707,6 +727,7 @@ struct TajweedTestSessionView: View {
     private func choose(_ id: Int, in question: TajweedTestQuestion) {
         guard chosen == nil else { return }
         chosen = id
+        marks.append(wasRight(question))
         if wasRight(question) {
             right += 1
             streak += 1
@@ -865,7 +886,7 @@ struct TajweedTestSessionView: View {
         }()
 
         return Section {
-            StudyScoreCard(right: right, total: total, outcome: outcome,
+            StudyScoreCard(right: right, total: total, marks: marks, outcome: outcome,
                            message: StudyScoreCard.message(right: right, total: total, outcome: outcome, passMark: TajweedTestProgress.passMark),
                            hints: hints)
                 .id(Self.promptID)
@@ -903,9 +924,8 @@ struct TajweedTestSessionView: View {
     private var placementResults: some View {
         Section {
             VStack(spacing: 8) {
-                Image(systemName: placementCleared ? "checkmark.seal.fill" : "scope")
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundColor(accent)
+                StudyStartLadder(names: tiers.map(\.title), start: placementResult.flatMap { tiers.firstIndex(of: $0) })
+                    .padding(.bottom, 4)
 
                 if let tier = placementResult {
                     Text("Start at Chapter \(tier.number)")

@@ -19,6 +19,24 @@ final class LegendRuleTests: XCTestCase {
         return Dictionary(found.map { ($0.key.category, $0.value) }, uniquingKeysWith: { first, _ in first })
     }
 
+    // MARK: Arabic inside a sentence
+
+    /// An ayah's number or the next word of a list stays after the Arabic word it follows: a left-to-right mark
+    /// stands behind every such word (2026-12-30, "The aa of (11:41) مجرىها leans").
+    func testNumbersStayAfterTheirArabicWord() {
+        func drawn(_ text: String) -> String {
+            String(QuotedArabic.string(text, runs: QuotedArabic.runs(in: text), face: nil, size: 17, scale: 1).characters)
+                .replacingOccurrences(of: "\u{00A0}", with: " ").trimmingCharacters(in: .whitespaces)
+        }
+        XCTAssertEqual(drawn("The aa of مَجۡر۪ىٰهَا (11:41) leans."), "The aa of مَجۡر۪ىٰهَا\u{200E} (11:41) leans.")
+        // More Arabic than English, and an English sentence all the same.
+        XCTAssertEqual(drawn("In four places: عِوَجَاۜ (18:1), مَّرۡقَدِنَاۜ (36:52), مَنۡۜ رَاقٖ (75:27) and بَلۡۜ رَانَ (83:14)."),
+                       "In four places: عِوَجَاۜ\u{200E} (18:1), مَّرۡقَدِنَاۜ\u{200E} (36:52), مَنۡۜ رَاقٖ\u{200E} (75:27) and بَلۡۜ رَانَ\u{200E} (83:14).")
+        // A word with English after it needs none, and an Arabic passage is left alone.
+        XCTAssertFalse(drawn("In كُفُوًا and in هُزُوًا wherever it comes.").contains("\u{200E}"))
+        XCTAssertTrue(QuotedArabic.runs(in: "قَالَ رَسُولُ اللَّهِ (Muslim 1), ثُمَّ قَالَ").isEmpty)
+    }
+
     // MARK: The list
 
     /// Every example shows, inside its own words, the colors it says it paints; a rule with a color shows

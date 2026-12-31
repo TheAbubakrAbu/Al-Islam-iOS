@@ -45,8 +45,9 @@ struct WhatsNewRelease: Identifiable {
 // MARK: - The rule (pure, unit-tested in UnitTests/WhatsNewTests.swift)
 
 enum WhatsNewGate {
-    /// The most releases one sheet lists for a reader who skipped several updates.
-    static let maxReleases = 3
+    /// The most releases the sheet lists after an update. One, so it is short for a reader who skipped several too
+    /// (Abu, 2026-12-30: "only do big important things"); the ones before it are in Settings.
+    static let maxReleases = 1
 
     /// The releases to show on this launch, newest first.
     /// - `lastSeen`: the version this device was last shown (nil before this feature, or on a new install).
@@ -284,6 +285,8 @@ struct WhatsNewView: View {
 
     let releases: [WhatsNewRelease]
     var isSheet = true
+    /// The older releases opened here. The newest is always open.
+    @State private var unfolded: Set<String> = []
 
     var body: some View {
         if isSheet {
@@ -313,18 +316,17 @@ struct WhatsNewView: View {
 
     private var notes: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
+            // Lazy: the pictures are models and skies, and an older release opened here can hold eighty notes.
+            LazyVStack(alignment: .leading, spacing: 0) {
                 header
-                    .padding(.bottom, 30)
+                    .padding(.bottom, 28)
                 ForEach(releases) { release in
-                    if releases.count > 1 {
-                        versionHeader(release.version)
-                            .padding(.top, release.id == releases.first?.id ? 0 : 34)
-                            .padding(.bottom, 18)
-                    }
-                    VStack(alignment: .leading, spacing: 24) {
+                    let isNewest = release.id == releases.first?.id
+                    if !isNewest { olderVersion(release.version) }
+                    if isNewest || unfolded.contains(release.id) {
                         ForEach(release.items) { item in
                             WhatsNewItemRow(item: item)
+                                .padding(.bottom, 26)
                         }
                     }
                 }
@@ -367,22 +369,39 @@ struct WhatsNewView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// "Al-Islam 4.6.8" for one release; the app's name alone over several, each of which then heads
-    /// its own notes.
+    /// "Al-Islam 4.6.8": the newest release, whose notes are the ones open under it.
     private var subtitle: String {
-        if releases.count == 1, let release = releases.first {
-            return String(localized: "\(AppIdentifiers.displayName) \(release.version)", comment: "What's New: app name and version")
-        }
-        return AppIdentifiers.displayName
+        guard let release = releases.first else { return AppIdentifiers.displayName }
+        return String(localized: "\(AppIdentifiers.displayName) \(release.version)", comment: "What's New: app name and version")
     }
 
-    private func versionHeader(_ version: String) -> some View {
-        // The catalog's "Version %@" (already in every language), set in capitals like a list header.
-        Text(String(localized: "Version \(version)").localizedDigits)
-            .textCase(.uppercase)
-            .font(.footnote.weight(.semibold))
-            .foregroundColor(.secondary)
-            .accessibilityAddTraits(.isHeader)
+    /// A release before the newest, folded to its number: its notes open under it.
+    private func olderVersion(_ version: String) -> some View {
+        let isOpen = unfolded.contains(version)
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { if isOpen { unfolded.remove(version) } else { unfolded.insert(version) } }
+        } label: {
+            HStack {
+                // The catalog's "Version %@", already in every language.
+                Text(String(localized: "Version \(version)").localizedDigits)
+                    .font(.headline)
+                    .foregroundColor(.primary)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.down")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.secondary)
+                    .rotationEffect(.degrees(isOpen ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Divider() }
+        .padding(.bottom, isOpen ? 16 : 0)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityValue(isOpen ? String(localized: "Expanded") : String(localized: "Collapsed"))
     }
 
     private var continueBar: some View {
@@ -401,25 +420,39 @@ struct WhatsNewView: View {
     }
 }
 
-/// One change: its symbol on a tinted chip, the title, and a line or two on it.
+/// One change: its picture (`FeatureArt.byNote`), the title, and a line or two on it. A note from before the pictures
+/// has its symbol on a tinted chip beside them instead.
 private struct WhatsNewItemRow: View {
     let item: WhatsNewItem
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            AccentIconChip(systemImage: NewerSymbol.named(item.symbol), tint: item.tint, size: 42)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(item.title)
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                Text(item.detail.localizedDigits)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        Group {
+            if let art = FeatureArt.byNote[item.id] {
+                VStack(alignment: .leading, spacing: 10) {
+                    FeaturePicture(art: art, tint: item.tint, height: 104)
+                    words
+                }
+            } else {
+                HStack(alignment: .top, spacing: 16) {
+                    AccentIconChip(systemImage: NewerSymbol.named(item.symbol), tint: item.tint, size: 42)
+                    words
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(item.title)
+                .font(.headline)
+                .foregroundColor(.primary)
+            Text(item.detail.localizedDigits)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 #endif

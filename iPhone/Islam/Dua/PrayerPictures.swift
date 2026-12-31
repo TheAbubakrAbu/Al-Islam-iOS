@@ -280,30 +280,14 @@ private struct SevenParts: View {
                 }
                 ZStack(alignment: .topLeading) {
                     Canvas { context, _ in
-                        let mat = CGRect(origin: .zero, size: size)
-                        context.fill(Path(roundedRect: mat, cornerRadius: 10), with: .color(appearance.accent.opacity(0.16)))
-                        context.stroke(Path(roundedRect: mat.insetBy(dx: 7, dy: 7), cornerRadius: 6), with: .color(appearance.accent.opacity(0.5)), lineWidth: 1.5)
-                        // The woven arch, its point toward the qiblah.
-                        var arch = Path()
-                        let left = size.width * 0.14, right = size.width * 0.86, shoulder = size.height * 0.3, foot = size.height - 16
-                        arch.move(to: CGPoint(x: left, y: foot))
-                        arch.addLine(to: CGPoint(x: left, y: shoulder))
-                        arch.addQuadCurve(to: CGPoint(x: size.width / 2, y: 16), control: CGPoint(x: left, y: size.height * 0.11))
-                        arch.addQuadCurve(to: CGPoint(x: right, y: shoulder), control: CGPoint(x: right, y: size.height * 0.11))
-                        arch.addLine(to: CGPoint(x: right, y: foot))
-                        arch.closeSubpath()
-                        context.fill(arch, with: .color(appearance.accent.opacity(0.14)))
-                        context.stroke(arch, with: .color(appearance.accent.opacity(0.6)), lineWidth: 1.5)
+                        Self.drawMat(context, size: size, accent: appearance.accent)
                         for spot in spots where spot.id != .phone {
                             let on = spot.id == shown
                             context.fill(Path(ellipseIn: spot.frame.insetBy(dx: on ? 1 : 4, dy: on ? 1 : 4)), with: .color(on ? appearance.accent : appearance.accent.opacity(0.75)))
                             context.stroke(Path(ellipseIn: spot.frame.insetBy(dx: on ? -3 : 0, dy: on ? -3 : 0)), with: .color(appearance.accent.opacity(0.5)), lineWidth: 1.5)
                         }
                         if let phone = spots.first(where: { $0.id == .phone }) {
-                            let body = CGRect(x: phone.frame.midX - 12, y: phone.frame.midY - 23, width: 24, height: 46)
-                            context.fill(Path(roundedRect: body, cornerRadius: 6), with: .color(Color(white: 0.12)))
-                            context.stroke(Path(roundedRect: body, cornerRadius: 6), with: .color(shown == .phone ? .primary : Color(white: 0.55)), lineWidth: shown == .phone ? 2.5 : 1.5)
-                            context.fill(Path(roundedRect: CGRect(x: body.midX - 4, y: body.minY + 4, width: 8, height: 2.5), cornerRadius: 1.2), with: .color(Color(white: 0.55)))
+                            Self.drawPhone(context, at: CGPoint(x: phone.frame.midX, y: phone.frame.midY), isLit: shown == .phone)
                         }
                     }
                     PictureScrub<Part>(find: { nearestSpot(spots, to: $0, reach: 40) }, callout: { _ in nil }, tap: { shown = $0 }, reached: { shown = $0 }, ringed: false)
@@ -320,6 +304,62 @@ private struct SevenParts: View {
             PictureSource("bukhari:812", "Bukhārī 812")
         }
         .frame(maxWidth: .infinity)
+    }
+
+    fileprivate static func drawMat(_ context: GraphicsContext, size: CGSize, accent: Color) {
+        let mat = CGRect(origin: .zero, size: size), scale = size.width / 210
+        context.fill(Path(roundedRect: mat, cornerRadius: 10 * scale), with: .color(accent.opacity(0.16)))
+        context.stroke(Path(roundedRect: mat.insetBy(dx: 7 * scale, dy: 7 * scale), cornerRadius: 6 * scale), with: .color(accent.opacity(0.5)), lineWidth: 1.5)
+        // The woven arch, its point toward the qiblah.
+        var arch = Path()
+        let left = size.width * 0.14, right = size.width * 0.86, shoulder = size.height * 0.3, foot = size.height - 16 * scale
+        arch.move(to: CGPoint(x: left, y: foot))
+        arch.addLine(to: CGPoint(x: left, y: shoulder))
+        arch.addQuadCurve(to: CGPoint(x: size.width / 2, y: 16 * scale), control: CGPoint(x: left, y: size.height * 0.11))
+        arch.addQuadCurve(to: CGPoint(x: right, y: shoulder), control: CGPoint(x: right, y: size.height * 0.11))
+        arch.addLine(to: CGPoint(x: right, y: foot))
+        arch.closeSubpath()
+        context.fill(arch, with: .color(accent.opacity(0.14)))
+        context.stroke(arch, with: .color(accent.opacity(0.6)), lineWidth: 1.5)
+    }
+
+    fileprivate static func drawPhone(_ context: GraphicsContext, at middle: CGPoint, isLit: Bool) {
+        let body = CGRect(x: middle.x - 12, y: middle.y - 23, width: 24, height: 46)
+        context.fill(Path(roundedRect: body, cornerRadius: 6), with: .color(Color(white: 0.12)))
+        context.stroke(Path(roundedRect: body, cornerRadius: 6), with: .color(isLit ? .primary : Color(white: 0.55)), lineWidth: isLit ? 2.5 : 1.5)
+        context.fill(Path(roundedRect: CGRect(x: body.midX - 4, y: body.minY + 4, width: 8, height: 2.5), cornerRadius: 1.2), with: .color(Color(white: 0.55)))
+    }
+
+    /// The same mat small, for the counter's own page: where the phone lies, with the places of the hands and
+    /// the knees either side of it only outlined.
+    fileprivate static func drawPhonePlace(_ context: GraphicsContext, size: CGSize, accent: Color) {
+        drawMat(context, size: size, accent: accent)
+        for part in [Part.leftHand, .rightHand, .leftKnee, .rightKnee] {
+            let spot = CGRect(x: place(part).x * size.width - 8, y: place(part).y * size.height - 8, width: 16, height: 16)
+            context.stroke(Path(ellipseIn: spot), with: .color(accent), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3]))
+        }
+        drawPhone(context, at: CGPoint(x: place(.phone).x * size.width, y: place(.phone).y * size.height), isLit: true)
+    }
+}
+
+/// Where the phone lies on the mat, seen from above, for the Rakah Counter's HOW IT COUNTS.
+struct PhoneOnMat: View {
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        Canvas { SevenParts.drawPhonePlace($0, size: $1, accent: appearance.accent) }
+            .frame(width: 105, height: 150)
+            .accessibilityHidden(true)
+    }
+}
+
+/// One rakah and the standing that opens the next, as the line of a prayer: the number under it changes at the
+/// wall, where you rise from the second sujood.
+struct RakahChangeLine: View {
+    private static let steps = PrayerStep.prayer(2).filter { $0.rakah == 1 || $0.posture == .standing }
+
+    var body: some View {
+        PrayerLine(steps: Self.steps, height: 110)
     }
 }
 
@@ -403,6 +443,7 @@ struct PrayerPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "prayerMat")
                 Section {
                     DataChartBlock(title: String(localized: "As high as your head, from the first takbeer to the tasleem"), note: nil) { PrayerReader(rakahs: rakahs) }
                 } header: {

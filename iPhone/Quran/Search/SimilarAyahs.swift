@@ -380,9 +380,11 @@ struct SimilarAyahsSheet: View {
     @State private var matches: [SimilarAyahMatch]?
     /// The repeated phrases, loaded alongside (a much smaller pack).
     @State private var phrases: [MutashabihatStore.Phrase]?
-    /// The longest of those phrases whose ayahs go on differently, and how many ways they go: the row over
-    /// the similar ayahs that opens its map (`PhraseOccurrencesView`). nil where none of them parts.
-    @State private var parting: (phrase: MutashabihatStore.Phrase, ways: Int)?
+    /// The longest of those phrases whose ayahs go on differently, and where: the map over the similar ayahs.
+    /// nil where none of them parts.
+    @State private var parting: (phrase: MutashabihatStore.Phrase, junction: PhraseJunction)?
+    /// The way tapped on that map, whose ayahs the phrase's page opens on.
+    @State private var way: PhraseWay?
     /// Which reasons the similar list is narrowed to (the chips above it).
     @State private var filter: SimilarAyahFilter = .all
 
@@ -404,7 +406,7 @@ struct SimilarAyahsSheet: View {
                             if list.isEmpty {
                                 EmptyStateView("No repeated phrases are recorded for this ayah.", symbol: "text.quote", size: .page)
                             } else {
-                                Section(header: SectionPillHeader(title: String(localized: "Repeated Phrases"), count: list.count), footer:
+                                Section(header: SectionPillHeader(title: String(localized: "Repeated Phrases").localizedUppercase, count: list.count), footer:
                                     Text("Phrases this ayah shares word for word with others, longest first, from the Quranic Universal Library's Mutashabihat ul Quran. Open one to read every occurrence side by side.")
                                 ) {
                                     MutashabihatRows(surahNumber: surahNumber, ayahNumber: ayahNumber, phrases: list)
@@ -427,7 +429,7 @@ struct SimilarAyahsSheet: View {
                                 Section {
                                     matchRows(close)
                                 } header: {
-                                    SectionPillHeader(title: String(localized: "Similar Ayahs"), count: close.count,
+                                    SectionPillHeader(title: String(localized: "Similar Ayahs").localizedUppercase, count: close.count,
                                                       countText: SearchResultCount.grouped(close.count, .ayah, groups: Set(close.map(\.surah)).count, .surah))
                                 } footer: {
                                     Text("Every ayah qurani.ai's similar-ayah corpus (the verified mutashabihat) and the Quranic Universal Library's similar-ayah table list for this one, with the shared words tinted. This is the count beside the ayah's number.")
@@ -438,7 +440,7 @@ struct SimilarAyahsSheet: View {
                                 Section {
                                     matchRows(related)
                                 } header: {
-                                    SectionPillHeader(title: String(localized: "Related Ayahs"), count: related.count,
+                                    SectionPillHeader(title: String(localized: "Related Ayahs").localizedUppercase, count: related.count,
                                                       countText: SearchResultCount.grouped(related.count, .ayah, groups: Set(related.map(\.surah)).count, .surah))
                                 } footer: {
                                     Text("Ayahs that share a phrase, a root or a theme with this one, the closest a phrase-overlap matcher finds. These are not included in the similar-ayah count beside the ayah’s number.")
@@ -447,8 +449,7 @@ struct SimilarAyahsSheet: View {
                             }
                         }
                     }
-                    // Air under the bar where the list opens on a card; a section's header brings its own.
-                    .applyConditionalListStyle(topContentMargin: tab == .similar && parting != nil ? 10 : 0)
+                    .applyConditionalListStyle()
                     // The Similar / Phrases switch is pinned under the bar rather than being the
                     // list's first row: both lists run long, and switching between them should
                     // never mean scrolling back up (the tafsir sheet's rule, Abu 2026-09-28).
@@ -485,8 +486,13 @@ struct SimilarAyahsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
             .listedAyahSheets($rowSheet)
+            .pushDestination(item: $way) { way in
+                if let parting {
+                    PhraseOccurrencesView(phrase: parting.phrase, originKey: "\(surahNumber):\(ayahNumber)", landing: way.keys.first)
+                }
+            }
         }
-        .smallMediumSheetPresentation()
+        .smallMediumSheetPresentation(startLarge: true)
         .task {
             let surah = surahNumber, ayah = ayahNumber
             // The stores are lock-guarded, so the parses are safe off the main actor.
@@ -501,21 +507,19 @@ struct SimilarAyahsSheet: View {
         }
     }
 
-    /// The door to the map of where this ayah and its look-alikes part. It was two taps down, on a page of
-    /// the other tab, and nothing here said so (Abu, 2026-12-26: "Is it in similar ayahs?").
+    /// The map of where this ayah and its look-alikes part. It was two taps down, on a page of the other tab,
+    /// and nothing here said so (Abu, 2026-12-26: "Is it in similar ayahs?"); then a row that opened it, and
+    /// since 2026-12-30 the map itself. A way opens the phrase's page on its ayahs.
     @ViewBuilder
     private var partingSection: some View {
         if let parting {
-            Section {
-                NavigationLink {
-                    LazyDestination {
-                        PhraseOccurrencesView(phrase: parting.phrase, originKey: "\(surahNumber):\(ayahNumber)")
-                    }
-                } label: {
-                    SettingsRowLabel(title: String(localized: "Where They Part"), systemImage: "arrow.triangle.branch",
-                                     subtitle: String(localized: "The same words go on in \(parting.ways) different ways"),
-                                     subtitleLineLimit: 2)
-                }
+            Section(header: SectionPillHeader(title: String(localized: "WHERE THEY PART"), count: parting.junction.ways.count)) {
+                PhraseWaysMap(junction: parting.junction, originKey: "\(surahNumber):\(ayahNumber)",
+                              name: { key in
+                                  let surah = key.split(separator: ":").first.flatMap { Int($0) } ?? 0
+                                  return quranData.surah(surah).map { "\($0.displayName) \(key)" } ?? key
+                              },
+                              shortCount: 3, hint: Text(verbatim: "")) { way = $0 }
             }
         }
     }

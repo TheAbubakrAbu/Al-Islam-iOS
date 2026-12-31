@@ -242,9 +242,9 @@ enum AskAILibrary {
     }
 
     /// The Alphabet's pages a link can open, less the ones read elsewhere: the grammar pages (their
-    /// lessons are read whole) and Quran Words (a resource of its own).
+    /// lessons are read whole) and Quran Words with its list of roots (a resource of its own).
     private static func alphabetPage(_ topic: ArabicTopic) -> Bool {
-        topic.section != .grammar && topic.id != "quranWords" && !topic.id.contains(":")
+        topic.section != .grammar && topic.section != .quranWords && !topic.id.contains(":")
     }
 
     /// An Alphabet page as its catalog describes it: its title, its caption, its other names and what

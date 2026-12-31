@@ -498,7 +498,7 @@ enum IslamArticleCatalog {
         group("HISTORICAL & BIOGRAPHICAL", .pillars, [
             ("SeerahView", "The Sīrah (Biography)", "seerah", ["sirah", "biography", "life of the prophet", "hijrah", "badr"]),
             ("FarewellView", "The Farewell (Final) Sermon", "farewell", ["khutbah", "arafah", "last sermon"]),
-            ("MadhabView", "The Madhāhib of Fiqh (Schools of Law)", "madhab", ["madhhab", "hanafi", "maliki", "shafii", "hanbali", "fiqh", "jurisprudence"]),
+            ("MadhabView", "The Madhāhib of Fiqh (Schools of Law)", "madhab", ["madhhab", "madhab meaning", "direction", "hanafi", "maliki", "shafii", "hanbali", "fiqh", "jurisprudence"]),
             ("AqeedahMadhabView", "The Madhāhib of ʿAqīdah (Schools of Creed)", "aqeedah", ["aqidah", "creed", "athari", "ashari", "maturidi", "theology", "jahmiyyah", "qadariyyah", "mutazilah", "khawarij"]),
             ("AhlusSunnahView", "Ahl As-Sunnah Wal Jamāʿah", "ahlussunnah", ["ahlus sunnah", "sunni", "jamaah", "saved sect"]),
             ("FiqhAqeedahManhajView", "Fiqh, ʿAqīdah, and Manhaj", "manhaj", ["methodology", "fiqh", "creed"]),
@@ -514,7 +514,7 @@ enum IslamArticleCatalog {
         group("SALAFIYYAH: THE WAY OF THE SALAF", .pillars, [
             ("TawhidView", "TawHeed: The Oneness of Allah", "tawhid", ["tawheed", "oneness", "monotheism", "la ilaha illa allah",
              "three pillars of tawhid"]),
-            ("SalafiyyahView", "What is Salafiyyah?", "salafiyyah", ["salafi", "salafism", "wahhabi", "najd", "ibn abd al-wahhab", "salaf", "dhahabi"]),
+            ("SalafiyyahView", "What is Salafiyyah?", "salafiyyah", ["salafi", "salafism", "ahl al-hadith", "ahlul hadith", "ahl al-athar", "aided group", "saved sect", "wahhabi", "najd", "ibn abd al-wahhab", "salaf", "dhahabi"]),
             ("QuranSunnahView", "The Quran and the Sunnah", "quransunnah", ["two sources", "revelation", "evidence", "daleel"]),
             ("ShirkView", "Shirk: The Unforgivable Sin", "shirk", ["polytheism", "idolatry", "associating partners", "grave worship"]),
             ("KufrView", "Kufr and What Breaks Islam", "kufr", ["disbelief", "apostasy", "nullifiers", "riddah", "takfir"]),
@@ -815,6 +815,8 @@ enum IslamArticleCatalog {
                  ["hamza", "hamzah ibn abd al-muttalib", "sayyid ash-shuhada", "leader of the martyrs", "wahshi", "uhud", "abbas", "al-abbas ibn abd al-muttalib", "istisqa", "rain prayer", "tawassul", "jafar", "jafar ibn abi talib", "jafar at-tayyar", "dhul-janahayn", "two wings", "mutah", "negus", "najashi", "abyssinia", "habasha", "abu talib", "abu lahab", "surah al-masad", "uncles of the prophet"]),
             .existing("AhlulBaytView"),
             .existing("WivesView"),
+            .new("ProphetChildrenView", "The Children of the Prophet", "prophet-children",
+                 ["qasim", "abdullah", "ibrahim", "zaynab", "ruqayyah", "umm kulthum", "fatimah", "sons", "daughters", "grandchildren", "tayyib", "tahir", "mariyah", "maria"]),
         ]),
         library("COMPANIONS OF NOTE", .companions, [
             .new("CompanionFirstBelieversView", "The First Believers and the First Martyrs", "first-believers",
@@ -1469,7 +1471,6 @@ struct ResourcePageRowLabel: View {
             if let count {
                 Spacer(minLength: 8)
                 CountPill(count: count)
-                    .hiddenInSimple(.sectionCounts)
             }
         }
         .padding(.vertical, 3)
@@ -4384,11 +4385,23 @@ enum ArticleSources {
             ArticleSource(title: "Al-ʿAqīdah al-Wāsiṭiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-ʿUthaymīn"),
             ArticleSource(title: "Minhāj as-Sunnah an-Nabawiyyah", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Faḍāʾil aṣ-Ṣaḥābah", subtitle: "Aḥmad ibn Ḥanbal"),
+            ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the chapter on his children"),
             ArticleSource(title: "Who Are Ahl al-Bayt?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/10055"),
+            ArticleSource(title: "Prophet Muḥammad’s Children: How Many?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/23294"),
             ArticleSource(title: "Virtues of Ahl Al-Bayt", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/121948"),
+        ],
+        "ProphetChildrenView": [
+            ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
+            ArticleSource(title: "Zād al-Maʿād", subtitle: "Ibn al-Qayyim, the chapter on his children"),
+            ArticleSource(title: "Aṭ-Ṭabaqāt al-Kubrā", subtitle: "Ibn Saʿd, the entries on his children and his wives"),
+            ArticleSource(title: "Al-Istīʿāb fī Maʿrifat al-Aṣḥāb", subtitle: "Ibn ʿAbd al-Barr, on Khadījah and her four daughters"),
+            ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī"),
+            ArticleSource(title: "Prophet Muḥammad’s Children: How Many?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/23294"),
+            ArticleSource(title: "Wives of Prophet Muḥammad", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/47072"),
         ],
         "WivesView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
+            ArticleSource(title: "Aṭ-Ṭabaqāt al-Kubrā", subtitle: "Ibn Saʿd, the entries on his children and his wives"),
             ArticleSource(title: "Al-Iṣābah fī Tamyīz aṣ-Ṣaḥābah", subtitle: "Ibn Ḥajar al-ʿAsqalānī"),
             ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī"),
             ArticleSource(title: "Al-ʿAqīdah al-Wāsiṭiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-ʿUthaymīn"),
@@ -4413,6 +4426,8 @@ enum ArticleSources {
         ],
         "MadhabView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Ṣaḥīḥ al-Bukhārī and Ṣaḥīḥ Muslim, with the graded Sunan"),
+            ArticleSource(title: "Kitāb al-ʿIlm", subtitle: "Ibn al-ʿUthaymīn, question 80, on keeping to one madhhab"),
+            ArticleSource(title: "Majmūʿ al-Fatāwā", subtitle: "Ibn Taymiyyah, volume 20"),
             ArticleSource(title: "Iʿlām al-Muwaqqiʿīn", subtitle: "Ibn al-Qayyim, on following evidence over men"),
             ArticleSource(title: "Rafʿ al-Malām ʿan al-Aʾimmah al-Aʿlām", subtitle: "Ibn Taymiyyah"),
             ArticleSource(title: "Jāmiʿ Bayān al-ʿIlm wa-Faḍlih", subtitle: "Ibn ʿAbd al-Barr"),
@@ -4523,6 +4538,11 @@ enum ArticleSources {
             ArticleSource(title: "Ad-Durar as-Saniyyah", subtitle: "The letters and creed of Muḥammad ibn ʿAbd al-Wahhāb and the scholars of Najd"),
             ArticleSource(title: "Al-Ansāb", subtitle: "As-Samʿānī, the entry on the ascription “as-Salafī”"),
             ArticleSource(title: "Siyar Aʿlām an-Nubalāʾ", subtitle: "Adh-Dhahabī, the imāms he called Salafī"),
+            ArticleSource(title: "Al-Muḥaddith al-Fāṣil", subtitle: "Ar-Rāmahurmuzī, the words of az-Zuhrī"),
+            ArticleSource(title: "Sharaf Aṣḥāb al-Hadith", subtitle: "Al-Khaṭīb al-Baghdādī"),
+            ArticleSource(title: "Sharḥ Uṣūl Iʿtiqād Ahl as-Sunnah", subtitle: "Al-Lālakāʾī, the creed of Abū Ḥātim ar-Rāzī"),
+            ArticleSource(title: "Majmūʿ al-Fatāwā", subtitle: "Ibn Taymiyyah, volumes 4 and 33"),
+            ArticleSource(title: "Who Are Ahl al-Hadith?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12761"),
             ArticleSource(title: "Who are the Wahhābīs and what is their message?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/10867"),
             ArticleSource(title: "Muḥammad ibn ʿAbd al-Wahhāb – a reformer concerning whom many malicious lies have been told", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/36616"),
         ],

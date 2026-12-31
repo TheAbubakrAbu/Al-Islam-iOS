@@ -3,7 +3,7 @@ import SwiftUI
 // Chapter 7 of the Arabic Grammar course, Saying More: its lessons as data (GrammarLessonModel.swift).
 // Only this chapter's lessons are written here; `ArabicGrammarTopic.lesson` reads every chapter's.
 //
-// The five lessons are the old objects, Haal and tamyeez, exception, negation and if-sentence pages
+// Five of the six lessons are the old objects, Haal and tamyeez, exception, negation and if-sentence pages
 // rewritten (2026-12-13): every Quran quote is the Hafs text at its reference
 // (Scripts/verify_grammar_quotes.py). As in Chapter 5, a word whose end the Uthmani
 // face draws as one glyph (لم, لد) is tinted whole, never with `ending`.
@@ -13,6 +13,7 @@ extension ArabicGrammarTopic {
         switch self {
         case .objects: return GrammarCh7.objects
         case .haalTamyeez: return GrammarCh7.haalTamyeez
+        case .counting: return GrammarCh7.counting
         case .exception: return GrammarCh7.exception
         case .negation: return GrammarCh7.negation
         case .conditional: return GrammarCh7.conditional
@@ -340,7 +341,14 @@ private enum GrammarCh7 {
                         GrammarWord(arabic: "شَيۡبٗا", reading: "shaybā", english: String(localized: "With white: with what? A tamyeez"), role: .tamyeez),
                         GrammarWord(arabic: "عُيُونٗا", reading: "ʿuyūnā", english: String(localized: "Springs: a tamyeez is never a sentence"), role: .tamyeez),
                     ]),
-                    .text(String(localized: "Both are in the a-case. The Haal describes a person or thing at the time of the act; it is usually indefinite, and it can be a whole sentence. The tamyeez clears up a vague word, number or sentence; it is indefinite, and never a sentence.")),
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "Haal"), String(localized: "Tamyeez")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "Question"), [.text(String(localized: "In what state?")), .text(String(localized: "Of what?"))]),
+                            GrammarTable.Row(String(localized: "Describes"), [.text(String(localized: "Someone, at the time of the act")), .text(String(localized: "A vague word, number or sentence"))]),
+                            GrammarTable.Row(String(localized: "Case"), [.text(String(localized: "The a-case")), .text(String(localized: "The a-case"))]),
+                            GrammarTable.Row(String(localized: "Can be a sentence"), [.yes, .no]),
+                        ]))),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Is raaDiyatan, well-pleased, a Haal or a tamyeez?"),
                                     arabic: "ٱرۡجِعِيٓ إِلَىٰ رَبِّكِ رَاضِيَةٗ مَّرۡضِيَّةٗ", reference: "89:28",
@@ -353,6 +361,235 @@ private enum GrammarCh7 {
             String(localized: "The tamyeez clears up a vague word: of what, in what respect."),
             String(localized: "Both are in the a-case; a Haal can be a whole sentence, a tamyeez never."),
             String(localized: "After 11 to 99 the counted word is a singular tamyeez in the a-case; after 3 to 10, 100 and 1000 it is in the i-case."),
+        ])
+
+    // MARK: - Numbers and Counting
+
+    // A lesson of its own since 2026-12-30 (Abu: "For Arabic numbers add a grammar section explaining numbers,
+    // like ʿishreen versus ʿishroon, and how the gender works, and if it's singular or not"). Haal and Tamyeez,
+    // the lesson before it, keeps its one step on the counted word; Grammar Foundations has the rule on a page.
+    static let counting = GrammarLesson(
+        topic: .counting,
+        summary: String(localized: "What a number does in a sentence: the ending it takes, whether it is a he or a she, and whether the thing it counts is said as one or as many."),
+        buildsOn: [.gender, .plurals, .noun, .idaafah, .haalTamyeez],
+        terms: [
+            GrammarTerm(id: "adad", arabic: "عَدَد", english: String(localized: "Number", comment: "Grammar term: the number in a counted phrase"),
+                        gloss: String(localized: "says how many"), reading: "ʿadad"),
+            GrammarTerm(id: "madood", arabic: "مَعۡدُود", english: String(localized: "Counted word"),
+                        gloss: String(localized: "the thing the number counts"), reading: "maʿdūd"),
+            GrammarTerm(id: "adad-murakkab", arabic: "عَدَد مُرَكَّب", english: String(localized: "Joined number"),
+                        gloss: String(localized: "eleven to nineteen: two words that stand as one"), reading: "ʿadad murakkab"),
+            GrammarTerm(id: "uqood", arabic: "أَلۡفَاظُ ٱلۡعُقُودِ", english: String(localized: "The tens"),
+                        gloss: String(localized: "twenty to ninety: they take the endings of the plural for men without being one"),
+                        reading: "alfāẓ al-ʿuqūd"),
+        ],
+        alsoUsed: ["raf", "nasb", "jarr", "sound-plural", "taa-marbootah", "mabnee", "mudaaf-ilayhi", "tamyeez"],
+        idea: [
+            .text(String(localized: "A number (عَدَد) and the thing it counts (مَعۡدُود) work on each other. The thing decides whether the number is a he or a she. The number decides whether the thing is said as one or as many, and which case it is in.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "The Number\u{2019}s Gender"), String(localized: "The Counted Word")],
+                rows: [
+                    GrammarTable.Row(String(localized: "1 and 2"), [.text(String(localized: "The same")), .text(String(localized: "Comes first"))]),
+                    GrammarTable.Row(String(localized: "3 to 10"), [.text(String(localized: "The opposite")), .text(String(localized: "Many, in the i-case"))]),
+                    GrammarTable.Row(String(localized: "11 and 12"), [.text(String(localized: "The same")), .text(String(localized: "One, in the a-case"))]),
+                    GrammarTable.Row(String(localized: "13 to 19"), [.text(String(localized: "Unit opposite, ten the same")), .text(String(localized: "One, in the a-case"))]),
+                    GrammarTable.Row(String(localized: "20 to 90"), [.text(String(localized: "Never changes")), .text(String(localized: "One, in the a-case"))]),
+                    GrammarTable.Row(String(localized: "100 and 1000"), [.text(String(localized: "Never changes")), .text(String(localized: "One, in the i-case"))]),
+                ]))),
+            .text(String(localized: "That is every rule in one place. There is no need to learn it all at once: each step below takes a row or two.")),
+        ],
+        steps: [
+            GrammarStep(
+                title: String(localized: "One and two come after"),
+                look: String(localized: "The noun comes first. The number follows it like an adjective and copies it."),
+                items: [
+                    .text(String(localized: "One and two need no number, because the noun says it alone: kitāb is one book, and kitābān is two. When the number is said as well, it is there to stress it. It comes after the noun and copies its gender and its case.")),
+                    .example(.quran(arabic: "لَا تَتَّخِذُوٓاْ إِلَٰهَيۡنِ ٱثۡنَيۡنِ إِنَّمَا هُوَ إِلَٰهٞ وَٰحِدٞ", reference: "16:51",
+                                    parts: [.plain("لَا"), .job("تَتَّخِذُوٓاْ", .verb), .job("إِلَٰهَيۡنِ", .object, ending: "يۡنِ"), .job("ٱثۡنَيۡنِ", .adjective, ending: "يۡنِ"),
+                                            .plain("إِنَّمَا"), .job("هُوَ", .subject), .job("إِلَٰهٞ", .predicate, ending: "هٞ"), .job("وَٰحِدٞ", .adjective, ending: "دٞ")],
+                                    translation: String(localized: "Do not {verb|take} {adjective|two} {object|gods}. {subject|He} is only {adjective|one} {predicate|God}."),
+                                    reading: "lā tattakhidhū ilāhayni thnayn, innamā huwa ilāhun wāḥid",
+                                    why: String(localized: "Two and then one, in the same āyah. Each number comes after its noun and copies its ending."))),
+                    .example(.quran(arabic: "خَلَقَكُم مِّن نَّفۡسٖ وَٰحِدَةٖ", reference: "4:1",
+                                    parts: [.job("خَلَقَكُم", .verb), .job("مِّن", .harf), .job("نَّفۡسٖ", .majroor), .job("وَٰحِدَةٖ", .adjective, ending: "ةٖ")],
+                                    translation: String(localized: "He {verb|created you} {harf|from} {adjective|one} {majroor|soul}."),
+                                    reading: "khalaqakum min nafsin wāḥidah",
+                                    why: String(localized: "Nafs, a soul, is a she, so its one is wāḥidah, with a ة."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Jannah, a garden, is a she. Which one is one garden?"),
+                                    choices: ["جَنَّةٌ وَاحِدَةٌ", "جَنَّةٌ وَاحِدٌ"],
+                                    answer: 0,
+                                    explain: String(localized: "One copies the gender of its noun: jannatun wāḥidah, with a ة on both."))),
+            GrammarStep(
+                title: String(localized: "Three to ten take the opposite"),
+                look: String(localized: "A ة on the number before a he, no ة before a she. The counted word is many, in the i-case."),
+                items: [
+                    .text(String(localized: "This is the rule that surprises everyone. From three to ten the number takes the gender opposite to the thing it counts. To find that gender, look at one of the things and not at the many: a day, yawm, is a he, so days take the number with a ة. A night, laylah, is a she, so nights take it without.")),
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "Before Days (A He)"), String(localized: "Before Nights (A She)")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "Three"), [.arabic("ثَلَاثَةُ", reading: "thalāthatu", ending: "ةُ"), .arabic("ثَلَاثُ", reading: "thalāthu")]),
+                            GrammarTable.Row(String(localized: "Four"), [.arabic("أَرۡبَعَةُ", reading: "arbaʿatu", ending: "ةُ"), .arabic("أَرۡبَعُ", reading: "arbaʿu")]),
+                            GrammarTable.Row(String(localized: "Five"), [.arabic("خَمۡسَةُ", reading: "khamsatu", ending: "ةُ"), .arabic("خَمۡسُ", reading: "khamsu")]),
+                            GrammarTable.Row(String(localized: "Six"), [.arabic("سِتَّةُ", reading: "sittatu", ending: "ةُ"), .arabic("سِتُّ", reading: "sittu")]),
+                            GrammarTable.Row(String(localized: "Seven"), [.arabic("سَبۡعَةُ", reading: "sabʿatu", ending: "ةُ"), .arabic("سَبۡعُ", reading: "sabʿu")]),
+                            GrammarTable.Row(String(localized: "Eight"), [.arabic("ثَمَانِيَةُ", reading: "thamāniyatu", ending: "ةُ"), .arabic("ثَمَانِي", reading: "thamānī")]),
+                            GrammarTable.Row(String(localized: "Nine"), [.arabic("تِسۡعَةُ", reading: "tisʿatu", ending: "ةُ"), .arabic("تِسۡعُ", reading: "tisʿu")]),
+                            GrammarTable.Row(String(localized: "Ten"), [.arabic("عَشَرَةُ", reading: "ʿasharatu", ending: "ةُ"), .arabic("عَشۡرُ", reading: "ʿashru")]),
+                        ]))),
+                    .example(.quran(arabic: "سَبۡعَ لَيَالٖ وَثَمَٰنِيَةَ أَيَّامٍ", reference: "69:7",
+                                    parts: [.focus("سَبۡعَ"), .job("لَيَالٖ", .muDaafIlayhi), .focus("وَثَمَٰنِيَةَ", ending: "ةَ"), .job("أَيَّامٍ", .muDaafIlayhi, ending: "مٍ")],
+                                    translation: String(localized: "Seven {muDaafIlayhi|nights} and eight {muDaafIlayhi|days}."),
+                                    reading: "sabʿa layālin wa-thamāniyata ayyām",
+                                    why: String(localized: "Both halves of the rule in four words: no ة before nights, a ة before days."))),
+                    .example(.quran(arabic: "لَهَا سَبۡعَةُ أَبۡوَٰبٖ", reference: "15:44",
+                                    parts: [.plain("لَهَا"), .job("سَبۡعَةُ", .subject, ending: "ةُ"), .job("أَبۡوَٰبٖ", .muDaafIlayhi, ending: "بٖ")],
+                                    translation: String(localized: "It has {subject|seven} {muDaafIlayhi|gates}."),
+                                    reading: "lahā sabʿatu abwāb",
+                                    why: String(localized: "A gate, bāb, is a he, so seven has its ة."))),
+                    .text(String(localized: "The number still shows its own job on its last letter: sabʿatu here in the u-case, sabʿa above in the a-case. The word after it never moves. It is the second noun of X of Y, so it stays in the i-case.")),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Samāʾ, a heaven, is a she. Which one is seven heavens?"),
+                                    choices: ["سَبۡعُ سَمَٰوَٰتٍ", "سَبۡعَةُ سَمَٰوَٰتٍ"],
+                                    answer: 0,
+                                    explain: String(localized: "Before a she the number drops its ة: sabʿu samāwāt."))),
+            GrammarStep(
+                title: String(localized: "Eleven to nineteen: two words as one"),
+                look: String(localized: "Both words end in a fatḥah whatever their job. The counted word is one, in the a-case."),
+                items: [
+                    .text(String(localized: "From eleven the number is two words that stand as one (عَدَد مُرَكَّب): the unit, then ten. Both are fixed on a fatḥah, so no job changes them. The counted word goes back to one, in the a-case, as the number\u{2019}s tamyīz.")),
+                    .example(.quran(arabic: "إِنِّي رَأَيۡتُ أَحَدَ عَشَرَ كَوۡكَبٗا", reference: "12:4",
+                                    parts: [.plain("إِنِّي"), .job("رَأَيۡتُ", .verb), .job("أَحَدَ عَشَرَ", .object), .job("كَوۡكَبٗا", .tamyeez, ending: "بٗا")],
+                                    translation: String(localized: "Indeed, I {verb|have seen} {object|eleven} {tamyeez|stars}."),
+                                    reading: "innī raʾaytu aḥada ʿashara kawkabā",
+                                    why: String(localized: "Eleven stars, said as eleven and then a star: kawkaban, one, in the a-case."))),
+                    .example(.quran(arabic: "عَلَيۡهَا تِسۡعَةَ عَشَرَ", reference: "74:30",
+                                    parts: [.plain("عَلَيۡهَا"), .job("تِسۡعَةَ عَشَرَ", .subject)],
+                                    translation: String(localized: "Over it are {subject|nineteen}."),
+                                    reading: "ʿalayhā tisʿata ʿashar",
+                                    why: String(localized: "Nineteen is what the sentence is about, which would be the u-case, yet both words keep their fatḥah."))),
+                    .text(String(localized: "The gender has two halves. In eleven and twelve both words copy the thing. From thirteen to nineteen the unit still takes the opposite, and only the ten copies.")),
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "Before a He"), String(localized: "Before a She")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "Eleven"), [.arabic("أَحَدَ عَشَرَ", reading: "aḥada ʿashara"), .arabic("إِحۡدَىٰ عَشۡرَةَ", reading: "iḥdā ʿashrata", ending: "ةَ")]),
+                            GrammarTable.Row(String(localized: "Twelve"), [.arabic("ٱثۡنَا عَشَرَ", reading: "ithnā ʿashara"), .arabic("ٱثۡنَتَا عَشۡرَةَ", reading: "ithnatā ʿashrata", ending: "ةَ")]),
+                            GrammarTable.Row(String(localized: "Thirteen"), [.arabic("ثَلَاثَةَ عَشَرَ", reading: "thalāthata ʿashara"), .arabic("ثَلَاثَ عَشۡرَةَ", reading: "thalātha ʿashrata", ending: "ةَ")]),
+                            GrammarTable.Row(String(localized: "Nineteen"), [.arabic("تِسۡعَةَ عَشَرَ", reading: "tisʿata ʿashara"), .arabic("تِسۡعَ عَشۡرَةَ", reading: "tisʿa ʿashrata", ending: "ةَ")]),
+                        ]))),
+                    .example(.quran(arabic: "إِنَّ عِدَّةَ ٱلشُّهُورِ عِندَ ٱللَّهِ ٱثۡنَا عَشَرَ شَهۡرٗا", reference: "9:36",
+                                    parts: [.plain("إِنَّ"), .job("عِدَّةَ", .innaNoun), .plain("ٱلشُّهُورِ"), .plain("عِندَ"), .plain("ٱللَّهِ"),
+                                            .job("ٱثۡنَا عَشَرَ", .innaPredicate), .job("شَهۡرٗا", .tamyeez, ending: "رٗا")],
+                                    translation: String(localized: "Indeed, {innaNoun|the number} of months with Allah is {innaPredicate|twelve} {tamyeez|months}."),
+                                    reading: "inna ʿiddata sh-shuhūri ʿinda llāhi thnā ʿashara shahrā",
+                                    why: String(localized: "Twelve is the one that moves. Its first word is a dual, so it is ithnā ʿashara in the u-case, as here, and ithnay ʿashara in the other two."))),
+                    .example(.quran(arabic: "فَٱنفَجَرَتۡ مِنۡهُ ٱثۡنَتَا عَشۡرَةَ عَيۡنٗا", reference: "2:60",
+                                    parts: [.job("فَٱنفَجَرَتۡ", .verb), .plain("مِنۡهُ"), .job("ٱثۡنَتَا عَشۡرَةَ", .doer), .job("عَيۡنٗا", .tamyeez, ending: "نٗا")],
+                                    translation: String(localized: "And {doer|twelve} {tamyeez|springs} {verb|gushed forth} from it."),
+                                    reading: "fa-nfajarat minhu thnatā ʿashrata ʿaynā",
+                                    why: String(localized: "A spring, ʿayn, is a she, so both words of twelve are feminine."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "After eleven, how is the word for star said?"),
+                                    arabic: "إِنِّي رَأَيۡتُ أَحَدَ عَشَرَ كَوۡكَبٗا", reference: "12:4",
+                                    choices: [String(localized: "As one, in the a-case"), String(localized: "As many, in the i-case")],
+                                    answer: 0,
+                                    explain: String(localized: "From eleven to ninety-nine the counted word is one, in the a-case: kawkaban. English says stars; Arabic says star."))),
+            GrammarStep(
+                title: String(localized: "ʿIshrūn or ʿishrīn?"),
+                look: String(localized: "-ūn in the u-case, -īn in the a-case and the i-case. It is the same word, twenty."),
+                items: [
+                    .text(String(localized: "Neither one is more correct: the job in the sentence decides. Twenty takes the same two endings as the plural for men, ʿishrūna in the u-case and ʿishrīna in the other two. It is not the plural of anything, it only borrows those endings, and every ten up to ninety does the same (أَلۡفَاظُ ٱلۡعُقُودِ).")),
+                    .figure(.table(GrammarTable(
+                        columns: [String(localized: "The u-case"), String(localized: "The a-case and the i-case")],
+                        rows: [
+                            GrammarTable.Row(String(localized: "Twenty"), [.arabic("عِشۡرُونَ", reading: "ʿishrūna", ending: "ونَ"), .arabic("عِشۡرِينَ", reading: "ʿishrīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Thirty"), [.arabic("ثَلَاثُونَ", reading: "thalāthūna", ending: "ونَ"), .arabic("ثَلَاثِينَ", reading: "thalāthīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Forty"), [.arabic("أَرۡبَعُونَ", reading: "arbaʿūna", ending: "ونَ"), .arabic("أَرۡبَعِينَ", reading: "arbaʿīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Fifty"), [.arabic("خَمۡسُونَ", reading: "khamsūna", ending: "ونَ"), .arabic("خَمۡسِينَ", reading: "khamsīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Sixty"), [.arabic("سِتُّونَ", reading: "sittūna", ending: "ونَ"), .arabic("سِتِّينَ", reading: "sittīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Seventy"), [.arabic("سَبۡعُونَ", reading: "sabʿūna", ending: "ونَ"), .arabic("سَبۡعِينَ", reading: "sabʿīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Eighty"), [.arabic("ثَمَانُونَ", reading: "thamānūna", ending: "ونَ"), .arabic("ثَمَانِينَ", reading: "thamānīna", ending: "ينَ")]),
+                            GrammarTable.Row(String(localized: "Ninety"), [.arabic("تِسۡعُونَ", reading: "tisʿūna", ending: "ونَ"), .arabic("تِسۡعِينَ", reading: "tisʿīna", ending: "ينَ")]),
+                        ]))),
+                    .example(.quran(arabic: "إِن يَكُن مِّنكُمۡ عِشۡرُونَ صَٰبِرُونَ", reference: "8:65",
+                                    parts: [.plain("إِن"), .plain("يَكُن"), .plain("مِّنكُمۡ"), .job("عِشۡرُونَ", .kaanaNoun, ending: "ونَ"), .job("صَٰبِرُونَ", .adjective, ending: "ونَ")],
+                                    translation: String(localized: "If there are among you {kaanaNoun|twenty} who are {adjective|patient}."),
+                                    reading: "in yakun minkum ʿishrūna ṣābirūn",
+                                    why: String(localized: "The only twenty in the Quran. It is the subject of yakun, there are, so it is in the u-case: ʿishrūna."))),
+                    .example(.quran(arabic: "وَحَمۡلُهُۥ وَفِصَٰلُهُۥ ثَلَٰثُونَ شَهۡرًا", reference: "46:15",
+                                    parts: [.job("وَحَمۡلُهُۥ", .subject), .plain("وَفِصَٰلُهُۥ"), .job("ثَلَٰثُونَ", .predicate, ending: "ونَ"), .job("شَهۡرًا", .tamyeez, ending: "رًا")],
+                                    translation: String(localized: "And {subject|his carrying} and his weaning are {predicate|thirty} {tamyeez|months}."),
+                                    reading: "wa-ḥamluhū wa-fiṣāluhū thalāthūna shahrā",
+                                    why: String(localized: "Thirty is the predicate, so it is in the u-case: thalāthūna."))),
+                    .example(.quran(arabic: "وَبَلَغَ أَرۡبَعِينَ سَنَةٗ", reference: "46:15",
+                                    parts: [.job("وَبَلَغَ", .verb), .job("أَرۡبَعِينَ", .object, ending: "ينَ"), .job("سَنَةٗ", .tamyeez, ending: "ةٗ")],
+                                    translation: String(localized: "And he {verb|reaches} {object|forty} {tamyeez|years}."),
+                                    reading: "wa-balagha arbaʿīna sanah",
+                                    why: String(localized: "The same āyah, a few words later. Forty is what he reaches, so it is in the a-case: arbaʿīna."))),
+                    .example(.quran(arabic: "فَإِطۡعَامُ سِتِّينَ مِسۡكِينٗا", reference: "58:4",
+                                    parts: [.job("فَإِطۡعَامُ", .muDaaf), .job("سِتِّينَ", .muDaafIlayhi, ending: "ينَ"), .job("مِسۡكِينٗا", .tamyeez, ending: "نٗا")],
+                                    translation: String(localized: "Then {muDaaf|the feeding} of {muDaafIlayhi|sixty} {tamyeez|poor people}."),
+                                    reading: "fa-iṭʿāmu sittīna miskīnā",
+                                    why: String(localized: "Sixty is the second noun of X of Y, so it is in the i-case. The ending is the same as in the a-case: sittīna."))),
+                    .text(String(localized: "The tens have no gender, so twenty is the same word before days and before nights. In everyday Arabic people say the -īn form in every place, which is why ʿishrīn is the one you hear most.")),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Fī, in, puts the next word in the i-case. Which one is in twenty days?"),
+                                    choices: ["فِي عِشۡرِينَ يَوۡمًا", "فِي عِشۡرُونَ يَوۡمًا"],
+                                    answer: 0,
+                                    explain: String(localized: "The i-case of the tens ends in -īna: fī ʿishrīna yawman. ʿIshrūna is for the u-case only."))),
+            GrammarStep(
+                title: String(localized: "Twenty-five: the unit first"),
+                look: String(localized: "The unit, then and, then the ten. Each keeps its own rule."),
+                items: [
+                    .text(String(localized: "Arabic says five and twenty. The unit follows the rule it has on its own, so one and two copy the thing and three to nine take the opposite. The ten follows the rule you have just seen, and the counted word is one, in the a-case.")),
+                    .words([
+                        GrammarWord(arabic: "وَاحِدٌ وَعِشۡرُونَ يَوۡمًا", reading: "wāḥidun wa-ʿishrūna yawman", english: String(localized: "twenty-one days")),
+                        GrammarWord(arabic: "إِحۡدَىٰ وَعِشۡرُونَ لَيۡلَةً", reading: "iḥdā wa-ʿishrūna laylatan", english: String(localized: "twenty-one nights")),
+                        GrammarWord(arabic: "خَمۡسَةٌ وَعِشۡرُونَ يَوۡمًا", reading: "khamsatun wa-ʿishrūna yawman", english: String(localized: "twenty-five days: a ة on the five")),
+                        GrammarWord(arabic: "خَمۡسٌ وَعِشۡرُونَ لَيۡلَةً", reading: "khamsun wa-ʿishrūna laylatan", english: String(localized: "twenty-five nights: no ة")),
+                    ]),
+                    .example(.quran(arabic: "لَهُۥ تِسۡعٞ وَتِسۡعُونَ نَعۡجَةٗ", reference: "38:23",
+                                    parts: [.plain("لَهُۥ"), .job("تِسۡعٞ", .subject, ending: "عٞ"), .job("وَتِسۡعُونَ", .subject, ending: "ونَ"), .job("نَعۡجَةٗ", .tamyeez, ending: "ةٗ")],
+                                    translation: String(localized: "He has {subject|ninety-nine} {tamyeez|ewes}."),
+                                    reading: "lahū tisʿun wa-tisʿūna naʿjah",
+                                    why: String(localized: "Nine and ninety. A ewe is a she, so nine has no ة, and ninety stays as it is."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "A man, rajul, is a he. Which one is twenty-three men?"),
+                                    choices: ["ثَلَاثَةٌ وَعِشۡرُونَ رَجُلًا", "ثَلَاثٌ وَعِشۡرُونَ رَجُلًا"],
+                                    answer: 0,
+                                    explain: String(localized: "Three takes the opposite, so before a he it has its ة: thalāthatun wa-ʿishrūna rajulan."))),
+            GrammarStep(
+                title: String(localized: "A hundred and a thousand"),
+                look: String(localized: "The counted word is one again, now in the i-case. The number is the same for a he and a she."),
+                items: [
+                    .text(String(localized: "A hundred, miʾah, and a thousand, alf, are nouns, so what they count is their second noun: one, in the i-case. Two hundred and two thousand are duals, miʾatān and alfān. After three, a hundred stays one, thalāthu miʾah, and a thousand becomes many, thalāthatu ālāf.")),
+                    .example(.quran(arabic: "فَأَمَاتَهُ ٱللَّهُ مِاْئَةَ عَامٖ", reference: "2:259",
+                                    parts: [.job("فَأَمَاتَهُ", .verb), .job("ٱللَّهُ", .doer), .job("مِاْئَةَ", .timePlaceObject, ending: "ةَ"), .job("عَامٖ", .muDaafIlayhi, ending: "مٖ")],
+                                    translation: String(localized: "So {doer|Allah} {verb|caused him to die} for {timePlaceObject|a hundred} {muDaafIlayhi|years}."),
+                                    reading: "fa-amātahu llāhu miʾata ʿām",
+                                    why: String(localized: "A hundred, then one year in the i-case. The muṣḥaf writes an alif in the hundred that is never read."))),
+                    .example(.quran(arabic: "فَلَبِثَ فِيهِمۡ أَلۡفَ سَنَةٍ إِلَّا خَمۡسِينَ عَامٗا", reference: "29:14",
+                                    parts: [.job("فَلَبِثَ", .verb), .plain("فِيهِمۡ"), .job("أَلۡفَ", .timePlaceObject), .job("سَنَةٍ", .muDaafIlayhi, ending: "ةٍ"),
+                                            .plain("إِلَّا"), .job("خَمۡسِينَ", .excepted, ending: "ينَ"), .job("عَامٗا", .tamyeez, ending: "مٗا")],
+                                    translation: String(localized: "And he {verb|remained} among them {timePlaceObject|a thousand} {muDaafIlayhi|years} less {excepted|fifty} {tamyeez|years}."),
+                                    reading: "fa-labitha fīhim alfa sanatin illā khamsīna ʿāmā",
+                                    why: String(localized: "Two rules side by side. After a thousand the year is in the i-case, sanatin; after fifty it is in the a-case, ʿāman. Both times it is one."))),
+                    .example(.quran(arabic: "كَانَ مِقۡدَارُهُۥ خَمۡسِينَ أَلۡفَ سَنَةٖ", reference: "70:4",
+                                    parts: [.plain("كَانَ"), .job("مِقۡدَارُهُۥ", .kaanaNoun), .job("خَمۡسِينَ", .kaanaPredicate, ending: "ينَ"), .job("أَلۡفَ", .tamyeez), .job("سَنَةٖ", .muDaafIlayhi, ending: "ةٖ")],
+                                    translation: String(localized: "{kaanaNoun|Its measure} is {kaanaPredicate|fifty} {tamyeez|thousand} {muDaafIlayhi|years}."),
+                                    reading: "kāna miqdāruhū khamsīna alfa sanah",
+                                    why: String(localized: "Each number rules the word after it: fifty takes one thousand in the a-case, and the thousand takes one year in the i-case."))),
+                ],
+                check: GrammarCheck(prompt: String(localized: "Which one is a thousand months?"),
+                                    choices: ["أَلۡفُ شَهۡرٍ", "أَلۡفُ أَشۡهُرٍ"],
+                                    answer: 0,
+                                    explain: String(localized: "After a thousand the counted word is one, in the i-case: alfu shahrin, a thousand of month. Ashhur, months, is for three to ten."))),
+        ],
+        remember: [
+            String(localized: "The tens end in -ūn in the u-case and in -īn in the other two: ʿishrūn and ʿishrīn are one word."),
+            String(localized: "3 to 10: the number takes the opposite gender, and the counted word is many, in the i-case."),
+            String(localized: "11 to 99: the counted word is one, in the a-case. 100 and 1000: one, in the i-case."),
+            String(localized: "1 and 2 come after the noun and copy it."),
         ])
 
     // MARK: - Exception with Illaa
@@ -379,7 +616,14 @@ private enum GrammarCh7 {
         idea: [
             .text(String(localized: "An exception (ٱسۡتِثۡنَاء) takes one out of a group: they all prostrated, except Iblees. It has three parts: {exceptedFrom|the group}, the word illaa (إِلَّا), and {excepted|the one taken out}.")),
             .formula([.exceptedFrom, .harf, .excepted]),
-            .text(String(localized: "The one taken out has no fixed ending. Look at the sentence before illaa: is it whole, and does it say yes or no? That decides.")),
+            .text(String(localized: "The one taken out has no fixed ending. The sentence before illaa decides it.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "The One Taken Out"), String(localized: "Example")],
+                rows: [
+                    GrammarTable.Row(String(localized: "Whole, says yes"), [.text(String(localized: "The a-case")), .arabic("إِبۡلِيسَ", reading: "iblīsa", ending: "سَ")]),
+                    GrammarTable.Row(String(localized: "Whole, says no"), [.text(String(localized: "The group\u{2019}s case, or the a-case")), .arabic("قَلِيلٌ", reading: "qalīlun", ending: "لٌ")]),
+                    GrammarTable.Row(String(localized: "Not whole"), [.text(String(localized: "The case of the missing job")), .arabic("رَسُولٌ", reading: "rasūlun", ending: "لٌ")]),
+                ]))),
         ],
         steps: [
             GrammarStep(
@@ -783,7 +1027,15 @@ private enum GrammarCh7 {
         idea: [
             .text(String(localized: "An if-sentence has two halves: the {condition|condition} (فِعۡلُ ٱلشَّرۡطِ), if you do this, and its {answer|answer} (جَوَابُ ٱلشَّرۡطِ), then that.")),
             .formula([.harf, .condition, .answer]),
-            .text(String(localized: "After in, if, and the condition words like man, whoever, and maa, whatever, both verbs go into the stop. Idhaa, when, and law, had it been, make a condition too, but leave the verb as it is.")),
+            .figure(.table(GrammarTable(
+                columns: [String(localized: "Word"), String(localized: "Both Verbs in the Stop")],
+                rows: [
+                    GrammarTable.Row(String(localized: "If"), [.arabic("إِن", reading: "in"), .yes]),
+                    GrammarTable.Row(String(localized: "Whoever"), [.arabic("مَن", reading: "man"), .yes]),
+                    GrammarTable.Row(String(localized: "Whatever"), [.arabic("مَا", reading: "mā"), .yes]),
+                    GrammarTable.Row(String(localized: "When"), [.arabic("إِذَا", reading: "idhā"), .no]),
+                    GrammarTable.Row(String(localized: "Had it been"), [.arabic("لَوۡ", reading: "law"), .no]),
+                ]))),
         ],
         steps: [
             GrammarStep(

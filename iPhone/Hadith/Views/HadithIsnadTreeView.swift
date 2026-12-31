@@ -1397,11 +1397,14 @@ struct HadithMostChainsDoor: View {
             settings.hapticFeedback()
             open()
         } label: {
-            SettingsRowLabel(title: book == nil ? String(localized: "Hadiths With the Most Chains") : String(localized: "Most Chains in This Book"),
-                             systemImage: "arrow.triangle.branch",
-                             subtitle: String(localized: "\(count) hadiths, the most chains first"),
-                             showsChevron: true)
-                .contentShape(Rectangle())
+            let caption = String(localized: "\(count) hadiths, the most chains first")
+            if book == nil {
+                HadithPictureDoorLabel(title: String(localized: "Hadiths With the Most Chains"), caption: caption, art: .mostChains)
+            } else {
+                SettingsRowLabel(title: String(localized: "Most Chains in This Book"),
+                                 systemImage: "arrow.triangle.branch", subtitle: caption, showsChevron: true)
+                    .contentShape(Rectangle())
+            }
         }
         .buttonStyle(.plain)
         // The list and the counts its order reads, inflated off the main thread while the door is
@@ -1433,11 +1436,8 @@ struct HadithKindsDoor: View {
             settings.hapticFeedback()
             open()
         } label: {
-            SettingsRowLabel(title: String(localized: "Kinds of Hadith"),
-                             systemImage: "square.stack.3d.up.fill",
-                             subtitle: String(localized: "Mutawaatir, Ghareeb, Agreed Upon and more"),
-                             showsChevron: true)
-                .contentShape(Rectangle())
+            HadithPictureDoorLabel(title: String(localized: "Kinds of Hadith"),
+                                   caption: String(localized: "Mutawaatir, Ghareeb, Agreed Upon and more"), art: .kinds)
         }
         .buttonStyle(.plain)
         // The page's counts, a pass over the whole shelf, made off the main thread while the door is
@@ -1463,14 +1463,11 @@ struct HadithShortestChainsDoor: View {
             settings.hapticFeedback()
             open()
         } label: {
-            SettingsRowLabel(title: String(localized: "Hadiths With the Shortest Chains"),
-                             systemImage: HadithClass.shortestChains.systemImage,
-                             // The Most Chains door's grammar ("4,636 hadiths, the most chains first"), so
-                             // the twins read as a pair and the line fits without shrinking.
-                             subtitle: count.map { String(localized: "\($0) hadiths, the fewest narrators first") }
-                                ?? String(localized: "The fewest narrators to the Prophet ﷺ first"),
-                             showsChevron: true)
-                .contentShape(Rectangle())
+            // The Most Chains door's grammar ("4,636 hadiths, the most chains first"), so the twins read as a pair.
+            HadithPictureDoorLabel(title: String(localized: "Hadiths With the Shortest Chains"),
+                                   caption: count.map { String(localized: "\($0) hadiths, the fewest narrators first") }
+                                       ?? String(localized: "The fewest narrators to the Prophet ﷺ first"),
+                                   art: .shortest)
         }
         .buttonStyle(.plain)
         .task {
@@ -1482,14 +1479,24 @@ struct HadithShortestChainsDoor: View {
 
 /// Every kind of hadith the app names, with how many of each the shelf holds, each opening its page
 /// (`HadithClassView`): by the narrowest point of the chains, then by whose words the report ends with.
-/// The footers say what is left out of each and why, the unplaced rows' reasons included (Abu,
-/// 2026-11-29, of the 5,874 without an attribution: "Why no label?").
+/// The first two groups open on the drawing Hadith Stats has of them (2026-12-30), which says what the
+/// footers used to; what is left of those says what is left out and why, the unplaced rows' reasons included
+/// (Abu, 2026-11-29, of the 5,874 without an attribution: "Why no label?").
 struct HadithKindsView: View {
+    @Environment(\.appearance) private var appearance
     private let counts = HadithKindCounts.shelf()
+    /// The kind a tap on a drawing opens.
+    @State private var opened: HadithClass?
 
     var body: some View {
         List {
             Section {
+                DataChartBlock(title: String(localized: "Hadiths by their narrowest point"),
+                               note: String(localized: "Each chain runs down from the Prophet ﷺ, a layer of narrators for each generation, its narrowest point lit.")) {
+                    HadithKindPicture(columns: HadithNarrowness.allCases.map { HadithKindColumn($0, count: counts.count(HadithClass($0))) },
+                                      accent: appearance.accent) { opened = $0 }
+                }
+                .themedListRowBackground()
                 ForEach([HadithNarrowness.mutawaatir, .mashhoor, .azeez, .ghareeb]) { name in
                     kindRow(HadithClass(name))
                 }
@@ -1497,7 +1504,7 @@ struct HadithKindsView: View {
             } header: {
                 Text("BY THE NARROWEST POINT")
             } footer: {
-                Text("Named by the fewest narrators every chain of a hadith passes through, counted from the chains in this app's books: a count of narrators, not a grade. Of the app's \(counts.total) hadiths, \(counts.notCounted) have no chains to count.")
+                Text("A count of narrators, not a grade. \(counts.notCounted) of the app's \(counts.total) hadiths have no chains to count.")
             }
 
             // The shortest chains (Abu, 2026-12-06: "have another navigation link which is like
@@ -1507,10 +1514,16 @@ struct HadithKindsView: View {
             } header: {
                 Text("BY THE LENGTH OF THE CHAIN")
             } footer: {
-                Text("Counted from each narration's own chain by its shortest road, where it names the Prophet ﷺ. Fewer narrators is a higher chain; the number on each row is how many stand between the compiler and him.")
+                Text("Counted from each narration's own chain, by its shortest road.")
             }
 
             Section {
+                DataChartBlock(title: String(localized: "Hadiths by whose words they are"),
+                               note: String(localized: "Each chain rises from the compiler to the one whose words the report ends with.")) {
+                    HadithKindPicture(columns: HadithAttribution.allCases.map { HadithKindColumn($0, count: counts.count(HadithClass($0))) },
+                                      accent: appearance.accent, rungs: HadithKindColumn.rungNames) { opened = $0 }
+                }
+                .themedListRowBackground()
                 ForEach(HadithAttribution.allCases) { kind in
                     kindRow(HadithClass(kind))
                 }
@@ -1519,31 +1532,49 @@ struct HadithKindsView: View {
             } footer: {
                 // Largest reason first (Scripts/build_hadith_attribution.py's tally, 2026-11-29: 4,769
                 // without a chain or a word of the Prophet, then 286, 277, 202, 181 and 159).
-                Text("\(counts.unplaced) hadiths are left unplaced rather than guessed. Most have no chain the app could read and no word of the Prophet ﷺ, such as Muslim's \"the same hadith through another chain\". The rest are a Successor's report that names a Companion, a narrator the chains do not place, rows of Musnad Ahmad whose chain stops short, a Companion's \"the Sunnah is\" or \"we used to\" (which most scholars count as marfoo‘), and rows that only point to another narration.")
+                Text("\(counts.unplaced) hadiths are left unplaced rather than guessed. Most have no chain the app could read and no word of the Prophet ﷺ; the rest have a chain that stops short, or are a Companion's \"the Sunnah is\" or \"we used to\", which most scholars count as marfoo‘.")
             }
 
             // Agreed upon, a section of its own (Abu, 2026-11-30: "put agreed upon there too as its own
             // section"), and the qudsi hadiths, which the page did not list until then.
             Section {
                 kindRow(HadithClass(.agreed))
+                agreedByBook.themedListRowBackground()
             } header: {
                 Text("IN BOTH SAHIHS")
             } footer: {
-                let byBook = counts.marks[.agreed] ?? [:]
-                Text("Every book's copy of such a hadith is counted: \(byBook["bukhari"] ?? 0) in al-Bukhari, \(byBook["muslim"] ?? 0) in Muslim, and the rest in the books that carry it too. Taken from the compiler's own word in Riyad as-Salihin, Bulugh al-Maram, Mishkat and the Forty; elsewhere found by matching the wording and the Companion across the two Sahihs.")
+                // How each was found is at the foot of the kind's own page.
+                Text("Every book's copy of such a hadith is counted.")
             }
 
             Section {
                 kindRow(HadithClass(.qudsi))
             } header: {
                 Text("RELATED FROM ALLAH")
-            } footer: {
-                Text(verbatim: HadithClass(.qudsi).footnote)
             }
         }
         .applyConditionalListStyle()
         .navigationTitle("Kinds of Hadith")
         .navigationBarTitleDisplayMode(.inline)
+        .pushDestination(item: $opened) { HadithClassView(kind: $0) }
+    }
+
+    /// The agreed-upon hadiths as one bar: the two Sahihs' copies, then those of the books that carry them too.
+    private var agreedByBook: some View {
+        let byBook = counts.marks[.agreed] ?? [:]
+        let sahihs = ["bukhari", "muslim"]
+        let others = byBook.filter { !sahihs.contains($0.key) }.values.reduce(0, +)
+        let parts = sahihs.map { (HadithCatalogBook.bySlug[$0]?.displayTitle ?? $0, byBook[$0] ?? 0) }
+            + [(String(localized: "Other books"), others)]
+        let inks: [Color] = [appearance.accent, appearance.accent.opacity(0.55), Color(.systemGray3)]
+        return VStack(alignment: .leading, spacing: 10) {
+            DataSplitBar(parts: parts.indices.map { index in
+                DataSplitBar.Part(id: parts[index].0, value: Double(parts[index].1), color: inks[index],
+                                  spoken: String(localized: "\(parts[index].1) hadiths"), heading: parts[index].0)
+            })
+            FlowLegend(items: parts.indices.map { (parts[$0].0, inks[$0], parts[$0].1) })
+        }
+        .padding(.vertical, 6)
     }
 
     private func kindRow(_ kind: HadithClass) -> some View {
@@ -1710,8 +1741,11 @@ struct HadithClassView: View {
                 systemImage: kind.systemImage,
                 headline: kind.title,
                 arabic: kind.arabic,
-                message: kind.explanation
-            ).folding(.message))
+                // Where the kind has a drawing, its meaning stands beside that.
+                message: HadithKindLesson.draws(kind) ? "" : kind.explanation
+            ) {
+                HadithKindLesson(kind: kind)
+            }.folding(.message))
 
             if let first = page.lengths.first, let last = page.lengths.last {
                 Section {

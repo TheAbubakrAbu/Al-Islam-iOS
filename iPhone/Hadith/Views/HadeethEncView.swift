@@ -767,23 +767,20 @@ struct HadeethEncView: View {
         List {
             if let library {
                 if query.isEmpty {
-                    Section {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Hadith explained")
-                                .font(.headline)
-                            Text("\(library.entries.count) narrations from the Hadith Encyclopedia, each with its meaning laid out by scholars, the lessons drawn from it, its grading and its sources, in Arabic and English. Browse by topic or search the texts.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 2)
-                    }
+                    ResourceHeroSection(ResourceHero(
+                        eyebrow: String(localized: "Hadith Encyclopedia").localizedUppercase,
+                        systemImage: "books.vertical.fill",
+                        headline: String(localized: "Hadith explained"),
+                        message: String(localized: "\(library.entries.count) narrations from the Hadith Encyclopedia, each with its meaning laid out by scholars, the lessons drawn from it, its grading and its sources, in Arabic and English. Browse by topic or search the texts.")
+                    ).scene("reedPen").folding(.message))
 
+                    let largest = library.roots.map(\.total).max() ?? 0
                     Section(header: SectionPillHeader(title: String(localized: "TOPICS"), count: library.roots.count)) {
                         ForEach(library.roots) { root in
                             NavigationLink(destination: LazyDestination {
                                 HadeethEncCategoryView(category: root)
                             }) {
-                                HadeethEncCategoryRow(category: root)
+                                HadeethEncCategoryRow(category: root, largest: largest)
                             }
                         }
                     }
@@ -886,10 +883,14 @@ private struct HadeethEncCreditFooter: View {
 
 // MARK: - Topics
 
+/// A topic with a bar under its name, as long as its share of the largest topic beside it.
 private struct HadeethEncCategoryRow: View {
     @Environment(\.appearance) private var appearance
 
     let category: HadeethEncCategory
+    /// The hadiths of the largest topic in the list; 0 draws no bar.
+    var largest = 0
+    @ScaledMetric(relativeTo: .caption) private var pill: CGFloat = 1
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
@@ -908,9 +909,23 @@ private struct HadeethEncCategoryRow: View {
                         .foregroundStyle(appearance.accent)
                         .lineLimit(1)
                 }
+                if largest > 0 {
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(appearance.accent.opacity(0.12))
+                            Capsule().fill(appearance.accent)
+                                .frame(width: max(5, geometry.size.width * CGFloat(category.total) / CGFloat(largest)))
+                        }
+                    }
+                    .frame(height: 5)
+                    .padding(.top, 4)
+                    .accessibilityHidden(true)
+                }
             }
             Spacer(minLength: 8)
+            // One width for every count, so the bars stand on one scale.
             CountPill(count: category.total)
+                .frame(minWidth: 46 * pill, alignment: .trailing)
         }
         .padding(.vertical, 2)
     }
@@ -929,12 +944,13 @@ struct HadeethEncCategoryView: View {
         List {
             if loaded {
                 if !children.isEmpty {
+                    let largest = children.map(\.total).max() ?? 0
                     Section(header: SectionPillHeader(title: String(localized: "SUBTOPICS"), count: children.count)) {
                         ForEach(children) { child in
                             NavigationLink(destination: LazyDestination {
                                 HadeethEncCategoryView(category: child)
                             }) {
-                                HadeethEncCategoryRow(category: child)
+                                HadeethEncCategoryRow(category: child, largest: children.count > 1 ? largest : 0)
                             }
                         }
                     }

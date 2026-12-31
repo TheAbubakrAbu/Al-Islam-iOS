@@ -454,16 +454,13 @@ struct HadithView: View {
     /// empty. Deliberately terse.
     @ViewBuilder
     private var searchHelpOverlay: some View {
-        // Simple Mode draws only the recent-search chips (the stored fold and removal flags are not
-        // read on that path); with the help removed the card is only the recents too. With none, no card.
-        let examplesHidden = settings.hides(.quickSearchHelp)
+        // With the help removed the card is only the recent searches. With none, no card.
         if isHadithSearchFocused, searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           examplesHidden ? !settings.hadithSearchHistory.isEmpty
-                          : (!hadithSearchHelpRemoved || !settings.hadithSearchHistory.isEmpty) {
+           !hadithSearchHelpRemoved || !settings.hadithSearchHistory.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 // The Quran card's grammar: the help folds behind a -/+, the recent chips stay at
                 // the bottom, nearest the field. Folded, a trash removes the help for good.
-                if !examplesHidden, !hadithSearchHelpRemoved {
+                if !hadithSearchHelpRemoved {
                 HStack(spacing: 8) {
                     Text("Quick Search Help")
                         .font(.subheadline.bold())
@@ -761,10 +758,6 @@ struct HadithView: View {
                         } else {
                             boxed(Section { TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, openResource: raiseResource, openAbout: openAbout) })
                         }
-                        // Simple Mode's one-time tutorial nudge, a card of its own (TabTutorials.swift).
-                        // Need a Hand? sat under it until 2026-12-01; it is a capsule in the summary's
-                        // row now (HelpDoors.swift).
-                        boxed(TutorialNudgeSection(tab: .hadith))
                     }
 
                     if let reference = referenceResult {
@@ -1454,7 +1447,7 @@ struct HadithView: View {
     /// Topics is one screen since 2026-12-01: Browse by Topic and the Hadith Encyclopedia behind one
     /// segmented switch, as the Quran tab's Topics holds its four corpora (Abu: "Merge topics and
     /// encyclopedia similar to how Quran does it"). Narrators is the NARRATORS section's three doors
-    /// on a page of their own; Simple Mode leaves it out, as it left the section out.
+    /// on a page of their own.
     private var summaryDoorCapsules: [TabDoorCapsule] {
         // Under Multicolor a color for each kind of door, the ones the Quran tab's doors wear.
         var doors: [TabDoorCapsule] = [
@@ -1464,10 +1457,8 @@ struct HadithView: View {
         if HadithTopicsStore.isBundled || HadeethEncStore.isBundled {
             doors.append(capsuleDoor(.topics, title: String(localized: "Topics"), systemImage: "tag.fill", ink: .place))
         }
-        if !settings.hides(.hadithNarrators) {
-            doors.append(capsuleDoor(.narrators, title: String(localized: "Narrators"), systemImage: "person.text.rectangle.fill",
-                                     ink: .calendar))
-        }
+        doors.append(capsuleDoor(.narrators, title: String(localized: "Narrators"), systemImage: "person.text.rectangle.fill",
+                                 ink: .calendar))
         return doors
     }
 
@@ -1540,8 +1531,7 @@ struct HadithView: View {
     /// than the menu: a NavigationLink activates with EVERY other link in the same List row, so three
     /// links in one row pushed all three at once (Abu, 2026-09-19).
     enum SummaryDoor: String, Identifiable, Hashable {
-        /// `daily` is the Today screen, opened from the More menu.
-        case topics, history, daily
+        case topics, history
         /// About Hadith (TabAbout.swift): the five pages the tab's foot carried until 2026-12-01.
         case about
         /// Narrators & Chains (HadithNarratorViews.swift): the index of every narrator, the hadiths
@@ -1559,23 +1549,29 @@ struct HadithView: View {
         pushedBook != nil || pushedReference != nil || !bookPath.isEmpty
     }
 
-    /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): the tutorial and the grid. Topics, the
-    /// Encyclopedia and History left it on 2026-11-24 for the capsules under the summary
-    /// (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as possible").
-    /// Today leads, as in the Quran tab's, and Random Hadith follows it, for that tab's Random Surah: until
-    /// 2026-12-24 a shuffle on each group's header opened a random book.
+    /// The tab's ⋯ More menu, the Quran tab's own (Abu, 2026-12-30: "You know how for Quran top left we got rid of today
+    /// and made random Hadith look nice and whatnot do the same thing for Hadith and add random book and random chapter
+    /// too"): help first, then the three random openings from the largest to the smallest, then how the tab is shown.
+    /// Topics, the Encyclopedia and History left it on 2026-11-24 for the capsules under the summary
+    /// (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as possible"), and Today opens from
+    /// the Islam tab and its own card.
     @ViewBuilder
     var moreMenuItems: some View {
-        menuDoor(.daily, title: String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill"))
-        TabMoreMenuItem(String(localized: "Random Hadith"), systemImage: "shuffle") {
-            guard !bookPushInFlight else { return }
-            settings.hapticFeedback()
-            Task {
-                guard let pick = await store.randomHadith() else { return }
-                openSummary(slug: pick.book.slug, idInBook: pick.hadith.idInBook, reference: "")
-            }
-        }
         TutorialMenuItem(tab: .hadith)
+
+        Divider()
+
+        randomItem(String(localized: "Random Book"), systemImage: "shuffle") {
+            pushedBook = HadithCatalogBook.all.randomElement()
+        }
+        randomItem(String(localized: "Random Chapter"), systemImage: "shuffle.circle") {
+            guard let pick = store.randomChapter() else { return }
+            openChapter(pick.chapter, of: pick.book, data: pick.data)
+        }
+        randomItem(String(localized: "Random Hadith"), systemImage: "dice") {
+            guard let pick = await store.randomHadith() else { return }
+            openSummary(slug: pick.book.slug, idInBook: pick.hadith.idInBook, reference: "")
+        }
 
         Divider()
 
@@ -1586,12 +1582,24 @@ struct HadithView: View {
         }
     }
 
-    private func menuDoor(_ door: SummaryDoor, title: String, systemImage: String) -> some View {
+    private func randomItem(_ title: String, systemImage: String, open: @escaping @MainActor () async -> Void) -> some View {
         TabMoreMenuItem(title, systemImage: systemImage) {
             guard !bookPushInFlight else { return }
             settings.hapticFeedback()
-            raiseDoor(door)
+            Task { @MainActor in await open() }
         }
+    }
+
+    /// A chapter at its beginning, on top of its book, so Back lands on the book's chapters; beside a wide column the
+    /// book opens in the sidebar and the chapter in the column.
+    private func openChapter(_ chapter: HadithBookData.Chapter, of book: HadithCatalogBook, data: HadithBookData) {
+        guard usesColumnNavigation else {
+            bookPath = [.book(slug: book.slug, autoOpenHadithID: nil),
+                        .chapter(slug: book.slug, chapterId: chapter.id, scrollToHadithId: nil)]
+            return
+        }
+        bookPath = [.book(slug: book.slug, autoOpenHadithID: nil)]
+        HadithColumnSelection.shared.select(book: book, bookData: data, chapter: chapter, userInitiated: true)
     }
 
     /// The destination for `openDoor`, attached to the LIST (a lazy row's own destination never
@@ -1601,7 +1609,6 @@ struct HadithView: View {
         switch door {
         case .topics:       HadithTopicsHubView()
         case .history:      HadithHistoryView()
-        case .daily:        LazyDestination { DailyHubView() }
         case .about:        TabAboutView(tab: .hadith)
         case .narrators:    HadithNarratorsHubView()
         case .numbers:      LazyDestination { StatsHost(.hadith) }
@@ -1770,7 +1777,7 @@ struct HadithView: View {
 
             if isNumberSearching, globalNumberChapters.isEmpty, globalNumberHadiths.isEmpty {
                 Section {
-                    LoadingStateView("Searching every collection…", symbol: "number", size: .page)
+                    LoadingRows(spoken: "Searching every collection…", symbol: "number", count: 4, ayahs: true)
                 }
             }
 
@@ -1953,7 +1960,7 @@ struct HadithView: View {
 
             if isGlobalSearching && globalChapterResults.isEmpty && globalHadithResults.isEmpty {
                 Section {
-                    LoadingStateView("Searching every collection…", symbol: "text.magnifyingglass", size: .page)
+                    LoadingRows(spoken: "Searching every collection…", symbol: "text.magnifyingglass", count: 4, ayahs: true)
                 }
             }
 
@@ -3062,14 +3069,11 @@ struct HadithView: View {
                 )
                 .minimumScaleFactor(0.85)
 
-                // Simple Mode leaves the counts and the era to the book's own screen.
-                if !settings.hides(.bookStats) {
-                    if let counts = store.counts(for: book) {
-                        bookCountsLabel(counts)
-                    }
-
-                    bookEraLabel(book)
+                if let counts = store.counts(for: book) {
+                    bookCountsLabel(counts)
                 }
+
+                bookEraLabel(book)
             }
             .layoutPriority(1)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -3172,16 +3176,12 @@ struct HadithView: View {
                     .minimumScaleFactor(0.85)
                 }
 
-                // Simple Mode leaves the count and the era to the book's own screen, and the tile
-                // shrinks to what it still holds. Everyone else keeps both numbers, a line each where
-                // the tile is too narrow for one (Abu, 2026-12-24).
-                if !settings.hides(.bookStats) {
-                    if let counts = store.counts(for: book) {
-                        bookCountsLabel(counts, alignment: .center)
-                    }
-
-                    bookEraLabel(book, alignment: .center)
+                // Both numbers, a line each where the tile is too narrow for one (Abu, 2026-12-24).
+                if let counts = store.counts(for: book) {
+                    bookCountsLabel(counts, alignment: .center)
                 }
+
+                bookEraLabel(book, alignment: .center)
 
                 Spacer(minLength: 0)
             }

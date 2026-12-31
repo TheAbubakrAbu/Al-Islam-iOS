@@ -128,7 +128,7 @@ struct QadaView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { sheet = ledger.isSetUp ? .recalculate : .setUp }
                 }
                 // `-qadaScrollTo purpose|which`: brings a WHAT THE SCHOLARS SAY row to the top, as
-                // `-trackerScrollTo` does on History & Insights (there is no scroll tooling).
+                // `-trackerScrollTo` does on the full tracker (there is no scroll tooling).
                 let arguments = ProcessInfo.processInfo.arguments
                 if let index = arguments.firstIndex(of: "-qadaScrollTo"), arguments.indices.contains(index + 1) {
                     let target = "ruling-" + arguments[index + 1]
@@ -459,6 +459,9 @@ struct QadaView: View {
             header: Text("WHAT THE SCHOLARS SAY"),
             footer: Text("This page keeps count. It does not decide what you owe: on the first view, count only what you missed through sleep or forgetting; on the second, count every prayer you owe. Ask a scholar you trust about your own case.")
         ) {
+            // The two cases side by side before a word of the proofs: they are what the whole count turns on.
+            QadaFork()
+
             QadaRulingRow(
                 systemImage: "moon.zzz.fill",
                 title: String(localized: "Missed through sleep or forgetting"),
@@ -929,6 +932,86 @@ struct QadaSetupSheet: View {
 
 // MARK: - What the scholars say: one row
 
+/// The two ways a prayer comes to be missed and what each asks, as a fork: the ruling at a glance, with the
+/// proofs in the rows under it and the views in the order the page gives them.
+private struct QadaFork: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text("A prayer was missed")
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(ChipShape(.subheadline).fill(Color.primary.opacity(0.08)))
+            if dynamicTypeSize.isAccessibilitySize {
+                Color.clear.frame(height: 10)
+            } else {
+                QadaForkLines()
+                    .stroke(Color.primary.opacity(0.3), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .frame(height: 22)
+                    .accessibilityHidden(true)
+            }
+            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, alignment: .top) {
+                way(String(localized: "Overslept or forgot"), systemImage: "moon.zzz.fill", tag: String(localized: "Agreed"), tint: PrayerMark.onTime.tint) {
+                    Text("Pray it as soon as you wake or remember.")
+                }
+                way(String(localized: "Left on purpose"), systemImage: "exclamationmark.triangle.fill", tag: String(localized: "Differed over"), tint: .orange) {
+                    Text("Repent first. Then two views:")
+                    view(1, String(localized: "Not made up"))
+                    view(2, String(localized: "Made up"))
+                }
+            }
+        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func way<Words: View>(_ title: String, systemImage: String, tag: String, tint: Color, @ViewBuilder words: () -> Words) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage).foregroundStyle(tint).accessibilityHidden(true)
+                Text(tag)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(ChipShape(.caption2).fill(tint.opacity(0.15)))
+            }
+            Text(title).font(.subheadline.weight(.semibold))
+            words()
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(12)
+        .contentSurface(rectangle: true)
+    }
+
+    private func view(_ number: Int, _ words: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(qadaCount(number)).font(.caption.weight(.bold)).foregroundStyle(.primary)
+            Text(words)
+        }
+    }
+}
+
+/// From the middle of the top to the middle of each half below.
+private struct QadaForkLines: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for x in [rect.width * 0.25, rect.width * 0.75] {
+            path.move(to: CGPoint(x: rect.midX, y: 0))
+            path.addLine(to: CGPoint(x: rect.midX, y: rect.midY))
+            path.addLine(to: CGPoint(x: x, y: rect.midY))
+            path.addLine(to: CGPoint(x: x, y: rect.maxY))
+        }
+        return path
+    }
+}
+
 /// One row of WHAT THE SCHOLARS SAY: a chip, a title with its tag (Agreed, Differed over), the
 /// summary, and, where the scholars differ, each view numbered in the order the page gives them.
 /// One accessibility element, read top to bottom.
@@ -948,6 +1031,18 @@ struct QadaRulingRow: View {
 
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.dynamicTypeSize) private var textSize
+
+    @ViewBuilder private var tagLabel: some View {
+        if let tag {
+            Text(tag)
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(tagTint)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(ChipShape(.caption2).fill(tagTint.opacity(0.15)))
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -958,15 +1053,10 @@ struct QadaRulingRow: View {
                     .foregroundColor(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
-                if let tag {
-                    Text(tag)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(tagTint)
-                        .padding(.horizontal, 7)
-                        .padding(.vertical, 2)
-                        .background(ChipShape(.caption2).fill(tagTint.opacity(0.15)))
-                }
+                if !textSize.isAccessibilitySize { tagLabel }
             }
+            // Beside the title the largest letters would break both of them inside a word.
+            if textSize.isAccessibilitySize { tagLabel }
 
             Text(summary)
                 .font(.footnote)
@@ -1000,7 +1090,7 @@ struct QadaRulingRow: View {
 // MARK: - The door
 
 /// The Qada Prayers door's label, in both places it stands: the Adhan tab's PRAYER TRACKER, under
-/// History & Insights (title only, as that row is), and History & Insights' QADA PRAYERS (with the
+/// View Full Prayer Tracker (title only, as that row is), and that page's QADA PRAYERS (with the
 /// line under it). The count is on the right once one is set up.
 struct QadaDoorLabel: View {
     var showsSubtitle: Bool
@@ -1051,7 +1141,7 @@ struct QadaDoorLabel: View {
     }
 }
 
-/// QADA PRAYERS on History & Insights, under the missed prayers: the door with its line.
+/// QADA PRAYERS on the full prayer tracker, under the missed prayers: the door with its line.
 struct TrackerQadaSection: View {
     var body: some View {
         Section(header: Text("QADA PRAYERS")) {

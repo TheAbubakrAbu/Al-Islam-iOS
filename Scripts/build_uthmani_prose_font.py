@@ -38,7 +38,7 @@ shapes exactly as before apart from the dots. `--check` proves it: it shapes eve
 encyclopedia's hadith text in both faces and fails unless the glyphs match with `yehdots`
 removed, every final ي carries one, and no ى does.
 
-Run:  python3 Scripts/build_uthmani_prose_font.py [--check]
+Run:  python3 Scripts/build_uthmani_prose_font.py [--check], then Scripts/build_uthmani_apart_fonts.py
 """
 import sys
 from pathlib import Path
@@ -178,7 +178,7 @@ def build(src: Path = SRC, out: Path = OUT) -> None:
             rec.string = POSTSCRIPT
     font["post"].formatType = 2.0
     font.save(out)
-    print(f"wrote {out.relative_to(ROOT)} ({out.stat().st_size:,} bytes)")
+    print(f"wrote {out.name} ({out.stat().st_size:,} bytes)")
 
 
 def hang_under_dots(font: TTFont) -> None:
@@ -294,13 +294,18 @@ def corpus_words() -> list[str]:
     return sorted(words)
 
 
+def make(src: Path, out: Path, words: list[str], tool: Path) -> None:
+    """The whole face: the dots, then the signs around the ya once it has them; every other word is as `src` has it."""
+    import patch_crowded_marks
+    build(src, out)
+    with_ya = [word for word in words if "ي" in word]
+    step_aside(out, [word for word in with_ya if "\u0650ي" in word], tool)
+    patch_crowded_marks.patch(out, with_ya, tool)
+
+
 if __name__ == "__main__":
     import patch_crowded_marks
-    build()
-    # The signs around the ya once it has dots; every other word is as Uthmani.ttf has it.
-    with_ya, tool = [word for word in patch_crowded_marks.every_word() if "ي" in word], patch_crowded_marks.shaper()
-    step_aside(OUT, [word for word in with_ya if "\u0650ي" in word], tool)
-    patch_crowded_marks.patch(OUT, with_ya, tool)
+    make(SRC, OUT, patch_crowded_marks.every_word(), patch_crowded_marks.shaper())
     if "--check" in sys.argv:
         import subprocess, tempfile
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:

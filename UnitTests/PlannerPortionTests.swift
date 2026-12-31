@@ -308,9 +308,12 @@ final class PlannerPortionTests: XCTestCase {
         XCTAssertEqual(names(all.filter { $0.key == 2_282 }), "\(name(2)) 282")
         XCTAssertEqual(PlannerWords.pages(whole(78)), "pages 582 to 583")
         XCTAssertEqual(PlannerWords.pages(whole(112)), "page 604")
-        XCTAssertEqual(PlannerWords.pages(whole(1, 112)), "2 pages")
-        XCTAssertEqual(PlannerWords.pace(10.2), "about 10 pages a day")
-        XCTAssertEqual(PlannerWords.pace(0.5), "about half a page a day")
+        // Surahs that are apart: which pages, not how many (2026-12-31).
+        XCTAssertEqual(PlannerWords.pages(whole(1, 112)), "pages 1 and 604")
+        XCTAssertEqual(PlannerWords.pages(whole(36, 55, 56, 67)), "pages 440 to 445, 531 to 537 and 562 to 564")
+        XCTAssertEqual(PlannerWords.pages(whole(36, 55, 67, 112)), "pages 440 to 445, 531 to 534, 562 to 564 and 604")
+        XCTAssertEqual(PlannerWords.pages(whole(36, 55, 67, 112), most: 3), "pages 440 to 445, 531 to 534 and 4 more")
+        XCTAssertEqual(PlannerWords.wholePages(whole(36, 67)), "pages\u{00A0}440\u{00A0}to\u{00A0}445 and 562\u{00A0}to\u{00A0}564", "a stretch never breaks")
         XCTAssertEqual(PlannerWords.day(day(1)), "Tomorrow")
     }
 

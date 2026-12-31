@@ -672,6 +672,10 @@ struct TajweedShamsQamarView: View {
                 Section(header: ArticleHeader(String(localized: "SHAMS AND QAMAR"))) {
                     ArticleLead(String(localized: "When the definite article ٱلـ (al-) appears before a noun, the pronunciation of the laam (ل) depends on the first letter of the word that follows."), eyebrow: String(localized: "IN SHORT"))
 
+                    #if os(iOS) && HAS_QURAN
+                    TajweedArt(.wheel(.laam))
+                    #endif
+
                     ArticleParagraph(verbatim: String(localized: "The mushaf clearly indicates this through shaddah or sukun."))
                 }
 
@@ -723,12 +727,6 @@ struct TajweedShamsQamarView: View {
 
                     ArticleClosing(String(localized: "If you see a shaddah, the laam is gone."))
                 }
-
-                #if os(iOS) && HAS_QURAN
-                Section(header: ArticleHeader(String(localized: "THE RULE WHEEL"))) {
-                    TajweedArt(.wheel(.laam))
-                }
-                #endif
 
                 // The same families the Arabic Alphabet groups its letters by, named in both languages,
                 // so the rule and the letters it belongs to are one tap apart in either direction.
@@ -1715,57 +1713,30 @@ struct TajweedWaqfView: View {
                     ArticleParagraph(verbatim: String(localized: "When stopping, the ending of the word almost always changes."))
 
                     TajweedKeyLine(String(localized: "The Golden Rule of Waqf: every vowel at the end of a word becomes a sukun when stopping, except special cases."), systemImage: "star.fill")
-                }
 
-                Section(header: ArticleHeader(String(localized: "1. FINAL FATHAH, KASRAH, OR DAMMAH"))) {
-                    ArticleParagraph(verbatim: String(localized: "When stopping, the vowel is dropped, and the letter becomes saakin."))
-
-                    TajweedWordCard(String(localized: "Connected → Stopping"), words: [
+                    // Four sections of sentences until 2026-12-30: each ending is now what is written beside what is said.
+                    TajweedWordCard(String(localized: "The last vowel drops"), note: String(localized: "When stopping, the vowel is dropped, and the letter becomes saakin."), words: [
                         TajweedWord("ٱلۡعَٰلَمِينَ ← ٱلۡعَٰلَمِينۡ", "al-ʿālamīna → al-ʿālamīn"),
                         TajweedWord("ٱلۡكِتَٰبِ ← ٱلۡكِتَٰبۡ", "al-kitābi → al-kitāb"),
                         TajweedWord("نَسۡتَعِينُ ← نَسۡتَعِينۡ", "nastaʿīnu → nastaʿīn"),
                     ], stacked: true, size: 23)
 
-                    ArticleParagraph(verbatim: String(localized: "The sound is cut cleanly, without adding extra vowels."))
-                }
-
-                Section(header: ArticleHeader(String(localized: "2. STOPPING ON TANWEEN"))) {
-                    ArticleParagraph(verbatim: String(localized: "Tanween is never pronounced when stopping."))
-
-                    TajweedWordCard(String(localized: "Tanween at a stop"), words: [
+                    TajweedWordCard(String(localized: "Tanween at a stop"), note: String(localized: "Tanween is never pronounced when stopping."), words: [
                         TajweedWord("عَلِيمٍ ← عَلِيمۡ", String(localized: "Kasratayn: dropped")),
                         TajweedWord("بَصِيرٌ ← بَصِيرۡ", String(localized: "Dammatayn: dropped")),
                         TajweedWord("رَحۡمَةً ← رَحۡمَهۡ", String(localized: "Fathatayn on ة: a sakin ha, no alif")),
                         TajweedWord("كِتَٰبًا ← كِتَٰبَا", String(localized: "Fathatayn + alif: the alif stays")),
                     ], stacked: true, size: 23)
 
-                    ArticleParagraph(verbatim: String(localized: "Important: the tanween itself is dropped completely when stopping. There is no nuun sound and no vowel."))
-
-                    ArticleParagraph(verbatim: String(localized: "Exception: when fathatayn is followed by an alif (ا), the tanween is dropped but the alif is still pronounced, producing a long a sound. This is because the alif is a written long vowel, not part of the tanween itself."))
-
-                    TajweedKeyLine(String(localized: "Rule to remember: fathatayn disappears when stopping, but a written alif remains pronounced."), systemImage: "lightbulb.fill")
-                }
-
-                Section(header: ArticleHeader(String(localized: "3. TAA MARBOOTAH (ة)"))) {
-                    ArticleParagraph(verbatim: String(localized: "When stopping, taa marbutah is pronounced as haa saakinah (ـهۡ)."))
-
-                    TajweedWordCard(String(localized: "Ta marbutah becomes a ha"), words: [
+                    TajweedWordCard(String(localized: "Ta marbutah becomes a ha"), note: String(localized: "This rule is consistent everywhere in the Quran."), words: [
                         TajweedWord("رَحۡمَةٌ ← رَحۡمَهۡ", "raḥmah"),
                         TajweedWord("جَنَّةٍ ← جَنَّهۡ", "jannah"),
                     ], stacked: true, size: 23)
 
-                    ArticleParagraph(verbatim: String(localized: "This rule is consistent everywhere in the Quran."))
-                }
-
-                Section(header: ArticleHeader(String(localized: "4. LONG VOWELS (ا، و، ي)"))) {
-                    ArticleParagraph(verbatim: String(localized: "Long vowels remain unchanged when stopping."))
-
-                    TajweedWordCard(String(localized: "Long vowels stay"), words: [
+                    TajweedWordCard(String(localized: "Long vowels stay"), note: String(localized: "Long vowels remain unchanged when stopping."), words: [
                         TajweedWord("فِي ← فِي", String(localized: "Unchanged")),
                         TajweedWord("يَقُولُ ← يَقُولۡ", String(localized: "The final vowel drops, the long u stays")),
                     ], stacked: true, size: 23)
-
-                    ArticleParagraph(verbatim: String(localized: "No shortening occurs."))
                 }
 
                 Section(header: ArticleHeader(String(localized: "THE FOUR KINDS OF STOP"))) {

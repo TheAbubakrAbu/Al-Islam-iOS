@@ -263,7 +263,7 @@ final class TransliterationMarksTests: XCTestCase {
     }
 }
 
-/// Settings › Tashkeel and Marks: the English without its transliteration marks (`LatinMarks`, `en-GS.lproj`),
+/// Settings › Tashkeel and Marks: the English without its transliteration marks (`LatinMarks`, `en-UM.lproj`),
 /// and the Arabic without its vowel marks.
 final class LatinMarksTests: XCTestCase {
 
@@ -379,7 +379,8 @@ final class LatinMarksTests: XCTestCase {
     }
 
     /// App Store Connect refuses a folder that is not a language with, at most, a script and a real country (ITMS-90176:
-    /// `en-simple`, and in other apps `es-formal` and `sr-SP`). Every bundle this build ships, and every folder in it.
+    /// `en-simple`, and in other apps `es-formal` and `sr-SP`), and some that are: `en-GS`. Every bundle this build
+    /// ships, and every folder in it.
     func testEveryLanguageFolderHasANameAppleTakes() throws {
         let app = Bundle.main.bundleURL
         let bundles = [app] + ["PlugIns", "Watch"].flatMap { folder in
@@ -393,6 +394,7 @@ final class LatinMarksTests: XCTestCase {
                 let name = String(folder.dropLast(6)), parts = name.split(separator: "-").map(String.init)
                 checked += 1
                 guard name != "Base" else { continue }
+                XCTAssertFalse(["en-simple", "en-GS"].contains(name), "\(bundle.lastPathComponent) ships a name Apple refused")
                 XCTAssertTrue(languages.contains(parts[0]), "\(bundle.lastPathComponent)/\(folder)")
                 for part in parts.dropFirst() {
                     XCTAssertTrue(part.count == 4 || countries.contains(part), "\(bundle.lastPathComponent)/\(folder)")
@@ -422,6 +424,7 @@ final class LatinMarksTests: XCTestCase {
     func testTheOldNameMovesOver() {
         XCTAssertEqual(AppLanguage.movingRetiredTable(["en-simple", "en-US", "fr-FR"]), [AppLanguage.simpleEnglish, "en-US", "fr-FR"])
         XCTAssertEqual(AppLanguage.movingRetiredTable(["en-simple", "en", "fr-FR"]), [AppLanguage.simpleEnglish, "en", "fr-FR"])
+        XCTAssertEqual(AppLanguage.movingRetiredTable(["en-GS", "en-US"]), [AppLanguage.simpleEnglish, "en-US"], "its second name")
         for own in [nil, [], ["en-US"], ["fr", "en-US"], [AppLanguage.simpleEnglish, "en-US"]] as [[String]?] {
             XCTAssertNil(AppLanguage.movingRetiredTable(own))
         }

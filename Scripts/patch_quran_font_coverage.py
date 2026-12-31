@@ -9,7 +9,12 @@ line. The gaps, and what this script does about them:
 
   Uthmani.ttf  U+0622 (alef madda, 8 uses: Ibn Wardan, Duri, Susi, "Aal
                Imran") had no cmap entry although the font carries the glyph
-               (afii57410 + its final form). cmap only.
+               (afii57410 + its final form). With it CoreText set every alif
+               and madd of the Quran as that one glyph too, where the
+               Complex's own file has the two apart: the madd of مَآ stood
+               closer and the word was 0.06 em wider. Since 2026-12-31 the
+               face parts it again before anything else ('ccmp'), so مَآ is
+               drawn as the Complex draws it, and a typed آ the same.
   Warsh.ttf    U+0671 alef wasla (13,500 per Hafs-style text) - the Maghribi
                face never needed it because the KFGQPC Warsh text writes wasl
                as alef + U+06EC dot. Built as composites (alef + the face's
@@ -296,9 +301,37 @@ def set_cmap(font, codepoint, name):
 # per-face patches
 
 def patch_uthmani(font):
-    if 0x0622 in font.getBestCmap():
+    done = 0x0622 not in font.getBestCmap()
+    if done:
+        set_cmap(font, 0x0622, "afii57410")
+    return part_alef_madda(font) or done
+
+
+def part_alef_madda(font):
+    """The ready-made alef madda is an alif and a madd, before any joining (see U+0622 above)."""
+    from fontTools.ttLib.tables import otTables as ot
+    gsub = font["GSUB"].table
+    if any(record.FeatureTag == "ccmp" for record in gsub.FeatureList.FeatureRecord):
         return False
-    set_cmap(font, 0x0622, "afii57410")  # alef madda; fina form already mapped in GSUB
+    parts = ot.MultipleSubst()
+    parts.Format, parts.mapping = 1, {"afii57410": ["afii57415", "uni0653"]}
+    lookup = ot.Lookup()
+    lookup.LookupType, lookup.LookupFlag, lookup.SubTable, lookup.SubTableCount = 2, 0, [parts], 1
+    lookups = gsub.LookupList
+    lookups.Lookup.append(lookup)
+    lookups.LookupCount = len(lookups.Lookup)
+    record = ot.FeatureRecord()
+    record.FeatureTag, record.Feature = "ccmp", ot.Feature()
+    record.Feature.FeatureParams = None
+    record.Feature.LookupListIndex, record.Feature.LookupCount = [lookups.LookupCount - 1], 1
+    features = gsub.FeatureList
+    features.FeatureRecord.append(record)
+    features.FeatureCount = len(features.FeatureRecord)
+    for script in gsub.ScriptList.ScriptRecord:
+        for system in [script.Script.DefaultLangSys, *(one.LangSys for one in script.Script.LangSysRecord)]:
+            if system:
+                system.FeatureIndex.append(features.FeatureCount - 1)
+                system.FeatureCount = len(system.FeatureIndex)
     return True
 
 

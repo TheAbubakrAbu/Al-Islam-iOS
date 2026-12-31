@@ -42,7 +42,18 @@ private struct HadithBookHero: View {
     let showsStory: Bool
     /// The book's Stats page (`HadithBookNumbersView`).
     let openNumbers: () -> Void
+    /// The book's hadiths of one grade.
+    let openGrade: (HadithGradeCategory) -> Void
     @State private var showMore = false
+    /// Counted here only when the tab has not counted the shelf's already.
+    @State private var counted: HadithBookGrades?
+    @AppStorage(HadithGrader.settingKey) private var grader = HadithGrader.albani.rawValue
+
+    /// The two Sahihs are sahih throughout, so their bar would say nothing; nor would one most of which is ungraded.
+    private var grades: HadithBookGrades? {
+        let found = HadithShelfGrades.ifMade.flatMap { shelf in shelf.books.first { $0.id == book.slug } } ?? counted
+        return found.flatMap { $0.isWorthDrawing && $0.counts.count > 1 ? $0 : nil }
+    }
 
     var body: some View {
         let era = book.eraStat
@@ -72,6 +83,16 @@ private struct HadithBookHero: View {
                                 // Wraps rather than shrinking (Abu, 2026-12-10: "it's chopped").
                                 .fixedSize(horizontal: false, vertical: true)
                         }
+
+                        // They are his years, so they stand under his name. Among the book's figures a birth and a
+                        // death in two calendars took a second line, broken in the middle of a range.
+                        if book.isEraTheCompilers {
+                            Text(verbatim: book.eraDisplay)
+                                .font(.caption)
+                                .monospacedDigit()
+                                .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
+                        }
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -79,10 +100,11 @@ private struct HadithBookHero: View {
                 ResourceHeroStats([
                     ResourceHeroStat(chapters.formatted(), chapters == 1 ? String(localized: "chapter") : String(localized: "chapters")),
                     ResourceHeroStat(hadiths.formatted(), String(localized: "hadiths")),
-                    ResourceHeroStat(era.value, era.label),
-                ])
+                ] + (book.isEraTheCompilers ? [] : [ResourceHeroStat(era.value, era.label)]))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(chapters) chapters, \(hadiths) hadiths, \(book.eraAccessibilityLabel)")
+
+                if showsStory, let grades { gradesBar(grades) }
 
                 if showsStory {
                     // Side by side, or one under the other where the text is large.
@@ -102,6 +124,31 @@ private struct HadithBookHero: View {
             }
         }
         .articleCardRow()
+        .task(id: grader) {
+            guard HadithShelfGrades.ifMade == nil else { return }
+            let book = book, hadiths = hadiths
+            let made = await Task.detached(priority: .userInitiated) { HadithBookGrades.make(book, hadiths: hadiths) }.value
+            guard !Task.isCancelled else { return }
+            counted = made
+        }
+    }
+
+    /// How its hadiths are graded and by whom, in one bar: a tap on a part opens its hadiths.
+    private func gradesBar(_ grades: HadithBookGrades) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HadithGradeBar(grades: grades, open: openGrade)
+            FlowLayout(spacing: 12) {
+                ForEach(grades.counts, id: \.category.rawValue) { entry in
+                    InkKey(title: entry.category.title) {
+                        Circle().fill(HadithNarratorCard.color(entry.category)).frame(width: 8, height: 8)
+                    }
+                }
+                InkKey(title: HadithGrader.current.title) { Image(systemName: "checkmark.seal") }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private var showMoreButton: some View {
@@ -410,6 +457,8 @@ struct HadithBookView: View {
     @State private var pushedMostChains = false
     /// The book's Stats page, from its card.
     @State private var pushedNumbers = false
+    /// The hadiths of one grade, from the bar on its card.
+    @State private var pushedGrade: HadithGradeCategory?
     @State private var showHadithSettings = false
     /// The Quran search's page size: matches show 5 at a time until Load More asks for more.
     @State private var chapterMatchLimit = 5
@@ -956,6 +1005,7 @@ struct HadithBookView: View {
         .pushDestination(isPresented: $pushedNumbers) {
             if let data { LazyDestination { HadithBookNumbersView(book: book, bookData: data) } }
         }
+        .pushDestination(item: $pushedGrade) { HadithGradeListView(book: book, category: $0) }
         #if DEBUG
         // `-openBookNumbers` (with `-launchHadithBook <slug>`): the book's pictures, pushed. Headless
         // verification only.
@@ -1012,6 +1062,15 @@ struct HadithBookView: View {
             detailColumn.open { HadithBookNumbersView(book: book, bookData: data) }
         } else {
             pushedNumbers = true
+        }
+    }
+
+    private func openGrade(_ category: HadithGradeCategory) {
+        if let detailColumn {
+            let book = book
+            detailColumn.open { HadithGradeListView(book: book, category: category) }
+        } else {
+            pushedGrade = category
         }
     }
 
@@ -1100,7 +1159,8 @@ struct HadithBookView: View {
                                    chapters: data.chapters.count,
                                    hadiths: data.hadiths.count,
                                    showsStory: !isSearchActive,
-                                   openNumbers: openNumbers)
+                                   openNumbers: openNumbers,
+                                   openGrade: openGrade)
                 }
 
                 // This book's own remembered spot - the Quran's Last Read Ayah, per book. Jumps into
@@ -1974,13 +2034,11 @@ struct HadithBookView: View {
                 Self.chapterTitle(chapter, book: book, term: searchText)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                if !settings.hides(.chapterStats) {
-                    VStack(alignment: .trailing, spacing: 3) {
-                        if let count = chapterStats(data).counts[chapter.id] {
-                            CountPill(count: count)
-                        }
-                        chapterSpanLabel(chapter, data: data)
+                VStack(alignment: .trailing, spacing: 3) {
+                    if let count = chapterStats(data).counts[chapter.id] {
+                        CountPill(count: count)
                     }
+                    chapterSpanLabel(chapter, data: data)
                 }
             } else {
                 VStack(alignment: .leading, spacing: 3) {
@@ -1991,7 +2049,7 @@ struct HadithBookView: View {
 
                         Spacer(minLength: 8)
 
-                        if !settings.hides(.chapterStats), let count = chapterStats(data).counts[chapter.id] {
+                        if let count = chapterStats(data).counts[chapter.id] {
                             CountPill(count: count)
                         }
                     }
@@ -2034,7 +2092,7 @@ struct HadithBookView: View {
 
                         Spacer(minLength: 8)
 
-                        if !settings.hides(.chapterStats) { chapterSpanLabel(chapter, data: data) }
+                        chapterSpanLabel(chapter, data: data)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2220,10 +2278,9 @@ struct HadithBookView: View {
                 Spacer(minLength: 0)
             }
 
-            // Simple Mode leaves the span and the count to the reader's chapter header.
             // One run that wraps onto a second line rather than each tile's span shrinking to a
             // size of its own (Abu, 2026-12-10: "it's chopped").
-            if !settings.hides(.chapterStats), let span = chapterGridSpan(chapter, stats: stats) {
+            if let span = chapterGridSpan(chapter, stats: stats) {
                 span
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
@@ -2241,7 +2298,7 @@ struct HadithBookView: View {
         // As tall as its title needs, never shorter than the one-line tile: the grid gives a
         // row the height of its taller tile (`EqualColumnsLayout`) and each tile fills it. It
         // was one fixed height, which is what held every title to a single line.
-        .frame(minHeight: settings.hides(.chapterStats) ? 62 : 78)
+        .frame(minHeight: 78)
         .contentShape(Rectangle())
         // The chapter filling the detail column wears the sidebar's ring. It used to get a lighter
         // accent TINT, the favorite's own grammar, so the open chapter "just highlights the back as
@@ -3178,7 +3235,7 @@ struct HadithChapterView: View {
         // was trusted to have decoded all of it, and to still hold it): now its landing is, BEFORE
         // the rows change, like a chapter swap's, so a step never decodes inside a row body.
         prefetchText(hadiths: allChapterHadiths, partStart: start, scrollTarget: nil)
-        opening.cover(.hadiths) {
+        opening.cover(.hadiths, as: Self.pace(allChapterHadiths.count)) {
             partStart = start
             visibility.visibleIDs = []
             highlightedHadithID = nil
@@ -3298,7 +3355,7 @@ struct HadithChapterView: View {
             selectedHadithIDs = []
         }
         // Landing on a hadith, the rows change at once and the list goes to it (`openMatch`).
-        if landingOn == nil { opening.cover(.hadiths, change) } else { change() }
+        if landingOn == nil { opening.cover(.hadiths, as: Self.pace(hadiths.count), change) } else { change() }
         onChapterChanged?(target)
         // The hadith landed on, when there is one: a number match in another chapter used to be filed as
         // that chapter's first hadith (2026-12-25).
@@ -3648,8 +3705,11 @@ struct HadithChapterView: View {
     /// page-language picker for hadiths. 0 = Arabic & English, 1 = Arabic only, 2 = English only.
     var body: some View {
         // Whole, bars and all: the chapter finds its hadith as it appears, so it must appear with its rows.
-        OpensBehindSkeleton(title: book.displayTitle, shape: .hadiths, opening: opening) { reader }
+        OpensBehindSkeleton(title: book.displayTitle, name: Self.pace(allChapterHadiths.count), shape: .hadiths, opening: opening) { reader }
     }
+
+    /// Chapters of about a length take about as long (`PagePace`).
+    private static func pace(_ hadiths: Int) -> String { "hadiths \(min(hadiths, 400) / 25)" }
 
     private var reader: some View {
         RenderCounter.hit("HadithChapterView")
@@ -5287,7 +5347,12 @@ struct HadithChapterPickerSheet: View {
             .compactListSectionSpacing()
             .navigationTitle("Choose Chapter")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $searchText, prompt: "Search chapters")
+            .adaptiveSafeArea(edge: .bottom) {
+                SearchBar(text: $searchText, placeholder: String(localized: "Search chapters"))
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, BottomBarCushion.standard)
+                    .background(Color.white.opacity(0.00001))
+            }
             .dismissKeyboardOnScroll()
             .sheetDismissToolbar()
             .onAppear { scrollToCurrentChapter(proxy) }

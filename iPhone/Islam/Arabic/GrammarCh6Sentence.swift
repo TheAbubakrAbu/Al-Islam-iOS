@@ -122,16 +122,17 @@ private enum GrammarCh6 {
                 title: String(localized: "A sentence or a phrase?"),
                 look: String(localized: "The subject is usually definite and the predicate usually not: that is how you hear where one ends."),
                 items: [
-                    .example(.made(arabic: "ٱلۡبَيۡتُ كَبِيرٌ",
-                                   parts: [.job("ٱلۡبَيۡتُ", .subject), .job("كَبِيرٌ", .predicate, ending: "رٌ")],
-                                   translation: String(localized: "{subject|The house} is {predicate|big}."),
-                                   reading: "al-baytu kabīr",
-                                   why: String(localized: "Kabeer has no al, so it is a predicate: a whole sentence."))),
-                    .example(.made(arabic: "ٱلۡبَيۡتُ ٱلۡكَبِيرُ",
-                                   parts: [.plain("ٱلۡبَيۡتُ"), .job("ٱلۡكَبِيرُ", .adjective)],
-                                   translation: String(localized: "The {adjective|big} house."),
-                                   reading: "al-baytu l-kabīr",
-                                   why: String(localized: "Both have al, so the second only describes the first: a phrase, not yet a sentence."))),
+                    .figure(.pair(
+                        GrammarPairSide(label: String(localized: "Kabeer has no al, so it is a predicate: a whole sentence."), example: .made(
+                            arabic: "ٱلۡبَيۡتُ كَبِيرٌ",
+                            parts: [.job("ٱلۡبَيۡتُ", .subject), .job("كَبِيرٌ", .predicate, ending: "رٌ")],
+                            translation: String(localized: "{subject|The house} is {predicate|big}."),
+                            reading: "al-baytu kabīr")),
+                        GrammarPairSide(label: String(localized: "Both have al, so the second only describes the first: a phrase, not yet a sentence."), example: .made(
+                            arabic: "ٱلۡبَيۡتُ ٱلۡكَبِيرُ",
+                            parts: [.plain("ٱلۡبَيۡتُ"), .job("ٱلۡكَبِيرُ", .adjective)],
+                            translation: String(localized: "The {adjective|big} house."),
+                            reading: "al-baytu l-kabīr")))),
                     .text(String(localized: "When both parts are definite, the second could be taken for an adjective, so a pronoun between them (huwa, hiya, hum) marks the break. It is called the separating pronoun (ضَمِيرُ ٱلۡفَصۡلِ).")),
                     .example(.quran(arabic: "وَأُوْلَٰٓئِكَ هُمُ ٱلۡمُفۡلِحُونَ", reference: "2:5",
                                     parts: [.plain("وَ"), .job("أُوْلَٰٓئِكَ", .subject), .focus("هُمُ"), .job("ٱلۡمُفۡلِحُونَ", .predicate)],
@@ -198,7 +199,17 @@ private enum GrammarCh6 {
         idea: [
             .formula([.verb, .doer, .object]),
             .text(String(localized: "A verbal sentence (جُمۡلَة فِعۡلِيَّة) opens on a verb. After it comes the doer (فَاعِل), who does it, in the u-case, and then the object (مَفۡعُول بِهِ), what it is done to, in the a-case.")),
-            .text(String(localized: "The endings carry who did what, so the order can bend without the meaning changing.")),
+            .figure(.pair(
+                GrammarPairSide(label: String(localized: "The doer comes first"), example: .quran(
+                    arabic: "وَقَتَلَ دَاوُۥدُ جَالُوتَ", reference: "2:251",
+                    parts: [.plain("وَ"), .job("قَتَلَ", .verb), .job("دَاوُۥدُ", .doer, ending: "دُ"), .job("جَالُوتَ", .object, ending: "تَ")],
+                    translation: String(localized: "And {doer|David} {verb|killed} {object|Goliath}."),
+                    reading: "wa-qatala dāwūdu jālūt")),
+                GrammarPairSide(label: String(localized: "The object comes first, and its ending still says so"), example: .quran(
+                    arabic: "وَإِذِ ٱبۡتَلَىٰٓ إِبۡرَٰهِـۧمَ رَبُّهُۥ", reference: "2:124",
+                    parts: [.plain("وَإِذِ"), .job("ٱبۡتَلَىٰٓ", .verb), .job("إِبۡرَٰهِـۧمَ", .object, ending: "مَ"), .job("رَبُّهُۥ", .doer)],
+                    translation: String(localized: "And when {doer|his Lord} {verb|tried} {object|Abraham}."),
+                    reading: "wa-idhi btalā ibrāhīma rabbuh")))),
         ],
         steps: [
             GrammarStep(
@@ -369,14 +380,15 @@ private enum GrammarCh6 {
                 title: String(localized: "The two nouns"),
                 look: String(localized: "The first loses its tanween; the second takes a kasra."),
                 items: [
-                    .words([
-                        GrammarWord(arabic: "كِتَابٌ", reading: "kitābun", english: String(localized: "A book: tanween, on its own"), ending: "بٌ"),
-                    ]),
-                    .example(.made(arabic: "كِتَابُ ٱللَّهِ",
-                                   parts: [.job("كِتَابُ", .muDaaf), .job("ٱللَّهِ", .muDaafIlayhi)],
-                                   translation: String(localized: "{muDaaf|The Book} of {muDaafIlayhi|Allah}."),
-                                   reading: "kitābu llāh",
-                                   why: String(localized: "The tanween goes, and Allah, in the i-case, makes it definite."))),
+                    .figure(.pair(
+                        GrammarPairSide(label: String(localized: "A book: tanween, on its own"), example: .made(
+                            arabic: "كِتَابٌ", parts: [.focus("كِتَابٌ", ending: "بٌ")],
+                            translation: String(localized: "A book."), reading: "kitābun")),
+                        GrammarPairSide(label: String(localized: "The tanween goes, and Allah, in the i-case, makes it definite."), example: .made(
+                            arabic: "كِتَابُ ٱللَّهِ",
+                            parts: [.job("كِتَابُ", .muDaaf), .job("ٱللَّهِ", .muDaafIlayhi)],
+                            translation: String(localized: "{muDaaf|The Book} of {muDaafIlayhi|Allah}."),
+                            reading: "kitābu llāh")))),
                     .example(.quran(arabic: "بِسۡمِ ٱللَّهِ", reference: "1:1",
                                     parts: [.job("بِسۡمِ", .muDaaf), .job("ٱللَّهِ", .muDaafIlayhi)],
                                     translation: String(localized: "In {muDaaf|the name} of {muDaafIlayhi|Allah}."),
@@ -597,16 +609,17 @@ private enum GrammarCh6 {
                 title: String(localized: "Adjective or predicate?"),
                 look: String(localized: "Matching al makes an adjective; no al on the second makes a sentence."),
                 items: [
-                    .example(.made(arabic: "ٱلرَّجُلُ ٱلصَّالِحُ",
-                                   parts: [.plain("ٱلرَّجُلُ"), .job("ٱلصَّالِحُ", .adjective)],
-                                   translation: String(localized: "The {adjective|righteous} man"),
-                                   reading: "ar-rajulu ṣ-ṣāliḥ",
-                                   why: String(localized: "Both have al, so the second describes the first."))),
-                    .example(.made(arabic: "ٱلرَّجُلُ صَالِحٌ",
-                                   parts: [.job("ٱلرَّجُلُ", .subject), .job("صَالِحٌ", .predicate)],
-                                   translation: String(localized: "{subject|The man} is {predicate|righteous}."),
-                                   reading: "ar-rajulu ṣāliḥ",
-                                   why: String(localized: "No al on the second, so it is a predicate."))),
+                    .figure(.pair(
+                        GrammarPairSide(label: String(localized: "Both have al, so the second describes the first."), example: .made(
+                            arabic: "ٱلرَّجُلُ ٱلصَّالِحُ",
+                            parts: [.plain("ٱلرَّجُلُ"), .job("ٱلصَّالِحُ", .adjective)],
+                            translation: String(localized: "The {adjective|righteous} man"),
+                            reading: "ar-rajulu ṣ-ṣāliḥ")),
+                        GrammarPairSide(label: String(localized: "No al on the second, so it is a predicate."), example: .made(
+                            arabic: "ٱلرَّجُلُ صَالِحٌ",
+                            parts: [.job("ٱلرَّجُلُ", .subject), .job("صَالِحٌ", .predicate, ending: "حٌ")],
+                            translation: String(localized: "{subject|The man} is {predicate|righteous}."),
+                            reading: "ar-rajulu ṣāliḥ")))),
                     .text(String(localized: "An adjective matches its noun in al; a predicate usually does not. So ar-rajulu S-SaaliHu is a phrase still waiting for its point, while ar-rajulu SaaliHun is a whole sentence. The Nominal Sentence uses the same test.")),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Which one is a whole sentence?"),
@@ -702,16 +715,17 @@ private enum GrammarCh6 {
                 title: String(localized: "Kaana: was"),
                 look: String(localized: "Put kaana in front: only the predicate changes its ending."),
                 items: [
-                    .example(.made(arabic: "ٱلۡبَيۡتُ كَبِيرٌ",
-                                   parts: [.job("ٱلۡبَيۡتُ", .subject), .job("كَبِيرٌ", .predicate)],
-                                   translation: String(localized: "{subject|The house} is {predicate|big}."),
-                                   reading: "al-baytu kabīr",
-                                   why: String(localized: "Two parts, both in the u-case."))),
-                    .example(.made(arabic: "كَانَ ٱلۡبَيۡتُ كَبِيرًا",
-                                   parts: [.focus("كَانَ"), .job("ٱلۡبَيۡتُ", .kaanaNoun), .job("كَبِيرًا", .kaanaPredicate, ending: "رًا")],
-                                   translation: String(localized: "{kaanaNoun|The house} was {kaanaPredicate|big}."),
-                                   reading: "kāna l-baytu kabīrā",
-                                   why: String(localized: "Al-baytu stays in the u-case; kabeeran turns to the a-case."))),
+                    .figure(.pair(
+                        GrammarPairSide(label: String(localized: "Two parts, both in the u-case."), example: .made(
+                            arabic: "ٱلۡبَيۡتُ كَبِيرٌ",
+                            parts: [.job("ٱلۡبَيۡتُ", .subject), .job("كَبِيرٌ", .predicate, ending: "رٌ")],
+                            translation: String(localized: "{subject|The house} is {predicate|big}."),
+                            reading: "al-baytu kabīr")),
+                        GrammarPairSide(label: String(localized: "Al-baytu stays in the u-case; kabeeran turns to the a-case."), example: .made(
+                            arabic: "كَانَ ٱلۡبَيۡتُ كَبِيرًا",
+                            parts: [.focus("كَانَ"), .job("ٱلۡبَيۡتُ", .kaanaNoun), .job("كَبِيرًا", .kaanaPredicate, ending: "رًا")],
+                            translation: String(localized: "{kaanaNoun|The house} was {kaanaPredicate|big}."),
+                            reading: "kāna l-baytu kabīrā")))),
                     .example(.quran(arabic: "وَكَانَ ٱللَّهُ عَلِيمًا حَكِيمٗا", reference: "4:17",
                                     parts: [.focus("وَكَانَ"), .job("ٱللَّهُ", .kaanaNoun), .job("عَلِيمًا حَكِيمٗا", .kaanaPredicate)],
                                     translation: String(localized: "And {kaanaNoun|Allah} is ever {kaanaPredicate|Knowing and Wise}."),
@@ -866,11 +880,17 @@ private enum GrammarCh6 {
                 title: String(localized: "Inna: indeed"),
                 look: String(localized: "Put inna in front: the subject turns to the a-case."),
                 items: [
-                    .example(.made(arabic: "إِنَّ ٱلۡبَيۡتَ كَبِيرٌ",
-                                   parts: [.job("إِنَّ", .harf), .job("ٱلۡبَيۡتَ", .innaNoun, ending: "تَ"), .job("كَبِيرٌ", .innaPredicate)],
-                                   translation: String(localized: "{harf|Indeed}, {innaNoun|the house} is {innaPredicate|big}."),
-                                   reading: "inna l-bayta kabīr",
-                                   why: String(localized: "Al-baytu turns to the a-case: al-bayta."))),
+                    .figure(.pair(
+                        GrammarPairSide(label: String(localized: "Two parts, both in the u-case."), example: .made(
+                            arabic: "ٱلۡبَيۡتُ كَبِيرٌ",
+                            parts: [.job("ٱلۡبَيۡتُ", .subject, ending: "تُ"), .job("كَبِيرٌ", .predicate)],
+                            translation: String(localized: "{subject|The house} is {predicate|big}."),
+                            reading: "al-baytu kabīr")),
+                        GrammarPairSide(label: String(localized: "Al-baytu turns to the a-case: al-bayta."), example: .made(
+                            arabic: "إِنَّ ٱلۡبَيۡتَ كَبِيرٌ",
+                            parts: [.job("إِنَّ", .harf), .job("ٱلۡبَيۡتَ", .innaNoun, ending: "تَ"), .job("كَبِيرٌ", .innaPredicate)],
+                            translation: String(localized: "{harf|Indeed}, {innaNoun|the house} is {innaPredicate|big}."),
+                            reading: "inna l-bayta kabīr")))),
                     .example(.quran(arabic: "إِنَّ ٱللَّهَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٞ", reference: "2:20",
                                     parts: [.job("إِنَّ", .harf), .job("ٱللَّهَ", .innaNoun), .plain("عَلَىٰ"), .plain("كُلِّ"), .plain("شَيۡءٖ"), .job("قَدِيرٞ", .innaPredicate)],
                                     translation: String(localized: "Indeed, {innaNoun|Allah} is over all things {innaPredicate|competent}."),

@@ -1,28 +1,23 @@
 import XCTest
 @testable import iPhone
 
-/// The tab tutorials (TabTutorials.swift, 2026-10-31): one per tab, six to ten cards whatever Simple Mode
-/// hides, every "Show me" a setting the search already reaches, the house copy rules, and the nudge's
+/// The tab tutorials (TabTutorials.swift, 2026-10-31): one per tab, six to ten cards, every "Show me" a setting the search already reaches, the house copy rules, and the nudge's
 /// seen set, which is written only when it changes.
 @MainActor
 final class TabTutorialsTests: XCTestCase {
-    private var savedSimpleMode: Any?
     private var savedNudges: Any?
     private var savedHelpHidden: Any?
     private var savedHandOpened: Any?
 
     override func setUp() {
         super.setUp()
-        savedSimpleMode = UserDefaults.standard.object(forKey: "simpleMode")
         savedNudges = UserDefaults.standard.object(forKey: "tutorialNudgesSeen")
         savedHelpHidden = UserDefaults.standard.object(forKey: "helpDoorsHidden")
         savedHandOpened = UserDefaults.standard.object(forKey: "needAHandOpened")
     }
 
-    /// Raw writes on purpose, as SimpleModeTests does: going through `Settings.simpleMode` would run
-    /// rule 9's fold again on an off-to-on restore.
     override func tearDown() {
-        for (key, value) in [("simpleMode", savedSimpleMode), ("tutorialNudgesSeen", savedNudges), ("helpDoorsHidden", savedHelpHidden),
+        for (key, value) in [("tutorialNudgesSeen", savedNudges), ("helpDoorsHidden", savedHelpHidden),
                              ("needAHandOpened", savedHandOpened)] {
             if let value {
                 UserDefaults.standard.set(value, forKey: key)
@@ -54,13 +49,10 @@ final class TabTutorialsTests: XCTestCase {
     }
 
     /// Six to ten cards of the tab, and the closing card that says where it opens again (2026-12-01).
-    func testSixToTenCardsInFullAndSimpleMode() {
-        for simple in [false, true] {
-            UserDefaults.standard.set(simple, forKey: "simpleMode")
-            for tab in TutorialTab.allCases {
-                let count = TutorialCatalog.steps(for: tab).count
-                XCTAssertTrue((7...11).contains(count), "\(tab) has \(count) cards with Simple Mode \(simple)")
-            }
+    func testSixToTenCards() {
+        for tab in TutorialTab.allCases {
+            let count = TutorialCatalog.steps(for: tab).count
+            XCTAssertTrue((7...11).contains(count), "\(tab) has \(count) cards")
         }
     }
 
@@ -159,7 +151,6 @@ final class TabTutorialsTests: XCTestCase {
     /// clicking tutorial it disappears"). Opened from anywhere counts, since all of them answer the nudge.
     func testTheTutorialCapsuleLeadsTheRowUntilTheTutorialIsOpened() {
         let settings = Settings.shared
-        UserDefaults.standard.set(false, forKey: "simpleMode")
         settings.helpDoorsHiddenRaw = ""
         settings.tutorialNudgesSeenRaw = ""
         let tutorial = String(localized: "Tutorial"), about = String(localized: "About"), hand = String(localized: "Need a Hand?")
@@ -222,22 +213,16 @@ final class TabTutorialsTests: XCTestCase {
         }
     }
 
-    /// Need a Hand? follows its tab's switch (each settings page, or Look and Feel for all four), and
-    /// Simple Mode leaves it out as it left the section out (2026-12-01).
-    func testTheNeedAHandCapsuleFollowsItsSwitchAndSimpleMode() {
+    /// Need a Hand? follows its tab's switch (each settings page, or Look and Feel for all four).
+    func testTheNeedAHandCapsuleFollowsItsSwitch() {
         let settings = Settings.shared
         let hand = String(localized: "Need a Hand?")
-        UserDefaults.standard.set(false, forKey: "simpleMode")
         settings.helpDoorsHiddenRaw = ""
         settings.setShowsHelpDoors(.quran, false)
         XCTAssertFalse(TabHelpCapsules.doors(for: .quran) {}.map(\.title).contains(hand), "the Quran switch is off")
         XCTAssertTrue(TabHelpCapsules.doors(for: .hadith) {}.map(\.title).contains(hand), "one tab's switch takes only its own")
         settings.setShowsHelpDoors(.quran, true)
         XCTAssertTrue(TabHelpCapsules.doors(for: .quran) {}.map(\.title).contains(hand))
-        UserDefaults.standard.set(true, forKey: "simpleMode")
-        for tab in TutorialTab.allCases {
-            XCTAssertFalse(TabHelpCapsules.doors(for: tab) {}.map(\.title).contains(hand), "\(tab): Simple Mode leaves it out")
-        }
     }
 
     /// The first open of a tab's Need a Hand? puts its capsule away, as the Tutorial's goes (Abu,
@@ -246,7 +231,6 @@ final class TabTutorialsTests: XCTestCase {
     func testTheFirstNeedAHandOpenPutsTheCapsuleAwayAndTheSwitchBringsItBack() {
         let settings = Settings.shared
         let hand = String(localized: "Need a Hand?")
-        UserDefaults.standard.set(false, forKey: "simpleMode")
         settings.helpDoorsHiddenRaw = ""
         settings.needAHandOpenedRaw = ""
         settings.noteNeedAHandOpened(.adhan)

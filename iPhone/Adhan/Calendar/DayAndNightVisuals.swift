@@ -756,6 +756,13 @@ struct ShadowDay {
         self.usesHanafi = usesHanafi
     }
 
+    /// The noon shadow in lengths of the post, for a page that has no `SunDay`; nil where the sun stays down.
+    static func noonRatio(on date: Date, at place: Location) -> Double? {
+        let noon = Celestial.solarNoon(near: date, longitude: place.longitude)
+        let altitude = Celestial.sun(at: noon, latitude: place.latitude, longitude: place.longitude).altitude
+        return altitude > 1 ? 1 / tan(altitude * .pi / 180) : nil
+    }
+
     /// "1.4"
     static func lengthText(_ ratio: Double) -> String {
         ratio.formatted(.number.precision(.fractionLength(1))).localizedDigits
@@ -986,7 +993,7 @@ struct AsrViews: View {
 
 /// A post and the one shadow it casts, to today's scale: what it already had at noon, then the first length
 /// it grows by, then the second, with the sun where each of the three is cast from.
-private struct AsrShadowPicture: View {
+struct AsrShadowPicture: View {
     /// The noon shadow, in lengths of the post.
     let noon: Double
     let accent: Color

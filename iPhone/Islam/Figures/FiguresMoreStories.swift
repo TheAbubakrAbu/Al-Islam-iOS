@@ -65,6 +65,7 @@ extension ArticleFigures {
         "dawudGift": ArticleFigure("Forty years, from Ādam to Dāwūd", note: "Ādam saw him among his descendants and gave him forty of his own years, then forgot that he had (Jāmiʿ at-Tirmidhī 3076).", .share(FigureShare(parts: [.init("Written for Dāwūd", 60, "60 years", 1), .init("Given by Ādam", 40, "40 years", 2)]))),
         "idrisVoices": ArticleFigure("Who says what of Idrīs", note: "Left open: reports of the People of the Book are neither affirmed nor denied.", .split(FigureSplit(root: "What is told of Idrīs", branches: [
             .init("The Quran", "19:56 and 21:85", ["A man of truth, a prophet", "Patient, and righteous", "Raised to a high station"], 5), .init("Ṣaḥīḥ hadith", "Muslim 162", ["Met in the fourth heaven"], 1), .init("Other reports", "Left open", ["That he is Enoch", "First to write", "First to sew", "Taken up alive"], 7)]))),
+        "nuhPromise": ArticleFigure("What he promised them", note: "Forgiveness first, and then the rest (Quran 71:10-12).", .drawing(.nuhPromise)),
         "nuhArk": ArticleFigure("How long was the Ark? No one was told", note: "Length by width, in cubits. The Quran says only that it was of planks and nails (54:13). The rest is from the People of the Book and the commentators, and they differ.", .bars(FigureBars(bars: [
             .init("The Torah, and Qatādah", 300, "300 by 50", 7), .init("Al-Ḥasan al-Baṣrī", 600, "600 by 300", 2), .init("A report from Ibn ʿAbbās", 1200, "1,200 by 600", 3)]))),
 
@@ -89,8 +90,10 @@ extension ArticleFigures {
             .init("Ibrāhīm", 0, 175, 0, when: "175 years"), .init("Ismāʿīl", 86, 223, 1, when: "137 years"), .init("Isḥāq", 100, 280, 3, when: "180 years"), .init("Yaʿqūb", 160, 307, 2, when: "147 years"),
         ], era: "", marks: [(160, "Yaʿqūb is born")]))),
         "yaqubLands": ArticleFigure("147 years, in three lands", note: "By the Torah’s numbers (Genesis 31:41 and 47:28), neither affirmed nor denied. The Quran says only that he came from the open country to Egypt (12:100).", .share(FigureShare(parts: [.init("Canaan", 110, "110 years, before and after", 3), .init("Haran, with his uncle", 20, "20 years", 7), .init("Egypt, with Yūsuf", 17, "17 years", 2)]))),
+        "threeShirts": ArticleFigure("The shirt, three times", note: "Muslim writers have noticed that the story turns on a shirt three times (12:18, 12:28 and 12:96).", .drawing(.threeShirts)),
         "yusufDream": ArticleFigure("What he saw, and who it was", note: "The dream is in 12:4, and its coming true in 12:100.", .dots(FigureDots(groups: [
             .init("Stars", 11, 2), .init("The sun and the moon", 2, 1), .init("His brothers", 11, 2), .init("His parents", 2, 1)], across: 11, apart: true))),
+        "oneHouse": ArticleFigure("One house, in all those towns", note: "The Quran counts the believers there and finds a single house (51:35-36). They were told to leave by night (11:81), and were saved before dawn (54:34).", .drawing(.oneHouse)),
         "lowestGround": ArticleFigure("The lowest ground on earth", note: "Rounded: Al-Khalīl stands 930 metres above the sea, Jerusalem 750, and the shore of the Dead Sea today lies about 440 below it. That Lūṭ’s towns stood there is the historians’ view.", .bands(FigureBands(levels: ["1,000 m", "500 m", "Sea level", "500 m below"], columns: [.init("Al-Khalīl", [.init(0.14, 2, 5)]), .init("Jerusalem", [.init(0.5, 2, 5)]), .init("Dead Sea", [.init(2, 2.88, 0)])], legend: [("Above the sea", 5), ("Below it", 0)]))),
 
         // MARK: Ayyub, Yunus, Dhul-Kifl

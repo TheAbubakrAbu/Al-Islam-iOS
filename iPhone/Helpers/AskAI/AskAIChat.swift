@@ -414,23 +414,23 @@ struct AskAIChatView: View {
                 .accessibilityAddTraits(showsHowItWorks ? .isSelected : [])
 
                 if showsHowItWorks {
-                    VStack(alignment: .leading, spacing: 14) {
-                        howItWorksRow(icon: "magnifyingglass", text: AskAICopy.searchedAcross)
+                    VStack(alignment: .leading, spacing: 0) {
+                        howItWorksRow(icon: "magnifyingglass", title: String(localized: "Your question is searched for"), text: AskAICopy.searchedAcross)
                         #if HAS_QURAN || HAS_HADITH
                         if ThemeAtlas.hasPassages {
-                            howItWorksRow(icon: "square.stack", text: String(localized: "Most subjects, such as mercy or debts, are answered from a theme: sentences written with AI ahead of time and checked against the passages they name, with the passages\u{2019} own words under them. \u{201C}Let the AI write an answer\u{201D} asks Apple Intelligence instead."))
+                            howItWorksRow(icon: "square.stack", title: String(localized: "A checked answer, if there is one"), text: String(localized: "Most subjects, such as mercy or debts, are answered from a theme: sentences written with AI ahead of time and checked against the passages they name, with the passages\u{2019} own words under them. \u{201C}Let the AI write an answer\u{201D} asks Apple Intelligence instead."))
                         }
                         #endif
-                        howItWorksRow(icon: "line.3.horizontal.decrease.circle", text: AskAICopy.scopes)
+                        howItWorksRow(icon: "line.3.horizontal.decrease.circle", title: String(localized: "Only where you asked it to look"), text: AskAICopy.scopes)
                         // The readings are named only while they are read: "Show Riwayah / Qiraah" on
                         // (`AskAIDepth.readsQiraat`).
                         if let readWith = quranDisplay.showOtherQiraatReciters ? AskAICopy.readWith : AskAICopy.readWithoutReadings {
-                            howItWorksRow(icon: "books.vertical", text: readWith)
+                            howItWorksRow(icon: "books.vertical", title: String(localized: "What it finds is read with its notes"), text: readWith)
                         }
-                        howItWorksRow(icon: cloudOffered ? "icloud" : "iphone", text: cloudOffered
+                        howItWorksRow(icon: cloudOffered ? "icloud" : "iphone", title: String(localized: "The answer is written"), text: cloudOffered
                                       ? String(localized: "What it finds goes to Apple Intelligence on your device, or to Apple\u{2019}s Private Cloud Compute if you choose it in the menu, which answers in its own words and cites each source by number, saying where it comes from.")
                                       : String(localized: "What it finds goes to Apple Intelligence on your device, which answers in its own words and cites each source by number, saying where it comes from."))
-                        howItWorksRow(icon: "checkmark.shield", text: String(localized: "Every quote beneath an answer is this app\u{2019}s own text, never the model\u{2019}s memory. A citation it invents is removed, a quotation that matches nothing is marked \u{201C}wording not verified\u{201D}, and every source opens the real passage so you can check it yourself."))
+                        howItWorksRow(icon: "checkmark.shield", title: String(localized: "Its sources are checked"), isLast: true, text: String(localized: "Every quote beneath an answer is this app\u{2019}s own text, never the model\u{2019}s memory. A citation it invents is removed, a quotation that matches nothing is marked \u{201C}wording not verified\u{201D}, and every source opens the real passage so you can check it yourself."))
                     }
                     .padding(.horizontal, 14)
                     .padding(.bottom, 14)
@@ -596,17 +596,30 @@ struct AskAIChatView: View {
             .padding(.leading, 4)
     }
 
-    private func howItWorksRow(icon: String, text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(settings.accentColor.color)
-                .frame(width: 22)
-            Text(text)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    /// One stop on the road from a question to its answer: its name, what happens there, and the line to the next.
+    private func howItWorksRow(icon: String, title: String, isLast: Bool = false, text: String) -> some View {
+        let accent = settings.accentColor.color
+        return HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 0) {
+                Image(systemName: icon)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 30, height: 30)
+                    .background(Circle().fill(accent.opacity(0.15)))
+                if !isLast {
+                    Rectangle().fill(accent.opacity(0.35)).frame(width: 2).frame(maxHeight: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(.subheadline.weight(.semibold))
+                Text(text).font(.caption).foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 5)
+            .padding(.bottom, isLast ? 0 : 16)
         }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Messages
@@ -1084,10 +1097,8 @@ private struct AskAIAnswerCard: View, Equatable {
            let action = AskAICrisis.helpLineAction(regionCode: Locale.current.region?.identifier) {
             Link(destination: action.url) {
                 Label(action.label, systemImage: action.url.scheme == "tel" ? "phone.fill" : "safari")
-                    .font(.subheadline.weight(.semibold))
             }
-            .buttonStyle(.bordered)
-            .tint(settings.accentColor.color)
+            .buttonStyle(.cardButton(hugs: true))
         }
     }
 

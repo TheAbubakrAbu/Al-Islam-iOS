@@ -22,7 +22,7 @@ struct QiraatRulesInAyah: View {
         VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    QiraatRuleTitle(kind: entry.kind)
+                    QiraatRuleTitle(kind: entry.kind, color: color)
                     Spacer(minLength: 8)
                     CountPill(count: entry.count)
                 }
@@ -36,7 +36,7 @@ struct QiraatRulesInAyah: View {
                 VStack(alignment: .leading, spacing: 6) {
                     FlowLayout(spacing: 14) {
                         ForEach(group.words) { word in
-                            Text(word.text)
+                            Text(QiraatTint.attributed(word.text, tokens: [], spec: word.tint, base: .primary, tint: accent))
                                 .font(.custom(face(word.fontTag), size: CGFloat(fontSize * 0.86)))
                                 .arabicFontDesign(custom: customFace)
                                 .lineLimit(1)
@@ -51,6 +51,9 @@ struct QiraatRulesInAyah: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The rule's own color, as its letters wear it.
+    private var color: Color? { entry.groups.lazy.flatMap(\.words).first { !$0.tint.rules.isEmpty }?.tint.rules.first?.color(beside: accent) }
+
     /// Who does it so. Where doing it at all is the whole of it, those who do not may be shorter to name.
     private func readers(_ row: QiraatRuleEntry.Row) -> some View {
         let others = compared.filter { !row.tags.contains($0) }
@@ -64,12 +67,19 @@ struct QiraatRulesInAyah: View {
 /// A rule's name, and the word a teacher uses for it.
 private struct QiraatRuleTitle: View {
     let kind: QiraatRuleKind
+    var color: Color? = nil
 
     var body: some View {
-        (Text(kind.name).font(.subheadline.weight(.semibold))
-            + Text(verbatim: kind.term == nil ? "" : "  ").font(.caption)
-            + Text(kind.term ?? "").font(.caption).foregroundColor(.secondary))
-            .fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            if let color {
+                Circle().fill(color).frame(width: 9, height: 9)
+                    .accessibilityHidden(true)
+            }
+            (Text(kind.name).font(.subheadline.weight(.semibold))
+                + Text(verbatim: kind.term == nil ? "" : "  ").font(.caption)
+                + Text(kind.term ?? "").font(.caption).foregroundColor(.secondary))
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 

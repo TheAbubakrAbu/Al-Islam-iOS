@@ -417,7 +417,7 @@ quran-surah-info|9|-launchTabQuran -quranListMode -lastRead 2:1 -openSurahInfo
 quran-word-of-day|8|-openWordOfDay
 quran-play|12|-launchTabQuran -quranListMode -lastRead 1:1 -playSurah 1:1
 quran-qiraat-analysis|9|-launchTabQuran -quranListMode -lastRead 2:1 -showQiraatAnalysis
-quran-comparison|9|-launchTabQuran -quranListMode -lastRead 2:1 -qiraatComparisonMode
+quran-comparison|9|-launchTabQuran -quranListMode -lastRead 2:1 -seedBool showOtherQiraatReciters=1
 quran-custom-range|8|-showCustomRangeSheet
 hadith|8|-launchTabHadith
 hadith-book|9|-launchTabHadith -launchHadithBook bukhari

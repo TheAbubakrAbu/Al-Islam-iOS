@@ -2,7 +2,7 @@ import SwiftUI
 
 // The Grammar Course (Docs/Product/Grammar Course Design.md, 2026-12-12; Abu: "make it more
 // like the tajweed course, easier and organized, and don't just throw me in there"). The resource was
-// a reference of 31 pages in groups (2026-12-06); it is now one course of 36 lessons in 8 chapters, in
+// a reference of 31 pages in groups (2026-12-06); it is now one course of 37 lessons in 8 chapters, in
 // teaching order, in the Tajweed Course's look: the opening card with the chapters as a strip, Continue,
 // a card per chapter with its numbered lessons (a check once done), the quick reference, and a search
 // of the lessons. It was named Arabic Grammar until 2026-12-24, when Grammar Foundations (the pages that
@@ -31,7 +31,7 @@ struct ArabicGrammarView: View {
 
     private var accent: Color { appearance.accent }
 
-    /// Each lesson's reading time, worked out once, so a body pass does not walk all 36 lessons' text.
+    /// Each lesson's reading time, worked out once, so a body pass does not walk all 37 lessons' text.
     private static let minutes: [ArabicGrammarTopic: Int] = Dictionary(
         uniqueKeysWithValues: ArabicGrammarTopic.lessons.compactMap { topic in topic.lesson.map { (topic, $0.minutes) } })
 
@@ -267,7 +267,7 @@ struct ArabicGrammarView: View {
     private func chapterSection(_ chapter: GrammarChapter) -> some View {
         let topics = chapter.topics
         #if os(watchOS)
-        // A row a chapter, its lessons opening under it: thirty-six lessons would be eleven screens.
+        // A row a chapter, its lessons opening under it: thirty-seven lessons would be eleven screens.
         let id = Self.chapterAnchor(chapter)
         let reached = GrammarChapter.allCases.first { $0.topics.contains { !progress.isDone($0.rawValue) } }
         let first = (reached ?? GrammarChapter.allCases.first).map(Self.chapterAnchor)

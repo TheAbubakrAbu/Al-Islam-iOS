@@ -94,7 +94,7 @@ These are draft cards. Each claim comes from the 2026-10-31 survey of the code; 
 | 4 | Traveling Mode | More than 48 mi from home, with "Automatic Traveling Mode" on, it turns on and asks you to confirm. The prayers show shortened and combined, and "View Full Prayers" shows all five. | Traveling Mode (`.prayerPage(.travelingMode)`) |
 | 5 | The adhan and reminders | Each prayer's bell: a tap moves between its choices, a hold picks one. The adhan sound and everything else is in Notifications. | Notifications (`.notifications`) |
 | 6 | The Qibla and the Hijri date | Tap the compass beside your city to see it large. Tap the date for the Hijri calendar, or hold it to copy. | Manual Offsets (`.prayerPage(.manualOffsets)`, which holds the Hijri offset) |
-| 7 | Track your prayers | Tap a prayer's circle to mark it on time; hold it for late or missed. History & Insights shows the record. Hidden in Simple Mode unless something was marked in the last 14 days, so the card hides with it. | Prayer Tracker (`.prayerTracker`) |
+| 7 | Track your prayers | Tap a prayer's circle to mark it on time; hold it for late or missed. View Full Prayer Tracker shows the record. Hidden in Simple Mode unless something was marked in the last 14 days, so the card hides with it. | Prayer Tracker (`.prayerTracker`) |
 | 8 | The sky | Drag the sun to see any moment of the day, and tap the moon. Colours and skyline are in Sky settings. On Al-Islam only, weather is there too, off by default. | Sky (`.prayerPage(.sky)`) |
 | 9 | Go further | Nagging Mode helps you pray on time; Tips & Tricks has the rest. | Tips & Tricks (`.tips(.adhan)`), Nagging Mode (`.notificationsPage(.naggingMode)`) |
 

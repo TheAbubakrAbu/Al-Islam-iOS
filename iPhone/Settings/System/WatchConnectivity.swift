@@ -570,7 +570,7 @@ extension Settings {
         // The face of the hadith, the duas and the dhikr, phone to watch alone (2026-12-15).
         "islamArabicFontFace",
         "showTajweedColors", "reciter", "reciterId", "reciteType", "displayQiraah",
-        "showOtherQiraatReciters", "qiraatComparisonMode",
+        "showOtherQiraatReciters",
         // (Not "quranPageMode" or "mushafPageLanguage": the watch has no page reader, and a synced
         // page mode broke its jump back to the playing ayah. Quality Guide P13.)
         "quranGridMode", "showFullSurahRow", "showMuqattaatHelper",

@@ -539,7 +539,7 @@ final class TafsirArabicTests: XCTestCase {
     /// The Uthmani faces claimed characters they have no shape for, and drew a white disc for each
     /// (Scripts/font_standins.py, Scripts/tafsir_english_slips.py).
     func testNothingInAnEnglishTafsirIsDrawnAsADisc() throws {
-        for name in [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName] {
+        for name in [Settings.hafsUthmaniFontName, Settings.hafsUthmaniProseFontName, Settings.hafsUthmaniApartFontName, Settings.hafsUthmaniProseApartFontName] {
             let font = try XCTUnwrap(UIFont(name: name, size: 17))
             for code: UniChar in [0x0610, 0x0613, 0x06A9, 0x06BE, 0x06C1, 0x06C3, 0x06CC, 0x06F1] {
                 var sign = [code], glyph: [CGGlyph] = [0]

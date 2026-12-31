@@ -69,21 +69,7 @@ struct PrayerYear {
         var step = 0
         while date < end {
             guard !Task.isCancelled else { return year }
-            if let prayers = settings.getPrayerTimes(for: date, at: location, fullPrayers: true, calculationOverride: place?.method) {
-                var hours: [String: Double] = [:]
-                var moments: [String: Date] = [:]
-                for prayer in prayers {
-                    let name = prayer.nameTransliteration == "Jumuah" ? "Dhuhr" : prayer.nameTransliteration
-                    guard columns.contains(name) else { continue }
-                    let parts = clock.dateComponents([.hour, .minute], from: prayer.time)
-                    hours[name] = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
-                    moments[name] = prayer.time
-                }
-                let fast = moments["Fajr"].flatMap { fajr in
-                    moments["Maghrib"].map { $0.timeIntervalSince(fajr) / 3600 }
-                }
-                year.days.append(PrayerYearDay(date: date, hours: carryingEveningPastMidnight(hours), fast: fast))
-            }
+            if let day = day(date, settings: settings, location: location, method: place?.method, clock: clock) { year.days.append(day) }
             step += 1
             if step % 10 == 0 { await Task.yield() }
             guard let next = calendar.date(byAdding: .day, value: 3, to: date) else { break }
@@ -91,6 +77,25 @@ struct PrayerYear {
         }
         year.ramadan = ramadan(between: start, and: end, offset: settings.hijriOffset)
         return year
+    }
+
+    /// One day's times as the calendar's own rows have them, on `clock`'s time zone.
+    @MainActor
+    static func day(_ date: Date, settings: Settings, location: Location, method: String?, clock: Calendar) -> PrayerYearDay? {
+        guard let prayers = settings.getPrayerTimes(for: date, at: location, fullPrayers: true, calculationOverride: method) else { return nil }
+        var hours: [String: Double] = [:]
+        var moments: [String: Date] = [:]
+        for prayer in prayers {
+            let name = prayer.nameTransliteration == "Jumuah" ? "Dhuhr" : prayer.nameTransliteration
+            guard columns.contains(name) else { continue }
+            let parts = clock.dateComponents([.hour, .minute], from: prayer.time)
+            hours[name] = Double(parts.hour ?? 0) + Double(parts.minute ?? 0) / 60
+            moments[name] = prayer.time
+        }
+        let fast = moments["Fajr"].flatMap { fajr in
+            moments["Maghrib"].map { $0.timeIntervalSince(fajr) / 3600 }
+        }
+        return PrayerYearDay(date: date, hours: carryingEveningPastMidnight(hours), fast: fast)
     }
 
     /// The first Ramadan that begins inside the span, as the Umm al-Qura calendar expects it, moved by
@@ -142,7 +147,7 @@ struct PrayerYearView: View {
                     ? String(localized: "\(shown?.displayCity ?? "") through the seasons")
                     : String(localized: "Your prayer times through the seasons"),
                 message: String(localized: "The calendar's thirteen months as lines, one point every third day. The prayers follow the sun, so they slide through the year: the summer stretches the day and the fast, the winter squeezes them. A clock change shows as a step: the clock moved, not the sun.")
-            ).folding(.message))
+            ).scene("seasons").folding(.message))
 
             if let year, !year.days.isEmpty {
                 timesSection(year)

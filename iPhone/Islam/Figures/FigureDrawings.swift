@@ -8,11 +8,13 @@ import SwiftUI
 enum FigureDrawing: String, Equatable, CaseIterable {
     case asrShadow, twoDawns, crescentEvenings, nabawiPlan, aqsaPlan, kabahParts, mushafPage
     case brainMap, eyeCut, cosmicWeb, spiderWeb, slopeSlide, fireWhirl, coalLayers
+    case sutrahPlan, hillWords, sharedDish, threeShirts, nuhPromise, oneHouse
 
     var height: Double {
         switch self {
         case .asrShadow: return 190; case .twoDawns: return 172; case .crescentEvenings: return 178; case .nabawiPlan: return 268; case .aqsaPlan: return 330; case .kabahParts: return 236; case .mushafPage: return 300
         case .brainMap: return 214; case .eyeCut: return 176; case .cosmicWeb: return 196; case .spiderWeb: return 220; case .slopeSlide: return 178; case .fireWhirl: return 220; case .coalLayers: return 214
+        case .sutrahPlan: return 216; case .hillWords: return 170; case .sharedDish: return 176; case .threeShirts: return 178; case .nuhPromise: return 196; case .oneHouse: return 164
         }
     }
 
@@ -32,6 +34,12 @@ enum FigureDrawing: String, Equatable, CaseIterable {
         case .slopeSlide: return "A slope soaked by rain, its upper layer sliding over the firm rock beneath."
         case .fireWhirl: return "Air drawn in from all sides turns as it rises, and carries the flame up in a column."
         case .coalLayers: return "Green plants buried become peat, then brown coal, then black coal, as the ground above grows heavier."
+        case .sutrahPlan: return "A place of prayer from above. A bag stands in front of the mat, no more than about three cubits from the feet. A path beyond the bag is open to anyone. A path between the mat and the bag is not."
+        case .hillWords: return "A road over a hill. Where the land rises, Allāhu akbar. Where it falls, Subḥāna llāh."
+        case .sharedDish: return "A shared dish from above. The edge, all the way round, is where to eat from. The middle, where the blessing comes down, is left until last."
+        case .threeShirts: return "Three shirts: the first stained with false blood, the second torn from the back, the third whole."
+        case .nuhPromise: return "A valley under rain. Around it stand the five things promised to those who ask forgiveness: rain, wealth, sons, gardens and rivers."
+        case .oneHouse: return "A town in the dark with one house lit, and a road leaving it towards the first light of morning."
         }
     }
 }
@@ -99,6 +107,12 @@ private struct DrawingPainter {
         case .slopeSlide: slopeSlide()
         case .fireWhirl: fireWhirl()
         case .coalLayers: coalLayers()
+        case .sutrahPlan: sutrahPlan()
+        case .hillWords: hillWords()
+        case .sharedDish: sharedDish()
+        case .threeShirts: threeShirts()
+        case .nuhPromise: nuhPromise()
+        case .oneHouse: oneHouse()
         }
     }
 
@@ -386,6 +400,111 @@ private struct DrawingPainter {
             y += layer.3
         }
         arrow((296, 60), (296, 198), 0xffffff, 2.4, 0.9); say("deeper, hotter,", 286, 122, 9.8, 0xffffff, .semibold, .trailing); say("and older", 286, 134, 9.8, 0xffffff, .semibold, .trailing)
+    }
+
+    // MARK: The Sunnah pages
+
+    /// The place of prayer from above, the qiblah at the top. The mat and the three cubits are to one scale: a cubit is 38 units.
+    private func sutrahPlan() {
+        s.rect(0, 0, 320, h, s.down([0xe9dcc0, 0xd8c39a], 0, h)); var dice = SceneDice(6)
+        for _ in 0 ..< 70 { let x = dice.next(0...320), y = dice.next(0...h); line([(x, y), (x + dice.next(3...9), y)], 0xb39a6c, 0.9, 0.35) }
+        // The way beyond, open.
+        line([(18, 30), (286, 30)], 0x2f8f7f, 3, 1, dash: [2, 8]); arrow((276, 30), (292, 30), 0x2f8f7f, 3)
+        say("Beyond it, anyone may pass", 160, 13, 11, 0x1d5f54, .bold, .center)
+        // The bag, and the mat behind it.
+        s.c.stroke(curve((149, 52), [[149, 41, 171, 41, 171, 52]]), with: .color(.paint(0x5a3418)), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
+        box(138, 50, 44, 20, 0x7a4a26, corner: 6); box(138, 57, 44, 3, 0x5a3418, corner: 1); box(156, 55, 8, 7, 0xd9b05a, corner: 1.5)
+        box(131, 98, 58, 98, 0x7d2531, corner: 3); box(135, 102, 50, 90, 0xd9b36a, corner: 2); box(137.5, 104.5, 45, 85, 0x8f2f3b, corner: 2)
+        s.c.fill(s.arch(144, 184, 32, 66, point: 0.2), with: .color(.paint(0xd9b36a))); s.c.fill(s.arch(146.5, 181.5, 27, 59, point: 0.2), with: .color(.paint(0x1f5a50)))
+        for x in stride(from: 133.0, through: 187, by: 4.5) { line([(x, 197), (x, 201)], 0xd9b36a, 1.2); line([(x, 97), (x, 93)], 0xd9b36a, 1.2) }
+        // The way between, stopped.
+        line([(18, 83), (100, 83)], 0xb5402c, 3, 1, dash: [2, 8]); line([(110, 77), (122, 89)], 0xb5402c, 3.4); line([(122, 77), (110, 89)], 0xb5402c, 3.4)
+        say("Between you and it:", 14, 100, 10.2, 0x8a2c1c, .bold); say("hold out a hand", 14, 112.5, 10.2, 0x8a2c1c, .semibold)
+        say("The sutrah: a bag,", 190, 48, 10.2, 0x4f2e14, .bold); say("a stick, a pillar, a wall", 190, 60, 10.2, 0x4f2e14, .semibold)
+        line([(206, 73), (206, 187)], 0x4a3a22, 1.6); line([(201, 73), (211, 73)], 0x4a3a22, 1.6); line([(201, 187), (211, 187)], 0x4a3a22, 1.6)
+        say("About three cubits", 215, 126, 10.2, 0x4a3a22, .bold); say("at most, from your", 215, 138, 10.2, 0x4a3a22, .semibold); say("feet to it", 215, 150, 10.2, 0x4a3a22, .semibold)
+    }
+
+    private func hillWords() {
+        s.rect(0, 0, 320, h, s.down([0x86bcd6, 0xf6e6c4], 0, 130)); s.sun(160, 36, 9)
+        s.ridge(seed: 8, base: 112, height: 26, rough: 0.5, [0xa9b3a4, 0x8fa089])
+        s.c.fill(curve((0, 146), [[60, 142, 96, 66, 160, 64], [224, 66, 260, 142, 320, 146], [320, 150, 320, 160, 320, h], [220, h, 100, h, 0, h], [0, 160, 0, 150, 0, 146]]), with: s.down([0x9fb26a, 0x5f7d42], 64, h))
+        s.c.stroke(curve((-4, 149), [[60, 146, 98, 72, 160, 70], [222, 72, 260, 146, 324, 149]]), with: .color(.paint(0xe6cf9b)), style: StrokeStyle(lineWidth: 9))
+        s.c.stroke(curve((-4, 149), [[60, 146, 98, 72, 160, 70], [222, 72, 260, 146, 324, 149]]), with: .color(.paint(0x9c7b45, 0.8)), style: StrokeStyle(lineWidth: 1.2, dash: [6, 6]))
+        s.tree(26, 142, 22); s.tree(296, 142, 24, seed: 9)
+        arrow((44, 124), (112, 68), bend: (82, 100), 0x1f6b5f, 3); arrow((208, 68), (276, 124), bend: (238, 100), 0x7a3f8a, 3)
+        say("Allāhu akbar", 66, 38, 13, 0xffffff, .heavy, .center, plate: 0x1f6b5f); say("Subḥāna llāh", 254, 38, 13, 0xffffff, .heavy, .center, plate: 0x7a3f8a)
+        say("as the land rises", 94, 158, 10.5, 0xffffff, .bold, .center); say("as it falls", 226, 158, 10.5, 0xffffff, .bold, .center)
+    }
+
+    private func sharedDish() {
+        s.rect(0, 0, 320, h, s.down([0x7c3b34, 0x5e2a28], 0, h))
+        for x in stride(from: -h, through: 320, by: 22) { line([(x, h), (x + h, 0)], 0xe7c48a, 0.8, 0.22); line([(x, 0), (x + h, h)], 0xe7c48a, 0.8, 0.22) }
+        let x = 92.0, y = h / 2
+        disc(x + 2, y + 4, 79, .color(.paint(0x000000, 0.25))); disc(x, y, 78, .color(.paint(0xc98f4e))); disc(x, y, 73, .color(.paint(0xf3e4c6))); disc(x, y, 67, .color(.paint(0xe9c88a)))
+        var dice = SceneDice(12)
+        for _ in 0 ..< 420 { let a = dice.next(0...6.283), r = 65 * sqrt(dice.next()), g = (x + cos(a) * r, y + sin(a) * r), b = dice.next(0...3.14); line([g, (g.0 + cos(b) * 3.4, g.1 + sin(b) * 3.4)], dice.next() < 0.5 ? 0xfff3d2 : 0xd9a54e, 1.3, 0.9) }
+        disc(x, y, 27, .color(.paint(0xf0b63c, 0.62))); s.c.stroke(Path(ellipseIn: CGRect(x: x - 27, y: y - 27, width: 54, height: 54)), with: .color(.paint(0x8a5312)), style: StrokeStyle(lineWidth: 1.6, dash: [4, 3]))
+        for turn in 0 ..< 8 { let a = Double(turn) * .pi / 4 + .pi / 8; arrow((x + cos(a) * 76, y + sin(a) * 76), (x + cos(a) * 51, y + sin(a) * 51), 0x1f6b5f, 2.8) }
+        line([(x + 20, y - 18), (182, 50)], 0xffe2a4, 1.3); line([(x + 62, y + 30), (182, 120)], 0xa9e0d3, 1.3)
+        say("The middle", 187, 44, 13, 0xffe2a4, .heavy); say("Where the blessing comes", 187, 59, 9.8, 0xffffff, .medium); say("down: leave it until last", 187, 71, 10, 0xffffff, .medium)
+        say("The edge", 187, 114, 13, 0xa9e0d3, .heavy); say("Eat from the side", 187, 129, 10, 0xffffff, .medium); say("in front of you", 187, 141, 10, 0xffffff, .medium)
+    }
+
+    /// The shirts of Sūrat Yūsuf hung side by side: the first two as they were when they spoke, the third as it was sent.
+    private func threeShirts() {
+        s.rect(0, 0, 320, h, s.down([0x3a2c44, 0x6d4a4c], 0, h)); line([(0, 17), (320, 17)], 0x2a1c14, 3.4); line([(0, 16), (320, 16)], 0x9a6d42, 1.4)
+        for (index, words) in [("Stained", "with false blood,", "to hide a crime", 0xf1a08e as UInt32), ("Torn", "from the back,", "to prove innocence", 0xf3d08a), ("Cast", "over his father\u{2019}s face,", "to give back his sight", 0xa9e0d3)].enumerated() {
+            let x = 55 + Double(index) * 105, cloth = [0xe6d3ae, 0xdcc9a6, 0xfaf4e4][index] as UInt32, shade = [0xb89a6a, 0xad9468, 0xd8cba9][index] as UInt32
+            let shirt = s.c, body = s.outline([(x - 10, 20), (x - 30, 25), (x - 47, 62), (x - 34, 69), (x - 23, 50), (x - 27, 122), (x + 27, 122), (x + 23, 50), (x + 34, 69), (x + 47, 62), (x + 30, 25), (x + 10, 20), (x + 6, 25), (x, index == 1 ? 23 : 28), (x - 6, 25)])
+            shirt.fill(body, with: s.down([cloth, shade], 20, 130)); shirt.stroke(body, with: .color(.paint(0x4a3522, 0.7)), lineWidth: 1.1)
+            for fold in [-15.0, -5, 7, 16] { line([(x + fold, 78), (x + fold * 1.15, 118)], 0x8a6d44, 1, 0.35) }
+            if index == 0 {
+                var stain = s.c; stain.clip(to: body)
+                stain.fill(curve((x - 16, 60), [[x - 12, 48, x + 6, 50, x + 13, 58], [x + 20, 66, x + 10, 72, x + 12, 82], [x + 10, 92, x + 2, 86, x - 3, 80], [x - 8, 76, x - 20, 74, x - 16, 60]]), with: .color(.paint(0x8f2b24, 0.85)))
+            } else if index == 1 {
+                s.shape([(x - 1, 24), (x - 5, 40), (x + 1, 54), (x - 6, 70), (x + 1, 84), (x - 2, 102), (x + 4, 86), (x + 7, 70), (x + 5, 54), (x + 6, 40)], .color(.paint(0x33222c)))
+            } else {
+                line([(x - 6, 25), (x, 29), (x + 6, 25)], 0xc49a4a, 1.8); line([(x, 29), (x, 50)], 0xc49a4a, 1.4); line([(x - 26, 118), (x + 26, 118)], 0xc49a4a, 1.8)
+            }
+            for loop in [x - 20, x + 20] { line([(loop, 14), (loop, 23)], 0xc9a06a, 2) }
+            say(words.0, x, 137, 13, words.3, .heavy, .center); say(words.1, x, 152, 9.2, 0xffffff, .semibold, .center); say(words.2, x, 163.5, 9.2, 0xffffff, .semibold, .center)
+        }
+    }
+
+    /// The five things of Quran 71:10-12 in one valley.
+    private func nuhPromise() {
+        s.rect(0, 0, 320, h, s.down([0x7fa9bd, 0xe9e2c0], 0, 118)); s.ridge(seed: 21, base: 104, height: 34, rough: 0.6, [0x8d9c93, 0x748876])
+        s.c.fill(curve((0, 104), [[70, 92, 130, 112, 200, 102], [250, 96, 290, 100, 320, 104], [320, 130, 320, 160, 320, h], [200, h, 100, h, 0, h], [0, 160, 0, 130, 0, 104]]), with: s.down([0xa8b867, 0x5f7f3e], 96, h))
+        s.cloud(6, 50, 116, 0x56697a, 0.95, tall: 0.2); s.cloud(20, 44, 84, 0x71859a, 0.9, seed: 7, tall: 0.18)
+        for drop in 0 ..< 54 { let x = 16 + Double(drop % 18) * 6.2 + Double(drop / 18) * 2, y = 66 + Double(drop / 18) * 15 + Double(drop % 4) * 3; line([(x, y), (x - 2.5, y + 8)], 0x2f6f9c, 1.2, 0.75) }
+        s.c.fill(curve((196, 101), [[170, 116, 214, 128, 176, 146], [150, 160, 176, 178, 150, h], [180, h, 200, h, 222, h], [226, 176, 204, 162, 224, 146], [252, 128, 206, 116, 204, 101]]), with: s.down([0xbfe3ea, 0x3f8fb0], 100, h))
+        for (x, y, tall) in [(238.0, 118.0, 25.0), (262, 112, 23), (286, 119, 27), (252, 137, 29), (282, 141, 31), (308, 131, 27)] { s.tree(x, y, tall, seed: Int(x)); for dot in [(-4.0, -0.72), (4, -0.8), (0, -0.62)] { disc(x + dot.0, y + tall * dot.1, 1.5, .color(.paint(0xd9542f))) } }
+        for (x, y, w) in [(28.0, 152.0, 21.0), (50, 154, 23), (39, 141, 20)] { s.c.fill(curve((x - w / 2, y), [[x - w * 0.7, y - 15, x - w * 0.3, y - 17, x - 3, y - 18], [x - 1, y - 21, x + 1, y - 21, x + 3, y - 18], [x + w * 0.3, y - 17, x + w * 0.7, y - 15, x + w / 2, y], [x + w * 0.2, y + 2, x - w * 0.2, y + 2, x - w / 2, y]]), with: s.down([0xe6c88a, 0xa8793e], y - 20, y)); line([(x - 4, y - 17.5), (x + 4, y - 17.5)], 0x5b3a20, 1.4) }
+        for (x, y, w) in [(98.0, 128.0, 30.0), (124, 138, 36), (94, 150, 38)] { s.tent(x, y, w, 0xe9d6b0, side: 0xb08a58) }
+        say("Ask forgiveness of your Lord, and He gives", 160, 15, 11.5, 0xffffff, .heavy, .center, plate: 0x24453f)
+        for (name, x, y) in [("Rain", 66.0, 46.0), ("Wealth", 40, 172), ("Sons", 110, 172), ("Rivers", 188, 172), ("Gardens", 272, 172)] { say(name, x, y, 11.5, 0xffffff, .heavy, .center, plate: 0x33402a) }
+    }
+
+    /// The night of Quran 11:81 and 51:35-36: every house dark but one, and the road out of it.
+    private func oneHouse() {
+        s.rect(0, 0, 320, h, s.across([0x0a1026, 0x141d3f, 0x4a4470], 0, 320)); s.stars(70, seed: 31, to: 80)
+        s.glow(330, 104, 120, 0xf0b27a, 0.6); s.ridge(seed: 14, base: 108, height: 16, rough: 0.4, [0x1d2342, 0x161b35])
+        s.rect(0, 106, 320, h - 106, s.across([0x10152c, 0x1a2040, 0x38355a], 0, 320))
+        var dice = SceneDice(17)
+        for back in [true, false] {
+            for index in 0 ..< (back ? 11 : 9) {
+                let w = dice.next(18...27), x = (back ? 4.0 : 0) + Double(index) * (back ? 19 : 23), tall = dice.next(back ? 26...40 : 18...30), base = back ? 112.0 : 124
+                s.rect(x, base - tall, w, tall, .color(.paint(back ? 0x1b2140 : 0x0c1024))); s.rect(x - 1, base - tall - 2, w + 2, 3, .color(.paint(back ? 0x242b50 : 0x151a35)))
+                s.rect(x + w * 0.4, base - tall * 0.62, 4, 6, .color(.paint(0x05070f)))
+            }
+        }
+        // The one lit house, at the edge of the town, and its road.
+        s.c.fill(s.outline([(224, 126), (236, 126), (330, 112), (330, 108)]), with: .linearGradient(Gradient(colors: [.paint(0xd9b27a, 0.9), .paint(0xf3cf9c, 0.55)]), startPoint: s.p(224, 0), endPoint: s.p(320, 0)))
+        s.glow(222, 108, 44, 0xffc76a, 0.75); s.rect(208, 94, 30, 32, s.down([0xb98a54, 0x7a5633], 94, 126)); s.rect(206, 91, 34, 4, .color(.paint(0xd0a068)))
+        s.rect(213, 101, 7, 9, .color(.paint(0xffe9a8)), corner: 1); s.rect(226, 101, 7, 9, .color(.paint(0xffe9a8)), corner: 1); s.rect(219.5, 113, 8, 13, .color(.paint(0xffd27a)), corner: 1)
+        line([(222, 88), (222, 66)], 0xffe2a4, 1.3); say("One house of believers", 222, 57, 12, 0xffe2a4, .heavy, .center)
+        say("All the other houses", 92, 139, 11, 0xc3cbe2, .bold, .center); say("Out before the morning", 250, 139, 10.5, 0xffd79a, .bold, .center)
     }
 }
 #endif

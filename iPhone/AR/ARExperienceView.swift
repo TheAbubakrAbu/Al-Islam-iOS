@@ -62,8 +62,15 @@ private struct ARScreen<Title: View, Details: View, Panel: View, MenuItems: View
     @ViewBuilder let panel: () -> Panel
 
     private let settings = Settings.shared
-    /// One choice for all three views: someone who wants the figures wants them everywhere.
-    @AppStorage("arCardShowsDetails") private var showsDetails = false
+    /// Shut each time a view opens, never remembered (Abu, 2026-12-30): left open from last time, the card came
+    /// up tall and covered the scene. `-arCardShowsDetails` opens it for a picture.
+    @State private var showsDetails: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-arCardShowsDetails")
+        #else
+        return false
+        #endif
+    }()
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {

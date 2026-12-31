@@ -213,7 +213,7 @@ struct RiwayahRuleCard: View {
 /// The row a card shows while the nineteen packs load.
 struct RiwayahColorCodeLoadingRow: View {
     var body: some View {
-        LoadingStateView("Reading every riwayah’s legend…", symbol: "paintpalette")
+        LoadingRows(spoken: "Reading every riwayah’s legend…", symbol: "paintpalette", count: 4)
     }
 }
 

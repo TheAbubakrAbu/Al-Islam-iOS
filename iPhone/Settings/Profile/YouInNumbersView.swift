@@ -772,6 +772,18 @@ struct YouSpan {
 enum YouTopic: String, CaseIterable, Identifiable {
     case days, time, prayer, quran, hadith, islam
 
+    /// The painting over each part's card.
+    var scene: String {
+        switch self {
+        case .days: return "summit"
+        case .time: return "sunRoad"
+        case .prayer: return "prayerHall"
+        case .quran: return "openMushaf"
+        case .hadith: return "library"
+        case .islam: return "masjidGate"
+        }
+    }
+
     var id: String { rawValue }
 
     static var available: [YouTopic] {
@@ -1033,7 +1045,7 @@ struct YouInNumbersView: View {
                 .pickerStyle(.segmented)
             }
             .padding(.top, 4)
-        })
+        }.scene(topic.scene).folding(.message))
         .id(Self.top)
     }
 

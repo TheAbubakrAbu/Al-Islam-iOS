@@ -1,4 +1,5 @@
 #if os(iOS)
+import SwiftUI
 import XCTest
 @testable import iPhone
 
@@ -20,6 +21,95 @@ final class QiraatNumbersTests: XCTestCase {
         }
         // The colour of a narrator is his imam's city, and every city has an imam.
         XCTAssertEqual(Set(QiraatRoster.imams.map(\.city)), Set(QiraatCity.all.indices))
+    }
+
+    /// The riwayah picker, and every picture of the qiraat, wear one color for a reader: his city's (2026-12-30).
+    func testEachReaderWearsHisCitysColor() {
+        // By what is drawn: two dynamic colors made apart are never equal themselves.
+        func drawn(_ color: Color) -> [String] {
+            [UIUserInterfaceStyle.light, .dark].map { style in
+                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0
+                UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: style)).getRed(&r, green: &g, blue: &b, alpha: nil)
+                return String(format: "%.3f %.3f %.3f", r, g, b)
+            }
+        }
+        for imam in QiraatRoster.imams {
+            XCTAssertEqual(drawn(QiraatRoster.color(ofReader: imam.id)), drawn(DataPalette.categorical(imam.city)), imam.id)
+            XCTAssertEqual(drawn(QiraatRoster.color(ofReader: imam.id)), drawn(imam.voices[0].color), imam.id)
+        }
+        XCTAssertEqual(Set(QiraatRoster.imams.map { drawn($0.color) }).count, QiraatCity.all.count)
+        // The words on a chosen name, light and dark: 4.5 to 1, and 4 where they are white on Madinah's blue.
+        for imam in QiraatRoster.imams { for style in [UIUserInterfaceStyle.light, .dark] {
+            let traits = UITraitCollection(userInterfaceStyle: style)
+            let ground = luminance(UIColor(imam.color), traits), ink = luminance(UIColor(QiraatRoster.ink(onReader: imam.id)), traits)
+            let ratio = (max(ground, ink) + 0.05) / (min(ground, ink) + 0.05)
+            XCTAssertGreaterThan(ratio, 4, "\(imam.id), \(style == .light ? "light" : "dark"): \(ratio)")
+        } }
+    }
+
+    private func luminance(_ color: UIColor, _ traits: UITraitCollection) -> Double {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        color.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+        func linear(_ v: CGFloat) -> Double { v <= 0.03928 ? Double(v) / 12.92 : pow((Double(v) + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
+    }
+
+    // MARK: The years they lived
+
+    func testBothYearsAreShownWhereABirthIsKnown() throws {
+        let years = { (tag: String) in try XCTUnwrap(QiraatProfiles.narrator(tag: tag)).years }
+        XCTAssertEqual(try years(""), "90–180 AH")
+        XCTAssertEqual(try years(Settings.Riwayah.duri), "c. 150–246 AH")
+        // "119 or 130" in the later handbooks, and in neither Ibn al-Jazari nor adh-Dhahabi: a loose one.
+        XCTAssertEqual(try years(Settings.Riwayah.khallad), "c. 130–220 AH")
+        XCTAssertEqual(try years(Settings.Riwayah.ruways), "d. 238 AH")
+        // Ibn al-Jazari and adh-Dhahabi both have him die in 292 at ninety-three. The page said 189.
+        XCTAssertEqual(try years(Settings.Riwayah.idris), "199–292 AH")
+        let hamzah = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.hamzahTeacher))
+        XCTAssertEqual(hamzah.lifespan, "80–156 AH (d. 773 CE)")
+        XCTAssertEqual(hamzah.englishYears, "80–156 AH")
+        let kisai = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.kisaiTeacher))
+        XCTAssertEqual(kisai.lifespan, "c. 119–189 AH (d. 805 CE)")
+        XCTAssertEqual(QiraatProfiles.age(born: kisai.bornAH, about: kisai.bornAbout, died: kisai.diedAH), 70)
+        let asim = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.asimTeacher))
+        // He lived "ninety and some" and died in 130.
+        let abuJafar = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.abiJafarTeacher))
+        XCTAssertEqual(abuJafar.lifespan, "c. 35–130 AH (d. 748 CE)")
+        XCTAssertEqual(QiraatProfiles.age(born: abuJafar.bornAH, about: abuJafar.bornAbout, died: abuJafar.diedAH), 95)
+        XCTAssertEqual(asim.englishYears, "died 127 AH")
+        XCTAssertEqual(asim.lifespan, "d. 127 AH (745 CE)")
+    }
+
+    /// The picker sorts by the years it does not hold itself, so the two lists must agree; and nobody lived backwards.
+    func testTheYearsAgreeWithThePickersOrder() {
+        for master in Settings.Riwayah.teacherOrder.compactMap(QiraatProfiles.master(id:)) {
+            XCTAssertEqual(Settings.Riwayah.teacherDiedAH[master.id], master.diedAH, master.id)
+            if let born = master.bornAH { XCTAssertTrue((40...110).contains(master.diedAH - born), master.id) }
+        }
+        for option in Settings.Riwayah.allOptions {
+            let narrator = QiraatProfiles.narrator(tag: option.tag)
+            XCTAssertEqual(option.narratorDiedAH, narrator?.diedAH, option.tag)
+            if let narrator, let born = narrator.bornAH { XCTAssertTrue((40...110).contains(narrator.diedAH - born), option.tag) }
+        }
+    }
+
+    func testAHadithBookShowsItsCompilersYears() throws {
+        let book = { (slug: String) in try XCTUnwrap(HadithCatalogBook.all.first { $0.slug == slug }) }
+        XCTAssertEqual(try book("bukhari").eraDisplay, "194–256 AH / 810–870 CE")
+        XCTAssertEqual(try book("muslim").eraDisplay, "c. 204–261 AH / 820–875 CE")
+        XCTAssertEqual(try book("bukhari").diedShort, "256 AH")
+        // No source gives al-Khatib at-Tabrizi's birth.
+        XCTAssertEqual(try book("mishkat_almasabih").eraDisplay, "d. c. 741 AH / 1340 CE")
+        for book in HadithCatalogBook.all where book.era.hasPrefix("d. ") {
+            guard let born = book.born, let died = HadithNumbers.died(book.era) else {
+                XCTAssertEqual(book.slug, "mishkat_almasabih")
+                continue
+            }
+            XCTAssertTrue((40...90).contains(died - born.hijri), book.slug)
+            // A hijri year begins at about 621.6 + 0.9702 x the year, and ends a year later.
+            let start = 621.577 + 0.970229 * Double(born.hijri)
+            XCTAssertTrue(Double(born.ce) >= start.rounded(.down) && Double(born.ce) <= start + 0.98, "\(book.slug): \(born.ce), not in \(start)")
+        }
     }
 
     func testIbnAlJazarisRoutes() {

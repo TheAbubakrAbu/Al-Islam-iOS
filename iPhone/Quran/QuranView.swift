@@ -1606,10 +1606,7 @@ struct QuranView: View {
             // Makki, a juz or a surah pick lists results with nothing typed: the card would cover them.
             && !searchFilters.narrowsSurahList
             // With the help removed the card is only the recent searches, so with none there is no card.
-            // In Simple the card is only the chips (the stored fold and removal flags are not read).
-            && (settings.hides(.quickSearchHelp)
-                ? !settings.quranSearchHistory.isEmpty
-                : (!quranSearchHelpRemoved || !settings.quranSearchHistory.isEmpty))
+            && (!quranSearchHelpRemoved || !settings.quranSearchHistory.isEmpty)
     }
 
     private func markListMoving() {
@@ -1640,14 +1637,12 @@ struct QuranView: View {
     }
 
     private var searchHelpOverlayCard: some View {
-        // Simple Mode draws only the recent-search chips: no title row, no fold or trash, no examples.
-        let examplesHidden = settings.hides(.quickSearchHelp)
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             // The help folds away behind a -/+ (a reader who knows the syntax keeps only the recent
             // chips); the chips stay, at the BOTTOM, nearest the field and the thumb. Folded, a trash
             // removes the help for good. The TRY row of example queries under it is gone (Abu,
             // 2026-10-25: "get rid of try menu for quran and hadith"; hadith never had one).
-            if !examplesHidden, !quranSearchHelpRemoved {
+            if !quranSearchHelpRemoved {
             HStack(spacing: 8) {
                 Text("Quick Search Help")
                     .font(.subheadline.bold())
@@ -1734,7 +1729,7 @@ struct QuranView: View {
     }
 
     private var loadingFallbackView: some View {
-        LoadingStateView("Loading Quran...", symbol: "book", size: .page)
+        LoadingPage(spoken: "Loading Quran...", symbol: "book", list: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
@@ -2327,14 +2322,6 @@ struct QuranView: View {
                     // Choose Surah: no summary, bookmarks or favorites; the list and its search only.
                     if !isPicker {
                         boxed(primaryHistorySections(context: context))
-                        #if os(iOS)
-                        // Simple Mode's one-time tutorial nudge, a card of its own (TabTutorials.swift),
-                        // gone while a search is typed. Need a Hand? sat under it until 2026-12-01; it is
-                        // a capsule in the summary's row now (HelpDoors.swift).
-                        if !context.isSearching {
-                            boxed(TutorialNudgeSection(tab: .quran))
-                        }
-                        #endif
                         boxed(bookmarkSection(context: context))
                         boxed(favoriteSection(context: context))
                     }
@@ -2902,7 +2889,7 @@ struct QuranView: View {
                 // gap against the gutter while crowding the search field beside it.
                 // Side by side, a hidden row gives its WIDTH back as well: transparent but still 440pt wide,
                 // it pushed the search field into the right half beside a blank gap whenever the sort was
-                // put away (a query typed, the field focused, Simple Mode's default sort).
+                // put away (a query typed, the field focused).
                 .frame(maxWidth: isCompactHeight ? (secondaryVisible ? 440 : 0) : nil, alignment: .leading)
                 // The clip exists ONLY to hide the row while it collapses (its height stacked, its width side
                 // by side). Open side by side, clipping shaved the segmented control's leading edge.
@@ -3300,21 +3287,12 @@ struct QuranView: View {
         // Bottom-up by importance (user-picked order): Play Last Listened sits at the visual BOTTOM -
         // nearest the thumb - with Random Surah above it and Random Ayah above that. The menus use
         // `fixedMenuOrder`, so declared order IS the visual top-to-bottom order.
-        if settings.hides(.playRandomAyah) {
-            Button {
-                settings.hapticFeedback()
-                playRandomSurah()
-            } label: {
-                Label("Play Random Surah", systemImage: "shuffle")
+        MenuRow {
+            MenuRowButton(String(localized: "Play Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
+                playRandomAyah()
             }
-        } else {
-            MenuRow {
-                MenuRowButton(String(localized: "Play Random Ayah"), systemImage: "shuffle.circle", columns: 2) {
-                    playRandomAyah()
-                }
-                MenuRowButton(String(localized: "Play Random Surah"), systemImage: "shuffle", columns: 2) {
-                    playRandomSurah()
-                }
+            MenuRowButton(String(localized: "Play Random Surah"), systemImage: "shuffle", columns: 2) {
+                playRandomSurah()
             }
         }
 
@@ -3397,15 +3375,11 @@ struct QuranView: View {
     @ViewBuilder
     private func summarySection(context: SearchDisplayContext) -> some View {
         let showAyah = settings.showAyahOfTheDay && settings.isAyahOfTheDayHiddenToday == false
-        // Simple Mode keeps the two lines a reader comes back for, Continue Reading and the Ayah of the
-        // Day; the listening lines step aside (the play menu resumes listening). Docs/Product/Simple
-        // Mode Guide.md.
-        let listenedHidden = settings.hides(.lastListenedTiles)
-        let lastListened = settings.saveLastListenedSurah && !listenedHidden ? settings.lastListenedSurah : nil
+        let lastListened = settings.saveLastListenedSurah ? settings.lastListenedSurah : nil
         let entries = summaryEntries(
             lastRead: settings.saveLastReadAyah ? lastReadSurah.flatMap { surah in lastReadAyah.map { (surah: surah, ayah: $0) } } : nil,
             ayahOfTheDay: showAyah ? ayahOfTheDayPair : nil,
-            lastListenedAyah: settings.saveLastListenedAyah && !listenedHidden ? lastListenedAyahPair : nil,
+            lastListenedAyah: settings.saveLastListenedAyah ? lastListenedAyahPair : nil,
             lastListenedSurah: lastListened.flatMap { last in quranData.surah(last.surahNumber).map { (surah: $0, last: last) } }
         )
         // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`), after its
@@ -3415,8 +3389,7 @@ struct QuranView: View {
         // a folded summary's trash puts it away until Quran Settings brings it back
         // (TabSections.swift). Put away, the capsules keep the top of the tab on their own.
         let expanded = settings.tabSectionExpanded(.quranSummary)
-        // The whole section's hide follows the listening lines' trim alone, since Simple Mode's trims flip together.
-        if !(listenedHidden && entries.isEmpty), settings.showsTabSection(.quranSummary) {
+        if settings.showsTabSection(.quranSummary) {
             Section(header: summaryHeader) {
                 // Rows of the List like any other, with the List's own hairlines, menus and spacing between them.
                 // What a running plan asks for today comes right after where the reader left off.
@@ -3439,8 +3412,7 @@ struct QuranView: View {
                 }
             }
         } else {
-            // Simple Mode with no line to show, or the summary put away: the doors keep the top of
-            // the tab, without the summary's header.
+            // The summary put away: the doors keep the top of the tab, without its header.
             Section {
                 TabCapsuleRow(tab: .quran, doors: doors, openResource: raiseResource) { raiseSummaryDoor(.about) }
             }
@@ -3453,7 +3425,7 @@ struct QuranView: View {
         return SummaryRow(
             id: "plan.\(today.kind.rawValue)",
             name: today.isDone ? String(localized: "Done for today") : PlannerWords.names(today.left, quran: quranData.quran),
-            kind: today.isDone ? title : title + " • " + PlannerWords.wholePages(today.left),
+            kind: today.isDone ? title : title + " • " + PlannerWords.wholePages(today.left, most: 3),
             icon: "calendar.badge.clock",
             chip: settings.adhanChip(.calendar),
             open: { plannerRequest = true },
@@ -3689,8 +3661,8 @@ struct QuranView: View {
     /// (`anyDoorOpen`).
     ///
     /// No Random Surah (Abu, 2026-11-29: "Remove random Surah in summary"). It stood here wherever
-    /// the SURAHS header's shuffle was off screen (the Juz, Pages, Sajdah and Broken Letters sorts,
-    /// Simple Mode), a fifth capsule on a line no phone holds five of: the line scrolled sideways
+    /// the SURAHS header's shuffle was off screen (the Juz, Pages, Sajdah and Broken Letters sorts),
+    /// a fifth capsule on a line no phone holds five of: the line scrolled sideways
     /// then, with "Random Surah" cut off at the card's edge. A random surah is the SURAHS header's
     /// shuffle, a JUZ header's, and the play button's Play Random Surah.
     ///
@@ -3737,7 +3709,7 @@ struct QuranView: View {
         TabSectionHeader(.quranSummary)
     }
 
-    /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): how the tab is shown (the reading
+    /// The tab's ⋯ More menu : how the tab is shown (the reading
     /// mode, the grid) and the tutorial. The sort is the row at the bottom alone, in both modes (Abu,
     /// 2026-12-13: "get rid of sort top left of Quran just keep it at the bottom and have simple mode
     /// always have it"), and since 2026-12-22 the pill beside SURAHS. The doors left it on 2026-11-24 for the capsules under
@@ -4245,7 +4217,7 @@ struct QuranView: View {
         // Full browse list only when browsing. Never stack it under explicit page/juz queries.
         if quranData.quran.isEmpty {
             Section {
-                LoadingStateView("Loading…", symbol: "book")
+                LoadingRows(symbol: "book")
             }
         } else if context.explicitPageOrJuzMode && context.isSearching && !isPicker {
             EmptyView()
@@ -4970,8 +4942,7 @@ struct QuranView: View {
     static func openingJuzGridPrefix(_ juz: Int) -> String { "openingjuz\(juz)_" }
     static func surahGridChunkID(prefix: String, start: Int) -> String { "\(prefix)\(start)" }
 
-    /// The two Juz sorts, whose list is juz by juz: the watch shows its system index on them, and
-    /// Simple Mode keeps the juz rail for them alone.
+    /// The two Juz sorts, whose list is juz by juz: the watch shows its system index on them.
     private var isJuzSort: Bool {
         settings.quranSortMode == .juz || settings.quranSortMode == .simpleJuz
     }
@@ -4992,12 +4963,11 @@ struct QuranView: View {
     /// sorting by juz? Might have to hide it for certain things though like revelation order"). It
     /// replaced both the JUMP TO JUZ card and juz sort's iOS 26 section index, so it works on every
     /// iOS and in grid mode too. Shown wherever the list reads in mushaf order, so juz n is one place
-    /// in it; hidden while a search is typed, as the system index was. Simple Mode keeps it to the two
-    /// Juz sorts (Abu, 2026-10-27: "Hide the 1-30 in simple mode unless in juz mode"). And only
+    /// in it; hidden while a search is typed, as the system index was. And only
     /// while its switch is on (`Settings.showJuzRail`, on unless switched off: the one rail that is,
     /// Abu, 2026-11-30: "turn it off by default for everything except juz").
     private var showsJuzRail: Bool {
-        guard settings.showJuzRail, isBrowsing, !settings.hides(.juzRail, unless: isJuzSort) else { return false }
+        guard settings.showJuzRail, isBrowsing else { return false }
         switch settings.quranSortMode {
         case .surah, .juz, .simpleJuz, .khatm, .pages:
             return true
@@ -5619,7 +5589,7 @@ struct QuranView: View {
                     ForEach(roots, id: \.id) { entry in
                         let locations = MorphologyStore.shared.occurrences(ofRoot: entry.id)
                         morphologyRow(arabic: entry.root.letters, kind: String(localized: "Root"), locations: locations,
-                                      title: String(localized: "Root \(entry.root.letters)"))
+                                      title: String(localized: "Root \(entry.root.letters)"), rootID: entry.id)
                     }
                     ForEach(lemmas, id: \.id) { entry in
                         let locations = MorphologyStore.shared.occurrences(ofLemma: entry.id)
@@ -5748,11 +5718,12 @@ struct QuranView: View {
         }
     }
 
-    private func morphologyRow(arabic: String, kind: String, locations: [WordLocation], title: String) -> some View {
+    private func morphologyRow(arabic: String, kind: String, locations: [WordLocation], title: String, rootID: Int? = nil) -> some View {
         let ayahs = Set(locations.map(\.ayahKey)).count
+        let meaning = rootID.flatMap { RootMeaningStore.shared.meaning(ofRoot: $0)?.meaning }
         return ColumnLink {
             // `ListedAyahRow` hands over the reader's own number for the ayah.
-            RootOccurrencesView(title: title, locations: locations) { surahID, ayahID in
+            RootOccurrencesView(title: title, locations: locations, rootID: rootID) { surahID, ayahID in
                 push(surahID: surahID, ayahID: ayahID)
             }
         } label: {
@@ -5764,6 +5735,12 @@ struct QuranView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(kind)
                         .font(.subheadline.weight(.semibold))
+                    if let meaning {
+                        Text(verbatim: meaning)
+                            .font(.footnote)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .leftToRightContent()
+                    }
                     Text(verbatim: [String(localized: "\(locations.count) words"), String(localized: "\(ayahs) ayahs")].joined(separator: JoinSeparator.dot))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -5889,7 +5866,7 @@ struct QuranView: View {
             // (`QuranData.ensureVerseSearchIndex`), so this row spun there for as long as a query stood.
             #if os(iOS)
             Section {
-                LoadingStateView("Preparing ayah search…", symbol: "text.magnifyingglass")
+                LoadingRows(spoken: "Preparing ayah search…", symbol: "text.magnifyingglass", count: 4, ayahs: true)
             }
             #endif
         } else {
@@ -6176,13 +6153,8 @@ struct QuranView: View {
                     handleAyahSearchChange(searchText, debounce: false)
                 } label: {
                     Text("Show \(min(Self.rankedPageSize, outcome.total - outcome.hits.count)) more")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 11)
-                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(settings.accentColor.color)
-                .conditionalGlassEffect(rectangle: true)
+                .buttonStyle(.cardButton)
                 #if os(iOS)
                 .listRowSeparator(.hidden)
                 #endif

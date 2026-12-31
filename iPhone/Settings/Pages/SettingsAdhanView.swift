@@ -12,7 +12,7 @@ struct SettingsAdhanView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// The Adhan tab's prayer layout (TILES / GRID / LIST / SPLIT), the same key the PRAYER TIMES
-    /// header's picker writes. That header picker was its only home until Simple Mode hid it there.
+    /// header's picker writes.
     @AppStorage("prayerDisplayModeV2") private var prayerDisplayModeRawValue: String = PrayerList.PrayerDisplayMode.standard.rawValue
     @Environment(\.dismiss) private var dismiss
 
@@ -268,10 +268,9 @@ struct SettingsAdhanView: View {
         #if os(iOS)
         // What is neither a prayer time nor a notification, named for what it is (MORE until 2026-12-21,
         // Design Grammar section 8a): the sky, and the
-        // tracker's own page (History & Insights). Simple Mode shows the tab's tracker only to
-        // someone who marked a prayer in the last fourteen days, and ON THE ADHAN TAB below can put
-        // it away in either mode, so this is its door the rest of the time (Docs/Product/Simple Mode
-        // Guide.md, rule 3); with the tracker on the tab it is a second way in.
+        // tracker's own page (View Full Prayer Tracker). The tab shows the tracker once a prayer has been
+        // marked, and ON THE ADHAN TAB below can put it away, so this is its door the rest of the time;
+        // with the tracker on the tab it is a second way in.
         Section(header: Text("SKY AND TRACKERS")) {
             adhanPageLink(.sky, tint: SettingsTint.sky) { skyDestination }
 
@@ -289,7 +288,7 @@ struct SettingsAdhanView: View {
         }
 
         // The tab's optional sections, a switch each (TabSections.swift): the Traveling Mode and Flight
-        // Mode cards, PRAYER TRACKER and AT A GLANCE. In Simple Mode too, where this is the way At a Glance comes back.
+        // Mode cards, PRAYER TRACKER and AT A GLANCE.
         TabSectionsSettingsSection(area: .adhan)
 
         // No PRAYER TRACKER section here: the tracker's one switch ("Mark Only After the Time
@@ -2663,7 +2662,7 @@ extension SettingsSearchEntry {
         .init(title: "Fasting Tracker", path: "Prayer Settings", keywords: "fast fasting sawm siyam roza ramadan voluntary sunnah make up missed days qada owed white days ayyam al-bid monday thursday shawwal arafah ashura calendar", destination: .fastingTracker),
         .init(title: "Prayer Tracker on the Adhan Tab", path: "Prayer Settings", keywords: "prayer tracker show hide remove collapse fold put away card streak checklist marks adhan tab", destination: .prayerSettings),
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
-        .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .helpAndTips(.adhan), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .helpAndTips(.adhan)),
         .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles glass filled cards simple grid list split two columns compact rows wrapping layout prayer times view display", destination: .prayerPage(.layout)),
         .init(title: "Countdown Look (Horizon, Dial or None)", path: "Prayer Settings → Layout", keywords: "countdown time left dial ring circle clock solar sun day horizon arc skyline sky plain none look", destination: .prayerPage(.layout)),
         .init(title: "Time Format", path: "Prayer Settings → Time Format", keywords: "time format clock 12 hour 24 hour military time am pm hide show meridiem", destination: .prayerPage(.timeFormat)),

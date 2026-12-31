@@ -244,12 +244,6 @@ struct IslamView: View {
 
         /// The on-device chat. Listed only where Apple Intelligence can run it (`available`).
         case askAI
-        /// Simple Mode's one row standing in for the sections it folds (TOOLS, ASK AI;
-        /// Docs/Product/Simple Mode Guide.md). A destination like any resource, so a tile opened from its
-        /// screen stacks on the same path; never `available`, so search, favorites and the grids
-        /// never list it.
-        case moreResources
-
         /// The resource's name, in plain spelling (Abu, 2026-12-01: "For Islamic resources don't make them
         /// weird names TasbeeH and SaHaaba u can do this inside but don't make the resource this"): Tasbih,
         /// Zakah, Halal, Sahabah here and in `displayTitle`, `gridTitle` and the subtitles. The screens behind
@@ -257,7 +251,6 @@ struct IslamView: View {
         var title: String {
             switch self {
             case .askAI: return "Ask AI"
-            case .moreResources: return "More Resources"
             case .arabicAlphabet: return "Arabic Alphabet"
             case .arabicPractice: return "Arabic Practice"
             case .grammarFoundations: return "Grammar Foundations"
@@ -306,7 +299,6 @@ struct IslamView: View {
         var displayTitle: String {
             switch self {
             case .askAI: return String(localized: "Ask AI")
-            case .moreResources: return String(localized: "More Resources")
             case .arabicAlphabet: return String(localized: "Arabic Alphabet")
             case .arabicPractice: return String(localized: "Arabic Practice")
             case .grammarFoundations: return String(localized: "Grammar Foundations")
@@ -354,7 +346,6 @@ struct IslamView: View {
         var systemImage: String {
             switch self {
             case .askAI: return "sparkles"
-            case .moreResources: return "square.grid.2x2"
             case .arabicAlphabet: return "textformat.size.ar"
             case .arabicPractice: return "checklist"
             case .grammarFoundations: return "lightbulb"
@@ -402,8 +393,6 @@ struct IslamView: View {
         var subtitle: String {
             switch self {
             case .askAI: return "Ask anything about Islam, on device"
-            case .moreResources:
-                return OnDeviceAsk.isAvailable ? "Tools and Ask AI" : "Tools"
             case .arabicAlphabet: return "Letters, forms, diacritics, and signs"
             case .arabicPractice: return "Reading test, drills, tongue twisters"
             case .grammarFoundations: return "The big ideas, one page each"
@@ -450,8 +439,6 @@ struct IslamView: View {
         var displaySubtitle: String {
             switch self {
             case .askAI: return String(localized: "Ask anything about Islam, on device")
-            case .moreResources:
-                return OnDeviceAsk.isAvailable ? String(localized: "Tools and Ask AI") : String(localized: "Tools")
             case .arabicAlphabet: return String(localized: "Letters, forms, diacritics, and signs")
             case .arabicPractice: return String(localized: "Reading test, drills, tongue twisters")
             case .grammarFoundations: return String(localized: "The big ideas, one page each")
@@ -506,7 +493,6 @@ struct IslamView: View {
         var gridTitle: String {
             switch self {
             case .askAI: return String(localized: "Ask\nAI")
-            case .moreResources: return String(localized: "More\nResources")
             case .arabicAlphabet: return String(localized: "Arabic\nAlphabet")
             case .arabicPractice: return String(localized: "Arabic\nPractice")
             case .grammarFoundations: return String(localized: "Grammar\nFoundations")
@@ -555,7 +541,6 @@ struct IslamView: View {
         var searchKeywords: [String] {
             switch self {
             case .askAI: return ["chat", "question", "assistant", "apple intelligence"]
-            case .moreResources: return []
             case .arabicAlphabet: return ["letters", "harakat", "huruf", "alphabet", "tashkeel", "numbers",
                                           "sifaat", "sifat", "makharij", "whistling", "safeer", "hams", "families",
                                           "sound-alike", "sun letters", "moon letters", "spelling", "pronunciation",
@@ -743,8 +728,6 @@ struct IslamView: View {
             // Ask AI is last, alone (Abu, 2026-10-04): it is a conversation, not a reference page,
             // so it closes the resources as the one full row.
             case .askAI: return .assistant
-            // Listed nowhere (see `available`); its own screen shows the folded groups.
-            case .moreResources: return .tools
             }
         }
 
@@ -802,7 +785,6 @@ struct IslamView: View {
         /// course when its lesson pack is not in the bundle.
         static var available: [IslamDestination] {
             allCases.filter {
-                if $0 == .moreResources { return false }
                 if $0 == .askAI { return OnDeviceAsk.isAvailable }
                 if $0 == .tajweedCourse || $0 == .tajweedPractice { return TajweedLessonsStore.isBundled }
                 if $0 == .qiraatExplorer { return showsQiraatExplorer }
@@ -874,12 +856,6 @@ struct IslamView: View {
             IslamDestination.available.filter { $0.group == self }
         }
 
-        /// Simple Mode keeps the four subjects on the tab and folds these into one More Resources row
-        /// (Docs/Product/Simple Mode Guide.md); search still finds every resource.
-        var foldsInSimpleMode: Bool {
-            self == .tools || self == .assistant
-        }
-
         /// Every page in the section reads English in every interface language (`EnglishOnly`), so the
         /// header says so once. A section that mixes the two leaves it to its tiles.
         var readsEnglishOnly: Bool {
@@ -904,12 +880,11 @@ struct IslamView: View {
     /// The resource sections, in order. One per subject by default (`islamGroupResources`, on since
     /// 2026-10-26, Abu: "by default for al islam tab group by subject"); off, one ISLAMIC RESOURCES section
     /// with every resource in the groups' order (so switching the grouping never reshuffles them) and
-    /// Ask AI last, the full row under the grid. `foldsSimple`: Simple Mode leaves the folded groups to
-    /// More Resources (the iPad sidebar lists every group regardless).
-    private func resourceSections(foldsSimple: Bool) -> [ResourceSection] {
+    /// Ask AI last, the full row under the grid.
+    private func resourceSections() -> [ResourceSection] {
         // Read here, so turning Show Riwayah / Qiraah on or off redraws the sections (`showsQiraatExplorer`).
         _ = showsQiraat
-        let groups = ResourceGroup.allCases.filter { !(foldsSimple && settings.hides(.foldedGroups) && $0.foldsInSimpleMode) }
+        let groups = ResourceGroup.allCases
         guard !settings.islamGroupResources else {
             return groups.map { ResourceSection(id: $0.title, title: $0.displayTitle, systemImage: $0.systemImage, items: $0.resources,
                                                 englishOnly: $0.readsEnglishOnly, fullRows: true) }
@@ -1065,9 +1040,7 @@ struct IslamView: View {
                         todayDoor = nil
                         detailColumn.open { IslamTodayPage(door: door) }
                     }
-                    // More Resources (Simple Mode) is a stack-only screen, never a detail column: its
-                    // tiles push onto this path. Carry the resource opened from it, or none.
-                    if let top = islamPath.last(where: { $0 != .moreResources }) {
+                    if let top = islamPath.last {
                         selectedResource = top
                     }
                     if !islamPath.isEmpty { islamPath.removeAll() }
@@ -1135,10 +1108,6 @@ struct IslamView: View {
     private func islamListEntries(split: Bool) -> some View {
         Group {
             #if os(iOS)
-            // Simple Mode's tutorial nudge leads the tab (TabTutorials.swift). Elsewhere the nudge is the
-            // door leading Need a Hand?, at the tab's foot.
-            TutorialNudgeSection(tab: .islam)
-
             // TODAY: the day's dua, the Name of Allah and the Word of the Day, and the Today screen's
             // door, at the TOP of the tab (Abu, 2026-11-27: "Islam tab should have at the top name of the
             // day, word of the day, and dua of the day"). It replaces the Reminder of the Day that sat at
@@ -1149,7 +1118,6 @@ struct IslamView: View {
                     get: { todayDoor },
                     set: { new in if let new { raiseTodayDoor(new) } else { todayDoor = nil } }
                 ),
-                showsTodayDoor: !settings.hides(.cardTodayPills),
                 canOpen: { islamPath.isEmpty }
             )
             #endif
@@ -1174,22 +1142,16 @@ struct IslamView: View {
             // scroll down to. (The Reminder of the Day sat here too until 2026-11-27; the TODAY section
             // at the top took its place on this tab.)
 
-            // Simple Mode keeps the TODAY section on the tab, and leaves the other apps to the Settings
-            // tab's copy of that card (Docs/Product/Simple Mode Guide.md).
             // (Need a Hand? sat here, above the other apps, until 2026-12-01: it is a capsule in the
             // TODAY row now, HelpDoors.swift.)
 
-            if !settings.hides(.prophetQuote) {
-                ProphetQuote()
-                    .id("quote")
-            }
+            ProphetQuote()
+                .id("quote")
 
             // On the watch the other apps are on the About page alone: the App Store does not open there.
             #if os(iOS)
-            if !settings.hides(.appsSection) {
-                AlIslamAppsSection()
-                    .id("apps")
-            }
+            AlIslamAppsSection()
+                .id("apps")
             #endif
         }
         .themedListRowBackground()
@@ -1433,17 +1395,13 @@ struct IslamView: View {
 
     private func scrollToResource(_ item: IslamDestination) {
         withAnimation { searchText = "" }
-        // In Simple Mode a folded resource has no row of its own on the tab (unless it is a favorite):
-        // the row that holds it is More Resources.
-        let folded = settings.hides(.foldedGroups) && item.group.foldsInSimpleMode
-            && !settings.isIslamResourceFavorite(item.rawValue)
         // In the grid a whole section is ONE row of the list, and a tile's own id is unknown to the list until
         // that row is built: land on the section's row, or Scroll To did nothing below the first screen
         // (2026-12-26).
-        if settings.islamGridMode, !(settings.hides(.foldedGroups) && item.group.foldsInSimpleMode) {
+        if settings.islamGridMode {
             scrollTarget = Self.sectionRowID(settings.islamGroupResources ? item.group.title : "ISLAMIC RESOURCES")
         } else {
-            scrollTarget = Self.rowID(folded ? .moreResources : item)
+            scrollTarget = Self.rowID(item)
         }
     }
 
@@ -1538,7 +1496,7 @@ struct IslamView: View {
             }
         }
 
-        ForEach(resourceSections(foldsSimple: true)) { section in
+        ForEach(resourceSections()) { section in
             Section(header: resourceSectionHeader(title: section.title, icon: section.systemImage,
                                                   englishOnly: section.englishOnly)) {
                 if settings.islamGridMode {
@@ -1553,46 +1511,6 @@ struct IslamView: View {
                 }
             }
         }
-
-        if settings.hides(.foldedGroups) {
-            Section {
-                moreResourcesEntry
-            }
-        }
-    }
-
-    /// Simple Mode's door to the folded groups: the banner in grid mode, a row in list mode, pushed
-    /// by value like every resource. No star and no menu: it is a place, not something to favorite.
-    @available(iOS 16.0, *)
-    @ViewBuilder
-    private var moreResourcesEntry: some View {
-        if settings.islamGridMode {
-            // The banners' own `GridTileMenu`, not a Button: a plain Button here never took the tap
-            // (2026-10-10, the UI test tapped it and nothing was pushed).
-            GridTileMenu {
-                settings.hapticFeedback()
-                islamPath.append(.moreResources)
-            } menu: {
-                Button {
-                    settings.hapticFeedback()
-                    islamPath.append(.moreResources)
-                } label: {
-                    Label("Open More Resources", systemImage: "arrow.forward.circle")
-                }
-            } label: {
-                resourceBanner(.moreResources)
-            }
-            .accessibilityIdentifier("moreResourcesRow")
-            .id(Self.rowID(.moreResources))
-            .padding(.vertical, 1)
-            .listRowSeparator(.hidden)
-        } else {
-            NavigationLink(value: IslamDestination.moreResources) {
-                toolLabel(IslamDestination.moreResources.displayTitle, systemImage: IslamDestination.moreResources.systemImage,
-                          subtitle: IslamDestination.moreResources.displaySubtitle)
-            }
-            .id(Self.rowID(.moreResources))
-        }
     }
 
     /// A section's header on the tab: its symbol and title. No count since 2026-12-26: it only ever said how
@@ -1604,30 +1522,6 @@ struct IslamView: View {
         } else {
             SectionIconHeader(title, icon: icon)
         }
-    }
-
-    /// The folded groups, in the tab's own grid or list form, so a resource opened here pushes onto
-    /// the same path as one opened from the tab.
-    @available(iOS 16.0, *)
-    private var moreResourcesScreen: some View {
-        List {
-            ForEach(ResourceGroup.allCases.filter(\.foldsInSimpleMode), id: \.self) { group in
-                let items = group.resources
-                if !items.isEmpty {
-                    Section(header: resourceSectionHeader(title: group.displayTitle, icon: group.systemImage,
-                                                          englishOnly: group.readsEnglishOnly)) {
-                        resourceItems(items)
-                    }
-                    // On the rows, not the List: `.listRowBackground` reaches the cells only from row
-                    // content (the helper's own note), so on the List the reading theme's wash was lost.
-                    .themedListRowBackground()
-                }
-            }
-        }
-        .applyConditionalListStyle()
-        .compactListSectionSpacing()
-        .islamPageBar()
-        .navigationTitle("More Resources")
     }
 
     @available(iOS 16.0, *)
@@ -2088,16 +1982,6 @@ struct IslamView: View {
     /// as the tab allows (Abu, 2026-11-24: "so the top left ellipses has as little options as possible").
     @ViewBuilder
     private var islamMoreMenuItems: some View {
-        // Today only while Simple Mode hides the Today doors (`.cardTodayPills`): otherwise the TODAY
-        // section's last row carries it, and the menu would offer it twice. It pushes through the same
-        // state the section uses.
-        if settings.hides(.cardTodayPills) {
-            TabMoreMenuItem(String(localized: "Today"), systemImage: NewerSymbol.named("sun.horizon.fill")) {
-                settings.hapticFeedback()
-                guard todayDoor == nil else { return }
-                raiseTodayDoor(.today)
-            }
-        }
         TutorialMenuItem(tab: .islam)
         Divider()
         MenuGridSwitch(showsGrid: settings.islamGridMode) {
@@ -2288,27 +2172,21 @@ struct IslamView: View {
         .countsOpening(.resource(destination.rawValue))
         // An article's door back to this page greys (`ArticleDoor.resource`).
         .openScreen(.islamResource, id: destination.rawValue)
+        #if os(iOS)
+        .environment(\.skeletonShape, .resource)
+        #endif
     }
 
     @ViewBuilder
     private func resourceRoot(for destination: IslamDestination) -> some View {
-        if destination == .moreResources {
-            if #available(iOS 16.0, *) {
-                moreResourcesScreen
-            }
-        } else {
-            Self.resourceScreen(for: destination)
-        }
+        Self.resourceScreen(for: destination)
     }
 
     /// A resource's own screen. Static, so another tab can push the very screen this tab opens
-    /// (`openedElsewhere(_:)`); More Resources, the one screen built from this tab's state, is drawn by
-    /// `resourceRoot` and never reaches here.
+    /// (`openedElsewhere(_:)`).
     @ViewBuilder
     private static func resourceScreen(for destination: IslamDestination) -> some View {
         switch destination {
-        case .moreResources:
-            EmptyView()
         case .askAI:
             if #available(iOS 16.0, *) {
                 AskAIChatView()
@@ -2467,6 +2345,9 @@ struct IslamView: View {
             .onAppear { StartHere.markVisited(resource: raw) }
             .countsOpening(.resource(raw))
             .openScreen(.islamResource, id: raw)
+            #if os(iOS)
+            .environment(\.skeletonShape, .resource)
+            #endif
         }
     }
 
@@ -2620,7 +2501,7 @@ struct IslamView: View {
             }
         }
 
-        ForEach(resourceSections(foldsSimple: false)) { section in
+        ForEach(resourceSections()) { section in
             Section(header: HStack(spacing: 8) {
                 SectionIconHeader(section.title, icon: section.systemImage)
                 if section.englishOnly && EnglishOnly.isShown {
@@ -3250,18 +3131,9 @@ struct AlIslamAppsSection: View {
                         settings.hapticFeedback()
                         showLearnMoreSheet = true
                     } label: {
-                        HStack(spacing: 8) {
-                            Image(systemName: "sparkles.rectangle.stack")
-                            Text("Learn More")
-                                .fontWeight(.semibold)
-                        }
-                        .font(.subheadline)
-                        .foregroundColor(.primary)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity)
+                        Text("Learn More")
                     }
-                    .contentShape(Rectangle())
-                    .conditionalGlassEffect(chip: .subheadline)
+                    .buttonStyle(.cardButton)
                     .padding([.horizontal, .bottom], 8)
                     #endif
                 }

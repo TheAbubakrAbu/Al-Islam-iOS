@@ -370,6 +370,7 @@ struct DuaPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "dawn")
                 Section {
                     DataChartBlock(title: String(localized: "The hours a dua is answered"),
                                    note: day.isExample ? String(localized: "An ordinary day. Set your location on the Adhan tab for your own times.") : nil) {

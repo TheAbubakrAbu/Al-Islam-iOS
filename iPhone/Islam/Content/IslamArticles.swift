@@ -188,6 +188,7 @@ enum IslamArticles {
         case "FarewellView": return AnyView(FarewellView())
         case "SahabahView": return AnyView(SahabahView())
         case "WivesView": return AnyView(WivesView())
+        case "ProphetChildrenView": return AnyView(ProphetChildrenView())
         case "CaliphatesView": return AnyView(CaliphatesView())
         case "MadhabView": return AnyView(MadhabView())
         case "AhlulBaytView": return AnyView(AhlulBaytView())

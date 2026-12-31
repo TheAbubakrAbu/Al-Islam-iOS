@@ -320,6 +320,7 @@ struct AyahQiraahComparisonSheet: View {
         }
         .onChange(of: fontSize) { _ in liveFontSize = nil }
         .navigationTitle(ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber))
+        .sheetSubtitle(embedded ? nil : String(localized: "Qiraah Comparison"), under: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber))
         .navigationBarTitleDisplayMode(.inline)
         .sheetDismissToolbarIf(!embedded)
         // The list below washes itself; this covers the band above it, so the whole sheet sits on
@@ -391,7 +392,7 @@ struct AyahQiraahComparisonSheet: View {
         .toggleStyle(.automatic)
         Toggle(isOn: $compareShowTajweed) {
             Label("Show Tajweed", systemImage: "paintpalette")
-            Text("Each print's khilaf coloring")
+            Text("Mark where only the tajweed differs too")
         }
         .toggleStyle(.automatic)
         Divider()
@@ -508,10 +509,12 @@ struct AyahQiraahComparisonSheet: View {
             // the comparison rows below (all other tajweed stays off in this sheet).
             if let text {
                 HeightCappedScroll(maxHeight: pinnedTextCap, step: pinnedLineHeight(for: option)) {
-                    selectableArabic(text, styled: rowStyled(for: option, resolved: resolvedText(for: option)),
+                    selectableArabic(text, styled: pinnedStyled(option),
                                      option: option, highlightsSearch: false)
                 }
                 .reportingHeight(of: .pinnedText)
+                // What the two kinds of color say, where it stays in view over the rows.
+                tintKey(option, by: { Self.pinnedMarks(option, in: $0) })
             } else {
                 notSeparateText
             }
@@ -650,14 +653,20 @@ struct AyahQiraahComparisonSheet: View {
     /// worth it). Compare Two carries its own note under the pair.
     private var comparisonNote: String {
         guard !duelMode else { return "" }
+        // One sentence on the two kinds of color, over the older one on how the rows are lined up.
         var parts = [smartComparison
             ? String(localized: "Rows are aligned to the same words through Hafs; a note marks a riwayah that numbers this ayah differently or joins it with a neighbor. Words in the accent color differ from the current riwayah.")
             : String(localized: "Smart Ayah Matching is off: each row shows that riwayah's ayah under this exact number, so rows may show different words where the numbering differs.")]
         if compareHideTashkeel || compareHideDots {
             parts.append(rasmFooterText)
+        } else if smartComparison, compareShowTajweed {
+            parts.append(Self.tajweedNote)
         }
         return parts.joined(separator: " ")
     }
+
+    /// What the second kind of color says.
+    private static let tajweedNote = String(localized: "Where the text is the same and only the tajweed differs, the letters wear that rule's own color, lightened.")
 
     // MARK: What changes here
 
@@ -719,8 +728,7 @@ struct AyahQiraahComparisonSheet: View {
                         }
                     }
                 } else {
-                    LoadingStateView("Lining up the riwayat…", symbol: "text.word.spacing")
-                        .frame(maxWidth: .infinity, minHeight: 56)
+                    LoadingRows(spoken: "Lining up the riwayat…", symbol: "text.word.spacing", count: 3, ayahs: true)
                 }
             }
         } header: {
@@ -889,7 +897,55 @@ struct AyahQiraahComparisonSheet: View {
     /// toggle, and the khilaf magenta wins where both would color a word.
     private func rowStyled(for option: QiraahDisplay, resolved: ResolvedQiraahText?) -> AttributedString? {
         guard let resolved else { return nil }
+        if let current = currentOption, option.id != current.id,
+           let marked = marked(option, resolved: resolved, by: { QiraatPairMarks.marks(Self.tag(current), Self.tag(option), in: $0).b }) {
+            return marked
+        }
         return khilafOverlaid(diffStyled(for: option, resolved: resolved), option: option, resolved: resolved)
+    }
+
+    /// The riwayah every row is held against wears the letters any of them reads another way (Abu, 2026-12-30: "you
+    /// only highlight one, highlight both").
+    private func pinnedStyled(_ option: QiraahDisplay) -> AttributedString? {
+        guard let resolved = resolvedText(for: option) else { return nil }
+        return marked(option, resolved: resolved, by: { Self.pinnedMarks(option, in: $0) }) ?? rowStyled(for: option, resolved: resolved)
+    }
+
+    private static func pinnedMarks(_ option: QiraahDisplay, in place: QiraatPlace) -> QiraatTint.Spec {
+        let tag = tag(option)
+        return QiraatPairMarks.all(tag, against: place.comparedTags.filter { $0 != tag }, in: place)
+    }
+
+    /// The Explorer's key under a text that marks a rule of tajweed.
+    @ViewBuilder
+    private func tintKey(_ option: QiraahDisplay, by marks: (QiraatPlace) -> QiraatTint.Spec) -> some View {
+        if let resolved = resolvedText(for: option), let worn = worn(option, resolved: resolved, by: marks) {
+            QiraatTintKey(spec: worn.spec, accent: settings.accentColor.color)
+        }
+    }
+
+    private static func tag(_ option: QiraahDisplay) -> String { Settings.Riwayah.canonicalTag(option.tag) }
+
+    /// The row's text with what `marks` says of it: the letters that differ in the accent, and, with the sheet's
+    /// tajweed on, those only a rule of tajweed changes in the rule's color. It is the Explorer's own reading of the
+    /// place, so the cards above and the rows say the same. Nil where the row shows other words than the place has
+    /// (Hide Tashkeel, Smart Matching off, an ayah another count divides), or while the place is on its way.
+    private func marked(_ option: QiraahDisplay, resolved: ResolvedQiraahText,
+                        by marks: (QiraatPlace) -> QiraatTint.Spec) -> AttributedString? {
+        worn(option, resolved: resolved, by: marks).map {
+            QiraatTint.attributed($0.text, tokens: $0.tokens, spec: $0.spec, base: .primary, tint: settings.accentColor.color)
+        }
+    }
+
+    private func worn(_ option: QiraahDisplay, resolved: ResolvedQiraahText,
+                      by marks: (QiraatPlace) -> QiraatTint.Spec) -> (text: String, tokens: [QiraatWordDiff.Token], spec: QiraatTint.Spec)? {
+        guard !compareHideTashkeel, !compareHideDots, let place else { return nil }
+        let tag = Self.tag(option)
+        guard let shown = tag.isEmpty ? (place.hafsText, place.hafsTokens)
+                : place.side(tag)?.change.map({ ($0.riwayahText, $0.diff.riwayah) }), shown.0 == resolved.text else { return nil }
+        var spec = marks(place)
+        if !compareShowTajweed { spec.rules = [] }
+        return (shown.0, shown.1, spec)
     }
 
     /// Layers the print's KHILAF wash onto a diff-tinted base (or a plain-primary base) - shared by
@@ -1024,6 +1080,10 @@ struct AyahQiraahComparisonSheet: View {
                 }
             }
             .reportingRowTextSpan(in: Self.sheetSpace)
+
+            if let other, other.id != option.id {
+                tintKey(option, by: { QiraatPairMarks.marks(Self.tag(option), Self.tag(other), in: $0).a })
+            }
         }
         .padding(.vertical, 4)
         .opacity(text == nil ? 0.55 : 1)
@@ -1031,6 +1091,10 @@ struct AyahQiraahComparisonSheet: View {
     }
 
     private func duelStyled(for option: QiraahDisplay, resolved: ResolvedQiraahText, against other: QiraahDisplay?) -> AttributedString? {
+        if let other, other.id != option.id,
+           let marked = marked(option, resolved: resolved, by: { QiraatPairMarks.marks(Self.tag(option), Self.tag(other), in: $0).a }) {
+            return marked
+        }
         var diff: AttributedString?
         if let other, other.id != option.id,
            let reference = qiraahText(for: other), reference != resolved.text {
@@ -1593,6 +1657,7 @@ struct AyahEnglishComparisonSheet: View {
                 }
             }
             .navigationTitle(ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber))
+            .sheetSubtitle(embedded ? nil : String(localized: "Translation Comparison"), under: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbarIf(!embedded)
             // Same rule as the riwayah comparison: the list washes itself, this covers the header.
@@ -1721,7 +1786,7 @@ struct AyahEnglishComparisonSheet: View {
 
                 Section(header: Text("ONLINE TRANSLATIONS")) {
                     if viewModel.isLoading && viewModel.translations.isEmpty {
-                        LoadingStateView("Loading translations...", symbol: "character.book.closed")
+                        LoadingRows(spoken: "Loading translations...", symbol: "character.book.closed")
                     } else if let errorMessage = viewModel.errorMessage, viewModel.translations.isEmpty {
                         // With a way to ask again: the error stayed for as long as the sheet was open, and
                         // back in range the only way to load them was to close the sheet and open it again

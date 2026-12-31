@@ -312,7 +312,7 @@ final class EverydayChartsTests: XCTestCase {
         XCTAssertEqual(mulk.segments.map(\.ayahCount), [5, 6, 4, 4, 5, 6])
         XCTAssertEqual(mulk.topics.count, 40)
         XCTAssertEqual(mulk.topics.prefix(2).map(\.ayahs.count), [8, 8])
-        XCTAssertEqual(Set(mulk.topics.prefix(2).map(\.topic.name)), ["Divine Power", "Disbelief"])
+        XCTAssertEqual(Set(mulk.topics.prefix(2).map(\.topic.name)), ["Divine Power", "Disbelief (Kufr)"])
         XCTAssertEqual(SurahThemeAtlas(surah: 1, ayahCount: 7).segments.count, 1, "al-Fatihah is one passage")
         // The English carries its marks ("Āyah 5"); the numbers and the order are what is pinned.
         XCTAssertEqual(SurahThemesPictures.spoken([3, 4, 9, 30]).foldingLatinDiacritics, "4 ayahs, from ayah 3 to ayah 30")

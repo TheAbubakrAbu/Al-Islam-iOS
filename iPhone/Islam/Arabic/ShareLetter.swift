@@ -217,7 +217,7 @@ struct LetterShareSheet: View {
                         ShareCopyMenu(text: composed, image: img)
                     }
                 } else {
-                    LoadingStateView(message: nil, symbol: "photo", size: .page)
+                    LoadingPicture()
                 }
             case .text:
                 // The letter's English lines, read left to right in either interface, as the Name

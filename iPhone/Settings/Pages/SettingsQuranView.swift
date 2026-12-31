@@ -11,7 +11,6 @@ struct SettingsQuranView: View {
 
     @State private var confirmHideQiraahDetails = false
     /// Gates turning ON beta qiraat behind the warning dialog (see `betaQiraatGroup`).
-    @State private var confirmEnableBetaQiraat = false
     private let presentedAsSheet: Bool
     /// One sub-screen shown ON ITS OWN, as the root of its stack: how every door into a sub-screen
     /// opens (a search result, a tip, a Need a Hand? door), never this root with the page pushed a beat
@@ -488,6 +487,7 @@ struct SettingsQuranView: View {
                 || settings.usesUthmaniArabicFont {
                 Section(header: Text("FONT")) {
                     lastYaaDotsToggle
+                    lettersApartToggle
                     hijaziMarkStylePicker
                     arabicScriptStylePicker
                 }
@@ -1058,14 +1058,37 @@ struct SettingsQuranView: View {
             SettingsPreviewToggle(String(localized: "Dots Under the Last Yaa"),
                                   caption: String(localized: "The Madinah mushaf writes a yaa at the end of a word without its two dots. This puts them back."),
                                   isOn: Binding(
-                                    get: { settings.fontArabic == Settings.hafsUthmaniProseFontName },
-                                    set: { settings.fontArabic = $0 ? Settings.hafsUthmaniProseFontName : Settings.hafsUthmaniFontName }
+                                    get: { Settings.hasLastYaaDots(settings.fontArabic) },
+                                    set: { settings.fontArabic = uthmaniFace(dots: $0) }
                                   ),
                                   off: Self.lastYaaSample, on: Self.lastYaaSample,
-                                  fontName: Settings.hafsUthmaniFontName,
-                                  onFontName: Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName),
+                                  fontName: uthmaniFace(dots: false), onFontName: uthmaniFace(dots: true),
                                   size: previewArabicSize)
         }
+    }
+
+    /// The same Uthmani face without a letter on top of the next (Abu, 2026-12-30: "Look at like al jinn or the ba
+    /// haa shape. Should we turn those off? Or have them like settings like dots under yaa"). Off as the mushaf is.
+    @ViewBuilder
+    private var lettersApartToggle: some View {
+        if Settings.isUthmaniArabicFont(settings.fontArabic) {
+            // مِّنَ ٱلۡجِنِّ (72:1): the laam of ٱلۡجِنِّ, in both faces.
+            SettingsPreviewToggle(String(localized: "Letters Side by Side"),
+                                  caption: String(localized: "The Madinah mushaf writes some letters on top of the next one. This writes them side by side."),
+                                  isOn: Binding(
+                                    get: { Settings.hasLettersApart(settings.fontArabic) },
+                                    set: { settings.fontArabic = uthmaniFace(apart: $0) }
+                                  ),
+                                  off: Self.lettersApartSample, on: Self.lettersApartSample,
+                                  fontName: uthmaniFace(apart: false), onFontName: uthmaniFace(apart: true),
+                                  size: previewArabicSize)
+        }
+    }
+
+    /// The reader's Uthmani with one of its two refinements set and the other as it is.
+    private func uthmaniFace(dots: Bool? = nil, apart: Bool? = nil) -> String {
+        Settings.hafsUthmaniFontName(dots: dots ?? Settings.hasLastYaaDots(settings.fontArabic),
+                                     apart: apart ?? Settings.hasLettersApart(settings.fontArabic))
     }
     #endif
 
@@ -1366,6 +1389,8 @@ struct SettingsQuranView: View {
 
     /// فِي ٱلۡأَرۡضِ (2:11), the preview of Dots Under the Last Yaa: فِي ends in a yaa.
     private static let lastYaaSample = "\u{0641}\u{0650}\u{064A} \u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"
+    /// مِّنَ ٱلۡجِنِّ (72:1), the preview of Letters Side by Side: the mushaf stands the laam on the jeem.
+    private static let lettersApartSample = "\u{0645}\u{0651}\u{0650}\u{0646}\u{064E} \u{0671}\u{0644}\u{06E1}\u{062C}\u{0650}\u{0646}\u{0651}\u{0650}"
     /// ٱلۡحَمۡدُ (1:2), the Hijazi marks' preview: a fatha, a damma and two sukuns.
     private static let hijaziMarksSample = "\u{0671}\u{0644}\u{06E1}\u{062D}\u{064E}\u{0645}\u{06E1}\u{062F}\u{064F}"
     /// يُنفِقُونَ (2:3), the scripts' preview: a faa and a qaaf.
@@ -1475,7 +1500,7 @@ struct SettingsQuranView: View {
         if settings.isHafsDisplay && includeEnglish.wrappedValue {
             VStack(alignment: .leading, spacing: 8) {
                 SettingsToggle(String(localized: "Show Transliteration"), isOn: $quranDisplay.showTransliteration)
-                englishSample(\.textTransliteration)
+                englishSample(\.textTransliteration, isOn: quranDisplay.showTransliteration, step: $quranDisplay.transliterationSizeStep)
             }
             .disabled(!settings.showArabicText && !settings.showEnglishSaheeh && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
             .settingsDependent()
@@ -1485,7 +1510,7 @@ struct SettingsQuranView: View {
                 SettingsToggle(String(localized: "Saheeh International"),
                                caption: String(localized: "More literal: close to the wording of the Arabic."),
                                isOn: $quranDisplay.showEnglishSaheeh)
-                englishSample(\.textEnglishSaheeh)
+                englishSample(\.textEnglishSaheeh, isOn: quranDisplay.showEnglishSaheeh, step: $quranDisplay.saheehSizeStep)
             }
             .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
             .settingsDependent()
@@ -1494,7 +1519,7 @@ struct SettingsQuranView: View {
                 SettingsToggle(String(localized: "Clear Quran (Mustafa Khattab)"),
                                caption: String(localized: "Explains more: what the ayah means, in clear English."),
                                isOn: $quranDisplay.showEnglishMustafa)
-                englishSample(\.textEnglishMustafa)
+                englishSample(\.textEnglishMustafa, isOn: quranDisplay.showEnglishMustafa, step: $quranDisplay.clearQuranSizeStep)
             }
             .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishSaheeh && quranDisplay.quranTranslationID.isEmpty)
             .settingsDependent()
@@ -1512,12 +1537,22 @@ struct SettingsQuranView: View {
     }
 
     /// One short ayah (94:6) as this line of the reader has it, under the line's switch: the two translations
-    /// are told apart by their own words. Not on the watch, whose rows have no room for it.
+    /// are told apart by their own words, each in the size it is read in. A line that is on can be set larger or smaller
+    /// than the others under it. Not on the watch, whose rows have no room for it.
     @ViewBuilder
-    private func englishSample(_ text: KeyPath<Ayah, String>) -> some View {
+    private func englishSample(_ text: KeyPath<Ayah, String>, isOn: Bool, step: Binding<Int>) -> some View {
         #if os(iOS)
+        let size = max(settings.englishFontSize + Double(step.wrappedValue), 8)
         if let ayah = QuranData.shared.ayah(surah: 94, ayah: 6) {
-            SettingsSampleLine(ayah[keyPath: text].localizedDigits)
+            SettingsSampleLine(ayah[keyPath: text].localizedDigits, size: size)
+        }
+        if isOn {
+            Stepper(value: step, in: Settings.englishLineSizeSteps) {
+                SettingsStepperLabel(title: String(localized: "Size"),
+                                     value: step.wrappedValue == 0 ? String(localized: "Normal")
+                                         : (step.wrappedValue > 0 ? "+" : "\u{2212}") + "\(abs(step.wrappedValue))".localizedDigits)
+            }
+            .onChange(of: step.wrappedValue) { _ in settings.hapticFeedback() }
         }
         #endif
     }
@@ -1542,7 +1577,7 @@ struct SettingsQuranView: View {
     }
 
     /// Two sections (2026-11-25). The riwayah's own controls: the switch that brings the riwayat
-    /// into the app, what it adds, the riwayah on screen, Comparison Mode and, under it, the beta text. Then
+    /// into the app, what it adds and the riwayah on screen, whose card has the beta riwayat's switch. Then
     /// ABOUT QIRAAT: the three doors. What a qiraah is reads as the first section's footer, directly
     /// over the doors it sends the reader to; the app's own notes close the second.
     ///
@@ -1577,14 +1612,9 @@ struct SettingsQuranView: View {
             #endif
 
             if settings.showQiraahDetails {
+                // The switch for the beta riwayat is on the card this raises (`QiraahPickerCard`). Until 2026-12-30 a
+                // Comparison Mode switch stood here, and all it did was uncover the beta one.
                 qiraahPicker
-                comparisonModeGroup
-                // The beta-TEXT switch only surfaces for comparison users: everyone else reads a beta
-                // riwayah through its exact printed mushaf and is never pitched the beta text at all
-                // (user rule: "only show the beta toggle if comparison mode is on - otherwise just PDFs").
-                if settings.qiraatComparisonMode {
-                    betaQiraatGroup
-                }
             }
         } header: {
             Text("RIWAYAH / QIRAAH")
@@ -1635,45 +1665,6 @@ struct SettingsQuranView: View {
         )
     }
 
-    /// The beta-TEXT switch. All twenty riwayat are always selectable and their printed
-    /// mushafs (facsimiles) always load - this only governs whether the 12 machine-
-    /// extracted TEXTS may render (lists, comparison, page text). The same consent is
-    /// offered inline where text would appear (`BetaTextConsentCard`); this row is the
-    /// settings-side twin and the way to turn beta text back off.
-    @ViewBuilder
-    private var betaQiraatGroup: some View {
-        SettingsToggle(String(localized: "Beta Text (12 Riwayat, 6 Qiraat)"),
-                       caption: String(localized: "Selectable text of six qiraat, made by machine"),
-                       isOn: Binding(
-                           get: { settings.betaQiraatEnabled },
-                           set: { newValue in
-                               if newValue {
-                                   confirmEnableBetaQiraat = true      // confirm before unlocking
-                               } else {
-                                   settings.betaQiraatEnabled = false
-                               }
-                           }
-                       ))
-        .confirmationDialog(
-            "Turn on beta text?",
-            isPresented: $confirmEnableBetaQiraat,
-            titleVisibility: .visible
-        ) {
-            Button("Turn On") {
-                settings.hapticFeedback()
-                settings.betaQiraatEnabled = true
-                settings.acceptedBetaQiraatNotice = true
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(Settings.betaQiraatNotice)
-        }
-
-        if settings.betaQiraatEnabled {
-            SettingsCaption(Settings.betaQiraatNotice)
-        }
-    }
-
     private var qiraahExplanation: some View {
         Text("""
         The Quran was revealed by Allah in seven Ahruf (modes) to make recitation easy for the Muslims. From these, the 10 Qiraat (recitations) were preserved, where they are all mass-transmitted and authentically traced back to the Prophet ﷺ through unbroken chains of narration.
@@ -1713,14 +1704,6 @@ struct SettingsQuranView: View {
     private var qiraahHighlight: some View {
         Text("***Hafs an Asim* is the most common and widespread Qiraah in the world today.**")
     }
-
-    private var comparisonModeGroup: some View {
-        // The reader's bar shows the qiraah with Show Riwayah / Qiraah alone (2026-12-28); what is left to this
-        // switch is the offer of the beta text.
-        SettingsToggle(String(localized: "Comparison Mode"), caption: String(localized: "Offers the beta text of 12 riwayat, to compare them word by word"),
-                       isOn: $quranDisplay.qiraatComparisonMode)
-    }
-
 }
 
 /// Section header for qiraat reciter groups: title and Arabic on one row (same idea as `JuzHeader`).
@@ -1785,6 +1768,9 @@ struct FavoritesView: View {
                     ForEach(rows, id: \.item.id) { row in
                         SurahAyahRow(surah: row.found.surah, ayah: row.found.ayah)
                             .equatable()
+                            #if os(iOS)
+                            .swipeToDelete(asks: row.item.hasNote) { removeAyahs([row.item.id]) }
+                            #endif
                     }
                     .onDelete { offsets in removeAyahs(Set(offsets.map { rows[$0].item.id })) }
                 }
@@ -1813,6 +1799,9 @@ struct FavoritesView: View {
                             khatmTotalAyahs: surah.numberOfAyahs
                         )
                         .equatable()
+                        #if os(iOS)
+                        .swipeToDelete(asks: true) { askToReset([surah]) }
+                        #endif
                     }
                     .onDelete(perform: removeKhatmSurahs)
                 }
@@ -1920,8 +1909,11 @@ struct FavoritesView: View {
 
     private func removeKhatmSurahs(at offsets: IndexSet) {
         let surahsWithProgress = quranData.quran.filter { settings.khatmCompletedCount(for: $0) > 0 }
-        // The marks go for good, so it asks, as the whole khatm's reset does (2026-12-26).
-        let going = offsets.map { surahsWithProgress[$0] }
+        askToReset(offsets.map { surahsWithProgress[$0] })
+    }
+
+    /// The marks go for good, so it asks, as the whole khatm's reset does (2026-12-26).
+    private func askToReset(_ going: [Surah]) {
         RemovalConfirmation.present(
             title: String(localized: "Reset Khatm Progress?"),
             message: going.map(\.displayName).joined(separator: ", "),
@@ -1953,7 +1945,7 @@ extension SettingsSearchEntry {
         .init(title: "Ayah Card Size", path: "Ayah actions sheet", keywords: "preview card arabic bigger smaller plus minus percent remember size", destination: .quranSettings),
         .init(title: "Quran Settings", path: "Al-Quran", keywords: "mushaf reading", destination: .quranSettings),
         .init(title: "Your Summary on the Quran Tab", path: "Quran Settings", keywords: "your summary show hide remove collapse fold put away ayah of the day last read last listened today quran tab", destination: .quranSettings),
-        .init(title: "Need a Hand? on the Quran Tab", path: "Quran Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide quran tab need help reading beginner transliteration kahf friday", destination: .helpAndTips(.quran), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Quran Tab", path: "Quran Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide quran tab need help reading beginner transliteration kahf friday", destination: .helpAndTips(.quran)),
         .init(title: "Reciter", path: "Quran Settings → Recitation", keywords: "reciters audio download favorite minshawi husary sudais qari listen", destination: .reciters),
         .init(title: "Download a Surah", path: "Quran Settings → Recitation → Reciter", keywords: "download one single surah surahs choose pick some offline without internet save audio recitation reciter storage", destination: .reciters),
         .init(title: "Recitation Type & Random Reciter", path: "Quran Settings → Recitation", keywords: "murattal mujawwad muallim random ayah recitation", destination: .reciters),
@@ -1969,6 +1961,7 @@ extension SettingsSearchEntry {
         .init(title: "Arabic Text (Quran)", path: "Quran Settings → Arabic Text", keywords: "font size uthmani indopak script clean dots beginner mode spacing", destination: .quranPage(.arabicText)),
         .init(title: "Arabic Font & Size", path: "Quran Settings → Arabic Text", keywords: "uthmani indopak kufi hijazi face font size slider system device", destination: .quranPage(.arabicText)),
         .init(title: "Hijazi Marks & Uthmani Script Style", path: "Quran Settings → Arabic Text → More Options", keywords: "hijazi marks style uthmani script madani maghribi warsh typeface variant", destination: .quranPage(.arabicTextMore)),
+        .init(title: "Dots Under the Last Yaa & Letters Side by Side", path: "Quran Settings → Arabic Text → More Options", keywords: "yaa ya dots final uthmani ligature ligatures stacked joined shapes baa haa jinn on top side by side", destination: .quranPage(.arabicTextMore)),
         .init(title: "Tajweed Colors", path: "Quran Settings → Arabic Text", keywords: "tajwid rules colors ghunnah qalqalah madd legend", destination: .quranPage(.arabicText)),
         .init(title: "Tap a Word & Word by Word", path: "Quran Settings → Arabic Text", keywords: "word by word gloss meaning pronunciation transliteration inline tap", destination: .quranPage(.arabicText)),
         .init(title: "Hide Tashkeel & Dots", path: "Quran Settings → Arabic Text → More Options", keywords: "clean arabic tashkeel harakat diacritics dots beginner spacing", destination: .quranPage(.arabicTextMore)),
@@ -2155,6 +2148,13 @@ private struct MurattalSectionHeader: View {
 
 #if os(iOS)
 extension View {
+    /// What a sheet about one ayah or one hadith shows, as a grey line under the reference that titles it: Tafsir,
+    /// Chain of Narrators, Select Text. Half a dozen sheets carry the same title ("Al-Baqarah 2:255"). Nil says nothing.
+    @ViewBuilder
+    func sheetSubtitle(_ name: String?, under title: String) -> some View {
+        if let name { currentReciterSubtitle(name, under: title) } else { self }
+    }
+
     /// Who recites now, as a grey line under the reciter list's title (Abu, 2026-12-13: "for choose
     /// reciter tell me who the current reciter is"): the menus' Choose Reciter row carries the same line
     /// (`ReciterCaptionedMenuLabel`), and the list's checkmark can be a long scroll away. iOS 26's

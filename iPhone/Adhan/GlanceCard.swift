@@ -113,8 +113,8 @@ struct GlanceCard: View {
         }
         .padding(.vertical, 2)
         // The Control Center "Open Qibla" control used to be answered here (2026-10-07). AdhanView
-        // answers it now, through `qiblaValues`: Simple Mode does not mount this card at all, and as the
-        // last row of a lazy list it was not always built in Full Mode either (2026-10-10).
+        // answers it now, through `qiblaValues`: this card can be put away, and as the
+        // last row of a lazy list it was not always built (2026-10-10).
     }
 
     @ViewBuilder
@@ -998,7 +998,7 @@ private struct GlanceTile: View, Equatable {
 /// The mark that says a tile opens something (Abu, 2026-12-13: "if I can tap on them make it clear
 /// it's tappable so it's different from something that isn't tappable"). Every glance tile opens a
 /// screen, so every one carries it, in its top corner the way a Health card does; the summary tiles
-/// that only show a number (History & Insights) have none.
+/// that only show a number (View Full Prayer Tracker) have none.
 private struct GlanceChevron: View {
     /// How far an eyebrow keeps in from each side to stay clear of it.
     static let clearance: CGFloat = 8

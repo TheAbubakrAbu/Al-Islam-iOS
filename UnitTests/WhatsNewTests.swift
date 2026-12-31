@@ -35,15 +35,28 @@ final class WhatsNewTests: XCTestCase {
                        "a trailing zero is the same version")
     }
 
-    func testSkippedUpdatesShowNewestFirstAtMostThree() {
+    func testSkippedUpdatesShowTheNewestOnly() {
         let shown = Gate.releasesToShow(lastSeen: "4.6.0", installed: "4.7", isNewInstall: false, catalog: catalog)
-        XCTAssertEqual(versions(shown), ["4.7", "4.6.8", "4.6.7"])
+        XCTAssertEqual(versions(shown), ["4.7"])
         XCTAssertEqual(shown.count, Gate.maxReleases)
+    }
+
+    /// Abu, 2026-12-30, of a release with 188 notes: "We have way too many things in what's new only do big important
+    /// things and keep it to one or two lines". From 4.7.0 on; the releases before it had shipped.
+    func testAReleaseIsTenBigThingsInALineOrTwoEach() {
+        for release in WhatsNewCatalog.releases where !AppUpdateChecker.isVersion("4.7.0", newerThan: release.version) {
+            XCTAssertLessThanOrEqual(release.items.count, 10, "\(release.version): only the big things, see the rule at the top of WhatsNewNotes.swift")
+            for item in release.items {
+                XCTAssertLessThanOrEqual(item.title.count, 32, "\(item.id): the title is one short line")
+                XCTAssertLessThanOrEqual(item.detail.count, 90, "\(item.id): one or two lines")
+                XCTAssertNotNil(FeatureArt.byNote[item.id], "\(item.id) has no picture")
+            }
+        }
     }
 
     func testNotesWrittenAheadOfTheInstalledVersionWait() {
         XCTAssertEqual(versions(Gate.releasesToShow(lastSeen: "4.6.5", installed: "4.6.8", isNewInstall: false, catalog: catalog)),
-                       ["4.6.8", "4.6.7"], "4.7's notes are for a version not installed yet")
+                       ["4.6.8"], "4.7's notes are for a version not installed yet")
     }
 
     func testAPatchWithoutNotesShowsNothingNew() {
@@ -53,7 +66,7 @@ final class WhatsNewTests: XCTestCase {
     func testNumbersCompareAsNumbers() {
         let unordered = [release("4.6.10"), release("4.6.9")]
         XCTAssertEqual(versions(Gate.releasesToShow(lastSeen: "4.6.8", installed: "4.6.10", isNewInstall: false, catalog: unordered)),
-                       ["4.6.10", "4.6.9"])
+                       ["4.6.10"])
     }
 
     func testRecordNeverGoesBack() {
@@ -73,8 +86,6 @@ final class WhatsNewTests: XCTestCase {
         let installed = WhatsNewCenter.installedVersion
         for release in releases {
             XCTAssertFalse(release.items.isEmpty, "\(release.version) has no notes")
-            // No cap on how many: Abu, 2026-12-12, "Doesn't have to hold max of 10". A release holds
-            // what it needs (4.6.8 went out with 13).
             for item in release.items {
                 XCTAssertNotNil(UIImage(systemName: item.symbol), "\(item.id): no such SF Symbol")
                 XCTAssertFalse(item.title.contains("\u{2014}") || item.detail.contains("\u{2014}"), "\(item.id): no em dashes")

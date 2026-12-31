@@ -598,6 +598,7 @@ struct NamesPicturesView: View {
         let names = namesData.namesOfAllah
         List {
             Group {
+                SceneSection(scene: "nightSky")
                 if readiness.isLoaded, !names.isEmpty {
                     Section {
                         DataChartBlock(title: String(localized: "Touch a seed to read its name"), note: nil) { NamesSunflower(names: names) { opened = $0 } }

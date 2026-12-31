@@ -212,6 +212,10 @@ struct DateView: View {
             let hijriDateText = formatted(convertedDate, using: hijriCalendar)
             let gregorianDateText = formatted(convertedDate, using: gregorianCalendar)
 
+            #if os(iOS)
+            TwoCalendars(date: $sourceDate)
+            #endif
+
             VStack(alignment: .leading, spacing: 6) {
                 Text("Hijri")
                     .font(.subheadline)

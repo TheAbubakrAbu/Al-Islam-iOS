@@ -161,7 +161,7 @@ struct ReadingTestView: View {
                         .tint(accent)
                 }
 
-                HStack(spacing: 8) {
+                CardButtonRow {
                     if let next = progress.nextTier {
                         StudyHeroButton(title: progress.passedCount == 0 && progress.placement == nil ? String(localized: "Start: \(next.title)") : String(localized: "Continue: \(next.title)"),
                                         systemImage: "play.fill", filled: true) {
@@ -173,7 +173,6 @@ struct ReadingTestView: View {
                         session = .placement
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
         }.folding(.message))
     }
@@ -504,6 +503,8 @@ struct ReadingSessionView: View {
     @State private var hintLevel = 0
     @State private var hintedThisQuestion = false
     @State private var right = 0
+    /// Each answer as it was given, right or not, for the dots of the results page.
+    @State private var marks: [Bool] = []
     @State private var hints = 0
     @State private var streak = 0
     @State private var missed: [ReadingMissedEntry] = []
@@ -852,7 +853,7 @@ struct ReadingSessionView: View {
             .frame(maxWidth: .infinity)
 
             if !checked {
-                HStack(spacing: 8) {
+                CardButtonRow {
                     StudyControlButton(title: String(localized: "Undo"), systemImage: "delete.left", enabled: !placed.isEmpty) {
                         // `enabled` is from the last render: a second fast tap can find nothing left.
                         if !placed.isEmpty { placed.removeLast() }
@@ -866,7 +867,6 @@ struct ReadingSessionView: View {
                         withAnimation(StudyMotion.settle) { check(question) }
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 4)
@@ -955,7 +955,7 @@ struct ReadingSessionView: View {
                         .font(.subheadline)
                         .foregroundColor(.secondary)
 
-                    HStack(spacing: 8) {
+                    CardButtonRow {
                         StudyControlButton(title: String(localized: "Not Yet"), systemImage: "xmark") {
                             guard chosen == nil else { return }
                             withAnimation(StudyMotion.settle) {
@@ -972,7 +972,6 @@ struct ReadingSessionView: View {
                             }
                         }
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 StudyControlButton(title: String(localized: "Show the Reading"), systemImage: "eye", filled: true) {
@@ -1141,6 +1140,21 @@ struct ReadingSessionView: View {
         }
     }
 
+    #if DEBUG
+    private func seedResult() {
+        if isPlacement, let number = StudyResultSeed.placed {
+            placementResult = ReadingTier.all.indices.contains(number - 1) ? ReadingTier.all[number - 1] : nil
+            placementCleared = placementResult == nil
+            finished = true
+        } else if !isPlacement, let seed = StudyResultSeed.marks, !questions.isEmpty {
+            marks = Array(seed.prefix(questions.count))
+            right = marks.filter { $0 }.count
+            missed = zip(questions, marks).filter { !$1 }.map { ReadingMissedEntry(tier: $0.0.homeTier, item: $0.0.item) }
+            finished = true
+        }
+    }
+    #endif
+
     // MARK: Running
 
     private func start() {
@@ -1165,6 +1179,7 @@ struct ReadingSessionView: View {
         }
         index = 0
         right = 0
+        marks = []
         hints = 0
         streak = 0
         missed = []
@@ -1175,6 +1190,9 @@ struct ReadingSessionView: View {
         resetQuestionState()
         speakCurrent()
         if isSpeed, !finished { startClock() }
+        #if DEBUG
+        seedResult()
+        #endif
     }
 
     /// The Speed Round's clock: one tick a second, and the round ends when it runs out.
@@ -1211,6 +1229,7 @@ struct ReadingSessionView: View {
 
     private func tally(_ wasRight: Bool, _ question: ReadingQuestion) {
         let entry = ReadingMissedEntry(tier: question.homeTier, item: question.item)
+        marks.append(wasRight)
         if wasRight {
             right += 1
             streak += 1
@@ -1374,7 +1393,7 @@ struct ReadingSessionView: View {
         }()
 
         return Section {
-            StudyScoreCard(right: right, total: total, outcome: outcome,
+            StudyScoreCard(right: right, total: total, marks: marks, outcome: outcome,
                            message: isSpeed ? speedMessage : StudyScoreCard.message(right: right, total: total, outcome: outcome, passMark: ReadingTestProgress.passMark),
                            hints: hints, speedBest: isSpeed ? progress.speedBest : nil)
                 .id(Self.promptID)
@@ -1433,9 +1452,8 @@ struct ReadingSessionView: View {
     private var placementResults: some View {
         Section {
             VStack(spacing: 8) {
-                Image(systemName: placementCleared ? "checkmark.seal.fill" : "scope")
-                    .font(.system(size: 40, weight: .semibold))
-                    .foregroundColor(accent)
+                StudyStartLadder(names: ReadingTier.all.map(\.title), start: placementResult.flatMap { ReadingTier.all.firstIndex(of: $0) })
+                    .padding(.bottom, 4)
 
                 if let tier = placementResult {
                     Text("Start at Tier \(tier.number)")

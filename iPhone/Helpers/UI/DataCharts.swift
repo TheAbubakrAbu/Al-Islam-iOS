@@ -435,6 +435,198 @@ struct DataDotRowChart: View {
     }
 }
 
+/// One stretch of time from what opens it to what ends it: the two ends named with their hours, the part gone by
+/// filled, and how much is left between them. A fast from Fajr to Maghrib, the daylight, an adhan to its iqamah.
+struct DataStretchBar: View {
+    struct End {
+        let title: String
+        let systemImage: String
+        let date: Date
+    }
+
+    let start: End
+    let end: End
+    /// Points inside the stretch, a symbol over each: a reminder before the iqamah.
+    var marks: [(systemImage: String, date: Date)] = []
+    var tint: Color? = nil
+
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 60)) { timeline in
+            let now = timeline.date
+            VStack(alignment: .leading, spacing: 8) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    end(start, .leading)
+                    end(end, .leading)
+                } else {
+                    HStack(alignment: .top, spacing: 12) {
+                        end(start, .leading)
+                        Spacer(minLength: 0)
+                        end(end, .trailing)
+                    }
+                }
+                bar(now)
+                Text(verbatim: standing(now))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: dynamicTypeSize.isAccessibilitySize ? .leading : .center)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func end(_ end: End, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Image(systemName: end.systemImage).accessibilityHidden(true)
+                Text(end.title).fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            Text(ClockFormat.string(end.date)).font(.headline.monospacedDigit())
+        }
+    }
+
+    private func share(_ date: Date) -> CGFloat {
+        let whole = end.date.timeIntervalSince(start.date)
+        return whole > 0 ? CGFloat(min(max(date.timeIntervalSince(start.date) / whole, 0), 1)) : 0
+    }
+
+    private func bar(_ now: Date) -> some View {
+        let accent = tint ?? appearance.accent
+        let head: CGFloat = marks.isEmpty ? 0 : 16
+        return Canvas { context, size in
+            let track = CGRect(x: 0, y: size.height - 8, width: size.width, height: 8)
+            let place: (CGFloat) -> CGFloat = { direction == .rightToLeft ? size.width * (1 - $0) : size.width * $0 }
+            context.fill(Path(roundedRect: track, cornerRadius: 4), with: .color(accent.opacity(0.2)))
+            let gone = share(now)
+            if gone > 0 {
+                let edges = [place(0), place(gone)].sorted()
+                context.fill(Path(roundedRect: CGRect(x: edges[0], y: track.minY, width: max(edges[1] - edges[0], 8), height: 8), cornerRadius: 4), with: .color(accent))
+            }
+            for mark in marks {
+                let x = min(max(place(share(mark.date)), 8), size.width - 8)
+                var symbol = context.resolve(Image(systemName: mark.systemImage))
+                symbol.shading = .color(.primary)
+                context.draw(symbol, in: CGRect(x: x - 6, y: 0, width: 12, height: 12))
+                context.fill(Path(CGRect(x: x - 1, y: track.minY - 2, width: 2, height: 10)), with: .color(.primary))
+            }
+        }
+        .frame(height: 8 + head)
+        .accessibilityHidden(true)
+    }
+
+    /// "10 h 40 m" before it opens and after it ends, "3 h 5 m left" in it.
+    private func standing(_ now: Date) -> String {
+        let inside = now > start.date && now < end.date
+        let minutes = max(Int((end.date.timeIntervalSince(inside ? now : start.date) / 60).rounded()), 0)
+        let length = minutes >= 60 ? String(localized: "\(minutes / 60) h \(minutes % 60) m") : String(localized: "\(minutes) min")
+        return (inside ? String(localized: "\(length) left") : length).localizedDigits
+    }
+}
+
+/// Two times for each row on one run of hours: a dot for each and the distance between them, so how far they
+/// stand apart is seen before either is read. The longest day against the shortest, one city against another.
+struct DataPairRowChart: View {
+    struct Row: Identifiable, Equatable {
+        let id: String
+        let label: String
+        var systemImage: String? = nil
+        /// Hours from the start of the day: under 0 or over 24 where the other place is on another date.
+        let first: Double
+        let second: Double
+        let firstText: String
+        let secondText: String
+        /// What the distance means, for the finger: "3 h 20 m earlier in Makkah".
+        let difference: String
+    }
+
+    let rows: [Row]
+    let names: (first: String, second: String)
+    let colors: (first: Color, second: Color)
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var direction
+
+    private var span: ClosedRange<Double> {
+        let hours = rows.flatMap { [$0.first, $0.second] }
+        return floor((hours.min() ?? 4) - 0.4)...ceil((hours.max() ?? 22) + 0.4)
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ForEach(rows) { line($0) }
+        }
+        .dataSlotScrub(.vertical, count: rows.count, spacing: 12) { index in
+            guard rows.indices.contains(index) else { return nil }
+            return DataCallout(rows[index].label, value: rows[index].difference)
+        }
+    }
+
+    private func line(_ row: Row) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            let title = HStack(spacing: 7) {
+                if let systemImage = row.systemImage {
+                    Image(systemName: systemImage).font(.subheadline).foregroundStyle(.secondary).frame(width: 24).accessibilityHidden(true)
+                }
+                Text(row.label).font(.subheadline.weight(.semibold))
+            }
+            let times = HStack(spacing: 12) {
+                time(row.firstText, colors.first, names.first)
+                time(row.secondText, colors.second, names.second)
+            }
+            if dynamicTypeSize.isAccessibilitySize {
+                title
+                times
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    title
+                    Spacer(minLength: 8)
+                    times
+                }
+            }
+            GeometryReader { geometry in
+                let span = span, width = geometry.size.width
+                let place: (Double) -> CGFloat = { hour in
+                    let along = CGFloat((hour - span.lowerBound) / (span.upperBound - span.lowerBound)) * width
+                    return direction == .rightToLeft ? width - along : along
+                }
+                let from = place(row.second), to = place(row.first)
+                ZStack {
+                    Capsule().fill(Color.primary.opacity(0.07)).frame(width: width, height: 4).position(x: width / 2, y: 7)
+                    Capsule()
+                        .fill(LinearGradient(colors: from < to ? [colors.second, colors.first] : [colors.first, colors.second],
+                                             startPoint: UnitPoint(x: 0, y: 0.5), endPoint: UnitPoint(x: 1, y: 0.5)))
+                        .opacity(0.55)
+                        .frame(width: max(abs(to - from), 1), height: 4).position(x: (from + to) / 2, y: 7)
+                    dot(colors.second).position(x: from, y: 7)
+                    dot(colors.first).position(x: to, y: 7)
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            }
+            .frame(height: 14)
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func dot(_ color: Color) -> some View {
+        Circle().fill(color).frame(width: 12, height: 12).background(Circle().fill(.background).padding(-2))
+    }
+
+    private func time(_ text: String, _ ink: Color, _ name: String) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(ink).frame(width: 7, height: 7)
+            Text(text).font(.caption).monospacedDigit().fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name), \(text)")
+    }
+}
+
 /// Rows on one shared run of slots, each marked at the slots it occurs in: WHERE along a surah a topic
 /// comes up, not how much of it. Slots side by side join into one block, a lone slot is never thinner
 /// than the eye can find, and the number of slots stands at the row's end. The run is named once, under

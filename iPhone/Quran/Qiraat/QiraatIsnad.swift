@@ -337,11 +337,11 @@ enum QiraatIsnad {
     // MARK: - The chains as layers
 
     private static func imamNode(_ master: QiraahMasterProfile) -> IsnadNode {
-        IsnadNode(name: master.id.localizedDisplay, arabic: master.arabic, detail: master.city.localizedDisplay + JoinSeparator.dot + died(master.diedAH, String(master.diedCE)), role: .imam)
+        IsnadNode(name: master.id.localizedDisplay, arabic: master.arabic, detail: master.city.localizedDisplay + JoinSeparator.dot + master.lifespan, role: .imam)
     }
 
     private static func narratorNode(_ narrator: RiwayahNarratorProfile, highlighted: Bool) -> IsnadNode {
-        IsnadNode(name: narrator.name.localizedDisplay, arabic: narrator.arabic, detail: narrator.city.localizedDisplay + JoinSeparator.dot + died(narrator.diedAH, narrator.diedCE),
+        IsnadNode(name: narrator.name.localizedDisplay, arabic: narrator.arabic, detail: narrator.city.localizedDisplay + JoinSeparator.dot + narrator.lifespan,
                   role: highlighted ? .narrator : .student)
     }
 
@@ -486,14 +486,15 @@ struct QiraatIsnadIndexView: View {
                     }) {
                         NavigationLink(destination: LazyDestination { QiraatIsnadPage(masterID: master.id) }) {
                             QiraatProfileRow(title: String(localized: "The reading of \(master.id.localizedDisplay)"), arabic: master.arabic,
-                                             detail: master.city.localizedDisplay + JoinSeparator.dot + QiraatIsnad.died(master.diedAH, String(master.diedCE)), ordinal: nil, systemImage: "point.3.connected.trianglepath.dotted")
+                                             detail: master.city.localizedDisplay + JoinSeparator.dot + master.lifespan, ordinal: nil, systemImage: "point.3.connected.trianglepath.dotted")
                         }
                         ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                             NavigationLink(destination: LazyDestination { QiraatIsnadPage(narratorTag: narrator.id) }) {
                                 QiraatProfileRow(title: narrator.riwayahName, arabic: narrator.arabic,
-                                                 detail: QiraatIsnad.readsDirectly(narrator: narrator.id)
-                                                     ? String(localized: "Read on \(master.id.localizedDisplay) himself · d. \(String(narrator.diedAH).localizedDigits) AH (\(narrator.diedCE.localizedDigits) CE)")
-                                                     : String(localized: "Through the students of \(master.id.localizedDisplay) · d. \(String(narrator.diedAH).localizedDigits) AH (\(narrator.diedCE.localizedDigits) CE)"),
+                                                 detail: (QiraatIsnad.readsDirectly(narrator: narrator.id)
+                                                     ? String(localized: "Read on \(master.id.localizedDisplay) himself")
+                                                     : String(localized: "Through the students of \(master.id.localizedDisplay)"))
+                                                     + JoinSeparator.dot + narrator.lifespan,
                                                  ordinal: nil, systemImage: "link")
                             }
                         }
@@ -622,7 +623,7 @@ struct QiraatTree {
                                  names: chain.teachers.map(\.name), masterID: master.id, row: 2), under: above)
             }
             let imam = add(Node(kind: .imam, arabic: master.arabic, english: master.id.localizedDisplay,
-                                detail: master.city.localizedDisplay + JoinSeparator.dot + QiraatIsnad.died(master.diedAH, String(master.diedCE)),
+                                detail: master.city.localizedDisplay + JoinSeparator.dot + master.lifespan,
                                 masterID: master.id, row: 3), under: above)
             // The links from the imam down, a link two narrators share drawn once.
             var links: [String: Int] = [:]
@@ -642,7 +643,7 @@ struct QiraatTree {
                     deepestLink = max(deepestLink, depth + 1)
                 }
                 let node = add(Node(kind: .narrator, arabic: narrator.arabic, english: narrator.name.localizedDisplay,
-                                    detail: QiraatIsnad.died(narrator.diedAH, narrator.diedCE), masterID: master.id,
+                                    detail: narrator.lifespan, masterID: master.id,
                                     narratorTag: narratorTag), under: at)
                 if narratorTag == canonical { leaf = node }
             }

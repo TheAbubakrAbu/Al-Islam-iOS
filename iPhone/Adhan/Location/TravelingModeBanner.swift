@@ -73,7 +73,8 @@ struct JourneyCard: View {
                 .accessibilityHint(openHint)
             } else {
                 header
-                route
+                // At the accessibility sizes the words fill the card over the page: the two answers come first.
+                if !(isLarge && dynamicTypeSize.isAccessibilitySize) { route }
             }
 
             if !actions.isEmpty { buttons }
@@ -162,34 +163,19 @@ struct JourneyCard: View {
     private var buttons: some View {
         let lead = actions.count > 2 ? actions.first(where: \.isMain) : nil
         let rest = actions.filter { $0.id != lead?.id }
-        let isTall = dynamicTypeSize.isAccessibilitySize
-        let row = isTall ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         return VStack(spacing: 8) {
-            if let lead { chip(lead).fixedSize(horizontal: false, vertical: true) }
-            // As tall as the taller of the two, whichever language makes one wrap.
-            row { ForEach(rest) { chip($0) } }.fixedSize(horizontal: false, vertical: true)
+            if let lead { button(lead) }
+            CardButtonRow { ForEach(rest) { button($0) } }
         }
     }
 
-    /// Borderless: several buttons in one List row each keep their own tap.
-    private func chip(_ action: Action) -> some View {
-        let accent = appearance.accent
-        return Button {
+    /// The quiet ones wear the tab's own ink for words, as the buttons under the prayer list do.
+    private func button(_ action: Action) -> some View {
+        Button(action.title) {
             settings.hapticFeedback()
             action.perform()
-        } label: {
-            Text(action.title)
-                .font(.footnote.weight(.semibold))
-                .multilineTextAlignment(.center)
-                .foregroundColor(action.isMain ? .white : accent)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 9)
-                .background(ChipShape(.footnote).fill(action.isMain
-                    ? TravelingModeBanner.fill(for: accent, dark: colorScheme == .dark) : accent.opacity(0.14)))
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(.cardButton(isMain: action.isMain, tint: action.isMain ? nil : settings.adhanInk(.words)))
         .accessibilityLabel(action.spoken ?? action.title)
         .accessibilityIdentifier(action.identifier)
     }
@@ -546,21 +532,6 @@ struct TravelingModeBanner: View {
     static func distanceText(_ meters: CLLocationDistance) -> String {
         distanceFormatter.string(from: Measurement(value: meters, unit: UnitLength.meters))
     }
-
-    // MARK: - Color
-
-    /// The accent, darkened only as far as white text needs to read at 4.5:1. Worked out where it is drawn:
-    /// a fixed shade took Multicolor's color from the tab the app was on, so a badge drawn while coming from
-    /// Settings stayed green on the gold Adhan tab.
-    static func fill(for accent: Color, dark: Bool) -> Color {
-        let base = UIColor(accent)
-        let style = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
-        let white = AccentContrast.RGB(r: 1, g: 1, b: 1)
-        return Color(UIColor { traits in
-            let shade = AccentContrast.rgb(base.resolvedColor(with: UITraitCollection(traitsFrom: [traits, style])))
-            return AccentContrast.uiColor(AccentContrast.legible(shade, against: white, target: AccentContrast.textRatio))
-        })
-    }
 }
 
 // MARK: - What changed by itself
@@ -699,7 +670,7 @@ extension View {
             if AutomaticQuestion.standing(Settings.shared) == asked { AutomaticQuestions.shared.putAside(asked) }
         })) {
             if let asked = question.wrappedValue {
-                AutomaticQuestionCard(question: asked, isLarge: true, explain: {
+                let card = AutomaticQuestionCard(question: asked, isLarge: true, explain: {
                     // The explanation ends in the same two answers. Closed without one, the card is there.
                     question.wrappedValue = nil
                     AutomaticQuestions.shared.putAside(asked)
@@ -709,7 +680,12 @@ extension View {
                     chooseLanding()
                 }, answered: { question.wrappedValue = nil })
                     .padding(16)
-                    .popoverCardWidth(340)
+                // As tall as it wants, or a scroll where the screen is shorter than large text needs.
+                ViewThatFits(in: .vertical) {
+                    card
+                    ScrollView { card }
+                }
+                .popoverCardWidth(340)
             }
         }
     }
@@ -723,7 +699,7 @@ struct QasrHeaderBadge: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let fill = TravelingModeBanner.fill(for: appearance.accent, dark: colorScheme == .dark)
+        let fill = appearance.accent.underWhiteText(dark: colorScheme == .dark)
         HStack(spacing: 4) {
             Image(systemName: "suitcase.fill")
                 .font(.caption2.weight(.bold))

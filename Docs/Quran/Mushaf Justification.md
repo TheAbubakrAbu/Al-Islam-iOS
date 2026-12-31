@@ -105,15 +105,22 @@ One more switch: `-pageLineBox 0.86` sets how much of the face's line box a fitt
 `-auditTouch`, `-auditPageStretch` also counts the pixels each line's ink shares with the
 line under it (its `touch` column, at 3x).
 
-**A surah's name takes less than a line of the page's text (2026-12-29).** The heading is the
-printed mushaf's frame (`SurahHeadingPlate`), 1.4 times the letters' size tall and never past a
-tenth of the page's width, over a soft panel that holds the basmalah. Abu picked it from three
-looks ("1 for the surah name but less vertical and 3 for the basmalah"). Its height comes out of
-the letters. Two lines tall it cost page 604, which opens three surahs, 6 points (28.4 to
-22.0) and the 83 pages that hold a heading 3% between them. As it is now, page 604 is set at
-24.5, those pages lose 2%, and the panel is 0.2 points of that. The other way round does not help either (measured 2026-12-12 on the
-heading before this one): a heading 20% smaller gave those pages 1%, no better word spacing,
-and on the pages of short surahs a line more.
+**A surah's title costs the page's letters nothing (2026-12-30).** The heading is the printed mushaf's
+frame (`SurahHeadingPlate`), 1.1 times the letters' size tall and never past a tenth of the page's
+width, over a soft panel that holds the basmalah. Abu picked it from three looks ("1 for the surah name
+but less vertical and 3 for the basmalah"), then asked that it "don't take up more vertical space".
+Every point of its height comes out of the letters, so the two together are held under what the heading
+before the frame took: 49 points where that took 52, at letters of 22. The words beside the two numbers
+(سورة, آياتها) say which is the ayahs. Letters on an iPhone 17 Pro with the bars shown:
+
+| | Page 604 (three surahs) | Page 187 | The 98 pages where a surah opens | The other 506 |
+|---|---|---|---|---|
+| Before the frame | 28.4 | 21.7 | 22.1 | 22.2 |
+| Frame of 12-29 | 24.5 | 22.0 | 22.4 | 22.9 |
+| Now | 30.2 | 22.4 | 23.0 | 22.9 |
+
+No page is smaller than it was with either of the two before it. (The first row also has the older margins
+and line box: see below.)
 
 **What holds the letters down is the height (2026-12-29).** Abu: "Why is our Arabic font for
 mushaf still smaller than other apps??" Other apps show the printed page as wide as the phone:

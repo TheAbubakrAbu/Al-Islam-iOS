@@ -13,11 +13,13 @@ import SwiftUI
 /// every tanween of the Hafs text on 2026-12-13 with no exception; the word card's tanween note
 /// (`TajweedReadingNote.Kind.tanweenStacked` and its two siblings) says the same of each word.
 ///
-/// Every Arabic sample is drawn in the Uthmani hand the mushaf is printed in, whatever the reader's face:
-/// IndoPak and the system face draw every tanween alike, and the page would show nothing. The phone's.
+/// Every Arabic sample is drawn in the Uthmani hand the mushaf is printed in, whatever the reader's face; IN EVERY
+/// FONT sets the two shapes in all five (Abu, 2026-12-30: "basic and indopak ... only supported one type of tanween
+/// instead of both so can we have it support both"). The phone's.
 struct TanweenShapesView: View {
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
@@ -67,23 +69,26 @@ struct TanweenShapesView: View {
     /// The letters that decide each rule, with the shape the mushaf writes before them.
     private struct NextLetterGroup: Identifiable {
         let id: String
-        let letters: String
+        /// Shown only where the map above has no cell for it.
+        var letters: String? = nil
+        /// The map's colour for the rule; nil is its plain ink.
+        var color: Color? = nil
         let shape: String
         let rule: String
     }
 
     private static let groups: [NextLetterGroup] = [
-        NextLetterGroup(id: "throat", letters: "\u{0621} \u{0647} \u{0639} \u{062D} \u{063A} \u{062E}",
+        NextLetterGroup(id: "throat",
               shape: String(localized: "Stacked"), rule: String(localized: "Idhaar: the noon said clearly")),
         NextLetterGroup(id: "wasl", letters: "\u{0671}",
               shape: String(localized: "Stacked"), rule: String(localized: "The noon joined with a kasra")),
-        NextLetterGroup(id: "ynmw", letters: "\u{064A} \u{0646} \u{0645} \u{0648}",
+        NextLetterGroup(id: "ynmw", letters: "\u{064A} \u{0646} \u{0645} \u{0648}", color: LetterMapDiagram.idghaamHue,
               shape: String(localized: "Staggered"), rule: String(localized: "Idghaam: merged, with a hum")),
-        NextLetterGroup(id: "lr", letters: "\u{0644} \u{0631}",
+        NextLetterGroup(id: "lr", letters: "\u{0644} \u{0631}", color: LetterMapDiagram.idghaamHue,
               shape: String(localized: "Staggered"), rule: String(localized: "Idghaam: merged, with no hum")),
-        NextLetterGroup(id: "ikhfaa", letters: "\u{062A} \u{062B} \u{062C} \u{062F} \u{0630} \u{0632} \u{0633} \u{0634} \u{0635} \u{0636} \u{0637} \u{0638} \u{0641} \u{0642} \u{0643}",
+        NextLetterGroup(id: "ikhfaa", color: LetterMapDiagram.ikhfaaHue,
               shape: String(localized: "Staggered"), rule: String(localized: "Ikhfaa: hidden behind a hum")),
-        NextLetterGroup(id: "baa", letters: "\u{0628}",
+        NextLetterGroup(id: "baa", color: LetterMapDiagram.iqlaabHue,
               shape: String(localized: "With a Small Meem"), rule: String(localized: "Iqlaab: said as a meem")),
     ]
 
@@ -112,6 +117,7 @@ struct TanweenShapesView: View {
                 lettersSection
                 ayahEndSection
                 otherMushafsSection
+                everyFontSection
                 placesSection
                 moreSection
             }
@@ -229,22 +235,29 @@ struct TanweenShapesView: View {
 
     private var lettersSection: some View {
         Section {
+            LetterMapDiagram(.noon)
+
             ForEach(Self.groups) { group in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: group.letters)
-                        .font(lettersFace(24, relativeTo: .title2))
-                        .arabicFontDesign(custom: true)
-                        .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
-                        .environment(\.layoutDirection, .rightToLeft)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        RoundedRectangle(cornerRadius: 3, style: .continuous)
+                            .fill((group.color ?? Color.secondary).opacity(group.color == nil ? 0.25 : 0.8))
+                            .frame(width: 10, height: 10)
                         Text(group.rule)
                             .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         Text(group.shape)
                             .font(.caption.weight(.semibold))
                             .foregroundColor(accent)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    if let letters = group.letters {
+                        Text(verbatim: letters)
+                            .font(lettersFace(22, relativeTo: .title2))
+                            .arabicFontDesign(custom: true)
+                            .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
+                            .padding(.leading, 18)
                     }
                 }
                 .padding(.vertical, 2)
@@ -295,6 +308,52 @@ struct TanweenShapesView: View {
                 .fixedSize(horizontal: false, vertical: true)
         } header: {
             Text("IN OTHER MUSHAFS")
+        }
+    }
+
+    // MARK: In every font
+
+    /// The faces of the Arabic Font picker, in its order.
+    private static let faces: [(fontName: String, label: String)] = [
+        (Settings.hafsUthmaniFontName, String(localized: "Uthmani")),
+        (Settings.indopakFontName, String(localized: "Indopak")),
+        (Settings.hijaziFontName, String(localized: "Hijazi")),
+        (Settings.kufiFontName, String(localized: "Kufi")),
+        (Settings.systemArabicFontName, String(localized: "Basic")),
+    ]
+
+    private var everyFontSection: some View {
+        Section {
+            OneRow {
+                SummaryTileGrid(columns: typeSize.isAccessibilitySize ? 2 : 5, spacing: 8, columnSpacing: 6) {
+                    ForEach(Self.faces, id: \.fontName) { face in
+                        VStack(spacing: 2) {
+                            ForEach(["\u{0628}\u{064C}", "\u{0628}\u{065E}"], id: \.self) { shape in
+                                Text(verbatim: shape)
+                                    .font(Font.arabic(face.fontName, size: 28, relativeTo: .title))
+                                    .arabicFontDesign(custom: true)
+                                    .foregroundColor(accent)
+                                    .frame(height: 50)
+                            }
+                            Text(verbatim: face.label)
+                                .font(.caption2.weight(.semibold))
+                                .foregroundColor(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.10)))
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text(verbatim: face.label))
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        } header: {
+            Text("IN EVERY FONT")
+        } footer: {
+            Text("Stacked above, staggered below. Every Arabic font of the app writes both.")
         }
     }
 

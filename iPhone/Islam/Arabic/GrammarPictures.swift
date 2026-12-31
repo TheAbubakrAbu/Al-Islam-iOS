@@ -631,6 +631,7 @@ struct GrammarPicturesView: View {
     var body: some View {
         List {
             Group {
+                SceneSection(scene: "studyDesk")
                 if let book { pictures(book) }
             }
             .themedListRowBackground()

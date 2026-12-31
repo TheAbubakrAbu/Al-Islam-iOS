@@ -93,6 +93,16 @@ struct QuranNumbers {
 enum QuranNumbersTopic: String, StatsTopic {
     case mushaf, surahs, ayahs, revelation
 
+    /// The painting over each part's card.
+    var scene: String {
+        switch self {
+        case .mushaf: return "openMushaf"
+        case .surahs: return "writing"
+        case .ayahs: return "reedPen"
+        case .revelation: return "hira"
+        }
+    }
+
     var id: String { rawValue }
 
     var title: String {
@@ -228,7 +238,7 @@ struct QuranInNumbersView: View {
                 message: String(localized: "Every figure is counted from the text the reader uses. Slide a finger across any picture to read it.")
             ) {
                 StatsTopicChips(topic: $topic)
-            })
+            }.scene(topic.scene).folding(.message))
             .id(Self.top)
 
             // With the part the page opens on. Another part is asked for by name, and starts under the chips.

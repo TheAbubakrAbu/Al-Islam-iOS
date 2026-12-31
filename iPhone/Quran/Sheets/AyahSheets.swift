@@ -17,13 +17,14 @@ enum AyahSecondarySheet: String, Identifiable {
     case surahInfo
     var id: String { rawValue }
 
-    /// Whether the sheet rises at the large detent whatever the sheet beneath it did: the share editor
-    /// when it opens on its card, About this Surah, a long read the reader opens full height too, and
-    /// the reciter list, which names the current reciter under its title (Abu, 2026-12-13).
+    /// Whether the sheet rises at the large detent whatever the sheet beneath it did: the share editor when it
+    /// opens on its card, the reciter list, which names the current reciter under its title (Abu, 2026-12-13), and
+    /// every sheet you came to READ (Abu's rule, 2026-11-09: "if it can all fit ... it should open half, else ...
+    /// open full screen"). At half height Tafsir showed none of the tafsir (2026-12-31).
     var opensLarge: Bool {
         switch self {
         case .share: return ShareAyahSheet.opensLarge()
-        case .surahInfo, .reciter: return true
+        case .surahInfo, .reciter, .tafsir, .similarAyahs, .mutashabihat, .qiraah, .translations, .selectText: return true
         default: return false
         }
     }
@@ -79,14 +80,18 @@ struct AyahRowSheetRequest: Identifiable {
     /// body, which presents the sheet, re-evaluates on every reader change while the sheet is up.
     /// False for every other kind (they open medium, or set their own detents).
     let opensLarge: Bool
+    /// Whether the ACTIONS sheet's card folds its translations, decided with the height.
+    let foldsTranslations: Bool
 
     init(surah: Surah, ayah: Ayah, kind: AyahRowSheetKind) {
         self.surah = surah
         self.ayah = ayah
         self.kind = kind
         if case .actions = kind {
-            opensLarge = AyahActionsSheet.opensLarge(surah: surah, ayah: ayah)
+            foldsTranslations = AyahActionsSheet.foldsTranslations(surah: surah, ayah: ayah)
+            opensLarge = AyahActionsSheet.opensLarge(surah: surah, ayah: ayah, folded: foldsTranslations)
         } else {
+            foldsTranslations = false
             opensLarge = false
         }
     }
@@ -140,6 +145,7 @@ struct AyahRowSheetContent: View {
                 // now (the page reader routes its sheets here too), so the mode decides.
                 AyahActionsSheet(surah: surah, ayah: ayah, onRequestSheet: onRequestSecondary,
                                  offersWordByWord: !settings.quranPageMode, opensLarge: request.opensLarge,
+                                 foldsTranslations: request.foldsTranslations,
                                  onSelectAyahs: onSelectAyahs)
                     .smallMediumSheetPresentation(startLarge: request.opensLarge)
 
@@ -398,6 +404,16 @@ struct AyahPreviewCard: View {
     /// the comparison sheets' Hafs row), so the card above it must match ("Al-Fatihah 1:2" over
     /// Warsh's ar-Rahman ar-Rahim read as the wrong verse).
     var drawsHafs: Bool = false
+    /// Start with the translations folded to the first lines of the reader's own, Show More under them.
+    var foldsTranslations: Bool = false
+    @State private var showsAllTranslations = false
+    private var isFolded: Bool { foldsTranslations && !showsAllTranslations }
+
+    /// More than about three lines of one translation: over a tafsir, that much and its neighbor push the commentary
+    /// off the screen, so they start folded there.
+    static func hasLongTranslations(_ ayahs: [Ayah]) -> Bool {
+        ayahs.reduce(0) { $0 + $1.textEnglishMustafa.count } > 180
+    }
 
     /// Hafs on screen: the reader's riwayah, or this card's own choice (`drawsHafs`).
     private var showsHafs: Bool { drawsHafs || settings.isHafsDisplay }
@@ -729,7 +745,7 @@ struct AyahPreviewCard: View {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)
 
-            ForEach(translationBlocks) { block in
+            ForEach(isFolded ? Array(translationBlocks.prefix(1)) : translationBlocks) { block in
                 VStack(alignment: .leading, spacing: Self.translationNameSpacing) {
                     Text(block.name)
                         .font(.caption2.weight(.semibold))
@@ -741,11 +757,12 @@ struct AyahPreviewCard: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
+                            .lineLimit(isFolded ? 2 : nil)
                             .fixedSize(horizontal: false, vertical: true)
                             .opensFootnotes(block.notes, accent: settings.accentColor.accent1)
                     }
 
-                    if !block.notes.isEmpty {
+                    if !isFolded, !block.notes.isEmpty {
                         FootnotesDisclosure(count: block.notes.count, size: Self.captionSize, accent: settings.accentColor.accent1) {
                             FootnoteList(notes: block.notes, size: Self.captionSize, accent: settings.accentColor.accent1)
                         }
@@ -756,6 +773,23 @@ struct AyahPreviewCard: View {
                 // Each translation in its own direction, whatever the interface's.
                 .contentDirection(of: block.text)
                 .padding(.top, Self.translationTopPadding)
+            }
+
+            if foldsTranslations, !translationBlocks.isEmpty {
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) { showsAllTranslations.toggle() }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(showsAllTranslations ? "Show Less" : "Show More")
+                        Image(systemName: showsAllTranslations ? "chevron.up" : "chevron.down")
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(settings.accentColor.accent1)
+                    .padding(.vertical, 4)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -1083,6 +1117,8 @@ struct AyahActionsSheet: View {
     /// The detent this sheet opened at (`AyahRowSheetRequest.opensLarge`), so a sheet stacked on it
     /// (`StackedSecondaryPresentation`) rises to the same height instead of deciding again.
     var opensLarge: Bool = false
+    /// The card starts with its translations folded behind Show More (`AyahActionsSheet.foldsTranslations`).
+    var foldsTranslations: Bool = false
     /// Starts the reader's select mode with this ayah checked (the "Select Ayahs" tile). Nil where
     /// the host has no select mode, or is already in it: no tile then.
     var onSelectAyahs: (() -> Void)? = nil
@@ -1168,7 +1204,7 @@ struct AyahActionsSheet: View {
     /// size with no action in sight and a short one at a huge card size folded in half; the proxy
     /// (`opensLargeByLength`) is the fallback when there is no portrait window to measure against.
     /// Phones only: `SheetPresentationModifier` presents large on every other idiom regardless.
-    static func opensLarge(surah: Surah, ayah: Ayah) -> Bool {
+    static func opensLarge(surah: Surah, ayah: Ayah, folded: Bool = false) -> Bool {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
         guard let window = ayahSheetKeyWindow(),
               window.bounds.width > 0, window.bounds.height > window.bounds.width else {
@@ -1177,7 +1213,7 @@ struct AyahActionsSheet: View {
         let recorded = AyahSheetMediumRoom.recorded(for: window)
         var room = recorded ?? mediumDetentRoomEstimate(in: window)
         if PlaybackVisibility.shared.showsNowPlaying { room -= nowPlayingBarAllowance }
-        let card = AyahPreviewCard(surah: surah, ayahs: [ayah])
+        let card = AyahPreviewCard(surah: surah, ayahs: [ayah], foldsTranslations: folded)
             .estimatedHeight(width: sheetWidth(in: window) - 2 * contentHorizontalPadding)
         let needed = contentTopPadding + card + contentSpacing + firstActionRowHeight + fitAllowance
         #if DEBUG
@@ -1190,6 +1226,23 @@ struct AyahActionsSheet: View {
         #endif
         return needed > room
     }
+
+    /// Whether the card starts with its translations folded: when, even at full height, the whole card would push
+    /// Play, Bookmark, Note, Copy and Share off the screen (2:255 did, by a whole screen). The Arabic is never
+    /// folded, and an ayah that leaves the buttons in view shows everything. The hadith's sheet folds too.
+    static func foldsTranslations(surah: Surah, ayah: Ayah) -> Bool {
+        guard UIDevice.current.userInterfaceIdiom == .phone, let window = ayahSheetKeyWindow(),
+              window.bounds.width > 0, window.bounds.height > window.bounds.width else { return false }
+        var room = window.bounds.height - window.safeAreaInsets.top - largeSheetBar - mainActionsHeight
+        if PlaybackVisibility.shared.showsNowPlaying { room -= nowPlayingBarAllowance }
+        return AyahPreviewCard(surah: surah, ayahs: [ayah])
+            .estimatedHeight(width: sheetWidth(in: window) - 2 * contentHorizontalPadding) > room
+    }
+
+    /// From the safe area's top to the card, at the large detent.
+    private static let largeSheetBar: CGFloat = 78
+    /// The Listen panel, the marks under it and the gaps around them.
+    private static let mainActionsHeight: CGFloat = 250
 
     /// The width the sheet lays its content out in: the window's, less 8 pt on iOS 26, whose sheets
     /// inset their scrolling content by 4 pt a side (the card measured 40 pt narrower than the window
@@ -1900,9 +1953,9 @@ struct AyahActionsSheet: View {
                 VStack(spacing: Self.contentSpacing) {
                     // The ayah itself, so the sheet says what you tapped rather than only naming it - the
                     // same card the tafsir sheet shows (word taps, plain-text toggle, translation, note).
-                    AyahPreviewCard(surah: surah, ayahs: [ayah])
+                    AyahPreviewCard(surah: surah, ayahs: [ayah], foldsTranslations: foldsTranslations)
                         .ayahSheetFitProbe("card") { width in
-                            AyahPreviewCard(surah: surah, ayahs: [ayah]).estimatedHeight(width: width)
+                            AyahPreviewCard(surah: surah, ayahs: [ayah], foldsTranslations: foldsTranslations).estimatedHeight(width: width)
                         }
 
                     if settings.isHafsDisplay {

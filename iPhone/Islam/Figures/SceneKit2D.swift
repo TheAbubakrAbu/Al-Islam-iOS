@@ -387,12 +387,16 @@ struct SceneCanvas: View, Equatable {
     var band: CGFloat? = nil
     /// The picture in this shape instead of its own 16 by 9, cut at the same place as a band.
     var ratio: CGFloat? = nil
+    /// Whatever size it is offered, cut like a band: a card's top, as tall as the words on it.
+    var fills = false
 
-    static func == (a: SceneCanvas, b: SceneCanvas) -> Bool { a.scene == b.scene && a.band == b.band && a.ratio == b.ratio }
+    static func == (a: SceneCanvas, b: SceneCanvas) -> Bool { a.scene == b.scene && a.band == b.band && a.ratio == b.ratio && a.fills == b.fills }
 
     var body: some View {
         // No ratio at all for the band: a ratio of nil means the canvas's own square.
-        if let band {
+        if fills {
+            canvas
+        } else if let band {
             canvas.frame(maxWidth: .infinity).frame(height: band)
         } else {
             canvas.aspectRatio(ratio ?? ScenePainter.size.width / ScenePainter.size.height, contentMode: .fit)
@@ -404,7 +408,7 @@ struct SceneCanvas: View, Equatable {
             guard let paint = ArticleScenes.all[scene] else { return }
             var inner = context
             let scale = max(size.width / ScenePainter.size.width, size.height / ScenePainter.size.height)
-            inner.translateBy(x: (size.width - ScenePainter.size.width * scale) / 2, y: (size.height - ScenePainter.size.height * scale) * (band == nil && ratio == nil ? 0.5 : 0.7))
+            inner.translateBy(x: (size.width - ScenePainter.size.width * scale) / 2, y: (size.height - ScenePainter.size.height * scale) * (band == nil && ratio == nil && !fills ? 0.5 : ArticleScenes.cut[scene] ?? 0.7))
             inner.scaleBy(x: scale, y: scale)
             paint(ScenePainter(c: inner))
         }

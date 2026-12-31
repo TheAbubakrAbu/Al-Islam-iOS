@@ -2721,7 +2721,7 @@ private struct AirportRow: View {
                 .foregroundColor(.white)
                 .frame(width: 50, height: 30)
                 .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(TravelingModeBanner.fill(for: settings.accentColor.color, dark: colorScheme == .dark)))
+                    .fill(settings.accentColor.color.underWhiteText(dark: colorScheme == .dark)))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {

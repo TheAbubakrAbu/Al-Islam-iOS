@@ -4588,13 +4588,6 @@ extension Settings {
     /// Whether any prayer was ever marked. The first marked day ends the look.
     var hasTrackedPrayers: Bool { loadPrayerTracker().contains { !$0.value.isEmpty } }
 
-    /// Simple Mode's gate for the Adhan tab's PRAYER TRACKER: any mark within the last
-    /// `SimpleMode.trackerWindowDays`. Cheap enough for the countdown tick that re-renders the tab:
-    /// the tracker is cached, and this is at most fourteen lookups into it.
-    func trackerMarkedRecently(now: Date = Date()) -> Bool {
-        SimpleMode.markedRecently(loadPrayerTracker(), today: now, dayKey: prayerTrackerKey(for:))
-    }
-
     /// Every canonical prayer recorded on the day, with its mark. See `canonicalMarks(of:)`.
     /// The last day asked for is memoized until the next tracker write (`trackerGeneration` bumps on
     /// every save): the tracker card and the prayer list resolve the same day a dozen times per pass

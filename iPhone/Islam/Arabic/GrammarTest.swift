@@ -320,6 +320,7 @@ struct GrammarTestSources {
                 switch item {
                 case .example(let example): examples.append(example)
                 case .words(let list): lists.append(list.map { ($0, Self.says($0.english)) })
+                case .figure(.pair(let first, let second)): examples += [first.example, second.example]
                 case .text, .figure: break
                 }
             }

@@ -222,10 +222,10 @@ struct PhraseJunction: Equatable {
         return ayah.rawArabicText(surahId: parts[0], qiraahOverride: "")
     }
 
-    /// The first of an ayah's phrases (the pack's order, longest first) whose ayahs part, and its number of ways.
-    static func first(in phrases: [MutashabihatStore.Phrase], originKey: String) -> (phrase: MutashabihatStore.Phrase, ways: Int)? {
+    /// The first of an ayah's phrases (the pack's order, longest first) whose ayahs part, and where.
+    static func first(in phrases: [MutashabihatStore.Phrase], originKey: String) -> (phrase: MutashabihatStore.Phrase, junction: PhraseJunction)? {
         for phrase in phrases {
-            if let junction = of(phrase, originKey: originKey, text: hafsText) { return (phrase, junction.ways.count) }
+            if let junction = of(phrase, originKey: originKey, text: hafsText) { return (phrase, junction) }
         }
         return nil
     }
@@ -262,6 +262,10 @@ struct PhraseWay: Identifiable, Equatable {
     let ends: Bool
     /// The ayah the page was opened from takes this way.
     let isOrigin: Bool
+
+    /// The ayahs of this way beside the page's own, which the map names "This ayah": it was listed by its number
+    /// as well (2026-12-31).
+    func others(than originKey: String) -> [String] { keys.filter { $0 != originKey } }
 
     /// The way's colour, on the map and on its words in the ayahs under it. Text colours, 4.5:1 and over on their
     /// card in light and dark: the system's own teal, mint and orange are too faint for words on white.
@@ -309,7 +313,7 @@ struct PhraseWay: Identifiable, Equatable {
 
 /// The phrase as one road and the ways that leave it, drawn as a line map: the words all the ayahs
 /// share at the junction, then a coloured line to each way they go on. A tap on a way finds it in the list.
-private struct PhraseWaysMap: View {
+struct PhraseWaysMap: View {
     private let settings = Settings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.appearance) private var appearance
@@ -317,18 +321,23 @@ private struct PhraseWaysMap: View {
     @Environment(\.layoutDirection) private var interfaceDirection
 
     let junction: PhraseJunction
+    /// The ayah the page is about, which its way names "This ayah" and never by its number as well.
+    let originKey: String
     /// An ayah's name in the list ("Al-Baqarah 2:275").
     let name: (String) -> String
+    /// How many ways show before "Show All".
+    var shortCount = 5
+    /// What a tap on a way does, for VoiceOver.
+    var hint = Text("Finds it in the list below")
     let open: (PhraseWay) -> Void
 
     @State private var showsAll = false
 
-    /// How many ways show before "Show All", and how many of the shared words lead to the junction.
-    private static let shortCount = 5
+    /// How many of the shared words lead to the junction.
     private static let leadCount = 4
 
     private var ways: [PhraseWay] { junction.ways }
-    private var shown: [PhraseWay] { showsAll || ways.count <= Self.shortCount + 1 ? ways : Array(ways.prefix(Self.shortCount)) }
+    private var shown: [PhraseWay] { showsAll || ways.count <= shortCount + 1 ? ways : Array(ways.prefix(shortCount)) }
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
@@ -351,7 +360,7 @@ private struct PhraseWaysMap: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(spoken(way))
-                .accessibilityHint(Text("Finds it in the list below"))
+                .accessibilityHint(hint)
             }
 
             if shown.count < ways.count {
@@ -416,8 +425,9 @@ private struct PhraseWaysMap: View {
 
     /// The first two places by name, then how many more.
     private func places(_ way: PhraseWay) -> String {
-        var parts = way.keys.prefix(2).map(name)
-        if way.keys.count > 2 { parts.append(String(localized: "\(way.keys.count - 2) more")) }
+        let others = way.others(than: originKey)
+        var parts = others.prefix(2).map(name)
+        if others.count > 2 { parts.append(String(localized: "\(others.count - 2) more")) }
         if way.isOrigin { parts.insert(String(localized: "This ayah"), at: 0) }
         return parts.joined(separator: " · ")
     }
@@ -491,6 +501,52 @@ private struct PhraseWayRail: View {
 
 // MARK: - The phrases of one ayah
 
+/// The surahs a phrase is in, as marks along the 114, al-Fatihah at the right. One small drawing, for a row of
+/// a long list; the phrase's own page gives it a finger.
+struct PhraseSurahStrip: View {
+    let phrase: MutashabihatStore.Phrase
+    var tap: ((Int) -> Void)? = nil
+    var isRead = false
+
+    @Environment(\.appearance) private var appearance
+
+    private var height: CGFloat { isRead ? 22 : 12 }
+
+    var body: some View {
+        let counts = phrase.occurrences.reduce(into: [Int: Int]()) { counts, place in
+            if let surah = place.key.split(separator: ":").first.flatMap({ Int($0) }) { counts[surah, default: 0] += place.value.count }
+        }
+        HeightFromWidth(height: { _ in height }) {
+            GeometryReader { geometry in
+                let size = geometry.size, step = size.width / 114, wide = max(step, 3.5)
+                let left = { (surah: Int) in min(max(size.width - step * (CGFloat(surah) - 0.5) - wide / 2, 0), size.width - wide) }
+                ZStack(alignment: .topLeading) {
+                    Canvas { context, _ in
+                        context.fill(Path(roundedRect: CGRect(x: 0, y: size.height / 2 - 1.5, width: size.width, height: 3), cornerRadius: 1.5),
+                                     with: .color(Color.primary.opacity(0.1)))
+                        for surah in counts.keys {
+                            context.fill(Path(roundedRect: CGRect(x: left(surah), y: 0, width: wide, height: size.height), cornerRadius: 1.5),
+                                         with: .color(appearance.accent.opacity(0.85)))
+                        }
+                    }
+                    if isRead {
+                        PictureScrub<Int>(find: { point in
+                            let spots = counts.keys.map { PictureSpot(id: $0, frame: CGRect(x: left($0), y: 0, width: wide, height: size.height), corner: 1.5) }
+                            return spots.min { abs($0.frame.midX - point.x) < abs($1.frame.midX - point.x) }
+                        }, callout: { surah in
+                            let count = counts[surah] ?? 0
+                            return DataCallout("\(surah). \(QuranData.shared.surah(surah)?.displayName ?? "")",
+                                               value: count == 1 ? String(localized: "\(count) time") : String(localized: "\(count) times"))
+                        }, tap: tap)
+                    }
+                }
+            }
+        }
+        // The line under it says how many surahs.
+        .accessibilityHidden(true)
+    }
+}
+
 /// The rows of the Similar Ayahs sheet's "Repeated Phrases" tab: each phrase this ayah shares, with
 /// how widely it repeats, opening the full list of its occurrences.
 struct MutashabihatRows: View {
@@ -524,6 +580,8 @@ struct MutashabihatRows: View {
                         // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                         .environment(\.layoutDirection, .leftToRight)
 
+                    if phrase.surahCount > 1 { PhraseSurahStrip(phrase: phrase) }
+
                     Text(Self.summary(phrase))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -556,6 +614,8 @@ struct PhraseOccurrencesView: View {
     let phrase: MutashabihatStore.Phrase
     /// The ayah the list was opened from, marked in the list.
     var originKey: String? = nil
+    /// An ayah of it to open on: a way tapped on the Similar Ayahs sheet's map.
+    var landing: String? = nil
     /// The ayah rows' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
     @State private var rowSheet: AyahRowSheetRequest?
     /// The reader's Compact switch (`SurahView.compactRows`, the same key), at the top of the ayahs.
@@ -618,6 +678,13 @@ struct PhraseOccurrencesView: View {
                         // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                         .environment(\.layoutDirection, .leftToRight)
 
+                    if phrase.surahCount > 1 {
+                        PhraseSurahStrip(phrase: phrase, tap: { surah in
+                            guard let row = list.first(where: { $0.surah.id == surah }) else { return }
+                            withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.35)) { proxy.scrollTo(row.key, anchor: .center) }
+                        }, isRead: true)
+                    }
+
                     Text(MutashabihatRows.summary(phrase))
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -629,7 +696,7 @@ struct PhraseOccurrencesView: View {
             if let junction {
                 Section(header: SectionPillHeader(title: String(localized: "WHERE THEY PART"), count: junction.ways.count),
                         footer: Text("All these ayahs share the words at the top, then each line goes its own way. When you recite from memory, slow down at this spot.")) {
-                    PhraseWaysMap(junction: junction,
+                    PhraseWaysMap(junction: junction, originKey: originKey ?? phrase.sourceKey,
                                   name: { key in list.first { $0.key == key }.map { "\($0.surah.displayName) \(key)" } ?? key },
                                   open: { way in
                                       guard let key = way.keys.first(where: { $0 == originKey }) ?? way.keys.first else { return }
@@ -662,6 +729,12 @@ struct PhraseOccurrencesView: View {
         .navigationTitle("Repeated Phrase")
         .navigationBarTitleDisplayMode(.inline)
         .listedAyahSheets($rowSheet)
+        .task {
+            guard let landing else { return }
+            // Once the page has slid in: a scroll during the push is thrown away.
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.35)) { proxy.scrollTo(landing, anchor: .center) }
+        }
         }
     }
 }

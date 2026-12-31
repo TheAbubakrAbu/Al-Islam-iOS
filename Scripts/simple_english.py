@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Write the app's English without its transliteration marks: en-GS.lproj, beside en.lproj, in each target.
+"""Write the app's English without its transliteration marks: en-UM.lproj, beside en.lproj, in each target.
 
 The reader turns the marks off in Settings > Tashkeel and Marks (Abu, 2026-12-24), and the app then opens in
-"en-GS", a second English table (`AppLanguage.simpleEnglish`, Localization.swift, which says why that name:
-App Store Connect takes a language with a real country and nothing else). Nobody keeps that table: this phase
+"en-UM", a second English table (`AppLanguage.simpleEnglish`, Localization.swift, which says why that name:
+App Store Connect refused two others). Nobody keeps that table: this phase
 makes it from the marked one at every build, so a text that gets its marks today has its plain form in the
 same build.
 
@@ -32,8 +32,8 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 
-LPROJ = "en-GS.lproj"
-RETIRED = "en-simple.lproj"      # its name until 2026-12-29, still in a product built before (ITMS-90176)
+LPROJ = "en-UM.lproj"
+RETIRED = ("en-simple.lproj", "en-GS.lproj")      # its names until 2026-12-30, still in a product built before (ITMS-90176)
 TABLE = "Localizable.strings"
 PLURALS = "Localizable.stringsdict"
 DATA_PACK = "DataStrings.deflate"
@@ -111,11 +111,12 @@ def simple_table(english, keys):
 
 
 def write(product, keys, data_keys=()):
-    """Make en-GS.lproj in `product` from its en.lproj. `keys` are the target's texts, `data_keys` those
+    """Make en-UM.lproj in `product` from its en.lproj. `keys` are the target's texts, `data_keys` those
     that ship in DataStrings.deflate. Returns (texts, bytes)."""
     source, target = os.path.join(product, "en.lproj"), os.path.join(product, LPROJ)
     os.makedirs(target, exist_ok=True)
-    shutil.rmtree(os.path.join(product, RETIRED), ignore_errors=True)
+    for name in RETIRED:
+        shutil.rmtree(os.path.join(product, name), ignore_errors=True)
     table = simple_table(load(os.path.join(source, TABLE)), keys)
     files = {TABLE: plistlib.dumps(table, fmt=plistlib.FMT_BINARY)}
     plurals = load(os.path.join(source, PLURALS))

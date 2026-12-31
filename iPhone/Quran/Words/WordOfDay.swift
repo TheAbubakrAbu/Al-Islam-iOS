@@ -249,6 +249,8 @@ struct WordOfDayDetailView: View {
         var surahs = 0
         var meccan = 0
         var medinan = 0
+        /// How many times in each surah.
+        var counts: [Int: Int] = [:]
     }
 
     /// The anchor token's root and dictionary form with every location of each, from the
@@ -267,22 +269,21 @@ struct WordOfDayDetailView: View {
     /// from here, so a "Show more" tap costs one body over a stored array instead of 170 ayah
     /// lookups and a root walk per evaluation.
     @State private var rows: [Row] = []
-    @State private var spread = Spread()
     @State private var morphology: Morphology?
 
-    private static func spread(of rows: [Row]) -> Spread {
+    /// From the word alone, so the drawing is there on the first frame and not once the ayahs have been looked up.
+    private var spread: Spread {
         var out = Spread()
-        var seen: Set<Int> = []
-        out.ayahs = rows.count
-        for row in rows {
-            seen.insert(row.surah.id)
-            if row.surah.type.lowercased().hasPrefix("mad") {
-                out.medinan += row.tokens.count
+        out.ayahs = word.occurrences.count
+        for occurrence in word.occurrences {
+            out.counts[occurrence.surah, default: 0] += occurrence.tokens.count
+            if QuranData.shared.surah(occurrence.surah)?.type.lowercased().hasPrefix("mad") == true {
+                out.medinan += occurrence.tokens.count
             } else {
-                out.meccan += row.tokens.count
+                out.meccan += occurrence.tokens.count
             }
         }
-        out.surahs = seen.count
+        out.surahs = out.counts.count
         return out
     }
 
@@ -292,7 +293,9 @@ struct WordOfDayDetailView: View {
         let _ = RenderCounter.hit("WordOfDayDetailView")
         let shown = Array(rows.prefix(visibleCount))
         let remaining = rows.count - shown.count
+        let counts = spread.counts
 
+        ScrollViewReader { proxy in
         List {
             Section {
                 hero
@@ -312,29 +315,36 @@ struct WordOfDayDetailView: View {
                 }
             }
 
-            Section(header: Text("ACROSS THE QURAN")) {
-                // Three equals: they shrink together, then stack, never one label shrunk alone (Abu,
-                // 2026-12-10: "it's chopped"). Equal columns, so the fit is judged by the widest.
-                ShrinkTogether {
-                    SummaryTileGrid(columns: 3, spacing: 0) { stats }
-                        .overlay {
-                            HStack(spacing: 0) {
-                                Color.clear
-                                Divider()
-                                Color.clear
-                                Divider()
-                                Color.clear
-                            }
-                        }
-                } fallback: {
-                    VStack(spacing: 12) { stats }
+            // Where it falls, drawn (2026-12-30); a word of a few places keeps its three numbers.
+            if SurahSpread.isWorthDrawing(counts) {
+                Section {
+                    SurahSpread(counts: counts, unit: { $0 == 1 ? String(localized: "\($0) time") : String(localized: "\($0) times") }) { surah in
+                        go(to: surah, proxy)
+                    }
+                    makkiAndMadani
                 }
-                .padding(.vertical, 4)
+            } else {
+                Section(header: Text("ACROSS THE QURAN")) {
+                    // Three equals: they shrink together, then stack, never one label shrunk alone (Abu,
+                    // 2026-12-10: "it's chopped"). Equal columns, so the fit is judged by the widest.
+                    ShrinkTogether {
+                        SummaryTileGrid(columns: 3, spacing: 0) { stats }
+                            .overlay {
+                                HStack(spacing: 0) {
+                                    Color.clear
+                                    Divider()
+                                    Color.clear
+                                    Divider()
+                                    Color.clear
+                                }
+                            }
+                    } fallback: {
+                        VStack(spacing: 12) { stats }
+                    }
+                    .padding(.vertical, 4)
 
-                Text("\(spread.meccan) in Meccan surahs · \(spread.medinan) in Medinan surahs")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    makkiAndMadani
+                }
             }
 
             morphologySection
@@ -342,6 +352,7 @@ struct WordOfDayDetailView: View {
             Section(header: SectionPillHeader(title: String(localized: "WHERE IT APPEARS"), count: rows.count, compactToggle: $compactRows)) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, row in
                     occurrenceRow(row, isFirst: index == 0)
+                        .id(row.id)
                 }
                 if remaining > 0 {
                     Button {
@@ -361,6 +372,7 @@ struct WordOfDayDetailView: View {
             ) { EmptyView() }
         }
         .applyConditionalListStyle()
+        }
         // A word opened from the index on any other day is not the word OF the day.
         .navigationTitle(isToday ? String(localized: "Word of the Day") : word.meaning)
         .navigationBarTitleDisplayMode(.inline)
@@ -372,6 +384,35 @@ struct WordOfDayDetailView: View {
         WordOfDayStore.shared.entryIfLoaded()?.id == word.id
     }
 
+    /// To a surah's first ayah in the list, its batch drawn first: the list is scrolled a turn after its rows change.
+    private func go(to surah: Int, _ proxy: ScrollViewProxy) {
+        guard let index = rows.firstIndex(where: { $0.surah.id == surah }) else { return }
+        let id = rows[index].id
+        if index >= visibleCount { visibleCount = index + Self.firstBatch }
+        DispatchQueue.main.async {
+            withAnimation(.easeInOut) { proxy.scrollTo(id, anchor: .top) }
+        }
+    }
+
+    /// The word's uses, split by where the surahs that hold them came down.
+    private var makkiAndMadani: some View {
+        let spread = spread
+        let accent = settings.accentColor.color
+        let sides = [(String(localized: "Makki"), accent, spread.meccan), (String(localized: "Madani"), madaniInk, spread.medinan)]
+        return VStack(alignment: .leading, spacing: 8) {
+            if word.count > 1 {
+                Text("\(word.count) times in the Quran")
+                    .font(.subheadline.weight(.semibold))
+            }
+            DataSplitBar(parts: sides.filter { $0.2 > 0 }.map { name, color, count in
+                DataSplitBar.Part(id: name, value: Double(count), color: color,
+                                  spoken: count == 1 ? String(localized: "\(count) time") : String(localized: "\(count) times"), heading: name)
+            })
+            FlowLegend(items: sides)
+        }
+        .padding(.vertical, 6)
+    }
+
     @MainActor
     private func derive() async {
         let data = QuranData.shared
@@ -381,7 +422,6 @@ struct WordOfDayDetailView: View {
             return Row(surah: surah, ayah: ayah, tokens: occurrence.tokens)
         }
         rows = resolved
-        spread = Self.spread(of: resolved)
         let word = self.word
         morphology = await Task.detached(priority: .userInitiated) { () -> Morphology in
             let store = MorphologyStore.shared
@@ -468,10 +508,12 @@ struct WordOfDayDetailView: View {
                             title: String(localized: "Root \(root.root.letters)"),
                             locations: morphology.rootLocations,
                             highlight: WordLocation(surah: word.surah, ayah: word.ayah, token: word.token),
+                            rootID: root.id,
                             onOpenAyah: onOpenAyah
                         )
                     }) {
-                        morphologyRow(label: String(localized: "Root"), arabic: root.root.letters, count: morphology.rootLocations.count)
+                        morphologyRow(label: String(localized: "Root"), arabic: root.root.letters, count: morphology.rootLocations.count,
+                                      meaning: RootMeaningStore.shared.meaning(ofRoot: root.id)?.meaning)
                     }
                 }
                 if let lemma = morphology.lemma {
@@ -490,17 +532,27 @@ struct WordOfDayDetailView: View {
         }
     }
 
-    private func morphologyRow(label: String, arabic: String, count: Int) -> some View {
-        HStack(spacing: 10) {
-            Text(label)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text(arabic)
-                .font(Font.arabic(arabicFontName, size: 22))
-                .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
-                .lineLimit(1)
-            Spacer()
-            CountPill(count: count)
+    private func morphologyRow(label: String, arabic: String, count: Int, meaning: String? = nil) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Text(label)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(arabic)
+                    .font(Font.arabic(arabicFontName, size: 22))
+                    .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
+                    .lineLimit(1)
+                Spacer()
+                CountPill(count: count)
+            }
+            if let meaning {
+                Text(verbatim: meaning)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .leftToRightContent()
+            }
         }
         .padding(.vertical, 2)
     }

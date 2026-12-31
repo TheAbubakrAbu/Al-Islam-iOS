@@ -5,6 +5,25 @@ import SwiftUI
 // lines of family and of teaching, dates, places and counts. No Companion is drawn, and no dispute is scored.
 extension ArticleFigures {
     static let morePeople: [String: ArticleFigure] = [
+        // MARK: The Prophet's children
+        // Ibn al-Qayyim, Zad al-Ma'ad 1/100-101; Ibn Sa'd 1/133-135 and 8/26-38; al-Bukhari 4240; Abu Dawud 3187.
+        "prophetChildren": ArticleFigure("His children, and theirs", note: "All but Fāṭimah died in his lifetime, and his descendants come through her. Which of the three younger daughters was born first is disputed.", .kin(FigureKin(people: [
+            .init("khadijah", "Khadījah", row: 0, x: 0.17, paint: 6), .init("muhammad", "Muḥammad \u{FDFA}", row: 0, x: 0.52, paint: 1), .init("mariyah", "Māriyah", row: 0, x: 0.87, paint: 5),
+            .init("qasim", "Al-Qāsim\nʿAbdullāh", row: 1, x: 0.17, of: ["muhammad"], paint: 6, note: "died small"), .init("ibrahim", "Ibrāhīm", row: 1, x: 0.87, of: ["muhammad", "mariyah"], paint: 5, note: "lived 18 months"),
+            .init("zaynab", "Zaynab", row: 2.3, x: 0.13, of: ["muhammad"], paint: 6, note: "died 8 AH", trunk: 1.25), .init("ruqayyah", "Ruqayyah", row: 2.3, x: 0.385, of: ["muhammad"], paint: 6, note: "died 2 AH", trunk: 1.25),
+            .init("ummkulthum", "Umm\nKulthūm", row: 2.3, x: 0.64, of: ["muhammad"], paint: 6, note: "died 9 AH", trunk: 1.25), .init("fatimah", "Fāṭimah", row: 2.3, x: 0.89, of: ["muhammad"], paint: 6, note: "died 11 AH", trunk: 1.25),
+            .init("abulas", "Abū al-ʿĀṣ", row: 3.3, x: 0.13), .init("uthman", "ʿUthmān", row: 3.3, x: 0.51, note: "one after the other"), .init("ali", "ʿAlī", row: 3.3, x: 0.89),
+            .init("zaynabs", "ʿAlī\nUmāmah", row: 4.3, x: 0.13, of: ["abulas"], paint: 3), .init("ruqayyahs", "ʿAbdullāh", row: 4.3, x: 0.42, of: ["uthman"], paint: 3, note: "with Ruqayyah"),
+            .init("fatimahs", "Al-Ḥasan\nAl-Ḥusayn\nUmm Kulthūm\nZaynab", row: 4.3, x: 0.84, of: ["ali"], paint: 3),
+        ], couples: [("muhammad", "khadijah"), ("zaynab", "abulas"), ("ruqayyah", "uthman"), ("ummkulthum", "uthman"), ("fatimah", "ali")], rowHeight: 76, legend: [("Khadījah\u{2019}s", 6), ("Māriyah\u{2019}s", 5), ("His grandchildren", 3)]))),
+        "prophetLosses": ArticleFigure("The years he lost them", note: "Two sons before the Hijrah, then three daughters and a son within eight years. By the dates of Ibn Saʿd.", .years(FigureYears(moments: [
+            .init(-3, "In Makkah", "Al-Qāsim and ʿAbdullāh", "Both as small children", 0), .init(2, "2 AH", "Ruqayyah", "While he was at Badr", 6), .init(8, "8 AH", "Zaynab", "His eldest daughter", 6), .init(9, "9 AH", "Umm Kulthūm", "", 6),
+            .init(10, "10 AH", "Ibrāhīm", "Eighteen months old", 5), .init(11, "11 AH", "The Prophet \u{FDFA} himself", "", 1), .init(11.5, "11 AH", "Fāṭimah", "Six months after him", 6),
+        ]))),
+        "wivesChildren": ArticleFigure("Who had children", note: "Māriyah was not one of the eleven wives. For the other seven wives no child is recorded.", .dots(FigureDots(groups: [
+            .init("Khadījah, with the Prophet \u{FDFA}", 6, 1), .init("Māriyah, with the Prophet \u{FDFA}", 1, 1),
+            .init("Khadījah, before him", 3, 7), .init("Umm Salamah, before him", 4, 7), .init("Sawdah, before him", 1, 7), .init("Umm Ḥabībah, before him", 1, 7),
+        ], across: 14, apart: true))),
         // MARK: The ten
         "tenKinship": ArticleFigure("Where the ten join his line", note: "Counted back from him \u{FDFA}, father by father, to the grandfather each of them shares with him. All ten were of Quraysh, the children of Fihr.", .bars(FigureBars(bars: [
             .init("ʿAlī", 2, "2, at ʿAbd al-Muṭṭalib", 3), .init("ʿUthmān", 4, "4, at ʿAbd Manāf", 2), .init("Az-Zubayr", 5, "5, at Quṣayy", 5), .init("Saʿd and ʿAbd ar-Raḥmān", 6, "6, at Kilāb", 5), .init("Abū Bakr and Ṭalḥah", 7, "7, at Murrah", 0), .init("ʿUmar and Saʿīd", 8, "8, at Kaʿb", 1), .init("Abū ʿUbaydah", 11, "11, at Fihr", 5),
@@ -37,6 +56,10 @@ extension ArticleFigures {
         ], legend: [("Madinah", 1), ("Kūfah", 2), ("Makkah", 3), ("Baṣrah", 4), ("Syria", 0)]))),
         "fourDeeds": ArticleFigure("Four deeds in one day", note: "The Prophet \u{FDFA} asked who had done each of them that day, and every time it was Abū Bakr. They do not meet in a man, he said, but that he enters Paradise (Ṣaḥīḥ Muslim 1028).", .cycle(FigureCycle(stages: [
             .init("sunrise.fill", "Fasting", "", 2), .init("leaf.fill", "Followed a funeral", "", 7), .init("fork.knife", "Fed a poor man", "", 5), .init("bed.double.fill", "Visited the sick", "", 3)], center: "Abū Bakr", caption: "in one day", turns: false))),
+        "umarAgreed": ArticleFigure("When the Quran agreed with him", note: "Ṣaḥīḥ al-Bukhārī 402 and 4670, Ṣaḥīḥ Muslim 1763. The Prophet \u{FDFA} chose mercy and the softer opinion.", .pairs(FigurePairs(left: "What ʿUmar urged", right: "What came down", rows: [
+            .init("To pray at the station of Ibrāhīm", "Take it as a place of prayer", "2:125"), .init("To screen the Prophet\u{2019}s wives", "The āyah of the ḥijāb", "33:53"),
+            .init("What he told the wives when they united against the Prophet \u{FDFA}", "Nearly his own words", "66:5"), .init("Not to ransom the leaders taken at Badr", "The āyah on those captives", "8:67"),
+            .init("Not to pray over the chief hypocrite", "Do not pray over any of them", "9:84")]))),
         "plagueAsk": ArticleFigure("When plague breaks out", note: "The hadith that ʿAbd ar-Raḥmān ibn ʿAwf brought them (Ṣaḥīḥ al-Bukhārī 5729). ʿUmar called it going from the decree of Allah to the decree of Allah.", .ask(FigureAsk(questions: [
             .init("Is there plague in that land?", "No", "Go on your way", paint: 7), .init("Are you already inside it?", "Yes", "Stay, and do not flee", "Abū ʿUbaydah stayed, and died there", paint: 3, on: "No")], end: "Do not enter it", endNote: "ʿUmar turned back at Sargh, 18 AH"))),
         "sisters": ArticleFigure("Two pairs of sisters", note: "The daughters of Abū Bakr, and the daughters of Milḥān, of the Anṣār. The 2,210 counts repeated chains, from the Musnad of Baqīʿ.", .kin(FigureKin(people: [

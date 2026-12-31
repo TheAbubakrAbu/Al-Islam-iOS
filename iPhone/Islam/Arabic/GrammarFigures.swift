@@ -75,6 +75,8 @@ struct GrammarFigureView: View {
             RootFormsFigure()
         case .wordPowers:
             WordPowersFigure()
+        case .weakRoots:
+            WeakRootsFigure()
         case .table(let table):
             GrammarTableView(table: table)
         }

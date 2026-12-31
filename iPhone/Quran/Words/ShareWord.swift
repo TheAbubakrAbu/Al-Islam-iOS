@@ -36,6 +36,8 @@ struct SharedWord: Identifiable {
     /// Its root's letters, and how many words of the Quran share it.
     let root: String?
     let rootUses: Int
+    /// What the root means, the line its page opens with.
+    let rootMeaning: String?
     let grammar: [WordGrammarText.Fact]
     /// The whole ayah, and where the word stands in it.
     let ayahText: String
@@ -79,6 +81,7 @@ struct SharedWord: Identifiable {
             transliteration: latin.flatMap { $0.indices.contains(token) ? $0[token] : nil } ?? "",
             meaning: meaning, rules: rules,
             root: root?.root.letters, rootUses: root.map { MorphologyStore.shared.occurrences(ofRoot: $0.id).count } ?? 0,
+            rootMeaning: root.flatMap { RootMeaningStore.shared.meaning(ofRoot: $0.id)?.meaning },
             grammar: grammar.map { WordGrammarText.facts($0, root: nil, lemma: nil).filter { !$0.arabic } } ?? [],
             ayahText: raw, range: range
         )
@@ -118,7 +121,7 @@ struct SharedWord: Identifiable {
             blocks.append(([String(localized: "Tajweed")] + lines).joined(separator: "\n"))
         }
         if parts.root, let root {
-            blocks.append(String(localized: "Root: \(root)") + "\n" + rootLine)
+            blocks.append([String(localized: "Root: \(root)"), rootMeaning, rootLine].compactMap { $0 }.joined(separator: "\n"))
         }
         if parts.grammar, !grammar.isEmpty {
             let lines = grammar.map { "• \($0.label): \($0.value)" }
@@ -223,7 +226,7 @@ struct ShareWordSheet: View {
                         ShareCopyMenu(text: composed, image: img)
                     }
                 } else {
-                    LoadingStateView(message: nil, symbol: "photo", size: .page)
+                    LoadingPicture()
                 }
             case .text:
                 ShareTextPreview(text: AttributedString(composed), slot: slot, leftToRight: !AppLanguage.isRightToLeft) {
@@ -433,6 +436,9 @@ struct ShareWordSheet: View {
         if showsRoot, let root = word.root {
             addLabel(String(localized: "Root"), gap: 18)
             addText(styled(root, arabic(base * 1.5), palette.arabic, centerArabic), gap: 2)
+            if let meaning = word.rootMeaning {
+                addText(styled(meaning, UIFont.roundedSystemFont(ofSize: base.rounded(), weight: .medium), palette.text, centerLatin), gap: 4)
+            }
             addText(styled(word.rootLine, captionFont, palette.caption, center), gap: 2)
         }
         if showsGrammar {

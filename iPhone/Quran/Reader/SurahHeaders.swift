@@ -86,7 +86,6 @@ struct JuzHeader: View {
             #endif
 
             #if os(iOS)
-            // Simple Mode drops the count and the shuffle, as `SurahsHeader` does; the info button stays.
             if surahCount > 0 {
                 surahCountBadge
             }
@@ -97,7 +96,6 @@ struct JuzHeader: View {
                 khatmShareBadge(khatmShare)
             } else if settings.quranSortMode != .khatm {
                 randomSurahLink
-                    .hiddenInSimple(.sectionShuffles)
             }
             #endif
         }
@@ -155,7 +153,6 @@ struct JuzHeader: View {
             .padding(.vertical, 4)
             .contentSurface(inRow: true)
             .accessibilityLabel("\(surahCount) surahs")
-            .hiddenInSimple(.sectionCounts)
     }
 
     private func khatmShareBadge(_ share: Double) -> some View {
@@ -297,14 +294,8 @@ struct JuzInfoCard: View {
                 AppClipboard.copy(copiedText(stats))
             } label: {
                 Label("Copy", systemImage: "doc.on.doc")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(tint)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 11)
-                    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.cardButton(tint: tint))
         }
         .padding(16)
         .popoverCardWidth(300)
