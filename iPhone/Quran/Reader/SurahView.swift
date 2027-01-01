@@ -910,6 +910,180 @@ struct BoundaryDividerFacts: Identifiable {
     }
 }
 
+#endif
+
+/// Where a page or a juz begins among the ayahs: one round label on a line across the reader, in the look of a surah's
+/// header on the page (`SurahHeadingPlate`). Each half says one thing with the small ring of the bar at the bottom
+/// (`ReaderPlaceLabel`), on one line: the page and how far it is into the surah, the juz and how far the page is into it.
+/// The one that is new here is filled, so it is told by its shape as well as its color. Abu picked the one line over the
+/// bar's own two ("Use look 1"); two are what larger text and longer words fall back on.
+///
+/// Abu, 2027-01-01: "could also make page/juz dividers better looking", "and clearer", then "look a little prettier",
+/// "maybe mention how far we are for juz too?" It was small words between two lines, in a card as tall as a short ayah's.
+struct PageJuzDivider: View {
+    struct Part: Equatable {
+        var name: String
+        var place: String?
+        /// How far into the surah or the juz, 0 to 1.
+        var progress: CGFloat?
+        var isNew = false
+
+        /// The place in the bar's own words ("21 of 48"), and its ring.
+        mutating func say(_ position: Int, of total: Int) {
+            place = String(localized: "\(position) of \(total)")
+            progress = CGFloat(position) / CGFloat(max(total, 1))
+        }
+    }
+
+    let page: Part
+    let juz: Part?
+    let accent: Color
+
+    /// The box around the words and the fill of what is new, as strong as the surah header's.
+    static let edge = 0.45
+    static let newFill = 0.16
+
+    private var hasNew: Bool { page.isNew || juz?.isNew == true }
+    private var ink: Color { hasNew ? accent : .secondary }
+
+    var body: some View {
+        Group {
+            #if os(iOS)
+            onLine
+            #else
+            label(inLine: true).lineLimit(1).minimumScaleFactor(0.6).frame(maxWidth: .infinity)
+            #endif
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    #if os(iOS)
+    private var onLine: some View {
+        HStack(spacing: 7) {
+            line(fadesTo: .leading)
+            ViewThatFits(in: .horizontal) {
+                label(inLine: true).lineLimit(1).fixedSize()
+                label(inLine: false).lineLimit(1).fixedSize()
+                stacked(inLine: true).lineLimit(1)
+                stacked(inLine: false)
+            }
+            .layoutPriority(1)
+            line(fadesTo: .trailing)
+        }
+    }
+
+    /// The line, fading to the reader's edge, and the small diamond it ends in beside the label.
+    private func line(fadesTo edge: UnitPoint) -> some View {
+        HStack(spacing: 4) {
+            if edge == .trailing { diamond }
+            LinearGradient(colors: [ink.opacity(0), ink.opacity(Self.edge)], startPoint: edge, endPoint: edge == .leading ? .trailing : .leading)
+                .frame(height: 1)
+                .frame(minWidth: 8)
+            if edge == .leading { diamond }
+        }
+    }
+
+    private var diamond: some View {
+        Rectangle()
+            .fill(ink.opacity(0.7))
+            .frame(width: 5, height: 5)
+            .rotationEffect(.degrees(45))
+    }
+
+    /// Larger text, or longer words: one over the other, each on one line while it fits on one.
+    private func stacked(inLine: Bool) -> some View {
+        VStack(spacing: 0) {
+            half(page, fills: true, inLine: inLine)
+            if let juz {
+                ink.opacity(Self.edge).frame(height: 1)
+                half(juz, fills: true, inLine: inLine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(ink.opacity(0.06))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ink.opacity(Self.edge), lineWidth: 1))
+    }
+    #endif
+
+    private func label(inLine: Bool) -> some View {
+        HStack(spacing: 0) {
+            half(page, inLine: inLine)
+            if let juz {
+                ink.opacity(Self.edge).frame(width: 1)
+                half(juz, inLine: inLine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .background(ink.opacity(0.06))
+        .clipShape(Capsule())
+        .overlay(Capsule().strokeBorder(ink.opacity(Self.edge), lineWidth: 1))
+    }
+
+    private func half(_ part: Part, fills: Bool = false, inLine: Bool = false) -> some View {
+        words(part, inLine: inLine)
+        .monospacedDigit()
+        // A hair too long for the line it was given, it shrinks: cut, the number that says how far would be what goes.
+        .minimumScaleFactor(inLine ? 0.7 : 1)
+        .padding(.horizontal, inLine ? Self.lineInset : Self.inset)
+        .padding(.vertical, Self.air)
+        .frame(maxWidth: fills ? .infinity : nil, maxHeight: .infinity)
+        .background(accent.opacity(part.isNew ? Self.newFill : 0))
+    }
+
+    #if os(watchOS)
+    private func words(_ part: Part, inLine: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            name(part, .footnote)
+            if let place = part.place {
+                Text(verbatim: place)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+    private static let inset: CGFloat = 8, lineInset: CGFloat = 8
+    private static let air: CGFloat = 4
+    #else
+    private func words(_ part: Part, inLine: Bool) -> some View {
+        let layout = inLine ? AnyLayout(HStackLayout(spacing: 6)) : AnyLayout(VStackLayout(spacing: 2))
+        return layout {
+            name(part, .subheadline)
+            if let place = part.place {
+                HStack(spacing: 4) {
+                    if let progress = part.progress {
+                        Ring(progress: progress, color: part.isNew ? accent : .secondary)
+                    }
+                    Text(verbatim: place)
+                        .font(inLine ? .footnote : .caption.weight(.medium))
+                }
+                .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// The bottom bar's ring, growing with the words beside it, which the bar's do not.
+    private struct Ring: View {
+        let progress: CGFloat
+        let color: Color
+        @ScaledMetric(relativeTo: .caption) var size: CGFloat = 10
+
+        var body: some View {
+            MushafMeterRing(fraction: progress, color: color, size: size, lineWidth: size / 5)
+        }
+    }
+    private static let inset: CGFloat = 20, lineInset: CGFloat = 12
+    private static let air: CGFloat = 7
+    #endif
+
+    private func name(_ part: Part, _ style: Font) -> some View {
+        Text(verbatim: part.name)
+            .font(style.weight(.semibold))
+            .foregroundStyle(part.isNew ? Color.primary : Color.secondary)
+    }
+}
+
+#if os(iOS)
 /// A page or juz divider in the list, and its card. The card's state is the row's own, so opening one never
 /// draws the reader around it again.
 struct BoundaryDividerRow<Label: View>: View {
@@ -941,6 +1115,7 @@ struct BoundaryDividerRow<Label: View>: View {
     }
 
     private func show() {
+        guard facts == nil else { return facts = nil }
         guard let found = card() else { return }
         Settings.shared.hapticFeedback()
         facts = found
@@ -992,13 +1167,11 @@ struct BoundaryDividerCard: View {
     /// A piece of the divider in one of its colors, and what that color says.
     private func meaning(_ color: Color, _ words: String) -> some View {
         HStack(spacing: 12) {
-            HStack(spacing: 3) {
-                Capsule().fill(color.opacity(0.55)).frame(height: 1.5)
-                Circle().fill(color).frame(width: 7, height: 7)
-                Capsule().fill(color.opacity(0.55)).frame(height: 1.5)
-            }
-            .frame(width: 30)
-            .accessibilityHidden(true)
+            Capsule()
+                .fill(color.opacity(color == .secondary ? 0 : PageJuzDivider.newFill))
+                .overlay(Capsule().strokeBorder(color.opacity(PageJuzDivider.edge), lineWidth: 1))
+                .frame(width: 30, height: 15)
+                .accessibilityHidden(true)
             Text(verbatim: words)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -1079,6 +1252,11 @@ struct ReaderJumpCard: View {
     @State private var places = SlidePlaces<Int>()
     /// The juz under the finger.
     @State private var lit: Int?
+    /// The wheel's row and the slider's. The card's own, told to the reader once the wheel rests: the reader's page is
+    /// behind the card, and every row the wheel passed had it made again (Abu, 2027-01-01: "the scroll wheel is so
+    /// chopped").
+    @State private var row: Int?
+    private var page: Int { row ?? pageSelection }
 
     /// Out of the bar under it, as a card comes out of its control. On whatever a reader puts in its tree, which is more
     /// than the card.
@@ -1125,6 +1303,18 @@ struct ReaderJumpCard: View {
         .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
         .accessibilityElement(children: .contain)
         .accessibilityAction(.escape, cancel)
+        .onChange(of: pageSelection) { chosen in row = chosen }
+        .task(id: row) {
+            guard let row, row != pageSelection else { return }
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if !Task.isCancelled { pageSelection = row }
+        }
+    }
+
+    private func goToPage() {
+        settings.hapticFeedback()
+        if let row { pageSelection = row }
+        go()
     }
 
     // MARK: The top
@@ -1159,7 +1349,7 @@ struct ReaderJumpCard: View {
         Button {
             settings.hapticFeedback()
             typedText = ""
-            showsTyped = true
+            showsTyped.toggle()
         } label: {
             symbol("keyboard")
         }
@@ -1189,7 +1379,7 @@ struct ReaderJumpCard: View {
     private var landing: (surah: Surah, ayahID: Int)? {
         let quran = QuranData.shared.quran, qiraah = settings.displayQiraahForArabic
         switch target {
-        case .page: return MushafPagination.firstAyah(onPage: pageNumber(pageSelection), quran: quran, qiraah: qiraah)
+        case .page: return MushafPagination.firstAyah(onPage: pageNumber(page), quran: quran, qiraah: qiraah)
         case .juz: return MushafPagination.firstAyah(ofJuz: lit ?? juzSelection, quran: quran, qiraah: qiraah)
         }
     }
@@ -1204,7 +1394,7 @@ struct ReaderJumpCard: View {
         let title: String, detail: [String?]
         switch target {
         case .page:
-            title = landing?.surah.displayName ?? String(localized: "Page \(pageNumber(pageSelection))")
+            title = landing?.surah.displayName ?? String(localized: "Page \(pageNumber(page))")
             detail = [landing.map { String(localized: "Ayah \($0.ayahID)") }, place.map { String(localized: "Juz \($0.juz)") }]
         case .juz:
             title = String(localized: "Juz \(lit ?? juzSelection)")
@@ -1228,10 +1418,7 @@ struct ReaderJumpCard: View {
     // MARK: A page
 
     private var goButton: some View {
-        Button {
-            settings.hapticFeedback()
-            go()
-        } label: {
+        Button(action: goToPage) {
             Text("Go")
                 .font(.body.weight(.semibold))
                 // The accent is legible on the page, so the page's own ground is legible on it, light and dark.
@@ -1247,21 +1434,14 @@ struct ReaderJumpCard: View {
 
     private var pages: some View {
         VStack(spacing: isLow ? 2 : 8) {
-            Picker("Page", selection: $pageSelection) {
-                // A plain range, not `Array(...)`: materializing a 604-element array on every
-                // picker render was pure allocation waste.
-                ForEach(0..<pageRows, id: \.self) { i in
-                    Text("Page \(pageNumber(i))").tag(i)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.wheel)
-            .frame(height: isLow ? 84 : 116)
-            .clipped()
+            // Five rows and the two that turn away above and below them: at three, the wheel looked cut off.
+            PageWheel(rows: pageRows, title: { String(localized: "Page \(pageNumber($0))") }, selection: Binding(get: { page }, set: { row = $0 }))
+                .frame(height: isLow ? 92 : 172)
+                .accessibilityLabel("Page")
 
-            Slider(value: Binding(get: { Double(pageSelection) }, set: { value in
-                let page = min(max(Int(value.rounded()), 0), max(pageRows - 1, 0))
-                if page != pageSelection { pageSelection = page }
+            Slider(value: Binding(get: { Double(page) }, set: { value in
+                let chosen = min(max(Int(value.rounded()), 0), max(pageRows - 1, 0))
+                if chosen != page { row = chosen }
             }), in: 0...Double(max(pageRows - 1, 1))) {
                 Text("Page")
             } minimumValueLabel: {
@@ -1273,7 +1453,7 @@ struct ReaderJumpCard: View {
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .tint(accent)
-            .accessibilityValue(Text("Page \(pageNumber(pageSelection))"))
+            .accessibilityValue(Text("Page \(pageNumber(page))"))
         }
     }
 
@@ -1311,6 +1491,73 @@ struct ReaderJumpCard: View {
         settings.hapticFeedback()
         juzSelection = juz
         go()
+    }
+}
+
+/// The wheel of pages. UIKit's own, not SwiftUI's: that one is told all its rows again at every change of the card it is
+/// in, 604 of them, in the middle of a spin.
+private struct PageWheel: UIViewRepresentable {
+    let rows: Int
+    let title: (Int) -> String
+    @Binding var selection: Int
+
+    func makeUIView(context: Context) -> UIPickerView {
+        let wheel = UIPickerView()
+        wheel.dataSource = context.coordinator
+        wheel.delegate = context.coordinator
+        wheel.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        wheel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return wheel
+    }
+
+    func updateUIView(_ wheel: UIPickerView, context: Context) {
+        let told = context.coordinator
+        told.parent = self
+        if told.rows != rows {
+            told.rows = rows
+            wheel.reloadAllComponents()
+            told.shown = nil
+        }
+        // Only a row that came from somewhere else (the slider, another page opened): a wheel that is spinning is never
+        // set back to the row it last stood on.
+        guard told.shown != selection, (0..<rows).contains(selection) else { return }
+        told.shown = selection
+        wheel.selectRow(selection, inComponent: 0, animated: false)
+    }
+
+    @available(iOS 16.0, *)
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIPickerView, context: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? 280, height: proposal.height ?? 172)
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    final class Coordinator: NSObject, UIPickerViewDataSource, UIPickerViewDelegate {
+        var parent: PageWheel
+        var rows = 0
+        /// The row the wheel was last put on or came to rest on.
+        var shown: Int?
+        private let font = UIFont.roundedSystemFont(ofSize: 22)
+
+        init(_ parent: PageWheel) { self.parent = parent }
+
+        func numberOfComponents(in wheel: UIPickerView) -> Int { 1 }
+        func pickerView(_ wheel: UIPickerView, numberOfRowsInComponent component: Int) -> Int { rows }
+        func pickerView(_ wheel: UIPickerView, rowHeightForComponent component: Int) -> CGFloat { 34 }
+
+        func pickerView(_ wheel: UIPickerView, viewForRow row: Int, forComponent component: Int, reusing view: UIView?) -> UIView {
+            let label = view as? UILabel ?? UILabel()
+            label.font = font
+            label.textColor = .label
+            label.textAlignment = .center
+            label.text = parent.title(row)
+            return label
+        }
+
+        func pickerView(_ wheel: UIPickerView, didSelectRow row: Int, inComponent component: Int) {
+            shown = row
+            if parent.selection != row { parent.selection = row }
+        }
     }
 }
 
@@ -1458,6 +1705,7 @@ struct SurahView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     #if os(iOS)
     /// Compact height (a phone in landscape): the title pill drops to one line (`surahTitlePill`).
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// Compact width (an upright phone): the title pill shares the bar with two buttons (`titleRoom`).
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -2165,7 +2413,20 @@ struct SurahView: View {
 
     @ViewBuilder
     private func listBoundaryDivider(model: BoundaryDividerModel, nextAyahID: Int? = nil, showAyahPreview: Bool = false, showAyahLabel: Bool = true) -> some View {
-        if settings.defaultView {
+        #if os(iOS)
+        let standsBare = searchText.isEmpty
+        #else
+        let standsBare = false
+        #endif
+        if standsBare {
+            // On the reader's own ground, between the ayahs' cards: in a card of its own it read as one more ayah.
+            boundaryDivider(model: model, nextAyahID: nextAyahID)
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                .listRowBackground(Color.clear)
+                #if os(iOS)
+                .listRowSeparator(.hidden)
+                #endif
+        } else if settings.defaultView {
             boundaryDivider(model: model, nextAyahID: nextAyahID, showAyahPreview: showAyahPreview, showAyahLabel: showAyahLabel)
         } else {
             VStack {
@@ -2305,18 +2566,21 @@ struct SurahView: View {
 
     /// The operator grammar lives in `QuranBooleanQuery` (one parser for the whole-Quran scan, this
     /// search and page mode's find bar); this only hands it the ayah's letter-for-letter sources.
-    /// The surah's ayahs holding the typed words as they are heard (`HeardSearch`), for a search whose letters are
-    /// nowhere in it. Kept with the parsed query: the list asks on every pass.
+    /// The surah's ayahs holding the typed words spelled another way (`SpelledOtherwise`), else as they are heard
+    /// (`HeardSearch`), for a search whose letters are nowhere in it. Kept with the parsed query: the list asks on every pass.
     private func heardAyahs(_ ayahs: [Ayah], parsed: ParsedSurahQuery, blobs: [Int: String]) -> [Ayah] {
-        guard parsed.letters == nil, parsed.hamzaFilter == nil, parsed.booleanQuery?.mayBeHeard ?? (parsed.heard != nil) else { return [] }
+        guard parsed.letters == nil, parsed.booleanQuery?.mayBeHeard ?? (parsed.heard != nil || parsed.spelled != nil) else { return [] }
         let key = "\(parsedQueryMemo.key ?? "")|\(surah.id)|\(settings.displayQiraahForArabic ?? "")|\(ayahs.count)"
         if let kept = parsedQueryMemo.heard, kept.key == key { return kept.ayahs }
-        let found = ayahs.filter { ayah in
-            let line = HeardSearch.Line(ayah.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id))
-            if let booleanQuery = parsed.booleanQuery {
-                return matchesBooleanAyahSearch(ayah: ayah, haystack: blobs[ayah.id] ?? "", query: booleanQuery, heard: line)
+        func own(_ ayah: Ayah) -> String { ayah.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id) }
+        let found: [Ayah]
+        if let booleanQuery = parsed.booleanQuery {
+            found = ayahs.filter {
+                matchesBooleanAyahSearch(ayah: $0, haystack: blobs[$0.id] ?? "", query: booleanQuery, heard: HeardSearch.Line(own($0)))
             }
-            return parsed.heard?.isIn(line) ?? false
+        } else {
+            let spelled = parsed.spelled.map { word in ayahs.filter { word.isIn(own($0)) } } ?? []
+            found = !spelled.isEmpty ? spelled : parsed.heard.map { word in ayahs.filter { word.isIn(own($0)) } } ?? []
         }
         parsedQueryMemo.heard = (key, found)
         return found
@@ -3118,165 +3382,67 @@ struct SurahView: View {
         }
     }
 
-    /// The page label as shown on a divider. The persistent floating OVERLAY keeps the full "(relative/total)"
-    /// - it's the reader's "where am I in this surah." The quieter in-list dividers show just the relative
-    /// page number, "Page 102 (3)", since the total is redundant once the overlay carries it.
-    private func displayPageSegment(_ segment: String, isOverlay: Bool) -> String {
-        guard !isOverlay,
-              let open = segment.lastIndex(of: "("),
-              let slash = segment[open...].firstIndex(of: "/"),
-              let close = segment[slash...].firstIndex(of: ")") else { return segment }
-        return String(segment[..<slash]) + ")" + String(segment[segment.index(after: close)...])
-    }
-
-    /// A divider label in the reader's language. The divider models keep their English labels ("Page 102
-    /// (3/6) • Juz 5"): the keyword search matches them and the page segment is parsed, so the label is
-    /// rebuilt from its numbers only where it is shown. A shape it does not know shows as it is.
-    private func localizedDividerLabel(_ label: String) -> String {
+    /// One half of a divider in the reader's language. The divider models keep their English labels ("Page 102
+    /// (3/6)", "Juz 5"): the keyword search matches them and the page segment is parsed, so the words are
+    /// rebuilt from its numbers only where they are shown. A shape it does not know shows as it is.
+    private func dividerPart(_ label: String) -> PageJuzDivider.Part {
         // Made once for each label (2026-12-26): every pass of the reader builds every page's divider
         // (about 48 in al-Baqarah), and each was split, parsed and looked up in the catalog again.
         let locale = Locale.current.identifier
-        if Self.dividerLabels.locale != locale { Self.dividerLabels = (locale, [:]) }
+        if Self.dividerLabels.locale != locale { Self.dividerLabels = (locale, [:], [:]) }
         if let made = Self.dividerLabels.made[label] { return made }
-        let shown = label.components(separatedBy: " • ").map { segment -> String in
-            let words = segment.split(separator: " ")
-            guard words.count >= 2, let number = Int(words[1]) else { return segment }
-            switch (words[0], words.count) {
+        let words = label.split(separator: " ")
+        var shown = PageJuzDivider.Part(name: label)
+        if words.count >= 2, let number = Int(words[1]) {
             // The models spell it with its mark, the catalog's key without it.
-            case ("Juzʾ", 2), ("Juz", 2):
-                return String(localized: "Juz \(number)")
-            case ("Page", 2):
-                return String(localized: "Page \(number)")
-            case ("Page", 3):
-                let position = words[2]
-                guard position.hasPrefix("("), position.hasSuffix(")") else { return segment }
-                let parts = position.dropFirst().dropLast().split(separator: "/", omittingEmptySubsequences: false)
-                let numbers = parts.compactMap { Int($0) }
-                guard numbers.count == parts.count else { return segment }
-                if numbers.count == 2 {
-                    return String(localized: "Page \(number) (\(numbers[0])/\(numbers[1]))")
-                }
-                if numbers.count == 1 {
-                    return String(localized: "Page \(number) (\(numbers[0]))")
-                }
-                return segment
-            default:
-                return segment
+            if words[0].hasPrefix("Juz"), words.count == 2 { shown.name = String(localized: "Juz \(number)") }
+            if words[0] == "Page", words.count <= 3 {
+                let place = words.count == 3 ? words[2].dropFirst().dropLast().split(separator: "/").compactMap { Int($0) } : []
+                if words.count == 2 || place.count == 2 { shown.name = String(localized: "Page \(number)") }
+                // The bar's own words for the same two numbers ("21 of 48").
+                if place.count == 2 { shown.say(place[0], of: place[1]) }
+                if place.count == 1 { shown.name = String(localized: "Page \(number) (\(place[0]))") }
             }
         }
-        .joined(separator: " • ")
         Self.dividerLabels.made[label] = shown
         return shown
     }
 
-    /// `localizedDividerLabel`'s answers, for the locale they were made in (its digits are in them): at
-    /// most a label for each page of the mushafs.
-    private static var dividerLabels: (locale: String, made: [String: String]) = ("", [:])
-
-    /// The in-list dividers' size: a page's number between two ayahs, small on the wrist too, where
-    /// `.caption` is larger than `.footnote`.
-    private static var inlineDividerFont: Font {
-        #if os(watchOS)
-        return .footnote
-        #else
-        return .caption
+    /// Both halves of a divider. The models' labels say how far the page is into the surah and no more ("Page 22 (21/48)",
+    /// "Juz 2"), so how far it is into the juz is added here, and at a surah's end, where the page is the next surah's, its
+    /// place in that one, as the divider's card says it.
+    private func dividerParts(of model: BoundaryDividerModel) -> (page: PageJuzDivider.Part, juz: PageJuzDivider.Part?) {
+        var page = dividerPart(model.pageSegment), juz = model.juzSegment.map(dividerPart)
+        #if os(iOS)
+        // Made once, like the labels, which start over when the locale changes.
+        let key = "\(surah.id)|\(model.pageSegment)|\(model.juzSegment ?? "")"
+        if let made = Self.dividerLabels.placed[key] { return made }
+        func number(_ label: String) -> Int? { label.split(separator: " ").dropFirst().first.flatMap { Int($0) } }
+        if let pageNumber = number(model.pageSegment) {
+            if let juzNumber = model.juzSegment.flatMap(number),
+               let place = MushafPagination.place(ofPage: pageNumber, inJuz: juzNumber, quran: quranData.quran) {
+                juz?.say(place.position, of: place.pages)
+            }
+            if page.place == nil, juz != nil, let next = boundaryDividerFacts(nextAyahID: nil)?.place, next.page == pageNumber {
+                page.say(next.pageInSurah, of: next.surahPages)
+            }
+        }
+        Self.dividerLabels.placed[key] = (page, juz)
         #endif
+        return (page, juz)
     }
 
-    private func boundaryDivider(model: BoundaryDividerModel, isOverlay: Bool = false, nextAyahID: Int? = nil, showAyahPreview: Bool = false, showAyahLabel: Bool = true) -> some View {
-        let accent = settings.accentColor.color
+    /// `dividerPart`'s and `dividerParts`' answers, for the locale they were made in (its digits are in them): at
+    /// most a few for each page of the mushafs.
+    private static var dividerLabels: (locale: String, made: [String: PageJuzDivider.Part],
+                                       placed: [String: (page: PageJuzDivider.Part, juz: PageJuzDivider.Part?)]) = ("", [:], [:])
 
-        let dividerColor: Color = {
-            if isOverlay { return settings.accentColor.color }
-            switch model.style {
-            case .allGreen: return settings.accentColor.color
-            case .allSecondary: return .secondary
-            case .pageAccentJuzSecondary, .allAccent: return accent
-            }
-        }()
-        let pageColor: Color = {
-            if isOverlay { return accent }
-            switch model.style {
-            case .allGreen: return settings.accentColor.color
-            case .allSecondary: return .secondary
-            case .pageAccentJuzSecondary, .allAccent: return accent
-            }
-        }()
-        let juzColor: Color = {
-            if isOverlay { return settings.accentColor.color }
-            switch model.style {
-            case .allGreen: return settings.accentColor.color
-            case .allSecondary: return .secondary
-            case .pageAccentJuzSecondary: return .secondary
-            case .allAccent: return accent
-            }
-        }()
-        let separatorColor: Color = {
-            if isOverlay { return settings.accentColor.color }
-            switch model.style {
-            case .allGreen: return settings.accentColor.color
-            case .allSecondary: return .secondary
-            case .pageAccentJuzSecondary, .allAccent: return accent
-            }
-        }()
-
-        let dividerContent = HStack(spacing: isOverlay ? 8 : 10) {
-            #if os(iOS)
-            Group {
-                if isOverlay {
-                    Rectangle()
-                        .fill(dividerColor.opacity(0.55))
-                        .frame(maxHeight: 1)
-                } else {
-                    Rectangle()
-                        .fill(dividerColor.opacity(0.45))
-                        .frame(maxHeight: 1)
-                }
-            }
-            #else
-            Spacer()
-            #endif
-
-            (
-                Text(localizedDividerLabel(displayPageSegment(model.pageSegment, isOverlay: isOverlay)))
-                    .foregroundColor(pageColor)
-                +
-                (model.juzSegment.map {
-                    Text(" • ").foregroundColor(separatorColor)
-                    + Text(localizedDividerLabel($0)).foregroundColor(juzColor)
-                } ?? Text(""))
-            )
-            // The overlay is the reader's one persistent "where am I" - it earns a real footnote size; the
-            // in-list dividers stay quieter so they don't compete with the ayahs around them.
-            .font((isOverlay ? Font.footnote : Self.inlineDividerFont).weight(.semibold))
-            .monospacedDigit()
-            .lineLimit(1)
-            .minimumScaleFactor(isOverlay ? 0.5 : 0.6)
-            .allowsTightening(!isOverlay)
-            .layoutPriority(2)
-            .fixedSize(horizontal: isOverlay, vertical: true)
-
-            #if os(iOS)
-            Group {
-                if isOverlay {
-                    Rectangle()
-                        .fill(dividerColor.opacity(0.55))
-                        .frame(maxHeight: 1)
-                } else {
-                    Rectangle()
-                        .fill(dividerColor.opacity(0.45))
-                        .frame(maxHeight: 1)
-                }
-            }
-            #else
-            Spacer()
-            #endif
-        }
-        #if os(iOS)
-        .padding(.vertical, isOverlay ? 4 : 6)
-        #endif
-        .frame(maxWidth: isOverlay ? .infinity : nil)
-        .contentShape(Rectangle())
+    private func boundaryDivider(model: BoundaryDividerModel, nextAyahID: Int? = nil, showAyahPreview: Bool = false, showAyahLabel: Bool = true) -> some View {
+        // In color: a new one starts here. In gray: the same one goes on.
+        var (page, juz) = dividerParts(of: model)
+        page.isNew = model.style != .allSecondary
+        juz?.isNew = model.style == .allGreen || model.style == .allAccent
+        let dividerContent = PageJuzDivider(page: page, juz: juz, accent: settings.accentColor.color)
 
         #if os(iOS)
         // While searching, a divider that has an ayah is a jump target: a tap goes to it, and a hold opens the
@@ -3539,7 +3705,7 @@ struct SurahView: View {
     var body: some View {
         #if os(iOS)
         // Whole, bars and all: the reader finds its ayah as it appears, so it must appear with its rows.
-        OpensBehindSkeleton(title: "\(surah.id) - \(surah.displayName)", name: Self.pace(surah, inPages: settings.quranPageMode),
+        OpensBehindSkeleton(title: surah.numberedName, name: Self.pace(surah, inPages: settings.quranPageMode),
                             shape: settings.quranPageMode ? MushafOutline.opening(surah: surah.id, ayah: ayah) : .ayahs, opening: opening) { reader }
             #if DEBUG
             // The transition stopwatch's `mode` step (StressWalker).
@@ -3565,6 +3731,8 @@ struct SurahView: View {
                 AppCommandCenter.readerSearch = (searchCommandID, {
                     // The list's field is always up; a page's is not until it is asked for.
                     guard settings.quranPageMode, !pageSearchActive else { return false }
+                    // Its bar would stand in the row of the one the ayahs are picked with.
+                    guard !isSelectingAyahs else { return true }
                     withAnimation(.easeInOut) { pageSearchActive = true }
                     return true
                 })
@@ -3894,7 +4062,7 @@ struct SurahView: View {
         .onQuranGround()
         #else
         surahCoreBody
-            .navigationTitle("\(surah.id) - \(surah.displayName)")
+            .navigationTitle(surah.numberedName)
         #endif
     }
 
@@ -3918,6 +4086,8 @@ struct SurahView: View {
         let silentQuery: String?
         /// The words as they may have been typed from the ear, for a search that finds nothing.
         let heard: HeardSearch?
+        /// The words with a hamza on any seat, for the same search (`SpelledOtherwise`).
+        let spelled: SpelledOtherwise?
         let joinedQuery: String?
         let joinedSilentQuery: String?
         /// The query as the mushaf spells its waw nouns (`SearchFoldTables.mushafReading`), or nil.
@@ -3983,6 +4153,7 @@ struct SurahView: View {
             cleanQuery: cleanQuery,
             silentQuery: silentQuery,
             heard: HeardSearch(typed),
+            spelled: SpelledOtherwise(typed),
             joinedQuery: joinedQuery,
             joinedSilentQuery: joinedSilentQuery,
             mushafQuery: typed.containsArabicLetters ? SearchFoldTables.mushafReading(ofFolded: cleanQuery) : nil,
@@ -4059,6 +4230,8 @@ struct SurahView: View {
         #else
         let rootRows: Set<Int>? = nil
         #endif
+        // The marks typed, where the Quran has the words with them (`TashkeelRank.verdict`), as in the page's find.
+        let marks = letters == nil && !cleanQuery.isEmpty ? quranData.verseSearchSnapshot()?.decidingMarks(searchText) : nil
         let matchedAyahs: [Ayah] = {
             guard !cleanQuery.isEmpty else { return ayahsForQiraah }
             if isDividerKeywordSearch { return [] }
@@ -4136,12 +4309,16 @@ struct SurahView: View {
                 if silentQuery.map({ !$0.isEmpty && fallbackBlob.contains($0) }) ?? false { return true }
                 return joinedSilentQuery.map { fallbackBlob.contains($0) } ?? false
             }
+            if let marks {
+                return asTyped.filter {
+                    TashkeelRank.verdict(marks, text: $0.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id)) != .differs
+                }
+            }
             return asTyped.isEmpty && shouldUseTextSearchBlobs
                 ? heardAyahs(ayahsForQiraah, parsed: parsed, blobs: searchBlobByAyahID) : asTyped
         }()
-        // Typed with tashkeel: the ayahs carrying the typed marks first, most marks first, each group in
-        // ayah order (`TashkeelRank`). This list has no order to choose, so the marks choose.
-        let filteredAyahs = TashkeelRank.sorted(matchedAyahs, by: searchText) {
+        // Typed with tashkeel that no ayah has in full: the ayahs carrying most of it first, each group in ayah order.
+        let filteredAyahs = marks != nil ? matchedAyahs : TashkeelRank.sorted(matchedAyahs, by: searchText) {
             [$0.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id)]
         }
         #if os(iOS)
@@ -4364,7 +4541,8 @@ struct SurahView: View {
                                 englishTransliteration: "Bismi llāhi r-raḥmāni r-raḥīm",
                                 englishTranslation: "In the name of Allah, the Compassionate, the Merciful.",
                                 // The basmalah is al-Fatihah 1, so the reader's own translation has it.
-                                other: settings.otherMeaning(surah: 1, ayah: 1)
+                                other: settings.otherMeaning(surah: 1, ayah: 1),
+                                isBasmalah: true
                             )
                         }
                     }
@@ -4552,7 +4730,9 @@ struct SurahView: View {
             // deliberately unobserved by this view, so these writes re-render only those two.
             .trackScrollFraction { visibility.setScrollFraction($0) }
             #if os(iOS)
-            .overlay(alignment: .top) { listProgressBar }
+            // The ayah numbers down the right edge say where the list is; the bar is for a list without them (Abu,
+            // 2027-01-01: "Don't put a top progress view unless there is no progress view scroller on the right").
+            .overlay(alignment: .top) { WithoutJumpRail(items: railItems) { listProgressBar } }
             #endif
             .compactListSectionSpacing()
             #if DEBUG && os(iOS)
@@ -5242,7 +5422,7 @@ struct SurahView: View {
     /// `inControlsRow`: the page reader's bar, drawn OVER its controls row at that row's own size
     /// (`pageReaderControls`), so it brings no height and no air of its own: the slots fill whatever
     /// height the row has. The list reader's bar stands in the search row's place at its own size.
-    private func selectionActionBar(inControlsRow: Bool = false) -> some View {
+    private func selectionActionBar(inControlsRow: Bool = false, besideFind: Bool = false) -> some View {
         HStack(spacing: 0) {
             // What Share would make, without its sheet: one card or the text, by the share sheet's
             // remembered choice (`ShareAyahSheet.copyAyahsToPasteboard`), as Copy Ayah does for one.
@@ -5302,7 +5482,8 @@ struct SurahView: View {
         .padding(.vertical, inControlsRow ? 0 : 4)
         .frame(maxHeight: inControlsRow ? .infinity : nil)
         .conditionalGlassEffect()
-        .padding(.horizontal, 24)
+        .padding(.leading, 24)
+        .padding(.trailing, besideFind ? 0 : 24)
         .padding(.bottom, inControlsRow ? 0 : 8)
     }
 
@@ -5511,8 +5692,8 @@ struct SurahView: View {
             readerSearchButton
         case .qiraah:
             qiraahPart
-        case .selection:
-            selectionActionBar(inControlsRow: true)
+        case .selection(let besideFind):
+            selectionActionBar(inControlsRow: true, besideFind: besideFind)
         }
     }
 
@@ -5581,7 +5762,7 @@ struct SurahView: View {
 
     /// How far down the surah the list is, as a 3 pt bar under the title: gone with the banner on 2026-12-26 and
     /// missed at once (Abu, 2026-12-29: "Yooo what happened to progressview showing how far I was"). Over the list's
-    /// own top margin, so no row moves for it. A search shows ayahs from all over the surah, so there it steps aside.
+    /// own top margin, so no row moves for it. Only while no numbers run down the right edge. A search shows ayahs from all over the surah, so there it steps aside.
     @ViewBuilder
     private var listProgressBar: some View {
         if searchText.isEmpty {
@@ -6179,13 +6360,23 @@ struct SurahView: View {
         }
         // Bar chrome: the pill stops scaling at the extra-large text size (see `NavigationTitlePill`).
         .dynamicTypeSize(...NavigationTitlePill.typeSizeCeiling)
+        // A page turned into the next surah used to swap the name between two frames (Abu, 2027-01-01: "when switching
+        // page and then Surah the top Surah title doesn't change with animation"). The glass draws in or out with it.
+        .animation(.spring(response: 0.34, dampingFraction: 0.9), value: displayedSurah.id)
+    }
+
+    /// The next surah's title comes up from below as this one leaves above, a few points of each: the pill is small.
+    private var titleTurn: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 9)),
+                                              removal: .opacity.combined(with: .offset(y: -9)))
     }
 
     /// The names over the facts, or before them on a phone held sideways: the bar is the page's dearest chrome there, and
     /// has the width.
     private func surahTitlePill(_ fit: TitleFit, _ typeSize: DynamicTypeSize) -> some View {
         let oneLine = verticalSizeClass == .compact
-        return Group {
+        return ZStack {
+            Group {
             if oneLine {
                 HStack(spacing: 14) {
                     surahTitleNames(fit, typeSize)
@@ -6200,6 +6391,10 @@ struct SurahView: View {
                         .padding(.top, -5.5 * fit.scale)
                 }
             }
+            }
+            // Another surah's title is another view: it comes in as the last one leaves (`titleTurn`).
+            .id(displayedSurah.id)
+            .transition(titleTurn)
         }
         .lineLimit(1)
         // The smallest try on the narrowest window, never cut.
@@ -6220,8 +6415,8 @@ struct SurahView: View {
             .width(fit.tightName ? .condensed : .standard)
         return HStack(spacing: 10 * fit.scale) {
             if !AppLanguage.isArabicScript {
-                HStack(spacing: 7 * fit.scale) {
-                    Text("\(surah.id)")
+                HStack(spacing: 5 * fit.scale) {
+                    Text(verbatim: "\(surah.id).".localizedDigits)
                         .foregroundColor(settings.accentColor.color)
 
                     Text(surah.nameTransliteration)
@@ -6821,7 +7016,7 @@ struct SurahView: View {
 
                     // The pair are equals: a long name takes a second line rather than coming out
                     // smaller than the one across from it (Abu, 2026-12-10: "it's chopped").
-                    Text(targetSurah.map { "\($0.id) - \($0.displayName)".localizedDigits } ?? endNote)
+                    Text(verbatim: targetSurah?.numberedName ?? endNote)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .lineLimit(2)
@@ -6896,7 +7091,7 @@ struct ArabicTextRiwayahPicker: View {
     /// Whether Hafs is offered. Off for a picker that chooses what to compare AGAINST Hafs.
     var includeHafs: Bool = true
     /// A compact side card ("A" / "B") for head-to-head pickers: the side letter over the current
-    /// riwayah, on a soft accent tile. The same card opens from it (user rule: every riwayah
+    /// riwayah, its reader's color at the left as the picker has it. The same card opens from it (user rule: every riwayah
     /// picker in the app is this one).
     var sideLabel: String? = nil
     /// The side card as one short line ("Warsh", "Hafs") in a capsule: the Qiraat Explorer's band,
@@ -6947,10 +7142,20 @@ struct ArabicTextRiwayahPicker: View {
     }
 
     #if os(iOS)
+    /// The side's reader, in his city's color.
+    private var sideBar: some View {
+        Capsule()
+            .fill(QiraatRoster.color(ofReader: Settings.Riwayah.option(for: selection).teacher))
+            .frame(width: 4)
+            .accessibilityHidden(true)
+    }
+
     @ViewBuilder
     private var label: some View {
         if let sideLabel, compactLabel {
             HStack(spacing: 5) {
+                sideBar
+                Spacer(minLength: 0)
                 Text(QiraatProfiles.shortName(of: selection).localizedDisplay)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.primary)
@@ -6958,12 +7163,14 @@ struct ArabicTextRiwayahPicker: View {
                     .minimumScaleFactor(0.75)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2.weight(.semibold))
-                    .foregroundColor(settings.accentColor.color)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 0)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .padding(.horizontal, 10)
-            .background(Capsule().fill(settings.accentColor.color.opacity(0.12)))
+            .padding(.horizontal, 12)
+            .background(Capsule().fill(Color.primary.opacity(0.08)))
             .contentShape(Capsule())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Side \(sideLabel): \(currentLabel)")

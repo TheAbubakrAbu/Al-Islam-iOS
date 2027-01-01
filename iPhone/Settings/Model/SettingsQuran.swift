@@ -1447,12 +1447,14 @@ extension Settings {
     /// - Parameter immediate: pass `true` for a deliberate user tap so the checkmark appears at once;
     ///   leave `false` for automatic marking while scrolling so the UI update is coalesced with the
     ///   debounced disk write and never stutters the scroll.
-    func markKhatmAyahComplete(surah: Int, ayah: Int, immediate: Bool = false) {
+    /// `isReadToday` is false for what was read before the app was told (the planner's Already Read): thousands of ayahs
+    /// at one tap are no day's reading, in the activity or its streak.
+    func markKhatmAyahComplete(surah: Int, ayah: Int, immediate: Bool = false, isReadToday: Bool = true) {
         guard isHafsDisplay else { return }
         ensureKhatmCacheLoaded()
         let key = khatmKey(surah: surah, ayah: ayah)
         guard khatmCompletedAyahSetCache.insert(key).inserted else { return }
-        ActivityLog.shared.record(.read)
+        if isReadToday { ActivityLog.shared.record(.read) }
         khatmCompletedAyahIntCache.insert(Self.khatmIntKey(surah: surah, ayah: ayah))
         khatmCompletedSurahCountsCache[surah, default: 0] += 1
         if immediate { settingWillChange("khatmCompletedAyahsData") }
@@ -2362,7 +2364,7 @@ extension Settings {
         let arabic = ayah.displayArabicText(surahId: surah.id, clean: cleanArabicText)
         return QuranWidgetSnapshot.AyahCard(
             arabic: arabic,
-            reference: String(localized: "Surah \(surah.id):\(ayah.id) • \(surah.displayName)"),
+            reference: "\(surah.displayName) \(surah.id):\(ayah.id)".localizedDigits,
             // The widget has room for one meaning: the language the reader chose, else Saheeh International, and
             // none for an Arabic reader who reads the Arabic alone.
             english: widgetMeaning(surah: surah, ayah: ayah) { ayah in

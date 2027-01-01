@@ -257,11 +257,18 @@ struct NextPrayerDateLockView: View {
                 Label(headline, systemImage: next.image)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
+                    // A traveler's combined name leaves no room for its own time beside the symbol ("Next: Maghrib/Isha
+                    // at 12:..."): it drops the symbol, as the other lock screen widgets do, and the "at".
+                    let combined = next.nameTransliteration.contains("/")
                     HStack(spacing: 4) {
-                        Image(systemName: next.image)
-                            .font(.caption)
+                        if !combined {
+                            Image(systemName: next.image)
+                                .font(.caption)
+                        }
 
-                        Text(headline)
+                        Text(combined
+                             ? String(localized: "Next: \(next.shortDisplayName.localizedDisplay) \(ClockFormat.string(next.time))")
+                             : headline)
                             .font(.headline)
                     }
 

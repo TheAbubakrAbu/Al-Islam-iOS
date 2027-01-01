@@ -108,19 +108,19 @@ struct TravelingModeExplainer: View {
                 title: String(localized: "Shorter prayers"),
                 text: String(localized: "Dhuhr, Asr and Isha are 2 rakahs each instead of 4. Fajr stays 2 and Maghrib stays 3."))
 
-            TravelingExplainerRow(
-                systemImage: "bell.fill",
-                title: String(localized: "One notification for each pair"),
-                text: String(localized: "It comes at the first prayer's time, so Asr and Isha do not ring on their own. If Traveling Mode turns on between the two, the second one still rings that one time."))
+            DataChartBlock(title: String(localized: "One notification for each pair"),
+                           note: String(localized: "It comes at the first prayer's time, so Asr and Isha do not ring on their own. If Traveling Mode turns on between the two, the second one still rings that one time.")) {
+                TravelBellsPicture()
+            }
         }
     }
 
     private var choiceSection: some View {
         Section(header: Text("YOUR CHOICE")) {
-            TravelingExplainerRow(
-                systemImage: "arrow.triangle.branch",
-                title: String(localized: "Shortening and combining are two things"),
-                text: String(localized: "Shortening is the Sunnah of the traveler. Combining is an ease for when you need it, and each prayer may still be prayed in its own time. Show Full Prayers brings back all five times."))
+            DataChartBlock(title: String(localized: "Shortening and combining are two things"),
+                           note: String(localized: "Shortening is the Sunnah of the traveler. Combining is an ease for when you need it, and each prayer may still be prayed in its own time. Show Full Prayers brings back all five times.")) {
+                TravelChoicePicture()
+            }
 
             TravelingExplainerRow(
                 systemImage: "person.fill.questionmark",

@@ -99,7 +99,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
     var eraAccessibilityLabel: String {
         switch eraYears {
         case let .died(hijri, ce, _)? where born != nil:
-            let bornText = born.map { $0.about ? String(localized: "c. \(Self.year($0.hijri)) AH") : String(localized: "\(Self.year($0.hijri)) AH") } ?? ""
+            let bornText = born.map { $0.about ? String(localized: "about \(Self.year($0.hijri)) AH") : String(localized: "\(Self.year($0.hijri)) AH") } ?? ""
             let diedText = String(localized: "\(Self.year(hijri)) AH"), ceText = String(localized: "\(Self.year(ce)) CE")
             return String(localized: "Compiler born \(bornText), died \(diedText), \(ceText)")
         case let .died(hijri, ce, circa)?:
@@ -113,8 +113,8 @@ struct HadithCatalogBook: Identifiable, Hashable {
         }
     }
 
-    /// The compiler's years as the reader sees them: "194–256 AH / 810–870 CE", and "d. c. 741 AH / 1340 CE" where his
-    /// birth is not known. Rebuilt from the years through the catalog, so an Arabic interface has them in its own digits;
+    /// The compiler's years as the reader sees them: "194–256 AH / 810–870 CE", and "d. about 741 AH / 1340 CE" where his
+    /// birth is not known. For the book's own page; a tile, a row and a shared card take `eraShort`. Rebuilt from the years through the catalog, so an Arabic interface has them in its own digits;
     /// `era` stays the data.
     var eraDisplay: String {
         switch eraYears {
@@ -122,7 +122,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
             return eraStat.value + " / " + eraStat.label
         case let .died(hijri, ce, circa)?:
             let hijriText = Self.year(hijri), ceText = Self.year(ce)
-            return circa ? String(localized: "d. c. \(hijriText) AH / \(ceText) CE")
+            return circa ? String(localized: "d. about \(hijriText) AH / \(ceText) CE")
                 : String(localized: "d. \(hijriText) AH / \(ceText) CE")
         case let .compiled(ce)?:
             return String(localized: "Compiled \(Self.year(ce)) CE")
@@ -138,25 +138,38 @@ struct HadithCatalogBook: Identifiable, Hashable {
         return false
     }
 
+    /// One date for a small place, hijri where there is one: "d. 256 AH", "Compiled 1980 CE", "15th century AH"
+    /// (`QiraatProfiles.died`).
+    var eraShort: String {
+        switch eraYears {
+        case let .died(hijri, _, circa)?:
+            return circa ? String(localized: "d. about \(Self.year(hijri)) AH") : String(localized: "d. \(Self.year(hijri)) AH")
+        case .compiled?:
+            return eraDisplay
+        case nil:
+            return eraDisplay.components(separatedBy: " / ").first ?? eraDisplay
+        }
+    }
+
     /// The year he died, short: "256 AH".
     var diedShort: String {
         guard case let .died(hijri, _, circa)? = eraYears else { return eraStat.value }
-        return circa ? String(localized: "c. \(Self.year(hijri)) AH") : String(localized: "\(Self.year(hijri)) AH")
+        return circa ? String(localized: "about \(Self.year(hijri)) AH") : String(localized: "\(Self.year(hijri)) AH")
     }
 
     /// `era` as a hero figure: the years set large, the same in the other calendar after them. "194–256 AH",
-    /// "810–870 CE". With no birth, "d. 256 AH / 870 CE" -> ("256 AH", "died, 870 CE"); "d. c. 741 AH / 1340 CE" -> ("c. 741 AH", "died, 1340 CE");
+    /// "810–870 CE". With no birth, "d. 256 AH / 870 CE" -> ("256 AH", "died, 870 CE"); "d. c. 741 AH / 1340 CE" -> ("about 741 AH", "died, 1340 CE");
     /// "Compiled 1980 CE" -> ("1980 CE", "compiled").
     var eraStat: (value: String, label: String) {
         switch eraYears {
         case let .died(hijri, ce, _)? where born != nil:
             guard let born else { return (era.localizedDisplay, "") }
             let years = "\(Self.year(born.hijri))–\(Self.year(hijri))", ceYears = "\(Self.year(born.ce))–\(Self.year(ce))"
-            return (born.about ? String(localized: "c. \(years) AH") : String(localized: "\(years) AH"),
+            return (born.about ? String(localized: "about \(years) AH") : String(localized: "\(years) AH"),
                     String(localized: "\(ceYears) CE"))
         case let .died(hijri, ce, circa)?:
             let hijriText = Self.year(hijri), ceText = String(localized: "\(Self.year(ce)) CE")
-            return (circa ? String(localized: "c. \(hijriText) AH") : String(localized: "\(hijriText) AH"),
+            return (circa ? String(localized: "about \(hijriText) AH") : String(localized: "\(hijriText) AH"),
                     String(localized: "died, \(ceText)"))
         case let .compiled(ce)?:
             return (String(localized: "\(Self.year(ce)) CE"), String(localized: "compiled"))

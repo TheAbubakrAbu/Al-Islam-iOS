@@ -102,7 +102,9 @@ struct TajweedCourseView: View {
         List {
             Group {
                 if query.isEmpty {
-                    if shows("overview") { overviewSection(lessons: lessons) }
+                    if shows("overview") {
+                        overviewSection(lessons: lessons)
+                    }
 
                     if course != nil, shows("pictures") {
                         InPicturesSection {
@@ -256,6 +258,10 @@ struct TajweedCourseView: View {
             }
         }.folding(.message))
 
+        WhoItIsForSection(text: String(localized: "A full course for beginners. Start at lesson one with no tajwīd at all, and go through it in order.")) {
+            foundationsRow
+        }
+
         if let next {
             // START HERE before the first lesson is done, CONTINUE after: one row under its own header,
             // as on every resource you work through (Design Grammar section 9).
@@ -301,39 +307,32 @@ struct TajweedCourseView: View {
         }
     }
 
-    /// The rows `alsoInTheAppSection` draws: five tools, the two Quran-reader pages, four articles.
+    /// The rows `alsoInTheAppSection` draws: four tools, the two Quran-reader pages, four articles.
     private static var alsoInTheAppCount: Int {
         #if HAS_QURAN
-        return 5 + 2 + 4
+        return 4 + 2 + 4
         #else
-        return 5 + 4
+        return 4 + 4
         #endif
     }
 
-    /// The tools that sit beside the course rather than inside a lesson: Tajweed Foundations (every
-    /// rule on a page of its own, to look up), Tajweed Practice (the Tajweed Test and the tongue
+    /// Tajweed Foundations, at the top in WHO IT IS FOR. It links back here, so the row greys out when it is already
+    /// on the stack.
+    private var foundationsRow: some View {
+        OpenScreenLink(screen: .tajweedFoundations) {
+            TajweedFoundationsView()
+        } label: {
+            TajweedLinkLabel(systemImage: "waveform", title: String(localized: "Know Some Already? See Foundations"),
+                             caption: String(localized: "A quick overview: every rule on a page of its own, to look up or to teach from"))
+        }
+    }
+
+    /// The tools that sit beside the course rather than inside a lesson: Tajweed Practice (the Tajweed Test and the tongue
     /// twisters, this page's TEST YOURSELF until 2026-12-24), the reader's colour legend, and the
     /// alphabet's two indexes of the letters tajweed is about.
     @ViewBuilder
     private var referenceRows: some View {
         Group {
-            // Foundations links back here, so the row greys out when it is already on the stack.
-            OpenScreenLink(screen: .tajweedFoundations) {
-                TajweedFoundationsView()
-            } label: {
-                HStack(spacing: 12) {
-                    AccentIconChip(systemImage: "waveform", size: 30)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Tajweed Foundations")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.primary)
-                        Text("Every rule on a page of its own, to look up")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-
             OpenScreenLink(screen: .tajweedPractice) {
                 TajweedPracticeView()
             } label: {

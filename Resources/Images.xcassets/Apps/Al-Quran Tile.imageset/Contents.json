@@ -3,6 +3,16 @@
     {
       "filename" : "Al-Quran Tile.jpg",
       "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "Al-Quran Tile Dark.jpg",
+      "idiom" : "universal"
     }
   ],
   "info" : {

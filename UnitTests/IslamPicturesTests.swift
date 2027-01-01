@@ -504,6 +504,19 @@ final class IslamPicturesTests: XCTestCase {
         XCTAssertTrue(opened.isSuperset(of: ["zakahCalculator", "rakahCounter"]))
     }
 
+    /// The distances written between the three masjids are the ones between the places the map marks.
+    func testTheThreeMasjidsStandAsFarApartAsTheMapSays() throws {
+        guard case .map(let map)? = ArticleFigures.all["holyThree"]?.kind else { return XCTFail("no map") }
+        XCTAssertEqual(map.routes.count, 3)
+        for route in map.routes {
+            let ends = route.points, meters = FlightGeometry.distance(from: FlightCoordinate(latitude: ends[0], longitude: ends[1]), to: FlightCoordinate(latitude: ends[2], longitude: ends[3]))
+            for end in [0, 2] { XCTAssertTrue(map.places.contains { $0.latitude == ends[end] && $0.longitude == ends[end + 1] }, route.name) }
+            let said = route.apart.replacingOccurrences(of: ",", with: "").split { !$0.isNumber }.compactMap { Double($0) }
+            XCTAssertEqual(said[0], meters / 1000, accuracy: 1.5, route.name)
+            XCTAssertEqual(said[1], meters / 1609.344, accuracy: 1.5, route.name)
+        }
+    }
+
     /// What the figures draw stands inside its own scale, and no two of its parts share a name.
     func testFiguresStandInsideTheirScales() {
         for (key, figure) in ArticleFigures.all {
@@ -698,6 +711,7 @@ final class IslamPicturesTests: XCTestCase {
         XCTAssertNil(ruler(["Then", "First", "7 AH"]))
         XCTAssertNil(ruler(["7 AH", "5 AH", "9 AH"]), "out of order")
         XCTAssertNil(ruler(["7 AH", "7 AH", "7 AH"]), "no length")
+        XCTAssertNil(ruler(["Around the 10th century BCE", "586 BCE and 70 CE", "Around 637 CE", "72 AH (691 CE)"]), "it begins before its first CE year")
         XCTAssertEqual(ArticleCountDots.columns(2, rows: [["Fajr", "2"], ["Dhuhr", "4"], ["Asr", "4"]]), [1])
         XCTAssertEqual(ArticleCountDots.columns(2, rows: [["A", "3319"], ["B", "3477"], ["C", "3124"]]), [])
     }

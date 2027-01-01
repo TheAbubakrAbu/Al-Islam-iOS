@@ -267,14 +267,14 @@ struct LastListenedSurahRow: View {
 
                 MenuRow {
                     MenuRowButton(String(localized: "Play Last Listened"), systemImage: "play.fill", columns: 2) {
-                        quranPlayer.playSurah(
+                        quranPlayer.playSurahAsking(
                             surahNumber: lastListenedSurah.surahNumber,
                             surahName: lastListenedSurah.surahName,
                             certainReciter: true
                         )
                     }
                     MenuRowButton(String(localized: "Play from Beginning"), systemImage: "memories", columns: 2) {
-                        quranPlayer.playSurah(
+                        quranPlayer.playSurahAsking(
                             surahNumber: lastListenedSurah.surahNumber,
                             surahName: surah.nameTransliteration
                         )
@@ -298,7 +298,7 @@ struct LastListenedSurahRow: View {
     private func lastListenedTitleRow(surah: Surah) -> some View {
         HStack {
             // Wraps to a second line rather than shrinking to half size (2026-12-10).
-            Text("Surah \(lastListenedSurah.surahNumber): \(lastListenedSurah.displaySurahName)")
+            Text(verbatim: Surah.numbered(lastListenedSurah.surahNumber, lastListenedSurah.displaySurahName))
                 .font(.title2.bold())
                 .foregroundColor(settings.accentColor.color)
                 .lineLimit(2)
@@ -308,7 +308,7 @@ struct LastListenedSurahRow: View {
 
             ShortcutMenu(hold: MenuShortcut(String(localized: "Play Last Listened")) {
                 settings.hapticFeedback()
-                quranPlayer.playSurah(surahNumber: lastListenedSurah.surahNumber,
+                quranPlayer.playSurahAsking(surahNumber: lastListenedSurah.surahNumber,
                                       surahName: lastListenedSurah.surahName, certainReciter: true)
             }) {
                 Text("Last Listened")
@@ -316,7 +316,7 @@ struct LastListenedSurahRow: View {
 
                 Button {
                     settings.hapticFeedback()
-                    quranPlayer.playSurah(
+                    quranPlayer.playSurahAsking(
                         surahNumber: lastListenedSurah.surahNumber,
                         surahName: lastListenedSurah.surahName,
                         certainReciter: true)
@@ -326,7 +326,7 @@ struct LastListenedSurahRow: View {
 
                 Button {
                     settings.hapticFeedback()
-                    quranPlayer.playSurah(
+                    quranPlayer.playSurahAsking(
                         surahNumber: lastListenedSurah.surahNumber,
                         surahName: surah.nameTransliteration)
                 } label: {
@@ -353,7 +353,7 @@ struct LastListenedSurahRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 // A long name or reciter wraps rather than shrinking, so every row of the history
                 // reads at one size (2026-12-10).
-                Text("Surah \(item.surahNumber): \(item.displaySurahName)")
+                Text(verbatim: Surah.numbered(item.surahNumber, item.displaySurahName))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(settings.accentColor.color.opacity(0.75))
                     .lineLimit(2)
@@ -381,9 +381,9 @@ struct LastListenedSurahRow: View {
             // picking up exactly where the user left off (the same resume path Last Listened uses).
             ShortcutMenu(hold: MenuShortcut(String(localized: "Play from Beginning")) {
                 settings.hapticFeedback()
-                quranPlayer.playSurah(surahNumber: item.surahNumber, surahName: item.surahName)
+                quranPlayer.playSurahAsking(surahNumber: item.surahNumber, surahName: item.surahName)
             }) {
-                Text("Surah \(item.surahNumber): \(item.displaySurahName)")
+                Text(verbatim: Surah.numbered(item.surahNumber, item.displaySurahName))
                     .foregroundStyle(.secondary)
 
                 if let current = item.currentDuration, item.fullDuration != nil, current > 1 {
@@ -391,7 +391,7 @@ struct LastListenedSurahRow: View {
                         settings.hapticFeedback()
                         // Resuming makes this entry the Last Listened again, with its own reciter and
                         // position, after filing the surah it displaces (`resumeHistoryItem`).
-                        quranPlayer.resumeHistoryItem(item)
+                        quranPlayer.resumeHistoryItemAsking(item)
                     } label: {
                         Label("Resume from \(formatMMSS(current).localizedDigits)", systemImage: "play.fill")
                     }
@@ -399,7 +399,7 @@ struct LastListenedSurahRow: View {
 
                 Button {
                     settings.hapticFeedback()
-                    quranPlayer.playSurah(
+                    quranPlayer.playSurahAsking(
                         surahNumber: item.surahNumber,
                         surahName: item.surahName
                     )
@@ -1362,7 +1362,7 @@ struct QuranHistoryView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
 
-                Text("\(surah.id) - \(surah.displayName)")
+                Text(verbatim: surah.numberedName)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(settings.accentColor.color)
 

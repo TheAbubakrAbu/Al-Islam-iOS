@@ -98,17 +98,20 @@ struct AyahQiraahComparisonSheet: View {
     /// The size while the slider's thumb is down (the rows follow it live); nil otherwise. The
     /// slider writes `fontSize` once, on release.
     @State private var liveFontSize: Double?
-    /// The horizontal span of the rows' Arabic text in the sheet's coordinate space, measured off
-    /// the rows themselves, and the band's width in the same space: the pinned current riwayah's
-    /// text takes exactly the rows' edges, so it starts and wraps where theirs does (Abu,
-    /// 2026-10-27: "it doesn't start at the exact same as the others, I want it to start at the
-    /// exact same so I can really measure them"). Nil until a row has laid out; the band pads its
-    /// text 16 pt until then.
-    @State private var rowTextSpan: ClosedRange<CGFloat>?
+    /// The width of the rows' Arabic text, measured off the rows themselves, and the band's own: the
+    /// pinned current riwayah's text takes exactly the rows' edges, so it starts and wraps where theirs
+    /// does (Abu, 2026-10-27: "it doesn't start at the exact same as the others, I want it to start at the
+    /// exact same so I can really measure them"). A list centers its rows, so the width says where they
+    /// stand. It was their place in the sheet until 2027-01-01, and a row's place is read again with every
+    /// frame of a scroll: each row that came in moved the pinned text and drew the whole sheet over.
+    /// Nil until a row has laid out; the band pads its text 16 pt until then.
+    @State private var rowTextWidth: CGFloat?
     @State private var bandWidth: CGFloat?
+    /// What the rows say and how it is drawn, each kept between passes until what decides it changes.
+    @State private var texts = ComparisonContents()
+    @State private var contents = ComparisonContents()
     /// The heights the pinned text's limit is worked out from (`pinnedTextCap`).
     @State private var sheetParts: [ComparisonSheetPart: CGFloat] = [:]
-    private static let sheetSpace = "qiraah-comparison-sheet"
     @State private var showSummarize = false
     @State private var showUnlock = false
     /// Smart comparison (default ON): rows are aligned through Hafs to the SAME WORDS even where a
@@ -130,10 +133,10 @@ struct AyahQiraahComparisonSheet: View {
     /// independent of Hide Tashkeel / Hide Dots: the colors are painted over the full text and
     /// projected onto the stripped skeleton, so hiding the marks no longer hides the coloring.
     @AppStorage("qiraahCompareShowTajweed") private var compareShowTajweed = true
-    /// The Explorer's tier, shared with it as the text size is: off, the words that change form; on,
-    /// every difference down to one letter's dots, hamzah or vowel. It decides which words of the ayah
+    /// The Explorer's tier, shared with it as the text size is: the words that change form, every
+    /// sound, or every mark of the prints. It decides which words of the ayah
     /// get a card in WHAT CHANGES HERE.
-    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
+    @AppStorage(QiraatTier.key) private var tier = QiraatTier.real
     /// WHAT CHANGES HERE open or folded, remembered.
     @AppStorage("qiraahCompareShowSites") private var showSites = true
     /// A word tapped in the threads: the list moves to its card.
@@ -142,13 +145,14 @@ struct AyahQiraahComparisonSheet: View {
     /// ayah, tier and riwayah set (`placeKey`); nil while it builds.
     @State private var place: QiraatPlace?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
 
     #if DEBUG
     /// "-openQiraatExplorer": push the explorer as the sheet appears (its row cannot be tapped headlessly).
     @State private var debugOpenExplorer = false
     #endif
 
-    private struct QiraahDisplay: Identifiable {
+    fileprivate struct QiraahDisplay: Identifiable, Equatable {
         let label: String
         let tag: String
         let arabicCaption: String
@@ -261,7 +265,9 @@ struct AyahQiraahComparisonSheet: View {
     /// single-switch sections with long footers and a font slider stood between the title and the
     /// first riwayah.
     private var comparisonContent: some View {
-        List {
+        texts.open(textsKey)
+        contents.open(contentsKey)
+        return List {
             Group {
                 if duelMode {
                     duelSections
@@ -295,6 +301,7 @@ struct AyahQiraahComparisonSheet: View {
                 if !duelMode {
                     SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
                               placeholder: String(localized: "Search riwayat"))
+                        .givesWayToSavedSelection(.riwayat)
                 }
             }
             .padding(.horizontal, 24)
@@ -308,15 +315,6 @@ struct AyahQiraahComparisonSheet: View {
         .onPreferenceChange(ComparisonSheetPartsKey.self) { parts in
             let changed = parts.contains { key, value in abs((sheetParts[key] ?? -1) - value) > 0.5 }
             if changed { sheetParts.merge(parts) { $1 } }
-        }
-        // The rows report where their Arabic sits and the band its width, both in this space, so
-        // the pinned text can take the rows' exact edges (`rowTextSpan`).
-        .coordinateSpace(name: Self.sheetSpace)
-        .onPreferenceChange(RowTextSpanKey.self) { span in
-            if let span, span != rowTextSpan { rowTextSpan = span }
-        }
-        .onPreferenceChange(BandWidthKey.self) { width in
-            if let width, width != bandWidth { bandWidth = width }
         }
         .onChange(of: fontSize) { _ in liveFontSize = nil }
         .navigationTitle(ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber))
@@ -338,7 +336,7 @@ struct AyahQiraahComparisonSheet: View {
         .onChange(of: duelMode) { _ in settings.hapticFeedback() }
         .onChange(of: smartComparison) { _ in settings.hapticFeedback() }
         .onChange(of: compareShowTajweed) { _ in settings.hapticFeedback() }
-        .onChange(of: everyDifference) { _ in settings.hapticFeedback() }
+        .onChange(of: tier) { _ in settings.hapticFeedback() }
         .onChange(of: compareHideTashkeel) { newValue in
             settings.hapticFeedback()
             // Dots without the tashkeel stripped is not a state the reading view offers either.
@@ -436,16 +434,13 @@ struct AyahQiraahComparisonSheet: View {
                     .padding(.horizontal)
             } else if let currentOption {
                 currentRiwayah(currentOption)
-                    .padding(.leading, bandTextInsets.leading)
-                    .padding(.trailing, bandTextInsets.trailing)
+                    .padding(.horizontal, bandTextInset)
             }
         }
         .padding(.top, 8)
         .padding(.bottom, 10)
         .background(.ultraThinMaterial)
-        .background(GeometryReader { geometry in
-            Color.clear.preference(key: BandWidthKey.self, value: geometry.size.width)
-        })
+        .reportingWidth { if abs((bandWidth ?? -1) - $0) > 0.5 { bandWidth = $0 } }
         .reportingHeight(of: .band)
         .overlay(Divider(), alignment: .bottom)
     }
@@ -465,13 +460,15 @@ struct AyahQiraahComparisonSheet: View {
         return max(0, (room * 0.75).rounded())
     }
 
-    /// The current riwayah's edges: the rows' measured Arabic span while one has laid out, the
-    /// band's ordinary 16 pt until then.
-    private var bandTextInsets: (leading: CGFloat, trailing: CGFloat) {
-        guard let span = rowTextSpan, let width = bandWidth, span.upperBound <= width + 0.5 else {
-            return (16, 16)
-        }
-        return (max(0, span.lowerBound), max(0, width - span.upperBound))
+    /// The current riwayah's edge on either side: the rows' own while one has laid out, the band's
+    /// ordinary 16 pt until then.
+    private var bandTextInset: CGFloat {
+        guard let text = rowTextWidth, let band = bandWidth, text <= band + 0.5 else { return 16 }
+        return max(0, (band - text) / 2)
+    }
+
+    private func noteRowWidth(_ width: CGFloat) {
+        if width > 0, abs((rowTextWidth ?? -1) - width) > 0.5 { rowTextWidth = width }
     }
 
     /// The Arabic size as a floating bar: the app's FontSizeSlider without its title row, its two
@@ -509,8 +506,10 @@ struct AyahQiraahComparisonSheet: View {
             // the comparison rows below (all other tajweed stays off in this sheet).
             if let text {
                 HeightCappedScroll(maxHeight: pinnedTextCap, step: pinnedLineHeight(for: option)) {
-                    selectableArabic(text, styled: pinnedStyled(option),
-                                     option: option, highlightsSearch: false)
+                    ComparisonArabic(text: contents.kept("pinned") {
+                        arabicString(text, styled: pinnedStyled(option), option: option, highlightsSearch: false)
+                    })
+                    .equatable()
                 }
                 .reportingHeight(of: .pinnedText)
                 // What the two kinds of color say, where it stays in view over the rows.
@@ -577,9 +576,12 @@ struct AyahQiraahComparisonSheet: View {
         }
 
         if !favorites.isEmpty {
-            Section(header: Text("FAVORITES")) {
+            Section(header: SectionPillHeader(title: String(localized: "FAVORITES"), count: favorites.count, icon: "star.fill",
+                                              accentTitle: true,
+                                              selectButton: SavedSelectButton(.riwayat, ids: favorites.map(\.tag)))) {
                 ForEach(favorites) { option in
                     qiraahRow(option)
+                        .picksSaved(.riwayat, id: option.tag, name: option.label.markedName)
                 }
             }
         }
@@ -616,7 +618,7 @@ struct AyahQiraahComparisonSheet: View {
             Text(duelFooterText)
         }
 
-        sitesSection(duelSites, tags: [duelTagA, duelTagB], pair: (duelTagA, duelTagB))
+        sitesSection(duel?.sites, tags: [duelTagA, duelTagB], pair: (duelTagA, duelTagB))
         if let place { QiraatHabitSections(place: place, tags: [duelTagA, duelTagB], look: look) }
     }
 
@@ -668,6 +670,20 @@ struct AyahQiraahComparisonSheet: View {
     /// What the second kind of color says.
     private static let tajweedNote = String(localized: "Where the text is the same and only the tajweed differs, the letters wear that rule's own color, lightened.")
 
+    // MARK: What is kept
+
+    /// All a row's words hang on.
+    private var textsKey: String {
+        "\(surahNumber):\(ayahNumber)|\(originTag)|\(smartComparison)|\(compareHideTashkeel)|\(compareHideDots)|\(options.count)"
+    }
+
+    /// And all their look does.
+    private var contentsKey: String {
+        [textsKey, place?.key ?? "", "\(tier.rawValue)", "\(compareShowTajweed)", "\(shownFontSize)", settings.accentColor.rawValue,
+         quranDisplay.fontArabic, "\(duelMode)", duelTagA, duelTagB, "\(colorScheme)",
+         searchText.trimmingCharacters(in: .whitespacesAndNewlines)].joined(separator: "|")
+    }
+
     // MARK: What changes here
 
     /// The riwayat the place is built for: every one whose text may render, Hafs excluded (it is the
@@ -675,7 +691,7 @@ struct AyahQiraahComparisonSheet: View {
     private var placeTags: [String] { QiraatPlacesStore.shared.enabledTags }
 
     private var placeKey: String {
-        "\(surahNumber):\(anchorHafsAyah)|\(everyDifference ? 1 : 0)|\(placeTags.joined(separator: ","))"
+        "\(surahNumber):\(anchorHafsAyah)|\(tier.everyDifference)|\(placeTags.joined(separator: ","))"
     }
 
     /// How the pieces every door shares are set here (`QiraatReadings.swift`).
@@ -688,7 +704,7 @@ struct AyahQiraahComparisonSheet: View {
     @MainActor
     private func buildPlace() async {
         // Kept for the Explorer, whose door here opens on this place (`QiraatPlaceCache`).
-        let surah = surahNumber, ayah = anchorHafsAyah, tags = placeTags, every = everyDifference, data = quranData
+        let surah = surahNumber, ayah = anchorHafsAyah, tags = placeTags, every = tier.everyDifference, data = quranData
         let key = QiraatPlaceCache.key(surah: surah, ayah: ayah, tags: tags, everyDifference: every)
         let built = await QiraatPlaceCache.shared.place(key) {
             await QiraatPlaceBuilder.build(surah: surah, hafsAyah: ayah, tags: tags, everyDifference: every, quranData: data)
@@ -699,10 +715,12 @@ struct AyahQiraahComparisonSheet: View {
         withTransaction(transaction) { place = built }
     }
 
-    /// Compare Two's sites: the words where its two sides part ways, each with their two readings.
-    /// Nil until the place is built; empty when the two read the ayah alike.
-    private var duelSites: [QiraatSite]? {
-        place.map { QiraatPlaceBuilder.duel(a: duelTagA, b: duelTagB, place: $0).sites }
+    /// Compare Two's place: the words where its two sides part ways, each with their two readings, and those they only
+    /// write differently. Nil until the place is built; no sites when the two read the ayah alike.
+    private var duel: QiraatDuelPlace? {
+        place.map { place in
+            contents.kept("duel") { QiraatPlaceBuilder.duel(a: duelTagA, b: duelTagB, place: place) }
+        }
     }
 
     private func sideName(_ tag: String) -> String { look.sideName(tag, marksBeta: false) }
@@ -723,7 +741,8 @@ struct AyahQiraahComparisonSheet: View {
                         QiraatAlikeNote(place: place, pair: pair, look: look,
                                         next: String(localized: "The Qiraat Explorer, under the rows, steps to the nearest ayah where one does."))
                     } else {
-                        QiraatThreadsBlock(model: QiraatThreadsModel(sites: sites, words: place.hafsTokens, tags: tags, face: look.face)) { site in
+                        QiraatThreadsBlock(model: QiraatThreadsModel(sites: sites, words: place.hafsTokens, tags: tags, face: look.face),
+                                           sites: sites, look: look) { site in
                             soughtCard = QiraatSiteCards.row(site, of: place.key)
                         }
                     }
@@ -735,9 +754,15 @@ struct AyahQiraahComparisonSheet: View {
             SectionPillHeader(title: String(localized: "WHAT CHANGES HERE"), count: sites?.count ?? 0,
                               icon: "text.word.spacing", isExpanded: $showSites,
                               countText: sites == nil ? "…" : nil)
+        } footer: {
+            if showSites, pair == nil, let place { QiraatNamedNote(place: place).textCase(nil) }
         }
         if showSites, let sites, let place {
             QiraatSiteCards(place: place.key, sites: sites, bySide: pair != nil, look: look)
+            if tier == .marks {
+                QiraatSpellingSection(place: place, spellings: pair == nil ? place.spellings : duel?.spellings ?? [],
+                                      label: pair == nil ? nil : { sideName($0) }, look: look)
+            }
         }
     }
 
@@ -799,6 +824,10 @@ struct AyahQiraahComparisonSheet: View {
     /// cleanup applied here, so unchecking them restores tashkeel even when the reader's global
     /// Hide Tashkeel is on.
     private func resolvedText(for option: QiraahDisplay) -> ResolvedQiraahText? {
+        texts.kept("shown " + option.tag) { strippedText(for: option) }
+    }
+
+    private func strippedText(for option: QiraahDisplay) -> ResolvedQiraahText? {
         guard let resolved = resolvedBase(for: option) else { return nil }
         guard compareHideTashkeel || compareHideDots else { return resolved }
         // Every field but the text carries over. The split span did not, so with a Hide toggle on
@@ -814,6 +843,10 @@ struct AyahQiraahComparisonSheet: View {
     /// The resolver's full (untransformed) text - what `resolvedText` strips its sheet toggles
     /// from, and the projection source that keeps the khilaf wash painting on stripped rows.
     private func resolvedBase(for option: QiraahDisplay) -> ResolvedQiraahText? {
+        texts.kept("whole " + option.tag) { wholeText(for: option) }
+    }
+
+    private func wholeText(for option: QiraahDisplay) -> ResolvedQiraahText? {
         if smartComparison {
             return QiraahAyahResolver.resolve(
                 surahNumber: surahNumber,
@@ -945,6 +978,7 @@ struct AyahQiraahComparisonSheet: View {
                 : place.side(tag)?.change.map({ ($0.riwayahText, $0.diff.riwayah) }), shown.0 == resolved.text else { return nil }
         var spec = marks(place)
         if !compareShowTajweed { spec.rules = [] }
+        if tier == .marks { spec.spelled = (duelMode ? duel?.spelled[tag] : place.spelled[tag]) ?? [] }
         return (shown.0, shown.1, spec)
     }
 
@@ -1050,7 +1084,6 @@ struct AyahQiraahComparisonSheet: View {
     /// the current riwayah), with its khilaf wash layered on top - the same styling stack as the rows.
     private func duelCard(_ option: QiraahDisplay, against other: QiraahDisplay?) -> some View {
         let resolved = resolvedText(for: option)
-        let text = resolved?.text
 
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
@@ -1058,7 +1091,7 @@ struct AyahQiraahComparisonSheet: View {
 
                 Spacer()
 
-                if text == nil {
+                if resolved == nil {
                     Text("Unavailable")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -1071,23 +1104,22 @@ struct AyahQiraahComparisonSheet: View {
                     .foregroundStyle(.secondary)
             }
 
-            Group {
-                if let resolved {
-                    selectableArabic(resolved.text, styled: duelStyled(for: option, resolved: resolved, against: other),
-                                     option: option, highlightsSearch: false)
-                } else {
-                    notSeparateText
-                }
+            if let resolved {
+                ComparisonArabic(text: contents.kept("duel " + option.tag) {
+                    arabicString(resolved.text, styled: duelStyled(for: option, resolved: resolved, against: other),
+                                 option: option, highlightsSearch: false)
+                }, width: noteRowWidth)
+                .equatable()
+            } else {
+                notSeparateText
             }
-            .reportingRowTextSpan(in: Self.sheetSpace)
 
             if let other, other.id != option.id {
                 tintKey(option, by: { QiraatPairMarks.marks(Self.tag(option), Self.tag(other), in: $0).a })
             }
         }
         .padding(.vertical, 4)
-        .opacity(text == nil ? 0.55 : 1)
-        .textSelection(.enabled)
+        .opacity(resolved == nil ? 0.55 : 1)
     }
 
     private func duelStyled(for option: QiraahDisplay, resolved: ResolvedQiraahText, against other: QiraahDisplay?) -> AttributedString? {
@@ -1115,24 +1147,12 @@ struct AyahQiraahComparisonSheet: View {
 
     // MARK: Selectable Arabic
 
-    /// A riwayah's Arabic in the read-only text view the Select Text sheet uses, so any run of it can
-    /// be drag-selected and copied (Abu, 2026-10-31: "select text" in Qiraah Comparison). The rows were
-    /// `Text` with `.textSelection(.enabled)`, which inside a List offers only Copy of the whole block.
-    private func selectableArabic(_ text: String, styled: AttributedString?, option: QiraahDisplay,
-                                  highlightsSearch: Bool) -> some View {
-        SelectableTextView(attributed: selectableArabicString(text, styled: styled, option: option,
-                                                              highlightsSearch: highlightsSearch))
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-            .environment(\.layoutDirection, .leftToRight)
-    }
-
     /// The row's text with its colouring carried over: the diff accent and the khilaf wash from
     /// `styled`, or, while a query is typed into the rows' search, the plain text with the query's
     /// matches in the accent (`HighlightedSnippet`'s rule, which this replaced: a match outranks the
     /// tajweed). The face and size are the rows' own; a Basic face draws in the rounded system font.
-    private func selectableArabicString(_ text: String, styled: AttributedString?, option: QiraahDisplay,
-                                        highlightsSearch: Bool) -> NSAttributedString {
+    private func arabicString(_ text: String, styled: AttributedString?, option: QiraahDisplay,
+                              highlightsSearch: Bool) -> NSAttributedString {
         let fontName = comparisonArabicFontName(for: option)
         let size = CGFloat(shownFontSize)
         let font = fontName == Settings.systemArabicFontName
@@ -1171,12 +1191,7 @@ struct AyahQiraahComparisonSheet: View {
 
     /// The line a row shows when the riwayah does not number these words as an ayah of its own: a
     /// note in the interface's own type, where it used to take the Arabic face at the slider's size.
-    private var notSeparateText: some View {
-        Text("This ayah is not separate in this riwayah.")
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
+    private var notSeparateText: some View { ComparisonNotSeparate() }
 
     /// The sheet's link (it opens this ayah's Qiraah Comparison in the app) and the riwayat on
     /// screen as text, each under its name.
@@ -1196,119 +1211,179 @@ struct AyahQiraahComparisonSheet: View {
 
     private func qiraahRow(_ option: QiraahDisplay) -> some View {
         let resolved = resolvedText(for: option)
-        let text = resolved?.text
+        return ComparisonRow(
+            option: option,
+            arabic: resolved.map { resolved in
+                contents.kept("row " + option.tag) {
+                    arabicString(resolved.text, styled: rowStyled(for: option, resolved: resolved), option: option, highlightsSearch: true)
+                }
+            },
+            // The smart-alignment receipt: when this riwayah numbers the ayah differently (or joins
+            // it with a neighbor), say so plainly - the words below are still the SAME ayah.
+            note: resolved.flatMap(numberNote),
+            // Scanning the rows, one of them matches the current riwayah word for word in every
+            // ayah. Name the reason on the row where it is noticed.
+            sameTextAs: QiraatProfiles.shareOneText(option.tag, originTag) ? QiraatProfiles.shortName(of: originTag).localizedDisplay : nil,
+            query: searchText.trimmingCharacters(in: .whitespacesAndNewlines),
+            isFavorite: settings.isQiraahFavorite(tag: option.tag),
+            accent: settings.accentColor.color,
+            surah: surahNumber,
+            audioAyah: resolved != nil && QiraatVariantAudioStore.isBundled
+                ? texts.kept("audio " + option.tag) { audioHafsAyah(for: option) } : nil,
+            width: noteRowWidth)
+        .equatable()
+    }
+}
 
-        return VStack(alignment: .leading, spacing: 10) {
+// MARK: - The rows
+
+/// What the sheet shows, worked out once and kept until its key changes. The rows' texts are lined up through Hafs,
+/// marked letter by letter and set in their prints' faces; done again at every pass of the sheet, and for each row that
+/// came on screen, that was the lag of a scroll (Abu, 2027-01-01: "crazy lag and weirdness when scrolling").
+@MainActor
+final class ComparisonContents {
+    private var key: String?
+    private var kept: [String: Any] = [:]
+
+    func open(_ key: String) {
+        guard key != self.key else { return }
+        self.key = key
+        kept = [:]
+    }
+
+    func kept<Value>(_ name: String, _ make: () -> Value) -> Value {
+        // Looked up, then cast: cast in one step, a name not kept yet reads as a kept nil where `Value` is an optional.
+        if let stored = kept[name], let value = stored as? Value { return value }
+        let value = make()
+        kept[name] = value
+        return value
+    }
+}
+
+/// A riwayah's Arabic in the read-only text view the Select Text sheet uses, so any run of it can
+/// be drag-selected and copied (Abu, 2026-10-31: "select text" in Qiraah Comparison). The rows were
+/// `Text` with `.textSelection(.enabled)`, which inside a List offers only Copy of the whole block.
+private struct ComparisonArabic: View, Equatable {
+    let text: NSAttributedString
+    /// Told how wide the text stands.
+    var width: ((CGFloat) -> Void)? = nil
+
+    static func == (a: Self, b: Self) -> Bool { a.text === b.text }
+
+    var body: some View {
+        SelectableTextView(attributed: text)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
+            .environment(\.layoutDirection, .leftToRight)
+            .reportingWidth { width?($0) }
+    }
+}
+
+/// The line a row shows when the riwayah does not number these words as an ayah of its own: a
+/// note in the interface's own type, where it used to take the Arabic face at the slider's size.
+private struct ComparisonNotSeparate: View {
+    var body: some View {
+        Text("This ayah is not separate in this riwayah.")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// One riwayah of the list, drawn again only when something on it has changed.
+private struct ComparisonRow: View, Equatable {
+    let option: AyahQiraahComparisonSheet.QiraahDisplay
+    /// Nil where the riwayah has no such ayah.
+    let arabic: NSAttributedString?
+    let note: String?
+    let sameTextAs: String?
+    let query: String
+    let isFavorite: Bool
+    let accent: Color
+    let surah: Int
+    /// The Hafs ayah whose clips say the difference aloud; nil where there are none.
+    let audioAyah: Int?
+    let width: (CGFloat) -> Void
+
+    static func == (a: Self, b: Self) -> Bool {
+        a.arabic === b.arabic && a.option == b.option && a.note == b.note && a.sameTextAs == b.sameTextAs && a.query == b.query
+            && a.isFavorite == b.isFavorite && a.surah == b.surah && a.audioAyah == b.audioAyah
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    QiraatTextHeading(tag: option.tag, accent: settings.accentColor.color)
+                if query.isEmpty {
+                    QiraatTextHeading(tag: option.tag, accent: accent)
                 } else {
                     // Found by what was typed: his name, with the part that matches marked.
                     HStack {
-                        HighlightedSnippet(
-                            source: option.shownLabel,
-                            term: searchText,
-                            font: .subheadline.weight(.semibold),
-                            accent: settings.accentColor.color,
-                            fg: .primary
-                        )
-
+                        HighlightedSnippet(source: option.shownLabel, term: query, font: .subheadline.weight(.semibold),
+                                           accent: accent, fg: .primary)
                         if option.showsCaption {
-                            HighlightedSnippet(
-                                source: option.arabicCaption,
-                                term: searchText,
-                                font: .caption,
-                                accent: settings.accentColor.color,
-                                fg: settings.accentColor.color
-                            )
+                            HighlightedSnippet(source: option.arabicCaption, term: query, font: .caption, accent: accent, fg: accent)
                         }
-
                         if option.beta { BetaBadge() }
                     }
                 }
 
                 Spacer()
 
-                Button {
-                    settings.hapticFeedback()
-                    // Asked first, like every other favorite (2026-12-26).
-                    if settings.isQiraahFavorite(tag: option.tag) {
-                        RemovalConfirmation.present(
-                            title: String(localized: "Remove from favorites?"),
-                            message: option.shownLabel,
-                            confirmTitle: String(localized: "Remove from Favorites")
-                        ) { settings.toggleQiraahFavorite(tag: option.tag) }
-                    } else {
-                        withAnimation(.easeInOut) {
-                            settings.toggleQiraahFavorite(tag: option.tag)
-                        }
-                    }
-                } label: {
-                    Image(systemName: settings.isQiraahFavorite(tag: option.tag) ? "star.fill" : "star")
-                        .foregroundStyle(settings.accentColor.color)
+                Button(action: toggleFavorite) {
+                    Image(systemName: isFavorite ? "star.fill" : "star")
+                        .foregroundStyle(accent)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(settings.isQiraahFavorite(tag: option.tag) ? "Unfavorite Riwayah" : "Favorite Riwayah")
+                .accessibilityLabel(isFavorite ? "Unfavorite Riwayah" : "Favorite Riwayah")
 
-                if text == nil {
+                if arabic == nil {
                     Text("Unavailable")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
             }
 
-            // The smart-alignment receipt: when this riwayah numbers the ayah differently (or joins
-            // it with a neighbor), say so plainly - the words below are still the SAME ayah.
-            if let resolved, let note = numberNote(resolved) {
-                Text(note)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+            if let note { caption(Text(note)) }
+            if let sameTextAs {
+                caption(Text("Same transmitted text as \(sameTextAs): al-Durrah reports no difference between the two narrators."))
             }
 
-            // Scanning the rows, one of them matches the current riwayah word for word in every
-            // ayah. Name the reason on the row where it is noticed.
-            if QiraatProfiles.shareOneText(option.tag, originTag) {
-                Text("Same transmitted text as \(QiraatProfiles.shortName(of: originTag).localizedDisplay): al-Durrah reports no difference between the two narrators.")
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
+            if let arabic {
+                ComparisonArabic(text: arabic, width: width)
+            } else {
+                ComparisonNotSeparate()
             }
-
-            Group {
-                if let text {
-                    selectableArabic(text, styled: rowStyled(for: option, resolved: resolved),
-                                     option: option, highlightsSearch: true)
-                } else {
-                    notSeparateText
-                }
-            }
-            .reportingRowTextSpan(in: Self.sheetSpace)
 
             // Hearing the difference: the same reciter, both readings, where a pair exists.
-            if text != nil, QiraatVariantAudioStore.isBundled {
-                QiraatVariantAudioButtons(tag: option.tag, surah: surahNumber, ayah: audioHafsAyah(for: option))
+            if let audioAyah {
+                QiraatVariantAudioButtons(tag: option.tag, surah: surah, ayah: audioAyah)
             }
         }
         .padding(.vertical, 4)
-        .opacity(text == nil ? 0.55 : 1)
-        .textSelection(.enabled)
+        .opacity(arabic == nil ? 0.55 : 1)
     }
-}
 
-/// The horizontal span of a row's Arabic text in the sheet's named coordinate space, carried up
-/// to the sheet so its pinned current riwayah can take the same edges. The first row to report
-/// wins; every row reports the same span.
-private struct RowTextSpanKey: PreferenceKey {
-    static var defaultValue: ClosedRange<CGFloat>? = nil
-    static func reduce(value: inout ClosedRange<CGFloat>?, nextValue: () -> ClosedRange<CGFloat>?) {
-        value = value ?? nextValue()
+    private func caption(_ text: Text) -> some View {
+        text
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
-}
 
-/// The pinned band's width in the same space, so the span converts to leading and trailing insets.
-private struct BandWidthKey: PreferenceKey {
-    static var defaultValue: CGFloat? = nil
-    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
-        value = value ?? nextValue()
+    private func toggleFavorite() {
+        let settings = Settings.shared
+        settings.hapticFeedback()
+        // Asked first, like every other favorite (2026-12-26).
+        if settings.isQiraahFavorite(tag: option.tag) {
+            RemovalConfirmation.present(
+                title: String(localized: "Remove from favorites?"),
+                message: option.shownLabel,
+                confirmTitle: String(localized: "Remove from Favorites")
+            ) { settings.toggleQiraahFavorite(tag: option.tag) }
+        } else {
+            withAnimation(.easeInOut) {
+                settings.toggleQiraahFavorite(tag: option.tag)
+            }
+        }
     }
 }
 
@@ -1411,13 +1486,9 @@ private extension View {
         }
     }
 
-    /// Reports this view's horizontal span in `space` through `RowTextSpanKey`.
-    func reportingRowTextSpan(in space: String) -> some View {
-        background(GeometryReader { geometry in
-            let frame = geometry.frame(in: .named(space))
-            Color.clear.preference(key: RowTextSpanKey.self,
-                                   value: frame.width > 0 ? frame.minX...frame.maxX : nil)
-        })
+    /// Reports this view's width, and only when it changes: not its place, which a scroll moves every frame.
+    func reportingWidth(_ report: @escaping (CGFloat) -> Void) -> some View {
+        onGeometryChange(for: CGFloat.self) { $0.size.width.rounded() } action: { report($0) }
     }
 }
 

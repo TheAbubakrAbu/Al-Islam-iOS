@@ -642,7 +642,8 @@ struct AdhanView: View {
                     )
                 }
             }
-            .smallMediumSheetPresentation()
+            // How a mode works is read, so it opens at full height; a page of switches opens at half (Design Grammar 6).
+            .smallMediumSheetPresentation(startLarge: target == .travelingExplainer || target == .travelingGuide || target == .flightExplainer)
         }
         // On the List, not on the glance row: the row is lazy and sits at the bottom of the tab, so a
         // destination declared there does not exist until the row has scrolled on screen.
@@ -720,7 +721,8 @@ struct AdhanView: View {
                     PrayerTimesMapView()
                         .environmentObject(settings)
                 }
-                .smallMediumSheetPresentation()
+                // Sheets to read open at full height (Design Grammar 6): at half this one showed one prayer.
+                .smallMediumSheetPresentation(startLarge: true)
                 .onDisappear { AppReviewManager.shared.notePause() }
             case .homeLocation:
                 MapView(choosingPrayerTimes: false)
@@ -1938,19 +1940,21 @@ private struct CurrentLocationRow: View {
                 // compass too (see the city's menu).
                 legacyFullscreenItem
 
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy("\(loc.latitude), \(loc.longitude)")
-                } label: {
-                    Label("Copy Coordinates", systemImage: "doc.on.doc")
-                }
-
                 if let altitude = displayedAltitude {
+                    MenuRow {
+                        MenuRowButton(String(localized: "Copy Coordinates"), systemImage: "location.circle", columns: 2) {
+                            AppClipboard.copy("\(loc.latitude), \(loc.longitude)")
+                        }
+                        MenuRowButton(String(localized: "Copy Elevation"), systemImage: NewerSymbol.named("mountain.2"), columns: 2) {
+                            AppClipboard.copy(formatElevation(metres: altitude.metres))
+                        }
+                    }
+                } else {
                     Button {
                         settings.hapticFeedback()
-                        AppClipboard.copy(formatElevation(metres: altitude.metres))
+                        AppClipboard.copy("\(loc.latitude), \(loc.longitude)")
                     } label: {
-                        Label("Copy Elevation", systemImage: NewerSymbol.named("mountain.2"))
+                        Label("Copy Coordinates", systemImage: "location.circle")
                     }
                 }
             }
@@ -2132,7 +2136,7 @@ private struct RakaahGuideSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
         }
-        .smallMediumSheetPresentation()
+        .smallMediumSheetPresentation(startLarge: true)
     }
 }
 

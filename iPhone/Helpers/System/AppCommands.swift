@@ -119,7 +119,7 @@ enum AppCommandCenter {
                 await QuranData.shared.waitUntilCoreLoaded()
                 let reading = ReadingState.shared.lastReadSurah
                 guard let surah = QuranData.shared.surah(max(reading, 1)) else { return }
-                player.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
+                player.playSurahAsking(surahNumber: surah.id, surahName: surah.nameTransliteration)
             }
         }
     }

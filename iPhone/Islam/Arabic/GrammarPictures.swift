@@ -128,7 +128,7 @@ struct GrammarBook: Sendable {
 
     /// Halumma (6:150, 33:18) and hayta (12:23), by surah, ayah and token: verbs in the word card's edition
     /// of the corpus, nouns that do a verb's work (asmaa' al-af'aal) in the corrected edition Grammar in
-    /// Numbers is counted from. Counted as nouns here too, so both pages say 19,353 verbs.
+    /// Numbers is counted from. Counted as nouns here too, so both pages say 19,354 verbs.
     private static let verbLikeNouns: Set<[Int]> = [[6, 150, 1], [33, 18, 8], [12, 23, 10]]
 
     private static func joinedHarf(_ surah: Surah, ayah: Int, token: Int) -> String? {

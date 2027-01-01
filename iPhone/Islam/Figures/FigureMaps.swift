@@ -33,6 +33,12 @@ struct FigureMap: Equatable {
         var paint = 0
         var name = ""
         var dashed = false
+        /// How far it is, written beside the line on `side`. Such a line is a distance, not a journey:
+        /// it has no arrow heads.
+        var apart = ""
+        var side: Place.Side = .right
+        /// How far along the line the distance stands: off the middle where the map has a name of its own there.
+        var along = 0.5
     }
 
     /// A land shaded as a soft round of colour, for a people whose borders nobody knows.
@@ -196,6 +202,13 @@ struct FigureMapInk: View, Equatable {
         let points = path(route.points, latitudeFirst: true, width: width), line = smooth(points), hue = FigurePaint.color(route.paint)
         context.stroke(line, with: .color(.paint(0xfff6df, 0.85)), style: StrokeStyle(lineWidth: 4.6 * unit, lineCap: .round, lineJoin: .round))
         context.stroke(line, with: .color(hue), style: StrokeStyle(lineWidth: 2.5 * unit, lineCap: .round, lineJoin: .round, dash: route.dashed ? [1 * unit, 5 * unit] : []))
+        guard route.apart.isEmpty else {
+            guard let spot = line.trimmedPath(from: 0, to: route.along).currentPoint else { return }
+            let left = route.side == .left
+            label(context, route.apart, at: CGPoint(x: spot.x + (left ? -8 : 8) * unit, y: spot.y), size: 10.5 * unit.clamped(1, 1.35),
+                  hex: 0x33180c, weight: .heavy, anchor: left ? .trailing : .leading)
+            return
+        }
         // Which way: a head at the end, and one half way.
         for (from, to) in [(0.42, 0.45), (0.93, 0.97)] {
             guard let a = line.trimmedPath(from: 0, to: from).currentPoint, let b = line.trimmedPath(from: 0, to: to).currentPoint else { continue }

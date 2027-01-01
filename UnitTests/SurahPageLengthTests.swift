@@ -474,14 +474,62 @@ final class MushafShortSectionTests: XCTestCase {
     private static let measure: CGFloat = 378
     private static let heights: [CGFloat] = [534.3, 638.7]
 
-    private var config: MushafComposeConfig {
+    private var config: MushafComposeConfig { config(.arabic) }
+
+    private func config(_ language: MushafPageLanguage) -> MushafComposeConfig {
         MushafComposeConfig(
-            pageLanguage: .arabic, removeArabicDots: false, quranUsesSystemArabicFont: false,
+            pageLanguage: language, removeArabicDots: false, quranUsesSystemArabicFont: false,
             arabicFontName: Settings.hafsUthmaniFontName, displayQiraah: nil, waslSign: .print,
             cleanArabicText: false, beginnerMode: false, ayahOverrides: [:], showTajweed: false,
             tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [], riwayahReadingRules: nil,
             highlightAllahNames: false, fontSize: 24, fitPage: true, printLines: nil, accent: .systemGreen
         )
+    }
+
+    /// A surah's heading is one row, its name at the start and the basmalah at the end, clear of each other, and one height
+    /// on every page (Abu, 2027-01-01: "horizontal and get rid of ayah number that's why it was so small").
+    @MainActor
+    func testEverySurahsHeadingIsOneRow() async {
+        let pages = await pages()
+        for (language, width) in [(.arabic, 386), (.arabic, 343), (.clearQuran, 386), (.clearQuran, 343)] as [(MushafPageLanguage, CGFloat)] {
+            var heights = Set<CGFloat>(), seen = 0
+            for page in pages where page.segments.contains(where: { $0.ayahs.first?.id == 1 }) {
+                let composed = MushafPageComposer(page: page, config: config(language), roomHeight: 605)
+                    .attributed(size: 20, colored: false, width: width)
+                let stack = MushafPageComposer.layoutStack(for: composed.text, width: width)
+                for heading in composed.ranges where heading.ayahID == 0 {
+                    guard let name = composed.ranges.first(where: { $0.surahID == heading.surahID && $0.ayahID == MushafAyahRange.surahNameID }),
+                          let plate = composed.text.attribute(.mushafHeadingPlate, at: name.range.location, effectiveRange: nil) as? SurahHeadingPlate
+                    else { XCTFail("surah \(heading.surahID) has no heading"); continue }
+                    let label = "surah \(heading.surahID), \(language), \(width)"
+                    let end = NSMaxRange(heading.range) - 1, start = NSMaxRange(name.range) + 1
+                    let basmalah = NSRange(location: start, length: end - start)
+                    // The ink, as the page itself measures it: `boundingRect` answers with the font's largest glyph.
+                    guard let nameBox = stack.manager.inkBounds(forCharacterRange: name.range),
+                          let wordsBox = stack.manager.inkBounds(forCharacterRange: basmalah)
+                    else { XCTFail("\(label): nothing is drawn"); continue }
+                    let rows = [name.range.location, start].map {
+                        stack.manager.lineFragmentRect(forGlyphAt: stack.manager.glyphIndexForCharacter(at: $0), effectiveRange: nil)
+                    }
+                    XCTAssertEqual(rows[0], rows[1], "\(label): one row")
+                    // What is lit behind the name while its surah plays.
+                    let glyphs = stack.manager.glyphRange(forCharacterRange: name.range, actualCharacterRange: nil)
+                    stack.manager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
+                                                          in: stack.container) { lit, _ in
+                        XCTAssertEqual(lit.minX, nameBox.minX, accuracy: 6, "\(label): the name's tint starts with it")
+                        XCTAssertEqual(lit.maxX, nameBox.maxX, accuracy: 6, "\(label): the name's tint ends with it")
+                    }
+                    let (left, right) = language == .arabic ? (wordsBox, nameBox) : (nameBox, wordsBox)
+                    XCTAssertGreaterThan(right.minX - left.maxX, 8, "\(label): the name and the basmalah are apart")
+                    XCTAssertGreaterThan(left.minX, 30, "\(label): clear of the carving at the left")
+                    XCTAssertLessThan(right.maxX, width - 30, "\(label): clear of the carving at the right")
+                    heights.insert(plate.height)
+                    seen += 1
+                }
+            }
+            XCTAssertEqual(seen, 114, "\(language), \(width)")
+            XCTAssertEqual(heights.count, 1, "\(language), \(width): one size on every page")
+        }
     }
 
     /// One section of a justified page as it lays out: its lines, the widest any of its word gaps
@@ -501,8 +549,8 @@ final class MushafShortSectionTests: XCTestCase {
 
     /// Fits `page` to `height` and reads back how the section of `surahID` on it was set.
     @MainActor
-    private func setting(of surahID: Int, on page: MushafPage, height: CGFloat) -> (Setting, MushafPageComposer.SegmentSetting, CGFloat) {
-        let width = Self.measure
+    private func setting(of surahID: Int, on page: MushafPage, height: CGFloat,
+                         width: CGFloat = measure) -> (Setting, MushafPageComposer.SegmentSetting, CGFloat) {
         let composer = MushafPageComposer(page: page, config: config)
         let size = composer.fittedSize(availableWidth: width, availableHeight: height)
         let composed = composer.attributed(size: size, colored: false, width: width)
@@ -549,16 +597,45 @@ final class MushafShortSectionTests: XCTestCase {
         }
     }
 
-    /// Page 520 closes on adh-Dhariyat's first six ayahs: the print's two lines, not three loose ones.
+    /// Page 520 closes on adh-Dhariyat's first six ayahs: the print's two lines, not three loose ones. On a taller page
+    /// three full ones will do: since 2027-01-01 its letters grow to fill them (1.12 of the page's, the widest gap 0.38 em)
+    /// where two lines would take them down to 0.82.
     @MainActor
     func testTheOpeningOfAdhDhariyatIsNotSpreadAcrossThreeLines() async {
         let pages = await pages()
         for height in Self.heights {
             let (set, plan, size) = setting(of: 51, on: pages[519], height: height)
-            XCTAssertEqual(set.lines, 2, "height \(height), \(size)pt: 51:1-6 take \(set.lines) lines")
-            XCTAssertLessThan(set.widestGap, 0.5, "height \(height): a gap opened \(set.widestGap) em")
+            if set.lines == 3, height > Self.heights[0] {
+                XCTAssertGreaterThan(plan.scale, 1, "height \(height): three lines only where its letters fill them")
+                XCTAssertLessThan(set.widestGap, 0.45, "height \(height): a gap opened \(set.widestGap) em")
+            } else {
+                XCTAssertEqual(set.lines, 2, "height \(height), \(size)pt: 51:1-6 take \(set.lines) lines")
+                XCTAssertLessThan(set.widestGap, 0.5, "height \(height): a gap opened \(set.widestGap) em")
+            }
             XCTAssertGreaterThanOrEqual(plan.scale, 0.78, "height \(height): set at \(plan.scale) of the page")
             XCTAssertFalse(set.centeredClose, "the surah runs on over the page: its last line reaches the margin")
+        }
+    }
+
+    /// The first two pages, as Al-Quran sets them: every line full to both margins but the last, which is centered, and no
+    /// line flung across the page (page 2 had three words on one, 1.08 em between them; Abu, 2027-01-01).
+    @MainActor
+    func testTheFirstTwoPagesFillTheirLinesWithoutHoles() async {
+        let pages = await pages()
+        for height in Self.heights + [605] {
+            for surah in [1, 2] {
+                let (set, _, size) = setting(of: surah, on: pages[surah - 1], height: height)
+                XCTAssertTrue(set.centeredClose, "page \(surah) at \(height): its last line is centered")
+                XCTAssertGreaterThan(set.widestGap, 0, "page \(surah) at \(height): the lines above it are filled")
+                XCTAssertLessThan(set.widestGap, 0.65, "page \(surah) at \(height), \(size)pt: a gap opened \(set.widestGap) em")
+                XCTAssertGreaterThan(size, 32, "page \(surah) at \(height): still a page of large letters")
+            }
+        }
+        // An iPhone 17 Pro's own page: page 1 stays at the largest size that fits, page 2 gives up a point or two.
+        for (surah, letters, widest) in [(1, 43.5, 0.46), (2, 38, 0.57)] as [(Int, CGFloat, CGFloat)] {
+            let (set, _, size) = setting(of: surah, on: pages[surah - 1], height: 605, width: 386)
+            XCTAssertGreaterThan(size, letters, "page \(surah)")
+            XCTAssertLessThan(set.widestGap, widest, "page \(surah), \(size)pt")
         }
     }
 

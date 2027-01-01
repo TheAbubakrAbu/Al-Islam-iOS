@@ -50,6 +50,13 @@ enum WhatsNewCatalog {
                 detail: String(localized: "Your iPhone, iPad and Mac can share one backup. Turn it on in Settings, iCloud.", comment: "What's New")
             ),
             WhatsNewItem(
+                id: "4.7.0-carplay",
+                symbol: "car.fill",
+                tint: SettingsTint.quran,
+                title: String(localized: "Al-Islam in CarPlay", comment: "What's New"),
+                detail: String(localized: "Play any surah and reciter in the car, and see when the next prayer is.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.7.0-pictures",
                 symbol: "chart.bar.xaxis",
                 tint: SettingsTint.appearance,
@@ -82,22 +89,24 @@ enum WhatsNewCatalog {
                 symbol: "flag.checkered",
                 tint: SettingsTint.quran,
                 title: String(localized: "Your Khatm, Redesigned", comment: "What's New"),
-                detail: String(localized: "Every juz and surah fills as you read, and the Planner lists today’s reading.", comment: "What's New")
+                detail: String(localized: "Plan from any surah, see today page by page, and watch the whole Quran fill as you read.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.7.0-trace-letters",
                 symbol: "hand.draw",
                 tint: SettingsTint.islam,
-                title: String(localized: "Write and Hear the Letters", comment: "What's New"),
-                detail: String(localized: "Trace each Arabic letter with your finger, and hear it in words of the Quran.", comment: "What's New")
+                title: String(localized: "Letters, Roots and Words", comment: "What's New"),
+                detail: String(localized: "See why every Quran word ends as it does, and test yourself. Trace and hear each letter.", comment: "What's New")
             ),
+        ]),
+        WhatsNewRelease(version: "4.6.10", items: [
             WhatsNewItem(
-                id: "4.7.0-app-icon",
-                symbol: "app.fill",
-                tint: SettingsTint.brand,
-                title: String(localized: "A New App Icon", comment: "What's New"),
-                detail: String(localized: "Drawn fresh for Liquid Glass, on your iPhone and your Apple Watch.", comment: "What's New")
-            ),
+                id: "4.6.10-widgets",
+                symbol: "apps.iphone",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Widgets Stay on Screen", comment: "What's New"),
+                detail: String(localized: "Your widgets no longer go blank and come back again and again. The Current & Next Prayer widget on the Lock Screen was the cause, and it is fixed.", comment: "What's New")
+            )
         ]),
         WhatsNewRelease(version: "4.6.9", items: [
             WhatsNewItem(

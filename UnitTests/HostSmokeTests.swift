@@ -178,7 +178,7 @@ final class PageOpeningTests: XCTestCase {
         opening.cover(.ayahs, as: page) { changes.append(opening.covered) }
         XCTAssertEqual(opening.covered, .ayahs)
         XCTAssertEqual(changes, [], "the change must wait until the skeleton is on the screen")
-        opening.cover(.mushaf, as: page) { changes.append(nil) }
+        opening.cover(.hadiths, as: page) { changes.append(nil) }
         XCTAssertEqual(changes, [nil], "a second change under the same skeleton is made at once")
         until("the skeleton never lifted") { opening.covered == nil }
         XCTAssertEqual(changes, [nil, .ayahs])
@@ -246,11 +246,15 @@ final class PageOpeningTests: XCTestCase {
                     let canvas = SkeletonCanvas(frame: CGRect(origin: .zero, size: size))
                     canvas.wear(.init(shape: shape, card: .gray, tint: .green, still: true, mirrored: mirrored))
                     canvas.layoutIfNeeded()
-                    let drawn = (canvas.layer.sublayers ?? []).compactMap { ($0 as? CAShapeLayer)?.path?.boundingBox }
-                        .filter { !$0.isNull && !$0.isEmpty }.reduce(CGRect.null) { $0.union($1) }
+                    // The cards, and the bars and marks in the layer the light passes over.
+                    func paths(_ layer: CALayer) -> [CGRect] {
+                        (layer.sublayers ?? []).flatMap { [($0 as? CAShapeLayer)?.path?.boundingBox].compactMap { $0 } + paths($0) }
+                    }
+                    let drawn = paths(canvas.layer).filter { !$0.isNull && !$0.isEmpty }.reduce(CGRect.null) { $0.union($1) }
+                    XCTAssertFalse(drawn.isNull, "\(shape) draws nothing")
                     let what = "\(shape) at \(size.width), mirrored \(mirrored)"
                     XCTAssertGreaterThanOrEqual(drawn.minX, 0, what)
-                    XCTAssertLessThanOrEqual(drawn.maxX, size.width, what)
+                    XCTAssertLessThanOrEqual(drawn.maxX, size.width + 0.01, what)
                     XCTAssertGreaterThan(drawn.maxY, size.height * 0.85, "\(what) leaves the foot of the page empty")
                 }
             }

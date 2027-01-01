@@ -617,7 +617,7 @@ struct ReadingSessionView: View {
             .id(Self.promptID)
         } header: {
             StudyQuestionHeader(
-                title: isPlacement ? String(localized: "TIER \(question.tier.number): \(question.tier.title.localizedUppercase)")
+                title: isPlacement ? String(localized: "TIER \(question.tier.number) \u{00B7} \(question.tier.title.localizedUppercase)")
                     : isSpeed ? String(localized: "QUESTION \(index + 1)")
                     : String(localized: "QUESTION \(index + 1) OF \(questions.count)"),
                 streak: isPlacement ? 0 : streak,

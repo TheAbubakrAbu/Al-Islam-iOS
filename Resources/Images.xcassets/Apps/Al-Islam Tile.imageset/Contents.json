@@ -3,6 +3,16 @@
     {
       "filename" : "Al-Islam Tile.jpg",
       "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "Al-Islam Tile Dark.jpg",
+      "idiom" : "universal"
     }
   ],
   "info" : {

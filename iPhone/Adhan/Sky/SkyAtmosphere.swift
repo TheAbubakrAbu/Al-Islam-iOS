@@ -425,24 +425,38 @@ struct SkyDunes: View, Equatable {
     let horizon: SkyGradient.RGB
     let groundY: CGFloat
     var enlargement: CGFloat = 1
+    /// How hot or cold the land looks (`SkyHeat.feel`).
+    var feel = 0.0
 
     static func == (a: SkyDunes, b: SkyDunes) -> Bool {
-        a.sky == b.sky && a.horizon == b.horizon && a.groundY == b.groundY && a.enlargement == b.enlargement
+        a.sky == b.sky && a.horizon == b.horizon && a.groundY == b.groundY && a.enlargement == b.enlargement && a.feel == b.feel
     }
 
     var body: some View {
         // The same turn the skyline makes: darker than a day sky, a little paler than a night one.
         let night = SkyScene.nightFactor(overSky: sky)
         ZStack {
-            DuneLine(groundY: groundY, heights: [0, 6, 20, 13, 7, 0].map { $0 * enlargement }).fill(tone(0.80, 0.05, night))
-            DuneLine(groundY: groundY, heights: [0, 3, 9, 17, 5, 0].map { $0 * enlargement }).fill(tone(0.60, 0.09, night))
+            let far = DuneLine(groundY: groundY, heights: [0, 6, 20, 13, 7, 0].map { $0 * enlargement })
+            let near = DuneLine(groundY: groundY, heights: [0, 3, 9, 17, 5, 0].map { $0 * enlargement })
+            far.fill(tone(0.80, 0.05, night))
+            if feel < 0 { far.fill(snow(night)).frame(height: max(groundY, 1)).frame(maxHeight: .infinity, alignment: .top) }
+            near.fill(tone(0.60, 0.09, night))
+            if feel < 0 { near.fill(snow(night)).frame(height: max(groundY, 1)).frame(maxHeight: .infinity, alignment: .top) }
         }
         .allowsHitTesting(false)
     }
 
+    /// Deep on the crests and thin at the foot, where white words stand on it.
+    private func snow(_ night: Double) -> LinearGradient {
+        let white = Color(red: 0.93, green: 0.97, blue: 1), deep = 0.5 * (1 - 0.45 * night)
+        return LinearGradient(stops: [.init(color: white.opacity(0.95 * deep), location: 0), .init(color: white.opacity(0.18 * deep), location: 1)],
+                              startPoint: UnitPoint(x: 0.5, y: 1 - 20 * enlargement / max(groundY, 1)), endPoint: .bottom)
+    }
+
     private func tone(_ shade: Double, _ lift: Double, _ night: Double) -> Color {
-        SkyGradient.color(SkyGradient.mix(SkyGradient.scaled(horizon, shade),
-                                          SkyGradient.mix(sky, (0.92, 0.94, 1), lift), night))
+        let land = SkyGradient.mix(SkyGradient.scaled(horizon, shade), SkyGradient.mix(sky, (0.92, 0.94, 1), lift), night)
+        // Sand with the sun on it all day.
+        return SkyGradient.color(feel > 0 ? SkyGradient.mix(land, (0.95 * max(shade, 0.66), 0.68 * max(shade, 0.66), 0.36 * max(shade, 0.66)), 0.85 * feel * (1 - night)) : land)
     }
 }
 

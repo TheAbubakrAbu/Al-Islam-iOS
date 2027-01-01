@@ -850,6 +850,9 @@ struct DuaView: View {
                                      coreMeaning: String(localized: "to call, to invite, to summon"),
                                      text: String(localized: "Dua literally means calling out, especially calling upon Allah. In Islam it is not just asking for things; it is an act of worship, turning to Him with need, hope, fear, and love."))
                     .heroInfo()
+                #if os(iOS)
+                ArticleFigureCard("duaOrder").articleCardRow()
+                #endif
             }
 
             Section(header: SectionIconHeader(String(localized: "VIRTUES OF DUA"), icon: "sparkles")) {
@@ -2885,7 +2888,8 @@ struct DuaSourceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
         }
-        .smallMediumSheetPresentation()
+        // Opened to be read, so at full height (Design Grammar 6).
+        .smallMediumSheetPresentation(startLarge: true)
         .task { await look() }
     }
 
@@ -3200,18 +3204,8 @@ private struct DuaSearchRow: View {
             .padding(.vertical, 4)
         }
         .contextMenu {
-            Button {
-                Settings.shared.hapticFeedback()
-                AppClipboard.copy(hit.item.arabicText.sentTashkeel)
-            } label: {
-                Label("Copy Arabic", systemImage: "doc.on.doc")
-            }
-            Button {
-                Settings.shared.hapticFeedback()
-                AppClipboard.copy(hit.item.translation)
-            } label: {
-                Label("Copy Translation", systemImage: "doc.on.doc")
-            }
+            CopyPartsMenuRow(arabic: hit.item.arabicText, transliteration: hit.item.transliteration,
+                             translation: hit.item.translation)
         }
         .swipeActions(edge: .leading) { ScrollDownButton(action: onScrollTo) }
     }

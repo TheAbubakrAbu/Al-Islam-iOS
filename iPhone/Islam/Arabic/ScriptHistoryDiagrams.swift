@@ -94,7 +94,7 @@ struct ScriptStage: Identifiable {
     static let note = "What each stage added is in full ink, and in red where the scribes used red; what was there before is grey. The first two rows are in the slanting Hijazi hand of Uthman’s copies and the decades after them; the next two are in the angular Kufic that replaced it in copies of the Quran from the end of the 1st century AH. Within each hand only the marks change."
 
     static let all: [ScriptStage] = [
-        ScriptStage(.rasm, when: "c. 25 AH · 645 CE", who: "Uthman’s copies",
+        ScriptStage(.rasm, when: "About 25 AH · 645 CE", who: "Uthman’s copies",
                     change: "The outline alone: no vowel signs, and only the odd letter given its dots, drawn here with none. Without them ش looks like س, and the letters ب ن ي share one tooth."),
         ScriptStage(.vowelDots, when: "d. 69 AH · 688 CE", who: "Abu al-Aswad ad-Du’ali",
                     change: "Dots in a colour unlike the ink, in practice red: above the letter for a, in front of it (to its left) for u, beneath it for i, and two for tanween. The dot in front of the laam of rasooluhu is the vowel the reciter got wrong."),

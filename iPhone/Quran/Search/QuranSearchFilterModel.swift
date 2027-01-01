@@ -175,6 +175,10 @@ struct QuranSearchFilters: Equatable {
         var id: String { rawValue }
         var title: String { self == .bookmarks ? String(localized: "Bookmarks") : String(localized: "Favorites") }
         var systemImage: String { self == .bookmarks ? "bookmark.fill" : "star.fill" }
+        /// What the field says while the search is held to this one.
+        var placeholder: String {
+            self == .bookmarks ? String(localized: "Search your bookmarks") : String(localized: "Search your favorites")
+        }
         var detail: String {
             switch self {
             case .bookmarks: return String(localized: "Only your bookmarked ayahs, and the notes you wrote on them")
@@ -288,6 +292,16 @@ struct QuranSearchFilters: Equatable {
     /// Reset chip, until the switch is back on Word, where they come back as they were left.
     private var spellingRulesSet: Bool {
         !byRoot && (wordRule != .contains || exactLetters)
+    }
+
+    /// The one collection the search is held to, where its header's magnifier or its button put it.
+    var collection: Library? { libraries.count == 1 ? libraries.first : nil }
+
+    /// A filter besides the collections, which have a way out of their own (`LeaveCollectionChip`).
+    var hasOtherSessionFilters: Bool {
+        var others = self
+        others.libraries = []
+        return others.hasSessionFilters
     }
 
     /// Filters that narrow the SURAH LIST on their own, so they show results with nothing typed.
@@ -702,12 +716,15 @@ struct QuranBooleanQuery {
         /// Set when the word was typed with a bare ء: it counts only where the ayah's hamza lane
         /// carries it, or "Without: ماء" would read as the particle ما and empty the list.
         var hamza: Settings.HamzaPrecisionFilter? = nil
+        /// The word with its hamza on any seat (`SpelledOtherwise`), for a search that finds nothing.
+        var spelled: SpelledOtherwise? = nil
         /// The word as it may have been typed from the ear (`HeardSearch`); nil for a letter-for-letter term.
         var heard: HeardSearch? = nil
     }
 
-    /// Whether any word asked for could be one typed from the ear: worth a second look when nothing was found.
-    var mayBeHeard: Bool { groups.contains { $0.contains { !$0.isNegated && $0.heard != nil } } }
+    /// Whether any word asked for could be one spelled another way, or typed from the ear: worth a second look when
+    /// nothing was found.
+    var mayBeHeard: Bool { groups.contains { $0.contains { !$0.isNegated && ($0.heard != nil || $0.spelled != nil) } } }
 
     /// Empty = a query made of operators alone, which matches nothing.
     let groups: [[Term]]
@@ -804,7 +821,10 @@ struct QuranBooleanQuery {
                 if joinedSilent != silent { built.joinedSilentValue = joinedSilent }
             }
             built.hamza = Settings.HamzaPrecisionFilter(query: term)
-            if !letterForLetter { built.heard = HeardSearch(term) }
+            if !letterForLetter {
+                built.heard = HeardSearch(term)
+                built.spelled = SpelledOtherwise(term)
+            }
         }
         return built
     }
@@ -834,6 +854,7 @@ struct QuranBooleanQuery {
                 } else {
                     found = Self.carries(term, haystack: haystack, tokens: tokens, silent: silent)
                     if found, let hamza = term.hamza, let hamzaLanes { found = hamza.matches(lanes: hamzaLanes()) }
+                    if !found, let heard, let word = term.spelled { found = word.isIn(heard.text, rule: term.matchMode.wordRule) }
                     if !found, let heard, let word = term.heard { found = word.isIn(heard, rule: term.matchMode.wordRule) }
                     if found, term.requiresTashkeelMatch {
                         found = term.tashkeelPattern.isEmpty || tashkeel().contains(term.tashkeelPattern)

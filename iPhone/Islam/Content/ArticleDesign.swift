@@ -1426,7 +1426,7 @@ private struct QiraatReadingsCardBody: View {
             }
             .padding(.horizontal, 14)
 
-            QiraatThreadsBlock(model: QiraatThreadsModel(word: site, tags: QiraatRoster.voices.map(\.tag), face: look.face), ofWord: true)
+            QiraatThreadsBlock(model: QiraatThreadsModel(word: site, tags: QiraatRoster.voices.map(\.tag), face: look.face), sites: [site], look: look, ofWord: true)
                 .padding(.horizontal, 14)
             Divider()
             QiraatReadingCard(site: site, look: look, brief: true)
@@ -2487,9 +2487,6 @@ struct ArticleVideoLink: View {
                 .padding(.vertical, 2)
             }
             .contextMenu {
-                Text("Copy")
-                    .foregroundStyle(.secondary)
-
                 Button {
                     Settings.shared.hapticFeedback()
                     AppClipboard.copy(url)

@@ -71,7 +71,8 @@ surprising choice, each reversible in one place. Abu to confirm or overturn.
 - **D7: map to Uthmani.** The Widget and Watch draw NoStack, Hijazi and Kufi selections in Uthmani; no
   fonts added to those bundles (A9). REVISED 2026-12-24 for the phone's widgets: Abu asked what it meant
   and to fix it, so Kufi, Hijazi (three files), Warsh and UthmaniProse ship in the Widget too (1.0 MB) and a
-  widget draws the reader's own face. The Watch and its complications keep the mapping.
+  widget draws the reader's own face. The Watch and its complications keep the mapping. The two Uthmani twins of
+  Letters Side by Side (0.7 MB) ship in all three (2026-12-31).
 - **D8: keep device-only state.** "Reset Settings, Keep My Content" spares the whole device-only class
   (first launch, About You's version, the one-shot guards, the "never ask" flags, the iCloud claim) (G10).
 

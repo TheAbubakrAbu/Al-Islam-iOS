@@ -905,9 +905,9 @@ struct PlayCustomRangeSheet: View {
         }
     }
 
-    /// "Maryam 19": which surah a field's ayah belongs to, once that is not this sheet's surah.
+    /// "19. Maryam": which surah a field's ayah belongs to, once that is not this sheet's surah.
     private func surahCaption(_ number: Int) -> some View {
-        Text(surahData(number).map { "\($0.displayName) \(number)" } ?? String(localized: "Surah \(number)"))
+        Text(surahData(number).map { $0.numberedName } ?? String(localized: "Surah \(number)"))
             .font(.caption.weight(.semibold))
             .foregroundColor(settings.accentColor.color)
             .lineLimit(2)

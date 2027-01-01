@@ -2524,9 +2524,9 @@ extension PropheciesView {
                       ], caption: "The generations, as Ibn Ḥajar names them")),
                       .text("Ibn Ḥajar then describes what followed the third generation: innovations appeared and spread openly, the Muʿtazilah loosened their tongues, the philosophers raised their heads, and the people of knowledge were put on trial to make them say the Quran is created. That trial, the miḥnah, began under the caliph al-Maʾmūn in 218 AH, and Aḥmad ibn Ḥanbal was imprisoned and flogged for refusing it."),
                       .card(.timeline([
-                          ArticleMoment("c. 110 AH", "The last Companion dies", "The age of the Companions closes"),
+                          ArticleMoment("About 110 AH", "The last Companion dies", "The age of the Companions closes"),
                           ArticleMoment("218 AH", "The miḥnah begins", "Under al-Maʾmūn; Aḥmad ibn Ḥanbal imprisoned and flogged"),
-                          ArticleMoment("c. 220 AH", "The third generation ends"),
+                          ArticleMoment("About 220 AH", "The third generation ends"),
                       ], title: "Where the line fell")),
                       .text("The second half of the saying was the part the narrators themselves took hardest. Ibrāhīm an-Nakhaʿī, a scholar of Kūfah in the second generation, adds in al-Bukhārī's text that as boys they were beaten for taking oaths and giving testimony lightly. A witness who swears before he is asked, and takes an oath as readily as he gives evidence, is a man who has stopped weighing his words, and that habit has been common in every age since."),
                       .card(.figure("generations")),

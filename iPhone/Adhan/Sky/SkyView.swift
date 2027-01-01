@@ -625,9 +625,10 @@ struct SkyCard: View {
                 if scrubber.isScrubbing {
                     scrubReadout
                 } else if let weather {
-                    // On the line of the two eyebrows: 12 above it, and half its own height.
+                    // On the line of the two eyebrows, and clear of the names under it, which are long while
+                    // traveling ("Maghrib/Isha").
                     weatherPills(weather)
-                        .frame(height: 37)
+                        .frame(height: 34)
                 }
             }
         }
@@ -767,7 +768,7 @@ struct SkyCard: View {
     /// the dial; nil is half the card each.
     private func prayerColumns(room: CGFloat? = nil) -> some View {
         // Two names of one size: "Maghrib/Isha" does not get small beside a full "Fajr".
-        let title = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        let title = UIFont.roundedSystemFont(ofSize: 20, weight: .semibold)
         // Measured only where there is a room to fit (2026-12-26): the horizon card gives none, and both
         // names were measured on every pass of the card all the same, each step of a sun drag included.
         let nameSize: CGFloat? = room.flatMap { room -> CGFloat? in
@@ -864,6 +865,8 @@ struct SkyCard: View {
                 Text(title)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.white.opacity(0.8))
+                    // Under the horizon's pills the names stand a little lower.
+                    .padding(.bottom, room == nil ? 2 : 0)
 
                 if let displayName, let image, let timeText, room != nil {
                     Text(displayName)
@@ -1017,36 +1020,46 @@ struct SkyCard: View {
         #endif
     }
 
-    /// The weather on Horizon's top line, over the noon sun: the sky's symbol, the temperature and the UV index.
-    /// Where the two eyebrows leave no room for the UV index, which is a whole phrase in some languages, it
-    /// goes. It takes the scrub readout's place, and yields it while the sun is dragged.
+    /// The weather on Horizon's top line, over the noon sun: the sky's symbol with the temperature, and the UV index,
+    /// each a pill of its own colour (`SkyHeat`). Where the two eyebrows leave no room for the UV index, which is a
+    /// whole phrase in some languages, it goes. They take the scrub readout's place, and yield it while the sun is
+    /// dragged.
     private func weatherPills(_ weather: SkyWeather) -> some View {
         // The pill is on the card's own middle, so it is the longer eyebrow that has to be cleared, twice.
         let clear = max(Self.clear(of: String(localized: "CURRENT")), Self.clear(of: String(localized: "UPCOMING")))
         return weatherButton(weather) {
             ViewThatFits(in: .horizontal) {
-                sharedWeather(weather).padding(.horizontal, clear)
-                weatherPill { temperature(weather) }
+                HStack(spacing: 6) {
+                    temperaturePill(weather)
+                    uvPill(weather)
+                }
+                .padding(.horizontal, clear)
+                temperaturePill(weather)
             }
             .frame(maxWidth: .infinity)
         }
     }
 
-    /// One pill for the two of them: apart they were two small lumps between the eyebrows (both drawn and compared,
-    /// 2026-12-29).
-    private func sharedWeather(_ weather: SkyWeather) -> some View {
-        weatherPill {
-            HStack(spacing: 8) {
-                temperature(weather)
-                if let uv = weather.countdownUV { uvReading(uv.text) }
+    /// The condition's symbol and the temperature, on the colour of that heat or cold.
+    private func temperaturePill(_ weather: SkyWeather) -> some View {
+        SkyHeatPill(tone: SkyHeat.temperature(weather.temperatureC)) {
+            HStack(spacing: 5) {
+                Image(systemName: weather.symbolName)
+                Text(weather.temperatureText)
+                    .monospacedDigit()
             }
+            .font(.caption.weight(.semibold))
         }
     }
 
-    private func uvReading(_ text: String) -> some View {
-        Text(text)
-            .font(.caption.weight(.medium).monospacedDigit())
-            .foregroundStyle(.white.opacity(0.9))
+    @ViewBuilder
+    private func uvPill(_ weather: SkyWeather) -> some View {
+        if let uv = weather.countdownUV {
+            SkyHeatPill(tone: SkyHeat.uv(weather.uvIndex)) {
+                Text(uv.text)
+                    .font(.caption.weight(.semibold).monospacedDigit())
+            }
+        }
     }
 
     /// A tap opens the reading in full (`WeatherDetailSheet`).
@@ -1063,31 +1076,6 @@ struct SkyCard: View {
         .transition(.opacity)
     }
 
-    /// The condition's symbol and the temperature.
-    private func temperature(_ weather: SkyWeather) -> some View {
-        HStack(spacing: 5) {
-            Image(systemName: weather.symbolName)
-                .symbolRenderingMode(.hierarchical)
-            Text(weather.temperatureText)
-                .monospacedDigit()
-        }
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(.white)
-    }
-
-    private func weatherPill<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 8)
-            // One height, whatever the symbol in it.
-            .frame(height: 23)
-            .background(Capsule().fill(Color.black.opacity(0.28)))
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.18), lineWidth: 1))
-            // A finger's room round it, and no gap between two of them.
-            .contentShape(Rectangle().inset(by: -6))
-    }
-
     private func spokenWeather(_ weather: SkyWeather) -> String {
         [String(localized: "Weather, \(weather.conditionText), \(weather.temperatureText)"), weather.countdownUV?.spoken]
             .compactMap { $0 }
@@ -1096,7 +1084,7 @@ struct SkyCard: View {
 
     /// How far in from the card's side its top line is free, past that side's eyebrow.
     private static func clear(of eyebrow: String) -> CGFloat {
-        16 + (eyebrow as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 11, weight: .semibold)]).width + 8
+        16 + (eyebrow as NSString).size(withAttributes: [.font: UIFont.roundedSystemFont(ofSize: 11, weight: .semibold)]).width + 8
     }
 
     /// The moment (and prayer) being previewed while the sun is dragged. It rides at the TOP of the card, over
@@ -1206,7 +1194,8 @@ struct SkyCard: View {
                     clouds: showsScene ? openSky.clouds : nil, planes: showsScene ? openSky.planes : nil,
                     fadesAtSides: pageSky, showsWeather: showsWeather,
                     moves: moves, isScrubbing: scrubber.isScrubbing,
-                    adhanPlays: adhanPlayer.isPlaying
+                    adhanPlays: adhanPlayer.isPlaying,
+                    feel: SkyHeat.feel(freshWeather?.temperatureC)
                 ) {
                     SkyTrack(points: shape.points(in: rect), color: .white.opacity(0.30), width: 1.5, dash: [3, 5])
                         .equatable()
@@ -1375,25 +1364,18 @@ struct SkyCard: View {
 
                 Spacer(minLength: 8)
 
-                VStack(alignment: .trailing, spacing: 9) {
-                    // Over the button, as the moon has two lines in the other corner: in one pill with the
-                    // temperature, as in Horizon, it lay across the ring.
-                    if let uv = weather?.countdownUV {
-                        uvReading(uv.text)
-                            .fixedSize()
-                            .skyLegibility()
-                            .accessibilityHidden(true)
-                    }
-
-                    HStack(spacing: 8) {
-                        if let weather {
-                            weatherButton(weather) {
-                                weatherPill { temperature(weather) }
+                // One column down the card's side: the two readings over the button, evenly apart and clear of the
+                // ring. (The button is drawn 5 points past its own line above and below.)
+                VStack(alignment: .trailing, spacing: 13) {
+                    if let weather {
+                        weatherButton(weather) {
+                            VStack(alignment: .trailing, spacing: 7) {
+                                uvPill(weather)
+                                temperaturePill(weather)
                             }
                         }
-                        SkyCountdownSwitch(style: .dial)
                     }
-                    .frame(height: 18)
+                    SkyCountdownSwitch(style: .dial)
                 }
             }
             .lineLimit(1)

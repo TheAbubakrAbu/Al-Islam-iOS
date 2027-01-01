@@ -39,7 +39,7 @@ final class BannerWindow {
 
         // Its own window, so nothing from the app root's environment reaches it: inject the appearance
         // snapshot here too, or the banner's glass and accent would read a frozen default.
-        let host = UIHostingController(rootView: content().appFontDesign().appearanceEnvironment())
+        let host = BannerHost(rootView: content().appFontDesign().appearanceEnvironment())
         host.view.backgroundColor = .clear
 
         let window = PassthroughWindow(windowScene: scene)
@@ -272,6 +272,21 @@ enum AppClipboard {
     private static func answer(_ countsForReview: Bool) {
         if countsForReview { AppReviewManager.shared.bank(.small) }
         AppNotice.shared.copied()
+    }
+}
+
+/// The topmost window decides the color of the phone's clock, so a banner over the Adhan tab's sky turned it black in a
+/// light app. It says what the app under it says.
+private final class BannerHost<Content: View>: UIHostingController<Content> {
+    override var childForStatusBarStyle: UIViewController? { nil }
+
+    override var preferredStatusBarStyle: UIStatusBarStyle {
+        var front = view.window?.windowScene?.windows.first { $0.windowLevel == .normal }?.rootViewController
+        while let cover = front?.presentedViewController, !cover.isBeingDismissed, cover.presentationController?.shouldRemovePresentersView == true {
+            front = cover
+        }
+        while let child = front?.childForStatusBarStyle { front = child }
+        return front?.preferredStatusBarStyle ?? .default
     }
 }
 

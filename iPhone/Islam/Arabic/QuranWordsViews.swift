@@ -140,6 +140,9 @@ struct QuranWordsView: View {
         if found.isEmpty {
             Section {
                 EmptyStateView("No words match \"\(query)\".", symbol: "magnifyingglass", size: .page)
+                #if HAS_QURAN
+                everyWordDoor(query)
+                #endif
             }
         } else {
             Section(header: SectionPillHeader(title: String(localized: "THE WORDS"), count: found.count, icon: "character.book.closed")) {
@@ -150,16 +153,30 @@ struct QuranWordsView: View {
                         withAnimation(.easeInOut(duration: 0.2)) { known.toggle(word) }
                     }
                 }
+                #if HAS_QURAN
+                everyWordDoor(query)
+                #endif
             }
         }
     }
+
+    #if HAS_QURAN
+    /// This page's search stays in its 500 words: the same search over every word of the Quran.
+    private func everyWordDoor(_ query: String) -> some View {
+        NavigationLink(destination: LazyDestination { QuranLexiconView(side: .words, text: query) }) {
+            TajweedLinkLabel(systemImage: LexiconQuery.Side.words.systemImage, title: String(localized: "Search All Words"),
+                             caption: String(localized: "Every word of the Quran, not only these 500"))
+        }
+    }
+    #endif
 
     private static func words(matching query: String, in vocabulary: QuranVocabulary?) -> [QuranWord] {
         let terms = IslamArticles.fold(query).split(separator: " ").map(String.init)
         guard let vocabulary, !terms.isEmpty else { return [] }
         let matched = vocabulary.words.filter { word in
-            let key = IslamArticles.fold([word.arabic, word.meaning, word.root, word.root.replacingOccurrences(of: " ", with: "")]
-                .joined(separator: " "))
+            let root = word.root.replacingOccurrences(of: "ء", with: "ا")
+            let key = IslamArticles.fold([word.meaning, root, root.replacingOccurrences(of: " ", with: "")].joined(separator: " "))
+                + "\n" + IslamArticles.foldedArabicLanes(word.arabic)
             return terms.allSatisfy { key.contains($0) }
         }
         return SearchRank.sorted(matched, by: query) { [$0.meaning, $0.arabic] }
@@ -539,8 +556,18 @@ struct QuranWordsTierView: View {
         }
         #if DEBUG
         // `-quranWordsStudy <rank>`: that word's Word Study card, as a tap on its row opens it.
+        // `-quranWordsStudyAt <surah:ayah:token>`: the card of any word of the Quran.
         .onAppear {
             let arguments = ProcessInfo.processInfo.arguments
+            if let index = arguments.firstIndex(of: "-quranWordsStudyAt"), arguments.indices.contains(index + 1) {
+                let place = arguments[index + 1].split(separator: ":").compactMap { Int($0) }
+                guard place.count == 3 else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    studied = QuranWord(rank: 0, key: arguments[index + 1], arabic: "", meaning: "", root: "-", count: 0, uses: 0,
+                                        surah: place[0], ayah: place[1], token: place[2])
+                }
+                return
+            }
             guard let index = arguments.firstIndex(of: "-quranWordsStudy"), arguments.indices.contains(index + 1),
                   let rank = Int(arguments[index + 1]), let word = tier.words.first(where: { $0.rank == rank }) else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { studied = word }
@@ -575,7 +602,8 @@ struct QuranWordRow: View {
                         Text(word.rank.formatted())
                             .font(.caption.weight(.semibold))
                             .monospacedDigit()
-                            .foregroundStyle(.secondary)
+                            // A color, not the style: in a borderless button the style is a pale accent.
+                            .foregroundColor(.secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .frame(minWidth: 26, alignment: .leading)
@@ -598,11 +626,16 @@ struct QuranWordRow: View {
                                 Text("Pronoun")
                                     .font(.caption.weight(.semibold))
                                     .foregroundColor(appearance.accent)
+                            } else if let kind = RootMeaningStore.shared.rootlessWord(key: word.key)?.kind {
+                                // No root to show: what the word is stands there, a foreign name above all.
+                                Text(kind.title)
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundColor(appearance.accent)
                             }
                             Text(word.uses == 1 ? String(localized: "Once in the Quran") : String(localized: "\(word.uses) times"))
                                 .font(.caption)
                                 .monospacedDigit()
-                                .foregroundStyle(.secondary)
+                                .foregroundColor(.secondary)
                         }
                     }
 
@@ -651,13 +684,21 @@ struct QuranWordRow: View {
         }
     }
 
-    /// The word as Share Word sends it: the Arabic and its meaning, its root, how often the Quran
+    private var rootMeaning: String? {
+        #if HAS_QURAN
+        return RootMeaningStore.shared.id(ofLetters: word.root).flatMap(RootMeaningStore.shared.meaning(ofRoot:))?.meaning
+        #else
+        return nil
+        #endif
+    }
+
+    /// The word as Share Word sends it: the Arabic and its meaning, its root and what that means, how often the Quran
     /// uses it, and the link to the ayah it first appears in (it opens the reader there).
     private var shared: PageShare {
         PageShare(link: .ayah(surah: word.surah, ayah: word.ayah), title: word.meaning, sheetTitle: String(localized: "Share Word"),
                   source: String(localized: "First Found: \(QuranSurahNames.naming("Quran \(word.surah):\(word.ayah)").localizedDigits)"),
-                  arabic: word.arabic, words: { [word] in
-                      [word.root.isEmpty ? nil : String(localized: "Root: \(word.root)"), String(localized: "\(word.uses) times in the Quran")]
+                  arabic: word.arabic, words: { [word, rootMeaning] in
+                      [word.root.isEmpty ? nil : String(localized: "Root: \(word.root)"), rootMeaning, String(localized: "\(word.uses) times in the Quran")]
                           .compactMap { $0 }.joined(separator: "\n")
                   })
     }

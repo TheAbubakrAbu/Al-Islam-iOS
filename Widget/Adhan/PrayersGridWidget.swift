@@ -80,12 +80,11 @@ struct Prayers2EntryView: View {
                 
                 Spacer()
                 
-                HStack {
+                HStack(spacing: 4) {
                     if !entry.currentCity.isEmpty {
                         Image(systemName: "location.fill")
                             .font(.caption2)
                             .foregroundColor(accent)
-                            .padding(.horizontal, 3)
                         
                         WidgetCityText(city: entry.currentCity)
                             .font(.caption2)
@@ -110,6 +109,9 @@ struct Prayers2EntryView: View {
             }
         }
         .lineLimit(1)
+        // A widget cannot scroll: past this size the day's rows ran out of the card, times and all. A traveler's rows
+        // are two lines each, so theirs stop a size earlier.
+        .dynamicTypeSize(...(PrayerStackedRow.suits(entry.prayers) ? DynamicTypeSize.large : .xLarge))
     }
 
     /// One half of the split list. Flexible gaps between rows so a 3-row column and a 2-row column
@@ -119,33 +121,44 @@ struct Prayers2EntryView: View {
     /// list keeps a plain fixed-spacing stack centered in the band instead.
     private func prayerColumn(_ prayers: [Prayer], lastGuard: Bool) -> some View {
         let spread = entry.prayers.count >= 5
-        return VStack(spacing: spread ? 0 : 4) {
+        return VStack(alignment: .leading, spacing: spread ? 0 : 4) {
             ForEach(Array(prayers.enumerated()), id: \.element.id) { index, prayer in
                 if spread, index > 0 { Spacer(minLength: 2) }
                 prayerRow(prayer, lastGuard: lastGuard)
             }
         }
-        .frame(maxHeight: spread ? .infinity : nil)
+        // Equal halves, whatever the longest name in either.
+        .frame(minWidth: 0, maxWidth: .infinity, maxHeight: spread ? .infinity : nil)
     }
 
+    @ViewBuilder
     private func prayerRow(_ prayer: Prayer, lastGuard: Bool) -> some View {
-        HStack {
-            Image(systemName: prayer.image)
-                .frame(width: 10, alignment: .center)
+        let tier = prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle)
+        if PrayerStackedRow.suits(entry.prayers) {
+            PrayerStackedRow(prayer: prayer, color: tier, lastGuard: lastGuard)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            // The symbol keeps to its own column: it hung out of a narrower one, left of the title's.
+            HStack(spacing: 6) {
+                Image(systemName: prayer.image)
+                    .frame(width: 15, alignment: .center)
 
-            Text(prayer.shortDisplayName.localizedDisplay)
-                .fontWeight(.bold)
-                .lineLimit(1)
-                .minimumScaleFactor(lastGuard ? 0.5 : 1)
+                Text(prayer.shortDisplayName.localizedDisplay)
+                    .fontWeight(.bold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(lastGuard ? 0.5 : 1)
 
-            Spacer()
+                Spacer(minLength: 6)
 
-            Text(ClockFormat.string(prayer.time))
-                .monospacedDigit()
-                .fontWeight(.bold)
+                // The time whole, always; a long name gives way to it ("Sonnenaufgang").
+                Text(ClockFormat.string(prayer.time))
+                    .monospacedDigit()
+                    .fontWeight(.bold)
+                    .fixedSize()
+            }
+            .foregroundColor(tier)
+            .font(.caption)
         }
-        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
-        .font(.caption)
     }
 
     /// The day in two columns either side of a divider.

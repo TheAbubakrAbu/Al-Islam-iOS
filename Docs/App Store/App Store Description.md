@@ -16,8 +16,8 @@ under the screenshots. Changing it requires a new build (unlike Promotional Text
 - Proper nouns earn their length (Bukhari, Ibn Kathir, as-Sa'di, Riyad as-Salihin): they are what
   people search for. Generic adjectives do not.
 - Plain text only: no markdown, emoji, or links.
-- Written for 4.7.0 (2026-12-30); 4.6.9 and 4.6.10 carry the text before it. CarPlay stays out until Apple
-  grants the entitlement: it is in Simulator builds only.
+- Written for 4.7.0 (2026-12-30); 4.6.9 and 4.6.10 carry the text before it. CarPlay is new in 4.7.0:
+  Apple granted the entitlement on 2026-12-30.
 - Keep in sync with `Keywords.md`, `Promotional Text.md`, and `Whats New.md` whenever a feature ships.
 
 ## Description
@@ -66,11 +66,11 @@ MADE YOUR WAY
 - 15 languages: English, Arabic, Urdu, Indonesian, Malay, Turkish, French, Bangla, Russian, Hindi, German, Spanish, Malayalam, Tamil, and Dutch.
 - A color for every tab or one color everywhere, plus text sizes, Arabic fonts, and sky colors.
 - One iCloud backup that keeps your iPhone, iPad, and Mac the same.
-- iPhone, iPad, Mac, and Apple Watch, plus Islamic stickers for iMessage.
+- iPhone, iPad, Mac, Apple Watch, and CarPlay, plus Islamic stickers for iMessage.
 
 FREE, AD FREE, AND PRIVATE
 Al-Islam is completely free. No ads, no accounts, no subscriptions, and no tracking: nothing you do is collected or shared.
 
 Whether you seek prayer times, the Quran, the Hadith of the Prophet Muhammad (peace be upon him), or a deeper understanding of Islam, download Al-Islam today.
 
-**3,734 / 4,000 characters.**
+**3,743 / 4,000 characters.**

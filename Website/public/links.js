@@ -45,7 +45,14 @@
     "three-cases": "The Three Cases", "gender-number": "Gender and Number", "the-and-a": "The and A",
     pronouns: "Pronouns", tenses: "The Verb Tenses", "verb-forms": "The Verb Forms",
     "two-sentences": "The Two Sentences", "idaafah-adjectives": "IDaafah and Adjectives",
-    "little-words": "Little Words", numbers: "Numbers"
+    "little-words": "Little Words", numbers: "Numbers",
+    "what-changes": "What Changes, What Stays", two: "Two of a Thing",
+    "sound-plurals": "Plurals by Ending", "broken-plurals": "Broken Plurals",
+    "every-noun-ending": "Every Noun Ending", "no-tanween": "Nouns Without Tanwīn",
+    "five-nouns": "The Five Nouns", "hidden-endings": "Endings You Cannot See",
+    "who-does-it": "He, She, They", passive: "It Was Done",
+    "weak-letters": "Weak Letters", "verb-endings": "The Verb's Three Endings",
+    "five-verbs": "The Five Verbs", "verb-kasrah": "A Kasrah on a Verb"
   };
   // The lessons of the Grammar Course, by the key a link carries (`ArabicGrammarTopic.linkKey`
   // in the app). `basics`, Basic Grammar's key before the course, opens The Last Mark.

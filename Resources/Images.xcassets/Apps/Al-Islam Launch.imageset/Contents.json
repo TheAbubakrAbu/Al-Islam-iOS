@@ -3,6 +3,16 @@
     {
       "filename" : "Al-Islam Launch.jpg",
       "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "Al-Islam Launch Dark.jpg",
+      "idiom" : "universal"
     }
   ],
   "info" : {

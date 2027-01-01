@@ -736,8 +736,15 @@ struct DayAndNightView: View {
     private func windowsSection(_ day: SunDay) -> some View {
         Section {
             TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "Five prayers round the day"),
+                               note: String(localized: "Between sunrise and Dhuhr no prayer is due, so the ring is empty there. Isha is paler after the middle of the night, and the thin ring outside is the color of the sky.")) {
+                    FivePrayersRing(day: day, now: day.wall(context.date))
+                }
+            }
+            // The same five, in the same colours, one under another.
+            TimelineView(.everyMinute) { context in
                 DataChartBlock(title: String(localized: "How long each prayer's time lasts"), note: windowsNote(day)) {
-                    DaySpansChart(day: day, spans: day.windows, now: day.wall(context.date), accent: appearance.accent)
+                    DaySpansChart(day: day, spans: day.windows, now: day.wall(context.date), accent: appearance.accent, paints: FivePrayersRing.paints)
                 }
             }
         } header: {
@@ -846,6 +853,8 @@ private struct DaySpansChart: View {
     let spans: [SunDay.Span]
     let now: Date
     let accent: Color
+    /// A span's own colour, where the same spans are drawn in colours beside it.
+    var paints: [String: Color] = [:]
 
     private let settings = Settings.shared
     @Environment(\.layoutDirection) private var direction
@@ -871,7 +880,7 @@ private struct DaySpansChart: View {
             let date = day.start.addingTimeInterval((Double(index) + 0.5) * 900)
             let title = [settings.formatDate(date), day.period(at: date)?.name].compactMap { $0 }.joined(separator: JoinSeparator.dot)
             let inside = spans.filter { $0.contains(date) }
-            return DataCallout(title, lines: inside.map { DataCallout.Line(value: $0.title, color: accent) })
+            return DataCallout(title, lines: inside.map { DataCallout.Line(value: $0.title, color: paints[$0.key] ?? accent) })
         }
     }
 
@@ -899,7 +908,8 @@ private struct DaySpansChart: View {
 
     /// The bar on its faint track, and a tick where now falls.
     private func track(_ span: SunDay.Span) -> some View {
-        GeometryReader { geometry in
+        let ink = paints[span.key] ?? accent
+        return GeometryReader { geometry in
             let width = geometry.size.width
             let start = place(fraction(span.start), width)
             let end = place(fraction(span.end), width)
@@ -912,16 +922,16 @@ private struct DaySpansChart: View {
                     // Faint past `fadesAt`, full ink up to it.
                     let fade = place(fraction(fadesAt), width)
                     Capsule()
-                        .fill(accent.opacity(0.32))
+                        .fill(ink.opacity(0.32))
                         .frame(width: max(abs(end - start), 8), height: 8)
                         .position(x: (start + end) / 2, y: 7)
                     Capsule()
-                        .fill(accent)
+                        .fill(ink)
                         .frame(width: max(abs(fade - start), 8), height: 8)
                         .position(x: (start + fade) / 2, y: 7)
                 } else {
                     Capsule()
-                        .fill(accent)
+                        .fill(ink)
                         .frame(width: max(abs(end - start), 8), height: 8)
                         .position(x: (start + end) / 2, y: 7)
                 }

@@ -99,7 +99,8 @@ final class TashkeelRankTests: XCTestCase {
         XCTAssertEqual(try score("الرَّحْمَن", "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"), 4, "The dagger alif may be passed over")
         XCTAssertEqual(try score("الرَّحْمَان", "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"), 4, "...or typed as an alif")
         XCTAssertEqual(try score("عَلِيمٌ", "وَٱللَّهُ سَمِيعٌ عَلِيمٌ"), 3)
-        XCTAssertEqual(try score("عَلِيمٌ", "إِنَّهُۥ عَلِيمُۢ"), 2, "The mushaf's damma, not the tanween")
+        XCTAssertEqual(try score("عَلِيمٌ", "إِنَّهُۥ عَلِيمُۢ"), 3, "A damma under the small meem is the tanween, before a baa")
+        XCTAssertEqual(try score("عَلِيمٌ", "ٱلۡعَلِيمُ"), 2, "A plain damma is not")
         XCTAssertEqual(try score("بِسْمِ اللَّهِ", "بِسۡمِ ٱللَّهِ"), 6, "Words apart line up across the space")
     }
 

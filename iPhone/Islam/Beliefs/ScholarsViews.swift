@@ -316,7 +316,7 @@ struct SahabahScholarsView: View {
                     ArticleTimelineCard([
                         ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Zayd ibn Thābit was his scribe of revelation"),
                         ArticleMoment("12 AH (633 CE) · Abū Bakr", "Ordered the first collection of the Quran", "He chose Zayd ibn Thābit to collect it."),
-                        ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
+                        ArticleMoment("About 25 AH (645 CE) · ʿUthmān", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
                         ArticleMoment("Today", "The muṣḥaf every Muslim reads"),
                     ], title: "How the Quran was gathered")
                 }
@@ -339,7 +339,7 @@ struct SahabahScholarsView: View {
                     ScriptureQuote(hadith: "bukhari:7372", cite: "Ṣaḥīḥ al-Bukhārī 7372, Ṣaḥīḥ Muslim 19a", arabic: 49...64, english: 0...39)
                     ScriptureQuote(hadith: "bukhari:2856", cite: "Ṣaḥīḥ al-Bukhārī 2856, Ṣaḥīḥ Muslim 30a", arabic: 26...82, english: 0...85)
 
-                    ScholarEntry(name: "Ubayy ibn Kaʿb", arabic: "أُبَيُّ بنُ كَعبٍ", meta: "d. c. 22 AH / 643 CE · Madinah", description: "The master of the reciters. Allah commanded the Prophet (peace be upon him) to recite Sūrat al-Bayyinah to him by name, and Ubayy wept (Ṣaḥīḥ al-Bukhārī 4959). ʿUmar chose him to lead the Tarāwīḥ prayer.")
+                    ScholarEntry(name: "Ubayy ibn Kaʿb", arabic: "أُبَيُّ بنُ كَعبٍ", meta: "d. about 22 AH / 643 CE · Madinah", description: "The master of the reciters. Allah commanded the Prophet (peace be upon him) to recite Sūrat al-Bayyinah to him by name, and Ubayy wept (Ṣaḥīḥ al-Bukhārī 4959). ʿUmar chose him to lead the Tarāwīḥ prayer.")
                     ScriptureQuote(hadith: "bukhari:4959", cite: "Ṣaḥīḥ al-Bukhārī 4959, Ṣaḥīḥ Muslim 799", arabic: 19...44, english: 0...54)
 
                     ScholarEntry(name: "Abū Hurayrah", arabic: "أَبُو هُرَيرَة", meta: "d. 59 AH / 679 CE · Madinah", description: "The most prolific narrator of hadith, having devoted himself to the Prophet’s company for the last years of his life and, by the Prophet’s prayer, forgotten nothing he heard. He narrated because the Quran condemns concealing knowledge (Ṣaḥīḥ al-Bukhārī 118), and over five thousand hadith reached the nation through him.")

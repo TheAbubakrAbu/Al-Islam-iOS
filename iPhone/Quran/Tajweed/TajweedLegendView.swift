@@ -120,20 +120,12 @@ struct TajweedLegendView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Shows any riwayah's colors without changing what you are reading")
-        .cardPopover(isPresented: $showsPreviewPicker) {
-            QiraahPickerCard(
-                current: previewTag.map(Settings.Riwayah.canonicalTag),
-                // A printed mushaf's colors are exact for all twenty, whatever the beta text switch says.
-                everyRiwayah: true,
-                following: QiraahPickerCard.Following(title: String(localized: "Currently Reading"), isChosen: previewTag == nil) {
-                    showsPreviewPicker = false
-                    preview(nil)
-                },
-                choose: { option in
-                    showsPreviewPicker = false
-                    preview(option.tag)
-                },
-                close: { showsPreviewPicker = false })
+        // A printed mushaf's colors are exact for all twenty, whatever the beta text switch says.
+        .qiraahPicker(isPresented: $showsPreviewPicker, current: previewTag, everyRiwayah: true,
+                      following: QiraahPickerCard.Following(title: String(localized: "Currently Reading"), isChosen: previewTag == nil) {
+                          preview(nil)
+                      }) { option in
+            preview(option.tag)
         }
     }
 

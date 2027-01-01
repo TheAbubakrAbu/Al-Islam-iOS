@@ -478,7 +478,7 @@ enum IslamArticleCatalog {
              "first mosque", "reward of prayer", "100000 prayers", "1000 prayers", "haram", "nabawi", "aqsa"]), [
             ("HaramView", "Masjid Al-Ḥarām (The Holy Mosque)", "haram", ["makkah", "mecca", "kaaba", "kabah"]),
             ("NabawiView", "Masjid An-Nabawī (The Prophet\u{2019}s Mosque)", "nabawi", ["madinah", "medina", "prophet's mosque"]),
-            ("AqsaView", "Masjid Al-Aqṣā (The Farthest Mosque)", "aqsa", ["jerusalem", "quds", "palestine", "isra"]),
+            ("AqsaView", "Masjid Al-Aqṣā (The Farthest Mosque)", "aqsa", ["jerusalem", "quds", "palestine", "isra", "who built al-aqsa", "solomon", "solomon's temple", "temple", "sulayman", "haykal", "bayt al-maqdis"]),
         ]),
         group("QURAN & TAFSĪR", .pillars, [
             ("TafsirView", "Tafsīr (Exegesis)", "tafsir", ["commentary", "interpretation", "ibn kathir"]),
@@ -3048,34 +3048,32 @@ private struct IslamArticleRowActions: ViewModifier {
     func body(content: Content) -> some View {
         content
             .contextMenu {
-                Text(verbatim: translated ? String(localized: "Article Actions") : AppLanguage.article("Article Actions"))
-                    .foregroundStyle(.secondary)
+                let copyTitle = translated ? String(localized: "Copy Title") : AppLanguage.article("Copy Title")
+                if let copyText, !copyText.isEmpty {
+                    MenuRow(translated ? String(localized: "Article Actions") : AppLanguage.article("Article Actions")) {
+                        MenuRowButton(copyTitle, systemImage: "doc.on.doc", columns: 2) { AppClipboard.copy(title) }
+                        MenuRowButton(translated ? String(localized: "Copy Passage") : AppLanguage.article("Copy Passage"),
+                                      systemImage: "text.quote", columns: 2) {
+                            AppClipboard.copy(copyText.replacingOccurrences(of: "\u{2026}", with: ""))
+                        }
+                    }
+                } else {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        AppClipboard.copy(title)
+                    } label: {
+                        Label(copyTitle, systemImage: "doc.on.doc")
+                    }
+                }
 
                 if let onScrollTo {
+                    Divider()
+
                     Button {
                         Settings.shared.hapticFeedback()
                         onScrollTo()
                     } label: {
                         Label(scrollLabel, systemImage: "arrow.down.circle")
-                    }
-
-                    Divider()
-                }
-
-                Button {
-                    Settings.shared.hapticFeedback()
-                    AppClipboard.copy(title)
-                } label: {
-                    Label(translated ? String(localized: "Copy Title") : AppLanguage.article("Copy Title"), systemImage: "doc.on.doc")
-                }
-
-                if let copyText, !copyText.isEmpty {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        AppClipboard.copy(copyText.replacingOccurrences(of: "\u{2026}", with: ""))
-                    } label: {
-                        Label(translated ? String(localized: "Copy Passage") : AppLanguage.article("Copy Passage"),
-                              systemImage: "doc.on.doc")
                     }
                 }
             }
@@ -4101,6 +4099,10 @@ enum ArticleSources {
             ArticleSource(title: "Fatḥ al-Bārī", subtitle: "Ibn Ḥajar al-ʿAsqalānī, commentary on Ṣaḥīḥ al-Bukhārī"),
             ArticleSource(title: "Al-Bidāyah wa-n-Nihāyah", subtitle: "Ibn Kathīr"),
             ArticleSource(title: "Iqtiḍāʾ aṣ-Ṣirāṭ al-Mustaqīm", subtitle: "Ibn Taymiyyah"),
+            ArticleSource(title: "Kashf al-Mushkil", subtitle: "Ibn al-Jawzī, on the forty years between the two mosques"),
+            ArticleSource(title: "Who First Built al-Masjid al-Ḥarām and al-Masjid al-Aqṣā?", subtitle: "IslamQA (Arabic)", url: "https://islamqa.info/ar/answers/209366"),
+            ArticleSource(title: "Was Al-Masjid Al-Aqṣā Built on the Temple’s Ruins?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/224401"),
+            ArticleSource(title: "Was the Temple of Sulaymān Real or a Myth?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/230200"),
             ArticleSource(title: "The Importance of Al-Quds for Muslims", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/7726"),
             ArticleSource(title: "Is al-Masjid al-Aqṣā considered to be a sanctuary?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/34751"),
         ],

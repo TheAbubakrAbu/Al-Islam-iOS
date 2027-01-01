@@ -29,8 +29,11 @@ struct ProfileStats: Equatable {
     var khatmTotal = 0
     /// nil when no reading plan is running - the plan ring is then simply absent rather than zeroed.
     var planStreak: Int?
+    /// The plan's day, in pages, as the planner counts it.
     var planDoneToday = 0
     var planTarget = 0
+    /// By length, so a page half read counts for half of it.
+    var planShare = 0.0
     var surahsOpened = 0
     /// Surahs whose every ayah is marked in the khatm set - "finished", not merely visited.
     var surahsCompleted = 0
@@ -74,7 +77,7 @@ struct ProfileStats: Equatable {
     }
 
     var planFraction: Double {
-        planTarget > 0 ? min(1, Double(planDoneToday) / Double(planTarget)) : 0
+        planTarget > 0 ? min(1, planShare) : 0
     }
     #endif
 
@@ -101,7 +104,7 @@ struct ProfileStats: Equatable {
         #if HAS_QURAN
         same = same &&
             l.khatmCompleted == r.khatmCompleted && l.khatmTotal == r.khatmTotal &&
-            l.planStreak == r.planStreak && l.planDoneToday == r.planDoneToday && l.planTarget == r.planTarget &&
+            l.planStreak == r.planStreak && l.planDoneToday == r.planDoneToday && l.planTarget == r.planTarget && l.planShare == r.planShare &&
             l.surahsOpened == r.surahsOpened && l.surahsCompleted == r.surahsCompleted &&
             l.totalOpens == r.totalOpens && l.totalPlays == r.totalPlays &&
             l.mostReadSurah?.id == r.mostReadSurah?.id && l.mostReadSurah?.count == r.mostReadSurah?.count &&
@@ -162,7 +165,7 @@ struct ProfileStats: Equatable {
         let hadithStamp = 0
         #endif
         // Today's count is the activity log's: it lands a turn after the tasbih's own, and the Watch's days move it alone.
-        let dhikrStamp = TasbihCounters.shared.lifetimeCount &+ TasbihCounters.shared.currentStreak &* 1_000_003
+        let dhikrStamp = TasbihCounters.shared.everCounted &+ TasbihCounters.shared.currentStreak &* 1_000_003
             &+ ActivityLog.shared.count(.dhikr, on: ActivityLog.shared.todayKey) &* 7_919
         let stamp = settings.profileStatsStamp
 
@@ -210,7 +213,8 @@ struct ProfileStats: Equatable {
 
         // Dhikr
         let tasbih = TasbihCounters.shared
-        stats.dhikrTotal = tasbih.lifetimeCount
+        // This phone's and the paired Watch's together, as are the streaks and the days.
+        stats.dhikrTotal = tasbih.everCounted
         // The day the Activity card's Dhikr ring counts (it turns at Fajr, and the Watch's counts are
         // in it), not the tasbih's own calendar day: after midnight the ring said 100 of 100 beside a
         // card on the same page that said "Counted today 0" (2026-12-26).
@@ -258,8 +262,10 @@ struct ProfileStats: Equatable {
             let doneToday = max(0, stats.khatmCompleted - plan.dayStartCompleted)
             // The planner's own list for the day, so the two pages say the same.
             if let today = PlannerToday(.khatm, quran: surahs) {
-                stats.planDoneToday = today.done.count
-                stats.planTarget = today.refs.count
+                let pages = today.pages
+                stats.planDoneToday = pages.filter(\.isDone).count
+                stats.planTarget = pages.count
+                stats.planShare = today.share
             }
             stats.planStreak = QuranPlannerMath.streak(plan: plan, doneToday: doneToday)
         }
@@ -557,7 +563,7 @@ struct ProfileView: View {
             statRow(String(localized: "Ayahs read"), value: String(localized: "\(formatted(stats.khatmCompleted)) of \(formatted(stats.khatmTotal))"))
             if let streak = stats.planStreak {
                 statRow(String(localized: "Plan streak"), value: streak == 1 ? String(localized: "1 day") : String(localized: "\(formatted(streak)) days"))
-                statRow(String(localized: "Today's target"), value: String(localized: "\(formatted(stats.planDoneToday)) of \(formatted(stats.planTarget))"))
+                statRow(String(localized: "Today's target"), value: String(localized: "\(formatted(stats.planDoneToday)) of \(formatted(stats.planTarget)) pages"))
             }
             statRow(String(localized: "Surahs opened"), value: formatted(stats.surahsOpened))
             if let most = stats.mostReadSurah, let surah = quranData.surah(most.id) {
@@ -1011,109 +1017,100 @@ struct BadgeDetailSheet: View {
         let (value, goal) = badge.progress(stats)
 
         SheetNavigationContainer {
-            VStack(spacing: 16) {
-                ZStack {
-                    Circle()
-                        .stroke(settings.accentColor.color.opacity(0.15), lineWidth: 6)
-                        .frame(width: 118, height: 118)
+            // It scrolls, and grows: at the largest text sizes the half-height sheet cut the date off.
+            ScrollView {
+                VStack(spacing: 16) {
+                    ZStack {
+                        Circle()
+                            .stroke(settings.accentColor.color.opacity(0.15), lineWidth: 6)
+                            .frame(width: 118, height: 118)
 
-                    // Full lap when earned, partial when not - one shape tells both stories. An
-                    // earned badge is pinned full even if the underlying number has since dropped,
-                    // so the ring agrees with the seal beneath it.
-                    Circle()
-                        .trim(from: 0, to: appeared ? (earned ? 1 : badge.fraction(stats)) : 0)
-                        .stroke(
-                            settings.accentColor.color,
-                            style: StrokeStyle(lineWidth: 6, lineCap: .round)
-                        )
-                        .ringFromTop()
-                        .frame(width: 118, height: 118)
-                        .animation(.easeOut(duration: 0.6), value: appeared)
-                        // An empty trim's round cap is a stray dot, so nothing is drawn at zero.
-                        .opacity(appeared && (earned || badge.fraction(stats) > 0) ? 1 : 0)
+                        // Full lap when earned, partial when not - one shape tells both stories. An
+                        // earned badge is pinned full even if the underlying number has since dropped,
+                        // so the ring agrees with the seal beneath it.
+                        Circle()
+                            .trim(from: 0, to: appeared ? (earned ? 1 : badge.fraction(stats)) : 0)
+                            .stroke(
+                                settings.accentColor.color,
+                                style: StrokeStyle(lineWidth: 6, lineCap: .round)
+                            )
+                            .ringFromTop()
+                            .frame(width: 118, height: 118)
+                            .animation(.easeOut(duration: 0.6), value: appeared)
+                            // An empty trim's round cap is a stray dot, so nothing is drawn at zero.
+                            .opacity(appeared && (earned || badge.fraction(stats) > 0) ? 1 : 0)
 
-                    BadgeMedal(badge, earned: earned, size: 88)
-                }
-                .placedAsOnePiece()
-                .padding(.top, 20)
-                .fillOnceSettled($appeared)
-
-                VStack(spacing: 6) {
-                    Text(badge.family.title.localizedUppercase)
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(settings.accentColor.color)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(ChipShape(.caption2).fill(settings.accentColor.color.opacity(0.12)))
-
-                    Text(badge.title)
-                        .font(.title3.weight(.bold))
-
-                    Text(badge.detail.localizedDigits)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-
-                VStack(spacing: 6) {
-                    if earned {
-                        // The date is shown only when the ledger actually recorded one. Badges
-                        // adopted at the seed (earned before the ledger existed) carry no date, and
-                        // the sheet stays silent rather than dating them to the upgrade.
-                        if let date = achievements.unlockDate(badge) {
-                            Label("Earned \(date.formatted(date: .abbreviated, time: .omitted))",
-                                  systemImage: "checkmark.seal.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(settings.accentColor.color)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
-                        } else {
-                            Label("Earned", systemImage: "checkmark.seal.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(settings.accentColor.color)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Earned")
-                        }
+                        BadgeMedal(badge, earned: earned, size: 88)
                     }
+                    .placedAsOnePiece()
+                    .padding(.top, 20)
+                    .fillOnceSettled($appeared)
 
-                    // The receipt in the badge's own unit, earned or not - "12,405 of 10,000" is
-                    // worth seeing even after the seal.
-                    Text("\(value.formatted(.number)) of \(goal.formatted(.number))")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                    VStack(spacing: 6) {
+                        Text(badge.family.title.localizedUppercase)
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(settings.accentColor.color)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(ChipShape(.caption2).fill(settings.accentColor.color.opacity(0.12)))
 
-                    // An unlocked badge whose number has since fallen back below the line (a prayer
-                    // unmarked, a bookmark deleted) says so instead of letting the two lines
-                    // silently contradict each other.
-                    if earned, !badge.isEarned(stats) {
-                        Text("Kept: once earned, a badge stays earned.")
-                            .font(.caption2)
+                        Text(badge.title)
+                            .font(.title3.weight(.bold))
+
+                        Text(badge.detail.localizedDigits)
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
-                }
-                .padding(.horizontal, 40)
 
-                Spacer()
+                    VStack(spacing: 6) {
+                        if earned {
+                            // The date is shown only when the ledger actually recorded one. Badges
+                            // adopted at the seed (earned before the ledger existed) carry no date, and
+                            // the sheet stays silent rather than dating them to the upgrade.
+                            if let date = achievements.unlockDate(badge) {
+                                Label("Earned \(date.formatted(date: .abbreviated, time: .omitted))",
+                                      systemImage: "checkmark.seal.fill")
+                                    .font(.subheadline.weight(.semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .foregroundStyle(settings.accentColor.color)
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel("Earned \(date.formatted(date: .abbreviated, time: .omitted))")
+                            } else {
+                                Label("Earned", systemImage: "checkmark.seal.fill")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(settings.accentColor.color)
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel("Earned")
+                            }
+                        }
+
+                        // The receipt in the badge's own unit, earned or not - "12,405 of 10,000" is
+                        // worth seeing even after the seal.
+                        Text("\(value.formatted(.number)) of \(goal.formatted(.number))")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+
+                        // An unlocked badge whose number has since fallen back below the line (a prayer
+                        // unmarked, a bookmark deleted) says so instead of letting the two lines
+                        // silently contradict each other.
+                        if earned, !badge.isEarned(stats) {
+                            Text("Kept: once earned, a badge stays earned.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 24)
+                }
+                .frame(maxWidth: .infinity)
             }
-            .frame(maxWidth: .infinity)
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
             .accentWashedBackground()
         }
-        // Half-height where the API exists; iOS 15 gets the full sheet, which the layout already fits.
-        .mediumDetentIfAvailable()
-    }
-}
-
-private extension View {
-    @ViewBuilder
-    func mediumDetentIfAvailable() -> some View {
-        if #available(iOS 16.0, *) {
-            self.presentationDetents([.medium])
-        } else {
-            self
-        }
+        .smallMediumSheetPresentation()
     }
 }
 

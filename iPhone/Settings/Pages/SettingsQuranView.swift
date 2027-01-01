@@ -2202,8 +2202,10 @@ struct ReciterListView: View {
     @Environment(\.presentationMode) private var presentationMode
     @State private var didAutoScrollToSelection = false
     @State private var searchText = ""
+    #if os(watchOS)
     @State private var pendingQiraahReciter: Reciter?
     @State private var pendingDisplayQiraahTag: String?
+    #endif
     @State private var pendingMinshawiReciter: Reciter?
     @State private var pendingMurattalStyleReciter: Reciter?
     @State private var pendingScrollToReciterID: String? = nil
@@ -2321,6 +2323,7 @@ struct ReciterListView: View {
         }
     }
 
+    #if os(watchOS)
     private var qiraahChangeDialogTitle: String {
         pendingRequestedQiraahIsUnsupported ? String(localized: "Qiraah Text Not Supported") : String(localized: "Change Quran Text?")
     }
@@ -2358,18 +2361,15 @@ struct ReciterListView: View {
 
     private func isSupportedQiraahForText(_ qiraahTag: String?) -> Bool {
         guard let qiraahTag, !qiraahTag.isEmpty else { return true }
-        #if os(watchOS)
         // The beta riwayat have no text on the Watch: asked there, a yes became Hafs, and the sync took the
         // phone's reader to Hafs with it (2026-12-26).
         return Settings.Riwayah.textOptions.contains(where: { $0.tag == qiraahTag })
-        #else
-        return Settings.Riwayah.menuOptions.contains(where: { $0.tag == qiraahTag })
-        #endif
     }
 
     private var pendingRequestedQiraahIsUnsupported: Bool {
         !isSupportedQiraahForText(pendingDisplayQiraahTag)
     }
+    #endif
 
     private struct ReciterSectionGroup: Identifiable {
         let id: String
@@ -3114,6 +3114,7 @@ struct ReciterListView: View {
     private var reciterSearchControlsInset: some View {
         #if os(iOS)
         SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search reciters"))
+            .givesWayToSavedSelection(.reciters)
         #else
         EmptyView()
         #endif
@@ -3196,6 +3197,16 @@ struct ReciterListView: View {
     private func selectReciter(_ reciter: Reciter) -> Bool {
         settings.setSelectedReciter(reciter)
 
+        #if os(iOS)
+        // A card at the row that was tapped, the same one Play raises (`RiwayahQuestion`).
+        if let mismatch = RiwayahQuestion.mismatch(of: reciter) {
+            RiwayahQuestion.ask(mismatch, reciter: reciter, plays: false) {
+                if dismissAfterSelectingReciter { presentationMode.wrappedValue.dismiss() }
+            }
+            return false
+        }
+        return true
+        #else
         let targetQiraahTag = resolvedQiraahTag(for: reciter)
         if !isSupportedQiraahForText(targetQiraahTag) {
             pendingQiraahReciter = reciter
@@ -3212,8 +3223,10 @@ struct ReciterListView: View {
         pendingQiraahReciter = nil
         pendingDisplayQiraahTag = nil
         return true
+        #endif
     }
 
+    #if os(watchOS)
     private func confirmPendingQiraahSelection() {
         guard pendingQiraahReciter != nil else { return }
 
@@ -3244,6 +3257,7 @@ struct ReciterListView: View {
             presentationMode.wrappedValue.dismiss()
         }
     }
+    #endif
 
     private func hideQiraahDetails() {
         if settings.isHafsDisplay {
@@ -3289,11 +3303,13 @@ struct ReciterListView: View {
                     }
                 } else {
                     if !favoriteReciters.isEmpty {
-                        Section(header: Text("FAVORITES")) {
+                        Section(header: SectionPillHeader(title: String(localized: "FAVORITES"), count: favoriteReciters.count,
+                                                          icon: "star.fill", accentTitle: true,
+                                                          selectButton: SavedSelectButton(.reciters, ids: favoriteReciters.map(\.id)))) {
                             // Prefixed like the featured Minshawi rows: a favorite is ALSO listed in its
                             // own section further down, and two rows sharing one view id is what made
                             // `scrollTo` unreliable for a favorited reciter.
-                            reciterButtons(favoriteReciters, idPrefix: Self.favoriteRowIDPrefix)
+                            reciterButtons(favoriteReciters, idPrefix: Self.favoriteRowIDPrefix, saved: .reciters)
                         }
                     }
 
@@ -3536,6 +3552,7 @@ struct ReciterListView: View {
             // The watch has no floating bottom bar to order against, so it is styled here.
             .applyConditionalListStyle()
             #endif
+            #if os(watchOS)
             .questionDialog(qiraahChangeDialogTitle, isPresented: Binding(
                 get: { pendingQiraahReciter != nil },
                 set: {
@@ -3557,6 +3574,7 @@ struct ReciterListView: View {
             } message: {
                 Text(qiraahChangeDialogMessage)
             }
+            #endif
             .questionDialog("Ayahs Will Use Minshawi (Murattal)", isPresented: Binding(
                 get: { pendingMinshawiReciter != nil },
                 set: { if !$0 { pendingMinshawiReciter = nil } }
@@ -3679,9 +3697,10 @@ struct ReciterListView: View {
     }
 
     @ViewBuilder
-    private func reciterButtons(_ list: [Reciter], qiraah: Bool = false, idPrefix: String = "") -> some View {
+    private func reciterButtons(_ list: [Reciter], qiraah: Bool = false, idPrefix: String = "", saved: SavedKind? = nil) -> some View {
         ForEach(list.map { KeyedReciterRow(id: idPrefix.isEmpty ? $0.id : "\(idPrefix)|\($0.id)", reciter: $0) }) { item in
             reciterRow(item.reciter, qiraah: qiraah)
+                .picksSaved(saved, id: item.reciter.id, name: item.reciter.name)
                 .id(item.id)
         }
     }

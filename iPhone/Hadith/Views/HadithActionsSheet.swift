@@ -7,8 +7,8 @@ import SwiftUI
 /// the row keeps the menu, as the ayah row's does.
 ///
 /// The ayah sheet's rows in the ayah sheet's order, from its own parts, so the two cannot drift (Abu, 2026-12-26:
-/// "I want consistency between the two"): playing, then Bookmark, Note, Copy and Share, the highlighter's
-/// dots, then the rest in one panel, a count on each that opens a list, and the same ⋯ at the top.
+/// "I want consistency between the two"): Listen, Mark, Copy and Share, Study, a count on each that opens a
+/// list, and the same ⋯ at the top.
 ///
 /// The sheet never presents another sheet. The note editor, Share Hadith, Select Text and the study
 /// sheets are asked of the row (`onRequest`), which closes this one and opens the next once it is
@@ -92,7 +92,7 @@ struct HadithActionsSheet: View {
         var action: () -> Void = {}
     }
 
-    /// The strip: the ayah sheet's four, in its order.
+    /// Bookmark and Note, Copy and Share: the ayah sheet's four, in its order.
     private var stripActions: [Action] {
         [
             Action(
@@ -265,15 +265,36 @@ struct HadithActionsSheet: View {
         }
     }
 
+    /// Bookmark and Note over the highlighter's dots: a tap on one paints the hadith (and bookmarks it), a tap on the
+    /// color it wears lifts it.
+    private var markPanel: some View {
+        VStack(spacing: 0) {
+            grid(stripActions.filter { Self.markIDs.contains($0.id) }, columns: 2)
+            Divider()
+                .padding(.horizontal, 14)
+            ActionHighlightDots(current: highlight, accent: accent) { color in
+                userData.setHighlight(book: book, hadith: hadith, color: highlight == color ? nil : color)
+            }
+        }
+        .actionStripGlass(accent)
+    }
+
+    private static let markIDs: Set<String> = ["bookmark", "note"]
+    private var shareActions: [Action] { stripActions.filter { !Self.markIDs.contains($0.id) } + textActions }
+
     /// Actions on one ground, in the ayah sheet's columns (`ActionGrid`).
     private func panel(_ items: [Action], columns: Int? = nil) -> some View {
+        grid(items, columns: columns)
+            .actionStripGlass(accent)
+    }
+
+    private func grid(_ items: [Action], columns: Int? = nil) -> some View {
         ActionGrid(items: items, title: \.title, rowWidth: rowWidth, columns: columns) { item, size in
             control(for: item) {
                 ActionStripLabel(title: item.title, systemImage: item.systemImage, color: accent, titleSize: size, badge: item.badge)
             }
             .accessibilityLabel(item.accessibilityLabel ?? item.title)
         }
-        .actionStripGlass(accent)
     }
 
     // MARK: The ⋯ at the top right
@@ -486,17 +507,17 @@ struct HadithActionsSheet: View {
     var body: some View {
         SheetNavigationContainer {
             ScrollView {
-                VStack(spacing: AyahActionsSheet.contentSpacing) {
+                VStack(spacing: AyahActionsSheet.actionGroupSpacing) {
                     card
+                    // The ayah sheet's four sections.
                     if !playActions.isEmpty {
-                        panel(playActions, columns: playActions.count)
+                        ActionSheetSection(String(localized: "Listen")) { panel(playActions, columns: playActions.count) }
                     }
-                    panel(stripActions, columns: AyahActionLayout.columns)
-                    // A tap paints the hadith (and bookmarks it); a tap on the color it wears lifts it.
-                    ActionHighlightDots(current: highlight, accent: accent) { color in
-                        userData.setHighlight(book: book, hadith: hadith, color: highlight == color ? nil : color)
+                    ActionSheetSection(String(localized: "MARK")) { markPanel }
+                    ActionSheetSection(String(localized: "Copy and Share")) { panel(shareActions, columns: shareActions.count) }
+                    if !studyActions.isEmpty {
+                        ActionSheetSection(String(localized: "Study")) { panel(studyActions) }
                     }
-                    panel(studyActions + textActions)
                 }
                 .readsWidth(into: $contentWidth)
                 .padding(.horizontal, AyahActionsSheet.contentHorizontalPadding)

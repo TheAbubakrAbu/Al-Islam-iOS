@@ -510,7 +510,7 @@ struct DuaLinkSheet: View {
             .sheetDismissToolbar()
         }
         .accentColor(settings.accentColor.color)
-        .smallMediumSheetPresentation()
+        .smallMediumSheetPresentation(startLarge: true)
     }
 
     #if DEBUG

@@ -1108,7 +1108,7 @@ struct PrayerList: View {
                             SheetNavigationContainer {
                                 TravelingModeExplainer(asSheet: true)
                             }
-                            .smallMediumSheetPresentation()
+                            .smallMediumSheetPresentation(startLarge: true)
                         }
                 }
                 #endif
@@ -2261,7 +2261,7 @@ private struct OptionalPrayerGuide: View {
                     IslamArticleCatalog.destination(id: guide.id)
                         .sheetDismissToolbar()
                 }
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: true)
             }
             #endif
         }

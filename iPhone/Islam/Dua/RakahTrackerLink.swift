@@ -203,6 +203,14 @@ extension Settings {
         )
     }
 
+    /// The phone's pause, as the watch takes it: the tracker's own two values, which everything that asks reads
+    /// (`isTrackerExempt`). Nothing is written when nothing changed, and a payload without it says nothing.
+    func applyTrackerPause(_ since: Any?) {
+        guard let since = (since as? NSNumber)?.doubleValue, since.isFinite, since >= 0 else { return }
+        if mensesPauseStartStamp != since { mensesPauseStartStamp = since }
+        if mensesPauseActive != (since > 0) { mensesPauseActive = since > 0 }
+    }
+
     /// The watch's key in the sync payload (`watchSyncSnapshot`): sent by the watch alone, taken by
     /// the phone alone, never a setting. One way, like `watchActivityKey`.
     static let watchRakahAnswersKey = "watchRakahAnswers"

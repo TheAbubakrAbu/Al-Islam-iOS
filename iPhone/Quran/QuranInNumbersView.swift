@@ -317,7 +317,7 @@ struct QuranInNumbersView: View {
     /// A surah under the finger: its number and name, then `value` beside its Makki or Madani colour.
     private func surahCallout(_ surah: QuranNumbers.SurahLine, scale: (domain: [String], range: [Color]),
                               value: String) -> DataCallout {
-        DataCallout(String(localized: "Surah \(surah.id), \(surah.name)"),
+        DataCallout(Surah.numbered(surah.id, surah.name),
                     value: value, color: surah.makki ? scale.range[0] : scale.range[1])
     }
 

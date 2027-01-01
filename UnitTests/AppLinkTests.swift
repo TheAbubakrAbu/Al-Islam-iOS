@@ -686,13 +686,13 @@ final class AppLinkTests: XCTestCase {
     }
 
     func testTheEntitlementsNameTheSharedHost() throws {
-        for name in ["Entitlements-Main.entitlements", "Entitlements-Main-CarPlay.entitlements"] {
-            let file = Self.repository.appendingPathComponent("Resources/\(name)")
-            guard let data = try? Data(contentsOf: file) else { throw XCTSkip("the repository is not readable from here") }
-            let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
-            let domains = plist["com.apple.developer.associated-domains"] as? [String] ?? []
-            XCTAssertTrue(domains.contains("applinks:\(AppIdentifiers.linkHost)"), "\(name): \(domains)")
-        }
+        let file = Self.repository.appendingPathComponent("Resources/Entitlements-Main.entitlements")
+        guard let data = try? Data(contentsOf: file) else { throw XCTSkip("the repository is not readable from here") }
+        let plist = try XCTUnwrap(PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        let domains = plist["com.apple.developer.associated-domains"] as? [String] ?? []
+        XCTAssertTrue(domains.contains("applinks:\(AppIdentifiers.linkHost)"), "\(domains)")
+        // Apple granted it on 2026-12-30. Without the key the app never shows up in a car.
+        XCTAssertEqual(plist["com.apple.developer.carplay-audio"] as? Bool, true)
     }
 
     // MARK: The share screen of a page

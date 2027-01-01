@@ -51727,6 +51727,16 @@
         }
       }
     },
+    "%lld of %lld incline a vowel in it toward “eh” (imalah)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld incline a vowel in it toward “eh” (imālah)."
+          }
+        }
+      }
+    },
     "%lld of %lld lessons done" : {
       "localizations" : {
         "ar" : {
@@ -225839,6 +225849,101 @@
         }
       }
     },
+    "About 25 AH · 645 CE" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. 25 AH · 645 n.Chr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. 25 H · 645 d. C."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar 25 H · 645 M"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yak. 25 H. · 645 M."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نحو ٢٥ هـ • ٦٤٥ م"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kira-kira 25 H · 645 M"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক 25 হিজরি · 645 খ্রিস্টাব্দ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. 25 n. H. · 645 n. Chr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v. 25 H · 645 apr. J.-C."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ок. 25 г. х. · 645 г."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقریباً 25ھ • 645ء"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग 25 हिजरी · 645 ईसवी"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏകദേശം 25 ഹി. · 645 ക്രി.വ."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுமார் ஹி. 25 · கி.பி. 645"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About 25 AH · 645 CE"
+          }
+        }
+      }
+    },
     "About Arabic & the Quran" : {
       "localizations" : {
         "ar" : {
@@ -287524,6 +287629,16 @@
         }
       }
     },
+    "Also what is only tajweed, where the text is the same: a vowel that leans, a joined meem, a letter merged into the next. What two prints only write differently does not count." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also what is only tajwīd, where the text is the same: a vowel that leans, a joined mīm, a letter merged into the next. What two prints only write differently does not count."
+          }
+        }
+      }
+    },
     "Alternate" : {
       "localizations" : {}
     },
@@ -315839,6 +315954,16 @@
         }
       }
     },
+    "Another Riwayah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another Riwāyah"
+          }
+        }
+      }
+    },
     "Another Root" : {
       "localizations" : {
         "ar" : {
@@ -317028,6 +317153,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മറ്റൊരു ചോദ്യം"
+          }
+        }
+      }
+    },
+    "Another reading than Hafs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another reading than Ḥafṣ"
           }
         }
       }
@@ -357990,6 +358125,16 @@
         }
       }
     },
+    "Ayahs where any riwayah says a word differently, by surah" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Āyahs where any riwāyah says a word differently, by sūrah"
+          }
+        }
+      }
+    },
     "Ayahs, hadiths and dhikr" : {
       "localizations" : {
         "ar" : {
@@ -381422,6 +381567,16 @@
         }
       }
     },
+    "Below it is the same word in the signs of Hafs's print, which a beginner learns first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below it is the same word in the signs of Ḥafṣ's print, which a beginner learns first."
+          }
+        }
+      }
+    },
     "Below the hadith, in smaller text" : {
       "localizations" : {
         "ar" : {
@@ -383970,6 +384125,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ബീറ്റ റിവായത്തുകൾ"
+          }
+        }
+      }
+    },
+    "Beta text is off, so its riwayat show no ayah of their own. They are still named here, from Quran.com's published comparison of the ten readings, which no machine read." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta text is off, so its riwāyāt show no āyah of their own. They are still named here, from Quran.com's published comparison of the ten readings, which no machine read."
           }
         }
       }
@@ -436750,6 +436915,16 @@
         }
       }
     },
+    "Comparing the riwayat…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparing the riwāyāt…"
+          }
+        }
+      }
+    },
     "Comparison" : {
       "localizations" : {
         "ar" : {
@@ -443530,6 +443705,16 @@
         }
       }
     },
+    "Convert to Hafs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convert to Ḥafṣ"
+          }
+        }
+      }
+    },
     "Converting a noon sakin or tanween into a mim that is concealed rather than fully closed, accompanied by ghunnah, when ب follows." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -447247,6 +447432,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മാറ്റിയ തീയതി കോപ്പി ചെയ്യൂ"
+          }
+        }
+      }
+    },
+    "Copy and Share" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "النسخ والمشاركة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কপি ও শেয়ার"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieren und teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copiar y compartir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier et partager"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉपी और शेयर"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salin dan Bagikan"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കോപ്പിയും പങ്കിടലും"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salin dan Kongsi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopiëren en delen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать и поделиться"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நகலெடுத்துப் பகிர்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopyala ve Paylaş"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کاپی اور شیئر"
           }
         }
       }
@@ -451330,6 +451603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Counted from the Qirāʾāt Explorer's own list of places, all twenty riwāyāt together. Real Differences counts a word you would hear said differently on its own; Every Difference adds what a word only takes from its neighbours."
+          }
+        }
+      }
+    },
+    "Counted from the Qiraat Explorer's own list of places, all twenty riwayat together. Real counts a word you would hear said differently on its own, Every Sound adds tajweed, and Every Mark adds what the prints only write differently." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Counted from the Qirāʾāt Explorer's own list of places, all twenty riwāyāt together. Real counts a word you would hear said differently on its own, Every Sound adds tajwīd, and Every Mark adds what the prints only write differently."
           }
         }
       }
@@ -523358,6 +523641,16 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "Each word's meaning is the Hafs word's, from the Quranic Arabic Corpus, or the reading's own, from Quran.com's published comparison of the ten. No whole ayah is translated from this riwayah: the app has no published translation of one, and writes none itself." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each word's meaning is the Ḥafṣ word's, from the Quranic Arabic Corpus, or the reading's own, from Quran.com's published comparison of the ten. No whole āyah is translated from this riwāyah: the app has no published translation of one, and writes none itself."
+          }
+        }
+      }
     },
     "Each word's meaning on its own" : {
       "localizations" : {
@@ -658741,6 +659034,16 @@
         }
       }
     },
+    "Hafs and %lld more" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ḥafṣ and %lld more"
+          }
+        }
+      }
+    },
     "Hafs and Shu'ba, both from Asim, read مَٰلِكِ with the alif. Nafi, Ibn Kathir and Abu Amr read مَلِكِ. A different transmitted reading is not a mistake, which is why certainty comes before correction." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -761433,6 +761736,94 @@
         }
       }
     },
+    "In color: a new one starts here" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بالألوان: يبدأ هنا جديد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "রঙিন: এখান থেকে নতুনটি শুরু"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbig: Hier beginnt ein neuer Abschnitt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En color: aquí empieza uno nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En couleur : un nouveau commence ici"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंगीन: यहाँ से नया शुरू होता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berwarna: yang baru dimulai di sini"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിറത്തിൽ: ഇവിടെ പുതിയത് തുടങ്ങുന്നു"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berwarna: yang baharu bermula di sini"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In kleur: hier begint een nieuwe"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цветом: здесь начинается новый раздел"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வண்ணத்தில்: இங்கே புதியது தொடங்குகிறது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renkli: burada yenisi başlar"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "رنگین: یہاں سے نیا شروع ہوتا ہے"
+          }
+        }
+      }
+    },
     "In congregation" : {
       "localizations" : {
         "ar" : {
@@ -762270,6 +762661,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Op vier plaatsen onderbreekt Hafs midden in het lezen even de klank, haalt geen adem en leest door."
+          }
+        }
+      }
+    },
+    "In gray: the same one goes on" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بالرمادي: يستمر ما قبله"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ধূসর: আগেরটিই চলছে"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grau: Derselbe Abschnitt geht weiter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gris: continúa el mismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gris : le même continue"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "धूसर: वही जारी है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abu-abu: masih yang sama"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ചാരനിറത്തിൽ: മുമ്പത്തേതുതന്നെ തുടരുന്നു"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kelabu: masih yang sama"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In grijs: dezelfde gaat verder"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серым: продолжается тот же раздел"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சாம்பல் நிறத்தில்: அதே தொடர்கிறது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gri: aynısı devam eder"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سرمئی: وہی جاری ہے"
           }
         }
       }
@@ -902195,6 +902674,94 @@
         }
       }
     },
+    "MARK" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وضع علامة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "চিহ্নিত করুন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चिह्नित करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandai"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അടയാളപ്പെടുത്തുക"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanda"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeren"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "குறியிடு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İşaretle"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نشان لگائیں"
+          }
+        }
+      }
+    },
     "MARKING" : {
       "localizations" : {
         "ar" : {
@@ -925325,6 +925892,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ആവർത്തിച്ചതായി അടയാളപ്പെടുത്തൂ"
+          }
+        }
+      }
+    },
+    "Mark as Unread" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعليم كغير مقروء"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পড়া হয়নি বলে চিহ্নিত করুন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als ungelesen markieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marcar como no leído"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquer comme non lu"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना पढ़े का निशान लगाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandai Belum Dibaca"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വായിക്കാത്തതായി അടയാളപ്പെടുത്തൂ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandakan sebagai Belum Dibaca"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer als ongelezen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отметить как непрочитанное"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "படிக்காததாகக் குறியிடு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunmadı Olarak İşaretle"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نہ پڑھا ہوا نشان زد کریں"
           }
         }
       }
@@ -997909,6 +998564,16 @@
         }
       }
     },
+    "No riwayah reads another word here" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No riwāyah reads another word here"
+          }
+        }
+      }
+    },
     "No riwayat found." : {
       "localizations" : {
         "ar" : {
@@ -1007420,7 +1008085,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nūn is at the top and midnight at the foot. Each petal is an hour, as large as the time you spent in it. The dots on the rim are today's prayers."
+            "value" : "Noon is at the top and midnight at the foot. Each petal is an hour, as large as the time you spent in it. The dots on the rim are today's prayers."
           }
         },
         "ur" : {
@@ -1007514,7 +1008179,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nūn is at the top and midnight at the foot. Listening counts while your phone is in your pocket too."
+            "value" : "Noon is at the top and midnight at the foot. Listening counts while your phone is in your pocket too."
           }
         },
         "ur" : {
@@ -1012214,6 +1012879,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഒട്ടും നീട്ടുന്നില്ല"
+          }
+        }
+      }
+    },
+    "Not in Hafs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not in Ḥafṣ"
           }
         }
       }
@@ -1068211,6 +1068886,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only the tajwīd differs: %lld of %lld say a word of it by another rule. Every Difference, on the next page, shows where."
+          }
+        }
+      }
+    },
+    "Only the tajweed differs: %lld of %lld say a word of it by another rule. Every Sound, above, shows where." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only the tajwīd differs: %lld of %lld say a word of it by another rule. Every Sound, above, shows where."
           }
         }
       }
@@ -1211632,6 +1212317,196 @@
         }
       }
     },
+    "Remove %lld favorites?" : {
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إزالة %lld مفضّلات؟"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إزالة %lld مفضّلة؟"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إزالة مفضّلة واحدة؟"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إزالة %lld مفضّلة؟"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إزالة مفضّلتين؟"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "إزالة %lld مفضّلة؟"
+                }
+              }
+            }
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রিয় থেকে %lldটি সরাবেন?"
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Favorit entfernen?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Favoriten entfernen?"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld favorite?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Remove %lld favorites?"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Quitar %lld favorito?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "¿Quitar %lld favoritos?"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Retirer %lld favori ?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Retirer %lld favoris ?"
+                }
+              }
+            }
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पसंदीदा से %lld हटाएँ?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus %lld favorit?"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പ്രിയപ്പെട്ടവയിൽ നിന്ന് %lld എണ്ണം നീക്കം ചെയ്യണോ?"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alih keluar %lld kegemaran?"
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verwijder %lld favoriet?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verwijder %lld favorieten?"
+                }
+              }
+            }
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убрать из избранного (%lld)?"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "பிடித்தவையிலிருந்து %lld அகற்றவா?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld favori kaldırılsın mı?"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "پسندیدہ سے %lld ہٹائیں؟"
+          }
+        }
+      }
+    },
     "Remove (notes will be deleted)" : {
       "localizations" : {
         "ar" : {
@@ -1212952,6 +1213827,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "തിരയൽ സഹായം നീക്കം ചെയ്യൂ"
+          }
+        }
+      }
+    },
+    "Remove several at once" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزل عدّة عناصر دفعة واحدة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একসঙ্গে কয়েকটি সরান"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehrere auf einmal entfernen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quita varios a la vez"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer plusieurs éléments à la fois"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक साथ कई हटाएँ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus beberapa sekaligus"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരേസമയം പലതും നീക്കം ചെയ്യൂ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alih keluar beberapa sekali gus"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder er meerdere tegelijk"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убирайте сразу несколько"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒரே நேரத்தில் பலவற்றை அகற்றுங்கள்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birkaçını birden kaldırın"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک ساتھ کئی ہٹائیں"
           }
         }
       }
@@ -1268341,6 +1269304,182 @@
         }
       }
     },
+    "Search your bookmarks" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث في علاماتك"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার বুকমার্কে খুঁজুন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Lesezeichen durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en tus marcadores"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans vos signets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने बुकमार्क में खोजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari di penanda Anda"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ ബുക്ക്മാർക്കുകളിൽ തിരയൂ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari dalam penanda buku anda"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in je bladwijzers"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск в закладках"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் புக்மார்க்குகளில் தேடு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer imlerinizde arayın"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اپنے بک مارکس میں تلاش کریں"
+          }
+        }
+      }
+    },
+    "Search your favorites" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث في مفضّلتك"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার প্রিয়তে খুঁজুন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Favoriten durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en tus favoritos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans vos favoris"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपने पसंदीदा में खोजें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari di favorit Anda"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ പ്രിയപ്പെട്ടവയിൽ തിരയൂ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari dalam kegemaran anda"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in je favorieten"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск в избранном"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் பிடித்தவையில் தேடு"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorilerinizde arayın"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اپنے پسندیدہ میں تلاش کریں"
+          }
+        }
+      }
+    },
     "Search your journal" : {
       "localizations" : {
         "ar" : {
@@ -1268695,6 +1269834,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ആപ്പിലെ എല്ലാ ശേഖരങ്ങളിലും തിരയുന്നു."
+          }
+        }
+      }
+    },
+    "Searches everything again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعود البحث ليشمل كل شيء"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আবার সবকিছুতে খোঁজে"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchsucht wieder alles"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a buscar en todo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recherche de nouveau partout"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से हर जगह खोजता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kembali mencari di semuanya"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വീണ്ടും എല്ലാത്തിലും തിരയുന്നു"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kembali mencari dalam semuanya"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoekt weer in alles"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снова ищет везде"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மீண்டும் எல்லாவற்றிலும் தேடும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden her yerde arar"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دوبارہ ہر چیز میں تلاش کرتا ہے"
           }
         }
       }
@@ -1340551,6 +1341778,94 @@
         }
       }
     },
+    "Stage %lld · %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المرحلة %lld • %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পর্যায় %lld · %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase %lld · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etapa %lld · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %lld · %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मरहला %lld · %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahap %lld · %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഘട്ടം %lld · %@"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peringkat %lld · %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase %lld · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этап %lld · %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கட்டம் %lld · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aşama %lld · %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرحلہ %lld • %@"
+          }
+        }
+      }
+    },
     "Stage %lld: %@" : {
       "localizations" : {
         "ar" : {
@@ -1398222,6 +1399537,94 @@
         }
       }
     },
+    "TIER %lld · %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المستوى %lld • %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ধাপ %lld · %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RANG %lld · %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GRADO %lld · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NIVEAU %lld · %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चरण %lld · %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TINGKAT %lld · %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഘട്ടം %lld · %@"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PERINGKAT %lld · %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TREDE %lld · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "УРОВЕНЬ %lld · %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "படி %lld · %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. SEVİYE · %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "درجہ %lld • %@"
+          }
+        }
+      }
+    },
     "TIER %lld: %@" : {
       "localizations" : {
         "ar" : {
@@ -1448728,6 +1450131,16 @@
         }
       }
     },
+    "The Hafs word, said his way" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Ḥafṣ word, said his way"
+          }
+        }
+      }
+    },
     "The Hanafi madhab uses the shadow ratio of 2 to 1 for Asr, while many other schools use 1 to 1. Enable this only if you follow the Hanafi method." : {
       "localizations" : {
         "ar" : {
@@ -1485456,6 +1486869,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ലേഖനങ്ങളിലെ ചാർട്ടുകളും ഫോട്ടോകളും ഒരു ടാപ്പിൽ പൂർണ്ണ സ്ക്രീനിൽ തുറക്കും. സൂം ചെയ്യാൻ പിഞ്ച് ചെയ്യൂ, ചുറ്റും നീക്കാൻ വലിക്കൂ, ഒതുക്കാൻ രണ്ടുതവണ ടാപ്പ് ചെയ്യൂ."
+          }
+        }
+      }
+    },
+    "The checklist beside Bookmarks or Favorites lets you tap as many as you like and take them all off together. Every list of them in the app has it, from ayahs to reciters." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زرّ التحديد بجانب العلامات أو المفضّلة يتيح لك الضغط على ما تشاء منها ثم إزالتها كلّها معًا. وهو في كل قائمة منها في التطبيق، من الآيات إلى القرّاء."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "বুকমার্ক বা প্রিয়র পাশের চেকলিস্ট বোতাম দিয়ে যতগুলো ইচ্ছা ট্যাপ করে একসঙ্গে সব সরাতে পারেন। আয়াত থেকে কারী পর্যন্ত, অ্যাপের এমন প্রতিটি তালিকায় এটি আছে।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Checkliste neben Lesezeichen oder Favoriten tippst du so viele an, wie du möchtest, und entfernst sie alle zusammen. Jede solche Liste in der App hat sie, von Ayahs bis Rezitatoren."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con la lista de verificación junto a Marcadores o Favoritos puedes tocar cuantos quieras y quitarlos todos juntos. Está en todas esas listas de la app, desde las aleyas hasta los recitadores."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste à cocher à côté de Signets ou de Favoris vous permet d’en toucher autant que vous voulez et de les retirer tous ensemble. Elle est sur toutes ces listes dans l’app, des versets aux récitateurs."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बुकमार्क या पसंदीदा के पास का चेकलिस्ट बटन आपको जितने चाहें उतने टैप करके सबको एक साथ हटाने देता है। आयतों से क़ारियों तक, ऐप की ऐसी हर सूची में यह है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tombol daftar centang di samping Penanda atau Favorit memungkinkan Anda mengetuk sebanyak yang Anda mau lalu menghapus semuanya sekaligus. Setiap daftar seperti itu di app memilikinya, dari ayat hingga qari."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ബുക്ക്മാർക്കുകൾക്കോ പ്രിയപ്പെട്ടവയ്ക്കോ അരികിലുള്ള ചെക്ക്‌ലിസ്റ്റ് ബട്ടൺ ഉപയോഗിച്ച് ഇഷ്ടമുള്ളത്ര എണ്ണം ടാപ്പ് ചെയ്ത് എല്ലാം ഒരുമിച്ച് നീക്കം ചെയ്യാം. ആയത്തുകൾ മുതൽ ഖാരിഉകൾ വരെ, ആപ്പിലെ ഇത്തരം എല്ലാ പട്ടികയിലും ഇതുണ്ട്."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senarai semak di sebelah Penanda Buku atau Kegemaran membolehkan anda mengetik sebanyak yang anda mahu lalu mengalih keluar semuanya sekali gus. Setiap senarai seperti itu dalam aplikasi memilikinya, daripada ayat hingga qari."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met de checklist naast Bladwijzers of Favorieten tik je er zoveel aan als je wilt en verwijder je ze allemaal samen. Elke lijst ervan in de app heeft hem, van ayahs tot recitatoren."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка со списком рядом с закладками или избранным позволяет отметить сколько угодно и убрать всё сразу. Она есть в каждом таком списке приложения, от аятов до чтецов."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "புக்மார்க்குகள் அல்லது பிடித்தவைக்கு அருகிலுள்ள சரிபார்ப்புப் பட்டியல் பொத்தானால், விரும்பிய அளவு தட்டி எல்லாவற்றையும் ஒன்றாக அகற்றலாம். ஆயத்துகள் முதல் காரிகள் வரை, செயலியில் இத்தகைய ஒவ்வொரு பட்டியலிலும் இது உண்டு."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yer İmleri veya Favoriler’in yanındaki onay listesi düğmesiyle istediğiniz kadarına dokunup hepsini birlikte kaldırabilirsiniz. Ayetlerden kârilere kadar uygulamadaki bu tür her listede vardır."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بک مارکس یا پسندیدہ کے ساتھ والا چیک لسٹ بٹن آپ کو جتنے چاہیں ٹیپ کر کے سب کو ایک ساتھ ہٹانے دیتا ہے۔ آیات سے قراء تک، ایپ کی ایسی ہر فہرست میں یہ موجود ہے۔"
           }
         }
       }
@@ -1543352,6 +1544853,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De lippen worden rond"
+          }
+        }
+      }
+    },
+    "The lips round as if for a dammah, with no dammah heard in full." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lips round as if for a ḍammah, with no ḍammah heard in full."
           }
         }
       }
@@ -1602062,6 +1603573,16 @@
         }
       }
     },
+    "The same sound in every riwayah. Each print has its own signs for it, and the gray marks where they part." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same sound in every riwāyah. Each print has its own signs for it, and the gray marks where they part."
+          }
+        }
+      }
+    },
     "The same spot behind the teeth for both: ت is light, ط fills the mouth." : {
       "localizations" : {
         "ar" : {
@@ -1603438,6 +1604959,16 @@
         }
       }
     },
+    "The same word in Hafs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same word in Ḥafṣ"
+          }
+        }
+      }
+    },
     "The same word in the a-case: now they are the ones given the news." : {
       "localizations" : {
         "es" : {
@@ -1604079,6 +1605610,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഒരേ مَا എന്ന വാക്ക്, ഹംസതുൽ ഖത്വ്ഇന് മുമ്പും വസ്ലിന് മുമ്പും. ആദ്യം നീളം, പിന്നെ ഒന്നുമില്ല."
+          }
+        }
+      }
+    },
+    "The same word, which %@ says by the rules of their own recitation: the Tajweed page names them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same word, which %@ says by the rules of their own recitation: the Tajwīd page names them."
           }
         }
       }
@@ -1631873,6 +1633414,94 @@
         }
       }
     },
+    "The tab you land on when the app opens. Come back within four hours and you are on the tab you left. A notification or a reminder you tap still opens where it points." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التبويب الذي يظهر عند فتح التطبيق. وإن عدت خلال أربع ساعات وجدت نفسك في التبويب الذي تركته. أما الإشعار أو التذكير الذي تضغط عليه فيفتح حيث يشير."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপ খুললে যে ট্যাবে পৌঁছান। চার ঘণ্টার মধ্যে ফিরে এলে যে ট্যাব ছেড়ে গিয়েছিলেন সেখানেই থাকবেন। কোনো নোটিফিকেশন বা রিমাইন্ডারে ট্যাপ করলে তা আগের মতোই নির্দেশিত জায়গায় খোলে।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Tab, der beim Öffnen der App erscheint. Kommst du innerhalb von vier Stunden zurück, bist du wieder auf dem Tab, den du verlassen hast. Eine Mitteilung oder Erinnerung, auf die du tippst, öffnet weiterhin das, worauf sie verweist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pestaña en la que empiezas al abrir la app. Si vuelves en menos de cuatro horas, sigues en la pestaña que dejaste. Una notificación o un recordatorio que toques sigue abriéndose donde indica."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’onglet affiché à l’ouverture de l’app. Si vous revenez dans les quatre heures, vous retrouvez l’onglet que vous aviez quitté. Une notification ou un rappel que vous touchez ouvre toujours l’endroit qu’il désigne."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह टैब जो ऐप खुलने पर सामने आता है। चार घंटे के भीतर लौटें तो आप उसी टैब पर होंगे जिसे छोड़ा था। आप जिस सूचना या रिमाइंडर पर टैप करें, वह फिर भी वहीं खुलता है जहाँ की ओर वह इशारा करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab yang pertama muncul saat app dibuka. Kembali dalam empat jam dan Anda berada di tab yang Anda tinggalkan. Notifikasi atau pengingat yang Anda ketuk tetap membuka tempat yang ditujunya."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആപ്പ് തുറക്കുമ്പോൾ നിങ്ങൾ എത്തുന്ന ടാബ്. നാല് മണിക്കൂറിനുള്ളിൽ തിരിച്ചുവന്നാൽ നിങ്ങൾ വിട്ട ടാബിൽ തന്നെയായിരിക്കും. നിങ്ങൾ ടാപ്പ് ചെയ്യുന്ന അറിയിപ്പോ ഓർമ്മപ്പെടുത്തലോ അപ്പോഴും അത് സൂചിപ്പിക്കുന്നിടത്ത് തുറക്കും."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab yang anda lihat sebaik sahaja aplikasi dibuka. Kembali dalam masa empat jam dan anda berada di tab yang anda tinggalkan. Pemberitahuan atau peringatan yang anda ketik tetap membuka tempat yang ditujunya."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het tabblad waarop je terechtkomt als de app opent. Kom je binnen vier uur terug, dan ben je op het tabblad dat je verliet. Een melding of herinnering waarop je tikt, opent nog steeds waar die naar verwijst."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вкладка, которая открывается при запуске приложения. Если вернуться в течение четырёх часов, откроется та вкладка, с которой вы ушли. Уведомление или напоминание, которого вы коснулись, по-прежнему открывает то, на что оно указывает."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "செயலி திறக்கும்போது நீங்கள் வந்து சேரும் தாவல். நான்கு மணி நேரத்திற்குள் திரும்பி வந்தால், நீங்கள் விட்டுச்சென்ற தாவலிலேயே இருப்பீர்கள். நீங்கள் தட்டும் அறிவிப்போ நினைவூட்டலோ வழக்கம்போல் அது சுட்டும் இடத்தையே திறக்கும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama açıldığında karşınıza çıkan sekme. Dört saat içinde dönerseniz bıraktığınız sekmede olursunuz. Dokunduğunuz bir bildirim veya hatırlatıcı yine işaret ettiği yerde açılır."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وہ ٹیب جو ایپ کھلنے پر سامنے آتا ہے۔ چار گھنٹے کے اندر واپس آئیں تو آپ اسی ٹیب پر ہوں گے جسے چھوڑا تھا۔ جس اطلاع یا یاد دہانی پر آپ ٹیپ کریں، وہ پھر بھی اپنی متعلقہ جگہ پر ہی کھلتی ہے۔"
+          }
+        }
+      }
+    },
     "The tab's “Search” finds a surah by name or number, an ayah by its words in Arabic, English or transliteration, or a reference such as 2:255, page 5 or juz 30." : {
       "localizations" : {
         "ar" : {
@@ -1647187,6 +1648816,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "இரண்டு ஸஜ்தாக்கள்"
+          }
+        }
+      }
+    },
+    "The two read this ayah alike" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two read this āyah alike"
           }
         }
       }
@@ -1844120,6 +1845759,16 @@
         }
       }
     },
+    "Where one says a word by another rule of tajweed, Every Sound, above, shows it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where one says a word by another rule of tajwīd, Every Sound, above, shows it."
+          }
+        }
+      }
+    },
     "Where one says a word with another letter or sound, Every Difference, above, shows it." : {
       "localizations" : {
         "ar" : {
@@ -1876724,7 +1878373,92 @@
       }
     },
     "Widgets Stay on Screen" : {
-      "localizations" : {}
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأدوات تبقى ظاهرة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উইজেট আর উধাও হয় না"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets bleiben sichtbar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los widgets siguen en pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des widgets qui restent affichés"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विजेट स्क्रीन पर बने रहते हैं"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Tetap Tampil"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിജറ്റുകൾ ഇനി മാഞ്ഞുപോകില്ല"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Kekal di Skrin"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets blijven in beeld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджеты больше не пропадают"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விட்ஜெட்டுகள் திரையிலேயே இருக்கும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araç Takımları Ekranda Kalıyor"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ویجیٹس اب غائب نہیں ہوتے"
+          }
+        }
+      }
     },
     "Widgets and Apple Watch complications now count down to the optional prayers you turn on, such as Duha or the last third of the night. You can turn this off on the Widgets page in Settings." : {
       "localizations" : {
@@ -1913185,6 +1914919,94 @@
         }
       }
     },
+    "You can add them again at any time." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يمكنك إضافتها من جديد متى شئت."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেকোনো সময় আবার যোগ করতে পারবেন।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst sie jederzeit wieder hinzufügen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes volver a añadirlos cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez les ajouter de nouveau à tout moment."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप इन्हें कभी भी फिर से जोड़ सकते हैं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda bisa menambahkannya lagi kapan saja."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എപ്പോൾ വേണമെങ്കിലും ഇവ വീണ്ടും ചേർക്കാം."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anda boleh menambahnya semula pada bila-bila masa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je kunt ze altijd weer toevoegen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Их можно добавить снова в любое время."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எப்போது வேண்டுமானாலும் மீண்டும் சேர்க்கலாம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İstediğiniz zaman yeniden ekleyebilirsiniz."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ انہیں کسی بھی وقت دوبارہ شامل کر سکتے ہیں۔"
+          }
+        }
+      }
+    },
     "You can always come back" : {
       "localizations" : {
         "nl" : {
@@ -1928109,8 +1929931,92 @@
       }
     },
     "Your widgets no longer go blank and come back again and again. The Current & Next Prayer widget on the Lock Screen was the cause, and it is fixed." : {
-      "extractionState" : "stale",
-      "localizations" : {}
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم تعد أدواتك تختفي ثم تعود مرارًا. كان السبب أداة «الصلاة الحالية والتالية» في شاشة القفل، وقد أُصلحت."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আপনার উইজেটগুলো আর বারবার ফাঁকা হয়ে ফিরে আসে না। কারণ ছিল লক স্ক্রিনের ‘বর্তমান ও পরবর্তী নামাজ’ উইজেট, সেটি ঠিক করা হয়েছে।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Widgets werden nicht mehr immer wieder leer und kommen dann zurück. Die Ursache war das Widget „Aktuelles & nächstes Gebet“ auf dem Sperrbildschirm. Der Fehler ist behoben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus widgets ya no se quedan en blanco y vuelven una y otra vez. La causa era el widget «Oración actual y siguiente» de la pantalla bloqueada, y ya está corregido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos widgets ne disparaissent plus pour réapparaître sans cesse. Le widget « Prière en cours et suivante » de l’écran verrouillé en était la cause, et il est corrigé."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके विजेट अब बार-बार ख़ाली होकर वापस नहीं आते। इसकी वजह लॉक स्क्रीन का “मौजूदा और अगली नमाज़” विजेट था, जिसे ठीक कर दिया गया है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget Anda tidak lagi kosong lalu muncul kembali berulang kali. Penyebabnya adalah widget Salat Saat Ini & Berikutnya di Layar Terkunci, dan kini sudah diperbaiki."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നിങ്ങളുടെ വിജറ്റുകൾ ഇനി വീണ്ടും വീണ്ടും ശൂന്യമായി തിരിച്ചുവരില്ല. ലോക്ക് സ്ക്രീനിലെ ‘നിലവിലെയും അടുത്തതുമായ നിസ്കാരം’ വിജറ്റായിരുന്നു കാരണം, അത് ശരിയാക്കി."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget anda tidak lagi menjadi kosong lalu muncul semula berulang kali. Puncanya ialah widget Solat Semasa & Seterusnya pada Skrin Kunci, dan kini sudah dibaiki."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je widgets worden niet meer steeds leeg om daarna terug te komen. De oorzaak was de widget ‘Huidig en volgend gebed’ op het toegangsscherm, en dat is verholpen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши виджеты больше не исчезают и не появляются снова раз за разом. Причиной был виджет «Текущий и следующий намаз» на экране блокировки, и он исправлен."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "உங்கள் விட்ஜெட்டுகள் இனி மீண்டும் மீண்டும் மறைந்து திரும்ப வராது. பூட்டுத் திரையில் உள்ள “தற்போதைய & அடுத்த தொழுகை” விட்ஜெட்டே காரணம், அது சரிசெய்யப்பட்டது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Araç takımlarınız artık tekrar tekrar kaybolup geri gelmiyor. Sebebi, Kilitli Ekran'daki Şimdiki ve Sonraki Vakit araç takımıydı; bu sorun giderildi."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آپ کے ویجیٹس اب بار بار خالی ہو کر واپس نہیں آتے۔ اس کی وجہ لاک اسکرین کا «موجودہ اور اگلی نماز» ویجیٹ تھا، جسے ٹھیک کر دیا گیا ہے۔"
+          }
+        }
+      }
     },
     "Your widgets no longer go blank and come back again and again. The Current & Next Prayer widget on the Lock Screen was the cause, and it is fixed. The round Current Prayer Time widget now shows the whole name of the prayer, and Islamic Midnight is written as Midnight on every widget, so it fits." : {
       "localizations" : {}
@@ -1941505,6 +1943411,288 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ab, akh, Ham, fam, dhū: ഉടമയുള്ളപ്പോൾ ദീർഘസ്വരത്തിലുള്ള വിഭക്തി"
+          }
+        }
+      }
+    },
+    "about %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نحو %@"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক %@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "env. %@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏകദേശം %@"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kira-kira %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ок. %@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுமார் %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yak. %@"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقریباً %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about %@"
+          }
+        }
+      }
+    },
+    "about %@ AH" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نحو %@ هـ"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقریباً %@ھ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar %@ H"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kira-kira %@ H"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yak. %@ H."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v. %@ H"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক %@ হিজরি"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ок. %@ г. х."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. %@ H"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@ n. H."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %@ हिजरी"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %@ AH"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுமார் %@ ஹிஜ்ரி"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏകദേശം %@ ഹി."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about %@ AH"
+          }
+        }
+      }
+    },
+    "about %@ AH (d. %@ CE)" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نحو %1$@ هـ (ت. %2$@ م)"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আনুমানিক %1$@ হিজরি (মৃত্যু %2$@ খ্রিষ্টাব্দ)"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %1$@ n. H. (gest. %2$@ n. Chr.)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "c. %1$@ H (m. %2$@ d. C.)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "v. %1$@ H (m. %2$@ apr. J.-C.)"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग %1$@ हिजरी (वफ़ात %2$@ ईसवी)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sekitar %1$@ H (w. %2$@ M)"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏകദേശം %1$@ ഹി. (മരണം: %2$@ ക്രി.വ.)"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kira-kira %1$@ H (w. %2$@ M)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ca. %1$@ AH (gest. %2$@ n.Chr.)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ок. %1$@ г. х. (ум. %2$@ г.)"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுமார் %1$@ ஹிஜ்ரி (மறைவு கி.பி. %2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yak. %1$@ H. (ö. M. %2$@)"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تقریباً %1$@ھ (وفات %2$@ء)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about %@ AH (d. %@ CE)"
           }
         }
       }
@@ -1958054,359 +1960242,6 @@
         }
       }
     },
-    "c. %@" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نحو %@"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আনুমানিক %@"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "c. %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "env. %@"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लगभग %@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sekitar %@"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഏകദേശം %@"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kira-kira %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. %@"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ок. %@"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சுமார் %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yak. %@"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تقریباً %@"
-          }
-        }
-      }
-    },
-    "c. %@ AH" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نحو %@ هـ"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تقریباً %@ھ"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sekitar %@ H"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kira-kira %@ H"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yak. %@ H."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "v. %@ H"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আনুমানিক %@ হিজরি"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ок. %@ г. х."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "c. %@ H"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. %@ n. H."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लगभग %@ हिजरी"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. %@ AH"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சுமார் %@ ஹிஜ்ரி"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഏകദേശം %@ ഹി."
-          }
-        }
-      }
-    },
-    "c. %@ AH (d. %@ CE)" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نحو %1$@ هـ (ت. %2$@ م)"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আনুমানিক %1$@ হিজরি (মৃত্যু %2$@ খ্রিষ্টাব্দ)"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. %1$@ n. H. (gest. %2$@ n. Chr.)"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "c. %1$@ H (m. %2$@ d. C.)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "v. %1$@ H (m. %2$@ apr. J.-C.)"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लगभग %1$@ हिजरी (वफ़ात %2$@ ईसवी)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sekitar %1$@ H (w. %2$@ M)"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഏകദേശം %1$@ ഹി. (മരണം: %2$@ ക്രി.വ.)"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kira-kira %1$@ H (w. %2$@ M)"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. %1$@ AH (gest. %2$@ n.Chr.)"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ок. %1$@ г. х. (ум. %2$@ г.)"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சுமார் %1$@ ஹிஜ்ரி (மறைவு கி.பி. %2$@)"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yak. %1$@ H. (ö. M. %2$@)"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تقریباً %1$@ھ (وفات %2$@ء)"
-          }
-        }
-      }
-    },
-    "c. 25 AH · 645 CE" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. 25 AH · 645 n.Chr."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "c. 25 H · 645 d. C."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sekitar 25 H · 645 M"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "yak. 25 H. · 645 M."
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نحو ٢٥ هـ • ٦٤٥ م"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kira-kira 25 H · 645 M"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "আনুমানিক 25 হিজরি · 645 খ্রিস্টাব্দ"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ca. 25 n. H. · 645 n. Chr."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "v. 25 H · 645 apr. J.-C."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ок. 25 г. х. · 645 г."
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تقریباً 25ھ • 645ء"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "लगभग 25 हिजरी · 645 ईसवी"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ഏകദേശം 25 ഹി. · 645 ക്രി.വ."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "சுமார் ஹி. 25 · கி.பி. 645"
-          }
-        }
-      }
-    },
     "can be" : {
       "localizations" : {
         "ar" : {
@@ -1967131,6 +1968966,195 @@
       },
       "extractionState" : "stale"
     },
+    "d. about %@ AH" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ت. نحو %@ هـ"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وفات تقریباً %@ھ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "w. sekitar %@ H"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "w. kira-kira %@ H"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ö. yak. %@ H."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m. v. %@ H"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মৃত্যু আনুমানিক %@ হিজরি"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ум. ок. %@ г. х."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m. c. %@ H"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gest. ca. %@ n. H."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वफ़ात लगभग %@ हिजरी"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gest. ca. %@ AH"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மறைவு: சுமார் ஹி. %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മരണം: ഏകദേശം %@ ഹി."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d. about %@ AH"
+          }
+        }
+      },
+      "extractionState" : "stale"
+    },
+    "d. about %@ AH / %@ CE" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ت. نحو %1$@ هـ / %2$@ م"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وفات تقریباً %@ھ / %@ء"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "w. sekitar %@ H / %@ M"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "w. kira-kira %@ H / %@ M"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ö. yak. %@ H. / %@ M."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m. v. %@ H / %@ apr. J.-C."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "মৃত্যু আনুমানিক %@ হিজরি / %@ খ্রিস্টাব্দ"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ум. ок. %@ г. х. / %@ г."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m. c. %@ H / %@ d. C."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gest. ca. %@ n. H. / %@ n. Chr."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वफ़ात लगभग %@ हिजरी / %@ ईसवी"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gest. ca. %1$@ AH / %2$@ n.Chr."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மறைவு சுமார் %@ ஹிஜ்ரி / கி.பி. %@"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മരണം: ഏകദേശം %@ ഹി. / %@ ക്രി.വ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d. about %@ AH / %@ CE"
+          }
+        }
+      }
+    },
     "d. c. %@ AH (c. %@ CE)" : {
       "localizations" : {
         "ar" : {
@@ -1967215,94 +1969239,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gest. ca. %@ AH (ca. %@ n.Chr.)"
-          }
-        }
-      }
-    },
-    "d. c. %@ AH / %@ CE" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ت. نحو %1$@ هـ / %2$@ م"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "وفات تقریباً %@ھ / %@ء"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "w. sekitar %@ H / %@ M"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "w. kira-kira %@ H / %@ M"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ö. yak. %@ H. / %@ M."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "m. v. %@ H / %@ apr. J.-C."
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "মৃত্যু আনুমানিক %@ হিজরি / %@ খ্রিস্টাব্দ"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ум. ок. %@ г. х. / %@ г."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "m. c. %@ H / %@ d. C."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gest. ca. %@ n. H. / %@ n. Chr."
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "वफ़ात लगभग %@ हिजरी / %@ ईसवी"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gest. ca. %1$@ AH / %2$@ n.Chr."
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "மறைவு சுமார் %@ ஹிஜ்ரி / கி.பி. %@"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "മരണം: ഏകദേശം %@ ഹി. / %@ ക്രി.വ."
           }
         }
       }

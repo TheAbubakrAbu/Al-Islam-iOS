@@ -17,7 +17,8 @@ is hidden. Nothing in the Swift painting code can fix that. The shape has to be 
 | `Scripts/patch_quran_signs.py` | not colors: the signs these faces drew as another sign (section 3) |
 | `Scripts/patch_dotless_glyphs.py` | not colors: the letters Hide Dots shows, and where their vowels stand |
 | `Scripts/patch_crowded_marks.py` (`--check`) | not colors: moves a sign that lies on another one or beside its letter (section 4). Run it after every script above and below |
-| `Scripts/build_uthmani_prose_font.py` (`--check`) | the default face with dots under a last yaa, for the hadiths, duas and articles, and for readers who turn the dots on. Made from `Uthmani.ttf`: run it last of all |
+| `Scripts/build_uthmani_prose_font.py` (`--check`) | the default face with dots under a last yaa, for the hadiths, duas and articles, and for readers who turn the dots on. Made from `Uthmani.ttf`: run it after everything above |
+| `Scripts/build_uthmani_apart_fonts.py` (`--check`) | those two faces again with no letter on top of another, for Letters Side by Side (`UthmaniApart.ttf`, `UthmaniProseApart.ttf`; section 3). Run it last of all |
 | `Scripts/font_standins.py` (`--check`) | not colors: takes 161 characters out of both Uthmani faces' tables that the face cannot draw (the Urdu ک ی ہ, the companions' sign ؓ) and showed as one white disc, so that the system's font draws them. Run it after anything that writes either file |
 | `Scripts/build_hijazi_font.py` | draws the three Hijazi faces, their letters apart from the start |
 | `Scripts/patch_sajdah_overline.py` | the four sajdah words whose overline was part of the word's shape |
@@ -115,15 +116,24 @@ compared, and all 44,070 words of the twenty texts were drawn in both. No letter
 - The hand edits of Indopak were right, for the texts type those signs the Complex's way. Two things were left over: the
   open tanweens looked like the plain ones, and a space after the small waaw was as wide as after a stopping sign, for
   the sign it had been. Both are mended (`open_tanweens`, `no_stop`).
-- Left as it is: since 2026-08-26 `Uthmani.ttf` knows U+0622, so CoreText sets an alif and its madd as the one ready-made
-  آ. The madd sits a hair closer, and those words (923 in Hafs) are 0.06 em wider than in the Complex's own file.
+- One slip, mended 2026-12-31: since 2026-08-26 `Uthmani.ttf` knew U+0622, so CoreText set an alif and its madd as the
+  one ready-made آ, with the madd a hair closer and the word 0.06 em wider. The face now takes that letter apart before it
+  joins anything (`part_alef_madda` in `patch_quran_font_coverage.py`), so 1,758 words are the Complex's own drawing again
+  and a typed آ is still drawn. The pages were fitted again (`MushafReader.fitterVersion` 28).
+- All ten faces were then read once more over the 44,070 words: no letter is missing or borrowed from another font, no
+  sign is empty, and the two tanweens, the two sukoons, the dagger alif and the small letters each have a shape of their own.
 
 ### Joined shapes
 
 Only `Uthmani.ttf` stands one letter on top of the next: 2,592 of the 77,629 words of Hafs. `calt` 93 and 94 set a tooth
 or a meem over ج ح خ (بِحَمۡدِ, يُحِبُّ, نَحۡنُ, مُخۡلِصِينَ: 1,374 times), 95 and 96 a laam (ٱلۡجِنِّ, ٱلۡحَمۡدُ: 890), 97 and 98 a meem
 under them (رَحۡمَةٗ, جَمِيعٗا: 328). Without those six rules the face joins the letters side by side, with shapes it already
-has. Warsh and Indopak only join a letter into the next at its top. Kufi and Basic join on the line and have one shared
+has. **Letters Side by Side** (Quran Settings, Arabic Text, More Options; off, as the mushaf is) does that with two twins
+of the face, one with the dots of a last yaa and one without: both switches live in the font's name, so the reader, the
+cards, the widgets and the Watch have them without asking. Compare names with `Settings.isHafsUthmaniFontName`,
+`hasLastYaaDots` and `hasLettersApart`, never with one of the four. The duas and hadiths follow the switch when their face
+is Uthmani; the pages that teach the stacked shape (Baa on Haa) keep it. In all 746,888 words the app holds, the twins draw
+the stacked ones anew and every other word the same. Warsh and Indopak only join a letter into the next at its top. Kufi and Basic join on the line and have one shared
 shape, laam with alif; Hijazi has none.
 
 ## 4. Signs on top of each other, or beside their letter
@@ -283,7 +293,7 @@ and dashes that drew nothing. `Scripts/prose_signs.py` has them: `build_uthmani_
 dots, and run by itself after that it fills Indopak's. Indopak's ١ to ٩ drew nothing either, and now have the face's own
 numerals, the ۱ to ۹ its mushafs print. The reader never needed them: an ayah's number is always set in the Hafs face.
 `patch_crowded_marks.py` measures every word as `ArabicWriting` writes it (`written_words.swift` asks the app's own code).
-Order after a change to these rules: `patch_crowded_marks.py`, then `build_uthmani_prose_font.py` last.
+Order after a change to these rules: `patch_crowded_marks.py`, `build_uthmani_prose_font.py`, then `build_uthmani_apart_fonts.py`.
 
 ## 7. The same yaa in the searches (2026-12-25)
 

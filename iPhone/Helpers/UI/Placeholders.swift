@@ -528,8 +528,10 @@ final class SkeletonCanvas: UIView {
         }
         let card = look.shape == .picture ? .tertiarySystemFill : look.card
         cards.fillColor = card.resolvedColor(with: traitCollection).cgColor
-        bars.fillColor = UIColor.label.resolvedColor(with: traitCollection).withAlphaComponent(0.15).cgColor
-        tints.fillColor = look.tint.resolvedColor(with: traitCollection).withAlphaComponent(0.38).cgColor
+        // On black the same share of white reads fainter than it does of black on a light page.
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        bars.fillColor = UIColor.label.resolvedColor(with: traitCollection).withAlphaComponent(isDark ? 0.26 : 0.18).cgColor
+        tints.fillColor = look.tint.resolvedColor(with: traitCollection).withAlphaComponent(isDark ? 0.62 : 0.5).cgColor
     }
 
     /// Lays the outline out, top to bottom, until the screen is full.
@@ -700,8 +702,8 @@ final class SkeletonCanvas: UIView {
     }
 }
 
-/// A line of Arabic in outline: a bar for each word, from the right, as long as the word is, and a disc where an ayah
-/// ends. They fill the line, as the words of a mushaf do.
+/// A line of Arabic in outline: a bar for each word, from the right, as long as the word is, and a small ring where an
+/// ayah ends. They fill the line, as the words of a mushaf do.
 struct SkeletonLine {
     enum Part: Equatable {
         /// By its letters.
@@ -727,10 +729,27 @@ struct SkeletonLine {
             if case .word(let count) = part { width = (count + 1) * letter } else { width = disc }
             let tall = part == .mark ? disc : height
             let box = CGRect(x: leftToRight ? line.minX + x : line.maxX - x - width, y: line.midY - tall / 2, width: width, height: tall)
-            let corner = min(tall, width) * (part == .mark ? 0.5 : 0.36)
-            (part == .mark ? marks : words).addRoundedRect(in: box, cornerWidth: corner, cornerHeight: corner)
+            if part == .mark {
+                Self.ring(in: box, marks)
+            } else {
+                let corner = min(tall, width) / 2
+                words.addRoundedRect(in: box, cornerWidth: corner, cornerHeight: corner)
+            }
             x += width + gap
         }
+    }
+
+    /// Hollow, with a dot where the number stands. The hole turns the other way, so the one fill leaves it out.
+    static func ring(in box: CGRect, _ path: CGMutablePath) {
+        let center = CGPoint(x: box.midX, y: box.midY), radius = min(box.width, box.height) / 2
+        func circle(_ share: CGFloat, turning turn: CGFloat = 1) {
+            path.move(to: CGPoint(x: center.x + radius * share, y: center.y))
+            path.addRelativeArc(center: center, radius: radius * share, startAngle: 0, delta: .pi * 2 * turn)
+            path.closeSubpath()
+        }
+        circle(1)
+        circle(0.8, turning: -1)
+        circle(0.36)
     }
 }
 #endif

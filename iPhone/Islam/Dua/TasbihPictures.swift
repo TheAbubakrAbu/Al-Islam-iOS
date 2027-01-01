@@ -30,15 +30,15 @@ private struct TasbihPast: Equatable {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-usageSeed") { return past }
         #endif
-        past.lifetime = TasbihCounters.shared.lifetimeCount
-        past.days = TasbihCounters.shared.countsByDay
+        past.lifetime = TasbihCounters.shared.everCounted
+        past.days = TasbihCounters.shared.everyDay
         return past
     }
 
     @MainActor
     static func read() async -> TasbihPast {
         let counters = TasbihCounters.shared
-        var past = TasbihPast(lifetime: counters.lifetimeCount, days: counters.countsByDay)
+        var past = TasbihPast(lifetime: counters.everCounted, days: counters.everyDay)
         let book = await UsageLog.shared.snapshot().days
         var phrases: [Int: Int] = [:], counted: [String: Int] = [:]
         for (day, numbers) in book {

@@ -3,6 +3,8 @@
 # 2026-12-31, against the word by word meanings of every place the word comes. Read by build_quran_roots.py.
 # A verb is given as the past he-form its Arabic shows. "= key" in place of the last two columns: the corpus
 # lists one word under two headwords, and this one is counted with the other.
+# A word whose last letter is weak has its yaa, as a dictionary gives it (قَاضِي), whatever the ayah writes; the two
+# kept as the Quran has them are names: حَام, and ٱلۡمُتَعَال of Allah.
 حِكْمَة	حِكۡمَة	wisdom
 سَبَقَ	سَبَقَ	he went before, he got ahead
 سَعَى	سَعَىٰ	he strove; he ran, he hurried
@@ -612,9 +614,9 @@ PRON:2D	أَنتُمَا	you two; your
 ناقَة	نَاقَة	she-camel
 نَخِيل	نَخِيل	date palms
 نِصْف	نِصۡف	half
-هاد	هَاد	guide, one who guides
+هاد	= هادِي
 هَدْي	هَدۡي	animals offered in sacrifice (at Hajj)
-واد	وَاد	valley
+واد	= وادِي
 وارِث	وَارِث	heir, inheritor
 وَلِيد	وَلِيد	child, young boy
 يَزِرُ	وَزَرَ	he bore a burden
@@ -1025,7 +1027,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 خَلِيل	خَلِيل	close friend
 دابِر	دَابِر	last remnant, root
 داخِر	دَٰخِر	humbled, lowly
-داعِي	دَاعِي	caller, one who invites
+داعِي	دَاعِي	caller; one who invites or prays
 دَأْب	دَأۡب	way, habit (of a people)
 دَعْوَى	دَعۡوَىٰ	plea, cry; prayer
 راجِع	رَٰجِع	one who returns
@@ -1253,7 +1255,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 انفَضُّ	ٱنفَضَّ	he broke away, he scattered
 بارِئ	بَارِئ	Maker, who brings into being
 باطِن	بَاطِن	inner, hidden; the Hidden One
-باغ	بَاغ	one who craves or goes past limits
+باغ	بَاغِي	one who craves or goes past limits
 بالِغَة	بَٰلِغَة	far-reaching, conclusive
 بَرَكَة	بَرَكَٰت	blessings
 بَرْزَخ	بَرۡزَخ	barrier (also between death and rising)
@@ -1291,7 +1293,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 جالُوت	جَالُوت	Jalut (Goliath)
 جامِع	جَامِع	gatherer; (a matter) shared by all
 جَهْرَة	جَهۡرَة	openly, in plain sight
-جَوار	جَوَار	sailing ships; gliding stars
+جَوار	جَوَارِي	sailing ships; gliding stars
 جَيْب	جَيۡب	opening of a garment at the chest
 جُزْء	جُزۡء	part, portion
 جِبْرِيل	جِبۡرِيل	Jibril (Gabriel)
@@ -1331,7 +1333,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 خُسْران	خُسۡرَان	utter loss
 خِطاب	خِطَاب	speech, address
 دائِرَة	دَآئِرَة	turn of misfortune
-داع	دَاع	caller, one who prays
+داع	= داعِي
 دانِيَة	دَانِيَة	hanging low, within reach
 دَكّ	دَكّ	crumbling to dust, crushing
 ذائِقَة	ذَآئِقَة	tasting, sure to taste
@@ -1515,7 +1517,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 مُضِلّ	مُضِلّ	one who leads astray
 مُضْغَة	مُضۡغَة	a small lump of flesh
 مُعاجِز	مُعَٰجِز	one who tries to thwart
-مُعْتَد	مُعۡتَد	transgressor
+مُعْتَد	= مُعْتَدي
 مُقام	مُقَام	place to stay
 مُقَرَّن	مُقَرَّن	bound together (in chains)
 مُقْسِط	مُقۡسِط	one who acts justly
@@ -1524,7 +1526,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 مُنتَهَى	مُنتَهَىٰ	furthest limit; final end
 مُنقَلِب	مُنقَلِب	one who returns
 مُنكِر	مُنكِر	denying; not recognizing
-مُهْتَد	مُهۡتَد	rightly guided
+مُهْتَد	= مُهْتَدي
 مُهْطِع	مُهۡطِع	rushing with eyes fixed ahead
 مُهْل	مُهۡل	molten metal, murky oil
 مِدْرار	مِدۡرَار	pouring in abundance (of rain)
@@ -1547,7 +1549,7 @@ QUL:أُولَآء	أُولَآءِ	these; those
 هَيِّن	هَيِّن	easy; a small matter
 وابِل	وَابِل	heavy rain, downpour
 وارِد	وَارِد	one who fetches water; one arriving
-واق	وَاق	protector, one who shields
+واق	وَاقِي	protector, one who shields
 والِدَة	وَٰلِدَة	mother
 وَجِلَتْ	وَجِلَ	he was afraid, he trembled
 وَزَنُ	وَزَنَ	he weighed
@@ -1717,7 +1719,7 @@ QUL:هَٰذَٰن	هَٰذَٰنِ	these two
 باخِع	بَٰخِع	one who kills himself with grief
 بارِد	بَارِد	cool, cold
 باشِرُ	بَٰشَرَ	he had intimate relations (with his wife)
-باقي	بَاقِي	one who remains, the rest
+باقي	بَاقِي	lasting; one who remains, the rest
 بَخْس	بَخۡس	paltry; being given less than due
 بَدِيع	بَدِيع	Originator (of the heavens and earth)
 بَراءَة	بَرَآءَة	disowning, end of ties; exemption
@@ -2565,8 +2567,8 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 انۢبَعَثَ	ٱنۡبَعَثَ	he rose up, he rushed out
 بائِس	بَآئِس	one in misery, very poor
 بابِل	بَابِل	Babil (Babylon)
-باد	بَاد	visitor from outside, desert nomad
-بادي	بَادِي	one who lives in the desert
+باد	= بادي
+بادي	بَادِي	one who lives in the desert, nomad
 بادِي	بَادِي	at first glance, on the surface
 بارِز	بَٰرِز	coming out into the open
 بارِزَة	بَارِزَة	laid bare, plainly in view
@@ -2576,7 +2578,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 باسِقَة	بَاسِقَة	tall, towering (of palms)
 باطِنَة	بَاطِنَة	hidden, unseen (of favors)
 باعِدْ	بَٰعَدَ	he set far apart
-باق	بَاق	lasting, never ending
+باق	= باقي
 بَئِيس	بَـِٔيس	severe, dreadful
 بَثّ	بَثّ	deep grief, anguish
 بَحِيرَة	بَحِيرَة	a she-camel set free for idols
@@ -2740,7 +2742,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 تَكْبِير	تَكۡبِير	declaring (Allah's) greatness
 تَكْذِيب	تَكۡذِيب	denying, calling it a lie
 تَكْلِيم	تَكۡلِيم	speaking directly (to someone)
-تَلاق	تَلَاق	meeting, coming together
+تَلاق	تَلَاقِي	meeting, coming together
 تَلَذُّ	لَذَّ	it delighted in (of the eye)
 تَلَظَّى	تَلَظَّىٰ	it blazed
 تَلَهَّى	تَلَهَّىٰ	he let himself be distracted
@@ -2753,7 +2755,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 تَمْرَحُ	مَرِحَ	he rejoiced with insolence
 تَمْهِيد	تَمۡهِيد	making smooth and easy
 تَنابَزُ	تَنَابَزَ	they called each other names
-تَناد	تَنَاد	calling out to one another
+تَناد	تَنَادِي	calling out to one another
 تَنادَ	تَنَادَىٰ	they called out to one another
 تَناصَرُ	تَنَاصَرَ	they helped one another
 تَناوُش	تَنَاوُش	reaching out, taking hold
@@ -2819,7 +2821,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 جائِر	جَآئِر	crooked, straying from the path
 جابُ	جَابَ	he cut through, he carved (rock)
 جاثِيَة	جَاثِيَة	kneeling (of a nation)
-جاز	جَاز	one who avails (another)
+جاز	جَازِي	one who avails (another)
 جاسُ	جَاسَ	he roamed through, searching
 جامِدَة	جَامِدَة	solid, standing still
 جَبِين	جَبِين	side of the forehead
@@ -2977,7 +2979,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 دائِبَيْن	دَآئِب	constant, never stopping
 داحِضَة	دَاحِضَة	void, worthless (of an argument)
 دافِق	دَافِق	gushing, spurting
-دان	دَان	near, within reach
+دان	دَانِي	near, within reach
 دَأَب	دَأَب	steady effort, as usual
 دَحَى	دَحَىٰ	he spread out
 دَراهِم	دَرَٰهِم	dirhams (silver coins)
@@ -3248,7 +3250,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 صارِم	صَٰرِم	one who harvests fruit
 صافِنَة	صَٰفِنَة	fine horse standing poised to run
 صافّ	صَآفّ	one who stands in rows
-صال	صَال	one who will burn (in the Fire)
+صال	صَالِي	one who will burn (in the Fire)
 صامِت	صَٰمِت	silent
 صَباح	صَبَاح	morning
 صَبّ	صَبّ	pouring down
@@ -3345,7 +3347,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 عادّ	عَآدّ	one who counts
 عاشِرُ	عَاشَرَ	he lived with (someone)
 عافي	عَافِي	one who pardons
-عال	عَال	haughty, a tyrant
+عال	= عالِي
 عامِلَة	عَامِلَة	laboring (feminine)
 عَبَث	عَبَث	pointless play, no purpose
 عَبُوس	عَبُوس	grim, frowning (of a day)
@@ -3450,7 +3452,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 فاصِل	فَٰصِل	one who settles matters, judge
 فاقِرَة	فَاقِرَة	backbreaking disaster
 فاقِع	فَاقِع	bright (of yellow)
-فان	فَان	passing away, perishing
+فان	فَانِي	passing away, perishing
 فَتًى	فَتًى	young man, youth
 فَتَقْ	فَتَقَ	he split apart
 فَتَيان	فَتَيَان	two young men
@@ -3498,7 +3500,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 قاسَمَ	قَاسَمَ	he swore to (someone)
 قاصِد	قَاصِد	moderate, easy (of a journey)
 قاصِف	قَاصِف	violent, smashing wind
-قاض	قَاض	one who decides, judge
+قاض	قَاضِي	one who decides, judge
 قاضِيَة	قَاضِيَة	the end, a final death
 قاطِعَة	قَاطِعَة	one who decides (a matter)
 قاع	قَاع	flat, level plain
@@ -3545,7 +3547,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 قِيَم	قِيَم	right, straight
 كاتِبُ	كَاتَبَ	he wrote a contract of freedom
 كادِح	كَادِح	toiling, working hard
-كاف	كَاف	enough, sufficient
+كاف	كَافِي	enough, sufficient
 كافُور	كَافُور	camphor (in a drink of Paradise)
 كافِرَة	كَافِرَة	disbelieving
 كالِح	كَٰلِح	grimacing, with lips drawn back
@@ -3855,7 +3857,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 مُسْتَبِين	مُسۡتَبِين	clear, making things plain
 مُسْتَبْشِرَة	مُسۡتَبۡشِرَة	rejoicing at good news (of faces)
 مُسْتَبْصِر	مُسۡتَبۡصِر	clear-sighted, able to see
-مُسْتَخْف	مُسۡتَخۡف	one who hides
+مُسْتَخْف	مُسۡتَخۡفِي	one who hides
 مُسْتَخْلَف	مُسۡتَخۡلَف	made a successor, trustee
 مُسْتَسْلِم	مُسۡتَسۡلِم	one who surrenders
 مُسْتَطَر	مُسۡتَطَر	written down, recorded
@@ -3910,7 +3912,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 مُفَتَّحَة	مُفَتَّحَة	opened wide
 مُفَصَّل	مُفَصَّل	explained in detail
 مُفَصَّلَة	مُفَصَّلَة	clear and separate (of signs)
-مُفْتَر	مُفۡتَر	one who makes things up
+مُفْتَر	= مُفْتَري
 مُفْتَرَيَة	مُفۡتَرَيَة	made up (of surahs)
 مُفْرَط	مُفۡرَط	abandoned, left behind
 مُقامَة	مُقَامَة	lasting stay
@@ -3936,7 +3938,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 مُكِبّ	مُكِبّ	with face bent down
 مُكْث	مُكۡث	unhurried pace, intervals
 مُكْرِم	مُكۡرِم	one who gives honor
-مُلاق	مُلَٰق	one who will meet
+مُلاق	= مُلاقُوا
 مُلْقِيَة	مُلۡقِيَة	one that brings down (a reminder)
 مُمَدَّدَة	مُمَدَّدَة	outstretched (of columns)
 مُمَرَّد	مُمَرَّد	made smooth, polished
@@ -3944,7 +3946,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 مُمْسِك	مُمۡسِك	one who withholds
 مُمْسِكَة	مُمۡسِكَة	one who withholds (feminine)
 مُمْطِر	مُمۡطِر	bringing rain
-مُناد	مُنَاد	one who calls out, caller
+مُناد	= مُنادِي
 مُنادِي	مُنَادِي	one who calls out, caller
 مُنبَثّ	مُنۡبَثّ	scattered, floating (as dust)
 مُنتَشِر	مُنتَشِر	spreading everywhere
@@ -3969,7 +3971,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 مُهْلِكِي	= مُهْلِك
 مُواقِعُو	مُوَاقِع	one about to fall into
 مُورِيَة	مُورِيَة	one that strikes sparks
-مُوص	مُوص	one who makes a will
+مُوص	مُوصِي	one who makes a will
 مُوفي	مُوفِي	one who fulfills (a promise)
 مُوقَدَة	مُوقَدَة	kindled, set ablaze
 مُوهِن	مُوهِن	one who weakens (something)
@@ -3988,7 +3990,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 مِنسَأَت	مِنسَأَة	staff, walking stick
 مِنْهاج	مِنۡهَاج	a clear way, a method
 مِيكال	مِيكَىٰل	Mikal (the angel Michael)
-ناج	نَاج	one who is saved
+ناج	نَاجِي	one who is saved
 ناجَيْ	نَٰجَىٰ	he spoke privately (with someone)
 نازِعَة	نَٰزِعَة	one who pulls out with force
 ناسِكُو	نَاسِك	one who performs (a rite)
@@ -4107,7 +4109,7 @@ QUL:هَٰكَذَا	هَٰكَذَا	like this, so
 وادِي	وَادِي	valley
 واعِظ	وَٰعِظ	one who admonishes
 واعِيَة	وَٰعِيَة	taking in, heeding (ear)
-وال	وَال	protector, one in charge
+وال	وَالِي	protector, one in charge
 واهِيَة	وَاهِيَة	frail, about to give way
 وَبِيل	وَبِيل	severe, crushing
 وَتِين	وَتِين	aorta, the heart's great vessel

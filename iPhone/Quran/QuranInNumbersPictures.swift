@@ -492,7 +492,7 @@ struct MushafPages: View {
 
     private func callout(_ sheet: MushafAtlas.Sheet) -> DataCallout {
         var lines = sheet.parts.map { part in
-            DataCallout.Line(value: String(localized: "Surah \(part.surah), \(atlas.span(part.surah)?.name ?? "")"),
+            DataCallout.Line(value: Surah.numbered(part.surah, atlas.span(part.surah)?.name ?? ""),
                              color: part.makki ? accent : madaniInk)
         }
         lines.append(DataCallout.Line(value: String(localized: "Juz \(sheet.juz)")))
@@ -819,7 +819,7 @@ struct RevelationSpiral: View {
 
     private func callout(_ surah: QuranNumbers.SurahLine) -> DataCallout {
         let place = surah.makki ? String(localized: "Makki") : String(localized: "Madani")
-        return DataCallout(String(localized: "Surah \(surah.id), \(surah.name)"),
+        return DataCallout(Surah.numbered(surah.id, surah.name),
                            value: String(localized: "Revealed \(surah.revealed ?? 0) of 114, \(place)"),
                            color: surah.makki ? accent : madaniInk)
     }
@@ -1025,7 +1025,7 @@ struct SurahOpenings: View {
                     let tile = rect(slot)
                     DataCalloutPlacement(x: tile.midX, top: tile.minY, ceiling: 0) {
                         DataCalloutView(callout: DataCallout(
-                            String(localized: "Surah \(finger), \(atlas.surahs[slot].name)"),
+                            Surah.numbered(finger, atlas.surahs[slot].name),
                             value: kind(of: finger)?.name ?? ""))
                             .environment(\.layoutDirection, AppLanguage.isRightToLeft ? .rightToLeft : .leftToRight)
                     }
@@ -1181,7 +1181,7 @@ struct BasmalahStars: View {
             if let finger, let slot = atlas.surahs.firstIndex(where: { $0.id == finger }) {
                 let point = center(slot)
                 DataCalloutPlacement(x: point.x, top: point.y - cell / 2, ceiling: 0) {
-                    DataCalloutView(callout: DataCallout(String(localized: "Surah \(finger), \(atlas.surahs[slot].name)"),
+                    DataCalloutView(callout: DataCallout(Surah.numbered(finger, atlas.surahs[slot].name),
                                                          value: spoken(finger)))
                         .environment(\.layoutDirection, AppLanguage.isRightToLeft ? .rightToLeft : .leftToRight)
                 }

@@ -396,7 +396,8 @@ struct QuranView: View {
         /// `about` is the About the Quran page (TabAbout.swift), from the summary's About capsule.
         /// `numbers` is Quran Stats, from its Stats capsule.
         /// `khatm` is the khatm's own page, from the row under its card.
-        case themes, history, qiraat, daily, about, numbers, khatm
+        /// `words` is All Roots and Words, from its Words capsule.
+        case themes, words, history, qiraat, daily, about, numbers, khatm
         var id: String { rawValue }
     }
 
@@ -623,7 +624,7 @@ struct QuranView: View {
             || words.allSatisfy { $0.isNumber || $0.isWhitespace || ":.,-\u{060C}".contains($0) }
         // Not in Choose Surah: the sheet searches surahs only (Abu, 2026-10-20).
         if !isPicker, context.isSearching, OnDeviceAsk.isAvailable, searchFilters.shows(.ai), searchFilters.goTo == nil,
-           words.count >= 3, !bareReference {
+           searchFilters.libraries.isEmpty, words.count >= 3, !bareReference {
             Section(header: askAIHeader) {
                 askPromptRow
             }
@@ -977,6 +978,10 @@ struct QuranView: View {
     }
     /// Bumped to move the keyboard into the search bar - see `QuranSearchHandoff`.
     @State private var searchFocusRequestID = 0
+    #if os(iOS)
+    /// The first row of the collection a search was just opened on, for the list to go to.
+    @State private var collectionSearchTop: String?
+    #endif
     #if os(iOS)
     /// A search a reader handed over, waiting for that reader to leave (`runHandedOffSearch`).
     @State private var handedOffSearch: Task<Void, Never>?
@@ -1573,7 +1578,7 @@ struct QuranView: View {
     }
 
     /// Nothing typed, or typed and not answered yet: the page on screen is the one being browsed.
-    private var isBrowsing: Bool { searchText.isEmpty || holdsBrowsePage }
+    private var isBrowsing: Bool { (searchText.isEmpty && !searchFilters.narrowsSurahList) || holdsBrowsePage }
 
     /// An answer is in: the search page has something to say.
     private func showSearchPage() {
@@ -2068,6 +2073,7 @@ struct QuranView: View {
     func summaryDoorDestination(_ door: SummaryDoor?) -> some View {
         switch door {
         case .themes:  themesBrowseDestination
+        case .words:   LazyDestination { QuranLexiconView() }
         case .history: quranHistoryDestination
         case .qiraat:  LazyDestination { QiraatExplorerView() }
         case .daily:   dailyHubDestination
@@ -2397,8 +2403,9 @@ struct QuranView: View {
                     juzRail(railItems, proxy: scrollProxy)
                 }
             }
-            // With the rail, how far down the list is: the bar under the navigation bar.
-            .scrollProgressBar(!railItems.isEmpty, following: .juz)
+            // How far down the list is, where no numbers on the right say it: an order the juz do not follow, or their
+            // switch off.
+            .scrollProgressBar(isBrowsing && railItems.isEmpty, following: nil)
             // The juz of the row at the top, floating over the list in every sort (Abu, 2026-12-10:
             // "the juz being at the top of surahs no matter what"). Rows carry their juz
             // (`floatingJuzMark`); the summary above them carries none, so it shows once the
@@ -2545,6 +2552,17 @@ struct QuranView: View {
                     #endif
                 }
             }
+            #if os(iOS)
+            // The sections over the collection leave as its search begins, and the list kept how far down it had
+            // been: it opened on the second or third bookmark.
+            .onChange(of: collectionSearchTop) { row in
+                guard let row else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                    scrollProxy.scrollTo(row, anchor: UnitPoint(x: 0.5, y: 0.14))
+                    collectionSearchTop = nil
+                }
+            }
+            #endif
             .onChange(of: scrollToSurahID) { id in
                 guard id > 0 else { return }
                 // From the tab's grid the jump shows the list for this visit (`listForJump`) without
@@ -3141,6 +3159,7 @@ struct QuranView: View {
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             }
         }
+        .givesWayToSavedSelection(.ayahs, .surahs)
         #else
         EmptyView()
         #endif
@@ -3159,8 +3178,17 @@ struct QuranView: View {
             text: $searchText,
             focusRequestID: searchFocusRequestID,
             // A Go To button says what the field now reads: a page number, a juz, ...
-            placeholder: searchFilters.goTo?.placeholder.localizedDigits ?? String(localized: "Search the whole Quran"),
+            placeholder: searchFilters.goTo?.placeholder.localizedDigits ?? searchFilters.collection?.placeholder
+                ?? String(localized: "Search the whole Quran"),
             answeredText: holdsBrowsePage ? "" : searchText,
+            // A search of the bookmarks or the favorites ends with this ✕, which stays until it is pressed (Abu,
+            // 2027-01-01: "When I'm searching in bookmarks or favorites it's confusing to get out"): it used to put the
+            // keyboard away and leave the list narrowed, and the way back to the tab was in the filters' sheet.
+            keepsCancel: searchFilters.collection != nil,
+            onCancel: {
+                guard !searchFilters.libraries.isEmpty else { return }
+                withAnimation(.easeInOut) { searchFilters.libraries = [] }
+            },
             onSearchButtonClicked: {
                 self.endEditing()
             },
@@ -3261,11 +3289,11 @@ struct QuranView: View {
     /// A surah the chosen reciter recorded (R3, `randomRecordedSurah`).
     private func playRandomSurah() {
         if let randomSurah = quranPlayer.randomRecordedSurah() {
-            quranPlayer.playSurah(surahNumber: randomSurah.id, surahName: randomSurah.nameTransliteration)
+            quranPlayer.playSurahAsking(surahNumber: randomSurah.id, surahName: randomSurah.nameTransliteration)
         } else {
             let randomID = Int.random(in: 1...114)
             let surahName = quranData.surah(randomID)?.nameTransliteration ?? "Random Surah"
-            quranPlayer.playSurah(surahNumber: randomID, surahName: surahName)
+            quranPlayer.playSurahAsking(surahNumber: randomID, surahName: surahName)
         }
     }
     #endif
@@ -3300,7 +3328,7 @@ struct QuranView: View {
               let surah = quranData.surah(last.surahNumber) {
             Button {
                 settings.hapticFeedback()
-                quranPlayer.playSurah(
+                quranPlayer.playSurahAsking(
                     surahNumber: last.surahNumber,
                     surahName: last.surahName,
                     certainReciter: true
@@ -3425,7 +3453,7 @@ struct QuranView: View {
         return SummaryRow(
             id: "plan.\(today.kind.rawValue)",
             name: today.isDone ? String(localized: "Done for today") : PlannerWords.names(today.left, quran: quranData.quran),
-            kind: today.isDone ? title : title + " • " + PlannerWords.wholePages(today.left, most: 3),
+            kind: today.isDone ? title : title + JoinSeparator.dot + PlannerWords.wholePages(today.left, most: 3),
             icon: "calendar.badge.clock",
             chip: settings.adhanChip(.calendar),
             open: { plannerRequest = true },
@@ -3448,7 +3476,8 @@ struct QuranView: View {
                 Button { plannerRequest = true } label: { Label("Quran Planner", systemImage: "calendar.badge.clock") }
             },
             detail: {
-                SummaryProgress(share: today.share, spoken: String(localized: "\(today.done.count) of \(today.refs.count) ayahs"))
+                let pages = today.pages
+                SummaryProgress(share: today.share, spoken: String(localized: "\(pages.filter(\.isDone).count) of \(pages.count) pages"))
             }
         )
     }
@@ -3458,7 +3487,7 @@ struct QuranView: View {
         SummaryRow(
             id: entry.kind.rawValue,
             name: entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName,
-            kind: entry.kind == .reading ? [entry.title, entry.ayah.flatMap(summaryPlace)].compactMap { $0 }.joined(separator: " • ") : entry.title,
+            kind: entry.kind == .reading ? [entry.title, entry.ayah.flatMap(summaryPlace)].compactMap { $0 }.joined(separator: JoinSeparator.dot) : entry.title,
             icon: entry.icon,
             chip: settings.adhanChip(entry.ink),
             isLead: isLead,
@@ -3482,7 +3511,7 @@ struct QuranView: View {
                         SummaryProgress(share: Double(ayah.id) / Double(count), spoken: String(localized: "\(ayah.id) of \(count)"))
                     }
                 } else if let last = entry.lastListened, last.fullDuration > 0 {
-                    Text(verbatim: "\(last.reciter.displayNameWithEnglishQiraah) • \(formatMMSS(last.currentDuration)) / \(formatMMSS(last.fullDuration))".localizedDigits)
+                    Text(verbatim: "\(last.reciter.displayNameWithEnglishQiraah)\(JoinSeparator.dot)\(formatMMSS(last.currentDuration)) / \(formatMMSS(last.fullDuration))".localizedDigits)
                         .font(.footnote.monospacedDigit())
                         .foregroundColor(.secondaryOnGlass)
                         .multilineTextAlignment(.leading)
@@ -3506,7 +3535,7 @@ struct QuranView: View {
     /// surah's end.
     private func playSummary(_ entry: SummaryEntry) {
         if let last = entry.lastListened {
-            quranPlayer.playSurah(surahNumber: last.surahNumber, surahName: last.surahName, certainReciter: true)
+            quranPlayer.playSurahAsking(surahNumber: last.surahNumber, surahName: last.surahName, certainReciter: true)
         } else if let ayah = entry.ayah {
             quranPlayer.playAyah(surahNumber: entry.surah.id, ayahNumber: ayah.id,
                                  continueRecitation: entry.kind != .ayahOfTheDay)
@@ -3536,7 +3565,7 @@ struct QuranView: View {
                         push(surahID: entry.surah.id, ayahID: nil)
                     }
                     MenuRowButton(String(localized: "Play from Beginning"), systemImage: "memories", columns: 2) {
-                        quranPlayer.playSurah(surahNumber: entry.surah.id, surahName: entry.surah.nameTransliteration)
+                        quranPlayer.playSurahAsking(surahNumber: entry.surah.id, surahName: entry.surah.nameTransliteration)
                     }
                 }
             }
@@ -3656,7 +3685,8 @@ struct QuranView: View {
         return entries
     }
 
-    /// The summary's doors in their order: History, Topics (Browse by Theme), the Planner, then the
+    /// The summary's doors in their order: Stats, History, Topics (Browse by Theme), Words (All Roots and
+    /// Words; Abu, 2027-01-01: "a thing like next to topics ... like planner and qiraat"), the Planner, then the
     /// Qiraat Explorer while "Show Riwayah / Qiraah" is on. Each goes through the doors' one guard
     /// (`anyDoorOpen`).
     ///
@@ -3685,6 +3715,10 @@ struct QuranView: View {
             // "Topics", the Hadith tab's word for its own door (Abu, 2026-11-24: "browse by theme can be
             // topics like for Hadith for consistency"); the screen it opens keeps its title.
             doors.append(TabDoorCapsule(String(localized: "Topics"), systemImage: "tag.fill", tint: ink(.place)) { raiseSummaryDoor(.themes) })
+        }
+        if QuranLexiconStore.isBundled {
+            // The Quran Words symbol the Islam tab wears; the page keeps its full title, All Roots and Words.
+            doors.append(TabDoorCapsule(String(localized: "Words"), systemImage: "character.book.closed", tint: ink(.reading)) { raiseSummaryDoor(.words) })
         }
         if settings.isHafsDisplay {
             // "Planner" on the capsule (Abu: "call Quran planner just planner"); the sheet keeps its title.
@@ -3834,7 +3868,7 @@ struct QuranView: View {
             // Memoized on the bookmark blob - this body re-runs on every player tick while a surah
             // plays, and it was re-sorting the whole list each time.
             let sortedBookmarks = settings.bookmarkedAyahsInMushafOrder
-            Section(header: bookmarkHeader(count: sortedBookmarks.count)) {
+            Section(header: bookmarkHeader(sortedBookmarks)) {
                 if settings.showBookmarks {
                     if usesGrid {
                         // List rows of at most `tileGridChunk` tiles, each a non-lazy grid: a lazy grid
@@ -3846,6 +3880,7 @@ struct QuranView: View {
                             SummaryTileGrid(columns: quranGridColumns.count) {
                                 ForEach(sortedBookmarks[start..<min(start + chunk, sortedBookmarks.count)], id: \.id) { bookmarkedAyah in
                                     bookmarkGridTile(bookmarkedAyah, context: context)
+                                        .picksSaved(.ayahs, id: bookmarkedAyah.id, name: bookmarkedAyah.id, isTile: true)
                                 }
                             }
                             .tileGridChunkRow(start: start, count: sortedBookmarks.count, chunk: chunk)
@@ -3853,6 +3888,7 @@ struct QuranView: View {
                     } else {
                         ForEach(sortedBookmarks.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                             bookmarkRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context)
+                                .picksSaved(.ayahs, id: pair.item.id, name: pair.found.surah.displayName + " " + pair.item.id)
                         }
                     }
                 }
@@ -3863,10 +3899,10 @@ struct QuranView: View {
     /// The SHARED pill header (the Hadith tab's exact control), so bookmarks read identically across
     /// the app, with the shuffle the hadith headers carry (open a random bookmarked ayah). The
     /// magnifier starts a search held to the bookmarks.
-    private func bookmarkHeader(count: Int) -> some View {
+    private func bookmarkHeader(_ bookmarks: [BookmarkedAyah]) -> some View {
         SectionPillHeader(
             title: String(localized: "BOOKMARKS"),
-            count: count,
+            count: bookmarks.count,
             icon: "bookmark.fill",
             accentTitle: true,
             isExpanded: $quranDisplay.showBookmarks,
@@ -3875,7 +3911,8 @@ struct QuranView: View {
                     push(surahID: random.surah, ayahID: random.ayah)
                 }
             },
-            onSearch: { startCollectionSearch(.bookmarks) }
+            onSearch: { startCollectionSearch(.bookmarks) },
+            selectButton: SavedSelectButton(.ayahs, ids: bookmarks.map(\.id))
         )
     }
 
@@ -3883,6 +3920,12 @@ struct QuranView: View {
     private func startCollectionSearch(_ library: QuranSearchFilters.Library) {
         searchFilters.libraries = [library]
         searchFocusRequestID += 1
+        #if os(iOS)
+        switch library {
+        case .bookmarks: collectionSearchTop = settings.bookmarkedAyahsInMushafOrder.first?.id
+        default: collectionSearchTop = settings.favoriteSurahs.min().map { "surah_\($0)" }
+        }
+        #endif
     }
 
     /// The bookmarks a search held to them lists: every one with nothing typed, else those whose
@@ -4011,7 +4054,7 @@ struct QuranView: View {
     private func favoriteSection(context: SearchDisplayContext) -> some View {
         if !settings.favoriteSurahs.isEmpty && !context.isSearching {
             let sortedFavorites = settings.favoriteSurahs.sorted()
-            Section(header: favoriteHeader(count: sortedFavorites.count)) {
+            Section(header: favoriteHeader(sortedFavorites)) {
                 if settings.showFavorites {
                     if usesGrid {
                         // Chunked non-lazy rows, as the bookmarks above (`tileGridChunk`).
@@ -4020,6 +4063,7 @@ struct QuranView: View {
                             SummaryTileGrid(columns: quranGridColumns.count) {
                                 ForEach(sortedFavorites[start..<min(start + chunk, sortedFavorites.count)], id: \.self) { surahID in
                                     favoriteGridTile(surahID: surahID, context: context)
+                                        .picksSaved(.surahs, id: String(surahID), name: quranData.surah(surahID)?.displayName ?? "", isTile: true)
                                 }
                             }
                             .tileGridChunkRow(start: start, count: sortedFavorites.count, chunk: chunk)
@@ -4027,6 +4071,7 @@ struct QuranView: View {
                     } else {
                         ForEach(sortedFavorites.compactMap { quranData.surah($0) }, id: \.id) { surah in
                             favoriteRow(surah: surah, context: context)
+                                .picksSaved(.surahs, id: String(surah.id), name: surah.displayName)
                         }
                     }
                 }
@@ -4035,10 +4080,10 @@ struct QuranView: View {
     }
 
     /// The shared pill header, for favorites - with the shuffle: open a random favorite surah.
-    private func favoriteHeader(count: Int) -> some View {
+    private func favoriteHeader(_ surahs: [Int]) -> some View {
         SectionPillHeader(
             title: String(localized: "FAVORITES"),
-            count: count,
+            count: surahs.count,
             icon: "star.fill",
             accentTitle: true,
             isExpanded: $quranDisplay.showFavorites,
@@ -4047,7 +4092,8 @@ struct QuranView: View {
                     push(surahID: random, ayahID: nil)
                 }
             },
-            onSearch: { startCollectionSearch(.favorites) }
+            onSearch: { startCollectionSearch(.favorites) },
+            selectButton: isPicker ? nil : SavedSelectButton(.surahs, ids: surahs.map(String.init))
         )
     }
 
@@ -5466,7 +5512,8 @@ struct QuranView: View {
             // Page/juz rows for explicit queries are inserted above surahContentSections. For a bare number
             // they go here, BELOW the surah match (juz before page). Each shows the range's Start/End ayah.
             // Boxed for the same stack-size reason as `content` - see `boxed`.
-            if !context.explicitPageOrJuzMode, searchFilters.shows(.jumps) {
+            // Nor in a search of the bookmarks or the favorites, where a page, a topic or a passage is not one of them.
+            if !context.explicitPageOrJuzMode, searchFilters.shows(.jumps), searchFilters.libraries.isEmpty {
                 boxed(juzSearchSection(context: context))
                 boxed(pageSearchSection(context: context))
             }
@@ -5474,7 +5521,7 @@ struct QuranView: View {
             if !context.explicitPageOrJuzMode, searchFilters.goTo == nil {
                 // Roots, topics and passages ABOVE the ayah hits: each is one row that stands for
                 // many ayahs, and a reader who typed a root or a theme wants that row first.
-                if searchFilters.shows(.topics) {
+                if searchFilters.shows(.topics), searchFilters.libraries.isEmpty {
                     boxed(insightSearchSections(context: context))
                 }
                 // "sajdah" and "muqattaat" name a SET of ayahs the text search cannot find (the word
@@ -6268,16 +6315,26 @@ struct QuranView: View {
                 // The locale's capitals: Turkish writes İ for i.
                 let latinHeader1 = "\(s.id). \(s.nameTransliteration)".localizedUppercase
 
-                let latinHeader2 = "(\(s.localizedMeaning)) - ".localizedUppercase
+                let latinHeader2 = (s.localizedMeaning + JoinSeparator.dot).localizedUppercase
 
                 HStack(spacing: 6) {
-                    Text(latinHeader1)
+                    // The meaning goes where the line has no room for it: the name broke over two lines beside it.
+                    ViewThatFits(in: .horizontal) {
+                        ForEach([latinHeader2, ""], id: \.self) { meaning in
+                            HStack(spacing: 6) {
+                                Text(latinHeader1)
 
-                    Text(latinHeader2)
-                        .font(.caption)
+                                if !meaning.isEmpty {
+                                    Text(meaning)
+                                        .font(.caption)
+                                }
 
-                    Text(settings.cleanedQuranArabic(s.nameArabic))
-                        .arabicName(.caption, face: .quran)
+                                Text(settings.cleanedQuranArabic(s.nameArabic))
+                                    .arabicName(.caption, face: .quran)
+                            }
+                            .lineLimit(1)
+                        }
+                    }
 
                     // How many of the ayah matches live in THIS surah - the total pill sits up top.
                     if let matchCount {

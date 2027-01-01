@@ -616,6 +616,11 @@ extension Settings {
     /// the phone alone (`ActivityLog.mergeWatchDays`), never a setting. One way, watch -> phone.
     static let watchActivityKey = "watchActivityDays"
 
+    /// When the prayer tracker's pause began, or 0 while it is not paused: sent by the phone alone, taken by the watch
+    /// alone (`applyTrackerPause`), so the Rakah Counter there asks about no prayer meanwhile. Always sent: the watch
+    /// has no switch of its own, and a phone that left it out could never say that the pause is over.
+    static let trackerPauseKey = "trackerPausedSince"
+
     /// A snapshot of the synced settings, containing **only keys this device has actually set**. A value
     /// the user never touched is absent from its backing store, so it is left out - and the receiver only
     /// writes keys that are present. That is the core safeguard against the "everything reset" bug: a
@@ -660,6 +665,9 @@ extension Settings {
         let rakahAnswers = RakahWatchAnswers.payload
         if !rakahAnswers.isEmpty { dict[Self.watchRakahAnswersKey] = rakahAnswers }
         #endif
+        #elseif HAS_ADHAN
+        // The stamp as it is kept: it names a date in any time zone (`pauseStamp`).
+        dict[Self.trackerPauseKey] = mensesPauseActive ? (mensesPauseStartStamp > 0 ? mensesPauseStartStamp : Self.pauseStamp(for: Date())) : 0
         #endif
 
         // @AppStorage settings - likewise only keys that have been explicitly written.
@@ -727,6 +735,8 @@ extension Settings {
             applyWatchRakahAnswers(answers)
         }
         #endif
+        #elseif HAS_ADHAN
+        applyTrackerPause(dict[Self.trackerPauseKey])
         #endif
 
         let store = UserDefaults.standard

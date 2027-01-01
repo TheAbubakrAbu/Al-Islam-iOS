@@ -490,6 +490,48 @@ final class EverydayChartsTests: XCTestCase {
         XCTAssertEqual(TasbihCounters.dayKey(TasbihCounters.today), ActivityLog.shared.todayKey)
     }
 
+    /// Dhikr said on the Watch was in "Counted today" and in nothing else on Your Progress until 2027-01-01.
+    @MainActor
+    func testTheWatchsDhikrIsInTheTotalOnceAndInTheDays() throws {
+        let log = ActivityLog.shared, counters = TasbihCounters.shared, kind = ActivityKind.dhikr.rawValue
+        // An erase another test made would refuse days this old.
+        let defaults = UserDefaults.standard, erased = defaults.object(forKey: "contentErasedAt")
+        defaults.clearForTest("contentErasedAt")
+        // Two days nobody else's test counts on.
+        let keys = ["2019-03-04", "2019-03-05"], kept = log.watchCounts(.dhikr)
+        defer {
+            log.mergeWatchDays(Dictionary(uniqueKeysWithValues: keys.map { ($0, kept[$0].map { [kind: $0] } ?? [:]) }))
+            if let erased { defaults.set(erased, forKey: "contentErasedAt") }
+        }
+        log.mergeWatchDays(Dictionary(uniqueKeysWithValues: keys.map { ($0, [:]) }))
+        let before = (total: counters.everCounted, days: counters.activeDayCount, own: counters.lifetimeCount)
+
+        XCTAssertTrue(log.mergeWatchDays([keys[0]: [kind: 33], keys[1]: [kind: 10]]))
+        XCTAssertEqual(counters.everCounted, before.total + 43)
+        XCTAssertEqual(counters.activeDayCount, before.days + 2)
+        XCTAssertEqual(counters.everyDay[keys[0]], 33)
+        XCTAssertEqual(counters.lifetimeCount, before.own, "the phone's own count is left as it is")
+
+        // The Watch sends its days again and again, each time the whole of them.
+        XCTAssertFalse(log.mergeWatchDays([keys[0]: [kind: 33], keys[1]: [kind: 10]]))
+        XCTAssertEqual(counters.everCounted, before.total + 43)
+        log.mergeWatchDays([keys[1]: [kind: 20]])
+        XCTAssertEqual(counters.everCounted, before.total + 53, "a later number takes the earlier one's place")
+        XCTAssertEqual(ProfileStats.compute(settings: .shared).dhikrTotal, counters.everCounted)
+    }
+
+    /// A streak kept partly on the wrist is one streak.
+    @MainActor
+    func testADayOnTheWatchJoinsTwoStreaks() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        let today = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 3, day: 10, hour: 12)))
+        let phone: Set<String> = ["2026-03-06", "2026-03-07", "2026-03-09"], watch: Set<String> = ["2026-03-08"]
+        let apart = TasbihCounters.streaks(of: phone, today: today), joined = TasbihCounters.streaks(of: phone.union(watch), today: today)
+        XCTAssertEqual([apart.current, apart.best, apart.days], [1, 2, 3])
+        XCTAssertEqual([joined.current, joined.best, joined.days], [4, 4, 4])
+    }
+
     /// How many different colors a small copy of the picture holds.
     private static func inks(_ image: UIImage) -> Int {
         let side = 48

@@ -271,7 +271,7 @@ final class IslamLibraryCatalogTests: XCTestCase {
         let without: Set<String> = [
             // Sheets: a page over the page, closed and not settled in.
             "TashkeelDetailSheet", "ReadingKeySheet", "LetterTracingChooser", "LetterShareSheet", "JournalEditorSheet",
-            "JournalAttachSheet", "DuaSourceSheet", "DuaShareSheet", "DuaLinkSheet", "NameShareSheet",
+            "JournalAttachSheet", "DuaSourceSheet", "DuaShareSheet", "DuaLinkSheet", "NameShareSheet", "FamilyAppsSheet",
             // One thing at a time over the whole screen, with its own way out.
             "LessonSlidesView", "DuaSessionView",
             // The watch has no gear in its bar.

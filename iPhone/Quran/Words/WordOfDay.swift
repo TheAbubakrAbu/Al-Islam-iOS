@@ -261,7 +261,9 @@ struct WordOfDayDetailView: View {
         var lemma: (id: Int, lemma: MorphologyStore.Lemma)?
         var lemmaLocations: [WordLocation] = []
 
-        var isEmpty: Bool { root == nil && lemma == nil }
+        /// What a name or a noun without a root is, in the root's place.
+        var rootless: RootlessWord?
+        var isEmpty: Bool { root == nil && lemma == nil && rootless == nil }
     }
 
     /// Everything the screen derives from the word, computed once in `.task` (the ayah lookups on the
@@ -429,6 +431,8 @@ struct WordOfDayDetailView: View {
             if let root = store.root(surah: word.surah, ayah: word.ayah, token: word.token) {
                 out.root = root
                 out.rootLocations = store.occurrences(ofRoot: root.id)
+            } else {
+                out.rootless = RootMeaningStore.shared.rootlessWord(at: WordLocation(surah: word.surah, ayah: word.ayah, token: word.token))
             }
             if let lemma = store.lemma(surah: word.surah, ayah: word.ayah, token: word.token) {
                 out.lemma = lemma
@@ -515,6 +519,8 @@ struct WordOfDayDetailView: View {
                         morphologyRow(label: String(localized: "Root"), arabic: root.root.letters, count: morphology.rootLocations.count,
                                       meaning: RootMeaningStore.shared.meaning(ofRoot: root.id)?.meaning)
                     }
+                } else if let rootless = morphology.rootless {
+                    rootlessRow(rootless)
                 }
                 if let lemma = morphology.lemma {
                     NavigationLink(destination: LazyDestination {
@@ -530,6 +536,28 @@ struct WordOfDayDetailView: View {
                 }
             }
         }
+    }
+
+    /// مُوسَىٰ and زَنجَبِيل: no root, so what the word is and where it comes from.
+    private func rootlessRow(_ rootless: RootlessWord) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 10) {
+                Text("Root")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text(rootless.kind.title)
+                    .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 0)
+            }
+            Text(verbatim: rootless.note)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .leftToRightContent()
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 
     private func morphologyRow(label: String, arabic: String, count: Int, meaning: String? = nil) -> some View {

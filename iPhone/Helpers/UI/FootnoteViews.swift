@@ -176,8 +176,9 @@ private struct FootnoteOpener<Note: View>: ViewModifier {
                 }
                 guard numbers.contains(found.number) else { return .discarded }
                 Settings.shared.hapticFeedback()
+                // The number that raised the card puts it away.
+                isShown = !(isShown && tapped == found)
                 tapped = found
-                isShown = true
                 return .handled
             })
             // The card's place is asked for once a number has been tapped, and by a copy of the text laid out in the

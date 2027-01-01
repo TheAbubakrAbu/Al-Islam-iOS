@@ -42,24 +42,26 @@ AR and 3D:
 
 Quran and Hadith:
 - Your khatm redrawn, with a ring for every surah.
-- The Quran Planner names exactly what to read today, and revises juz by juz.
+- The Quran Planner starts at any surah, lays each day out in pages on a map of the whole Quran, and revises juz by juz.
 - The translators' footnotes, and downloads one surah at a time.
 - Choose which scholar grades the hadiths, and see what each one said.
 
 Learning:
 - Ask AI answers on 364 subjects, with the verses and hadiths behind each.
 - Trace the Arabic letters and hear them recited.
+- See what every root and word of the Quran means.
 - Tajweed and grammar, each with Foundations, a Course, and Practice.
 - Maps, family trees, and timelines in the articles.
 
 Your devices:
+- CarPlay: your recitations, reciters, and the next prayer on your car's screen.
 - One iCloud backup keeps your iPhone, iPad, and Mac the same.
 - Sixteen new iMessage stickers, and more room on Apple Watch.
 
 Bug fixes and optimizations:
 - Smoother scrolling, better VoiceOver, and many fixes across iPhone, iPad, Mac, and Apple Watch.
 
-**1,901 / 4,000 characters.**
+**2,033 / 4,000 characters.**
 
 # Version 4.6.10
 

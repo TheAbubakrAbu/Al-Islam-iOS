@@ -873,20 +873,20 @@ def _qiraat_chains():
     if _qiraat_chains_cache is None:
         names = {k: unquote(v) for k, v in re.findall(r"static let (\w+) = (" + STR + r")\n", RIWAYAH_NAMES.read_text(encoding="utf-8"))}
         src = tajweed_body(QIRAAT_ISNAD.read_text(encoding="utf-8"))
-        # A date is written through QiraatIsnad's helpers (2026-11-30, CE beside AH): `died(130, "748")`,
-        # `diedAbout(70, "689")`, `diedText("170 / 148", "786–87 / 765–66")`, read here as the words they make.
+        # A date is written through QiraatIsnad's helpers: `died(130, "748")`, `diedAbout(70, "689")`, and for two men
+        # at once `String(localized: "d. \("170 / 148".localizedDigits) AH")`. Read here as the words they make: the
+        # hijri year alone, since a chain has room for one date (2027-01-01).
         lit = r"(?:" + STR + r")"
         date = (r"(?:" + lit + r"|died\(\s*\d+\s*,\s*" + lit + r"\s*\)|diedAbout\(\s*\d+\s*,\s*" + lit
-                + r"\s*\)|diedText\(\s*" + lit + r"\s*,\s*" + lit + r"\s*\))")
+                + r'\s*\)|String\(localized:\s*"d\. \\\("[^"]+"\.localizedDigits\) AH"\))')
         person = r"\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s*,\s*(" + date + r")\s*\)"
         node = r"IsnadNode\(name:\s*(" + STR + r"),\s*arabic:\s*(" + STR + r"),\s*detail:\s*(" + date + r")"
 
         def words(x):
-            call = re.match(r"(died|diedAbout|diedText)\(\s*(\d+|" + STR + r")\s*,\s*(" + STR + r")\s*\)$", x.strip(), re.S)
+            call = re.match(r'(died|diedAbout|String)\((?:localized:\s*"d\. \\\(")?(\d[\d /]*)', x.strip())
             if not call:
                 return unquote(x)
-            ah, ce = unquote(call.group(2)) if call.group(2).startswith('"') else call.group(2), unquote(call.group(3))
-            return f"d. c. {ah} AH (c. {ce} CE)" if call.group(1) == "diedAbout" else f"d. {ah} AH ({ce} CE)"
+            return f"d. {'about ' if call.group(1) == 'diedAbout' else ''}{call.group(2)} AH"
 
         unq = lambda found: [tuple(words(x) for x in t) for t in found]
         prophet = unq([re.search(r"static let prophet = " + node, src).groups()])[0]
@@ -948,13 +948,13 @@ def _qiraat_chain(master_id: str):
     arabic = [prophet[1]] + [companions[c][1] for c in cases] + [t[1] for t in teachers] + [master["arabic"]]
     if teachers:
         layers.append(["THE IMAM'S TEACHERS", people(teachers)])
-    layers.append(["THE IMAM", [f"{master_id}, {master['city']} · {_lifespan(master)}"]])
+    layers.append(["THE IMAM", [f"{master_id}, {master['city']} · {_years(master)}"]])
     for n in (n for n in narrators if n["master"] == master_id):
         links, students = roads[n["tag"]]
         layers.append([None, None])
         if links:
             layers.append(["THE LINK" if len(links) == 1 else "THE LINKS", people(reversed(links))])
-        layers.append(["THE NARRATOR", [f"{n['name']}, {n['city']} · {_lifespan(n)}"]])
+        layers.append(["THE NARRATOR", [f"{n['name']}, {n['city']} · {_years(n)}"]])
         if students:
             layers.append(["HIS STUDENTS", people(students)])
         arabic += [x[1] for x in links] + [n["arabic"]] + [x[1] for x in students]
@@ -962,10 +962,8 @@ def _qiraat_chain(master_id: str):
 
 
 def _english_years(profile) -> str:
-    """`QiraatProfiles.englishYears`: both years, or the death alone where no birth is recorded."""
-    if profile["bornAH"] is None:
-        return f"died {profile['diedAH']} AH"
-    return f"{'c. ' if 'bornAbout' in profile else ''}{profile['bornAH']}\u2013{profile['diedAH']} AH"
+    """`QiraatProfiles.englishYears`: the year he died."""
+    return f"died {profile['diedAH']} AH"
 
 
 def _years(profile) -> str:
@@ -974,9 +972,11 @@ def _years(profile) -> str:
 
 
 def _lifespan(profile) -> str:
-    """`QiraatProfiles.lifespan`, in English."""
+    """`QiraatProfiles.lifespan`, in English: birth and death in both calendars, on his own page."""
     ce = f"{profile['diedCE']} CE"
-    return f"{_years(profile)} ({ce})" if profile["bornAH"] is None else f"{_years(profile)} (d. {ce})"
+    if profile["bornAH"] is None:
+        return f"{_years(profile)} ({ce})"
+    return f"{'about ' if 'bornAbout' in profile else ''}{profile['bornAH']}\u2013{profile['diedAH']} AH (d. {ce})"
 
 
 def _page_id(prefix: str, key: str) -> str:

@@ -10,30 +10,47 @@ typealias PlannerRead = (_ surah: Int, _ ayah: Int) -> Void
 
 // MARK: - Today
 
+/// The surahs, large, then the pages, then one small page for each of them that fills as it is read (Abu, 2027-01-01:
+/// "make it by surah and page takes more precedence than ayahs, we need to show it like diagrams").
 struct PlannerTodaySection: View {
     let kind: PlannerKind
     let today: PlannerToday
+    /// What stands over it when the plan is behind or past its date.
+    var notice: String?
     let read: PlannerRead
 
     @Environment(\.appearance) private var appearance
     @AppStorage("plannerGroup") private var group = PlannerGroup.surah
 
     var body: some View {
-        let quran = QuranData.shared.quran, left = today.left
-        let isOnePiece = Set(today.refs.map(\.page)).count <= 1 && Set(today.refs.map(\.surahID)).count <= 1
+        let quran = QuranData.shared.quran, left = today.left, pages = today.pages
+        let isOnePiece = pages.count <= 1 && Set(today.refs.map(\.surahID)).count <= 1
         Section {
-            head(quran)
-                .padding(.vertical, 8)
-                .listRowSeparator(.hidden)
+            VStack(alignment: .leading, spacing: 12) {
+                head(quran)
+                PlannerPageStrip(pages: pages) { page in
+                    guard let ayah = page.refs.first(where: { !today.done.contains($0.key) }) ?? page.refs.first else { return }
+                    Settings.shared.hapticFeedback()
+                    read(ayah.surahID, ayah.ayahID)
+                }
+            }
+            .padding(.vertical, 8)
+            .listRowSeparator(.hidden)
 
             if let next = left.first {
-                HStack(spacing: 10) {
-                    PlannerActionTile(title: startTitle, subtitle: String(localized: "from \(Surah.displayName(id: next.surahID, stored: next.surahName)) \(next.ayahID)"),
-                                      symbol: "book.fill") { read(next.surahID, next.ayahID) }
-                    PlannerActionTile(title: allTitle, subtitle: PlannerWords.count(left), symbol: "checkmark.circle.fill") { markAll(left) }
+                CardButtonRow {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        read(next.surahID, next.ayahID)
+                    } label: { Text(verbatim: startTitle) }
+                        .buttonStyle(.cardButton(isMain: true))
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        markAll(left)
+                    } label: { Text(verbatim: allTitle) }
+                        .buttonStyle(.cardButton)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 2)
+                .padding(.bottom, 4)
                 .listRowSeparator(.hidden)
             }
 
@@ -59,26 +76,44 @@ struct PlannerTodaySection: View {
     }
 
     private func head(_ quran: [Surah]) -> some View {
-        let names = PlannerWords.names(today.refs, quran: quran), pages = PlannerWords.wholePages(today.refs)
-        let count = today.done.isEmpty || today.isDone ? PlannerWords.count(today.refs)
-            : String(localized: "\(today.done.count) of \(today.refs.count) ayahs")
-        return HStack(spacing: 16) {
-            PlannerRing(progress: today.share, accent1: appearance.accent, accent2: Settings.shared.accentColor.accent2)
-                .frame(width: 64, height: 64)
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(today.isDone ? String(localized: "Done for today") : names)
-                    .font(.title3.weight(.bold))
-                Text(verbatim: (today.isDone ? names + " · " : "") + count + " · " + pages)
+        VStack(alignment: .leading, spacing: 4) {
+            if let notice {
+                line(notice, symbol: "exclamationmark.triangle.fill", tint: .orange)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .padding(.bottom, 6)
             }
-            .fixedSize(horizontal: false, vertical: true)
-
-            Spacer(minLength: 0)
+            if today.isDone {
+                line(String(localized: "Done for today"), symbol: "checkmark.seal.fill", tint: appearance.accent)
+                    .font(.headline)
+                    .foregroundStyle(appearance.accent)
+                    .padding(.bottom, 2)
+            }
+            Text(verbatim: PlannerWords.names(today.refs, quran: quran))
+                .font(.title2.weight(.bold))
+                .foregroundStyle(today.isDone ? .secondary : .primary)
+            Text(verbatim: PlannerWords.line(today.refs))
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            if let edges = PlannerWords.edges(today.refs, quran: quran) {
+                Text(verbatim: edges)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("plannerToday")
+    }
+
+    private func line(_ words: String, symbol: String, tint: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: symbol)
+                .foregroundStyle(tint)
+                .accessibilityHidden(true)
+            Text(verbatim: words)
+        }
     }
 
     private var startTitle: String {
@@ -159,7 +194,7 @@ private struct PlannerItemRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: item.name))
-            .accessibilityValue(isDone ? Text("Done") : done > 0 ? Text("\(done) of \(item.refs.count) ayahs") : Text("Not done"))
+            .accessibilityValue(isDone ? Text("Done") : done > 0 ? Text("Partly done") : Text("Not done"))
             .accessibilityAddTraits(isDone ? [.isSelected] : [])
             .accessibilityIdentifier("plannerTick\(item.number)")
 
@@ -169,7 +204,7 @@ private struct PlannerItemRow: View {
                         Text(verbatim: item.name)
                             .font(.body.weight(.semibold))
                             .foregroundStyle(isDone ? .secondary : .primary)
-                        Text(verbatim: done > 0 && !isDone ? String(localized: "\(done) of \(item.refs.count) ayahs") + " · " + item.place : item.holds)
+                        Text(verbatim: item.holds)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         if isStacked { arabicName }
@@ -206,91 +241,104 @@ private struct PlannerItemRow: View {
     }
 }
 
-struct PlannerActionTile: View {
-    let title: String
-    let subtitle: String
-    let symbol: String
-    let action: () -> Void
+/// One small page for each page of a day, ten to a row, each filling from its top as it is read. Its number stands in
+/// it where there is room, and a tap opens it.
+struct PlannerPageStrip: View {
+    let pages: [PlannerToday.Page]
+    /// The small row under a day that is still to come: no numbers and nothing to tap.
+    var isSmall = false
+    var open: ((PlannerToday.Page) -> Void)?
 
     @Environment(\.appearance) private var appearance
-    /// One room for every symbol, or the pair's titles stand on two lines: a book is wider and lower than a circle.
-    @ScaledMetric(relativeTo: .title3) private var symbolHeight: CGFloat = 24
+    @Environment(\.layoutDirection) private var direction
+
+    private func frames(_ width: CGFloat) -> [CGRect] {
+        // A day of more than sixty pages (a khatm two days from its date) would be a wall of them.
+        let columns = isSmall ? 30 : pages.count > 60 ? 20 : 10
+        let gap: CGFloat = isSmall ? 3 : columns == 20 ? 4 : 6
+        let wide = min((width - gap * CGFloat(columns - 1)) / CGFloat(columns), isSmall ? 9 : 34), tall = (wide * 1.36).rounded()
+        return pages.indices.map { index in
+            let x = (wide + gap) * CGFloat(index % columns)
+            return CGRect(x: direction == .rightToLeft ? width - x - wide : x, y: (tall + gap) * CGFloat(index / columns), width: wide, height: tall)
+        }
+    }
 
     var body: some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            action()
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                Image(systemName: symbol)
-                    .font(.title3)
-                    .foregroundStyle(appearance.accent)
-                    .frame(height: symbolHeight)
-                    .accessibilityHidden(true)
-
-                // The pair are equals, one height: a second line rather than a shrink (Abu, 2026-12-10: "it's chopped").
-                Text(verbatim: title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(2)
-
-                Text(verbatim: subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+        HeightFromWidth(height: { (frames($0).last?.maxY ?? 0) + 1 }) {
+            GeometryReader { geometry in
+                let frames = frames(geometry.size.width)
+                Canvas { context, _ in
+                    for (page, frame) in zip(pages, frames) { draw(page, in: frame.insetBy(dx: 0.5, dy: 0.5), context) }
+                }
+                .contentShape(Rectangle())
+                .gesture(SpatialTapGesture().onEnded { tap in
+                    guard let open, let index = frames.firstIndex(where: { $0.insetBy(dx: -3, dy: -3).contains(tap.location) }) else { return }
+                    open(pages[index])
+                }, including: open == nil ? .subviews : .all)
             }
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(12)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .contentSurface(rectangle: true)
+        // Each page is a row of the list under it (Pages), to open and to check.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: String(localized: "\(pages.filter(\.isDone).count) of \(pages.count) pages read.")))
+        .accessibilityHidden(isSmall)
+    }
+
+    private func draw(_ page: PlannerToday.Page, in frame: CGRect, _ context: GraphicsContext) {
+        let accent = appearance.accent, corner: CGFloat = isSmall ? 1.5 : min(frame.width * 0.16, 4)
+        let sheet = Path(roundedRect: frame, cornerRadius: corner)
+        context.fill(sheet, with: .color(accent.opacity(isSmall ? 0.3 : 0.12)))
+        if isSmall { return }
+        // A page half read is half tinted, never half solid: a solid edge through the middle of its number cut it in two.
+        var inside = context
+        inside.clip(to: sheet)
+        inside.fill(Path(CGRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height * CGFloat(page.isDone ? 1 : page.share))),
+                    with: .color(accent.opacity(page.isDone ? 1 : 0.4)))
+        context.stroke(sheet, with: .color(accent.opacity(page.isDone ? 1 : 0.55)), lineWidth: 1)
+        // Three figures need about twenty points.
+        guard frame.width >= 23 else { return }
+        context.draw(Text(verbatim: "\(page.id)".localizedDigits).font(.system(size: 11, weight: .semibold)).monospacedDigit()
+            .foregroundColor(page.isDone ? PlannerInk.on(accent) : .primary), at: CGPoint(x: frame.midX, y: frame.midY))
+    }
+}
+
+/// Small words on a fill of the accent: white or near black, whichever reads better on it.
+enum PlannerInk {
+    static func on(_ accent: Color) -> Color {
+        let ground = UIColor(accent), dark = UIColor(white: 0.06, alpha: 1)
+        return ShareInk.contrast(.white, on: ground) >= 3.5 ? .white : Color(dark)
     }
 }
 
 // MARK: - The days after it
 
+/// The next three days, and the page of every one.
 struct PlannerComingSection: View {
     let kind: PlannerKind
     let isTodayDone: Bool
 
-    @Environment(\.appearance) private var appearance
-
     var body: some View {
         let quran = QuranData.shared.quran, days = kind.comingDays(quran)
-        if let next = days.first {
+        if !days.isEmpty {
             Section {
-                PlannerDayRow(day: next, isLead: false)
-
                 if isTodayDone {
                     Button {
                         Settings.shared.hapticFeedback()
                         withAnimation { kind.addTomorrow(quran) }
                     } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "plus.circle.fill")
-                                .frame(minWidth: 29)
-                                .accessibilityHidden(true)
-                            Text(kind == .khatm ? "Read It Today" : "Revise It Today")
-                        }
-                        .foregroundStyle(appearance.accent)
+                        SettingsActionLabel(title: kind == .khatm ? String(localized: "Read Tomorrow’s Today") : String(localized: "Revise Tomorrow’s Today"), systemImage: "plus.circle.fill")
                     }
                     .accessibilityIdentifier("plannerAddTomorrow")
                 }
 
-                NavigationLink(destination: LazyDestination { PlannerDaysPage(kind: kind) }) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "calendar")
-                            .foregroundStyle(appearance.accent)
-                            .frame(minWidth: 29)
-                            .accessibilityHidden(true)
-                        Text("Every Day of the Plan")
-                        Spacer(minLength: 8)
-                        CountPill(count: days.count, countText: days.count == 1 ? String(localized: "\(days.count) day") : String(localized: "\(days.count) days"))
+                ForEach(days.prefix(3)) { PlannerDayRow(day: $0, isLead: false) }
+
+                if days.count > 3 {
+                    NavigationLink(destination: LazyDestination { PlannerDaysPage(kind: kind) }) {
+                        SettingsRowLabel(title: String(localized: "Every Day"), systemImage: "calendar",
+                                         accessory: AnyView(CountPill(count: days.count, countText: days.count == 1 ? String(localized: "\(days.count) day") : String(localized: "\(days.count) days"))))
                     }
+                    .accessibilityIdentifier("plannerAllDays")
                 }
-                .accessibilityIdentifier("plannerAllDays")
             } header: {
                 Text("COMING UP")
             }
@@ -299,7 +347,7 @@ struct PlannerComingSection: View {
     }
 }
 
-/// A day, and what it asks for.
+/// A day, its surahs, its pages, and the pages drawn.
 private struct PlannerDayRow: View {
     let day: PlannerDay
     /// Today's, on the page of every day.
@@ -314,12 +362,14 @@ private struct PlannerDayRow: View {
                 .foregroundStyle(isLead ? AnyShapeStyle(appearance.accent) : AnyShapeStyle(.secondary))
             Text(verbatim: PlannerWords.names(day.refs, quran: QuranData.shared.quran))
                 .font(.body.weight(.semibold))
-            Text(verbatim: PlannerWords.count(day.refs) + " · " + PlannerWords.wholePages(day.refs))
+            Text(verbatim: PlannerWords.line(day.refs))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            PlannerPageStrip(pages: PlannerToday.pages(day.refs), isSmall: true)
+                .padding(.top, 5)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 2)
+        .padding(.vertical, 3)
         .accessibilityElement(children: .combine)
     }
 }
@@ -359,7 +409,7 @@ struct PlannerDaysPage: View {
         }
         .applyConditionalListStyle()
         }
-        .navigationTitle("Every Day of the Plan")
+        .navigationTitle("Every Day")
         .navigationBarTitleDisplayMode(.inline)
     }
 }

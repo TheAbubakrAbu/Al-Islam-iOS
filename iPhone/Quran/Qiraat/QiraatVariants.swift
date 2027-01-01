@@ -394,7 +394,7 @@ struct AyahQiraatVariantsSection: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
+    @AppStorage(QiraatTier.key) private var tier = QiraatTier.real
     let surah: Surah
     /// The reader's row: its id is the DISPLAYED riwayah's own ayah number.
     let ayah: Ayah
@@ -423,16 +423,20 @@ struct AyahQiraatVariantsSection: View {
                         : String(localized: "\(words) words read differently")
                 )
 
+                QiraatTierPicker()
+                    .onChange(of: tier) { _ in settings.hapticFeedback() }
+
                 VStack(spacing: AyahActionsSheet.actionTileSpacing) {
                     ForEach(changed, id: \.key) { place in
                         QiraatReadingsStack(sites: place.sites, place: place, look: look, brief: true)
                     }
                     if changed.isEmpty {
-                        QiraatAlikeNote(place: first, look: look, offersTier: false)
+                        QiraatAlikeNote(place: first, look: look)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 6)
                             .qiraatCard()
                     }
+                    if tier == .marks { QiraatSpellingStack(places: places, look: look) }
 
                     NavigationLink {
                         LazyDestination {
@@ -446,8 +450,8 @@ struct AyahQiraatVariantsSection: View {
                 }
             }
         }
-        .task(id: "\(surah.id):\(ayah.id)|\(everyDifference)|\(QiraatPlacesStore.shared.enabledTags.count)") {
-            places = await QiraatPlaceRequest.places(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: everyDifference)
+        .task(id: "\(surah.id):\(ayah.id)|\(tier.everyDifference)|\(QiraatPlacesStore.shared.enabledTags.count)") {
+            places = await QiraatPlaceRequest.places(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: tier.everyDifference)
         }
     }
 }
@@ -481,7 +485,7 @@ struct AyahQiraatVariantsView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
+    @AppStorage(QiraatTier.key) private var tier = QiraatTier.real
     let surah: Surah
     /// The ayah as the READER numbers it (the preview card draws it in the displayed riwayah).
     let ayah: Ayah
@@ -497,7 +501,7 @@ struct AyahQiraatVariantsView: View {
         self.surah = surah
         self.ayah = ayah
         self.hafsAyahs = hafsAyahs
-        let every = UserDefaults.standard.bool(forKey: "qiraatExplorerEveryDifference")
+        let every = QiraatTier.stored.everyDifference
         // The sheet that pushes this page has built the places already.
         _places = State(initialValue: QiraatPlaceRequest.kept(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: every))
     }
@@ -535,10 +539,10 @@ struct AyahQiraatVariantsView: View {
         }
         .navigationTitle("Readings of \(ayahSheetTitle(surahNumber: surah.id, ayahNumber: ayah.id))")
         .navigationBarTitleDisplayMode(.inline)
-        .task(id: "\(everyDifference)|\(QiraatPlacesStore.shared.enabledTags.count)") {
-            places = await QiraatPlaceRequest.places(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: everyDifference)
+        .task(id: "\(tier.everyDifference)|\(QiraatPlacesStore.shared.enabledTags.count)") {
+            places = await QiraatPlaceRequest.places(surah: surah.id, hafsAyahs: hafsAyahs, everyDifference: tier.everyDifference)
         }
-        .onChange(of: everyDifference) { _ in settings.hapticFeedback() }
+        .onChange(of: tier) { _ in settings.hapticFeedback() }
     }
 
     @ViewBuilder
@@ -546,12 +550,13 @@ struct AyahQiraatVariantsView: View {
         let look = QiraatReadingsLook.everyone(accent: settings.accentColor.color, fontSize: min(max(settings.fontArabicSize, 22), 34))
         Section {
             QiraatThreadsBlock(model: QiraatThreadsModel(sites: place.sites, words: place.hafsTokens, tags: place.threadTags, face: look.face),
-                               open: place.sites.isEmpty ? nil : { sought = QiraatSiteCards.row($0, of: place.key) })
+                               sites: place.sites, look: look, open: place.sites.isEmpty ? nil : { sought = QiraatSiteCards.row($0, of: place.key) })
         }
         if place.sites.isEmpty {
             Section { QiraatAlikeNote(place: place, look: look) }
         }
         QiraatSiteCards(place: place.key, sites: place.sites, look: look)
+        if tier == .marks { QiraatSpellingSection(place: place, spellings: place.spellings, look: look) }
         QiraatListenSection(place: place)
         QiraatHabitSections(place: place, tags: place.comparedTags, look: look)
     }

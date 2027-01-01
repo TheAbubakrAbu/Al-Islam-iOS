@@ -546,6 +546,8 @@ private struct NamesFacing: View {
 private struct NameRoots: View {
     let names: [NameOfAllah]
     let open: (NameOfAllah) -> Void
+    /// The root's own page, from its letters.
+    let openRoot: (String) -> Void
     @Environment(\.appearance) private var appearance
 
     private var families: [(root: String, names: [NameOfAllah])] {
@@ -559,10 +561,15 @@ private struct NameRoots: View {
         SummaryTileGrid(columns: 2, spacing: 10) {
             ForEach(families, id: \.root) { family in
                 VStack(spacing: 10) {
-                    Text(verbatim: family.root).arabicName(.title3, weight: .bold)
-                        .foregroundStyle(appearance.accent)
-                        .padding(.horizontal, 12).padding(.vertical, 3)
-                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                    Button { openRoot(family.root) } label: {
+                        Text(verbatim: family.root).arabicName(.title3, weight: .bold)
+                            .foregroundStyle(appearance.accent)
+                            .padding(.horizontal, 12).padding(.vertical, 3)
+                            .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Root \(family.root)"))
                     ForEach(family.names) { name in
                         Button { open(name) } label: {
                             VStack(spacing: 4) {
@@ -592,6 +599,7 @@ struct NamesPicturesView: View {
     @State private var opened: NameOfAllah?
     #if HAS_QURAN
     @State private var openedPair: NamePair?
+    @State private var openedRoot: Int?
     #endif
 
     var body: some View {
@@ -635,7 +643,7 @@ struct NamesPicturesView: View {
                     }
 
                     Section {
-                        DataChartBlock(title: String(localized: "Two names grown from the same three letters"), note: nil) { NameRoots(names: names) { opened = $0 } }
+                        DataChartBlock(title: String(localized: "Two names grown from the same three letters"), note: nil) { NameRoots(names: names, open: { opened = $0 }, openRoot: openRoot) }
                     } header: {
                         ResourceSectionHeader(String(localized: "ONE ROOT, TWO NAMES"), icon: "leaf")
                     }
@@ -651,6 +659,15 @@ struct NamesPicturesView: View {
         .pushDestination(item: $opened) { NameDetailView(name: $0) }
         #if HAS_QURAN
         .pushDestination(item: $openedPair) { NamePairAyahs(pair: $0) }
+        .pushDestination(item: $openedRoot) { RootOccurrencesView(rootID: $0) }
+        #endif
+    }
+
+    private func openRoot(_ letters: String) {
+        #if HAS_QURAN
+        guard let id = RootMeaningStore.shared.id(ofLetters: letters) else { return }
+        Settings.shared.hapticFeedback()
+        openedRoot = id
         #endif
     }
 

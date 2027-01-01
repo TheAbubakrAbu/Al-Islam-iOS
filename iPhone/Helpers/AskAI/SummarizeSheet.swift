@@ -183,8 +183,8 @@ struct SummarizeSheet: View {
             .accentWashedBackground()
         }
         // Sized here, not at each call site: the ayah, surah, tafsir, riwayah and hadith screens all
-        // present this one type.
-        .smallMediumSheetPresentation()
+        // present this one type. Full height: a summary is read, and at half its end was under the field (Design Grammar 6).
+        .smallMediumSheetPresentation(startLarge: true)
         .task {
             // The model comes into memory while the sheet rises and, for a gatherer, while the
             // texts are fetched.

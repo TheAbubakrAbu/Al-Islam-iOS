@@ -939,6 +939,7 @@ struct NamesView: View {
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
                 SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
                           placeholder: String(localized: "Search the 99 Names"))
+                    .givesWayToSavedSelection(.names)
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -1043,6 +1044,9 @@ struct NamesView: View {
             #endif
             ArticleLead(Self.namesDisclaimerText, eyebrow: String(localized: "IN SHORT"))
                 .heroInfo()
+            #if os(iOS)
+            ArticleFigureCard("listGrid").articleCardRow()
+            #endif
             // "Show All Descriptions" moved to the names it opens (`namesHeaderSection`) when this
             // section moved to the foot of the page (2026-12-05).
         }
@@ -1266,7 +1270,8 @@ struct NamesView: View {
                 count: favorites.count,
                 icon: "star.fill",
                 accentTitle: true,
-                isExpanded: $showFavoriteNames
+                isExpanded: $showFavoriteNames,
+                selectButton: SavedSelectButton(.names, ids: favorites.map { String($0.number) })
             )) {
                 if !showFavoriteNames {
                     EmptyView()
@@ -1285,6 +1290,7 @@ struct NamesView: View {
                                     fontArabic: settings.nonQuranArabicFontName
                                 )
                                 .equatable()
+                                .picksSaved(.names, id: String(name.number), name: name.transliteration, isTile: true)
                             }
                         }
                         // The grid's 8 pt gaps, its tiles 8 pt inside the card (the -8 it used to pad out of the
@@ -1308,6 +1314,7 @@ struct NamesView: View {
                             handleNameTap(name: name, hasActiveSearch: hasActiveSearch, proxy: proxy)
                         }
                         .equatable()
+                        .picksSaved(.names, id: String(name.number), name: name.transliteration)
                         .id("favorite_name_\(name.number)")
                     }
                 }

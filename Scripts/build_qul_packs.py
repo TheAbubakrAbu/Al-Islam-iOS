@@ -55,6 +55,7 @@ import re
 import sqlite3
 import sys
 import tempfile
+import unicodedata
 import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -275,12 +276,54 @@ LEMMA_REACH = 3
 # makes ن ف س its dominant root (so 33:19's correct شُحّ looked foreign); مَيْل's two occurrences
 # tie on root. Applied before the dominant roots are counted. The text writes شُحَّ with its
 # shadda BEFORE the fatha, an order editors silently normalize away, so it is spelled escaped.
+WAQF_SIGNS = re.compile("[\u06D6-\u06DC\u06DE\u06E2\u06E9]+$")
 SHUHHA = "شُحَّ"
 LEMMA_ERRATA = [
     ("59:9", "شُحّ", "نَفۡسِهِۦ", SHUHHA),
     ("64:16", "شُحّ", "نَفۡسِهِۦ", SHUHHA),
     ("4:129", "مَيْل", "فَتَذَرُوهَا", "ٱلۡمَيۡلِ"),
 ]
+
+
+# Words whose dictionary form or root is another word's in the source, with nothing free beside them for
+# `repair_displaced_lemmas` to use: (ayah, the word, its dictionary form as in the source or None, its root's letters
+# or None; "" for no root). Found 2026-12-31 by holding every word against the Quranic Arabic Corpus.
+WORD_ERRATA = [
+    ("2:148", "تَكُونُواْ", "كَانَ", None),
+    ("2:221", "مُّؤۡمِنٌ", "مُؤۡمِن", None),
+    ("2:282", "وَإِن", None, ""),
+    ("3:33", "وَءَالَ", "ءَال", None),
+    ("5:44", "تَشۡتَرُواْ", "ٱشۡتَرَىٰ", None),
+    ("7:22", "فَدَلَّىٰهُمَا", None, "د ل و"),
+    ("7:150", "بِئۡسَمَا", "بِئۡسَ", None),
+    ("9:61", "لِلۡمُؤۡمِنِينَ", "مُؤۡمِن", None),
+    ("33:5", "وَكَانَ", "كَانَ", None),
+    ("33:61", "ثُقِفُوٓاْ", "ثُقِفُ", None),
+    ("41:47", "ءَاذَنَّٰكَ", "ءَاذَن", None),
+    ("58:22", "حِزۡبُ", "حِزۡب", None),
+    ("60:10", "وَلۡيَسۡـَٔلُواْ", "سَأَلَ", None),
+    ("100:3", "فَٱلۡمُغِيرَٰتِ", None, "غ و ر"),
+]
+
+
+def apply_word_errata(texts: dict[str, str], roots: dict[str, list[int]], lemmas: dict[str, list[int]],
+                      root_rows: list[tuple], lemma_rows: list[tuple]) -> int:
+    """Puts each WORD_ERRATA form and root on its word, in place. Fails loudly when the word is not in its ayah once, the
+    form or root is not one of the source's, or the source already has it right."""
+    forms = {dictionary_form(row[1]): index + 1 for index, row in reversed(list(enumerate(lemma_rows)))}
+    letters = {normalize_root(row[1]): index + 1 for index, row in enumerate(root_rows)} | {"": 0}
+    for key, word, form, root in WORD_ERRATA:
+        tokens = [WAQF_SIGNS.sub("", token) for token in _bw.tokens_of(texts[key])]
+        places = [index for index, token in enumerate(tokens) if unicodedata.normalize("NFC", token) == unicodedata.normalize("NFC", word)]
+        if form is None and root is not None:
+            places = [index for index in places if roots[key][index] != letters.get(root)]
+        elif form is not None:
+            places = [index for index in places if lemmas[key][index] != forms.get(form)]
+        if len(places) != 1 or (form is not None and form not in forms) or (root is not None and root not in letters):
+            raise SystemExit(f"word erratum {key} {word}: {len(places)} such words, or its form or root is unknown")
+        if form is not None: lemmas[key][places[0]] = forms[form]
+        if root is not None: roots[key][places[0]] = letters[root]
+    return len(WORD_ERRATA)
 
 
 def apply_lemma_errata(texts: dict[str, str], lemmas: dict[str, list[int]], lemma_rows: list[tuple]) -> int:
@@ -409,7 +452,8 @@ def build_morphology(order: list[str], texts: dict[str, str], positions: Positio
         print(f"  morphology: ignored {len(phantom)} locations past their ayah's last word: {phantom}")
     corrected = apply_lemma_errata(texts, per_token_lemma, lemma_rows)
     moved = repair_displaced_lemmas(order, per_token_root, per_token_lemma)
-    print(f"  morphology: moved {corrected} lemmas by erratum and {moved} filed under a neighbouring word back onto their own word")
+    fixed = apply_word_errata(texts, per_token_root, per_token_lemma, root_rows, lemma_rows)
+    print(f"  morphology: set {fixed} words by hand, moved {corrected} lemmas by erratum and {moved} filed under a neighbouring word back onto their own word")
 
     def by_surah(table: dict[str, list[int]]) -> dict[str, list[list[int]]]:
         out: dict[str, list[list[int]]] = {}

@@ -82,7 +82,7 @@ fi
 target="${1:-$app/../$host}"
 
 # Refuse to publish a site that names a different host than the app.
-for file in "$app/Resources/Entitlements-Main.entitlements" "$app/Resources/Entitlements-Main-CarPlay.entitlements"; do
+for file in "$app/Resources/Entitlements-Main.entitlements"; do
     if ! grep -q "applinks:$host<" "$file"; then
         echo "$(basename "$file") does not name applinks:$host" >&2
         exit 1

@@ -819,7 +819,8 @@ struct HadithView: View {
                                 books: favorites,
                                 icon: "star.fill",
                                 accentTitle: true,
-                                isExpanded: $showFavoriteBooks
+                                isExpanded: $showFavoriteBooks,
+                                saved: .books
                             ))
                         }
 
@@ -1013,7 +1014,13 @@ struct HadithView: View {
                         text: $searchText,
                         // The BOOKMARKS header's magnifier focuses the field (`startBookmarkSearch`).
                         focusRequestID: searchFocusRequestID,
-                        placeholder: String(localized: "Search every hadith"),
+                        placeholder: searchFilters.bookmarked != nil ? String(localized: "Search your bookmarks") : String(localized: "Search every hadith"),
+                        // The ✕ ends a search of the bookmarks, as on the Quran tab.
+                        keepsCancel: searchFilters.bookmarked != nil,
+                        onCancel: {
+                            guard searchFilters.bookmarked != nil else { return }
+                            withAnimation(.easeInOut) { searchFilters.bookmarked = nil }
+                        },
                         onFocusChanged: { focused in
                             withAnimation { isHadithSearchFocused = focused }
                             if focused { searchFilterRowHeld = false }
@@ -1027,6 +1034,7 @@ struct HadithView: View {
                             }
                         }
                     )
+                    .givesWayToSavedSelection(.hadiths, .books)
                     .padding(.horizontal, 24)
                     .padding(.bottom, BottomBarCushion.standard)
                     .minimizedBarStyle(barsCollapsed && !isHadithSearchFocused)
@@ -1798,7 +1806,7 @@ struct HadithView: View {
     @ViewBuilder
     private var askAISection: some View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        if query.count >= 3, referenceResult == nil, numberQuery == nil, OnDeviceAsk.isAvailable, searchFilters.shows(.ai) {
+        if query.count >= 3, referenceResult == nil, numberQuery == nil, OnDeviceAsk.isAvailable, searchFilters.shows(.ai), searchFilters.bookmarked == nil {
             Section(header: hadithAskAIHeader) {
                 hadithAskPromptRow
             }
@@ -2735,6 +2743,11 @@ struct HadithView: View {
 
     // MARK: Bookmarks
 
+    private static func bookmarkKey(_ bookmark: HadithBookmark) -> String { "\(bookmark.slug)|\(bookmark.idInBook)" }
+    private static func spokenName(_ bookmark: HadithBookmark) -> String {
+        (HadithCatalogBook.bySlug[bookmark.slug]?.englishTitle ?? "") + " \(bookmark.idInBook)"
+    }
+
     private var bookmarksSection: some View {
         Section(header: SectionPillHeader(
             title: String(localized: "BOOKMARKS"),
@@ -2748,7 +2761,8 @@ struct HadithView: View {
                 }
             },
             // The Quran tab's magnifier: a search held to the bookmarks.
-            onSearch: { startBookmarkSearch() }
+            onSearch: { startBookmarkSearch() },
+            selectButton: SavedSelectButton(.hadiths, ids: userData.bookmarksInCollectionOrder.map(Self.bookmarkKey))
         )) {
             if showHadithBookmarks {
                 // Every bookmark lives right here, Quran-bookmark style - no capped preview with a
@@ -2768,6 +2782,7 @@ struct HadithView: View {
                                     pushedReference = bookmark
                                 }
                                 .equatable()
+                                .picksSaved(.hadiths, id: Self.bookmarkKey(bookmark), name: Self.spokenName(bookmark), isTile: true)
                             }
                         }
                         .tileGridChunkRow(start: start, count: bookmarks.count, chunk: chunk)
@@ -2776,6 +2791,7 @@ struct HadithView: View {
                     ForEach(bookmarks) { bookmark in
                         HadithBookmarkRow(bookmark: bookmark)
                             .equatable()
+                            .picksSaved(.hadiths, id: Self.bookmarkKey(bookmark), name: Self.spokenName(bookmark))
                     }
                 }
             }
@@ -2805,7 +2821,8 @@ struct HadithView: View {
         isExpanded: Binding<Bool>? = nil,
         plainHeader: Bool = false,
         shuffle: Bool = true,
-        footer: String? = nil
+        footer: String? = nil,
+        saved: SavedKind? = nil
     ) -> some View {
         let header = plainHeader ? AnyView(SectionIconHeader(title, icon: icon ?? "books.vertical")) : AnyView(SectionPillHeader(
             title: title,
@@ -2819,7 +2836,8 @@ struct HadithView: View {
                     pushedBook = random
                 }
             } : nil,
-            countText: icon == "magnifyingglass" ? SearchResultCount.text(books.count, .book) : nil
+            countText: icon == "magnifyingglass" ? SearchResultCount.text(books.count, .book) : nil,
+            selectButton: saved.map { SavedSelectButton($0, ids: books.map(\.slug)) }
         ))
         // The Quran surah list's shape (and the chapter list's): the header stands alone, then each
         // book is its OWN Section - separate glass cards with compact spacing between them.
@@ -2836,6 +2854,7 @@ struct HadithView: View {
                     SummaryTileGrid(columns: gridColumns.count) {
                         ForEach(books) { book in
                             bookGridTile(book)
+                                .picksSaved(saved, id: book.slug, name: book.englishTitle, isTile: true)
                         }
                     }
                     .padding(.vertical, 4)
@@ -2848,6 +2867,7 @@ struct HadithView: View {
                         bookLink(book) {
                             bookRow(book)
                         }
+                        .picksSaved(saved, id: book.slug, name: book.englishTitle)
                         // iPad/Mac: the book the detail column is reading keeps its bed, the same
                         // promise the grid tiles' ring makes (2026-10-05). The row's whole cell, from a
                         // modifier that alone observes the selection, so a chapter pick never
@@ -2928,7 +2948,7 @@ struct HadithView: View {
         let name = book.name
         let fullTitle = String(localized: "Full title: \(HadithTashkeel.sentName(name.fullArabic))")
         var share = FocusItem.hadithBook(book).pageShare
-        share.source = "\(book.displayAuthor) (\(book.eraDisplay))"
+        share.source = "\(book.displayAuthor) (\(book.eraShort))"
         share.words = { PageShare.opening(of: book.longDescription) }
         // The Arabic interface shares the book in Arabic, without the English meaning and transliteration.
         share.text = {
@@ -2940,17 +2960,19 @@ struct HadithView: View {
 
     /// "97 Ch • 7,277 Ha" - the book's SHAPE (chapters and hadiths). The surah rows lead with ayah
     /// counts; books do the same. Chapters, then hadiths - the one order every hadith surface uses.
-    /// When the book was compiled, dated the classical way by its compiler's death ("d. 256 AH /
-    /// 870 CE"), under the counts on a list row and a grid tile alike, so the shelf reads in time.
+    /// When the book was compiled, dated the classical way by its compiler's death ("d. 256 AH"),
+    /// under the counts on a list row and a grid tile alike, so the shelf reads in time. One date: his
+    /// birth and the CE years are on the book's page (`HadithCatalogBook.eraShort`).
     ///
-    /// Neither caption shrinks: a tile's "d. c. 741 AH / 1340..." came out smaller than its
-    /// neighbour's and still cut (Abu, 2026-12-10: "it's chopped"). A line too long for its tile or
+    /// Neither caption shrinks (Abu, 2026-12-10: "it's chopped"). A line too long for its tile or
     /// row breaks at its separator instead, one half under the other (`bookCaption`).
     private func bookEraLabel(_ book: HadithCatalogBook, alignment: HorizontalAlignment = .leading) -> some View {
         HStack(spacing: 3) {
             Image(systemName: "calendar")
                 .imageScale(.small)
-            bookCaption(book.eraDisplay, separator: " / ", alignment: alignment)
+            Text(verbatim: book.eraShort)
+                .multilineTextAlignment(alignment == .center ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(.caption2)
         .monospacedDigit()
@@ -3164,7 +3186,7 @@ struct HadithView: View {
                         font: .subheadline.weight(.semibold),
                         accent: settings.accentColor.color,
                         fg: .primary,
-                        leadingPrefix: "\(book.number): ",
+                        leadingPrefix: "\(book.number). ",
                         leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
                         leadingPrefixColor: settings.accentColor.color,
                         lineLimit: 3

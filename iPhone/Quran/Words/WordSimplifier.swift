@@ -1704,6 +1704,19 @@ struct WordSimplePage: View {
     /// connecting alif, or no single vowel to give.
     var startVowel: UInt32? = nil
     var passage: Passage? = nil
+    /// The word it is read into, for a word with no `passage`: another riwayah's, which Hafs's tajweed says nothing of.
+    var readInto: TajweedStore.NextWord? = nil
+    /// A word of another riwayah, as its own print writes it: `word` is then the same word in Hafs's signs.
+    var print: Print? = nil
+
+    struct Print {
+        /// "Qalun".
+        let name: String
+        let word: String
+        let fontName: String
+        /// The sounds no letter shows (`QiraatLetters.Sign`), which a line of their own says.
+        let signs: [UInt32]
+    }
 
     @AppStorage("wordSimpleSmallLetters") private var smallLetters = true
     @AppStorage("wordSimpleShaddah") private var shaddah = true
@@ -1869,7 +1882,7 @@ struct WordSimplePage: View {
         var out = Content()
         let next = passage.map {
             TajweedStore.shared.wordReadInto(surah: $0.surah, ayah: $0.ayah, text: $0.text, from: NSMaxRange($0.range))
-        }
+        } ?? readInto
         let aloneWord = WordSimplifier.alone(word)
         let contexts: [Reading: WordSimplifier.Context] = [
             .alone: .keepGoing(startVowel), .keepGoing: .keepGoing(startVowel, into: next?.text), .stop: .stop(startVowel)
@@ -2209,6 +2222,7 @@ struct WordSimplePage: View {
         VStack(alignment: .leading, spacing: 14) {
             StudyCard(title: String(localized: "THE WORD, SIMPLIFIED")) {
                 VStack(spacing: 14) {
+                    if let print { printed(print) }
                     readings(content)
                     if content.underlines || !content.ways.isEmpty {
                         VStack(alignment: .leading, spacing: 6) {
@@ -2296,6 +2310,24 @@ struct WordSimplePage: View {
                 }
             }
 
+            if let print, !print.signs.isEmpty {
+                StudyCard(title: String(localized: "WHAT NO LETTER SHOWS")) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(print.signs, id: \.self) { sign in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(QiraatLetters.names(of: [sign]).first ?? "")
+                                    .font(.subheadline.weight(.medium))
+                                Text(QiraatLetters.explained(sign))
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+            }
+
             StudyCard(title: String(localized: "HOW SIMPLE")) {
                 VStack(alignment: .leading, spacing: 4) {
                     SettingsToggle(String(localized: "Letters apart"),
@@ -2321,6 +2353,26 @@ struct WordSimplePage: View {
                 }
             }
         }
+    }
+
+    /// The word as its own print has it, over the same word in the signs the rows below are written in.
+    private func printed(_ print: Print) -> some View {
+        VStack(spacing: 4) {
+            Text("In \(print.name)'s print")
+                .font(.caption2.weight(.medium))
+                .foregroundStyle(.secondary)
+            Text(print.word)
+                .font(.custom(print.fontName, size: 30))
+                .arabicFontDesign(custom: true)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Below it is the same word in the signs of Hafs's print, which a beginner learns first.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: The rows

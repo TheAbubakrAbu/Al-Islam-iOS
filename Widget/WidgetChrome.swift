@@ -16,6 +16,14 @@ extension View {
     /// tree (the app's own root modifier can't reach an extension). Arabic in a widget opts back out at its own
     /// call site, the same as in the app.
     ///
+    /// And where the system's gray shapes are turned off (`unredacted`): from the moment a widget is added, or
+    /// the app updated, until its first timeline is ready, WidgetKit draws the provider's `placeholder` with every
+    /// word and picture grayed out (Abu, 2027-01-01: "instead of showing a preview it just turns gray for a couple
+    /// seconds"). Shown as it is, the placeholder has to be true: each provider's is the reader's own entry.
+    ///
+    /// And where the words stop growing. A card cannot scroll, and past `xLarge` the largest text sizes cut times and
+    /// names. The Quran, hadith and daily cards stop at `large`: one point more and the meaning lost its last words.
+    ///
     /// `opensAdhan`: a tap on a prayer widget opens the prayer times. It opened the app on whatever had been left
     /// up, a surah for one (2026-12-26). The Quran, hadith and daily widgets pass false: they set a link of their
     /// own, and two in one tree are undefined.
@@ -35,6 +43,8 @@ extension View {
             }
         }
         .appFontDesign()
+        .unredacted()
+        .dynamicTypeSize(...(opensAdhan ? DynamicTypeSize.xLarge : .large))
         if opensAdhan {
             dressed.widgetURL(URL(string: "\(AppIdentifiers.linkScheme)://open?tab=adhan"))
         } else {

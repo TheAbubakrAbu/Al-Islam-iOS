@@ -316,6 +316,7 @@ enum WordGrammarLabels {
         (String(localized: "active participle"), String(localized: "The doer: one who does the action.")),
         (String(localized: "passive participle"), String(localized: "The one the action is done to.")),
         (String(localized: "verbal noun"), String(localized: "The action itself as a noun.")),
+        (String(localized: "indicative"), String(localized: "A present verb with nothing before it that changes it.")),
         (String(localized: "jussive"), String(localized: "A verb after لَمْ, لَا of forbidding, or a condition.")),
         (String(localized: "subjunctive"), String(localized: "A verb after أَنْ, لَنْ, كَيْ and similar particles.")),
     ], uniquingKeysWith: { first, _ in first })
@@ -392,6 +393,9 @@ enum WordGrammarText {
         return parts.filter { !$0.isEmpty }.joined(separator: separator)
     }
 
+    static let caseLabel = String(localized: "Case")
+    static let patternLabel = String(localized: "Pattern")
+
     struct Fact: Identifiable {
         let label: String
         let value: String
@@ -421,7 +425,7 @@ enum WordGrammarText {
         }
         if let lemma { add(String(localized: "Dictionary form"), lemma, arabic: true) }
         if let pattern {
-            add(String(localized: "Pattern"), pattern.patternText, arabic: true,
+            add(patternLabel, pattern.patternText, arabic: true,
                 detail: pattern.isFourLetter
                     ? String(localized: "Its wazn: the root letters written as those of فَعۡلَلَ")
                     : String(localized: "Its wazn: the root letters written as those of فَعَلَ"))
@@ -447,7 +451,7 @@ enum WordGrammarText {
                 detail: !pronoun.isEmpty && pronoun != phrase ? "\u{201C}\(pronoun)\u{201D}" : nil)
         }
         if let caseToken = stem.features.first(where: { ["NOM", "ACC", "GEN"].contains($0) }) {
-            add(String(localized: "Case"), label(caseToken))
+            add(caseLabel, label(caseToken))
         }
         if has("INDEF") {
             add(String(localized: "Definiteness"), label("INDEF"))
@@ -470,8 +474,9 @@ enum WordGrammarText {
 
 // MARK: - The word card's Grammar page
 
-/// The Grammar page: the word with one part lit, a chip per part to choose it, every part described,
-/// then the analysis. `selected` is the card's own state, shared with the hero above the tabs.
+/// The Grammar page, from what helps most to what helps least: the word's parts, its analysis, then three groups under
+/// titles of their own (its ending, how it is read, more to explore). `selected` is the card's own state, shared with the
+/// hero above the tabs.
 struct WordGrammarPage: View {
     @Environment(\.appearance) private var appearance
 
@@ -480,12 +485,42 @@ struct WordGrammarPage: View {
     let lemma: String?
     let fontName: String
     @Binding var selected: Int?
+    var location: WordLocation? = nil
+    /// Moves the card to another word (an ayah the ending is shown in).
+    var onOpenWord: (WordLocation) -> Void = { _ in }
+
+    private var ending: WordEnding? { location.flatMap(WordEndingStore.shared.ending(at:)) }
+
+    /// The vowel it borrows from the next word's hamzat al-waṣl, read off the ayah's Hafs text as the endings are.
+    private func join(_ ending: WordEnding) -> WordJoin? {
+        guard let location, let ayah = QuranData.shared.ayah(surah: location.surah, ayah: location.ayah) else { return nil }
+        let tokens = WordTokens.tokens(in: ayah.rawArabicText(surahId: location.surah, qiraahOverride: ""))
+        return WordJoin(ending: ending, tokens: tokens, at: location.token)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let grammar, !grammar.segments.isEmpty {
+                // From what helps most to what helps least (Abu, 2027-01-01: "Order it in most important and most
+                // relevant to least relevant like I like the word breakdown and analysis"): what the word is, why it
+                // ends so, how its small letters are read, then other words.
                 breakdownCard(grammar)
                 analysisCard(grammar)
+                let name = location.flatMap(RootMeaningStore.shared.rootlessWord(at:))
+                if let ending {
+                    StudyGroupTitle(String(localized: "Its Ending"))
+                    WordEndingCards(ending: ending, join: join(ending), name: name, location: location, grammar: grammar,
+                                    fontName: fontName, onOpenWord: onOpenWord)
+                } else if let name, name.ending != nil {
+                    StudyGroupTitle(String(localized: "Its Ending"))
+                    RootlessEndingCard(word: name, fontName: fontName, onOpenWord: onOpenWord)
+                }
+                if let location {
+                    WordSmallLetterCards(location: location, grammar: grammar, fontName: fontName, onOpenWord: onOpenWord)
+                }
+                if let ending, let location {
+                    WordEndingExploreCards(location: location, ending: ending, fontName: fontName, onOpenWord: onOpenWord)
+                }
                 Text("Grammar from the Quranic Arabic Corpus (Kais Dukes, corpus.quran.com), as prepared by Tilawa.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -499,11 +534,13 @@ struct WordGrammarPage: View {
     private func breakdownCard(_ grammar: WordGrammar) -> some View {
         let current = selected ?? grammar.stem?.index ?? 0
         return StudyCard(title: String(localized: "WORD BREAKDOWN")) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("Tap a part to light it in the word above.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, 8)
+            VStack(alignment: .leading, spacing: 8) {
+                // A word of one part has nothing to choose.
+                if grammar.segments.count > 1 {
+                    Text("Tap a part to light it in the word above.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
 
                 ForEach(grammar.segments) { segment in
                     let isOn = segment.index == current
@@ -530,7 +567,7 @@ struct WordGrammarPage: View {
                                         .foregroundStyle(.secondary)
                                 } else {
                                     Text(segment.form)
-                                        .font(.custom(fontName, size: 28))
+                                        .font(.custom(fontName, size: 30))
                                         .arabicFontDesign(custom: true)
                                         .foregroundColor(isOn ? appearance.accent : .primary)
                                         .lineLimit(1)
@@ -540,10 +577,10 @@ struct WordGrammarPage: View {
                             .frame(minWidth: 56, alignment: .trailing)
                         }
                         .padding(.vertical, 10)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 12)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(isOn ? appearance.accent.opacity(0.14) : Color.clear)
+                                .fill(isOn ? appearance.accent.opacity(0.14) : Color.primary.opacity(0.04))
                         )
                         .contentShape(Rectangle())
                     }
@@ -556,32 +593,39 @@ struct WordGrammarPage: View {
     }
 
     private func analysisCard(_ grammar: WordGrammar) -> some View {
-        let facts = WordGrammarText.facts(grammar, root: root, lemma: lemma,
-                                          pattern: WordPattern.of(grammar, root: root, lemma: lemma))
+        // A noun that keeps one ending, such as قَبۡلُ, shows no case, so the page names none.
+        let isFixed = ending?.state == .fixed
+        let pattern = WordPattern.of(grammar, root: root, lemma: lemma)
+        let facts = WordGrammarText.facts(grammar, root: root, lemma: lemma, pattern: pattern)
+            .filter { !(isFixed && $0.label == WordGrammarText.caseLabel) }
         return StudyCard(title: String(localized: "ANALYSIS")) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(facts.enumerated()), id: \.element.id) { index, fact in
                     if index > 0 { Divider() }
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        Text(fact.label)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                        Spacer(minLength: 8)
-                        VStack(alignment: .trailing, spacing: 2) {
-                            if fact.arabic {
+                    // What a fact means runs under its name, from the edge the eye starts at.
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(fact.label)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                            Spacer(minLength: 8)
+                            if let pattern, fact.label == WordGrammarText.patternLabel {
+                                WordPatternPair(pattern: pattern, fontName: fontName, size: 24,
+                                                root: appearance.accent, added: .primary)
+                            } else if fact.arabic {
                                 Text(fact.value)
-                                    .font(.custom(fontName, size: 22))
+                                    .font(.custom(fontName, size: 24))
                                     .arabicFontDesign(custom: true)
                             } else {
-                                QuotedArabicText(fact.value, .subheadline, weight: .semibold)
+                                QuotedArabicText(fact.value.capitalizingFirstLetter, .subheadline, weight: .semibold)
                                     .multilineTextAlignment(.trailing)
                             }
-                            if let explainer = fact.explainer {
-                                QuotedArabicText(explainer, .caption)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.trailing)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
+                        }
+                        if let explainer = fact.explainer {
+                            QuotedArabicText(explainer, .caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .padding(.vertical, 9)
@@ -800,13 +844,42 @@ struct WordPatternCard: View {
     }
 
     private func painted(_ letters: [WordPattern.Letter]) -> AttributedString {
+        WordPattern.painted(letters, root: appearance.accent, added: .primary)
+    }
+}
+
+extension WordPattern {
+    /// The letters that stand for the root in one color, the added ones in another.
+    static func painted(_ letters: [Letter], root: Color, added: Color) -> AttributedString {
         var out = AttributedString()
         for letter in letters {
             var piece = AttributedString(letter.text)
-            piece.foregroundColor = letter.root != nil ? appearance.accent : Color.primary
+            piece.foregroundColor = letter.root != nil ? root : added
             out += piece
         }
         return out
+    }
+}
+
+/// بَلَغۡتَ = فَعَلۡتَ: the word and its pattern in one small line, painted as the Root page's card paints them. The chip under
+/// the word and the Analysis row draw it; it shrinks as one.
+struct WordPatternPair: View {
+    let pattern: WordPattern
+    let fontName: String
+    let size: CGFloat
+    let root: Color
+    let added: Color
+
+    var body: some View {
+        (Text(WordPattern.painted(pattern.word, root: root, added: added))
+            + Text(verbatim: " = ").font(size < 20 ? .caption : .body).foregroundColor(added.opacity(0.6))
+            + Text(WordPattern.painted(pattern.pattern, root: root, added: added)))
+            .font(.custom(fontName, size: size))
+            .arabicFontDesign(custom: true)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            // The word first, then its pattern, as Arabic is read.
+            .environment(\.layoutDirection, .rightToLeft)
     }
 }
 
@@ -860,8 +933,11 @@ struct WordRootPage: View {
                 occurrencesCard(occurrences)
                 siblingsCard(rootID: rootInfo.id, occurrences: occurrences, current: lemmaInfo?.id)
             } else {
-                if let reason = NoRootReason(grammar: grammar) {
-                    noRootCard(reason)
+                if let word = RootMeaningStore.shared.rootlessWord(at: location) {
+                    noRootCard(word)
+                    RootlessEndingCard(word: word, fontName: fontName, onOpenWord: onOpenWord)
+                } else if let reason = NoRootReason(grammar: grammar) {
+                    noRootCard(title: reason.kind, reason.explanation)
                 } else {
                     emptyCard(String(localized: "No root is recorded for this word. Particles and some names have no root entry."), symbol: "leaf", size: .row)
                 }
@@ -884,18 +960,30 @@ struct WordRootPage: View {
     /// What the word is, named as its grammar names it ("Restriction particle"), and why that kind of
     /// word has no root (Abu, 2026-12-12: "No root is associated for this word; if it's a particle like
     /// illaa say it's a particle so that's why no root").
-    private func noRootCard(_ reason: NoRootReason) -> some View {
+    private func noRootCard(_ word: RootlessWord) -> some View {
+        noRootCard(title: word.kind.title, word.kind.reason, note: word.note)
+    }
+
+    private func noRootCard(title: String, _ explanation: String, note: String? = nil) -> some View {
         StudyCard(title: String(localized: "WHY NO ROOT")) {
             VStack(alignment: .leading, spacing: 6) {
                 Label {
-                    Text(reason.kind)
+                    Text(title)
                         .font(.headline)
                         .foregroundColor(appearance.accent)
                 } icon: {
                     Image(systemName: "leaf")
                         .foregroundColor(appearance.accent)
                 }
-                QuotedArabicText(reason.explanation, .subheadline)
+                if let note {
+                    // Where it comes from: English in every interface language, as a root's meaning is.
+                    Text(verbatim: note)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .leftToRightContent()
+                }
+                QuotedArabicText(explanation, note == nil ? .subheadline : .footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -932,6 +1020,8 @@ struct WordRootPage: View {
                 }
 
                 RootMeaningLines(rootID: rootID)
+
+                LaneEntryDoor(rootID: rootID, letters: root.letters, inCard: true)
 
                 spread(occurrences)
 
@@ -1156,7 +1246,14 @@ private struct OccurrenceLine: View {
 
 /// A rounded card with a small caps title, the word card's one container.
 struct StudyCard<Content: View>: View {
+    @Environment(\.appearance) private var appearance
+
     let title: String
+    /// Room kept at the end of the title, for a mark drawn over the corner.
+    var titleInset: CGFloat = 0
+    /// The one card of a page that answers its question, on the ground of the word's own card, lighter so its small
+    /// title reads on it. One a page.
+    var isLead = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -1164,15 +1261,54 @@ struct StudyCard<Content: View>: View {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .tracking(AppLanguage.letterSpacing(0.6))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(isLead ? appearance.accent : .secondary)
+                .padding(.trailing, titleInset)
             content()
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(Color.primary.opacity(0.05))
-        )
+        .background { ground }
+    }
+
+    @ViewBuilder
+    private var ground: some View {
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        if isLead {
+            shape
+                .fill(LinearGradient(colors: [appearance.accent.opacity(0.09), appearance.accent.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+                .overlay(shape.strokeBorder(appearance.accent.opacity(0.22), lineWidth: 1))
+        } else {
+            shape.fill(Color.primary.opacity(0.05))
+        }
+    }
+}
+
+/// The name of a group of study cards, a level above the cards' own small titles.
+struct StudyGroupTitle: View {
+    let title: String
+
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        Text(title)
+            .font(.title3.weight(.bold))
+            .foregroundStyle(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 2)
+            .padding(.top, 12)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+extension View {
+    /// A line of Arabic a card is about, in the middle of a band of its own: gray, as a part of the word that is not lit.
+    func studySpecimen() -> some View {
+        self
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.04)))
     }
 }
 

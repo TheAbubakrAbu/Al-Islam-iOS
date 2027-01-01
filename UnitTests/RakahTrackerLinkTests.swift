@@ -319,6 +319,35 @@ final class RakahTrackerLinkStoreTests: XCTestCase {
         XCTAssertNil(settings.rakahTrackerQuestion(counted: 4, at: moment))
     }
 
+    /// The Watch has no pause switch: the phone's reaches it in the sync payload, and until 2027-01-01 it did not, so
+    /// the Watch went on asking about a prayer nobody owed.
+    func testThePhonesPauseSilencesTheWatchAndItsEndBringsTheQuestionBack() throws {
+        let settings = Settings.shared
+        let moment = try inAsr()
+        let before = (active: settings.mensesPauseActive, stamp: settings.mensesPauseStartStamp)
+        defer { (settings.mensesPauseStartStamp, settings.mensesPauseActive) = (before.stamp, before.active) }
+
+        (settings.mensesPauseStartStamp, settings.mensesPauseActive) = (Settings.pauseStamp(for: day), true)
+        let paused = try XCTUnwrap(settings.watchSyncSnapshot()[Settings.trackerPauseKey], "the phone says when it began")
+        (settings.mensesPauseStartStamp, settings.mensesPauseActive) = (0, false)
+        let over = try XCTUnwrap(settings.watchSyncSnapshot()[Settings.trackerPauseKey], "and that it is over")
+
+        // What the Watch does with each.
+        settings.applyTrackerPause(paused)
+        XCTAssertTrue(settings.isTrackerExempt(on: day))
+        XCTAssertNil(settings.rakahTrackerQuestion(counted: 4, at: moment))
+        let eve = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: -1, to: day))
+        XCTAssertFalse(settings.isTrackerExempt(on: eve), "the day before it is tracked as ever")
+
+        settings.applyTrackerPause(nil)
+        settings.applyTrackerPause("soon")
+        XCTAssertNil(settings.rakahTrackerQuestion(counted: 4, at: moment), "a payload that says nothing changes nothing")
+
+        settings.applyTrackerPause(over)
+        XCTAssertFalse(settings.isTrackerExempt(on: day))
+        XCTAssertTrue(try XCTUnwrap(settings.rakahTrackerQuestion(counted: 4, at: moment)).asks)
+    }
+
     func testTravelingTwoRakahsInAsrsTimeAreAsr() throws {
         let settings = Settings.shared
         let moment = try inAsr()

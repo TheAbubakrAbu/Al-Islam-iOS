@@ -40,7 +40,7 @@ bundle ID `com.Quran.Elmallah.Islamic-Pillars.Stickers`. It is source-less: one 
 validation rejects a sticker extension without it. It needs **12 sizes**, most of them 4:3 rather than
 square, so it cannot just reuse the app icon file.
 
-All twelve are generated from `Assets.xcassets/AppIcon Phone/al-islam.png` (square 1024²). The square art is
+All twelve are generated from the picture the app draws of its own icon (`al-islam.jpg`, square 1024²). The square art is
 aspect-fit and centred, and the letterbox bars are filled by **stretching the source's own edge columns**
 outward rather than with a flat colour: the app icon's background is a left-to-right orange→green gradient,
 so a single pad colour matches one side and clashes with the other. Extending the edges continues the
@@ -50,9 +50,13 @@ Regenerate them with `Stickers/mkstickericon.swift`:
 
 ```bash
 xcrun swiftc -O Stickers/mkstickericon.swift -o /tmp/mkstickericon
-/tmp/mkstickericon "Resources/Assets.xcassets/AppIcon Phone.appiconset/al-islam.png" \
-                   "Stickers/Stickers.xcassets/iMessage App Icon.stickersiconset"
+S="Stickers/Stickers.xcassets/iMessage App Icon.stickersiconset"
+sips -s format png "Resources/Images.xcassets/Apps/Al-Islam.imageset/al-islam.jpg" --out "$S/icon-marketing-1024.png"
+/tmp/mkstickericon "$S/icon-marketing-1024.png" "$S"
 ```
+
+The first line also writes `icon-marketing-1024.png`, the one square picture the script does not make.
+`AppIcon Phone.appiconset` still holds the old flat icon, so do not start from that one.
 
 ## Sizes
 

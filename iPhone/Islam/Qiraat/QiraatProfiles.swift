@@ -33,11 +33,11 @@ struct QiraahMasterProfile: Identifiable, Hashable {
     /// The two narrator ids (`Settings.Riwayah` tags) whose profiles this page links to.
     let narratorTags: [String]
 
-    /// "80–156 AH", in the guide's own English.
-    var englishYears: String { QiraatProfiles.englishYears(born: bornAH, about: bornAbout, died: diedAH) }
-    /// "80–156 AH".
-    var years: String { QiraatProfiles.years(born: bornAH, about: bornAbout, died: diedAH) }
-    /// "80–156 AH (d. 773 CE)".
+    /// "died 156 AH", in the guide's own English.
+    var englishYears: String { "died \(diedAH) AH" }
+    /// "d. 156 AH": one date, hijri, for a row, a chip or a tile.
+    var years: String { QiraatProfiles.died(diedAH) }
+    /// "80–156 AH (d. 773 CE)", for his own page.
     var lifespan: String { QiraatProfiles.lifespan(born: bornAH, about: bornAbout, died: diedAH, ce: String(diedCE)) }
 }
 
@@ -60,11 +60,11 @@ struct RiwayahNarratorProfile: Identifiable, Hashable {
     let paragraphs: [String]
     let hallmarks: [String]
 
-    /// "90–180 AH", in the guide's own English.
-    var englishYears: String { QiraatProfiles.englishYears(born: bornAH, about: bornAbout, died: diedAH) }
-    /// "90–180 AH".
-    var years: String { QiraatProfiles.years(born: bornAH, about: bornAbout, died: diedAH) }
-    /// "90–180 AH (d. 796–97 CE)".
+    /// "died 180 AH", in the guide's own English.
+    var englishYears: String { "died \(diedAH) AH" }
+    /// "d. 180 AH": one date, hijri, for a row, a chip or a tile.
+    var years: String { QiraatProfiles.died(diedAH) }
+    /// "90–180 AH (d. 796–97 CE)", for his own page.
     var lifespan: String { QiraatProfiles.lifespan(born: bornAH, about: bornAbout, died: diedAH, ce: diedCE) }
 
     /// "Warsh an Nafi", "ad-Duri an Abi Amr": his riwayah, named as the pickers and the pills name it.
@@ -247,23 +247,19 @@ enum QiraatProfiles {
     // Asim has a reign and no year ("in the rule of Mu‘awiyah", Siyar), said in words. Abu al-Harith, Ibn Wardan, Ibn
     // Jammaz, Ruways, Rawh and Ishaq have a death in both books and nothing on a birth or an age: leave them at "d.".
 
-    static func years(born: Int?, about: Bool, died: Int) -> String {
-        let died = String(died).localizedDigits
-        guard let born = born.map({ String($0).localizedDigits }) else { return String(localized: "d. \(died) AH") }
-        return about ? String(localized: "c. \(born + "–" + died) AH") : String(localized: "\(born)–\(died) AH")
+    /// The one date of a small place, and in the hijri years alone; a birth, an age and the CE years are on a person's
+    /// own page (Abu, 2027-01-01: "Why do we mention AH and CE in small things do that in big things but for stuff like
+    /// grids just AH", "having two dates is lowkey overwhelming so we should choose one"). The same for the hadith
+    /// books (`HadithCatalogBook.eraShort`). A loose year says "about", never "c." ("What does c. mean in years?").
+    static func died(_ hijri: Int) -> String {
+        String(localized: "d. \(String(hijri).localizedDigits) AH")
     }
 
     static func lifespan(born: Int?, about: Bool, died: Int, ce: String) -> String {
         let diedText = String(died).localizedDigits, ce = ce.localizedDigits
         guard let born = born.map({ String($0).localizedDigits }) else { return String(localized: "d. \(diedText) AH (\(ce) CE)") }
-        return about ? String(localized: "c. \(born + "–" + diedText) AH (d. \(ce) CE)")
+        return about ? String(localized: "about \(born + "–" + diedText) AH (d. \(ce) CE)")
             : String(localized: "\(born)–\(diedText) AH (d. \(ce) CE)")
-    }
-
-    /// `years` where the page is English whatever the app's language is (`englishArticle`).
-    static func englishYears(born: Int?, about: Bool, died: Int) -> String {
-        guard let born else { return "died \(died) AH" }
-        return (about ? "c. " : "") + "\(born)–\(died) AH"
     }
 
     /// How old he was. A loose birth gives an age to the nearest five.

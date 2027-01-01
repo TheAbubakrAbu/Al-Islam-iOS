@@ -645,7 +645,7 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingAbout) {
                 AboutAppView()
-                    .smallMediumSheetPresentation()
+                    .smallMediumSheetPresentation(startLarge: true)
             }
             // The Now Playing bar's inset (inside `applyConditionalListStyle`) must be applied BEFORE
             // the search bar's, because bottom safe-area insets stack outward: the one applied first
@@ -1402,17 +1402,12 @@ struct SettingsView: View {
                       subtitle: String(localized: "On the App Store"))
         }
         .contextMenu {
-            Text("Review")
-                .foregroundStyle(.secondary)
-
             Button {
                 settings.hapticFeedback()
-                AppClipboard.copy("itms-apps://itunes.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review")
+                // The web address, which opens anywhere: the button's own opens only the App Store app.
+                AppClipboard.copy("https://apps.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review")
             } label: {
-                HStack {
-                    Image(systemName: "doc.on.doc")
-                    Text("Copy Website")
-                }
+                Label("Copy Link", systemImage: "doc.on.doc")
             }
         }
         #endif
@@ -1672,7 +1667,7 @@ struct LaunchTabPicker: View {
     }
 
     /// The note under the picker, as its section's footer on Look and Feel.
-    static let footer = String(localized: "The tab you land on when the app opens. A notification or a reminder you tap still opens where it points.")
+    static let footer = String(localized: "The tab you land on when the app opens. Come back within four hours and you are on the tab you left. A notification or a reminder you tap still opens where it points.")
 }
 
 /// "Keep Screen On": Never (the default), In the Quran, Always (Abu, 2026-10-27). Look and Feel
@@ -1867,8 +1862,8 @@ struct AppearancePageView: View {
                 }
             }
 
-            // The right-edge indexes (`JumpIndexRail`), each with the progress bar its list draws
-            // under the navigation bar, in two switches (Abu, 2026-11-30: "for right hand rail maybe
+            // The right-edge indexes (`JumpIndexRail`), in two switches; a list without its numbers draws
+            // a progress bar under the navigation bar instead (Abu, 2026-11-30: "for right hand rail maybe
             // lets turn it off by default for everything except juz"): the Quran tab's 1 to 30, on
             // by default, here; every other list's, off by default, under More Options.
             SettingsPictureToggle(String(localized: "Show Juz Numbers"), caption: String(localized: "Jump to a juz from the Quran tab's edge"), isOn: $systemSettings.showJuzRail, picture: .juzNumbers)

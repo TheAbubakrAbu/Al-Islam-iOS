@@ -11,6 +11,14 @@ reader learns the shape once.
 
 Three rows of three in ARABIC & TAJWEED, one subject a row, and the Qiraat Explorer's full row under them.
 
+## Who each part is for
+
+Abu, 2027-01-01: "explain foundations are mostly for those already familiar or who just want to skim and get a quick
+overview or for teachers teaching their students while the course itself is a whole beginner course to actually fully
+learn". So right under the card of both Foundations and both Courses stands **WHO IT IS FOR** (`WhoItIsForSection` in
+TajweedFoundations.swift): one sentence, and the door to the other one. That door is not listed a second time in ALSO IN
+THE APP. Letters have no such pair, so they have no such section. The watch has no cards and keeps the door in its list.
+
 ## What each part is for
 
 - **Foundations explains one idea a page.** One picture, a few ayahs, no quiz, no order, no progress.
@@ -21,7 +29,7 @@ A new page goes where its job is. If a page needs an order, it is a lesson. If i
 practice. If it can be read alone in two minutes, it is a foundation.
 
 This is not the 31-page grammar reference that was taken out on 2026-12-12. That one repeated the course,
-topic for topic. This one is thirteen pages, chosen because they are what a teacher explains out loud.
+topic for topic. This one is twenty-seven pages (thirteen until 2027-01-01), chosen because they are what a teacher explains out loud.
 
 ## How Abu uses Foundations
 
@@ -32,17 +40,26 @@ topic for topic. This one is thirteen pages, chosen because they are what a teac
 3. Showing it: **Show as Slides** on every Foundations page. The picture, then each ayah, one to a
    screen, large, turned sideways or not, and the screen stays awake.
 
-## Grammar Foundations: thirteen pages
+## Grammar Foundations: twenty-seven pages
 
 | Group | Pages |
 |---|---|
-| Start Here | Overview; Noun, Verb, Harf; Roots and Patterns |
-| Nouns | The Three Cases; Gender and Number; The and A; Pronouns; Numbers (added 2026-12-25) |
-| Verbs | The Verb Tenses; The Verb Forms |
+| Start Here | Overview; Noun, Verb, Harf; Roots and Patterns; What Changes, What Stays |
+| Nouns | Gender and Number; Two of a Thing; Plurals by Ending; Broken Plurals; The and A; Pronouns; Numbers |
+| How Nouns End | The Three Cases; Every Noun Ending; Nouns Without Tanwin; The Five Nouns; Endings You Cannot See |
+| Verbs | The Verb Tenses; He, She, They; The Verb Forms; It Was Done; Weak Letters |
+| How Verbs End | The Verb's Three Endings; The Five Verbs; A Kasrah on a Verb |
 | Sentences | The Two Sentences; Idafah and Adjectives; Little Words |
 
-Only in the course: broken plurals, weak verbs, the five objects, hal and tamyiz, diptotes, the five nouns,
-the moods in detail, derived nouns, exceptions, conditions.
+Fourteen of them came on 2027-01-01 (Abu: "a little short ... double male double female in different forms, plural male,
+plural females, different i'raab ... broken versus sound plurals ... when do verbs have kasrah").
+
+Only in the course: the five objects, hal and tamyiz, derived nouns, exceptions, conditions.
+
+**A kasrah on a verb.** The course used to say only that it "joins it to the next word", which left the other places a
+reader meets one unexplained. The Present's Three Moods now has a step for them, and Foundations a page. A verb is never
+majrur, for men or women; a kasrah at its end joins (98:1), is left from a dropped yaa (17:37), comes before the yaa of
+"you" to one woman (3:43), or sits on a nun: of the two (55:6), or of "me" (26:78).
 
 One page, top to bottom:
 
@@ -68,6 +85,14 @@ across the whole course), ALSO IN THE APP.
 - **Grammar Practice** is new. The Grammar Test has a tier for each of the course's eight chapters, built
   from the lessons alone: their own checks, the job a colored word is doing, the word doing a job, and the
   Arabic terms. Nothing is typed for the test, so it can never disagree with a lesson.
+- **Guess the Ending** (2027-01-01, GrammarEndingDrills.swift) is two drills over the whole Quran, not the lessons: an ayah of
+  3 to 14 words with one ending hidden. The answer and the reason are the word card's own (`WordEndingStore`), so the two can
+  never disagree. A noun is asked with six endings (three vowels, each plain and with tanwin: with four, the odd one out could
+  never be right), a present verb with four, and a word whose state a letter shows (-una or -ina, the nun that stays or drops)
+  in its two forms. A round mixes the kinds on purpose (`GrammarEndingDrill.deck`), or kasrah would be right for a third of
+  the nouns. Left out: words that never change, two explanations, attached pronouns, hidden marks, the small meem, a hamzah
+  whose seat gives the vowel away, and a word that stands elsewhere in the same ayah with its ending on show. About 11,800
+  words can be asked. A test puts every one of them back together and compares it with the page.
 
 ## Kept as they were
 

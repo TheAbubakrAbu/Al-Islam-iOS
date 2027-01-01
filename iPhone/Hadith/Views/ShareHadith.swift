@@ -403,7 +403,7 @@ enum HadithShareText {
         if options.compiler {
             let who = latin ? book.displayAuthor : (book.authorArabic.isEmpty ? book.displayAuthor : book.authorArabic)
             let shown = options.hideTashkeel && !latin ? who.removingArabicDiacriticsAndSigns : who
-            compiler = [shown, book.eraDisplay].filter { !$0.isEmpty }.joined(separator: JoinSeparator.dot)
+            compiler = [shown, book.eraShort].filter { !$0.isEmpty }.joined(separator: JoinSeparator.dot)
         }
         return (chapter, heading, titleArabic, title, compiler)
     }

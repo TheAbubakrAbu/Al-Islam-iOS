@@ -3288,7 +3288,7 @@ extension FocusItem {
         return FocusItem(
             id: "hadith-book-\(book.slug)",
             arabic: HadithTashkeel.name(book.arabicTitle),
-            title: "\(book.number) · \(book.markedTitle)",
+            title: "\(book.number). \(book.markedTitle)",
             subtitle: "\(book.markedAuthor) (\(book.eraDisplay))",
             shareLabel: String(localized: "Share Book"),
             shareText: """
@@ -3323,7 +3323,7 @@ extension FocusItem {
             arabic: HadithTashkeel.name(chapter.arabic.isEmpty ? book.arabicTitle : chapter.arabic),
             // With no English name the Arabic one above is the whole of it: the caption gives the number.
             title: chapter.titleIsArabic ? String(localized: "Chapter \(ordinal)")
-                : "\(ordinal) · \(chapter.displayTitle(in: book))",
+                : (ordinal == 0 ? "" : "\(ordinal). ") + chapter.displayTitle(in: book),
             subtitle: book.markedTitle,
             footnote: rangeText,
             shareLabel: String(localized: "Share Chapter"),
@@ -3429,7 +3429,7 @@ struct SelectHadithTextSheet: View {
         if face != .basic, let custom = UIFont(name: face.fontName, size: size) {
             return custom
         }
-        return .systemFont(ofSize: size)
+        return .roundedSystemFont(ofSize: size)
     }
 
     /// What shapes the Arabic block, as the toolbar options menu: the face and the tashkeel switch.
@@ -3455,7 +3455,7 @@ struct SelectHadithTextSheet: View {
         .accessibilityLabel("Text options")
     }
 
-    private var englishFont: UIFont { .systemFont(ofSize: CGFloat(settings.hadithEnglishFontSize)) }
+    private var englishFont: UIFont { .roundedSystemFont(ofSize: CGFloat(settings.hadithEnglishFontSize)) }
 
     var body: some View {
         let text = hadith.allText

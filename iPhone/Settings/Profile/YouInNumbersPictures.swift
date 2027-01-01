@@ -1296,7 +1296,7 @@ struct ReadPages: View {
                     return DataCallout(String(localized: "Page \(sheet.id)"), lines: [
                         DataCallout.Line(value: revises ? String(localized: "\((read[sheet.id] ?? 0).formatted(.percent.precision(.fractionLength(0)))) revised")
                                             : String(localized: "\((read[sheet.id] ?? 0).formatted(.percent.precision(.fractionLength(0)))) read"), color: color),
-                        DataCallout.Line(value: String(localized: "Surah \(sheet.firstSurah), \(atlas.span(sheet.firstSurah)?.name ?? "")")),
+                        DataCallout.Line(value: Surah.numbered(sheet.firstSurah, atlas.span(sheet.firstSurah)?.name ?? "")),
                         DataCallout.Line(value: String(localized: "Juz \(sheet.juz)")),
                     ])
                 },
@@ -1405,7 +1405,7 @@ struct SurahReflection: View {
             anchor: { spot, size in CGPoint(x: middle(spot, size.width), y: 0) },
             callout: { spot in
                 let tower = towers[spot]
-                return DataCallout(String(localized: "Surah \(tower.surah), \(tower.name)"), lines: [
+                return DataCallout(Surah.numbered(tower.surah, tower.name), lines: [
                     DataCallout.Line(label: String(localized: "Opened"), value: tower.opened.formatted(), color: above),
                     DataCallout.Line(label: String(localized: "Played"), value: tower.played.formatted(), color: below),
                 ])

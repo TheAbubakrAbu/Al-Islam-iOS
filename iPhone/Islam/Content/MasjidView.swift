@@ -1393,28 +1393,14 @@ struct PlaceLocatorView: View {
 
     @ViewBuilder
     private func placeMenu(_ item: MKMapItem) -> some View {
-        Text(profile.contextMenuTitle)
-            .foregroundStyle(.secondary)
-
-        Button {
-            settings.hapticFeedback()
-            AppClipboard.copy(item.name ?? profile.fallbackName)
-        } label: {
-            Label("Copy Name", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            AppClipboard.copy(formattedAddress(for: item))
-        } label: {
-            Label("Copy Address", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            AppClipboard.copy(fullAddress(for: item))
-        } label: {
-            Label("Copy Full Address", systemImage: "doc.on.doc")
+        // One address, the whole of it: the short one was the same line without its state and postal code.
+        MenuRow(profile.contextMenuTitle) {
+            MenuRowButton(String(localized: "Copy Name"), systemImage: "doc.on.doc", columns: 2) {
+                AppClipboard.copy(item.name ?? profile.fallbackName)
+            }
+            MenuRowButton(String(localized: "Copy Address"), systemImage: "mappin.and.ellipse", columns: 2) {
+                AppClipboard.copy(fullAddress(for: item))
+            }
         }
 
         if let phone = item.phoneNumber {
@@ -1422,7 +1408,7 @@ struct PlaceLocatorView: View {
                 settings.hapticFeedback()
                 AppClipboard.copy(phone)
             } label: {
-                Label("Copy Phone Number", systemImage: "doc.on.doc")
+                Label("Copy Phone Number", systemImage: "phone")
             }
         }
     }

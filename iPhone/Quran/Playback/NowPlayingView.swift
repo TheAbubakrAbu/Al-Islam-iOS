@@ -519,7 +519,7 @@ struct NowPlayingView: View {
     private var startingTitle: String? {
         guard let number = nowPlaying.currentSurahNumber,
               let surah = quranPlayer.quranData.quran.first(where: { $0.id == number }) else { return nil }
-        guard let ayah = nowPlaying.currentAyahNumber else { return String(localized: "Surah \(number): \(surah.displayName)") }
+        guard let ayah = nowPlaying.currentAyahNumber else { return surah.numberedName }
         return "\(surah.displayName) \(number):\(ayah)"
     }
     #endif
@@ -1086,7 +1086,7 @@ struct NowPlayingView: View {
 
         Button {
             settings.hapticFeedback()
-            quranPlayer.playSurah(surahNumber: context.surah.id, surahName: context.surah.nameTransliteration)
+            quranPlayer.playSurahAsking(surahNumber: context.surah.id, surahName: context.surah.nameTransliteration)
         } label: {
             Label("Play from Beginning", systemImage: "memories")
         }

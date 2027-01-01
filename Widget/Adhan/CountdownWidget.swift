@@ -70,7 +70,6 @@ struct CountdownEntryView: View {
                                 Text("Time left: \(nextPrayer.time, style: .timer)")
                                     .font(.caption.monospacedDigit())
                             }
-                            .padding(.leading, 6)
 
                             // Fills live across the current prayer's window (its start → the next
                             // prayer), matching the countdown above it.
@@ -80,7 +79,6 @@ struct CountdownEntryView: View {
                                 entryDate: entry.date,
                                 tint: accent
                             )
-                            .padding(.leading, 6)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 4)
@@ -95,12 +93,12 @@ struct CountdownEntryView: View {
                                 .font(.caption2)
                                 .frame(maxWidth: .infinity, alignment: .center)
                             
-                            Spacer()
+                            Spacer(minLength: 0)
                             
                             Divider()
                                 .background(dividerTint)
                             
-                            Spacer()
+                            Spacer(minLength: 0)
                             
                             HStack {
                                 Image(systemName: currentPrayer.image)
@@ -113,7 +111,7 @@ struct CountdownEntryView: View {
                             .foregroundColor(prayerTint(currentPrayer))
                             .padding(.bottom, -4)
                             
-                            Spacer()
+                            Spacer(minLength: 0)
                             
                             HStack {
                                 Text("Next:")
@@ -138,13 +136,15 @@ struct CountdownEntryView: View {
                                 entryDate: entry.date,
                                 tint: accent
                             )
+                            // Clear of the line above it, which stood on it.
+                            .padding(.top, 4)
 
-                            Spacer()
+                            Spacer(minLength: 0)
 
                             // No divider here: the progress bar above already separates the
                             // countdown from the city, and a line right under a bar read as doubled.
                             if !entry.currentCity.isEmpty {
-                                HStack {
+                                HStack(spacing: 4) {
                                     Image(systemName: "location.fill")
                                         .font(.caption)
                                         .foregroundColor(accent)
@@ -186,7 +186,6 @@ struct CountdownEntryView: View {
                                 Image(systemName: "location.fill")
                                     .font(.caption)
                                     .foregroundColor(accent)
-                                    .padding(.horizontal, 3)
                                 
                                 WidgetCityText(city: entry.currentCity)
                                     .font(.caption)
@@ -209,6 +208,8 @@ struct CountdownEntryView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.85)
+        // A widget cannot scroll: past this size the day's rows ran out of the card, times and all.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 

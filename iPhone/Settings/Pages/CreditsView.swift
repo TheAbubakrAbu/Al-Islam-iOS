@@ -127,6 +127,7 @@ struct CreditItem: Identifiable, Hashable {
         case cc0 = "CC0"
         case ccBy = "CC BY 4.0"
         case ccBySA = "CC BY-SA 4.0"
+        case ccBySA3 = "CC BY-SA 3.0"
         case ccByNC = "CC BY-NC 4.0"
         case ccByNCSA = "CC BY-NC-SA 4.0"
         case ofl = "SIL OFL 1.1"
@@ -302,9 +303,18 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "qac-morphology", title: String(localized: "Roots, dictionary forms and grammar: Quranic Arabic Corpus"),
                    detail: String(localized: "Credit for the root, dictionary form and grammar of every word (its prefixes, stem and suffixes, part of speech and analysis), on the Word Study card and behind the root search, goes to the Quranic Arabic Corpus morphology by Kais Dukes, via the Quranic Universal Library and Tilawa; Word Study itself follows Tilawa's, by my friend Jamil Hammoudeh"),
                    url: "https://corpus.quran.com/", part: .words, keywords: "root lemma morphology grammar word study prefix suffix"),
+        CreditItem(id: "word-endings", title: String(localized: "Why each word ends as it does: two books of iʿrāb and the Extended Quranic Treebank"),
+                   detail: String(localized: "The reasons under Why It Ends This Way were written for this app in its own words, after al-Jadwal fī Iʿrāb al-Qurʾān by Maḥmūd Ṣāfī and Iʿrāb al-Qurʾān by Aḥmad ad-Daʿʿās, both read from Quranpedia, and the Extended Quranic Treebank by Noor Bayan, used under the MIT license. They also put right about 1,100 cases, moods and persons in the grammar of each word"),
+                   url: "https://quranpedia.net", part: .words, keywords: "irab iraab ending endings case mood jadwal safi daas treebank quranpedia why"),
         CreditItem(id: "root-meanings", title: String(localized: "What the roots mean: Ibn F\u{0101}ris and ar-R\u{0101}ghib"),
                    detail: String(localized: "The line under each root was written for this app in its own words, after two classical dictionaries: Maq\u{0101}y\u{012B}s al-Lughah by Ibn F\u{0101}ris and al-Mufrad\u{0101}t by ar-R\u{0101}ghib al-A\u{1E63}fah\u{0101}n\u{012B}"),
                    url: "https://shamela.ws/book/21710", part: .words, keywords: "root roots meaning dictionary maqayis mufradat ibn faris raghib"),
+        CreditItem(id: "lanes-lexicon", title: String(localized: "Lane\u{2019}s Full Entry: Edward Lane and the Perseus Digital Library"),
+                   detail: String(localized: "An Arabic-English Lexicon by Edward William Lane. Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society, and corrected by the Lane\u{2019}s Lexicon project. The app\u{2019}s copy keeps the same license"),
+                   url: "https://github.com/laneslexicon/lexicon_xml", part: .words, license: .ccBySA3, keywords: "root dictionary lane lexicon perseus english arabic"),
+        CreditItem(id: "foreign-words", title: String(localized: "Foreign words in the Quran: as-Suy\u{016B}\u{1E6D}\u{012B}"),
+                   detail: String(localized: "What the word card says of names like Pharaoh, which have no Arabic root, was written for this app in its own words, after al-Muhadhdhab and al-Itq\u{0101}n by as-Suy\u{016B}\u{1E6D}\u{012B}, who gathers what al-Jaw\u{0101}l\u{012B}q\u{012B} and the early commentators said of each, and al-Mufrad\u{0101}t by ar-R\u{0101}ghib"),
+                   url: "https://shamela.ws/book/11728", part: .words, keywords: "foreign ajami borrowed names firawn pharaoh itqan muhadhdhab suyuti jawaliqi"),
         CreditItem(id: "tilawa-word-of-day", title: String(localized: "Word of the Day: Tilawa and Quran.com"),
                    detail: String(localized: "Credit for the Word of the Day's first 149 words goes to my friend Jamil Hammoudeh, who chose them for Tilawa and gave his permission to bring them here; the other 151 were chosen for this app. Each meaning starts from Quran.com's word-by-word English, and every occurrence is located in this app's own Hafs text"),
                    url: "https://github.com/jamilhammoudeh/quran-app", part: .words, license: .permission, keywords: "vocabulary word of the day tilawa gloss"),

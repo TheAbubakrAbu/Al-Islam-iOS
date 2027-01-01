@@ -131,6 +131,9 @@ struct DateView: View {
             ArticleLead(String(localized: "The Hijri calendar is the Islamic lunar calendar. It tracks months by moon cycles, so dates shift through the solar year and are primarily used for Islamic worship and sacred days."),
                         eyebrow: String(localized: "IN SHORT"))
                 .heroInfo()
+            #if os(iOS)
+            ArticleFigureCard("yearRing").articleCardRow()
+            #endif
 
             ArticleCallout(paragraphs: [String(localized: "Conversions use the Umm al-Qura calendar, which is worked out ahead of time. Where a month began by sighting the moon, its dates can be a day away from these.")],
                            title: String(localized: "Umm al-Qura"), systemImage: "moon.stars.fill")
@@ -263,17 +266,13 @@ struct DateView: View {
             }
             #if os(iOS)
             .contextMenu {
-                Text("Date Actions")
-                    .foregroundStyle(.secondary)
+                MenuRow(String(localized: "Date Actions")) {
+                    MenuRowButton(String(localized: "Copy Gregorian Date"), systemImage: "doc.on.doc", columns: 2) {
+                        AppClipboard.copy(gregorianDateText)
+                    }
 
-                Button {
-                    settings.hapticFeedback()
-                    AppClipboard.copy(gregorianDateText)
-                } label: {
-                    Label("Copy Gregorian Date", systemImage: "doc.on.doc")
+                    shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
                 }
-
-                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
             }
             #endif
         }

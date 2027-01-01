@@ -1357,7 +1357,7 @@ struct HadithReachLine: View {
     private func explain(_ term: Term) -> () -> Void {
         {
             Settings.shared.hapticFeedback()
-            explaining = term
+            explaining = explaining == term ? nil : term
         }
     }
 
@@ -1973,7 +1973,7 @@ struct HadithGradeExplainer<Line: View>: View {
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
-            isExplaining = true
+            isExplaining.toggle()
         } label: {
             line().contentShape(Rectangle())
         }

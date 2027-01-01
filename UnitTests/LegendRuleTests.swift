@@ -320,6 +320,8 @@ final class LegendRuleTests: XCTestCase {
         XCTAssertEqual(names("ʿAbdallāh ibn ʿUmar, RasulAllah, wallahi, “Allah’s”"), ["allāh", "Allah", "allah", "Allah"])
         XCTAssertEqual(names("fa-azallahumā sh-shayṭānu"), [])
         XCTAssertEqual(names("wa-aḍallahu, wa man tawallāhu"), [])
+        XCTAssertEqual(names("mā wallāhum ʿan qiblatihimu"), [], "2:142, turned them")
+        XCTAssertEqual(names("wallāhi, tallāhi"), ["allāh", "allāh"])
 
         // Over the whole Quran: whatever is left out is one of these verbs, never the name.
         await QuranData.shared.waitUntilLoaded()

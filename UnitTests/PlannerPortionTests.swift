@@ -201,10 +201,10 @@ final class PlannerPortionTests: XCTestCase {
         settings.quranRevisionPlan?.portion = PlannerPortion(day: QuranPlan.dayKey(for: Date()), runs: AyahRuns.runs(of: refs.map(\.key)))
 
         let surahs = PlannerItem.items(refs, by: .surah, quran: quran)
-        XCTAssertEqual(surahs.map(\.name), [name(77), name(78)])
+        XCTAssertEqual(surahs.map(\.name), ["77. \(name(77))", "78. \(name(78))"])
         // English shows "āyahs".
         XCTAssertEqual(surahs.map { $0.holds.folding(options: .diacriticInsensitive, locale: nil).replacingOccurrences(of: "\u{00A0}", with: " ") },
-                       ["50 ayahs · pages 580 to 581", "40 ayahs · pages 582 to 583"])
+                       ["Pages 580 to 581", "Pages 582 to 583"])
         let pages = PlannerItem.items(refs, by: .page, quran: quran)
         XCTAssertEqual(pages.map(\.number), [580, 581, 582, 583])
         XCTAssertEqual(pages.flatMap(\.keys), refs.map(\.key))
@@ -304,8 +304,20 @@ final class PlannerPortionTests: XCTestCase {
         XCTAssertEqual(names(whole(78, 79, 80)), "\(name(78)), \(name(79)) and \(name(80))")
         XCTAssertEqual(names(whole(81, 82, 83, 84)), "\(name(81)) to \(name(84))")
         XCTAssertEqual(names(whole(36, 55, 67, 112)), "\(name(36)), \(name(55)) and 2 more")
-        XCTAssertEqual(names(all.filter { $0.surahID == 2 && (142...202).contains($0.ayahID) }), "\(name(2)) 142 to 202")
-        XCTAssertEqual(names(all.filter { $0.key == 2_282 }), "\(name(2)) 282")
+        // A part of a surah is named by its surah (2027-01-01); from which ayah is the small line's.
+        func edges(_ keys: ClosedRange<Int>) -> String? { PlannerWords.edges(all.filter { keys.contains($0.key) }, quran: quran) }
+        XCTAssertEqual(names(all.filter { $0.surahID == 2 && (142...202).contains($0.ayahID) }), name(2))
+        XCTAssertEqual(edges(2_142...2_202), "From ayah 142 to ayah 202")
+        XCTAssertEqual(edges(2_282...2_282)?.folding(options: .diacriticInsensitive, locale: nil), "Ayah 282")
+        XCTAssertEqual(edges(11_006...11_123), "From ayah 6")
+        XCTAssertEqual(edges(2_001...2_141), "Up to ayah 141")
+        XCTAssertEqual(edges(11_006...12_004), "From \(name(11)) 11:6 to \(name(12)) 12:4")
+        XCTAssertNil(edges(78_001...79_046))
+        XCTAssertEqual(PlannerWords.line(whole(78)).replacingOccurrences(of: "\u{00A0}", with: " "), "Pages 582 to 583 · 2 pages")
+        XCTAssertEqual(PlannerWords.line(whole(112)).replacingOccurrences(of: "\u{00A0}", with: " "), "Page 604")
+        // Round the end: An-Nas, then Al-Fatihah, in the order they are read.
+        XCTAssertEqual(names(whole(112, 113, 114) + whole(1, 2)), "\(name(112)) to \(name(2))")
+        XCTAssertEqual(PlannerWords.pages(whole(114) + whole(1)), "pages 604 and 1")
         XCTAssertEqual(PlannerWords.pages(whole(78)), "pages 582 to 583")
         XCTAssertEqual(PlannerWords.pages(whole(112)), "page 604")
         // Surahs that are apart: which pages, not how many (2026-12-31).
@@ -357,7 +369,7 @@ final class PlannerPortionTests: XCTestCase {
         XCTAssertEqual(both.title, "Today's Reading and Revision")
         let lines = both.body.split(separator: "\n")
         XCTAssertEqual(lines.count, 2)
-        XCTAssertTrue(lines[0].hasPrefix("Read \(name(1)) and \(name(2)) 1 to "), both.body)
+        XCTAssertTrue(lines[0].hasPrefix("Read \(name(1)) and \(name(2)), pages 1 to "), both.body)
         XCTAssertTrue(lines[1].hasPrefix("Revise "), both.body)
         PlannerKind.khatm.mark(today(.khatm).refs.map(\.key))
         settle()

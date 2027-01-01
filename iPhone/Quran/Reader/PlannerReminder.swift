@@ -13,7 +13,9 @@ enum QuranPlannerReminder {
     /// The planner's Daily Reminder switch, and its time as minutes past midnight.
     static let enabledKey = "quranPlannerReminderEnabled"
     static let minutesKey = "quranPlannerReminderMinutes"
-    static let defaultMinutes = 18 * 60
+    static let defaultMinutes = 12 * 60
+    /// What it was until 2027, and still is for a reminder turned on then whose time was never chosen.
+    private static let oldDefaultMinutes = 18 * 60
 
     static let category = "QURAN_PLANNER"
     static let doneAction = "QURAN_PLANNER_DONE"
@@ -27,6 +29,30 @@ enum QuranPlannerReminder {
     private static var identifiers: [String] { [prefix, laterIdentifier] + (1...7).map(identifier) }
 
     static func owns(_ identifier: String) -> Bool { identifier.hasPrefix(prefix) || identifier == laterIdentifier }
+
+    /// A reminder that is on always has its time saved, since `turnOn`. One without is from before noon became the time
+    /// it starts on, here or in a backup that was brought back: it stays at the hour it has been ringing at.
+    static func keepOldTime(in defaults: UserDefaults = .standard) {
+        guard defaults.bool(forKey: enabledKey), defaults.object(forKey: minutesKey) == nil else { return }
+        defaults.set(oldDefaultMinutes, forKey: minutesKey)
+    }
+
+    /// On, at this time or the one it had. The time is saved with the switch (`keepOldTime`).
+    @MainActor
+    static func turnOn(minutes: Int? = nil) {
+        UserDefaults.standard.set(minutes ?? Self.minutes, forKey: minutesKey)
+        UserDefaults.standard.set(true, forKey: enabledKey)
+        refresh()
+    }
+
+    /// Minutes past midnight as the `Date` a time picker holds. By the hour and minute on the clock, not as minutes added
+    /// to midnight: on the day the clocks change the picker showed the reminder an hour off its real time (2026-12-25).
+    static func clock(_ minutes: Binding<Int>) -> Binding<Date> {
+        Binding(get: { moment(Calendar.current.startOfDay(for: Date()), min(max(minutes.wrappedValue, 0), 1439)) }, set: { date in
+            let time = Calendar.current.dateComponents([.hour, .minute], from: date)
+            minutes.wrappedValue = (time.hour ?? defaultMinutes / 60) * 60 + (time.minute ?? 0)
+        })
+    }
 
     // MARK: What it says
 
@@ -108,8 +134,8 @@ enum QuranPlannerReminder {
         UserDefaults.standard.data(forKey: lastScheduledKey).flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
     }
 
-    private static var isOn: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
-    private static var minutes: Int { UserDefaults.standard.object(forKey: minutesKey) as? Int ?? defaultMinutes }
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
+    static var minutes: Int { UserDefaults.standard.object(forKey: minutesKey) as? Int ?? defaultMinutes }
 
     /// The notification service answers when it likes, and a slow answer on the main thread froze the app until iOS
     /// closed it (2026-12-25, a crash report). One queue, so two passes land in the order they were made.
@@ -132,6 +158,7 @@ enum QuranPlannerReminder {
     @MainActor
     static func refresh(always: Bool = false) {
         Settings.SunnahReminderBudget.invalidateLiveCount()
+        keepOldTime()
         guard isOn else {
             cancel()
             return

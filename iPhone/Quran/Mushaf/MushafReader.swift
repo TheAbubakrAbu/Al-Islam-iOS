@@ -195,6 +195,17 @@ enum MushafPagination {
         return out.isEmpty ? nil : out
     }
 
+    /// The mushaf page one ayah of the riwayah on screen stands on, by its own numbering (see `hafsPageTable`).
+    static func page(of ayahID: Int, in surah: Surah, qiraah: String?) -> Int? {
+        var hafsID = ayahID
+        if let qiraah, !qiraah.isEmpty, qiraah != "Hafs",
+           let alignment = QiraahComparison.alignment(surahID: surah.id, tag: Settings.Riwayah.canonicalTag(qiraah),
+                                                      quranData: QuranData.shared) {
+            hafsID = alignment.hafsRangeForRiwayah[ayahID]?.lowerBound ?? ayahID
+        }
+        return surah.ayahs.first { $0.id == hafsID }?.page
+    }
+
     /// The pagination pass itself: pure function of the inputs, no shared state.
     /// Accumulates each segment's ayahs IN PLACE and flushes at page/surah boundaries - the old pass
     /// rebuilt the trailing segment with `ayahs + [ayah]` on every ayah, a full copy of the growing
@@ -384,6 +395,11 @@ enum MushafPagination {
         return ReaderPlace(page: page,
                            pageInSurah: min(max(page - (surah.pageStart ?? page) + 1, 1), surahPages), surahPages: surahPages,
                            juz: juz, pageInJuz: min(max(page - juzRange.start + 1, 1), juzRange.count), juzPages: juzRange.count)
+    }
+
+    /// How far into its juz a page is, and how many pages the juz has: what the list's dividers say of it.
+    static func place(ofPage page: Int, inJuz juz: Int, quran: [Surah]) -> (position: Int, pages: Int)? {
+        juzPages(quran: quran)[juz].map { (min(max(page - $0.start + 1, 1), $0.count), $0.count) }
     }
 
     /// Every ayah that opens on a page, by `QuranSearchScope.key(surah:ayah:)` and the numbers of the riwayah being
@@ -1201,6 +1217,9 @@ struct SurahPageReader<Controls: View>: View {
         return result
     }
 
+    /// How one pass of the find reads the words (`scannedMatches`).
+    private enum FindPass { case typed, spelled, heard }
+
     /// The ayahs matching the find query, in reading order - on the visible page, or across one whole
     /// surah (`surahID`). Matching is diacritic-insensitive over Arabic +
     /// transliteration + both English translations, so it finds the ayah whatever the page is showing.
@@ -1229,6 +1248,8 @@ struct SurahPageReader<Controls: View>: View {
         let hamzaFilter = Settings.HamzaPrecisionFilter(query: pageSearchText)
         // Exact Letters: what the ayah's own text has to hold as typed (`SearchLetters`).
         let letters = findFilters.letters(for: pageSearchText)
+        // The marks typed, where the Quran has the words with them (`TashkeelRank.verdict`).
+        let marks = letters == nil ? quranData.verseSearchSnapshot()?.decidingMarks(compiled.exact) : nil
 
         // The hamza-preserving fold goes in the key too: `query` has the hamza folded AWAY, so ينساء and
         // ينسا produce the same `query` while now yielding different results - one key, two answers.
@@ -1241,7 +1262,7 @@ struct SurahPageReader<Controls: View>: View {
         let memoKey = "\(scopeKey)|\(settings.displayQiraahForArabic ?? "")|\(query)|\(compiled.exact)|\(lane.rawValue)|"
             + "\(settings.quranTranslationStamp)|"
             + (hamzaFilter != nil ? settings.cleanSearchKeepingHamza(pageSearchText, whitespace: true) : "")
-            + (letters.map { "|letters" + $0.key + findFilters.excluded } ?? "")
+            + (letters.map { "|letters" + $0.key + findFilters.excluded } ?? "") + (marks == nil ? "" : "|marks \(pageSearchText)")
         if let kept = PageFindMemo.matches[memoKey] { return kept }
 
         // Widened to a surah: every page that carries any of that surah, in page order. Otherwise just the
@@ -1260,10 +1281,22 @@ struct SurahPageReader<Controls: View>: View {
         }
 
         var result: [MushafFindMatch] = []
-        // The words as typed; and only when they are nowhere here, the words as they are heard (`HeardSearch`).
-        let typedHeard = letters == nil && hamzaFilter == nil ? HeardSearch(compiled.navigation) : nil
-        let asksHeard = letters == nil && hamzaFilter == nil && (booleanQuery?.mayBeHeard ?? (typedHeard != nil))
-        for byEar in asksHeard ? [false, true] : [false] where result.isEmpty {
+        // The words as typed; only when they are nowhere here, the same words spelled another way (`SpelledOtherwise`);
+        // and last, the words as they are heard (`HeardSearch`). The whole-Quran engine's own order, so the page, the
+        // surah and the Quran count the same word.
+        let typedHeard = letters == nil ? HeardSearch(compiled.navigation) : nil
+        let typedOtherwise = letters == nil ? SpelledOtherwise(compiled.navigation) : nil
+        var passes: [FindPass] = [.typed]
+        // Found with their marks somewhere in the Quran, the words are not looked for another way where they are not.
+        if letters == nil, marks == nil {
+            if let booleanQuery {
+                if booleanQuery.mayBeHeard { passes.append(.heard) }
+            } else {
+                if typedOtherwise != nil { passes.append(.spelled) }
+                if typedHeard != nil { passes.append(.heard) }
+            }
+        }
+        for pass in passes where result.isEmpty {
           for index in scanned {
            for segment in pages[index].segments where findSurahID == nil || segment.surah.id == findSurahID {
             for ayah in segment.ayahs {
@@ -1296,14 +1329,16 @@ struct SurahPageReader<Controls: View>: View {
                     matched = booleanQuery.matches(
                         haystack: haystack,
                         tokens: QuranBooleanQuery.tokens(of: haystack),
-                        heard: byEar ? HeardSearch.Line(rawArabic) : nil,
+                        heard: pass == .heard ? HeardSearch.Line(rawArabic) : nil,
                         hamzaLanes: { Settings.HamzaPrecisionFilter.corpusLanes(for: [rawArabic]) },
                         tashkeel: { QuranBooleanQuery.tashkeelBlob(rawArabic) },
                         exactEnglish: {
                             QuranBooleanQuery.exactPhraseBlob(([transliteration, LatinSpelling.recited(transliteration)] + english).joined(separator: " "))
                         }
                     )
-                } else if byEar {
+                } else if pass == .spelled {
+                    matched = typedOtherwise?.isIn(rawArabic) ?? false
+                } else if pass == .heard {
                     matched = typedHeard?.isIn(rawArabic) ?? false
                 } else {
                     matched = foldedSources.contains { folded in
@@ -1313,8 +1348,9 @@ struct SurahPageReader<Controls: View>: View {
                 }
                 guard matched else { continue }
                 // A hamza the reader actually typed has to be present in the ayah, not folded away.
-                if let hamzaFilter, !hamzaFilter.matches(anyOf: [rawArabic]) { continue }
+                if pass == .typed, let hamzaFilter, !hamzaFilter.matches(anyOf: [rawArabic]) { continue }
                 if let letters, !letters.hold(in: letters.isArabic ? rawArabic : sources.joined(separator: " ")) { continue }
+                if let marks, TashkeelRank.verdict(marks, text: rawArabic) == .differs { continue }
                 result.append(MushafFindMatch(
                     pageIndex: index,
                     ref: HighlightedAyahRef(surahID: segment.surah.id, ayahID: ayah.id)
@@ -1525,6 +1561,11 @@ struct SurahPageReader<Controls: View>: View {
                     onRequestSheet: onRequestSheet,
                     actionsSheetAyah: actionsSheetAyah,
                     onShowSurahInfo: { headerInfoSurah = $0 },
+                    onTouch: {
+                        guard pageSearchFocused else { return false }
+                        endFindTyping()
+                        return true
+                    },
                     highlightedAyah: $highlightedAyah,
                     arrivalHighlight: arrivalHighlight,
                     onClearArrival: onClearArrival,
@@ -1853,6 +1894,10 @@ struct SurahPageReader<Controls: View>: View {
         guard selecting != selectRoom else { return }
         pagerBand.selectGeneration &+= 1
         let generation = pagerBand.selectGeneration
+        // A find that was open stays, its words lit to pick by, but its bar and its keyboard give way: both bars stand in
+        // this one row, and the find's covered the other's Copy, Share and Bookmark (Abu, 2027-01-01: "searching in page then
+        // selecting ayahs it's a little clunky and finicky"). Done brings it back, at the match on the page in front.
+        if selecting { endFindTyping() } else { standAtMatchOnScreen() }
         withAnimation(.easeIn(duration: mushafChromeFadeOut)) { selectVisible = false }
         DispatchQueue.main.asyncAfter(deadline: .now() + mushafChromeFadeOut) {
             guard pagerBand.selectGeneration == generation else { return }
@@ -2274,6 +2319,8 @@ struct SurahPageReader<Controls: View>: View {
             if suppressNextPageTurnClear {
                 suppressNextPageTurnClear = false
             } else if didSetInitialPage {
+                // The reader's own turn: what was typed is being looked through now, and the keyboard covers half the page.
+                endFindTyping()
                 // Only write when there is something to clear: `highlightedAyah` is the parent's state, so
                 // assigning nil over nil re-runs SurahView (and re-installs its toolbar title) on every
                 // single swipe.
@@ -2652,6 +2699,39 @@ struct SurahPageReader<Controls: View>: View {
         }
     }
 
+    /// The find holds a match on a page that is not in front.
+    private func findReachesPastPage(_ pages: [MushafPage]) -> Bool {
+        guard searchActive, findScope != .page, !widePending else { return false }
+        let onScreen = visiblePageIndices(around: pageIndex, in: pages)
+        return matchesOnPage(pages).contains { !onScreen.contains($0.pageIndex) }
+    }
+
+    /// Select mode's step through a find: to the next page with a match on it, since every match on the page in front is there to
+    /// be picked. The picked ayahs stay picked.
+    private func goToMatchingPage(_ delta: Int, pages: [MushafPage]) {
+        let onScreen = visiblePageIndices(around: pageIndex, in: pages)
+        let matches = matchesOnPage(pages)
+        guard let first = onScreen.first, let last = onScreen.last,
+              let found = delta > 0 ? matches.first(where: { $0.pageIndex > last }) ?? matches.first
+                                    : matches.last(where: { $0.pageIndex < first }) ?? matches.last,
+              !onScreen.contains(found.pageIndex) else { return }
+        settings.hapticFeedback()
+        currentMatchIndex = matches.firstIndex { $0.pageIndex == found.pageIndex } ?? 0
+        turnPage(to: found.pageIndex, in: pages, suppressClear: true)
+    }
+
+    /// Back from select mode to the find: at a match on the page in front, where the reader has got to.
+    private func standAtMatchOnScreen() {
+        guard searchActive, !widePending else { return }
+        let pages = MushafPagination.pages(quran: quranData.quran, qiraah: settings.displayQiraahForArabic)
+        let onScreen = visiblePageIndices(around: pageIndex, in: pages), matches = matchesOnPage(pages)
+        guard let here = matches.firstIndex(where: { onScreen.contains($0.pageIndex) }) else { return }
+        if !matches.indices.contains(currentMatchIndex) || !onScreen.contains(matches[currentMatchIndex].pageIndex) {
+            currentMatchIndex = here
+        }
+        highlightedAyah = matches[currentMatchIndex].ref
+    }
+
     /// Changes how far the find reaches, and takes its first match there. The surah is the one on
     /// screen, captured (see `findSurahID`). Not animated: an animated selection makes a segmented
     /// control's indicator slide, snap back and slide again.
@@ -2733,9 +2813,13 @@ struct SurahPageReader<Controls: View>: View {
             .frame(width: slot.width)
             // On the row's own line: the slot has the row's air over it and its ground under it.
             .position(x: slot.midX, y: slot.minY + SafeAreaInsetVStackSpacing.standard + footerHeight / 2 - lift)
-            .opacity(findBarVisible ? 1 : 0)
-            .allowsHitTesting(findBarVisible)
+            .opacity(showsFindBar ? 1 : 0)
+            .allowsHitTesting(showsFindBar)
+            .accessibilityHidden(!showsFindBar)
     }
+
+    /// The find bar is up, and select mode's bar is not in its row (`applySelecting`).
+    private var showsFindBar: Bool { findBarVisible && selectVisible && !selectRoom }
 
     /// The in-page find bar: the app's search field with its round ✕, the list reader's to the point (Abu,
     /// 2026-12-23: "Search for page looks hideous it should still match the same search bar"), and once
@@ -3111,9 +3195,17 @@ struct SurahPageReader<Controls: View>: View {
             .accessibilityHidden(findBarRoom || selectRoom)
             .overlay {
                 if selectRoom {
-                    bottomControls(.selection)
-                        .frame(height: footerHeight)
-                        .opacity(selectVisible ? 1 : 0)
+                    // With a find open that reaches past the page, the way to the next page it found something on.
+                    let steps = findReachesPastPage(pages)
+                    HStack(spacing: 8) {
+                        bottomControls(.selection(besideFind: steps))
+                        if steps {
+                            ReaderFindStepper(current: 0, count: 1, arrowsOnly: true) { goToMatchingPage($0, pages: pages) }
+                                .padding(.trailing, Self.findBarSideMargin)
+                        }
+                    }
+                    .frame(height: footerHeight)
+                    .opacity(selectVisible ? 1 : 0)
                 }
             }
             .background(Color.white.opacity(0.00001))
@@ -3439,8 +3531,9 @@ enum PageReaderControlsPart {
     /// The mini player: one row across a wide reader's whole width (`singleRow`), the stacked card over
     /// the controls row on a narrow one. `expanded` is the size the reader has given it room for.
     case nowPlaying(singleRow: Bool, expanded: Bool)
-    /// The search button, and select mode's bar in the row's place.
-    case search, selection
+    case search
+    /// Select mode's bar in the row's place; `besideFind`, with the find's arrows after it.
+    case selection(besideFind: Bool)
     /// The qiraah, as a part of the place (`ReaderPlaceBar`).
     case qiraah
 }
@@ -3495,6 +3588,8 @@ private struct MushafPageContent: View {
     /// A tapped surah heading in the page TEXT (the name/basmala where a surah begins mid-page): the
     /// READER presents the surah info sheet (`SurahPageReader.headerInfoSurah`), never this page.
     var onShowSurahInfo: ((Surah) -> Void)? = nil
+    /// A finger on the page: the reader puts the find's keyboard away, and says whether there was one.
+    var onTouch: (() -> Bool)? = nil
 
     /// The ayah the app is drawing attention to, shared with the list reader so a highlight survives a
     /// switch between reading modes. Tapping an ayah toggles it; opening to an ayah (last-read / search) or
@@ -4081,8 +4176,11 @@ private struct MushafPageContent: View {
                     testHidden: testHiddenOnPage,
                     baselineOffset: rendered.baselineOffset,
                     baselineBand: rendered.baselineBand,
-                    zoomsLikePDF: zoomable
+                    zoomsLikePDF: zoomable,
+                    onTapBeside: { _ = onTouch?() }
                 ) { surahID, ayahID in
+                    // A tap while the find is being typed puts the keyboard away.
+                    let wasTyping = onTouch?() ?? false
                     guard ayahRef(surahID: surahID, ayahID: ayahID) != nil else { return }
                     // Select mode: taps build the selection - ANY ayah on the page, whichever of the (up to
                     // two) surahs it belongs to - and never touch the reading mark.
@@ -4106,8 +4204,12 @@ private struct MushafPageContent: View {
                             return
                         }
                     }
+                    // The ayah the find has just lit: a tap is for it, not to put its light out.
+                    if wasTyping, highlightedAyah == HighlightedAyahRef(surahID: surahID, ayahID: ayahID) { return }
                     toggleHighlight(surahID: surahID, ayahID: ayahID)
                 } onLongPressAyah: { surahID, ayahID in
+                    // Before the sheet: a field still focused under it has its keyboard back the moment it closes.
+                    _ = onTouch?()
                     guard let ref = ayahRef(surahID: surahID, ayahID: ayahID) else { return }
                     settings.hapticFeedback()
                     // Select mode: a hold (or a right click) selects, the run from the ayah checked
@@ -4134,6 +4236,7 @@ private struct MushafPageContent: View {
                     }
                     onRequestSheet?(.actions, ref.0, ref.1)
                 } onTapHeading: { surahID in
+                    _ = onTouch?()
                     showSurahInfo(surahID: surahID)
                 } onDoubleTapWord: { surahID, ayahID, wordIndex in
                     presentWordMeaning(surahID: surahID, ayahID: ayahID, wordIndex: wordIndex)
@@ -4499,6 +4602,9 @@ struct MushafPageComposer {
     /// Each short section's word widths and the settings already settled for it, shared by every pass
     /// this composer runs (see `segmentSettings`).
     let sectionScratch = SectionScratch()
+    /// The height the page is being fitted to, which only its surah headings ask for (`SurahHeadingPlate.unit`). 0 when
+    /// it is fitted to none.
+    var roomHeight: CGFloat = 0
 
     private var isEnglish: Bool { config.pageLanguage.isEnglish }
     /// A prose page in a language that runs from right to left (Urdu, Persian).
@@ -4521,10 +4627,13 @@ struct MushafPageComposer {
         QuranFontCache.font(name: Settings.hafsUthmaniFontName, size: size) ?? .roundedSystemFont(ofSize: size)
     }
 
-    /// Mushaf pages 1 and 2 (al-Fatihah, and the opening of al-Baqarah). They used to be set fully centered
-    /// (short framed pages); now their body justifies like every other page - each line flush to both
-    /// margins EXCEPT the paragraph's last (user rule) - and only the English/system-font renders (which
-    /// can't justify, see `paragraph`) keep the centered setting.
+    /// Mushaf pages 1 and 2 (al-Fatihah, and the opening of al-Baqarah): a few large words, every line of them full to
+    /// both margins but the last, which is centered at its natural gaps (`setOpeningLines`). With four or five words to a
+    /// line, where the lines break decides everything: broken greedily at the largest size that fits, page 2 had a line of
+    /// three words flung across the page, more than an em between them (Abu, 2027-01-01: "weird ahh spacing for the first
+    /// two pages"). Every line centered instead, for a day, left both sides ragged ("it's chopped but the first 2 pages in
+    /// Al Quran are good"). So the lines fill, as in Al-Quran, and the page's size and its breaks are the ones that keep
+    /// the widest gap small (`openingSize`).
     private var isOpeningSpread: Bool { page.page <= 2 }
 
     /// Whether this page's body can be space-justified at all: only the Arabic set in a real Quranic face.
@@ -4545,7 +4654,7 @@ struct MushafPageComposer {
         }
     }
 
-    /// Justified everywhere (the opening spread exempts only its LAST line - see `spaceJustified`), so every
+    /// Justified everywhere but on the opening spread's last line (`setOpeningLines`), so every
     /// line reaches BOTH margins - that's what makes a trailing-aligned page look set rather than ragged.
     ///
     /// NOT justified when the text is in the system face. Justifying Arabic works by elongating the glyphs
@@ -4746,37 +4855,41 @@ struct MushafPageComposer {
         }
     }
 
-    /// The header a surah gets where it BEGINS: its name with the frame, the surah's number and its ayah count drawn
-    /// behind it, then the basmala in the panel under the frame (`SurahHeadingPlate`). Always centered, whatever the rest of
-    /// the page does. Al-Fatihah counts its basmala as ayah 1 and at-Tawbah has none, so both show the isti'adhah in
+    /// The header a surah gets where it BEGINS, on one line: its name at the start, by the medallion with its number, and
+    /// the basmala at the end, in the box drawn behind them (`SurahHeadingPlate`). Al-Fatihah counts its basmala as ayah 1 and at-Tawbah has none, so both show the isti'adhah in
     /// the ornament's place instead (see `firstAyahIsBasmala`).
     private func surahOpeningHeading(_ surah: Surah, size: CGFloat, width: CGFloat, leadingBreak: Bool,
                                      firstAyahIsBasmala: Bool = false) -> (text: NSAttributedString, nameRange: NSRange) {
         let accent = config.accent
         let heading = NSMutableAttributedString()
-        let ayahs = surah.numberOfAyahs(for: config.displayQiraah)
         let plate = SurahHeadingPlate(number: isEnglish ? String(surah.id) : arabicNumberString(from: surah.id),
-                                      ayahs: isEnglish ? String(ayahs) : arabicNumberString(from: ayahs),
-                                      accent: accent, leftToRight: isEnglish, size: size, width: width)
+                                      meaning: isEnglish ? surah.nameEnglish.shownMarks : nil, accent: accent, leftToRight: isEnglish,
+                                      unit: SurahHeadingPlate.unit(width: width, height: config.fitPage ? roomHeight : 0, letters: size),
+                                      width: width)
 
-        // The heading's lines have styles of their OWN, never the page's: the page's carries the fit's
+        // The heading's line has a style of its OWN, never the page's: the page's carries the fit's
         // `extraLineSpacing`, the leftover height spread between lines of text, and a heading that took it came apart.
         //
         // Direction follows the heading's language: an English heading in a right-to-left paragraph is reordered.
-        func line(height: CGFloat = 0, before: CGFloat = 0, after: CGFloat = 0) -> NSParagraphStyle {
+        func line(height: CGFloat = 0, before: CGFloat = 0, after: CGFloat = 0, inset: CGFloat = 0) -> NSParagraphStyle {
             let style = NSMutableParagraphStyle()
-            style.alignment = .center
+            // By its start, not to the right: a line set to the right is running text, and is stretched to the margins.
+            style.alignment = .natural
             style.baseWritingDirection = isEnglish ? .leftToRight : .rightToLeft
             style.minimumLineHeight = height
             style.maximumLineHeight = height
             style.paragraphSpacingBefore = before
             style.paragraphSpacing = after
+            style.firstLineHeadIndent = inset
+            // One line whatever a name measures.
+            style.lineBreakMode = .byClipping
             return style
         }
         /// The words' ink: what is centered in its box is what is seen, not the face's own line.
-        func ink(of text: String, _ font: UIFont) -> CGRect {
-            CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font])),
-                                       .useGlyphPathBounds)
+        func ink(_ text: String, _ font: UIFont) -> CGRect { SurahHeadingPlate.ink(of: text, font) }
+        func advance(_ text: String, _ font: UIFont) -> CGFloat {
+            CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font])),
+                                               nil, nil, nil))
         }
 
         // The page's text above it ends here.
@@ -4787,53 +4900,66 @@ struct MushafPageComposer {
 
         // The name honours Hide Tashkeel / Hide Dots like every other surah-name surface (list rows, toolbar title).
         // Through the config snapshot, not Settings.shared: the composer runs off-main.
-        var name = isEnglish ? "\(surah.nameTransliteration) \u{00B7} \(surah.nameEnglish)".shownMarks : surah.nameArabic
+        var name = isEnglish ? surah.nameTransliteration.shownMarks : surah.nameArabic
         if !isEnglish {
             if config.cleanArabicText { name = name.removingArabicDiacriticsAndSigns }
             if config.removeArabicDots { name = name.removingArabicDots }
         }
         func nameFont(_ points: CGFloat) -> UIFont {
-            isEnglish ? .systemFont(ofSize: points, weight: .semibold) : arabicFont(points)
+            isEnglish ? .roundedSystemFont(ofSize: points, weight: .semibold) : arabicFont(points)
         }
         var points = isEnglish ? plate.latinNameSize : plate.arabicNameSize
-        // Clear of the frame's lines on every side, whatever marks the name carries.
-        let natural = (name as NSString).size(withAttributes: [.font: nameFont(points)]).width
-        points *= min(1, plate.nameWidth / max(natural, 1), plate.nameHeight / max(ink(of: name, nameFont(points)).height, 1))
+        // Clear of the box's lines and of the basmala, whatever marks the name carries.
+        points *= min(1, plate.nameWidth / max(advance(name, nameFont(points)), 1),
+                      plate.wordHeight / max(ink(name, nameFont(points)).height, 1))
         let font = nameFont(points)
+        // Where the line's baseline goes: for the name's ink to stand in the middle of the box, or over its meaning.
+        let baseline = isEnglish ? plate.latinBaseline : plate.height / 2 + ink(name, font).midY
+        let row: [NSAttributedString.Key: Any] = [
+            .paragraphStyle: line(height: plate.height, before: leadingBreak ? plate.gap : 0,
+                                  after: isEnglish ? plate.gap + 1 : plate.gap, inset: plate.nameInset),
+            .mushafHeadingBaseline: baseline,
+        ]
 
         // The name's own range, for the player's tint (never the basmala).
         let nameRange = NSRange(location: heading.length, length: (name as NSString).length)
-        heading.append(NSAttributedString(string: name + "\n", attributes: [
-            .font: font,
-            .foregroundColor: accent,
-            .paragraphStyle: line(height: plate.height, before: leadingBreak ? plate.gap : 0),
-            // Where its baseline goes for its ink to stand in the middle of the frame.
-            .mushafHeadingBaseline: plate.height / 2 + ink(of: name, font).midY,
-        ]))
+        heading.append(NSAttributedString(string: name, attributes: row.merging([
+            .font: font, .foregroundColor: SurahHeadingPlate.ink,
+        ]) { $1 }))
 
-        // Under the name: the basmala ornament for an ordinary surah. Al-Fatihah whose first NUMBERED ayah IS the
+        // At the other end: the basmala ornament for an ordinary surah. Al-Fatihah whose first NUMBERED ayah IS the
         // basmala (Hafs and most countings: it prints right below as ayah 1), and at-Tawbah (no basmala at all), get
         // the isti'adhah instead, the same headers the list reader shows. A Fatiha whose first numbered ayah is
         // alhamdu (its basmala unnumbered) gets the basmala, again matching the list rule.
+        /// A phrase at the size it is the basmala's length at, if the box is tall enough for it.
+        func filling(_ text: String, _ font: (CGFloat) -> UIFont) -> (text: String, font: UIFont) {
+            let size = plate.basmalahWidth / 7, box = ink(text, font(size))
+            return (text, font(size * min(plate.basmalahWidth / max(advance(text, font(size)), 1), plate.wordHeight * 0.8 / max(box.height, 1))))
+        }
         let ornament: (text: String, font: UIFont)
         if surah.id == 9 || (surah.id == 1 && firstAyahIsBasmala) {
             // In the reader's own Arabic face (user rule: "just say audhubillahi mina... in the arabic font"). Its
-            // spaces are NO-BREAK, so it never splits mid-phrase. Its marks stand taller than the ornament, and it is
-            // brought down until the panel is the basmala's height.
-            let phrase = Self.taawwudhText.replacingOccurrences(of: " ", with: "\u{00A0}"), natural = plate.basmalahSize * 0.9
-            ornament = (phrase, arabicFont(natural * min(1, plate.basmalahSize / max(ink(of: phrase, arabicFont(natural)).height, 1))))
-        } else if let face = QuranFontCache.font(name: QuranGlyphFont.commonName, size: plate.basmalahSize) {
-            ornament = (QuranGlyphFont.bismillahOrnament, face)
+            // spaces are NO-BREAK, so it never splits mid-phrase.
+            ornament = filling(Self.taawwudhText.replacingOccurrences(of: " ", with: "\u{00A0}"), arabicFont)
+        } else if QuranFontCache.font(name: QuranGlyphFont.commonName, size: 20) != nil {
+            ornament = filling(QuranGlyphFont.bismillahOrnament) {
+                QuranFontCache.font(name: QuranGlyphFont.commonName, size: $0) ?? arabicFont($0)
+            }
         } else {
-            ornament = (Self.basmalaText, arabicFont(plate.basmalahSize * 0.75))
+            ornament = filling(Self.basmalaText, arabicFont)
         }
-        let words = ink(of: ornament.text, ornament.font), panel = plate.panelHeight(ink: words.height)
-        heading.append(NSAttributedString(string: ornament.text + "\n", attributes: [
-            .font: ornament.font,
-            .foregroundColor: accent,
-            .paragraphStyle: line(height: panel, after: isEnglish ? plate.gap + 1 : plate.gap),
-            .mushafHeadingBaseline: panel / 2 + words.midY,
-        ]))
+        // One space between them, as wide as what the name leaves.
+        let space = UIFont.systemFont(ofSize: 10)
+        let room = plate.width - plate.nameInset - plate.basmalahInset - advance(name, font) - advance(ornament.text, ornament.font)
+        heading.append(NSAttributedString(string: " ", attributes: row.merging([
+            .font: space, .tracking: max(room - advance(" ", space) - 0.5, 0),
+        ]) { $1 }))
+        // Each on its own ink: the basmala is lifted from the name's baseline to the middle of the box.
+        heading.append(NSAttributedString(string: ornament.text, attributes: row.merging([
+            .font: ornament.font, .foregroundColor: plate.accent,
+            .baselineOffset: baseline - plate.height / 2 - ink(ornament.text, ornament.font).midY,
+        ]) { $1 }))
+        heading.append(NSAttributedString(string: "\n", attributes: row.merging([.font: space]) { $1 }))
         heading.addAttribute(.mushafHeadingPlate, value: plate,
                              range: NSRange(location: blockStart, length: heading.length - blockStart))
         return (heading, nameRange)
@@ -4941,7 +5067,7 @@ struct MushafPageComposer {
                     : "\n﴿ \(continuingName) ﴾\n"
                 let headingStart = result.length
                 result.append(NSAttributedString(string: name, attributes: [
-                    .font: UIFont.systemFont(ofSize: max(size * 0.5, 12), weight: .semibold),
+                    .font: UIFont.roundedSystemFont(ofSize: max(size * 0.5, 12), weight: .semibold),
                     .foregroundColor: accent,
                     .paragraphStyle: paragraph(size, extraLineSpacing: extraLineSpacing, centered: true)
                 ]))
@@ -5055,14 +5181,11 @@ struct MushafPageComposer {
             }
         }
 
-        // The opening spread's LAST page line is set CENTERED - the classic framed look of the mushaf's
-        // first two pages (user rule: "first two pages make the last line centered always"). Done in BOTH
-        // compose paths (the justified plain compose and the `justified: false` colored one) with a swap
-        // that never changes the character count, so the transplant below and the ayah hit-test ranges
-        // stay index-aligned by construction.
-        var centeredClosingLine = false
+        // The opening spread's line breaks and its centered last line. Done in BOTH compose paths (the plain one
+        // that is measured and the `justified: false` colored one) with swaps that never change the character
+        // count, so the ayah hit-test ranges stay index-aligned by construction.
         if isOpeningSpread, isJustifiable, width > 0 {
-            centeredClosingLine = Self.centerLastLine(of: result, width: width)
+            Self.setOpeningLines(of: result, width: width, rebreaks: !printApplied)
         }
 
         // Justify the final compose in three passes: the page-wide loosening (`spaceTracking`, which DOES
@@ -5082,17 +5205,10 @@ struct MushafPageComposer {
             for segment in centeredSegments {
                 Self.centerClosingLine(of: balanced, segment: segment, width: width, bodySize: size)
             }
-            // The opening spread justifies too (user rule: its lines fill the measure like any page) but
-            // classically - greedy breaks - so the balance pass, which exists to make a STRETCHED closing
-            // line sane, stands down there.
-            if !isOpeningSpread, !printApplied {
+            if !printApplied, !isOpeningSpread {
                 Self.balanceLineBreaks(balanced, width: width, segments: fillableSegments, bodySize: size)
             }
-            // Once the last line is its own centered paragraph, every remaining right-aligned line - the
-            // body's new closing line included - fills to both margins like any other page; the centered
-            // tail is skipped by alignment. Only if the swap didn't land does the old exemption hold.
-            return (Self.spaceJustified(balanced, width: width,
-                                        exemptClosingLines: isOpeningSpread && !centeredClosingLine), ranges)
+            return (Self.spaceJustified(balanced, width: width), ranges)
         }
 
         return (result, ranges)
@@ -5128,6 +5244,8 @@ struct MushafPageComposer {
     private static let sparseGap = tuned("sectionSparseGap", 0.4)
     /// What a section grown to fill its lines may still need per gap to count as cured.
     private static let settledGap = tuned("sectionSettledGap", 0.3)
+    /// And what its loosest line may, where it could be set on one line fewer instead.
+    private static let looseLine = tuned("sectionLooseLine", 0.45)
     /// The sizes a section may take against the page's. A change inside the near pair is taken
     /// first, whichever way it goes; the far pair is the limit.
     private static let nearShrink = tuned("sectionNearShrink", 0.93)
@@ -5139,6 +5257,11 @@ struct MushafPageComposer {
     /// take the centered line a surah's end takes; one line fewer, as the print sets it, is what is
     /// left. Page 520's opening of adh-Dhariyat needs 0.83 to sit on the print's two lines.
     private static let deepShrinkFloor = tuned("sectionDeepShrinkFloor", 0.80)
+    /// How small a section may be set for one loose line alone, and the letters it must keep, as a part of the measure: an
+    /// ordinary page's (24.4 points on 386). Without the second, nine pages gave up to 17% of a surah's letters for gaps
+    /// nobody had minded; with it, only a page of short surahs has the room (600 and 604, 2027-01-01).
+    private static let looseShrinkFloor = tuned("sectionLooseShrinkFloor", 0.78)
+    private static let looseLetters = tuned("sectionLooseLetters", 0.0632)
     /// The thresholds above, each overridable from a launch argument of its name in DEBUG
     /// (`-sectionShrinkFloor 0.9`), so a change can be measured with `-auditPageStretch` and looked
     /// at without a rebuild. `-sectionSettingsOff YES` sets every section the old way.
@@ -5159,7 +5282,7 @@ struct MushafPageComposer {
         #if DEBUG
         let keys = ["sectionSparseGap", "sectionSettledGap", "sectionNearShrink", "sectionNearGrowth",
                     "sectionShrinkFloor", "sectionGrowthCeiling", "sectionDeepShrinkFloor", "sectionSettingsOff",
-                    "pageLineBox"]
+                    "pageLineBox", "sectionLooseLine", "sectionLooseShrinkFloor", "sectionLooseLetters"]
         return keys.compactMap { key in
             UserDefaults.standard.object(forKey: key).map { "\(key)=\($0)" }
         }.joined(separator: ",")
@@ -5195,6 +5318,8 @@ struct MushafPageComposer {
         let between: [CGFloat]
         /// Words and numbers: one fewer than this is the section's gaps.
         let tokens: Int
+        /// The gaps inside each unit: a number's, from its word.
+        let inner: [Int]
     }
 
     /// An ayah's number ornament with the glue that ties it to the ayah's last word and the space
@@ -5285,19 +5410,24 @@ struct MushafPageComposer {
         }
         var units: [CGFloat] = []
         var between: [CGFloat] = []
+        var inner: [Int] = [], within = 0
         var current = widths[0]
         for g in gaps.indices {
             // Nothing breaks in front of the glue's joiner: the number rides with its word.
             if string.character(at: words[g + 1].location) == AyahNumberGlue.joiner {
                 current += gapWidths[g] + widths[g + 1]
+                within += 1
             } else {
                 units.append(current)
+                inner.append(within)
+                within = 0
                 between.append(gapWidths[g])
                 current = widths[g + 1]
             }
         }
         units.append(current)
-        return remember(SectionModel(units: units, between: between, tokens: words.count))
+        inner.append(within)
+        return remember(SectionModel(units: units, between: between, tokens: words.count, inner: inner))
     }
 
     /// The lines a section's units break into, greedily, with every advance scaled by `factor`, and
@@ -5318,6 +5448,28 @@ struct MushafPageComposer {
             }
         }
         return (lines, slack + max(measure - line, 0))
+    }
+
+    /// What the loosest line's gaps open by when the section is broken into `lines` lines as evenly as it can be.
+    private static func loosestLine(_ model: SectionModel, factor: CGFloat, measure: CGFloat, lines: Int) -> CGFloat {
+        let count = model.units.count
+        // The best so far for the first n units, one line more on every pass.
+        var best = [CGFloat](repeating: .infinity, count: count + 1)
+        best[0] = 0
+        for _ in 0..<max(lines, 1) {
+            var next = [CGFloat](repeating: .infinity, count: count + 1)
+            for start in 0..<count where best[start] < .infinity {
+                var line: CGFloat = 0, gaps = -1
+                for end in start..<count {
+                    line += (model.units[end] + (end > start ? model.between[end - 1] : 0)) * factor
+                    gaps += 1 + model.inner[end]
+                    guard line <= measure else { break }
+                    next[end + 1] = min(next[end + 1], max(best[start], (measure - line) / CGFloat(max(gaps, 1))))
+                }
+            }
+            best = next
+        }
+        return best[count]
     }
 
     /// How every section of the page is set at `size` on a measure of `width`. A pure function of the
@@ -5370,7 +5522,10 @@ struct MushafPageComposer {
             set.slack / CGFloat(max(model.tokens - set.lines, 1))
         }
         let natural = lines(at: 1)
-        guard opening(natural) > Self.sparseGap * size else { return SegmentSetting() }
+        let sparse = opening(natural) > Self.sparseGap * size
+        // Full on average, with one line flung wide among good ones: only a line fewer is tried (below).
+        let loosest = sparse ? 0 : Self.loosestLine(model, factor: base, measure: measure, lines: natural.lines)
+        guard sparse || loosest > Self.looseLine * size else { return SegmentSetting() }
 
         /// The largest scale from `low` to `high` at which the section takes no more than `target` lines.
         func largestScale(from low: CGFloat, to high: CGFloat, lines target: Int) -> CGFloat? {
@@ -5399,6 +5554,16 @@ struct MushafPageComposer {
         guard Self.lineCount(of: plainSectionText(segment, size: size), width: width) == natural.lines
         else { return SegmentSetting() }
 
+        if !sparse {
+            // Page 604's an-Nas at the page's own size: four lines, the first with five words across the page (2027-01-01).
+            guard natural.lines > 1,
+                  let k = largestScale(from: Self.looseShrinkFloor, to: 0.999, lines: natural.lines - 1),
+                  let scale = verified(k, lines: natural.lines - 1), size * scale >= Self.looseLetters * width,
+                  Self.loosestLine(model, factor: base * scale, measure: measure, lines: natural.lines - 1) < loosest * scale * 0.7
+            else { return SegmentSetting() }
+            return SegmentSetting(scale: scale)
+        }
+
         let shrink = natural.lines > 1
             ? largestScale(from: Self.shrinkFloor, to: 0.999, lines: natural.lines - 1) : nil
         /// Growth within `ceiling` that leaves the section's own lines full, if there is any.
@@ -5409,7 +5574,12 @@ struct MushafPageComposer {
         }
         var ladder: [(scale: CGFloat, lines: Int)] = []
         if let shrink, shrink >= Self.nearShrink { ladder.append((shrink, natural.lines - 1)) }
-        if let k = growth(within: Self.nearGrowth) { ladder.append((k, natural.lines)) }
+        // Full on the whole can still be one line flung wide over three good ones: page 604's an-Nas, grown to four lines, opened
+        // with five words across the page (2027-01-01). Where a line fewer is within reach, that is taken instead.
+        if let k = growth(within: Self.nearGrowth),
+           shrink == nil || Self.loosestLine(model, factor: base * k, measure: measure, lines: natural.lines) <= Self.looseLine * size * k {
+            ladder.append((k, natural.lines))
+        }
         if let shrink, shrink < Self.nearShrink { ladder.append((shrink, natural.lines - 1)) }
         if let k = growth(within: Self.growthCeiling) { ladder.append((k, natural.lines)) }
         for step in ladder {
@@ -5534,52 +5704,158 @@ struct MushafPageComposer {
         text.addAttribute(.mushafCenteredTail, value: true, range: tail)
     }
 
+    /// Opening spread only: the page's lines broken where its gaps stay smallest (`rebreaks`; not where the print's own
+    /// breaks are set), and its last line made a paragraph of its own and centered. The lines above it are then filled to
+    /// both margins like any other page's (`spaceJustified`, which leaves a centered line alone).
+    private static func setOpeningLines(of text: NSMutableAttributedString, width: CGFloat, rebreaks: Bool) {
+        let string = text.string as NSString
+        var cursor = 0
+        while rebreaks, cursor < string.length {
+            let body = string.paragraphRange(for: NSRange(location: cursor, length: 0))
+            cursor = max(NSMaxRange(body), cursor + 1)
+            guard body.length > 0,
+                  let style = text.attribute(.paragraphStyle, at: body.location, effectiveRange: nil) as? NSParagraphStyle,
+                  style.alignment == .right else { continue }
+            let words = text.attributedSubstring(from: body)
+            let model = OpeningLines(words)
+            guard let set = model.set(scale: 1, width: width) else { continue }
+            // Each break SPACE is replaced, in place, by a line separator: same character count, one paragraph.
+            let broken = NSMutableAttributedString(attributedString: words)
+            for space in set.breaks { broken.replaceCharacters(in: NSRange(location: space, length: 1), with: "\u{2028}") }
+            // As the words were measured and as the page lays them out have to agree, and the page was fitted with as many
+            // lines as the greedy breaks give it: otherwise those stay.
+            guard lineCount(of: broken, width: width) == set.breaks.count + 1,
+                  set.breaks.count < lineCount(of: words, width: width) else { continue }
+            for space in set.breaks {
+                text.replaceCharacters(in: NSRange(location: body.location + space, length: 1), with: "\u{2028}")
+            }
+        }
+        centerLastLine(of: text, width: width)
+    }
+
     /// Opening spread only: turns the page's final soft wrap into a hard break and centers the tail.
     ///
-    /// The break SPACE is REPLACED, in place, by a newline - same character count, so every ayah
-    /// hit-test range and the off-main justification transplant's indices survive untouched. The new
-    /// tail paragraph keeps the pinned line box and the page's line spacing, and takes nothing more:
-    /// TextKit sets `lineSpacing` under every line, a paragraph's last included, so the split removes
-    /// none of it and the last line sits exactly where it did. (Until 2026-12-12 the tail also
-    /// carried `paragraphSpacingBefore` equal to the line spacing, to make up for spacing the split
-    /// was thought to remove. That was one gap too many: page 2 drew its last line that much lower
-    /// and stood that much taller than the height it had been fitted to.)
-    /// Returns whether the swap landed - a single-line paragraph, or a last line that opens a paragraph
-    /// of its own already, has no break space to absorb and keeps its natural setting.
-    @discardableResult
-    private static func centerLastLine(of text: NSMutableAttributedString, width: CGFloat) -> Bool {
+    /// The break is REPLACED, in place, by a newline: same character count, so every ayah hit-test range and the
+    /// off-main justification transplant's indices survive untouched. The new paragraph keeps the pinned line box and the
+    /// page's line spacing, and takes nothing more: TextKit sets `lineSpacing` under every line, a paragraph's last
+    /// included, so the split removes none of it and the last line sits exactly where it did.
+    /// A single-line paragraph, or a last line that opens a paragraph of its own already, keeps its natural setting.
+    private static func centerLastLine(of text: NSMutableAttributedString, width: CGFloat) {
         // Bound as a whole: NSLayoutManager does not retain its NSTextStorage.
         let stack = layoutStack(for: text, width: width)
-        let manager = stack.manager
-        guard manager.numberOfGlyphs > 0 else { return false }
+        var last = NSRange(), glyph = 0
+        while glyph < stack.manager.numberOfGlyphs {
+            var line = NSRange()
+            stack.manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &line)
+            last = stack.manager.characterRange(forGlyphRange: line, actualGlyphRange: nil)
+            glyph = NSMaxRange(line)
+        }
+        let string = text.string as NSString, start = last.location
+        // Only running text that wrapped off a space.
+        guard start > 0, start < string.length, [0x20, 0x2028].contains(string.character(at: start - 1)),
+              let style = text.attribute(.paragraphStyle, at: start, effectiveRange: nil) as? NSParagraphStyle,
+              style.alignment == .right,
+              let centered = style.mutableCopy() as? NSMutableParagraphStyle else { return }
+        text.replaceCharacters(in: NSRange(location: start - 1, length: 1), with: "\n")
+        centered.alignment = .center
+        let tail = NSRange(location: start, length: text.length - start)
+        text.addAttribute(.paragraphStyle, value: centered, range: tail)
+        // An inert mark: the wash of a lit ayah runs out to the margins on this line too (`MushafPageLayoutManager`).
+        text.addAttribute(.mushafWashFillsMeasure, value: true, range: tail)
+    }
 
-        var lastLineRange = NSRange()
-        var glyph = 0
-        while glyph < manager.numberOfGlyphs {
-            var lineGlyphRange = NSRange()
-            manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &lineGlyphRange)
-            lastLineRange = manager.characterRange(forGlyphRange: lineGlyphRange, actualGlyphRange: nil)
-            glyph = NSMaxRange(lineGlyphRange)
+    /// The size an opening page is set at: the largest, from `largest` down, whose widest word gap is as good as the
+    /// best within reach. A point or two of size moves the words from line to line, and page 2 set at the largest size
+    /// that fits opens its gaps twice as wide as it does two points smaller.
+    private func openingSize(upTo largest: CGFloat, width: CGFloat) -> CGFloat {
+        guard page.segments.count == 1, let segment = page.segments.first, largest > 1 else { return largest }
+        let text = plainSectionText(segment, size: largest)
+        let model = OpeningLines(text), room = Self.lineCount(of: text, width: width)
+        let tried = stride(from: CGFloat(1), through: Self.openingFloor, by: -0.005).compactMap { scale -> (scale: CGFloat, widest: CGFloat)? in
+            guard let set = model.set(scale: scale, width: width), set.breaks.count < room else { return nil }
+            return (scale, set.widest / (largest * scale))
+        }
+        guard let best = tried.map(\.widest).min(),
+              let chosen = tried.first(where: { $0.widest <= best + Self.openingGrace }) else { return largest }
+        return (largest * chosen.scale * 100).rounded(.down) / 100
+    }
+    /// The smallest an opening page is set for the sake of its gaps, against the largest that fits.
+    private static let openingFloor = tuned("sectionOpeningFloor", 0.86)
+    /// How much wider than the best its widest gap may be, in ems, for larger letters.
+    private static let openingGrace = tuned("sectionOpeningGrace", 0.03)
+
+    /// The words of an opening page as its line breaker sees them: measured once, and set at any size by a factor.
+    private struct OpeningLines {
+        /// Where each unbreakable unit begins in the text: at the space before it. An ayah's number is held to the word
+        /// before it by the glue's joiner.
+        private var starts = [0]
+        /// How far along the whole text each unit begins, and the text's whole length last.
+        private var reach: [CGFloat] = [0]
+        /// The word gaps before each unit, its own inner ones included, counted from the start of the text.
+        private var gaps = [0]
+        private var space: CGFloat = 0
+
+        init(_ source: NSAttributedString) {
+            var end = source.length
+            let string = source.string as NSString
+            while end > 0, [0x20, 0x0A].contains(string.character(at: end - 1)) { end -= 1 }
+            for c in 1..<max(end, 1) where AyahNumberGlue.isBreakableSpace(string, at: c) { starts.append(c) }
+            // The advances the page is drawn with. (`NSAttributedString.size()` came out about a fiftieth wider on these
+            // words, and refused page 1 the size it fits at.)
+            func advance(_ from: Int, _ to: Int) -> CGFloat {
+                guard to > from else { return 0 }
+                let run = source.attributedSubstring(from: NSRange(location: from, length: to - from))
+                return CGFloat(CTLineGetTypographicBounds(CTLineCreateWithAttributedString(run), nil, nil, nil))
+            }
+            for (index, start) in starts.enumerated() {
+                let next = index + 1 < starts.count ? starts[index + 1] : end
+                reach.append(reach[index] + advance(start, next))
+                gaps.append(gaps[index] + (start..<next).reduce(0) { $0 + (string.character(at: $1) == 0x20 ? 1 : 0) })
+            }
+            if starts.count > 1 { space = advance(starts[1], starts[1] + 1) }
         }
 
-        let string = text.string as NSString
-        let lineStart = lastLineRange.location
-        // Only a RUNNING-TEXT last line (right-aligned body) that wrapped off a space is centered.
-        guard lineStart > 0, lineStart < string.length,
-              [0x20, 0x2028].contains(string.character(at: lineStart - 1)),
-              let style = text.attribute(.paragraphStyle, at: lineStart, effectiveRange: nil) as? NSParagraphStyle,
-              style.alignment == .right,
-              let centered = style.mutableCopy() as? NSMutableParagraphStyle else { return false }
+        /// The fewest lines the words take at `scale`, broken so that the widest gap of any line but the last is as small
+        /// as it can be, and then the sum of the gaps' squares. The last line is not a stray word: a third of the measure.
+        /// - Returns: The spaces to break at, and the widest gap in points; nil for a text of one line.
+        func set(scale: CGFloat, width: CGFloat) -> (breaks: [Int], widest: CGFloat)? {
+            // A hair under the measure: at the largest size that fits, one line is as wide as the page.
+            let count = starts.count, measure = width - 0.02
+            func length(_ from: Int, _ to: Int) -> CGFloat { (reach[to] - reach[from] - (from > 0 ? space : 0)) * scale }
+            func opening(_ from: Int, _ to: Int) -> CGFloat {
+                let gaps = gaps[to] - gaps[from] - (from > 0 ? 1 : 0)
+                return gaps > 0 ? max(width - length(from, to), 0) / CGFloat(gaps) : width
+            }
+            var lines = 1, line = 0
+            for unit in 1..<max(count, 1) where length(line, unit + 1) > measure { lines += 1; line = unit }
+            guard lines > 1, count > lines else { return nil }
 
-        text.replaceCharacters(in: NSRange(location: lineStart - 1, length: 1), with: "\n")
-
-        centered.alignment = .center
-        let tail = NSRange(location: lineStart, length: text.length - lineStart)
-        text.addAttribute(.paragraphStyle, value: centered, range: tail)
-        // A color attribute only: it tells `MushafPageLayoutManager` to run this line's washes out to
-        // the margins, and moves no glyph.
-        text.addAttribute(.mushafWashFillsMeasure, value: true, range: tail)
-        return true
+            typealias Step = (widest: CGFloat, squares: CGFloat, from: Int)
+            let never: Step = (.infinity, .infinity, 0)
+            var best = [[Step]](repeating: [Step](repeating: never, count: count + 1), count: lines + 1)
+            best[0][0] = (0, 0, 0)
+            for line in 1..<lines {
+                for end in line..<count {
+                    for start in (line - 1)..<end where best[line - 1][start].widest < .infinity && length(start, end) <= measure {
+                        let gap = opening(start, end), before = best[line - 1][start]
+                        let step: Step = (max(before.widest, gap), before.squares + gap * gap, start)
+                        if (step.widest, step.squares) < (best[line][end].widest, best[line][end].squares) { best[line][end] = step }
+                    }
+                }
+            }
+            let closing = (lines - 1..<count).filter { length($0, count) <= measure && best[lines - 1][$0].widest < .infinity }
+            let full = closing.filter { length($0, count) >= measure / 3 }
+            guard let last = (full.isEmpty ? closing : full).min(by: {
+                let a = best[lines - 1][$0], b = best[lines - 1][$1]
+                return (a.widest, a.squares) < (b.widest, b.squares)
+            }) else { return nil }
+            var breaks: [Int] = [], end = last
+            for line in stride(from: lines - 1, to: 0, by: -1) {
+                breaks.append(starts[end])
+                end = best[line][end].from
+            }
+            return (breaks, best[lines - 1][last].widest)
+        }
     }
 
     /// The page-wide justification - loosening, balanced re-breaks, margin top-up - computed on the PLAIN
@@ -5638,10 +5914,7 @@ struct MushafPageComposer {
     /// wants every line flush to both margins, never centered, never left short. Headings keep their own
     /// centering; the only line left untouched is one with no gaps at all (a single word, nothing to
     /// stretch - it sits at the right margin, where reading starts).
-    /// `exemptClosingLines` (the opening spread): each right-aligned paragraph's LAST line keeps its natural
-    /// setting instead of being stretched - classic justification, where only full lines reach the margin.
-    private static func spaceJustified(_ source: NSAttributedString, width: CGFloat,
-                                       exemptClosingLines: Bool = false) -> NSAttributedString {
+    private static func spaceJustified(_ source: NSAttributedString, width: CGFloat) -> NSAttributedString {
         // The whole stack stays bound: NSLayoutManager does NOT retain its NSTextStorage, so discarding the
         // storage would tear the layout down under the queries below.
         let stack = layoutStack(for: source, width: width)
@@ -5678,18 +5951,6 @@ struct MushafPageComposer {
 
                 // A line the print leaves short (print-matched pages): keep it natural.
                 if source.attribute(.mushafNaturalLine, at: charRange.location, effectiveRange: nil) != nil { continue }
-
-                // Opening spread: the paragraph's closing line keeps its natural setting.
-                if exemptClosingLines {
-                    let para = string.paragraphRange(for: NSRange(location: charRange.location, length: 0))
-                    var paraContentEnd = NSMaxRange(para)
-                    while paraContentEnd > para.location,
-                          let scalar = Unicode.Scalar(string.character(at: paraContentEnd - 1)),
-                          CharacterSet.whitespacesAndNewlines.contains(scalar) {
-                        paraContentEnd -= 1
-                    }
-                    if NSMaxRange(charRange) >= paraContentEnd { continue }
-                }
 
                 let lineEnd = NSMaxRange(charRange)
 
@@ -6659,6 +6920,7 @@ struct MushafPageComposer {
         // step larger and the page a point taller (page 587 came out 0.7pt over its budget). Only
         // on such a page, the rounded size is laid out too, and the proven one kept if it does not fit.
         let rounded = (lo * 100).rounded(.down) / 100
+        if isOpeningSpread, isJustifiable { return openingSize(upTo: rounded, width: availableWidth) }
         if rounded != lo,
            segmentSettings(size: rounded, width: availableWidth).contains(where: { $0 != SegmentSetting() }),
            Self.layoutHeight(of: attributed(size: rounded, colored: false, planWidth: availableWidth).text,
@@ -6734,7 +6996,7 @@ enum MushafPageRenderCache {
         guard fitTraceEnabled else { return }
         NSLog("FITTRACE %@", message())
     }
-    /// "-slowFits <ms>": every fit on a lane takes this much longer. The Mac behind a simulator fits a
+    /// "-slowFits <ms>": every fit on a lane, and every page of the book's sweep, takes this much longer. The Mac behind a simulator fits a
     /// page several times faster than a phone does under load or in Low Power Mode, so a run of page
     /// turns never outruns the ring there and the cold paths go unseen.
     nonisolated private static let debugSlowFitSeconds: TimeInterval = {
@@ -7037,7 +7299,10 @@ enum MushafPageRenderCache {
     // 22, 23: the tighter line box and the narrower margins (`fittedLineBox`, `textPadding`).
     // 24 to 26: that frame is shorter, and the basmala stands in a panel of its own under it.
     // 27: the title and the basmala together take no more height than the heading before the frame did.
-    nonisolated private static let fitterVersion = 27
+    // 28: مَآ is as narrow as the King Fahd Complex draws it again (`part_alef_madda`), 0.06 em less a word.
+    // 29: a surah's heading is one height on every page (`SurahHeadingPlate.unit`), and pages 1 and 2 are centered.
+    // 30, 31: that heading has more air in it (`SurahHeadingPlate.Look`), and no section is grown around one loose line.
+    nonisolated private static let fitterVersion = 37
 
     nonisolated private static let persistedMetricsSalt: String = {
         let os = ProcessInfo.processInfo.operatingSystemVersion
@@ -7071,6 +7336,10 @@ enum MushafPageRenderCache {
     nonisolated private static func loadPersistedMetricsIfNeeded_locked() {
         guard !persistedMetricsLoaded else { return }
         persistedMetricsLoaded = true
+        #if DEBUG
+        // "-slowFits" is a phone that has not met these pages: what an earlier launch stored stays unread.
+        if debugSlowFitSeconds > 0 { return }
+        #endif
         guard let url = persistedMetricsURL,
               let data = try? Data(contentsOf: url),
               let raw = (try? PropertyListSerialization.propertyList(from: data, options: [], format: nil)) as? [String: Any],
@@ -7346,7 +7615,7 @@ enum MushafPageRenderCache {
             if debugSlowFitSeconds > 0 { Thread.sleep(forTimeInterval: debugSlowFitSeconds) }
             #endif
 
-            let composer = MushafPageComposer(page: page, config: config)
+            let composer = MushafPageComposer(page: page, config: config, roomHeight: height)
             let metrics = fitMetricsUsingStore(composer: composer, width: width, height: height)
             let fitted = Date()
             // The justification (segment layouts, break probes, margin top-ups) is the expensive half of
@@ -7899,7 +8168,7 @@ enum MushafPageRenderCache {
 
         if product == nil {
             let config = config ?? MushafComposeConfig.current()
-            let composer = MushafPageComposer(page: page, config: config)
+            let composer = MushafPageComposer(page: page, config: config, roomHeight: height)
             let metrics = fitMetricsUsingStore(composer: composer, width: width, height: height)
             let justification = composer.justification(size: metrics.size, extraLineSpacing: metrics.extraSpacing,
                                                        width: width, spaceTracking: metrics.spaceTracking)
@@ -8096,11 +8365,15 @@ enum MushafPageRenderCache {
                 let page = pages[pick]
                 let key = metricsKey(page: page, width: geometry.width, height: geometry.height, config: config)
                 guard persistedMetrics(for: key) == nil else { continue }
+                #if DEBUG
+                // A slow phone is slow here too, or every page has its size before a swipe can reach it.
+                if debugSlowFitSeconds > 0 { Thread.sleep(forTimeInterval: debugSlowFitSeconds) }
+                #endif
                 // A pool per page: the whole sweep is ONE block, and a queue drains nothing until its block
                 // returns, so every page's TextKit leftovers (about 0.8 MB each, measured 2026-12-22) stayed
                 // until page 604, in the reader's first minutes, with the player already running beside it.
                 autoreleasepool {
-                    let composer = MushafPageComposer(page: page, config: config)
+                    let composer = MushafPageComposer(page: page, config: config, roomHeight: geometry.height)
                     _ = fitMetricsUsingStore(composer: composer, width: geometry.width, height: geometry.height)
                 }
                 searched += 1
@@ -9158,7 +9431,7 @@ final class PageZoomScrollView: UIScrollView {
 }
 
 extension NSAttributedString.Key {
-    /// On a centered closing line (the opening spread's, and a short section's that ends its surah):
+    /// On a centered line (all of the opening spread's, and a short section's last that ends its surah):
     /// its background washes fill to the margins.
     static let mushafWashFillsMeasure = NSAttributedString.Key("mushafWashFillsMeasure")
     /// On a short section's centered closing line (`MushafPageComposer.centerClosingLine`), so the
@@ -9176,7 +9449,7 @@ extension NSAttributedString.Key {
     static let mushafWashUnderTint = NSAttributedString.Key("mushafWashUnderTint")
     /// On a surah's heading, its name and the basmala under it: what is drawn around them (`SurahHeadingPlate`).
     static let mushafHeadingPlate = NSAttributedString.Key("mushafHeadingPlate")
-    /// On a heading's name: how far under the top of its line the baseline goes, a CGFloat.
+    /// On a heading: how far under the top of its line the name's baseline goes, a CGFloat.
     static let mushafHeadingBaseline = NSAttributedString.Key("mushafHeadingBaseline")
 }
 
@@ -9254,7 +9527,7 @@ extension NSLayoutManager {
 /// (`reachBelowThePage`): shorter under its words than over them, with its corners whole. Cut by
 /// the band instead, the block ended square, as if it ran on.
 ///
-/// **The centered closing line** (the opening spread's, a short section's) ends short of both
+/// **A centered line** (the opening spread's, a short section's last) ends short of both
 /// margins. A WASH that reaches the line's ink on a side is carried to that margin, so a lit
 /// passage closes square (Abu, 2026-09-20: "broken for first 2 pages cause it's centered"). A TINT
 /// keeps to its ayah there as on every other line.
@@ -9309,6 +9582,8 @@ final class MushafPageLayoutManager: NSLayoutManager {
         let leading: CGFloat
         /// A centered closing line, whose washes fill to the margins.
         let fillsMeasure: Bool
+        /// A line of a page set in the middle at its own width (the two opening pages): its paint ends with its words.
+        let isCentered: Bool
         let leftToRight: Bool
         /// The row its paint fills.
         var top: CGFloat = 0
@@ -9401,18 +9676,12 @@ final class MushafPageLayoutManager: NSLayoutManager {
         let drawn = characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
         storage.enumerateAttribute(.mushafHeadingPlate, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
             guard let plate = value as? SurahHeadingPlate, NSIntersectionRange(range, drawn).length > 0 else { return }
-            let name = (storage.string as NSString).paragraphRange(for: NSRange(location: range.location, length: 0))
-            let nameGlyphs = glyphRange(forCharacterRange: NSRange(location: name.location, length: max(name.length - 1, 1)),
-                                        actualCharacterRange: nil)
-            let blockGlyphs = glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-            guard nameGlyphs.length > 0, blockGlyphs.length > 0 else { return }
-            // The fragment holds the space over a paragraph too: the name's line is the plate's height at its foot.
-            let fragment = lineFragmentRect(forGlyphAt: nameGlyphs.location, effectiveRange: nil)
-            let used = lineFragmentUsedRect(forGlyphAt: nameGlyphs.location, effectiveRange: nil)
-            let line = CGRect(x: fragment.minX, y: used.maxY - plate.height, width: fragment.width, height: plate.height)
-            let last = lineFragmentUsedRect(forGlyphAt: NSMaxRange(blockGlyphs) - 1, effectiveRange: nil)
-            let block = CGRect(x: fragment.minX, y: line.minY, width: fragment.width, height: max(last.maxY - line.minY, line.height))
-            plate.draw(in: context, block: block, line: line)
+            let glyph = glyphIndexForCharacter(at: range.location)
+            guard glyph < numberOfGlyphs else { return }
+            // The fragment holds the space over a paragraph too: the heading's row is the plate's height at its foot.
+            let used = lineFragmentUsedRect(forGlyphAt: glyph, effectiveRange: nil)
+            let column = textContainer(forGlyphAt: glyph, effectiveRange: nil)?.size.width ?? plate.width
+            plate.draw(in: context, row: CGRect(x: 0, y: used.maxY - plate.height, width: column, height: plate.height))
         }
     }
 
@@ -9536,7 +9805,9 @@ final class MushafPageLayoutManager: NSLayoutManager {
                 enumerateEnclosingRects(forGlyphRange: glyphs,
                                         withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0),
                                         in: container) { rect, _ in
-                    let minX = max(rect.minX, line.fragment.minX), maxX = min(rect.maxX, line.fragment.maxX)
+                    // A run that goes on into the next line is given the rest of this one, to the margin.
+                    let bounds = line.isCentered ? line.used : line.fragment
+                    let minX = max(rect.minX, bounds.minX), maxX = min(rect.maxX, bounds.maxX)
                     if maxX > minX { stretches.append((minX, maxX)) }
                 }
                 stretches.sort { $0.minX < $1.minX }
@@ -9623,6 +9894,7 @@ final class MushafPageLayoutManager: NSLayoutManager {
             var box = fragment.height
             var leading: CGFloat = 0
             var fillsMeasure = false
+            var isCentered = false
             var leftToRight = false
             if characters.location < storage.length {
                 let attributes = storage.attributes(at: characters.location, effectiveRange: nil)
@@ -9634,6 +9906,7 @@ final class MushafPageLayoutManager: NSLayoutManager {
                         box = style.maximumLineHeight
                         if !isHeading {
                             isRunningText = true
+                            isCentered = style.alignment == .center && !fillsMeasure
                             leading = max(0, style.lineSpacing)
                         }
                     }
@@ -9641,7 +9914,7 @@ final class MushafPageLayoutManager: NSLayoutManager {
             }
             lines.append(Line(fragment: fragment, used: used, glyphs: glyphs, characters: characters,
                               isRunningText: isRunningText, isHeading: isHeading, box: box, leading: leading,
-                              fillsMeasure: fillsMeasure, leftToRight: leftToRight,
+                              fillsMeasure: fillsMeasure, isCentered: isCentered, leftToRight: leftToRight,
                               top: fragment.minY, bottom: fragment.maxY))
         }
         return lines
@@ -9920,6 +10193,8 @@ struct MushafPageTextView: UIViewRepresentable {
     /// that overflows into a scroll container keeps the old transient magnifier instead (a persistent
     /// zoom inside a vertical scroller fights its pan).
     var zoomsLikePDF: Bool = false
+    /// A tap beside the text, which marks nothing.
+    var onTapBeside: (() -> Void)? = nil
     let onTapAyah: (Int, Int) -> Void
     let onLongPressAyah: (Int, Int) -> Void
     /// A tap on a surah heading (name/basmala) - passes the surah's id.
@@ -10442,6 +10717,7 @@ struct MushafPageTextView: UIViewRepresentable {
         context.coordinator.onTapAyah = onTapAyah
         context.coordinator.onLongPressAyah = onLongPressAyah
         context.coordinator.onTapHeading = onTapHeading
+        context.coordinator.onTapBeside = onTapBeside
         context.coordinator.onDoubleTapWord = onDoubleTapWord
         // Before any text assignment below, so the relayout it triggers already sees the new values.
         context.coordinator.forcedBaselineOffset = baselineOffset
@@ -10617,6 +10893,7 @@ struct MushafPageTextView: UIViewRepresentable {
         var onTapAyah: ((Int, Int) -> Void)?
         var onLongPressAyah: ((Int, Int) -> Void)?
         var onTapHeading: ((Int) -> Void)?
+        var onTapBeside: (() -> Void)?
         var onDoubleTapWord: ((Int, Int, Int) -> Void)?
         var forcedBaselineOffset: CGFloat = 0
         var baselineBand: ClosedRange<CGFloat> = 0...0
@@ -10643,7 +10920,7 @@ struct MushafPageTextView: UIViewRepresentable {
             if let storage = layoutManager.textStorage, glyphRange.length > 0 {
                 let index = layoutManager.characterIndexForGlyph(at: glyphRange.location)
                 if index < storage.length, storage.attribute(.mushafHeadingPlate, at: index, effectiveRange: nil) != nil {
-                    // A heading's name stands in the middle of its frame, and the basmala of its panel.
+                    // A heading's name stands in the middle of its box.
                     guard let baseline = storage.attribute(.mushafHeadingBaseline, at: index, effectiveRange: nil) as? CGFloat,
                           let style = storage.attribute(.paragraphStyle, at: index, effectiveRange: nil) as? NSParagraphStyle
                     else { return false }
@@ -10786,7 +11063,10 @@ struct MushafPageTextView: UIViewRepresentable {
         }
 
         @objc func handleTap(_ gesture: UITapGestureRecognizer) {
-            guard let (surahID, ayahID) = ayah(at: gesture.location(in: textView)) else { return }
+            guard let (surahID, ayahID) = ayah(at: gesture.location(in: textView)) else {
+                onTapBeside?()
+                return
+            }
             // `<= 0` also covers the name-only subrange sentinel, should a hit ever resolve to it.
             if ayahID <= 0 {
                 onTapHeading?(surahID)
@@ -10975,6 +11255,7 @@ enum QuranLaunchWarmup {
             MorphologyStore.prewarm()
             // The word card's Grammar page (a double tap away in either reader).
             WordGrammarStore.prewarm()
+            WordEndingStore.prewarm()
         }
     }
 
@@ -11125,7 +11406,7 @@ extension MushafPageRenderCache {
         // "-auditEvery 8": a page in eight, for a first look.
         let step = args.firstIndex(of: "-auditEvery").flatMap { args.indices.contains($0 + 1) ? Int(args[$0 + 1]) : nil } ?? 1
         for page in pages where page.page % max(step, 1) == 0 {
-            let composer = MushafPageComposer(page: page, config: config)
+            let composer = MushafPageComposer(page: page, config: config, roomHeight: height)
             let metrics = fitMetrics(composer: composer, width: width, height: height)
             let composed = composer.attributed(size: metrics.size, colored: false,
                                                extraLineSpacing: metrics.extraSpacing, width: width,

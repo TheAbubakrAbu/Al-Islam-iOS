@@ -177,7 +177,7 @@ struct JuzHeader: View {
     private var infoButton: some View {
         Button {
             settings.hapticFeedback()
-            showInfo = true
+            showInfo.toggle()
         } label: {
             Image(systemName: "info.circle")
                 .padding(4)
@@ -335,7 +335,7 @@ struct JuzInfoCard: View {
     }
 
     private func copiedText(_ stats: QuranData.JuzStats) -> String {
-        let title = AppLanguage.isArabicScript ? String(localized: "Juz \(juz.id)") : String(localized: "Juz \(juz.id) - \(juz.nameTransliteration)")
+        let title = AppLanguage.isArabicScript ? String(localized: "Juz \(juz.id)") : String(localized: "Juz \(juz.id)") + JoinSeparator.dot + juz.nameTransliteration
         return title + "\n" + String(localized: """
         \(arabicName)
 
@@ -445,7 +445,7 @@ struct SurahSectionHeader: View {
                 // had not saved the place either (2026-12-25).
                 quranPlayer.resume()
             } else {
-                quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
+                quranPlayer.playSurahAsking(surahNumber: surah.id, surahName: surah.nameTransliteration)
             }
         }
         .padding(-7)
@@ -484,6 +484,10 @@ struct HeaderRow: View {
     let englishTranslation: String
     /// The line in the language the reader chose; nil for the isti'adhah, which is not an ayah.
     var other: AyahMeaning? = nil
+    /// The basmalah is drawn as the page draws it, the printed mushaf's one ornament (Abu, 2027-01-01: "Should we use
+    /// basmallah font for list too?"). The isti'adhah has no such ornament and stays in the reader's own letters. The whole
+    /// card is in the accent color, as the basmalah is on the page: it opens the surah and is not one of its ayahs.
+    var isBasmalah = false
 
     @State private var ayahBeginnerMode = false
 
@@ -535,19 +539,31 @@ struct HeaderRow: View {
     #else
     private var phoneBody: some View {
         VStack(alignment: .center, spacing: 2) {
-            HighlightedSnippet(
-                source: displayArabicText,
-                term: "",
-                font: arabicFont,
-                accent: settings.accentColor.color,
-                fg: settings.accentColor.color,
-                beginnerMode: settings.beginnerMode || ayahBeginnerMode,
-                highlightAllahNames: settings.highlightAllahNames
-            )
-            .arabicFontDesign(custom: usesCustomArabicFace)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 8)
+            if isBasmalah, !(settings.beginnerMode || ayahBeginnerMode) {
+                Text(verbatim: QuranGlyphFont.bismillahOrnament)
+                    .font(.custom(QuranGlyphFont.commonName, size: settings.readerArabicSize * 1.12))
+                    .arabicFontDesign(custom: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
+                    .foregroundStyle(settings.accentColor.color)
+                    .accessibilityLabel(Text(verbatim: arabicText))
+            } else {
+                HighlightedSnippet(
+                    source: displayArabicText,
+                    term: "",
+                    font: arabicFont,
+                    accent: settings.accentColor.color,
+                    fg: settings.accentColor.color,
+                    beginnerMode: settings.beginnerMode || ayahBeginnerMode,
+                    highlightAllahNames: settings.highlightAllahNames
+                )
+                .arabicFontDesign(custom: usesCustomArabicFace)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, 8)
+            }
 
             if settings.showTransliteration, settings.isHafsDisplay {
                 HighlightedSnippet(
@@ -607,7 +623,7 @@ struct HeaderRow: View {
                 }
             }
 
-            if englishTranslation.contains("name"), settings.isHafsDisplay {
+            if isBasmalah, settings.isHafsDisplay {
                 Button {
                     settings.hapticFeedback()
                     quranPlayer.playBismillah()

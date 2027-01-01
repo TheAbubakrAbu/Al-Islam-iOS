@@ -58,6 +58,8 @@ struct SkyPanorama<Graph: View>: View {
     let moves: Bool
     let isScrubbing: Bool
     let adhanPlays: Bool
+    /// How hot or cold it is out (`SkyHeat.feel`).
+    var feel = 0.0
     /// The sun's path, under the sun and over its light.
     @ViewBuilder let graph: Graph
 
@@ -102,9 +104,21 @@ struct SkyPanorama<Graph: View>: View {
 
             if let skyline {
                 let rect = CGRect(origin: .zero, size: size)
-                SkyDunes(sky: sky, horizon: horizonColor, groundY: groundY, enlargement: enlargement)
+                SkyDunes(sky: sky, horizon: horizonColor, groundY: groundY, enlargement: enlargement, feel: feel)
                     .equatable()
                     .animation(turn, value: [sky.red, sky.green, sky.blue])
+
+                // Snow on every roof: the buildings in a soft white a little higher, behind themselves.
+                if feel < 0 {
+                    Color(red: 0.95, green: 0.98, blue: 1).opacity(0.36 + 0.14 * light.day)
+                        .frame(width: size.width, height: size.height)
+                        .mask(alignment: .topLeading) {
+                            Skyline(size: size, groundY: groundY, plan: skyline, sky: sky, turn: turn,
+                                    light: SkylineLight(source: lightSource, day: 1))
+                        }
+                        .offset(y: -2.4 * enlargement)
+                        .allowsHitTesting(false)
+                }
 
                 Skyline(size: size, groundY: groundY, plan: skyline, sky: sky, turn: turn,
                         light: SkylineLight(source: lightSource, day: light.day, shadow: shadow))
@@ -123,6 +137,10 @@ struct SkyPanorama<Graph: View>: View {
                         .transition(.opacity)
                 }
             }
+        }
+        .overlay {
+            // Over the land only: the plain card has no sky without words in it.
+            if skyline != nil, feel != 0 { SkyHeatAir(feel: feel, day: light.day, groundY: groundY, enlargement: enlargement, moves: moves) }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }

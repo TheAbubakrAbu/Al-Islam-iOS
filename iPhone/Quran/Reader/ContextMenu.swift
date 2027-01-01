@@ -526,10 +526,7 @@ struct SurahPlaybackMenuItems: View {
 
     private var asksWhichSurah: Bool { onScreen.count > 1 }
 
-    /// "112: Al-Ikhlas", as the surah grid writes it.
-    private static func choiceTitle(_ surah: Surah) -> String {
-        "\(surah.id): \(surah.displayName)".localizedDigits
-    }
+    private static func choiceTitle(_ surah: Surah) -> String { surah.numberedName }
 
     var body: some View {
         let canResumeLast = settings.lastListenedSurah?.surahNumber == surah.id
@@ -559,9 +556,8 @@ struct SurahPlaybackMenuItems: View {
 
         Menu {
             RepeatCountMenuItems { count in
-                quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
-                                      repeatCount: count)
-                onStarted?()
+                quranPlayer.playSurahAsking(surahNumber: surah.id, surahName: surah.nameTransliteration,
+                                            repeatCount: count, started: onStarted)
             }
         } label: {
             Label("Repeat Surah", systemImage: "repeat")
@@ -600,9 +596,8 @@ struct SurahPlaybackMenuItems: View {
         if let last = settings.lastListenedSurah, canResumeLast || !isAboutOneSurah {
             Button {
                 settings.hapticFeedback()
-                quranPlayer.playSurah(surahNumber: last.surahNumber, surahName: last.surahName,
-                                      certainReciter: true)
-                onStarted?()
+                quranPlayer.playSurahAsking(surahNumber: last.surahNumber, surahName: last.surahName,
+                                            certainReciter: true, started: onStarted)
             } label: {
                 if isAboutOneSurah {
                     Label("Continue from \(formatMMSS(last.currentDuration).localizedDigits)", systemImage: "play.fill")
@@ -670,8 +665,7 @@ struct SurahPlaybackMenuItems: View {
     }
 
     private func playSurah(_ surah: Surah) {
-        quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
-        onStarted?()
+        quranPlayer.playSurahAsking(surahNumber: surah.id, surahName: surah.nameTransliteration, started: onStarted)
     }
 
     private func playAyahByAyah(_ surah: Surah) {
@@ -874,7 +868,7 @@ struct SurahContextMenu: View {
             Button {
                 settings.hapticFeedback()
 
-                quranPlayer.playSurah(surahNumber: surahID, surahName: surahName)
+                quranPlayer.playSurahAsking(surahNumber: surahID, surahName: surahName)
             } label: {
                 #if os(iOS)
                 ReciterCaptionedMenuLabel(title: String(localized: "Play Surah"), systemImage: "play.fill")
@@ -1748,7 +1742,7 @@ struct RightSwipeActions: ViewModifier {
             .swipeActions(edge: .trailing) {
                 Button {
                     settings.hapticFeedback()
-                    quranPlayer.playSurah(
+                    quranPlayer.playSurahAsking(
                         surahNumber: surahID,
                         surahName: surahName,
                         certainReciter: certainReciter
@@ -2022,25 +2016,22 @@ extension FocusItem {
                 title: footnote,
                 secondaryArabic: surah.idArabic,
                 shareLabel: String(localized: "Share Surah"),
-                shareText: String(localized: "Surah \(surah.id): \(surah.displayName)") + "\n" + footnote
+                shareText: surah.numberedName + "\n" + footnote
             )
-            .linked(to: .surah(surah.id), title: String(localized: "Surah \(surah.id): \(surah.displayName)"))
+            .linked(to: .surah(surah.id), title: surah.numberedName)
         }
         return FocusItem(
             id: "surah-\(surah.id)",
             arabic: displayName,
-            title: "\(surah.id) · \(surah.nameTransliteration)",
+            title: surah.numberedName,
             subtitle: surah.localizedMeaning,
             footnote: footnote,
             secondaryArabic: surah.idArabic,
             shareLabel: String(localized: "Share Surah"),
-            shareText: String(localized: """
-            Surah \(surah.id) - \(surah.nameTransliteration) (\(displayName))
-            \(surah.localizedMeaning)
-            \(surah.type.capitalized.localizedDisplay) · \(ayahCount) ayahs
-            """)
+            shareText: "\(surah.numberedName) (\(displayName))\n\(surah.localizedMeaning)\n"
+                + String(localized: "\(surah.type.capitalized.localizedDisplay) · \(ayahCount) ayahs")
         )
-        .linked(to: .surah(surah.id), title: String(localized: "Surah \(surah.id): \(surah.displayName)"))
+        .linked(to: .surah(surah.id), title: surah.numberedName)
     }
 }
 
@@ -2315,7 +2306,8 @@ struct SelectAyahTextSheet: View {
     private var optionsMenu: some View {
         Menu {
             ArabicFaceMenuRows(faces: [
-                (Settings.hafsUthmaniFontName, String(localized: "Uthmani"), Settings.hafsUthmaniFontName),
+                // With the reader's own refinements, whichever of the four faces that is.
+                (Settings.currentUthmaniFontName, String(localized: "Uthmani"), Settings.hafsUthmaniFontName),
                 (Settings.warshUthmaniFontName, String(localized: "Maghribi"), Settings.warshUthmaniFontName),
                 (Settings.indopakFontName, String(localized: "Indopak"), Settings.indopakFontName),
             ] + Settings.HijaziMarkStyle.allCases.map {

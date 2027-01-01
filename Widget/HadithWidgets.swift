@@ -103,7 +103,7 @@ struct HadithWidgetProvider: TimelineProvider {
     }
     private var icon: String { feed == .daily ? "sparkles" : "book.closed" }
 
-    func placeholder(in context: Context) -> QuranWidgetEntry { sampleEntry() }
+    func placeholder(in context: Context) -> QuranWidgetEntry { entries(from: Date()).first ?? sampleEntry() }
 
     func getSnapshot(in context: Context, completion: @escaping (QuranWidgetEntry) -> Void) {
         completion(context.isPreview ? sampleEntry() : entries(from: Date()).first ?? sampleEntry())

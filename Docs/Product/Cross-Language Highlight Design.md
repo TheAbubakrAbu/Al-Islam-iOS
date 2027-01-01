@@ -86,7 +86,7 @@ The store answers nil unless both word counts equal the strings on screen.
 
 ### 4.2 The builder
 
-`Scripts/build_word_alignment.py` (30 seconds) reads the engine's Quran.json, the gloss pack and the morphology pack (a lemma and a root per word). It was rebuilt on 2026-11-15. The pack's format did not change, so the app's side did not either.
+`Scripts/build_word_alignment.py` (30 seconds) reads the engine's Quran.json, the gloss pack and the morphology pack (a lemma and a root per word). It was rebuilt on 2026-11-15. The pack's format did not change, so the app's side did not either. Rebuilt again on 2027-01-01 after corrections to the word grammar: 7 words of 367,973 bytes differ, all as good or better. Five places a plain rebuild would have lost are settled by hand in the script (`BY_HAND`: 3:154, 7:148, 37:130, 71:23).
 
 Five steps, each working only on what the ones before left unexplained:
 

@@ -66,10 +66,11 @@ struct QuranWidgetProvider: TimelineProvider {
         AccentColor(rawValue: store?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString) ?? AppIdentifiers.mainColor
     }
 
-    // Placeholder (the redacted skeleton) and the widget-gallery preview must always show representative
-    // content so they can never render blank - the app may not have written a snapshot yet (fresh install,
-    // Quran data still loading), which previously left these surfaces empty.
-    func placeholder(in context: Context) -> QuranWidgetEntry { sampleEntry() }
+    // The widget-gallery preview always shows representative content, so it can never render blank: the app may
+    // not have written a snapshot yet (fresh install, Quran data still loading). The placeholder, which stands on
+    // the Home Screen until the timeline is ready, is the reader's own card, or that sample where there is none
+    // (`makeEntry` falls back to it).
+    func placeholder(in context: Context) -> QuranWidgetEntry { makeEntry() }
 
     func getSnapshot(in context: Context, completion: @escaping (QuranWidgetEntry) -> Void) {
         completion(context.isPreview ? sampleEntry() : makeEntry())
@@ -121,7 +122,7 @@ struct QuranWidgetProvider: TimelineProvider {
                 title: kind.title,
                 icon: kind.icon,
                 primaryText: "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
-                secondaryText: String(localized: "Surah 1:1 • Al-Fatihah").localizedDigits,
+                secondaryText: ChosenAyahCatalog.displayReference(surah: 1, ayah: 1).localizedDigits,
                 tertiaryText: "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
                 accentColor: accent
             )
@@ -222,8 +223,63 @@ struct QuranWidgetProvider: TimelineProvider {
     }
 }
 
+/// The title line of every Quran, hadith and daily widget: one look, one line, in the accent. The daily widgets set
+/// theirs smaller and in capitals until 2027-01-01, and "NAME OF ALLAH · 86 OF 99" was cut in the small size.
+struct QuranWidgetTitle: View {
+    let icon: String
+    let title: String
+    let tint: Color
+    /// A gray line at the far end ("86 of 99"), where there is room for one.
+    var trailing: String? = nil
+    var isAccessory = false
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Image(systemName: icon)
+                .font(isAccessory ? .caption2.weight(.semibold) : .caption.weight(.semibold))
+            Text(title)
+                .font(isAccessory ? .caption2.weight(.semibold) : .caption.weight(.semibold))
+                .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+            Spacer(minLength: 0)
+            if let trailing {
+                Text(trailing)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .lineLimit(1)
+        .foregroundColor(tint)
+        // Its own height: a line that may shrink is the one a full stack squeezes.
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Arabic with its meaning under it, in a widget that cannot scroll: the largest size of the Arabic at which the
+/// WHOLE meaning still shows. Only where no size manages it (a long ayah) does `fallback` draw it the older way, the
+/// Arabic first and as much of the meaning as is left.
+struct WidgetArabicThatFits<Whole: View, Fallback: View>: View {
+    let sizes: [CGFloat]
+    @ViewBuilder let whole: (CGFloat) -> Whole
+    @ViewBuilder let fallback: () -> Fallback
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            ViewThatFits(in: .vertical) {
+                ForEach(sizes, id: \.self) { whole($0) }
+                fallback()
+            }
+        } else {
+            fallback()
+        }
+    }
+}
+
 struct QuranWidgetEntryView: View {
-    @Environment(\.widgetFamily) private var widgetFamily
+    @Environment(\.widgetFamily) private var systemWidgetFamily
+    @Environment(\.previewWidgetFamily) private var previewWidgetFamily
+    /// The gallery's override first (see `previewWidgetFamily`), else WidgetKit's.
+    private var widgetFamily: WidgetFamily { previewWidgetFamily ?? systemWidgetFamily }
 
     let entry: QuranWidgetEntry
 
@@ -275,9 +331,6 @@ struct QuranWidgetEntryView: View {
                 .padding(contentPadding)
             }
         }
-        // The placeholder entry is already representative sample content, so show it as-is. Left redacted,
-        // WidgetKit blurs it into the grey smudge that reads as "this widget is broken".
-        .unredacted()
         .widgetContainerBackground(accessory: isAccessoryRectangularFamily || isInlineFamily, opensAdhan: false)
         // A tap opens the ayah in the app when the entry knows which one it shows; `widgetURL(nil)`
         // keeps the plain "open the app" tap for the ones that don't.
@@ -293,20 +346,14 @@ struct QuranWidgetEntryView: View {
     }
 
     private var header: some View {
-        HStack(spacing: 6) {
-            Image(systemName: entry.icon)
-                .font(.caption.weight(.semibold))
-            Text(entry.title.localizedDigits)
-                .font(isAccessoryRectangularFamily ? .caption2.weight(.semibold) : .caption.weight(.semibold))
-            Spacer(minLength: 0)
-        }
-        .foregroundColor(entry.accentColor.color)
+        QuranWidgetTitle(icon: entry.icon, title: entry.title.localizedDigits, tint: entry.accentColor.color,
+                         isAccessory: isAccessoryRectangularFamily)
     }
 
     /// Renders `primaryText`: as Arabic in the supplied font (with tajweed colors) when present, otherwise
     /// as a plain title.
     @ViewBuilder
-    private func primaryText(arabicSize: CGFloat, lineLimit: Int) -> some View {
+    private func primaryText(arabicSize: CGFloat, lineLimit: Int?) -> some View {
         if let fontName = entry.arabicFontName, !fontName.isEmpty {
             Text(Self.arabicAttributed(QuranSigns.standard(entry.primaryText, in: fontName), runs: entry.arabicColorRuns))
                 .font(.custom(Settings.drawableArabicFontName(fontName), size: arabicSize))
@@ -370,9 +417,19 @@ struct QuranWidgetEntryView: View {
     }
 
     private var regularBody: some View {
+        WidgetArabicThatFits(sizes: entry.arabicFontName == nil ? [22] : [22, 20, 18, 16]) { size in
+            regularLines(arabicSize: size, whole: true)
+                .fixedSize(horizontal: false, vertical: true)
+        } fallback: {
+            regularLines(arabicSize: 22, whole: false)
+        }
+    }
+
+    /// The card under its title. `whole`: nothing cut, for a size that has to hold it all (`WidgetArabicThatFits`).
+    private func regularLines(arabicSize: CGFloat, whole: Bool) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             // The Arabic first to its room, as in the Reminder of the Day: the lines under it keep one each.
-            primaryText(arabicSize: 22, lineLimit: 3)
+            primaryText(arabicSize: arabicSize, lineLimit: whole ? nil : 3)
                 .layoutPriority(1)
 
             if let secondary = entry.secondaryText {
@@ -384,10 +441,12 @@ struct QuranWidgetEntryView: View {
             }
 
             if let tertiary = entry.tertiaryText, !tertiary.isEmpty {
+                // The meaning in the color of reading, as in the Reminder of the Day, and the reference above it gray.
+                // It was the system's third gray, about 2 to 1 on the card, until 2027-01-01.
                 Text(tertiary)
                     .font(.caption2)
-                    .foregroundColor(Color(.tertiaryLabel))
-                    .lineLimit(2)
+                    .foregroundColor(tertiaryIsTranslation ? .primary : .secondary)
+                    .lineLimit(whole ? nil : 2)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentDirection(of: tertiary, applies: tertiaryIsTranslation)
             }

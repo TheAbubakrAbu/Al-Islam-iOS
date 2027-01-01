@@ -4209,6 +4209,13 @@ enum SearchTags {
 /// the mushaf's own spellings of a mark are the typed ones (its sukoon ۡ is ْ, its open tanween ࣰ is ً),
 /// and the mushaf's small letters (the dagger alif ٰ, small waw ۥ and yaa ۦ) may be passed over, so
 /// رحمن with marks still lines up with ٱلرَّحۡمَٰنِ.
+///
+/// Where the answers stand in the Quran's own order there is no "first" to give them (the find's arrows step through the
+/// pages), so there a typed mark is a question: `verdict` says whether a text answers it. A letter with another vowel
+/// does not, and is left out wherever the Quran has one that does (Abu, 2027-01-01, of انْ لا and ٱلۡقُرۡءَانِ لَا: "Since
+/// there is a sukoon on the nun I want to give precedence to that which has sukoon should I ignore that with no
+/// sukoon that has something else"). A bare letter answers a sukoon: the mushaf drops the sign where a letter goes into the
+/// next (أَن لَّا). Where nothing in the Quran fits, the marks are ignored, as they always were.
 enum TashkeelRank {
     /// One letter and the marks on it, as a bit set.
     fileprivate struct Letter {
@@ -4238,6 +4245,67 @@ enum TashkeelRank {
     }
 
     fileprivate static let space: UInt32 = 0x20
+    private static let sukoon: UInt16 = 1 << 3, shadda: UInt16 = 1 << 4
+    /// Every vowel sign, a sukoon and the tanweens among them.
+    private static let vowels: UInt16 = 0b1110_1111
+
+    enum Verdict {
+        /// The typed letters stand here with the marks typed on them.
+        case agrees
+        /// They stand here, and nowhere without another mark on one of them.
+        case differs
+        /// They are not here as one run of letters, or the text is written without marks: nothing to go by.
+        case unknown
+    }
+
+    static func verdict(_ query: Query, text: String) -> Verdict {
+        let target = letters(of: text)
+        guard target.contains(where: { $0.marks != 0 }) else { return .unknown }
+        var verdict = Verdict.unknown
+        for start in target.indices where target[start].base == query.letters.first?.base {
+            var fits = true
+            guard aligned(query.letters, in: target, from: start, { if !answers($0, $1) { fits = false } }) else { continue }
+            if fits { return .agrees }
+            verdict = .differs
+        }
+        return verdict
+    }
+
+    /// The places a text is lit at, without the ones whose marks say otherwise, where any place has the marks typed.
+    static func kept(_ places: [Range<String.Index>], in source: String, term: String) -> [Range<String.Index>] {
+        guard places.count > 1, let query = Query(term.removingAyahSearchOperators) else { return places }
+        let verdicts = places.map { verdict(query, text: String(source[$0])) }
+        guard verdicts.contains(.agrees) else { return places }
+        return zip(places, verdicts).filter { $1 != .differs }.map(\.0)
+    }
+
+    /// Whether what is written on a letter answers what was typed on it.
+    private static func answers(_ typed: Letter, _ written: Letter) -> Bool {
+        if typed.marks & shadda != 0, written.marks & shadda == 0 { return false }
+        let asked = typed.marks & vowels, has = written.marks & vowels
+        guard asked != 0 else { return true }
+        // Nothing on it: a letter at rest, or one that only makes the vowel before it long, which people type a vowel on.
+        guard has != 0 else { return asked & sukoon != 0 || [0x0627, 0x0648, 0x064A].contains(written.base) }
+        return asked & has != 0
+    }
+
+    /// Lines the typed letters up with the text's from `start`, the letters the mushaf writes small passed over, and
+    /// hands each pair to `each`; false where they are not there to the last one.
+    private static func aligned(_ typed: [Letter], in target: [Letter], from start: Int, _ each: (Letter, Letter) -> Void) -> Bool {
+        var t = start, q = 0
+        while q < typed.count, t < target.count {
+            if target[t].base == typed[q].base {
+                each(typed[q], target[t])
+                q += 1
+                t += 1
+            } else if target[t].optional {
+                t += 1
+            } else {
+                return false
+            }
+        }
+        return q == typed.count
+    }
 
     /// True when `text` holds an Arabic letter carrying a mark: the cheap test before any ranking.
     static func carriesMarks(_ text: String) -> Bool {
@@ -4304,6 +4372,11 @@ enum TashkeelRank {
                 if attached, !out.isEmpty { out[out.count - 1].marks |= bit }
                 continue
             }
+            // A tanween before a ب is one vowel and the small meem it is said as (سَمِيعُۢ): the tanween typed.
+            if scalar.value == 0x06E2 || scalar.value == 0x06ED {
+                if attached, !out.isEmpty { out[out.count - 1].marks |= (out[out.count - 1].marks & 0b111) << 5 }
+                continue
+            }
             guard let letter = baseLetter(scalar) else {
                 // A dropped hamza or tatweel: what follows sits on nothing. Other dropped scalars
                 // (the mushaf's stop signs, small marks) leave the letter before them as it was.
@@ -4328,22 +4401,15 @@ enum TashkeelRank {
         let typed = query.letters
         guard let firstBase = typed.first?.base, !target.isEmpty else { return 0 }
         var best = 0
+        // In a text with marks, a letter with none is at rest: it answers a typed sukoon (أَن لَّا).
+        let isMarked = target.contains { $0.marks != 0 }
         for start in target.indices where target[start].base == firstBase {
-            var t = start
-            var q = 0
             var agreed = 0
-            while q < typed.count, t < target.count {
-                if target[t].base == typed[q].base {
-                    agreed += (target[t].marks & typed[q].marks).nonzeroBitCount
-                    q += 1
-                    t += 1
-                } else if target[t].optional {
-                    t += 1
-                } else {
-                    break
-                }
+            let isHere = aligned(typed, in: target, from: start) { typed, written in
+                agreed += (written.marks & typed.marks).nonzeroBitCount
+                if isMarked, typed.marks & sukoon != 0, written.marks & vowels == 0 { agreed += 1 }
             }
-            guard q == typed.count, agreed > best else { continue }
+            guard isHere, agreed > best else { continue }
             best = agreed
             if best == query.markCount { break }
         }

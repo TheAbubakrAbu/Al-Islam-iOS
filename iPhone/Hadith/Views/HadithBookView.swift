@@ -2252,7 +2252,7 @@ struct HadithBookView: View {
                 // One run, number and title, on as many lines as it needs up to three (Abu,
                 // 2026-11-15: "grid mode chapter lowkey chopped"). On one line, half the shelf's
                 // chapter titles (median 22 letters, a tile holds about 19) were either shrunk,
-                // each tile to its own size, or cut ("5: The Book of Mosques and..."). The book
+                // each tile to its own size, or cut ("5. The Book of Mosques and..."). The book
                 // tile's grammar: the number rides the first line of a title that wraps.
                 Spacer(minLength: 0)
 
@@ -2262,7 +2262,8 @@ struct HadithBookView: View {
                     font: .subheadline.weight(.semibold),
                     accent: settings.accentColor.color,
                     fg: .primary,
-                    leadingPrefix: "\(stats.ordinals[chapter.id] ?? 1): ",
+                    // An introduction stands before the first chapter and has no number of its own.
+                    leadingPrefix: stats.ordinals[chapter.id] == 0 ? "" : "\(stats.ordinals[chapter.id] ?? 1). ",
                     leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
                     leadingPrefixColor: settings.accentColor.color,
                     lineLimit: 3
@@ -3723,13 +3724,16 @@ struct HadithChapterView: View {
         // a plain inset the text stood in full ink between the two, and showed through the glass (Abu, 2026-12-25).
         .adaptiveSafeArea(edge: .top, spacing: 0) {
             VStack(spacing: 0) {
-                ChapterProgressBar(
-                    visibility: visibility,
-                    firstID: allChapterHadiths.first?.idInBook,
-                    lastID: allChapterHadiths.last?.idInBook,
-                    isActive: !isSearchActive,
-                    color: settings.accentColor.color
-                )
+                // Only where no numbers run down the right edge, as in the surah reader.
+                WithoutJumpRail(items: textReady ? hadithRailItems : []) {
+                    ChapterProgressBar(
+                        visibility: visibility,
+                        firstID: allChapterHadiths.first?.idInBook,
+                        lastID: allChapterHadiths.last?.idInBook,
+                        isActive: !isSearchActive,
+                        color: settings.accentColor.color
+                    )
+                }
 
                 floatingChapterHeader
 
@@ -5012,16 +5016,18 @@ struct HadithChapterView: View {
                                   systemImage: String, trailing: Bool) -> some View {
         let subtitle = target.map { chapter -> Text in
             let ordinal = bookData.position(of: chapter)
+            // An introduction has no number of its own.
+            let number = ordinal == 0 ? "" : "\(ordinal). "
             // The Arabic interface names the chapter by its Arabic title, in its own digits.
             if AppLanguage.isArabicScript {
-                return Text(verbatim: "\(ordinal.formatted(.number.grouping(.never))). \(chapter.displayTitle(in: book))")
+                return Text(verbatim: number.localizedDigits + chapter.displayTitle(in: book))
             }
             // An Arabic name after the number: the mark keeps the number on the left of it.
             if chapter.titleIsArabic {
-                return Text(verbatim: "\u{200E}\(ordinal). ")
+                return Text(verbatim: "\u{200E}\(number)")
                     + Text(verbatim: HadithTashkeel.name(chapter.arabic)).font(HadithBookView.chapterTitleArabicFont(.caption))
             }
-            return Text(verbatim: "\(ordinal). \(chapter.displayTitle(in: book))")
+            return Text(verbatim: number + chapter.displayTitle(in: book))
         } ?? Text(verbatim: endNote)
         return navButton(title: title, subtitle: subtitle, enabled: target != nil, systemImage: systemImage, trailing: trailing) {
             if let target { navigateToChapter(target) }

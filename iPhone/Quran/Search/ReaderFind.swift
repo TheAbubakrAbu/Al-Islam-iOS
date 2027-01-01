@@ -213,37 +213,45 @@ struct ReaderFindStepper: View {
     let count: Int
     /// The matches are still being looked for: a turning mark in place of a "0/0" that is about to change.
     var counting = false
+    /// The arrows alone: select mode's, where the title counts the ayahs picked.
+    var arrowsOnly = false
     /// -1 is the match before, 1 the one after.
     let step: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 0) {
-            Text(verbatim: "\(current)/\(count)")
-                .font(.footnote.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(count == 0 ? .secondary : .primary)
-                // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
-                .lineLimit(1)
-                .fixedSize()
-                // It keeps the number's room, so the field beside it holds still.
-                .opacity(counting ? 0 : 1)
-                .overlay { if counting { CountingMark() } }
-                .padding(.trailing, 2)
-                .accessibilityLabel(counting ? Text("Searching") : Text("Match \(current) of \(count)"))
+            if !arrowsOnly { place }
             button(-1, "chevron.up", "Previous match", id: "findPrevious")
             button(1, "chevron.down", "Next match", id: "findNext")
         }
         .foregroundStyle(Settings.shared.accentColor.color)
-        .padding(.leading, 12)
+        .padding(.leading, arrowsOnly ? 4 : 12)
         .padding(.trailing, 4)
         .conditionalGlassEffect()
+    }
+
+    private var place: some View {
+        Text(verbatim: "\(current)/\(count)")
+            .font(.footnote.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(count == 0 ? .secondary : .primary)
+            // One line, at its own width: squeezed in landscape it broke into "0", "/", "0".
+            .lineLimit(1)
+            .fixedSize()
+            // It keeps the number's room, so the field beside it holds still.
+            .opacity(counting ? 0 : 1)
+            .overlay { if counting { CountingMark() } }
+            .padding(.trailing, 2)
+            .accessibilityLabel(counting ? Text("Searching") : Text("Match \(current) of \(count)"))
     }
 
     private func button(_ by: Int, _ symbol: String, _ label: LocalizedStringKey, id: String) -> some View {
         Button { step(by) } label: {
             Image(systemName: symbol)
                 .font(.body.weight(.semibold))
-                .frame(width: 32, height: 50)
+                // Beside select mode's bar they are as tall as it is: the row's height.
+                .frame(width: arrowsOnly ? 36 : 32, height: arrowsOnly ? nil : 50)
+                .frame(maxHeight: arrowsOnly ? .infinity : nil)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -341,12 +349,24 @@ struct ReaderReference: Identifiable {
     let surah: Surah
     /// Nil: the surah itself.
     let ayahID: Int?
+    /// The mushaf page it opens on.
+    let page: Int?
+
+    @MainActor init(surah: Surah, ayahID: Int?, qiraah: String?) {
+        self.surah = surah
+        self.ayahID = ayahID
+        page = ayahID.map { MushafPagination.page(of: $0, in: surah, qiraah: qiraah) } ?? surah.pageStart ?? surah.ayahs.first?.page
+    }
 
     var id: String { "\(surah.id):\(ayahID ?? 0)" }
 
+    /// "Go to 14. Ibrahim (Page 255)", "Go to Al-Baqarah 2:255 (Page 42)": the number with the name, as everywhere, so "14" and
+    /// "ibrahim" are answered the same way, and where in the mushaf it opens (Abu, 2027-01-01: "Should we also mention page too?").
     var title: String {
-        ayahID.map { String(localized: "Go to \(surah.displayName) \(surah.id):\($0)") }
-            ?? String(localized: "Go to Surah \(surah.displayName)")
+        let place = ayahID.map { "\(surah.displayName) \(surah.id):\($0)".localizedDigits } ?? surah.numberedName
+        guard let page else { return String(localized: "Go to \(place)") }
+        let named = String(localized: "\(place) (\(String(localized: "Page \(page)")))")
+        return String(localized: "Go to \(named)")
     }
 
     /// The places the text can mean, brought to both readers from the Quran tab's `getSurahAndAyah`
@@ -355,7 +375,7 @@ struct ReaderReference: Identifiable {
     /// offers the ayah in the surah on screen first ("255" while reading al-Baqarah) and the surah
     /// with that number second, so "2" can mean 2:2 here or Surah al-Baqarah without the reader losing
     /// either. The text matches keep working beside them.
-    static func places(in text: String, reading scope: Surah?, qiraah: String?, quranData: QuranData) -> [ReaderReference] {
+    @MainActor static func places(in text: String, reading scope: Surah?, qiraah: String?, quranData: QuranData) -> [ReaderReference] {
         let raw = QuranData.referenceText(text)
         guard !raw.isEmpty else { return [] }
 
@@ -380,7 +400,7 @@ struct ReaderReference: Identifiable {
             guard let surah = quranData.resolveSurahIdentifier(colonParts[0]),
                   let ayah = number(colonParts[1]),
                   exists(surah.id, ayah) else { return [] }
-            return [ReaderReference(surah: surah, ayahID: ayah)]
+            return [ReaderReference(surah: surah, ayahID: ayah, qiraah: qiraah)]
         }
         guard colonParts.count == 1 else { return [] }
 
@@ -388,10 +408,10 @@ struct ReaderReference: Identifiable {
         if let n = number(raw) {
             var places: [ReaderReference] = []
             if let scope, exists(scope.id, n) {
-                places.append(ReaderReference(surah: scope, ayahID: n))
+                places.append(ReaderReference(surah: scope, ayahID: n, qiraah: qiraah))
             }
             if (1...114).contains(n), let surah = quranData.surah(n) {
-                places.append(ReaderReference(surah: surah, ayahID: nil))
+                places.append(ReaderReference(surah: surah, ayahID: nil, qiraah: qiraah))
             }
             return places
         }
@@ -401,14 +421,14 @@ struct ReaderReference: Identifiable {
         if words.count >= 2, let ayah = number(words[words.count - 1]),
            let surah = quranData.resolveSurahIdentifier(words.dropLast().joined(separator: " ")),
            exists(surah.id, ayah) {
-            return [ReaderReference(surah: surah, ayahID: ayah)]
+            return [ReaderReference(surah: surah, ayahID: ayah, qiraah: qiraah)]
         }
 
         // A bare surah name: offer the surah itself. Requiring a resolvable name keeps ordinary
         // word searches from sprouting a bogus jump row. PLAINLY named: the resolver alone accepts any
         // run of letters inside any alias, which offered al-Hijr (also called ربما) for the word رب.
         if let surah = quranData.resolveSurahIdentifier(raw), quranData.plainlyNames(raw, surah: surah) {
-            return [ReaderReference(surah: surah, ayahID: nil)]
+            return [ReaderReference(surah: surah, ayahID: nil, qiraah: qiraah)]
         }
         return []
     }

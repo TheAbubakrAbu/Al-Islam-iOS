@@ -72,6 +72,8 @@ struct ComplicationChrome: ViewModifier {
             }
         }
         .appFontDesign()
+        // Never the system's gray shapes while it loads (see `widgetContainerBackground`).
+        .unredacted()
     }
 }
 

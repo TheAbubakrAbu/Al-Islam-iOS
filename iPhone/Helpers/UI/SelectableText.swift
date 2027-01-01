@@ -81,6 +81,9 @@ struct SelectableTextView: UIViewRepresentable {
     /// and stopping any selection at that single visible line. Re-measure whenever the width moves.
     final class SelfSizingTextView: UITextView {
         private var lastMeasuredWidth: CGFloat = 0
+        /// The height its text came to at each width asked about. A list asks several times for every row it brings
+        /// in, and each answer laid the whole text out again.
+        private var heights: [CGFloat: CGFloat] = [:]
         /// The TextKit 1 stack's text storage: a text view built on its own container does not keep it.
         private var ownedStorage: NSTextStorage?
 
@@ -101,8 +104,19 @@ struct SelectableTextView: UIViewRepresentable {
 
         override var intrinsicContentSize: CGSize {
             let measureWidth = bounds.width > 0 ? bounds.width : UIView.layoutFittingExpandedSize.width
-            let fitted = sizeThatFits(CGSize(width: measureWidth, height: .greatestFiniteMagnitude))
-            return CGSize(width: UIView.noIntrinsicMetric, height: ceil(fitted.height))
+            return CGSize(width: UIView.noIntrinsicMetric, height: height(at: measureWidth))
+        }
+
+        func height(at width: CGFloat) -> CGFloat {
+            if let height = heights[width] { return height }
+            let height = ceil(sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
+            heights[width] = height
+            return height
+        }
+
+        func textChanged() {
+            heights = [:]
+            invalidateIntrinsicContentSize()
         }
 
         override func layoutSubviews() {
@@ -155,7 +169,7 @@ struct SelectableTextView: UIViewRepresentable {
                 textView.attributedText = attributed
             }
             // New text = new height at the same width.
-            textView.invalidateIntrinsicContentSize()
+            (textView as? SelfSizingTextView)?.textChanged()
         }
 
         // Nil: the match stands in the page's other text (a tafsir's footnotes). Coming back to the same place
@@ -241,6 +255,7 @@ struct SelectableTextView: UIViewRepresentable {
     @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
+        if let sized = uiView as? SelfSizingTextView { return CGSize(width: width, height: sized.height(at: width)) }
         let fitted = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
         return CGSize(width: width, height: ceil(fitted.height))
     }
@@ -472,10 +487,7 @@ struct SelectableProse: View {
 
     private var resolvedFont: UIFont {
         let size = UIFont.preferredFont(forTextStyle: textStyle).pointSize
-        // Arabic keeps whatever face the reader chose; English follows the app's rounded design.
-        return isArabic
-            ? UIFont.systemFont(ofSize: size, weight: weight)
-            : .roundedSystemFont(ofSize: size, weight: weight)
+        return .roundedSystemFont(ofSize: size, weight: weight)
     }
 }
 

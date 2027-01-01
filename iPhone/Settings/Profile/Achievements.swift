@@ -660,6 +660,10 @@ final class AchievementsStore: ObservableObject {
     /// flood the seed exists to prevent, one restore later.
     private var banksNextSyncSilently = false
 
+    /// The same, for what is about to be marked: pages read before a plan began (the planner's Already Read) earn
+    /// their badges, but half a minute of banners over the plan just made is that flood again (2027-01-01).
+    func bankNextQuietly() { banksNextSyncSilently = true }
+
     /// The ledger on disk changed underneath this object (a restore, a reset): take it, drop any
     /// banner in flight, and look at the new content once it has settled.
     private func reloadFromStorage() {

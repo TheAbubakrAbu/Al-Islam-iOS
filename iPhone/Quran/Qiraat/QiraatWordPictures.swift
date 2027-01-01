@@ -421,10 +421,11 @@ enum QiraatWordCallouts {
     static func place(_ place: QiraatWordNumbers.Place) -> DataCallout {
         let name = QiraatPrintNumbers.surahName(place.surah)
         var lines = place.readings.prefix(4).enumerated().map { index, reading in
-            DataCallout.Line(label: String(localized: "\(place.voices(index).count) of 20"), value: reading)
+            DataCallout.Line(label: String(localized: "\(place.voices(index).count) of 20"), value: reading,
+                             note: place.oneMeaning == nil ? place.english[index] : nil)
         }
         if place.readings.count > 4 { lines.append(DataCallout.Line(value: "…")) }
-        return DataCallout("\(name) \(place.reference)", lines: lines)
+        return DataCallout("\(name) \(place.reference)", lines: lines, note: place.oneMeaning)
     }
 }
 

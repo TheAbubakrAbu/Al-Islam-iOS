@@ -1075,6 +1075,8 @@ struct ArticleYearRuler: View {
 
     init?(moments: [ArticleMoment], accent: Color) {
         self.accent = accent
+        // A story that begins before the common era would start, on this line, at its first CE year.
+        guard !moments.contains(where: { $0.when.contains("BCE") }) else { return nil }
         for era in ["AH", "CE"] {
             let years = moments.compactMap { Self.year(in: $0.when, era: era) }
             guard years.count >= 3, years.count >= moments.count - 2, years == years.sorted(), let first = years.first, let last = years.last, last > first else { continue }

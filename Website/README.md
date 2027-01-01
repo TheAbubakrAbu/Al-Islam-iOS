@@ -56,8 +56,7 @@ Three things in each app name its link identity, and the Apple Developer account
   scheme is derived from the app's name ("Al-Quran" gives `alquran`) and the path from the scheme,
   so the copy of that file each companion app receives names its own folder, not Al-Islam's.
 - the scheme registered in `Resources/Info-Main.plist`, and `applinks:theabubakrabu.github.io` in
-  the main app's entitlements (here `Entitlements-Main.entitlements` and
-  `Entitlements-Main-CarPlay.entitlements`)
+  the main app's entitlements (here `Entitlements-Main.entitlements`)
 - the App ID needs the Associated Domains capability. Running the app on a phone from Xcode with
   automatic signing turns it on; so does ticking it for the App ID at developer.apple.com.
 

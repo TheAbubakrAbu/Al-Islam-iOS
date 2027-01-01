@@ -501,8 +501,7 @@ struct AyahTafsirSheet: View {
             // No size stepper here (Abu, 2026-10-22: "for tafsir dont have + or -"), and a FIXED 80%
             // (Abu, 2026-10-28: "it is so big make it like 80% and make it fixed not able to be
             // changed"): it no longer follows the actions sheet's remembered scale.
-            AyahPreviewCard(surah: surah, ayahs: tafsirArabicAyahs, fixedScale: 0.8, drawsHafs: true,
-                            foldsTranslations: AyahPreviewCard.hasLongTranslations(tafsirArabicAyahs))
+            AyahPreviewCard(surah: surah, ayahs: tafsirArabicAyahs, fixedScale: 0.8, drawsHafs: true)
                 .animation(.easeInOut, value: tafsirRangeTitle)
         }
     }
@@ -1032,7 +1031,7 @@ struct SurahInfoSheet: View {
                     }
                 }
             }
-            .navigationTitle("Surah \(surahNumber): \(displaySurahName)")
+            .navigationTitle(Surah.numbered(surahNumber, displaySurahName))
             .navigationBarTitleDisplayMode(.inline)
             // The app's own bottom search bar, not `.searchable` - see the tafsir sheet above.
             .adaptiveSafeArea(edge: .bottom, spacing: 0) {
@@ -1105,7 +1104,7 @@ struct SurahInfoSheet: View {
                 })
                 SummarizeSheet(
                     title: "About Surah \(surahNumber): \(surahName)",
-                    displayTitle: String(localized: "About Surah \(surahNumber): \(displaySurahName)"),
+                    displayTitle: String(localized: "About \(Surah.numbered(surahNumber, displaySurahName))"),
                     sourceText: combined.text,
                     multiSource: true,
                     sourceTruncated: combined.truncated,
@@ -1117,7 +1116,7 @@ struct SurahInfoSheet: View {
             .sheet(item: $singleSummary) { request in
                 SummarizeSheet(
                     title: "\(request.name) - About Surah \(surahNumber): \(surahName)",
-                    displayTitle: String(localized: "\(request.name.localizedDisplay): About Surah \(surahNumber): \(displaySurahName)"),
+                    displayTitle: request.name.localizedDisplay + ": " + String(localized: "About \(Surah.numbered(surahNumber, displaySurahName))"),
                     sourceText: request.contents,
                     language: request.language
                 )
@@ -1379,8 +1378,7 @@ private struct SurahTafsirGroupView: View {
         let arabic = author.isArabic
         VStack(alignment: .leading, spacing: 12) {
             // The card names the reference itself ("Al-Baqarah 2:1-5"), so no heading over it.
-            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8, drawsHafs: true,
-                            foldsTranslations: AyahPreviewCard.hasLongTranslations(ayahs))
+            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8, drawsHafs: true)
 
             if let content {
                 TafsirMarkdownView(

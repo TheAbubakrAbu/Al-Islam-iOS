@@ -1303,7 +1303,9 @@ enum QuranRankedSearch {
         return row[b.count]
     }
 
-    private static func parse(_ raw: String, lanes: Lanes, surahs: [Surah]) -> Query? {
+    /// `entries`: what a word typed with a ء is looked for in. Where the text writes that hamza over a stretch and no
+    /// lane keeps it (يسءلونك), the word goes without its filter, or every row of it would be refused.
+    private static func parse(_ raw: String, lanes: Lanes, surahs: [Surah], entries: [VerseIndexEntry]) -> Query? {
         let isArabic = raw.containsArabicLetters
         var rest = raw
         var required: [String] = []
@@ -1342,7 +1344,8 @@ enum QuranRankedSearch {
                 let parts = folded.split(separator: " ").map(String.init)
                 if parts.count == 1, spellings[folded] == nil { spellings[folded] = SearchFoldTables.arabicQueryVariants(of: word) }
                 if let filter = Settings.HamzaPrecisionFilter(query: word) {
-                    for key in parts where hamzaFilters[key] == nil { hamzaFilters[key] = filter }
+                    let stands = entries.contains { filter.matches(lanes: $0.hamzaArabicBlob) }
+                    for key in parts where stands && hamzaFilters[key] == nil { hamzaFilters[key] = filter }
                     if parts.count == 1, hamzaWords[folded] == nil { hamzaWords[folded] = word }
                 }
             }
@@ -1758,7 +1761,7 @@ enum QuranRankedSearch {
         #if DEBUG
         let parseStarted = DispatchTime.now().uptimeNanoseconds
         #endif
-        let parsed = parse(trimmed, lanes: lanes, surahs: snapshot.surahs)
+        let parsed = parse(trimmed, lanes: lanes, surahs: snapshot.surahs, entries: snapshot.verseIndex)
         #if DEBUG
         parseMs = Double(DispatchTime.now().uptimeNanoseconds - parseStarted) / 1_000_000
         #endif
@@ -2063,7 +2066,7 @@ enum QuranRankedSearch {
         guard trimmed.containsArabicLetters, trimmed.rangeOfCharacter(from: .decimalDigits) == nil,
               !snapshot.verseIndex.isEmpty else { return Outcome() }
         let (lanes, _) = lanes(for: snapshot)
-        guard let query = parse(trimmed, lanes: lanes, surahs: snapshot.surahs), query.isArabic else { return Outcome() }
+        guard let query = parse(trimmed, lanes: lanes, surahs: snapshot.surahs, entries: snapshot.verseIndex), query.isArabic else { return Outcome() }
         var outcome = Outcome()
         outcome.roots = roots(of: query)
         outcome.words = query.tokens.count
@@ -2106,7 +2109,7 @@ enum QuranRankedSearch {
         guard trimmed.containsArabicLetters, trimmed.rangeOfCharacter(from: .decimalDigits) == nil,
               !snapshot.verseIndex.isEmpty else { return Outcome() }
         let (lanes, _) = lanes(for: snapshot)
-        guard let query = parse(trimmed, lanes: lanes, surahs: snapshot.surahs), query.isArabic else { return Outcome() }
+        guard let query = parse(trimmed, lanes: lanes, surahs: snapshot.surahs, entries: snapshot.verseIndex), query.isArabic else { return Outcome() }
         let entries = snapshot.verseIndex
 
         // Each typed word's roots, and where their words are: entry -> places in the ayah's Hafs text.

@@ -64,7 +64,7 @@ enum LibraryTags {
         "ReligionsMethodView": [tag(.surah, "16:125"), tag(.known, "Wisdom and the best argument")],
         "ReligionsOneView": [tag(.known, "Islam from Ādam to Muḥammad")],
         "ReligionsPluralismView": [tag(.known, "Are all paths true?")],
-        "ReligionsSikhismView": [tag(.date, "From c. 1500 CE"), tag(.place, "Punjab"), tag(.book, "Guru Granth Ṣāḥib")],
+        "ReligionsSikhismView": [tag(.date, "From about 1500 CE"), tag(.place, "Punjab"), tag(.book, "Guru Granth Ṣāḥib")],
         "ReligionsZoroastrianismView": [tag(.place, "Ancient Persia"), tag(.book, "Avesta"), tag(.known, "Two powers")],
         "ReligionsEastAsiaView": [tag(.place, "China and Japan"), tag(.book, "Analects, Tao Te Ching"), tag(.known, "Ancestors and spirits")],
         "ReligionsSecularismView": [tag(.date, "From the 18th century"), tag(.known, "Man as the measure")],
@@ -296,7 +296,7 @@ struct ProphetMentionsCard: View {
 
     private func surahLine(_ surah: ProphetFacts.Surah) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text("\(surah.name.shownMarks) · \(surah.number)")
+            Text(verbatim: "\(surah.number). \(surah.name.shownMarks)".localizedDigits)
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.secondary)
             if #available(iOS 16.0, watchOS 9.0, *) {

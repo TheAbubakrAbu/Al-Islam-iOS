@@ -50,6 +50,9 @@ import urllib.request
 import zipfile
 from collections import Counter, defaultdict
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import transliteration_marks as transliteration  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ENGINE = ROOT.parent / "Quran-Tajweed-Engine"
 SOURCES = ENGINE / "sources"
@@ -150,6 +153,13 @@ def load_quran():
 def load_glosses() -> dict[tuple[int, int], list[str]]:
     data = json.loads(lzma.open(WORD_BY_WORD).read())
     return {(int(s), i + 1): row for s, ayahs in data["en"].items() for i, row in enumerate(ayahs)}
+
+
+def marked(text: str) -> str:
+    """A meaning with the app's marks on every name in it (Musa: Mūsā). The idol Nasr is نَسۡر, with a seen: the
+    marks take it for the name Naṣr."""
+    shown = transliteration.mark(text)
+    return shown.replace("Naṣr", "Nasr") if "Nasr" in text else shown
 
 
 def load_tsv() -> dict[str, tuple[str, str]]:
@@ -394,7 +404,7 @@ def build() -> tuple[bytes, list[dict]]:
         # rank order: [key, arabic, meaning, root, count, uses, surah, ayah, token]. The key is the
         # corpus headword: what the app stores for a known or missed word, so it survives a rebuild
         # that reorders or respells the list.
-        "words": [[e["key"], e["arabic"], e["meaning"], e["root"], e["count"], e["uses"], *e["first"]] for e in entries],
+        "words": [[e["key"], e["arabic"], marked(e["meaning"]), e["root"], e["count"], e["uses"], *e["first"]] for e in entries],
         "tajweed": [[rule, n] for rule, n in sorted(tajweed.items(), key=lambda item: (-item[1], item[0]))],
         # surah order: [words in it, rank, times, rank, times ...], the listed words it uses: how much of
         # a surah the known words cover is a sum over this row.

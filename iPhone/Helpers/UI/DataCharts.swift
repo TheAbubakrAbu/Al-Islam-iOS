@@ -1148,14 +1148,19 @@ struct DataCallout {
         var label: String? = nil
         var value: String
         var color: Color? = nil
+        /// A sentence under the line: what a word means.
+        var note: String? = nil
     }
 
     var title: String?
     var lines: [Line]
+    /// The same for all the lines together.
+    var note: String?
 
-    init(_ title: String?, lines: [Line]) {
+    init(_ title: String?, lines: [Line], note: String? = nil) {
         self.title = title
         self.lines = lines
+        self.note = note
     }
 
     init(_ title: String?, value: String, color: Color? = nil) {
@@ -1192,7 +1197,9 @@ struct DataCalloutView: View {
                         .monospacedDigit()
                         .foregroundStyle(Color.primary)
                 }
+                if let note = line.note { written(note) }
             }
+            if let note = callout.note { written(note) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 9)
@@ -1207,6 +1214,19 @@ struct DataCalloutView: View {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
         )
+    }
+
+    @ViewBuilder
+    private func written(_ note: String) -> some View {
+        if !note.isEmpty {
+            Text(note)
+                .font(.caption2)
+                .lineLimit(3)
+                .frame(maxWidth: 190, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .leftToRightContent()
+                .padding(.bottom, 2)
+        }
     }
 }
 

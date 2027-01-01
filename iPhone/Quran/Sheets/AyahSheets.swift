@@ -80,18 +80,14 @@ struct AyahRowSheetRequest: Identifiable {
     /// body, which presents the sheet, re-evaluates on every reader change while the sheet is up.
     /// False for every other kind (they open medium, or set their own detents).
     let opensLarge: Bool
-    /// Whether the ACTIONS sheet's card folds its translations, decided with the height.
-    let foldsTranslations: Bool
 
     init(surah: Surah, ayah: Ayah, kind: AyahRowSheetKind) {
         self.surah = surah
         self.ayah = ayah
         self.kind = kind
         if case .actions = kind {
-            foldsTranslations = AyahActionsSheet.foldsTranslations(surah: surah, ayah: ayah)
-            opensLarge = AyahActionsSheet.opensLarge(surah: surah, ayah: ayah, folded: foldsTranslations)
+            opensLarge = AyahActionsSheet.opensLarge(surah: surah, ayah: ayah)
         } else {
-            foldsTranslations = false
             opensLarge = false
         }
     }
@@ -145,7 +141,6 @@ struct AyahRowSheetContent: View {
                 // now (the page reader routes its sheets here too), so the mode decides.
                 AyahActionsSheet(surah: surah, ayah: ayah, onRequestSheet: onRequestSecondary,
                                  offersWordByWord: !settings.quranPageMode, opensLarge: request.opensLarge,
-                                 foldsTranslations: request.foldsTranslations,
                                  onSelectAyahs: onSelectAyahs)
                     .smallMediumSheetPresentation(startLarge: request.opensLarge)
 
@@ -404,17 +399,6 @@ struct AyahPreviewCard: View {
     /// the comparison sheets' Hafs row), so the card above it must match ("Al-Fatihah 1:2" over
     /// Warsh's ar-Rahman ar-Rahim read as the wrong verse).
     var drawsHafs: Bool = false
-    /// Start with the translations folded to the first lines of the reader's own, Show More under them.
-    var foldsTranslations: Bool = false
-    @State private var showsAllTranslations = false
-    private var isFolded: Bool { foldsTranslations && !showsAllTranslations }
-
-    /// More than about three lines of one translation: over a tafsir, that much and its neighbor push the commentary
-    /// off the screen, so they start folded there.
-    static func hasLongTranslations(_ ayahs: [Ayah]) -> Bool {
-        ayahs.reduce(0) { $0 + $1.textEnglishMustafa.count } > 180
-    }
-
     /// Hafs on screen: the reader's riwayah, or this card's own choice (`drawsHafs`).
     private var showsHafs: Bool { drawsHafs || settings.isHafsDisplay }
 
@@ -745,7 +729,7 @@ struct AyahPreviewCard: View {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity)
 
-            ForEach(isFolded ? Array(translationBlocks.prefix(1)) : translationBlocks) { block in
+            ForEach(translationBlocks) { block in
                 VStack(alignment: .leading, spacing: Self.translationNameSpacing) {
                     Text(block.name)
                         .font(.caption2.weight(.semibold))
@@ -757,12 +741,11 @@ struct AyahPreviewCard: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
-                            .lineLimit(isFolded ? 2 : nil)
                             .fixedSize(horizontal: false, vertical: true)
                             .opensFootnotes(block.notes, accent: settings.accentColor.accent1)
                     }
 
-                    if !isFolded, !block.notes.isEmpty {
+                    if !block.notes.isEmpty {
                         FootnotesDisclosure(count: block.notes.count, size: Self.captionSize, accent: settings.accentColor.accent1) {
                             FootnoteList(notes: block.notes, size: Self.captionSize, accent: settings.accentColor.accent1)
                         }
@@ -773,23 +756,6 @@ struct AyahPreviewCard: View {
                 // Each translation in its own direction, whatever the interface's.
                 .contentDirection(of: block.text)
                 .padding(.top, Self.translationTopPadding)
-            }
-
-            if foldsTranslations, !translationBlocks.isEmpty {
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) { showsAllTranslations.toggle() }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(showsAllTranslations ? "Show Less" : "Show More")
-                        Image(systemName: showsAllTranslations ? "chevron.up" : "chevron.down")
-                    }
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(settings.accentColor.accent1)
-                    .padding(.vertical, 4)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
             }
         }
     }
@@ -1117,8 +1083,6 @@ struct AyahActionsSheet: View {
     /// The detent this sheet opened at (`AyahRowSheetRequest.opensLarge`), so a sheet stacked on it
     /// (`StackedSecondaryPresentation`) rises to the same height instead of deciding again.
     var opensLarge: Bool = false
-    /// The card starts with its translations folded behind Show More (`AyahActionsSheet.foldsTranslations`).
-    var foldsTranslations: Bool = false
     /// Starts the reader's select mode with this ayah checked (the "Select Ayahs" tile). Nil where
     /// the host has no select mode, or is already in it: no tile then.
     var onSelectAyahs: (() -> Void)? = nil
@@ -1180,6 +1144,8 @@ struct AyahActionsSheet: View {
     static let actionGroupSpacing: CGFloat = 18
     /// Between a group's word and its first row.
     static let sectionHeaderSpacing: CGFloat = 8
+    /// A group's word and the gap under it.
+    static let sectionHeaderHeight: CGFloat = 24
     /// A content card's corner in this sheet: the ayah card's.
     static let cardCornerRadius: CGFloat = 16
     /// How much of its colour a tile's glass carries (the accent, or the highlight an ayah wears).
@@ -1204,7 +1170,7 @@ struct AyahActionsSheet: View {
     /// size with no action in sight and a short one at a huge card size folded in half; the proxy
     /// (`opensLargeByLength`) is the fallback when there is no portrait window to measure against.
     /// Phones only: `SheetPresentationModifier` presents large on every other idiom regardless.
-    static func opensLarge(surah: Surah, ayah: Ayah, folded: Bool = false) -> Bool {
+    static func opensLarge(surah: Surah, ayah: Ayah) -> Bool {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
         guard let window = ayahSheetKeyWindow(),
               window.bounds.width > 0, window.bounds.height > window.bounds.width else {
@@ -1213,9 +1179,9 @@ struct AyahActionsSheet: View {
         let recorded = AyahSheetMediumRoom.recorded(for: window)
         var room = recorded ?? mediumDetentRoomEstimate(in: window)
         if PlaybackVisibility.shared.showsNowPlaying { room -= nowPlayingBarAllowance }
-        let card = AyahPreviewCard(surah: surah, ayahs: [ayah], foldsTranslations: folded)
+        let card = AyahPreviewCard(surah: surah, ayahs: [ayah])
             .estimatedHeight(width: sheetWidth(in: window) - 2 * contentHorizontalPadding)
-        let needed = contentTopPadding + card + contentSpacing + firstActionRowHeight + fitAllowance
+        let needed = contentTopPadding + card + actionGroupSpacing + sectionHeaderHeight + firstActionRowHeight + fitAllowance
         #if DEBUG
         if AyahSheetFitProbe.enabled {
             NSLog("AyahSheetFit decide %d:%d window=%.0fx%.0f safe(top=%.0f,bottom=%.0f) card=%.1f [%@] needed=%.1f room=%.1f (%@) -> %@",
@@ -1226,23 +1192,6 @@ struct AyahActionsSheet: View {
         #endif
         return needed > room
     }
-
-    /// Whether the card starts with its translations folded: when, even at full height, the whole card would push
-    /// Play, Bookmark, Note, Copy and Share off the screen (2:255 did, by a whole screen). The Arabic is never
-    /// folded, and an ayah that leaves the buttons in view shows everything. The hadith's sheet folds too.
-    static func foldsTranslations(surah: Surah, ayah: Ayah) -> Bool {
-        guard UIDevice.current.userInterfaceIdiom == .phone, let window = ayahSheetKeyWindow(),
-              window.bounds.width > 0, window.bounds.height > window.bounds.width else { return false }
-        var room = window.bounds.height - window.safeAreaInsets.top - largeSheetBar - mainActionsHeight
-        if PlaybackVisibility.shared.showsNowPlaying { room -= nowPlayingBarAllowance }
-        return AyahPreviewCard(surah: surah, ayahs: [ayah])
-            .estimatedHeight(width: sheetWidth(in: window) - 2 * contentHorizontalPadding) > room
-    }
-
-    /// From the safe area's top to the card, at the large detent.
-    private static let largeSheetBar: CGFloat = 78
-    /// The Listen panel, the marks under it and the gaps around them.
-    private static let mainActionsHeight: CGFloat = 250
 
     /// The width the sheet lays its content out in: the window's, less 8 pt on iOS 26, whose sheets
     /// inset their scrolling content by 4 pt a side (the card measured 40 pt narrower than the window
@@ -1322,7 +1271,7 @@ struct AyahActionsSheet: View {
     // ordered differently. Which tiles exist depends on the riwayah, the packs and whether the ayah has
     // a note, so the panel's columns are decided from their number (`AyahActionLayout`).
 
-    /// Bookmark, Highlight, Note.
+    /// Bookmark, Highlight, Note and, for a khatm marked by hand, Mark as Read.
     private var markActions: [AyahAction] {
         var list: [AyahAction] = [
             AyahAction(
@@ -1362,7 +1311,31 @@ struct AyahActionsSheet: View {
             list.append(AyahAction(id: "note", title: String(localized: "Note"), systemImage: "note.text", kind: .noteMenu))
         }
 
+        if marksKhatmByHand {
+            let isRead = settings.isKhatmAyahComplete(surah: surah.id, ayah: ayah.id)
+            list.append(AyahAction(
+                id: "khatm",
+                title: isRead ? String(localized: "Mark as Unread") : String(localized: "Mark as Read"),
+                systemImage: isRead ? "checkmark.circle.fill" : "checkmark.circle",
+                action: {
+                    settings.hapticFeedback()
+                    if isRead {
+                        _ = settings.unmarkKhatm([surah.id * 1000 + ayah.id])
+                    } else {
+                        settings.markKhatmAyahComplete(surah: surah.id, ayah: ayah.id, immediate: true)
+                    }
+                }
+            ))
+        }
+
         return list
+    }
+
+    /// Automatically Mark Ayahs is off and a khatm is counting: the list has a circle on each row for it
+    /// (`AyahRow.khatmMarksShowHere`), and a page has no row, so until 2027-01-01 nothing in Pages marked an ayah.
+    private var marksKhatmByHand: Bool {
+        !settings.automaticKhatmCompletion && settings.isHafsDisplay
+            && (settings.quranSortMode == .khatm || settings.quranPlan != nil)
     }
 
     /// See Tafsir, the menus' Study Ayah submenu laid flat, then Apply Settings.
@@ -1657,21 +1630,14 @@ struct AyahActionsSheet: View {
         }
     }
 
-    // MARK: The Listen panel, the strip, the highlighter's dots, then the rest in a panel
+    // MARK: The sections
     //
-    // Abu, 2026-12-09: "holding down an ayah with all those options there's too many is overwhelming
-    // how can I make it prettier and less overwhelming". Shown three ways as real screens (the tiles
-    // that shipped, a short list of rows and menus, pills under a word per group), he picked the pills,
-    // with their rows filled the way the tiles filled theirs. The sheet's two switches moved to a menu
-    // in its toolbar (`optionsMenu`).
-    //
-    // Over the pills stood four squares, Bookmark and Note beside Play This and Play From, and the rest
-    // of the playing was a group of pills further down. Abu, 2026-12-19: "Put choose reciter underneath
-    // play this and play from also we gotta make that row look better ... maybe put all the listen stuff
-    // in the first row". So each row holds ONE kind of thing now: every way to play the ayah in one
-    // panel with the reciter under it, then Bookmark, Note, Copy and Share in a strip of the same make
-    // (the symbol over a short title, as the system's menus draw a row of actions). Since 2026-12-26 the
-    // pills are a panel of that make too (`studyPanel`), so the whole sheet is drawn one way.
+    // The ayah, then its buttons under four words, then what there is to read about it (Abu, 2027-01-01: "maybe we
+    // should also divide it into different section so buttons and whatnot and then see other things"): Listen, Mark,
+    // Copy and Share, Study; then THEMES, TOPICS and the readings of the Ten, headed the same way. Each section is one
+    // glass panel holding one KIND of thing, every action its symbol over its title, and the hadith sheet has the same
+    // four. Before that the panels stood one under the other with no words, the last of them eight unlike actions; and
+    // before those (2026-12-09 to 12-26) tiles, then pills. The sheet's two switches are in its toolbar's ⋯.
 
     /// Every way to play this ayah, in one row: Play This and Play From first, so the reciter's row
     /// stands right under them. Hafs only, like the menus' playback.
@@ -1708,27 +1674,32 @@ struct AyahActionsSheet: View {
         }
     }
 
-    /// Bookmark, Note, Copy, Share: the four a hold is most often for besides playing.
-    private var stripActions: [AyahAction] {
+    /// Bookmark and Note (and Mark as Read, for a khatm marked by hand), over the highlighter's dots: what stays with the ayah.
+    private var markPanelActions: [AyahAction] {
         var list: [AyahAction] = []
         if let bookmark = markActions.first(where: { $0.id == "bookmark" }) {
             list.append(AyahAction(id: bookmark.id,
                                    title: isBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
                                    systemImage: bookmark.systemImage, accessibilityLabel: bookmark.title, action: bookmark.action))
         }
-        // Add Note, or once there is one the Note menu (Edit Note, Remove Note): the Mark group's last
-        // action, which alone under its word made a row of one.
+        // Add Note, or once there is one the Note menu (Edit Note, Remove Note).
         if let note = markActions.first(where: { $0.id == "note" }) {
             list.append(AyahAction(id: note.id, title: String(localized: "Note"), systemImage: note.systemImage,
                                    kind: note.kind, accessibilityLabel: note.title, action: note.action))
         }
+        return list + markActions.filter { $0.id == "khatm" }
+    }
+
+    /// Copy, Share, Select Text and, in a reader, Select Ayahs: what takes the ayah's words somewhere else.
+    private var shareActions: [AyahAction] {
+        var list: [AyahAction] = []
         if let copy = textActions.first(where: { $0.id == "copy" }) {
             list.append(AyahAction(id: copy.id, title: String(localized: "Copy"), systemImage: copy.systemImage,
                                    accessibilityLabel: copy.title, action: copy.action))
         }
         list.append(AyahAction(id: shareAction.id, title: String(localized: "Share"), systemImage: shareAction.systemImage,
                                accessibilityLabel: shareAction.title, action: shareAction.action))
-        return list
+        return list + textActions.filter { $0.id != "copy" }
     }
 
     private var shareAction: AyahAction {
@@ -1738,14 +1709,9 @@ struct AyahActionsSheet: View {
         })
     }
 
-    /// In the Listen panel or the strip, so not in the panel under them.
-    private static let quickIDs: Set<String> = ["bookmark", "note", "copy", "share"]
-    /// The highlighter is its own row of dots.
-    private static let paletteIDs: Set<String> = ["highlight"]
-    /// In the ⋯ alone, the one action here that is about how the ayah is drawn and not the ayah. It was the
-    /// ninth in the panel, where eight stand in the strip's four columns as the hadith sheet's do (Abu,
-    /// 2026-12-26: "I want consistency between the two").
-    private static let menuIDs: Set<String> = ["settings"]
+    /// See Tafsir, Surah Info, the ayahs like this one, the comparisons and the summary. Apply Settings is in the ⋯
+    /// alone: the one action here that is about how the ayah is drawn and not the ayah.
+    private var studyPanelActions: [AyahAction] { studyActions.filter { $0.id != "settings" } }
 
     private var accent: Color { settings.accentColor.accent1 }
 
@@ -1789,27 +1755,18 @@ struct AyahActionsSheet: View {
         .actionStripGlass(accent)
     }
 
-    /// The highlighter's dots: a tap paints the ayah (and bookmarks it), as the Highlight menu does.
-    private var highlightPalette: some View {
-        ActionHighlightDots(current: currentHighlight, accent: accent) { color in
-            settings.toggleBookmarkHighlight(surah: surah.id, ayah: ayah.id, color: color)
+    /// Bookmark and Note over the highlighter's dots: a tap on one paints the ayah (and bookmarks it), as the Highlight
+    /// menu does.
+    private var markPanel: some View {
+        VStack(spacing: 0) {
+            strip(markPanelActions)
+            Divider()
+                .padding(.horizontal, 14)
+            ActionHighlightDots(current: currentHighlight, accent: accent) { color in
+                settings.toggleBookmarkHighlight(surah: surah.id, ayah: ayah.id, color: color)
+            }
         }
-    }
-
-    /// Every action the Listen panel, the strip and the highlighter do not hold, in the menus' order.
-    private var remainingActions: [AyahAction] {
-        let skip = Self.quickIDs.union(Self.paletteIDs).union(Self.menuIDs)
-        return (markActions + studyActions + textActions).filter { !skip.contains($0.id) }
-    }
-
-    /// The rest of the actions in one panel of the strips' make, each its symbol over its title, a count on
-    /// the symbol where it opens a list. They were pills two to a row under STUDY and TEXT: centred, the
-    /// symbols stood at a different place in each; at the leading edge, the short names left every pill
-    /// empty on one side (Abu, 2026-12-26: "I don't know if I like it where they are all on the left but also
-    /// if they are centered they are offf"), and a count beside a title left the title no room.
-    private var studyPanel: some View {
-        actionGrid(remainingActions)
-            .actionStripGlass(accent)
+        .actionStripGlass(accent)
     }
 
     // MARK: The ⋯ at the top right
@@ -1893,6 +1850,7 @@ struct AyahActionsSheet: View {
             } else {
                 noteMenuRow
             }
+            menuRow(item("khatm", in: mark))
             Divider()
             menuRow(item("tafsir", in: study))
             menuRow(item("surahInfo", in: study))
@@ -1950,21 +1908,20 @@ struct AyahActionsSheet: View {
             // The reader is for "-ayahSheetThemes" alone (DEBUG, below): it lays nothing out.
             ScrollViewReader { proxy in
             ScrollView {
-                VStack(spacing: Self.contentSpacing) {
+                VStack(spacing: Self.actionGroupSpacing) {
                     // The ayah itself, so the sheet says what you tapped rather than only naming it - the
                     // same card the tafsir sheet shows (word taps, plain-text toggle, translation, note).
-                    AyahPreviewCard(surah: surah, ayahs: [ayah], foldsTranslations: foldsTranslations)
+                    AyahPreviewCard(surah: surah, ayahs: [ayah])
                         .ayahSheetFitProbe("card") { width in
-                            AyahPreviewCard(surah: surah, ayahs: [ayah], foldsTranslations: foldsTranslations).estimatedHeight(width: width)
+                            AyahPreviewCard(surah: surah, ayahs: [ayah]).estimatedHeight(width: width)
                         }
 
                     if settings.isHafsDisplay {
-                        listenPanel
+                        ActionSheetSection(String(localized: "Listen")) { listenPanel }
                     }
-                    strip(stripActions)
-                        .actionStripGlass(accent)
-                    highlightPalette
-                    studyPanel
+                    ActionSheetSection(String(localized: "MARK")) { markPanel }
+                    ActionSheetSection(String(localized: "Copy and Share")) { strip(shareActions).actionStripGlass(accent) }
+                    ActionSheetSection(String(localized: "Study")) { actionGrid(studyPanelActions).actionStripGlass(accent) }
 
                     // What the ayah is about and where it sits: its passage, hizb / ruku / manzil,
                     // and the topics that annotate it.
@@ -1972,7 +1929,6 @@ struct AyahActionsSheet: View {
                     AyahInsightsCard(surah: surah,
                                      ayah: QuranData.shared.ayah(surah: surah.id, ayah: QiraahComparison.hafsSpan(forReader: ayah.id, surahID: surah.id).lowerBound) ?? ayah,
                                      explains: true)
-                        .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                         .id(Self.themesAnchor)
 
                     // With qiraah details on, the readings of the Ten at this ayah's variant words, who reads
@@ -1980,7 +1936,6 @@ struct AyahActionsSheet: View {
                     // bottom after themes"). Headed and spaced like the groups above it.
                     if settings.showQiraahDetails, QiraatVariantsStore.isBundled {
                         AyahQiraatVariantsSection(surah: surah, ayah: ayah)
-                            .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                     }
                 }
                 .readsWidth(into: $contentWidth)
@@ -2088,6 +2043,24 @@ struct AyahSheetSectionHeader: View {
     }
 }
 
+/// A titled group of buttons in the ayah and hadith hold sheets.
+struct ActionSheetSection<Content: View>: View {
+    private let title: String
+    private let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
+            AyahSheetSectionHeader(title: title)
+            content
+        }
+    }
+}
+
 /// The sizes the ayah and the hadith actions sheets work out from their width.
 enum AyahSheetMetrics {
     /// The rows' width before the sheet has been laid out once: the window's, less the sheet's own inset
@@ -2104,7 +2077,7 @@ enum AyahSheetMetrics {
     }
 
     static func textWidth(_ text: String, size: CGFloat) -> CGFloat {
-        let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+        let font = UIFont.roundedSystemFont(ofSize: size, weight: .semibold)
         return ceil((text as NSString).size(withAttributes: [.font: font]).width)
     }
 
@@ -2217,8 +2190,8 @@ struct ActionStripLabel: View {
     }
 }
 
-/// Actions in columns, each its symbol over its title, for the ayah and the hadith hold sheets alike: a
-/// strip is one row of them, the panel under it as many as it takes. The symbols stand under each other and
+/// Actions in columns, each its symbol over its title, for the ayah and the hadith hold sheets alike: one
+/// row of them, or as many as it takes. The symbols stand under each other and
 /// every title is one size; a last row with fewer keeps the columns and leaves its end empty. The ground
 /// (`actionStripGlass`) is the caller's.
 struct ActionGrid<Item: Identifiable, Cell: View>: View {
@@ -2247,7 +2220,7 @@ struct ActionGrid<Item: Identifiable, Cell: View>: View {
     }
 }
 
-/// The highlighter's six colours as dots in one row, on both hold sheets: `pick` gets the colour tapped, and
+/// The highlighter's six colours as dots in one row, at the foot of the Mark panel on both hold sheets: `pick` gets the colour tapped, and
 /// the caller lifts a highlight that already wears it.
 struct ActionHighlightDots: View {
     let current: AyahHighlightColor?
@@ -2288,15 +2261,6 @@ struct ActionHighlightDots: View {
         }
         .padding(.horizontal, 8)
         .frame(minHeight: 52)
-        // Clear Liquid Glass until it wears a colour, then a tenth of that colour (Abu, 2026-12-13:
-        // "make highlight background Liquid Glass clear if not highlighted"): the accent's tint said
-        // nothing the dots do not. The hadith sheet kept the tint until the two shared this (2026-12-26).
-        .conditionalGlassEffect(clear: current == nil,
-                                useColor: current == nil ? nil : AyahActionsSheet.actionTileTint,
-                                customTint: current?.color,
-                                themeTint: current != nil,
-                                inRow: true,
-                                cornerRadius: AyahActionsSheet.actionTileCornerRadius)
     }
 }
 

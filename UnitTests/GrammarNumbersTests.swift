@@ -7,23 +7,26 @@ final class GrammarNumbersTests: XCTestCase {
     private typealias Counts = QuranGrammarCounts
 
     func testThePartsAddUpToTheirWholes() {
-        XCTAssertEqual(Counts.verbTotal, 19353, "every verb in the corpus")
+        XCTAssertEqual(Counts.verbTotal, 19354, "every verb in the corpus, and wa-aqnā (53:48), which it reads as a noun")
         XCTAssertEqual(Counts.moods.raf + Counts.moods.naSb + Counts.moods.jazm, Counts.verbs.present,
                        "every present verb has one mood")
         XCTAssertEqual(Counts.forms.reduce(0) { $0 + $1.count }, Counts.verbTotal, "every verb has one form")
         XCTAssertEqual(Counts.maaTotal, 2565, "maa's lemma count (quran-word-statistics)")
     }
 
-    /// The reel's own figures, which the corpus reproduces; Form I differs only by the 14 verbs of
+    /// The corpus's figures after its 1,026 wrong cases, moods and tenses are put right
+    /// (Scripts/word_grammar_corrections.tsv). Before that they were the reel's own: 12,570, 9,616 and 8,791
+    /// nouns, 9,151 past verbs and 1,872 commands. Form I differs from the reel's by the 14 verbs of
     /// four-letter roots the corpus files under it.
-    func testTheReelsFigures() {
-        XCTAssertEqual(Counts.nouns.jarr, 12570)
-        XCTAssertEqual(Counts.nouns.naSb, 9616)
-        XCTAssertEqual(Counts.nouns.raf, 8791)
-        XCTAssertEqual(Counts.verbs.past, 9151)
-        XCTAssertEqual(Counts.verbs.command, 1872)
+    func testTheCorrectedFigures() {
+        XCTAssertEqual(Counts.nouns.jarr, 12424)
+        XCTAssertEqual(Counts.nouns.naSb, 10076)
+        XCTAssertEqual(Counts.nouns.raf, 8476)
+        XCTAssertEqual(Counts.nounTotal, 30976, "one fewer than the corpus: 53:48 is a verb")
+        XCTAssertEqual(Counts.verbs.past, 9160)
+        XCTAssertEqual(Counts.verbs.command, 1870)
         XCTAssertEqual(Counts.formNine, 5, "ibyaDDa and iswadda: 3:106 (three), 3:107, 12:84")
-        XCTAssertEqual(Counts.percent(Counts.formOne, of: Counts.verbTotal), Counts.percent(12323, of: 19353))
+        XCTAssertEqual(Counts.percent(Counts.formOne, of: Counts.verbTotal), Counts.percent(12323, of: 19354))
     }
 
     func testTheNumbersPageIsAGrammarPage() {

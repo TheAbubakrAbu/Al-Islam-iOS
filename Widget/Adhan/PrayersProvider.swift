@@ -361,21 +361,25 @@ struct PrayersProvider: TimelineProvider {
         min(30 * 60, total / 2)
     }
 
-    // Placeholder (redacted skeleton) and the gallery preview show representative sample times so they never
-    // render blank when the app hasn't cached prayers yet. The real timeline still shows only real data - 
-    // a prayer app must never display fake prayer times as if they were the user's actual schedule.
-    func placeholder(in context: Context) -> PrayersEntry { sampleEntry() }
+    // The gallery's preview shows representative sample times (Mecca's), so it never renders blank when the app
+    // hasn't cached prayers yet. Everything on the Home and Lock Screen shows only real data: a prayer app must
+    // never display fake prayer times as if they were the user's actual schedule.
+    //
+    // That holds for the placeholder too, which stands on the Home Screen until the first timeline is ready. It was
+    // the sample, drawn as the system's gray shapes; it is the reader's own times now, drawn as they are
+    // (`widgetContainerBackground`), and the timeline that follows takes the same build from the memo.
+    func placeholder(in context: Context) -> PrayersEntry { currentEntry() }
 
     func getSnapshot(in ctx: Context, completion: @escaping (PrayersEntry)->Void) {
-        if ctx.isPreview {
-            completion(sampleEntry())
-            return
-        }
-        // The entry that is current NOW out of the shared timeline, so a snapshot costs nothing after
-        // the first kind has built it.
+        completion(ctx.isPreview ? sampleEntry() : currentEntry())
+    }
+
+    /// The entry that is current NOW out of the shared timeline, so it costs nothing after the first kind has
+    /// built it.
+    private func currentEntry() -> PrayersEntry {
         let entries = makeTimelineEntries()
         let now = Date()
-        completion(entries.last { $0.date <= now } ?? entries[0])
+        return entries.last { $0.date <= now } ?? entries[0]
     }
 
     func getTimeline(in ctx: Context, completion: @escaping (Timeline<PrayersEntry>)->Void) {
@@ -671,8 +675,8 @@ struct PrayersProvider: TimelineProvider {
         )
     }
 
-    /// Representative sample prayer times (today, fixed clock times) for the gallery preview and loading
-    /// placeholder, so those surfaces are never blank. Only ever shown in preview/placeholder contexts.
+    /// Representative sample prayer times (today, fixed clock times) for the gallery preview, so it is never
+    /// blank. Only ever shown there.
     private func sampleEntry() -> PrayersEntry {
         let accent = AccentColor(rawValue: store?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString) ?? AppIdentifiers.mainColor
         let cal = Calendar.current

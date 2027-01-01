@@ -179,7 +179,7 @@ also inconsistency with buttons"; of the 99 Names: "bring back 99 names sort alw
 | --- | --- |
 | A chip inside a row or a card (Hear Hafs, a goal preset, Hear It, a quick filter) | `.buttonStyle(.accentChip)`: caption semibold on the accent at 12%, capsule. `.accentChip(filled: true)` for the active state (white on the accent), `tint:` for a rule's own colour. |
 | A button inside a card, a row or a popover (Change Home City, View Full Prayers, Learn More, Tree of Narrators) | `.buttonStyle(.cardButton)`: the words in the accent on a breath of it, `.subheadline` semibold, 40 pt, as wide as it is offered (`hugs: true`: as its words). Two or three side by side go in a `CardButtonRow { }`, which gives them one height; `isMain: true` fills the one that is the answer most people want. A `Menu`'s label wears `.cardButtonLook()`. Never drawn by hand: until 2026-12-30 eleven of these each had a height, a font and a ground of their own. |
-| A header accessory (count, shuffle, search, trash, fold) | A pill or a circle on the content surface (`contentSurface()`, `contentSurface(circle: true)`). |
+| A header accessory (count, shuffle, search, select, trash, fold) | A pill or a circle on the content surface (`contentSurface()`, `contentSurface(circle: true)`). |
 | A grid tile (Settings, the profile tiles, the Explore shelf) | `SettingsGridTile`, on the content surface: a 32 pt chip, the title, a one-line caption in `.secondaryOnGlass` (`captionLines: 2` where the caption is an answer the reader gave). |
 | A floating bar (search, Now Playing, the reader's legend) | Glass (`conditionalGlassEffect`), `BottomBarCushion.standard` under it, `adaptiveSafeArea`. On iOS 26 a bottom bar stands on the hard scroll-edge ground, so rows end behind the bar and never show through the search field; `groundsBar: false` only for one large card (the Tasbih counter) or a bar over a map. |
 | A full-width call to action (a notice, a welcome page, Share Ayah, a dua session's Next) | `.buttonStyle(.glassAction)`: Liquid Glass carrying the accent at 16%, the label in the accent, a capsule at least 50 pt tall (`WelcomeActionBar`, the location ask). A second full-width choice is `.glassAction(tinted: false)`, plain glass; `cornerRadius:` squares it off where it closes a block of tiles (the ayah actions sheet). Never a solid accent fill under a white label, and never `.borderedProminent` (both until 2026-11-18). A text link under the primary ("Skip", "Back") is `.subheadline.weight(.medium)` on the accent. |
@@ -293,10 +293,18 @@ row sets the row, its neighbours fill it, and the words line up at the top.
   app's own bottom `SearchBar` where it searches, and `accentWashedBackground`.
 - **How tall a sheet opens** (Abu, 2026-11-09: "if it can all fit ... it should open half, else ... open full screen"). A
   sheet you came to READ opens at full height: Tafsir, both comparisons, Similar Ayahs, Mutashabihat, Select Text, About this
-  Surah, and the hadith's own (2026-12-31: at half height Tafsir showed none of the tafsir on 2:255). A sheet you came to ACT in
-  opens as tall as it needs, and is never so tall that its main buttons are off the screen: the ayah's sheet folds the
-  English behind Show More when the whole card would push Play, Bookmark, Note, Copy and Share away
-  (`AyahActionsSheet.foldsTranslations`). **The Arabic of an ayah is never cut**, so the longest ayahs still fill the screen.
+  Surah, and the hadith's own (2026-12-31: at half height Tafsir showed none of the tafsir on 2:255); City Prayer Times, the Rakaah
+  Guide, how Traveling Mode and Flight Mode work, the guides under the prayer list, a Name's page, About, Learn More (the three apps), a
+  dua's source, a dua opened from a link, a vowel mark's and a shaddah's explanation, Summarize and the tips tour too
+  (2026-12-31: at half height City Prayer Times showed one prayer of six, and the tips tour a tip's picture and title without its words). A sheet you came to ACT in
+  opens as tall as it needs, and at full height when it needs more than half the screen.
+- **An ayah is always shown whole, its English too** (Abu, 2027-01-01: "hold down ayah has show more don't do that always show
+  everything"). The fold of 2026-12-31 is gone from the ayah's sheet and from Tafsir; a long ayah opens its sheet at full height
+  and its buttons come after the words.
+- **The sheet of a held ayah and of a held hadith is in sections, each under its name** (same day: "divide it into different
+  section"): LISTEN (an ayah), MARK (Bookmark and Note, with the highlight dots under them), COPY AND SHARE (Copy, Share, Select
+  Text, Select Ayahs), STUDY (Tafsir, Compare and the rest), then what the ayah is about. `ActionSheetSection` draws the name and
+  the space; one glass panel a section. A new action goes into the section it belongs to, never beside them.
 - **A sheet whose title is only a reference says what it is under it** (`sheetSubtitle`): "Tafsir" under "Al-Baqarah 2:255",
   "Chain of Narrators" under the hadith. The ayah's and hadith's own sheets need no line, and neither does a title that already says it.
 - A note about the app itself ("Built Into the App") is the last thing on a page, never between the title and the text.
@@ -646,7 +654,8 @@ Dua, Dhikr and Hisn al-Muslim follow it since 2026-12-26: a bare `Text` is never
   in use (the list's texts, sizes and Compact, a page's Language, the print's Appearance and edition), the Arabic Font, and the Background, the
   app's own or one of four for the Quran alone, as dots (`ReaderBackgroundRow`, section 24). A hold turns the list into the pages and back. From 2026-12-25 it was a button that
   only switched (Abu, 2026-12-29: "I don't mean a button to switch between the two but rather a button edit what Quran should
-  look like with reading options there as well as maybe background color"). Under the bar is the thin progress bar, nothing else.
+  look like with reading options there as well as maybe background color"). Under the bar is nothing but the thin progress bar, and that only
+  where no scroller stands on the right edge (section 30).
   The title always says six things (Abu, 2026-12-24: "it must always have English transliteration Arabic revelation and
   #ayahs"): the number, the name and the Arabic name, then what it means, how many ayahs, and the city's sign. A long one
   gets narrower letters, then both lines a little smaller together (`TitleFit`); nothing is left out. The revelation
@@ -680,7 +689,10 @@ Dua, Dhikr and Hisn al-Muslim follow it since 2026-12-26: a bare `Text` is never
   (Abu, 2026-12-24: "Bring back Surah beginning juz/page divider with the color"). A tap opens `BoundaryDividerCard`: what began here, which page and
   juz of the surah this is, Previous Page and Next Page, and what the two colors mean, each beside a piece of the divider drawn in
   it: in color a new one starts here, in gray the same one goes on (Abu, 2026-12-29: "explain what gray versus accent color
-  means"). The previous and next surah stand over the first ayah as well as
+  means"). **It is one capsule on a fading line** (`PageJuzDivider`; Abu, 2027-01-01: "make page/juz dividers better looking ... and
+  clearer", then "a little prettier" and "mention how far we are for juz too"): "Page 22, 21 of 48" and "Juzʾ 2, 1 of 20", each in
+  its half on one line with the small ring of the bar at the bottom (Abu, of four drawn looks: "Use look 1"); the line ends in a
+  small diamond on either side, and there is no card around it. Larger text puts the count under the name, then one half over the other. The half that is new is filled and written in the page's ink, the other is gray; the two halves stack where a line has no room. The previous and next surah stand over the first ayah as well as
   after the last one; a hadith chapter has the same pair in both places.
 - **What is read from top to bottom shows how far it is read**: a 3 pt bar in the accent under the title, over the content's own top
   air so nothing moves for it. The list reader's is the surah (`listProgressBar`), the page reader's the mushaf, from the right
@@ -1375,16 +1387,29 @@ search and be read in its place, among its neighbours.
   nice"). A colour too light for white text is turned down with its strength kept (`SkyGradient.pageTones`): mixing a
   shade in made the day mauve and brown. Orange turned down is brown, so a warm sky leans to rose as it darkens, and
   blue goes to gold by way of lilac. The light is laid over it from where the sun is (`SkyPageLight`).
+- **The phone's clock and battery are white over the page's sky, day and night** (2026-12-31), like the title under
+  them. The page asks for it (`WhiteClock`). Left to itself iOS goes by how light the picture is and keeps what it last
+  chose, so a noon sky was black after a light tab and white after a dark one. Light and Dark are pinned on the window
+  (`windowAppearance()`), never by `preferredColorScheme` at the root, which colors the clock for every page.
 - **What stands on the page is made of the page.** Its cards wear the sky's own deep colour (`SkyPageCard`), as thin as a
   grey caption at 4.5:1 allows over the lightest of it (`SkyGradient.pageCard`, held by `SkyWeatherTests`, a sky the reader
   made white included), and by night they are lighter than the sky, not holes in it. The countdown card has their corner
   and their shade. A header there is white at 0.82.
 - **The countdown says the weather and the UV index, and nothing else** (Abu, 2026-12-29: "on the countdown only weather
   and uv"). Rain, humidity, wind and visibility are in At a Glance and in the sheet a tap on the weather opens. The UV
-  index is there in daylight while it is above 0 (`SkyWeather.countdownUV`), so never at night. **In Horizon it shares
-  one pill with the temperature**, in the middle between the eyebrows, and goes where a long eyebrow leaves no room;
-  **in Dial it stands over the temperature's pill** in the corner, because one pill for both lay across the ring. Both
-  ways were drawn in both looks and compared before choosing.
+  index is there in daylight while it is above 0 (`SkyWeather.countdownUV`), so never at night.
+- **They are two pills, each on a tint of its own colour** (Abu, 2027-01-01: "if we could color them so I can take one
+  look and see hot or cold", then "don't make it full red or full orange make like opacity"). The temperature runs from
+  violet through blue and green to amber and red, the UV index wears the World Health Organization's five colours
+  (`SkyHeat`): under a third of the colour over the card's own dark well, and the edge and the words in it, light enough
+  for 4.5:1 (`SkyWeatherTests`). The number is always there, so the colour is never the only thing that says it. In Horizon
+  they stand side by side between the eyebrows with room over the prayers' names, and the UV index goes where a long
+  eyebrow leaves no room; in Dial they are one column over the button, evenly apart and clear of the ring.
+- **Heat and cold show in the air and on the land, never in the sky's own colours** (Abu, 2027-01-01, of three ways drawn:
+  the air and the land together; the one that tinted the sky turned it mauve). From 28° the air shimmers over sunlit
+  sand, full at 40°, and only while the sun is up. At freezing and below there is snow on the hills, the pyramids and the
+  masjid, with ice glittering in the air: one soft gray however cold it is, as a hard white outline was "horrible" (Abu).
+  Between the two there is nothing (`SkyHeat.feel`), so a cool clear day never wears snow.
 - **A caption inside the full-screen sky's arc finds its own place** (`SkyArch.room`): between the two sides of the path,
   over the land, and clear of the prayers' names, which move with the season. Narrower where it must be, and left out
   where there is no room.
@@ -1435,6 +1460,11 @@ important actions, "use the same layout for the same kind of thing").
   Favorite), Copy, Share. They are lit or filled when on, and keep one name in both states. Next is the highlighter, six
   dots on one line under the name of the color it wears (`HighlightMenuRow`), and the note, then study, then playback,
   then the rest. A tile or a bar button that is only the highlighter opens the colors with their names.
+- **Copying several parts of one thing is a captioned row of their names**, "Copy" said once (`CopyPartsMenuRow`; a calendar event's
+  Name, Description, Hijri, Gregorian): never a column of lines that each begin with "Copy". Four parts are two and two. One long
+  word has no space to break at, so it needs a row of two ("Translitera-tion" in a third of the row, 2026-12-31).
+- **One Copy line needs no "Copy" caption over it**, and a menu does not open on a grey line that repeats the row's own title.
+- **Scroll To comes last**, under a line, on a search result's menu: the row's tap and its swipe already do it.
 - **What stays a line**: a choice whose name is a sentence or a person (a riwayah, a translation, a search rule), anything
   that opens a submenu, a destructive action, and an action met once in a while. A row of symbols nobody knows by heart
   is slower than three lines.
@@ -1594,51 +1624,97 @@ one frame while `withAnimation` goes on moving what is inside it, so lines fall 
 - **Rows that add rows of their own** (Show All 25 Prophets, a quiz's answer) stay as they are: those are the List's to animate.
 - Checking one: film it and lay the frames side by side. A still picture shows nothing wrong.
 
-## 21. Planner: today's list, choosing and taking back (2026-12-29)
+## 21. Planner: surahs and pages first, and choosing where to start (2026-12-29, redone 2027-01-01)
 
-Abu: "I can select whole juz and then deselect naba", "I accidentally clicked marked as revised ... how do I unrevise??", and
-"remind me every day read these surahs (x-y pages) and show em everything I need to read and I can click on it and mark each
-surah as done or each page as done or each juz as done ... be smart about it too".
+Abu, 2027-01-01: "make it by Surah and page takes more precedence than ayahs we need to show it like diagrams make the default like
+12 pm ... and I can choose where to start". Before that, 2026-12-29: "I can select whole juz and then deselect naba", "I accidentally
+clicked marked as revised ... how do I unrevise??", and "remind me every day read these surahs (x-y pages) and show em everything I
+need to read and I can click on it and mark each surah as done or each page as done or each juz as done ... be smart about it too".
+The design is `Docs/Product/Quran Planner Design.md`.
 
-- **A day is a list, not a number** (`PlannerTodaySection`). It names the surahs and their pages, and stops where a reader stops:
-  at the end of a surah, else of a page (`PlannerPortions.cut`). Days are made equal in pages, never in ayahs: a hundred ayahs of
-  Al-Baqarah are three times the reading of a hundred in Juz 30.
-- **The pages are named, never only counted** (`PlannerWords.pages`, 2026-12-31: "tell me what pages to read too"). Surahs that are
-  apart give each stretch, "pages 440 to 445, 531 to 537 and 562 to 564", here, on the Quran tab and in the reminder. A finished day
-  keeps its pages.
+**Words**
+
+- **A day is its surahs, then its pages, then, rarely, an ayah** (`PlannerWords`, the one place that writes them). The surahs are
+  the title; under it "Pages 65 to 74 · 10 pages"; and only when the day begins or ends inside a surah, small and on its own line,
+  "From ayah 121". An ayah count is never a headline and never stands beside a button. The planner, the Quran tab's row, the
+  reminder and the You page all take their words from there.
+- **The pages are named, never only counted** (2026-12-31: "tell me what pages to read too"). Surahs that are apart give each
+  stretch, "pages 440 to 445, 531 to 537 and 562 to 564". A day that runs past An-Nas says "Pages 601 to 604 and 1 to 6".
+- **Progress is a share of pages**, not of ayahs, wherever the plan is what is shown. Your activity elsewhere still counts ayahs.
+
+**Where it starts, and where a day ends**
+
+- **Where I Am, The Beginning (or The First Page Not Read), or a surah and a page in it** (`QuranPlan.start`; nil is the first
+  unread, which is every plan saved before this). It reads to An-Nas and then from Al-Fatihah up to where it began
+  (`PlannerBook.turned`). Lists keep the reading order, so never sort a day's ayahs.
+- **Starting anywhere else asks What Comes Before**: Read It at the End, or Already Read. Already Read is ONE mark
+  (`PlannerMark.isBefore`), and its Undo takes all of it back.
+- **A day ends with a surah when one is near, else at the foot of a page** (`PlannerPortions.cut`), and inside a page only when the
+  plan asks for less than a page a day. Days are made equal in pages, never in ayahs: no day is much more than a third longer than
+  the usual one. `PlannerStartTests` measures 30, 60 and 90 day plans from the beginning and from Ya-Sin; run it after any change there.
+- **A missed day is caught up gently**: a revision asks for at most twice its usual day, however late it is. A khatm with a finish
+  date keeps the date.
+
+**The page**
+
+- **Today first, as pages** (`PlannerPageStrip`): one small page for each page of the day, ten to a row, solid when read, half
+  tinted when partly read, a tap opens it. Then Start Reading and Mark All as Read, equal in height, then the day's list. Done, late,
+  finish date passed, khatm complete and no plan yet each have their own top.
+- **Then the whole Quran on one map** (`PlannerMap`): read, today, left, and a flag where the plan began. The same map stands on the
+  setup page and redraws with every choice. Today is ringed as well as tinted, so it is not told by color alone.
+- **Then three days to come**, each with its own row of pages; Every Day opens the rest.
+- **Everything else is a door** under those: Progress, What You Have Read, Reminder, Adjust Plan. End Plan stands alone.
+- **The setup works untouched**: The Beginning, two months, a reminder at 12:00 PM. Start Plan asks for permission; a no leaves the
+  plan running without a reminder.
+
+**Marking and taking back**
+
 - **The day's list holds still** (`PlannerPortion`, saved with the plan). What is done stays on it, checked, and reading elsewhere
   does not change it. It is made again when the day changes or the goal does.
 - **The circle marks, the rest of the row opens.** The circle leads (44 points), checks by surah, page or juz (one segmented
   switch over the same ayahs), and a second tap takes the mark back.
-- **A missed day is caught up gently**: a revision asks for at most twice its usual day, however late it is. A khatm with a finish
-  date keeps the date.
-- **The reminder says the reading itself** (`QuranPlannerReminder`): the surahs and pages still left, "Mark as Done" and "Remind Me
-  in an Hour" under it, a tap opens the planner, and nothing comes once the day is done. It is seven requests, one a weekday, so it
-  goes on naming the right ones when the app is not opened for a week.
-- **A summary row stands for each running plan** on the Quran tab, second, and it opens the planner.
+- **A tap that marks many ayahs says which, before and after.** The list names what the tap will mark, and What You Have Read takes
+  back anything older, one surah at a time.
 - **Every surah stands under its juz** (`RevisionPicker`): the juz's own header takes all of it or none, a row leaves one surah
-  out, and the header says how many are in. A surah that runs into the next juz is listed in both, each with its own ayahs.
-  The thirty squares on the planner page are the quick way to the same choice, and the plan is named by what was left out
-  ("Juz 30 except An-Naba").
-- **A tap that marks many ayahs says which, before and after.** The list names what the tile will mark, and the notice after it
-  has Undo. What You Have Revised takes back anything older, one surah at a time.
+  out, and the header says how many are in. A surah that runs into the next juz is listed in both. The thirty squares on the setup
+  page are the quick way to the same choice, and the plan is named by what was left out ("Juz 30 except An-Naba").
+
+**The reminder** (`QuranPlannerReminder`)
+
+- **It says the reading itself**: the surahs and pages still left, "Mark as Done" and "Remind Me in an Hour" under it, a tap opens the
+  planner, and nothing comes once the day is done. It is seven requests, one a weekday, so it goes on naming the right ones when the
+  app is not opened for a week.
+- **Noon is the default.** It was 6 PM, so a reminder that was on with no time saved has 6 PM saved for it first
+  (`keepOldTime`): a default never moves someone's reminder.
+
+**Also**
+
+- **A summary row stands for each running plan** on the Quran tab, second, and it opens the planner.
 - **A page that replaces another in the same list opens at its top** (`.id(pageShown)`). Start is the last button of its page, and
   the plan it began used to open scrolled past Today.
 - **At the largest text sizes the Arabic name goes under the English one**, and a number is never allowed to wrap.
+- **To photograph a plan**: `-openQuranPlanner -seedPlannerDemo middle` (or `none`, `turned`, `late`, `passed`, `done`, `big`, `small`,
+  `complete`, `revision`, `revised`). It replaces the khatm's marks and both plans, so a simulator only, never a phone.
 
-## 22. A surah's title in Pages (2026-12-29)
+## 22. A surah's title in Pages (2026-12-29, one row since 2027-01-01)
 
-Abu: "Surah title looks chopped can we make it better with the number and everything else", then of three looks, "a mix of 1 and
-3, 1 for the surah name but less vertical and 3 for the basmalah, but also fix the padding".
+Abu, of the title with its name in the printed frame and the basmalah in a panel under it: "I was wondering why the text for Surah
+header seemed so [small], it's because it used to be horizontal. Could we do that a fancier version but horizontal and get rid of
+ayah number that's why it was so small".
 
-- **The printed mushaf's own frame** (`SurahHeadingPlate`, the glyph U+E000 of `quran-common`): the name in the middle, the
-  surah's number in the medallion it opens with, its ayahs in the other.
-- **The basmalah stands in a soft panel joined to the frame's foot**, the accent at a tenth inside a hairline, with rounded lower
-  corners. The name and the basmalah are centered in their boxes by their own ink, not by their line boxes, which leave far more
-  air over Arabic letters than under them.
-- **The frame is 1.4 times the letters' size tall (40 points at most), and its ends reach both margins.** Any taller and every
-  letter on the page pays for it: at two lines page 604, which opens three surahs, fell from 28 to 22 points. The frame's plain middle is drawn out to
-  the width; its medallions and corners are never stretched.
+- **One row** (`SurahHeadingPlate`): the surah's number in its medallion and its name where the line starts, the basmalah at the
+  other end. Both about as large as in Al-Quran (the name a quarter larger than the two rows had it, the basmalah a third), in a box that is lower than the two were.
+- **The ayah count is not in it.** It stands in the page's own title, where it follows the riwayah (286 in Hafs, 285 in Warsh).
+- **Fancy at its ends only**: the carving of the printed mushaf's frame (the glyph U+E000 of `quran-common`), cut to a strip, and
+  between the strips a field that bulges into each of them. Whole, the two ends are half the row and squeeze the words again.
+- **One quiet box, round on every corner** ("it's too green", "something about the top being rectangular and the bottom being
+  round I don't like"). The carving is the accent at half, the ground the accent at 6%, the name and the number in the page's own
+  ink. The basmalah is in the accent, and so is the isti'adhah of al-Fatihah and at-Tawbah, as in Al-Quran.
+- **Every heading is one size** ("I don't like how Surah headers can change size"), a part of the page's width and not of its
+  letters (`SurahHeadingPlate.unit`). The basmalah is one length on every page, whatever the name beside it measures.
+- On an English page the row runs the other way, and what the name means is under it, small.
+- Name and basmalah are each centered in the box by their own ink, not by their line boxes, which leave far more air over Arabic
+  letters than under them. Any taller and every letter on the page pays for it: page 604 opens three surahs.
 - It is drawn behind the text by the page's layout manager, so the name is still text: it can be searched, read by VoiceOver
   and held for Choose Surah.
 
@@ -1648,11 +1724,13 @@ Abu: "I want consistency between all qiraah changes ... no matter how I open it 
 qiraah picker instead of just a menu ... the picker is messy and gross".
 
 - **A riwayah is picked on one card** (`QiraahPickerCard`, raised with `.qiraahPicker(isPresented:current:…)`): the ten readers
-  down it, each with his city, his years and his two narrators, one tap to choose. Never a menu of twenty names. Its sort is a
-  small menu in its header and the (i) is the qiraah's own card. A page of figures, which shows no riwayah's text, offers all
-  twenty with `everyRiwayah: true`. Since 2026-12-30:
+  down it, each with his city, his year and his two narrators, one tap to choose. Never a menu of twenty names. Its header holds
+  a small sort menu, the chain of the riwayah in use (`RiwayahChainSheet`, 2027-01-01) and the (i), the qiraah's own card. A page
+  of figures, which shows no riwayah's text, offers all twenty with `everyRiwayah: true`. Since 2026-12-30:
   - **A reader's color is his city's, everywhere** (`QiraatRoster.color(ofReader:)`, words on it `ink(onReader:)`): the picker, and
-    every picture of the qiraat. Never a second set of colors for the ten.
+    every picture of the qiraat. Never a second set of colors for the ten. **In a picker only the leading side wears it**, the
+    reader, and his narrators' buttons stay plain (2027-01-01: "don't color all the buttons ... less overwhelming"). The sides of
+    a comparison wear the same color at their leading edge.
   - **Hafs has a ring and "Default" under his name**, chosen or not, in every order.
   - **The beta riwayat are set apart in the Default order alone.** An order of years or names is not cut in two by it: there each
     beta reader carries `BetaMark`, or each narrator where there is no reader's row.
@@ -1671,7 +1749,7 @@ qiraah picker instead of just a menu ... the picker is messy and gross".
 - **Every page about one ayah has the same parts in the same order** (2026-12-30): what changes, the threads, a card for each
   word, the recordings, the rules, the madds (`QiraatSiteCards`, `QiraatListenSection`, `QiraatHabitSections`). When nobody
   differs it says so (`QiraatAlikeNote`), the held ayah's block too: a block that vanishes looks broken. The two riwayat under
-  Compare Two are one choice for the whole app (`QiraatPair`), and so are Real | Every and what is folded.
+  Compare Two are one choice for the whole app (`QiraatPair`), and so are the three tiers and what is folded.
 - **Hafs is a riwayah like the others.** What the Legend has for any reader it has for him, his Own Ways too, and that stays
   with Show Riwayah / Qiraah off, where his notes name no other riwayah.
 - **Words before pills keep one column** (`QiraatLabelledReaders`): the pills of every row start on one line, however long each
@@ -1683,9 +1761,24 @@ qiraah picker instead of just a menu ... the picker is messy and gross".
   beside Hafs's, or off his printed mushaf's color, never from memory, and one rule's work on a word is not listed as another's
   (a joined mīm is no merge left out). The page behind it is The Rules of the Ten; its counts come from the finder itself:
   after a change to it, run `-exportQiraatRules` and `Scripts/build_qiraat_rule_counts.py`.
+- **Three tiers of difference, one choice for the whole app** (`QiraatTier`, 2027-01-01), each holding the one before it. **Real** is
+  the rule below. **Every Sound** adds what is heard by a rule while the text is the same: an imālah, a joined mīm, a merge.
+  **Every Mark** adds what sounds the same and is only written another way, such as a joining alef with a small ṣād in one print
+  and a dot in another. Two words are one in Every Sound once each print's signs are turned into the same signs
+  (`QiraatLetters.soundsAs`). Every place that compares shows the three, a held ayah too.
+- **A word of another reading never stands without its English** (2027-01-01: "please say what the word means"), on the closed row
+  of a list as on the open one. One sense for all of them is said once.
+- **A riwayah's double-tapped word has a card like Hafs's** (`RiwayahWordSheet`), made of the same parts (`WordCardKit.swift`):
+  Meaning | Simple | Tajweed | Qiraat, and the ayah's words above to go from one to the next. It says how the word stands beside
+  Hafs's and has a door to the Hafs word's grammar and root. What it means is the Hafs word's English, or the reading's own from
+  the published comparison. **No whole ayah is translated from another riwayah**: nobody has published one, and the card says so.
+- **Playing a riwayah that is not the one on the page asks first** (`RiwayahQuestion`): change the text too, or keep it. So does
+  choosing a reciter of another riwayah, and both are one card at the finger (`CardAtTouch`), never a dialog. "Keep" holds until the
+  text or the reciter changes. The queue, Next, Siri, CarPlay and a random reciter never ask.
+- **A pill that raised a card puts it away with a second tap**, and so does a word in the threads (2027-01-01).
 - **One rule for Real Differences** (`QiraatLetters.isHeardApart`): the word is heard to differ when it is said on its own. A
   hamzah eased inside it is real (muʾminūn, mūminūn). How a print writes the joining alef is not, nor what a word only takes
-  from its neighbors: a joined mīm, a hamzah that gives its vowel away, a letter merged in. Those are Every Difference. After a
+  from its neighbors: a joined mīm, a hamzah that gives its vowel away, a letter merged in. Those are Every Sound. After a
   change to the rule, re-export `QiraatPlaces.json.xz`. A print's own spelling is not one either.
 - **Three kinds of color on a word, and what each says** (2026-12-30). Another TEXT is the accent, on the letters that differ, in
   every reading: Hafs's word wears the letters the others answer to, as theirs do (Abu: "you only highlight one, highlight
@@ -1700,10 +1793,11 @@ qiraah picker instead of just a menu ... the picker is messy and gross".
     (`hafsTint`, `tint(_:)`, each reading's `tint`), and two whole texts take `QiraatPairMarks`.
 - **A riwayah's ayah is set beside a Hafs ayah through `QiraahAyahResolver`, never by number.** At 16 places its ayah ends inside
   the Hafs one and runs on past it (71:23, 18:86); both sides are taken whole there, or it looks as if words were missing.
-- **Both years, wherever a man's years stand** (`QiraatProfiles.years`, `lifespan`, `HadithCatalogBook.eraDisplay`): "80–156 AH" is
-  no longer than "d. 156 AH". A birth no book gives leaves "d. 127 AH", and one the books give loosely says "c." (2026-12-30: "Birth
-  makes it look too early and death makes it look too late"). An order by date still goes by the death, which is known for all.
-  Both it stays (Abu, 2026-12-31). A reign or two differing reports go in a sentence on his page, never in the years: Asim "while
+- **One date in a small place, both in a big one** (Abu, 2027-01-01: "having two dates is lowkey overwhelming ... for small things we
+  need to pick just one"; "for stuff like grids just AH"). In a row, a tile, a grid, a picker, a pill, a tree or a caption: the year
+  he died, in hijri, "d. 156 AH" (`eraShort` for a book). On a man's or a book's own page: birth and death, in both calendars
+  (`QiraatProfiles.lifespan`, `HadithCatalogBook.eraDisplay`). The death, because it is known for all of them and an order by date
+  goes by it. **A rough year says "about"**, never "c.", which nobody could read. A birth no book gives is left out. A reign or two differing reports go in a sentence on his page, never in the years: Asim "while
   Mu‘awiyah ruled", Khallad "119 and 130". Six reciters have no birth in any book read, and are left at "d.".
   On an opening card the years stand under his name, not among the card's figures, where two calendars broke over two lines.
 - **"Most different" and "most unique" have one measure**: the places of the readings table, the only one that holds between any
@@ -1806,17 +1900,21 @@ qiraah picker instead of just a menu ... the picker is messy and gross".
   in empty.
 - **Nothing to do for a list.** Every push and sheet has it through `LazyDestination` and the sheet presentation. A link
   whose destination is written out goes through `LazyDestination { }`, always.
+- **What a stack's `navigationDestination(for:)` gives back must compare as the same for the same value**: a small view that
+  holds the value alone (`IslamView.ResourcePage`, `StackReader`, `StackBook`), never a closure. The stack asks again each
+  time one of its pages says where it can lead, and a page made new says it again: with a slow page coming up over it
+  the two went round for minutes (2027-01-01, `testASlowPageOverTheExplorerComesUp`).
 - **The outline looks like the page**: `.list` (cards of rows), `.resource` (the same under a top card), `.article`,
   `.ayahs`, `.hadiths`. Set `\.skeletonShape` where the default is wrong; naming one also marks the page as a long one
   until it has been timed. A page that knows what it will hold draws its own (`.drawn`), as a mushaf page does.
-- **Arabic is drawn as words**, from the right, uneven as words are, with a disc in the reader's color where an ayah ends
+- **Arabic is drawn as words**, from the right, uneven as words are, with a small ring in the reader's color where an ayah ends
   (`SkeletonLine`). Never one long bar.
 - **A soft light passes over it**, the way the page is read: from the right for Arabic. It is the only motion.
 - **Rows still being read** (a pack being opened) are `LoadingRows`, the same bars in the card the list draws; a whole
   page of them is `LoadingPage`, a picture being made to share `LoadingPicture`. Ayahs a search will find are
   `LoadingRows(ayahs: true)`. A small spinner is for a button that is working, a sound being fetched and a count.
 - **A mushaf page waits on its own lines** (`MushafOutline`; Abu, 2026-12-31: "any time it does need progress view instead
-  show the skeleton lines and make them pretty"): its words as long as they are, a disc for each of its ayahs, the frame of
+  show the skeleton lines and make them pretty"): its words as long as they are, a ring for each of its ayahs, the frame of
   each surah that begins on it, in about as many lines as it will have; the printed mushaf inside its border. A page that is
   ready, or can be made in a frame or two, is shown as itself, and a page that has been read is never taken away for its lines.
 - It stands still under Reduce Motion, turns round in Arabic, and VoiceOver skips it.
@@ -1869,5 +1967,103 @@ or artwork too at the top similar to duas in a huge fan of that lowkey". The lis
   through as well as red.
 - **A number with a top to it** (humidity, the UV index) stands on its scale; one without (the wind) stays a row.
 - **Numbers on a model's picture** are worked out from the model itself (`SitePicture.places`), so they move with it.
+- **The five prayers round a day** are `FivePrayersRing` in the app's pages (the reader's own times, noon at the top) and
+  the article drawing where an example is enough. The bars under it wear the ring's colors, so a color means one prayer.
+- **How far from one place**: a round map with that place in the middle, rings for the distance and straight lines out
+  (`FlightReachMap`). Closer in than 600 km it has no coast, because the one the app carries is too rough there, and says
+  where north is instead.
+- **The Learn More of a page's card lands on a picture**, right under its opening words, never on paragraphs alone.
+- **A caption under a mark has a lane of its own** and goes to a second line inside it; two centered captions near each
+  other meet as soon as the words are longer.
 - **The seasons** (Adhan Stats, Seasons) come from the sun's own arithmetic (`Celestial`) for the city chosen. In the south
   the longest day is December's; by the equator no day is called longest; past the polar circles a day may have no sunset.
+
+## 30. One way to scroll, to number, to pick several, and to come back (2027-01-01)
+
+- **One sign of where you are.** A page with the numbered scroller on its right edge has no progress bar at the top; a page
+  without one, or with its switch off, has the bar (Abu: "Don't put a top progress view unless there is no progress view
+  scroller on the right"). `WithoutJumpRail` holds the bar for the readers and a hadith chapter, `scrollProgressBar` for lists.
+- **A number comes before its name with a period, always in the rounded figures**: "2. Al-Baqarah" (`Surah.numberedName`,
+  `Surah.numbered`), "1. Ṣaḥīḥ al-Bukhārī" for a hadith book and "3. Knowledge" for its chapter; never "2: ", "2 · ", "Surah 2: " or
+  the number after the name. Where the number needs its word, a dot parts it from the name: "Juz 2 · Sayaqūl", "Chapter 3 · …",
+  "Stage 1 · …". An ayah is "Al-Baqarah 2:255", a hadith "Ṣaḥīḥ al-Bukhārī 1". Only what is spoken says "Surah 2, Al-Baqarah". A place
+  reads from the large to the small: "Page 22 (21 of 48) · Juz 2". A surah typed into a reader's find, by number or by name, is offered
+  as "Go to 14. Ibrāhīm (Page 255)", an ayah as "Go to Al-Baqarah 2:255 (Page 42)" (`ReaderReference.title`). The title over the page moves to the next surah with the page
+  (`surahTitlePill`), and stands still for a reader who turned motion off.
+- **Marking by hand works in Pages too.** With Automatically Mark Ayahs off and a khatm counting, the ayah's sheet has Mark as Read
+  (then Mark as Unread) under Mark, and in its ⋯. The list has its circle on the row; the page itself shows nothing.
+- **The page picker is a real wheel** (`PageWheel`, UIKit's), tall enough to show whole rows, and the page is opened when the wheel
+  has come to rest or on Go, never on every number that passes.
+- **The basmalah of the list is the mushaf's own drawing**, as in Pages. A search still finds it as words. Its card, the
+  transliteration and the meaning with it, is in the accent, as in Al-Quran: it opens the surah and is not one of its ayahs.
+- **A search held to your bookmarks or favorites says so and is left in one tap**: the field reads "Search your bookmarks", the
+  first chip over it is "Bookmarks" with an ✕, and the field's own ✕ leaves too. It is no sheet and no mode of its own.
+- **Several at once: the checklist in the header** of every list of bookmarks or favorites with two things or more
+  (`SavedSelection.swift`): ayahs, surahs, hadiths, books, resources, the 99 Names, letters, reciters, riwayat. A tap on a row or a tile
+  ticks it; where the search field stood is the bar: how many, Select All, the red button that takes them off the list, and an ✕.
+  Nothing on the page moves. It asks once for all of them, and says so when notes or highlights go too. A new list of saved things
+  gets a case in `SavedKind`, `selectButton:` in its header, `.picksSaved` on its rows and `.givesWayToSavedSelection` on its field.
+- **Searching, then picking.** Two bars never share a row: when Select Ayahs starts over an open search, the search's bar and keyboard
+  give way and its words stay lit to pick by, in the list and on the page. Done brings the search back where the reader has got to.
+  A search of the sūrah or the Quran leaves its two arrows beside the picking bar; there they go from page to page, since everything found on
+  the page in front is already there to be tapped. A finger on the page puts the search's keyboard away, and a tap on the āyah the
+  search has just lit keeps its light (`SurahPageReader.applySelecting`, `goToMatchingPage`, `MushafPageContent.onTouch`).
+- **Coming back is not a new visit.** iOS closes an app in the background when it needs the room. Opened again within four hours,
+  the app is on the tab it was left on (`TabReturn`), whether iOS closed the whole app or only its window (no launch screen then); after that on the one chosen in Open the App On. A link and a tapped
+  notification go where they point either way.
+
+- **A letter typed on another seat is the same letter.** A hamza is one letter however it is written (أ إ آ ؤ ئ ء, or floating as
+  the mushaf has it), and a last ي may stand for ى. `SpelledOtherwise` is that rule, tried when the letters as typed find nothing,
+  by the whole Quran, the surah and the page alike, so the three counts agree and the word is lit in every riwayah (Abu,
+  2027-01-01: "ويسئلونك ... doesn't highlight on other qiraat"). Exact Letters still means the letters typed.
+- **A mark typed on a letter is a question about that letter.** Typing انْ لا asks for a nūn with a sukūn, so ٱلۡقُرۡءَانِ لَا, whose nūn
+  has a kasrah, is not an answer and is left out of the results, the counts and the painting (`TashkeelRank.verdict`). A letter the
+  mushaf writes bare counts as having a sukūn (أَن لَّا), since that is how it writes one that runs into the next letter. Letters with no mark
+  typed on them ask nothing. Where no place in the Quran has the marks as typed, they are ignored and the letters alone are
+  looked for: a slip of a vowel must never end in "no results". One rule for the page, the surah, the whole Quran and the
+  painter, and it is asked of the whole Quran, so the three counts agree. Exact Letters has its own, stricter rule.
+
+## 31. Words in a widget (2027-01-01)
+
+A widget is a fixed card: it cannot scroll, and nobody can hold it closer. Abu, 2027-01-01: "make all widget texts
+good."
+
+- **Never gray while it loads.** From the moment a widget is added, or the app updated, until its first timeline is
+  ready, the system draws the provider's `placeholder` with every word and picture turned into a gray block. The shared
+  background takes that off (`unredacted` in `widgetContainerBackground`, `PrayerSkyChrome` and the Watch's
+  `ComplicationChrome`), so the stand-in is seen as it is. It therefore has to be **true**: a provider's `placeholder`
+  is the reader's own entry (their city's times, their last ayah), and the sample is only for the widget gallery. A new
+  provider does the same.
+- **Words that stand as equals are one size** (`WidgetShrinkTogether`): the rows of a day's list step down together.
+  Where a traveler's combined name ("Maghrib/Isha") fits at no size that can be read, each name stands over its time
+  (`PrayerStackedRow`), in Prayer List, Current Prayer and Prayer Split alike.
+- **A time is never cut.** "Next: Maghrib/Isha at 12:..." drops its symbol, then its "at", then takes a second line.
+- **Headings keep their height** (`fixedSize(horizontal: false, vertical: true)`), and the drawing beside them gives way
+  (`layoutPriority(-1)` on a solar arc). A line that may shrink is the one a full stack squeezes: the prayer's name was
+  set at 11 points where it asked for 17.
+- **The Arabic and its whole meaning, if any size allows it** (`WidgetArabicThatFits`): the Arabic steps down a little
+  before the meaning is cut. A meaning is in the color of reading, a reference or a source in `.secondary`, and nothing
+  that has to be read is in `tertiaryLabel` (about 2 to 1 on the card).
+- **One title line for every Quran, hadith and daily widget** (`QuranWidgetTitle`): one line, in the accent, in
+  ordinary capitals.
+- **Words stop growing where the card is full**: `xLarge` for the prayer widgets, `large` for the Quran, hadith and
+  daily ones, where one point more cut the end of the meaning (`widgetContainerBackground`). A new widget gets it there.
+- To see them all at once, in dark, light, over the sky and at any text size: the widget gallery (`-widgetGallery`), or
+  the drawing tool described in the memory note `adhan-widgets`.
+
+## 32. A page of study cards: the word card's Grammar page (2027-01-01)
+
+Abu: "Order it in most important and most relevant to least relevant like I like the word breakdown and analysis also make
+it all look pretty".
+
+- **The order is by how much a card helps**, never by when it was built: what the word is (Word Breakdown, Analysis), why
+  it ends so, how it is read, then other words. The list is in `Docs/Product/Quran Words Design.md`.
+- **Past about four cards, group them.** A group has a title in title-style capitals (`StudyGroupTitle`, `.title3` bold), a
+  level above the cards' own small ones. The first group needs none. No title stands without a card under it.
+- **One card a page may be the lead** (`StudyCard(isLead: true)`): the one that answers the page's question, on a light
+  wash of the accent. Why It Ends This Way is the only one.
+- **A wash of the accent means "this word"**: the part that is lit, the word's own row, the lead card. A line of Arabic
+  shown as an example stands in the middle of a gray band (`studySpecimen`), its word in the accent.
+- **Every line of a card starts at one edge.** A lit row reaches past its words (`endingRowGround`); its words do not move
+  in. What a fact means runs under its name, from the leading edge, not under its value.
+- **A value starts with a capital** (Past tense, Active), as on the chips at the top of the card.

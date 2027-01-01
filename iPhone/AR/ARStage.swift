@@ -1288,8 +1288,8 @@ final class ARLabelView: UIControl {
         // Sized for the text size the label is drawn at, not the system's: past the largest size a label
         // grows to, the box was measured with bigger letters than it held and stood loose around its words.
         let traits = drawnTraits
-        title.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .systemFont(ofSize: 13, weight: .semibold), compatibleWith: traits)
-        subtitle.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .systemFont(ofSize: 11, weight: .medium), compatibleWith: traits)
+        title.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .roundedSystemFont(ofSize: 13, weight: .semibold), compatibleWith: traits)
+        subtitle.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .roundedSystemFont(ofSize: 11, weight: .medium), compatibleWith: traits)
         title.text = new.title
         subtitle.text = new.subtitle
         subtitle.isHidden = new.subtitle == nil

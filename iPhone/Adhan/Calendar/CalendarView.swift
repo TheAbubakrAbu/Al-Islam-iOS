@@ -590,14 +590,16 @@ private struct HijriEventRow: View {
         .padding(.vertical, 6)
         .opacity(isPast ? 0.5 : 1)
         .contextMenu {
-            Text("Event Actions")
-                .foregroundStyle(.secondary)
-
-            copyButton(String(localized: "Copy Event Name"), value: row.title)
-            copyButton(String(localized: "Copy Event Subtitle"), value: row.subtitle)
-            copyButton(String(localized: "Copy Event Description"), value: row.description)
-            copyButton(String(localized: "Copy Hijri Date"), value: row.hijriDateText)
-            copyButton(String(localized: "Copy Gregorian Date"), value: row.gregorianDateText)
+            // Two rows under one caption: they were five lines that each began with "Copy".
+            MenuRow(String(localized: "Copy")) {
+                copyButton(String(localized: "Name"), systemImage: "textformat", value: row.title)
+                copyButton(String(localized: "Description"), systemImage: "text.alignleft",
+                           value: [row.subtitle, row.description].filter { !$0.isEmpty }.joined(separator: "\n"))
+            }
+            MenuRow {
+                copyButton(String(localized: "Hijri"), systemImage: "moon", value: row.hijriDateText)
+                copyButton(String(localized: "Gregorian"), systemImage: "calendar", value: row.gregorianDateText)
+            }
         }
     }
 
@@ -631,13 +633,8 @@ private struct HijriEventRow: View {
         )
     }
 
-    private func copyButton(_ title: String, value: String) -> some View {
-        Button {
-            settings.hapticFeedback()
-            AppClipboard.copy(value)
-        } label: {
-            Label(title, systemImage: "doc.on.doc")
-        }
+    private func copyButton(_ title: String, systemImage: String, value: String) -> some View {
+        MenuRowButton(title, systemImage: systemImage, columns: 2) { AppClipboard.copy(value) }
     }
 }
 

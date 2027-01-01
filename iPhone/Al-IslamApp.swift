@@ -28,6 +28,9 @@ struct AlIslamApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var isLaunching = true
+    #if DEBUG
+    @State private var droppedWindows = 0
+    #endif
     // Keeps the splash mounted through its fade-out (see `rootContent`).
     @State private var splashPresented = false
     // The same for the About You question, which follows the splash (or, for everyone who already
@@ -114,6 +117,8 @@ struct AlIslamApp: App {
                 // Accent, tint, preferred color scheme and the `AppearanceEnvironment` every shared
                 // chrome modifier reads - one live snapshot instead of ~400 per-view Settings subscribers.
                 .appearanceEnvironment()
+                // Light or Dark on the window, so the phone's clock follows the page in front.
+                .windowAppearance()
                 // Starts the review prompt's tracking (AppReview.swift). When it may ask is decided
                 // by the moments the screens report and by `isInterfaceReady` (AppDelegate.swift).
                 .appReviewPrompt()
@@ -165,6 +170,10 @@ struct AlIslamApp: App {
             // on the Adhan tab (see `MainTabView`, which sits on Quran while covered then flips to Adhan on
             // reveal). The launch/splash screens overlay on top and fade out to reveal it.
             MainTabView(isCovered: rootStage != .main)
+                #if DEBUG
+                .id(droppedWindows)
+                .onReceive(NotificationCenter.default.publisher(for: DebugWindowDrop.dropped)) { _ in droppedWindows += 1 }
+                #endif
                 // Covered, not gone (2026-12-26): VoiceOver walked into the tabs from the welcome pages.
                 .accessibilityHidden(rootStage != .main)
                 // Always opaque underneath the covers. The launch/splash screens are opaque and simply fade
@@ -373,6 +382,7 @@ private struct MainTabView: View {
     init(isCovered: Bool) {
         self.isCovered = isCovered
         _initialTabMounted = State(initialValue: !isCovered)
+        if !isCovered { _selectedTab = State(initialValue: Self.uncoveredTab) }
     }
 
     var body: some View {
@@ -393,6 +403,14 @@ private struct MainTabView: View {
                 }
             }
             #endif
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                // Not in the middle of the walk behind the cover, whose tabs are not the reader's.
+                if LaunchWarmup.shared.isWarm { TabReturn.left(on: selectedTab.rawValue) }
+                #if DEBUG
+                // "-dropWindow": what iOS may do to an app in the background, on demand (`DebugWindowDrop`).
+                if ProcessInfo.processInfo.arguments.contains("-dropWindow") { DebugWindowDrop.run() }
+                #endif
+            }
             // Every tab's tutorial, asked for from its ⋯ menu or its nudge: one sheet here instead of
             // another bridge on each tab (TabTutorials.swift).
             .tabTutorialPresenter()
@@ -1079,9 +1097,20 @@ private struct MainTabView: View {
         finishWarm()
     }
 
-    /// Where the walk ends: a link's tab if one arrived, else the reader's choice of opening tab.
+    /// Where the walk ends: a link's tab if one arrived, the tab the reader was on a short while ago, else their choice
+    /// of opening tab.
     private var landingTab: AppTab {
-        landAfterWarm ?? (AppNavigation.shared.pendingQuran != nil ? .quran : launchTab)
+        landAfterWarm ?? (AppNavigation.shared.pendingQuran != nil ? .quran : TabReturn.tab().flatMap(AppTab.init) ?? launchTab)
+    }
+
+    /// Where a window starts that no launch screen covers. iOS lets go of the window of an app in the background and keeps
+    /// the app itself running; whoever comes back gets a new window and no launch screen, so the walk that ends on
+    /// `landingTab` never runs, and the tab they had left was Adhan (Abu, 2027-01-01: "But opening again there was never a launch
+    /// screen?"). Set before the window's first frame, so no tab is seen to change. A second window beside one that is
+    /// open (iPad, Mac) is a new visit.
+    private static var uncoveredTab: AppTab {
+        let windows = UIApplication.shared.connectedScenes.filter { $0.session.role == .windowApplication }
+        return TabReturn.tab(besides: windows.count - 1).flatMap(AppTab.init) ?? launchTab
     }
 
     /// Returns once the main thread has kept three 16 ms appointments in a row (it is no longer
@@ -1153,7 +1182,8 @@ private struct MainTabView: View {
     /// `Settings.launchTab`), which is Adhan until they make one. A DEBUG launch argument wins over
     /// it, so UI automation can land straight on the tab it wants to exercise (there is no other way
     /// to drive the simulator's tab bar from a test harness without an XCUITest target).
-    private var launchTab: AppTab {
+    private var launchTab: AppTab { Self.launchTab }
+    private static var launchTab: AppTab {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-launchTabAdhan") { return .adhan }
         if ProcessInfo.processInfo.arguments.contains("-launchTabQuran") { return .quran }
@@ -1165,7 +1195,7 @@ private struct MainTabView: View {
         if ProcessInfo.processInfo.arguments.contains("-launchTabIslam") { return .islam }
         if ProcessInfo.processInfo.arguments.contains("-launchTabSettings") { return .settings }
         #endif
-        switch settings.launchTab {
+        switch Settings.shared.launchTab {
         case .adhan: return .adhan
         case .quran: return .quran
         case .hadith: return .hadith
@@ -1278,6 +1308,55 @@ private struct MainTabView: View {
         }
     }
 }
+
+/// The tab the reader was on when they left the app, and when. iOS takes back what an app in the background holds whenever
+/// it needs the room: its window alone (`MainTabView.uncoveredTab`), or the whole app, and the next opening is a launch from
+/// nothing. Back from a message in the middle of a surah, the app stood on Adhan (Abu, 2027-01-01: "Sometimes when I leave
+/// Al Islam on the Quran tab and come back it switches to adhan?"). So for a while after leaving, either is a return. Later than that it is a new visit, on the tab chosen for one ("Open the
+/// App On"). A link and a tapped notification go where they point either way.
+@MainActor
+enum TabReturn {
+    static let limit: TimeInterval = 4 * 60 * 60
+    private static let tabKey = "tabLeftOn", dateKey = "tabLeftAt"
+
+    static func left(on tab: String, at date: Date = Date(), in defaults: UserDefaults = .standard) {
+        defaults.set(tab, forKey: tabKey)
+        defaults.set(date, forKey: dateKey)
+    }
+
+    static func tab(now: Date = Date(), in defaults: UserDefaults = .standard) -> String? {
+        #if DEBUG
+        // A test's launch starts where its arguments say. "-tabReturn" looks at the real rule.
+        if defaults == .standard, WhatsNewCenter.isScriptedLaunch, !ProcessInfo.processInfo.arguments.contains("-tabReturn") { return nil }
+        #endif
+        guard let tab = defaults.string(forKey: tabKey), let date = defaults.object(forKey: dateKey) as? Date else { return nil }
+        let away = now.timeIntervalSince(date)
+        return away >= 0 && away < limit ? tab : nil
+    }
+
+    /// The same for a new window of an app that is running, with `others` more of its windows open: nothing was left then.
+    static func tab(besides others: Int, now: Date = Date(), in defaults: UserDefaults = .standard) -> String? {
+        others > 0 ? nil : tab(now: now, in: defaults)
+    }
+}
+
+#if DEBUG
+/// The tabs built again while the app lives on, as they are after iOS has taken the window. An iPhone refuses to close its one
+/// window when asked (`requestSceneSessionDestruction`), so the tabs are given a new identity instead.
+@MainActor
+enum DebugWindowDrop {
+    static let dropped = Notification.Name("AlIslamDebugWindowDropped")
+
+    static func run() {
+        let task = UIApplication.shared.beginBackgroundTask()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            NSLog("WINDOW DROP")
+            NotificationCenter.default.post(name: dropped, object: nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { UIApplication.shared.endBackgroundTask(task) }
+        }
+    }
+}
+#endif
 
 /// Tells every button of the tab bar which tab it stands for, so that under Multicolor each lights up in its own color.
 ///

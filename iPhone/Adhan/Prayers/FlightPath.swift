@@ -126,9 +126,15 @@ struct FlightPlan: Codable, Equatable {
     /// How far ahead a flight with no destination is followed along its course.
     static let openEndedHorizon: TimeInterval = 6 * 60 * 60
 
-    /// How long an airliner is in the air over a distance, wheels to wheels: 830 km/h on average,
-    /// and twelve minutes for the slower climb and descent.
-    static func airTime(over distance: Double) -> TimeInterval { distance / 230 + 12 * 60 }
+    /// An airliner's speed over the ground on average, in metres a second: 830 km/h.
+    static let cruise = 230.0
+    /// How long an airliner is in the air over a distance, wheels to wheels: at that speed, and twelve
+    /// minutes for the slower climb and descent.
+    static func airTime(over distance: Double) -> TimeInterval { distance / cruise + 12 * 60 }
+    /// The same flight as a ticket gives it, gate to gate.
+    static func gateToGate(over distance: Double) -> TimeInterval { airTime(over: distance) + taxiOut + taxiIn }
+    /// How far a flight of that length gate to gate goes.
+    static func distance(gateToGate length: TimeInterval) -> Double { max(0, length - 12 * 60 - taxiOut - taxiIn) * cruise }
 
     /// When this flight should reach the gate, from its two airports, when it left and, once a fix
     /// has shown it in cruise, how far is left at the speed it is really flying. Nil without both.
@@ -151,6 +157,18 @@ struct FlightPlan: Codable, Equatable {
         plan.arrival = estimate
         plan.arrivalIsEstimate = true
         return plan
+    }
+
+    /// How long the whole flight is, gate to gate, as a ticket gives it; nil while either end is unknown.
+    var length: TimeInterval? {
+        guard origin != nil, destination != nil else { return nil }
+        return landing.timeIntervalSince(takeoff) + Self.taxiOut + Self.taxiIn
+    }
+
+    /// From one end to the other, wherever the plane is now.
+    var wholeDistance: Double? {
+        guard let origin, let destination else { return nil }
+        return FlightGeometry.distance(from: origin.coordinate, to: destination.coordinate)
     }
 
     /// Sets when the wheels left the ground, whichever way this plan counts its departure.

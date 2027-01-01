@@ -36,12 +36,16 @@ The card at the top (`ResourceHero`) takes `.scene("name")`: the painting across
 - [-] Hajj map (`AR/HajjGuide.swift:30`): a small map beside each day **Now:** the numbers on the picture show each place; the days name them
 - [-] New Crescent in AR (`AR/ARExperienceView.swift:841`): a bar per evening **Now:** a camera view, no room for a chart
 - [x] Missed prayers, the rulings (`Prayers/QadaViews.swift:454`): a fork with two ways; history as dots; Set Up as days × prayers **Now:** the fork, with the views in the page's own order
-- [-] How Flight Mode Works (`Location/FlightModeView.swift:692`): one flight as a line of time **Now:** it has its three drawings since 12-09
+- [x] How Flight Mode Works (`Location/FlightModeView.swift:692`): one flight as a line of time **Now:** done 2027-01-01: the flight as four stops, when each time ends, and the Qiblah from a seat, beside its three older drawings
 - [x] Fasting Tracker (`Fasting/FastingViews.swift:71`): today's fast as a bar from Fajr to Maghrib **Now:** the fast as one bar from Fajr to Maghrib with what is left, and the year's fasts on the map
 - [x] Weather (`Sky/WeatherDetailSheet.swift:13`): scales for the numbers **Now:** UV, humidity, cloud and rain each on a scale, the daylight as a bar
 - [-] Hijri Calendar (`Calendar/CalendarView.swift:27`): the year wheel at the top **Now:** the wheel is on the page already; it opens at the next date, on purpose
 - [x] Iqamah (`Iqamah/IqamahPages.swift:105`): adhan to iqamah as a line **Now:** today's adhan to iqamah as a bar with the reminder on it
-- [-] Traveling explained (`Location/TravelingModeExplainer.swift:113`) **Now:** it has two drawings
+- [x] Traveling explained (`Location/TravelingModeExplainer.swift:113`) **Now:** done 2027-01-01: the bells of a day at home and on a journey, and shortening beside combining, with its two older drawings
+- [x] How Long Is a Flight? (`Location/FlightLengthView.swift`, 2027-01-01): the Earth laid flat round an airport with rings of hours, the globe between two, and that flight beside the closest and the farthest
+- [x] Adhan Stats, Prayers (`Calendar/FivePrayersRing.swift`, 2027-01-01): the five prayers round the reader's own day, and the bars under it in the same colors
+- [x] The three masjids (`holyThree`, 2027-01-01): how far each is from the others, on the map
+- [x] Where the Learn More on a page's card lands (2027-01-01): Zakah, Inheritance, Names of Allah, Hijri dates, Duas and Dhikr each had only words there
 - [x] The AR page (`AR/ARHubPage.swift:28`): drawn tiles **Now:** a painting for each view
 - [-] Rakaah Guide, Qiblah, Sky, Moon, maps, Prayer Calendar, reminders: pictures already, or working screens
 

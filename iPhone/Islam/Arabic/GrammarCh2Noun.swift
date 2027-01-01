@@ -1027,7 +1027,7 @@ private enum GrammarCh2 {
 
     static let cases = GrammarLesson(
         topic: .noun,
-        summary: String(localized: "The six endings of a noun, what each case marks, and the nouns whose endings work differently."),
+        summary: String(localized: "Why a noun ends in a ḍammah, a fatḥah or a kasrah: its job in the sentence decides."),
         buildsOn: [.endings, .plurals, .definite],
         terms: [
             GrammarTerm(id: "murab", arabic: "مُعۡرَب", english: String(localized: "Changing"),
@@ -1037,10 +1037,10 @@ private enum GrammarCh2 {
         ],
         alsoUsed: ["iraab", "raf", "nasb", "jarr", "tanween", "al", "muthannaa", "sound-plural"],
         idea: [
-            .text(String(localized: "The Last Mark showed that a noun\u{2019}s last vowel tells its job. Here is the full picture: each case has two endings, one with al and one without, so a noun has six endings in all.")),
+            .text(String(localized: "A noun’s last mark tells you its job. The one who does something ends in a ḍammah. The one it is done to ends in a fatḥah. A noun after a word like “in” or “of” ends in a kasrah.")),
             .figure(.caseGrid),
             .text(String(localized: "On top, with ٱلۡ: one mark. Underneath, with no ٱلۡ: the same mark doubled, which is tanween. The u-case is on the right, where Arabic starts.")),
-            .text(String(localized: "Most nouns change this way (مُعۡرَب). A few carry their case in a letter, a few refuse tanween, and some never change at all (مَبۡنِيّ). They close the lesson.")),
+            .text(String(localized: "Most nouns work this way (مُعۡرَب). A few show their case with a letter, a few take no tanwīn, and some never change at all (مَبۡنِيّ). Those close the lesson.")),
         ],
         steps: [
             GrammarStep(
@@ -1094,7 +1094,7 @@ private enum GrammarCh2 {
                 title: String(localized: "The u-case: the doer, and what a sentence is about"),
                 look: String(localized: "A damma, or dammatayn with no al."),
                 items: [
-                    .text(String(localized: "The u-case (مَرۡفُوع) marks the doer of a verb, the noun a sentence starts on, and what is said about it.")),
+                    .text(String(localized: "The u-case (مَرۡفُوع) has three jobs: the one who does something, the one a sentence is about, and what the sentence tells about it.")),
                     .example(.quran(arabic: "ٱلۡحَمۡدُ لِلَّهِ", reference: "1:2",
                                     parts: [.job("ٱلۡحَمۡدُ", .subject, ending: "دُ"), .plain("لِلَّهِ")],
                                     translation: String(localized: "{subject|All praise} is for Allah."),
@@ -1120,7 +1120,7 @@ private enum GrammarCh2 {
                 title: String(localized: "The a-case: what it is done to"),
                 look: String(localized: "A fatha, or fathatayn with no al."),
                 items: [
-                    .text(String(localized: "The a-case (مَنۡصُوب) marks the object of a verb, the noun after inna and its sisters (they have a lesson in The Sentence), and a few more jobs, like saying when or how.")),
+                    .text(String(localized: "The a-case (مَنۡصُوب) is first of all the one something is done to. The noun after inna takes it too, and so do words that say how, when or why.")),
                     .example(.quran(arabic: "وَرَأَيۡتَ ٱلنَّاسَ", reference: "110:2",
                                     parts: [.plain("وَ"), .job("رَأَيۡتَ", .verb), .job("ٱلنَّاسَ", .object, ending: "سَ")],
                                     translation: String(localized: "And you {verb|see} {object|the people}."),
@@ -1146,7 +1146,7 @@ private enum GrammarCh2 {
                 title: String(localized: "The i-case: after a harf, or after of"),
                 look: String(localized: "A kasra, or kasratayn with no al."),
                 items: [
-                    .text(String(localized: "The i-case (مَجۡرُور) marks a noun after a harf of jarr (bi, li, fee, min, ilaa, \u{2018}alaa) and the second noun of X of Y, like Allah in the Book of Allah.")),
+                    .text(String(localized: "The i-case (مَجۡرُور) has two causes, and you can see both. One is a small word right before the noun: بِ, لِ, فِي, مِن, إِلَىٰ or عَلَىٰ. The other is a noun that it completes, as ٱللَّهِ completes “the Book of…”.")),
                     .example(.quran(arabic: "بِسۡمِ ٱللَّهِ", reference: "1:1",
                                     parts: [.focus("بِسۡمِ"), .focus("ٱللَّهِ", ending: "هِ")],
                                     translation: String(localized: "In the name of Allah."),
@@ -1162,6 +1162,12 @@ private enum GrammarCh2 {
                                     translation: String(localized: "{harf|From} {majroor|a clinging substance}."),
                                     reading: "min ʿalaq",
                                     why: String(localized: "Kasratayn, with no al."))),
+                    .text(String(localized: "One more reason covers all three cases. A word that describes another, or is joined to it by “and”, copies its ending.")),
+                    .example(.quran(arabic: "ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ", reference: "1:6",
+                                    parts: [.job("ٱهۡدِنَا", .verb), .job("ٱلصِّرَٰطَ", .object, ending: "طَ"), .job("ٱلۡمُسۡتَقِيمَ", .adjective, ending: "مَ")],
+                                    translation: String(localized: "{verb|Guide us} to the {adjective|straight} {object|path}."),
+                                    reading: "ihdinā ṣ-ṣirāṭa l-mustaqīm",
+                                    why: String(localized: "The path is the object, with a fatḥah. “Straight” describes it, so it has a fatḥah too."))),
                 ],
                 check: GrammarCheck(prompt: String(localized: "Why is deeni in the i-case?"),
                                     arabic: "فِي دِينِ ٱللَّهِ", reference: "110:2",
@@ -1172,7 +1178,7 @@ private enum GrammarCh2 {
                 title: String(localized: "Nouns that work differently"),
                 look: String(localized: "Some nouns show their case with a letter; some refuse tanween."),
                 items: [
-                    .text(String(localized: "A few nouns carry their case in a long vowel instead of a mark: the dual (ـَانِ، ـَيۡنِ), the plural for men (ـُونَ، ـِينَ), and five nouns like أَب, father, when a word follows them. All three rows here are from Surah Yusuf; The Five Nouns has the whole story.")),
+                    .text(String(localized: "Some nouns change a letter and not a mark. A word for two has -āni, then -ayni. A plural for men has -ūna, then -īna. The vowel on that last nūn is always there and says nothing about the case. And five nouns like أَب, father, change a long vowel when another word completes them, as in these three from Sūrat Yūsuf. The Five Nouns has the whole story.")),
                     .example(.quran(arabic: "قَالَ أَبُوهُمۡ", reference: "12:94",
                                     parts: [.plain("قَالَ"), .focus("أَبُو", ending: "و"), .plain("هُمۡ")],
                                     translation: String(localized: "Their father said."),
@@ -1188,7 +1194,13 @@ private enum GrammarCh2 {
                                     translation: String(localized: "To their father."),
                                     reading: "ilā abīhim",
                                     why: String(localized: "The i-case with a yaa."))),
-                    .text(String(localized: "And some nouns never take tanween, and in the i-case they take a fatha where you expect a kasra: most foreign names (إِبۡرَٰهِيمُ، يُوسُفُ) and some plural shapes (مَسَاجِدُ, mosques). With ٱلۡ, or followed by their owner, they take the kasra again. Nouns Without Tanween has the whole story.")),
+                    .text(String(localized: "A plural in -āt never takes a fatḥah. Where one is due, it takes a kasrah, so a kasrah at the end does not always mean the i-case.")),
+                    .example(.quran(arabic: "خَلَقَ ٱللَّهُ ٱلسَّمَٰوَٰتِ", reference: "29:44",
+                                    parts: [.job("خَلَقَ", .verb), .job("ٱللَّهُ", .doer), .job("ٱلسَّمَٰوَٰتِ", .object, ending: "تِ")],
+                                    translation: String(localized: "{doer|Allah} {verb|created} {object|the heavens}."),
+                                    reading: "khalaqa llāhu s-samāwāti",
+                                    why: String(localized: "The heavens are what He created: the a-case, shown with a kasrah."))),
+                    .text(String(localized: "And some nouns never take tanwīn or a kasrah: most foreign names, like إِبۡرَٰهِيمُ and يُوسُفُ, and some plurals, like مَسَاجِدُ. Where you expect a kasrah, they take a fatḥah. Nouns Without Tanwīn has the whole story.")),
                     .example(.quran(arabic: "عَلَىٰٓ إِبۡرَٰهِيمَ", reference: "21:69",
                                     parts: [.job("عَلَىٰٓ", .harf), .job("إِبۡرَٰهِيمَ", .majroor, ending: "مَ")],
                                     translation: String(localized: "{harf|Upon} {majroor|Ibrahim}."),
@@ -1209,7 +1221,7 @@ private enum GrammarCh2 {
                 title: String(localized: "When the ending never moves"),
                 look: String(localized: "Some words keep one ending whatever their job."),
                 items: [
-                    .text(String(localized: "Allah is a changing noun (مُعۡرَب): its ending moves with its job. Haadhaa, this, is fixed (مَبۡنِيّ): built one way, it ends the same in all three. A teacher says it is in the place of the u-case, the a-case or the i-case: the job is there, the ending cannot show it.")),
+                    .text(String(localized: "Some words are fixed (مَبۡنِيّ). هَٰذَا, this, ends the same way whatever its job: its place in the sentence changes, and its ending does not. A teacher says that it is “in the place of” the u-case, the a-case or the i-case.")),
                     .figure(.endingTrio(fixed: true)),
                     .example(.quran(arabic: "قَالَ هَٰذَا رَبِّي", reference: "6:76",
                                     parts: [.plain("قَالَ"), .focus("هَٰذَا"), .plain("رَبِّي")],
@@ -1251,8 +1263,8 @@ private enum GrammarCh2 {
         ],
         remember: [
             String(localized: "Each case has two endings, one mark with al and tanween without: six in all."),
-            String(localized: "The u-case: the doer and both parts of a sentence. The a-case: the object, and the noun after inna. The i-case: after a harf, or after of."),
-            String(localized: "Some nouns show their case with a letter (أَبُو، أَبَا، أَبِي); some refuse tanween and take a fatha for the i-case."),
+            String(localized: "A ḍammah: the one who does it, and both halves of a sentence with no verb. A fatḥah: the one it is done to, and the noun after inna. A kasrah: after a word like “in”, or after “of”."),
+            String(localized: "Some nouns show their case with a letter (أَبُو، أَبَا، أَبِي). Some take no tanwīn and no kasrah, and a plural in -āt takes no fatḥah."),
             String(localized: "A fixed word (مَبۡنِيّ) never changes its ending; its job is still there."),
         ])
 
@@ -1260,7 +1272,7 @@ private enum GrammarCh2 {
 
     static let diptotes = GrammarLesson(
         topic: .diptotes,
-        summary: String(localized: "Names, describing words and long plurals that take no tanween, and a fatha where you expect a kasra."),
+        summary: String(localized: "Words that never take tanwīn or a kasrah, like Ibrāhīm, aḥsan and masājid, and why."),
         buildsOn: [.brokenPlurals, .definite, .noun],
         terms: [
             GrammarTerm(id: "mamnoo", arabic: "مَمۡنُوعٌ مِنَ ٱلصَّرۡفِ", english: String(localized: "No-tanween noun"),
@@ -1270,8 +1282,9 @@ private enum GrammarCh2 {
         ],
         alsoUsed: ["tanween", "jarr", "al", "jam-takseer", "muannath"],
         idea: [
-            .text(String(localized: "Most nouns take tanween and all three endings. A few, the no-tanween nouns (مَمۡنُوعٌ مِنَ ٱلصَّرۡفِ), take no tanween, and in the i-case they take a fatha where you expect a kasra: ilaa ibraaheema, not ilaa ibraaheemin.")),
-            .text(String(localized: "They come in three groups: some names, some describing words, and the long plurals. Give one al, or an owner after it, and the kasra comes back.")),
+            .text(String(localized: "Most nouns take tanwīn and all three endings. A few never take tanwīn or a kasrah (مَمۡنُوعٌ مِنَ ٱلصَّرۡفِ). Where you expect a kasrah, they take a fatḥah: إِلَىٰٓ إِبۡرَٰهِيمَ, to Ibrāhīm.")),
+            .text(String(localized: "Why? Most often two things meet in the word. Firʿawn is a name, and it is foreign. Maryam is a name, and it is a woman’s. One of these alone changes nothing. Two together take the tanwīn and the kasrah away.")),
+            .text(String(localized: "There are three groups: some names, some describing words, and the long plurals. When ٱلۡ comes before such a word, or another word completes it, the kasrah comes back.")),
             .figure(.table(GrammarTable(
                 columns: [String(localized: "MuHammad"), String(localized: "AHmad"), String(localized: "\u{2018}Umar")],
                 rows: [
@@ -1308,7 +1321,8 @@ private enum GrammarCh2 {
                 title: String(localized: "Names"),
                 look: String(localized: "Four kinds of name take no tanween."),
                 items: [
-                    .text(String(localized: "A name takes no tanween when it is feminine (Maryam, Zaynab), foreign and longer than three letters (Ibraaheem, Yoosuf, Fir\u{2018}awn), on a verb\u{2019}s pattern (AHmad, Yazeed), or ends in -aan (RamaDaan, \u{2018}Uthmaan). An Arabic man\u{2019}s name with none of these, like MuHammad, takes tanween.")),
+                    .text(String(localized: "A name takes no tanwīn when it is a woman’s (Maryam, Zaynab), when it is foreign and longer than three letters (Ibrāhīm, Yūsuf, Firʿawn), when it has the shape of a verb (Aḥmad, Yazīd), or when it ends in -ān (Ramaḍān, ʿUthmān). An Arabic man’s name with none of these, like Muḥammad, takes tanwīn.")),
+                    .text(String(localized: "Why these? Two things meet in each: it is a name, and it is one of those four. With two, a noun takes neither tanwīn nor a kasrah, just as a verb takes neither.")),
                     .words([
                         GrammarWord(arabic: "مَرۡيَمُ", reading: "maryamu", english: String(localized: "a woman\u{2019}s name")),
                         GrammarWord(arabic: "إِبۡرَٰهِيمُ", reading: "ibrāhīmu", english: String(localized: "foreign, longer than three letters")),
@@ -1342,7 +1356,7 @@ private enum GrammarCh2 {
                 look: String(localized: "One is a man, the other an Arabic name, yet neither takes tanween."),
                 items: [
                     .text(String(localized: "For this rule a name counts as feminine by its ة alone. So Hamzah, TalHah, Usaamah and Mu\u{2018}aawiyah take no tanween, though each is a man and is spoken of as a he.")),
-                    .text(String(localized: "\u{2018}Umar is a fifth kind. Grammarians explain it as turned from \u{2018}Aamir, from the pattern faa\u{2018}il to fu\u{2018}al, and call that a turned shape (عَدۡل). A sixth kind, two words run into one name like HaDramawt, is rare.")),
+                    .text(String(localized: "ʿUmar is a fifth kind. Grammarians say that it was turned from another name, ʿĀmir, and call that a turned shape (عَدۡل). A sixth kind, two words run into one name like Ḥaḍramawt, is rare.")),
                     .words([
                         GrammarWord(arabic: "حَمۡزَةُ", reading: "ḥamzatu", english: String(localized: "a man\u{2019}s name ending in ة"), ending: "ةُ"),
                         GrammarWord(arabic: "عُمَرُ", reading: "ʿumaru", english: String(localized: "turned from \u{2018}Aamir")),
@@ -1405,7 +1419,7 @@ private enum GrammarCh2 {
                 title: String(localized: "Describing words"),
                 look: String(localized: "Three shapes of describing word take no tanween."),
                 items: [
-                    .text(String(localized: "Af\u{2018}al, for comparing and for colors (aHsan, akbar, aswad); fa\u{2018}laan (ghaDbaan, angry); and, like every noun, any word ending in the feminine -aa\u{2019} or -aa (bayDaa\u{2019}, white; kubraa, greater).")),
+                    .text(String(localized: "Words with the shape أَفۡعَل, for comparing and for colors: aḥsan, better; aswad, black. Words with the shape فَعۡلَان: ghaḍbān, angry. And any word that ends in the feminine -āʾ or -ā: bayḍāʾ, white; kubrā, greater.")),
                     .words([
                         GrammarWord(arabic: "أَحۡسَنُ", reading: "aḥsanu", english: String(localized: "better: af\u{2018}al")),
                         GrammarWord(arabic: "غَضۡبَانُ", reading: "ghaḍbānu", english: String(localized: "angry: fa\u{2018}laan")),
@@ -1437,7 +1451,7 @@ private enum GrammarCh2 {
                 title: String(localized: "The long plurals"),
                 look: String(localized: "A broken plural with two or three letters after its alif takes no tanween."),
                 items: [
-                    .text(String(localized: "A broken plural with two letters after its alif (mafaa\u{2018}il, like masaajid) or three with a long vowel in the middle (mafaa\u{2018}eel, like maSaabeeH) takes no tanween, whatever it means. Other plurals take it.")),
+                    .text(String(localized: "Look for the alif inside the plural. When two letters come after it, as in masājid, or three with a long vowel in the middle, as in maṣābīḥ, the word takes no tanwīn. Other broken plurals take it.")),
                     .words([
                         GrammarWord(arabic: "مَسَاجِدُ", reading: "masājidu", english: String(localized: "mosques: mafaa\u{2018}il")),
                         GrammarWord(arabic: "مَصَابِيحُ", reading: "maṣābīḥu", english: String(localized: "lamps: mafaa\u{2018}eel")),
@@ -1463,7 +1477,7 @@ private enum GrammarCh2 {
                 title: String(localized: "The kasra comes back"),
                 look: String(localized: "With al, or an owner after it, the word takes its kasra again."),
                 items: [
-                    .text(String(localized: "The rule holds only while the word stands bare. With the article, or as the first noun of X of Y, it takes a kasra in the i-case like any noun.")),
+                    .text(String(localized: "With ٱلۡ before it, or another word to complete it, the word takes its kasrah again like any noun.")),
                     .example(.quran(arabic: "وَأَنتُمۡ عَٰكِفُونَ فِي ٱلۡمَسَٰجِدِ", reference: "2:187",
                                     parts: [.plain("وَأَنتُمۡ"), .plain("عَٰكِفُونَ"), .job("فِي", .harf), .job("ٱلۡمَسَٰجِدِ", .majroor, ending: "دِ")],
                                     translation: String(localized: "While you are staying for worship {harf|in} {majroor|the mosques}."),
@@ -1484,7 +1498,7 @@ private enum GrammarCh2 {
                                     explain: String(localized: "Bare, aHsan takes a fatha in the i-case. As the first noun of aHsani taqweem, the best of stature, it takes the kasra like any noun."))),
         ],
         remember: [
-            String(localized: "A few nouns take no tanween, and a fatha instead of a kasra in the i-case."),
+            String(localized: "A few nouns take no tanwīn and no kasrah. Where you expect a kasrah, they take a fatḥah."),
             String(localized: "Names that are feminine, long and foreign, on a verb\u{2019}s pattern or in -aan; describing words like aHsan, ghaDbaan and bayDaa\u{2019}; and the long plurals like masaajid."),
             String(localized: "With al, or an owner after it, the kasra comes back."),
             String(localized: "A man\u{2019}s name with ة (Hamzah) and a turned shape (\u{2018}Umar) take none either. Plain names like Zayd and \u{2018}Aliyy do."),

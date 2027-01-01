@@ -140,8 +140,9 @@ nested types and argument labels (the old `.sheet(` false positive was WidgetGal
    ROOT-WARN `.adhanBannerHost(...)`: Al-Adhan needs it (the adhan banner); Al-Quran records
    `ROOT_SKIP=adhanBannerHost` (its achievement banners go through `.achievementTracking()`).
 8. **DELETE and PER-APP:** the `Palestine Poster` deletes are inside an `.xcassets`, so there is no project
-   reference to remove. PER-APP entitlements stay as they are (the siblings have no iCloud, WeatherKit or
-   CarPlay keys). The siblings got their own privacy manifests by hand on 2026-10-13; touch them only if
+   reference to remove. PER-APP entitlements stay as they are (the siblings have no iCloud or WeatherKit
+   keys). Since 2026-12-31 Al-Quran's app has CarPlay's key, in a file of its own (`Entitlements-Main.entitlements`): its
+   widget and Watch keep `Entitlements.entitlements`, because their App IDs do not carry CarPlay. Al-Adhan has no CarPlay. The siblings got their own privacy manifests by hand on 2026-10-13; touch them only if
    the sync brings in a new required-reason API (UserDefaults, file timestamps, system boot time, disk
    space, active keyboards).
 9. **Build until green**, from the sibling's folder:
@@ -303,7 +304,9 @@ of three, one a subject: Arabic Alphabet, Quran Words, Arabic Practice; Grammar 
 Course (`arabicGrammar`, renamed), Grammar Practice; Tajweed Foundations, Tajweed Course, Tajweed
 Practice. Tajweed Practice needs the lesson pack, so it is listed only where the Tajweed Course is.
 New files: GrammarFoundations, GrammarFoundationPages (phone and watch), GrammarFoundationFigures,
-GrammarTest, GrammarTestViews, GrammarPracticeView, TajweedPracticeView and LessonSlides (phone). Until 2026-12-01 the journal was Quran &
+GrammarTest, GrammarTestViews, GrammarPracticeView, TajweedPracticeView and LessonSlides (phone). Since 2027-01-01 also
+GrammarEndingDrills (phone): Guess the Ending reads `WordEndingStore`, so a sibling that takes it also needs
+WordEndings.swift, WordEndingMore.swift, WordSmallLetters.swift and `WordEndings.json.xz`. Until 2026-12-01 the journal was Quran &
 Arabic's full row in Al-Islam and its third tile in Al-Adhan. Keep this
 synchronized if the companion Islam resource catalog is copied or regenerated. A count that is
 not a multiple of three closes its grid with a row of two, or one full row (`resourceRows`);

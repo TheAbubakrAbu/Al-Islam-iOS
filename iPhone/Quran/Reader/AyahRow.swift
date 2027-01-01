@@ -1894,14 +1894,14 @@ struct AyahRow: View, Equatable {
         return words.count > 1 && words.allSatisfy { source.contains($0) }
     }
 
-    /// "Page 2 • Juz 1": where the ayah sits in the mushaf, at the foot of a row while the reader is
+    /// "Page 2 · Juz 1": where the ayah sits in the mushaf, at the foot of a row while the reader is
     /// searched, compact or not (Abu, 2026-11-30: "only show page/juz when searching else its
     /// worthless": reading in order, the place is already known; a match could be anywhere). The
     /// search rows' own line and words. Nil when the data has neither, and on the watch.
     private var pageJuzLine: String? {
         #if os(iOS)
         switch (ayah.page, ayah.juz) {
-        case let (page?, juz?): return String(localized: "Page \(page) • Juz \(juz)")
+        case let (page?, juz?): return String(localized: "Page \(page)") + JoinSeparator.dot + String(localized: "Juz \(juz)")
         case let (page?, nil): return String(localized: "Page \(page)")
         case let (nil, juz?): return String(localized: "Juz \(juz)")
         default: return nil

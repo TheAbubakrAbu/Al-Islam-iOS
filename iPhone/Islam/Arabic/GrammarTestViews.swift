@@ -434,7 +434,7 @@ struct GrammarTestSessionView: View {
             .id(Self.promptID)
         } header: {
             StudyQuestionHeader(
-                title: isPlacement ? String(localized: "CHAPTER \(question.tier.number): \(question.tier.title.localizedUppercase)")
+                title: isPlacement ? String(localized: "Chapter \(question.tier.number) \u{00B7} \(question.tier.title)").localizedUppercase
                     : String(localized: "QUESTION \(index + 1) OF \(questions.count)"),
                 streak: isPlacement ? 0 : streak)
         }
@@ -490,16 +490,26 @@ struct GrammarTestSessionView: View {
                     choose(choice.id, in: question)
                 } label: {
                     if choice.isArabic {
-                        Text(choice.text)
-                            .font(arabicFont(question, size: long ? 24 : 30))
-                            .arabicFontDesign(custom: customFace(question))
-                            .foregroundColor(.primary)
+                        VStack(spacing: 2) {
+                            Text(choice.text)
+                                .font(arabicFont(question, size: long ? 24 : 30))
+                                .arabicFontDesign(custom: customFace(question))
+                                .foregroundColor(.primary)
+                            if let note = choice.note {
+                                Text(note)
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                        }
+                        // Two lines fill the tile, which is only as tall as it must be.
+                        .padding(.vertical, choice.note == nil ? 0 : 8)
                     } else {
                         QuotedArabicText(choice.text, long ? .subheadline : .title3, weight: .semibold)
                             .foregroundColor(.primary)
                     }
                 }
-                .accessibilityLabel(choice.text)
+                .accessibilityLabel(choice.note.map { "\(choice.text), \($0)" } ?? choice.text)
             }
         }
         .padding(.vertical, 4)

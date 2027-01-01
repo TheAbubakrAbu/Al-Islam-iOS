@@ -27,7 +27,7 @@ enum FeatureArt: String, CaseIterable, Identifiable {
     case mosques, hajj, fonts
     // The app
     case search, menu, simple, aboutYou, appThemes, icloud, stats, questions, tips, reopen
-    case multicolor, appIcon
+    case multicolor, carPlay
 
     var id: String { rawValue }
 
@@ -82,8 +82,9 @@ enum FeatureArt: String, CaseIterable, Identifiable {
     /// What's New (`WhatsNewCatalog`): one picture for each note, never the same one twice in a release.
     static let byNote: [String: FeatureArt] = [
         "4.7.0-multicolor": .multicolor, "4.7.0-calmer": .simple, "4.7.0-devices-agree": .icloud,
+        "4.7.0-carplay": .carPlay,
         "4.7.0-pictures": .stats, "4.7.0-ar": .qiblahAR, "4.7.0-fasting-tracker": .fasting, "4.7.0-iqamah": .iqamah,
-        "4.7.0-khatm": .khatmRings, "4.7.0-trace-letters": .letters, "4.7.0-app-icon": .appIcon,
+        "4.7.0-khatm": .khatmRings, "4.7.0-trace-letters": .letters,
     ]
 }
 
@@ -236,7 +237,7 @@ private struct FeatureDrawing: View {
              .zakah, .mosques, .hajj, .fonts:
             islam
         case .search, .menu, .simple, .aboutYou, .appThemes, .icloud, .stats, .questions, .tips, .reopen, .multicolor,
-             .appIcon:
+             .carPlay:
             app
         }
     }
@@ -1459,7 +1460,7 @@ private struct FeatureDrawing: View {
         case .questions: question
         case .tips: tipLines
         case .multicolor: tabs
-        case .appIcon: icon
+        case .carPlay: carPlay
         default: again
         }
     }
@@ -1480,15 +1481,24 @@ private struct FeatureDrawing: View {
         ("books.vertical.fill", SettingsTint.hadith), ("moon.stars.fill", SettingsTint.islam),
     ]
 
-    private var icon: some View {
-        ZStack {
-            Circle().fill(RadialGradient(colors: [ink.opacity(0.45), ink.opacity(0)], center: .center, startRadius: 0, endRadius: s(46))).frame(width: s(92), height: s(92))
-            Image(AppIdentifiers.appName)
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: s(50), height: s(50))
-                .clipShape(RoundedRectangle(cornerRadius: s(11.5), style: .continuous))
-                .shadow(color: .black.opacity(0.3), radius: s(4), y: s(2))
+    /// The car's own screen: its apps down the side, and the recitation playing.
+    private var carPlay: some View {
+        card(10, padding: 7) {
+            HStack(spacing: s(8)) {
+                VStack(spacing: s(5)) {
+                    ForEach(0..<3, id: \.self) { app in
+                        RoundedRectangle(cornerRadius: s(3), style: .continuous)
+                            .fill(app == 0 ? ink : quiet)
+                            .frame(width: s(10), height: s(10))
+                    }
+                }
+                bar(1.5, 38, Color.primary.opacity(0.12))
+                disc(28, filled: true) { symbol("play.fill", 11, onInk) }
+                VStack(alignment: .leading, spacing: s(6)) {
+                    wave(11, height: 18, played: 5)
+                    ZStack(alignment: .leading) { bar(44, 4, ink.opacity(0.3)); bar(19, 4, ink) }
+                }
+            }
         }
     }
 

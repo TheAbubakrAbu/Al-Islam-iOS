@@ -216,7 +216,7 @@ struct SurahRow: View, Equatable {
     }
 
     private var pageLine: String {
-        String(localized: "Page \(startPageNumber) • \(pageCountLabel)")
+        String(localized: "Page \(startPageNumber)") + JoinSeparator.dot + pageCountLabel
     }
 
     /// Where the juz starts or ends in this surah, naming both: "Starts at 2:142" over the surah's name read as the
@@ -619,8 +619,8 @@ struct SurahRow: View, Equatable {
             // trailing side only would clear the star but shift this line left of the other two.
             .padding(.horizontal, 20)
 
-            // "107: Al-Ma'un" is one piece of English content: its own digits and its own direction, or
-            // the Arabic interface turned it into ":١٠٧ Al-Ma'un". The Arabic interface draws neither it
+            // "107. Al-Ma'un" is one piece of English content: its own digits and its own direction, or
+            // the Arabic interface turned it into ".١٠٧ Al-Ma'un". The Arabic interface draws neither it
             // nor the English meaning: the top line already names the surah in Arabic.
             if !AppLanguage.isArabicScript {
                 // One run, number and name, so a name that wraps keeps its number on the first line.
@@ -634,7 +634,7 @@ struct SurahRow: View, Equatable {
                     accent: accentColor.color,
                     fg: .primary,
                     // The khatm's ring has the number.
-                    leadingPrefix: khatmTotalAyahs == nil ? "\(surah.id): " : "",
+                    leadingPrefix: khatmTotalAyahs == nil ? "\(surah.id). " : "",
                     leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
                     leadingPrefixColor: accentColor.color,
                     lineLimit: 2
@@ -1276,7 +1276,7 @@ struct AyahSearchResultRow: View, Equatable {
 
     private var pageJuzLine: String? {
         if let page = ayah.page, let juz = ayah.juz {
-            return String(localized: "Page \(page) • Juz \(juz)")
+            return String(localized: "Page \(page)") + JoinSeparator.dot + String(localized: "Juz \(juz)")
         }
         if let page = ayah.page {
             return String(localized: "Page \(page)")
@@ -1472,7 +1472,7 @@ struct AyahSearchRow: View, Equatable {
 
     private var pageJuzLine: String? {
         if let page, let juz {
-            return String(localized: "Page \(page) • Juz \(juz)")
+            return String(localized: "Page \(page)") + JoinSeparator.dot + String(localized: "Juz \(juz)")
         }
         if let page {
             return String(localized: "Page \(page)")

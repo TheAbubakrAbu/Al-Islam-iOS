@@ -53,7 +53,7 @@ private enum DailyWidgetShared {
 // MARK: - Reminder of the Day
 
 struct DailyReminderProvider: TimelineProvider {
-    func placeholder(in context: Context) -> DailyReminderEntry { sample() }
+    func placeholder(in context: Context) -> DailyReminderEntry { entry() }
 
     func getSnapshot(in context: Context, completion: @escaping (DailyReminderEntry) -> Void) {
         completion(context.isPreview ? sample() : entry())
@@ -92,7 +92,10 @@ struct DailyReminderProvider: TimelineProvider {
 }
 
 struct DailyReminderWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var systemWidgetFamily
+    @Environment(\.previewWidgetFamily) private var previewWidgetFamily
+    /// The gallery's override first (see `previewWidgetFamily`), else WidgetKit's.
+    private var family: WidgetFamily { previewWidgetFamily ?? systemWidgetFamily }
     let entry: DailyReminderEntry
 
     private var isAccessory: Bool {
@@ -108,16 +111,7 @@ struct DailyReminderWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: isAccessory ? 2 : 5) {
-            HStack(spacing: 5) {
-                Image(systemName: "sparkles")
-                    .font(.caption2.weight(.semibold))
-                Text(entry.kindLabel.localizedUppercase)
-                    .font(.caption2.weight(.bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: 0)
-            }
-            .foregroundColor(entry.accentColor.color)
+            QuranWidgetTitle(icon: "sparkles", title: entry.kindLabel, tint: entry.accentColor.color, isAccessory: isAccessory)
 
             if isAccessory {
                 // The reminder's English keeps the left edge in the Arabic interface (both sizes).
@@ -127,36 +121,46 @@ struct DailyReminderWidgetView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentDirection(of: entry.short)
             } else {
-                if !entry.arabic.isEmpty {
-                    // First to its room: a mushaf face stands taller than the system's, and the meaning's spare lines
-                    // left it one.
-                    arabicText
-                        .lineLimit(family == .systemSmall ? 2 : 3)
-                        .minimumScaleFactor(0.6)
-                        .layoutPriority(1)
+                WidgetArabicThatFits(sizes: family == .systemSmall ? [17, 15] : [21, 19, 17, 15]) { size in
+                    lines(arabicSize: size, whole: true)
+                        .fixedSize(horizontal: false, vertical: true)
+                } fallback: {
+                    lines(arabicSize: family == .systemSmall ? 17 : 21, whole: false)
                 }
-                Text(family == .systemSmall ? entry.short : entry.english)
-                    .font(.caption2)
-                    .foregroundColor(.primary)
-                    .lineLimit(family == .systemSmall ? 3 : 4)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentDirection(of: family == .systemSmall ? entry.short : entry.english)
-                Text(entry.source.isMostlyArabicScript ? entry.source.localizedDigits : entry.source)
-                    .font(.caption2)
-                    .foregroundColor(Color(.tertiaryLabel))
-                    .lineLimit(1)
             }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(padding)
-        .unredacted()
         .widgetContainerBackground(accessory: isAccessory, opensAdhan: false)
     }
 
+    /// The reminder under its title. `whole`: nothing cut, for a size that has to hold it all (`WidgetArabicThatFits`).
+    private func lines(arabicSize: CGFloat, whole: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            if !entry.arabic.isEmpty {
+                // First to its room: a mushaf face stands taller than the system's, and the meaning's spare lines
+                // left it one.
+                arabicText(size: arabicSize)
+                    .lineLimit(whole ? nil : (family == .systemSmall ? 2 : 3))
+                    .minimumScaleFactor(0.6)
+                    .layoutPriority(1)
+            }
+            Text(family == .systemSmall ? entry.short : entry.english)
+                .font(.caption2)
+                .foregroundColor(.primary)
+                .lineLimit(whole ? nil : (family == .systemSmall ? 3 : 4))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentDirection(of: family == .systemSmall ? entry.short : entry.english)
+            Text(entry.source.isMostlyArabicScript ? entry.source.localizedDigits : entry.source)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+        }
+    }
+
     @ViewBuilder
-    private var arabicText: some View {
-        let size: CGFloat = family == .systemSmall ? 17 : 21
+    private func arabicText(size: CGFloat) -> some View {
         // A face this process cannot draw falls back to the mushaf's own, as in the Quran widgets:
         // asked for by name alone, a missing face came out in the system font with its marks adrift.
         if let fontName = entry.fontName.map(Settings.drawableArabicFontName), !fontName.isEmpty {
@@ -196,7 +200,7 @@ struct DailyReminderWidget: Widget {
 // MARK: - Name of Allah
 
 struct NameOfAllahProvider: TimelineProvider {
-    func placeholder(in context: Context) -> NameOfAllahEntry { sample() }
+    func placeholder(in context: Context) -> NameOfAllahEntry { entry() }
 
     func getSnapshot(in context: Context, completion: @escaping (NameOfAllahEntry) -> Void) {
         completion(context.isPreview ? sample() : entry())
@@ -225,7 +229,10 @@ struct NameOfAllahProvider: TimelineProvider {
 }
 
 struct NameOfAllahWidgetView: View {
-    @Environment(\.widgetFamily) private var family
+    @Environment(\.widgetFamily) private var systemWidgetFamily
+    @Environment(\.previewWidgetFamily) private var previewWidgetFamily
+    /// The gallery's override first (see `previewWidgetFamily`), else WidgetKit's.
+    private var family: WidgetFamily { previewWidgetFamily ?? systemWidgetFamily }
     let entry: NameOfAllahEntry
 
     private var isAccessory: Bool {
@@ -260,45 +267,41 @@ struct NameOfAllahWidgetView: View {
                 }
             } else {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "signature")
-                            .font(.caption2.weight(.semibold))
-                        Text(String(localized: "NAME OF ALLAH · \(entry.number) OF 99").localizedDigits)
-                            .font(.caption2.weight(.bold))
+                    QuranWidgetTitle(icon: "signature", title: String(localized: "Name of Allah"), tint: entry.accentColor.color,
+                                     trailing: family == .systemSmall ? nil : String(localized: "\(entry.number) of 99").localizedDigits)
+
+                    if family == .systemSmall {
+                        arabicText(size: 30)
+                            .foregroundColor(entry.accentColor.color)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Spacer(minLength: 0)
-                    }
-                    .foregroundColor(entry.accentColor.color)
-
-                    arabicText(size: family == .systemSmall ? 30 : 34)
-                        .foregroundColor(entry.accentColor.color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .frame(maxWidth: .infinity, alignment: family == .systemSmall ? .leading : .trailing)
-                        // The same edge in the Arabic interface, beside the left-to-right transliteration.
-                        .environment(\.layoutDirection, .leftToRight)
-
-                    Text(entry.transliteration)
-                        .font(.subheadline.weight(.bold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .leftToRightContent()
-                    Text(entry.meaning)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .lineLimit(family == .systemSmall ? 2 : 1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .leftToRightContent()
-                    if family != .systemSmall, !entry.living.isEmpty {
-                        Text(entry.living)
-                            .font(.caption2)
-                            .foregroundColor(Color(.tertiaryLabel))
-                            .lineLimit(3)
+                            .minimumScaleFactor(0.5)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .leftToRightContent()
-                            .padding(.top, 2)
+                            // The same edge in the Arabic interface, beside the left-to-right transliteration.
+                            .environment(\.layoutDirection, .leftToRight)
+                        nameAndMeaning
+                    } else {
+                        // The name beside its Arabic, not under it: the sentence on living by it had one line left of
+                        // the three it can need, and was cut in the middle every day.
+                        HStack(alignment: .center, spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) { nameAndMeaning }
+                            arabicText(size: 32)
+                                .foregroundColor(entry.accentColor.color)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                        }
+                        .environment(\.layoutDirection, .leftToRight)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                        if !entry.living.isEmpty {
+                            Text(entry.living)
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                                .lineLimit(3)
+                                .minimumScaleFactor(0.85)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .leftToRightContent()
+                                .padding(.top, 2)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
@@ -306,8 +309,25 @@ struct NameOfAllahWidgetView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(padding)
-        .unredacted()
         .widgetContainerBackground(accessory: isAccessory, opensAdhan: false)
+    }
+
+    /// The transliteration over the English meaning, both left to right in the Arabic interface too.
+    @ViewBuilder
+    private var nameAndMeaning: some View {
+        Text(entry.transliteration)
+            .font(.subheadline.weight(.bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .leftToRightContent()
+        Text(entry.meaning)
+            .font(.caption)
+            .foregroundColor(.secondary)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .leftToRightContent()
     }
 
     /// The name in the Islam tab's face when the app wrote one (the reminder widget does the same for

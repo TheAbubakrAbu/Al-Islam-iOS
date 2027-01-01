@@ -243,6 +243,13 @@ struct HadithSearchFilters: Equatable {
             .filter { $0 }.count
     }
 
+    /// A filter besides the Bookmarks button, which has a way out of its own (`LeaveCollectionChip`).
+    var hasOtherSessionFilters: Bool {
+        var others = self
+        others.bookmarked = nil
+        return others.hasSessionFilters
+    }
+
     mutating func resetSession() {
         exactLetters = false
         books = []
@@ -676,6 +683,11 @@ struct HadithSearchFilterBar: View {
         let activeCount = filters.activeCount(in: scope)
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                // Where you are and the way out of it, first, as in the Quran search's row.
+                if scope.choosesBooks, filters.bookmarked != nil {
+                    LeaveCollectionChip(title: String(localized: "Bookmarks"), systemImage: "bookmark.fill") { filters.bookmarked = nil }
+                }
+
                 Button {
                     Settings.shared.hapticFeedback()
                     onOpenSheet()
@@ -697,7 +709,7 @@ struct HadithSearchFilterBar: View {
                 }
                 .accessibilityHint(SearchLetters.detail)
 
-                if filters.hasSessionFilters {
+                if filters.hasOtherSessionFilters {
                     chipButton(String(localized: "Reset"), systemImage: "xmark", isOn: false) { filters.resetSession() }
                 }
 
@@ -718,8 +730,10 @@ struct HadithSearchFilterBar: View {
                 if scope.choosesBooks {
                     // "Search my bookmarks" first, as the Quran's row leads with the reader's collections.
                     divider
-                    bookmarksChip
-                    divider
+                    if filters.bookmarked == nil {
+                        bookmarksChip
+                        divider
+                    }
                     booksMenu
                     // The short row keeps the one preset most readers want; the other shows once it is on.
                     if showsEveryButton || filters.books == HadithSearchFilters.sixBooks {
@@ -783,8 +797,8 @@ struct HadithSearchFilterBar: View {
     /// The Quran row's Bookmarks: the search held to the bookmarked hadiths, every one of them with
     /// nothing typed.
     private var bookmarksChip: some View {
-        chipButton(String(localized: "Bookmarks"), systemImage: "bookmark.fill", isOn: filters.bookmarked != nil) {
-            filters.bookmarked = filters.bookmarked == nil ? HadithSearchFilters.bookmarkIndex(HadithUserData.shared.bookmarks) : nil
+        chipButton(String(localized: "Bookmarks"), systemImage: "bookmark.fill", isOn: false) {
+            filters.bookmarked = HadithSearchFilters.bookmarkIndex(HadithUserData.shared.bookmarks)
         }
     }
 

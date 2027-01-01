@@ -206,19 +206,73 @@ extension View {
     }
 }
 
-/// The navigation bar over the page sky: its title in white, since the bar blends into the sky, and the rows
-/// fading out under it rather than cut by a line across the picture.
+/// The navigation bar over the page sky: its title in white, since the bar blends into the sky, the phone's clock with
+/// it, and the rows fading out under it rather than cut by a line across the picture.
 private struct SkyPageToolbar: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content
                 .toolbarColorScheme(.dark, for: .navigationBar)
+                .background(WhiteClock().accessibilityHidden(true))
                 .scrollEdgeEffectStyle(.soft, for: .top)
         } else if #available(iOS 16.0, *) {
-            content.toolbarColorScheme(.dark, for: .navigationBar)
+            content
+                .toolbarColorScheme(.dark, for: .navigationBar)
+                .background(WhiteClock().accessibilityHidden(true))
         } else {
             content
         }
+    }
+}
+
+/// White for the phone's clock and battery while the page it stands in is in front.
+///
+/// Left to itself iOS 26 and later goes by how light the picture behind them is, and holds on to what it last chose: over
+/// a day's sky they were black after a light tab and white after a dark one, under a title that is always white. UIKit's
+/// way is for the navigation controller to pass the question to the page on top. SwiftUI's never does, so it is taught
+/// to for a page that asks, and answers for itself everywhere else. Were that ever to stop working, iOS would choose again.
+struct WhiteClock: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Page { Page() }
+    func updateUIViewController(_ page: Page, context: Context) {}
+
+    final class Page: UIViewController {
+        private static let teachNavigation: Void = {
+            let navigation = UINavigationController.self
+            guard let own = class_getInstanceMethod(navigation, #selector(getter: UIViewController.childForStatusBarStyle)),
+                  let asking = class_getInstanceMethod(navigation, #selector(UINavigationController.pageForStatusBarStyle)) else { return }
+            method_exchangeImplementations(own, asking)
+        }()
+
+        init() {
+            Self.teachNavigation
+            super.init(nibName: nil, bundle: nil)
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
+
+        override func viewDidLoad() {
+            super.viewDidLoad()
+            view.isUserInteractionEnabled = false
+        }
+
+        /// The sky can start filling the page while it is already in front.
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            setNeedsStatusBarAppearanceUpdate()
+        }
+    }
+}
+
+private extension UINavigationController {
+    /// The page on top's own `WhiteClock`, or what this controller would have said. (The two methods have changed
+    /// places, so the call at the end is UIKit's.)
+    @objc func pageForStatusBarStyle() -> UIViewController? {
+        func clock(in screen: UIViewController) -> UIViewController? {
+            screen is WhiteClock.Page ? screen : screen.children.lazy.compactMap(clock).first
+        }
+        return topViewController.flatMap(clock) ?? pageForStatusBarStyle()
     }
 }
 #endif

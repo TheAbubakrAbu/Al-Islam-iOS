@@ -207,124 +207,6 @@ struct KhatmRoad: View {
     }
 }
 
-/// A plan before it is started: a column for each day, as tall as the pages behind the reader by its end, the
-/// day's own on top. The width stands for the same months while the goal moves, so a sooner finish is a steeper
-/// climb and a bigger step each day. A revision climbs again from the start of each cycle.
-struct PlannerSetupRoad: View {
-    /// One pass, from today.
-    let days: [PlannerDay]
-    /// The pages read before it, and of the whole.
-    let begun: Double
-    let total: Double
-    /// A revision's days to a cycle; nil for a khatm, which ends.
-    var cycle: Int? = nil
-    let quran: [Surah]
-
-    @Environment(\.appearance) private var appearance
-    @Environment(\.layoutDirection) private var direction
-    @ScaledMetric(relativeTo: .caption2) private var labelHeight: CGFloat = 15
-
-    /// The days of a goal, each with its share of what is left.
-    static func days(_ left: [PlannerBook.Ref], over count: Int) -> [PlannerDay] {
-        let today = Date()
-        let last = Calendar.current.date(byAdding: .day, value: max(count, 1) - 1, to: Calendar.current.startOfDay(for: today)) ?? today
-        return PlannerPortions.days(left, from: today, limit: .max) { rest, date in
-            rest / Double(QuranPlannerMath.daysElapsed(since: date, to: last) + 1)
-        }
-    }
-
-    /// How many days the width stands for.
-    private var span: Int {
-        let wanted = max(cycle ?? days.count, 1)
-        return (cycle == nil ? [92, 183, 366] : [31, 92]).first { $0 >= wanted } ?? wanted
-    }
-
-    /// The day of the pass that a column shows; nil after a khatm's last, and on a cycle's days to spare.
-    private func day(_ column: Int) -> PlannerDay? {
-        let place = cycle.map { column % max($0, 1) } ?? column
-        return days.indices.contains(place) ? days[place] : nil
-    }
-
-    var body: some View {
-        let span = span, top = max(total, 0.01)
-        let ends = days.reduce(into: [begun]) { $0.append(min($0[$0.count - 1] + PlannerBook.length($1.refs), total)) }
-        VStack(alignment: .leading, spacing: 4) {
-            // A set's own count of pages is said where the set is chosen.
-            if cycle == nil {
-                Text("\(Int(total.rounded()).formatted()) pages")
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            HeightFromWidth(height: { _ in 116 }) {
-                GeometryReader { geometry in
-                    let size = geometry.size, step = size.width / CGFloat(span)
-                    let mirrored = direction == .rightToLeft
-                    let left = { (column: Int) -> CGFloat in mirrored ? size.width - step * CGFloat(column + 1) : step * CGFloat(column) }
-                    ZStack(alignment: .topLeading) {
-                        Canvas { context, _ in
-                            var before = Path(), own = Path()
-                            let width = step > 3 ? step - 1 : step
-                            for column in 0 ..< span {
-                                let place = cycle.map { column % max($0, 1) } ?? column
-                                guard place < days.count || cycle != nil else { break }
-                                let from = size.height * CGFloat(ends[min(place, ends.count - 1)] / top)
-                                let to = size.height * CGFloat(ends[min(place + 1, ends.count - 1)] / top)
-                                before.addRect(CGRect(x: left(column), y: size.height - from, width: width, height: from))
-                                own.addRect(CGRect(x: left(column), y: size.height - to, width: width, height: max(to - from, place < days.count ? 1 : 0)))
-                            }
-                            context.fill(before, with: .color(appearance.accent.opacity(0.22)))
-                            context.fill(own, with: .color(appearance.accent))
-                            var ground = Path()
-                            for y in [0.25, size.height - 0.25] {
-                                ground.move(to: CGPoint(x: 0, y: y))
-                                ground.addLine(to: CGPoint(x: size.width, y: y))
-                            }
-                            context.stroke(ground, with: .color(Color.primary.opacity(0.2)), lineWidth: 0.5)
-                        }
-                        PictureScrub<Int>(find: { point in
-                            let along = mirrored ? size.width - point.x : point.x
-                            let column = min(max(Int(along / step), 0), span - 1)
-                            guard day(column) != nil else { return nil }
-                            return PictureSpot(id: column, frame: CGRect(x: left(column), y: 0, width: step, height: size.height), corner: 1)
-                        }, callout: callout)
-                    }
-                }
-            }
-            GeometryReader { geometry in
-                // Under the last day of the pass: the day it ends.
-                let ends = min(cycle ?? days.count, span), x = geometry.size.width * CGFloat(ends) / CGFloat(span)
-                let last = days.last.map { $0.date.formatted(.dateTime.month(.abbreviated).day()) } ?? ""
-                let wide = DataTextWidth.widest([last], size: labelHeight * 0.85, weight: .semibold) + 4
-                let first = DataTextWidth.widest([String(localized: "Today")], size: labelHeight * 0.85) + 10
-                let start = min(max(x - wide / 2, 0), max(geometry.size.width - wide, 0))
-                ZStack(alignment: .topLeading) {
-                    if start > first { Text("Today").foregroundStyle(.secondary) }
-                    Text(last)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(appearance.accent)
-                        .offset(x: start)
-                }
-                .font(.caption2)
-                .lineLimit(1)
-                .fixedSize()
-            }
-            .frame(height: labelHeight)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("The Way to the End"))
-        .accessibilityValue(days.count == 1 ? String(localized: "\(days.count) day") : String(localized: "\(days.count) days"))
-    }
-
-    private func callout(_ column: Int) -> DataCallout? {
-        guard let day = day(column) else { return nil }
-        let date = Calendar.current.date(byAdding: .day, value: column, to: Calendar.current.startOfDay(for: Date())) ?? day.date
-        return DataCallout(PlannerWords.day(date), lines: [
-            DataCallout.Line(value: PlannerWords.names(day.refs, quran: quran), color: appearance.accent),
-            DataCallout.Line(value: PlannerWords.pages(day.refs)),
-        ])
-    }
-}
-
 /// A finished khatm's days, a column each for the ayahs read in it. The plan keeps thirty days, so a longer khatm
 /// shows its last.
 struct PlannerDaysTaken: View {
@@ -1166,15 +1048,13 @@ struct RevisionPicker: View {
 
     private func row(_ part: RevisionPart) -> some View {
         let isIn = chosen.contains(part.id)
-        let pages = part.pages == 1 ? String(localized: "\(part.pages) page") : String(localized: "\(part.pages) pages")
-        let ayahs = part.isWhole ? String(localized: "\(part.count) ayahs") : String(localized: "Ayahs \(part.first) to \(part.last)")
         return Button {
             settings.hapticFeedback()
             withAnimation(.easeInOut(duration: 0.2)) {
                 if isIn { chosen.remove(part.id) } else { chosen.insert(part.id) }
             }
         } label: {
-            PlannerSurahRow(part: part, caption: ayahs + " · " + pages, done: isIn ? 1 : 0, total: 1) {
+            PlannerSurahRow(part: part, caption: PlannerWords.line(PlannerBook.refs(part.keys, quran: quranData.quran)), done: isIn ? 1 : 0, total: 1) {
                 Text(verbatim: "\(part.surah)".localizedDigits)
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -1223,7 +1103,7 @@ struct PlannerMarkRow: View {
     @Environment(\.appearance) private var appearance
 
     var body: some View {
-        let count = kind.standing(of: mark).count
+        let quran = QuranData.shared.quran, refs = PlannerBook.refs(kind.standing(of: mark), from: kind.start, quran: quran)
         HStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.title3)
@@ -1231,10 +1111,10 @@ struct PlannerMarkRow: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(mark.label(quran: QuranData.shared.quran))
+                Text(verbatim: PlannerWords.names(refs, quran: quran))
                     .font(.subheadline.weight(.semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: caption + " · " + (count == 1 ? String(localized: "\(count) ayah") : String(localized: "\(count) ayahs")))
+                Text(verbatim: ([caption, PlannerWords.pagesTitle(refs)] + [PlannerWords.edges(refs, quran: quran)].compactMap { $0 }).joined(separator: " · "))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1348,7 +1228,8 @@ struct PlannerDonePage: View {
 
     private func row(_ part: RevisionPart) -> some View {
         let keys = part.keys, done = keys.filter(kind.isDone).count
-        let count = String(localized: "\(done) of \(part.count) ayahs")
+        // In pages, as the day is; how much of it is done is what the ring around its number shows.
+        let refs = PlannerBook.refs(keys, quran: quranData.quran), caption = PlannerWords.line(refs)
         return Button {
             settings.hapticFeedback()
             switch done {
@@ -1357,7 +1238,7 @@ struct PlannerDonePage: View {
             default: asked = part.id
             }
         } label: {
-            PlannerSurahRow(part: part, caption: part.isWhole ? count : String(localized: "Ayahs \(part.first) to \(part.last)") + " · " + count,
+            PlannerSurahRow(part: part, caption: caption,
                             done: done, total: part.count) {
                 KhatmSurahRing(number: part.surah, read: done, total: part.count, color: appearance.accent, size: 36)
             }
@@ -1371,7 +1252,8 @@ struct PlannerDonePage: View {
             Button(kind == .khatm ? "Mark the Rest as Read" : "Mark the Rest as Revised") { finish(part) }
             Button(kind == .khatm ? "Mark as Not Read" : "Mark as Not Revised", role: .destructive) { takeBack(part) }
         } message: {
-            Text(count)
+            let pages = PlannerToday.pages(refs, done: Set(keys.filter(kind.isDone)))
+            Text(kind == .khatm ? "\(pages.filter(\.isDone).count) of \(pages.count) pages read." : "\(pages.filter(\.isDone).count) of \(pages.count) pages revised.")
         }
     }
 

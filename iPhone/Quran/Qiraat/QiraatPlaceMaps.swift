@@ -225,12 +225,12 @@ private struct QiraatSurahSkylineInk: View, Equatable {
 
 /// Ayahs read differently in each of the 114 surahs, counted off the main thread from the bundled index.
 enum QiraatSurahCounts {
-    static func make(tags: [String], everyDifference: Bool) -> [Int] {
+    static func make(tags: [String], tier: QiraatTier) -> [Int] {
         let store = QiraatPlacesStore.shared
         return (1...114).map { surah in
             var ayahs = Set<Int>()
             for tag in tags {
-                for (ayah, words) in store.placesOffMain(surah: surah, tag: tag) where QiraatPlacesStore.counts(words, everyDifference: everyDifference) {
+                for (ayah, words) in store.placesOffMain(surah: surah, tag: tag) where QiraatPlacesStore.counts(words, tier: tier) {
                     ayahs.insert(ayah)
                 }
             }

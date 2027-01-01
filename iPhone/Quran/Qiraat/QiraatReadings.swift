@@ -61,26 +61,153 @@ enum QiraatPair {
     }
 }
 
-// MARK: - Real | Every
+// MARK: - Real | Every Sound | Every Mark
 
 /// Which differences count, the one choice every door shares, and what each means.
 struct QiraatTierPicker: View {
-    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
+    @AppStorage(QiraatTier.key) private var tier = QiraatTier.real
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Picker(String(localized: "Differences"), selection: $everyDifference) {
-                Text("Real Differences").tag(false)
-                Text("Every Difference").tag(true)
+            Picker(String(localized: "Differences"), selection: $tier) {
+                ForEach(QiraatTier.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            Text(everyDifference
-                 ? String(localized: "Also what is only tajweed, where the text is the same: a joined meem, a hamzah that gives its vowel away, a letter merged into the next.")
-                 : String(localized: "A word counts when you would hear it differently said on its own, as \("muʾminūn") and \("mūminūn") are. How a print writes a joining alif does not count."))
+            Text(caption)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
+        }
+    }
+
+    private var caption: String {
+        switch tier {
+        case .real:
+            return String(localized: "A word counts when you would hear it differently said on its own, as \("muʾminūn") and \("mūminūn") are. How a print writes a joining alif does not count.")
+        case .sounds:
+            return String(localized: "Also what is only tajweed, where the text is the same: a vowel that leans, a joined meem, a letter merged into the next. What two prints only write differently does not count.")
+        case .marks:
+            return String(localized: "Also what sounds the same and is only written another way, down to one sign: a joining alif has a small ṣād in one print and a dot in another.")
+        }
+    }
+}
+
+// MARK: - What it means
+
+/// What a reading means, in the one type it has wherever a reading is shown: full ink at a line's own size, since it is
+/// the first thing asked of a word read another way.
+struct QiraatMeaningText: View {
+    let english: String
+
+    init(_ english: String) { self.english = english }
+
+    var body: some View {
+        Text(english)
+            .font(.subheadline)
+            .foregroundColor(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+            .leftToRightContent()
+    }
+}
+
+// MARK: - Written another way
+
+/// The words everyone says alike and some print writes another way: each way, and whose print it is.
+struct QiraatSpellingRows: View {
+    let place: QiraatPlace
+    let spellings: [QiraatSpelling]
+    /// Names a form by its side (Compare Two) instead of by everyone who writes it.
+    var label: ((String) -> String)? = nil
+    let look: QiraatReadingsLook
+
+    var body: some View {
+        let glosses = WordByWordStore.shared.glosses(surah: place.surah, ayah: place.hafsAyah) ?? []
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(spellings.enumerated()), id: \.element.id) { index, word in
+                if index > 0 { Divider().padding(.leading, 14) }
+                VStack(alignment: .leading, spacing: 8) {
+                    let english = word.range.compactMap { glosses.indices.contains($0) ? glosses[$0] : nil }.filter { !$0.isEmpty }.joined(separator: " ")
+                    if !english.isEmpty {
+                        Text(english)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .leftToRightContent()
+                    }
+                    ForEach(Array(word.forms.enumerated()), id: \.offset) { position, form in
+                        row(form, isFirst: position == 0)
+                    }
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    private func row(_ form: QiraatSpelling.Form, isFirst: Bool) -> some View {
+        HStack(alignment: .center, spacing: 14) {
+            Group {
+                if let label {
+                    Text.markingBeta(label(form.tags.first ?? ""))
+                        .font(.subheadline.weight(.semibold))
+                } else if isFirst {
+                    Text(form.tags.count == 1 ? String(localized: "Hafs") : String(localized: "Hafs and \(form.tags.count - 1) more"))
+                        .font(.subheadline.weight(.semibold))
+                } else {
+                    QiraatReadersFlow(tags: form.tags, accent: look.accent, compact: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(QiraatTint.attributed(form.text, tokens: [], spec: QiraatTint.Spec(spelled: form.letters), base: .primary, tint: look.accent))
+                .font(.custom(look.face(form.fontTag), size: look.fontSize))
+                .arabicFontDesign(custom: look.customFace)
+                .fixedSize()
+        }
+    }
+}
+
+/// `QiraatSpellingRows` in a List, under the cards of the words read another way.
+struct QiraatSpellingSection: View {
+    let place: QiraatPlace
+    let spellings: [QiraatSpelling]
+    var label: ((String) -> String)? = nil
+    let look: QiraatReadingsLook
+
+    var body: some View {
+        if !spellings.isEmpty {
+            Section {
+                QiraatSpellingRows(place: place, spellings: spellings, label: label, look: look)
+                    .listRowInsets(EdgeInsets())
+            } header: {
+                SectionHeaderLine(Self.title) { CountPill(count: spellings.count) }
+            } footer: {
+                Text("The same sound in every riwayah. Each print has its own signs for it, and the gray marks where they part.")
+            }
+        }
+    }
+
+    static var title: String { String(localized: "SAME SOUND, WRITTEN ANOTHER WAY") }
+}
+
+/// The same on a sheet that is no List (a held ayah's, a word's).
+struct QiraatSpellingStack: View {
+    let places: [QiraatPlace]
+    /// The word asked about alone.
+    var words: ClosedRange<Int>? = nil
+    let look: QiraatReadingsLook
+
+    var body: some View {
+        let shown = places.map { place in (place, place.spellings.filter { words?.overlaps($0.range) ?? true }) }.filter { !$0.1.isEmpty }
+        if !shown.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                AyahSheetSectionHeader(title: QiraatSpellingSection.title, trailing: "\(shown.reduce(0) { $0 + $1.1.count })")
+                ForEach(shown, id: \.0.key) { place, spellings in
+                    QiraatSpellingRows(place: place, spellings: spellings, look: look)
+                        .qiraatCard()
+                }
+            }
         }
     }
 }
@@ -90,16 +217,22 @@ struct QiraatTierPicker: View {
 /// The riwayat as threads, together where the words are the same and a lane for each reading where they part.
 struct QiraatThreadsBlock: View {
     let model: QiraatThreadsModel
+    /// The words the picture parts at, for what a tapped one says of itself.
+    let sites: [QiraatSite]
+    let look: QiraatReadingsLook
     /// One word's own picture rather than the ayah's.
     var ofWord = false
-    /// Brings a tapped word's card up (`QiraatSite.id`).
+    /// Brings a tapped word's own card up the page (`QiraatSite.id`).
     var open: ((Int) -> Void)? = nil
 
     var body: some View {
         DataChartBlock(title: model.knots.isEmpty ? String(localized: "All Together") : String(localized: "Where They Part and Meet"),
                        note: note) {
             VStack(alignment: .leading, spacing: 10) {
-                QiraatThreads(model: model, open: open)
+                QiraatThreads(model: model) { id, close in
+                    guard let site = sites.first(where: { $0.id == id }) else { return AnyView(EmptyView()) }
+                    return AnyView(QiraatWordPopover(site: site, look: look, open: open.map { open in { close(); open(id) } }))
+                }
                 QiraatCityLegend(voices: model.voices)
             }
         }
@@ -160,6 +293,126 @@ extension QiraatSite {
     }
 }
 
+// MARK: - A word tapped in the picture
+
+/// What the picture shows of a word, in words (Abu, 2027-01-01: "if I click on a word in the cool qiraah diagram ... do
+/// something explaining it more"): its letters as the first copies had them and in today's script, why more than one
+/// reading fits them, and each reading with what it means and who reads it so.
+struct QiraatWordPopover: View {
+    let site: QiraatSite
+    let look: QiraatReadingsLook
+    /// Goes to the word's own card on the page; nil where the page has none.
+    var open: (() -> Void)? = nil
+
+    private var skeleton: String? { QiraatThreadsModel.skeleton(site.readings.map(\.text)) }
+
+    var body: some View {
+        // Its own height where the screen has room, and a scroll where it has not.
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card }
+        }
+        .popoverCardWidth(340)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let skeleton { hands(skeleton) }
+            Text(why)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(site.readings) { reading in
+                Divider()
+                row(reading)
+            }
+            if let meaning = QiraatSiteCopy.meaning(site) {
+                Divider()
+                QiraatMeaningText(meaning)
+            }
+            if let open {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    open()
+                } label: {
+                    Label("Letter by Letter", systemImage: "squareshape.split.2x2")
+                }
+                .buttonStyle(.cardButton(tint: look.accent))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(16)
+    }
+
+    private var why: String {
+        if site.isOnlyTajweed {
+            return String(localized: "Everyone reads the same word here. What changes is only how a letter or a vowel of it is said.")
+        }
+        guard skeleton != nil else {
+            return String(localized: "Here the prints do not share every letter, so no one writing holds them all. Some of these were written so in the copies sent to the cities, and others are how a print today spells the sound.")
+        }
+        return String(localized: "The first copies had no dots and no vowels, so this one writing holds every way the word is read. The ways themselves came by ear, taught from the Prophet ﷺ down to each of the ten.")
+    }
+
+    /// The bare word twice: the first copies' hand, and today's.
+    private func hands(_ skeleton: String) -> some View {
+        let today = look.face(site.readings.first?.fontTag ?? Settings.Riwayah.hafsTag)
+        let names = QiraatThreadsPlot.hands
+        return HStack(alignment: .top, spacing: 10) {
+            hand(skeleton, face: QiraatThreadsPlot.oldFace, name: names.old)
+            // Someone who reads the whole Quran in Hijazi has it once.
+            if look.customFace, !Settings.isHijaziFontName(today) { hand(skeleton, face: today, name: names.today) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func hand(_ word: String, face: String, name: String) -> some View {
+        VStack(spacing: 4) {
+            Text(verbatim: word)
+                .font(.custom(face, size: 32))
+                .arabicFontDesign(custom: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+            Text(name)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.07)))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ reading: QiraatSiteReading) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                if site.sharedEnglish == nil, site.oneMeaning == nil, !reading.english.isEmpty { QiraatMeaningText(reading.english) }
+                if !reading.transliteration.isEmpty {
+                    Text(marked: reading.transliteration)
+                        .font(.caption)
+                        .italic()
+                        .foregroundStyle(.secondary)
+                        .leftToRightContent()
+                }
+                Text(verbatim: QiraatRoster.readers(reading.tags))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            reading.arabic(emphasized: !reading.isHafs, accent: look.accent)
+                .font(.custom(look.face(reading.fontTag), size: 26))
+                .arabicFontDesign(custom: look.customFace)
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: 150, alignment: .trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.layoutDirection, .leftToRight)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - One word's card
 
 /// One word read more than one way: what kind of difference it is, a row for each reading, and behind two
@@ -209,6 +462,14 @@ struct QiraatReadingCard: View {
                     .accessibilityValue(isMine ? Text("Your riwayah") : Text(""))
             }
 
+            if let meaning = QiraatSiteCopy.meaning(site) {
+                line
+                QiraatMeaningText(meaning)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Self.edge)
+                    .padding(.vertical, 10)
+            }
+
             if let letters {
                 line
                 fold(String(localized: "Letter by Letter"), systemImage: "squareshape.split.2x2", isOpen: $showLetters) {
@@ -225,7 +486,7 @@ struct QiraatReadingCard: View {
             }
 
             // Why his recordings can sound like the other reading, where he is one of those read here.
-            let notes = [QiraatSiteCopy.footer(site), label == nil ? QiraatHamzah.cardNote(site.readings) : nil].compactMap { $0 }
+            let notes = [site.note.isEmpty ? nil : site.note, label == nil ? QiraatHamzah.cardNote(site.readings) : nil].compactMap { $0 }
             if !notes.isEmpty {
                 line
                 Text(notes.joined(separator: "\n\n"))
@@ -435,19 +696,7 @@ extension QiraatPlace {
     /// is heard in the word itself.
     var soundsOnly: Int {
         guard !everyDifference else { return 0 }
-        return sides.filter { side in side.change.map { !$0.hafsWords.isEmpty || !$0.riwayahWords.isEmpty } ?? false }.count
-    }
-
-    /// The words of this ayah a riwayah leans a vowel of where Hafs does not. A lean earns a word no card
-    /// (it runs through a whole reading), so an ayah with nothing else on it says it here.
-    func leaned(_ side: QiraatPlaceSide) -> [Int: UInt32] {
-        guard let change = side.change else { return [:] }
-        let words = side.hafsBase..<(side.hafsBase + hafsTokens.count)
-        return change.diff.pairs.reduce(into: [:]) { leaned, pair in
-            let own = change.diff.riwayah[pair.value].text
-            guard words.contains(pair.key), QiraatAlignment.leans(own, unlike: change.diff.hafs[pair.key].text) else { return }
-            leaned[pair.key - side.hafsBase] = QiraatAlignment.lean(own)
-        }
+        return sides.filter { $0.change?.isSaidOtherwise ?? false }.count
     }
 }
 
@@ -461,8 +710,6 @@ struct QiraatAlikeNote: View {
     let look: QiraatReadingsLook
     /// The way to the nearest place that is read another way.
     var next: String? = nil
-    /// Real | Every stands above, on this page.
-    var offersTier = true
     @State private var unlocking = false
 
     private struct Said {
@@ -514,13 +761,7 @@ struct QiraatAlikeNote: View {
         let same = String(localized: "The text is the same in every riwayah")
         let sounds = place.soundsOnly
         guard sounds == 0 else {
-            return Said(title: same, detail: offersTier
-                        ? String(localized: "Only the tajweed differs: \(sounds) of \(place.sides.count) say a word of it by another rule. Every Difference, above, shows where.")
-                        : String(localized: "Only the tajweed differs: \(sounds) of \(place.sides.count) say a word of it by another rule. Every Difference, on the next page, shows where."))
-        }
-        let leaning = place.sides.filter { !place.leaned($0).isEmpty }.count
-        guard leaning == 0 else {
-            return Said(title: same, detail: String(localized: "Only the tajweed differs: \(leaning) of \(place.sides.count) incline a vowel in it toward “eh” (imalah)."))
+            return Said(title: same, detail: String(localized: "Only the tajweed differs: \(sounds) of \(place.sides.count) say a word of it by another rule. Every Sound, above, shows where."))
         }
         return Said(title: String(localized: "No riwayah reads a word of this ayah differently"), detail: next)
     }
@@ -528,17 +769,10 @@ struct QiraatAlikeNote: View {
     private func ofTwo(_ pair: (a: String, b: String)) -> Said {
         let a = look.sideName(pair.a, marksBeta: false), b = look.sideName(pair.b, marksBeta: false)
         let sides = [pair.a, pair.b].map(place.side)
-        let same = sides.allSatisfy { $0?.change.map { $0.hafsWords.isEmpty && $0.riwayahWords.isEmpty } ?? true }
+        let same = sides.allSatisfy { !($0?.change?.isSaidOtherwise ?? false) }
         guard place.everyDifference || same else {
             return Said(title: String(localized: "\(a) and \(b) read the same text here"),
-                        detail: String(localized: "Where one says a word by another rule of tajweed, Every Difference, above, shows it."))
-        }
-        let leaned = sides.map { $0.map(place.leaned) ?? [:] }
-        guard leaned[0] == leaned[1] else {
-            return Said(title: String(localized: "\(a) and \(b) read the same text here"),
-                        detail: leaned.contains(where: \.isEmpty)
-                            ? String(localized: "One of the two inclines a vowel in it toward “eh” (imalah).")
-                            : String(localized: "Both incline its vowels toward “eh” (imalah), each in his own way."))
+                        detail: String(localized: "Where one says a word by another rule of tajweed, Every Sound, above, shows it."))
         }
         return Said(title: String(localized: "\(a) and \(b) read this ayah alike"), detail: next)
     }
@@ -700,7 +934,8 @@ struct QiraatReadingsStack: View {
         VStack(spacing: 10) {
             QiraatThreadsBlock(model: ofWord && sites.count == 1
                                ? QiraatThreadsModel(word: sites[0], tags: tags, face: look.face)
-                               : QiraatThreadsModel(sites: sites, words: place.hafsTokens, tags: tags, face: look.face), ofWord: ofWord)
+                               : QiraatThreadsModel(sites: sites, words: place.hafsTokens, tags: tags, face: look.face),
+                               sites: sites, look: look, ofWord: ofWord)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 6)
                 .qiraatCard()
@@ -708,6 +943,8 @@ struct QiraatReadingsStack: View {
                 QiraatReadingCard(site: site, index: index, count: sites.count, look: look, brief: brief)
                     .qiraatCard()
             }
+            QiraatNamedNote(place: place)
+                .padding(.horizontal, 14)
         }
     }
 
@@ -715,6 +952,23 @@ struct QiraatReadingsStack: View {
     private var tags: [String] {
         place.threadTags + place.referenceTags.filter { tag in
             !place.threadTags.contains(tag) && sites.allSatisfy { $0.reading(of: tag) != nil }
+        }
+    }
+}
+
+/// Why the riwayat with beta text are named while that text is off, which is a fair thing to wonder (Abu, 2027-01-01:
+/// "Do qiraat differences still show up for beta even if beta is off"): who reads a word which way is the published
+/// reference's to say (`QiraatPlace.referenceTags`), and only their own pages were read by machine.
+struct QiraatNamedNote: View {
+    let place: QiraatPlace
+
+    var body: some View {
+        if !place.referenceTags.isEmpty {
+            Text("Beta text is off, so its riwayat show no ayah of their own. They are still named here, from Quran.com's published comparison of the ten readings, which no machine read.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

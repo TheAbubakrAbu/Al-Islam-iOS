@@ -48,6 +48,93 @@ final class SearchFixTests: XCTestCase {
         XCTAssertTrue(fi.allSatisfy { $0.arabicBlob.contains(fiFolded) || $0.silentArabicBlob.contains(fiFolded) })
     }
 
+    // MARK: A hamza on any seat (`SpelledOtherwise`, 2027-01-01)
+
+    /// A mark typed on a letter is a question: another vowel there is not the answer, a letter at rest is, and where nothing
+    /// in the Quran fits, the letters alone are looked for (Abu, 2027-01-01, of انْ لا finding ٱلۡقُرۡءَانِ لَا).
+    @MainActor
+    func testATypedMarkLeavesOutAnotherVowel() async throws {
+        func verdict(_ typed: String, _ text: String) throws -> TashkeelRank.Verdict {
+            TashkeelRank.verdict(try XCTUnwrap(TashkeelRank.Query(typed), typed), text: text)
+        }
+        XCTAssertEqual(try verdict("انْ لا", "أَن لَّا تَعۡبُدُوٓاْ"), .agrees, "the mushaf drops the sukoon before a lam")
+        XCTAssertEqual(try verdict("انْ لا", "هَٰذَا ٱلۡقُرۡءَانِ لَا يَأۡتُونَ"), .differs)
+        XCTAssertEqual(try verdict("انْ لا", "ان لا"), .unknown, "a text with no marks says nothing")
+        XCTAssertEqual(try verdict("انْ لا", "قُلۡ هُوَ ٱللَّهُ"), .unknown)
+        XCTAssertEqual(try verdict("مَلِك", "مَٰلِكِ"), .agrees)
+        XCTAssertEqual(try verdict("مَلَك", "مَٰلِكِ"), .differs)
+        XCTAssertEqual(try verdict("عَلَّم", "عَلِمَ"), .differs, "a shaddah asked for is not there")
+        XCTAssertEqual(try verdict("قاَل", "قَالَ"), .agrees, "a vowel typed on the long letter after it")
+        XCTAssertEqual(try verdict("سميعٌ", "سَمِيعُۢ بَصِيرٌ"), .agrees, "a tanween said as a meem")
+        // One place of two is lit.
+        let text = "ٱلۡقُرۡءَانِ لَا أَن لَّا"
+        XCTAssertEqual(HighlightedSnippet.matchRanges(of: "ان لا", in: text).count, 2)
+        XCTAssertEqual(HighlightedSnippet.matchRanges(of: "انْ لا", in: text).count, 1)
+
+        let snapshot = try await snapshot()
+        func found(_ term: String) -> [String] { refs(snapshot.search(term: term, limit: .max)) }
+        let bare = found("ان لا"), marked = found("انْ لا")
+        XCTAssertTrue(bare.contains("17:88"), "\(bare)")
+        XCTAssertFalse(marked.contains("17:88"), "\(marked)")
+        XCTAssertFalse(marked.isEmpty)
+        XCTAssertTrue(Set(marked).isSubset(of: Set(bare)))
+        XCTAssertEqual(refs(snapshot.search(term: "انْ لا", limit: 5, offset: 2)), Array(marked.dropFirst(2).prefix(5)), "the next page goes on")
+        XCTAssertEqual(found("بِسْمُ"), found("بسم"), "no such word in the Quran: the letters alone")
+        XCTAssertNil(snapshot.decidingMarks("ان لا"), "no marks typed")
+        print("MARKS", bare.count, marked.count)
+    }
+
+    /// وَيَسۡـَٔلُونَكَ typed four ways, in Hafs and in the other riwayat: the same ayahs, and the word lit whole in each.
+    /// يسئلونك was found and not lit, يسءلونك was not found, and neither counted on the page or in the surah.
+    @MainActor
+    func testAHamzaOnAnySeatIsTheSameWord() async throws {
+        let snapshot = try await snapshot()
+        let typed = ["ويسألونك", "ويسئلونك", "ويسءلونك", "ويسؤلونك"]
+        let found = typed.map { refs(snapshot.search(term: $0, limit: .max)) }
+        XCTAssertTrue(found[0].contains("2:219"), "\(found[0])")
+        XCTAssertGreaterThanOrEqual(found[0].count, 6)
+        for (word, rows) in zip(typed, found) { XCTAssertEqual(rows, found[0], word) }
+        XCTAssertEqual(refs(snapshot.search(term: "=" + typed[1], limit: .max)), refs(snapshot.search(term: "=" + typed[0], limit: .max)),
+                       "Whole Word reads it the same way")
+        XCTAssertEqual(refs(snapshot.search(term: typed[2], limit: 3, offset: 3)), Array(found[0].dropFirst(3).prefix(3)), "the next page goes on")
+        for word in typed {
+            let ranked = QuranRankedSearch.search(word, snapshot: snapshot, limit: 50)
+            XCTAssertTrue(Set(refs(ranked.hits)).isSuperset(of: found[0]), "Best Match, \(word): \(refs(ranked.hits))")
+        }
+
+        typealias Riwayah = Settings.Riwayah
+        let riwayat: [String?] = [nil, Riwayah.warsh, Riwayah.qaloon, Riwayah.buzzi, Riwayah.qunbul, Riwayah.duri, Riwayah.susi, Riwayah.shubah]
+        var checked = 0
+        for riwayah in riwayat {
+            for ayah in try XCTUnwrap(QuranData.shared.surah(2)).ayahs {
+                let text = ayah.textArabic(for: riwayah, surahID: 2)
+                guard text.contains("وَيَسۡـَٔلُونَكَ") else { continue }
+                checked += 1
+                for word in typed {
+                    XCTAssertEqual(SpelledOtherwise(word)?.isIn(text), true, "\(riwayah ?? "Hafs") 2:\(ayah.id) \(word)")
+                    let lit = HighlightedSnippet.matchRanges(of: word, in: text).map { String(text[$0]) }
+                    XCTAssertFalse(lit.isEmpty, "\(riwayah ?? "Hafs") 2:\(ayah.id) \(word)")
+                    XCTAssertTrue(lit.allSatisfy { $0 == "وَيَسۡـَٔلُونَكَ" }, "\(word) lit \(lit)")
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, riwayat.count, "the word was looked for in every riwayah")
+    }
+
+    /// Only where the letters as typed are nowhere, never for two letters, and never by a hamza the text has not got.
+    func testAnotherSpellingIsStillTheSameLetters() throws {
+        XCTAssertNil(SpelledOtherwise("في"))
+        XCTAssertNil(SpelledOtherwise("كتب"))
+        XCTAssertNil(SpelledOtherwise("mercy"))
+        XCTAssertTrue(try XCTUnwrap(SpelledOtherwise("موسي")).isIn("مُوسَىٰ ٱلۡكِتَٰبَ"))
+        XCTAssertFalse(try XCTUnwrap(SpelledOtherwise("علي")).isIn("فَعَلَا"), "a last ي is a ى, not any alif")
+        XCTAssertTrue(try XCTUnwrap(SpelledOtherwise("شيئا")).isIn("نَّفۡسٖ شَيۡـٔٗا"))
+        XCTAssertTrue(try XCTUnwrap(SpelledOtherwise("يا آدم")).isIn("وَقُلۡنَا يَٰٓـَٔادَمُ ٱسۡكُنۡ"))
+        XCTAssertTrue(try XCTUnwrap(SpelledOtherwise("مسؤولا")).isIn("كَانَ مَسۡـُٔولٗا"))
+        XCTAssertFalse(try XCTUnwrap(SpelledOtherwise("يسأل")).isIn("يُسَلِّمُوا۟"), "the hamza is a letter of it")
+        XCTAssertEqual(HighlightedSnippet.matchRanges(of: "يسئلونك عن", in: "يَسۡـَٔلُونَكَ عَنِ ٱلۡخَمۡرِ").count, 1)
+    }
+
     // MARK: Typed as it is heard (`HeardSearch`, 2026-12-29)
 
     /// نبأ بني, the connecting alif of ٱبۡنَيۡ left out as it is when recited: the one ayah, by the words, by Whole Word

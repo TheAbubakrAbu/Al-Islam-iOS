@@ -1471,6 +1471,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // The Quran Planner reminder as this phone last scheduled it, kept so Allow Notifications can
         // re-add it (`QuranPlannerReminder.rearmIfKept`); its time and switch are the preferences.
         "quranPlannerReminderLast",
+        // The tab this device was left on, and when (`TabReturn`).
+        "tabLeftOn", "tabLeftAt",
         // The Download All runs under way on this phone, carried on after a relaunch.
         "reciterDownloadAllRuns", "reciterDownloadSurahs",
         "dailyWidgetsWrittenDay", "quranWidgetSnapshot", "dailyWidgetSnapshot", "hadithWidgetSnapshot", "mushaf.lastPageGeometry",
@@ -5105,7 +5107,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// `showJuzRail`. History: one switch for every rail, the juz included, off from 2026-11-13 ("it's
     /// too overwhelming maybe by default false"), on from 2026-11-15 ("I change my mind by default have
     /// it true"), off for all but the juz from 2026-11-30 ("turn it off by default for everything except
-    /// juz"). The same switch carries the progress bar those lists draw under the navigation bar
+    /// juz"). Switched off, those lists draw a progress bar under the navigation bar instead
     /// (`scrollProgressBar`). Only the default: a stored choice is kept.
     @Setting("showJumpRail") var showJumpRail: Bool = true
 

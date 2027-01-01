@@ -410,7 +410,7 @@ for _s in ('alif lām mīm ṣād','alif lām mīm rā','alif lām mīm','alif l
     C0(r"(?<![\w‘’'\-])(?P<w>"+r"(?:[ -]|, )".join(_L[x] for x in _w)+r")(?![\w‘’'\-])",_letters,re.I)
 C0(r"\b(?:[Aa]b[uiaūīā]|[Ii]bn|[Bb]in|[Bb]an[uiūī]|Umm|and) (?P<w>[‘'’]?Amr)\b(?! verb)",'ʿamr'); C0(r"\b(?P<w>[‘'’]?Amr) (?=ibn\b|bin\b|b\. |an-|al-)",'ʿamr'); C0(r"\b[Ii]bn al-(?P<w>[‘'’]?Aa?[sS])\b",'ʿāṣ')
 C0(r"\b(?P<w>Zakariyy?a{1,2})(?![\w’'])",'zakariyyā')
-MIDDAY=re.compile(r"(?i)\b(?:(?:at|before|until|till|past|around|by|towards?|solar|true|high|local|about|from|midday|after|just|leaves|reaches) noon\b(?! (?:s[aā]+kin|with|suk|mush|and (?:the |a )?m[iīe]))|noon (?:prayer|sun|rest|nap|hour|time|shadow|heat|today)|morning, noon|noon (?:and|or|to|until) (?:evening|sunset|night|midnight|the middle))|Dhun-?\s?Noon")
+MIDDAY=re.compile(r"(?i)\b(?:(?:at|before|until|till|past|around|by|towards?|solar|true|high|local|about|from|midday|after|just|leaves|reaches) noon\b(?! (?:s[aā]+kin|with|suk|mush|and (?:the |a )?m[iīe]))|noon (?:prayer|sun|rest|nap|hour|time|shadow|heat|today|is (?:at the |overhead))|morning, noon|noon (?:and|or|to|until) (?:evening|sunset|night|midnight|the middle))|Dhun-?\s?Noon")
 LETTERTALK=re.compile(r"(?i)[\u0621-\u064a]|letter|vowel|doubled|\bhum|merg|tongue|\bnose|\bdots?\b|\blips?\b|m[iīe]{1,2}m\b|l[aā]{1,2}m\b|tanw|tanween|shadd|suk[uū]n|sukoon|\bkasr|\bdamm|\bfath|ḍamm|fatḥ|harf|ḥarf|plural|dual|emphasis|count")
 def _noon(m):
     t=m.string

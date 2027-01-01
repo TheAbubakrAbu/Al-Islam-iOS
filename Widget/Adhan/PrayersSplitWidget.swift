@@ -217,6 +217,8 @@ struct PrayersEntryView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.5)
+        // A widget cannot scroll: past this size the day's rows ran out of the card, times and all.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 

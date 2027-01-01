@@ -1997,7 +1997,7 @@ final class QuranPlayer: ObservableObject {
         if let p = player, let item = p.currentItem {
             withWordTracker { $0.trackSurah(player: p, item: item, surah: surahNumber, reciter: reciter) }
         }
-        nowPlayingTitle = String(localized: "Surah \(surahNumber): \(Surah.displayName(id: surahNumber, stored: surahName))") +
+        nowPlayingTitle = Surah.numbered(surahNumber, Surah.displayName(id: surahNumber, stored: surahName)) +
             repeatSuffix(total: repeatCount, remaining: repeatRemaining)
         nowPlayingReciter = reciter.displayNameForNowPlaying
         updateNowPlayingInfo()
@@ -2075,7 +2075,7 @@ final class QuranPlayer: ObservableObject {
                 self.repeatRemaining -= 1
 
                 if let n = self.currentSurahNumber, n == surahNumber {
-                    self.nowPlayingTitle = String(localized: "Surah \(surahNumber): \(Surah.displayName(id: surahNumber, stored: surahName))") +
+                    self.nowPlayingTitle = Surah.numbered(surahNumber, Surah.displayName(id: surahNumber, stored: surahName)) +
                         self.repeatSuffix(total: self.repeatCount, remaining: self.repeatRemaining)
                     self.updateNowPlayingInfo()
                 }

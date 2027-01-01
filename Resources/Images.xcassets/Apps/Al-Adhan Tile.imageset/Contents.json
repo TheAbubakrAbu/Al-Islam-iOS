@@ -3,6 +3,16 @@
     {
       "filename" : "Al-Adhan Tile.jpg",
       "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "Al-Adhan Tile Dark.jpg",
+      "idiom" : "universal"
     }
   ],
   "info" : {

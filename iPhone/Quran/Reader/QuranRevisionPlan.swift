@@ -54,6 +54,9 @@ struct QuranRevisionPlan: Codable, Equatable {
     var revisedBeforeToday: [Int]?
     /// What today asks for.
     var portion: PlannerPortion?
+    /// The ayah each cycle begins at, and comes round to. Nil is the first of the set, which every plan saved before
+    /// 2027 is.
+    var start: Int?
 
     /// Days into the cycle, day 1 = the cycle's first day.
     func cycleDay(on date: Date = Date()) -> Int {
@@ -485,6 +488,10 @@ struct PlannerMark: Codable, Equatable, Identifiable {
     var id: Date { date }
     var keys: [Int] { AyahRuns.keys(in: runs) }
 
+    /// What stood before the plan's start, said to be read already ("Already Read"): it was counted on no day.
+    var isBefore: Bool { day.isEmpty }
+    static func before(_ keys: [Int]) -> PlannerMark { PlannerMark(date: Date(), day: "", runs: AyahRuns.runs(of: keys)) }
+
     func holds(_ key: Int) -> Bool {
         stride(from: 0, to: runs.count - 1, by: 2).contains { runs[$0] <= key && key <= runs[$0 + 1] }
     }
@@ -500,25 +507,13 @@ struct PlannerMark: Codable, Equatable, Identifiable {
         let taken = Set(keys)
         let older = (marks ?? []).map { $0.cycle == cycle ? $0.dropping(taken) : $0 }.filter { !$0.runs.isEmpty }
         let mark = PlannerMark(date: Date(), day: day, runs: AyahRuns.runs(of: keys), cycle: cycle, cycleStart: cycleStart)
-        // Two months of a daily tap; a khatm plan can run for a year.
-        return (older + [mark]).suffix(60)
+        // Two months of a daily tap; a khatm plan can run for a year. What stood before it goes with none of them.
+        return older.filter(\.isBefore) + (older.filter { !$0.isBefore } + [mark]).suffix(60)
     }
 
-    /// "An-Naba 1 to Abasa 10", of the ayahs it still marks.
-    func label(quran: [Surah]) -> String {
-        guard let first = runs.first, let last = runs.last else { return "" }
-        return Self.label(from: first, to: last, quran: quran)
-    }
-
-    static func label(from first: Int, to last: Int, quran: [Surah]) -> String {
-        func name(_ key: Int) -> String { quran.first { $0.id == key / 1000 }?.displayName ?? "" }
-        if first / 1000 == last / 1000 { return String(localized: "\(name(first)) \(first % 1000) to \(last % 1000)") }
-        return String(localized: "\(name(first)) \(first % 1000) to \(name(last)) \(last % 1000)")
-    }
-
-    /// "Today", "Yesterday", or the date.
+    /// "Before You Began", "Today", "Yesterday", or the date.
     var dayLabel: String {
-        Calendar.current.isDateInToday(date) || Calendar.current.isDateInYesterday(date)
+        isBefore ? String(localized: "Before You Began") : Calendar.current.isDateInToday(date) || Calendar.current.isDateInYesterday(date)
             ? Self.relativeDay.string(from: date) : Self.plainDay.string(from: date)
     }
 
@@ -591,13 +586,31 @@ extension Settings {
         }
     }
 
+    /// "Already Read": the pages before a plan's start, marked at one tap that can be taken back whole. Nobody read them
+    /// today, so neither the day nor the plan counts them as its own.
+    @MainActor
+    func markKhatmBefore(_ keys: [Int], in plan: inout QuranPlan) {
+        let fresh = keys.filter { !isKhatmAyahComplete(surah: $0 / 1000, ayah: $0 % 1000) }
+        guard isHafsDisplay, !fresh.isEmpty else { return }
+        AchievementsStore.shared.bankNextQuietly()
+        for key in fresh { markKhatmAyahComplete(surah: key / 1000, ayah: key % 1000, immediate: key == fresh.last, isReadToday: false) }
+        plan.dayStartCompleted += fresh.count
+        plan.startCompleted += fresh.count
+        plan.startPages = plan.startPages.map { $0 + PlannerBook.length(PlannerBook.refs(fresh, quran: QuranData.shared.quran)) }
+        plan.marks = [.before(fresh)] + (plan.marks ?? [])
+    }
+
     /// `takeBackRevisionMark`, for the khatm. Today's count is the total less what it was this morning, so only a tap
     /// from an earlier day has a day to put right.
     @MainActor
     func takeBackKhatmMark(_ id: PlannerMark.ID) {
         keepAyahsReadSinceMarked()
         guard var plan = quranPlan, let mark = plan.marks?.first(where: { $0.id == id }) else { return }
-        let taken = unmarkKhatmAyahs(Set(mark.keys)).count
+        let gone = unmarkKhatmAyahs(Set(mark.keys)), taken = gone.count
+        if mark.isBefore {
+            plan.startCompleted = max(0, plan.startCompleted - taken)
+            plan.startPages = plan.startPages.map { max(0, $0 - PlannerBook.length(PlannerBook.refs(gone, quran: QuranData.shared.quran))) }
+        }
         if mark.day != plan.dayKey {
             plan.dayStartCompleted = max(0, plan.dayStartCompleted - taken)
             if let counted = plan.history?[mark.day] { plan.history?[mark.day] = counted > taken ? counted - taken : nil }

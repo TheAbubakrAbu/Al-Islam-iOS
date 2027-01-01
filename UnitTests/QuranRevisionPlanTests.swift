@@ -249,7 +249,7 @@ final class QuranRevisionPlanTests: XCTestCase {
         XCTAssertEqual(marks.count, 1)
         XCTAssertEqual(marks.first?.keys.count, 80)
         XCTAssertEqual(marks.first?.keys.first, key(78, 2), "the ayah read before it is not the tap's")
-        XCTAssertEqual(marks.first?.label(quran: quran), "\(name(78)) 2 to \(name(79)) 41")
+        XCTAssertEqual(marks.first?.dayLabel, "Today")
 
         settings.takeBackRevisionMark(marks[0].id, quran: quran)
         XCTAssertEqual(revised(), [key(78, 1)], "what was read stays")

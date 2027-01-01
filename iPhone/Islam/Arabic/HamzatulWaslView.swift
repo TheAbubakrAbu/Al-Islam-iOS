@@ -44,6 +44,13 @@ struct HamzatulWaslView: View {
     /// The link label's specimen.
     static let specimen = "ٱ"
 
+    /// A section to open at, "sukoon" or "tanween", for a door that is about one of them.
+    private let opensAt: String?
+    @Environment(\.pageOpening) private var pageOpening
+
+    init() { opensAt = nil }
+    init(opensAt: String) { self.opensAt = opensAt }
+
     private func uthmani(_ base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
     }
@@ -78,6 +85,15 @@ struct HamzatulWaslView: View {
         .onDisappear {
             ArabicSpeech.shared.stop()
             ArabicPracticeSelection.shared.clear()
+        }
+        .onAppear {
+            guard let opensAt else { return }
+            // Twice: the rows above it have only guessed heights the first time.
+            func land() { proxy.scrollTo("waslSection_" + opensAt, anchor: UnitPoint(x: 0.5, y: 0.12)) }
+            pageOpening.whenBuilt {
+                land()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { land() }
+            }
         }
         #if DEBUG
         // "-waslScrollTo <section>" (dot, raa, readOn, longVowel, sukoon, tanween, tanweenRows: the section ids

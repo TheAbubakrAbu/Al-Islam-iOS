@@ -389,7 +389,7 @@ private struct SkyViewerPage: View {
                 skyline: settings.showSkyScene ? SkylinePlan(style: settings.skylineStyle, spans: layout.spans) : nil,
                 clouds: (ground - 150 * scale)...(ground - 92 * scale), planes: (ground - 214 * scale)...(ground - 168 * scale),
                 enlargement: 1.7 * scale, showsWeather: weather != nil, moves: moves, isScrubbing: finger != nil,
-                adhanPlays: adhanPlayer.isPlaying
+                adhanPlays: adhanPlayer.isPlaying, feel: SkyHeat.feel(weather?.temperatureC)
             ) {
                 // Each half of the day has its own path. They change places as the sun crosses the horizon,
                 // one gone before the other comes, or the one left behind would hang there as a ghost.
@@ -958,7 +958,7 @@ private struct SkyStops: View, Equatable {
     /// Where a prayer's name and time are drawn.
     static func frame(of mark: Mark, on arch: SkyArch) -> CGRect {
         let spot = spot(of: mark, on: arch), small = UIFont.preferredFont(forTextStyle: .caption1)
-        let name = UIFont.systemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
+        let name = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .semibold)
         let width = min(max((mark.stop.name as NSString).size(withAttributes: [.font: name]).width,
                             (mark.timeText as NSString).size(withAttributes: [.font: small]).width), room)
         let column = spot.centre.x - room / 2

@@ -2199,4 +2199,59 @@ final class FlightPrayerTests: XCTestCase {
         XCTAssertEqual(Airports.fold("کراچی"), Airports.fold("كراچي"), "an Urdu keyboard's kaf and yaa")
         XCTAssertEqual(Airports.fold("São Paulo"), "sao paulo")
     }
+
+    // MARK: How long a flight is
+
+    /// The estimate against what airlines print: gate to gate, give or take the wind.
+    func testAFlightsLengthIsWhatATicketSays() throws {
+        for (from, to, hours) in [("JFK", "LHR", 7.2), ("LAX", "JFK", 5.4), ("SIN", "JFK", 18.8), ("JED", "MED", 1.1), ("DXB", "LHR", 7.3), ("LAX", "JED", 16.4)] {
+            let meters = FlightGeometry.distance(from: try place(from).coordinate, to: try place(to).coordinate)
+            XCTAssertEqual(FlightPlan.gateToGate(over: meters) / 3600, hours, accuracy: 0.75, "\(from) to \(to)")
+            XCTAssertEqual(FlightPlan.distance(gateToGate: FlightPlan.gateToGate(over: meters)), meters, accuracy: 1)
+        }
+        XCTAssertEqual(FlightPlan.distance(gateToGate: 0), 0)
+    }
+
+    /// Flight Mode's card says what the ticket's two times say, and nothing while an end is missing.
+    func testThePlanKnowsItsLength() throws {
+        let arrival = day.addingTimeInterval(7.5 * 3600)
+        var plan = FlightPlan(origin: try place("JFK"), destination: try place("LHR"), departure: day, arrival: arrival)
+        XCTAssertEqual(try XCTUnwrap(plan.length), 7.5 * 3600, accuracy: 60)
+        XCTAssertEqual(try XCTUnwrap(plan.wholeDistance), 5_540_000, accuracy: 30_000)
+        var draft = FlightDraft(existing: plan)
+        XCTAssertEqual(try XCTUnwrap(draft.length), 7.5 * 3600, accuracy: 60)
+        draft.destination = nil
+        XCTAssertNil(draft.length)
+        plan.destination = nil
+        XCTAssertNil(plan.length)
+        XCTAssertNil(plan.wholeDistance)
+    }
+
+    func testTheClosestAndTheFarthestAirport() throws {
+        for code in ["LAX", "JED", "SYD", "LHR"] {
+            let from = try place(code)
+            for small in [false, true] {
+                let reach = FlightReach.from(from, small: small)
+                XCTAssertFalse(reach.stops.contains { $0.id == code }, "not itself")
+                XCTAssertEqual(reach.stops.map(\.meters), reach.stops.map(\.meters).sorted())
+                XCTAssertEqual(reach.closest.first?.meters, reach.stops.map(\.meters).min())
+                XCTAssertEqual(reach.farthest.first?.meters, reach.stops.map(\.meters).max())
+                XCTAssertEqual([reach.closest.count, reach.farthest.count], [5, 5])
+            }
+        }
+        XCTAssertEqual(FlightReach.from(try place("LHR"), small: false).closest.first?.id, "LGW")
+        XCTAssertEqual(FlightReach.from(try place("LHR"), small: false).farthest.first?.id, "CHC")
+    }
+
+    /// On the map round an airport every other one stands at its true distance from the middle, and its true way.
+    func testTheMapRoundAnAirportKeepsDistanceAndDirection() throws {
+        let from = try place("LAX").coordinate, disc = CGRect(x: 0, y: 0, width: 400, height: 400)
+        let map = FlightReachProjection(middle: from, span: FlightReachProjection.farSide)
+        for code in ["JFK", "JED", "SYD", "ZSE", "LGB"] {
+            let to = try place(code).coordinate, at = map.point(to, in: disc)
+            XCTAssertEqual(hypot(at.x - 200, at.y - 200), map.radius(FlightGeometry.distance(from: from, to: to), in: disc), accuracy: 0.5, code)
+            let way = atan2(Double(at.x - 200), Double(200 - at.y)) * 180 / .pi
+            XCTAssertEqual(DialTurnSurface.shortest(way - FlightGeometry.bearing(from: from, to: to)), 0, accuracy: code == "LGB" ? 4 : 1, code)
+        }
+    }
 }

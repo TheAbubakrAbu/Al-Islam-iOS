@@ -471,7 +471,7 @@ struct PreservationWritingView: View {
             .timeline([
                 ArticleMoment("11 AH (632 CE) · By the Prophet’s death", "Every āyah had been written", "What did not yet exist was a single bound volume holding all of them in order."),
                 ArticleMoment("12 AH (633 CE) · Within about a year", "Abū Bakr had the pages gathered into one volume"),
-                ArticleMoment("c. 25 AH (645 CE) · Under ʿUthmān", "That volume was copied and sent to the cities", "Neither project composed anything: both copied what had been written in the Prophet’s presence and was known by heart."),
+                ArticleMoment("About 25 AH (645 CE) · Under ʿUthmān", "That volume was copied and sent to the cities", "Neither project composed anything: both copied what had been written in the Prophet’s presence and was known by heart."),
             ], title: "From the pages to the copies"),
             .door(.article("PreservationOrderView")),
             .door(.article("PreservationManuscriptsView")),

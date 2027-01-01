@@ -137,48 +137,41 @@ private struct WallpaperActions: View {
     let imageName: String
 
     var body: some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            guard let uiImage = ImageThumbnails.fullImage(imageName) else { return }
-            presentSystemShareSheet(items: [uiImage])
-        } label: {
-            Label("Share Image", systemImage: "square.and.arrow.up")
-        }
-
-        Button {
-            Settings.shared.hapticFeedback()
-            if let uiImage = ImageThumbnails.fullImage(imageName) {
-                AppClipboard.copy(uiImage)
-            }
-        } label: {
-            Label("Copy Image", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            Settings.shared.hapticFeedback()
-            guard let uiImage = ImageThumbnails.fullImage(imageName) else { return }
-
-            // Every outcome is said (2026-12-25): a save made no sign, and with Photos refused once, or
-            // out of room, the button did nothing at all.
-            PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-                guard status == .authorized || status == .limited else {
-                    DispatchQueue.main.async { AppNotice.shared.failed(String(localized: "Photos is off for Al-Islam")) }
-                    return
+        MenuRow(String(localized: "Image Actions")) {
+            MenuRowButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
+                if let uiImage = ImageThumbnails.fullImage(imageName) {
+                    AppClipboard.copy(uiImage)
                 }
-                PHPhotoLibrary.shared().performChanges({
-                    PHAssetChangeRequest.creationRequestForAsset(from: uiImage)
-                }) { done, _ in
-                    DispatchQueue.main.async {
-                        if done {
-                            AppNotice.shared.done(String(localized: "Saved"))
-                        } else {
-                            AppNotice.shared.failed(String(localized: "The picture could not be saved."))
-                        }
+            }
+            MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
+                guard let uiImage = ImageThumbnails.fullImage(imageName) else { return }
+                presentSystemShareSheet(items: [uiImage])
+            }
+            MenuRowButton(String(localized: "Save"), systemImage: "square.and.arrow.down", action: save)
+        }
+    }
+
+    private func save() {
+        guard let uiImage = ImageThumbnails.fullImage(imageName) else { return }
+
+        // Every outcome is said (2026-12-25): a save made no sign, and with Photos refused once, or
+        // out of room, the button did nothing at all.
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            guard status == .authorized || status == .limited else {
+                DispatchQueue.main.async { AppNotice.shared.failed(String(localized: "Photos is off for Al-Islam")) }
+                return
+            }
+            PHPhotoLibrary.shared().performChanges({
+                PHAssetChangeRequest.creationRequestForAsset(from: uiImage)
+            }) { done, _ in
+                DispatchQueue.main.async {
+                    if done {
+                        AppNotice.shared.done(String(localized: "Saved"))
+                    } else {
+                        AppNotice.shared.failed(String(localized: "The picture could not be saved."))
                     }
                 }
             }
-        } label: {
-            Label("Save to Photos", systemImage: "square.and.arrow.down")
         }
     }
 }
@@ -212,9 +205,6 @@ private struct WallpaperCell: View {
             #endif
             #if os(iOS)
             .contextMenu {
-                Text("Image Actions")
-                    .foregroundStyle(.secondary)
-
                 WallpaperActions(imageName: wallpaper.imageName)
             }
             #endif

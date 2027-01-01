@@ -126,7 +126,8 @@ final class TipsCatalogTests: XCTestCase {
         for id in ["adhan.arqibla", "adhan.arsky", "islam.kaaba3d"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arshadow", "adhan.arstars", "adhan.arhub"] { XCTAssertNotNil(tip(id), id) }
         for id in ["adhan.arcrescent", "adhan.aryear", "islam.hajj3d"] { XCTAssertNotNil(tip(id), id) }
-        XCTAssertEqual(TipCatalog.all.count, 188)
+        XCTAssertNotNil(tip("quran.selectSaved"))
+        XCTAssertEqual(TipCatalog.all.count, 189)
         for id in ["adhan.trackerweek", "adhan.trackerwholeday", "adhan.trackermakeup", "adhan.trackerextras",
                    "adhan.trackerwidget"] {
             XCTAssertNotNil(tip(id), id)

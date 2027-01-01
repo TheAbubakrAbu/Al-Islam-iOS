@@ -29,6 +29,10 @@ extension ArticleFigures {
             FigureRing.days("ʿĀshūrāʾ", 1, 9, 10, 1, "The 10th of Muḥarram, with the 9th"), FigureRing.month("Shaʿbān", 8, 3, "He \u{FDFA} fasted most of it"), FigureRing.month("Ramaḍān", 9, 2, "The obligation"), FigureRing.days("Six of Shawwāl", 10, 2, 30, 5, "Any six days of it"), FigureRing.days("The day of ʿArafah", 12, 1, 9, 0, "The 9th, and the days before it"),
         ], center: "One year"))),
         "zakahCoins": ArticleFigure("One part in forty", note: "2.5% of savings held for a lunar year, once they reach the niṣāb.", .special(.zakah)),
+        "fixedShares": ArticleFigure("The six shares the Quran sets", note: "Quran 4:11, 4:12 and 4:176. What is left after them goes to the nearest male relatives (Ṣaḥīḥ al-Bukhārī 6732).", .bars(FigureBars(bars: [
+            .init("Two or more daughters, with no son", 2.0 / 3, "Two thirds", 1), .init("A husband, with no child", 1.0 / 2, "A half", 2), .init("A mother, with no child or siblings", 1.0 / 3, "A third", 3),
+            .init("A husband, with a child", 1.0 / 4, "A quarter", 0), .init("Each parent, with a child", 1.0 / 6, "A sixth", 4), .init("A wife, with a child", 1.0 / 8, "An eighth", 5),
+        ]))),
         "nisabBars": ArticleFigure("The niṣāb, by weight", .bars(FigureBars(bars: [.init("Gold", 85, "85 g, twenty dinars", 2), .init("Silver", 595, "595 g, two hundred dirhams", 7)]))),
         "zakahEight": ArticleFigure("The eight who may receive it", note: "Named by Allah in 9:60.", .steps(FigureSteps(steps: [
             .init("person.fill", "The poor", paint: 1), .init("house.fill", "The needy", paint: 1), .init("tray.full.fill", "Its collectors", paint: 7), .init("heart.fill", "Hearts to be won", paint: 6), .init("lock.open.fill", "Freeing captives", paint: 2), .init("creditcard.fill", "Those in debt", paint: 0), .init("shield.fill", "In Allah\u{2019}s cause", paint: 5), .init("figure.walk", "The stranded traveller", paint: 3),
@@ -47,8 +51,12 @@ extension ArticleFigures {
         "umrahSteps": ArticleFigure("ʿUmrah in four acts", .steps(FigureSteps(steps: [
             .init("tshirt.fill", "Iḥrām", "At the mīqāt, with the talbiyah", paint: 7), .init("arrow.counterclockwise", "Ṭawāf", "Then two rakʿah", times: 7, paint: 1), .init("arrow.left.arrow.right", "Saʿy", "Ṣafā to Marwah", times: 7, paint: 0), .init("scissors", "Hair", "Shave or trim, and it is done", paint: 2),
         ], columns: 2))),
-        "holyThree": ArticleFigure("The three masjids to travel for", note: "Do not set out on a journey except to three (Ṣaḥīḥ al-Bukhārī 1189).", .map(FigureMap(west: 33, east: 43, north: 33.4, south: 20, places: [
+        "holyThree": ArticleFigure("The three masjids to travel for", note: "Do not set out on a journey except to three (Ṣaḥīḥ al-Bukhārī 1189). The lines are how far each is from the others, straight across the land.", .map(FigureMap(west: 33, east: 43, north: 33.4, south: 20, places: [
             .init("Al-Masjid al-Ḥarām", 21.4225, 39.826, .left, "Makkah", mark: .kaabah), .init("Al-Masjid an-Nabawī", 24.467, 39.611, .right, "Madinah"), .init("Al-Masjid al-Aqṣā", 31.778, 35.236, .right, "Jerusalem"),
+        ], routes: [
+            .init(points: [21.4225, 39.826, 24.467, 39.611], paint: 2, name: "Makkah to Madinah", apart: "339 km (211 mi)"),
+            .init(points: [24.467, 39.611, 31.778, 35.236], paint: 1, name: "Madinah to Jerusalem", apart: "919 km (571 mi)"),
+            .init(points: [21.4225, 39.826, 31.778, 35.236], paint: 0, name: "Makkah to Jerusalem", apart: "1,238 km (769 mi)", side: .left, along: 0.32),
         ], scale: 200))),
         "mosqueReward": ArticleFigure("What a prayer there is worth", note: "The Ḥaram and the Prophet\u{2019}s masjid: Sunan Ibn Mājah 1406. Reports on al-Aqṣā differ, so it is not given a number here.", .bars(FigureBars(bars: [
             .init("Al-Masjid al-Ḥarām", 100000, "100,000 prayers", 2), .init("Al-Masjid an-Nabawī", 1000, "1,000 prayers", 1), .init("Any other masjid", 1, "1", 7),

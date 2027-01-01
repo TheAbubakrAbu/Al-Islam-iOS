@@ -63,6 +63,31 @@ final class SkyWeatherTests: XCTestCase {
         XCTAssertNil(weather.countdownUV, "none at night")
     }
 
+    /// The pills' words read on a tint of every temperature's colour and every step of the UV index, over a sky
+    /// lighter than the card's own top is at midday or in snow, and heat and cold are not two shades of one colour.
+    func testThePillsColoursCarryTheirWords() {
+        let sky = SkyRGB(red: 0.24, green: 0.36, blue: 0.50)
+        for celsius in stride(from: -40.0, through: 55, by: 0.5) {
+            XCTAssertGreaterThanOrEqual(SkyHeat.contrast(on: SkyHeat.temperature(celsius), over: sky), 4.5, "\(celsius) degrees")
+        }
+        for index in 0...15 { XCTAssertGreaterThanOrEqual(SkyHeat.contrast(on: SkyHeat.uv(index), over: sky), 4.5, "UV \(index)") }
+        let cold = SkyHeat.temperature(-5), mild = SkyHeat.temperature(18), hot = SkyHeat.temperature(40)
+        XCTAssertGreaterThan(cold.blue, cold.red + 0.4)
+        XCTAssertGreaterThan(hot.red, hot.blue + 0.4)
+        XCTAssertGreaterThan(mild.green, max(mild.red, mild.blue))
+        // The World Health Organization's five steps.
+        XCTAssertEqual([0, 3, 6, 8, 11].map { SkyHeat.uv($0) }, [2, 5, 7, 10, 14].map { SkyHeat.uv($0) })
+    }
+
+    /// The land and the air show the heat and the cold, and snow lies only where water freezes.
+    func testTheSkyFeelsTheHeatAndTheCold() {
+        XCTAssertEqual(SkyHeat.feel(nil), 0, "no weather, nothing to show")
+        for mild in [0.1, 4, 15, 28] { XCTAssertEqual(SkyHeat.feel(mild), 0, "\(mild) degrees") }
+        for freezing in [0.0, -8, -30] { XCTAssertEqual(SkyHeat.feel(freezing), -1, "\(freezing) degrees: one soft snow") }
+        XCTAssertEqual(SkyHeat.feel(34), 0.5, accuracy: 0.001)
+        XCTAssertEqual(SkyHeat.feel(50), 1)
+    }
+
     // MARK: The whole-tab sky
 
     /// White words stand on the page, and grey captions on its cards, at every hour and over a sky the reader
@@ -101,6 +126,71 @@ final class SkyWeatherTests: XCTestCase {
             XCTAssertEqual(light(edge - 0.001).x, light(edge + 0.001).x, accuracy: 0.01)
             XCTAssertEqual(light(edge - 0.001).day, light(edge + 0.001).day, accuracy: 0.01)
         }
+    }
+
+    // MARK: The phone's clock
+
+    /// White over the sky is the page's own answer: a page pushed over it gives its own.
+    @MainActor
+    func testOnlyThePageOnTopAnswersForThePhonesClock() {
+        let page = UIViewController(), holder = UIViewController(), clock = WhiteClock.Page()
+        let navigation = UINavigationController(rootViewController: page)
+        XCTAssertNil(navigation.childForStatusBarStyle, "a page that does not ask")
+        page.addChild(holder)
+        holder.addChild(clock)
+        XCTAssertIdentical(navigation.childForStatusBarStyle, clock)
+        XCTAssertEqual(clock.preferredStatusBarStyle, .lightContent)
+        navigation.pushViewController(UIViewController(), animated: false)
+        XCTAssertNil(navigation.childForStatusBarStyle, "a page pushed over it")
+        navigation.popViewController(animated: false)
+        XCTAssertIdentical(navigation.childForStatusBarStyle, clock)
+        clock.removeFromParent()
+        XCTAssertNil(navigation.childForStatusBarStyle, "the sky no longer fills the page")
+    }
+
+    /// Light or Dark goes on the window. On the root it colors the phone's clock as well, and no page is asked
+    /// (2026-12-31: black over the night sky for whoever keeps the app on Light).
+    @MainActor
+    func testAppearanceIsPinnedOnTheWindow() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let settings = Settings.shared, before = settings.colorSchemeString
+        defer { settings.colorSchemeString = before; RootAppearance.shared.refresh() }
+        for (name, style) in [("light", UIUserInterfaceStyle.light), ("dark", .dark), ("system", .unspecified)] {
+            settings.colorSchemeString = name
+            RootAppearance.shared.refresh()
+            let window = UIWindow(windowScene: scene)
+            // The scheme is said inside too, as every list does for the sheets it stands in.
+            let host = UIHostingController(rootView: Color.clear.preferredColorScheme(settings.colorScheme).appearanceEnvironment().windowAppearance())
+            window.rootViewController = host
+            window.isHidden = false
+            window.layoutIfNeeded()
+            try await Task.sleep(nanoseconds: 300_000_000)
+            XCTAssertEqual(window.overrideUserInterfaceStyle, style, name)
+            XCTAssertEqual(host.preferredStatusBarStyle, UIStatusBarStyle.default, "\(name): the root must not color the clock")
+            window.isHidden = true
+        }
+    }
+
+    /// A banner's window is the top one, and the top one colors the clock: it says what the app under it says.
+    @MainActor
+    func testABannerLeavesTheClockToTheAppUnderIt() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let settings = Settings.shared, before = settings.colorSchemeString
+        defer { settings.colorSchemeString = before; RootAppearance.shared.refresh() }
+        settings.colorSchemeString = "light"
+        RootAppearance.shared.refresh()
+        let known = Set(scene.windows.map(ObjectIdentifier.init))
+        let banner = BannerWindow { Color.clear }
+        banner.present()
+        defer { banner.dismiss() }
+        let raised = try XCTUnwrap(scene.windows.first { !known.contains(ObjectIdentifier($0)) })
+        try await Task.sleep(nanoseconds: 300_000_000)
+        var front = try XCTUnwrap(scene.windows.first { $0.windowLevel == .normal }?.rootViewController)
+        while let child = front.childForStatusBarStyle { front = child }
+        let host = try XCTUnwrap(raised.rootViewController)
+        XCTAssertNil(host.childForStatusBarStyle)
+        XCTAssertEqual(host.preferredStatusBarStyle, front.preferredStatusBarStyle)
+        XCTAssertNotEqual(host.preferredStatusBarStyle, UIStatusBarStyle.darkContent, "black over the night sky in a light app")
     }
 
     // MARK: The tint

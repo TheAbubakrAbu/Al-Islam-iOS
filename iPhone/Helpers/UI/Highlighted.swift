@@ -45,6 +45,138 @@ struct SearchWordRule: Equatable, Sendable {
     }
 }
 
+/// Arabic spelled another way than the text spells it: a hamza is a hamza on any seat or on none, and a last ي is a ى.
+/// The mushaf writes the hamza of يَسۡـَٔلُونَكَ over a stretch of the line, where a reader types يسألونك, يسئلونك or
+/// يسءلونك; the search's fold gives each of those a different letter and drops the mushaf's. Here every one of them is
+/// the same ء (Abu, 2027-01-01, with both pictures: one spelling lit the word, the next did not, and the page and the
+/// surah counted none).
+///
+/// Asked only where the letters as typed are found nowhere, so a word that does stand keeps exactly its own rows.
+struct SpelledOtherwise {
+    private struct Needle: Equatable {
+        let text: String
+        /// The text's ى is kept as itself, for a last ي typed in its place: as an alif, علي would be every علا.
+        let keepsMaqsurah: Bool
+    }
+
+    private static let hamza = UnicodeScalar(0x0621)!
+    private static let alif = UnicodeScalar(0x0627)!
+    private static let maqsurah = UnicodeScalar(0x0649)!
+    private static let yaa = UnicodeScalar(0x064A)!
+    private static let space = UnicodeScalar(0x0020)!
+
+    private let needles: [Needle]
+
+    /// Nil where there is no other spelling: no hamza and no last ي, or under three letters (في would be every فى).
+    init?(_ term: String) {
+        let typed = term.removingAyahSearchOperators
+        guard typed.containsArabicLetters else { return nil }
+        var built: [Needle] = []
+        func add(_ text: String, keepsMaqsurah: Bool) {
+            let folded = Self.fold(text, keepsMaqsurah: keepsMaqsurah).trimmingCharacters(in: .whitespacesAndNewlines)
+            guard folded.unicodeScalars.filter({ $0 != Self.space }).count >= 3 else { return }
+            for needle in [folded, folded.joiningVocativeYaForSearch].map({ Needle(text: $0, keepsMaqsurah: keepsMaqsurah) })
+            where !built.contains(needle) { built.append(needle) }
+        }
+        if typed.unicodeScalars.contains(where: { Self.isHamza($0.value) }) { add(typed, keepsMaqsurah: false) }
+        let swapped = typed.split(whereSeparator: \.isWhitespace).map { word -> String in
+            var scalars = Array(word.unicodeScalars)
+            let letters = scalars.indices.filter { (0x0621...0x064A).contains(scalars[$0].value) && scalars[$0].value != 0x0640 }
+                .filter { !(0x064B...0x0652).contains(scalars[$0].value) }
+            guard letters.count >= 3, let last = letters.last, scalars[last] == Self.yaa else { return String(word) }
+            scalars[last] = Self.maqsurah
+            return String(String.UnicodeScalarView(scalars))
+        }.joined(separator: " ")
+        if swapped.unicodeScalars.contains(Self.maqsurah) { add(swapped, keepsMaqsurah: true) }
+        guard !built.isEmpty else { return nil }
+        needles = built
+    }
+
+    private static func isHamza(_ value: UInt32) -> Bool {
+        value == 0x0621 || (0x0623...0x0626).contains(value) || value == 0x0622 || value == 0x0654 || value == 0x0655
+            || (0x0672...0x0678).contains(value)
+    }
+
+    /// The search's own fold with every hamza as ء, its seat gone with it.
+    static func fold(_ text: String, keepsMaqsurah: Bool, keepsDagger: Bool = true) -> String {
+        var out = String.UnicodeScalarView()
+        /// The last scalar that was no mark, a stretch included: what a floating hamza sits on.
+        var carrier: UInt32 = 0
+        for scalar in text.unicodeScalars {
+            switch scalar.value {
+            case 0x0622:
+                out.append(hamza)
+                out.append(alif)
+                carrier = alif.value
+            case 0x0654, 0x0655:
+                if carrier == 0x0627 || carrier == 0x0648 || carrier == 0x0649 || carrier == 0x064A, !out.isEmpty { out.removeLast() }
+                out.append(hamza)
+                carrier = hamza.value
+            case let value where isHamza(value):
+                out.append(hamza)
+                carrier = value
+            case 0x0640:
+                carrier = scalar.value
+            case 0x0670:
+                if keepsDagger, !(keepsMaqsurah && carrier == maqsurah.value) { out.append(alif) }
+            case 0x0649 where keepsMaqsurah:
+                out.append(maqsurah)
+                carrier = scalar.value
+            default:
+                guard let folded = SearchFoldTables.letter(scalar), let letter = UnicodeScalar(folded) else { continue }
+                if letter == space {
+                    if out.last != space { out.append(space) }
+                    carrier = 0
+                } else {
+                    out.append(letter)
+                    carrier = scalar.value
+                }
+            }
+        }
+        return String(out)
+    }
+
+    func isIn(_ text: String, rule: SearchWordRule = .anywhere) -> Bool {
+        needles.contains { needle in
+            [true, false].contains { dagger in
+                let line = Self.fold(text, keepsMaqsurah: needle.keepsMaqsurah, keepsDagger: dagger)
+                return !Self.places(of: needle.text, in: line, rule: rule, first: true).isEmpty
+            }
+        }
+    }
+
+    /// Where it stands in `source`; or, `apart`, where each of its words does, when every one is here.
+    func ranges(in source: String, rule: SearchWordRule, apart: Bool = false) -> [Range<String.Index>] {
+        for needle in needles {
+            for dagger in [true, false] {
+                let built = HighlightedSnippet.normalizedSourceAndMap(for: source) {
+                    Self.fold($0, keepsMaqsurah: needle.keepsMaqsurah, keepsDagger: dagger)
+                }
+                let words = apart ? needle.text.split(separator: " ").map(String.init).filter { $0.count >= 2 } : [needle.text]
+                let found = words.map { Self.places(of: $0, in: built.normalized, rule: rule) }
+                guard !words.isEmpty, !found.contains(where: \.isEmpty) else { continue }
+                return HighlightedSnippet.ranges(of: found.flatMap { $0 }, in: source, normalized: built)
+            }
+        }
+        return []
+    }
+
+    private static func places(of run: String, in line: String, rule: SearchWordRule, first: Bool = false) -> [Range<String.Index>] {
+        var found: [Range<String.Index>] = []
+        var from = line.startIndex
+        while from < line.endIndex, let match = line.range(of: run, range: from..<line.endIndex) {
+            guard rule.accepts(match, in: line) else {
+                from = line.index(after: match.lowerBound)
+                continue
+            }
+            found.append(match)
+            if first { break }
+            from = match.upperBound
+        }
+        return found
+    }
+}
+
 /// Arabic typed the way it is heard. Reading joins the words, and some of their letters are not said then: the
 /// connecting alif (نَبَأَ ٱبۡنَيۡ is heard "نبأ بني"), the laam of the article before a sun letter, a letter under the
 /// mushaf's silent sign. A small alif is said and often not written. Here each of those may be missing from what was
@@ -76,12 +208,14 @@ struct HeardSearch {
 
     /// A text's letters as the search folds them, each with whether it may be missing and where it stands.
     struct Line {
+        let text: String
         fileprivate var letters: [UInt32] = []
         fileprivate var maySkip: [Bool] = []
         /// UTF-16 offsets into the text.
         fileprivate var places: [Int] = []
 
         init(_ text: String) {
+            self.text = text
             var connecting: [Int] = []
             var marked = Set<Int>()
             var pendingSpace = false
@@ -740,9 +874,31 @@ struct HighlightedSnippet: View {
     ///
     /// Where the text holds the letters another way (a spelling the fold's later rungs know), `without` stands, cut to
     /// the words that have a hamza when any of them does: something is always lit, and never more than matched.
+    ///
+    /// Of several places, the ones with another vowel than the one typed are left unlit (`TashkeelRank.kept`).
     nonisolated static func hamzaRanges(of term: String, in source: String, wordRule: SearchWordRule = .anywhere,
                                         without: () -> [Range<String.Index>]) -> [Range<String.Index>] {
-        guard term.containsBareHamza, wordRule.letters == nil, source.containsArabicLetters else { return without() }
+        TashkeelRank.kept(lettersRanges(of: term, in: source, wordRule: wordRule, without: without), in: source, term: term)
+    }
+
+    nonisolated private static func lettersRanges(of term: String, in source: String, wordRule: SearchWordRule,
+                                                  without: () -> [Range<String.Index>]) -> [Range<String.Index>] {
+        guard wordRule.letters == nil, source.containsArabicLetters, term.containsArabicLetters else { return without() }
+        guard term.containsBareHamza else {
+            // The letters as typed first; where they are not here, the word as this text spells it. The rungs of
+            // `without` know it only by its alifs, so يسئلونك lit nothing in the ayah it had found.
+            guard let spelled = SpelledOtherwise(term) else { return without() }
+            let folded = cachedNormalizedSource(for: source), typed = normalizedTerm(term, in: source)
+            if folded.contains(typed) || SearchFoldTables.mushafReading(ofFolded: typed).map(folded.contains) ?? false { return without() }
+            let together = spelled.ranges(in: source, rule: wordRule)
+            if !together.isEmpty { return mergedMatchRanges(together, in: source) }
+            // Typed from the ear, or its words all here as typed: the rungs of `without` have those.
+            let words = typed.split(separator: " ")
+            guard words.count > 1, !words.allSatisfy({ folded.contains($0) }),
+                  HeardSearch(term)?.isIn(source, rule: wordRule) != true else { return without() }
+            let apart = spelled.ranges(in: source, rule: wordRule, apart: true)
+            return apart.isEmpty ? without() : mergedMatchRanges(apart, in: source)
+        }
         let typed = hamzaFold(ArabicWriting.dottingYaas(term.removingAyahSearchOperators))
             .trimmingCharacters(in: .whitespacesAndNewlines)
         guard typed.contains(where: { $0 != "\u{0621}" && !$0.isWhitespace }) else { return without() }
@@ -777,10 +933,24 @@ struct HighlightedSnippet: View {
             let apart = words.map(places)
             if !apart.contains(where: \.isEmpty) { return mergedMatchRanges(apart.flatMap { $0 }, in: source) }
         }
+        for apart in [false, true] {
+            if let spelled = SpelledOtherwise(term)?.ranges(in: source, rule: wordRule, apart: apart), !spelled.isEmpty {
+                return mergedMatchRanges(spelled, in: source)
+            }
+        }
         let loose = without()
         guard words.count <= 1 else { return loose }
         let withHamza = loose.filter { hasHamza(source[wordRange(around: $0, in: source)]) }
         return withHamza.isEmpty ? loose : withHamza
+    }
+
+    /// Places in a folded text back in the text it was folded from.
+    nonisolated static func ranges(of places: [Range<String.Index>], in source: String,
+                                   normalized built: (normalized: String, mapUTF16: [Int])) -> [Range<String.Index>] {
+        guard let indexMap = indices(atUTF16Offsets: built.mapUTF16, in: source) else { return [] }
+        return places.compactMap {
+            originalRange(in: source, normalizedSource: built.normalized, matchRange: $0, indexMap: indexMap)
+        }
     }
 
     /// The search's fold with every ء kept, the ones on a waw or a yaa seat too.
@@ -1316,7 +1486,14 @@ struct HighlightedSnippet: View {
         guard start < alif, !source[alif].isUppercase else { return true }
         let before = source[start..<alif].folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
             .filter { $0.isASCII }
-        return before.isEmpty || ["abd", "w", "t"].contains(before)
+        if before == "w" || before == "t" {
+            // An oath ends as the name does; "wallāhum" (2:142) is "turned them".
+            var end = source.index(alif, offsetBy: 5, limitedBy: source.endIndex) ?? source.endIndex
+            let ending = end
+            while end < source.endIndex, source[end].isLetter { end = source.index(after: end) }
+            return source[ending..<end].folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil) != "um"
+        }
+        return before.isEmpty || before == "abd"
     }
 
     private func highlightArabicAllah(source: String, attributed: inout AttributedString) {

@@ -3,7 +3,7 @@ import SwiftUI
 // Grammar Foundations: the grammar of the Quran, one idea to a page (Docs/Product/Foundations Course
 // Practice Design.md, 2026-12-24). It is to the Grammar Course what Tajweed Foundations is to the Tajweed
 // Course: the pages you read before a lesson, open while you explain, or turn round to show a student. The
-// course teaches in order and in full; these thirteen pages say each idea once, with one picture and a few
+// course teaches in order and in full; these twenty-seven pages say each idea once, with one picture and a few
 // ayahs. No quiz, no order, no progress: those are the course's and Grammar Practice's.
 //
 // This file is the list of pages and the index. A page's words are GrammarFoundationPages.swift, and its
@@ -12,22 +12,26 @@ import SwiftUI
 
 /// One page of Grammar Foundations, in the order the index lists it.
 enum GrammarFoundation: String, CaseIterable, Identifiable {
-    case overview, wordKinds, roots
-    case cases, genderNumber, theAndA, pronouns, numbers
-    case tenses, verbForms
+    case overview, wordKinds, roots, whatChanges
+    case genderNumber, two, soundPlurals, brokenPlurals, theAndA, pronouns, numbers
+    case cases, allEndings, noTanween, fiveNouns, hiddenEndings
+    case tenses, whoDoesIt, verbForms, passive, weakVerbs
+    case verbEndings, fiveVerbs, verbKasrah
     case sentences, joining, littleWords
 
     var id: String { rawValue }
 
     /// The index's sections, in this order.
     enum Group: CaseIterable {
-        case start, nouns, verbs, sentences
+        case start, nouns, nounEndings, verbs, verbEndings, sentences
 
         var title: String {
             switch self {
             case .start: return String(localized: "START HERE")
             case .nouns: return String(localized: "NOUNS")
+            case .nounEndings: return String(localized: "HOW NOUNS END")
             case .verbs: return String(localized: "VERBS")
+            case .verbEndings: return String(localized: "HOW VERBS END")
             case .sentences: return String(localized: "SENTENCES")
             }
         }
@@ -39,7 +43,9 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
             switch self {
             case .start: return "flag"
             case .nouns: return "tag"
+            case .nounEndings: return HeaderSymbol.marks
             case .verbs: return "bolt"
+            case .verbEndings: return "arrow.triangle.branch"
             case .sentences: return "text.alignright"
             }
         }
@@ -47,9 +53,11 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
 
     var group: Group {
         switch self {
-        case .overview, .wordKinds, .roots: return .start
-        case .cases, .genderNumber, .theAndA, .pronouns, .numbers: return .nouns
-        case .tenses, .verbForms: return .verbs
+        case .overview, .wordKinds, .roots, .whatChanges: return .start
+        case .genderNumber, .two, .soundPlurals, .brokenPlurals, .theAndA, .pronouns, .numbers: return .nouns
+        case .cases, .allEndings, .noTanween, .fiveNouns, .hiddenEndings: return .nounEndings
+        case .tenses, .whoDoesIt, .verbForms, .passive, .weakVerbs: return .verbs
+        case .verbEndings, .fiveVerbs, .verbKasrah: return .verbEndings
         case .sentences, .joining, .littleWords: return .sentences
         }
     }
@@ -69,6 +77,20 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return String(localized: "The Two Sentences")
         case .joining: return String(localized: "IDaafah and Adjectives")
         case .littleWords: return String(localized: "Little Words")
+        case .whatChanges: return String(localized: "What Changes, What Stays")
+        case .two: return String(localized: "Two of a Thing")
+        case .soundPlurals: return String(localized: "Plurals by Ending")
+        case .brokenPlurals: return String(localized: "Broken Plurals")
+        case .allEndings: return String(localized: "Every Noun Ending")
+        case .noTanween: return String(localized: "Nouns Without Tanwīn")
+        case .fiveNouns: return String(localized: "The Five Nouns")
+        case .hiddenEndings: return String(localized: "Endings You Cannot See")
+        case .whoDoesIt: return String(localized: "He, She, They")
+        case .passive: return String(localized: "It Was Done")
+        case .weakVerbs: return String(localized: "Weak Letters")
+        case .verbEndings: return String(localized: "The Verb’s Three Endings")
+        case .fiveVerbs: return String(localized: "The Five Verbs")
+        case .verbKasrah: return String(localized: "A Kasrah on a Verb")
         }
     }
 
@@ -87,6 +109,20 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return String(localized: "One opens on a noun, one on a verb")
         case .joining: return String(localized: "X of Y, and the word that describes")
         case .littleWords: return String(localized: "In, indeed, was, never, did not")
+        case .whatChanges: return String(localized: "Which words can change their ending, and which never do")
+        case .two: return String(localized: "Two men, two women, and how the ending moves")
+        case .soundPlurals: return String(localized: "Many men and many women, with the word left whole")
+        case .brokenPlurals: return String(localized: "When the word changes inside to mean many")
+        case .allEndings: return String(localized: "One, two and many, for men and women, in all three cases")
+        case .noTanween: return String(localized: "Names like Ibrāhīm, and why they never end in -in")
+        case .fiveNouns: return String(localized: "Father, brother and three more, which end in a long vowel")
+        case .hiddenEndings: return String(localized: "Mūsā, “my Lord”, and other words with a hidden mark")
+        case .whoDoesIt: return String(localized: "One verb for a man, a woman, two, and many")
+        case .passive: return String(localized: "A verb that does not say who did it")
+        case .weakVerbs: return String(localized: "Why a wāw or a yāʾ goes missing from a verb")
+        case .verbEndings: return String(localized: "Why a present verb ends in a ḍammah, a fatḥah or a sukūn")
+        case .fiveVerbs: return String(localized: "Verbs that end in a nūn, and when they lose it")
+        case .verbKasrah: return String(localized: "It is never the ending itself: where it comes from")
         }
     }
 
@@ -106,6 +142,20 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return "الجُملَة"
         case .joining: return "الإِضَافَةُ وَالنَّعت"
         case .littleWords: return "العَوَامِل"
+        case .whatChanges: return "المُعرَبُ وَالمَبنِيّ"
+        case .two: return "المُثَنَّى"
+        case .soundPlurals: return "الجَمعُ السَّالِم"
+        case .brokenPlurals: return "جَمعُ التَّكسِير"
+        case .allEndings: return "عَلَامَاتُ إِعرَابِ الاِسم"
+        case .noTanween: return "المَمنُوعُ مِنَ الصَّرف"
+        case .fiveNouns: return "الأَسمَاءُ الخَمسَة"
+        case .hiddenEndings: return "الإِعرَابُ المُقَدَّر"
+        case .whoDoesIt: return "تَصرِيفُ الفِعل"
+        case .passive: return "المَبنِيُّ لِلمَجهُول"
+        case .weakVerbs: return "الفِعلُ المُعتَلّ"
+        case .verbEndings: return "إِعرَابُ الفِعل"
+        case .fiveVerbs: return "الأَفعَالُ الخَمسَة"
+        case .verbKasrah: return "الكَسرَةُ فِي الفِعل"
         }
     }
 
@@ -125,6 +175,20 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return "al-jumlah"
         case .joining: return "al-iḍāfatu wa-n-naʿt"
         case .littleWords: return "al-ʿawāmil"
+        case .whatChanges: return "al-muʿrabu wa-l-mabnī"
+        case .two: return "al-muthannā"
+        case .soundPlurals: return "al-jamʿu s-sālim"
+        case .brokenPlurals: return "jamʿu t-taksīr"
+        case .allEndings: return "ʿalāmātu iʿrābi l-ism"
+        case .noTanween: return "al-mamnūʿu mina ṣ-ṣarf"
+        case .fiveNouns: return "al-asmāʾu l-khamsah"
+        case .hiddenEndings: return "al-iʿrābu l-muqaddar"
+        case .whoDoesIt: return "taṣrīfu l-fiʿl"
+        case .passive: return "al-mabniyyu li-l-majhūl"
+        case .weakVerbs: return "al-fiʿlu l-muʿtall"
+        case .verbEndings: return "iʿrābu l-fiʿl"
+        case .fiveVerbs: return "al-afʿālu l-khamsah"
+        case .verbKasrah: return "al-kasratu fī l-fiʿl"
         }
     }
 
@@ -143,6 +207,20 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return "text.alignright"
         case .joining: return "link.circle"
         case .littleWords: return "arrow.turn.down.left"
+        case .whatChanges: return "lock.open"
+        case .two: return "square.on.square"
+        case .soundPlurals: return "person.3"
+        case .brokenPlurals: return "puzzlepiece"
+        case .allEndings: return "tablecells"
+        case .noTanween: return "nosign"
+        case .fiveNouns: return "hand.raised"
+        case .hiddenEndings: return "eye.slash"
+        case .whoDoesIt: return "person.2.circle"
+        case .passive: return "questionmark.circle"
+        case .weakVerbs: return "wind"
+        case .verbEndings: return "3.circle"
+        case .fiveVerbs: return "5.circle"
+        case .verbKasrah: return "arrow.down.right"
         }
     }
 
@@ -164,6 +242,20 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return ["nominal", "verbal", "subject", "predicate", "mubtada", "khabar", "faa'il", "maf'ool bihi", "مبتدأ", "خبر", "فاعل", "مفعول به"]
         case .joining: return ["idafah", "idaafah", "possession", "of", "mudaaf", "adjective", "na't", "sifah", "إضافة", "مضاف", "نعت", "صفة"]
         case .littleWords: return ["inna", "kaana", "lam", "lan", "harf jarr", "sisters", "particles", "إن", "كان", "لم", "لن", "حروف الجر"]
+        case .whatChanges: return ["mabni", "mu'rab", "mabnee", "fixed", "indeclinable", "declinable", "مبني", "معرب"]
+        case .two: return ["dual", "two", "muthanna", "-aani", "-ayni", "male", "female", "مثنى"]
+        case .soundPlurals: return ["sound plural", "plural", "jam' mudhakkar saalim", "jam' mu'annath saalim", "male", "female", "-oona", "-aat", "جمع", "سالم", "مذكر", "مؤنث"]
+        case .brokenPlurals: return ["broken plural", "plural", "taksir", "irregular", "kutub", "جمع", "تكسير"]
+        case .allEndings: return ["endings", "table", "i'raab", "irab", "case endings", "singular", "dual", "plural", "male", "female", "إعراب", "علامات"]
+        case .noTanween: return ["diptote", "mamnoo'", "sarf", "tanween", "ibrahim", "maryam", "ممنوع من الصرف"]
+        case .fiveNouns: return ["abu", "aba", "abi", "akhu", "dhu", "father", "brother", "الأسماء الخمسة"]
+        case .hiddenEndings: return ["hidden", "muqaddar", "musa", "rabbi", "alif", "yaa", "maqsur", "manqus", "مقدر"]
+        case .whoDoesIt: return ["conjugation", "tasreef", "he", "she", "they", "you", "we", "dual", "plural", "male", "female", "تصريف"]
+        case .passive: return ["passive", "majhool", "naa'ib al-faa'il", "kutiba", "مبني للمجهول", "نائب الفاعل"]
+        case .weakVerbs: return ["weak", "mu'tall", "waaw", "yaa", "hollow", "defective", "معتل"]
+        case .verbEndings: return ["mood", "moods", "i'raab", "irab", "marfoo'", "mansoob", "majzoom", "jazm", "lam", "lan", "إعراب", "مجزوم", "مضارع"]
+        case .fiveVerbs: return ["noon", "nun", "yaf'aloona", "dropped noon", "الأفعال الخمسة", "حذف النون"]
+        case .verbKasrah: return ["kasra", "kasrah", "verb", "majroor", "meeting of two sukoons", "iltiqa", "كسرة", "التقاء الساكنين"]
         }
     }
 
@@ -179,6 +271,18 @@ enum GrammarFoundation: String, CaseIterable, Identifiable {
         case .sentences: return "two-sentences"
         case .joining: return "idaafah-adjectives"
         case .littleWords: return "little-words"
+        case .whatChanges: return "what-changes"
+        case .soundPlurals: return "sound-plurals"
+        case .brokenPlurals: return "broken-plurals"
+        case .allEndings: return "every-noun-ending"
+        case .noTanween: return "no-tanween"
+        case .fiveNouns: return "five-nouns"
+        case .hiddenEndings: return "hidden-endings"
+        case .whoDoesIt: return "who-does-it"
+        case .weakVerbs: return "weak-letters"
+        case .verbEndings: return "verb-endings"
+        case .fiveVerbs: return "five-verbs"
+        case .verbKasrah: return "verb-kasrah"
         default: return rawValue
         }
     }
@@ -259,6 +363,14 @@ struct GrammarFoundationsView: View {
                         GrammarFoundationsHero(open: $heroTopic)
                             .articleCardRow()
                     }
+
+                    WhoItIsForSection(text: String(localized: "A quick overview, for those who know some grammar already, and for teachers with a student beside them.")) {
+                        OpenScreenLink(screen: .grammarCourse) {
+                            ArabicGrammarView()
+                        } label: {
+                            courseLabel
+                        }
+                    }
                     #endif
 
                     ForEach(GrammarFoundation.Group.allCases, id: \.self) { group in
@@ -326,13 +438,8 @@ struct GrammarFoundationsView: View {
     /// them, closest first (Design Grammar section 9).
     private var alsoInTheAppSection: some View {
         Section {
+            // On the phone the course's door stands at the top, in WHO IT IS FOR.
             #if os(iOS)
-            OpenScreenLink(screen: .grammarCourse) {
-                ArabicGrammarView()
-            } label: {
-                courseLabel
-            }
-
             OpenScreenLink(screen: .grammarPractice) {
                 GrammarPracticeView()
             } label: {
@@ -358,19 +465,16 @@ struct GrammarFoundationsView: View {
             NavigationLink(destination: LazyDestination { TajweedFoundationsView() }) { tajweedLabel }
             #endif
         } header: {
-            #if os(iOS)
-            AlsoInTheAppHeader(count: 4)
-            #else
             AlsoInTheAppHeader(count: 3)
-            #endif
         } footer: {
             Text("Every Quran example is the Hafs an Aasim text in the mushaf\u{2019}s own spelling, with its surah and ayah beside it.")
         }
     }
 
     private var courseLabel: some View {
-        TajweedLinkLabel(systemImage: "graduationcap.fill", title: String(localized: "Grammar Course"),
-                         caption: String(localized: "The same ideas taught in order and in full, with a question after each step"))
+        TajweedLinkLabel(systemImage: "graduationcap.fill",
+                         title: WatchMetric.pick(String(localized: "New to Grammar? Take the Course"), watch: String(localized: "Grammar Course")),
+                         caption: String(localized: "It starts from the very beginning and teaches every idea in order"))
     }
 
     private var tajweedLabel: some View {

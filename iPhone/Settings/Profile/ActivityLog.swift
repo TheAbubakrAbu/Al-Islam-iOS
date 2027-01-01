@@ -99,7 +99,9 @@ final class ActivityLog: ObservableObject {
 
     /// The paired watch's own days, as it last sent them (the phone only). Kept apart from `days`
     /// so a resend replaces rather than doubles; every read below sums the two.
-    private var watchDays: [String: [String: Int]] = [:]
+    private var watchDays: [String: [String: Int]] = [:] { didSet { watchRevision &+= 1 } }
+    /// Another number whenever the watch's days change, for whoever keeps something worked out from them.
+    private(set) var watchRevision = 0
 
     private static let fileName = "activity-log.json"
     private static let watchFileName = "activity-log-watch.json"
@@ -246,6 +248,12 @@ final class ActivityLog: ObservableObject {
 
     func count(_ kind: ActivityKind, on key: String) -> Int {
         (days[key]?[kind.rawValue] ?? 0) + (watchDays[key]?[kind.rawValue] ?? 0)
+    }
+
+    /// What the paired watch alone counted of one kind, by day: for a total or a streak whose phone half is kept
+    /// elsewhere (the tasbih's), so the two are added and nothing is counted twice. Empty on the watch itself.
+    func watchCounts(_ kind: ActivityKind) -> [String: Int] {
+        watchDays.compactMapValues { $0[kind.rawValue].flatMap { $0 > 0 ? $0 : nil } }
     }
 
     /// Every kind's count for the day, in `ActivityKind.allCases` order.

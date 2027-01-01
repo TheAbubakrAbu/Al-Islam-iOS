@@ -506,6 +506,7 @@ struct RootOccurrencesView: View {
                 Section {
                     RootMeaningLines(rootID: rootID)
                         .padding(.vertical, 2)
+                    LaneEntryDoor(rootID: rootID, letters: MorphologyStore.shared.root(id: rootID)?.letters ?? "")
                 } header: {
                     ResourceSectionHeader(String(localized: "WHAT IT MEANS"), icon: "leaf")
                 }

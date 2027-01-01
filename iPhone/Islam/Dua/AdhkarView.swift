@@ -1060,6 +1060,9 @@ struct AdhkarView: View {
                                  coreMeaning: String(localized: "to remember, to mention, to be mindful"),
                                  text: String(localized: "Dhikr literally means remembrance or mentioning. It includes saying SubHaanAllah, AlHamdulillah, Allahu Akbar, reciting the Quran, and keeping Allah always present in the heart and tongue."))
                 .heroInfo()
+            #if os(iOS)
+            ArticleFigureCard("tasbihReach").articleCardRow()
+            #endif
         }
     }
 

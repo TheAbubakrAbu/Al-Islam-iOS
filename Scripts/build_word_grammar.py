@@ -25,6 +25,14 @@ spelled differently from Tilawa's word, or a segment with no letter of its own) 
 that token is stored as text, cut from Tilawa's word with Tilawa's own rule, and the card draws the
 word from those pieces.
 
+CORRECTIONS
+-----------
+Scripts/word_grammar_corrections.tsv holds the case, mood and tense tags the source has wrong beside the right
+ones (about 1,000 words: it tags a hidden or shared ending by habit, so every مُوسَىٰ is nominative there). Each
+row names the source's own segments, and the build stops when one no longer matches. A present verb with no mood
+tag is an indicative in the source; it is written out here (MOOD:IND), so the word card can name it, except before
+the nūn of the women and the emphatic nūn, where the verb is fixed and has no mood to show.
+
 PACK
 ----
     {"v": 1, "sig": [signature...], "forms": [text...],
@@ -71,6 +79,32 @@ MUSHAF_FORMS = {
 }
 
 
+CORRECTIONS = ROOT / "Scripts" / "word_grammar_corrections.tsv"
+
+
+def load_corrections() -> dict[tuple[int, int, int], tuple[list[str], list[tuple[str, int | None]]]]:
+    """(surah, ayah, token index) -> (the source's signatures, the right ones with a letter count where it changes)."""
+    out = {}
+    for line in CORRECTIONS.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        place, _, old, new = line.split("\t")
+        surah, ayah, word = map(int, place.split(":"))
+        pairs = [(part.partition("=")[0], int(part.partition("=")[2]) if "=" in part else None) for part in new.split(" + ")]
+        out[surah, ayah, word - 1] = (old.split(" + "), pairs)
+    return out
+
+
+def with_mood(signature: str, signatures: list[str]) -> str:
+    """A plain present verb says so: no mood tag is the indicative, unless a nūn fixes the verb."""
+    parts = signature.split("|")
+    if parts[0] != "V" or "IMPF" not in parts or any(p.startswith("MOOD:") for p in parts) or {"2FP", "3FP"} & set(parts):
+        return signature
+    if any(s.startswith("EMPH|x") or "+n:EMPH" in s for s in signatures):
+        return signature
+    return signature + "|MOOD:IND"
+
+
 def core_text(text: str) -> str:
     return TRAILING_PAUSE.sub("", text).strip()
 
@@ -109,7 +143,15 @@ def main() -> None:
     form_ids: dict[str, int] = {}
     out: dict[str, list] = {}
     failures: list[str] = []
-    stats = {"tokens": 0, "annotated": 0, "counted": 0, "spelled": 0, "unannotated_words": 0}
+    stats = {"tokens": 0, "annotated": 0, "counted": 0, "spelled": 0, "unannotated_words": 0, "corrected": 0}
+    corrections = load_corrections()
+    signature_ids = {name: i for i, name in enumerate(signatures)}
+
+    def signature_ref(name: str) -> int:
+        if name not in signature_ids:
+            signature_ids[name] = len(signatures)
+            signatures.append(name)
+        return signature_ids[name]
 
     def form_ref(text: str) -> int:
         text = MUSHAF_FORMS.get(text, text)
@@ -233,10 +275,34 @@ def main() -> None:
             for (signature, _, _), piece in zip(rows, pieces):
                 flat += [signature, form_ref(piece)]
             ayah_out.append(flat)
+        for index, flat in enumerate(ayah_out):
+            if not flat:
+                continue
+            names, counts = [signatures[i] for i in flat[::2]], flat[1::2]
+            fix = corrections.pop((surah, int(key.split(":")[1]), index), None)
+            if fix:
+                if fix[0] != names:
+                    raise SystemExit(f"{key}:{index + 1}: the source now reads {names}, the correction expects {fix[0]}")
+                names = [name for name, _ in fix[1]]
+                if any(count is not None for _, count in fix[1]):
+                    counts = [count for _, count in fix[1]]
+                if len(names) != len(counts) or sum(c for c in counts if c > 0) != sum(c for c in flat[1::2] if c > 0):
+                    raise SystemExit(f"{key}:{index + 1}: the corrected segments do not cover the word")
+                stats["corrected"] += 1
+            names = [with_mood(name, names) for name in names]
+            ayah_out[index] = [n for name, count in zip(names, counts) for n in (signature_ref(name), count)]
         out.setdefault(str(int(key.split(":")[0])), []).append(ayah_out)
 
     if failures:
         raise SystemExit(f"{len(failures)} ayahs could not be aligned: {failures[:10]}")
+    if corrections:
+        raise SystemExit(f"{len(corrections)} corrections found no word: {list(corrections)[:10]}")
+    # Only the signatures still in use, in the order they first appear.
+    used = list(dict.fromkeys(i for surah_rows in out.values() for ayah in surah_rows for token in ayah for i in token[::2]))
+    place = {old: new for new, old in enumerate(used)}
+    signatures = [signatures[i] for i in used]
+    out = {surah: [[[place[n] if k % 2 == 0 else n for k, n in enumerate(token)] for token in ayah] for ayah in rows]
+           for surah, rows in out.items()}
 
     pack = {"v": 1, "sig": signatures, "forms": forms, "w": out}
     body = _qul.dumps(pack)
@@ -245,7 +311,8 @@ def main() -> None:
     print(f"{OUT.name}: {len(body):,} raw -> {len(blob):,} bytes")
     print(f"  tokens {stats['tokens']:,}, annotated {stats['annotated']:,} "
           f"(counted {stats['counted']:,}, spelled out {stats['spelled']:,}), "
-          f"{len(forms):,} distinct spelled forms, {stats['unannotated_words']:,} upstream words without rows")
+          f"{len(forms):,} distinct spelled forms, {stats['unannotated_words']:,} upstream words without rows, "
+          f"{stats['corrected']:,} words corrected, {len(signatures):,} signatures")
 
 
 if __name__ == "__main__":

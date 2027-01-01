@@ -87,7 +87,7 @@ Thirteen notes from Abu after using the redesigned Quran. The rules are in the [
 - **Footnotes**: a chip with how many, a quiet panel, and a tap on a raised number opens that one note.
 - **Rows that open in a list**, on every tab, unroll in one motion (`.opensBelow`, `.opensBeside`).
 - **Planner**: surahs are chosen juz by juz. Each day is a list of what to read, checked off by surah, page or juz; the daily reminder names it, and the Quran tab's summary carries it (Design Grammar section 21).
-- **Pages**: a surah begins in the printed mushaf's frame, and the letters are larger. Abu chose the title from three looks: the frame for the name, shorter, and the soft panel for the basmalah. The other looks are out of the code.
+- **Pages**: a surah begins in one round box with the printed mushaf's carved ends, its number, its name and the basmalah on one row (Abu, 2027-01-01: "a fancier version but horizontal"), and the letters are larger. The earlier looks are out of the code.
 - **Smaller**: Choose Surah has no sort bar, Surah Info's ▶ offers only that surah, every ayah of a repeated phrase is colored, a topic filed under several names is shown once, and a typed hamza lights only the words that have it.
 
 ## The whole-app look, 2026-12-29
@@ -158,6 +158,17 @@ Sheets and menus, split between two chats since 2026-12-30 so nothing is done tw
 | Quran tab, readers and ayah menu | The Quran tab, both readers, the ayah and surah sheets, Reading Options, the Hadith tab's menus and sheets |
 | Qiraat and Surah Info | The word card and the qiraat sheets |
 | Toolbars and Share | Share |
+
+Done in this chat's part on 2026-12-31:
+
+- **The three apps** (Abu: "the learn more about the 3 apps both the sheet itself and the section look so chopped let's make it pretty please"): the section is the list's own card with three upright icons, each with what it is for, and Learn More opens a page about the apps (`FamilyAppsSheet`, IslamView.swift): a row each, a table of what each one has, what all three promise. It was the welcome's first page. Six of its lines wait for the translation round: "Al-Islamic Apps", "WHAT EACH ONE HAS", "ALL THREE ARE" and the three descriptions.
+- **Sheets to read open at full height** (Design Grammar 6): thirteen places, the list is there. Prayer Calculation, Traveling Mode's own page, Weather, the language list, Attach, the search filters and Ask AI still open at half on purpose.
+- **Menus** (Design Grammar 16) of the Adhan tab, the Islam tab and Settings, all read, these changed: a calendar event (five Copy lines are two rows), a resource (Favorite beside Share), a quote in an article (Copy beside Share, then study, then Play), a dua found by search and every dua's Copy (two and two, with All), a Qada row (Made Up 2 beside 5), a wallpaper, a masjid, the Gregorian date (as the Hijri one above it), the compass row's coordinates, an article found by search, Leave a Review (it copied an address only the App Store app opens). The ⋯ menus were right already.
+- **A badge's sheet** scrolls and grows: at the largest text sizes its date was cut.
+- The test is `testHoldMenusAreRowsAndTheTourShowsItsWords` (MottoUITests).
+- Full build of 2026-12-31, 18:04: 10 of 10 tap tests, and 2,400 unit tests with one failure (the three-apps sheet was not named in the bar rule's list of sheets), put right and passing since. The two page 602 tests pass again.
+
+That is this chat's whole share of the sheets and menus. Left, with "Arabic letters": the vowel mark's and shaddah's sheets open at half (`ArabicLetterViews.swift`).
 
 ## How Abu likes this done
 

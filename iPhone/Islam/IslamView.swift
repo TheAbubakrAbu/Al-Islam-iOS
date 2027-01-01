@@ -944,21 +944,22 @@ struct IslamView: View {
     @ViewBuilder
     private func favoriteToggleButton(_ item: IslamDestination) -> some View {
         let isFavorite = settings.isIslamResourceFavorite(item.rawValue)
-        Button {
-            settings.hapticFeedback()
+        let favorite = MenuRowToggle(String(localized: "Favorite"), systemImage: isFavorite ? "star.fill" : "star",
+                                     isOn: isFavorite, columns: 2) {
             withAnimation(.easeInOut) {
                 settings.toggleIslamResourceFavorite(item.rawValue)
             }
-        } label: {
-            Label(isFavorite ? "Unfavorite" : "Favorite", systemImage: isFavorite ? "star.fill" : "star")
         }
-        // A link that opens this resource in the app (AppLink.swift). Not the journal: its pages
+        // Share is a link that opens this resource in the app (AppLink.swift). Not the journal: its pages
         // are the reader's own, and a link to them would open someone else's empty one.
-        if item != .journal {
-            Button {
-                AppLinkShare.share(.resource(item.rawValue))
-            } label: {
-                Label("Share", systemImage: "square.and.arrow.up")
+        if item == .journal {
+            favorite
+        } else {
+            MenuRow {
+                favorite
+                MenuRowButton(String(localized: "Share"), systemImage: "square.and.arrow.up", columns: 2) {
+                    AppLinkShare.share(.resource(item.rawValue))
+                }
             }
         }
     }
@@ -1081,9 +1082,7 @@ struct IslamView: View {
             } else if #available(iOS 16.0, *) {
                 NavigationStack(path: $islamPath) {
                     islamList
-                        .navigationDestination(for: IslamDestination.self) { destination in
-                            LazyDestination { destinationView(for: destination) }
-                        }
+                        .navigationDestination(for: IslamDestination.self) { ResourcePage(destination: $0) }
                         // A window made narrow over an open page pushes that page here.
                         .detailPagesInStack(detailColumn)
                 }
@@ -1239,6 +1238,7 @@ struct IslamView: View {
             .adaptiveSafeArea(edge: .bottom) {
                 // Plain beside the wide column, as on the Quran and Hadith tabs, whose bars say why.
                 SearchBar(text: (AppPerformance.shouldReduceAnimations || usesColumnNavigation ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search articles, duas and more"))
+                    .givesWayToSavedSelection(.resources)
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -1445,14 +1445,15 @@ struct IslamView: View {
             } else if #available(iOS 16.0, *) {
                 NavigationLink(value: item) { label }
             } else {
-                NavigationLink(destination: LazyDestination { destinationView(for: item) }) { label }
+                NavigationLink(destination: LazyDestination { Self.destinationView(for: item) }) { label }
             }
         }
 
         link
             .contextMenu {
-                Text(item.displayTitle)
-                    .foregroundStyle(.secondary)
+                favoriteToggleButton(item)
+
+                Divider()
 
                 Button {
                     settings.hapticFeedback()
@@ -1460,10 +1461,6 @@ struct IslamView: View {
                 } label: {
                     Label("Scroll To Resource", systemImage: "arrow.down.circle")
                 }
-
-                Divider()
-
-                favoriteToggleButton(item)
             }
             .swipeActions(edge: .leading, allowsFullSwipe: true) {
                 ScrollDownButton { scrollToResource(item) }
@@ -1488,10 +1485,11 @@ struct IslamView: View {
                 count: favorites.count,
                 icon: "star.fill",
                 accentTitle: true,
-                isExpanded: $showIslamFavorites
+                isExpanded: $showIslamFavorites,
+                selectButton: SavedSelectButton(.resources, ids: favorites.map(\.rawValue))
             )) {
                 if showIslamFavorites {
-                    resourceItems(favorites)
+                    resourceItems(favorites, saved: .resources)
                 }
             }
         }
@@ -1526,7 +1524,7 @@ struct IslamView: View {
 
     @available(iOS 16.0, *)
     @ViewBuilder
-    private func resourceItems(_ items: [IslamDestination], fullRows: Bool = false) -> some View {
+    private func resourceItems(_ items: [IslamDestination], fullRows: Bool = false, saved: SavedKind? = nil) -> some View {
         if settings.islamGridMode {
             // Whole rows of tiles, then whatever closes the run (`resourceRows`): a row of two, or a
             // full row, which is always how Ask AI is drawn (Abu, 2026-09-19: the references are what
@@ -1546,6 +1544,7 @@ struct IslamView: View {
             // 2026-09-20, "weird top padding for ask ai").
             resourceGrid(rows, columns: columns) { item in
                 resourceTileButton(item)
+                    .picksSaved(saved, id: item.rawValue, name: item.displayTitle, isTile: true)
             } banner: { banner in
                 resourceGridStar(banner, on: GridTileMenu {
                     settings.hapticFeedback()
@@ -1556,6 +1555,7 @@ struct IslamView: View {
                     resourceBanner(banner)
                 })
                 .id(Self.rowID(banner))
+                .picksSaved(saved, id: banner.rawValue, name: banner.displayTitle, isTile: true)
             }
             // Every title at one size, the largest at which the longest fits a tile `columns` across
             // (`PhoneResourceTitleSize`).
@@ -1573,6 +1573,7 @@ struct IslamView: View {
                     toolLabel(item.displayTitle, systemImage: item.systemImage, subtitle: item.displaySubtitle,
                               englishOnly: item.readsEnglishOnly)
                 }
+                .picksSaved(saved, id: item.rawValue, name: item.displayTitle)
                 .id(Self.rowID(item))
                 .contextMenu { favoriteToggleButton(item) }
                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -2006,7 +2007,7 @@ struct IslamView: View {
         // Re-identify the detail by the current selection so the split-view detail always rebuilds when the
         // sidebar selection changes. Without this the detail could get "stuck" on a previous item after the
         // view disappeared and came back on iPad/Mac.
-        destinationView(for: selectedResource ?? .arabicAlphabet)
+        Self.destinationView(for: selectedResource ?? .arabicAlphabet)
             .pushDestination(item: $linkedPage) { page in
                 linkedPageView(page, overItsResource: true)
             }
@@ -2162,11 +2163,20 @@ struct IslamView: View {
         }
     }
 
+    /// A resource as the stack opens it: by its name alone, so the same one is known for the same. The stack asks for its
+    /// pages again whenever one of them says where it can lead, and a page made new each time says it again: with a slow
+    /// page coming up over the Qiraat Explorer the two went round for minutes, and the app with them (2027-01-01).
+    private struct ResourcePage: View {
+        let destination: IslamDestination
+
+        var body: some View { LazyDestination { IslamView.destinationView(for: destination) } }
+    }
+
     /// The one door every resource is opened through (the stack, the search rows, the iPad detail). The Islam
     /// Settings row is in each page's own ⋯ (`PageBar`).
     @ViewBuilder
-    private func destinationView(for destination: IslamDestination) -> some View {
-        resourceRoot(for: destination)
+    private static func destinationView(for destination: IslamDestination) -> some View {
+        resourceScreen(for: destination)
         // Start Here ticks a step off when its resource is opened, by whichever route.
         .onAppear { StartHere.markVisited(resource: destination.rawValue) }
         .countsOpening(.resource(destination.rawValue))
@@ -2175,11 +2185,6 @@ struct IslamView: View {
         #if os(iOS)
         .environment(\.skeletonShape, .resource)
         #endif
-    }
-
-    @ViewBuilder
-    private func resourceRoot(for destination: IslamDestination) -> some View {
-        Self.resourceScreen(for: destination)
     }
 
     /// A resource's own screen. Static, so another tab can push the very screen this tab opens
@@ -2496,8 +2501,10 @@ struct IslamView: View {
 
         let favorites = favoriteResources
         if !favorites.isEmpty {
-            Section(header: SectionIconHeader(String(localized: "FAVORITES"), icon: "star.fill", accentTitle: true)) {
-                splitResourceItems(favorites)
+            Section(header: SectionPillHeader(title: String(localized: "FAVORITES"), count: favorites.count, icon: "star.fill",
+                                              accentTitle: true,
+                                              selectButton: SavedSelectButton(.resources, ids: favorites.map(\.rawValue)))) {
+                splitResourceItems(favorites, saved: .resources)
             }
         }
 
@@ -2526,7 +2533,7 @@ struct IslamView: View {
     /// ring every sidebar grid shares (`gridSelectionRing`).
     @available(iOS 16.0, *)
     @ViewBuilder
-    private func splitResourceItems(_ items: [IslamDestination], fullRows: Bool = false) -> some View {
+    private func splitResourceItems(_ items: [IslamDestination], fullRows: Bool = false, saved: SavedKind? = nil) -> some View {
         if settings.islamGridMode {
             // The iPhone's rows exactly (`resourceRows`, `resourceGrid`): whole rows of tiles, what is
             // left over closing them as a pair or a full row, Ask AI always a full row under everything
@@ -2546,6 +2553,7 @@ struct IslamView: View {
                             .gridSelectionRing(selectedResource == item)
                     })
                     .id(Self.rowID(item))
+                    .picksSaved(saved, id: item.rawValue, name: item.displayTitle, isTile: true)
                 } banner: { banner in
                     resourceGridStar(banner, on: GridTileMenu {
                         selectSplitResource(banner)
@@ -2556,12 +2564,16 @@ struct IslamView: View {
                             .gridSelectionRing(selectedResource == banner)
                     })
                     .id(Self.rowID(banner))
+                    .picksSaved(saved, id: banner.rawValue, name: banner.displayTitle, isTile: true)
                 }
             }
             // Same reasoning as the iPhone grid's inset: the section row carries ~16pt of its own.
             .padding(.vertical, 1)
         } else {
-            ForEach(items, id: \.self) { splitResourceLink($0) }
+            ForEach(items, id: \.self) { item in
+                splitResourceLink(item)
+                    .picksSaved(saved, id: item.rawValue, name: item.displayTitle)
+            }
         }
     }
 
@@ -2912,10 +2924,8 @@ struct ProphetQuote: View {
             // (Quality Guide G12).
             #if os(iOS)
             .contextMenu {
-                Text("Copy")
-                    .foregroundStyle(.secondary)
-
                 Button {
+                    settings.hapticFeedback()
                     AppClipboard.copy("O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwā (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Aḥmad 23489 (Ṣaḥīḥ, al-Albānī)\n\nMinā, the middle day of Tashrīq\n12 Dhul-Ḥijjah 10 AH, March 632 CE")
                 } label: {
                     Label("Copy Text", systemImage: "doc.on.doc")
@@ -3098,250 +3108,403 @@ struct ProphetQuote: View {
     }
 }
 
-struct AlIslamAppsSection: View {
-    private let settings = Settings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The cards fan out from the middle: the outer cards' tilts swap sides with the row in Arabic.
-    @Environment(\.layoutDirection) private var layoutDirection
-    #if os(iOS)
-    @State private var showLearnMoreSheet = false
-    #endif
-    @State private var popLeft = false
-    @State private var popCenter = false
-    @State private var popRight = false
+/// One of the three apps, as the section and its sheet draw it: always in this order, Al-Islam in the middle.
+private struct FamilyApp: Identifiable {
+    /// The app's name, which is also its picture's ("<name> Tile").
+    let id: String
+    let title: String
+    /// What it is for, in a word or two (under its icon in the section).
+    let purpose: String
+    let summary: String
+    let storeLabel: String
+    let color: Color
+    let url: URL?
 
-    #if os(iOS)
-    let spacing: CGFloat = 20
-    #else
-    let spacing: CGFloat = 10
-    #endif
+    var isThisApp: Bool { id == AppIdentifiers.appName }
 
-    var body: some View {
-        Section(header: SectionIconHeader(String(localized: "AL-ISLAMIC APPS"), icon: "apps.iphone")) {
-            ZStack {
-                cardBackground
-
-                VStack(spacing: 10) {
-                    appCardsRow
-                        .padding(.top, WatchMetric.pick(8, watch: 0))
-                        .padding(.bottom, WatchMetric.pick(4, watch: 0))
-
-                    #if os(iOS)
-                    Button {
-                        settings.hapticFeedback()
-                        showLearnMoreSheet = true
-                    } label: {
-                        Text("Learn More")
-                    }
-                    .buttonStyle(.cardButton)
-                    .padding([.horizontal, .bottom], 8)
-                    #endif
-                }
-            }
-            .contentSurface(rectangle: true)
-            .clipShape(RoundedRectangle(cornerRadius: WatchMetric.pick(24, watch: 18), style: .continuous))
-            .frame(maxWidth: .infinity, alignment: .center)
-            // The card IS the row, as the Prophet Muhammad ﷺ quote's is (Abu, 2026-12-02: "make al
-            // islamic apps look like prophet muhammad quote taking up everything rather than being
-            // within a card"). On the row's own ground it was a card inside a card.
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
-            .onAppear(perform: runAppCardsPopAnimation)
-            #if DEBUG
-            .onAppear { MemoryFootprint.logLater("app tiles") }
-            #endif
-            #if os(iOS) && DEBUG
-            // `-openLearnMore` (pair it with `-islamScrollToApps`, which brings this card on
-            // screen): opens the Learn More sheet for screenshot runs - taps aren't scriptable.
-            .onAppear {
-                if ProcessInfo.processInfo.arguments.contains("-openLearnMore") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { showLearnMoreSheet = true }
-                }
-            }
-            #endif
-            .onDisappear {
-                withAnimation {
-                    popLeft = false
-                    popCenter = false
-                    popRight = false
-                }
-            }
-            #if os(iOS)
-            .sheet(isPresented: $showLearnMoreSheet) {
-                SplashScreen(presentedAsSheet: true)
-            }
-            #endif
-        }
+    static var all: [FamilyApp] {
+        [
+            FamilyApp(id: "Al-Adhan", title: String(localized: "Al-Adhan"), purpose: String(localized: "Prayer Times"),
+                      summary: String(localized: "Prayer times and the Qiblah"),
+                      storeLabel: String(localized: "Al-Adhan on the App Store"),
+                      color: Color(red: 0.98, green: 0.75, blue: 0.18),
+                      url: URL(string: "https://apps.apple.com/us/app/al-adhan-prayer-times/id6475015493?platform=iphone")),
+            FamilyApp(id: "Al-Islam", title: String(localized: "Al-Islam"), purpose: String(localized: "Everything"),
+                      summary: String(localized: "Everything in one app"),
+                      storeLabel: String(localized: "Al-Islam on the App Store"),
+                      color: Color(red: 0.62, green: 0.76, blue: 0.24),
+                      url: URL(string: "https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655?platform=iphone")),
+            FamilyApp(id: "Al-Quran", title: String(localized: "Al-Quran"), purpose: String(localized: "Quran"),
+                      summary: String(localized: "Read and listen to the Quran"),
+                      storeLabel: String(localized: "Al-Quran on the App Store"),
+                      color: .green,
+                      url: URL(string: "https://apps.apple.com/us/app/al-quran-beginner-quran/id6474894373?platform=iphone")),
+        ]
     }
 
-    /// Yellow in one corner and green in the other, with plain ground between them, as on the launch cover:
-    /// run into each other across the whole card they made olive (2026-12-28, Design Grammar 5).
-    private var cardBackground: some View {
-        RoundedRectangle(cornerRadius: 24)
-            .fill(Color.primary.opacity(0.06))
-            .overlay {
-                ZStack {
-                    cornerLight(Color(red: 0.98, green: 0.75, blue: 0.18), at: .topLeading)
-                    cornerLight(.green, at: .bottomTrailing)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 24))
-            }
-            .shadow(color: .primary.opacity(0.25), radius: 5, x: 0, y: 1)
-    }
-
-    private func cornerLight(_ color: Color, at corner: UnitPoint) -> some View {
-        RadialGradient(colors: [color.opacity(0.42), color.opacity(0.14), .clear], center: corner,
-                       startRadius: 0, endRadius: WatchMetric.pick(210, watch: 100))
-    }
-
-    #if os(iOS)
-    private var alIslamAppsCardBackgroundVerticalPadding: CGFloat {
-        if #available(iOS 26.0, *) {
-            return -11
-        }
-        return -2
-    }
-    #endif
-
-    private var appCardsRow: some View {
-        HStack(spacing: spacing) {
-            if let url = URL(string: "https://apps.apple.com/us/app/al-adhan-prayer-times/id6475015493?platform=iphone") {
-                Card(title: "Al-Adhan", url: url)
-                    .frame(maxWidth: .infinity)
-                    .scaleEffect(popLeft ? 1 : 0.2)
-                    .offset(y: popLeft ? 0 : 80)
-                    .opacity(popLeft ? 1 : 0.35)
-                    .rotationEffect(.degrees(layoutDirection == .rightToLeft ? 6 : -6))
-            }
-
-            if let url = URL(string: "https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655?platform=iphone") {
-                Card(title: "Al-Islam", url: url)
-                    .frame(maxWidth: .infinity)
-                    .scaleEffect(popCenter ? 1.02 : 0.24)
-                    .offset(y: popCenter ? 0 : 86)
-                    .opacity(popCenter ? 1 : 0.4)
-            }
-
-            if let url = URL(string: "https://apps.apple.com/us/app/al-quran-beginner-quran/id6474894373?platform=iphone") {
-                Card(title: "Al-Quran", url: url)
-                    .frame(maxWidth: .infinity)
-                    .scaleEffect(popRight ? 1 : 0.2)
-                    .offset(y: popRight ? 0 : 80)
-                    .opacity(popRight ? 1 : 0.35)
-                    .rotationEffect(.degrees(layoutDirection == .rightToLeft ? -6 : 6))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.vertical, 8)
-        .padding(.horizontal)
-    }
-
-    private var popSpring: Animation {
-        .spring(response: 0.52, dampingFraction: 0.62, blendDuration: 0)
-    }
-
-    private func runAppCardsPopAnimation() {
-        // The watch's paging TabView re-fires onAppear on every swipe, and this section sits on BOTH the
-        // Islam and Settings tabs - replaying a three-stage spring (plus decoding three card images) on
-        // each swipe was a real slice of the tab-switch lag. The cards just show, settled.
-        #if os(watchOS)
-        popLeft = true
-        popCenter = true
-        popRight = true
-        #else
-        // Reduced tier / Reduce Motion: the cards just show, settled (Performance Guide, Phase 6
-        // step 8) - three springs on every tab appearance are decoration.
-        if AppPerformance.shouldReduceAnimations {
-            popLeft = true
-            popCenter = true
-            popRight = true
-            return
-        }
-        popLeft = false
-        popCenter = false
-        popRight = false
-
-        withAnimation(popSpring) {
-            popCenter = true
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
-            withAnimation(popSpring) {
-                popLeft = true
-            }
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
-            withAnimation(popSpring) {
-                popRight = true
-            }
-        }
-        #endif
+    /// The 300 px "<name> Tile" asset, not the 1024 px icon: a 100-point tile decoded from the full icon cost
+    /// 4 MB apiece on every Islam and Settings tab switch (Phase 6 step 4).
+    func icon(size: CGFloat? = nil, cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        return Image("\(id) Tile")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
     }
 }
 
-private struct Card: View {
+/// The three apps, straight and side by side, each with what it is for. Until 2026-12-31 they stood tilted, names and
+/// all, on a yellow into green card under a red button (Abu: "the learn more about the 3 apps both the sheet itself
+/// and the section look so chopped let's make it pretty please").
+struct AlIslamAppsSection: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    #if os(iOS)
+    @State private var showLearnMoreSheet = false
+    /// The icons come up one after the other. The watch's paging TabView re-fires onAppear on every swipe, so there
+    /// they just stand, as they do under Reduce Motion (Performance Guide, Phase 6 step 8).
+    @State private var arrived = AppPerformance.shouldReduceAnimations
+    #else
+    private let arrived = true
+    #endif
+
+    private static let inset: CGFloat = WatchMetric.pick(16, watch: 8)
+
+    var body: some View {
+        Section(header: SectionIconHeader(String(localized: "AL-ISLAMIC APPS"), icon: "apps.iphone")) {
+            VStack(spacing: 16) {
+                HStack(alignment: .top, spacing: WatchMetric.pick(16, watch: 8)) {
+                    ForEach(Array(FamilyApp.all.enumerated()), id: \.element.id) { index, app in
+                        FamilyAppTile(app: app)
+                            .scaleEffect(arrived ? 1 : 0.8)
+                            .opacity(arrived ? 1 : 0)
+                            .animation(.spring(response: 0.45, dampingFraction: 0.72).delay(Double(index) * 0.07), value: arrived)
+                    }
+                }
+
+                #if os(iOS)
+                Button {
+                    settings.hapticFeedback()
+                    showLearnMoreSheet = true
+                } label: {
+                    Text("Learn More")
+                }
+                .buttonStyle(.cardButton)
+                #endif
+            }
+            .frame(maxWidth: .infinity)
+            // The list's own card and nothing drawn on it (Abu, 2026-12-02: "taking up everything rather than
+            // being within a card").
+            .listRowInsets(EdgeInsets(top: Self.inset, leading: Self.inset, bottom: Self.inset, trailing: Self.inset))
+            #if DEBUG
+            .onAppear { MemoryFootprint.logLater("app tiles") }
+            #endif
+            #if os(iOS)
+            .onAppear {
+                arrived = true
+                #if DEBUG
+                // `-openLearnMore` (pair it with `-islamScrollToApps`, which brings this card on
+                // screen): opens the Learn More sheet for screenshot runs - taps aren't scriptable.
+                if ProcessInfo.processInfo.arguments.contains("-openLearnMore") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { showLearnMoreSheet = true }
+                }
+                #endif
+            }
+            .sheet(isPresented: $showLearnMoreSheet) { FamilyAppsSheet() }
+            #endif
+        }
+    }
+}
+
+private struct FamilyAppTile: View {
+    private let settings = Settings.shared
     @Environment(\.openURL) private var openURL
 
-    let title: String
-    let url: URL
-
-    private var iconImage: UIImage? {
-        UIImage(named: title)
-    }
+    let app: FamilyApp
 
     var body: some View {
         #if os(iOS)
         // The hold menu every tile in the app has. It was a dialog of its own until 2026-12-29.
         GridTileMenu {
-            withAnimation {
-                settings.hapticFeedback()
-                openURL(url)
-            }
+            settings.hapticFeedback()
+            if let url = app.url { openURL(url) }
         } menu: {
-            Button {
-                AppClipboard.copy(url.absoluteString)
-            } label: {
-                Label("Copy Link", systemImage: "doc.on.doc")
-            }
-
-            if iconImage != nil {
-                Button {
-                    if let iconImage { AppClipboard.copy(iconImage) }
-                } label: {
-                    Label("Copy Icon", systemImage: "doc.on.doc")
-                }
-            }
+            FamilyAppMenuItems(app: app)
         } label: {
             tile
         }
+        .accessibilityLabel(Text(verbatim: app.storeLabel))
         #else
         tile
         #endif
     }
 
     private var tile: some View {
-        VStack {
-            // The 300 px "<name> Tile" asset, not the 1024 px icon: a 100-point tile decoded from the
-            // full icon cost 4 MB apiece on every Islam and Settings tab switch (Phase 6 step 4).
-            Image("\(title) Tile")
-                .resizable()
-                .scaledToFit()
-                .cornerRadius(WatchMetric.pick(18, watch: 12))
-                .shadow(radius: WatchMetric.pick(4, watch: 1))
+        VStack(spacing: WatchMetric.pick(3, watch: 4)) {
+            app.icon(cornerRadius: WatchMetric.pick(22, watch: 11))
+                .shadow(color: app.color.opacity(0.35), radius: WatchMetric.pick(10, watch: 2), x: 0, y: WatchMetric.pick(4, watch: 1))
+                .frame(maxWidth: 110)
+                .padding(.bottom, WatchMetric.pick(7, watch: 0))
 
-            Text(title)
-                .font(WatchMetric.pick(Font.subheadline, watch: .footnote))
-                .fontWeight(.semibold)
+            Text(app.title)
+                .font(WatchMetric.pick(Font.subheadline, watch: .footnote).weight(.semibold))
                 .foregroundColor(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(.top, WatchMetric.pick(4, watch: 0))
+
+            #if os(iOS)
+            Text(app.purpose)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                // Larger than this, "Everything" is broken in two under its icon.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            #endif
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
     }
 }
+
+#if os(iOS)
+/// What holding one of the apps offers, in the section and in the sheet.
+private struct FamilyAppMenuItems: View {
+    let app: FamilyApp
+
+    var body: some View {
+        if let url = app.url {
+            Button {
+                AppClipboard.copy(url.absoluteString)
+            } label: {
+                Label("Copy Link", systemImage: "doc.on.doc")
+            }
+        }
+        if let icon = UIImage(named: app.id) {
+            Button {
+                AppClipboard.copy(icon)
+            } label: {
+                Label("Copy Icon", systemImage: "doc.on.doc")
+            }
+        }
+    }
+}
+
+/// Learn More: what each of the three apps is for, and what is in it. It was the welcome's first page until
+/// 2026-12-31, a greeting that said nothing about the other two.
+private struct FamilyAppsSheet: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private let apps = FamilyApp.all
+    /// Wide enough for a column's icon, and never so wide that the words lose their line.
+    private static let column: CGFloat = 46
+
+    /// A thing an app can have. What only one or two of them have stands first: that is what tells them apart.
+    private struct Feature: Identifiable {
+        let id: String
+        let symbol: String
+        let owners: Set<String>
+    }
+
+    private static var features: [Feature] {
+        let prayer: Set = ["Al-Adhan", "Al-Islam"], quran: Set = ["Al-Islam", "Al-Quran"]
+        let all = prayer.union(quran)
+        return [
+            Feature(id: String(localized: "Prayer Times"), symbol: "sun.max.fill", owners: prayer),
+            Feature(id: String(localized: "Qiblah Compass"), symbol: "safari.fill", owners: prayer),
+            Feature(id: String(localized: "Prayer Tracker"), symbol: "checkmark.square.fill", owners: prayer),
+            Feature(id: String(localized: "Quran"), symbol: "book.fill", owners: quran),
+            Feature(id: String(localized: "Tafsir"), symbol: "text.book.closed.fill", owners: quran),
+            Feature(id: String(localized: "Reciters"), symbol: "waveform", owners: quran),
+            Feature(id: String(localized: "Hadith"), symbol: "books.vertical.fill", owners: ["Al-Islam"]),
+            Feature(id: String(localized: "iCloud Backup"), symbol: "icloud.fill", owners: ["Al-Islam"]),
+            Feature(id: String(localized: "Duas & Dhikr"), symbol: "hands.sparkles.fill", owners: all),
+            Feature(id: String(localized: "99 Names of Allah"), symbol: "sparkles", owners: all),
+            Feature(id: String(localized: "Arabic Alphabet"), symbol: "character.book.closed.fill", owners: all),
+            Feature(id: String(localized: "Articles"), symbol: "doc.text.fill", owners: all),
+            Feature(id: String(localized: "Widgets"), symbol: "square.grid.2x2.fill", owners: all),
+            Feature(id: String(localized: "Apple Watch"), symbol: "applewatch", owners: all),
+        ]
+    }
+
+    var body: some View {
+        SheetNavigationContainer {
+            List {
+                Section {
+                    ForEach(apps) { row(for: $0) }
+                }
+
+                Section(header: Text("WHAT EACH ONE HAS")) {
+                    comparison
+                        .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 10))
+                }
+
+                Section(header: Text("ALL THREE ARE")) {
+                    SettingsRowLabel(title: String(localized: "Private by design"), systemImage: "lock.shield.fill",
+                                     subtitle: String(localized: "No accounts, no tracking, works offline."))
+                    SettingsRowLabel(title: String(localized: "Free forever"), systemImage: "heart.fill",
+                                     subtitle: String(localized: "No ads or fees. A sadaqah jariyah."))
+                }
+            }
+            .applyConditionalListStyle()
+            .navigationTitle("Al-Islamic Apps")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+        }
+        // A sheet to read opens at full height (Design Grammar 6).
+        .smallMediumSheetPresentation(startLarge: true)
+    }
+
+    private func row(for app: FamilyApp) -> some View {
+        Button {
+            settings.hapticFeedback()
+            if let url = app.url { openURL(url) }
+        } label: {
+            HStack(spacing: 14) {
+                app.icon(size: 62, cornerRadius: 14)
+                    .shadow(color: app.color.opacity(0.3), radius: 6, x: 0, y: 2)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    if dynamicTypeSize.isAccessibilitySize {
+                        name(of: app)
+                        thisAppTag(app)
+                    } else {
+                        HStack(spacing: 8) {
+                            name(of: app)
+                            thisAppTag(app)
+                        }
+                    }
+                    Text(app.summary)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "arrow.up.forward.app")
+                    .font(.body.weight(.medium))
+                    .foregroundColor(settings.accentColor.color)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { FamilyAppMenuItems(app: app) }
+        .accessibilityLabel(Text(verbatim: app.storeLabel))
+        .accessibilityValue(Text(app.summary))
+    }
+
+    private func name(of app: FamilyApp) -> some View {
+        Text(app.title)
+            .font(.headline)
+            .foregroundColor(.primary)
+    }
+
+    @ViewBuilder
+    private func thisAppTag(_ app: FamilyApp) -> some View {
+        if app.isThisApp {
+            Text("This App")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(settings.accentColor.color)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(settings.accentColor.color.opacity(0.14)))
+        }
+    }
+
+    /// A line a feature, a column an app, and the column of the app in the reader's hand lit from top to bottom.
+    private var comparison: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                ForEach(apps) { app in
+                    app.icon(size: 30, cornerRadius: 7)
+                        .frame(width: Self.column)
+                }
+            }
+            .padding(.vertical, 8)
+            .accessibilityHidden(true)
+
+            ForEach(Self.features) { feature in
+                Divider()
+                featureLine(feature)
+            }
+        }
+        .background(alignment: .trailing) {
+            HStack(spacing: 0) {
+                ForEach(apps) { app in
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(settings.accentColor.color.opacity(app.isThisApp ? 0.12 : 0))
+                        .frame(width: Self.column)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func featureLine(_ feature: Feature) -> some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 6) {
+                    featureName(feature)
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        marks(feature)
+                    }
+                }
+            } else {
+                HStack(spacing: 0) {
+                    featureName(feature)
+                    Spacer(minLength: 8)
+                    marks(feature)
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: feature.id))
+        .accessibilityValue(Text(verbatim: apps.filter { feature.owners.contains($0.id) }.map(\.title).joined(separator: ", ")))
+    }
+
+    private func featureName(_ feature: Feature) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: feature.symbol)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .frame(width: 22)
+            Text(verbatim: feature.id)
+                .font(.subheadline)
+                .foregroundColor(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func marks(_ feature: Feature) -> some View {
+        ForEach(apps) { app in
+            Group {
+                if feature.owners.contains(app.id) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(settings.accentColor.color)
+                } else {
+                    Image(systemName: "minus")
+                        .foregroundColor(.secondary.opacity(0.5))
+                }
+            }
+            .font(.body)
+            .frame(width: Self.column)
+        }
+    }
+}
+#endif
 
 #if os(iOS)
 private extension View {

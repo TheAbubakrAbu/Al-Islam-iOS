@@ -326,12 +326,11 @@ struct QadaView: View {
 
     @ViewBuilder
     private func rowMenu(_ prayer: String, ledger: QadaLedger) -> some View {
-        ForEach([2, 5], id: \.self) { count in
-            Button {
-                settings.hapticFeedback()
-                settings.logQadaMadeUp(prayer, count: count)
-            } label: {
-                Label(String(localized: "Made Up \(count)"), systemImage: "plus.circle")
+        MenuRow {
+            ForEach([2, 5], id: \.self) { count in
+                MenuRowButton(String(localized: "Made Up \(count)"), systemImage: "\(count).circle", columns: 2) {
+                    settings.logQadaMadeUp(prayer, count: count)
+                }
             }
         }
         Button {

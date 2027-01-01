@@ -1002,6 +1002,56 @@ struct AppearanceEnvironmentInjector: ViewModifier {
 }
 
 #if os(iOS)
+/// Light or Dark pinned on the app's window. `preferredColorScheme` at the root colors the phone's clock for that
+/// scheme too and never asks the page in front: a black clock on the Adhan tab's night sky, for whoever keeps the app on
+/// Light. The nil is what lets the page answer, and it has to stand outside `appearanceEnvironment()`, since the root
+/// goes by the outermost value; the lists below still say the scheme for the sheets they stand in.
+private struct WindowAppearance: ViewModifier {
+    @ObservedObject private var root = RootAppearance.shared
+
+    func body(content: Content) -> some View {
+        content
+            .preferredColorScheme(nil)
+            .background(WindowStyle(scheme: root.environment.colorScheme).accessibilityHidden(true))
+    }
+}
+
+private struct WindowStyle: UIViewRepresentable {
+    let scheme: ColorScheme?
+
+    func makeUIView(context: Context) -> Probe {
+        let probe = Probe()
+        probe.isUserInteractionEnabled = false
+        probe.isHidden = true
+        return probe
+    }
+
+    func updateUIView(_ probe: Probe, context: Context) {
+        probe.style = scheme.map { $0 == .dark ? .dark : .light } ?? .unspecified
+    }
+
+    final class Probe: UIView {
+        var style = UIUserInterfaceStyle.unspecified {
+            didSet { if style != oldValue { apply() } }
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            apply()
+        }
+
+        private func apply() {
+            guard let window, window.overrideUserInterfaceStyle != style else { return }
+            window.overrideUserInterfaceStyle = style
+        }
+    }
+}
+
+extension View {
+    /// For the app's own root alone, right after `appearanceEnvironment()`. See `WindowAppearance`.
+    func windowAppearance() -> some View { modifier(WindowAppearance()) }
+}
+
 import ImageIO
 
 /// Large bundled images decoded at the size they are shown, not at their full pixel size.
@@ -5822,6 +5872,9 @@ struct SectionPillHeader: View {
     var sortMenu: ResultsSortMenu? = nil
     /// How the page's own list is ordered (`ListSortPill`), in the same place.
     var sortPill: AnyView? = nil
+    /// Starts picking several of the section's saved things (`SavedSelectButton`), after the shuffle, while the section
+    /// is open.
+    var selectButton: SavedSelectButton? = nil
 
     /// The count pill's rendered height (caption line height + 2 x 4pt padding) - the shuffle circle
     /// matches it so the two controls read as one family.
@@ -5969,6 +6022,10 @@ struct SectionPillHeader: View {
                 // Tap-gesture images: without these VoiceOver said "image" and offered no action.
                 .accessibilityRemoveTraits(.isImage)
                 .accessibilityAddTraits(.isButton)
+        }
+
+        if isExpanded?.wrappedValue ?? true, let selectButton {
+            selectButton
         }
         #endif
 

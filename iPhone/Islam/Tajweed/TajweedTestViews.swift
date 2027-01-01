@@ -52,7 +52,7 @@ struct TajweedTestView: View {
                 if let course {
                     ForEach(Array(TajweedTestLadder.stages(in: course).enumerated()), id: \.offset) { index, group in
                         Section(header: StudyStageHeader(systemImage: TajweedTestLadder.systemImage(for: group.stage),
-                                                         title: group.stage.map { String(localized: "Stage \(index + 1): \($0.titleEn.localizedDisplay)") } ?? String(localized: "More chapters"),
+                                                         title: group.stage.map { String(localized: "Stage \(index + 1) \u{00B7} \($0.titleEn.localizedDisplay)") } ?? String(localized: "More chapters"),
                                                          arabic: group.stage?.titleAr, blurb: group.stage?.blurb.localizedDisplay)) {
                             ForEach(group.tiers) { tier in
                                 NavigationLink(destination: LazyDestination { TajweedTestTierView(tier: tier, tiers: tiers) }) {
@@ -513,7 +513,7 @@ struct TajweedTestSessionView: View {
             .id(Self.promptID)
         } header: {
             StudyQuestionHeader(
-                title: isPlacement ? String(localized: "CHAPTER \(question.tier.number): \(question.tier.title.localizedUppercase)")
+                title: isPlacement ? String(localized: "Chapter \(question.tier.number) \u{00B7} \(question.tier.title)").localizedUppercase
                     : String(localized: "QUESTION \(index + 1) OF \(questions.count)"),
                 streak: isPlacement ? 0 : streak)
         }

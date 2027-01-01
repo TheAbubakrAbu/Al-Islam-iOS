@@ -514,21 +514,12 @@ final class QiraatPlaceTests: XCTestCase {
     }
 
     /// Several people are given one range of death years (Abu, 2026-12-01: "if theres multiple people
-    /// provide a range of dates for them"): the AH from the earliest to the latest, the CE from the
-    /// first year the earliest could have died in to the last the latest could.
+    /// provide a range of dates for them"), from the earliest to the latest, in AH alone (2027-01-01).
     func testAGroupsDeathsAreOneRange() {
-        XCTAssertEqual(QiraatIsnad.ceBounds("796–97")?.lower, 796)
-        XCTAssertEqual(QiraatIsnad.ceBounds("796–97")?.upper, 797)
-        XCTAssertEqual(QiraatIsnad.ceBounds("899")?.upper, 899)
-        XCTAssertEqual(QiraatIsnad.ceBounds("699–700")?.upper, 700)
-        XCTAssertEqual(QiraatIsnad.ceBounds("799–00")?.upper, 800)
-        XCTAssertNil(QiraatIsnad.ceBounds(""))
-
-        // Asim's Companions: Ubayy (30 AH, 650–51 CE) the first to die, Zayd (45 AH, 665 CE) the last.
+        // Asim's Companions: Ubayy (30 AH) the first to die, Zayd (45 AH) the last.
         let asim = QiraatIsnad.imamChains[Settings.Riwayah.asimTeacher]!
         let companions = QiraatIsnad.diedRange(asim.companions.map(\.node))
-        XCTAssertTrue(companions.contains("30") && companions.contains("45") && companions.contains("650")
-                      && companions.contains("665"), companions)
+        XCTAssertEqual(companions, "d. 30–45 AH")
         // One man, or men who died in one year, is that year alone.
         XCTAssertEqual(QiraatIsnad.diedRange([QiraatIsnad.Companion.ali.node]), QiraatIsnad.died(40, "661"))
         XCTAssertEqual(QiraatIsnad.diedRange([]), "")

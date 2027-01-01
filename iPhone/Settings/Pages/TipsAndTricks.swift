@@ -905,6 +905,10 @@ enum TipCatalog {
                title: InterfaceText("Hold a tile for its menu"),
                detail: InterfaceText("In any grid, a tap opens the tile and a touch and hold opens its menu. In a surah's menu, Favorite keeps it under Favorites and puts a star in the tile's corner."),
                place: InterfaceText("Quran tab, grid view")),
+        AppTip(id: "quran.selectSaved", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "checklist",
+               title: InterfaceText("Remove several at once"),
+               detail: InterfaceText("The checklist beside Bookmarks or Favorites lets you tap as many as you like and take them all off together. Every list of them in the app has it, from ayahs to reciters."),
+               place: InterfaceText("Everywhere")),
         AppTip(id: "quran.sort", area: .quran, group: InterfaceText("THE QURAN TAB"), systemImage: "arrow.up.arrow.down",
                title: InterfaceText("Many ways to sort"),
                detail: InterfaceText("The button beside Surahs orders them by revelation, by juz, by page, by their length in ayahs, pages, words, or letters, and by the sajdahs and the broken letters they carry. The arrow lit on it, up or down, is the order, and its menu switches between Ascending and Descending. Its Khatm mode tracks a full reading and marks ayahs as you read them."),
@@ -1639,8 +1643,9 @@ struct TipsView: View {
         }
         .navigationTitle(area.listTitle)
         .sheet(isPresented: $showTour) {
+            // Full height, as the tabs' tutorials: at half a tip showed its picture and its title, never its words.
             TipsTourView(area: area)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: true)
         }
         #if DEBUG
         // "-tipsTour": open the tour a moment after the list appears (a sheet cannot be tapped open

@@ -67,6 +67,9 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
     case caseName = "case"
     /// What gave the word its ending: inna, kaana, a harf, its job.
     case cause
+    // Guess the Ending (GrammarEndingDrills.swift): an ayah of the whole Quran with one ending hidden.
+    case nounEnding = "noun-ending"
+    case verbEnding = "verb-ending"
 
     var id: String { rawValue }
 
@@ -75,11 +78,15 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
     var isWordDrill: Bool {
         switch self {
         case .kind, .gender, .number, .caseName, .cause: return true
-        case .recall, .job, .spot, .word, .term: return false
+        case .recall, .job, .spot, .word, .term, .nounEnding, .verbEnding: return false
         }
     }
 
-    static let lessonDrills = allCases.filter { !$0.isWordDrill }
+    /// A drill whose words come from the whole Quran and not from the lessons: no chapter's test asks it either.
+    var isEndingDrill: Bool { self == .nounEnding || self == .verbEnding }
+
+    static let lessonDrills = allCases.filter { !$0.isWordDrill && !$0.isEndingDrill }
+    static let endingDrills = allCases.filter(\.isEndingDrill)
     static let wordDrills = allCases.filter(\.isWordDrill)
 
     var title: String {
@@ -94,6 +101,8 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
         case .number: return String(localized: "One, Two or Many")
         case .caseName: return String(localized: "Name the Case")
         case .cause: return String(localized: "What Changed the Ending")
+        case .nounEnding: return String(localized: "Noun Endings")
+        case .verbEnding: return String(localized: "Verb Endings")
         }
     }
 
@@ -109,6 +118,8 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
         case .number: return String(localized: "See a noun in its ayah, and say whether it is one, two, or three or more")
         case .caseName: return String(localized: "See a noun in its ayah, and name its case from its last mark")
         case .cause: return String(localized: "Inna, kaana, a harf or the word\u{2019}s own job: say what gave it its ending")
+        case .nounEnding: return String(localized: "Ḍammah, fatḥah or kasrah, with tanwīn or without")
+        case .verbEnding: return String(localized: "Ḍammah, fatḥah or sukūn, and the nūn that stays or drops")
         }
     }
 
@@ -124,6 +135,8 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
         case .number: return "number"
         case .caseName: return "textformat.size"
         case .cause: return "bolt"
+        case .nounEnding: return "tag"
+        case .verbEnding: return "arrow.triangle.branch"
         }
     }
 
@@ -140,6 +153,8 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
         case .number: return "جَمۡع"
         case .caseName: return "مَرۡفُوع"
         case .cause: return "إِنَّ"
+        case .nounEnding: return "ٱسۡمٌ"
+        case .verbEnding: return "يَفۡعَلُ"
         }
     }
 
@@ -147,7 +162,7 @@ enum GrammarTestSkill: String, CaseIterable, Identifiable {
     var hintTitle: String {
         switch self {
         case .recall: return String(localized: "Hint: Show the Lesson in a Line")
-        case .job, .spot, .term, .kind, .gender, .number, .caseName, .cause: return String(localized: "Hint: Show the Meaning")
+        case .job, .spot, .term, .kind, .gender, .number, .caseName, .cause, .nounEnding, .verbEnding: return String(localized: "Hint: Show the Meaning")
         case .word: return String(localized: "Hint: Show the Reading")
         }
     }
@@ -240,6 +255,8 @@ struct GrammarTestChoice: Identifiable, Hashable {
     let id: Int
     let text: String
     let isArabic: Bool
+    /// What an Arabic answer is called, small under it: "ḍammah with tanwīn".
+    var note: String? = nil
 }
 
 struct GrammarTestQuestion: Identifiable {
@@ -273,7 +290,7 @@ struct GrammarTestQuestion: Identifiable {
     /// The right answer in words, for the list of misses.
     var answerText: String {
         skill == .spot ? rightWords.sorted().map { words[$0] }.joined(separator: " ")
-            : choices.indices.contains(answer) ? choices[answer].text : ""
+            : choices.indices.contains(answer) ? choices[answer].text + (choices[answer].note.map { " (\($0))" } ?? "") : ""
     }
 
     var promptText: String { prompt.map(\.text).joined(separator: " ") }
@@ -304,6 +321,8 @@ struct GrammarTestSources {
         case .word: return words.count
         case .term: return terms.count
         case .kind, .gender, .number, .caseName, .cause: return GrammarWordFacts.facts(topic, skill).count
+        // Not a lesson's: their words are any of the Quran's (`GrammarEndingDrill.words`).
+        case .nounEnding, .verbEnding: return 0
         }
     }
 
@@ -492,6 +511,7 @@ struct GrammarTestFactory {
     /// One skill over the whole course (Grammar Practice): each question from the chapter asked least so
     /// far, so ten questions are not one chapter ten times.
     mutating func drill(_ skill: GrammarTestSkill, length: Int = 10) -> [GrammarTestQuestion] {
+        if skill.isEndingDrill { return endingDrill(skill, length: length) }
         var out: [GrammarTestQuestion] = []
         var used: Set<String> = []
         var asked: [GrammarTestTier: Int] = [:]
@@ -543,12 +563,18 @@ struct GrammarTestFactory {
     static func source(_ key: String, in tier: GrammarTestTier) -> (topic: ArabicGrammarTopic, skill: GrammarTestSkill, index: Int)? {
         let parts = key.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
         guard parts.count == 3, let topic = ArabicGrammarTopic(rawValue: parts[0]), tier.topics.contains(topic),
-              let skill = GrammarTestSkill(rawValue: parts[1]), let index = Int(parts[2]), index >= 0,
-              index < GrammarTestSources.all[topic]?.count(skill) ?? 0 else { return nil }
+              let skill = GrammarTestSkill(rawValue: parts[1]), let index = Int(parts[2]), index >= 0 else { return nil }
+        if skill.isEndingDrill {
+            guard let item = GrammarEndingDrill.location(packed: index).flatMap(GrammarEndingDrill.item(at:)), item.ending.lesson == topic,
+                  GrammarEndingDrill.kind(item.ending)?.skill == skill else { return nil }
+            return (topic, skill, index)
+        }
+        guard index < GrammarTestSources.all[topic]?.count(skill) ?? 0 else { return nil }
         return (topic, skill, index)
     }
 
     mutating func build(_ topic: ArabicGrammarTopic, in tier: GrammarTestTier, skill: GrammarTestSkill, index: Int) -> GrammarTestQuestion? {
+        if skill.isEndingDrill { return GrammarEndingDrill.location(packed: index).flatMap { buildEnding(skill, at: $0) } }
         guard let sources = GrammarTestSources.all[topic], index < sources.count(skill) else { return nil }
         let key = Self.sourceKey(topic, skill, index)
         switch skill {
@@ -627,6 +653,9 @@ struct GrammarTestFactory {
 
         case .kind, .gender, .number, .caseName, .cause:
             return buildWord(topic, in: tier, skill: skill, index: index, sources: sources, key: key)
+
+        case .nounEnding, .verbEnding:
+            return nil
         }
     }
 
@@ -679,6 +708,7 @@ final class GrammarTestProgress: StudyLadderProgress {
         // A word drill reads the Quran's text: until that is in, its missed questions are kept, not judged.
         let skill = item.id.split(separator: "|").dropFirst().first.flatMap { GrammarTestSkill(rawValue: String($0)) }
         if skill?.isWordDrill == true, skill != .cause, !GrammarWordFacts.isReady { return true }
+        if skill?.isEndingDrill == true, !GrammarEndingDrill.isReady { return true }
         return GrammarTestTier.tier(id: item.tier).flatMap { GrammarTestFactory.source(item.id, in: $0) } != nil
     }
 

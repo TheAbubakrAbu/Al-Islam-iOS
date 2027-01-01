@@ -710,6 +710,9 @@ struct ZakahCalculatorView: View {
         Section(header: ResourceSectionHeader(String(localized: "WHAT THIS ASSUMES"), icon: "info.circle")) {
             ArticleLead(Self.notesLead, eyebrow: String(localized: "IN SHORT"))
                 .heroInfo()
+            #if os(iOS)
+            ArticleFigureCard("zakahCoins").articleCardRow()
+            #endif
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: Self.notesSides)

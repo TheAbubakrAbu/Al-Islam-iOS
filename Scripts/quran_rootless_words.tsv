@@ -1,0 +1,92 @@
+# What the Quran's names and nouns without a root are: word <tab> kind <tab> ending <tab> note <tab> examples.
+#
+# The word is spelled as the first column of QuranWordList.json.xz. The particles and the pronouns have no row: the card explains those
+# from their grammar.
+# Kinds: name (a foreign name), word (a borrowed word that is no name), debated (foreign to some scholars, Arabic to others),
+#   proper (a name, not called foreign), arabic (an Arabic word this corpus gives no root).
+# Endings, the reason for the word's last mark (RootlessWord.Ending has the sentence for each): foreign, either, feminine, verb, aan,
+#   plural, long: no tanween, and a fatha for the kasra. alif: no mark shows. short, al, full: every ending. "-": nothing to explain.
+# Notes: the app's own words, after ar-Raghib (al-Mufradat), Ibn Faris (Maqayis al-Lughah) and as-Suyuti (al-Muhadhdhab and al-Itqan,
+#   which quote al-Jawaliqi and the early commentators). Scholars agree that foreign names are in the Quran. Of other words many of the
+#   greatest (ash-Shafi'i, at-Tabari) held that none is foreign, so no line says it flatly.
+# Examples: job surah:ayah words, the word itself last. python3 Scripts/build_quran_roots.py checks every one against the Quran's text and
+#   its last mark against the ending claimed.
+مُوسَى	name	alif	A foreign name. Ibn ʿAbbās is reported to explain it from Coptic: water and trees, where he was found.	subject 14:6 قَالَ مُوسَىٰ | object 2:53 ءَاتَيۡنَا مُوسَى | preposition 10:87 إِلَىٰ مُوسَىٰ
+جَهَنَّم	debated	feminine	A name of the Fire. Foreign to many, from Persian or Hebrew; others call it Arabic.	predicate 2:206 فَحَسۡبُهُۥ جَهَنَّمُ | object 4:115 وَنُصۡلِهِۦ جَهَنَّمَ | preposition 3:12 إِلَىٰ جَهَنَّمَ
+فِرْعَوْن	name	foreign	The title of Egypt's kings, “Pharaoh”: a foreign name (ar-Rāghib). Arabic made a verb of it, tafarʿana, to act like one.	subject 7:123 قَالَ فِرۡعَوۡنُ | object 28:6 وَنُرِيَ فِرۡعَوۡنَ | preposition 10:83 مِّن فِرۡعَوۡنَ
+إِبْراهِيم	name	foreign	An ancient name, not Arabic (al-Jawālīqī). Some take it from Syriac, a merciful father.	subject 14:35 قَالَ إِبۡرَٰهِيمُ | object 2:124 وَإِذِ ٱبۡتَلَىٰٓ إِبۡرَٰهِـۧمَ | preposition 11:74 عَنۡ إِبۡرَٰهِيمَ
+إِسْرائِيل	name	foreign	The other name of Yaʿqūb. Ibn ʿAbbās is reported to explain it as servant of Allah.	subject 3:93 حَرَّمَ إِسۡرَٰٓءِيلُ | owner 10:93 بَنِيٓ إِسۡرَٰٓءِيلَ
+نُوح	name	short	A foreign name taken into Arabic (al-Jawālīqī).	subject 71:21 قَالَ نُوحٞ | object 11:25 أَرۡسَلۡنَا نُوحًا | preposition 11:36 إِلَىٰ نُوحٍ
+وَيْل	arabic	-	A word for ruin and grief. It has no verb.	-
+مَرْيَم	name	feminine	A foreign name (ar-Rāghib). In Hebrew it is said to mean one who serves.	object 3:44 يَكۡفُلُ مَرۡيَمَ | preposition 4:156 عَلَىٰ مَرۡيَمَ | owner 2:87 ٱبۡنَ مَرۡيَمَ
+لُوط	debated	short	Foreign to most. Ar-Rāghib makes it Arabic, from lāṭa, to cling to the heart.	subject 29:26 فَـَٔامَنَ لَهُۥ لُوطٞ | object 11:77 جَآءَتۡ رُسُلُنَا لُوطٗا | owner 11:70 قَوۡمِ لُوطٖ
+يُوسُف	name	foreign	A foreign name, not made from any Arabic word (as-Suyūṭī).	subject 12:4 قَالَ يُوسُفُ | object 12:9 ٱقۡتُلُواْ يُوسُفَ | preposition 12:87 مِن يُوسُفَ
+ثَمُود	debated	feminine	Foreign to some. Others make it Arabic, from thamad, a little water (ar-Rāghib).	subject 26:141 كَذَّبَتۡ ثَمُودُ | object 17:59 وَءَاتَيۡنَا ثَمُودَ | preposition 27:45 إِلَىٰ ثَمُودَ
+آدَم	debated	either	Arabic to al-Jawālīqī and others, from udmah, a brown color, or adīm, the face of the earth. Some say Syriac or Hebrew.	subject 2:37 فَتَلَقَّىٰٓ ءَادَمُ | object 2:31 وَعَلَّمَ ءَادَمَ | preposition 20:115 إِلَىٰٓ ءَادَمَ
+عِيسَى	name	alif	A Hebrew or Syriac name (as-Suyūṭī).	subject 61:6 قَالَ عِيسَى | object 2:87 وَءَاتَيۡنَا عِيسَى | preposition 5:46 ءَاثَٰرِهِم بِعِيسَى
+هارُون	name	foreign	A foreign name: nothing else in the speech of the Arabs is made from it (ar-Rāghib).	subject 20:90 قَالَ لَهُمۡ هَٰرُونُ | object 21:48 وَلَقَدۡ ءَاتَيۡنَا مُوسَىٰ وَهَٰرُونَ | preposition 26:13 إِلَىٰ هَٰرُونَ
+تَوْراة	debated	al	The book given to Mūsā. Early grammarians explained it as Arabic (ar-Rāghib); others say it is Hebrew.	subject 3:93 تُنَزَّلَ ٱلتَّوۡرَىٰةُ | object 5:44 أَنزَلۡنَا ٱلتَّوۡرَىٰةَ | preposition 61:6 مِنَ ٱلتَّوۡرَىٰةِ
+إِسْحاق	name	foreign	A foreign name. In Hebrew it is said to mean one who laughs.	object 19:49 وَهَبۡنَا لَهُۥٓ إِسۡحَٰقَ | preposition 37:113 وَعَلَىٰٓ إِسۡحَٰقَ
+سُلَيْمان	name	foreign	Al-Jawālīqī counts every prophet's name as foreign but four: Ādam, Ṣāliḥ, Shuʿayb and Muḥammad.	subject 27:16 وَوَرِثَ سُلَيۡمَٰنُ | object 38:34 فَتَنَّا سُلَيۡمَٰنَ | preposition 27:30 مِن سُلَيۡمَٰنَ
+داوُد	name	foreign	A foreign name (ar-Rāghib).	subject 2:251 وَقَتَلَ دَاوُۥدُ | object 4:163 وَءَاتَيۡنَا دَاوُۥدَ | preposition 38:22 عَلَىٰ دَاوُۥدَ
+يَعْقُوب	name	foreign	Al-Jawālīqī counts every prophet's name as foreign but four: Ādam, Ṣāliḥ, Shuʿayb and Muḥammad.	joined 2:132 بَنِيهِ وَيَعۡقُوبُ | object 2:133 حَضَرَ يَعۡقُوبَ | owner 12:6 ءَالِ يَعۡقُوبَ
+إِسْماعِيل	name	foreign	Al-Jawālīqī counts every prophet's name as foreign but four: Ādam, Ṣāliḥ, Shuʿayb and Muḥammad.	joined 2:127 ٱلۡبَيۡتِ وَإِسۡمَٰعِيلُ | object 38:48 وَٱذۡكُرۡ إِسۡمَٰعِيلَ | preposition 2:125 إِلَىٰٓ إِبۡرَٰهِـۧمَ وَإِسۡمَٰعِيلَ
+إِنجِيل	debated	al	The book given to ʿĪsā. Foreign to most; some make it Arabic.	object 5:46 وَءَاتَيۡنَٰهُ ٱلۡإِنجِيلَ | preposition 48:29 فِي ٱلۡإِنجِيلِ
+إِبْلِيس	debated	either	Some make it Arabic, from ablasa, to lose all hope, for he lost hope of every mercy. Others call it foreign.	subject 34:20 صَدَّقَ عَلَيۡهِمۡ إِبۡلِيسُ | except 2:34 إِلَّآ إِبۡلِيسَ
+شُعَيْب	proper	-	One of the four prophets whose names al-Jawālīqī counts as Arabic, so it takes tanween and every ending.	-
+عَدْن	arabic	-	From ʿadana, to settle in a place: gardens to stay in (Ibn Fāris).	-
+زَكَرِيّا	name	alif	A foreign name. Some reciters read it with a hamzah at the end, Zakariyyāʾ.	same 19:2 عَبۡدَهُۥ زَكَرِيَّآ
+هامان	name	foreign	The name of Pharaoh's minister.	object 28:6 وَنُرِيَ فِرۡعَوۡنَ وَهَٰمَٰنَ
+أَيُّوب	name	foreign	Al-Jawālīqī counts every prophet's name as foreign but four: Ādam, Ṣāliḥ, Shuʿayb and Muḥammad.	same 38:41 عَبۡدَنَآ أَيُّوبَ
+أَيْكَة	arabic	-	A thicket of tangled trees. The people of Shuʿayb are named after one.	-
+إِسْتَبْرَق	word	full	Thick silk brocade. Traced to Persian.	joined 76:21 خُضۡرٞ وَإِسۡتَبۡرَقٞ | preposition 55:54 مِنۡ إِسۡتَبۡرَقٖ
+سَقَر	debated	feminine	A name of the Fire. Ar-Rāghib ties it to an Arabic verb for the sun's scorching; al-Jawālīqī calls it foreign.	predicate 74:27 مَا سَقَرُ | object 74:26 سَأُصۡلِيهِ سَقَرَ | preposition 74:42 فِي سَقَرَ
+قارُون	name	foreign	A man of Mūsā's people, whom Allah gave great treasure (28:76).	subject 28:79 أُوتِيَ قَٰرُونُ | inna 28:76 إِنَّ قَٰرُونَ | preposition 40:24 إِلَىٰ فِرۡعَوۡنَ وَهَٰمَٰنَ وَقَٰرُونَ
+يُونُس	name	foreign	Al-Jawālīqī counts every prophet's name as foreign but four: Ādam, Ṣāliḥ, Shuʿayb and Muḥammad.	joined 6:86 وَٱلۡيَسَعَ وَيُونُسَ | owner 10:98 قَوۡمَ يُونُسَ
+إِلْياس	name	foreign	A Hebrew name (as-Suyūṭī).	inna 37:123 وَإِنَّ إِلۡيَاسَ
+بَرْزَخ	debated	full	A barrier. It is said to be Persian in origin, made Arabic (ar-Rāghib).	subject 55:20 بَيۡنَهُمَا بَرۡزَخٞ | object 25:53 بَيۡنَهُمَا بَرۡزَخٗا
+جالُوت	name	foreign	Goliath. A foreign name with no source in Arabic (ar-Rāghib).	object 2:251 وَقَتَلَ دَاوُۥدُ جَالُوتَ | preposition 2:250 بَرَزُواْ لِجَالُوتَ
+جِبْرِيل	name	foreign	A foreign name. Ibn ʿAbbās is reported to explain it as servant of Allah.	joined 66:4 مَوۡلَىٰهُ وَجِبۡرِيلُ | preposition 2:97 عَدُوّٗا لِّـجِبۡرِيلَ
+سُندُس	word	full	Fine silk. Traced to Persian (al-Jawālīqī and ath-Thaʿālibī).	preposition 44:53 مِن سُندُسٖ
+عِمْران	name	foreign	The father of Maryam (66:12).	owner 3:33 وَءَالَ عِمۡرَٰنَ
+إِدْرِيس	debated	either	Syriac to some. Others make it Arabic, from dirāsah, study, for how much he read.	object 19:56 وَٱذۡكُرۡ فِي ٱلۡكِتَٰبِ إِدۡرِيسَ
+الْيَسَع	debated	al	A foreign name to most. Some make it Arabic, from the verb wasiʿa, yasaʿu, to be wide.	joined 6:86 وَإِسۡمَٰعِيلَ وَٱلۡيَسَعَ
+تابُوت	debated	al	A chest. Scholars differ on whether it is Arabic or came from another language.	subject 2:248 يَأۡتِيَكُمُ ٱلتَّابُوتُ | preposition 20:39 فِي ٱلتَّابُوتِ
+تَنُّور	word	al	An oven. Traced to Persian (Ibn Durayd and al-Jawālīqī).	subject 11:40 وَفَارَ ٱلتَّنُّورُ
+تُبَّع	arabic	-	The title of Yemen's kings, each following the one before (ar-Rāghib).	-
+سَبَإ	proper	-	A people of Yemen, and their land. Most reciters read it with tanween; some without it, as the name of a tribe.	-
+طالُوت	name	foreign	The king Allah chose for the Children of Israel. A foreign name (ar-Rāghib).	subject 2:249 فَصَلَ طَالُوتُ | object 2:247 بَعَثَ لَكُمۡ طَالُوتَ
+فِرْدَوْس	word	al	The highest Paradise. Mujāhid is reported to say it means a garden in the language of the Romans.	object 23:11 يَرِثُونَ ٱلۡفِرۡدَوۡسَ | owner 18:107 جَنَّٰتُ ٱلۡفِرۡدَوۡسِ
+لُقْمان	debated	either	Ar-Rāghib allows that it is Arabic, from laqima, to swallow a bite. Others call it foreign.	subject 31:13 قَالَ لُقۡمَٰنُ | object 31:12 وَلَقَدۡ ءَاتَيۡنَا لُقۡمَٰنَ
+مَأْجُوج	debated	either	Magog. Foreign to many. Ar-Rāghib makes it Arabic, from ajīj, a blazing fire, for the way they surge.	joined 21:96 يَأۡجُوجُ وَمَأۡجُوجُ | inna 18:94 إِنَّ يَأۡجُوجَ وَمَأۡجُوجَ
+يَأْجُوج	debated	either	Gog. Foreign to many. Ar-Rāghib makes it Arabic, from ajīj, a blazing fire, for the way they surge.	subject 21:96 فُتِحَتۡ يَأۡجُوجُ | inna 18:94 إِنَّ يَأۡجُوجَ
+آزَر	name	foreign	Ibrāhīm's father. Some say his name was Tārakh, and that this is its Arabic form (ar-Rāghib).	same 6:74 لِأَبِيهِ ءَازَرَ
+إِرَم	proper	feminine	The people of ʿĀd, or their city (89:7).	same 89:7 إِرَمَ
+اللّات	proper	-	An idol of the Arabs before Islam, named beside al-ʿUzzā (53:19).	-
+بابِل	name	foreign	Babylon, a city of old Iraq.	preposition 2:102 ٱلۡمَلَكَيۡنِ بِبَابِلَ
+بَدْر	proper	-	A place between Makkah and Madinah. As a word, badr is the full moon.	-
+بَكَّة	proper	feminine	Makkah itself, or the ground around the Kaʿbah within it.	preposition 3:96 لَلَّذِي بِبَكَّةَ
+حُنَيْن	proper	-	A place near aṭ-Ṭāʾif.	-
+رَمَضان	proper	aan	From ramaḍ, the heat of stones under the sun. Months were named by their seasons, and it fell in the heat (Ibn Fāris).	owner 2:185 شَهۡرُ رَمَضَانَ
+رُوم	name	al	The Romans of Constantinople, whom the Arabs called ar-Rūm.	subject 30:2 غُلِبَتِ ٱلرُّومُ
+زَرابِيّ	arabic	plural	Fine carpets. The cloth is said to be named after a place (ar-Rāghib).	joined 88:16 وَزَرَابِيُّ
+زَنجَبِيل	word	full	Ginger. Traced to Persian (al-Jawālīqī and ath-Thaʿālibī).	object 76:17 كَانَ مِزَاجُهَا زَنجَبِيلًا
+زَيْد	proper	-	Zayd ibn Ḥārithah, the one Companion the Quran names.	-
+سَلْسَبِيل	debated	-	A spring in Paradise. Ar-Rāghib explains it from Arabic: easy, sweet and swift. Some say it is foreign.	-
+سَيْناء	name	long	The mountain where Allah spoke to Mūsā.	owner 23:20 مِن طُورِ سَيۡنَآءَ
+سِينِين	name	-	Another name of Sinai. ʿIkrimah is reported to say that it means beautiful in the language of Abyssinia.	-
+صَفا	proper	-	A hill beside the Kaʿbah. Ṣafā is clear, smooth rock (ar-Rāghib).	-
+عُزَيْر	debated	-	Here it has tanween, as an Arabic name would (9:30). Other reciters read it without, as a foreign one.	-
+قُرَيْش	proper	-	The Prophet's tribe. Some take the name from qarsh, gathering together (Ibn Fāris).	-
+لَظَى	proper	alif	A name of the Fire, from laẓā, a pure flame (ar-Rāghib).	-
+مارُوت	name	foreign	One of the two at Babylon (2:102).	joined 2:102 هَٰرُوتَ وَمَٰرُوتَ
+مَرْوَة	proper	-	A hill facing aṣ-Ṣafā. Marwah is a bright white stone.	-
+مَكَّة	proper	feminine	The city of the Kaʿbah. The Quran also calls it Bakkah (3:96).	owner 48:24 بِبَطۡنِ مَكَّةَ
+مِيكال	name	foreign	The angel Mīkāl. A foreign name; like Jibrīl, it is explained as servant of Allah.	joined 2:98 وَجِبۡرِيلَ وَمِيكَىٰلَ
+نَمارِق	arabic	plural	Cushions, the plural of numruqah.	joined 88:15 وَنَمَارِقُ
+هارُوت	name	foreign	One of the two at Babylon (2:102).	same 2:102 عَلَى ٱلۡمَلَكَيۡنِ بِبَابِلَ هَٰرُوتَ
+ياقُوت	word	al	Rubies. Traced to Persian (al-Jawālīqī and ath-Thaʿālibī).	predicate 55:58 كَأَنَّهُنَّ ٱلۡيَاقُوتُ
+يَثْرِب	proper	verb	The old name of Madinah, here in the mouths of the hypocrites (33:13).	owner 33:13 يَٰٓأَهۡلَ يَثۡرِبَ
+يَعُوق	debated	either	An idol of Nūḥ's people, named after a righteous man of theirs (al-Bukhārī). Foreign to some, Arabic to others.	joined 71:23 يَغُوثَ وَيَعُوقَ
+يَغُوث	debated	either	An idol of Nūḥ's people, named after a righteous man of theirs (al-Bukhārī). Foreign to some, Arabic to others.	joined 71:23 وَلَا يَغُوثَ
+يَقْطِين	arabic	-	The gourd. Ar-Rāghib lists it under q-ṭ-n, whose verb means to settle in a place.	-

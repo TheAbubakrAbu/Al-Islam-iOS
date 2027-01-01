@@ -222,26 +222,55 @@ final class TasbihCounters: ObservableObject {
         return moved ? out : nil
     }
 
-    /// Counts tapped today.
-    var todayCount: Int { countsByDay[Self.dayKey(Self.today)] ?? 0 }
+    // MARK: With the watch's
+
+    /// The dhikr the paired watch counted, by day, as the activity log keeps it: apart from this device's own, so a
+    /// resend replaces and nothing is counted twice. Until 2027-01-01 only "today" had it in, and the total, the
+    /// streaks and the days with dhikr were the phone's alone.
+    private var watchCounts: (revision: Int, days: [String: Int], total: Int) {
+        let log = ActivityLog.shared
+        if let kept = watchCache, kept.revision == log.watchRevision { return kept }
+        let days = log.watchCounts(.dhikr), fresh = (log.watchRevision, days, days.values.reduce(0, +))
+        watchCache = fresh
+        return fresh
+    }
+    private var watchCache: (revision: Int, days: [String: Int], total: Int)?
+
+    /// Every dhikr counted, on this device and on the paired watch.
+    var everCounted: Int { lifetimeCount + watchCounts.total }
+
+    /// Every day's count, the watch's added in.
+    var everyDay: [String: Int] { countsByDay.merging(watchCounts.days, uniquingKeysWith: +) }
+
+    /// Counts tapped today, on either.
+    var todayCount: Int {
+        let today = Self.dayKey(Self.today)
+        return (countsByDay[today] ?? 0) + (watchCounts.days[today] ?? 0)
+    }
 
     /// Days on which the tasbih was used at all.
-    var activeDayCount: Int { countsByDay.count }
+    var activeDayCount: Int { streaks().days }
 
     /// `currentStreak` and `bestStreak` walk the day keys with Calendar arithmetic (~1,000 calls for
     /// a year of use); the stats strip read both on every tap. Cached per (today, number of day
-    /// keys): a tap on a day already counted changes neither, a first tap on a new day does.
-    private var streakCache: (day: String, dayCount: Int, current: Int, best: Int)?
+    /// keys, the watch's own days): a tap on a day already counted changes none, a first tap on a new day does.
+    private var streakCache: (day: String, dayCount: Int, watch: Int, found: Streaks)?
+    typealias Streaks = (current: Int, best: Int, days: Int)
 
-    private func streaks() -> (current: Int, best: Int) {
-        let today = Self.dayKey(Self.today)
-        if let cached = streakCache, cached.day == today, cached.dayCount == countsByDay.count {
-            return (cached.current, cached.best)
+    private func streaks() -> Streaks {
+        let today = Self.dayKey(Self.today), watch = watchCounts
+        if let cached = streakCache, cached.day == today, cached.dayCount == countsByDay.count, cached.watch == watch.revision {
+            return cached.found
         }
-        let current = computeCurrentStreak()
-        let best = computeBestStreak(current: current)
-        streakCache = (today, countsByDay.count, current, best)
-        return (current, best)
+        let found = Self.streaks(of: Set(countsByDay.keys).union(watch.days.keys), today: Self.today)
+        streakCache = (today, countsByDay.count, watch.revision, found)
+        return found
+    }
+
+    /// The run of days that is on, the longest there was, and how many there are.
+    static func streaks(of days: Set<String>, today: Date) -> Streaks {
+        let current = currentStreak(of: days, today: today)
+        return (current, bestStreak(of: days, current: current), days.count)
     }
 
     /// Consecutive days of use ending today - or ending yesterday, so a streak is not shown as broken
@@ -251,16 +280,16 @@ final class TasbihCounters: ObservableObject {
     /// The longest run of consecutive days ever.
     var bestStreak: Int { streaks().best }
 
-    private func computeCurrentStreak() -> Int {
-        let calendar = Self.keyCalendar
-        var day = calendar.startOfDay(for: Self.today)
-        if countsByDay[Self.dayKey(day)] == nil {
+    private static func currentStreak(of days: Set<String>, today: Date) -> Int {
+        let calendar = keyCalendar
+        var day = calendar.startOfDay(for: today)
+        if !days.contains(dayKey(day)) {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day),
-                  countsByDay[Self.dayKey(yesterday)] != nil else { return 0 }
+                  days.contains(dayKey(yesterday)) else { return 0 }
             day = yesterday
         }
         var streak = 0
-        while countsByDay[Self.dayKey(day)] != nil {
+        while days.contains(dayKey(day)) {
             streak += 1
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
             day = previous
@@ -268,9 +297,9 @@ final class TasbihCounters: ObservableObject {
         return streak
     }
 
-    private func computeBestStreak(current: Int) -> Int {
-        let calendar = Self.keyCalendar
-        let days = countsByDay.keys.compactMap(Self.date(fromDayKey:)).map { calendar.startOfDay(for: $0) }.sorted()
+    private static func bestStreak(of keys: Set<String>, current: Int) -> Int {
+        let calendar = keyCalendar
+        let days = keys.compactMap(date(fromDayKey:)).map { calendar.startOfDay(for: $0) }.sorted()
         var best = 0, run = 0
         var previous: Date?
         for day in days {
@@ -332,6 +361,8 @@ struct TasbihStatsStrip: View {
     #if os(iOS)
     /// Today and the streak are read against the clock: this redraws a strip left open as the day turns.
     @ObservedObject private var day = DailyTurn.shared
+    /// The watch's counts are in these numbers and arrive through the log.
+    @ObservedObject private var log = ActivityLog.shared
     #endif
 
     var body: some View {
@@ -368,7 +399,7 @@ struct TasbihStatsStrip: View {
         stat(value: counts.todayCount, label: String(localized: "Today"), systemImage: "sun.max.fill")
         stat(value: streak, label: streak == 1 ? String(localized: "Day streak") : String(localized: "Day streak"), systemImage: "flame.fill", emphasized: streak > 0)
         stat(value: counts.bestStreak, label: String(localized: "Best"), systemImage: "trophy.fill")
-        stat(value: counts.lifetimeCount, label: String(localized: "Lifetime"), systemImage: "infinity")
+        stat(value: counts.everCounted, label: String(localized: "Lifetime"), systemImage: "infinity")
     }
 
     #if os(watchOS)

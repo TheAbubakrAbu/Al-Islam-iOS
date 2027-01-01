@@ -24,47 +24,24 @@ enum QiraatIsnad {
     // the Sahabah and Salaf library), where his death month is well documented, or where the AH year lies
     // within a week of one CE year; otherwise both ("747–48").
 
-    /// "d. 130 AH (747–48 CE)".
+    /// "d. 130 AH": what a chip has room to say (`QiraatProfiles.died`). The CE year beside it in the tables below is
+    /// the record's, for whoever checks them.
     static func died(_ ah: Int, _ ce: String) -> String {
-        diedText(String(ah), ce)
-    }
-
-    /// The same for text that is not one year: two men's years side by side ("170 / 148").
-    static func diedText(_ ah: String, _ ce: String) -> String {
-        String(localized: "d. \(ah.localizedDigits) AH (\(ce.localizedDigits) CE)")
+        QiraatProfiles.died(ah)
     }
 
     /// A group's deaths, the earliest to the latest (Abu, 2026-12-01: "if theres multiple people provide a
-    /// range of dates for them"): "d. 30–61 AH (650–680 CE)", the CE from the first year the earliest
-    /// could have died in to the last the latest could. One year where they all died in it; "" where
-    /// none has a year.
+    /// range of dates for them"): "d. 30–61 AH". One year where they all died in it; "" where none has a year.
     static func diedRange(_ people: [IsnadNode]) -> String {
-        let years = people.compactMap { person in person.diedAH.map { (ah: $0, ce: person.diedCE ?? "") } }
-        guard let first = years.min(by: { $0.ah < $1.ah }), let last = years.max(by: { $0.ah < $1.ah }) else { return "" }
-        guard first.ah != last.ah else { return died(first.ah, first.ce) }
-        let ah = (String(first.ah).localizedDigits, String(last.ah).localizedDigits)
-        guard let earliest = years.compactMap({ ceBounds($0.ce)?.lower }).min(),
-              let latest = years.compactMap({ ceBounds($0.ce)?.upper }).max() else {
-            return String(localized: "d. \(ah.0)–\(ah.1) AH")
-        }
-        return String(localized: "d. \(ah.0)–\(ah.1) AH (\(String(earliest).localizedDigits)–\(String(latest).localizedDigits) CE)")
+        let years = people.compactMap(\.diedAH)
+        guard let first = years.min(), let last = years.max() else { return "" }
+        guard first != last else { return QiraatProfiles.died(first) }
+        return String(localized: "d. \(String(first).localizedDigits)–\(String(last).localizedDigits) AH")
     }
 
-    /// The years a CE string spans: "747–48" is 747 to 748, "899" is 899 alone.
-    static func ceBounds(_ ce: String) -> (lower: Int, upper: Int)? {
-        let parts = ce.split(separator: "–")
-        guard let first = parts.first, let lower = Int(first) else { return nil }
-        guard parts.count > 1, let tail = Int(parts[1]) else { return (lower, lower) }
-        var scale = 1
-        for _ in parts[1] { scale *= 10 }
-        var upper = lower - lower % scale + tail
-        if upper < lower { upper += scale }
-        return (lower, upper)
-    }
-
-    /// An approximate year: "d. c. 70 AH (c. 689 CE)", the CE the larger part of that AH year.
+    /// An approximate year: "d. about 70 AH". The table's CE is the larger part of that AH year.
     static func diedAbout(_ ah: Int, _ ce: String) -> String {
-        String(localized: "d. c. \(String(ah).localizedDigits) AH (c. \(ce.localizedDigits) CE)")
+        String(localized: "d. about \(String(ah).localizedDigits) AH")
     }
 
     // MARK: - The people
@@ -76,19 +53,19 @@ enum QiraatIsnad {
 
         var node: IsnadNode {
             switch self {
-            case .ubayy: return IsnadNode(name: "Ubayy ibn Kaʿb", arabic: "أُبَيُّ بنُ كَعبٍ", detail: died(30, "650–51"), role: .companion, diedAH: 30, diedCE: "650–51")
-            case .zayd: return IsnadNode(name: "Zayd ibn Thābit", arabic: "زَيدُ بنُ ثَابِتٍ", detail: died(45, "665"), role: .companion, diedAH: 45, diedCE: "665")
-            case .uthman: return IsnadNode(name: "ʿUthmān ibn ʿAffān", arabic: "عُثمَانُ بنُ عَفَّانَ", detail: died(35, "656"), role: .companion, diedAH: 35, diedCE: "656")
-            case .ali: return IsnadNode(name: "ʿAlī ibn Abī Ṭālib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", detail: died(40, "661"), role: .companion, diedAH: 40, diedCE: "661")
-            case .ibnMasud: return IsnadNode(name: "ʿAbdullāh ibn Masʿūd", arabic: "عَبدُ اللَّهِ بنُ مَسعُودٍ", detail: died(32, "653"), role: .companion, diedAH: 32, diedCE: "653")
-            case .ibnAbbas: return IsnadNode(name: "ʿAbdullāh ibn ʿAbbās", arabic: "عَبدُ اللَّهِ بنُ عَبَّاسٍ", detail: died(68, "687"), role: .companion, diedAH: 68, diedCE: "687")
-            case .abuHurayrah: return IsnadNode(name: "Abū Hurayrah", arabic: "أَبُو هُرَيرَةَ", detail: died(59, "679"), role: .companion, diedAH: 59, diedCE: "679")
-            case .ibnAyyash: return IsnadNode(name: "ʿAbdullāh ibn ʿAyyāsh", arabic: "عَبدُ اللَّهِ بنُ عَيَّاشٍ", detail: died(64, "683–84"), role: .companion, diedAH: 64, diedCE: "683–84")
-            case .ibnSaib: return IsnadNode(name: "ʿAbdullāh ibn as-Sāʾib", arabic: "عَبدُ اللَّهِ بنُ السَّائِبِ", detail: diedAbout(70, "689"), role: .companion, diedAH: 70, diedCE: "689")
-            case .umar: return IsnadNode(name: "ʿUmar ibn al-Khaṭṭāb", arabic: "عُمَرُ بنُ الخَطَّابِ", detail: died(23, "644"), role: .companion, diedAH: 23, diedCE: "644")
-            case .abuMusa: return IsnadNode(name: "Abū Mūsā al-Ashʿarī", arabic: "أَبُو مُوسَى الأَشعَرِيُّ", detail: died(44, "664–65"), role: .companion, diedAH: 44, diedCE: "664–65")
-            case .abuDarda: return IsnadNode(name: "Abū ad-Dardāʾ", arabic: "أَبُو الدَّردَاءِ", detail: died(32, "652–53"), role: .companion, diedAH: 32, diedCE: "652–53")
-            case .husayn: return IsnadNode(name: "al-Ḥusayn ibn ʿAlī", arabic: "الحُسَينُ بنُ عَلِيٍّ", detail: died(61, "680"), role: .companion, diedAH: 61, diedCE: "680")
+            case .ubayy: return IsnadNode(name: "Ubayy ibn Kaʿb", arabic: "أُبَيُّ بنُ كَعبٍ", detail: died(30, "650–51"), role: .companion, diedAH: 30)
+            case .zayd: return IsnadNode(name: "Zayd ibn Thābit", arabic: "زَيدُ بنُ ثَابِتٍ", detail: died(45, "665"), role: .companion, diedAH: 45)
+            case .uthman: return IsnadNode(name: "ʿUthmān ibn ʿAffān", arabic: "عُثمَانُ بنُ عَفَّانَ", detail: died(35, "656"), role: .companion, diedAH: 35)
+            case .ali: return IsnadNode(name: "ʿAlī ibn Abī Ṭālib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", detail: died(40, "661"), role: .companion, diedAH: 40)
+            case .ibnMasud: return IsnadNode(name: "ʿAbdullāh ibn Masʿūd", arabic: "عَبدُ اللَّهِ بنُ مَسعُودٍ", detail: died(32, "653"), role: .companion, diedAH: 32)
+            case .ibnAbbas: return IsnadNode(name: "ʿAbdullāh ibn ʿAbbās", arabic: "عَبدُ اللَّهِ بنُ عَبَّاسٍ", detail: died(68, "687"), role: .companion, diedAH: 68)
+            case .abuHurayrah: return IsnadNode(name: "Abū Hurayrah", arabic: "أَبُو هُرَيرَةَ", detail: died(59, "679"), role: .companion, diedAH: 59)
+            case .ibnAyyash: return IsnadNode(name: "ʿAbdullāh ibn ʿAyyāsh", arabic: "عَبدُ اللَّهِ بنُ عَيَّاشٍ", detail: died(64, "683–84"), role: .companion, diedAH: 64)
+            case .ibnSaib: return IsnadNode(name: "ʿAbdullāh ibn as-Sāʾib", arabic: "عَبدُ اللَّهِ بنُ السَّائِبِ", detail: diedAbout(70, "689"), role: .companion, diedAH: 70)
+            case .umar: return IsnadNode(name: "ʿUmar ibn al-Khaṭṭāb", arabic: "عُمَرُ بنُ الخَطَّابِ", detail: died(23, "644"), role: .companion, diedAH: 23)
+            case .abuMusa: return IsnadNode(name: "Abū Mūsā al-Ashʿarī", arabic: "أَبُو مُوسَى الأَشعَرِيُّ", detail: died(44, "664–65"), role: .companion, diedAH: 44)
+            case .abuDarda: return IsnadNode(name: "Abū ad-Dardāʾ", arabic: "أَبُو الدَّردَاءِ", detail: died(32, "652–53"), role: .companion, diedAH: 32)
+            case .husayn: return IsnadNode(name: "al-Ḥusayn ibn ʿAlī", arabic: "الحُسَينُ بنُ عَلِيٍّ", detail: died(61, "680"), role: .companion, diedAH: 61)
             }
         }
 
@@ -127,7 +104,7 @@ enum QiraatIsnad {
 
     private static func successor(_ name: String, _ arabic: String, _ ah: Int, _ ce: String, about: Bool = false) -> IsnadNode {
         IsnadNode(name: name, arabic: arabic, detail: about ? diedAbout(ah, ce) : died(ah, ce), role: .successor,
-                  diedAH: ah, diedCE: ce)
+                  diedAH: ah)
     }
 
     private static func link(_ name: String, _ arabic: String, _ died: String) -> IsnadNode {
@@ -246,7 +223,7 @@ enum QiraatIsnad {
         // Ibn Kathir
         Settings.Riwayah.buzzi: NarratorChain(links: [
             link("ʿIkrimah ibn Sulaymān", "عِكرِمَةُ بنُ سُلَيمَانَ", diedAbout(200, "816")),
-            link("Ismāʿīl al-Qusṭ and Shibl ibn ʿAbbād", "إِسمَاعِيلُ القُسطُ وَشِبلُ بنُ عَبَّادٍ", diedText("170 / 148", "786–87 / 765–66")),
+            link("Ismāʿīl al-Qusṭ and Shibl ibn ʿAbbād", "إِسمَاعِيلُ القُسطُ وَشِبلُ بنُ عَبَّادٍ", String(localized: "d. \("170 / 148".localizedDigits) AH")),
         ], students: [
             student("Abū Rabīʿah Muḥammad ibn Isḥāq", "أَبُو رَبِيعَةَ مُحَمَّدُ بنُ إِسحَاقَ", died(294, "906–07")),
             student("Ibn al-Ḥubāb", "ابنُ الحُبَابِ", died(301, "913–14")),
@@ -337,11 +314,11 @@ enum QiraatIsnad {
     // MARK: - The chains as layers
 
     private static func imamNode(_ master: QiraahMasterProfile) -> IsnadNode {
-        IsnadNode(name: master.id.localizedDisplay, arabic: master.arabic, detail: master.city.localizedDisplay + JoinSeparator.dot + master.lifespan, role: .imam)
+        IsnadNode(name: master.id.localizedDisplay, arabic: master.arabic, detail: master.city.localizedDisplay + JoinSeparator.dot + master.years, role: .imam)
     }
 
     private static func narratorNode(_ narrator: RiwayahNarratorProfile, highlighted: Bool) -> IsnadNode {
-        IsnadNode(name: narrator.name.localizedDisplay, arabic: narrator.arabic, detail: narrator.city.localizedDisplay + JoinSeparator.dot + narrator.lifespan,
+        IsnadNode(name: narrator.name.localizedDisplay, arabic: narrator.arabic, detail: narrator.city.localizedDisplay + JoinSeparator.dot + narrator.years,
                   role: highlighted ? .narrator : .student)
     }
 
@@ -486,7 +463,7 @@ struct QiraatIsnadIndexView: View {
                     }) {
                         NavigationLink(destination: LazyDestination { QiraatIsnadPage(masterID: master.id) }) {
                             QiraatProfileRow(title: String(localized: "The reading of \(master.id.localizedDisplay)"), arabic: master.arabic,
-                                             detail: master.city.localizedDisplay + JoinSeparator.dot + master.lifespan, ordinal: nil, systemImage: "point.3.connected.trianglepath.dotted")
+                                             detail: master.city.localizedDisplay + JoinSeparator.dot + master.years, ordinal: nil, systemImage: "point.3.connected.trianglepath.dotted")
                         }
                         ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
                             NavigationLink(destination: LazyDestination { QiraatIsnadPage(narratorTag: narrator.id) }) {
@@ -494,7 +471,7 @@ struct QiraatIsnadIndexView: View {
                                                  detail: (QiraatIsnad.readsDirectly(narrator: narrator.id)
                                                      ? String(localized: "Read on \(master.id.localizedDisplay) himself")
                                                      : String(localized: "Through the students of \(master.id.localizedDisplay)"))
-                                                     + JoinSeparator.dot + narrator.lifespan,
+                                                     + JoinSeparator.dot + narrator.years,
                                                  ordinal: nil, systemImage: "link")
                             }
                         }
@@ -516,6 +493,8 @@ struct QiraatIsnadIndexView: View {
 struct QiraatIsnadPage: View {
     var masterID: String? = nil
     var narratorTag: String? = nil
+    /// A door to the other nineteen, where the page is not reached from their list.
+    var offersEvery = false
 
     private var title: String {
         if let narratorTag, let narrator = QiraatProfiles.narrator(tag: narratorTag) { return narrator.riwayahName }
@@ -552,6 +531,14 @@ struct QiraatIsnadPage: View {
         List {
             QiraatIsnadSection(title: title, subtitle: subtitle, sentence: sentence, chain: chain)
                 .themedListRowBackground()
+            if offersEvery {
+                Section {
+                    NavigationLink(destination: LazyDestination { QiraatIsnadIndexView() }) {
+                        SettingsRowLabel(title: String(localized: "Chains to the Prophet ﷺ"), systemImage: "point.3.connected.trianglepath.dotted")
+                    }
+                }
+                .themedListRowBackground()
+            }
         }
         .applyConditionalListStyle()
         .compactListSectionSpacing()
@@ -623,7 +610,7 @@ struct QiraatTree {
                                  names: chain.teachers.map(\.name), masterID: master.id, row: 2), under: above)
             }
             let imam = add(Node(kind: .imam, arabic: master.arabic, english: master.id.localizedDisplay,
-                                detail: master.city.localizedDisplay + JoinSeparator.dot + master.lifespan,
+                                detail: master.city.localizedDisplay + JoinSeparator.dot + master.years,
                                 masterID: master.id, row: 3), under: above)
             // The links from the imam down, a link two narrators share drawn once.
             var links: [String: Int] = [:]
@@ -643,7 +630,7 @@ struct QiraatTree {
                     deepestLink = max(deepestLink, depth + 1)
                 }
                 let node = add(Node(kind: .narrator, arabic: narrator.arabic, english: narrator.name.localizedDisplay,
-                                    detail: narrator.lifespan, masterID: master.id,
+                                    detail: narrator.years, masterID: master.id,
                                     narratorTag: narratorTag), under: at)
                 if narratorTag == canonical { leaf = node }
             }

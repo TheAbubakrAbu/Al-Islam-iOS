@@ -598,6 +598,7 @@ struct ArabicView: View {
                 // own title (`groupingPill`), as the Quran's sort stands beside its surahs.
                 SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
                           placeholder: String(localized: "Search letters"))
+                .givesWayToSavedSelection(.letters)
                 .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -688,10 +689,11 @@ struct ArabicView: View {
                 icon: "star.fill",
                 accentTitle: true,
                 isExpanded: $showFavoriteLetters,
-                onShuffle: { openDoor { if let letter = favorites.randomElement() { gridSelection = letter } } }
+                onShuffle: { openDoor { if let letter = favorites.randomElement() { gridSelection = letter } } },
+                selectButton: SavedSelectButton(.letters, ids: favorites.map(\.letter))
             )) {
                 if showFavoriteLetters {
-                    letterCollection(favorites)
+                    letterCollection(favorites, saved: .letters)
                 }
             }
             #else
@@ -790,7 +792,7 @@ struct ArabicView: View {
     /// Every letter section renders through here, so list and grid can never fall out of sync on *which*
     /// letters a section contains - only on how they're drawn.
     @ViewBuilder
-    private func letterCollection(_ letters: [LetterData]) -> some View {
+    private func letterCollection(_ letters: [LetterData], saved: SavedKind? = nil) -> some View {
         #if os(watchOS)
         // Tiles, right to left as the alphabet runs: 28 rows were nine screens of it. The whole grid is
         // one List row, so its tiles write the one `door`.
@@ -829,6 +831,7 @@ struct ArabicView: View {
                         onTap: { openDoor { gridSelection = letter } }
                     )
                     .equatable()
+                    .picksSaved(saved, id: letter.letter, name: letter.letter, isTile: true)
                 }
             }
             .padding(.horizontal, -8)
@@ -837,7 +840,10 @@ struct ArabicView: View {
             // the -8 leaves at the sides. -6 squares all four up at 9pt.
             .padding(.vertical, -6)
         } else {
-            ForEach(letters) { letterRow(for: $0) }
+            ForEach(letters) { letter in
+                letterRow(for: letter)
+                    .picksSaved(saved, id: letter.letter, name: letter.letter)
+            }
         }
         #else
         ForEach(letters) { letterRow(for: $0) }

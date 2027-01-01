@@ -431,7 +431,7 @@ enum GrammarWordFacts {
     }
 
     /// A token without the stop signs the lessons' quotes leave out (`Scripts/verify_grammar_quotes.py`).
-    private static func withoutStops(_ token: String) -> String {
+    static func withoutStops(_ token: String) -> String {
         String(String.UnicodeScalarView(token.unicodeScalars.filter {
             !(0x06D6...0x06DB).contains($0.value) && $0.value != 0x06DE && $0.value != 0x06E9
         }))

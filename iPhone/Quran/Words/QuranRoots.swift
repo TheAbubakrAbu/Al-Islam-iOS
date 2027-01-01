@@ -6,8 +6,8 @@ import SwiftUI
 // ones are most common in the Quran and allow me to see words with other than 3 letters like 2 or 4").
 //
 // Two packs, built and checked by Scripts/build_quran_roots.py: `QuranRoots.json.xz` has a line for each of
-// the 1,642 roots, and a second one, how the meaning runs through its words, for a root with three forms or
-// more. `QuranWordList.json.xz` has all the dictionary words, counted as Quran Words counts its 500, so a word
+// the 1,642 roots, and a second one, how the meaning runs through its words, or how the Quran uses its one word;
+// and what the names and nouns without a root are. `QuranWordList.json.xz` has all the dictionary words, counted as Quran Words counts its 500, so a word
 // has one count everywhere. The lines are the app's own, checked against Ibn Faris and ar-Raghib. A place that
 // shows a root reads its meaning here and nowhere else.
 
@@ -16,7 +16,7 @@ import SwiftUI
 struct RootMeaning: Hashable {
     /// "To cover a thing; so to disbelieve, covering over the truth."
     let meaning: String
-    /// How it runs through the root's words, or empty: "kāfir covers the truth; kaffārah covers a sin".
+    /// How it runs through the root's words, or how the Quran uses its one word: "kāfir covers the truth; kaffārah covers a sin".
     let words: String
 }
 
@@ -27,7 +27,26 @@ final class RootMeaningStore: @unchecked Sendable {
     private let lock = NSLock()
     private var byID: [RootMeaning]?
     private var idByLetters: [String: Int] = [:]
+    private var rootless: [RootlessWord] = []
+    private var rootlessByLemma: [Int: Int] = [:]
+    private var rootlessByPlace: [WordLocation: Int] = [:]
+    private var rootlessByKey: [String: Int] = [:]
     private var failed = false
+
+    /// What a name or a noun without a root is; nil for every other word.
+    func rootlessWord(at location: WordLocation) -> RootlessWord? {
+        guard load() != nil else { return nil }
+        let lemma = MorphologyStore.shared.lemma(surah: location.surah, ayah: location.ayah, token: location.token)?.id
+        lock.lock(); defer { lock.unlock() }
+        return (lemma.flatMap { rootlessByLemma[$0] } ?? rootlessByPlace[location]).map { rootless[$0] }
+    }
+
+    /// The same, by the word's key in the list of every word.
+    func rootlessWord(key: String) -> RootlessWord? {
+        guard load() != nil else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        return rootlessByKey[key].map { rootless[$0] }
+    }
 
     /// The meaning of a root by its id in the morphology table.
     func meaning(ofRoot id: Int) -> RootMeaning? {
@@ -47,6 +66,10 @@ final class RootMeaningStore: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         byID = nil
         idByLetters = [:]
+        rootless = []
+        rootlessByLemma = [:]
+        rootlessByPlace = [:]
+        rootlessByKey = [:]
         failed = false
     }
 
@@ -67,12 +90,20 @@ final class RootMeaningStore: @unchecked Sendable {
         if let byID { lock.unlock(); return byID }
         if failed { lock.unlock(); return nil }
         lock.unlock()
-        let rows = (ThemesPack.json("QuranRoots") as? [String: Any])?["roots"] as? [[String]]
+        let pack = ThemesPack.json("QuranRoots") as? [String: Any]
+        let rows = pack?["roots"] as? [[String]]
+        let nameless = (pack?["rootless"] as? [[Any]] ?? []).compactMap(RootlessWord.init(row:))
         let parsed = rows.map { $0.map { RootMeaning(meaning: $0.count > 1 ? $0[1] : "", words: $0.count > 2 ? $0[2] : "") } }
         lock.lock(); defer { lock.unlock() }
         if let byID { return byID }
         guard let rows, let parsed, !parsed.isEmpty else { failed = true; return nil }
         idByLetters = Dictionary(rows.enumerated().map { (Self.key($1.first ?? ""), $0 + 1) }, uniquingKeysWith: { first, _ in first })
+        rootless = nameless
+        for (index, word) in nameless.enumerated() {
+            rootlessByKey[word.key] = index
+            word.lemmas.forEach { rootlessByLemma[$0] = index }
+            word.places.forEach { rootlessByPlace[$0] = index }
+        }
         byID = parsed
         return parsed
     }
@@ -102,6 +133,284 @@ struct RootMeaningLines: View {
             .leftToRightContent()
             .accessibilityElement(children: .combine)
         }
+    }
+}
+
+// MARK: - Words without a root
+
+/// A name or a noun no root is recorded for (Abu, 2026-12-31: "for ajami words like firaun that don't have a root
+/// can you mention it's a foreign word and explain if it has damma or fatha rather than a kasra why").
+struct RootlessWord {
+    enum Kind: String {
+        case name, word, debated, proper, arabic
+
+        var title: String {
+            switch self {
+            case .name: return String(localized: "Foreign name")
+            case .word: return String(localized: "Borrowed word")
+            case .debated: return String(localized: "Foreign or Arabic")
+            case .proper: return String(localized: "Proper name")
+            case .arabic: return String(localized: "Arabic word")
+            }
+        }
+
+        /// Why it has no root. Every scholar grants the foreign names; on the other words they differ, and this says so.
+        var reason: String {
+            switch self {
+            case .name: return String(localized: "It came into Arabic from another language, so it has no Arabic root.")
+            case .word: return String(localized: "The Arabs took it from another language and made it their own before the Quran came down. Some great scholars, ash-Shāfiʿī among them, count such words as Arabic.")
+            case .debated: return String(localized: "Scholars differ over whether it came from another language, so no root is recorded for it here.")
+            case .proper: return String(localized: "It names one person, people or place, and no root is recorded for it here.")
+            case .arabic: return String(localized: "No root is recorded for it here.")
+            }
+        }
+    }
+
+    /// Why its last mark is what it is.
+    enum Ending: String {
+        case foreign, either, feminine, verb, aan, plural, long
+        case alif, short, al, full
+
+        /// No tanween, and a fatha where another noun has a kasra (ٱلۡمَمۡنُوعُ مِنَ ٱلصَّرۡفِ).
+        var refusesKasra: Bool {
+            switch self {
+            case .foreign, .either, .feminine, .verb, .aan, .plural, .long: return true
+            case .alif, .short, .al, .full: return false
+            }
+        }
+
+        var reason: String {
+            switch self {
+            case .foreign: return String(localized: "It never takes tanwīn or a kasrah, because two things meet in it: it is a name, and it is foreign.")
+            case .either: return String(localized: "It never takes tanwīn or a kasrah, however it is explained: it is a name, and a second mark goes with that, foreign or not.")
+            case .feminine: return String(localized: "It never takes tanwīn or a kasrah, because two things meet in it: it is a name, and it counts as feminine, as the names of women, cities, tribes and the Fire do.")
+            case .verb: return String(localized: "It never takes tanwīn or a kasrah, because two things meet in it: it is a name, and it has the shape of a verb, like yaktubu, he writes.")
+            case .aan: return String(localized: "It never takes tanwīn or a kasrah, because two things meet in it: it is a name, and it ends in an added -ān.")
+            case .plural: return String(localized: "It never takes tanwīn or a kasrah, because it is a plural of the long pattern: an alif in the middle, and two letters or more after it.")
+            case .long: return String(localized: "It never takes tanwīn or a kasrah, because it ends in a long -āʾ, a mark of the feminine.")
+            case .alif: return String(localized: "It ends in an alif, and an alif cannot carry a vowel. So no ḍammah, fatḥah or kasrah ever shows on it, whatever its job in the sentence.")
+            case .short: return String(localized: "It takes tanwīn and every ending, the kasrah too. A foreign name loses them only when it is longer than three letters. This one has three, with a quiet one in the middle.")
+            case .al: return String(localized: "It has al- in front, so it takes every ending, the kasrah too. Al- belongs to nouns alone.")
+            case .full: return String(localized: "It takes tanwīn and every ending, the kasrah too. It is not a name, and being foreign changes no ending by itself.")
+            }
+        }
+
+        /// The grammarians' own reason, one step further.
+        var why: String? {
+            switch self {
+            case .foreign, .either, .feminine, .verb, .aan:
+                return String(localized: "Two such marks make a noun act like a verb, and a verb takes neither of them. So where another noun has a kasrah, this one has a fatḥah.")
+            case .plural, .long:
+                return String(localized: "That one mark is enough to make a noun act like a verb, and a verb takes neither of them. So where another noun has a kasrah, this one has a fatḥah.")
+            case .alif, .short, .al, .full: return nil
+            }
+        }
+    }
+
+    enum Job: String {
+        case subject, predicate, object, inna, except, preposition, owner, joined, same
+
+        var title: String {
+            switch self {
+            case .subject: return String(localized: "The subject")
+            case .predicate: return String(localized: "The predicate")
+            case .object: return String(localized: "The object")
+            case .inna: return String(localized: "After inna")
+            case .except: return String(localized: "After \u{201C}except\u{201D}")
+            case .preposition: return String(localized: "After a preposition")
+            case .owner: return String(localized: "After the noun it completes")
+            case .joined: return String(localized: "Joined by \u{201C}and\u{201D}")
+            case .same: return String(localized: "Naming the word before it")
+            }
+        }
+
+        /// Where a noun takes a kasra.
+        var callsForKasra: Bool { self == .preposition || self == .owner }
+    }
+
+    /// The word in an ayah, last in its phrase.
+    struct Example: Identifiable {
+        let job: Job
+        let mark: String
+        let phrase: String
+        let location: WordLocation
+
+        var id: String { job.rawValue + location.id }
+
+        func markTitle(_ ending: Ending) -> String {
+            switch mark {
+            case "damma": return String(localized: "Ḍammah")
+            case "fatha": return ending.refusesKasra && job.callsForKasra ? String(localized: "Fatḥah, not kasrah") : String(localized: "Fatḥah")
+            case "kasra": return String(localized: "Kasrah")
+            case "dammatayn": return String(localized: "Ḍammah with tanwīn")
+            case "fathatayn": return String(localized: "Fatḥah with tanwīn")
+            case "kasratayn": return String(localized: "Kasrah with tanwīn")
+            default: return String(localized: "No mark shows")
+            }
+        }
+    }
+
+    let key: String
+    let lemmas: [Int]
+    let places: [WordLocation]
+    let kind: Kind
+    let ending: Ending?
+    let note: String
+    let examples: [Example]
+
+    init?(row: [Any]) {
+        guard row.count == 7, let key = row[0] as? String, let lemmas = row[1] as? [Int], let places = row[2] as? [[Int]],
+              let kind = (row[3] as? String).flatMap(Kind.init(rawValue:)), let ending = row[4] as? String,
+              let note = row[5] as? String, let examples = row[6] as? [[Any]] else { return nil }
+        self.key = key
+        self.lemmas = lemmas
+        self.places = places.compactMap { $0.count == 3 ? WordLocation(surah: $0[0], ayah: $0[1], token: $0[2]) : nil }
+        self.kind = kind
+        self.ending = Ending(rawValue: ending)
+        self.note = note
+        self.examples = examples.compactMap { cells in
+            guard cells.count == 6, let job = (cells[0] as? String).flatMap(Job.init(rawValue:)), let mark = cells[1] as? String,
+                  let phrase = cells[2] as? String, let surah = cells[3] as? Int, let ayah = cells[4] as? Int, let token = cells[5] as? Int
+            else { return nil }
+            return Example(job: job, mark: mark, phrase: phrase, location: WordLocation(surah: surah, ayah: ayah, token: token))
+        }
+    }
+}
+
+/// Why the word's last mark is what it is: the reason in a sentence or two, the word itself in up to three ayahs, and
+/// the lesson. A tap on an ayah moves the card there.
+struct RootlessEndingCard: View {
+    let word: RootlessWord
+    let fontName: String
+    let onOpenWord: (WordLocation) -> Void
+
+    var body: some View {
+        if let ending = word.ending {
+            StudyCard(title: String(localized: "WHY IT ENDS THIS WAY"), isLead: true) {
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(ending.reason)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        if let why = ending.why {
+                            Text(why)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+
+                    RootlessEndingExamples(word: word, fontName: fontName, onOpenWord: onOpenWord)
+
+                    if ending != .alif {
+                        GrammarLessonDoor(topic: .diptotes)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The word in up to three ayahs, each with the ending its job gives it there. A tap moves the card to that ayah.
+struct RootlessEndingExamples: View {
+    @Environment(\.appearance) private var appearance
+
+    let word: RootlessWord
+    let fontName: String
+    let onOpenWord: (WordLocation) -> Void
+
+    var body: some View {
+        if let ending = word.ending, !word.examples.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(Array(word.examples.enumerated()), id: \.element.id) { index, example in
+                    if index > 0 { Divider() }
+                    row(example, ending: ending)
+                }
+            }
+        }
+    }
+
+    private func row(_ example: RootlessWord.Example, ending: RootlessWord.Ending) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            onOpenWord(example.location)
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(example.markTitle(ending))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(verbatim: "\(example.job.title) · \(example.location.ayahKey)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(painted(example.phrase))
+                    .font(.custom(fontName, size: 24))
+                    .arabicFontDesign(custom: true)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(Text("Opens the word in the Quran"))
+    }
+
+    /// The word itself in the accent, whatever stands before it plain.
+    private func painted(_ phrase: String) -> AttributedString {
+        let words = phrase.split(separator: " ").map(String.init)
+        var before = AttributedString(words.dropLast().map { $0 + " " }.joined())
+        before.foregroundColor = Color.primary
+        var own = AttributedString(words.last ?? "")
+        own.foregroundColor = appearance.accent
+        return before + own
+    }
+}
+
+/// The way from a word's card to the grammar lesson that explains it.
+struct GrammarLessonDoor: View {
+    @Environment(\.appearance) private var appearance
+
+    let topic: ArabicGrammarTopic
+
+    var body: some View {
+        NavigationLink {
+            LazyDestination { topic.pagedDestination }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "graduationcap")
+                Text("Lesson: \(topic.title)")
+                    .fontWeight(.medium)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                Image(systemName: "chevron.forward")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .font(.subheadline)
+            .foregroundColor(appearance.accent)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(appearance.accent.opacity(0.10))
+            )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+extension RootOccurrencesView {
+    /// A root's own page, from its id alone.
+    init(rootID: Int) {
+        self.init(title: String(localized: "Root \(MorphologyStore.shared.root(id: rootID)?.letters ?? "")"),
+                  locations: MorphologyStore.shared.occurrences(ofRoot: rootID), rootID: rootID)
     }
 }
 
@@ -280,12 +589,13 @@ final class LexiconShelf: @unchecked Sendable {
     init(_ lexicon: QuranLexicon) {
         self.lexicon = lexicon
         wordKeys = lexicon.words.map {
-            Self.fold([$0.word.arabic, $0.word.meaning, $0.reading, $0.word.root, $0.word.root.replacingOccurrences(of: " ", with: "")])
+            Self.fold([$0.word.meaning, $0.reading, Self.typed($0.word.root)], arabic: [$0.word.arabic])
         }
         // A root is found by its letters, its meaning and any of its words: "book" and كتاب both find ك ت ب.
         rootKeys = lexicon.roots.map { root in
-            Self.fold([root.letters, root.letters.replacingOccurrences(of: " ", with: ""), root.meaning.meaning, root.meaning.words]
-                + lexicon.words(ofRoot: root.id).flatMap { [$0.word.arabic, $0.word.meaning] })
+            let words = lexicon.words(ofRoot: root.id)
+            return Self.fold([Self.typed(root.letters), root.meaning.meaning, root.meaning.words] + words.map(\.word.meaning),
+                             arabic: words.map(\.word.arabic))
         }
         rootAlphabet = lexicon.roots.map { Self.alphabetical($0.letters) }
         wordAlphabet = lexicon.words.map { Self.alphabetical($0.word.arabic) }
@@ -293,11 +603,13 @@ final class LexiconShelf: @unchecked Sendable {
 
     func answer(_ query: LexiconQuery) -> Answer {
         var answer = Answer()
-        let terms = IslamArticles.fold(query.text).split(separator: " ").map(String.init)
+        var terms = IslamArticles.fold(query.text).split(separator: " ").map(String.init)
+        // Letters typed apart are one root: "ك ت ب" is كتب, not every root with those three somewhere in it.
+        if terms.count > 1, terms.allSatisfy({ $0.count == 1 }) { terms = [terms.joined()] }
         switch query.side {
         case .roots:
             answer.roots = ordered(lexicon.roots, keys: rootKeys, alphabet: rootAlphabet, letters: \.letterCount, uses: \.uses, query, terms) {
-                [$0.letters.replacingOccurrences(of: " ", with: ""), $0.meaning.meaning]
+                [Self.typed($0.letters), $0.meaning.meaning]
             }
             if answer.roots.isEmpty, !terms.isEmpty { answer.onTheOtherSide = Self.count(wordKeys, terms) }
         case .words:
@@ -334,7 +646,16 @@ final class LexiconShelf: @unchecked Sendable {
         keys.reduce(0) { $0 + (terms.allSatisfy($1.contains) ? 1 : 0) }
     }
 
-    private static func fold(_ parts: [String]) -> String { IslamArticles.fold(parts.joined(separator: " ")) }
+    /// The Quran's words are kept with their small alif read both ways: كِتَٰب is found by كتاب too.
+    private static func fold(_ parts: [String], arabic: [String]) -> String {
+        IslamArticles.fold(parts.joined(separator: " ")) + "\n" + IslamArticles.foldedArabicLanes(arabic.joined(separator: " "))
+    }
+
+    /// A root as it may be typed: apart or together, and its hamza as an alif (اله for ء ل ه).
+    private static func typed(_ letters: String) -> String {
+        let alif = letters.replacingOccurrences(of: "ء", with: "ا")
+        return alif + " " + alif.replacingOccurrences(of: " ", with: "")
+    }
 
     /// The letters alone in an order that sorts as the alphabet does: every hamza with the alif, ة with the haa,
     /// ى with the yaa. The rest already stand in Unicode as they stand in the alphabet.
@@ -364,8 +685,8 @@ struct QuranLexiconView: View {
     @State private var answer = LexiconShelf.Answer()
     @State private var studied: QuranWord?
 
-    init(side: LexiconQuery.Side = .roots) {
-        var query = LexiconQuery(side: side)
+    init(side: LexiconQuery.Side = .roots, text: String = "") {
+        var query = LexiconQuery(side: side, text: text)
         #if DEBUG
         // `-lexiconSide words -lexiconLetters 4 -lexiconOrder alphabetical -lexiconSearch mercy`, for screenshots.
         let arguments = ProcessInfo.processInfo.arguments
@@ -374,8 +695,8 @@ struct QuranLexiconView: View {
         }
         if let side = argument("-lexiconSide").flatMap(LexiconQuery.Side.init) { query.side = side }
         if let order = argument("-lexiconOrder").flatMap(LexiconQuery.Order.init) { query.order = order }
-        query.letters = argument("-lexiconLetters").flatMap(Int.init)
-        query.text = argument("-lexiconSearch") ?? ""
+        if let letters = argument("-lexiconLetters").flatMap(Int.init) { query.letters = letters }
+        if let text = argument("-lexiconSearch") { query.text = text }
         #endif
         _query = State(initialValue: query)
     }
@@ -480,10 +801,7 @@ struct QuranLexiconView: View {
     private var rootsSection: some View {
         Section {
             ForEach(answer.roots) { root in
-                NavigationLink(destination: LazyDestination {
-                    RootOccurrencesView(title: String(localized: "Root \(root.letters)"),
-                                        locations: MorphologyStore.shared.occurrences(ofRoot: root.id), rootID: root.id)
-                }) {
+                NavigationLink(destination: LazyDestination { RootOccurrencesView(rootID: root.id) }) {
                     QuranRootRow(root: root, showsRank: showsRanks)
                 }
             }

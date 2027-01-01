@@ -316,6 +316,14 @@ struct TajweedFoundationsView: View {
                         TajweedFoundationsHero(open: $heroTopic)
                             .articleCardRow()
                     }
+
+                    #if HAS_QURAN
+                    if TajweedLessonsStore.isBundled {
+                        WhoItIsForSection(text: String(localized: "A quick overview, for those who know some tajwīd already, and for teachers with a student beside them.")) {
+                            courseRow
+                        }
+                    }
+                    #endif
                     #endif
 
                     ForEach(TajweedTopic.Group.allCases, id: \.self) { group in
@@ -431,9 +439,11 @@ struct TajweedFoundationsView: View {
         Section {
             #if HAS_QURAN
             if TajweedLessonsStore.isBundled {
-                courseRow
+                // On the phone the course's door stands at the top, in WHO IT IS FOR.
                 #if os(iOS)
                 practiceRow
+                #else
+                courseRow
                 #endif
             }
             #endif
@@ -446,15 +456,14 @@ struct TajweedFoundationsView: View {
         }
     }
 
-    /// The rows `alsoInTheAppSection` draws on this platform: the course, its practice, the legend and
-    /// the rule counts come with the Quran reader; the two letter indexes and the four articles are
+    /// The rows `alsoInTheAppSection` draws on this platform: the course (on the watch), its practice, the legend
+    /// and the rule counts come with the Quran reader; the two letter indexes and the four articles are
     /// everywhere.
     private static var alsoInTheAppCount: Int {
         var count = 2 + 4
         #if HAS_QURAN
         if TajweedLessonsStore.isBundled { count += 1 }
         #if os(iOS)
-        if TajweedLessonsStore.isBundled { count += 1 }
         count += 2
         #endif
         #endif
@@ -527,8 +536,9 @@ struct TajweedFoundationsView: View {
     }
 
     private var courseLabel: some View {
-        TajweedLinkLabel(systemImage: "graduationcap.fill", title: String(localized: "Tajweed Course"),
-                         caption: String(localized: "The same rules taught in order, lesson by lesson, with ayahs to play and a quiz in each"))
+        TajweedLinkLabel(systemImage: "graduationcap.fill",
+                         title: WatchMetric.pick(String(localized: "New to Tajwīd? Take the Course"), watch: String(localized: "Tajweed Course")),
+                         caption: String(localized: "It starts from the very beginning and teaches every rule in order"))
     }
 
     #if os(iOS)
@@ -680,6 +690,29 @@ struct TajweedLinkLabel: View {
 }
 
 #if os(iOS)
+/// Right under the card of a Foundations and a Course: who the page is for, in a sentence, and the door to the other
+/// one (Abu, 2027-01-01: "explain foundations are mostly for those already familiar or who just want to skim and get a
+/// quick overview or for teachers ... while the course itself is a whole beginner course"). One look for grammar and
+/// for tajweed. The sentence is a row of its own, so it stays readable when the door greys out.
+struct WhoItIsForSection<Door: View>: View {
+    let text: String
+    @ViewBuilder let door: () -> Door
+
+    var body: some View {
+        Section {
+            Text(text)
+                .font(.subheadline)
+                .foregroundColor(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 2)
+
+            door()
+        } header: {
+            ResourceSectionHeader(String(localized: "WHO IT IS FOR"), icon: "person.2")
+        }
+    }
+}
+
 /// The index's opening card (`ResourceHero`), the way Pillars & Beliefs opens on its building: the
 /// colors the tajweed mushaf paints, each one a door to the page that teaches the rule it marks. The
 /// swatch is the reader's own color for that rule (a custom pick included), so what you learn here is

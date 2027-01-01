@@ -347,7 +347,8 @@ struct RepeatCountMenuItems: View {
 #endif
 
 /// The parts of a dua or a dhikr that can be copied, under one caption: until 2026-12-21 three lines that
-/// each began with "Copy".
+/// each began with "Copy". Two and two since 2026-12-31: in a third of the row "Transliteration" was
+/// hyphenated ("Translitera-tion"), and it has no space to break at.
 struct CopyPartsMenuRow: View {
     let arabic: String
     let transliteration: String
@@ -355,14 +356,20 @@ struct CopyPartsMenuRow: View {
 
     var body: some View {
         MenuRow(String(localized: "Copy")) {
-            MenuRowButton(String(localized: "Arabic"), systemImage: "character.ar") {
+            MenuRowButton(String(localized: "Arabic"), systemImage: "character.ar", columns: 2) {
                 AppClipboard.copy(arabic.sentTashkeel)
             }
-            MenuRowButton(String(localized: "Transliteration"), systemImage: "character.textbox") {
+            MenuRowButton(String(localized: "Transliteration"), systemImage: "character.textbox", columns: 2) {
                 AppClipboard.copy(transliteration)
             }
-            MenuRowButton(String(localized: "Translation"), systemImage: "character.book.closed") {
+        }
+        MenuRow {
+            MenuRowButton(String(localized: "Translation"), systemImage: "character.book.closed", columns: 2) {
                 AppClipboard.copy(translation)
+            }
+            MenuRowButton(String(localized: "All"), systemImage: "doc.on.doc", columns: 2) {
+                AppClipboard.copy([arabic.sentTashkeel, transliteration, translation]
+                    .filter { !$0.isEmpty }.joined(separator: "\n\n"))
             }
         }
     }

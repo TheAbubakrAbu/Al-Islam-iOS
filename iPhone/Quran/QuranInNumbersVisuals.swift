@@ -776,7 +776,7 @@ struct AyahWaveform: View {
         if let top = run.words.indices.max(by: { run.words[$0] < run.words[$1] }) {
             lines.append(DataCallout.Line(value: String(localized: "Longest: ayah \(run.ids[top]), \(run.words[top]) words")))
         }
-        return DataCallout(String(localized: "Surah \(span.id), \(span.name)"), lines: lines)
+        return DataCallout(Surah.numbered(span.id, span.name), lines: lines)
     }
 
     private var spokenValue: String {
@@ -1040,7 +1040,7 @@ struct BrokenLettersDiagram: View {
             form.surahs.compactMap { surah -> MushafRibbon.Mark? in
                 guard let place = atlas.place(surah: surah, ayah: 1, middle: false), let span = atlas.span(surah) else { return nil }
                 return MushafRibbon.Mark(id: "\(surah)", place: place,
-                                         title: String(localized: "Surah \(surah), \(span.name)"),
+                                         title: Surah.numbered(surah, span.name),
                                          detail: "\(names(form)) · \(MushafAtlas.placeText(place))",
                                          lit: lit(form))
             }
@@ -1234,7 +1234,7 @@ struct RefrainGroupView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
-                Text(String(localized: "Surah \(group.id), \(group.name)"))
+                Text(verbatim: Surah.numbered(group.id, group.name))
                     .font(.subheadline.weight(.semibold))
                 Spacer(minLength: 8)
                 CountPill(count: group.ayahs, countText: String(localized: "\(group.ayahs) ayahs"))

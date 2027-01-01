@@ -323,11 +323,15 @@ struct MoonEntryView: View {
                             .minimumScaleFactor(0.6)
                     }
                 }
+                // Its own height: the phase and its lines were squeezed to make the arc taller, the title at two
+                // thirds of its size and the date smaller than the city under it (2027-01-01).
+                .fixedSize(horizontal: false, vertical: true)
 
                 // The day's solar arc along the bottom - the moon row above keeps its layout and
                 // just yields the widget's spare bottom height.
                 SolarArcGraph(entry: entry, skyStyle: skyStyle, compact: true)
-                    .frame(minHeight: 20, maxHeight: .infinity)
+                    .frame(minHeight: 12, maxHeight: .infinity)
+                    .layoutPriority(-1)
             }
         } else {
             VStack(spacing: 6) {
@@ -433,7 +437,7 @@ struct SolarMoonBoardEntryView: View {
                 // Pinned to both edges: spacers only BETWEEN the columns (the tracker's rule). The
                 // columns shrink as one, never a long name on its own (`WidgetShrinkTogether`).
                 WidgetShrinkTogether { lastGuard in
-                    HStack(alignment: .top, spacing: 0) {
+                    HStack(alignment: .bottom, spacing: 0) {
                         ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
                             if index > 0 { Spacer(minLength: 4) }
                             prayerColumn(prayer, lastGuard: lastGuard)
@@ -441,6 +445,8 @@ struct SolarMoonBoardEntryView: View {
                     }
                 }
             }
+            // A widget cannot scroll: past this size the moon's line and the day's columns were cut.
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
         } else {
             PrayerWidgetEmptyState(tint: entry.accentColor.color, skyStyle: skyStyle)
         }

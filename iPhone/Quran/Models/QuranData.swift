@@ -224,6 +224,14 @@ struct Surah: Codable, Identifiable, Equatable {
     /// rounded so the 114 add up to the Quran's 604 pages (`SurahPageLength`).
     var pageLengthTwelfths: Int { SurahPageLength.twelfths(surahID: id) ?? pageCount * 12 }
 
+    /// "2. Al-Baqarah": the one way a surah's number and name stand side by side, in every list, title and menu. They were
+    /// written four ways ("2 Al-Baqarah", "2 - Al-Baqarah", "2: Al-Baqarah"; Abu, 2027-01-01: "can we have some
+    /// consistency with how we use numbers").
+    var numberedName: String { Self.numbered(id, displayName) }
+
+    /// The same for a surah known by its number and a name already chosen (a record, a chart's own list).
+    static func numbered(_ id: Int, _ name: String) -> String { "\(id). \(name)".localizedDigits }
+
     /// "¾ Page", "1 Page", "2⅓ Pages".
     var pageCountLabel: String {
         #if os(iOS)
@@ -5742,10 +5750,14 @@ final class QuranData: ObservableObject {
             if let booleanQuery, booleanQuery.groups.isEmpty { return [] }
 
             let useArabic = raw.containsArabicLetters
+            // The marks typed, where they decide what is found.
+            let marks = scope?.letters == nil ? decidingMarks(raw) : nil
 
             if let booleanQuery {
                 let found = booleanSearchResults(booleanQuery, useArabic: useArabic, heard: false, limit: limit,
-                                                 offset: offset, scope: scope, descending: descending)
+                                                 offset: offset, scope: scope, descending: descending, marks: marks)
+                // The letters are in the Quran with the marks typed: where they are not in this scope, nothing is.
+                if marks != nil { return found }
                 // Nothing at all (and not only nothing more): a word may have been typed from the ear.
                 guard found.isEmpty, useArabic, scope?.letters == nil, booleanQuery.mayBeHeard,
                       offset == 0 || booleanSearchResults(booleanQuery, useArabic: true, heard: false, limit: 1,
@@ -5765,9 +5777,10 @@ final class QuranData: ObservableObject {
                 limit: limit,
                 offset: offset,
                 scope: scope,
-                descending: descending
+                descending: descending,
+                marks: marks
             )
-            guard useArabic, typed.isEmpty else { return typed }
+            guard useArabic, typed.isEmpty, marks == nil else { return typed }
             // The typed spelling found nothing (on a later page: possibly just ran out, so ask once
             // more from the top). Then the spellings the mushaf uses for it, the first that occurs:
             // شيئا found none of the 76 ayahs with شَيۡـًٔا, موسي none of موسى's (2026-10-04, see
@@ -5775,6 +5788,14 @@ final class QuranData: ObservableObject {
             if offset > 0, !regularSearchResults(for: q, rawQuery: raw, silentQuery: silentQuery, useArabic: true,
                                                  limit: 1, offset: 0, scope: scope).isEmpty {
                 return typed
+            }
+            // The same letters first, a hamza on any seat and a last ي for a ى (`SpelledOtherwise`).
+            if scope?.letters == nil, let spelled = SpelledOtherwise(raw) {
+                let found = lineSearchResults(limit: limit, offset: offset, scope: scope, descending: descending) { spelled.isIn($0) }
+                if !found.isEmpty { return found }
+                if offset > 0, !lineSearchResults(limit: 1, offset: 0, scope: scope, descending: false, holds: { spelled.isIn($0) }).isEmpty {
+                    return []
+                }
             }
             let settings = Settings.shared
             for spelling in SearchFoldTables.arabicQuerySpellings(of: raw) {
@@ -5788,11 +5809,40 @@ final class QuranData: ObservableObject {
             }
             // Last, the words as they are heard, without the letters that joining drops (نبأ بني for نَبَأَ ٱبۡنَيۡ).
             guard scope?.letters == nil, let heard = HeardSearch(raw) else { return typed }
-            return heardSearchResults(heard, limit: limit, offset: offset, scope: scope, descending: descending)
+            return lineSearchResults(limit: limit, offset: offset, scope: scope, descending: descending) { heard.isIn($0) }
+        }
+
+        /// What the last searches typed with marks came to, by riwayah and words: the page's find asks again on every step.
+        private static let marksAsked = NSCache<NSString, NSNumber>()
+
+        /// The marks of an Arabic search, where they decide what it finds: some ayah of the Quran has the typed letters with
+        /// those marks on them (`TashkeelRank.verdict`). Asked of the whole Quran whatever is searched, so the page, the surah and
+        /// the Quran count by one rule. Nil where no marks were typed or nothing fits them: then the letters alone are looked for.
+        func decidingMarks(_ raw: String) -> TashkeelRank.Query? {
+            guard raw.containsArabicLetters else { return nil }
+            let words = raw.removingAyahSearchOperators
+            guard let marks = TashkeelRank.Query(words) else { return nil }
+            let key = "\(displayQiraah ?? "")|\(words)" as NSString
+            if let known = Self.marksAsked.object(forKey: key) { return known.boolValue ? marks : nil }
+            let settings = Settings.shared, letters = settings.cleanSearch(words, whitespace: true)
+            guard !letters.isEmpty, !verseIndex.isEmpty else { return nil }
+            let silent = settings.cleanSearchIgnoringSilentArabicLetters(words, whitespace: true)
+            var decides = false
+            for (place, entry) in verseIndex.enumerated() {
+                if place & 0x1FF == 0, Task.isCancelled { return nil }
+                guard regularSearchEntryMatches(entry, cleanedQuery: letters, joinedQuery: nil, mushafQuery: nil, silentQuery: silent,
+                                                joinedSilentQuery: nil, hamzaFilter: nil, useArabic: true),
+                      TashkeelRank.verdict(marks, text: arabicText(of: entry)) == .agrees else { continue }
+                decides = true
+                break
+            }
+            Self.marksAsked.setObject(NSNumber(value: decides), forKey: key)
+            return decides ? marks : nil
         }
 
         private func booleanSearchResults(_ query: QuranBooleanQuery, useArabic: Bool, heard: Bool, limit: Int, offset: Int,
-                                          scope: QuranSearchScope?, descending: Bool = false) -> [VerseIndexEntry] {
+                                          scope: QuranSearchScope?, descending: Bool = false,
+                                          marks: TashkeelRank.Query? = nil) -> [VerseIndexEntry] {
             var filtered: [VerseIndexEntry] = []
             filtered.reserveCapacity(limit == .max ? 64 : min(limit, 64))
 
@@ -5810,6 +5860,7 @@ final class QuranData: ObservableObject {
                 guard matchesBooleanAyahSearch(entry: entry, useArabic: useArabic, query: query, lane: scope?.lane ?? .all,
                                                heard: heard ? HeardSearch.Line(arabicText(of: entry)) : nil),
                       holdsLetters(entry, scope) else { continue }
+                if let marks, TashkeelRank.verdict(marks, text: arabicText(of: entry)) == .differs { continue }
                 if skipped < offset { skipped += 1; continue }
                 filtered.append(entry)
                 if limit != .max, filtered.count >= limit { break }
@@ -5817,8 +5868,9 @@ final class QuranData: ObservableObject {
             return filtered
         }
 
-        private func heardSearchResults(_ heard: HeardSearch, limit: Int, offset: Int, scope: QuranSearchScope?,
-                                        descending: Bool) -> [VerseIndexEntry] {
+        /// The ayahs whose own Arabic passes `holds`, for the searches that read it and not the index.
+        private func lineSearchResults(limit: Int, offset: Int, scope: QuranSearchScope?, descending: Bool,
+                                       holds: (String) -> Bool) -> [VerseIndexEntry] {
             var results: [VerseIndexEntry] = []
             var skipped = 0
             var scanned = 0
@@ -5828,7 +5880,7 @@ final class QuranData: ObservableObject {
                 guard verseIndex.indices.contains(index) else { continue }
                 let entry = verseIndex[index]
                 if let scope, !scope.contains(surah: entry.surah, ayah: entry.ayah) { continue }
-                guard heard.isIn(arabicText(of: entry)) else { continue }
+                guard holds(arabicText(of: entry)) else { continue }
                 if skipped < offset { skipped += 1; continue }
                 results.append(entry)
                 if limit != .max, results.count >= limit { break }
@@ -5852,7 +5904,8 @@ final class QuranData: ObservableObject {
             limit: Int,
             offset: Int,
             scope: QuranSearchScope? = nil,
-            descending: Bool = false
+            descending: Bool = false,
+            marks: TashkeelRank.Query? = nil
         ) -> [VerseIndexEntry] {
             // Plain substring search, returned in mushaf order. Word and sentence boundaries don't matter - a
             // query matches anywhere it appears (e.g. "رب" inside "ربهم"). Use the `=` operator for whole-word
@@ -5908,6 +5961,7 @@ final class QuranData: ObservableObject {
                    !haystack.contains(cleanedQuery), ownQuery.isEmpty || !haystack.contains(ownQuery) { continue }
                 // Exact Letters, asked last: only what the folded text matched pays for reading its own.
                 guard holdsLetters(entry, scope) else { continue }
+                if let marks, TashkeelRank.verdict(marks, text: arabicText(of: entry)) == .differs { continue }
                 if skipped < offset {
                     skipped += 1
                     continue
@@ -7046,7 +7100,7 @@ final class QuranData: ObservableObject {
     /// start of a word in one of its three OWN names ("baq", "بقر"). `resolveSurahIdentifier` is far
     /// looser (any run of letters inside any alias), which suits "baq:255" but not a caller that
     /// turns a bare word into an offer: "رب" sits inside ربما, another name of al-Hijr, and the page
-    /// find bar offered "Go to Surah Al-Hijr" to someone searching for a word.
+    /// find bar offered "Go to 15. Al-Hijr" to someone searching for a word.
     func plainlyNames(_ raw: String, surah: Surah) -> Bool {
         let cleaned = settings.cleanSearch(raw, whitespace: true)
         guard !cleaned.isEmpty else { return false }

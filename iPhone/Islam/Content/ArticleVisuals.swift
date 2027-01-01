@@ -430,7 +430,7 @@ enum ArticleVisuals {
             .timeline([
                 ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "He taught the Companions each Ḥarf personally", "Jibrīl reviewed the Quran with him every year in Ramaḍān, and twice in the year he passed away."),
                 ArticleMoment("12 AH (633 CE) · About a year later", "Abū Bakr commissioned the first complete compilation", "The Quran was gathered into one manuscript."),
-                ArticleMoment("c. 25 AH (645 CE) · Caliphate of ʿUthmān", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkīl, and sent to all the major cities."),
+                ArticleMoment("About 25 AH (645 CE) · Caliphate of ʿUthmān", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkīl, and sent to all the major cities."),
                 ArticleMoment("From then on", "Carried by oral transmission", "What the copies carry is preserved through ijāzahs and chains of narration (isnād)."),
             ], title: "How the Aḥruf were preserved"),
         ]),
@@ -506,6 +506,20 @@ enum ArticleVisuals {
                 ArticleChainLink("The prayer of the prophets", "The Prophet ﷺ leads all the prophets in prayer"),
                 ArticleChainLink("The Ascension (Miʿrāj)", "He then ascends to the heavens"),
             ], caption: "Al-Isrāʾ wa-l-Miʿrāj at Masjid Al-Aqṣā"),
+        ]),
+        ArticleSection("WHO BUILT IT?", [
+            .tree("Who laid its foundation?", note: "The first view is the stronger one, and Allah knows best", branches: [
+                ArticleBranch("Yaʿqūb, or his grandfather Ibrāhīm", "Ibrāhīm raised the Kaʿbah with Ismāʿīl, so forty years fit his own lifetime or his grandson’s. Ibn Kathīr found it sound that Yaʿqūb was the one, and the Permanent Committee for Fatwā called that the likelier view."),
+                ArticleBranch("Ādam, or one of his children", "On this view Ādam founded the Kaʿbah, and he or a child of his founded al-Aqṣā forty years later. Ibn al-Jawzī allowed it and Ibn Ḥajar leaned to it. A report in Ibn Hishām’s Kitāb at-Tījān says Ādam was sent to Jerusalem to build it, but it is quoted without a chain, so it does not settle the matter."),
+                ArticleBranch("Sulaymān", "He lived many centuries after Ibrāhīm, so forty years cannot fit. He renewed a building that was already there and did not found it: this is what the Permanent Committee called the correct view."),
+            ]),
+            .timeline([
+                ArticleMoment("Forty years after the Kaʿbah", "Its foundation is laid", "By Yaʿqūb or Ibrāhīm, or on another view by Ādam or a child of his."),
+                ArticleMoment("Around the 10th century BCE", "Sulaymān rebuilds it", "By the Bible’s chronology, as historians usually reckon it."),
+                ArticleMoment("586 BCE and 70 CE", "It is destroyed twice", "By the Babylonians, and after it was built again, by the Romans."),
+                ArticleMoment("Around 637 CE", "Jerusalem opens to ʿUmar", "He builds a place of prayer at the front of the sanctuary."),
+                ArticleMoment("72 AH (691 CE)", "The Dome of the Rock", "Built by the caliph ʿAbd al-Malik. The great prayer hall at the south followed, in his time or his son al-Walīd’s, and has been repaired many times since."),
+            ], title: "Founded once, built many times"),
         ]),
         ArticleSection("REWARDS OF PRAYING IN MASJID AL-AQṢĀ", [
             .versus(ArticleVersus.Side("Not relied upon", caption: "The report of fifty thousand prayers for Masjid Al-Aqṣā (Sunan Ibn Mājah 1413). Its chain is weak (Ḍaʿīf)."),
@@ -807,7 +821,7 @@ enum ArticleVisuals {
             .timeline([
                 ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thābit wrote each passage as it was revealed, and Jibrīl reviewed it every Ramaḍān."),
                 ArticleMoment("12 AH (633 CE) · Abū Bakr", "Gathered into one manuscript", "After the Battle of Yamāmah, at the counsel of ʿUmar, Zayd ibn Thābit collected it from the written materials and the memorizers."),
-                ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kūfah, Baṣrah, Shām and Madinah."),
+                ArticleMoment("About 25 AH (645 CE) · ʿUthmān", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kūfah, Baṣrah, Shām and Madinah."),
             ], title: "Three stages of preservation"),
         ]),
         ArticleSection("FIRST COMPILATION UNDER ABŪ BAKR", [
@@ -3191,9 +3205,9 @@ enum ArticleVisuals {
             .sevenAndSeven,
             .timeline([
                 ArticleMoment("To 11 AH · The Prophet ﷺ", "He taught the Quran to his Companions", "Each of them read as he had been taught, and taught others the same way."),
-                ArticleMoment("c. 25 AH · ʿUthmān", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
+                ArticleMoment("About 25 AH · ʿUthmān", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
                 ArticleMoment("1st and 2nd centuries AH", "Imāms of recitation in every city", "Each chose his reading from what he had received, within his city’s copy."),
-                ArticleMoment("c. 300 AH · Ibn Mujāhid", "Kitāb as-Sabʿah", "Seven imāms, the first book to keep to those seven."),
+                ArticleMoment("About 300 AH · Ibn Mujāhid", "Kitāb as-Sabʿah", "Seven imāms, the first book to keep to those seven."),
                 ArticleMoment("d. 590 AH · ash-Shāṭibī", "The seven in verse", "Ḥirz al-Amānī, the poem students of the seven memorise to this day."),
                 ArticleMoment("d. 833 AH · Ibn al-Jazarī", "The ten", "An-Nashr, and the three readings set beside the seven: the standard since."),
             ], title: "From the Companions to the ten"),
@@ -3693,7 +3707,7 @@ enum ArticleVisuals {
             .timeline([
                 ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Zayd ibn Thābit was his scribe of revelation"),
                 ArticleMoment("12 AH (633 CE) · Abū Bakr", "Ordered the first collection of the Quran", "He chose Zayd ibn Thābit to collect it."),
-                ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
+                ArticleMoment("About 25 AH (645 CE) · ʿUthmān", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
                 ArticleMoment("Today", "The muṣḥaf every Muslim reads"),
             ], title: "How the Quran was gathered"),
         ]),

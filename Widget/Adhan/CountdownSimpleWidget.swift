@@ -34,7 +34,7 @@ struct SimpleEntryView: View {
                     tint: skyStyle ? .white : entry.accentColor.color
                 )
 
-                Text("Next: \(nextPrayer.shortDisplayName.localizedDisplay) at \(Text(ClockFormat.string(nextPrayer.time)))")
+                nextLine(nextPrayer)
                     .font(.caption2)
                     .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
             }
@@ -43,6 +43,24 @@ struct SimpleEntryView: View {
             .minimumScaleFactor(0.6)
         } else {
             PrayerWidgetEmptyState(tint: entry.accentColor.color, skyStyle: skyStyle)
+        }
+    }
+
+    /// What is next, in words of one size: without its "at" where that does not fit on the line, and on two lines for
+    /// a traveler's "Maghrib/Isha", which was set at two thirds of its size to stay on one. There is room.
+    @ViewBuilder
+    private func nextLine(_ next: Prayer) -> some View {
+        let name = next.shortDisplayName.localizedDisplay, time = ClockFormat.string(next.time)
+        if #available(iOS 16.0, *) {
+            ViewThatFits(in: .horizontal) {
+                Text("Next: \(name) at \(time)").minimumScaleFactor(1)
+                Text("Next: \(name) \(time)").minimumScaleFactor(1)
+                Text("Next: \(name) at \(time)")
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } else {
+            Text("Next: \(name) at \(time)")
         }
     }
 }

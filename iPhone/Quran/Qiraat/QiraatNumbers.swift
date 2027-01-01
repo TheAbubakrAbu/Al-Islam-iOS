@@ -324,6 +324,14 @@ struct QiraatWordNumbers {
         let readings: [String]
         /// Each of the twenty's readings here, a bit each (`QiraatRoster.voices` order).
         let masks: [UInt16]
+        /// What each reading means, in the reference's English; empty where it gives none.
+        let english: [String]
+
+        /// What they all mean, where it is one thing: every rendering alike, or one sense the reference words two ways.
+        var oneMeaning: String? {
+            guard let first = english.first(where: { !$0.isEmpty }) else { return nil }
+            return sense == .same || Set(english).count == 1 ? first : nil
+        }
 
         /// "2:285".
         var reference: String { "\(surah):\(ayah)".localizedDigits }
@@ -424,7 +432,7 @@ struct QiraatWordNumbers {
             let texts = juncture.readings.map(\.text)
             numbers.places.append(Place(id: numbers.places.count, surah: surah, ayah: ayah,
                                         kind: .between(texts), sense: QiraatSense(category: juncture.category),
-                                        readings: texts, masks: masks))
+                                        readings: texts, masks: masks, english: juncture.readings.map(\.english)))
             ayahs.insert(surah * 1_000 + ayah)
             numbers.ways[texts.count, default: 0] += 1
 

@@ -1214,7 +1214,7 @@ struct DominoIslamView: View {
             .timeline([
                 ArticleMoment("To 11 AH (632 CE) · In his lifetime", "Recited, memorised and written", "Revealed over twenty-three years and recited in the prayer. Many Companions memorised it whole, and scribes wrote as he dictated."),
                 ArticleMoment("12 AH (633 CE) · Under Abū Bakr", "Gathered into one copy", "Within two years of his death, after many who knew it by heart were killed at the Battle of Yamāmah. Zayd ibn Thābit led the work."),
-                ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Standard copies sent to the major cities", "Made from that collection."),
+                ArticleMoment("About 25 AH (645 CE) · ʿUthmān", "Standard copies sent to the major cities", "Made from that collection."),
             ], title: "Three stages of preservation"),
             .versus(ArticleVersus.Side("The Gospels", caption: "Written **decades after** Jesus, in **Greek** rather than his Aramaic, by authors who **do not name themselves**; the earliest complete New Testament is from the **fourth century**."), ArticleVersus.Side("The Quran", caption: "Recited and written **in his lifetime**, in the **language it came down in**, by the people who **heard it from him**, and memorised by millions ever since."), quranic: false, correct: .right),
             .figure("quranPath"),

@@ -863,6 +863,41 @@ final class CardAnchorView: UIView {
     }
 }
 
+// MARK: A card with no control of its own
+
+/// A card at the place that was touched (`LastTouch`), for a question asked by code: a menu's item, a swipe, a row that
+/// does something else first. The same stage and the same look as a card at its control. One at a time; a touch
+/// anywhere else closes it unanswered.
+@MainActor
+enum CardAtTouch {
+    private static var anchor: CardAnchorView?
+
+    /// `card` is handed the way to close itself. Raised a turn later, when the menu that asked has let go of the screen.
+    static func present<Card: View>(@ViewBuilder _ card: @escaping (_ close: @escaping () -> Void) -> Card) {
+        DispatchQueue.main.async {
+            guard let top = topmostViewController(), let ground = top.view else { return }
+            dismiss()
+            let view = CardAnchorView()
+            // A question nobody touched for (a key on a Mac) stands at the foot of the screen.
+            view.frame = LastTouch.rect(in: ground)
+                ?? CGRect(x: ground.bounds.midX - 18, y: ground.bounds.maxY - ground.safeAreaInsets.bottom - 36, width: 36, height: 36)
+            view.colorScheme = ground.traitCollection.userInterfaceStyle == .dark ? .dark : .light
+            view.makeCard = { AnyView(card { dismiss() }) }
+            view.setOpen = { [weak view] open in if !open, anchor === view { dismiss() } }
+            ground.addSubview(view)
+            anchor = view
+            view.sync(open: true)
+        }
+    }
+
+    static func dismiss() {
+        guard let view = anchor else { return }
+        anchor = nil
+        view.sync(open: false)
+        view.removeFromSuperview()
+    }
+}
+
 // MARK: The stage
 
 private enum CardStageMetrics {

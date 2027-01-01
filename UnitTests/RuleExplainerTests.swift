@@ -68,6 +68,18 @@ final class RuleExplainerTests: XCTestCase {
         XCTAssertEqual(day.shift, 0)
     }
 
+    /// The ring of the day's five prayers has a colour for each, and a finger on a prayer's arc reads that prayer.
+    @MainActor
+    func testTheRingOfTheFivePrayersReadsEachOne() throws {
+        let day = try XCTUnwrap(SunDay.make(settings: Settings.shared, location: StatsPlace.sacred[0]))
+        XCTAssertEqual(day.windows.count, 5)
+        for window in day.windows {
+            XCTAssertNotNil(FivePrayersRing.paints[window.id], window.id)
+            let middle = window.start.addingTimeInterval(window.end.timeIntervalSince(window.start) / 2)
+            XCTAssertEqual(day.windows.first { $0.contains(day.date(atClockAngle: day.clockAngle(middle))) }?.id, window.id)
+        }
+    }
+
     // MARK: One Arabic font
 
     /// On, the Hadith and Islam tabs follow the Quran's font as it changes; off, the reader's own font

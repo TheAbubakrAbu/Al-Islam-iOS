@@ -168,6 +168,16 @@ struct QiraatSurahShares {
         let ayahs: Int
         let words: Int
         let every: Int
+        /// With what the prints only write differently.
+        let marks: Int
+
+        func ayahs(_ tier: QiraatTier) -> Int {
+            switch tier {
+            case .real: return words
+            case .sounds: return every
+            case .marks: return marks
+            }
+        }
     }
 
     let surahs: [Surah]
@@ -176,15 +186,16 @@ struct QiraatSurahShares {
         guard QiraatPlacesStore.isBundled else { return nil }
         var surahs: [Surah] = []
         for surah in 1...114 {
-            var words = Set<Int>(), every = Set<Int>()
+            var words = Set<Int>(), every = Set<Int>(), marks = Set<Int>()
             for tag in tags {
                 for (ayah, list) in store.placesOffMain(surah: surah, tag: tag) {
-                    every.insert(ayah)
-                    if QiraatPlacesStore.counts(list, everyDifference: false) { words.insert(ayah) }
+                    marks.insert(ayah)
+                    if QiraatPlacesStore.counts(list, tier: .sounds) { every.insert(ayah) }
+                    if QiraatPlacesStore.counts(list, tier: .real) { words.insert(ayah) }
                 }
             }
             let ayahs = ScriptureCitations.ayahCounts.indices.contains(surah - 1) ? ScriptureCitations.ayahCounts[surah - 1] : 1
-            surahs.append(Surah(id: surah, ayahs: ayahs, words: words.count, every: every.count))
+            surahs.append(Surah(id: surah, ayahs: ayahs, words: words.count, every: every.count, marks: marks.count))
         }
         return QiraatSurahShares(surahs: surahs)
     }
@@ -194,8 +205,8 @@ struct QiraatTextAnalysisView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @State private var shares: QiraatSurahShares?
-    /// Real | Every, the one choice every qiraat page shares (`QiraatTierPicker`).
-    @AppStorage("qiraatExplorerEveryDifference") private var everyDifference = false
+    /// The one choice every qiraat page shares (`QiraatTierPicker`).
+    @AppStorage(QiraatTier.key) private var tier = QiraatTier.real
     @State private var chosenSurah: Int?
 
     var body: some View {
@@ -475,7 +486,7 @@ struct QiraatTextAnalysisView: View {
     private var surahSection: some View {
         if let shares {
             let surahs = shares.surahs
-            let value: (QiraatSurahShares.Surah) -> Int = { everyDifference ? $0.every : $0.words }
+            let value: (QiraatSurahShares.Surah) -> Int = { $0.ayahs(tier) }
             let total = surahs.reduce(0) { $0 + value($1) }
             let ayahs = surahs.reduce(0) { $0 + $1.ayahs }
             let chosen = chosenSurah.flatMap { id in surahs.first { $0.id == id } }
@@ -483,16 +494,13 @@ struct QiraatTextAnalysisView: View {
                 #if HAS_QURAN
                 QiraatTierPicker()
                 #else
-                Picker(String(localized: "Count"), selection: $everyDifference) {
-                    Text("Real Differences").tag(false)
-                    Text("Every Difference").tag(true)
+                Picker(String(localized: "Count"), selection: $tier) {
+                    ForEach(QiraatTier.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 #endif
 
-                DataChartBlock(title: everyDifference
-                                ? String(localized: "Ayahs where any riwayah differs at all, by surah")
-                                : String(localized: "Ayahs where any riwayah reads a word differently, by surah"),
+                DataChartBlock(title: surahTitle,
                                note: String(localized: "\(total) of the Quran's \(ayahs) ayahs (\(DataChartFormat.percent(100 * Double(total) / Double(max(ayahs, 1)), digits: 0))). Tap a surah for its count.")) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(chosen.map { surah in
@@ -507,8 +515,16 @@ struct QiraatTextAnalysisView: View {
             } header: {
                 Text("SURAH BY SURAH")
             } footer: {
-                Text("Counted from the Qiraat Explorer's own list of places, all twenty riwayat together. Real Differences counts a word you would hear said differently on its own; Every Difference adds what a word only takes from its neighbours.")
+                Text("Counted from the Qiraat Explorer's own list of places, all twenty riwayat together. Real counts a word you would hear said differently on its own, Every Sound adds tajweed, and Every Mark adds what the prints only write differently.")
             }
+        }
+    }
+
+    private var surahTitle: String {
+        switch tier {
+        case .real: return String(localized: "Ayahs where any riwayah reads a word differently, by surah")
+        case .sounds: return String(localized: "Ayahs where any riwayah says a word differently, by surah")
+        case .marks: return String(localized: "Ayahs where any riwayah differs at all, by surah")
         }
     }
 

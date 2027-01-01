@@ -56,28 +56,37 @@ final class QiraatNumbersTests: XCTestCase {
 
     // MARK: The years they lived
 
-    func testBothYearsAreShownWhereABirthIsKnown() throws {
-        let years = { (tag: String) in try XCTUnwrap(QiraatProfiles.narrator(tag: tag)).years }
-        XCTAssertEqual(try years(""), "90–180 AH")
-        XCTAssertEqual(try years(Settings.Riwayah.duri), "c. 150–246 AH")
+    /// One date where there is little room, the year he died (Abu, 2027-01-01: "having two dates is lowkey
+    /// overwhelming so we should choose one"), and both of them on his own page, a loose birth as "about".
+    func testOneDateInSmallPlacesAndBothOnHisOwnPage() throws {
+        let narrator = { (tag: String) in try XCTUnwrap(QiraatProfiles.narrator(tag: tag)) }
+        XCTAssertEqual(try narrator("").years, "d. 180 AH")
+        XCTAssertEqual(try narrator("").lifespan, "90–180 AH (d. 796–97 CE)")
+        XCTAssertEqual(try narrator(Settings.Riwayah.duri).years, "d. 246 AH")
+        XCTAssertTrue(try narrator(Settings.Riwayah.duri).lifespan.hasPrefix("about 150–246 AH"))
         // "119 or 130" in the later handbooks, and in neither Ibn al-Jazari nor adh-Dhahabi: a loose one.
-        XCTAssertEqual(try years(Settings.Riwayah.khallad), "c. 130–220 AH")
-        XCTAssertEqual(try years(Settings.Riwayah.ruways), "d. 238 AH")
+        XCTAssertTrue(try narrator(Settings.Riwayah.khallad).lifespan.hasPrefix("about 130–220 AH"))
+        XCTAssertTrue(try narrator(Settings.Riwayah.ruways).lifespan.hasPrefix("d. 238 AH"))
         // Ibn al-Jazari and adh-Dhahabi both have him die in 292 at ninety-three. The page said 189.
-        XCTAssertEqual(try years(Settings.Riwayah.idris), "199–292 AH")
+        XCTAssertTrue(try narrator(Settings.Riwayah.idris).lifespan.hasPrefix("199–292 AH"))
         let hamzah = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.hamzahTeacher))
+        XCTAssertEqual(hamzah.years, "d. 156 AH")
         XCTAssertEqual(hamzah.lifespan, "80–156 AH (d. 773 CE)")
-        XCTAssertEqual(hamzah.englishYears, "80–156 AH")
+        XCTAssertEqual(hamzah.englishYears, "died 156 AH")
         let kisai = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.kisaiTeacher))
-        XCTAssertEqual(kisai.lifespan, "c. 119–189 AH (d. 805 CE)")
+        XCTAssertEqual(kisai.lifespan, "about 119–189 AH (d. 805 CE)")
         XCTAssertEqual(QiraatProfiles.age(born: kisai.bornAH, about: kisai.bornAbout, died: kisai.diedAH), 70)
         let asim = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.asimTeacher))
         // He lived "ninety and some" and died in 130.
         let abuJafar = try XCTUnwrap(QiraatProfiles.master(id: Settings.Riwayah.abiJafarTeacher))
-        XCTAssertEqual(abuJafar.lifespan, "c. 35–130 AH (d. 748 CE)")
+        XCTAssertEqual(abuJafar.lifespan, "about 35–130 AH (d. 748 CE)")
         XCTAssertEqual(QiraatProfiles.age(born: abuJafar.bornAH, about: abuJafar.bornAbout, died: abuJafar.diedAH), 95)
-        XCTAssertEqual(asim.englishYears, "died 127 AH")
+        XCTAssertEqual(asim.years, "d. 127 AH")
         XCTAssertEqual(asim.lifespan, "d. 127 AH (745 CE)")
+        for tag in voices.map(\.tag) {
+            let years = try narrator(tag).years
+            XCTAssertFalse(years.contains("CE") || years.contains("–") || years.contains("c."), years)
+        }
     }
 
     /// The picker sorts by the years it does not hold itself, so the two lists must agree; and nobody lived backwards.
@@ -96,10 +105,13 @@ final class QiraatNumbersTests: XCTestCase {
     func testAHadithBookShowsItsCompilersYears() throws {
         let book = { (slug: String) in try XCTUnwrap(HadithCatalogBook.all.first { $0.slug == slug }) }
         XCTAssertEqual(try book("bukhari").eraDisplay, "194–256 AH / 810–870 CE")
-        XCTAssertEqual(try book("muslim").eraDisplay, "c. 204–261 AH / 820–875 CE")
+        XCTAssertEqual(try book("muslim").eraDisplay, "about 204–261 AH / 820–875 CE")
         XCTAssertEqual(try book("bukhari").diedShort, "256 AH")
+        // In a row or a tile: the year he died, and nothing of the other calendar.
+        XCTAssertEqual(try book("bukhari").eraShort, "d. 256 AH")
+        XCTAssertEqual(try book("mishkat_almasabih").eraShort, "d. about 741 AH")
         // No source gives al-Khatib at-Tabrizi's birth.
-        XCTAssertEqual(try book("mishkat_almasabih").eraDisplay, "d. c. 741 AH / 1340 CE")
+        XCTAssertEqual(try book("mishkat_almasabih").eraDisplay, "d. about 741 AH / 1340 CE")
         for book in HadithCatalogBook.all where book.era.hasPrefix("d. ") {
             guard let born = book.born, let died = HadithNumbers.died(book.era) else {
                 XCTAssertEqual(book.slug, "mishkat_almasabih")
@@ -360,7 +372,7 @@ final class QiraatNumbersTests: XCTestCase {
         var outside: [String] = []
         for place in Set(table.places.map { $0.surah * 1_000 + $0.ayah }).sorted() {
             let (surah, ayah) = (place / 1_000, place % 1_000)
-            if QiraatPlacesStore.shared.differing(surah: surah, ayah: ayah, tags: tags, everyDifference: false).isEmpty { outside.append("\(surah):\(ayah)") }
+            if QiraatPlacesStore.shared.differing(surah: surah, ayah: ayah, tags: tags, tier: .real).isEmpty { outside.append("\(surah):\(ayah)") }
         }
         // What the printed texts write one way though the table lists two. 106:1 left this list on 2026-12-24:
         // Abu Jafar's two texts had لِإِيلَٰفِ as Hafs has it, and now read لِاْيلَٰفِ as his page and the table do. 10:78 left
@@ -486,7 +498,7 @@ final class QiraatNumbersTests: XCTestCase {
         let tags = voices.map(\.tag).filter { !$0.isEmpty }
         // 2:53 has only Musa's name in it and what Warsh joins; 2:55 his name and a hamzah as-Susi eases (نُّومِنَ),
         // which is a place; 7:57 the winds, and the dead whom Abu Amr leans.
-        let baqarah = QiraatPlacesStore.shared.variantAyahs(surah: 2, tags: tags, everyDifference: false)
+        let baqarah = QiraatPlacesStore.shared.variantAyahs(surah: 2, tags: tags, tier: .real)
         XCTAssertFalse(baqarah.contains(53))
         let musa = await sites(2, 55)
         XCTAssertFalse(musa.contains { site in site.readings.contains { $0.text.contains("مُوس") } })
@@ -506,14 +518,15 @@ final class QiraatNumbersTests: XCTestCase {
         let tags = voices.map(\.tag).filter { !$0.isEmpty }
         for surah in [33, 66, 78, 88, 100, 106] {
             for every in [false, true] {
-                for ayah in QiraatPlacesStore.shared.variantAyahs(surah: surah, tags: tags, everyDifference: every) {
+                for ayah in QiraatPlacesStore.shared.variantAyahs(surah: surah, tags: tags, tier: every ? .sounds : .real) {
                     let found = await sites(surah, ayah, everyDifference: every)
                     XCTAssertFalse(found.isEmpty, "\(surah):\(ayah) \(every)")
                 }
             }
         }
         let joined = await sites(88, 16, everyDifference: true)
-        XCTAssertEqual(joined.first?.readings.last?.notes.first?.key, QiraatLetters.Unwritten.carried.rawValue)
+        // Its first word, its waw doubled from the ayah before, is Khalaf's: a merging with no hum.
+        XCTAssertEqual(joined.last?.readings.last?.notes.first?.key, QiraatLetters.Unwritten.carried.rawValue)
     }
 
     func testEveryPairOfRiwayatHasADot() {

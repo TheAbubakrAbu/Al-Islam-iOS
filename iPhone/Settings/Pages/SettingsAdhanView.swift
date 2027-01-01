@@ -164,7 +164,7 @@ struct SettingsAdhanView: View {
             SheetNavigationContainer {
                 TravelingModeExplainer(answersCard: true)
             }
-            .smallMediumSheetPresentation()
+            .smallMediumSheetPresentation(startLarge: true)
         }
         #endif
     }
@@ -2674,6 +2674,7 @@ extension SettingsSearchEntry {
         .init(title: "Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "plane airplane aeroplane flying flight in the air prayer times on a plane airport takeoff landing altitude sunset later qibla seat", destination: .prayerPage(.flightMode)),
         .init(title: "Turn On Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "start flight plane flying now gps follow no airport one tap", destination: .prayerPage(.flightMode)),
         .init(title: "Choose Where You Land", path: "Prayer Settings → Flight Mode", keywords: "flight plane airport departure arrival ticket boarding pass destination from to where you land set up", destination: .prayerPage(.flightMode)),
+        .init(title: "How Long Is a Flight?", path: "Prayer Settings → Flight Mode", keywords: "flight length duration hours how long flight time between two airports distance closest nearest farthest furthest airport map", destination: .prayerPage(.flightMode)),
         .init(title: "Turn On Automatically in the Air", path: "Prayer Settings → Flight Mode", keywords: "automatic detect flight mode plane gps speed altitude ask when i am flying turn on by itself airport notification revert", destination: .prayerPage(.flightMode)),
         .init(title: "Pause Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "pause resume end stop turn off flight plane landed", destination: .prayerPage(.flightMode)),
         .init(title: "How Traveling Mode Works", path: "Prayer Settings → Traveling Mode", keywords: "explain why combined dhuhr asr maghrib isha one notification missing asr isha notification qasr jam plane guide learn", destination: .prayerPage(.travelingMode)),

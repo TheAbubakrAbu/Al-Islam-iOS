@@ -53,6 +53,12 @@ before anything is laid out:
 - **The ladder**, first rung that works:
   1. a small shrink (to 0.93 at most) that drops one line;
   2. a small growth (to 1.08 at most) that leaves the lines it has full (0.3 em per gap or less);
+     not when that is only true on average: where the loosest of its lines would still open by more than 0.5 em
+     (`loosestLine`, `looseLine`) and a line fewer is within reach, the next rung is taken first. Page 604's an-Nās, grown to
+     four lines, opened with five words across the page (2027-01-01). For one loose line alone the section may go down to 0.78
+     (`looseShrinkFloor`), but only where its letters stay as large as an ordinary page's, 0.0632 of the measure
+     (`looseLetters`, 24.4 points on 386): in practice, a page of short surahs (600 and 604). Without that second limit nine other pages gave
+     up to 17% of a surah's letters for gaps nobody had minded;
   3. a larger shrink (to 0.86);
   4. a larger growth (to 1.12);
   5. for a section that **ends its surah**: the closing line is centered at its natural gaps
@@ -117,10 +123,26 @@ before the frame took: 49 points where that took 52, at letters of 22. The words
 |---|---|---|---|---|
 | Before the frame | 28.4 | 21.7 | 22.1 | 22.2 |
 | Frame of 12-29 | 24.5 | 22.0 | 22.4 | 22.9 |
-| Now | 30.2 | 22.4 | 23.0 | 22.9 |
+| 12-30 | 30.2 | 22.4 | 23.0 | 22.9 |
 
-No page is smaller than it was with either of the two before it. (The first row also has the older margins
-and line box: see below.)
+Since 2027-01-01 the heading is one size on every page (Abu: "I don't like how Surah headers can change size"). It had
+followed the page's letters. It was made a little roomier the same day ("give some padding", "but also I like small"). Measured
+again over all 604 pages in the room the page has on that phone today, 386 by 605 points (the table above was taken at 534, so the
+two are not to be compared):
+
+| 386 by 605 | Page 604 | Page 600 | Page 187 | The 98 pages where a surah opens | The other 506 |
+|---|---|---|---|---|---|
+| Before 2027-01-01 | 30.2 | 27.1 | 24.4 | 24.6 | 24.4 |
+| One size, two rows | 33.7 | 27.9 | 24.1 | 24.5 | 24.4 |
+| One row, the same day | 35.9 | 29.0 | 24.6 | 24.9 | 24.4 |
+
+The heading on one row (Abu: "a fancier version but horizontal and get rid of ayah number") has the name and the
+basmalah each about a third larger, in a box of 46 points where the two rows took 56 (Save 10: 50 on page 128, 61 on 604; the
+original line between two rules: about 46, and taller where the letters were larger). Against the two rows 61 pages gained and none lost a tenth of a point.
+
+With the two rows, 51 pages gave up a little to the one size, page 591 the most (0.85 points), and 12 gained. Gaps of more than 0.6 em between words: 12 pages
+before, 10 now (2, 599 and 600 are cured, 591 is new at 0.62). (The first row of the older table also has the older margins and
+line box: see below.)
 
 **What holds the letters down is the height (2026-12-29).** Abu: "Why is our Arabic font for
 mushaf still smaller than other apps??" Other apps show the printed page as wide as the phone:
@@ -237,7 +259,18 @@ gaps.)
   3.1 (folded). The pages whose one heading opens them gain about half a point a line and
   lose the 6pt band they used to split above and below.
 
-**The opening spread's last line.** Pages 1 and 2 center their last line by making it a
+**The opening spread fills its lines at the size and the breaks that keep its gaps small (2027-01-01).** Pages 1 and 2 hold a
+few large words a line, so where the lines break decides everything. Broken greedily at the largest size that fits, page 2 had a
+line of three words with 1.08 em between them (Abu: "weird ahh spacing for the first two pages"). For part of a day every line was
+centered at its natural gaps instead, which left both sides ragged: "it's chopped but the first 2 pages in Al Quran are good".
+Al-Quran fills every line but the last, and centers that one; so does this, with two things more. `OpeningLines.set` breaks the
+lines so that the widest gap is the least it can be, and `openingSize` takes the largest size, from the largest that fits down to
+0.86 of it, whose widest gap is within 0.03 em of the best. Measured on the iPhone 17 Pro's 386 x 605 page:
+page 1 from 43.08 points and 0.48 em at its widest to 43.58 and 0.45, page 2 from 40.00 and 1.08 to 39.78 and 0.48. The words are
+measured by their drawn advances (`CTLineGetTypographicBounds`) against the whole width: at the largest size that fits, one line is
+as wide as the page, and a looser measure refuses that size.
+
+**The opening spread's last line.** Pages 1 and 2 centered their last line by making it a
 paragraph of its own (`centerLastLine`). That paragraph used to carry `paragraphSpacingBefore`
 equal to the line spacing, to make up for spacing the split was thought to remove. TextKit
 sets `lineSpacing` under every line, a paragraph's last included, so nothing was removed and
@@ -322,7 +355,7 @@ never scroll.
 
 - English page languages (prose reads on constant leading, natural alignment).
 - The Basic face and "Hide Arabic Dots" (`usesSystemFont`, system-font typography).
-- The opening spread (pages 1–2 are centered ornaments).
+- The opening spread: pages 1 and 2 fill every line but the last, which is centered (`setOpeningLines`).
 
 Stage 1a also stays out of sections set with beginner letter spacing and pages on the print's
 own lines.

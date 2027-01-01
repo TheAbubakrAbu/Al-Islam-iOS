@@ -86,6 +86,14 @@ struct ArabicGrammarView: View {
                 if query.isEmpty {
                     #if os(iOS)
                     heroSection
+
+                    WhoItIsForSection(text: String(localized: "A full course for beginners. Start at lesson one with no grammar at all, and go through it in order.")) {
+                        OpenScreenLink(screen: .grammarFoundations) {
+                            GrammarFoundationsView()
+                        } label: {
+                            foundationsLabel
+                        }
+                    }
                     #endif
                     continueSection
 
@@ -171,7 +179,7 @@ struct ArabicGrammarView: View {
             eyebrow: String(localized: "LEARN ARABIC GRAMMAR"),
             systemImage: "graduationcap.fill",
             headline: String(localized: "Understand the Quran\u{2019}s Arabic, one step at a time"),
-            message: String(localized: "Thirty-five short lessons in teaching order. Each explains one idea in plain English, names every term in English and Arabic, shows each part of a Quran ayah in its own colour with its job under it, and asks one question after each step."),
+            message: String(localized: "Thirty-seven short lessons in teaching order. Each explains one idea in plain English, names every term in English and Arabic, shows each part of a Quran āyah in its own color with its job under it, and asks one question after each step."),
             stats: stats
         ) {
             VStack(alignment: .leading, spacing: 10) {
@@ -331,9 +339,9 @@ struct ArabicGrammarView: View {
     /// The rows `alsoInTheAppSection` draws on this platform.
     private static var alsoInTheAppCount: Int {
         #if os(iOS) && HAS_QURAN
-        return 2 + 4 + 4
+        return 1 + 4 + 4
         #elseif os(iOS)
-        return 2 + 3 + 4
+        return 1 + 3 + 4
         #else
         return 1 + 3 + 2
         #endif
@@ -342,13 +350,8 @@ struct ArabicGrammarView: View {
     /// The other two grammar resources: what explains, and what asks.
     @ViewBuilder
     private var grammarRows: some View {
+        // On the phone Foundations' door stands at the top, in WHO IT IS FOR.
         #if os(iOS)
-        OpenScreenLink(screen: .grammarFoundations) {
-            GrammarFoundationsView()
-        } label: {
-            foundationsLabel
-        }
-
         OpenScreenLink(screen: .grammarPractice) {
             GrammarPracticeView()
         } label: {
@@ -361,8 +364,9 @@ struct ArabicGrammarView: View {
     }
 
     private var foundationsLabel: some View {
-        TajweedLinkLabel(systemImage: "lightbulb.fill", title: String(localized: "Grammar Foundations"),
-                         caption: String(localized: "Each idea on a page of its own, with one picture and a few ayahs"))
+        TajweedLinkLabel(systemImage: "lightbulb.fill",
+                         title: WatchMetric.pick(String(localized: "Know Some Already? See Foundations"), watch: String(localized: "Grammar Foundations")),
+                         caption: String(localized: "A quick overview: every idea on a page of its own, to look up or to teach from"))
     }
 
     @ViewBuilder

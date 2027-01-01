@@ -47,6 +47,16 @@ struct GrammarPracticeView: View {
                     Text("Ten questions about one word of an ayah: what kind it is, its gender, its number, its case, and what gave it its ending.")
                 }
 
+                if GrammarEndingDrill.isBundled {
+                    Section {
+                        drillRows(GrammarTestSkill.endingDrills)
+                    } header: {
+                        ResourceSectionHeader(String(localized: "GUESS THE ENDING"), count: GrammarTestSkill.endingDrills.count, icon: HeaderSymbol.marks)
+                    } footer: {
+                        Text("Ten āyahs from the whole Quran, each with one ending hidden. Put it back, then see why it is there.")
+                    }
+                }
+
                 alsoInTheAppSection
             }
             .themedListRowBackground()
@@ -72,7 +82,7 @@ struct GrammarPracticeView: View {
     private static var parts: [PracticePart] {
         [PracticePart(id: "test", specimen: "نَحۡو", title: String(localized: "Grammar Test"),
                       caption: String(localized: "A scored test for every chapter, built from its lessons")) { GrammarTestView() }]
-            + (GrammarTestSkill.lessonDrills + GrammarTestSkill.wordDrills).map { skill in
+            + drills.map { skill in
                 PracticePart(id: skill.rawValue, specimen: skill.specimen, title: skill.title, caption: skill.caption) {
                     GrammarTestSessionView(mode: .drill(skill))
                 }
@@ -82,6 +92,9 @@ struct GrammarPracticeView: View {
                              keywords: tier.topics.map(\.title)) { GrammarTestTierView(tier: tier) }
             }
     }
+
+    /// Every drill this build has the data for.
+    private static let drills = GrammarTestSkill.allCases.filter { !$0.isEndingDrill || GrammarEndingDrill.isBundled }
 
     private func drillRows(_ skills: [GrammarTestSkill]) -> some View {
         ForEach(skills) { skill in
@@ -119,7 +132,7 @@ struct GrammarPracticeView: View {
             message: String(localized: "Test what you know of the Quran\u{2019}s grammar. The Grammar Test climbs the course a chapter at a time. The drills train one skill over every chapter at once: the job a word does, the word that does a job, what a word says, and what a term means."),
             stats: [
                 ResourceHeroStat("\(GrammarTestTier.all.count)".localizedDigits, String(localized: "chapter tests")),
-                ResourceHeroStat("\(GrammarTestSkill.allCases.count)".localizedDigits, String(localized: "drills")),
+                ResourceHeroStat("\(Self.drills.count)".localizedDigits, String(localized: "drills")),
             ]
         ) {
             ReadingLadderArt(steps: [GrammarTestTier.all.map { tier in

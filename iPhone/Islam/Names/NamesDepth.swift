@@ -286,10 +286,7 @@ struct NameDetailView: View {
             }
         }
         #if os(iOS)
-        .pushDestination(item: $openedRoot) { id in
-            RootOccurrencesView(title: String(localized: "Root \(MorphologyStore.shared.root(id: id)?.letters ?? "")"),
-                                locations: MorphologyStore.shared.occurrences(ofRoot: id), rootID: id)
-        }
+        .pushDestination(item: $openedRoot) { RootOccurrencesView(rootID: $0) }
         #endif
         #endif
     }
@@ -471,7 +468,7 @@ struct NameDetailLink: View {
             SheetNavigationContainer {
                 NameDetailView(name: name, isSheet: true)
             }
-            .smallMediumSheetPresentation()
+            .smallMediumSheetPresentation(startLarge: true)
         }
     }
 }

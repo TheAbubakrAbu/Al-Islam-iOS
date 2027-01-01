@@ -1,0 +1,1214 @@
+# The case, mood, tense, voice, person and particle tags the source (the Quranic Arabic Corpus, as Tilawa ships it) has wrong, and the
+# right ones. Read by Scripts/build_word_grammar.py, which stops if a row no longer matches the source.
+#
+# Mostly the source tags a hidden or shared ending by habit: every مُوسَىٰ nominative, every object in -āt
+# genitive, every رَبِّي nominative; and it reads some verbs in تَ as “she” where the ayah says “you”. Each row was settled from three places: the written ending, the sentence
+# tree of the Extended Quranic Treebank, and the iʿrāb of the word in al-Jadwal (Ṣāfī) and ad-Daʿʿās. The
+# scripts are in ~/.claude/word-endings (corrections.py writes this file).
+#
+# place (surah:ayah:word, counted from 1) <TAB> word <TAB> the source's segments <TAB> the right segments
+# "=n" after a segment gives its number of letters, needed only where the word is cut differently.
+2:38:11	هُدَايَ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+2:85:16	يَأۡتُوكُمۡ	V|s|IMPF|3MP + PRON|x|PRON:3MP + PRON|x|PRON:2MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MP
+2:85:18	تُفَٰدُوهُمۡ	V|s|IMPF|(III)|2MP + PRON|x|PRON:2MP + PRON|x|PRON:3MP	V|s|IMPF|(III)|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MP
+2:87:22	تَهۡوَىٰٓ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|3FS
+2:102:33	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+2:132:12	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+2:167:11	تَبَرَّءُواْ	V|s|IMPV|(V)|2MP + PRON|x|PRON:2MP	V|s|PERF|(V)|3MP + PRON|x|PRON:3MP
+2:186:11	دَعَانِ	V|s|IMPV|2MD + PRON|x|PRON:2MD + PRON|x|PRON:1S	V|s|PERF|3MS=3 + PRON|x|PRON:1S=1
+2:233:23	لَا	NEG|s	PRO|s
+2:233:24	تُضَآرَّ	V|s|IMPF|PASS|(III)|3FS|MOOD:SUBJ	V|s|IMPF|PASS|(III)|3FS|MOOD:JUS
+2:236:11	تَفۡرِضُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+2:260:8	ٱلۡمَوۡتَىٰ	DET|p|Al+ + N|s|P|NOM	DET|p|Al+ + N|s|P|ACC
+2:272:29	تُظۡلَمُونَ	V|s|IMPF|PASS|2MP|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|PASS|2MP + PRON|x|PRON:2MP
+2:279:17	تُظۡلَمُونَ	V|s|IMPF|PASS|2MP|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|PASS|2MP + PRON|x|PRON:2MP
+2:281:15	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+2:282:15	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+2:282:72	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+2:282:111	وَلَا	REM|p|w:REM+ + NEG|s	REM|p|w:REM+ + PRO|s
+2:282:112	يُضَآرَّ	V|s|IMPF|PASS|(III)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(III)|3MS|MOOD:JUS
+3:5:4	يَخۡفَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+3:17:1	ٱلصَّٰبِرِينَ	DET|p|Al+ + N|s|ACT|PCPL|MP|ACC	DET|p|Al+ + N|s|ACT|PCPL|MP|GEN
+3:17:2	وَٱلصَّٰدِقِينَ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|MP|ACC	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|MP|GEN
+3:17:3	وَٱلۡقَٰنِتِينَ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|MP|ACC	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|MP|GEN
+3:17:4	وَٱلۡمُنفِقِينَ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(IV)|MP|ACC	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(IV)|MP|GEN
+3:17:5	وَٱلۡمُسۡتَغۡفِرِينَ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(X)|MP|ACC	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(X)|MP|GEN
+3:25:15	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+3:26:2	ٱللَّهُمَّ	PN|s|ACC + VOC|x|+VOC	PN|s|NOM + VOC|x|+VOC
+3:87:9	أَجۡمَعِينَ	N|s|MP|ACC	N|s|MP|GEN
+3:102:8	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+3:102:9	تَمُوتُنَّ	V|s|IMPF|2MP + EMPH|x|+n:EMPH	V|s|IMPF|2MP|MOOD:JUS + EMPH|x|+n:EMPH
+3:120:2	تَمۡسَسۡكُمۡ	V|s|IMPF|2MS|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|3FS|MOOD:JUS + PRON|x|PRON:2MP
+3:120:6	تُصِبۡكُمۡ	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:2MP
+3:142:6	وَلَمَّا	CIRC|p|w:CIRC+ + T|s	CIRC|p|w:CIRC+ + NEG|s
+3:152:24	ٱلدُّنۡيَا	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+3:159:5	لِنتَ	V|s|PERF|PASS|2MS + PRON|x|PRON:2MS	V|s|PERF|2MS + PRON|x|PRON:2MS
+3:161:21	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+3:176:1	وَلَا	REM|p|w:REM+ + NEG|s	REM|p|w:REM+ + PRO|s
+4:3:28	تَعُولُواْ	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP
+4:8:6	وَٱلۡيَتَٰمَىٰ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|P|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|P|NOM
+4:8:7	وَٱلۡمَسَٰكِينُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|MP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|MP|NOM
+4:49:13	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+4:65:12	يَجِدُواْ	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP
+4:77:25	أَشَدَّ	N|s|MS|ACC	N|s|MS|GEN
+4:77:47	تُظۡلَمُونَ	V|s|IMPF|PASS|2MP|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|PASS|2MP + PRON|x|PRON:2MP
+4:97:21	فَتُهَاجِرُواْ	CONJ|p|f:CONJ+ + V|s|IMPF|(III)|2MP|MOOD:JUS + PRON|x|PRON:2MP	CONJ|p|f:CONJ+ + V|s|IMPF|(III)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP
+4:105:10	أَرَىٰكَ	V|s|IMPF|1S|MOOD:SUBJ + PRON|x|PRON:2MS	V|s|PERF|(IV)|3MS + PRON|x|PRON:2MS
+4:105:12	وَلَا	REM|p|w:REM+ + NEG|s	REM|p|w:REM+ + PRO|s
+4:105:13	تَكُن	V|s|IMPF|SP:kaAn|3FS|MOOD:JUS	V|s|IMPF|SP:kaAn|2MS|MOOD:JUS
+4:107:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+4:108:14	يَرۡضَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+4:113:28	تَعۡلَمُ	V|s|IMPF|3FS	V|s|IMPF|2MS
+4:124:15	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+4:127:9	يُتۡلَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+4:140:11	يُكۡفَرُ	V|s|IMPF|3MS	V|s|IMPF|PASS|3MS
+4:161:2	ٱلرِّبَوٰاْ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|ACC
+4:171:4	تَغۡلُواْ	V|s|IMPF|2D|MOOD:JUS + PRON|x|PRON:2D	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+5:21:13	فَتَنقَلِبُواْ	CAUS|p|f:CAUS+ + V|s|IMPF|(VII)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	CAUS|p|f:CAUS+ + V|s|IMPF|(VII)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+5:22:2	يَٰمُوسَىٰٓ	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+5:24:2	يَٰمُوسَىٰٓ	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+5:26:10	فَلَا	SUP|p|f:SUP+ + NEG|s	SUP|p|f:SUP+ + PRO|s
+5:31:7	لِيُرِيَهُۥ	PRP|p|l:PRP+ + V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ + PRON|x|PRON:3MS	PRP|p|l:PRP+ + V|s|IMPF|(IV)|3MS|MOOD:SUBJ + PRON|x|PRON:3MS
+5:31:22	أَخِي	N|s|MS|NOM + PRON|x|PRON:1S	N|s|MS|GEN + PRON|x|PRON:1S
+5:41:40	تُؤۡتَوۡهُ	V|s|IMPF|PASS|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP + PRON|x|PRON:3MS	V|s|IMPF|PASS|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MS
+5:70:14	تَهۡوَىٰٓ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|3FS
+5:77:5	تَغۡلُواْ	V|s|IMPF|2D|MOOD:JUS + PRON|x|PRON:2D	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+5:106:45	نَكۡتُمُ	V|s|IMPF|1P|MOOD:JUS	V|s|IMPF|1P
+5:110:4	يَٰعِيسَى	VOC|p|ya+ + PN|s|ACC	VOC|p|ya+ + PN|s|NOM
+5:112:4	يَٰعِيسَى	VOC|p|ya+ + PN|s|ACC	VOC|p|ya+ + PN|s|NOM
+5:114:5	ٱللَّهُمَّ	PN|s|ACC + VOC|x|+VOC	PN|s|NOM + VOC|x|+VOC
+5:116:4	يَٰعِيسَى	VOC|p|ya+ + PN|s|ACC	VOC|p|ya+ + PN|s|NOM
+6:50:20	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+6:160:11	يُجۡزَىٰٓ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+6:160:16	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+7:17:2	لَأٓتِيَنَّهُم	EMPH|p|l:EMPH+ + V|s|IMPF|2MS + PRON|x|PRON:3MP	EMPH|p|l:EMPH+ + V|s|IMPF|1S + PRON|x|PRON:3MP
+7:18:12	أَجۡمَعِينَ	N|s|MP|GEN	N|s|MP|ACC
+7:23:9	وَتَرۡحَمۡنَا	CONJ|p|w:CONJ+ + V|s|IMPF|3FS|MOOD:JUS + PRON|x|PRON:1P	CONJ|p|w:CONJ+ + V|s|IMPF|2MS|MOOD:JUS + PRON|x|PRON:1P
+7:27:14	لِيُرِيَهُمَا	PRP|p|l:PRP+ + V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ + PRON|x|PRON:3D	PRP|p|l:PRP+ + V|s|IMPF|(IV)|3MS|MOOD:SUBJ + PRON|x|PRON:3D
+7:38:21	ٱدَّارَكُواْ	V|s|IMPV|(VI)|2MP + PRON|x|PRON:2MP	V|s|PERF|(VI)|3MP + PRON|x|PRON:3MP
+7:77:8	يَٰصَٰلِحُ	VOC|p|ya+ + PN|s|ACC	VOC|p|ya+ + PN|s|NOM
+7:88:9	يَٰشُعَيۡبُ	VOC|p|ya+ + PN|s|ACC	VOC|p|ya+ + PN|s|NOM
+7:104:3	يَٰفِرۡعَوۡنُ	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+7:115:2	يَٰمُوسَىٰٓ	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+7:117:7	عَصَاكَ	N|s|NOM + PRON|x|PRON:2MS	N|s|ACC + PRON|x|PRON:2MS
+7:134:6	يَٰمُوسَى	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+7:138:13	يَٰمُوسَى	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+7:144:2	يَٰمُوسَىٰٓ	VOC|p|ya+ + PN|s|M|ACC	VOC|p|ya+ + PN|s|M|NOM
+7:150:32	تُشۡمِتۡ	V|s|IMPF|(IV)|3FS|MOOD:JUS	V|s|IMPF|(IV)|2MS|MOOD:JUS
+7:150:35	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+7:160:18	ٱثۡنَتَا	N|s|FD|ACC	N|s|FD|NOM
+7:169:26	يَقُولُواْ	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP
+7:189:14	تَغَشَّىٰهَا	V|s|IMPF|(V)|3MS + PRON|x|PRON:3FS	V|s|PERF|(V)|3MS + PRON|x|PRON:3FS
+7:203:12	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+8:32:3	ٱللَّهُمَّ	PN|s|ACC + VOC|x|+VOC	PN|s|NOM + VOC|x|+VOC
+8:42:7	ٱلۡقُصۡوَىٰ	DET|p|Al+ + ADJ|s|FS|NOM	DET|p|Al+ + ADJ|s|FS|GEN
+8:60:33	تُظۡلَمُونَ	V|s|IMPF|PASS|2MP|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|PASS|2MP + PRON|x|PRON:2MP
+8:67:14	ٱلدُّنۡيَا	DET|p|Al+ + ADJ|s|FS|ACC	DET|p|Al+ + ADJ|s|FS|GEN
+8:73:7	تَفۡعَلُوهُ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP + PRON|x|PRON:3MS	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MS
+9:2:9	مُعۡجِزِي	N|s|ACT|PCPL|(IV)|MP|NOM	N|s|ACT|PCPL|(IV)|MP|GEN
+9:2:13	مُخۡزِي	N|s|ACT|PCPL|(IV)|M|GEN	N|s|ACT|PCPL|(IV)|M|NOM
+9:3:26	مُعۡجِزِي	N|s|ACT|PCPL|(IV)|MP|NOM	N|s|ACT|PCPL|(IV)|MP|GEN
+9:8:3	يَظۡهَرُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+9:10:10	ٱلۡمُعۡتَدُونَ	DET|p|Al+ + N|s|MP|ACC	DET|p|Al+ + N|s|MP|NOM
+9:11:11	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+9:28:7	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+9:31:10	مَرۡيَمَ	PN|s|F|ACC	PN|s|F|GEN
+9:32:7	وَيَأۡبَى	CONJ|p|w:CONJ+ + V|s|IMPF|3MS|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS
+9:35:2	يُحۡمَىٰ	V|s|IMPF|3MS	V|s|IMPF|PASS|3MS
+9:35:7	فَتُكۡوَىٰ	CONJ|p|f:CONJ+ + V|s|IMPF|3FS	CONJ|p|f:CONJ+ + V|s|IMPF|PASS|3FS
+9:36:14	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+9:39:2	تَنفِرُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+9:40:2	تَنصُرُوهُ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP + PRON|x|PRON:3MS	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MS
+9:40:19	لَا	NEG|s	PRO|s
+9:40:20	تَحۡزَنۡ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+9:40:36	ٱلسُّفۡلَىٰ	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+9:49:6	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+9:49:7	تَفۡتِنِّيٓ	V|s|IMPF|3FS|MOOD:JUS + PRON|x|PRON:1S	V|s|IMPF|2MS|MOOD:JUS + PRON|x|PRON:1S
+9:49:13	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+9:50:2	تُصِبۡكَ	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:2MS	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:2MS
+9:50:6	تُصِبۡكَ	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:2MS	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:2MS
+9:50:8	يَقُولُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+9:50:14	وَيَتَوَلَّواْ	CONJ|p|w:CONJ+ + V|s|IMPF|(V)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|(V)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+9:51:10	مَوۡلَىٰنَا	N|s|M|GEN + PRON|x|PRON:1P	N|s|M|NOM + PRON|x|PRON:1P
+9:52:6	إِحۡدَى	N|s|F|NOM	N|s|F|ACC
+9:52:7	ٱلۡحُسۡنَيَيۡنِ	DET|p|Al+ + ADJ|s|FD|NOM	DET|p|Al+ + ADJ|s|FD|GEN
+9:55:2	تُعۡجِبۡكَ	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:2MS	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:2MS
+9:57:5	مَغَٰرَٰتٍ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+9:67:2	وَٱلۡمُنَٰفِقَٰتُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(III)|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(III)|FP|NOM
+9:68:4	وَٱلۡمُنَٰفِقَٰتِ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(III)|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(III)|FP|ACC
+9:71:2	وَٱلۡمُؤۡمِنَٰتُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(IV)|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(IV)|FP|NOM
+9:72:4	وَٱلۡمُؤۡمِنَٰتِ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(IV)|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(IV)|FP|ACC
+9:72:5	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+9:73:8	وَمَأۡوَىٰهُمۡ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:3MP
+9:74:20	أَغۡنَىٰهُمُ	V|s|IMPF|1S + PRON|x|PRON:3MP	V|s|PERF|(IV)|3MS + PRON|x|PRON:3MP
+9:74:26	يَتُوبُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+9:74:31	يَتَوَلَّوۡاْ	V|s|IMPF|(V)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|(V)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+9:75:7	ءَاتَىٰنَا	V|s|IMPF|(IV)|1S + PRON|x|PRON:1P	V|s|PERF|(IV)|3MS + PRON|x|PRON:1P
+9:78:7	وَنَجۡوَىٰهُمۡ	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|M|ACC + PRON|x|PRON:3MP
+9:80:4	لَا	NEG|s	PRO|s
+9:84:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+9:84:2	تُصَلِّ	V|s|IMPF|(II)|3FS|MOOD:JUS	V|s|IMPF|(II)|2MS|MOOD:JUS
+9:85:2	تُعۡجِبۡكَ	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:2MS	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:2MS
+9:89:4	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+9:94:17	وَسَيَرَى	CONJ|p|w:CONJ+ + FUT|p|sa+ + V|s|IMPF|3MS|MOOD:SUBJ	CONJ|p|w:CONJ+ + FUT|p|sa+ + V|s|IMPF|3MS
+9:95:13	وَمَأۡوَىٰهُمۡ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:3MP
+9:96:6	تَرۡضَوۡاْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+9:96:11	يَرۡضَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+9:99:11	قُرُبَٰتٍ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+9:99:14	وَصَلَوَٰتِ	CONJ|p|w:CONJ+ + N|s|FP|GEN	CONJ|p|w:CONJ+ + N|s|FP|ACC
+9:100:16	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+9:101:17	مَّرَّتَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+9:103:6	وَتُزَكِّيهِم	CONJ|p|w:CONJ+ + V|s|IMPF|(II)|3FS + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|(II)|2MS + PRON|x|PRON:3MP
+9:104:11	ٱلصَّدَقَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+9:105:3	فَسَيَرَى	REM|p|f:REM+ + FUT|p|sa+ + V|s|IMPF|3MS|MOOD:SUBJ	REM|p|f:REM+ + FUT|p|sa+ + V|s|IMPF|3MS
+9:107:20	ٱلۡحُسۡنَىٰ	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+9:113:12	قُرۡبَىٰ	N|s|F|ACC	N|s|F|GEN
+9:120:15	يَرۡغَبُواْ	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP
+9:127:10	يَرَىٰكُم	V|s|IMPF|3MS|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|3MS + PRON|x|PRON:2MP
+10:2:3	عَجَبًا	N|s|MS|INDEF|NOM	N|s|MS|INDEF|ACC
+10:10:4	ٱللَّهُمَّ	PN|s|ACC + VOC|x|+VOC	PN|s|NOM + VOC|x|+VOC
+10:10:9	دَعۡوَىٰهُمۡ	N|s|M|NOM + PRON|x|PRON:3MP	N|s|M|GEN + PRON|x|PRON:3MP
+10:15:25	نَفۡسِيٓ	N|s|FS|NOM + PRON|x|PRON:1S	N|s|FS|GEN + PRON|x|PRON:1S
+10:15:30	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+10:15:36	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+10:21:7	ضَرَّآءَ	N|s|F|ACC	N|s|F|GEN
+10:37:14	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+10:42:6	تُسۡمِعُ	V|s|IMPF|(IV)|3FS	V|s|IMPF|(IV)|2MS
+10:43:6	تَهۡدِي	V|s|IMPF|3FS	V|s|IMPF|2MS
+10:47:12	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+10:53:7	وَرَبِّيٓ	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:1S
+10:54:21	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+10:57:12	وَهُدٗى	CONJ|p|w:CONJ+ + N|s|M|INDEF|GEN	CONJ|p|w:CONJ+ + N|s|M|INDEF|NOM
+10:61:34	أَصۡغَرَ	N|s|MS|ACC	N|s|MS|GEN
+10:61:38	أَكۡبَرَ	N|s|MS|ACC	N|s|MS|GEN
+10:65:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+10:67:13	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+10:71:9	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+10:71:25	لَا	NEG|s	PRO|s
+10:78:3	لِتَلۡفِتَنَا	PRP|p|l:PRP+ + V|s|IMPF|3FS|MOOD:SUBJ + PRON|x|PRON:1P	PRP|p|l:PRP+ + V|s|IMPF|2MS|MOOD:SUBJ + PRON|x|PRON:1P
+10:78:8	وَتَكُونَ	CONJ|p|w:CONJ+ + V|s|IMPF|SP:kaAn|2MS|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|SP:kaAn|3FS|MOOD:SUBJ
+10:88:25	يُؤۡمِنُواْ	V|s|IMPF|(IV)|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|(IV)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP
+10:93:3	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+10:94:20	تَكُونَنَّ	V|s|IMPF|SP:kaAn|3FS + EMPH|x|+n:EMPH	V|s|IMPF|SP:kaAn|2MS + EMPH|x|+n:EMPH
+10:95:2	تَكُونَنَّ	V|s|IMPF|SP:kaAn|3FS + EMPH|x|+n:EMPH	V|s|IMPF|SP:kaAn|2MS + EMPH|x|+n:EMPH
+10:99:11	تُكۡرِهُ	V|s|IMPF|(IV)|3FS	V|s|IMPF|(IV)|2MS
+10:104:21	يَتَوَفَّىٰكُمۡ	V|s|IMPF|(V)|3MS|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(V)|3MS + PRON|x|PRON:2MP
+10:109:3	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+11:1:8	لَّدُنۡ	T|s|ACC	T|s|GEN
+11:7:4	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+11:10:5	ضَرَّآءَ	N|s|F|ACC	N|s|F|GEN
+11:11:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+11:12:5	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+11:14:2	يَسۡتَجِيبُواْ	V|s|IMPF|(X)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|(X)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+11:17:13	مُوسَىٰٓ	PN|s|M|NOM	PN|s|M|GEN
+11:17:26	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+11:17:27	تَكُ	V|s|IMPF|SP:kaAn|3FS|MOOD:JUS	V|s|IMPF|SP:kaAn|2MS|MOOD:JUS
+11:18:9	يُعۡرَضُونَ	V|s|IMPF|3MP + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+11:23:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+11:24:3	ٱلۡفَرِيقَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+11:27:8	نَرَىٰكَ	V|s|IMPF|1P|MOOD:SUBJ + PRON|x|PRON:2MS	V|s|IMPF|1P + PRON|x|PRON:2MS
+11:27:13	نَرَىٰكَ	V|s|IMPF|1P|MOOD:SUBJ + PRON|x|PRON:2MS	V|s|IMPF|1P + PRON|x|PRON:2MS
+11:28:2	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:29:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:30:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:36:13	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+11:36:14	تَبۡتَئِسۡ	V|s|IMPF|(VIII)|3FS|MOOD:JUS	V|s|IMPF|(VIII)|2MS|MOOD:JUS
+11:38:13	تَسۡخَرُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+11:40:12	زَوۡجَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+11:40:13	ٱثۡنَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+11:41:7	مَجۡر۪ىٰهَا	N|s|M|GEN + PRON|x|PRON:3FS	N|s|M|NOM + PRON|x|PRON:3FS
+11:41:8	وَمُرۡسَىٰهَآ	CONJ|p|w:CONJ+ + N|s|PASS|PCPL|(IV)|M|GEN + PRON|x|PRON:3FS	CONJ|p|w:CONJ+ + N|s|PASS|PCPL|(IV)|M|NOM + PRON|x|PRON:3FS
+11:41:10	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:42:13	يَٰبُنَيَّ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:45:5	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:45:7	ٱبۡنِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:46:11	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+11:46:12	تَسۡـَٔلۡنِ	V|s|IMPF|3FS|MOOD:JUS + PRON|x|PRON:1S	V|s|IMPF|2MS|MOOD:JUS + PRON|x|PRON:1S
+11:47:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:49:9	تَعۡلَمُهَآ	V|s|IMPF|3FS + PRON|x|PRON:3FS	V|s|IMPF|2MS + PRON|x|PRON:3FS
+11:50:3	أَخَاهُمۡ	N|s|MS|NOM + PRON|x|PRON:3MP	N|s|MS|ACC + PRON|x|PRON:3MP
+11:50:6	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:51:1	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:52:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:55:3	فَكِيدُونِي	REM|p|f:REM+ + V|s|PERF|PASS|3MP + PRON|x|PRON:3MP + PRON|x|PRON:1S	REM|p|f:REM+ + V|s|IMPV|2MP + PRON|x|PRON:2MP + PRON|x|PRON:1S
+11:56:5	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+11:56:15	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:57:17	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:60:4	ٱلدُّنۡيَا	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|GEN
+11:61:4	أَخَاهُمۡ	N|s|MS|NOM + PRON|x|PRON:3MP	N|s|MS|ACC + PRON|x|PRON:3MP
+11:61:7	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:61:26	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:63:2	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:64:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:68:7	ثَمُودَاْ	PN|s|GEN	PN|s|ACC
+11:71:9	يَعۡقُوبَ	PN|s|GEN	PN|s|ACC
+11:72:2	يَٰوَيۡلَتَىٰٓ	VOC|p|ya+ + N|s|NOM	VOC|p|ya+ + N|s|ACC
+11:78:9	ٱلسَّيِّـَٔاتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+11:78:11	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:81:14	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+11:84:4	أَخَاهُمۡ	N|s|MS|NOM + PRON|x|PRON:3MP	N|s|MS|ACC + PRON|x|PRON:3MP
+11:84:7	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:84:20	أَرَىٰكُم	V|s|IMPF|1S|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|1S + PRON|x|PRON:2MP
+11:85:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:88:2	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:88:20	أَنۡهَىٰكُمۡ	V|s|IMPF|1S|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|1S + PRON|x|PRON:2MP
+11:89:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:90:7	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:91:9	لَنَرَىٰكَ	EMPH|p|l:EMPH+ + V|s|IMPF|1P|MOOD:SUBJ + PRON|x|PRON:2MS	EMPH|p|l:EMPH+ + V|s|IMPF|1P + PRON|x|PRON:2MS
+11:92:2	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:92:12	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+11:93:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+11:96:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+11:97:6	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+11:97:9	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+11:102:6	ٱلۡقُرَىٰ	DET|p|Al+ + N|s|P|GEN	DET|p|Al+ + N|s|P|ACC
+11:105:2	يَأۡتِ	V|s|IMPF|3MS|MOOD:JUS	V|s|IMPF|3MS
+11:110:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+11:113:6	فَتَمَسَّكُمُ	CAUS|p|f:CAUS+ + V|s|IMPF|2MS|MOOD:SUBJ + PRON|x|PRON:2MP	CAUS|p|f:CAUS+ + V|s|IMPF|3FS|MOOD:SUBJ + PRON|x|PRON:2MP
+11:114:3	طَرَفَيِ	N|s|MD|NOM	N|s|MD|ACC
+11:114:9	ٱلۡحَسَنَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+11:114:11	ٱلسَّيِّـَٔاتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+11:117:5	ٱلۡقُرَىٰ	DET|p|Al+ + N|s|P|GEN	DET|p|Al+ + N|s|P|ACC
+11:119:11	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+11:119:15	أَجۡمَعِينَ	N|s|MP|ACC	N|s|MP|GEN
+12:4:5	يَٰٓأَبَتِ	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1S
+12:5:2	يَٰبُنَيَّ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+12:5:5	رُءۡيَاكَ	N|s|F|NOM + PRON|x|PRON:2MS	N|s|F|ACC + PRON|x|PRON:2MS
+12:20:4	دَرَٰهِمَ	N|s|MP|ACC	N|s|MP|GEN
+12:21:8	مَثۡوَىٰهُ	N|s|M|GEN + PRON|x|PRON:3MS	N|s|M|ACC + PRON|x|PRON:3MS
+12:23:19	مَثۡوَايَ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:30:9	فَتَىٰهَا	N|s|M|GEN + PRON|x|PRON:3FS	N|s|M|ACC + PRON|x|PRON:3FS
+12:33:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:35:8	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+12:36:8	أَرَىٰنِيٓ	V|s|IMPF|1S|MOOD:SUBJ + PRON|x|PRON:1S	V|s|IMPF|1S + PRON|x|PRON:1S
+12:36:14	أَرَىٰنِيٓ	V|s|IMPF|1S|MOOD:SUBJ + PRON|x|PRON:1S	V|s|IMPF|1S + PRON|x|PRON:1S
+12:36:17	رَأۡسِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+12:36:25	نَرَىٰكَ	V|s|IMPF|1P|MOOD:SUBJ + PRON|x|PRON:2MS	V|s|IMPF|1P + PRON|x|PRON:2MS
+12:38:3	ءَابَآءِيٓ	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|GEN + PRON|x|PRON:1S
+12:38:4	إِبۡرَٰهِيمَ	PN|s|M|ACC	PN|s|M|GEN
+12:39:1	يَٰصَٰحِبَيِ	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1S
+12:41:1	يَٰصَٰحِبَيِ	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1S
+12:42:5	نَاجٖ	N|s|ACT|PCPL|M|INDEF|GEN	N|s|ACT|PCPL|M|INDEF|NOM
+12:43:14	وَأُخَرَ	CONJ|p|w:CONJ+ + N|s|FP|NOM	CONJ|p|w:CONJ+ + N|s|FP|ACC
+12:43:15	يَابِسَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+12:46:15	وَأُخَرَ	CONJ|p|w:CONJ+ + N|s|FP|ACC	CONJ|p|w:CONJ+ + N|s|FP|GEN
+12:50:20	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:53:4	نَفۡسِيٓ	N|s|FS|NOM + PRON|x|PRON:1S	N|s|FS|ACC + PRON|x|PRON:1S
+12:53:14	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:58:3	يُوسُفَ	PN|s|M|ACC	PN|s|M|GEN
+12:63:6	يَٰٓأَبَانَا	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1P
+12:63:12	أَخَانَا	N|s|MS|NOM + PRON|x|PRON:1P	N|s|MS|ACC + PRON|x|PRON:1P
+12:65:9	يَٰٓأَبَانَا	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1P
+12:65:19	أَخَانَا	N|s|MS|NOM + PRON|x|PRON:1P	N|s|MS|ACC + PRON|x|PRON:1P
+12:67:2	يَٰبَنِيَّ	VOC|p|ya+ + N|s|MP|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MP|ACC + PRON|x|PRON:1S
+12:69:7	أَخَاهُ	N|s|MS|NOM + PRON|x|PRON:3MS	N|s|MS|ACC + PRON|x|PRON:3MS
+12:76:17	أَخَاهُ	N|s|MS|NOM + PRON|x|PRON:3MS	N|s|MS|ACC + PRON|x|PRON:3MS
+12:76:26	دَرَجَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+12:78:13	نَرَىٰكَ	V|s|IMPF|1P|MOOD:SUBJ + PRON|x|PRON:2MS	V|s|IMPF|1P + PRON|x|PRON:2MS
+12:80:11	أَبَاكُمۡ	N|s|MS|NOM + PRON|x|PRON:2MP	N|s|MS|ACC + PRON|x|PRON:2MP
+12:81:5	يَٰٓأَبَانَآ	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1P
+12:84:4	يَٰٓأَسَفَىٰ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+12:86:4	بَثِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:86:5	وَحُزۡنِيٓ	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + N|s|M|ACC + PRON|x|PRON:1S
+12:87:1	يَٰبَنِيَّ	VOC|p|ya+ + N|s|MP|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MP|ACC + PRON|x|PRON:1S
+12:93:7	أَبِي	N|s|MS|NOM + PRON|x|PRON:1S	N|s|MS|GEN + PRON|x|PRON:1S
+12:94:9	يُوسُفَ	PN|s|M|ACC	PN|s|M|GEN
+12:97:2	يَٰٓأَبَانَا	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1P
+12:98:5	رَبِّيٓ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:99:7	أَبَوَيۡهِ	N|s|MD|NOM + PRON|x|PRON:3MS	N|s|MD|ACC + PRON|x|PRON:3MS
+12:100:2	أَبَوَيۡهِ	N|s|MD|NOM + PRON|x|PRON:3MS	N|s|MD|ACC + PRON|x|PRON:3MS
+12:100:9	يَٰٓأَبَتِ	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1S
+12:100:12	رُءۡيَٰيَ	N|s|F|NOM + PRON|x|PRON:1S	N|s|F|GEN + PRON|x|PRON:1S
+12:100:37	إِخۡوَتِيٓ	N|s|P|NOM + PRON|x|PRON:1S	N|s|P|GEN + PRON|x|PRON:1S
+12:100:39	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:101:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+12:101:19	تَوَفَّنِي	V|s|IMPF|(V)|2MS|MOOD:JUS + PRON|x|PRON:1S	V|s|IMPV|(V)|2MS + PRON|x|PRON:1S
+12:109:16	فَيَنظُرُواْ	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+12:111:11	يُفۡتَرَىٰ	V|s|IMPF|PASS|(VIII)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(VIII)|3MS
+12:111:16	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+12:111:20	وَهُدٗى	CONJ|p|w:CONJ+ + N|s|M|INDEF|GEN	CONJ|p|w:CONJ+ + N|s|M|INDEF|ACC
+13:2:4	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+13:2:22	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+13:3:14	زَوۡجَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+13:3:15	ٱثۡنَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+13:3:22	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+13:4:13	يُسۡقَىٰ	V|s|IMPF|3MS	V|s|IMPF|PASS|3MS
+13:4:25	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+13:7:15	هَادٍ	N|s|ACT|PCPL|M|INDEF|GEN	N|s|ACT|PCPL|M|INDEF|NOM
+13:8:6	أُنثَىٰ	N|s|F|NOM	N|s|F|GEN
+13:10:11	مُسۡتَخۡفِۭ	N|s|ACT|PCPL|(X)|M|INDEF|GEN	N|s|ACT|PCPL|(X)|M|INDEF|NOM
+13:11:5	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+13:14:14	كَفَّيۡهِ	N|s|MD|NOM + PRON|x|PRON:3MS	N|s|MD|GEN + PRON|x|PRON:3MS
+13:14:18	فَاهُ	N|s|MS|NOM + PRON|x|PRON:3MS	N|s|MS|ACC + PRON|x|PRON:3MS
+13:18:24	وَمَأۡوَىٰهُمۡ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:3MP
+13:29:4	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+13:29:5	طُوبَىٰ	N|s|VN|M|GEN	N|s|VN|M|NOM
+13:30:28	مَتَابِ	N|s|M|GEN + PRON|x|PRON:1S	N|s|M|NOM + PRON|x|PRON:1S
+13:32:13	عِقَابِ	N|s|GEN + PRON|x|PRON:1S	N|s|NOM + PRON|x|PRON:1S
+13:36:25	مَـَٔابِ	N|s|M|GEN	N|s|M|NOM
+14:5:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+14:5:18	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+14:6:13	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+14:7:10	عَذَابِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+14:8:4	تَكۡفُرُوٓاْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+14:16:4	وَيُسۡقَىٰ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS	CONJ|p|w:CONJ+ + V|s|IMPF|PASS|3MS
+14:19:6	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+14:23:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+14:23:6	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+14:29:1	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+14:31:5	يُقِيمُواْ	V|s|IMPF|(IV)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|(IV)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+14:31:7	وَيُنفِقُواْ	CONJ|p|w:CONJ+ + V|s|IMPF|(IV)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|(IV)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+14:32:4	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+14:33:5	دَآئِبَيۡنِ	N|s|ACT|PCPL|MD|NOM	N|s|ACT|PCPL|MD|ACC
+14:34:7	تَعُدُّواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+14:35:4	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+14:35:10	وَبَنِيَّ	CONJ|p|w:CONJ+ + N|s|MP|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + N|s|MP|ACC + PRON|x|PRON:1S
+14:36:1	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+14:37:8	ذِي	N|s|MS|ACC	N|s|MS|GEN
+14:38:9	يَخۡفَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+14:39:9	وَإِسۡحَٰقَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+14:39:11	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+14:40:1	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+15:3:2	يَأۡكُلُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+15:3:3	وَيَتَمَتَّعُواْ	CONJ|p|w:CONJ+ + V|s|IMPF|(V)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|(V)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+15:36:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+15:39:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+15:42:2	عِبَادِي	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+15:43:2	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+15:49:3	عِبَادِيٓ	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+15:50:2	عَذَابِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+15:65:8	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+15:75:4	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+15:81:2	ءَايَٰتِنَا	N|s|FP|GEN + PRON|x|PRON:1P	N|s|FP|ACC + PRON|x|PRON:1P
+15:85:3	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+15:88:3	عَيۡنَيۡكَ	N|s|FD|NOM + PRON|x|PRON:2MS	N|s|FD|ACC + PRON|x|PRON:2MS
+16:3:2	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+16:7:7	بَٰلِغِيهِ	N|s|ACT|PCPL|MP|NOM + PRON|x|PRON:3MS	N|s|ACT|PCPL|MP|ACC + PRON|x|PRON:3MS
+16:12:13	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+16:16:1	وَعَلَٰمَٰتٖ	CONJ|p|w:CONJ+ + N|s|FP|INDEF|GEN	CONJ|p|w:CONJ+ + N|s|FP|INDEF|ACC
+16:18:2	تَعُدُّواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+16:28:4	ظَالِمِيٓ	N|s|MP|GEN	N|s|MP|ACC
+16:29:7	مَثۡوَى	N|s|M|GEN	N|s|M|NOM
+16:30:14	ٱلدُّنۡيَا	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|GEN
+16:45:4	ٱلسَّيِّـَٔاتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+16:57:3	ٱلۡبَنَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+16:59:1	يَتَوَٰرَىٰ	V|s|IMPF|(VI)|3MS|MOOD:SUBJ	V|s|IMPF|(VI)|3MS
+16:62:10	ٱلۡحُسۡنَىٰ	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+16:64:11	وَهُدٗى	CONJ|p|w:CONJ+ + N|s|M|INDEF|GEN	CONJ|p|w:CONJ+ + N|s|M|INDEF|ACC
+16:70:4	يَتَوَفَّىٰكُمۡ	V|s|IMPF|(V)|3MS|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(V)|3MS + PRON|x|PRON:2MP
+16:76:4	رَّجُلَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+16:76:17	لَا	NEG|s	PRO|s
+16:79:5	مُسَخَّرَٰتٖ	N|s|PASS|PCPL|(II)|FP|INDEF|GEN	N|s|PASS|PCPL|(II)|FP|INDEF|ACC
+16:79:16	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+16:88:7	زِدۡنَٰهُمۡ	V|s|PERF|PASS|1P + PRON|x|PRON:1P + PRON|x|PRON:3MP	V|s|PERF|1P + PRON|x|PRON:1P + PRON|x|PRON:3MP
+16:89:21	وَهُدٗى	CONJ|p|w:CONJ+ + N|s|M|INDEF|GEN	CONJ|p|w:CONJ+ + N|s|M|INDEF|ACC
+16:89:23	وَبُشۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|ACC
+16:90:8	ذِي	N|s|MS|NOM	N|s|MS|GEN
+16:90:9	ٱلۡقُرۡبَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|GEN
+16:90:10	وَيَنۡهَىٰ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS
+16:96:7	بَاقٖ	N|s|ACT|PCPL|M|INDEF|GEN	N|s|ACT|PCPL|M|INDEF|NOM
+16:97:7	أُنثَىٰ	N|s|F|NOM	N|s|F|GEN
+16:101:13	مُفۡتَرِۭ	N|s|ACT|PCPL|(VIII)|M|INDEF|GEN	N|s|ACT|PCPL|(VIII)|M|INDEF|NOM
+16:102:12	وَبُشۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|GEN
+16:111:16	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+16:127:6	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+16:127:7	تَحۡزَنۡ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+17:1:11	ٱلۡأَقۡصَا	DET|p|Al+ + ADJ|s|MS|NOM	DET|p|Al+ + ADJ|s|MS|GEN
+17:2:2	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+17:4:10	مَرَّتَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+17:8:9	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+17:9:12	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+17:13:12	يَلۡقَىٰهُ	V|s|IMPF|3MS|MOOD:SUBJ + PRON|x|PRON:3MS	V|s|IMPF|3MS + PRON|x|PRON:3MS
+17:15:15	أُخۡرَىٰ	N|s|FS|NOM	N|s|FS|GEN
+17:16:7	مُتۡرَفِيهَا	N|s|PASS|PCPL|(IV)|MP|NOM + PRON|x|PRON:3FS	N|s|PASS|PCPL|(IV)|MP|ACC + PRON|x|PRON:3FS
+17:18:15	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+17:18:16	يَصۡلَىٰهَا	V|s|IMPF|3MS|MOOD:SUBJ + PRON|x|PRON:3FS	V|s|IMPF|3MS + PRON|x|PRON:3FS
+17:21:9	دَرَجَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+17:22:1	لَّا	NEG|s	PRO|s
+17:23:21	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:24:8	رَّبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+17:25:7	تَكُونُواْ	V|s|IMPF|SP:kaAn|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|SP:kaAn|2MP|MOOD:JUS + PRON|x|PRON:2MP
+17:26:3	ٱلۡقُرۡبَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|GEN
+17:26:8	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:29:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:29:7	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:33:16	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+17:35:4	كِلۡتُمۡ	V|s|PERF|PASS|2MP + PRON|x|PRON:2MP	V|s|PERF|2MP + PRON|x|PRON:2MP
+17:36:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:37:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:39:8	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:53:3	يَقُولُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+17:55:14	دَاوُۥدَ	PN|s|GEN	PN|s|ACC
+17:59:12	ثَمُودَ	PN|s|GEN	PN|s|ACC
+17:60:10	ٱلرُّءۡيَا	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+17:63:7	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+17:65:2	عِبَادِي	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+17:69:7	أُخۡرَىٰ	N|s|FS|NOM	N|s|FS|ACC
+17:70:4	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+17:70:5	ءَادَمَ	PN|s|M|ACC	PN|s|M|GEN
+17:71:14	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+17:80:2	رَّبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+17:85:8	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+17:91:2	تَكُونَ	V|s|IMPF|SP:kaAn|2MS|MOOD:SUBJ	V|s|IMPF|SP:kaAn|3FS|MOOD:SUBJ
+17:93:8	تَرۡقَىٰ	V|s|IMPF|2MS	V|s|IMPF|2MS|MOOD:SUBJ
+17:93:21	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+17:94:8	ٱلۡهُدَىٰٓ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+17:97:26	زِدۡنَٰهُمۡ	V|s|PERF|PASS|1P + PRON|x|PRON:1P + PRON|x|PRON:3MP	V|s|PERF|1P + PRON|x|PRON:1P + PRON|x|PRON:3MP
+17:99:8	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+17:100:7	رَبِّيٓ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+17:101:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+17:101:8	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+17:107:14	يُتۡلَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+17:110:9	تَدۡعُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+17:110:13	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+17:110:16	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+18:1:11	عِوَجَا	N|s|M|NOM	N|s|M|ACC
+18:12:5	ٱلۡحِزۡبَيۡنِ	DET|p|Al+ + N|s|MD|ACC	DET|p|Al+ + N|s|MD|GEN
+18:13:10	وَزِدۡنَٰهُمۡ	CONJ|p|w:CONJ+ + V|s|PERF|PASS|1P + PRON|x|PRON:1P + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|PERF|1P + PRON|x|PRON:1P + PRON|x|PRON:3MP
+18:18:6	ذَاتَ	N|s|FS|NOM	N|s|FS|ACC
+18:18:8	وَذَاتَ	CONJ|p|w:CONJ+ + N|s|FS|NOM	CONJ|p|w:CONJ+ + N|s|FS|ACC
+18:18:12	ذِرَاعَيۡهِ	N|s|MD|NOM + PRON|x|PRON:3MS	N|s|MD|ACC + PRON|x|PRON:3MS
+18:20:3	يَظۡهَرُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+18:20:5	يَرۡجُمُوكُمۡ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MP
+18:20:7	يُعِيدُوكُمۡ	V|s|IMPF|(IV)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MP	V|s|IMPF|(IV)|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MP
+18:29:19	يَسۡتَغِيثُواْ	V|s|IMPF|(X)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|(X)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+18:29:20	يُغَاثُواْ	V|s|IMPF|(IV)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|PASS|(IV)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+18:30:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+18:32:8	جَنَّتَيۡنِ	N|s|FD|NOM	N|s|FD|ACC
+18:33:2	ٱلۡجَنَّتَيۡنِ	DET|p|Al+ + N|s|FD|NOM	DET|p|Al+ + N|s|FD|GEN
+18:42:5	كَفَّيۡهِ	N|s|MD|NOM + PRON|x|PRON:3MS	N|s|MD|ACC + PRON|x|PRON:3MS
+18:46:6	وَٱلۡبَٰقِيَٰتُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|FP|NOM
+18:46:7	ٱلصَّٰلِحَٰتُ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|NOM
+18:49:9	يَٰوَيۡلَتَنَا	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1P
+18:52:4	شُرَكَآءِيَ	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+18:55:8	ٱلۡهُدَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+18:56:15	ءَايَٰتِي	N|s|FP|NOM + PRON|x|PRON:1S	N|s|FP|ACC + PRON|x|PRON:1S
+18:70:4	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+18:76:7	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+18:82:5	يَتِيمَيۡنِ	ADJ|s|MD|NOM	ADJ|s|MD|GEN
+18:82:33	تَسۡطِع	V|s|IMPF|(X)|2MS	V|s|IMPF|(X)|2MS|MOOD:JUS
+18:93:5	ٱلسَّدَّيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+18:96:8	ٱلصَّدَفَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+18:98:9	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+18:98:14	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+18:100:2	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+18:102:6	عِبَادِي	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+18:102:12	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+18:106:7	ءَايَٰتِي	N|s|FP|NOM + PRON|x|PRON:1S	N|s|FP|ACC + PRON|x|PRON:1S
+18:106:8	وَرُسُلِي	CONJ|p|w:CONJ+ + N|s|MP|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + N|s|MP|ACC + PRON|x|PRON:1S
+18:107:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+18:109:7	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+18:109:14	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+18:110:6	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+18:110:20	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+19:4:13	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+19:6:7	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+19:8:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+19:10:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+19:76:6	وَٱلۡبَٰقِيَٰتُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|FP|NOM
+19:76:7	ٱلصَّٰلِحَٰتُ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|NOM
+20:12:9	طُوٗى	N|s|M|INDEF|ACC	N|s|M|INDEF|GEN
+20:16:10	فَتَرۡدَىٰ	CAUS|p|f:CAUS+ + V|s|IMPF|2MS|MOOD:SUBJ	CAUS|p|f:CAUS+ + V|s|IMPF|2MS
+20:53:19	شَتَّىٰ	ADJ|s|MS|GEN	ADJ|s|MS|ACC
+20:93:4	أَمۡرِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+20:94:2	يَبۡنَؤُمَّ	VOC|p|ya+ + N|s|M|ACC + N|s|FS|GEN + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + N|s|FS|ACC + PRON|x|PRON:1S
+20:107:2	تَرَىٰ	V|s|IMPF|2MS|MOOD:JUS	V|s|IMPF|2MS
+20:110:4	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+20:117:12	فَتَشۡقَىٰٓ	CAUS|p|f:CAUS+ + V|s|IMPF|2MS|MOOD:SUBJ	CAUS|p|f:CAUS+ + V|s|IMPF|2MS
+20:131:2	تَمُدَّنَّ	V|s|IMPF|3FS|MOOD:JUS + EMPH|x|+n:EMPH	V|s|IMPF|2MS|MOOD:JUS + EMPH|x|+n:EMPH
+21:3:4	ٱلنَّجۡوَى	DET|p|Al+ + N|s|M|NOM	DET|p|Al+ + N|s|M|ACC
+21:15:4	دَعۡوَىٰهُمۡ	N|s|M|NOM + PRON|x|PRON:3MP	N|s|M|ACC + PRON|x|PRON:3MP
+21:28:4	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+21:29:11	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+21:30:6	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+21:37:6	ءَايَٰتِي	N|s|FP|NOM + PRON|x|PRON:1S	N|s|FP|ACC + PRON|x|PRON:1S
+21:43:14	يُصۡحَبُونَ	V|s|IMPF|3MP + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+21:46:8	يَٰوَيۡلَنَآ	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1P
+21:47:7	تُظۡلَمُ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|PASS|3FS
+21:48:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+21:60:3	فَتٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|ACC
+21:72:3	إِسۡحَٰقَ	PN|s|GEN	PN|s|ACC
+21:72:4	وَيَعۡقُوبَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+21:78:1	وَدَاوُۥدَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+21:78:2	وَسُلَيۡمَٰنَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+21:79:2	سُلَيۡمَٰنَ	PN|s|GEN	PN|s|ACC
+21:83:2	وَأَيُّوبَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+21:84:15	وَذِكۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|ACC
+21:85:2	وَإِدۡرِيسَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+21:89:1	وَزَكَرِيَّآ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+21:89:5	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+21:89:6	لَا	NEG|s	PRO|s
+21:89:7	تَذَرۡنِي	V|s|IMPF|3FS|MOOD:JUS + PRON|x|PRON:1S	V|s|IMPF|2MS|MOOD:JUS + PRON|x|PRON:1S
+21:90:5	يَحۡيَىٰ	PN|s|NOM	PN|s|ACC
+21:97:10	يَٰوَيۡلَنَا	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1P
+21:103:5	وَتَتَلَقَّىٰهُمُ	CONJ|p|w:CONJ+ + V|s|IMPF|(V)|2MS + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|(V)|3FS + PRON|x|PRON:3MP
+22:11:20	ٱلدُّنۡيَا	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+22:13:8	ٱلۡمَوۡلَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+22:14:7	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+22:14:8	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+22:16:3	ءَايَٰتِۭ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+22:16:4	بَيِّنَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+22:23:7	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+22:23:8	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+22:25:16	وَٱلۡبَادِ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|M|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|M|NOM
+22:26:12	بَيۡتِيَ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+22:27:5	يَأۡتُوكَ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MS	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MS
+22:30:4	حُرُمَٰتِ	N|s|FP|GEN	N|s|FP|ACC
+22:30:16	يُتۡلَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+22:42:2	يُكَذِّبُوكَ	V|s|IMPF|(II)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MS	V|s|IMPF|(II)|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MS
+22:46:16	تَعۡمَى	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|3FS
+22:50:4	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+22:52:24	ءَايَٰتِهِۦ	N|s|FP|GEN + PRON|x|PRON:3MS	N|s|FP|ACC + PRON|x|PRON:3MS
+22:56:9	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+22:67:7	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+22:67:8	يُنَٰزِعُنَّكَ	V|s|IMPF|(III)|3MS + EMPH|x|+n:EMPH + PRON|x|PRON:2MS	V|s|IMPF|(III)|3MP|MOOD:JUS + EMPH|x|+n:EMPH + PRON|x|PRON:2MS
+22:72:5	بَيِّنَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+22:72:17	ءَايَٰتِنَا	N|s|FP|GEN + PRON|x|PRON:1P	N|s|FP|ACC + PRON|x|PRON:1P
+22:76:4	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+22:78:40	مَوۡلَىٰكُمۡ	N|s|M|GEN + PRON|x|PRON:2MP	N|s|M|NOM + PRON|x|PRON:2MP
+22:78:42	ٱلۡمَوۡلَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+23:17:5	طَرَآئِقَ	N|s|MP|ACC	N|s|MP|GEN
+23:23:7	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+23:26:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:27:17	زَوۡجَيۡنِ	N|s|MD|NOM	N|s|MD|GEN
+23:27:18	ٱثۡنَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+23:27:26	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+23:27:27	تُخَٰطِبۡنِي	V|s|IMPF|(III)|3FS|MOOD:JUS + PRON|x|PRON:1S	V|s|IMPF|(III)|2MS|MOOD:JUS + PRON|x|PRON:1S
+23:30:4	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+23:35:4	مِتُّمۡ	V|s|PERF|PASS|2MP + PRON|x|PRON:2MP	V|s|PERF|2MP + PRON|x|PRON:2MP
+23:37:7	وَنَحۡيَا	CONJ|p|w:CONJ+ + V|s|IMPF|1P|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|1P
+23:39:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:45:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+23:45:4	وَأَخَاهُ	CONJ|p|w:CONJ+ + N|s|MS|NOM + PRON|x|PRON:3MS	CONJ|p|w:CONJ+ + N|s|MS|ACC + PRON|x|PRON:3MS
+23:49:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+23:50:3	مَرۡيَمَ	PN|s|F|ACC	PN|s|F|GEN
+23:50:9	ذَاتِ	N|s|FS|NOM	N|s|FS|GEN
+23:62:12	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+23:64:4	مُتۡرَفِيهِم	N|s|PASS|PCPL|(IV)|MP|NOM + PRON|x|PRON:3MP	N|s|PASS|PCPL|(IV)|MP|ACC + PRON|x|PRON:3MP
+23:82:3	مِتۡنَا	V|s|PERF|PASS|1P + PRON|x|PRON:1P	V|s|PERF|1P + PRON|x|PRON:1P
+23:93:2	رَّبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:94:1	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:97:2	رَّبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:98:3	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:99:7	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+23:110:5	ذِكۡرِي	N|s|VN|M|NOM + PRON|x|PRON:1S	N|s|VN|M|ACC + PRON|x|PRON:1S
+23:118:2	رَّبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+24:13:5	شُهَدَآءَ	ADJ|s|MP|ACC	ADJ|s|MP|GEN
+24:21:11	خُطُوَٰتِ	N|s|FP|GEN	N|s|FP|ACC
+24:32:9	يَكُونُواْ	V|s|IMPF|SP:kaAn|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|SP:kaAn|3MP|MOOD:JUS + PRON|x|PRON:3MP
+24:32:11	يُغۡنِهِمُ	V|s|IMPF|(IV)|3MS + PRON|x|PRON:3MP	V|s|IMPF|(IV)|3MS|MOOD:JUS + PRON|x|PRON:3MP
+24:33:30	فَتَيَٰتِكُمۡ	N|s|FP|GEN + PRON|x|PRON:2MP	N|s|FP|ACC + PRON|x|PRON:2MP
+24:40:23	يَرَىٰهَا	V|s|IMPF|3MS|MOOD:SUBJ + PRON|x|PRON:3FS	V|s|IMPF|3MS + PRON|x|PRON:3FS
+24:41:12	صَٰٓفَّٰتٖ	N|s|ACT|PCPL|FP|INDEF|GEN	N|s|ACT|PCPL|FP|INDEF|ACC
+24:43:35	سَنَا	N|s|M|GEN	N|s|M|NOM
+24:47:7	يَتَوَلَّىٰ	V|s|IMPF|(V)|3MS|MOOD:SUBJ	V|s|IMPF|(V)|3MS
+24:49:5	يَأۡتُوٓاْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+24:54:7	تَوَلَّوۡاْ	V|s|IMPF|(V)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(V)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+24:54:16	تُطِيعُوهُ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP + PRON|x|PRON:3MS	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MS
+24:54:17	تَهۡتَدُواْ	V|s|IMPF|(VIII)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(VIII)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+24:55:7	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+24:57:8	وَمَأۡوَىٰهُمُ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:3MP
+24:58:46	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+24:59:16	ءَايَٰتِهِۦ	N|s|FP|GEN + PRON|x|PRON:3MS	N|s|FP|ACC + PRON|x|PRON:3MS
+24:61:74	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+25:10:10	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+25:17:11	عِبَادِي	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+25:22:5	بُشۡرَىٰ	N|s|F|NOM	N|s|F|ACC
+25:28:1	يَٰوَيۡلَتَىٰ	VOC|p|ya+ + N|s|NOM	VOC|p|ya+ + N|s|ACC
+25:30:5	قَوۡمِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+25:35:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+25:35:7	أَخَاهُ	N|s|MS|NOM + PRON|x|PRON:3MS	N|s|MS|ACC + PRON|x|PRON:3MS
+25:38:2	وَثَمُودَاْ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+25:45:2	تَرَ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+25:48:7	يَدَيۡ	N|s|FD|NOM	N|s|FD|GEN
+25:52:1	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+25:52:2	تُطِعِ	V|s|IMPF|(IV)|3FS|MOOD:JUS	V|s|IMPF|(IV)|2MS|MOOD:JUS
+25:53:5	ٱلۡبَحۡرَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|ACC
+25:59:3	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+25:70:11	سَيِّـَٔاتِهِمۡ	N|s|FP|GEN + PRON|x|PRON:3MP	N|s|FP|ACC + PRON|x|PRON:3MP
+25:70:12	حَسَنَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+26:3:5	يَكُونُواْ	V|s|IMPF|SP:kaAn|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|SP:kaAn|3MP|MOOD:SUBJ + PRON|x|PRON:3MP
+26:10:4	مُوسَىٰٓ	PN|s|M|NOM	PN|s|M|ACC
+26:12:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:17:4	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+26:19:2	فَعۡلَتَكَ	N|s|VN|NOM + PRON|x|PRON:2MS	N|s|VN|ACC + PRON|x|PRON:2MS
+26:21:4	خِفۡتُكُمۡ	V|s|PERF|PASS|1S + PRON|x|PRON:1S + PRON|x|PRON:2MP	V|s|PERF|1S + PRON|x|PRON:1S + PRON|x|PRON:2MP
+26:22:7	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+26:29:5	غَيۡرِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:36:3	وَأَخَاهُ	CONJ|p|w:CONJ+ + N|s|MS|NOM + PRON|x|PRON:3MS	CONJ|p|w:CONJ+ + N|s|MS|ACC + PRON|x|PRON:3MS
+26:37:1	يَأۡتُوكَ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MS	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MS
+26:44:6	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+26:48:2	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+26:48:3	وَهَٰرُونَ	CONJ|p|w:CONJ+ + PN|s|M|ACC	CONJ|p|w:CONJ+ + PN|s|M|GEN
+26:51:7	خَطَٰيَٰنَآ	N|s|P|GEN + PRON|x|PRON:1P	N|s|P|ACC + PRON|x|PRON:1P
+26:61:2	تَرَٰٓءَا	V|s|IMPF|(VI)|2MS	V|s|PERF|(VI)|3MS
+26:61:6	مُوسَىٰٓ	PN|s|M|NOM	PN|s|M|GEN
+26:62:5	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:65:2	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+26:82:6	خَطِيٓـَٔتِي	N|s|F|NOM + PRON|x|PRON:1S	N|s|F|ACC + PRON|x|PRON:1S
+26:83:1	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:87:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+26:87:2	تُخۡزِنِي	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:1S	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:1S
+26:95:2	إِبۡلِيسَ	PN|s|M|ACC	PN|s|M|GEN
+26:117:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:117:4	قَوۡمِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:169:1	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+26:197:8	بَنِيٓ	N|s|MP|NOM	N|s|MP|GEN
+26:198:5	ٱلۡأَعۡجَمِينَ	DET|p|Al+ + N|s|M|NOM	DET|p|Al+ + N|s|M|GEN
+26:213:1	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+26:213:2	تَدۡعُ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+26:218:2	يَرَىٰكَ	V|s|IMPF|3MS|MOOD:SUBJ + PRON|x|PRON:2MS	V|s|IMPF|3MS + PRON|x|PRON:2MS
+26:227:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+27:2:1	هُدٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+27:10:2	عَصَاكَ	N|s|NOM + PRON|x|PRON:2MS	N|s|ACC + PRON|x|PRON:2MS
+27:15:3	دَاوُۥدَ	PN|s|GEN	PN|s|ACC
+27:15:4	وَسُلَيۡمَٰنَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+27:36:3	سُلَيۡمَٰنَ	PN|s|GEN	PN|s|ACC
+27:40:23	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+27:40:36	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+27:44:19	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+27:44:22	نَفۡسِي	N|s|FS|NOM + PRON|x|PRON:1S	N|s|FS|ACC + PRON|x|PRON:1S
+27:45:5	أَخَاهُمۡ	N|s|MS|NOM + PRON|x|PRON:3MP	N|s|MS|ACC + PRON|x|PRON:3MP
+27:46:2	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+27:60:3	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+27:60:13	ذَاتَ	N|s|FS|NOM	N|s|FS|ACC
+27:61:13	ٱلۡبَحۡرَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|ACC
+27:63:12	يَدَيۡ	N|s|FD|NOM	N|s|FD|GEN
+27:70:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+27:70:2	تَحۡزَنۡ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+27:77:2	لَهُدٗى	EMPH|p|l:EMPH+ + N|s|M|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|M|INDEF|NOM
+27:80:3	تُسۡمِعُ	V|s|IMPF|(IV)|3FS	V|s|IMPF|(IV)|2MS
+27:80:4	ٱلۡمَوۡتَىٰ	DET|p|Al+ + N|s|P|NOM	DET|p|Al+ + N|s|P|ACC
+27:86:13	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+27:88:3	تَحۡسَبُهَا	V|s|IMPF|3FS + PRON|x|PRON:3FS	V|s|IMPF|2MS + PRON|x|PRON:3FS
+27:93:5	ءَايَٰتِهِۦ	N|s|FP|GEN + PRON|x|PRON:3MS	N|s|FP|ACC + PRON|x|PRON:3MS
+28:3:5	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+28:3:6	وَفِرۡعَوۡنَ	CONJ|p|w:CONJ+ + PN|s|M|ACC	CONJ|p|w:CONJ+ + PN|s|M|GEN
+28:7:4	مُوسَىٰٓ	PN|s|M|NOM	PN|s|M|GEN
+28:8:3	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+28:9:3	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+28:10:4	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+28:15:10	رَجُلَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+28:16:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+28:16:5	نَفۡسِي	N|s|FS|NOM + PRON|x|PRON:1S	N|s|FS|ACC + PRON|x|PRON:1S
+28:17:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+28:19:14	تَقۡتُلَنِي	V|s|IMPF|3FS|MOOD:SUBJ + PRON|x|PRON:1S	V|s|IMPF|2MS|MOOD:SUBJ + PRON|x|PRON:1S
+28:20:6	يَسۡعَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+28:21:6	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+28:23:14	ٱمۡرَأَتَيۡنِ	N|s|FD|NOM	N|s|FD|ACC
+28:24:8	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+28:25:8	أَبِي	N|s|MS|NOM + PRON|x|PRON:1S	N|s|MS|ACC + PRON|x|PRON:1S
+28:26:3	يَٰٓأَبَتِ	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1S
+28:27:6	إِحۡدَى	N|s|F|NOM	N|s|F|ACC
+28:27:7	ٱبۡنَتَيَّ	N|s|FD|NOM + PRON|x|PRON:1S	N|s|FD|GEN + PRON|x|PRON:1S
+28:28:6	ٱلۡأَجَلَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+28:31:3	عَصَاكَ	N|s|NOM + PRON|x|PRON:2MS	N|s|ACC + PRON|x|PRON:2MS
+28:33:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+28:36:5	بَيِّنَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+28:36:11	مُّفۡتَرٗى	N|s|PASS|PCPL|(VIII)|M|INDEF|GEN	N|s|PASS|PCPL|(VIII)|M|INDEF|NOM
+28:38:10	غَيۡرِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+28:38:23	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+28:42:4	ٱلدُّنۡيَا	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|GEN
+28:43:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+28:43:10	ٱلۡأُولَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+28:43:13	وَهُدٗى	CONJ|p|w:CONJ+ + N|s|M|INDEF|GEN	CONJ|p|w:CONJ+ + N|s|M|INDEF|ACC
+28:45:13	تَتۡلُواْ	V|s|IMPF|3FS	V|s|IMPF|2MS
+28:45:15	ءَايَٰتِنَا	N|s|FP|GEN + PRON|x|PRON:1P	N|s|FP|ACC + PRON|x|PRON:1P
+28:47:15	ءَايَٰتِكَ	N|s|FP|GEN + PRON|x|PRON:2MS	N|s|FP|ACC + PRON|x|PRON:2MS
+28:53:2	يُتۡلَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+28:54:4	مَّرَّتَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+28:56:3	تَهۡدِي	V|s|IMPF|3FS	V|s|IMPF|2MS
+28:57:14	يُجۡبَىٰٓ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+28:58:10	تُسۡكَن	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|PASS|3FS|MOOD:JUS
+28:59:13	ءَايَٰتِنَا	N|s|FP|GEN + PRON|x|PRON:1P	N|s|FP|ACC + PRON|x|PRON:1P
+28:59:16	مُهۡلِكِي	N|s|MP|GEN	N|s|MP|ACC
+28:74:5	شُرَكَآءِيَ	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+28:76:3	قَٰرُونَ	PN|s|GEN	PN|s|ACC
+28:76:7	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+28:76:24	لَا	NEG|s	PRO|s
+28:76:25	تَفۡرَحۡ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+28:80:14	يُلَقَّىٰهَآ	V|s|IMPF|PASS|(II)|3MS|MOOD:SUBJ + PRON|x|PRON:3FS	V|s|IMPF|PASS|(II)|3MS + PRON|x|PRON:3FS
+28:84:11	يُجۡزَى	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+28:84:14	ٱلسَّيِّـَٔاتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+28:86:3	تَرۡجُوٓاْ	V|s|IMPF|3FS	V|s|IMPF|2MS
+28:86:5	يُلۡقَىٰٓ	V|s|IMPF|PASS|(IV)|3MS	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ
+28:86:13	تَكُونَنَّ	V|s|IMPF|SP:kaAn|3FS + EMPH|x|+n:EMPH	V|s|IMPF|SP:kaAn|2MS + EMPH|x|+n:EMPH
+28:87:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+28:87:2	يَصُدُّنَّكَ	V|s|IMPF|3MP + EMPH|x|+n:EMPH + PRON|x|PRON:2MS	V|s|IMPF|3MP|MOOD:JUS + EMPH|x|+n:EMPH + PRON|x|PRON:2MS
+28:87:14	تَكُونَنَّ	V|s|IMPF|SP:kaAn|3FS + EMPH|x|+n:EMPH	V|s|IMPF|SP:kaAn|2MS + EMPH|x|+n:EMPH
+28:88:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+28:88:2	تَدۡعُ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|2MS|MOOD:JUS
+29:7:4	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+29:7:7	سَيِّـَٔاتِهِمۡ	N|s|FP|GEN + PRON|x|PRON:3MP	N|s|FP|ACC + PRON|x|PRON:3MP
+29:8:14	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+29:8:15	تُطِعۡهُمَآ	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:3D	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:3D
+29:9:4	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+29:12:9	خَطَٰيَٰكُمۡ	N|s|P|GEN + PRON|x|PRON:2MP	N|s|P|ACC + PRON|x|PRON:2MP
+29:18:2	تُكَذِّبُواْ	V|s|IMPF|PASS|(II)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(II)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+29:24:18	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+29:25:22	وَمَأۡوَىٰكُمُ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:2MP	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:2MP
+29:27:3	إِسۡحَٰقَ	PN|s|GEN	PN|s|ACC
+29:27:4	وَيَعۡقُوبَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+29:30:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+29:33:12	لَا	NEG|s	PRO|s
+29:36:3	أَخَاهُمۡ	N|s|MS|NOM + PRON|x|PRON:3MP	N|s|MS|ACC + PRON|x|PRON:3MP
+29:36:6	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+29:39:1	وَقَٰرُونَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+29:48:3	تَتۡلُواْ	V|s|IMPF|3FS	V|s|IMPF|2MS
+29:51:7	يُتۡلَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+29:51:13	وَذِكۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|ACC
+29:53:5	مُّسَمّٗى	N|s|PASS|PCPL|(II)|M|INDEF|GEN	N|s|PASS|PCPL|(II)|M|INDEF|NOM
+29:54:4	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+29:56:1	يَٰعِبَادِيَ	VOC|p|ya+ + N|s|MP|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MP|ACC + PRON|x|PRON:1S
+29:56:5	أَرۡضِي	N|s|F|NOM + PRON|x|PRON:1S	N|s|F|ACC + PRON|x|PRON:1S
+29:58:4	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+29:61:5	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+29:68:16	مَثۡوٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+30:8:8	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+30:9:5	فَيَنظُرُواْ	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+30:15:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+30:21:18	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+30:22:12	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+30:23:12	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+30:24:19	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+30:28:25	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+30:37:13	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+30:38:3	ٱلۡقُرۡبَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|GEN
+30:45:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+30:50:13	لَمُحۡيِ	EMPH|p|l:EMPH+ + N|s|ACT|PCPL|(IV)|M|GEN	EMPH|p|l:EMPH+ + N|s|ACT|PCPL|(IV)|M|NOM
+30:50:14	ٱلۡمَوۡتَىٰ	DET|p|Al+ + ADJ|s|P|NOM	DET|p|Al+ + ADJ|s|P|GEN
+30:52:4	ٱلۡمَوۡتَىٰ	DET|p|Al+ + N|s|P|NOM	DET|p|Al+ + N|s|P|ACC
+31:3:1	هُدٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|ACC
+31:8:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+31:10:2	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+31:12:3	لُقۡمَٰنَ	PN|s|GEN	PN|s|ACC
+31:13:8	لَا	NEG|s	PRO|s
+31:15:12	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+31:15:13	تُطِعۡهُمَا	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:3D	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:3D
+31:18:1	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+31:22:12	ٱلۡوُثۡقَىٰ	DET|p|Al+ + ADJ|s|FS|ACC	DET|p|Al+ + ADJ|s|FS|GEN
+31:23:3	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+31:25:5	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+31:31:5	تَجۡرِي	V|s|IMPF|3FS	V|s|IMPF|2MS
+31:31:16	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+31:33:15	جَازٍ	N|s|ACT|PCPL|M|INDEF|GEN	N|s|ACT|PCPL|M|INDEF|NOM
+32:4:4	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+32:11:3	يَتَوَفَّىٰكُم	V|s|IMPF|(V)|3MS|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(V)|3MS + PRON|x|PRON:2MP
+32:13:6	هُدَىٰهَا	N|s|M|GEN + PRON|x|PRON:3FS	N|s|M|ACC + PRON|x|PRON:3FS
+32:13:12	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+32:19:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+32:21:4	ٱلۡأَدۡنَىٰ	DET|p|Al+ + ADJ|s|MS|NOM	DET|p|Al+ + ADJ|s|MS|GEN
+32:23:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+32:23:12	هُدٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|ACC
+32:26:16	لَأٓيَٰتٍ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+33:2:3	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+33:4:15	أُمَّهَٰتِكُمۡ	N|s|FP|GEN + PRON|x|PRON:2MP	N|s|FP|ACC + PRON|x|PRON:2MP
+33:5:14	وَمَوَٰلِيكُمۡ	CONJ|p|w:CONJ+ + N|s|P|GEN + PRON|x|PRON:2MP	CONJ|p|w:CONJ+ + N|s|P|NOM + PRON|x|PRON:2MP
+33:13:6	يَثۡرِبَ	PN|s|ACC	PN|s|GEN
+33:19:12	يُغۡشَىٰ	V|s|IMPF|3MS	V|s|IMPF|PASS|3MS
+33:20:8	يَوَدُّواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+33:30:1	يَٰنِسَآءَ	VOC|p|ya+ + N|s|FP|NOM	VOC|p|ya+ + N|s|FP|ACC
+33:30:11	ضِعۡفَيۡنِ	ADJ|s|MD|NOM	ADJ|s|MD|ACC
+33:31:11	مَرَّتَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+33:33:8	ٱلۡأُولَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|GEN
+33:34:3	يُتۡلَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+33:37:19	مُبۡدِيهِ	N|s|ACT|PCPL|(IV)|M|GEN + PRON|x|PRON:3MS	N|s|ACT|PCPL|(IV)|M|NOM + PRON|x|PRON:3MS
+33:37:20	وَتَخۡشَى	CONJ|p|w:CONJ+ + V|s|IMPF|3FS	CONJ|p|w:CONJ+ + V|s|IMPF|2MS
+33:37:25	تَخۡشَىٰهُ	V|s|IMPF|2MS + PRON|x|PRON:3MS	V|s|IMPF|2MS|MOOD:SUBJ + PRON|x|PRON:3MS
+33:39:3	رِسَٰلَٰتِ	N|s|FP|GEN	N|s|FP|ACC
+33:40:4	أَبَآ	N|s|MS|GEN	N|s|MS|ACC
+33:48:2	تُطِعِ	V|s|IMPF|(IV)|2FS|MOOD:JUS	V|s|IMPF|(IV)|2MS|MOOD:JUS
+33:48:6	أَذَىٰهُمۡ	N|s|M|GEN + PRON|x|PRON:3MP	N|s|M|ACC + PRON|x|PRON:3MP
+33:49:6	ٱلۡمُؤۡمِنَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|(IV)|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|(IV)|FP|ACC
+33:50:17	وَبَنَاتِ	CONJ|p|w:CONJ+ + N|s|FP|GEN	CONJ|p|w:CONJ+ + N|s|FP|ACC
+33:50:19	وَبَنَاتِ	CONJ|p|w:CONJ+ + N|s|FP|GEN	CONJ|p|w:CONJ+ + N|s|FP|ACC
+33:50:21	وَبَنَاتِ	CONJ|p|w:CONJ+ + N|s|FP|GEN	CONJ|p|w:CONJ+ + N|s|FP|ACC
+33:50:23	وَبَنَاتِ	CONJ|p|w:CONJ+ + N|s|FP|GEN	CONJ|p|w:CONJ+ + N|s|FP|ACC
+33:53:16	إِنَىٰهُ	N|s|M|GEN + PRON|x|PRON:3MS	N|s|M|ACC + PRON|x|PRON:3MS
+33:54:2	تُبۡدُواْ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+33:54:5	تُخۡفُوهُ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP + PRON|x|PRON:3MS	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MS
+33:68:3	ضِعۡفَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+33:69:8	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+34:3:9	وَرَبِّي	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:1S
+34:4:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+34:9:6	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+34:10:4	دَاوُۥدَ	PN|s|GEN	PN|s|ACC
+34:10:7	يَٰجِبَالُ	VOC|p|ya+ + N|s|MP|ACC	VOC|p|ya+ + N|s|MP|NOM
+34:11:3	سَٰبِغَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+34:12:16	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+34:13:7	وَتَمَٰثِيلَ	CONJ|p|w:CONJ+ + N|s|MP|ACC	CONJ|p|w:CONJ+ + N|s|MP|GEN
+34:16:8	جَنَّتَيۡنِ	N|s|FD|NOM	N|s|FD|ACC
+34:16:9	ذَوَاتَيۡ	N|s|FD|NOM	N|s|FD|ACC
+34:18:8	قُرٗى	N|s|P|INDEF|GEN	N|s|P|INDEF|ACC
+34:19:16	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+34:31:11	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+34:36:3	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+34:37:8	زُلۡفَىٰٓ	N|s|F|NOM	N|s|F|ACC
+34:39:3	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+34:43:5	بَيِّنَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+34:43:23	مُّفۡتَرٗى	N|s|PASS|PCPL|(VIII)|M|INDEF|GEN	N|s|PASS|PCPL|(VIII)|M|INDEF|NOM
+34:45:11	رُسُلِي	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+34:46:9	مَثۡنَىٰ	N|s|M|GEN	N|s|M|ACC
+34:46:10	وَفُرَٰدَىٰ	CONJ|p|w:CONJ+ + N|s|M|NOM	CONJ|p|w:CONJ+ + N|s|M|ACC
+34:46:23	يَدَيۡ	N|s|FD|NOM	N|s|FD|GEN
+34:48:3	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+35:1:9	أُوْلِيٓ	N|s|MP|NOM	N|s|MP|ACC
+35:1:12	وَثُلَٰثَ	CONJ|p|w:CONJ+ + N|s|M|ACC	CONJ|p|w:CONJ+ + N|s|M|GEN
+35:1:13	وَرُبَٰعَ	CONJ|p|w:CONJ+ + N|s|M|ACC	CONJ|p|w:CONJ+ + N|s|M|GEN
+35:4:2	يُكَذِّبُوكَ	V|s|IMPF|(II)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MS	V|s|IMPF|(II)|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MS
+35:7:9	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+35:8:16	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+35:8:20	حَسَرَٰتٍ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+35:14:2	تَدۡعُوهُمۡ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP + PRON|x|PRON:3MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP + PRON|x|PRON:3MP
+35:16:4	وَيَأۡتِ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS	CONJ|p|w:CONJ+ + V|s|IMPF|3MS|MOOD:JUS
+35:18:5	أُخۡرَىٰ	N|s|FS|NOM	N|s|FS|GEN
+35:18:18	قُرۡبَىٰٓ	N|s|F|NOM	N|s|F|GEN
+35:18:30	يَتَزَكَّىٰ	V|s|IMPF|(V)|3MS|MOOD:SUBJ	V|s|IMPF|(V)|3MS
+35:25:2	يُكَذِّبُوكَ	V|s|IMPF|(II)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP + PRON|x|PRON:2MS	V|s|IMPF|(II)|3MP|MOOD:JUS + PRON|x|PRON:3MP + PRON|x|PRON:2MS
+35:27:11	ثَمَرَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+35:28:9	يَخۡشَى	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+35:31:11	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+35:36:7	يُقۡضَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+35:41:5	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+35:42:9	أَهۡدَىٰ	N|s|MS|NOM	N|s|MS|ACC
+35:44:5	فَيَنظُرُواْ	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+36:9:4	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+36:10:6	تُنذِرۡهُمۡ	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:3MP
+36:12:4	ٱلۡمَوۡتَىٰ	DET|p|Al+ + N|s|P|NOM	DET|p|Al+ + N|s|P|ACC
+36:14:4	ٱثۡنَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+36:20:6	يَسۡعَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+36:26:6	قَوۡمِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+36:34:3	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+36:45:7	أَيۡدِيكُمۡ	N|s|FP|NOM + PRON|x|PRON:2MP	N|s|FP|GEN + PRON|x|PRON:2MP
+36:52:2	يَٰوَيۡلَنَا	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1P
+36:54:3	تُظۡلَمُ	V|s|IMPF|3FS|MOOD:JUS	V|s|IMPF|PASS|3FS
+36:60:5	يَٰبَنِيٓ	VOC|p|ya+ + N|s|MP|NOM	VOC|p|ya+ + N|s|MP|ACC
+36:60:6	ءَادَمَ	PN|s|M|ACC	PN|s|M|GEN
+36:78:8	يُحۡيِ	V|s|IMPF|(IV)|3MS|MOOD:JUS	V|s|IMPF|(IV)|3MS
+36:81:4	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+37:8:5	ٱلۡأَعۡلَىٰ	DET|p|Al+ + N|s|M|NOM	DET|p|Al+ + N|s|M|GEN
+37:16:2	مِتۡنَا	V|s|PERF|PASS|1P + PRON|x|PRON:1P	V|s|PERF|1P + PRON|x|PRON:1P
+37:20:2	يَٰوَيۡلَنَا	VOC|p|ya+ + N|s|NOM + PRON|x|PRON:1P	VOC|p|ya+ + N|s|ACC + PRON|x|PRON:1P
+37:46:1	بَيۡضَآءَ	ADJ|s|FS|ACC	ADJ|s|FS|GEN
+37:47:7	يُنزَفُونَ	V|s|IMPF|(IV)|3MP + PRON|x|PRON:3MP	V|s|IMPF|PASS|(IV)|3MP + PRON|x|PRON:3MP
+37:48:2	قَٰصِرَٰتُ	N|s|ACT|PCPL|FP|GEN	N|s|ACT|PCPL|FP|NOM
+37:53:2	مِتۡنَا	V|s|PERF|PASS|1P + PRON|x|PRON:1P	V|s|PERF|1P + PRON|x|PRON:1P
+37:56:5	لَتُرۡدِينِ	EMPH|p|l:EMPH+ + V|s|IMPF|(IV)|3FS + PRON|x|PRON:1S	EMPH|p|l:EMPH+ + V|s|IMPF|(IV)|2MS + PRON|x|PRON:1S
+37:57:3	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+37:59:3	ٱلۡأُولَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+37:102:6	يَٰبُنَيَّ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+37:102:17	يَٰٓأَبَتِ	VOC|p|ya+ + N|s|MS|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MS|ACC + PRON|x|PRON:1S
+37:105:3	ٱلرُّءۡيَآ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+37:114:5	وَهَٰرُونَ	CONJ|p|w:CONJ+ + PN|s|M|ACC	CONJ|p|w:CONJ+ + PN|s|M|GEN
+37:120:4	وَهَٰرُونَ	CONJ|p|w:CONJ+ + PN|s|M|ACC	CONJ|p|w:CONJ+ + PN|s|M|GEN
+37:123:2	إِلۡيَاسَ	PN|s|GEN	PN|s|ACC
+37:139:2	يُونُسَ	PN|s|GEN	PN|s|ACC
+37:153:2	ٱلۡبَنَاتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+37:160:4	ٱلۡمُخۡلَصِينَ	DET|p|Al+ + ADJ|s|PASS|PCPL|(IV)|MP|ACC	DET|p|Al+ + ADJ|s|PASS|PCPL|(IV)|MP|GEN
+37:163:4	صَالِ	N|s|ACT|PCPL|M|GEN	N|s|ACT|PCPL|M|NOM
+38:22:19	تُشۡطِطۡ	V|s|IMPF|(IV)|3FS|MOOD:JUS	V|s|IMPF|(IV)|2MS|MOOD:JUS
+38:24:20	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+38:25:7	لَزُلۡفَىٰ	EMPH|p|l:EMPH+ + N|s|F|NOM	EMPH|p|l:EMPH+ + N|s|F|ACC
+38:26:11	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+38:26:13	ٱلۡهَوَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|ACC
+38:29:6	ءَايَٰتِهِۦ	N|s|FP|GEN + PRON|x|PRON:3MS	N|s|FP|ACC + PRON|x|PRON:3MS
+38:30:3	سُلَيۡمَٰنَ	PN|s|GEN	PN|s|ACC
+38:31:5	ٱلصَّٰفِنَٰتُ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|NOM
+38:32:8	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|GEN + PRON|x|PRON:1S
+38:34:3	سُلَيۡمَٰنَ	PN|s|GEN	PN|s|ACC
+38:35:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+38:40:4	لَزُلۡفَىٰ	EMPH|p|l:EMPH+ + N|s|F|NOM	EMPH|p|l:EMPH+ + N|s|F|ACC
+38:41:3	أَيُّوبَ	PN|s|GEN	PN|s|ACC
+38:43:8	وَذِكۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|ACC
+38:45:4	وَإِسۡحَٰقَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+38:45:5	وَيَعۡقُوبَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+38:45:6	أُوْلِي	N|s|MP|NOM	N|s|MP|ACC
+38:45:7	ٱلۡأَيۡدِي	DET|p|Al+ + N|s|FP|ACC	DET|p|Al+ + N|s|FP|GEN
+38:46:4	ذِكۡرَى	N|s|F|ACC	N|s|F|GEN
+38:52:3	قَٰصِرَٰتُ	N|s|ACT|PCPL|FP|GEN	N|s|ACT|PCPL|FP|NOM
+38:56:1	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+38:69:7	ٱلۡأَعۡلَىٰٓ	DET|p|Al+ + N|s|M|NOM	DET|p|Al+ + N|s|M|GEN
+38:70:2	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+38:78:3	لَعۡنَتِيٓ	N|s|F|NOM + PRON|x|PRON:1S	N|s|F|ACC + PRON|x|PRON:1S
+38:79:2	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+38:85:2	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+39:5:2	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+39:7:2	تَكۡفُرُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+39:7:8	يَرۡضَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+39:7:12	تَشۡكُرُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+39:7:19	أُخۡرَىٰ	N|s|FS|NOM	N|s|FS|GEN
+39:10:11	ٱلدُّنۡيَا	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|GEN
+39:10:17	يُوَفَّى	V|s|IMPF|PASS|(II)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(II)|3MS
+39:13:6	رَبِّي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+39:14:6	دِينِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+39:16:15	يَٰعِبَادِ	VOC|p|ya+ + N|s|MP|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MP|ACC + PRON|x|PRON:1S
+39:17:12	عِبَادِ	N|s|MP|NOM + PRON|x|PRON:1S	N|s|MP|ACC + PRON|x|PRON:1S
+39:19:7	تُنقِذُ	V|s|IMPF|(IV)|3FS	V|s|IMPF|(IV)|2MS
+39:21:29	لَذِكۡرَىٰ	EMPH|p|l:EMPH+ + N|s|F|NOM	EMPH|p|l:EMPH+ + N|s|F|ACC
+39:23:7	مَّثَانِيَ	N|s|NOM	N|s|ACC
+39:23:22	هُدَى	N|s|M|GEN	N|s|M|NOM
+39:28:4	ذِي	N|s|MS|NOM	N|s|MS|GEN
+39:32:15	مَثۡوٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+39:37:11	ذِي	N|s|MS|NOM	N|s|MS|GEN
+39:38:5	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+39:38:22	كَٰشِفَٰتُ	N|s|ACT|PCPL|FP|GEN	N|s|ACT|PCPL|FP|NOM
+39:38:29	مُمۡسِكَٰتُ	N|s|ACT|PCPL|(IV)|FP|GEN	N|s|ACT|PCPL|(IV)|FP|NOM
+39:39:2	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+39:42:2	يَتَوَفَّى	V|s|IMPF|(V)|3MS|MOOD:SUBJ	V|s|IMPF|(V)|3MS
+39:42:17	ٱلۡأُخۡرَىٰٓ	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+39:42:24	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+39:46:2	ٱللَّهُمَّ	PN|s|ACC + VOC|x|+VOC	PN|s|NOM + VOC|x|+VOC
+39:46:10	تَحۡكُمُ	V|s|IMPF|3FS	V|s|IMPF|2MS
+39:52:13	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+39:53:3	يَٰعِبَادِيَ	VOC|p|ya+ + N|s|MP|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MP|ACC + PRON|x|PRON:1S
+39:56:4	يَٰحَسۡرَتَىٰ	VOC|p|ya+ + N|s|F|NOM	VOC|p|ya+ + N|s|F|ACC
+39:60:13	مَثۡوٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+39:69:15	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+39:73:18	طِبۡتُمۡ	V|s|PERF|PASS|2MP + PRON|x|PRON:2MP	V|s|PERF|2MP + PRON|x|PRON:2MP
+40:3:7	ذِي	N|s|MS|NOM	N|s|MS|GEN
+40:4:9	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+40:11:4	ٱثۡنَتَيۡنِ	N|s|FD|NOM	N|s|FD|ACC
+40:11:6	ٱثۡنَتَيۡنِ	N|s|FD|NOM	N|s|FD|ACC
+40:12:11	تُؤۡمِنُواْ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+40:13:4	ءَايَٰتِهِۦ	N|s|FP|GEN + PRON|x|PRON:3MS	N|s|FP|ACC + PRON|x|PRON:3MS
+40:16:5	يَخۡفَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+40:21:6	فَيَنظُرُواْ	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+40:23:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+40:24:3	وَهَٰمَٰنَ	CONJ|p|w:CONJ+ + PN|s|M|ACC	CONJ|p|w:CONJ+ + PN|s|M|GEN
+40:26:5	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+40:28:6	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+40:28:7	يَكۡتُمُ	V|s|IMPF|3MS|MOOD:JUS	V|s|IMPF|3MS
+40:29:1	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+40:30:4	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+40:32:1	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+40:37:6	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+40:37:20	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+40:38:4	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+40:39:1	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+40:40:5	يُجۡزَىٰٓ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+40:40:14	أُنثَىٰ	N|s|F|NOM	N|s|F|GEN
+40:41:2	وَيَٰقَوۡمِ	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	CONJ|p|w:CONJ+ + VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+40:44:6	أَمۡرِيٓ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+40:45:3	سَيِّـَٔاتِ	N|s|FP|GEN	N|s|FP|ACC
+40:45:8	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+40:46:2	يُعۡرَضُونَ	V|s|IMPF|3MP + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+40:46:11	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+40:53:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+40:53:4	ٱلۡهُدَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|ACC
+40:53:6	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+40:54:1	هُدٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|ACC
+40:54:2	وَذِكۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|ACC
+40:58:8	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+40:60:12	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+40:67:23	يُتَوَفَّىٰ	V|s|IMPF|PASS|(V)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(V)|3MS
+40:67:28	مُّسَمّٗى	N|s|PASS|PCPL|(II)|M|INDEF|GEN	N|s|PASS|PCPL|(II)|M|INDEF|ACC
+40:81:2	ءَايَٰتِهِۦ	N|s|FP|GEN + PRON|x|PRON:3MS	N|s|FP|ACC + PRON|x|PRON:3MS
+40:81:3	فَأَيَّ	REM|p|f:REM+ + N|s|NOM	REM|p|f:REM+ + N|s|ACC
+40:82:5	فَيَنظُرُواْ	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|f:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+41:6:6	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+41:8:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+41:14:6	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+41:17:5	ٱلۡعَمَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|ACC
+41:25:9	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+41:35:2	يُلَقَّىٰهَآ	V|s|IMPF|PASS|(II)|3MS|MOOD:SUBJ + PRON|x|PRON:3FS	V|s|IMPF|PASS|(II)|3MS + PRON|x|PRON:3FS
+41:35:7	يُلَقَّىٰهَآ	V|s|IMPF|PASS|(II)|3MS|MOOD:SUBJ + PRON|x|PRON:3FS	V|s|IMPF|PASS|(II)|3MS + PRON|x|PRON:3FS
+41:39:4	تَرَى	V|s|IMPF|3FS	V|s|IMPF|2MS
+41:39:16	لَمُحۡيِ	EMPH|p|l:EMPH+ + N|s|ACT|PCPL|(IV)|M|GEN	EMPH|p|l:EMPH+ + N|s|ACT|PCPL|(IV)|M|NOM
+41:39:17	ٱلۡمَوۡتَىٰٓ	DET|p|Al+ + ADJ|s|P|NOM	DET|p|Al+ + ADJ|s|P|GEN
+41:42:6	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+41:44:15	هُدٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+41:44:25	عَمًى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+41:45:3	مُوسَى	PN|s|M|NOM	PN|s|M|ACC
+41:50:7	ضَرَّآءَ	N|s|F|ACC	N|s|F|GEN
+41:50:23	لَلۡحُسۡنَىٰ	EMPH|p|l:EMPH+ + DET|p|Al+ + N|s|FS|NOM	EMPH|p|l:EMPH+ + DET|p|Al+ + N|s|FS|ACC
+41:53:2	ءَايَٰتِنَا	N|s|FP|GEN + PRON|x|PRON:1P	N|s|FP|ACC + PRON|x|PRON:1P
+42:7:11	وَتُنذِرَ	CONJ|p|w:CONJ+ + V|s|IMPF|(IV)|3FS|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|(IV)|2MS|MOOD:SUBJ
+42:9:11	ٱلۡمَوۡتَىٰ	DET|p|Al+ + N|s|P|NOM	DET|p|Al+ + N|s|P|ACC
+42:17:6	وَٱلۡمِيزَانَ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|M|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|M|ACC
+42:20:14	ٱلدُّنۡيَا	DET|p|Al+ + ADJ|s|FS|ACC	DET|p|Al+ + ADJ|s|FS|GEN
+42:22:12	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+42:23:9	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+42:26:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+42:32:3	ٱلۡجَوَارِ	DET|p|Al+ + ADJ|s|ACT|PCPL|FP|GEN	DET|p|Al+ + ADJ|s|ACT|PCPL|FP|NOM
+42:33:12	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+42:45:2	يُعۡرَضُونَ	V|s|IMPF|3MP + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+42:45:19	وَأَهۡلِيهِمۡ	CONJ|p|w:CONJ+ + N|s|GEN + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|ACC + PRON|x|PRON:3MP
+43:9:5	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+43:16:5	بَنَاتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+43:32:16	دَرَجَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+43:33:15	وَمَعَارِجَ	CONJ|p|w:CONJ+ + N|s|MP|ACC	CONJ|p|w:CONJ+ + N|s|MP|GEN
+43:38:9	ٱلۡمَشۡرِقَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+43:46:3	مُوسَىٰ	PN|s|M|NOM	PN|s|M|ACC
+43:51:6	يَٰقَوۡمِ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+43:51:10	مِصۡرَ	PN|s|ACC	PN|s|GEN
+43:57:5	مَرۡيَمَ	PN|s|F|ACC	PN|s|F|GEN
+43:61:4	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+43:61:5	تَمۡتَرُنَّ	V|s|IMPF|(VIII)|2MP + EMPH|x|+n:EMPH	V|s|IMPF|(VIII)|2MP|MOOD:JUS + EMPH|x|+n:EMPH
+43:63:3	عِيسَىٰ	PN|s|GEN	PN|s|NOM
+43:68:1	يَٰعِبَادِ	VOC|p|ya+ + N|s|MP|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|MP|ACC + PRON|x|PRON:1S
+43:80:7	وَنَجۡوَىٰهُم	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + N|s|M|ACC + PRON|x|PRON:3MP
+43:83:2	يَخُوضُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+43:83:3	وَيَلۡعَبُواْ	CONJ|p|w:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+43:88:2	يَٰرَبِّ	VOC|p|ya+ + N|s|M|NOM + PRON|x|PRON:1S	VOC|p|ya+ + N|s|M|ACC + PRON|x|PRON:1S
+44:17:6	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+44:41:4	مَوۡلًى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+44:56:7	ٱلۡأُولَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+45:3:5	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+45:8:2	ءَايَٰتِ	N|s|FP|GEN	N|s|FP|ACC
+45:11:2	هُدٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+45:13:14	لَأٓيَٰتٖ	EMPH|p|l:EMPH+ + N|s|FP|INDEF|GEN	EMPH|p|l:EMPH+ + N|s|FP|INDEF|ACC
+45:14:4	يَغۡفِرُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+45:16:3	بَنِيٓ	N|s|MP|NOM	N|s|MP|ACC
+45:17:2	بَيِّنَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+45:18:8	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+45:21:11	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+45:21:13	مَّحۡيَاهُمۡ	N|s|M|GEN + PRON|x|PRON:3MP	N|s|M|NOM + PRON|x|PRON:3MP
+45:22:13	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+45:24:8	وَنَحۡيَا	CONJ|p|w:CONJ+ + V|s|IMPF|1P|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|1P
+45:25:5	بَيِّنَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+45:30:5	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+45:34:3	نَنسَىٰكُمۡ	V|s|IMPF|1P|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|1P + PRON|x|PRON:2MP
+45:34:9	وَمَأۡوَىٰكُمُ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:2MP	CONJ|p|w:CONJ+ + N|s|M|NOM + PRON|x|PRON:2MP
+45:35:4	ءَايَٰتِ	N|s|FP|GEN	N|s|FP|ACC
+46:3:3	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+46:7:5	بَيِّنَٰتٖ	ADJ|s|FP|INDEF|GEN	ADJ|s|FP|INDEF|ACC
+46:9:18	يُوحَىٰٓ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+46:12:4	مُوسَىٰٓ	PN|s|M|NOM	PN|s|M|GEN
+46:15:22	رَبِّ	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+46:19:9	يُظۡلَمُونَ	V|s|IMPF|PASS|3MP|MOOD:JUS + PRON|x|PRON:3MP	V|s|IMPF|PASS|3MP + PRON|x|PRON:3MP
+46:20:2	يُعۡرَضُ	V|s|IMPF|3MS	V|s|IMPF|PASS|3MS
+46:20:8	طَيِّبَٰتِكُمۡ	N|s|FP|GEN + PRON|x|PRON:2MP	N|s|FP|ACC + PRON|x|PRON:2MP
+46:21:14	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+46:25:8	يُرَىٰٓ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+46:27:8	ٱلۡأٓيَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+46:30:9	مُوسَىٰ	PN|s|M|NOM	PN|s|M|GEN
+46:30:13	يَدَيۡهِ	N|s|FD|NOM + PRON|x|PRON:3MS	N|s|FD|GEN + PRON|x|PRON:3MS
+46:32:14	أَوۡلِيَآءُ	N|s|MP|ACC	N|s|MP|NOM
+46:33:7	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+46:33:16	ٱلۡمَوۡتَىٰ	DET|p|Al+ + N|s|P|NOM	DET|p|Al+ + N|s|P|ACC
+46:34:2	يُعۡرَضُ	V|s|IMPF|3MS	V|s|IMPF|PASS|3MS
+46:35:8	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+47:2:4	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+47:2:16	سَيِّـَٔاتِهِمۡ	N|s|FP|GEN + PRON|x|PRON:3MP	N|s|FP|ACC + PRON|x|PRON:3MP
+47:12:7	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+47:12:8	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+47:12:21	مَثۡوٗى	N|s|M|INDEF|GEN	N|s|M|INDEF|NOM
+47:19:14	وَمَثۡوَىٰكُمۡ	CONJ|p|w:CONJ+ + N|s|M|GEN + PRON|x|PRON:2MP	CONJ|p|w:CONJ+ + N|s|M|ACC + PRON|x|PRON:2MP
+47:25:11	ٱلۡهُدَى	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+47:32:15	ٱلۡهُدَىٰ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+47:35:3	وَتَدۡعُوٓاْ	CONJ|p|w:CONJ+ + V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	CONJ|p|w:CONJ+ + V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+47:36:7	تُؤۡمِنُواْ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+47:36:8	وَتَتَّقُواْ	CONJ|p|w:CONJ+ + V|s|IMPF|(VIII)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	CONJ|p|w:CONJ+ + V|s|IMPF|(VIII)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+47:37:4	تَبۡخَلُواْ	V|s|IMPF|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|2MP|MOOD:JUS + PRON|x|PRON:2MP
+47:38:22	تَتَوَلَّوۡاْ	V|s|IMPF|(V)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(V)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+48:5:4	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+48:5:13	سَيِّـَٔاتِهِمۡ	N|s|FP|GEN + PRON|x|PRON:3MP	N|s|FP|ACC + PRON|x|PRON:3MP
+48:6:19	جَهَنَّمَ	PN|s|GEN	PN|s|ACC
+48:10:10	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+48:16:8	أُوْلِي	N|s|MP|NOM	N|s|MP|GEN
+48:16:15	تُطِيعُواْ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+48:16:21	تَتَوَلَّوۡاْ	V|s|IMPF|(V)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(V)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+48:17:18	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+48:25:22	فَتُصِيبَكُم	CONJ|p|f:CONJ+ + V|s|IMPF|(IV)|2MS|MOOD:SUBJ + PRON|x|PRON:2MP	CONJ|p|f:CONJ+ + V|s|IMPF|(IV)|3FS|MOOD:SUBJ + PRON|x|PRON:2MP
+48:25:34	تَزَيَّلُواْ	V|s|IMPV|(V)|2MP + PRON|x|PRON:2MP	V|s|PERF|(V)|3MP + PRON|x|PRON:3MP
+48:26:19	ٱلتَّقۡوَىٰ	DET|p|Al+ + N|s|M|NOM	DET|p|Al+ + N|s|M|GEN
+48:27:5	ٱلرُّءۡيَا	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+48:29:50	ٱلصَّٰلِحَٰتِ	DET|p|Al+ + N|s|ACT|PCPL|FP|GEN	DET|p|Al+ + N|s|ACT|PCPL|FP|ACC
+49:1:7	يَدَيِ	N|s|FD|NOM	N|s|FD|GEN
+49:9:2	طَآئِفَتَانِ	N|s|FD|GEN	N|s|FD|NOM
+49:10:6	أَخَوَيۡكُمۡ	N|s|MD|NOM + PRON|x|PRON:2MP	N|s|MD|GEN + PRON|x|PRON:2MP
+49:13:7	وَأُنثَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|GEN
+49:14:17	تُطِيعُواْ	V|s|IMPF|(IV)|2MP|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|(IV)|2MP|MOOD:JUS + PRON|x|PRON:2MP
+50:3:2	مِتۡنَا	V|s|PERF|PASS|1P + PRON|x|PRON:1P	V|s|PERF|1P + PRON|x|PRON:1P
+50:8:2	وَذِكۡرَىٰ	CONJ|p|w:CONJ+ + N|s|F|NOM	CONJ|p|w:CONJ+ + N|s|F|ACC
+50:9:8	جَنَّٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+50:10:2	بَاسِقَٰتٖ	N|s|FP|INDEF|GEN	N|s|FP|INDEF|ACC
+50:14:9	وَعِيدِ	N|s|M|GEN	N|s|M|NOM
+50:17:2	يَتَلَقَّى	V|s|IMPF|(V)|3MS|MOOD:SUBJ	V|s|IMPF|(V)|3MS
+50:37:4	لَذِكۡرَىٰ	EMPH|p|l:EMPH+ + N|s|F|NOM	EMPH|p|l:EMPH+ + N|s|F|ACC
+50:38:3	ٱلسَّمَٰوَٰتِ	DET|p|Al+ + N|s|FP|GEN	DET|p|Al+ + N|s|FP|ACC
+50:41:3	يُنَادِ	V|s|IMPF|(III)|3MS|MOOD:JUS	V|s|IMPF|(III)|3MS
+50:41:4	ٱلۡمُنَادِ	DET|p|Al+ + N|s|ACT|PCPL|(III)|M|GEN	DET|p|Al+ + N|s|ACT|PCPL|(III)|M|NOM
+51:7:2	ذَاتِ	N|s|FS|NOM	N|s|FS|GEN
+51:49:5	زَوۡجَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+51:59:8	فَلَا	REM|p|f:REM+ + NEG|s	REM|p|f:REM+ + PRO|s
+52:44:2	يَرَوۡاْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+52:44:7	يَقُولُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+53:4:5	يُوحَىٰ	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ	V|s|IMPF|PASS|(IV)|3MS
+53:7:3	ٱلۡأَعۡلَىٰ	DET|p|Al+ + N|s|M|NOM	DET|p|Al+ + N|s|M|GEN
+53:9:3	قَوۡسَيۡنِ	N|s|MD|NOM	N|s|MD|GEN
+53:12:4	يَرَىٰ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+53:13:4	أُخۡرَىٰ	N|s|FS|NOM	N|s|FS|ACC
+53:19:3	وَٱلۡعُزَّىٰ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+53:20:1	وَمَنَوٰةَ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+53:20:3	ٱلۡأُخۡرَىٰٓ	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+53:23:25	ٱلۡهُدَىٰٓ	DET|p|Al+ + N|s|M|GEN	DET|p|Al+ + N|s|M|NOM
+53:26:19	وَيَرۡضَىٰٓ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS
+53:27:9	ٱلۡأُنثَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|GEN
+53:35:5	يَرَىٰٓ	V|s|IMPF|3MS|MOOD:SUBJ	V|s|IMPF|3MS
+53:38:5	أُخۡرَىٰ	N|s|FS|NOM	N|s|FS|GEN
+53:40:4	يُرَىٰ	V|s|IMPF|PASS|3MS|MOOD:SUBJ	V|s|IMPF|PASS|3MS
+53:41:2	يُجۡزَىٰهُ	V|s|IMPF|PASS|3MS|MOOD:SUBJ + PRON|x|PRON:3MS	V|s|IMPF|PASS|3MS + PRON|x|PRON:3MS
+53:41:4	ٱلۡأَوۡفَىٰ	DET|p|Al+ + ADJ|s|MS|NOM	DET|p|Al+ + ADJ|s|MS|ACC
+53:42:4	ٱلۡمُنتَهَىٰ	DET|p|Al+ + N|s|PASS|PCPL|(VIII)|M|GEN	DET|p|Al+ + N|s|PASS|PCPL|(VIII)|M|ACC
+53:45:3	ٱلزَّوۡجَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|ACC
+53:45:5	وَٱلۡأُنثَىٰ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|F|NOM	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|F|ACC
+53:47:4	ٱلۡأُخۡرَىٰ	DET|p|Al+ + N|s|FS|NOM	DET|p|Al+ + N|s|FS|ACC
+53:48:4	وَأَقۡنَىٰ	CONJ|p|w:CONJ+ + N|s|MS|NOM	CONJ|p|w:CONJ+ + V|s|PERF|3MS
+53:49:4	ٱلشِّعۡرَىٰ	DET|p|Al+ + PN|s|F|NOM	DET|p|Al+ + PN|s|F|GEN
+53:50:4	ٱلۡأُولَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+53:51:1	وَثَمُودَاْ	CONJ|p|w:CONJ+ + PN|s|GEN	CONJ|p|w:CONJ+ + PN|s|ACC
+53:56:5	ٱلۡأُولَىٰٓ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|GEN
+54:2:2	يَرَوۡاْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+54:2:4	يُعۡرِضُواْ	V|s|IMPF|(IV)|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|(IV)|3MP|MOOD:JUS + PRON|x|PRON:3MP
+54:2:5	وَيَقُولُواْ	CONJ|p|w:CONJ+ + V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	CONJ|p|w:CONJ+ + V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+54:16:4	وَنُذُرِ	CONJ|p|w:CONJ+ + N|s|GEN	CONJ|p|w:CONJ+ + N|s|NOM
+54:18:6	وَنُذُرِ	CONJ|p|w:CONJ+ + N|s|GEN	CONJ|p|w:CONJ+ + N|s|NOM
+54:21:4	وَنُذُرِ	CONJ|p|w:CONJ+ + N|s|GEN	CONJ|p|w:CONJ+ + N|s|NOM
+54:30:4	وَنُذُرِ	CONJ|p|w:CONJ+ + N|s|GEN	CONJ|p|w:CONJ+ + N|s|NOM
+54:37:8	عَذَابِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+54:37:9	وَنُذُرِ	CONJ|p|w:CONJ+ + N|s|GEN	CONJ|p|w:CONJ+ + N|s|ACC
+54:39:2	عَذَابِي	N|s|M|NOM + PRON|x|PRON:1S	N|s|M|ACC + PRON|x|PRON:1S
+54:39:3	وَنُذُرِ	CONJ|p|w:CONJ+ + N|s|GEN	CONJ|p|w:CONJ+ + N|s|ACC
+54:41:4	فِرۡعَوۡنَ	PN|s|M|ACC	PN|s|M|GEN
+55:12:4	وَٱلرَّيۡحَانُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|M|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|M|NOM
+55:17:2	ٱلۡمَشۡرِقَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+55:17:4	ٱلۡمَغۡرِبَيۡنِ	DET|p|Al+ + N|s|MD|NOM	DET|p|Al+ + N|s|MD|GEN
+55:27:1	وَيَبۡقَىٰ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS|MOOD:SUBJ	CONJ|p|w:CONJ+ + V|s|IMPF|3MS
+55:33:1	يَٰمَعۡشَرَ	VOC|p|ya+ + N|s|NOM	VOC|p|ya+ + N|s|ACC
+55:54:7	وَجَنَى	CONJ|p|w:CONJ+ + N|s|M|GEN	CONJ|p|w:CONJ+ + N|s|M|NOM
+55:54:8	ٱلۡجَنَّتَيۡنِ	DET|p|Al+ + N|s|FD|ACC	DET|p|Al+ + N|s|FD|GEN
+55:78:4	ذِي	N|s|MS|NOM	N|s|MS|GEN
+56:18:2	وَأَبَارِيقَ	CONJ|p|w:CONJ+ + N|s|MP|ACC	CONJ|p|w:CONJ+ + N|s|MP|GEN
+56:47:4	مِتۡنَا	V|s|PERF|PASS|1P + PRON|x|PRON:1P	V|s|PERF|1P + PRON|x|PRON:1P
+56:62:4	ٱلۡأُولَىٰ	DET|p|Al+ + N|s|F|NOM	DET|p|Al+ + N|s|F|ACC
+57:12:8	أَيۡدِيهِمۡ	N|s|FP|NOM + PRON|x|PRON:3MP	N|s|FP|GEN + PRON|x|PRON:3MP
+57:13:4	وَٱلۡمُنَٰفِقَٰتُ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(III)|FP|GEN	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|ACT|PCPL|(III)|FP|NOM
+57:15:10	مَأۡوَىٰكُمُ	N|s|M|GEN + PRON|x|PRON:2MP	N|s|M|NOM + PRON|x|PRON:2MP
+57:15:13	مَوۡلَىٰكُمۡ	N|s|M|GEN + PRON|x|PRON:2MP	N|s|M|NOM + PRON|x|PRON:2MP
+57:26:11	مُّهۡتَدٖ	N|s|ACT|PCPL|(VIII)|M|INDEF|GEN	N|s|ACT|PCPL|(VIII)|M|INDEF|NOM
+57:27:9	مَرۡيَمَ	PN|s|F|ACC	PN|s|F|GEN
+57:28:9	كِفۡلَيۡنِ	N|s|MD|NOM	N|s|MD|ACC
+58:7:30	أَكۡثَرَ	N|s|MS|ACC	N|s|MS|GEN
+58:9:14	وَٱلتَّقۡوَىٰ	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|M|NOM	CONJ|p|w:CONJ+ + DET|p|Al+ + N|s|M|GEN
+58:12:9	يَدَيۡ	N|s|FD|NOM	N|s|FD|GEN
+58:12:10	نَجۡوَىٰكُمۡ	N|s|M|NOM + PRON|x|PRON:2MP	N|s|M|GEN + PRON|x|PRON:2MP
+58:13:5	يَدَيۡ	N|s|FD|ACC	N|s|FD|GEN
+58:13:6	نَجۡوَىٰكُمۡ	N|s|M|ACC + PRON|x|PRON:2MP	N|s|M|GEN + PRON|x|PRON:2MP
+59:7:29	نَهَىٰكُمۡ	V|s|IMPF|3MS + PRON|x|PRON:2MP	V|s|PERF|3MS + PRON|x|PRON:2MP
+59:9:2	تَبَوَّءُو	V|s|IMPV|(V)|2MP + PRON|x|PRON:2MP	V|s|PERF|(V)|3MP + PRON|x|PRON:3MP
+59:10:13	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+60:3:2	تَنفَعَكُمۡ	V|s|IMPF|2MS|MOOD:SUBJ + PRON|x|PRON:2MP	V|s|IMPF|3FS|MOOD:SUBJ + PRON|x|PRON:2MP
+62:3:4	يَلۡحَقُواْ	V|s|IMPF|3MP|MOOD:SUBJ + PRON|x|PRON:3MP	V|s|IMPF|3MP|MOOD:JUS + PRON|x|PRON:3MP
+63:4:4	تُعۡجِبُكَ	V|s|IMPF|(IV)|2MS + PRON|x|PRON:2MS	V|s|IMPF|(IV)|3FS + PRON|x|PRON:2MS
+63:9:5	تُلۡهِكُمۡ	V|s|IMPF|(IV)|2MS|MOOD:JUS + PRON|x|PRON:2MP	V|s|IMPF|(IV)|3FS|MOOD:JUS + PRON|x|PRON:2MP
+69:18:4	تَخۡفَىٰ	V|s|IMPF|2MS	V|s|IMPF|3FS
+69:25:9	أُوتَ	V|s|IMPF|PASS|(IV)|3FS|MOOD:JUS	V|s|IMPF|PASS|(IV)|1S|MOOD:JUS
+69:25:10	كِتَٰبِيَهۡ	N|s|M|NOM + PRON|x|PRON:3MS	N|s|M|ACC + PRON|x|PRON:3MS
+71:23:2	لَا	NEG|s	PRO|s
+71:23:3	تَذَرُنَّ	V|s|IMPF|2MP + EMPH|x|+n:EMPH	V|s|IMPF|2MP|MOOD:JUS + EMPH|x|+n:EMPH
+71:23:5	وَلَا	CONJ|p|w:CONJ+ + NEG|s	CONJ|p|w:CONJ+ + PRO|s
+71:23:6	تَذَرُنَّ	V|s|IMPF|2MP + EMPH|x|+n:EMPH	V|s|IMPF|2MP|MOOD:JUS + EMPH|x|+n:EMPH
+74:52:7	يُؤۡتَىٰ	V|s|IMPF|PASS|(IV)|3MS	V|s|IMPF|PASS|(IV)|3MS|MOOD:SUBJ
+79:22:3	يَسۡعَىٰ	V|s|PERF|3MS	V|s|IMPF|3MS
+80:18:2	أَيِّ	INTG|s|NOM	INTG|s|GEN

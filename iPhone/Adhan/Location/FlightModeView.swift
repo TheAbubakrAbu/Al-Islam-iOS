@@ -238,6 +238,7 @@ struct FlightModeView: View {
                 // a row inside one of them went with it, in the middle of whatever was being typed.
                 if let plan = flight.plan { manageSection(plan) }
                 detectionSection
+                lengthSection
                 // The page's own two: how the mode works, and how to pray on board. The other
                 // travel guides are a tap further, on How Flight Mode Works.
                 TravelingGuideDoors(explainer: .flight, guides: ["PlanePrayerView"])
@@ -388,8 +389,8 @@ struct FlightModeView: View {
     @ViewBuilder
     private var setupSections: some View {
         Section {
-            FlightPass(origin: draft.origin, destination: draft.destination, period: groundPeriod,
-                       pickOrigin: { open(.origin) }, pickDestination: { open(.destination) }) {
+            FlightPass(origin: draft.origin, destination: draft.destination, length: draft.length, distance: draft.wholeDistance,
+                       period: groundPeriod, pickOrigin: { open(.origin) }, pickDestination: { open(.destination) }) {
                 Text(offLine)
                     .font(.subheadline.weight(.semibold))
             }
@@ -541,7 +542,7 @@ struct FlightModeView: View {
         Section {
             FlightPass(origin: plan.origin, destination: plan.destination,
                        arrives: plan.hasDestination ? plan.landing : nil,
-                       plane: 0.5, period: groundPeriod, badge: String(localized: "Paused")) {
+                       length: plan.length, distance: plan.wholeDistance, plane: 0.5, period: groundPeriod, badge: String(localized: "Paused")) {
                 Text(pausedLine)
                     .font(.subheadline.weight(.semibold))
             }
@@ -617,6 +618,19 @@ struct FlightModeView: View {
             } message: {
                 Text(String(localized: "Prayer times and notifications go back to the place your phone last found.").namingThisDevice)
             }
+        }
+    }
+
+    /// Any two airports, or the closest and the farthest from one: a page of its own, as it has nothing to do with the
+    /// flight that is on.
+    private var lengthSection: some View {
+        Section {
+            NavigationLink(destination: LazyDestination { FlightLengthView() }) {
+                SettingsRowLabel(title: FlightLengthView.title, systemImage: "globe.americas.fill",
+                                 subtitle: String(localized: "Between two airports, or the closest and farthest"), tint: SettingsTint.prayer)
+            }
+            .tint(settings.accentColor.color)
+            .id("flight.length")
         }
     }
 
@@ -725,6 +739,9 @@ struct FlightModeExplainer: View {
                 }
 
                 Section(header: Text("HOW IT WORKS")) {
+                    DataChartBlock(title: String(localized: "From the gate to the ground again")) {
+                        FlightStagesPicture()
+                    }
                     FlightIntroRow(systemImage: "location.fill",
                                    title: String(localized: "One tap to start"),
                                    text: [String(localized: "Nothing to type: the flight starts from where your phone last was.").namingThisDevice,
@@ -760,12 +777,14 @@ struct FlightModeExplainer: View {
                                    note: String(localized: "The blue is the flight, the bar a prayer's time, and the check where you can pray it.")) {
                         FlightWherePicture()
                     }
-                    FlightIntroRow(systemImage: "hourglass",
-                                   title: String(localized: "When a time ends"),
-                                   text: String(localized: "Fajr ends at sunrise. Dhuhr and Asr are to be prayed before the sun yellows, taken here as half an hour before sunset, and Maghrib and Isha before the middle of the night."))
-                    FlightIntroRow(systemImage: "location.north.fill",
-                                   title: String(localized: "Qiblah from your seat"),
-                                   text: String(localized: "The compass points from where the plane is, and under it the same direction is given from the nose, worked out from the route. If the two disagree, metal in the cabin has turned the compass: go by the route, the seat-back map or the crew. In an obligatory prayer, stand and face it if you are able, and turn if the plane turns. If you are not able, pray as you can."))
+                    DataChartBlock(title: String(localized: "When a time ends"),
+                                   note: String(localized: "Fajr ends at sunrise. Dhuhr and Asr are to be prayed before the sun yellows, taken here as half an hour before sunset, and Maghrib and Isha before the middle of the night.")) {
+                        FlightEndsPicture()
+                    }
+                    DataChartBlock(title: String(localized: "Qiblah from your seat"),
+                                   note: String(localized: "The compass points from where the plane is, and under it the same direction is given from the nose, worked out from the route. If the two disagree, metal in the cabin has turned the compass: go by the route, the seat-back map or the crew. In an obligatory prayer, stand and face it if you are able, and turn if the plane turns. If you are not able, pray as you can.")) {
+                        FlightSeatPicture()
+                    }
                     FlightIntroRow(systemImage: "suitcase.fill",
                                    title: String(localized: "Traveling Mode"),
                                    text: String(localized: "It comes on with the takeoff, so prayers are shortened and combined. It stays on after you land if you are away from home."))
@@ -968,6 +987,7 @@ private struct FlightCard: View {
                     FlightPass(origin: plan.origin, destination: plan.destination,
                                departs: plan.origin == nil ? nil : timeline.takeoff,
                                arrives: plan.hasDestination ? timeline.landing : nil,
+                               length: plan.length, distance: plan.wholeDistance,
                                plane: now >= timeline.takeoff ? 1 : 0,
                                flown: now >= timeline.takeoff,
                                period: period(at: now),
@@ -1051,6 +1071,7 @@ private struct FlightAloftCard: View {
                 .frame(height: Self.globeSize)
 
                 position
+                if plan.hasDestination, plan.origin != nil { FlightProgress(timeline: timeline, now: now) }
             }
             .frame(maxWidth: .infinity)
         } lines: {
@@ -1167,6 +1188,43 @@ private struct FlightAloftCard: View {
 
 }
 
+/// How much of the flight is behind the plane: a line with the plane on it, and "5h 32m of 10h 23m flown".
+private struct FlightProgress: View {
+    let timeline: FlightTimeline
+    let now: Date
+
+    var body: some View {
+        let whole = max(timeline.landing.timeIntervalSince(timeline.takeoff), 60)
+        let flown = min(max(now.timeIntervalSince(timeline.takeoff), 0), whole)
+        VStack(spacing: 3) {
+            GeometryReader { geometry in
+                let width = geometry.size.width, at = 9 + (width - 18) * CGFloat(flown / whole)
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.white.opacity(0.28)).frame(height: 4)
+                    Capsule().fill(Color.white).frame(width: at, height: 4)
+                    Image(systemName: "airplane")
+                        .font(.system(size: 14, weight: .bold))
+                        .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+                        .position(x: at, y: 9)
+                }
+                .frame(height: 18)
+            }
+            .frame(height: 18)
+            .environment(\.layoutDirection, .leftToRight)
+            .flipsForRightToLeftLayoutDirection(true)
+
+            Text(String(localized: "\(FlightFormat.duration(flown)) of \(FlightFormat.duration(whole)) flown").localizedDigits)
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .padding(.top, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Flight Time"))
+        .accessibilityValue(String(localized: "\(FlightFormat.duration(flown)) of \(FlightFormat.duration(whole)) flown"))
+    }
+}
+
 /// The card's globe as what the full-screen one grows out of, where there is a namespace for it.
 private struct FlightGlobeZoomSource: ViewModifier {
     let namespace: Namespace.ID?
@@ -1197,6 +1255,8 @@ struct FlightPassFrame<Middle: View, Lines: View>: View {
     /// What the whole card opens (the Adhan tab's): it says so with a chevron, and VoiceOver finds
     /// the button on the header.
     var open: (() -> Void)? = nil
+    /// The card's name; How Long Is a Flight? wears the card under its own.
+    var title = String(localized: "Flight Mode")
     @ViewBuilder var middle: () -> Middle
     @ViewBuilder var lines: () -> Lines
 
@@ -1257,7 +1317,7 @@ struct FlightPassFrame<Middle: View, Lines: View>: View {
             Image(systemName: "airplane")
                 .font(.caption2.weight(.heavy))
                 .accessibilityHidden(true)
-            Text("Flight Mode")
+            Text(title)
                 .font(.caption2.weight(.heavy))
                 .textCase(.uppercase)
 
@@ -1307,6 +1367,10 @@ struct FlightPass<Lines: View>: View {
     /// Printed under each end, on that end's own clock.
     var departs: Date? = nil
     var arrives: Date? = nil
+    /// How long the whole flight is and how far, under the arc (Abu, 2027-01-01: "mention clearly in flight mode how
+    /// long the flight is"); nil where it is not known.
+    var length: TimeInterval? = nil
+    var distance: Double? = nil
     /// Where the plane is drawn along the route, 0...1.
     var plane: Double = 0.5
     /// Whether the way behind the plane is drawn as flown.
@@ -1315,6 +1379,7 @@ struct FlightPass<Lines: View>: View {
     var period: String?
     /// The state in a word, in the corner ("On"); nil shows none.
     var badge: String? = nil
+    var title = String(localized: "Flight Mode")
     /// Each end as a button, while the flight is being put together.
     var pickOrigin: (() -> Void)? = nil
     var pickDestination: (() -> Void)? = nil
@@ -1323,20 +1388,46 @@ struct FlightPass<Lines: View>: View {
     @ViewBuilder var lines: () -> Lines
 
     var body: some View {
-        FlightPassFrame(period: period, badge: badge, open: open) {
+        FlightPassFrame(period: period, badge: badge, open: open, title: title) {
             HStack(alignment: .top, spacing: 10) {
                 FlightPassEnd(place: origin, label: String(localized: "From"), time: departs, trailing: false,
                               name: String(localized: "Departure Airport"), pick: pickOrigin)
-                FlightArc(plane: plane, flown: flown, openEnded: destination == nil)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 42)
-                    .padding(.top, 10)
+                VStack(spacing: 0) {
+                    FlightArc(plane: plane, flown: flown, openEnded: destination == nil)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 42)
+                    if let length { FlightLengthWords(length: length, distance: distance) }
+                }
+                .padding(.top, 10)
                 FlightPassEnd(place: destination, label: String(localized: "To"), time: arrives, trailing: true,
                               name: String(localized: "Arrival Airport"), pick: pickDestination)
             }
         } lines: {
             lines()
         }
+    }
+}
+
+/// How long the whole flight is, the largest words between its two ends, and how far under them.
+private struct FlightLengthWords: View {
+    let length: TimeInterval
+    var distance: Double? = nil
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(FlightFormat.duration(length))
+                .font(.system(.title3, design: .rounded).weight(.bold).monospacedDigit())
+            if let distance {
+                Text(FlightFormat.distance(distance))
+                    .font(.caption.weight(.semibold))
+                    .opacity(0.85)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Flight Time"))
+        .accessibilityValue([FlightFormat.duration(length), distance.map(FlightFormat.distance)].compactMap { $0 }.joined(separator: ", "))
     }
 }
 
@@ -2331,23 +2422,30 @@ struct FlightDraft: Equatable {
     }
 
     /// Under the two times: how far, how long, and which of them are only estimates so far.
+    /// How long the whole flight is, gate to gate, by the two times set for it (or worked out); nil while nobody knows.
+    var length: TimeInterval? {
+        guard destination != nil, origin != nil, !isAloft, arrival > departure else { return nil }
+        return arrival.timeIntervalSince(isFlying ? departure.addingTimeInterval(-FlightPlan.taxiOut) : departure)
+    }
+
+    /// From one end to the other, wherever the plane is now.
+    var wholeDistance: Double? {
+        guard let origin, let destination else { return nil }
+        return FlightGeometry.distance(from: origin.coordinate, to: destination.coordinate)
+    }
+
     var arrivalFooter: String {
         guard destination != nil, let distance else {
             return String(localized: "Each time is on its own airport's clock, as your ticket prints it.")
         }
-        var sentences: [String] = []
-        if isAloft {
-            sentences.append(String(localized: "\(FlightFormat.distance(distance)) to go."))
-        } else if isFlying {
-            sentences.append(String(localized: "\(FlightFormat.distance(distance)), about \(FlightFormat.duration(FlightPlan.airTime(over: distance))) in the air."))
-        } else {
-            sentences.append(String(localized: "\(FlightFormat.distance(distance)), \(FlightFormat.duration(arrival.timeIntervalSince(departure))) gate to gate."))
-        }
+        // The flight's length and its distance are on the card over the times, or in a row under them.
+        var sentences: [String] = isAloft ? [String(localized: "\(FlightFormat.distance(distance)) to go.")] : []
+        if length == nil, !isAloft { sentences.append("\(FlightFormat.distance(distance)).") }
         switch (isAloft || departureIsTheirs, arrivalIsTheirs) {
         case (false, false): sentences.append(String(localized: "Both times are estimates: set them to your ticket's."))
         case (true, false): sentences.append(String(localized: "The arrival is an estimate from the distance: set it to your ticket's."))
         case (false, true): sentences.append(String(localized: "The departure is an estimate: set it to your ticket's."))
-        case (true, true): break
+        case (true, true): if !isAloft { sentences.append(String(localized: "Each time is on its own airport's clock, as your ticket prints it.")) }
         }
         return sentences.joined(separator: " ")
     }
@@ -2521,6 +2619,24 @@ struct FlightSetupView: View {
                 if draft.destination != nil {
                     Section(footer: Text(draft.arrivalFooter.localizedDigits)) {
                         FlightTimeRows(draft: $draft)
+                        // The page's card says it; this form has no card.
+                        if let length = draft.length {
+                            HStack(spacing: 10) {
+                                Text("Flight Time")
+                                Spacer(minLength: 8)
+                                VStack(alignment: .trailing, spacing: 2) {
+                                    Text(FlightFormat.duration(length))
+                                        .fontWeight(.semibold)
+                                    if let distance = draft.wholeDistance {
+                                        Text(FlightFormat.distance(distance))
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    }
+                                }
+                                .monospacedDigit()
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
                     }
                 }
 
@@ -2623,6 +2739,8 @@ struct AirportPickerView: View {
     /// The end being chosen may be left empty (where the flight lands): once one is chosen, the
     /// list leads with the row that takes it back.
     var allowsNone = false
+    /// What leaving it empty or filling it does, under the list's first card.
+    var why = String(localized: "With where you land, every prayer of the flight is worked out at once and its notification is set, so the times reach you even if GPS never reaches your seat.")
     @Binding var selection: FlightPlace?
 
     private let settings = Settings.shared
@@ -2648,7 +2766,7 @@ struct AirportPickerView: View {
         List {
             Group {
                 if allowsNone, typed.isEmpty, let chosen = selection {
-                    Section(footer: Text(whyChoose)) {
+                    Section(footer: Text(why)) {
                         Button {
                             settings.hapticFeedback()
                             selection = nil
@@ -2661,7 +2779,7 @@ struct AirportPickerView: View {
                     }
                 }
                 if results.isEmpty {
-                    Section(footer: Text(allowsNone && typed.isEmpty && selection == nil ? whyChoose : "")) {
+                    Section(footer: Text(allowsNone && typed.isEmpty && selection == nil ? why : "")) {
                         // Names are matched in the interface's language and in English; the code is
                         // the same in every script.
                         EmptyStateView(message: Text(typed.isEmpty ? String(localized: "Type a city, an airport or its three-letter code.")
@@ -2693,11 +2811,6 @@ struct AirportPickerView: View {
         .task { await Task.detached(priority: .userInitiated) { Airports.warmSearch() }.value }
     }
 
-    /// What an optional end is for, under the list's first card.
-    private var whyChoose: String {
-        String(localized: "With where you land, every prayer of the flight is worked out at once and its notification is set, so the times reach you even if GPS never reaches your seat.")
-    }
-
     private var nearby: [Airport] {
         guard let here = live.currentLocation, here.latitude != 1000, here.longitude != 1000 else { return [] }
         return Airports.near(FlightCoordinate(latitude: here.latitude, longitude: here.longitude),
@@ -2705,48 +2818,100 @@ struct AirportPickerView: View {
     }
 }
 
-private struct AirportRow: View {
+struct AirportRow: View {
     let airport: Airport
     let isChosen: Bool
+    /// How long the flight there is, and how far, at the row's end (How Long Is a Flight?).
+    var time: String? = nil
+    var distance: String? = nil
 
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.colorScheme) private var colorScheme
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: 12) {
-            // The accent darkened until white reads on it, as on the flight's card.
-            Text(verbatim: airport.code)
-                .font(.subheadline.weight(.bold).monospaced())
-                .foregroundColor(.white)
-                .frame(width: 50, height: 30)
-                .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(settings.accentColor.color.underWhiteText(dark: colorScheme == .dark)))
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: airport.displayName)
-                    .font(.body)
-                    .foregroundColor(.primary)
-                    .lineLimit(2)
-                Text(verbatim: airport.cityAndCountry)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 8)
-
-            if isChosen {
-                Image(systemName: "checkmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundColor(settings.accentColor.color)
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                // The name has the row's width to itself: beside the letters and the time it was cut to a syllable.
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 12) {
+                        letters
+                        Spacer(minLength: 8)
+                        figures
+                        check
+                    }
+                    names
+                }
+            } else {
+                HStack(spacing: 12) {
+                    letters
+                    names
+                    Spacer(minLength: 8)
+                    figures
+                    check
+                }
             }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(airport.displayName), \(airport.cityAndCountry), \(airport.code)")
+        .accessibilityLabel(["\(airport.displayName), \(airport.cityAndCountry), \(airport.code)", time, distance].compactMap { $0 }.joined(separator: ", "))
         .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
+
+    /// The accent darkened until white reads on it, as on the flight's card.
+    private var letters: some View {
+        Text(verbatim: airport.code)
+            .font(.subheadline.weight(.bold).monospaced())
+            .foregroundColor(.white)
+            .fixedSize()
+            .padding(.horizontal, 6)
+            .frame(minWidth: 50, minHeight: 30)
+            .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(settings.accentColor.color.underWhiteText(dark: colorScheme == .dark)))
+            .accessibilityHidden(true)
+    }
+
+    private var names: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: airport.displayName)
+                .font(.body)
+                .foregroundColor(.primary)
+                .lineLimit(3)
+            Text(verbatim: airport.cityAndCountry)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+        }
+    }
+
+    @ViewBuilder
+    private var figures: some View {
+        if let time {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(time)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                if let distance {
+                    Text(distance)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            .monospacedDigit()
+            .lineLimit(1)
+            .fixedSize()
+        }
+    }
+
+    @ViewBuilder
+    private var check: some View {
+        if isChosen {
+            Image(systemName: "checkmark")
+                .font(.body.weight(.semibold))
+                .foregroundColor(settings.accentColor.color)
+        }
     }
 }
 #endif

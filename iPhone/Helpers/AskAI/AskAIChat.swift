@@ -1361,7 +1361,7 @@ struct AskAISourceCard: View {
             case .ayah(let surahID, let ayahID):
                 if let surah = QuranData.shared.surah(surahID) { return "\(surah.displayName) \(surahID):\(ayahID)".localizedDigits }
             case .surah(let surahID):
-                if let surah = QuranData.shared.surah(surahID) { return String(localized: "Surah \(surahID): \(surah.displayName)") }
+                if let surah = QuranData.shared.surah(surahID) { return surah.numberedName }
             default:
                 break
             }

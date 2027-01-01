@@ -196,7 +196,8 @@ struct TashkeelLettersView: View {
             SheetNavigationContainer {
                 shaddahDetail(for: letter)
             }
-            .smallMediumSheetPresentation()
+            // Read, not acted in: half a screen cut its explanation short (Design Grammar, section 6).
+            .smallMediumSheetPresentation(startLarge: true)
         }
         .pageBarHidesEnglish()
         .pageBarShare(.arabicTopic("tashkeel"))
@@ -349,7 +350,8 @@ struct TashkeelLettersView: View {
                         reading: "b" + mark.transliteration,
                         useQuranicFontForLetter: useQuranicFont
                     )
-                    .smallMediumSheetPresentation()
+                    // Half a screen showed the mark and its name, and none of what the sheet explains.
+                    .smallMediumSheetPresentation(startLarge: true)
                 }
             }
             #endif
@@ -3327,7 +3329,7 @@ struct TashkeelRow: View {
                 useQuranicFontForLetter: useQuranicFontForLetter
             )
             #if os(iOS)
-            .smallMediumSheetPresentation()
+            .smallMediumSheetPresentation(startLarge: true)
             #endif
         }
     }

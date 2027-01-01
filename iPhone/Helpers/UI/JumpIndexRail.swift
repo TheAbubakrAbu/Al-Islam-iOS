@@ -52,10 +52,10 @@ struct JumpIndexItem: Identifiable, Equatable {
 /// between, as UIKit does; the finger still reaches every stop. While it shows, the list's own scroll
 /// indicator is off, as under UIKit's index: it runs down the same strip of the edge.
 private extension View {
-    /// The default design for a rail label, out of the app's rounded one (`appFontDesign`, iOS 16.1+).
+    /// The default design for a condensed rail label, out of the app's rounded one (`appFontDesign`, iOS 16.1+).
     @ViewBuilder
-    func railLabelDesign() -> some View {
-        if #available(iOS 16.1, *) {
+    func railLabelDesign(condensed: Bool) -> some View {
+        if condensed, #available(iOS 16.1, *) {
             fontDesign(.default)
         } else {
             self
@@ -111,25 +111,27 @@ struct JumpIndexRail: View {
     /// (Abu, 2026-11-10: "Fix the right numbers theres overlap in the scrolling and whatnot"). Now it
     /// is as wide as the widest label at full size, and the rows make room for it (`listRoom`).
     ///
-    /// The labels are SF condensed, 10 pt semibold, not the app's SF Rounded at 11 pt bold. A Musnad
-    /// chapter's "2440" in the rounded face took 27 pt and pushed every card 19 pt in, a column of
-    /// heavy four-figure numbers down the edge (Abu, 2026-12-08: "the numbers are toooooo big too
-    /// wide"). SF Rounded has no condensed cut, and `.width(.condensed)` under it is silently dropped
-    /// (measured 2026-11-10), so the labels set the default design themselves, as UIKit's own section
-    /// index does.
-    private static let labelSize: CGFloat = 10
-    private static let labelFont: Font = .system(size: labelSize, weight: .semibold, design: .default)
-        .width(.condensed).monospacedDigit()
+    /// The labels are the app's SF Rounded, 9.5 pt semibold (Abu, 2027-01-01: "Make sure rounded font used
+    /// everywhere"), up to three figures. A Musnad chapter's "2440" in that face took 27 pt and pushed every
+    /// card 19 pt in, a column of heavy four-figure numbers down the edge (Abu, 2026-12-08: "the numbers are
+    /// toooooo big too wide"), so a list with one of those is in SF condensed: SF Rounded has no condensed cut,
+    /// and `.width(.condensed)` under it is silently dropped (measured 2026-11-10).
+    private static func isCondensed(_ items: [JumpIndexItem]) -> Bool { items.last.map { $0.label.count > 3 } ?? false || (items.first?.label.count ?? 0) > 3 }
+    private static func labelFont(condensed: Bool) -> Font {
+        condensed ? .system(size: 10, weight: .semibold, design: .default).width(.condensed).monospacedDigit()
+            : .system(size: 9.5, weight: .semibold, design: .rounded).monospacedDigit()
+    }
 
     /// `labelFont` as UIKit measures it.
-    private static let measuringFont: UIFont = {
-        let font = UIFont.systemFont(ofSize: labelSize, weight: .semibold, width: .condensed)
+    private static let roundedMeasure = measuringFont(.roundedSystemFont(ofSize: 9.5, weight: .semibold))
+    private static let condensedMeasure = measuringFont(.systemFont(ofSize: 10, weight: .semibold, width: .condensed))
+    private static func measuringFont(_ font: UIFont) -> UIFont {
         let figures = font.fontDescriptor.addingAttributes([.featureSettings: [[
             UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
             UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
         ]]])
-        return UIFont(descriptor: figures, size: labelSize)
-    }()
+        return UIFont(descriptor: figures, size: font.pointSize)
+    }
 
     /// Space each side of a label inside the column.
     private static let labelInset: CGFloat = 1
@@ -149,14 +151,16 @@ struct JumpIndexRail: View {
 
     static func laneWidth(for items: [JumpIndexItem]) -> CGFloat {
         var widest: CGFloat = 0
+        let condensed = isCondensed(items), font = condensed ? condensedMeasure : roundedMeasure
         for item in items {
-            if let known = labelWidths[item.label] {
+            let key = condensed ? "c" + item.label : item.label
+            if let known = labelWidths[key] {
                 widest = max(widest, known)
                 continue
             }
-            let width = (item.label as NSString).size(withAttributes: [.font: measuringFont]).width
+            let width = (item.label as NSString).size(withAttributes: [.font: font]).width
             if labelWidths.count >= 20_000 { labelWidths.removeAll(keepingCapacity: true) }
-            labelWidths[item.label] = width
+            labelWidths[key] = width
             widest = max(widest, width)
         }
         let fitted = ceil(widest) + labelInset * 2
@@ -205,14 +209,15 @@ struct JumpIndexRail: View {
     private func column(slots: [Slot], row: CGFloat, laneWidth: CGFloat) -> some View {
         let railHeight = row * CGFloat(slots.count)
         let touchWidth = max(Self.minimumTouchWidth, laneWidth + 12)
+        let condensed = Self.isCondensed(items)
         return VStack(spacing: 0) {
             ForEach(Array(slots.enumerated()), id: \.offset) { _, slot in
                 switch slot {
                 case .label(let index):
                     Text(verbatim: items[index].label)
-                        .font(Self.labelFont)
+                        .font(Self.labelFont(condensed: condensed))
                         // Under the rounded design the condensed width would be dropped.
-                        .railLabelDesign()
+                        .railLabelDesign(condensed: condensed)
                         .lineLimit(1)
                         // Full size wherever the column is fitted to the labels; only the fixed
                         // column before iOS 17 shrinks them.
@@ -456,9 +461,9 @@ extension View {
     /// switched off (`Settings.showJumpRail`, on by default). The List takes the same `items` in
     /// `jumpIndexRailRoom`, so its rows clear the labels.
     ///
-    /// With the rail comes the bar under the navigation bar that says how far down the list is
-    /// (`scrollProgressBar`). `showsProgress` is false on the two readers, which draw that bar in
-    /// their own pinned header.
+    /// A list whose numbers are switched off says how far down it is with a bar under the navigation bar
+    /// instead (`scrollProgressBar`), never both. `showsProgress` is false on the two readers, which draw
+    /// that bar themselves (`WithoutJumpRail`).
     func jumpIndexRail<ID: Hashable>(_ items: [JumpIndexItem], accessibilityName: String,
                                      proxy: ScrollViewProxy, showsProgress: Bool = true, tint: Color? = nil,
                                      rowID: @escaping (JumpIndexItem) -> ID?) -> some View {
@@ -467,11 +472,11 @@ extension View {
     }
 
     /// How far down a long list is, as the 3 pt bar the surah reader and a hadith chapter carry
-    /// under the navigation bar (Abu, 2026-11-15: "For all places with the right hand buttons have a
-    /// progress view at the top showing how far we are"): the Quran tab, a book's chapters, the 99
-    /// Names and Hisn al-Muslim draw it here, wherever their rail shows. `shown` is the screen's own
-    /// rule for the rail (stops to show, no search typed); the rail's switch (`railSwitch`) is
-    /// watched here. An overlay, so the rows do not move for it.
+    /// under the navigation bar: the Quran tab, a book's chapters, the 99 Names and Hisn al-Muslim draw it
+    /// here, wherever no numbers run down their right edge (Abu, 2027-01-01: "Don't put a top progress view
+    /// unless there is no progress view scroller on the right". From 2026-11-15 the two came together).
+    /// `shown` is the screen's own rule (a list being browsed, no search typed); the rail's switch
+    /// (`railSwitch`) is watched here. An overlay, so the rows do not move for it.
     ///
     /// It fills by ROWS, not by points scrolled (`ListProgressProbe`): a lazy list only guesses the
     /// height of the rows it has not laid out, and guesses low for a grid's tiles, so the scrolled
@@ -484,7 +489,7 @@ extension View {
     }
 }
 
-/// Which switch a rail, and the progress bar that comes with it, answers to (Abu, 2026-11-30: "for
+/// Which switch a rail, and the progress bar that stands in for it, answers to (Abu, 2026-11-30: "for
 /// right hand rail maybe lets turn it off by default for everything except juz"). The Quran tab's
 /// 1 to 30 has its own, on by default (`Settings.showJuzRail`); every other rail shares
 /// `Settings.showJumpRail`, on by default too since 2026-12-14. Read inside the modifiers, which observe
@@ -554,7 +559,7 @@ private struct ScrollProgressBarModifier: ViewModifier {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     func body(content: Content) -> some View {
-        let barOn = shown && railSwitch?.isOn(systemSettings) != false
+        let barOn = shown && railSwitch?.isOn(systemSettings) != true
         content
             .modifier(TopProgressBarClearance(isOn: barOn))
             .overlay(alignment: .top) {
@@ -562,6 +567,19 @@ private struct ScrollProgressBarModifier: ViewModifier {
                     ScrollProgressStrip(model: model, color: appearanceSettings.accentColor.color)
                 }
             }
+    }
+}
+
+/// A reader's own progress bar, only while its list has no numbers down the right edge: too few rows for them, or the
+/// switch for them off.
+struct WithoutJumpRail<Bar: View>: View {
+    let items: [JumpIndexItem]
+    var railSwitch: JumpRailSwitch = .lists
+    @ViewBuilder let bar: () -> Bar
+    @ObservedObject private var systemSettings = SystemSettings.shared
+
+    var body: some View {
+        if items.isEmpty || !railSwitch.isOn(systemSettings) { bar() }
     }
 }
 

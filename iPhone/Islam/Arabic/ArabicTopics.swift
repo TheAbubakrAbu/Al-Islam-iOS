@@ -655,7 +655,7 @@ struct ArabicTopicDestination: View {
             }
         #if HAS_QURAN
         case "quranWords": QuranWordsView()
-        case "quranRoots": QuranLexiconView()
+        case "quranRoots": QuranLexiconView().rootForScreenshots()
         #endif
         case let tier where tier.hasPrefix("tier:"):
             if let tier = ReadingTier.all.first(where: { $0.id == String(tier.dropFirst("tier:".count)) }) {

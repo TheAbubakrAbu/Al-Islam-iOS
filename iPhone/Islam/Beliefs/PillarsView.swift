@@ -832,20 +832,14 @@ private struct ScriptureQuoteBody: View, Equatable {
         let link = openLink(citation: citation)
         #if HAS_QURAN
         if let ayah = singleQuotedAyah(link: link, citation: citation) {
-            Button {
-                Settings.shared.hapticFeedback()
-                ayahSheet = AyahRowSheetRequest(surah: ayah.surah,
-                                               ayah: ReaderNumbering.ayah(forHafs: ayah.ayah, in: ayah.surah, opening: .secondary(.share)),
-                                               kind: .secondary(.share))
-            } label: {
-                Label("Share Ayah", systemImage: "square.and.arrow.up")
-            }
-
-            Button {
-                Settings.shared.hapticFeedback()
-                QuranPlayer.shared.playAyah(surahNumber: ayah.surah.id, ayahNumber: ayah.ayah.id)
-            } label: {
-                Label("Play This Ayah", systemImage: "play.circle")
+            // Copy and Share first, then study, then playback: the order of every item's menu (Design Grammar 16).
+            MenuRow {
+                copyQuoteButton(inRow: true)
+                MenuRowButton(String(localized: "Share Ayah"), systemImage: "square.and.arrow.up", columns: 2) {
+                    ayahSheet = AyahRowSheetRequest(surah: ayah.surah,
+                                                   ayah: ReaderNumbering.ayah(forHafs: ayah.ayah, in: ayah.surah, opening: .secondary(.share)),
+                                                   kind: .secondary(.share))
+                }
             }
 
             Button {
@@ -856,15 +850,22 @@ private struct ScriptureQuoteBody: View, Equatable {
             } label: {
                 Label("See Tafsir", systemImage: "text.book.closed")
             }
+
+            Button {
+                Settings.shared.hapticFeedback()
+                QuranPlayer.shared.playAyah(surahNumber: ayah.surah.id, ayahNumber: ayah.ayah.id)
+            } label: {
+                Label("Play This Ayah", systemImage: "play.circle")
+            }
         }
         #endif
         #if HAS_HADITH
         if let link, case .hadith = link {
-            Button {
-                Settings.shared.hapticFeedback()
-                presentHadith(.share, link: link)
-            } label: {
-                Label("Share Hadith", systemImage: "square.and.arrow.up")
+            MenuRow {
+                copyQuoteButton(inRow: true)
+                MenuRowButton(String(localized: "Share Hadith"), systemImage: "square.and.arrow.up", columns: 2) {
+                    presentHadith(.share, link: link)
+                }
             }
 
             Button {
@@ -876,12 +877,7 @@ private struct ScriptureQuoteBody: View, Equatable {
         }
         #endif
 
-        Button {
-            Settings.shared.hapticFeedback()
-            AppClipboard.copy(copyText)
-        } label: {
-            Label("Copy Quote", systemImage: "doc.on.doc")
-        }
+        if !copiesInRow(link: link, citation: citation) { copyQuoteButton(inRow: false) }
 
         if let link {
             Button {
@@ -897,6 +893,31 @@ private struct ScriptureQuoteBody: View, Equatable {
                 Label("Share Link", systemImage: "link")
             }
         }
+    }
+
+    @ViewBuilder
+    private func copyQuoteButton(inRow: Bool) -> some View {
+        if inRow {
+            MenuRowButton(String(localized: "Copy Quote"), systemImage: "doc.on.doc", columns: 2) { AppClipboard.copy(copyText) }
+        } else {
+            Button {
+                Settings.shared.hapticFeedback()
+                AppClipboard.copy(copyText)
+            } label: {
+                Label("Copy Quote", systemImage: "doc.on.doc")
+            }
+        }
+    }
+
+    /// An ayah's and a hadith's menu lead with Copy beside Share; any other quote has the one line.
+    private func copiesInRow(link: AppLink?, citation: String?) -> Bool {
+        #if HAS_QURAN
+        if singleQuotedAyah(link: link, citation: citation) != nil { return true }
+        #endif
+        #if HAS_HADITH
+        if let link, case .hadith = link { return true }
+        #endif
+        return false
     }
 
     #if HAS_QURAN

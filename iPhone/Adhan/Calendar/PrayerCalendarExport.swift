@@ -66,9 +66,9 @@ enum PrayerCalendarExport {
                 draw(month.title, at: CGPoint(x: margin, y: y), font: .boldSystemFont(ofSize: 13))
                 if !city.isEmpty {
                     let subtitle = city.cityDisplay.localizedDigits
-                    let size = subtitle.size(withAttributes: [.font: UIFont.systemFont(ofSize: 9)])
+                    let size = subtitle.size(withAttributes: [.font: UIFont.roundedSystemFont(ofSize: 9)])
                     draw(subtitle, at: CGPoint(x: pageSize.width - margin - size.width, y: y + 3),
-                         font: .systemFont(ofSize: 9), color: .gray)
+                         font: .roundedSystemFont(ofSize: 9), color: .gray)
                 }
                 y += headerHeight
 
@@ -85,7 +85,7 @@ enum PrayerCalendarExport {
                     }
                     let cells = [String(day.dayOfMonth).localizedDigits] + columns.map { day.time($0) ?? "-" }
                     drawRow(cells, y: y,
-                            font: day.isToday ? .boldSystemFont(ofSize: 9) : .systemFont(ofSize: 9),
+                            font: day.isToday ? .roundedSystemFont(ofSize: 9, weight: .bold) : .roundedSystemFont(ofSize: 9),
                             color: .black)
                     y += rowHeight
                 }

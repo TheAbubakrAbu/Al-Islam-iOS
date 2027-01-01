@@ -1205,6 +1205,9 @@ struct InheritanceCalculatorView: View {
         Section(header: ResourceSectionHeader(String(localized: "BEFORE YOU DIVIDE ANYTHING"), icon: "info.circle")) {
             ArticleLead(Self.scopeLead, eyebrow: String(localized: "IN SHORT"))
                 .heroInfo()
+            #if os(iOS)
+            ArticleFigureCard("fixedShares").articleCardRow()
+            #endif
 
             Text(verbatim: Self.scopeBarriers.localizedDigits)
                 .font(.prose)

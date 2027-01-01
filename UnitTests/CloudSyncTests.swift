@@ -388,6 +388,34 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(merged["dayKey"] as? String, "d2")
     }
 
+    /// Where a plan begins is newer than some devices: one on an older version writes the plan back without it, alone or
+    /// while the other device changed it too.
+    func testAPlansStartOutlivesAnOlderVersion() async throws {
+        func plan(_ day: String, _ read: Int, start: Int?) -> [String: Any] {
+            var plan: [String: Any] = ["startDate": 1, "dayKey": day, "dayStartCompleted": read, "startCompleted": 0, "pagesPerDay": 4]
+            if let start { plan["start"] = start }
+            return plan
+        }
+        func start(_ device: Device) -> Int? { (device[json: "quranPlanData"] as? [String: Any])?["start"] as? Int }
+        let (phone, mac, store) = try await pair { $0[json: "quranPlanData"] = plan("d1", 3, start: 36_001) }
+        mac[json: "quranPlanData"] = plan("d2", 9, start: nil)
+        try await settle(mac, phone, store)
+        XCTAssertEqual([start(phone), start(mac)], [36_001, 36_001], "changed on the older one alone")
+        XCTAssertEqual((phone[json: "quranPlanData"] as? [String: Any])?["dayKey"] as? String, "d2")
+
+        phone[json: "quranPlanData"] = plan("d3", 9, start: 36_001)
+        mac[json: "quranPlanData"] = plan("d4", 12, start: nil)
+        try await settle(phone, mac, store)
+        XCTAssertEqual([start(phone), start(mac)], [36_001, 36_001], "changed on both")
+
+        // Another plan, begun later with no start: not this one's.
+        var later = plan("d5", 0, start: nil)
+        later["startDate"] = 50
+        mac[json: "quranPlanData"] = later
+        try await settle(mac, phone, store)
+        XCTAssertEqual([start(phone), start(mac)], [nil, nil])
+    }
+
     // MARK: Settings
 
     func testTheLaterSettingWinsAndEachDeviceKeepsItsOwn() async throws {

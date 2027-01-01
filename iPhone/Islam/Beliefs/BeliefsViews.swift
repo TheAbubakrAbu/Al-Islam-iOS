@@ -259,6 +259,41 @@ struct AqsaView: View {
                     ], caption: "Al-Isrāʾ wa-l-Miʿrāj at Masjid Al-Aqṣā")
                 }
 
+                Section(header: ArticleHeader("WHO BUILT IT?")) {
+                    ArticleParagraph(verbatim: "The Kaʿbah came first, and Masjid al-Aqṣā forty years after it. Abū Dharr (may Allah be pleased with him) asked the Prophet (peace and blessings be upon him) which mosque was the first set up on the earth:")
+                    ScriptureQuote(hadith: "bukhari:3366", cite: "Ṣaḥīḥ al-Bukhārī 3366, Ṣaḥīḥ Muslim 520", arabic: 28...55, english: 6...51)
+                    ArticleParagraph(verbatim: "The hadith gives the order and the years but no builder’s name, so the scholars differed over who it was:")
+                    ArticleTreeCard("Who laid its foundation?", note: "The first view is the stronger one, and Allah knows best", branches: [
+                        ArticleBranch("Yaʿqūb, or his grandfather Ibrāhīm", "Ibrāhīm raised the Kaʿbah with Ismāʿīl, so forty years fit his own lifetime or his grandson’s. Ibn Kathīr found it sound that Yaʿqūb was the one, and the Permanent Committee for Fatwā called that the likelier view."),
+                        ArticleBranch("Ādam, or one of his children", "On this view Ādam founded the Kaʿbah, and he or a child of his founded al-Aqṣā forty years later. Ibn al-Jawzī allowed it and Ibn Ḥajar leaned to it. A report in Ibn Hishām’s Kitāb at-Tījān says Ādam was sent to Jerusalem to build it, but it is quoted without a chain, so it does not settle the matter."),
+                        ArticleBranch("Sulaymān", "He lived many centuries after Ibrāhīm, so forty years cannot fit. He renewed a building that was already there and did not found it: this is what the Permanent Committee called the correct view."),
+                    ])
+                    ArticleTimelineCard([
+                        ArticleMoment("Forty years after the Kaʿbah", "Its foundation is laid", "By Yaʿqūb or Ibrāhīm, or on another view by Ādam or a child of his."),
+                        ArticleMoment("Around the 10th century BCE", "Sulaymān rebuilds it", "By the Bible’s chronology, as historians usually reckon it."),
+                        ArticleMoment("586 BCE and 70 CE", "It is destroyed twice", "By the Babylonians, and after it was built again, by the Romans."),
+                        ArticleMoment("Around 637 CE", "Jerusalem opens to ʿUmar", "He builds a place of prayer at the front of the sanctuary."),
+                        ArticleMoment("72 AH (691 CE)", "The Dome of the Rock", "Built by the caliph ʿAbd al-Malik. The great prayer hall at the south followed, in his time or his son al-Walīd’s, and has been repaired many times since."),
+                    ], title: "Founded once, built many times")
+                }
+
+                ArticleOnly(.short) {
+                    Section(header: ArticleHeader("IS IT SOLOMON’S TEMPLE?")) {
+                        ArticleParagraph(articleMarkdown: "What the prophet Sulaymān (Solomon) built there was **a masjid**: a house for the worship of Allah alone, on a foundation older than his kingdom. The Bible calls that building the Temple; the Quran calls the same place **al-masjid (ٱلمَسجِد)** (17:7).")
+                        ArticleParagraph(verbatim: "So Masjid al-Aqṣā did not take the place of another religion’s temple. It was a masjid before Sulaymān, in his time and after him (IslamQA 224401).")
+                    }
+                }
+
+                ArticleOnly(.long) {
+                    Section(header: ArticleHeader("IS IT SOLOMON’S TEMPLE?")) {
+                        ArticleParagraph(articleMarkdown: "What the prophet Sulaymān (Solomon) built there was **a masjid**: a house for the worship of Allah alone, on a foundation older than his kingdom. The Bible calls that building the Temple. The Quran calls the same place **al-masjid (ٱلمَسجِد)**, where it tells the Children of Israel how their enemies would enter it:")
+                        ScriptureQuote(quran: "17:7", words: 7...22)
+                        ArticleParagraph(verbatim: "When Sulaymān finished it, he asked Allah for three things:")
+                        ScriptureQuote(hadith: "nasai:693", cite: "Sunan an-Nasāʾī 693; graded Ṣaḥīḥ by al-Albānī", arabic: 39...100, english: 0...85)
+                        ArticleParagraph(verbatim: "So Masjid al-Aqṣā did not take the place of another religion’s temple. It was a masjid before Sulaymān, in his time and after him. No historian records the Muslims who entered Jerusalem with ʿUmar finding a Jewish house of worship there and pulling it down, and the claim that the masjid was built over the ruins of a separate temple is not accepted (IslamQA 224401 and 230200).")
+                    }
+                }
+
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HISTORICAL AND RELIGIOUS IMPORTANCE")) {
                         ArticleParagraph(verbatim: "The Prophet Muḥammad (peace and blessings be upon him) said:")
@@ -1938,7 +1973,7 @@ struct CompileView: View {
                     ArticleTimelineCard([
                         ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thābit wrote each passage as it was revealed, and Jibrīl reviewed it every Ramaḍān."),
                         ArticleMoment("12 AH (633 CE) · Abū Bakr", "Gathered into one manuscript", "After the Battle of Yamāmah, at the counsel of ʿUmar, Zayd ibn Thābit collected it from the written materials and the memorizers."),
-                        ArticleMoment("c. 25 AH (645 CE) · ʿUthmān", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kūfah, Baṣrah, Shām and Madinah."),
+                        ArticleMoment("About 25 AH (645 CE) · ʿUthmān", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kūfah, Baṣrah, Shām and Madinah."),
                     ], title: "Three stages of preservation")
                 }
 
@@ -2578,7 +2613,7 @@ struct AhrufView: View {
                         ArticleTimelineCard([
                             ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "He taught the Companions each Ḥarf personally", "Jibrīl reviewed the Quran with him every year in Ramaḍān, and twice in the year he passed away."),
                             ArticleMoment("12 AH (633 CE) · About a year later", "Abū Bakr commissioned the first complete compilation", "The Quran was gathered into one manuscript."),
-                            ArticleMoment("c. 25 AH (645 CE) · Caliphate of ʿUthmān", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkīl, and sent to all the major cities."),
+                            ArticleMoment("About 25 AH (645 CE) · Caliphate of ʿUthmān", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkīl, and sent to all the major cities."),
                             ArticleMoment("From then on", "Carried by oral transmission", "What the copies carry is preserved through ijāzahs and chains of narration (isnād)."),
                         ], title: "How the Aḥruf were preserved")
                     }
@@ -2935,9 +2970,9 @@ struct QiraatView: View {
                     ArticleParagraph(verbatim: "Ibn al-Jazarī asked Tāj ad-Dīn as-Subkī about them, and the answer was: “The seven readings ash-Shāṭibī kept to, and the three that are the readings of Abū Jaʿfar, Yaʿqūb and Khalaf, are mass-transmitted, known of the religion by necessity” (as-Suyūṭī, al-Itqān 1/277).")
                     ArticleTimelineCard([
                         ArticleMoment("To 11 AH · The Prophet ﷺ", "He taught the Quran to his Companions", "Each of them read as he had been taught, and taught others the same way."),
-                        ArticleMoment("c. 25 AH · ʿUthmān", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
+                        ArticleMoment("About 25 AH · ʿUthmān", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
                         ArticleMoment("1st and 2nd centuries AH", "Imāms of recitation in every city", "Each chose his reading from what he had received, within his city’s copy."),
-                        ArticleMoment("c. 300 AH · Ibn Mujāhid", "Kitāb as-Sabʿah", "Seven imāms, the first book to keep to those seven."),
+                        ArticleMoment("About 300 AH · Ibn Mujāhid", "Kitāb as-Sabʿah", "Seven imāms, the first book to keep to those seven."),
                         ArticleMoment("d. 590 AH · ash-Shāṭibī", "The seven in verse", "Ḥirz al-Amānī, the poem students of the seven memorise to this day."),
                         ArticleMoment("d. 833 AH · Ibn al-Jazarī", "The ten", "An-Nashr, and the three readings set beside the seven: the standard since."),
                     ], title: "From the Companions to the ten")

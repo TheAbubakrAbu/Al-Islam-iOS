@@ -235,6 +235,7 @@ private struct QiraatPlaceRow: View, Equatable {
 
     var body: some View {
         let hafs = hafs
+        let oneMeaning = place.oneMeaning
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(verbatim: place.reference)
@@ -259,6 +260,9 @@ private struct QiraatPlaceRow: View, Equatable {
                             CountPill(count: tags.count, countText: QiraatReaderNames.count(tags))
                             QiraatReaderBeads(tags: tags).equatable()
                         }
+                        if oneMeaning == nil, !place.english[index].isEmpty {
+                            QiraatMeaningText(place.english[index])
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -273,6 +277,7 @@ private struct QiraatPlaceRow: View, Equatable {
                         .environment(\.layoutDirection, .leftToRight)
                 }
             }
+            if let oneMeaning { QiraatMeaningText(QiraatVariantsStore.oneMeaningLine(oneMeaning)) }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)

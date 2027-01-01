@@ -1175,7 +1175,7 @@ struct AppLinkSheetView: View {
         if let surah = QuranData.shared.surah(surahID),
            let ayah = surah.ayahs.first(where: { $0.id == ayahID }) ?? surah.ayahs.last {
             AyahSecondarySheetContent(kind: kind, surah: surah, ayah: ayah, onDismiss: {})
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: kind.opensLarge)
         }
     }
     #endif

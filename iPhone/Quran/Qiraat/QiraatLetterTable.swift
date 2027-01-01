@@ -61,7 +61,7 @@ enum QiraatLetters {
         static let carried: UInt32 = 11
     }
 
-    private static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
+    static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
         ((0x0621...0x064A).contains(scalar.value) && scalar.value != 0x0640) || scalar.value == 0x0671
     }
 
@@ -114,13 +114,13 @@ enum QiraatLetters {
 
     private static func isLow(_ scalar: Unicode.Scalar) -> Bool { scalar.value == 0x065C || scalar.value == 0x06EA }
     private static func hasVowel(_ letter: Letter) -> Bool { letter.raw.unicodeScalars.contains { (0x064E...0x0650).contains($0.value) } }
-    private static func hasHamzah(_ letter: Letter) -> Bool {
+    static func hasHamzah(_ letter: Letter) -> Bool {
         letter.raw.decomposedStringWithCanonicalMapping.unicodeScalars.contains { $0.value == 0x0621 || $0.value == 0x0654 || $0.value == 0x0655 }
     }
 
     /// A ya or a waw that is only the seat of a raised alef ("ىٰ", "وٰ"): the two are one long vowel, after a
     /// letter that has a fathah, or leans in its place. After a resting letter the ya is a ya of its own.
-    private static func carriesAlef(_ letter: Letter, after before: Letter?) -> Bool {
+    static func carriesAlef(_ letter: Letter, after before: Letter?) -> Bool {
         let scalars = letter.raw.unicodeScalars
         guard let base = scalars.first?.value, base == 0x0649 || base == 0x064A || base == 0x0648 else { return false }
         guard !scalars.contains(where: { (0x064B...0x0651).contains($0.value) || $0.value == 0x06E1 }) else { return false }
@@ -321,8 +321,9 @@ enum QiraatLetters {
         return a != b
     }
 
-    /// The word's sounds as it is said alone. Nil for the letters that open some surahs: they are said by name.
-    private static func alone(_ text: String) -> [Key]? {
+    /// The word's sounds as it is said alone, or, `joined`, where it stands between its neighbours. Nil for the letters
+    /// that open some surahs: they are said by name.
+    private static func alone(_ text: String, joined: Bool = false) -> [Key]? {
         let letters = letters(of: text)
         guard letters.contains(where: hasVowel) else { return nil }
         var keys: [Key] = []
@@ -334,7 +335,11 @@ enum QiraatLetters {
             if key.base == "ا", scalars.contains(where: { $0.value == 0x0652 }) { continue }
             if letter.raised == "ا", letters.indices.contains(at + 1), hasHamzah(letters[at + 1]), letters[at + 1].raw.unicodeScalars.contains(where: { $0.value == 0x06E1 }) { continue }
             let low = !hasVowel(letter) && !softens.contains(key.base) && scalars.contains(where: isLow)
-            if key.marks.remove(Sign.lean) != nil || key.marks.remove(Sign.slightLean) != nil || low {
+            if joined {
+                // The long alef it may be written over is no vowel of its own.
+                if key.base == "ي", key.marks.isEmpty, let before = keys.last?.marks, !before.isDisjoint(with: [Sign.fathah, Sign.lean, Sign.slightLean]) { key.base = "ا" }
+                key.marks.remove(Sign.silent)
+            } else if key.marks.remove(Sign.lean) != nil || key.marks.remove(Sign.slightLean) != nil || low {
                 // A vowel leaned is still that vowel.
                 key.marks.remove(Sign.clipped)
                 key.marks.insert(Sign.fathah)
@@ -343,30 +348,67 @@ enum QiraatLetters {
             if key.base == "ي", key.marks.isEmpty, keys.last?.marks.contains(Sign.fathah) ?? false { key.base = "ا" }
             // A resting letter rests with its sign or without it; and what only joining makes (a breath held, an
             // alef read by one who stops) is not heard alone.
-            key.marks.subtract([Sign.sukoon, Sign.held, Sign.silent, Sign.joined, Sign.carried])
+            if !joined { key.marks.subtract([Sign.sukoon, Sign.held, Sign.silent, Sign.joined, Sign.carried]) }
             if key.base == "ة" { key.base = "ت" }
             // A long ya or waw written small inside a word (إِۦلَٰفِهِمۡ) is the long vowel written large.
             let small: Unicode.Scalar? = key.marks.contains(Sign.smallYaa) ? "ي" : key.marks.contains(Sign.smallWaw) ? "و" : nil
-            key.marks.subtract([Sign.smallYaa, Sign.smallWaw])
+            if !joined || at + 1 < letters.count { key.marks.subtract([Sign.smallYaa, Sign.smallWaw]) }
             keys.append(key)
             if let small, at + 1 < letters.count { keys.append(Key(base: small, marks: [])) }
         }
         // Stopped at, a tanween after a fathah is a long alef: قَوۡمَۢا and قَوۡماَۢ.
         if keys.count > 2, keys.last == Key(base: "ا", marks: []) {
             let before = keys.count - 2
-            if keys[before].marks.remove(0x064B) != nil || keys[before].marks.isSubset(of: [Sign.shaddah]) { keys[before].marks.insert(Sign.fathah) }
+            if keys[before].marks.remove(0x064B) != nil || keys[before].marks.isSubset(of: [Sign.shaddah]) { keys[before].marks.insert(joined ? 0x064B : Sign.fathah) }
+        } else if joined, keys.count > 2, keys.last == Key(base: "ا", marks: [0x064B]) {
+            keys[keys.count - 2].marks.insert(0x064B)
+            keys[keys.count - 1].marks = []
         }
         // Begun with, a hamzah resting after a joining alef is a long vowel for everyone: ٱئۡتِنَا.
-        if keys.count > 1, keys[0] == Key(base: "ا", marks: []), keys[1].marks.isEmpty, ["ء", "ي", "و"].contains(keys[1].base) { keys[1].base = "ي" }
+        if !joined, keys.count > 1, keys[0] == Key(base: "ا", marks: []), keys[1].marks.isEmpty, ["ء", "ي", "و"].contains(keys[1].base) { keys[1].base = "ي" }
         // The held lam of ٱللَّهِ and ٱلَّذِينَ, which some prints leave bare.
         for at in keys.indices.dropFirst() where keys[at] == Key(base: "ل", marks: [Sign.shaddah, Sign.fathah]) {
             if keys[at - 1].base == "ل" || keys[at - 1] == Key(base: "ا", marks: []) || at == 1 && keys[0].base == "ء" { keys[at].marks = [] }
         }
+        if joined { return keys }
         // A shaddah on the first letter is the word before it, merged in; and a word stopped at loses the vowel
         // of its last letter.
         if let first = keys.indices.first { keys[first].marks.remove(Sign.shaddah) }
         if let last = keys.indices.last { keys[last].marks.formIntersection([Sign.shaddah]) }
         return keys
+    }
+
+    /// Whether a word is said otherwise where it stands in the ayah: everything `isHeardApart` hears, and what reading
+    /// on makes of it, a vowel that leans, a letter merged into the next word, a noon hidden (Abu, 2027-01-01:
+    /// "normalize so they're both the same then compare ... like an imaalah dot or jam al meem is still shown").
+    /// `before` and `after` are Hafs's words on its two sides; `drawn`, that the riwayah draws out the meem before it,
+    /// whose merging into this word is then gone with it; `plain`, that it merges a noon into a waw or a yaa without
+    /// the sound of the nose (Khalaf), which its print writes as others write the merging Hafs has too.
+    static func isSaidOtherwise(_ word: String, from hafs: String, before: String?, after: String?, drawn: Bool, plain: Bool) -> Bool {
+        guard word != hafs else { return false }
+        guard var a = alone(hafs, joined: true) else {
+            // The letters that open a surah: only how their vowels lean is a reading.
+            func leans(_ text: String) -> Set<Key> {
+                Set(sound(text).filter { !$0.marks.isDisjoint(with: [Sign.lean, Sign.slightLean]) }.map { Key(base: $0.base, marks: $0.marks.intersection([Sign.lean, Sign.slightLean])) })
+            }
+            return leans(word) != leans(hafs)
+        }
+        guard var b = alone(word, joined: true), a != b else { return a != alone(word, joined: true) }
+        let glides: Set<Unicode.Scalar> = ["ي", "و"]
+        // مَن يَقُولُ and مَنۡ يَّقُولُ are one merging, written two ways.
+        if let noon = a.last, noon == Key(base: "ن", marks: []), b.last == Key(base: "ن", marks: [Sign.sukoon]),
+           let next = after.flatMap({ sound($0).first?.base }), glides.contains(next) { b[b.count - 1].marks = [] }
+        if let first = a.first, let other = b.first, first.base == other.base, first.marks.contains(Sign.shaddah) != other.marks.contains(Sign.shaddah) {
+            let merged = before.map { word in
+                guard let last = sound(word).last(where: { $0.base != "ا" || !$0.marks.isEmpty }) else { return false }
+                return last == Key(base: "ن", marks: []) || !last.marks.isDisjoint(with: [0x064B, 0x064C, 0x064D])
+            } ?? false
+            if other.marks.contains(Sign.shaddah) ? !plain && merged && glides.contains(first.base) : drawn {
+                a[0].marks.remove(Sign.shaddah)
+                b[0].marks.remove(Sign.shaddah)
+            }
+        }
+        return a != b
     }
 
     /// The letters a low dot softens (a hamzah's seat), where on any other it leans.

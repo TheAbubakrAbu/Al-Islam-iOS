@@ -31,8 +31,8 @@ final class GrammarTestTests: XCTestCase {
             return
         }
         XCTAssertEqual(Set(question.choices.map { $0.text.lowercased() }).count, question.choices.count, "choices repeat: \(context)", line: line)
-        // Masculine or feminine has two answers.
-        if question.skill != .recall, question.skill != .gender { XCTAssertGreaterThanOrEqual(question.choices.count, 3, context, line: line) }
+        // Masculine or feminine has two answers, and so has a word whose state a letter shows.
+        if question.skill != .recall, question.skill != .gender, !question.skill.isEndingDrill { XCTAssertGreaterThanOrEqual(question.choices.count, 3, context, line: line) }
         for choice in question.choices { XCTAssertFalse(choice.text.contains("{") || choice.text.isEmpty, context, line: line) }
     }
 
@@ -102,7 +102,73 @@ final class GrammarTestTests: XCTestCase {
         for cause in GrammarEndingCause.allCases { XCTAssertGreaterThanOrEqual(counts["cause.\(cause.rawValue)"] ?? 0, 2, cause.rawValue) }
         // A chapter's own test never asks a word drill.
         let factory = GrammarTestFactory()
-        for tier in GrammarTestTier.all { XCTAssertFalse(factory.skills(for: tier).contains(where: \.isWordDrill)) }
+        for tier in GrammarTestTier.all { XCTAssertFalse(factory.skills(for: tier).contains { $0.isWordDrill || $0.isEndingDrill }) }
+    }
+
+    /// Guess the Ending, over every word of the Quran it can ask: the answer put back is the word on the page, the
+    /// ending is really hidden, and each kind of answer has enough words of its own.
+    func testEveryHiddenEndingGoesBackAsItWas() throws {
+        XCTAssertTrue(GrammarEndingDrill.isReady)
+        /// The mark in one shape, a maddah over a last long vowel aside.
+        func plain(_ word: String) -> String {
+            var out = String.UnicodeScalarView()
+            for scalar in word.unicodeScalars {
+                switch scalar.value {
+                case 0x065E: out.append("\u{064C}")
+                case 0x0657: out.append("\u{064B}")
+                case 0x0656: out.append("\u{064D}")
+                case 0x0652: out.append("\u{06E1}")
+                case 0x0653, 0x0651, 0x0670: break
+                default: out.append(scalar)
+                }
+            }
+            return String(out).replacingOccurrences(of: "\u{064E}ن\u{0650}", with: "\u{064E}ان\u{0650}")
+        }
+        func sorted(_ word: String) -> [UInt32] { plain(word).unicodeScalars.map(\.value).sorted() }
+
+        var counts: [String: Int] = [:], answers: [String: Int] = [:], refused = 0
+        var samples: [String: String] = [:]
+        for (kind, places) in GrammarEndingDrill.words {
+            for place in places {
+                guard let item = GrammarEndingDrill.item(at: place) else { refused += 1; continue }
+                counts[kind.rawValue, default: 0] += 1
+                let right = item.forms[item.answer], page = item.words[item.place]
+                answers["\(kind.skill.rawValue): \(right.name)", default: 0] += 1
+                if samples[kind.rawValue] == nil { samples[kind.rawValue] = "\(page) -> \(item.shown) -> \(right.word)" }
+                XCTAssertEqual(sorted(right.word), sorted(page), "\(place.id) \(page) came back as \(right.word)")
+                XCTAssertNotEqual(item.shown, page, place.id)
+                XCTAssertEqual(Set(item.forms.map(\.word)).count, item.forms.count, place.id)
+                XCTAssertEqual(item.forms.count, [.pluralU, .pluralY, .dual, .noonStays, .noonDropsA, .noonDropsSukoon].contains(kind) ? 2
+                    : kind.skill == .verbEnding ? 4 : 6, place.id)
+                if kind.skill == .verbEnding, item.forms.count == 4 { XCTAssertNotEqual(right.name, "kasrah", "a verb is never majrūr: \(place.id)") }
+                XCTAssertFalse(item.ending.sentence.isEmpty, place.id)
+                XCTAssertTrue(GrammarEndingDrill.ayahLength.contains(item.words.count) || item.words.count < 3, place.id)
+                XCTAssertEqual(GrammarEndingDrill.location(packed: GrammarEndingDrill.packed(place)), place)
+            }
+        }
+        print("GUESS THE ENDING", counts.map { "\($0.key) \($0.value)" }.sorted().joined(separator: ", "), "| refused", refused)
+        print("GUESS THE ENDING answers", answers.map { "\($0.key) \($0.value)" }.sorted().joined(separator: ", "))
+        for (kind, sample) in samples.sorted(by: { $0.key < $1.key }) { print("GUESS THE ENDING sample", kind, sample) }
+        for kind in GrammarEndingDrill.Kind.allCases { XCTAssertGreaterThanOrEqual(counts[kind.rawValue] ?? 0, 20, kind.rawValue) }
+
+        for skill in GrammarTestSkill.endingDrills {
+            for seed in UInt64(1)...12 {
+                var factory = factory(seed: seed)
+                let round = factory.drill(skill)
+                XCTAssertEqual(round.count, 10, skill.rawValue)
+                XCTAssertEqual(Set(round.map(\.sourceKey)).count, 10, skill.rawValue)
+                for question in round {
+                    check(question)
+                    XCTAssertEqual(question.skill, skill)
+                    XCTAssertFalse(question.promptText.contains(question.choices[question.answer].text), "the answer is on show: \(question.sourceKey)")
+                    // Missed, it comes back from its key.
+                    XCTAssertEqual(GrammarTestFactory.source(question.sourceKey, in: question.tier)?.skill, skill, question.sourceKey)
+                    let again = factory.review(ofMissed: [(key: question.sourceKey, tier: question.tier.id)])
+                    XCTAssertEqual(again.first?.sourceKey, question.sourceKey)
+                }
+            }
+        }
+        XCTAssertNil(GrammarTestFactory.source("endings|noun-ending|999999", in: GrammarTestTier.all[0]))
     }
 
     /// Every source of every lesson builds a sound question.
@@ -129,7 +195,7 @@ final class GrammarTestTests: XCTestCase {
             }
         }
         print("GRAMMAR TEST SOURCES", built.map { "\($0.key.rawValue) \($0.value)" }.sorted().joined(separator: ", "))
-        for skill in GrammarTestSkill.allCases { XCTAssertGreaterThanOrEqual(built[skill] ?? 0, 30, skill.rawValue) }
+        for skill in GrammarTestSkill.allCases where !skill.isEndingDrill { XCTAssertGreaterThanOrEqual(built[skill] ?? 0, 30, skill.rawValue) }
     }
 
     func testTheCourseChecksKeepTheirAnswers() {
@@ -202,7 +268,7 @@ final class GrammarTestTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(Set(round.map(\.skill)).count, 3, "chapter \(tier.id)")
             XCTAssertEqual(factory.placementPair(for: tier).count, 2, "chapter \(tier.id)")
         }
-        for skill in GrammarTestSkill.allCases {
+        for skill in GrammarTestSkill.allCases where !skill.isEndingDrill {
             var factory = factory(seed: 5)
             let drill = factory.drill(skill)
             XCTAssertEqual(drill.count, 10, skill.rawValue)
@@ -228,7 +294,7 @@ final class GrammarTestTests: XCTestCase {
     /// Every page names ayahs its lessons really quote, sends the reader to lessons, and keeps to the shape
     /// that lets it be shown: one sentence, one picture, a few ayahs.
     func testEveryFoundationPageIsWhole() {
-        XCTAssertEqual(GrammarFoundation.allCases.count, 13)
+        XCTAssertEqual(GrammarFoundation.allCases.count, 27)
         for topic in GrammarFoundation.allCases {
             let page = topic.content.page
             XCTAssertEqual(page.examples.count, page.ayahs.count, "\(topic.rawValue) names an ayah its lesson does not quote")

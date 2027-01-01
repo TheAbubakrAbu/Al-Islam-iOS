@@ -574,6 +574,8 @@ enum CloudSyncMerge {
 
         settlePlan(&merged, "quranPlanData", day: ["dayStartCompleted", "startPages", "portion"], start: "dayStartCompleted",
                    base: base, ours: ours, theirs: theirs)
+        keepStart(&merged, "quranPlanData", ours, theirs)
+        defer { keepStart(&merged, "quranRevisionPlanData", ours, theirs) }
 
         // A revision plan and the ayahs revised under it are one fact: joined only under the same cycle.
         let revision = ["quranRevisionPlanData", "quranRevisionRevisedData"]
@@ -612,6 +614,18 @@ enum CloudSyncMerge {
                                 identity: ["date"], stamp: "date", oursIsLater: dayIsOurs)
         for field in ["history", "marks"] where mine[field] == nil && other[field] == nil { plan[field] = nil }
         merged[key] = CloudJSON.data(plan) ?? ours[key]
+    }
+
+    /// Where a plan begins, kept when the side that was taken does not know it: an older version writes the plan back
+    /// without it, and no version ever takes it out on purpose.
+    private static func keepStart(_ merged: inout [String: Any], _ key: String, _ ours: [String: Any], _ theirs: [String: Any]) {
+        guard var plan = CloudJSON.dictionary(merged[key]), plan["start"] == nil else { return }
+        for side in [ours, theirs] {
+            guard let other = CloudJSON.dictionary(side[key]), same(other["startDate"], plan["startDate"]), let start = other["start"] else { continue }
+            plan["start"] = start
+            merged[key] = CloudJSON.data(plan) ?? merged[key]
+            return
+        }
     }
 
     /// Bookmarks from before each said whose count its number is in.

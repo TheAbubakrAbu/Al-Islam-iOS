@@ -73,7 +73,7 @@ Al-Islam is a simply designed and feature-rich app that helps Muslims strengthen
 - Compare the qiraat (readings) and English translations side by side.
 - Select multiple ayahs to share, copy, bookmark, note, or switch to beginner mode all at once.
 - Bookmark, favorite, add notes, and track last read/listened ayah with recent history.
-- Quran Planner: pick a finish date (or a daily pace) and get a daily reading amount that automatically redistributes when you miss a day, with streaks and a weekly chart, built on khatm progress, so reading in the app advances the plan by itself.
+- Quran Planner: start at any surah or page, pick a finish date (or a daily pace), and see each day as its surahs and pages on a map of the whole Quran; it redistributes by itself when you miss a day, with streaks and a weekly chart, built on khatm progress, so reading in the app advances the plan by itself.
 - Powerful Quran search by keyword, meaning (on-device AI), ayah (e.g., `5:27`), page, or Juz, reachable from anywhere you are reading.
 - Remove tashkeel (diacritics) for cleaner reading.
 - Listen to recitations from over 60 reciters and qiraat, with full-Surah and verse-by-verse playback, offline downloads, and offline ayah timings for many reciters so single ayahs play in the reciter's own voice.
@@ -128,6 +128,8 @@ This project is offered as *sadaqah jariyah*, a contribution for the benefit of 
 ## License
 
 This project is licensed under the [MIT License](LICENSE). Feel free to use, modify, and distribute the code, but please provide attribution.
+
+One file has its own license: `Resources/Data/Quran/LanesLexicon.lxk`, the text of Lane's *Arabic-English Lexicon*, is shared under [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/). Text provided by Perseus Digital Library, with funding from The U.S. Department of Education and The Max Planck Society.
 
 ## Feedback
 

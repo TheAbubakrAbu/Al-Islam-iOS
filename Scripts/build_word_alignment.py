@@ -113,6 +113,18 @@ FLOORS = {
 }
 ANCHOR_AGREEMENT_FLOOR = 0.99
 
+# Pairs settled by hand (2027-01-01): plain ones a rebuild let go of, when a correction to one word's root
+# or lemma moved the model's counts. (surah, ayah, translation, the English word with the words
+# before it that single it out): its Arabic word, or None. The build stops if either is not there exactly once.
+BY_HAND = {
+    (3, 154, "mustafa", "were destined"): "كُتِبَ",
+    (7, 148, "mustafa", "idol"): "جَسَدٗا",
+    (7, 148, "mustafa", "that made"): None,
+    (37, 130, "saheeh", "Elias"): "إِلۡ",
+    (37, 130, "mustafa", "Elias"): "إِلۡ",
+    (71, 23, "mustafa", "urging"): "وَقَالُواْ",
+}
+
 # What WordTokens (WordByWord.swift) splits on. The pack's Arabic indices are these tokens.
 WHITESPACE = set(" \t\n\r\u00a0\u2009\u200a\u202f")
 
@@ -783,6 +795,21 @@ def align_all(rows: list[dict], model: Model) -> dict[str, list[Line]]:
     return lines
 
 
+def settle_by_hand(row: dict, name: str, english: list[str], alignment: dict[int, tuple[int, int]]) -> None:
+    plain = ["".join(c for c in token if c.isalpha()) for token in english]
+    for (surah, ayah, translation, phrase), arabic in BY_HAND.items():
+        if (surah, ayah, translation) != (row["surah"], row["ayah"], name):
+            continue
+        words = phrase.split()
+        tokens_named = [i for i in range(len(words) - 1, len(plain)) if plain[i - len(words) + 1:i + 1] == words]
+        words_named = [i for i, w in enumerate(row["words"]) if w == arabic]
+        if len(tokens_named) != 1 or (arabic is not None and len(words_named) != 1):
+            sys.exit(f"{surah}:{ayah} {name}: BY_HAND names “{phrase}” and {arabic}, which are not there once each")
+        alignment.pop(tokens_named[0], None)
+        if arabic is not None:
+            alignment[tokens_named[0]] = (words_named[0], GLOSS)
+
+
 def build(rows: list[dict], model: Model):
     """The pack's bytes, the per-translation report, and every pair by kind (for --sample)."""
     report = {name: Counter() for name, _ in TRANSLATIONS}
@@ -797,6 +824,7 @@ def build(rows: list[dict], model: Model):
             english = english_tokens(row[name])
             if len(english) > 0xFFFF:
                 sys.exit(f"{row['surah']}:{row['ayah']} {name}: too many words for a u16 count")
+            settle_by_hand(row, name, english, alignment)
             record += struct.pack("<H", len(english))
             record += bytes(alignment[i][0] if i in alignment else NONE for i in range(len(english)))
 

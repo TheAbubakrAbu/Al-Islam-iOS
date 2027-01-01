@@ -23,6 +23,13 @@ struct QuranSearchFilterBar: View {
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
+                // Where you are and the way out of it, before anything else.
+                ForEach(QuranSearchFilters.Library.allCases.filter(filters.libraries.contains)) { library in
+                    LeaveCollectionChip(title: library.title, systemImage: library.systemImage) {
+                        filters.libraries.remove(library)
+                    }
+                }
+
                 allFiltersChip
 
                 // First, and always in the row, so it is easy to spot (Abu, 2026-12-20: "an easy button
@@ -34,7 +41,7 @@ struct QuranSearchFilterBar: View {
                     .accessibilityHint(SearchLetters.detail)
                 }
 
-                if filters.hasSessionFilters {
+                if filters.hasOtherSessionFilters {
                     chipButton(title: String(localized: "Reset"), systemImage: "xmark", isOn: false) {
                         filters.resetSession()
                     }
@@ -91,13 +98,9 @@ struct QuranSearchFilterBar: View {
 
     /// The reader's own collections: "search my bookmarks" is the scope people reach for.
     private var libraryChips: some View {
-        ForEach(QuranSearchFilters.Library.allCases) { library in
-            chipButton(title: library.title, systemImage: library.systemImage, isOn: filters.libraries.contains(library)) {
-                if filters.libraries.contains(library) {
-                    filters.libraries.remove(library)
-                } else {
-                    filters.libraries.insert(library)
-                }
+        ForEach(QuranSearchFilters.Library.allCases.filter { !filters.libraries.contains($0) }) { library in
+            chipButton(title: library.title, systemImage: library.systemImage, isOn: false) {
+                filters.libraries.insert(library)
             }
         }
     }
@@ -301,6 +304,40 @@ struct QuranSearchFilterBar: View {
         .background(isOn ? Capsule().fill(appearance.accent) : nil)
         .conditionalGlassEffect(useColor: isOn ? nil : 0.25, themeTint: false)
         .contentShape(Capsule())
+    }
+}
+
+/// The collection a search is held to, lit, with the ✕ that ends it: first in the row on the Quran and Hadith searches.
+struct LeaveCollectionChip: View {
+    @Environment(\.appearance) private var appearance
+    let title: String
+    let systemImage: String
+    let leave: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut) { leave() }
+        } label: {
+            HStack(spacing: 5) {
+                Image(systemName: systemImage)
+                Text(title)
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .font(.caption2.weight(.bold))
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .foregroundStyle(Color.white)
+            .background(Capsule().fill(appearance.accent))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(title))
+        .accessibilityHint(Text("Searches everything again"))
+        .accessibilityAddTraits(.isSelected)
+        .accessibilityIdentifier("leaveCollectionSearch")
     }
 }
 
@@ -1172,8 +1209,7 @@ private struct QuranSearchSurahsPage: View {
 
             Section {
                 ForEach(matching, id: \.id) { surah in
-                    // The surah list's own "2 - Al-Baqarah" (2026-12-13; was "2. Al-Baqarah").
-                    SearchSettingsOption(title: "\(surah.id) - \(surah.displayName)".localizedDigits, detail: surah.displayMeaning,
+                    SearchSettingsOption(title: surah.numberedName, detail: surah.displayMeaning,
                                          isOn: filters.surahs.contains(surah.id)) {
                         if filters.surahs.contains(surah.id) {
                             filters.surahs.remove(surah.id)

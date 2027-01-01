@@ -175,6 +175,8 @@ struct QiraatThreadsPlot: Equatable {
         lhs.width == rhs.width && lhs.height == rhs.height && lhs.stroke == rhs.stroke && lhs.bands == rhs.bands && lhs.model == rhs.model
     }
 
+    func draws(_ other: QiraatThreadsModel) -> Bool { model == other }
+
     static let oldFace = Settings.hijaziFontName
     /// The names of the two hands, beside the first word that has the room.
     static var hands: (old: String, today: String) { (String(localized: "First copies"), String(localized: "Today's script")) }
@@ -389,11 +391,31 @@ struct QiraatThreadsPlot: Equatable {
 
 // MARK: - The picture
 
+/// The last few plots drawn. A plot measures every word it holds in its own face, and a page asks for its height many
+/// times over while it is laid out: made anew each time, it was the largest part of a scroll's hitches that was the
+/// app's own (2027-01-01).
+private enum QiraatThreadsPlots {
+    private static let lock = NSLock()
+    private static var kept: [(scale: CGFloat, plot: QiraatThreadsPlot)] = []
+
+    static func plot(_ model: QiraatThreadsModel, width: CGFloat, scale: CGFloat) -> QiraatThreadsPlot {
+        lock.lock()
+        defer { lock.unlock() }
+        if let found = kept.first(where: { $0.scale == scale && $0.plot.width == width && $0.plot.draws(model) }) { return found.plot }
+        let plot = QiraatThreadsPlot(model, width: width, scale: scale)
+        kept.append((scale, plot))
+        if kept.count > 8 { kept.removeFirst() }
+        return plot
+    }
+}
+
 struct QiraatThreads: View {
     let model: QiraatThreadsModel
-    /// Opens the card of a word: its `QiraatSite.id`.
-    var open: ((Int) -> Void)? = nil
+    /// What a tapped word says of itself, on a card at the word: its `QiraatSite.id`, and what puts the card away.
+    var explain: ((_ site: Int, _ close: @escaping () -> Void) -> AnyView)? = nil
 
+    /// The word whose card is up.
+    @State private var asked: Int?
     @Environment(\.appearance) private var appearance
     @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 1
 
@@ -404,7 +426,7 @@ struct QiraatThreads: View {
 
     private var scale: CGFloat { min(max(scaled, 1), 1.5) }
 
-    private func plot(_ width: CGFloat) -> QiraatThreadsPlot { QiraatThreadsPlot(model, width: max(width, 1), scale: scale) }
+    private func plot(_ width: CGFloat) -> QiraatThreadsPlot { QiraatThreadsPlots.plot(model, width: max(width, 1), scale: scale) }
 
     var body: some View {
         HeightFromWidth(height: { plot($0).height }) {
@@ -432,16 +454,39 @@ struct QiraatThreads: View {
                     return CGPoint(x: plate.midX, y: plate.minY)
                 },
                 callout: { spot in callout(spot) },
-                tap: open.map { open in { spot in
-                    if let knot = spot.knot { open(model.knots[knot].site) }
+                tap: explain.map { _ in { spot in
+                    guard let knot = spot.knot else { return }
+                    Settings.shared.hapticFeedback()
+                    let site = model.knots[knot].site
+                    asked = asked == site ? nil : site
                 } }
             )
+            .overlay { asking }
         }
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("The riwayat as threads"))
         .accessibilityValue(spoken)
+    }
+
+    /// The card at the tapped word, from its old letters to its last reading, so none of it is covered.
+    @ViewBuilder
+    private var asking: some View {
+        if let explain, let asked, let knot = model.knots.firstIndex(where: { $0.site == asked }) {
+            GeometryReader { geometry in
+                let band = plot(geometry.size.width).bands[knot]
+                let box = ([band.root?.box].compactMap { $0 } + band.plates.map(\.box)).reduce(CGRect.null) { $0.union($1) }
+                Color.clear
+                    .frame(width: box.width, height: box.height)
+                    .cardPopover(isPresented: Binding(get: { self.asked == asked }, set: { if !$0, self.asked == asked { self.asked = nil } })) {
+                        explain(asked) { self.asked = nil }
+                    }
+                    .position(x: box.midX, y: box.midY)
+            }
+            .id(asked)
+            .allowsHitTesting(false)
+        }
     }
 
     /// Who the thread is. The word itself stands lit under the finger, in its own print's face.

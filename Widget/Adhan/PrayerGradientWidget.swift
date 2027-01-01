@@ -255,6 +255,10 @@ struct PrayerSkyBackground: ViewModifier {
         .foregroundColor(.white)
         .shadow(color: .black.opacity(0.35), radius: 1.5, x: 0, y: 1)
         .appFontDesign()
+        // Never the system's gray shapes while the widget loads, and words that stop growing where the card is
+        // full (see `widgetContainerBackground`).
+        .unredacted()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 }
 
